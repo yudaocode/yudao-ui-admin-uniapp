@@ -49,7 +49,7 @@ export interface DramaProjectSaveReq {
   composeAspectRatio?: string // 画幅：9:16、16:9、4:3、3:4、1:1、21:9
 }
 
-/** AI 短剧公开项目：公开广场的列表与详情 */
+/** AI 短剧公开项目：短剧市场的列表与详情 */
 export interface DramaPublic {
   id: number // 编号
   name: string // 项目名称
@@ -127,16 +127,16 @@ export function composeDramaProject(data: DramaComposeReq) {
   return http.post<boolean>('/ai/drama/project/compose', data)
 }
 
-// ========== 公开广场 ==========
+// ========== 短剧市场 ==========
 
-/** 获得公开项目分页 */
-export function getDramaProjectPublicPage(params: PageParam) {
-  return http.get<PageResult<DramaPublic>>('/ai/drama/project/public-page', params)
+/** 获得短剧市场分页 */
+export function getDramaProjectMarketPage(params: PageParam) {
+  return http.get<PageResult<DramaPublic>>('/ai/drama/project/market-page', params)
 }
 
-/** 获得公开项目详情 */
-export function getDramaProjectPublicDetail(id: number) {
-  return http.get<DramaPublic>(`/ai/drama/project/public-detail?id=${id}`)
+/** 获得短剧市场详情 */
+export function getDramaProjectMarketDetail(id: number) {
+  return http.get<DramaPublic>(`/ai/drama/project/market-detail?id=${id}`)
 }
 
 // ========== 项目管理 ==========

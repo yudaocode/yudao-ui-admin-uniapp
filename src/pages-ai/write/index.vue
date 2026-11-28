@@ -2,7 +2,7 @@
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      title="文章生成"
+      title="AI 写作翻译"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -15,18 +15,36 @@
       </wd-tabs>
     </view>
 
-    <!-- 当前生成 -->
+    <!-- 当前生成：切换 Tab 时保留表单和结果 -->
     <view v-show="tabIndex === 0" class="min-h-0 flex flex-1 flex-col">
-      <WriteResult v-model:content="writeResult" :writing="isWriting" :usage="tokenUsage" />
-      <WriteInputPanel
-        ref="inputRef"
-        :model-value="formData"
-        :has-result="Boolean(writeResult)"
-        :writing="isWriting"
-        @submit="handleSubmit"
-        @stop="stopStream"
-        @reset="handleReset"
-      />
+      <scroll-view scroll-y class="min-h-0 flex-1" :scroll-top="scrollTop">
+        <view class="p-24rpx">
+          <WriteInputPanel
+            ref="inputRef"
+            :writing="isWriting"
+            @example="handleExample"
+            @reset="handleReset"
+          />
+          <view class="mt-24rpx">
+            <WriteResult v-model:content="writeResult" :writing="isWriting" :usage="writeResp" @stop="stopStream" />
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 底部操作按钮 -->
+      <view class="yd-detail-footer">
+        <view class="yd-detail-footer-actions">
+          <wd-button class="flex-1" variant="plain" :disabled="isWriting" @click="inputRef?.reset()">
+            重置
+          </wd-button>
+          <wd-button v-if="isWriting" class="flex-1" type="danger" @click="stopStream">
+            终止生成
+          </wd-button>
+          <wd-button v-else class="flex-1" type="primary" @click="handleSubmit">
+            生成
+          </wd-button>
+        </view>
+      </view>
     </view>
 
     <!-- 历史列表 -->
@@ -35,18 +53,17 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiWriteGenerateReq, AiWriteGenerateResp } from '@/api/ai/write'
+import type { AiWriteGenerateResp } from '@/api/ai/write'
+import type { AiWriteTypeEnum } from '@/utils/constants'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onUnmounted, reactive, ref } from 'vue'
+import { nextTick, onUnmounted, ref } from 'vue'
 import { writeStream } from '@/api/ai/write'
 import { createSseController } from '@/http/sse'
 import { navigateBackPlus } from '@/utils'
-import { AiWriteDefaultOptions, AiWriteTypeEnum } from '@/utils/constants'
 import WriteHistoryList from './components/write-history-list.vue'
 import WriteInputPanel from './components/write-input-panel.vue'
 import WriteResult from './components/write-result.vue'
-
-interface WriteInputPanelExpose { validate: () => Promise<{ valid: boolean }> | undefined }
+import { WRITE_EXAMPLE } from './constants'
 
 definePage({
   style: {
@@ -56,102 +73,89 @@ definePage({
 })
 
 const toast = useToast()
-const tabIndex = ref(0)
-const inputRef = ref<WriteInputPanelExpose>() // 输入组件引用
+const tabIndex = ref(0) // 当前 Tab：0 生成、1 历史
+const inputRef = ref<InstanceType<typeof WriteInputPanel>>() // 写作参数组件引用
 const writeResult = ref('') // 写作结果
-const isWriting = ref(false) // 写作生成状态
-const tokenUsage = ref<Pick<AiWriteGenerateResp, 'inputTokens' | 'outputTokens' | 'totalTokens'>>() // 本次生成的 Token 最新快照；示例或未生成为空
+const isWriting = ref(false) // 是否正在写作中
+const writeResp = ref<AiWriteGenerateResp>() // 最近一帧的生成结果，用于展示 Token 用量；示例、重置时为空
 const streamController = ref<AbortController>() // 流式请求控制器
-const formData = reactive<AiWriteGenerateReq>({
-  type: AiWriteTypeEnum.WRITING,
-  prompt: '',
-  originalContent: '',
-  ...AiWriteDefaultOptions,
-}) // 写作表单数据
+const scrollTop = ref(0) // 滚动位置：生成过程中滚到底部
 
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
 }
 
-/** 提交写作 */
-async function handleSubmit() {
-  if (isWriting.value) {
+/** 执行写作：不自动重试 */
+function handleSubmit() {
+  if (isWriting.value || !inputRef.value) {
     return
   }
-  const result = await inputRef.value?.validate()
-  if (!result?.valid) {
+  const error = inputRef.value.validate()
+  if (error) {
+    toast.warning(error)
     return
   }
   writeResult.value = ''
-  tokenUsage.value = undefined
+  writeResp.value = undefined
   isWriting.value = true
-  streamController.value = createSseController()
+  const ctrl = createSseController()
+  streamController.value = ctrl
   void writeStream({
-    data: { ...formData },
-    ctrl: streamController.value,
-    onMessage: (res) => {
-      const data = parseStreamData(res.data)
-      if (data === undefined) {
+    data: inputRef.value.getSubmitData(),
+    ctrl,
+    onMessage: async (res) => {
+      const { code, data, msg } = JSON.parse(res.data)
+      // 业务错误帧（参数不正确、模型不可用、上游失败等）：提示原因并结束
+      if (code !== 0) {
+        toast.error(msg || '写作失败')
+        stopStream()
         return
       }
-      if (typeof data === 'string') { // 非 JSON 帧按原样追加
-        writeResult.value += data
+      // Token 取最新快照，不累加；仅携带用量的尾帧 content 为空字符串
+      writeResp.value = data
+      if (!data.content) {
         return
       }
-      writeResult.value += data.content || ''
-      tokenUsage.value = { // 按最新快照赋值，仅用量尾帧 content 为空也要更新
-        inputTokens: data.inputTokens,
-        outputTokens: data.outputTokens,
-        totalTokens: data.totalTokens,
-      }
+      writeResult.value += data.content
+      await nextTick()
+      scrollTop.value = scrollTop.value === 999999 ? 999998 : 999999
     },
     onError: (error) => {
-      console.error('AI 写作异常', error)
-      toast.error('写作生成失败')
-      isWriting.value = false
+      console.error('写作异常', error)
+      if (isWriting.value) {
+        toast.error('写作失败，请稍后重试')
+      }
+      stopStream()
     },
     onClose: () => {
-      isWriting.value = false
-      streamController.value = undefined
+      if (streamController.value === ctrl) {
+        isWriting.value = false
+        streamController.value = undefined
+      }
     },
   }).catch(() => undefined)
 }
 
-/** 停止生成 */
+/** 停止流式生成 */
 function stopStream() {
   streamController.value?.abort()
   streamController.value = undefined
   isWriting.value = false
 }
 
-/** 重置表单 */
+/** 点击示例：撰写 / 回复在预览显示示例正文；新场景只填表单 */
+function handleExample(type: AiWriteTypeEnum) {
+  writeResult.value = WRITE_EXAMPLE[type].data || ''
+  writeResp.value = undefined // 示例内容不是模型生成，不展示用量
+}
+
+/** 重置时清空写作结果 */
 function handleReset() {
-  Object.assign(formData, {
-    type: AiWriteTypeEnum.WRITING,
-    prompt: '',
-    originalContent: '',
-    ...AiWriteDefaultOptions,
-  })
   writeResult.value = ''
-  tokenUsage.value = undefined
+  writeResp.value = undefined
 }
 
-/** 解析流式消息 */
-function parseStreamData(raw: string): AiWriteGenerateResp | string | undefined {
-  try {
-    const result = JSON.parse(raw)
-    if (result.code !== 0) {
-      toast.error(result.msg || result.message || '生成失败')
-      stopStream()
-      return undefined
-    }
-    return result.data
-  } catch {
-    return raw
-  }
-}
-
-/** 卸载 */
+/** 卸载：取消生成 */
 onUnmounted(stopStream)
 </script>

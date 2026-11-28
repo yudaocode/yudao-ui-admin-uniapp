@@ -2,10 +2,56 @@
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      title="模型配置"
+      title="模型管理"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
+
+    <!-- 模型供应商 -->
+    <view class="bg-white px-24rpx pb-16rpx pt-20rpx">
+      <view class="mb-16rpx flex items-center justify-between">
+        <text class="text-28rpx text-[#333] font-semibold">模型供应商</text>
+        <view class="flex items-center text-26rpx text-[#1677ff]" @click="handleProviderManage">
+          <text>管理供应商</text>
+          <wd-icon name="arrow-right" size="26rpx" />
+        </view>
+      </view>
+      <scroll-view v-if="providerList.length > 0" scroll-x class="whitespace-nowrap">
+        <view
+          v-for="item in providerList"
+          :key="item.id"
+          class="mr-16rpx inline-flex items-center gap-12rpx border rounded-12rpx border-solid px-20rpx py-14rpx"
+          :class="item.id === selectedProvider?.id ? 'border-[#1677ff] bg-[#e8f3ff]' : 'border-[#eee] bg-white'"
+          @click="handleProviderSelect(item)"
+        >
+          <wd-img v-if="item.avatar" :src="item.avatar" width="40rpx" height="40rpx" radius="8rpx" mode="aspectFit" />
+          <view v-else class="h-40rpx w-40rpx flex items-center justify-center rounded-8rpx bg-[#f0f5ff] text-22rpx text-[#1677ff]">
+            {{ item.name?.charAt(0) }}
+          </view>
+          <view>
+            <view class="text-26rpx text-[#333]">
+              {{ item.name }}
+            </view>
+            <view class="text-20rpx text-[#999]">
+              {{ getDictLabel(DICT_TYPE.AI_PLATFORM, item.platform) || item.platform }}
+              <text v-if="item.status !== CommonStatusEnum.ENABLE" class="text-[#f5222d]"> · 已禁用</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+      <view v-else class="py-16rpx text-24rpx text-[#999]">
+        {{ providerLoading ? '模型供应商加载中' : '暂无模型供应商，请先新增模型供应商' }}
+      </view>
+      <!-- 从供应商导入 -->
+      <view
+        v-if="selectedProvider && hasAccessByCodes(['ai:model:create']) && hasAccessByCodes(['ai:model-provider:update'])"
+        class="mt-16rpx"
+      >
+        <wd-button size="small" variant="plain" @click="handleImport">
+          从供应商导入
+        </wd-button>
+      </view>
+    </view>
 
     <!-- 搜索组件 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
@@ -20,7 +66,11 @@
       :refresher-enabled="true"
       :inside-more="true"
       :loading-more-default-as-loading="true"
-      empty-view-text="暂无模型"
+      :auto="false"
+      :empty-view-text="selectedProvider ? '暂无模型' : '请先选择模型供应商'"
+      :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+      :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+      :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
       @query="queryList"
     >
       <view class="p-24rpx">
@@ -32,7 +82,7 @@
         >
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="shrink-0">
-              <wd-img v-if="item.iconUrl" :src="item.iconUrl" width="72rpx" height="72rpx" radius="12rpx" mode="aspectFill" />
+              <wd-img v-if="item.iconUrl" :src="item.iconUrl" width="72rpx" height="72rpx" radius="12rpx" mode="aspectFit" />
               <view v-else class="h-72rpx w-72rpx flex items-center justify-center rounded-12rpx bg-[#f5f5f5]">
                 <wd-icon name="robot" size="40rpx" color="#bbb" />
               </view>
@@ -41,7 +91,7 @@
               <view class="truncate text-32rpx text-[#333] font-semibold">
                 {{ item.name || '-' }}
               </view>
-              <view class="mt-8rpx text-24rpx text-[#999]">
+              <view class="mt-8rpx break-all text-24rpx text-[#999]">
                 {{ item.model || '-' }}
               </view>
             </view>
@@ -50,16 +100,43 @@
           <view v-if="item.description" class="line-clamp-2 mb-12rpx text-24rpx text-[#666]">
             {{ item.description }}
           </view>
-          <view class="text-26rpx text-[#666]">
-            <view class="mb-8rpx">
-              平台：<dict-tag :type="DICT_TYPE.AI_PLATFORM" :value="item.platform" />
-            </view>
-            <view class="mb-8rpx">
+          <view class="flex flex-wrap items-center gap-x-24rpx gap-y-8rpx text-24rpx text-[#666]">
+            <view>
               状态：<dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
             </view>
-            <view v-if="item.type === AiModelTypeEnum.CHAT" class="text-24rpx text-[#999]">
-              温度 {{ item.temperature ?? '-' }} / Token {{ item.maxTokens ?? '-' }} / 上下文 {{ item.maxContexts ?? '-' }}
-            </view>
+            <text>排序：{{ item.sort ?? '-' }}</text>
+            <text v-if="item.type === AiModelTypeEnum.CHAT">温度：{{ item.temperature ?? '-' }}</text>
+            <text v-if="item.type === AiModelTypeEnum.CHAT">回复 Token：{{ item.maxTokens ?? '-' }}</text>
+          </view>
+          <!-- 操作 -->
+          <view class="mt-16rpx flex justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx" @click.stop>
+            <wd-button
+              v-if="hasAccessByCodes(['ai:model:update'])"
+              size="small"
+              variant="plain"
+              @click="handleEdit(item)"
+            >
+              编辑
+            </wd-button>
+            <wd-button
+              v-if="hasAccessByCodes(['ai:model:update'])"
+              size="small"
+              variant="plain"
+              :loading="testingId === item.id"
+              :disabled="!isSelectedProviderEnabled"
+              @click="handleTest(item)"
+            >
+              验证
+            </wd-button>
+            <wd-button
+              v-if="hasAccessByCodes(['ai:model:delete'])"
+              size="small"
+              type="danger"
+              variant="plain"
+              @click="handleDelete(item)"
+            >
+              删除
+            </wd-button>
           </view>
         </view>
       </view>
@@ -78,13 +155,19 @@
 
 <script lang="ts" setup>
 import type { AiModel } from '@/api/ai/model/model'
+import type { ModelProvider } from '@/api/ai/model/provider'
 import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getModelPage } from '@/api/ai/model/model'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+import { deleteModel, getModelPage, testModel } from '@/api/ai/model/model'
+import { getModelProviderSimpleList } from '@/api/ai/model/provider'
 import { useAccess } from '@/hooks/useAccess'
+import { getDictLabel } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
-import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
+import { AiModelTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import SearchForm from './components/search-form.vue'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 definePage({
   style: {
@@ -94,20 +177,59 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const providerLoading = ref(true) // 供应商列表加载状态
+const providerList = ref<ModelProvider[]>([]) // 模型供应商列表，包含禁用的供应商
+const selectedProvider = ref<ModelProvider>() // 选中的供应商
+const isSelectedProviderEnabled = computed(() => selectedProvider.value?.status === CommonStatusEnum.ENABLE) // 选中的供应商是否启用
 const list = ref<AiModel[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
+const testingId = ref<number>() // 验证中的模型编号
 
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询模型列表 */
+/** 加载模型供应商：保留当前选中；选中的供应商不存在时，选中第一个 */
+async function loadProviders() {
+  providerLoading.value = true
+  try {
+    providerList.value = await getModelProviderSimpleList()
+  } finally {
+    providerLoading.value = false
+  }
+  selectedProvider.value = providerList.value.find(item => item.id === selectedProvider.value?.id) ?? providerList.value[0]
+  reload()
+}
+
+/** 切换供应商 */
+function handleProviderSelect(item: ModelProvider) {
+  if (item.id === selectedProvider.value?.id) {
+    return
+  }
+  selectedProvider.value = item
+  reload()
+}
+
+/** 管理供应商 */
+function handleProviderManage() {
+  uni.navigateTo({ url: '/pages-ai/model/provider/index' })
+}
+
+/** 查询模型列表：按选中的供应商分页 */
 async function queryList(pageNo: number, pageSize: number) {
+  const providerId = selectedProvider.value?.id
+  if (!providerId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
   try {
     const params = {
       ...queryParams.value,
+      providerId,
       pageNo,
       pageSize,
     }
@@ -134,11 +256,57 @@ function reload() {
   pagingRef.value?.reload()
 }
 
-/** 新增模型 */
+/** 新增模型：带上选中的供应商 */
 function handleAdd() {
+  if (!selectedProvider.value) {
+    toast.warning('请先新增或选择模型供应商')
+    return
+  }
+  if (!isSelectedProviderEnabled.value) {
+    toast.warning('选中的模型供应商已禁用')
+    return
+  }
   uni.navigateTo({
-    url: '/pages-ai/model/model/form/index',
+    url: `/pages-ai/model/model/form/index?providerId=${selectedProvider.value.id}&platform=${selectedProvider.value.platform}`,
   })
+}
+
+/** 从选中的供应商导入远程模型 */
+function handleImport() {
+  uni.navigateTo({ url: `/pages-ai/model/model/import/index?providerId=${selectedProvider.value?.id}` })
+}
+
+/** 编辑模型 */
+function handleEdit(item: AiModel) {
+  uni.navigateTo({ url: `/pages-ai/model/model/form/index?id=${item.id}` })
+}
+
+/** 验证模型：按类型实际调用一次，展示根因 */
+async function handleTest(item: AiModel) {
+  testingId.value = item.id
+  try {
+    const result = await testModel(item.id!)
+    const detail = `${result.message}${result.elapsedMs !== undefined ? `（${result.elapsedMs}ms）` : ''}`
+    if (result.success) {
+      toast.success(detail)
+    } else {
+      dialog.alert({ title: '验证失败', msg: detail })
+    }
+  } finally {
+    testingId.value = undefined
+  }
+}
+
+/** 删除模型 */
+async function handleDelete(item: AiModel) {
+  try {
+    await dialog.confirm({ title: '提示', msg: `确定要删除模型【${item.name || '-'}】吗？` })
+  } catch {
+    return
+  }
+  await deleteModel(item.id!)
+  toast.success('删除成功')
+  reload()
 }
 
 /** 查看模型详情 */
@@ -151,10 +319,13 @@ function handleDetail(item: AiModel) {
 /** 初始化 */
 onMounted(() => {
   uni.$on('ai:model:reload', reload)
+  uni.$on('ai:model-provider:reload', loadProviders)
+  loadProviders()
 })
 
 /** 卸载 */
 onUnload(() => {
   uni.$off('ai:model:reload', reload)
+  uni.$off('ai:model-provider:reload', loadProviders)
 })
 </script>

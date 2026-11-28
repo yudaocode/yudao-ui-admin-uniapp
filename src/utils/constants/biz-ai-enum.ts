@@ -13,6 +13,7 @@ export const AiPlatformEnum = {
   STABILITYAI: 'STABILITYAI',
   MIDJOURNEY: 'MIDJOURNEY',
   SUNO: 'SUNO',
+  TENCENT: 'TENCENT', // 腾讯
   BYTEDANCE: 'BYTEDANCE',
   MINIMAX: 'MINIMAX',
   KLING: 'KLING',
@@ -29,6 +30,176 @@ export const AiModelTypeEnum = {
   RERANK: 6,
   MUSIC: 7,
   OCR: 8,
+  ASR: 9, // 语音识别
+} as const
+
+/** AI 语音识别状态枚举，与后端一致 */
+export const AiAsrStatusEnum = {
+  SUCCESS: 20, // 识别成功
+  FAIL: 30, // 识别失败
+} as const
+
+/** AI 思考配置的预设 */
+export interface AiReasoningPreset {
+  key: string // 预设标识
+  name: string // 预设名称
+  note: string // 说明
+  defaultLevel: string // 默认档位
+  levels: [string, Record<string, unknown>][] // 档位及思考参数，从低到高
+}
+
+export const AI_REASONING_PRESETS: AiReasoningPreset[] = [ // 只覆盖已核对过官方文档的厂商和型号；保存前仍需按厂商文档核对
+  {
+    key: 'deepseek',
+    name: 'DeepSeek · 默认 high',
+    note: '思考模式下 temperature 被厂商忽略。',
+    defaultLevel: 'high',
+    levels: [
+      ['off', { thinking: { type: 'disabled' } }],
+      ['low', { thinking: { type: 'enabled' }, reasoning_effort: 'low' }],
+      ['high', { thinking: { type: 'enabled' }, reasoning_effort: 'high' }],
+      ['max', { thinking: { type: 'enabled' }, reasoning_effort: 'max' }],
+    ],
+  },
+  {
+    key: 'glm53',
+    name: 'GLM-5.3 · 只有一个非 off 档',
+    note: '官方文档：GLM-5.3 不能关闭思考。',
+    defaultLevel: 'on',
+    levels: [['on', { thinking: { type: 'enabled' } }]],
+  },
+  {
+    key: 'kimi3',
+    name: 'Kimi k3（没有 off 档）',
+    note: 'k3 系列只支持 reasoning_effort。没有 off 只表示没提供关闭选项，不代表厂商一定在思考。',
+    defaultLevel: 'max',
+    levels: [
+      ['low', { reasoning_effort: 'low' }],
+      ['high', { reasoning_effort: 'high' }],
+      ['max', { reasoning_effort: 'max' }],
+    ],
+  },
+  {
+    key: 'minimax',
+    name: 'MiniMax · MiniMax-M3',
+    note: 'M3.1-Flash 传 disabled 返回 400，该型号不要配 off；M2.x 的 off 不生效。',
+    defaultLevel: 'on',
+    levels: [
+      ['off', { thinking: { type: 'disabled' } }],
+      ['on', { thinking: { type: 'adaptive' } }],
+    ],
+  },
+  {
+    key: 'mimo',
+    name: '小米 MiMo · V2.6 系列',
+    note: '默认开启思考；思考模式下 temperature、top_p 被厂商固定为推荐值。',
+    defaultLevel: 'on',
+    levels: [
+      ['off', { thinking: { type: 'disabled' } }],
+      ['on', { thinking: { type: 'enabled' } }],
+    ],
+  },
+  {
+    key: 'qwen',
+    name: '通义 · 混合思考模型',
+    note: '未配置时仍是 enableThinking(true)。配置后每档必须写 enable_thinking；「仅思考」模型无法关闭。',
+    defaultLevel: 'on',
+    levels: [
+      ['off', { enable_thinking: false }],
+      ['on', { enable_thinking: true }],
+    ],
+  },
+  {
+    key: 'openai',
+    name: 'OpenAI · 推理模型（Chat）',
+    note: 'reasoning_effort 写强类型字段；temperature、max_tokens 仍会发送，需要去掉它们的型号暂不支持。',
+    defaultLevel: 'medium',
+    levels: [
+      ['low', { reasoning_effort: 'low' }],
+      ['medium', { reasoning_effort: 'medium' }],
+      ['high', { reasoning_effort: 'high' }],
+    ],
+  },
+  {
+    key: 'openrouter',
+    name: 'OpenRouter（OpenAI 平台 + 自定义 URL）',
+    note: 'reasoning 通过 extraBody 追加到请求顶层。exclude 只隐藏返回内容，不能当关闭用。',
+    defaultLevel: 'high',
+    levels: [
+      ['off', { reasoning: { enabled: false } }],
+      ['low', { reasoning: { effort: 'low' } }],
+      ['high', { reasoning: { effort: 'high' } }],
+    ],
+  },
+]
+
+/** AI MCP 传输方式枚举，与后端一致 */
+export const AiMcpTransportEnum = {
+  HTTP: 'http', // 远程（Streamable HTTP）
+  STDIO: 'stdio', // 本地进程（stdio）
+} as const
+
+export const AI_MCP_TRANSPORT_OPTIONS = [ // AI MCP 传输方式选项
+  { label: '远程（Streamable HTTP）', value: AiMcpTransportEnum.HTTP },
+  { label: '本地进程（stdio）', value: AiMcpTransportEnum.STDIO },
+]
+
+/** 获取 MCP 传输方式名称 */
+export function getMcpTransportLabel(transport?: string) {
+  return AI_MCP_TRANSPORT_OPTIONS.find(item => item.value === transport)?.label || transport || '-'
+}
+
+/** 格式化 MCP 服务地址：本地进程不展示命令行 */
+export function formatMcpDisplayUrl(mcp: { transport?: string, url?: string }) {
+  return mcp.transport === AiMcpTransportEnum.STDIO ? '本地进程' : mcp.url || '-'
+}
+
+/** AI 会话消息生成状态枚举，与后端一致 */
+export const AiSessionMessageStatusEnum = {
+  GENERATING: 0, // 生成中
+  SUCCESS: 1, // 完成
+  FAILED: 2, // 失败
+  STOPPED: 3, // 已停止
+} as const
+
+/** AI 会话流 SSE 事件类型枚举 */
+export const AiSessionStreamEventEnum = {
+  STREAM: 'stream', // 结果流标识（助手消息编号）
+  DELTA: 'delta', // 片段文本增量
+  PART: 'part', // 完整片段
+  REFS: 'refs', // 引用（知识库、联网搜索）
+  USAGE: 'usage', // Token 用量
+  PING: 'ping', // 心跳
+  DONE: 'done', // 生成结束
+  ERROR: 'error', // 生成失败
+} as const
+
+/** AI 工具调用状态枚举 */
+export const AiToolCallStatusEnum = {
+  RUNNING: 10, // 执行中
+  SUCCESS: 20, // 成功
+  FAILED: 30, // 失败
+  UNKNOWN: 40, // 结果未知
+} as const
+
+/** AI 会话消息角色枚举，与后端一致 */
+export const AiSessionMessageRoleEnum = {
+  USER: 'user', // 用户
+  ASSISTANT: 'assistant', // 助手
+} as const
+
+/** AI 会话消息片段类型枚举，与后端一致 */
+export const AiSessionMessagePartTypeEnum = {
+  TEXT: 'text', // 正文
+  REASONING: 'reasoning', // 思考
+  TOOL: 'tool', // 工具调用
+} as const
+
+/** AI 知识库文档预览类型枚举 */
+export const AiKnowledgeDocumentPreviewTypeEnum = {
+  ORIGINAL: 'ORIGINAL', // 原文
+  MARKDOWN: 'MARKDOWN', // Markdown
+  SUMMARY: 'SUMMARY', // 解析摘要
 } as const
 
 /** AI 聊天消息类型枚举 */
@@ -230,18 +401,42 @@ export const AiOcrStatusEnum = {
   FAIL: 30, // 识别失败
 } as const
 
-/** AI 写作类型枚举 */
+/** AI 写作类型（写作场景）枚举，与后端 AiWriteTypeEnum、字典 ai_write_type 一致 */
 export enum AiWriteTypeEnum {
-  WRITING = 1,
-  REPLY = 2,
+  WRITING = 1, // 文章写作
+  REPLY = 2, // 回复
+  GENERAL = 3, // 通用写作
+  WEEKLY_REPORT = 4, // 周报
+  XIAOHONGSHU = 5, // 小红书
+  REWRITE = 6, // 润色 / 改写
+  TRANSLATE = 7, // 文本翻译
 }
 
-/** AI 写作表单默认选项 */
-export const AiWriteDefaultOptions = {
-  length: 1,
-  format: 1,
-  tone: 1,
-  language: 1,
+/** AI 写作选项枚举：字典 ai_write_format / ai_write_tone / ai_write_length / ai_write_language 的值 1 都是“自动” */
+export const AiWriteOptionEnum = {
+  AUTO: 1, // 自动
+  TONE_PROFESSIONAL: 5, // 语气“专业”，周报默认
+} as const
+
+export const AI_WRITE_XHS_STYLES = ['种草', '测评', '攻略', '日常分享'] // 小红书风格，与后端校验一致
+export const AI_WRITE_REWRITE_MODES = ['润色', '改写', '精简', '扩写'] // 润色 / 改写方式
+export const AI_WRITE_TRANSLATE_DOMAINS = ['通用', '技术', '法律', '医学', '商务', '文学'] // 翻译领域
+
+export const AI_WRITE_ORIGINAL_LABELS: Partial<Record<AiWriteTypeEnum, string>> = { // 各场景“原文”输入框的标题：没有配置的场景不显示原文
+  [AiWriteTypeEnum.REPLY]: '原文',
+  [AiWriteTypeEnum.WEEKLY_REPORT]: '本周完成事项（每行一条）',
+  [AiWriteTypeEnum.REWRITE]: '原文',
+  [AiWriteTypeEnum.TRANSLATE]: '原文',
+}
+
+export const AI_WRITE_PROMPT_LABELS: Record<AiWriteTypeEnum, string> = { // 各场景“要求”输入框的标题
+  [AiWriteTypeEnum.WRITING]: '写作主题',
+  [AiWriteTypeEnum.REPLY]: '回复要点',
+  [AiWriteTypeEnum.GENERAL]: '写作要求',
+  [AiWriteTypeEnum.WEEKLY_REPORT]: '下周计划 / 问题与风险',
+  [AiWriteTypeEnum.XIAOHONGSHU]: '主题 / 产品',
+  [AiWriteTypeEnum.REWRITE]: '补充要求',
+  [AiWriteTypeEnum.TRANSLATE]: '术语 / 补充说明',
 }
 
 /** 格式化 AI Token 数：未知（空）显示「未取得」，真实 0 显示 0 */
@@ -683,17 +878,66 @@ export function isMjInpaintButton(customId: string) {
 }
 
 /** 思维导图示例内容 */
-export const MindMapContentExample = `# 移动端 AI 能力
-## 对话
-### 角色设定
-### 上下文
-## 创作
-### 写作
-### 绘图
-### 思维导图
-## 管理
-### 模型
-### 知识库`
+export const MindMapContentExample = `# Java 技术栈
+
+## 核心技术
+### Java SE
+### Java EE
+
+## 框架
+### Spring
+#### Spring Boot
+#### Spring MVC
+#### Spring Data
+### Hibernate
+### MyBatis
+
+## 构建工具
+### Maven
+### Gradle
+
+## 版本控制
+### Git
+### SVN
+
+## 测试工具
+### JUnit
+### Mockito
+### Selenium
+
+## 应用服务器
+### Tomcat
+### Jetty
+### WildFly
+
+## 数据库
+### MySQL
+### PostgreSQL
+### Oracle
+### MongoDB
+
+## 消息队列
+### Kafka
+### RabbitMQ
+### ActiveMQ
+
+## 微服务
+### Spring Cloud
+### Dubbo
+
+## 容器化
+### Docker
+### Kubernetes
+
+## 云服务
+### AWS
+### Azure
+### Google Cloud
+
+## 开发工具
+### IntelliJ IDEA
+### Eclipse
+### Visual Studio Code`
 
 // ========== AI 视频 ==========
 

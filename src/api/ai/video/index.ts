@@ -26,8 +26,8 @@ export interface Video {
   platform: string // 平台
   modelId: number // 模型编号
   model: string // 模型标识
-  apiKeyId?: number // API 密钥编号
-  apiKeyName?: string // API 密钥名称，仅管理端详情返回
+  providerId?: number // 模型供应商编号
+  providerName?: string // 模型供应商名称，仅管理端详情返回
   prompt?: string // 提示词
   resolution?: string // 分辨率
   ratio?: string // 画面比例
@@ -71,16 +71,16 @@ export function generateVideo(data: VideoGenerateReq) {
   return http.post<number>('/ai/video/generate', data)
 }
 
-// ========== 我的作品、公开作品 ==========
+// ========== 我的作品、视频市场 ==========
 
 /** 获得我的视频分页 */
 export function getVideoMyPage(params: PageParam) {
   return http.get<PageResult<Video>>('/ai/video/my-page', params)
 }
 
-/** 获得公开作品分页 */
-export function getVideoPublicPage(params: PageParam) {
-  return http.get<PageResult<Video>>('/ai/video/public-page', params)
+/** 获得视频市场分页 */
+export function getVideoMarketPage(params: PageParam) {
+  return http.get<PageResult<Video>>('/ai/video/market-page', params)
 }
 
 /** 获得视频详情（本人，或已公开） */

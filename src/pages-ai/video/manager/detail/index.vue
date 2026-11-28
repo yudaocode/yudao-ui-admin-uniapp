@@ -11,28 +11,20 @@
     <view v-if="formData" class="pb-160rpx">
       <VideoDetail :video="formData" admin />
       <wd-cell-group border>
-        <wd-cell title="是否公开">
-          <wd-switch
-            v-if="hasAccessByCodes(['ai:video:update'])"
-            :model-value="formData.publicStatus"
-            :disabled="formData.status !== AiVideoStatusEnum.SUCCESS"
-            @change="handlePublicChange"
-          />
-          <text v-else>{{ formData.publicStatus ? '是' : '否' }}</text>
-        </wd-cell>
+        <wd-cell title="是否公开" :value="formData.publicStatus ? '已公开' : '未公开'" />
       </wd-cell-group>
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="hasAccessByCodes(['ai:video:delete'])" class="yd-detail-footer">
+    <view v-if="formData && hasAccessByCodes(['ai:video:update'])" class="yd-detail-footer">
       <wd-button
-        type="danger"
+        :type="formData.publicStatus ? 'warning' : 'success'"
         block
-        :loading="deleting"
-        :disabled="isAiVideoRunning(formData?.status)"
-        @click="handleDelete"
+        :disabled="!formData.publicStatus && formData.status !== AiVideoStatusEnum.SUCCESS"
+        :loading="updating"
+        @click="handlePublicStatus"
       >
-        删除
+        {{ formData.publicStatus ? '不公开' : '公开' }}
       </wd-button>
     </view>
   </view>
@@ -43,10 +35,10 @@ import type { Video } from '@/api/ai/video'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { deleteVideo, getVideo, updateVideo } from '@/api/ai/video'
+import { getVideo, updateVideo } from '@/api/ai/video'
 import { useAccess } from '@/hooks/useAccess'
-import { delay, navigateBackPlus } from '@/utils'
-import { AiVideoStatusEnum, isAiVideoRunning } from '@/utils/constants'
+import { navigateBackPlus } from '@/utils'
+import { AiVideoStatusEnum } from '@/utils/constants'
 import VideoDetail from '../../components/video-detail.vue'
 
 const props = defineProps<{
@@ -64,7 +56,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const formData = ref<Video | null>() // 详情数据
-const deleting = ref(false) // 删除状态
+const updating = ref(false) // 公开状态修改中
 
 /** 返回上一页 */
 function handleBack() {
@@ -73,7 +65,7 @@ function handleBack() {
 
 /** 加载视频详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
+  if (!props.id) {
     return
   }
   try {
@@ -84,47 +76,28 @@ async function getDetail() {
   }
 }
 
-/** 切换公开状态 */
-async function handlePublicChange({ value }: { value: unknown }) {
+/** 公开 / 不公开：已公开的作品不论当前状态都可撤回，未公开的作品需生成成功才能公开 */
+async function handlePublicStatus() {
   if (!formData.value) {
     return
   }
-  const publicStatus = !!value
+  const publicStatus = !formData.value.publicStatus
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认要“${publicStatus ? '公开' : '取消公开'}”该视频吗？`,
+      msg: `确认要将该视频设为【${publicStatus ? '公开' : '不公开'}】吗？`,
     })
   } catch {
     return
   }
-  await updateVideo({ id: formData.value.id, publicStatus })
-  formData.value.publicStatus = publicStatus
-  toast.success('更新成功')
-  uni.$emit('ai:video:reload')
-}
-
-/** 删除视频记录 */
-async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  updating.value = true
   try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要删除该视频记录吗？',
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteVideo(Number(props.id))
-    toast.success('删除成功')
+    await updateVideo({ id: formData.value.id, publicStatus })
+    formData.value.publicStatus = publicStatus
+    toast.success('更新成功')
     uni.$emit('ai:video:reload')
-    delay(handleBack)
   } finally {
-    deleting.value = false
+    updating.value = false
   }
 }
 

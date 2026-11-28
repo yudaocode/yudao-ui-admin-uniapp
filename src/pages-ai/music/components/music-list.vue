@@ -9,9 +9,12 @@
     :inside-more="true"
     :loading-more-default-as-loading="true"
     :empty-view-text="square ? '还没有公开的作品' : '还没有作品，去「创作」开始吧'"
+    :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+    :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+    :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
     @query="queryList"
   >
-    <!-- 音乐广场：名称搜索 -->
+    <!-- 音乐市场：名称搜索 -->
     <template v-if="square" #top>
       <wd-search v-model="title" placeholder="搜索名称" hide-cancel @search="reload" @clear="reload" />
     </template>
@@ -53,9 +56,6 @@
               </wd-tag>
               <wd-tag v-if="item.makeInstrumental" type="default" variant="light">
                 纯音乐
-              </wd-tag>
-              <wd-tag v-if="!square && item.publicStatus" type="success" variant="light">
-                已公开
               </wd-tag>
             </view>
             <view class="mt-8rpx truncate text-24rpx text-[#999]">
@@ -134,12 +134,13 @@
 <script lang="ts" setup>
 import type { Music } from '@/api/ai/music'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { getMusicDetail, getMusicMyPage, getMusicPublicPage } from '@/api/ai/music'
+import { getMusicDetail, getMusicMarketPage, getMusicMyPage } from '@/api/ai/music'
 import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE, formatMusicDuration, getMusicTitle, isAiMusicRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 const props = withDefaults(defineProps<{
-  square?: boolean // 是否音乐广场：只读，显示作者
+  square?: boolean // 是否音乐市场：只读，显示作者
   currentId?: number // 播放器当前的音乐编号
   playing?: boolean // 播放器是否播放中
 }>(), {
@@ -159,7 +160,7 @@ const emit = defineEmits<{
 const pollInterval = 5000 // 有未结束作品时的刷新间隔
 const list = ref<Music[]>([]) // 作品列表
 const pagingRef = ref<any>() // 分页组件引用
-const title = ref('') // 音乐广场的名称搜索
+const title = ref('') // 音乐市场的名称搜索
 const runningList = computed(() => list.value.filter(item => isAiMusicRunning(item.status))) // 未结束的作品
 let pollTimer: ReturnType<typeof setInterval> | undefined // 轮询定时器
 let polling = false // 上一次轮询未返回时不再发起
@@ -168,7 +169,7 @@ let polling = false // 上一次轮询未返回时不再发起
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = props.square
-      ? await getMusicPublicPage({ pageNo, pageSize, title: title.value || undefined })
+      ? await getMusicMarketPage({ pageNo, pageSize, title: title.value || undefined })
       : await getMusicMyPage({ pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
@@ -208,7 +209,7 @@ function getModeTag(item: Music): { label: string, type: 'primary' | 'success' |
   }
 }
 
-/** 描述行：续写来源 / 风格 / 描述；广场附作者 */
+/** 描述行：续写来源 / 风格 / 描述；市场附作者 */
 function getDescription(item: Music) {
   let text: string
   if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {

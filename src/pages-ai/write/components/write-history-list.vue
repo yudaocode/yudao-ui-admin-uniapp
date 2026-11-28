@@ -9,6 +9,9 @@
     :inside-more="true"
     :loading-more-default-as-loading="true"
     empty-view-text="暂无写作记录"
+    :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+    :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+    :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
     @query="queryList"
   >
     <view class="p-24rpx">
@@ -39,6 +42,7 @@ import { onMounted, onUnmounted, ref } from 'vue'
 import { getWritePage } from '@/api/ai/write'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 const list = ref<AiWrite[]>([]) // 写作记录
 const pagingRef = ref<any>() // 分页组件引用

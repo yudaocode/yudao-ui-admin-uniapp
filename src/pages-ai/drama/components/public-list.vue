@@ -9,6 +9,9 @@
     :inside-more="true"
     :loading-more-default-as-loading="true"
     empty-view-text="暂无公开的短剧"
+    :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+    :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+    :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
     @query="queryList"
   >
     <!-- 筛选：名称或画风、画幅、时长 -->
@@ -85,8 +88,9 @@
 <script lang="ts" setup>
 import type { DramaPublic } from '@/api/ai/drama/project'
 import { ref } from 'vue'
-import { getDramaProjectPublicPage } from '@/api/ai/drama/project'
+import { getDramaProjectMarketPage } from '@/api/ai/drama/project'
 import { AI_DRAMA_ASPECT_RATIOS, AI_DRAMA_DURATION_TYPE_OPTIONS, formatAiDramaDuration } from '@/utils/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 const emit = defineEmits<{
   detail: [item: DramaPublic]
@@ -101,7 +105,7 @@ const durationType = ref<number>() // 时长筛选
 /** 查询公开项目列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getDramaProjectPublicPage({
+    const data = await getDramaProjectMarketPage({
       pageNo,
       pageSize,
       keyword: keyword.value || undefined,

@@ -25,20 +25,12 @@
           <text v-else>-</text>
         </wd-cell>
         <wd-cell title="模型" :value="formData?.model || '-'" />
-        <wd-cell title="API 密钥" :value="formData?.apiKeyName || '-'" />
+        <wd-cell title="模型供应商" :value="formData?.providerName || '-'" />
         <wd-cell title="任务编号" :value="formData?.taskId || '-'" />
         <wd-cell title="歌曲编号(clip)" :value="formData?.clipId || '-'" />
         <wd-cell title="时长" :value="formatMusicDuration(formData?.duration)" />
         <wd-cell title="播放次数" :value="formData?.playCount ?? 0" />
-        <wd-cell title="是否公开">
-          <wd-switch
-            v-if="formData && hasAccessByCodes(['ai:music:update'])"
-            :model-value="formData.publicStatus"
-            :disabled="formData.status !== AiMusicStatusEnum.SUCCESS"
-            @change="handlePublicChange"
-          />
-          <text v-else>{{ formData?.publicStatus ? '是' : '否' }}</text>
-        </wd-cell>
+        <wd-cell title="是否公开" :value="formData?.publicStatus ? '是' : '否'" />
         <wd-cell title="来源作品" :value="getRefMusicText()" />
         <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
         <wd-cell title="完成时间" :value="formatDateTime(formData?.finishTime) || '-'" />
@@ -85,15 +77,15 @@
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="hasAccessByCodes(['ai:music:delete'])" class="yd-detail-footer">
+    <view v-if="formData && hasAccessByCodes(['ai:music:update'])" class="yd-detail-footer">
       <wd-button
-        type="danger"
+        :type="formData.publicStatus ? 'warning' : 'success'"
         block
-        :loading="deleting"
-        :disabled="isAiMusicRunning(formData?.status)"
-        @click="handleDelete"
+        :disabled="!formData.publicStatus && formData.status !== AiMusicStatusEnum.SUCCESS"
+        :loading="updating"
+        @click="handlePublicStatus"
       >
-        删除
+        {{ formData.publicStatus ? '不公开' : '公开' }}
       </wd-button>
     </view>
   </view>
@@ -105,9 +97,9 @@ import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { deleteMusic, getMusic, updateMusic } from '@/api/ai/music'
+import { getMusic, updateMusic } from '@/api/ai/music'
 import { useAccess } from '@/hooks/useAccess'
-import { delay, navigateBackPlus } from '@/utils'
+import { navigateBackPlus } from '@/utils'
 import { AiMusicStatusEnum, DICT_TYPE, formatMusicDuration, isAiMusicRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
@@ -126,7 +118,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const formData = ref<Music | null>() // 详情数据
-const deleting = ref(false) // 删除状态
+const updating = ref(false) // 公开状态修改中
 const playing = ref(false) // 是否播放中
 const canPlay = computed(() => formData.value?.status === AiMusicStatusEnum.SUCCESS && !!formData.value?.audioUrl) // 是否可播放
 
@@ -155,7 +147,7 @@ function handleBack() {
 
 /** 加载音乐详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
+  if (!props.id) {
     return
   }
   try {
@@ -194,48 +186,28 @@ function togglePlay() {
   audio.play()
 }
 
-/** 切换公开状态 */
-async function handlePublicChange({ value }: { value: unknown }) {
+/** 公开 / 不公开：已公开的作品不论当前状态都可撤回，未公开的作品需生成成功才能公开 */
+async function handlePublicStatus() {
   if (!formData.value) {
     return
   }
-  const publicStatus = !!value
+  const publicStatus = !formData.value.publicStatus
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认要“${publicStatus ? '公开' : '取消公开'}”该音乐吗？`,
+      msg: `确认要将该音乐设为【${publicStatus ? '公开' : '不公开'}】吗？`,
     })
   } catch {
     return
   }
-  await updateMusic({ id: formData.value.id, publicStatus })
-  formData.value.publicStatus = publicStatus
-  toast.success('更新成功')
-  uni.$emit('ai:music:reload')
-}
-
-/** 删除音乐记录 */
-async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  updating.value = true
   try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要删除该音乐记录吗？',
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteMusic(Number(props.id))
-    toast.success('删除成功')
-    audio.stop()
+    await updateMusic({ id: formData.value.id, publicStatus })
+    formData.value.publicStatus = publicStatus
+    toast.success('更新成功')
     uni.$emit('ai:music:reload')
-    delay(handleBack)
   } finally {
-    deleting.value = false
+    updating.value = false
   }
 }
 

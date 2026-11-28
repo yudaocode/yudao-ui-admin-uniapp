@@ -9,9 +9,21 @@ import { AbortController as PolyfillAbortController } from 'abortcontroller-poly
 export interface SseOptions<T = Record<string, any>> {
   data: T
   ctrl: AbortController
-  onMessage?: (res: { data: string }) => void | Promise<void>
+  onMessage?: (res: { data: string, event?: string, id?: string }) => void | Promise<void> // event / id 为 SSE 帧的 event、id 字段，未携带时为空
   onError?: (...args: any[]) => void
   onClose?: (...args: any[]) => void
+  onJsonError?: (message: string) => void // 可选：响应不是 SSE（校验、权限等错误返回 JSON）时回调错误文案；不传时保持原有行为
+}
+
+/** 从 JSON 错误响应中提取错误文案 */
+function parseJsonErrorMessage(text: string, fallback: string) {
+  try {
+    const result = JSON.parse(text)
+    if (typeof result?.msg === 'string' && result.msg.trim()) {
+      return result.msg as string
+    }
+  } catch {}
+  return fallback
 }
 
 interface ChunkRequestTask extends UniNamespace.RequestTask {
@@ -36,6 +48,8 @@ export function createSseController(): AbortController {
 function createSseParser<T>(options: SseOptions<T>) {
   let buffer = ''
   let closed = false
+  let dispatched = false // 是否已分发过 SSE 消息
+  let rawText = '' // 非 SSE 帧的原始文本，仅 onJsonError 使用
 
   /** 关闭流 */
   function close() {
@@ -56,29 +70,41 @@ function createSseParser<T>(options: SseOptions<T>) {
     buffer = chunks.pop() || ''
 
     for (const chunk of chunks) {
-      const data = chunk
-        .split(/\r?\n/)
+      const lines = chunk.split(/\r?\n/)
+      const data = lines
         .filter(line => line.startsWith('data:'))
         .map(line => line.replace(/^data:\s?/, ''))
         .join('\n')
 
       if (!data) {
+        if (options.onJsonError && !lines.some(line => /^(?:event|id|retry):/.test(line) || line.startsWith(':'))) {
+          rawText += chunk
+        }
         continue
       }
       if (data === '[DONE]') {
         close()
         return
       }
-      await options.onMessage?.({ data })
+      const event = lines.find(line => line.startsWith('event:'))?.replace(/^event:\s?/, '') || undefined
+      const id = lines.find(line => line.startsWith('id:'))?.replace(/^id:\s?/, '') || undefined
+      dispatched = true
+      await options.onMessage?.({ data, event, id })
     }
   }
 
   /** 处理流结束时未带空行的最后一帧 */
   async function finish() {
-    if (closed || !buffer.trim()) {
+    if (closed) {
       return
     }
-    await push('\n\n')
+    if (buffer.trim()) {
+      await push('\n\n')
+    }
+    // 整个响应都不是 SSE 帧：按 JSON 错误响应处理
+    if (options.onJsonError && !dispatched && rawText.trim()) {
+      options.onJsonError(parseJsonErrorMessage(rawText, '会话响应格式异常，请稍后重试'))
+    }
   }
 
   return {
@@ -313,6 +339,17 @@ async function sendH5SsePost<T>(url: string, options: SseOptions<T>) {
       signal: requestController.signal,
     })
 
+    if (options.onJsonError && !response.headers.get('content-type')?.toLowerCase().startsWith('text/event-stream')) {
+      // 校验、权限等错误可能返回 JSON：回调错误文案后结束，不再按 SSE 解析
+      const fallback = response.ok ? '会话响应格式异常，请稍后重试' : `会话请求失败（HTTP ${response.status}），请稍后重试`
+      const message = parseJsonErrorMessage(await response.text().catch(() => ''), fallback)
+      options.onJsonError(message)
+      if (!response.ok) {
+        throw new Error(message)
+      }
+      parser.close()
+      return
+    }
     if (!response.ok) {
       throw new Error(`请求失败：${response.status}`)
     }

@@ -18,6 +18,10 @@
           <text v-else>-</text>
         </wd-cell>
         <wd-cell title="备注" :value="formData?.remark || '-'" />
+        <wd-cell title="编排概览" />
+        <view class="bg-[#f5f6f7]">
+          <GraphEditor :model-value="formData?.graph" readonly />
+        </view>
         <wd-cell title="编排 JSON">
           <view class="whitespace-pre-wrap break-all text-26rpx text-[#666]">
             {{ formatGraph(formData?.graph) }}
@@ -80,6 +84,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { formatJson } from '@/utils/format'
+import GraphEditor from '../components/graph-editor.vue'
 import TestForm from '../components/test-form.vue'
 
 const props = defineProps<{
@@ -102,7 +107,7 @@ const testVisible = ref(false) // 测试弹窗显示状态
 
 /** 返回上一页 */
 function handleBack() {
-  navigateBackPlus('/pages-ai/workflow/index')
+  navigateBackPlus('/pages-ai/workflow/manager/index')
 }
 
 /** 加载工作流详情 */

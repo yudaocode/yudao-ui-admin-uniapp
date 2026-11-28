@@ -106,6 +106,11 @@
           <wd-button size="small" type="primary" variant="plain" :disabled="!originalText" @click="handleCopy">
             复制
           </wd-button>
+          <!-- #ifdef H5 -->
+          <wd-button size="small" variant="plain" :disabled="!originalText" @click="handleDownload">
+            下载 TXT
+          </wd-button>
+          <!-- #endif -->
         </view>
       </template>
     </view>
@@ -129,6 +134,7 @@ import { computed, onMounted, ref } from 'vue'
 import { getOcrModelList, recognizeOcr } from '@/api/ai/ocr'
 import { getDictLabel } from '@/hooks/useDict'
 import { AiOcrStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { downloadTextFileH5 } from '@/utils/download'
 import { uploadFileFromPath } from '@/utils/uploadFile'
 
 const toast = useToast()
@@ -288,7 +294,7 @@ async function recognize() {
   }
 }
 
-// ========== 复制 ==========
+// ========== 复制、下载 ==========
 
 /** 复制识别出的原文 */
 function handleCopy() {
@@ -296,6 +302,14 @@ function handleCopy() {
     data: originalText.value,
     success: () => toast.success('复制成功'),
   })
+}
+
+/** 下载识别结果为 TXT：仅 H5 支持浏览器下载 */
+function handleDownload() {
+  // #ifdef H5
+  const name = (fileName.value || record.value?.fileName || 'ocr').replace(/\.[^.]+$/, '')
+  downloadTextFileH5(originalText.value, `${name}.txt`)
+  // #endif
 }
 
 // ========== 识别记录 ==========

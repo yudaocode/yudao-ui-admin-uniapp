@@ -9,6 +9,8 @@ export interface AiRequestLog {
   userNickname?: string | null // 用户昵称，用户不存在时为空
   bizType: number
   bizId?: number
+  agentId?: number | null // Agent 编号，非 Session 请求为空
+  sessionId?: number | null // 会话编号，非 Session 请求为空
   platform?: string
   modelId?: number
   model?: string

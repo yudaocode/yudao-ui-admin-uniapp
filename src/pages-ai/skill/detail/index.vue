@@ -11,14 +11,13 @@
     <view>
       <wd-cell-group border>
         <wd-cell title="技能名称" :value="formData?.name || '-'" />
-        <wd-cell title="技能描述" :value="formData?.description || '-'" />
+        <wd-cell title="技能简介" :value="formData?.description || '-'" />
         <wd-cell title="版本" :value="formData?.version || '-'" />
         <wd-cell title="状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData?.status" />
         </wd-cell>
         <wd-cell title="文件数" :value="formData?.fileCount ?? '-'" />
-        <wd-cell title="引用角色" :value="formData?.roleNames?.length ? formData.roleNames.join('、') : '-'" />
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
+        <wd-cell title="引用 Agent" :value="formData?.agentNames?.length ? formData.agentNames.join('、') : '-'" />
         <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
         <wd-cell title="更新时间" :value="formatDateTime(formData?.updateTime) || '-'" />
       </wd-cell-group>
@@ -47,7 +46,7 @@ import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { deleteSkill, getSkill } from '@/api/ai/skill'
+import { deleteSkillMy, getSkill } from '@/api/ai/skill'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -86,18 +85,14 @@ async function getDetail() {
   }
 }
 
-/** 文件管理 */
+/** 文件管理：能否修改以后端校验为准 */
 function handleFile() {
-  uni.navigateTo({
-    url: `/pages-ai/skill/file/index?skillId=${props.id}`,
-  })
+  uni.navigateTo({ url: `/pages-ai/skill/file/index?skillId=${props.id}&from=config` })
 }
 
 /** 编辑技能 */
 function handleEdit() {
-  uni.navigateTo({
-    url: `/pages-ai/skill/form/index?id=${props.id}`,
-  })
+  uni.navigateTo({ url: `/pages-ai/skill/form/index?id=${props.id}` })
 }
 
 /** 删除技能 */
@@ -105,20 +100,20 @@ async function handleDelete() {
   if (!props.id) {
     return
   }
-  // 被角色引用时，提示受影响的角色
-  const roleNames = formData.value?.roleNames
-  const roleTip = roleNames?.length ? `被角色【${roleNames.join('、')}】引用，` : ''
+  // 被 Agent 引用时，提示受影响的 Agent
+  const agentNames = formData.value?.agentNames
+  const agentTip = agentNames?.length ? `被 Agent【${agentNames.join('、')}】引用，` : ''
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `技能【${formData.value?.name || '-'}】${roleTip}删除技能将同时删除其全部文件，确定要删除吗？`,
+      msg: `${agentTip}删除技能将同时删除其全部文件，是否确认删除？`,
     })
   } catch {
     return
   }
   deleting.value = true
   try {
-    await deleteSkill(Number(props.id))
+    await deleteSkillMy(Number(props.id))
     toast.success('删除成功')
     uni.$emit('ai:skill:reload')
     delay(handleBack)

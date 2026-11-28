@@ -3391,19 +3391,39 @@
           "name": "AI 工具",
           "menus": [
             {
-              "key": "aiChat",
-              "name": "AI 对话",
+              "key": "aiSession",
+              "name": "Agent 会话",
               "icon": "message",
               "iconColor": "#13c2c2",
-              "url": "/pages-ai/chat/index"
+              "url": "/pages-ai/session/index"
+            },
+            {
+              "key": "aiAgent",
+              "name": "Agent 配置",
+              "icon": "apps",
+              "iconColor": "#722ed1",
+              "url": "/pages-ai/agent/index"
+            },
+            {
+              "key": "aiSkill",
+              "name": "Skills 配置",
+              "icon": "code",
+              "iconColor": "#13c2c2",
+              "url": "/pages-ai/skill/index"
+            },
+            {
+              "key": "aiMcp",
+              "name": "MCP 配置",
+              "icon": "link",
+              "iconColor": "#fa8c16",
+              "url": "/pages-ai/mcp/index"
             },
             {
               "key": "aiKnowledge",
-              "name": "AI 知识库",
+              "name": "知识库配置",
               "icon": "folder",
               "iconColor": "#2f54eb",
-              "url": "/pages-ai/knowledge/index",
-              "permission": "ai:knowledge:query"
+              "url": "/pages-ai/knowledge/index"
             },
             {
               "key": "aiWorkflow",
@@ -3412,13 +3432,26 @@
               "iconColor": "#36cfc9",
               "url": "/pages-ai/workflow/index",
               "permission": "ai:workflow:query"
-            },
+            }
+          ]
+        },
+        {
+          "key": "creation",
+          "name": "AI 创作",
+          "menus": [
             {
               "key": "aiImage",
               "name": "AI 图片生成",
               "icon": "image",
               "iconColor": "#722ed1",
               "url": "/pages-ai/image/index"
+            },
+            {
+              "key": "aiOcr",
+              "name": "AI 图片识别",
+              "icon": "scan",
+              "iconColor": "#1677ff",
+              "url": "/pages-ai/ocr/index"
             },
             {
               "key": "aiVideo",
@@ -3442,11 +3475,18 @@
               "url": "/pages-ai/music/index"
             },
             {
-              "key": "aiOcr",
-              "name": "AI 图片识别",
-              "icon": "scan",
-              "iconColor": "#1677ff",
-              "url": "/pages-ai/ocr/index"
+              "key": "aiSpeech",
+              "name": "AI 语音生成",
+              "icon": "notification",
+              "iconColor": "#13c2c2",
+              "url": "/pages-ai/speech/index"
+            },
+            {
+              "key": "aiAsr",
+              "name": "AI 语音识别",
+              "icon": "sound",
+              "iconColor": "#2f54eb",
+              "url": "/pages-ai/asr/index"
             },
             {
               "key": "aiPpt",
@@ -3476,44 +3516,76 @@
           "name": "控制台",
           "menus": [
             {
-              "key": "aiApiKey",
-              "name": "API 密钥",
-              "icon": "lock",
-              "iconColor": "#1677ff",
-              "url": "/pages-ai/model/apiKey/index",
-              "permission": "ai:api-key:query"
+              "key": "aiAgentManager",
+              "name": "Agent 配置管理",
+              "icon": "apps",
+              "iconColor": "#722ed1",
+              "url": "/pages-ai/agent/manager/index",
+              "permission": "ai:agent:query"
+            },
+            {
+              "key": "aiSessionManager",
+              "name": "Agent 会话管理",
+              "icon": "message",
+              "iconColor": "#2f54eb",
+              "url": "/pages-ai/session/manager/index",
+              "permission": "ai:session:query"
             },
             {
               "key": "aiModelConfig",
-              "name": "模型配置",
+              "name": "模型管理",
               "icon": "settings",
               "iconColor": "#13c2c2",
               "url": "/pages-ai/model/model/index",
               "permission": "ai:model:query"
             },
             {
-              "key": "aiChatRole",
-              "name": "聊天角色",
-              "icon": "user",
-              "iconColor": "#722ed1",
-              "url": "/pages-ai/model/chatRole/index",
-              "permission": "ai:chat-role:query"
+              "key": "aiModelProvider",
+              "name": "模型供应商",
+              "icon": "company",
+              "iconColor": "#1677ff",
+              "url": "/pages-ai/model/provider/index",
+              "permission": "ai:model-provider:query"
             },
             {
-              "key": "aiSkill",
-              "name": "技能管理",
+              "key": "aiSkillManager",
+              "name": "Skills 管理",
               "icon": "code",
               "iconColor": "#13c2c2",
-              "url": "/pages-ai/skill/index",
+              "url": "/pages-ai/skill/manager/index",
               "permission": "ai:skill:query"
             },
             {
-              "key": "aiTool",
-              "name": "工具管理",
-              "icon": "tool",
+              "key": "aiMcpManager",
+              "name": "MCP 管理",
+              "icon": "link",
               "iconColor": "#fa8c16",
-              "url": "/pages-ai/model/tool/index",
-              "permission": "ai:tool:query"
+              "url": "/pages-ai/mcp/manager/index",
+              "permission": "ai:mcp:query"
+            },
+            {
+              "key": "aiMemoryManager",
+              "name": "记忆管理",
+              "icon": "book",
+              "iconColor": "#52c41a",
+              "url": "/pages-ai/memory/manager/index",
+              "permission": "ai:memory:query"
+            },
+            {
+              "key": "aiKnowledgeManager",
+              "name": "知识库管理",
+              "icon": "folder",
+              "iconColor": "#2f54eb",
+              "url": "/pages-ai/knowledge/manager/index",
+              "permission": "ai:knowledge:query"
+            },
+            {
+              "key": "aiWorkflowManager",
+              "name": "AI 工作流",
+              "icon": "tool",
+              "iconColor": "#36cfc9",
+              "url": "/pages-ai/workflow/manager/index",
+              "permission": "ai:workflow:query"
             },
             {
               "key": "aiRequestLog",
@@ -3524,20 +3596,20 @@
               "permission": "ai:request-log:query"
             },
             {
-              "key": "aiChatManager",
-              "name": "对话管理",
-              "icon": "message",
-              "iconColor": "#2f54eb",
-              "url": "/pages-ai/chat/manager/index",
-              "permission": "ai:chat-conversation:query"
-            },
-            {
               "key": "aiImageManager",
               "name": "图片生成管理",
               "icon": "image",
               "iconColor": "#eb2f96",
               "url": "/pages-ai/image/manager/index",
               "permission": "ai:image:query"
+            },
+            {
+              "key": "aiOcrManager",
+              "name": "图片识别管理",
+              "icon": "scan",
+              "iconColor": "#1677ff",
+              "url": "/pages-ai/ocr/manager/index",
+              "permission": "ai:ocr:query"
             },
             {
               "key": "aiVideoManager",
@@ -3564,6 +3636,22 @@
               "permission": "ai:music:query"
             },
             {
+              "key": "aiSpeechManager",
+              "name": "语音生成管理",
+              "icon": "notification",
+              "iconColor": "#13c2c2",
+              "url": "/pages-ai/speech/manager/index",
+              "permission": "ai:speech:query"
+            },
+            {
+              "key": "aiAsrManager",
+              "name": "语音识别管理",
+              "icon": "sound",
+              "iconColor": "#2f54eb",
+              "url": "/pages-ai/asr/manager/index",
+              "permission": "ai:asr:query"
+            },
+            {
               "key": "aiPptManager",
               "name": "PPT 生成管理",
               "icon": "desktop",
@@ -3586,6 +3674,51 @@
               "iconColor": "#52c41a",
               "url": "/pages-ai/mindmap/manager/index",
               "permission": "ai:mind-map:query"
+            }
+          ]
+        },
+        {
+          "key": "legacy",
+          "name": "AI1 旧版（保留）",
+          "menus": [
+            {
+              "key": "aiChat",
+              "name": "AI 对话",
+              "icon": "message",
+              "iconColor": "#13c2c2",
+              "url": "/pages-ai/chat/index"
+            },
+            {
+              "key": "aiApiKey",
+              "name": "API 密钥",
+              "icon": "lock",
+              "iconColor": "#1677ff",
+              "url": "/pages-ai/model/apiKey/index",
+              "permission": "ai:api-key:query"
+            },
+            {
+              "key": "aiChatRole",
+              "name": "聊天角色",
+              "icon": "user",
+              "iconColor": "#722ed1",
+              "url": "/pages-ai/model/chatRole/index",
+              "permission": "ai:chat-role:query"
+            },
+            {
+              "key": "aiTool",
+              "name": "工具管理",
+              "icon": "tool",
+              "iconColor": "#fa8c16",
+              "url": "/pages-ai/model/tool/index",
+              "permission": "ai:tool:query"
+            },
+            {
+              "key": "aiChatManager",
+              "name": "对话管理",
+              "icon": "message",
+              "iconColor": "#2f54eb",
+              "url": "/pages-ai/chat/manager/index",
+              "permission": "ai:chat-conversation:query"
             }
           ]
         }

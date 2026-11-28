@@ -226,6 +226,8 @@ const formData = ref({ // 表单数据
 const options = ref<VideoOptions>({}) // 其它生成参数
 const models = ref<AiModel[]>([]) // 全部视频模型
 const modelsLoaded = ref(false) // 模型列表是否已加载
+let resolveModelsLoaded: () => void
+const modelsReady = new Promise<void>(resolve => (resolveModelsLoaded = resolve)) // 模型加载完成：从视频市场带入同款时等待
 const typeModels = computed(() => models.value.filter(item => isVideoModelOfType(formData.value.type, item.platform, item.model))) // 当前创作类型可用的模型
 const selectedModel = computed(() => models.value.find(item => item.id === formData.value.modelId)) // 选中的模型
 const capability = computed(() => getVideoModelCapability(selectedModel.value?.platform, selectedModel.value?.model, formData.value.mode, formData.value.duration, options.value.generateAudio)) // 选中模型、生成方式、时长、生成音频的表单能力
@@ -380,7 +382,8 @@ async function submit() {
 }
 
 /** 做同款：带回类型、模型、生成方式、提示词与参数，不带回输入文件，不再可选的参数重置为默认值；返回原模型是否可用 */
-function applySame(video: Video) {
+async function applySame(video: Video) {
+  await modelsReady // 从视频市场带入时，等模型加载完成再匹配
   formData.value.type = video.type
   const model = models.value.find(item => item.id === video.modelId)
   if (model) {
@@ -416,6 +419,7 @@ onMounted(async () => {
     selectDefaultModel()
   } finally {
     modelsLoaded.value = true
+    resolveModelsLoaded()
   }
 })
 

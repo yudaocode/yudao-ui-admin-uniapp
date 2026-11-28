@@ -35,13 +35,13 @@
     </wd-cell>
     <wd-cell title="模型" :value="image.model || '-'" />
     <wd-cell title="尺寸" :value="sizeText" />
-    <wd-cell v-if="scope !== 'admin'" title="公开" :value="image.publicStatus ? '已公开' : '未公开'" />
+    <wd-cell v-if="scope === 'admin'" title="公开" :value="image.publicStatus ? '已公开' : '未公开'" />
     <wd-cell title="提交时间" :value="formatDateTime(image.createTime) || '-'" />
     <wd-cell title="完成时间" :value="formatDateTime(image.finishTime) || '-'" />
     <template v-if="scope === 'admin'">
       <wd-cell title="用户编号" :value="image.userId ?? '-'" />
       <wd-cell title="模型编号" :value="image.modelId ?? '-'" />
-      <wd-cell title="密钥编号" :value="image.apiKeyId ?? '-'" />
+      <wd-cell title="供应商编号" :value="image.providerId ?? '-'" />
     </template>
     <wd-cell v-if="scope !== 'public'" title="上游任务号" :value="image.taskId || '-'" />
     <wd-cell v-if="scope !== 'public' && image.errorMessage" title="失败原因" layout="vertical" value-align="left">
@@ -79,7 +79,6 @@
       <wd-cell v-if="image.options.sampler" title="采样方法" :value="image.options.sampler" />
       <wd-cell v-if="image.options.stylePreset" title="风格预设" :value="image.options.stylePreset" />
       <wd-cell v-if="image.options.clipGuidancePreset" title="CLIP 引导" :value="image.options.clipGuidancePreset" />
-      <wd-cell v-if="image.options.style" title="风格" :value="image.options.style" />
     </wd-cell-group>
   </template>
 
@@ -170,7 +169,7 @@ import { formatDateTime } from '@/utils/date'
 
 const props = defineProps<{
   image: AiImage // 作品详情
-  scope: string // 详情的来源：mine - 我的作品；public - 公开画廊；admin - 作品管理
+  scope: string // 详情的来源：mine - 我的作品；public - 图片市场；admin - 作品管理
 }>()
 
 const emit = defineEmits<{

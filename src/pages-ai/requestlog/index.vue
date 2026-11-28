@@ -21,6 +21,9 @@
       :inside-more="true"
       :loading-more-default-as-loading="true"
       empty-view-text="暂无请求日志"
+      :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+      :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+      :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
       @query="queryList"
     >
       <view class="p-24rpx">
@@ -46,6 +49,11 @@
           </view>
           <view class="truncate text-22rpx text-[#999]">
             {{ item.requestId }}
+          </view>
+          <view v-if="item.agentId != null || item.sessionId != null || item.bizId != null" class="mt-8rpx text-22rpx text-[#999]">
+            <text v-if="item.bizId != null">业务 {{ item.bizId }}</text>
+            <text v-if="item.agentId != null"> · Agent {{ item.agentId }}</text>
+            <text v-if="item.sessionId != null"> · 会话 {{ item.sessionId }}</text>
           </view>
           <view class="mt-12rpx text-24rpx text-[#666]">
             输入 {{ formatAiTokens(item.inputTokens) }} / 输出 {{ formatAiTokens(item.outputTokens) }} / 合计 {{ formatAiTokens(item.totalTokens) }}
@@ -73,6 +81,7 @@ import { DICT_TYPE, formatAiTokens } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import SearchForm from './components/search-form.vue'
 import Statistics from './components/statistics.vue'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 definePage({
   style: {

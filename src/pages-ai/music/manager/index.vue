@@ -21,6 +21,9 @@
       :inside-more="true"
       :loading-more-default-as-loading="true"
       empty-view-text="暂无音乐记录"
+      :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+      :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+      :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
       @query="queryList"
     >
       <view class="p-24rpx">
@@ -66,6 +69,17 @@
           <view class="mt-12rpx text-22rpx text-[#999]">
             {{ formatDateTime(item.createTime) }}
           </view>
+          <view v-if="hasAccessByCodes(['ai:music:update'])" class="mt-16rpx flex justify-end" @click.stop>
+            <wd-button
+              size="small"
+              variant="plain"
+              :type="item.publicStatus ? 'warning' : 'success'"
+              :disabled="!item.publicStatus && item.status !== AiMusicStatusEnum.SUCCESS"
+              @click="handlePublicStatus(item)"
+            >
+              {{ item.publicStatus ? '不公开' : '公开' }}
+            </wd-button>
+          </view>
         </view>
       </view>
     </z-paging>
@@ -75,12 +89,16 @@
 <script lang="ts" setup>
 import type { Music } from '@/api/ai/music'
 import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { getMusicPage } from '@/api/ai/music'
+import { getMusicPage, updateMusic } from '@/api/ai/music'
+import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AiMusicStatusEnum, DICT_TYPE, formatMusicDuration, getMusicTitle, isAiMusicRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import SearchForm from './components/search-form.vue'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 definePage({
   style: {
@@ -89,6 +107,9 @@ definePage({
   },
 })
 
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
 const list = ref<Music[]>([]) // 音乐列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
@@ -134,6 +155,19 @@ function handleDetail(item: Music) {
   uni.navigateTo({
     url: `/pages-ai/music/manager/detail/index?id=${item.id}`,
   })
+}
+
+/** 公开 / 不公开：已公开的作品不论当前状态都可撤回，未公开的作品需生成成功才能公开 */
+async function handlePublicStatus(item: Music) {
+  const publicStatus = !item.publicStatus
+  try {
+    await dialog.confirm({ title: '提示', msg: `确认要将该音乐设为【${publicStatus ? '公开' : '不公开'}】吗？` })
+  } catch {
+    return
+  }
+  await updateMusic({ id: item.id, publicStatus })
+  toast.success('更新成功')
+  reload()
 }
 
 /** 初始化 */

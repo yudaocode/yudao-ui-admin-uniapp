@@ -9,6 +9,9 @@
     :inside-more="true"
     :loading-more-default-as-loading="true"
     empty-view-text="暂无思维导图记录"
+    :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+    :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+    :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
     @query="queryList"
   >
     <view class="p-24rpx">
@@ -37,6 +40,7 @@ import type { MindMap } from '@/api/ai/mindmap'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { getMindMapPage } from '@/api/ai/mindmap'
 import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 const list = ref<MindMap[]>([]) // 思维导图记录
 const pagingRef = ref<any>() // 分页组件引用

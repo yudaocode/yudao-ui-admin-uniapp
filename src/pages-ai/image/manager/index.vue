@@ -21,6 +21,9 @@
       :inside-more="true"
       :loading-more-default-as-loading="true"
       empty-view-text="暂无绘图记录"
+      :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+      :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+      :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
       @query="queryList"
     >
       <view class="p-24rpx">
@@ -63,6 +66,18 @@
             <view v-if="item.errorMessage" class="line-clamp-3 mt-12rpx text-24rpx text-[#f56c6c]">
               {{ item.errorMessage }}
             </view>
+            <!-- 操作：公开 / 不公开 -->
+            <view v-if="hasAccessByCodes(['ai:image:update'])" class="mt-16rpx flex justify-end" @click.stop>
+              <wd-button
+                size="small"
+                variant="plain"
+                :type="item.publicStatus ? 'warning' : 'success'"
+                :disabled="!item.publicStatus && item.status !== AiImageStatusEnum.SUCCESS"
+                @click="handlePublicStatus(item)"
+              >
+                {{ item.publicStatus ? '不公开' : '公开' }}
+              </wd-button>
+            </view>
           </view>
         </view>
       </view>
@@ -74,13 +89,17 @@
 import type { AiImage } from '@/api/ai/image'
 import type { User } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { getImagePage } from '@/api/ai/image'
+import { getImagePage, updateImage } from '@/api/ai/image'
 import { getSimpleUserList } from '@/api/system/user'
+import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AiImageStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import SearchForm from './components/search-form.vue'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 definePage({
   style: {
@@ -89,6 +108,9 @@ definePage({
   },
 })
 
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
 const list = ref<AiImage[]>([]) // 绘图列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
@@ -135,6 +157,19 @@ function handleDetail(item: AiImage) {
   uni.navigateTo({
     url: `/pages-ai/image/manager/detail/index?id=${item.id}`,
   })
+}
+
+/** 公开 / 不公开 */
+async function handlePublicStatus(item: AiImage) {
+  const publicStatus = !item.publicStatus
+  try {
+    await dialog.confirm({ title: '提示', msg: `确认要将该图片设为【${publicStatus ? '公开' : '不公开'}】吗？` })
+  } catch {
+    return
+  }
+  await updateImage({ id: item.id, publicStatus })
+  toast.success('操作成功')
+  reload()
 }
 
 /** 获取用户昵称 */

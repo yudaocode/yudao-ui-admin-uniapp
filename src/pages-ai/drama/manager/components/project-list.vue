@@ -13,6 +13,9 @@
     :inside-more="true"
     :loading-more-default-as-loading="true"
     empty-view-text="暂无短剧项目"
+    :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+    :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+    :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
     @query="queryList"
   >
     <view class="p-24rpx">
@@ -44,31 +47,17 @@
           #{{ item.id }} · 更新于 {{ formatDateTime(item.updateTime) || '-' }}
         </view>
         <view class="mt-16rpx flex items-center justify-between gap-16rpx" @click.stop>
-          <view class="flex items-center gap-12rpx text-26rpx text-[#666]">
-            <text>公开</text>
-            <wd-switch
-              v-if="hasAccessByCodes(['ai:drama:update'])"
-              :model-value="item.publicStatus"
-              :disabled="!item.publicStatus && item.composeStatus !== AiDramaStatusEnum.SUCCESS"
-              @change="handlePublicChange(item, $event)"
-            />
-            <text v-else>{{ item.publicStatus ? '是' : '否' }}</text>
-          </view>
-          <view class="flex shrink-0 gap-16rpx">
-            <wd-button size="small" variant="plain" @click="handleDetail(item)">
-              详情
-            </wd-button>
-            <wd-button
-              v-if="hasAccessByCodes(['ai:drama:delete'])"
-              size="small"
-              type="danger"
-              variant="plain"
-              :disabled="isAiDramaRunning(item.composeStatus)"
-              @click="handleDelete(item)"
-            >
-              删除
-            </wd-button>
-          </view>
+          <text class="text-26rpx text-[#666]">{{ item.publicStatus ? '已公开' : '未公开' }}</text>
+          <wd-button
+            v-if="hasAccessByCodes(['ai:drama:update'])"
+            size="small"
+            variant="plain"
+            :type="item.publicStatus ? 'warning' : 'success'"
+            :disabled="!item.publicStatus && item.composeStatus !== AiDramaStatusEnum.SUCCESS"
+            @click="handlePublicStatus(item)"
+          >
+            {{ item.publicStatus ? '不公开' : '公开' }}
+          </wd-button>
         </view>
       </view>
     </view>
@@ -80,11 +69,12 @@ import type { DramaProject } from '@/api/ai/drama/project'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, onUnmounted, ref } from 'vue'
-import { deleteDramaProject, getDramaProjectPage, updateDramaProjectPublic } from '@/api/ai/drama/project'
+import { getDramaProjectPage, updateDramaProjectPublic } from '@/api/ai/drama/project'
 import { useAccess } from '@/hooks/useAccess'
-import { AiDramaStatusEnum, DICT_TYPE, formatAiDramaDuration, isAiDramaRunning } from '@/utils/constants'
+import { AiDramaStatusEnum, DICT_TYPE, formatAiDramaDuration } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import ProjectSearchForm from './project-search-form.vue'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
@@ -128,34 +118,16 @@ function handleDetail(item: DramaProject) {
   uni.navigateTo({ url: `/pages-ai/drama/manager/detail/index?id=${item.id}` })
 }
 
-/** 切换公开状态：只有成片已完成的项目可以公开，取消不限 */
-async function handlePublicChange(item: DramaProject, { value }: { value: unknown }) {
-  const publicStatus = !!value
+/** 公开 / 不公开：已公开的项目不论当前状态都可撤回，未公开的项目需成片完成才能公开 */
+async function handlePublicStatus(item: DramaProject) {
+  const publicStatus = !item.publicStatus
   try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确认要“${publicStatus ? '公开' : '取消公开'}”该项目吗？`,
-    })
+    await dialog.confirm({ title: '提示', msg: `确认要将该项目设为【${publicStatus ? '公开' : '不公开'}】吗？` })
   } catch {
     return
   }
   await updateDramaProjectPublic({ id: item.id, publicStatus })
-  item.publicStatus = publicStatus
   toast.success('更新成功')
-}
-
-/** 删除项目 */
-async function handleDelete(item: DramaProject) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '删除项目会一并删除剧本、资产、分镜与成片记录，是否继续？',
-    })
-  } catch {
-    return
-  }
-  await deleteDramaProject(item.id)
-  toast.success('删除成功')
   reload()
 }
 

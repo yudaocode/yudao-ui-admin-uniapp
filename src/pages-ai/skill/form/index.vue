@@ -9,7 +9,7 @@
 
     <!-- 新增提示 -->
     <view v-if="!props.id" class="mx-24rpx mt-24rpx rounded-12rpx bg-[#e6f4ff] px-24rpx py-16rpx text-24rpx text-[#1677ff] leading-36rpx">
-      创建后将自动生成 SKILL.md、scripts/、reference/，可在「文件管理」中继续编辑
+      创建后自动生成 SKILL.md 与 scripts/、reference/，可在「文件管理」中编辑
     </view>
 
     <!-- 表单区域 -->
@@ -20,22 +20,21 @@
             <wd-input
               v-model="formData.name"
               :disabled="!!props.id"
-              :maxlength="64"
+              :maxlength="100"
               clearable
-              placeholder="小写字母/数字/中划线，如 order-analysis"
+              placeholder="英文字母/数字/中划线，如 order-analysis"
             />
           </wd-form-item>
-          <wd-form-item title="技能描述" title-width="200rpx" prop="description">
+          <wd-form-item title="技能简介" title-width="200rpx" prop="description">
             <wd-textarea
               v-model="formData.description"
-              :disabled="!!props.id"
               :maxlength="1024"
               show-word-limit
               clearable
-              placeholder="请输入技能描述"
+              placeholder="请输入技能简介"
             />
-            <view v-if="props.id" class="mt-8rpx text-24rpx text-[#999]">
-              以 SKILL.md 为准
+            <view class="mt-8rpx text-22rpx text-[#999] leading-32rpx">
+              给人阅读的简介，用于列表与市场展示；模型看到的说明取自 SKILL.md 头信息的 description
             </view>
           </wd-form-item>
           <wd-form-item title="版本" title-width="200rpx" prop="version">
@@ -51,9 +50,6 @@
                 {{ dict.label }}
               </wd-radio>
             </wd-radio-group>
-          </wd-form-item>
-          <wd-form-item title="备注" title-width="200rpx" prop="remark">
-            <wd-input v-model="formData.remark" :maxlength="255" clearable placeholder="请输入备注" />
           </wd-form-item>
         </wd-cell-group>
       </wd-form>
@@ -78,7 +74,7 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { Skill } from '@/api/ai/skill'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { createSkill, getSkill, updateSkill } from '@/api/ai/skill'
+import { createSkillMy, getSkill, updateSkillMy } from '@/api/ai/skill'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -103,18 +99,14 @@ const formData = ref<Skill>({
   description: '',
   version: '1.0.0',
   status: CommonStatusEnum.ENABLE,
-  remark: '',
 }) // 表单数据
 const formSchema = createFormSchema({
   name: [
     { required: true, message: '技能名称不能为空' },
-    { max: 64, message: '技能名称长度不能超过 64 个字符' },
-    { pattern: /^[a-z0-9]+(?:-[a-z0-9]+)*$/, message: '仅支持小写字母、数字、中划线，且不能以中划线开头或结尾' },
+    { max: 100, message: '技能名称不能超过 100 个字符' },
+    { pattern: /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/i, message: '仅支持英文字母、数字、中划线，且不能以中划线开头或结尾' },
   ],
-  description: [
-    { required: true, message: '技能描述不能为空' },
-    { max: 1024, message: '技能描述长度不能超过 1024 个字符' },
-  ],
+  description: [{ required: true, message: '技能简介不能为空' }],
   version: [{ required: true, message: '版本不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
 })
@@ -125,17 +117,24 @@ function handleBack() {
   navigateBackPlus('/pages-ai/skill/index')
 }
 
-/** 加载详情 */
+/** 加载详情：只回填表单字段 */
 async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getSkill(Number(props.id))
+  const data = await getSkill(Number(props.id))
+  formData.value = {
+    id: data.id,
+    name: data.name,
+    description: data.description,
+    version: data.version,
+    status: data.status,
+  }
 }
 
 /** 提交表单 */
 async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
+  const { valid } = await formRef.value!.validate()
   if (!valid) {
     return
   }
@@ -143,10 +142,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateSkill(formData.value)
+      await updateSkillMy(formData.value)
       toast.success('修改成功')
     } else {
-      await createSkill(formData.value)
+      await createSkillMy(formData.value)
       toast.success('新增成功')
     }
     uni.$emit('ai:skill:reload')

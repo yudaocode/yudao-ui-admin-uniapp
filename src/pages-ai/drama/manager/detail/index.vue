@@ -49,15 +49,7 @@
         >
           <text class="break-all text-[#f5222d]">{{ formData.project.composeErrorMessage }}</text>
         </wd-cell>
-        <wd-cell title="是否公开">
-          <wd-switch
-            v-if="hasAccessByCodes(['ai:drama:update'])"
-            :model-value="formData.project.publicStatus"
-            :disabled="!formData.project.publicStatus && formData.project.composeStatus !== AiDramaStatusEnum.SUCCESS"
-            @change="handlePublicChange"
-          />
-          <text v-else>{{ formData.project.publicStatus ? '是' : '否' }}</text>
-        </wd-cell>
+        <wd-cell title="是否公开" :value="formData.project.publicStatus ? '已公开' : '未公开'" />
         <wd-cell title="创建时间" :value="formatDateTime(formData.project.createTime) || '-'" />
         <wd-cell title="更新时间" :value="formatDateTime(formData.project.updateTime) || '-'" />
       </wd-cell-group>
@@ -211,15 +203,15 @@
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="hasAccessByCodes(['ai:drama:delete'])" class="yd-detail-footer">
+    <view v-if="formData && hasAccessByCodes(['ai:drama:update'])" class="yd-detail-footer">
       <wd-button
-        type="danger"
+        :type="formData.project.publicStatus ? 'warning' : 'success'"
         block
-        :loading="deleting"
-        :disabled="isAiDramaRunning(formData?.project.composeStatus)"
-        @click="handleDelete"
+        :disabled="!formData.project.publicStatus && formData.project.composeStatus !== AiDramaStatusEnum.SUCCESS"
+        :loading="updating"
+        @click="handlePublicStatus"
       >
-        删除
+        {{ formData.project.publicStatus ? '不公开' : '公开' }}
       </wd-button>
     </view>
   </view>
@@ -230,9 +222,9 @@ import type { DramaProjectDetail } from '@/api/ai/drama/project'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { deleteDramaProject, getDramaProjectDetail, updateDramaProjectPublic } from '@/api/ai/drama/project'
+import { getDramaProjectDetail, updateDramaProjectPublic } from '@/api/ai/drama/project'
 import { useAccess } from '@/hooks/useAccess'
-import { delay, navigateBackPlus } from '@/utils'
+import { navigateBackPlus } from '@/utils'
 import { AiDramaStatusEnum, AiDramaVisualAssetKindEnum, DICT_TYPE, formatAiDramaDuration, isAiDramaRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
@@ -251,7 +243,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const formData = ref<DramaProjectDetail>() // 详情数据
-const deleting = ref(false) // 删除状态
+const updating = ref(false) // 公开状态修改中
 const tabIndex = ref(0) // 当前 Tab：0 剧本、1 角色、2 场景与道具、3 镜头
 const propList = computed(() => // 当前的道具：不含关键帧、历史版本
   (formData.value?.visualAssets || []).filter(item => item.kind === AiDramaVisualAssetKindEnum.PROP && !item.parentId),
@@ -272,7 +264,7 @@ function getSelectedImageUrl(imageUrls?: string[], selectedIndex?: number) {
 
 /** 加载项目详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
+  if (!props.id) {
     return
   }
   try {
@@ -283,47 +275,29 @@ async function getDetail() {
   }
 }
 
-/** 切换公开状态：只有成片已完成的项目可以公开，取消不限 */
-async function handlePublicChange({ value }: { value: unknown }) {
+/** 公开 / 不公开：已公开的项目不论当前状态都可撤回，未公开的项目需成片完成才能公开 */
+async function handlePublicStatus() {
   if (!formData.value) {
     return
   }
-  const publicStatus = !!value
+  const project = formData.value.project
+  const publicStatus = !project.publicStatus
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认要“${publicStatus ? '公开' : '取消公开'}”该项目吗？`,
+      msg: `确认要将该项目设为【${publicStatus ? '公开' : '不公开'}】吗？`,
     })
   } catch {
     return
   }
-  await updateDramaProjectPublic({ id: formData.value.project.id, publicStatus })
-  formData.value.project.publicStatus = publicStatus
-  toast.success('更新成功')
-  uni.$emit('ai:drama:reload')
-}
-
-/** 删除项目 */
-async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  updating.value = true
   try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '删除项目会一并删除剧本、资产、分镜与成片记录，是否继续？',
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteDramaProject(Number(props.id))
-    toast.success('删除成功')
+    await updateDramaProjectPublic({ id: project.id, publicStatus })
+    project.publicStatus = publicStatus
+    toast.success('更新成功')
     uni.$emit('ai:drama:reload')
-    delay(handleBack)
   } finally {
-    deleting.value = false
+    updating.value = false
   }
 }
 

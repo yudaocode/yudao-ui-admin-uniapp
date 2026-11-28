@@ -36,7 +36,7 @@
     <wd-cell title="模型" :value="video.model || '-'" />
     <wd-cell v-if="!admin" title="作者" :value="video.userNickname || '-'" />
     <template v-if="admin">
-      <wd-cell title="API 密钥" :value="video.apiKeyName || video.apiKeyId || '-'" />
+      <wd-cell title="模型供应商" :value="video.providerName || video.providerId || '-'" />
       <wd-cell title="服务商任务" layout="vertical" value-align="left">
         <text class="break-all">{{ video.taskId || '-' }}</text>
       </wd-cell>

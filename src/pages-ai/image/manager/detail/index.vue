@@ -11,23 +11,20 @@
     <view v-if="formData" class="pb-160rpx">
       <wd-cell-group border>
         <wd-cell title="用户" :value="getUserName(formData.userId)" />
-        <wd-cell title="是否公开">
-          <wd-switch
-            v-if="hasAccessByCodes(['ai:image:update'])"
-            :model-value="formData.publicStatus"
-            :disabled="formData.status !== AiImageStatusEnum.SUCCESS"
-            @change="handlePublicChange"
-          />
-          <text v-else>{{ formData.publicStatus ? '是' : '否' }}</text>
-        </wd-cell>
       </wd-cell-group>
       <ImageDetail :image="formData" scope="admin" @open="handleOpen" />
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="hasAccessByCodes(['ai:image:delete'])" class="yd-detail-footer">
-      <wd-button type="danger" block :loading="deleting" @click="handleDelete">
-        删除
+    <view v-if="formData && hasAccessByCodes(['ai:image:update'])" class="yd-detail-footer">
+      <wd-button
+        :type="formData.publicStatus ? 'warning' : 'success'"
+        block
+        :disabled="!formData.publicStatus && formData.status !== AiImageStatusEnum.SUCCESS"
+        :loading="updating"
+        @click="handlePublicStatus"
+      >
+        {{ formData.publicStatus ? '不公开' : '公开' }}
       </wd-button>
     </view>
   </view>
@@ -39,10 +36,10 @@ import type { User } from '@/api/system/user'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { deleteImage, getImage, updateImage } from '@/api/ai/image'
+import { getImage, updateImage } from '@/api/ai/image'
 import { getSimpleUserList } from '@/api/system/user'
 import { useAccess } from '@/hooks/useAccess'
-import { delay, navigateBackPlus } from '@/utils'
+import { navigateBackPlus } from '@/utils'
 import { AiImageStatusEnum } from '@/utils/constants'
 import ImageDetail from '../../components/image-detail.vue'
 
@@ -61,7 +58,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const formData = ref<AiImage>() // 详情数据
-const deleting = ref(false) // 删除状态
+const updating = ref(false) // 公开状态修改中
 const userList = ref<User[]>([]) // 用户精简列表
 
 /** 返回上一页 */
@@ -71,7 +68,7 @@ function handleBack() {
 
 /** 加载绘图详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
+  if (!props.id) {
     return
   }
   try {
@@ -87,47 +84,28 @@ function handleOpen(id: number) {
   uni.navigateTo({ url: `/pages-ai/image/manager/detail/index?id=${id}` })
 }
 
-/** 切换公开状态 */
-async function handlePublicChange({ value }: { value: unknown }) {
+/** 公开 / 不公开 */
+async function handlePublicStatus() {
   if (!formData.value) {
     return
   }
-  const publicStatus = !!value
+  const publicStatus = !formData.value.publicStatus
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认要“${publicStatus ? '公开' : '取消公开'}”该图片吗？`,
+      msg: `确认要将该图片设为【${publicStatus ? '公开' : '不公开'}】吗？`,
     })
   } catch {
     return
   }
-  await updateImage({ id: formData.value.id, publicStatus })
-  formData.value.publicStatus = publicStatus
-  toast.success('更新成功')
-  uni.$emit('ai:image:reload')
-}
-
-/** 删除绘图记录 */
-async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  updating.value = true
   try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要删除该绘图记录吗？',
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteImage(Number(props.id))
-    toast.success('删除成功')
+    await updateImage({ id: formData.value.id, publicStatus })
+    formData.value.publicStatus = publicStatus
+    toast.success('操作成功')
     uni.$emit('ai:image:reload')
-    delay(handleBack)
   } finally {
-    deleting.value = false
+    updating.value = false
   }
 }
 

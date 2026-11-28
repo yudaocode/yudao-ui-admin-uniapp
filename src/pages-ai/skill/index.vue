@@ -2,13 +2,32 @@
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      title="技能管理"
+      title="Skills 配置"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
     <!-- 搜索组件 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
+
+    <!-- 快捷操作：市场、ZIP 导入 -->
+    <view class="flex shrink-0 gap-16rpx px-24rpx pb-8rpx pt-16rpx">
+      <wd-button class="flex-1" size="small" variant="plain" icon="store" @click="handleMarket">
+        Skills 市场
+      </wd-button>
+      <wd-button
+        v-if="hasAccessByCodes(['ai:skill:create'])"
+        class="flex-1"
+        size="small"
+        type="success"
+        variant="plain"
+        icon="upload"
+        :loading="importing"
+        @click="handleImport"
+      >
+        ZIP 导入
+      </wd-button>
+    </view>
 
     <!-- 技能列表 -->
     <z-paging
@@ -21,6 +40,9 @@
       :inside-more="true"
       :loading-more-default-as-loading="true"
       empty-view-text="暂无技能"
+      :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+      :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+      :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
       @query="queryList"
     >
       <view class="p-24rpx">
@@ -45,7 +67,10 @@
             {{ item.description || '-' }}
           </view>
           <view class="line-clamp-2 mt-8rpx break-all text-24rpx text-[#999]">
-            引用角色：{{ item.roleNames?.length ? item.roleNames.join('、') : '-' }}
+            引用 Agent：{{ item.agentNames?.length ? item.agentNames.join('、') : '-' }}
+          </view>
+          <view class="mt-8rpx text-22rpx text-[#999]">
+            更新时间：{{ formatDateTime(item.updateTime) || '-' }}
           </view>
         </view>
       </view>
@@ -65,12 +90,15 @@
 <script lang="ts" setup>
 import type { Skill } from '@/api/ai/skill'
 import { onUnload } from '@dcloudio/uni-app'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { getSkillPage } from '@/api/ai/skill'
+import { getSkillMyPage, importSkillMy } from '@/api/ai/skill'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import SearchForm from './components/search-form.vue'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 definePage({
   style: {
@@ -80,24 +108,25 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
+const toast = useToast()
 const list = ref<Skill[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
+const importing = ref(false) // ZIP 导入中
 
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询技能列表 */
+/** 查询我的技能列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const params = {
+    const data = await getSkillMyPage({
       ...queryParams.value,
       pageNo,
       pageSize,
-    }
-    const data = await getSkillPage(params)
+    })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -122,16 +151,60 @@ function reload() {
 
 /** 新增技能 */
 function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-ai/skill/form/index',
-  })
+  uni.navigateTo({ url: '/pages-ai/skill/form/index' })
 }
 
 /** 查看技能详情 */
 function handleDetail(item: Skill) {
-  uni.navigateTo({
-    url: `/pages-ai/skill/detail/index?id=${item.id}`,
+  uni.navigateTo({ url: `/pages-ai/skill/detail/index?id=${item.id}` })
+}
+
+/** 打开 Skills 市场 */
+function handleMarket() {
+  uni.navigateTo({ url: '/pages-ai/skill/market/index' })
+}
+
+/** ZIP 导入：H5 使用 chooseFile，微信小程序使用 chooseMessageFile */
+function handleImport() {
+  // #ifdef MP-WEIXIN
+  uni.chooseMessageFile({
+    count: 1,
+    type: 'file',
+    extension: ['zip'],
+    success: (res) => {
+      const file = res.tempFiles[0]
+      doImport(file.path, file.name)
+    },
   })
+  // #endif
+  // #ifndef MP-WEIXIN
+  uni.chooseFile({
+    count: 1,
+    extension: ['.zip'],
+    success: (res) => {
+      const file = (res.tempFiles as any[])[0]
+      doImport(file.path, file.name)
+    },
+  })
+  // #endif
+}
+
+/** 上传 ZIP：单个 ZIP 对应一个技能，根级必须有 SKILL.md；导入后默认私有 */
+async function doImport(filePath: string, name: string) {
+  if (!name?.toLowerCase().endsWith('.zip')) {
+    toast.warning('请选择 .zip 文件')
+    return
+  }
+  importing.value = true
+  try {
+    await importSkillMy(filePath)
+    toast.success('导入成功')
+    reload()
+  } catch (error: any) {
+    toast.error(error?.message || '导入失败')
+  } finally {
+    importing.value = false
+  }
 }
 
 /** 初始化 */

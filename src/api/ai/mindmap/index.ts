@@ -11,7 +11,6 @@ export interface MindMap {
   platform?: string
   model?: string
   errorMessage?: string
-  requestId?: string | null // 请求编号；历史记录可能为空
   inputTokens?: number | null // 输入 Token，未知为空
   outputTokens?: number | null // 输出 Token，未知为空
   totalTokens?: number | null // 合计 Token，未知为空
@@ -20,7 +19,8 @@ export interface MindMap {
 
 /** AI 思维导图生成请求 */
 export interface AiMindMapGenerateReq {
-  prompt: string
+  prompt: string // 需求原文，不截断
+  modelId: number // 模型编号，必须为启用的对话模型
 }
 
 /** AI 思维导图流式生成响应（CommonResult.data） */

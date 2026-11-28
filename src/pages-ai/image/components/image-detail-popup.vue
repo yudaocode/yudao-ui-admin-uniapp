@@ -1,5 +1,5 @@
 <template>
-  <!-- 作品详情弹窗：我的作品为主人视角，公开画廊为公开视角 -->
+  <!-- 作品详情弹窗：我的作品为主人视角，图片市场为公开视角 -->
   <wd-popup
     v-model="visible"
     position="bottom"
@@ -25,35 +25,27 @@
 <script lang="ts" setup>
 import type { AiImage } from '@/api/ai/image'
 import { ref } from 'vue'
-import { getImageMy, getImagePublic } from '@/api/ai/image'
+import { getImageMarketDetail, getImageMy } from '@/api/ai/image'
 import ImageDetail from './image-detail.vue'
 
 const visible = ref(false) // 弹窗显示状态
 const loading = ref(false) // 加载状态
-const scope = ref('mine') // 详情的来源：mine - 我的作品；public - 公开画廊
+const scope = ref('mine') // 详情的来源：mine - 我的作品；public - 图片市场
 const detail = ref<AiImage>() // 详情数据
-let requestId = 0 // 请求序号：关闭或打开其它作品后，忽略上一次的返回
 
 /** 打开详情 */
 async function open(id: number, detailScope: string) {
-  const currentRequestId = ++requestId
   visible.value = true
   scope.value = detailScope
   detail.value = undefined
   loading.value = true
   try {
-    const result = detailScope === 'public' ? await getImagePublic(id) : await getImageMy(id)
-    if (currentRequestId === requestId) {
-      detail.value = result
-    }
+    detail.value = detailScope === 'public' ? await getImageMarketDetail(id) : await getImageMy(id)
   } catch {
-    if (currentRequestId === requestId) {
-      visible.value = false
-    }
+    // 作品不存在或无权查看：关闭空弹窗，错误由请求层提示
+    visible.value = false
   } finally {
-    if (currentRequestId === requestId) {
-      loading.value = false
-    }
+    loading.value = false
   }
 }
 

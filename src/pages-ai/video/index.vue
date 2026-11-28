@@ -3,8 +3,10 @@
     <!-- 顶部导航栏 -->
     <wd-navbar
       title="AI 视频生成"
+      right-text="市场"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
+      @click-right="handleMarket"
     />
 
     <!-- Tab 切换 -->
@@ -12,7 +14,6 @@
       <wd-tabs v-model="tabIndex" shrink>
         <wd-tab title="创作" />
         <wd-tab title="我的作品" />
-        <wd-tab title="公开作品" />
       </wd-tabs>
     </view>
 
@@ -30,12 +31,10 @@
       </view>
     </view>
 
-    <!-- 我的作品 / 公开作品 -->
+    <!-- 我的作品：公开作品在独立的「视频市场」 -->
     <VideoList
-      v-if="tabIndex !== 0"
-      :key="tabIndex"
+      v-if="tabIndex === 1"
       ref="listRef"
-      :square="tabIndex === 2"
       @detail="openDetail"
       @same="handleSame"
       @delete="handleDelete"
@@ -50,8 +49,9 @@
 import type { Video } from '@/api/ai/video'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { deleteVideoMy } from '@/api/ai/video'
+import { deleteVideoMy, getVideoDetail } from '@/api/ai/video'
 import { navigateBackPlus } from '@/utils'
 import VideoCreatePanel from './components/video-create-panel.vue'
 import VideoDetailPopup from './components/video-detail-popup.vue'
@@ -59,6 +59,7 @@ import VideoList from './components/video-list.vue'
 
 const props = defineProps<{
   id?: number | any // 深链打开的作品编号
+  sameId?: number | any // 视频市场「做同款」带入的作品编号
 }>()
 
 definePage({
@@ -70,7 +71,7 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const tabIndex = ref(0) // 当前 Tab：0 创作、1 我的作品、2 公开作品
+const tabIndex = ref(0) // 当前 Tab：0 创作、1 我的作品
 const submitting = ref(false) // 提交状态
 const createPanelRef = ref<InstanceType<typeof VideoCreatePanel>>() // 创作面板引用
 const listRef = ref<InstanceType<typeof VideoList>>() // 作品列表引用
@@ -79,6 +80,11 @@ const detailRef = ref<InstanceType<typeof VideoDetailPopup>>() // 详情弹窗�
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
+}
+
+/** 视频市场 */
+function handleMarket() {
+  uni.navigateTo({ url: '/pages-ai/video/market/index' })
 }
 
 /** 提交：成功后切到我的作品，列表重新挂载后从第一页加载 */
@@ -103,11 +109,16 @@ function openDetail(item: Video) {
 }
 
 /** 做同款：带回创作面板 */
-function handleSame(item: Video) {
+async function handleSame(item: Video) {
   tabIndex.value = 0
-  if (createPanelRef.value?.applySame(item)) {
+  if (await createPanelRef.value?.applySame(item)) {
     toast.success('已带入类型、模型与参数，请上传素材后生成')
   }
+}
+
+/** 视频市场「做同款」：查询详情后带入创作面板（不带输入文件） */
+async function applyMarketSame(id: number) {
+  await handleSame(await getVideoDetail(id))
 }
 
 /** 删除 */
@@ -125,10 +136,19 @@ async function handleDelete(item: Video) {
   listRef.value?.reload()
 }
 
-/** 初始化：?id= 深链打开详情 */
+/** 初始化：?id= 深链打开详情；?sameId= 由视频市场带入同款 */
 onMounted(() => {
+  uni.$on('ai:video:same', applyMarketSame)
   if (props.id) {
     detailRef.value?.open(Number(props.id))
   }
+  if (props.sameId) {
+    applyMarketSame(Number(props.sameId))
+  }
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('ai:video:same', applyMarketSame)
 })
 </script>

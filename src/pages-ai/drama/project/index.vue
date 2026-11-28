@@ -5,7 +5,13 @@
       :title="getTitle"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
-    />
+    >
+      <!-- 画布：已有项目进入画布；新建时从空白画布开始 -->
+      <template #right>
+        <text v-if="!isCreate" class="text-28rpx text-[#1677ff]" @click="handleOpenCanvas">画布</text>
+        <text v-else class="text-28rpx text-[#1677ff]" @click="handleCreateCanvas">空白画布</text>
+      </template>
+    </wd-navbar>
 
     <!-- 步骤 -->
     <view class="bg-white">
@@ -62,8 +68,9 @@
 <script lang="ts" setup>
 import type { DramaProjectDetail } from '@/api/ai/drama/project'
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { computed, onMounted, ref, watch } from 'vue'
-import { getDramaProjectDetailMy } from '@/api/ai/drama/project'
+import { createDramaProject, getDramaProjectDetailMy } from '@/api/ai/drama/project'
 import { navigateBackPlus } from '@/utils'
 import { AiDramaProjectStatusEnum, AiDramaStepEnum, isAiDramaRunning } from '@/utils/constants'
 import AssetStep from './components/asset-step.vue'
@@ -90,6 +97,7 @@ const STEPS = [ // 步骤：故事想法 → 剧本审阅 → 资产配置 → �
 ]
 const POLL_INTERVAL = 5000 // 生成中的轮询间隔（毫秒）
 
+const dialog = useDialog()
 const isCreate = computed(() => !props.id) // 是否新建
 const detail = ref<DramaProjectDetail>() // 项目详情
 const stepIndex = ref(0) // 当前步骤下标
@@ -155,6 +163,29 @@ function handleCreated(id: number) {
   uni.redirectTo({ url: `/pages-ai/drama/project/index?id=${id}` })
 }
 
+/** 打开画布：与分步读写同一项目，返回时刷新详情 */
+function handleOpenCanvas() {
+  uni.navigateTo({ url: `/pages-ai/drama/project/canvas/index?id=${props.id}` })
+}
+
+/** 从空白画布开始：只填写名称，创建草稿项目（不调用模型），进入该项目的画布；取消时不创建 */
+async function handleCreateCanvas() {
+  let name = ''
+  try {
+    const result = await dialog.prompt({
+      title: '新建画布项目',
+      msg: '输入项目名称，创建后进入空白画布',
+      inputProps: { placeholder: '项目名称', maxlength: 64 },
+      inputValidate: value => !!String(value ?? '').trim() || '项目名称不能为空',
+    })
+    name = String(result.value ?? '').trim()
+  } catch {
+    return
+  }
+  const id = await createDramaProject({ name })
+  uni.redirectTo({ url: `/pages-ai/drama/project/canvas/index?id=${id}` })
+}
+
 /** 静默刷新详情：不提示加载中 */
 async function pollDetail() {
   if (polling || !props.id) {
@@ -200,8 +231,15 @@ onMounted(() => {
   }
 })
 
-/** 页面重新显示：恢复轮询 */
-onShow(startPolling)
+/** 页面重新显示：从画布、镜头等页面返回时静默刷新详情，并恢复轮询 */
+let shown = false
+onShow(() => {
+  if (shown && detail.value) {
+    pollDetail()
+  }
+  shown = true
+  startPolling()
+})
 
 /** 页面隐藏：暂停轮询 */
 onHide(stopPolling)

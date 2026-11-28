@@ -2,9 +2,11 @@
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      title="AI 知识库"
+      title="我的知识库"
+      right-text="市场"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
+      @click-right="handleMarket"
     />
 
     <!-- 搜索组件 -->
@@ -20,7 +22,10 @@
       :refresher-enabled="true"
       :inside-more="true"
       :loading-more-default-as-loading="true"
-      empty-view-text="暂无知识库数据"
+      empty-view-text="暂无知识库"
+      :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+      :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+      :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
       @query="queryList"
     >
       <view class="p-24rpx">
@@ -30,35 +35,61 @@
           class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
           @click="handleDetail(item)"
         >
-          <view class="mb-16rpx flex items-start justify-between gap-16rpx">
+          <view class="mb-16rpx flex items-center gap-20rpx">
+            <view class="h-80rpx w-80rpx flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#e8f3ff] text-32rpx text-[#1677ff]">
+              <wd-img v-if="item.avatar" :src="item.avatar" width="80rpx" height="80rpx" mode="aspectFill" />
+              <text v-else>{{ item.name?.slice(0, 1) }}</text>
+            </view>
             <view class="min-w-0 flex-1">
               <view class="truncate text-32rpx text-[#333] font-semibold">
                 {{ item.name || '-' }}
               </view>
-              <view class="mt-8rpx text-24rpx text-[#999]">
-                {{ item.embeddingModel || '默认向量模型' }}
+              <view class="mt-6rpx truncate text-24rpx text-[#999]">
+                {{ item.embeddingModelName || '-' }}
               </view>
             </view>
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
           </view>
-          <view class="text-26rpx text-[#666]">
-            <view class="line-clamp-2 mb-8rpx">
-              {{ item.description || '-' }}
-            </view>
-            <view class="text-24rpx text-[#999]">
-              TopK {{ item.topK ?? '-' }} / 相似度 {{ item.similarityThreshold ?? '-' }}
-            </view>
+          <view class="flex flex-wrap items-center gap-12rpx text-24rpx text-[#666]">
+            <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE" :value="item.retrievalMode" />
+            <text>全文索引：</text>
+            <dict-tag
+              v-if="item.retrievalMode !== KnowledgeRetrievalModeEnum.VECTOR"
+              :type="DICT_TYPE.AI_KNOWLEDGE_SEARCH_INDEX_STATUS"
+              :value="item.searchIndexStatus"
+            />
+            <text v-else>未使用</text>
           </view>
-          <view class="mt-20rpx text-24rpx text-[#999]">
-            <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+          <view class="mt-12rpx text-24rpx text-[#999]">
+            文档 {{ item.documentCount ?? 0 }} · 引用 Agent {{ item.agentCount ?? 0 }} · {{ formatDateTime(item.createTime) || '-' }}
+          </view>
+          <!-- 操作 -->
+          <view class="mt-20rpx flex justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-20rpx" @click.stop>
+            <wd-button size="small" variant="plain" @click="handleDocument(item)">
+              文档
+            </wd-button>
+            <wd-button size="small" variant="plain" @click="handleRetrieval(item)">
+              召回测试
+            </wd-button>
+            <wd-button size="small" variant="plain" @click="handleMore(item)">
+              更多
+            </wd-button>
           </view>
         </view>
       </view>
     </z-paging>
 
+    <!-- 更多操作 -->
+    <wd-action-sheet
+      v-model="actionVisible"
+      :title="selectedItem?.name"
+      :actions="actions"
+      cancel-text="取消"
+      @select="handleAction"
+    />
+
     <!-- 新增按钮 -->
     <wd-fab
-      v-if="hasAccessByCodes(['ai:knowledge:create'])"
       position="right-bottom"
       type="primary"
       :expandable="false"
@@ -70,13 +101,16 @@
 <script lang="ts" setup>
 import type { Knowledge } from '@/api/ai/knowledge/knowledge'
 import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getKnowledgePage } from '@/api/ai/knowledge/knowledge'
-import { useAccess } from '@/hooks/useAccess'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+import { deleteKnowledgeMy, getKnowledgeMyPage, rebuildKnowledgeIndex } from '@/api/ai/knowledge/knowledge'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import SearchForm from './components/search-form.vue'
+import { KnowledgeRetrievalModeEnum, KnowledgeSearchIndexStatusEnum } from './constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 definePage({
   style: {
@@ -85,24 +119,54 @@ definePage({
   },
 })
 
-const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
 const list = ref<Knowledge[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
+const actionVisible = ref(false) // 更多操作显示状态
+const selectedItem = ref<Knowledge>() // 当前操作的知识库
+let indexPollingTimer: ReturnType<typeof setTimeout> | undefined // 全文索引重建状态轮询
+
+const actions = computed(() => { // 更多操作；向量模式、构建中不可重建全文索引
+  const item = selectedItem.value
+  if (!item) {
+    return []
+  }
+  return [
+    { name: '编辑', value: 'edit' },
+    {
+      name: item.searchIndexStatus === KnowledgeSearchIndexStatusEnum.FAIL ? '重试全文索引' : '重建全文索引',
+      value: 'rebuild',
+      disabled: item.retrievalMode === KnowledgeRetrievalModeEnum.VECTOR
+        || item.searchIndexStatus === KnowledgeSearchIndexStatusEnum.BUILDING,
+    },
+    { name: '删除', value: 'delete', color: '#f5222d' },
+  ]
+})
 
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询知识库列表 */
+/** 查询我的知识库列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const params = { ...queryParams.value, pageNo, pageSize }
-    const data = await getKnowledgePage(params)
+    const data = await getKnowledgeMyPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
+    scheduleIndexPolling(data.list)
   } catch {
     pagingRef.value?.complete(false)
+  }
+}
+
+/** 有全文索引重建中的库时，每 3 秒静默刷新一次状态，直到全部结束 */
+function scheduleIndexPolling(rows: Knowledge[]) {
+  clearTimeout(indexPollingTimer)
+  indexPollingTimer = undefined
+  if (rows.some(row => row.searchIndexStatus === KnowledgeSearchIndexStatusEnum.BUILDING)) {
+    indexPollingTimer = setTimeout(() => pagingRef.value?.refresh(), 3000)
   }
 }
 
@@ -122,14 +186,75 @@ function reload() {
   pagingRef.value?.reload()
 }
 
+/** 打开知识库市场 */
+function handleMarket() {
+  uni.navigateTo({ url: '/pages-ai/knowledge/market/index' })
+}
+
 /** 新增知识库 */
 function handleAdd() {
   uni.navigateTo({ url: '/pages-ai/knowledge/form/index' })
 }
 
-/** 查看知识库详情 */
+/** 查看知识库 */
 function handleDetail(item: Knowledge) {
-  uni.navigateTo({ url: `/pages-ai/knowledge/detail/index?id=${item.id}` })
+  uni.navigateTo({ url: `/pages-ai/knowledge/detail/index?id=${item.id}&scene=my` })
+}
+
+/** 文档管理：本人始终可新增、编辑、删除文档与分段 */
+function handleDocument(item: Knowledge) {
+  uni.navigateTo({ url: `/pages-ai/knowledge/document/index?knowledgeId=${item.id}` })
+}
+
+/** 召回测试 */
+function handleRetrieval(item: Knowledge) {
+  uni.navigateTo({ url: `/pages-ai/knowledge/retrieval/index?knowledgeId=${item.id}` })
+}
+
+/** 打开更多操作 */
+function handleMore(item: Knowledge) {
+  selectedItem.value = item
+  actionVisible.value = true
+}
+
+/** 更多操作 */
+function handleAction({ item }: { item: { value: string } }) {
+  const row = selectedItem.value
+  if (!row) {
+    return
+  }
+  if (item.value === 'edit') {
+    uni.navigateTo({ url: `/pages-ai/knowledge/form/index?id=${row.id}` })
+  } else if (item.value === 'rebuild') {
+    handleRebuildIndex(row)
+  } else if (item.value === 'delete') {
+    handleDelete(row)
+  }
+}
+
+/** 重建全文索引 */
+async function handleRebuildIndex(row: Knowledge) {
+  try {
+    await dialog.confirm({ title: '提示', msg: `确认重建知识库【${row.name}】的全文索引吗？后台重建期间原有索引继续可检索。` })
+  } catch {
+    return
+  }
+  await rebuildKnowledgeIndex(row.id!)
+  toast.success('已开始后台重建，可在列表查看状态')
+  reload()
+}
+
+/** 删除知识库 */
+async function handleDelete(row: Knowledge) {
+  const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : ''
+  try {
+    await dialog.confirm({ title: '提示', msg: `${agentTip}是否确认删除该知识库？` })
+  } catch {
+    return
+  }
+  await deleteKnowledgeMy(row.id!)
+  toast.success('删除成功')
+  reload()
 }
 
 /** 初始化 */
@@ -139,6 +264,7 @@ onMounted(() => {
 
 /** 卸载 */
 onUnload(() => {
+  clearTimeout(indexPollingTimer)
   uni.$off('ai:knowledge:reload', reload)
 })
 </script>

@@ -3,22 +3,21 @@ import { http } from '@/http/http'
 
 /** AI 模型 */
 export interface AiModel {
-  id?: number
-  keyId?: number
-  name?: string
+  id?: number // 编号
+  providerId?: number // 模型供应商编号
+  name?: string // 模型名字
   description?: string // 模型简介
   iconUrl?: string // 模型图标地址
-  model?: string
-  platform?: string
-  type?: number
-  sort?: number
-  status?: number
-  temperature?: number
-  maxTokens?: number
-  maxContexts?: number
+  model?: string // 模型标识
+  platform?: string // 模型平台
+  type?: number // 模型类型
+  sort?: number // 排序
+  status?: number // 状态
+  temperature?: number // 温度参数
+  maxTokens?: number // 单条回复的最大 Token 数量
   inputModalities?: string[] // 输入模态数组
-  reasoningConfig?: AiModelReasoningConfig // 思考配置；表单不编辑，修改时随详情原样提交
-  createTime?: string
+  reasoningConfig?: AiModelReasoningConfig // 思考配置；为空表示未配置，simple-list 不返回
+  createTime?: string // 创建时间
 }
 
 /** AI 模型的思考配置 */
@@ -61,4 +60,18 @@ export function updateModel(data: AiModel) {
 /** 删除模型 */
 export function deleteModel(id: number) {
   return http.delete<boolean>(`/ai/model/delete?id=${id}`)
+}
+
+/** AI 模型验证结果 */
+export interface AiModelTest {
+  success: boolean // 是否验证通过
+  type: number // 模型类型
+  message: string // 结果说明，失败时为根因
+  elapsedMs?: number // 耗时，单位：毫秒
+  dimension?: number // 向量维度，仅嵌入模型
+}
+
+/** 验证模型：按类型实际调用一次（对话、嵌入、重排），文字识别只校验配置 */
+export function testModel(id: number) {
+  return http.post<AiModelTest>(`/ai/model/test?id=${id}`)
 }

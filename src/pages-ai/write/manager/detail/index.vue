@@ -18,7 +18,7 @@
               <dict-tag v-if="formData?.type != null" :type="DICT_TYPE.AI_WRITE_TYPE" :value="formData.type" />
               <text v-else>-</text>
             </wd-cell>
-            <wd-cell title="写作要求" :value="formData?.prompt || '-'" />
+            <wd-cell title="生成内容提示" :value="formData?.prompt || '-'" />
             <wd-cell v-if="formData?.originalContent" title="原文" :value="formData.originalContent" />
             <wd-cell title="长度">
               <dict-tag v-if="formData?.length != null" :type="DICT_TYPE.AI_WRITE_LENGTH" :value="formData.length" />
@@ -36,6 +36,7 @@
               <dict-tag v-if="formData?.language != null" :type="DICT_TYPE.AI_WRITE_LANGUAGE" :value="formData.language" />
               <text v-else>-</text>
             </wd-cell>
+            <wd-cell v-if="formData?.sceneParams" title="场景参数" :value="formatWriteSceneParams(formData.sceneParams) || '-'" />
             <wd-cell title="平台">
               <dict-tag v-if="formData?.platform" :type="DICT_TYPE.AI_PLATFORM" :value="formData.platform" />
               <text v-else>-</text>
@@ -85,6 +86,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, formatAiTokens } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { formatWriteSceneParams } from '../../constants'
 
 const props = defineProps<{
   id?: number | any

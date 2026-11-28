@@ -9,6 +9,9 @@
     :inside-more="true"
     :loading-more-default-as-loading="true"
     :empty-view-text="scope === 'mine' ? '暂无作品，去「创作」开始吧～' : '暂无公开作品'"
+    :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+    :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+    :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
     @query="queryList"
   >
     <!-- 轮询提示 -->
@@ -49,15 +52,12 @@
           <view v-else class="min-h-240rpx flex items-center justify-center px-40rpx py-80rpx text-24rpx text-[#f5222d] leading-38rpx">
             <text class="line-clamp-4 break-all text-center">{{ item.errorMessage || '生成失败' }}</text>
           </view>
-          <!-- 类型、公开标记：Seedream 与通用模型同为 AI 生图，按平台区分 -->
+          <!-- 类型标记：Seedream 与通用模型同为 AI 生图，按平台区分 -->
           <view class="absolute left-16rpx top-16rpx flex gap-8rpx">
             <wd-tag v-if="item.platform === AiPlatformEnum.BYTEDANCE" type="primary">
               Seedream
             </wd-tag>
             <dict-tag v-else :type="DICT_TYPE.AI_IMAGE_MODE" :value="item.mode" />
-            <wd-tag v-if="scope === 'mine' && item.publicStatus" type="success">
-              已公开
-            </wd-tag>
           </view>
         </view>
 
@@ -134,18 +134,20 @@ import { onHide, onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { deleteImageMy, getImageListMyByIds, getImagePageMy, getImagePagePublic, midjourneyAction } from '@/api/ai/image'
+import { deleteImageMy, getImageListMyByIds, getImageMarketPage, getImagePageMy, midjourneyAction } from '@/api/ai/image'
 import { AiImageModeEnum, AiImageStatusEnum, AiPlatformEnum, DICT_TYPE, isMjGridButton, isMjHiddenButton, isMjInpaintButton } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { saveImageToAlbum } from '@/utils/download'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 const props = defineProps<{
-  scope: string // 列表来源：mine - 我的作品；public - 公开画廊
+  scope: string // 列表来源：mine - 我的作品；public - 图片市场
 }>()
 
 const emit = defineEmits<{
   detail: [item: AiImage]
   regenerate: [item: AiImage]
+  inpaint: [item: AiImage] // Midjourney 局部重绘：打开蒙版涂抹
 }>()
 
 const toast = useToast()
@@ -166,7 +168,7 @@ async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = props.scope === 'mine'
       ? await getImagePageMy({ pageNo, pageSize })
-      : await getImagePagePublic({ pageNo, pageSize })
+      : await getImageMarketPage({ pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -210,12 +212,12 @@ function canRegenerate(item: AiImage) {
     && item.status !== AiImageStatusEnum.IN_PROGRESS
 }
 
-/** 更多操作：Midjourney 其它按钮、删除；局部重绘需要绘制蒙版，移动端暂不支持 */
+/** 更多操作：Midjourney 其它按钮、删除；局部重绘先涂抹蒙版再提交 */
 function getMoreActions(item: AiImage): Action[] {
   const actions: Action[] = getButtons(item)
     .filter(button => !isMjGridButton(button.customId))
     .map(button => isMjInpaintButton(button.customId)
-      ? { name: getButtonText(button), description: '局部重绘需要绘制蒙版，请在 PC 端操作', disabled: true }
+      ? { name: getButtonText(button), value: 'inpaint' }
       : { name: getButtonText(button), button })
   if (item.status !== AiImageStatusEnum.IN_PROGRESS) {
     actions.push({ name: '删除', color: '#f5222d', value: 'delete' })
@@ -238,6 +240,8 @@ function handleMoreSelect({ item }: { item: Action }) {
   }
   if (item.value === 'delete') {
     handleDelete(image)
+  } else if (item.value === 'inpaint') {
+    emit('inpaint', image)
   } else if (item.button) {
     handleAction(image, item.button)
   }

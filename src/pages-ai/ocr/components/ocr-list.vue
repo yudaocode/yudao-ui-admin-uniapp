@@ -9,6 +9,9 @@
     :inside-more="true"
     :loading-more-default-as-loading="true"
     empty-view-text="暂无识别记录"
+    :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+    :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+    :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
     @query="queryList"
   >
     <view class="p-24rpx">
@@ -66,6 +69,7 @@ import { ref } from 'vue'
 import { getOcrMyPage } from '@/api/ai/ocr'
 import { AiOcrStatusEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 defineProps<{
   currentId?: number // 识别页当前打开的记录编号

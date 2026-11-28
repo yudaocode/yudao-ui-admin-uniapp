@@ -4,12 +4,12 @@ import { http } from '@/http/http'
 /** AI 绘图 */
 export interface AiImage {
   id: number // 编号
-  userId?: number // 用户编号；公开画廊不返回
+  userId?: number // 用户编号；图片市场不返回
   platform: string // 平台
   mode: number // 生成方式，参见 AiImageModeEnum
   modelId?: number // 模型编号
   model: string // 模型
-  apiKeyId?: number // API 密钥编号；公开画廊不返回
+  providerId?: number // 模型供应商编号；图片市场不返回
   prompt: string // 提示词
   negativePrompt?: string // 不希望出现的内容
   inputImages?: AiImageInputImage[] // 输入图片
@@ -19,11 +19,11 @@ export interface AiImage {
   progress: number // 进度（0-100）
   publicStatus: boolean // 是否公开
   picUrl?: string // 图片地址
-  errorMessage?: string // 错误信息；公开画廊不返回
+  errorMessage?: string // 错误信息；图片市场不返回
   options?: AiImageOptions // 通用模型的绘制参数
   midjourneyOptions?: AiImageMidjourneyOptions // Midjourney 的绘制参数
   seedreamOptions?: AiImageSeedreamOptions // Seedream 的绘制参数
-  taskId?: string // 上游任务编号；公开画廊不返回
+  taskId?: string // 上游任务编号；图片市场不返回
   parentId?: number // 来源记录编号
   children?: AiImage[] // 派生记录；只在详情返回
   finishTime?: string // 完成时间
@@ -46,7 +46,6 @@ export interface AiImageOptions {
   sampler?: string // 采样器（Stability）
   stylePreset?: string // 风格预设（Stability）
   clipGuidancePreset?: string // CLIP 引导（Stability）
-  style?: string // 历史 OpenAI DALL·E 风格
 }
 
 /** AI 绘图 Midjourney 的绘制参数 */
@@ -71,7 +70,6 @@ export interface AiImageMidjourneyOptions {
   actionLabel?: string // 按钮动作的名称，例如 U2、V3
   providerStatus?: string // 中转的任务状态
   modalProtocol?: string // 局部重绘的中转流程
-  legacy?: boolean // 是否由历史平铺 options 迁移而来
 }
 
 /** AI 绘图 Midjourney 按钮 */
@@ -156,27 +154,34 @@ export interface ImageMidjourneyActionReq {
   customId: string // 按钮的动作标识
 }
 
+/** Midjourney 局部重绘请求 */
+export interface ImageMidjourneyModalReq {
+  id: number // 来源图片编号
+  prompt: string // 重绘提示词
+  maskUrl: string // 蒙版图片地址（黑底，白色为重绘区域）
+}
+
 /** AI 绘图公开状态更新请求 */
 export interface ImageUpdateReq {
   id: number // 编号
   publicStatus: boolean // 是否公开
 }
 
-// ========== 我的作品、公开画廊 ==========
+// ========== 我的作品、图片市场 ==========
 
 /** 获取我的绘图分页 */
 export function getImagePageMy(params: PageParam) {
   return http.get<PageResult<AiImage>>('/ai/image/my-page', params)
 }
 
-/** 获取公开的绘图分页 */
-export function getImagePagePublic(params: PageParam) {
-  return http.get<PageResult<AiImage>>('/ai/image/public-page', params)
+/** 获取图片市场分页 */
+export function getImageMarketPage(params: PageParam) {
+  return http.get<PageResult<AiImage>>('/ai/image/market-page', params)
 }
 
-/** 获取公开的绘图 */
-export function getImagePublic(id: number) {
-  return http.get<AiImage>(`/ai/image/get-public?id=${id}`)
+/** 获取图片市场详情 */
+export function getImageMarketDetail(id: number) {
+  return http.get<AiImage>(`/ai/image/market-detail?id=${id}`)
 }
 
 /** 获取我的绘图记录：包含按钮动作产生的派生记录 */
@@ -224,6 +229,11 @@ export function midjourneySwapFace(data: ImageMidjourneySwapFaceReq) {
 /** Midjourney 按钮动作（二次生成图片） */
 export function midjourneyAction(data: ImageMidjourneyActionReq) {
   return http.post<number>('/ai/image/midjourney/action', data)
+}
+
+/** Midjourney 局部重绘 */
+export function midjourneyModal(data: ImageMidjourneyModalReq) {
+  return http.post<number>('/ai/image/midjourney/modal', data)
 }
 
 // ========== 图片生成管理 ==========

@@ -3,8 +3,10 @@
     <!-- 顶部导航栏 -->
     <wd-navbar
       title="AI 图片生成"
+      right-text="市场"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
+      @click-right="handleMarket"
     />
 
     <!-- Tab 切换 -->
@@ -12,7 +14,6 @@
       <wd-tabs v-model="tabIndex" shrink>
         <wd-tab title="创作" />
         <wd-tab title="我的作品" />
-        <wd-tab title="公开画廊" />
       </wd-tabs>
     </view>
 
@@ -56,17 +57,21 @@
       </view>
     </view>
 
-    <!-- 我的作品 / 公开画廊 -->
+    <!-- 我的作品：公开作品在独立的「图片市场」 -->
     <ImageList
-      v-if="tabIndex !== 0"
-      :key="tabIndex"
-      :scope="tabIndex === 2 ? 'public' : 'mine'"
+      v-if="tabIndex === 1"
+      ref="listRef"
+      scope="mine"
       @detail="handleDetail"
       @regenerate="handleRegenerate"
+      @inpaint="handleInpaint"
     />
 
     <!-- 详情 -->
     <ImageDetailPopup ref="detailRef" />
+
+    <!-- 局部重绘 -->
+    <ImageMaskPopup ref="maskRef" @success="listRef?.reload()" />
   </view>
 </template>
 
@@ -81,6 +86,7 @@ import { AiModelTypeEnum, AiPlatformEnum, getImageModelCapability, getImageModel
 import ImageDetailPopup from './components/image-detail-popup.vue'
 import ImageDrawForm from './components/image-draw-form.vue'
 import ImageList from './components/image-list.vue'
+import ImageMaskPopup from './components/image-mask-popup.vue'
 import ImageMidjourneyForm from './components/image-midjourney-form.vue'
 import ImageModelFormPicker from './components/image-model-form-picker.vue'
 
@@ -92,7 +98,7 @@ definePage({
 })
 
 const toast = useToast()
-const tabIndex = ref(0) // 当前 Tab：0 创作、1 我的作品、2 公开画廊
+const tabIndex = ref(0) // 当前 Tab：0 创作、1 我的作品
 const models = ref<AiModel[]>([]) // 绘图模型列表
 const modelsLoaded = ref(false) // 模型列表是否已加载
 const modelsLoadFailed = ref(false) // 模型列表加载失败：提示重试
@@ -101,6 +107,8 @@ const submitting = ref(false) // 提交状态
 const drawFormRef = ref<InstanceType<typeof ImageDrawForm>>() // 通用模型、Seedream 表单引用
 const midjourneyFormRef = ref<InstanceType<typeof ImageMidjourneyForm>>() // Midjourney 表单引用
 const detailRef = ref<InstanceType<typeof ImageDetailPopup>>() // 详情弹窗引用
+const listRef = ref<InstanceType<typeof ImageList>>() // 我的作品列表引用
+const maskRef = ref<InstanceType<typeof ImageMaskPopup>>() // 局部重绘弹窗引用
 const selectedModel = computed(() => models.value.find(item => item.id === modelId.value)) // 选中的模型
 const isMidjourney = computed(() => selectedModel.value?.platform === AiPlatformEnum.MIDJOURNEY) // 是否 Midjourney
 const selectedCapability = computed(() => getImageModelCapability(selectedModel.value?.platform, selectedModel.value?.model)) // 选中模型的能力
@@ -108,6 +116,11 @@ const selectedCapability = computed(() => getImageModelCapability(selectedModel.
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
+}
+
+/** 图片市场 */
+function handleMarket() {
+  uni.navigateTo({ url: '/pages-ai/image/market/index' })
 }
 
 /** 加载绘图模型：默认选中第一个可用模型 */
@@ -145,7 +158,12 @@ async function handleSubmit() {
 
 /** 详情 */
 function handleDetail(item: AiImage) {
-  detailRef.value?.open(item.id, tabIndex.value === 2 ? 'public' : 'mine')
+  detailRef.value?.open(item.id, 'mine')
+}
+
+/** 局部重绘 */
+function handleInpaint(item: AiImage) {
+  maskRef.value?.open(item)
 }
 
 /** 重新生成：切换到原模型，回填参数 */

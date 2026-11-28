@@ -1,49 +1,64 @@
 <template>
-  <scroll-view scroll-y class="min-h-0 flex-1">
-    <view v-if="content || generating" class="p-28rpx">
-      <view class="mb-20rpx flex items-center justify-between">
-        <view class="flex items-center gap-12rpx">
-          <view class="h-48rpx w-48rpx flex items-center justify-center rounded-14rpx bg-[#52c41a]">
-            <wd-icon name="share-alt" size="28rpx" color="#fff" />
-          </view>
-          <text class="text-28rpx text-[#333] font-medium">当前思维导图</text>
-        </view>
-        <wd-loading v-if="generating" size="30rpx" />
+  <!-- 思维导图预览 -->
+  <view class="rounded-16rpx bg-white p-24rpx shadow-sm">
+    <view class="mb-16rpx flex items-center justify-between gap-16rpx">
+      <view class="flex items-center gap-12rpx">
+        <text class="text-30rpx text-[#222] font-semibold">思维导图预览</text>
+        <wd-tag v-if="statusTag" :type="statusTag.type" variant="light">
+          {{ statusTag.label }}
+        </wd-tag>
       </view>
-      <view v-if="generating || usage" class="mb-20rpx">
-        <TokenUsage
-          :input-tokens="usage?.inputTokens"
-          :output-tokens="usage?.outputTokens"
-          :total-tokens="usage?.totalTokens"
-          :pending="generating"
-        />
-      </view>
-      <YdMarkdown v-if="generating" :content="content" />
-      <YdMindMap v-else :content="content" />
+      <wd-button v-if="generating" size="small" variant="plain" @click="emit('stop')">
+        终止生成
+      </wd-button>
     </view>
-    <view v-else class="h-full flex flex-col items-center justify-center px-64rpx text-center">
-      <view class="h-112rpx w-112rpx flex items-center justify-center rounded-32rpx bg-[#f0f9eb]">
-        <wd-icon name="share-alt" size="54rpx" color="#52c41a" />
+    <!-- Token 用量：只有 AI 生成的请求展示 -->
+    <view v-if="showUsage" class="mb-16rpx">
+      <view v-if="status === 'fail' || status === 'empty'" class="mb-8rpx text-22rpx text-[#999]">
+        本次请求
       </view>
-      <view class="mt-28rpx text-32rpx text-[#333] font-semibold">
-        生成一张思维导图
-      </view>
-      <view class="mt-14rpx text-25rpx text-[#999] leading-40rpx">
-        输入一个主题，AI 将帮你梳理结构
-      </view>
+      <TokenUsage
+        :input-tokens="usage?.inputTokens"
+        :output-tokens="usage?.outputTokens"
+        :total-tokens="usage?.totalTokens"
+        :pending="generating"
+      />
     </view>
-  </scroll-view>
+    <!-- 生成中展示流式 Markdown，结束后渲染导图 -->
+    <YdMarkdown v-if="generating" :content="streamContent" />
+    <YdMindMap v-else-if="content" :content="content" />
+    <view v-else class="py-60rpx text-center text-26rpx text-[#999]">
+      暂无内容
+    </view>
+  </view>
 </template>
 
 <script lang="ts" setup>
 import type { AiMindMapGenerateResp } from '@/api/ai/mindmap'
+import type { MindMapStatus } from '../constants'
+import { computed } from 'vue'
 import TokenUsage from '@/pages-ai/components/token-usage.vue'
 import YdMarkdown from '@/pages-ai/components/yd-markdown/yd-markdown.vue'
 import YdMindMap from '@/pages-ai/components/yd-mind-map/yd-mind-map.vue'
 
-defineProps<{
-  content: string
-  generating: boolean
-  usage?: Pick<AiMindMapGenerateResp, 'inputTokens' | 'outputTokens' | 'totalTokens'> // 本次生成的 Token 快照；未真实生成为空，不展示用量
+const props = defineProps<{
+  content: string // 画布渲染的 Markdown
+  streamContent: string // 本次生成的流式内容
+  generating: boolean // 是否正在生成
+  status: MindMapStatus // 状态
+  showUsage: boolean // 是否展示 Token：只有 AI 生成的请求展示
+  usage?: Pick<AiMindMapGenerateResp, 'inputTokens' | 'outputTokens' | 'totalTokens'> // 本次请求的 Token 快照
 }>()
+
+const emit = defineEmits<{
+  stop: [] // 终止生成
+}>()
+
+const STATUS_TAGS: Record<string, { label: string, type: 'primary' | 'success' | 'danger' | 'warning' }> = { // 状态标签：空状态不展示
+  generating: { label: '生成中', type: 'primary' },
+  success: { label: '已生成', type: 'success' },
+  fail: { label: '失败', type: 'danger' },
+  empty: { label: '空结果', type: 'warning' },
+}
+const statusTag = computed(() => STATUS_TAGS[props.status || '']) // 当前状态标签
 </script>

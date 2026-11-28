@@ -1,34 +1,39 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
+import { useTokenStore } from '@/store/token'
+import { useUserStore } from '@/store/user'
+import { getEnvBaseUrl } from '@/utils'
 
 /** AI 技能 */
 export interface Skill {
-  id?: number
-  name?: string // 名称：小写字母、数字、中划线，创建后不可修改
-  description?: string // 描述：以 SKILL.md 头信息为准
-  version?: string
-  status?: number
-  remark?: string
+  id?: number // 编号
+  name: string // 名称：英文字母、数字、中划线，最多 100 字符，创建后不可修改
+  description?: string // 简介：给人阅读，与 SKILL.md 头信息的 description 互不联动
+  version: string // 版本
+  status: number // 状态
+  userId?: number // 所有者编号：新增时由服务端取登录用户
+  publicStatus?: boolean // 是否公开到市场（仅控制台使用，用户侧页面不展示）
   fileCount?: number // 文件数量
-  roleNames?: string[] // 引用的角色名称
-  createTime?: string
-  updateTime?: string
+  agentNames?: string[] // 引用的 Agent 名称
+  createTime?: string // 创建时间
+  updateTime?: string // 更新时间
 }
 
 /** AI 技能文件 */
 export interface SkillFile {
-  id: number
-  skillId: number
+  id: number // 编号
+  skillId: number // 技能编号
   parentId: number // 父目录编号，根目录为 0
-  name: string
+  name: string // 名称
   type: number // 类型，参见 AiSkillFileTypeEnum
   fileType?: string // 文件扩展名
-  content?: string
-  size?: number // 内容字节数
+  content?: string // 文件内容
+  fileSize?: number // 内容字节数
   locked: boolean // 是否固定：不可重命名、移动、删除
-  sort: number
-  createTime?: string
-  updateTime?: string
+  sort: number // 排序
+  createTime?: string // 创建时间
+  updateTime?: string // 更新时间
+  children?: SkillFile[] // 子节点
 }
 
 /** 新增技能文件请求 */
@@ -39,34 +44,90 @@ export interface SkillFileCreateReq {
   type: number
 }
 
-/** 查询技能分页 */
+/** 查询技能分页（控制台） */
 export function getSkillPage(params: PageParam) {
   return http.get<PageResult<Skill>>('/ai/skill/page', params)
 }
 
-/** 查询技能详情 */
+/** 查询我的技能分页 */
+export function getSkillMyPage(params: PageParam) {
+  return http.get<PageResult<Skill>>('/ai/skill/my-page', params)
+}
+
+/** 查询技能市场分页 */
+export function getSkillMarketPage(params: PageParam) {
+  return http.get<PageResult<Skill>>('/ai/skill/market-page', params)
+}
+
+/** 查询技能详情：本人的、公开的，或拥有发布权限的管理员可看 */
 export function getSkill(id: number) {
   return http.get<Skill>(`/ai/skill/get?id=${id}`)
 }
 
-/** 查询启用的技能精简列表：只有编号、名称、描述 */
+/** 查询当前用户可用的技能精简列表：只有编号、名称、描述 */
 export function getSimpleSkillList() {
   return http.get<Skill[]>('/ai/skill/simple-list')
 }
 
-/** 新增技能 */
-export function createSkill(data: Skill) {
-  return http.post<number>('/ai/skill/create', data)
+/** 新增我的技能 */
+export function createSkillMy(data: Skill) {
+  return http.post<number>('/ai/skill/create-my', data)
 }
 
-/** 修改技能 */
-export function updateSkill(data: Skill) {
-  return http.put<boolean>('/ai/skill/update', data)
+/** ZIP 导入我的技能：单个 ZIP 对应一个技能，根级必须有 SKILL.md */
+export async function importSkillMy(filePath: string) {
+  const userStore = useUserStore()
+  const token = await useTokenStore().tryGetValidToken()
+  return new Promise<number>((resolve, reject) => {
+    uni.uploadFile({
+      url: `${getEnvBaseUrl()}/ai/skill/import-my`,
+      filePath,
+      name: 'file',
+      header: {
+        'Accept': '*/*',
+        'tenant-id': userStore.tenantId,
+        'Authorization': `Bearer ${token}`,
+      },
+      success: (res) => {
+        try {
+          const result = JSON.parse(res.data)
+          if (res.statusCode === 200 && result.code === 0) {
+            resolve(result.data)
+          } else {
+            reject(new Error(result.msg || '导入失败'))
+          }
+        } catch {
+          reject(new Error('导入失败'))
+        }
+      },
+      fail: reject,
+    })
+  })
 }
 
-/** 删除技能 */
-export function deleteSkill(id: number) {
-  return http.delete<boolean>(`/ai/skill/delete?id=${id}`)
+/** AI 生成 SKILL.md 草稿：按需求说明生成整篇，不带当前内容；只返回文本，不落库 */
+export function generateSkillDraft(data: { skillId: number, requirement?: string }) {
+  return http.post<string>('/ai/skill/generate-draft', data, undefined, undefined, { timeout: 120000 })
+}
+
+/** AI 优化 / 改写 SKILL.md 草稿：基于非空的当前内容；只返回文本，不落库 */
+export function optimizeSkillDraft(data: { skillId: number, requirement?: string, content: string }) {
+  return http.post<string>('/ai/skill/optimize-draft', data, undefined, undefined, { timeout: 120000 })
+}
+
+/** 修改我的技能 */
+export function updateSkillMy(data: Skill) {
+  return http.put<boolean>('/ai/skill/update-my', data)
+}
+
+/** 上架 / 下架技能到市场（控制台） */
+export function updateSkillPublicStatus(id: number, publicStatus: boolean) {
+  return http.put<boolean>('/ai/skill/update-public-status', undefined, { id, publicStatus })
+}
+
+/** 删除我的技能 */
+export function deleteSkillMy(id: number) {
+  return http.delete<boolean>(`/ai/skill/delete-my?id=${id}`)
 }
 
 /** 查询技能文件列表 */

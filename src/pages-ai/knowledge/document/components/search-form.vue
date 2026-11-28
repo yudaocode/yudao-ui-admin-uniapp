@@ -15,10 +15,11 @@
     <view class="yd-search-form-container">
       <view class="yd-search-form-item">
         <view class="yd-search-form-label">
-          文档名称
+          文件名称
         </view>
-        <wd-input v-model="formData.name" placeholder="请输入文档名称" clearable />
+        <wd-input v-model="formData.name" placeholder="请输入文件名称" clearable />
       </view>
+      <yd-search-picker v-model="formData.processStatus" label="处理状态" :dict-type="DICT_TYPE.AI_KNOWLEDGE_PROCESS_STATUS" all-option />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">
           重置
@@ -33,7 +34,9 @@
 
 <script lang="ts" setup>
 import { computed, reactive, ref } from 'vue'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
 
 const emit = defineEmits<{
   search: [data: Record<string, any>]
@@ -43,21 +46,33 @@ const emit = defineEmits<{
 const visible = ref(false) // 搜索弹窗显示状态
 const formData = reactive({
   name: undefined as string | undefined,
+  processStatus: undefined as number | undefined,
 }) // 搜索表单数据
 
-const placeholder = computed(() => formData.name ? `文档名称:${formData.name}` : '搜索文档')
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.processStatus !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.AI_KNOWLEDGE_PROCESS_STATUS, formData.processStatus)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索文档'
+})
 
 /** 搜索按钮操作 */
 function handleSearch() {
   visible.value = false
   emit('search', {
     name: formData.name || undefined,
+    processStatus: formData.processStatus,
   })
 }
 
 /** 重置按钮操作 */
 function handleReset() {
   formData.name = undefined
+  formData.processStatus = undefined
   visible.value = false
   emit('reset')
 }

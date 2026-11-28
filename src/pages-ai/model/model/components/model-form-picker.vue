@@ -24,6 +24,7 @@ import { getModelSimpleList } from '@/api/ai/model/model'
 const props = withDefaults(defineProps<{
   modelValue?: number
   modelType?: number
+  providerId?: number // 模型供应商编号，传入时只展示该供应商的模型
   options?: AiModel[]
   excludePlatforms?: string[]
   label?: string
@@ -48,7 +49,10 @@ const emit = defineEmits<{
 
 const loadedOptions = ref<AiModel[]>([]) // 加载的模型选项
 const pickerOptions = computed(() => { // 过滤后的模型选项
-  const options = props.options ?? loadedOptions.value
+  let options = props.options ?? loadedOptions.value
+  if (props.providerId) {
+    options = options.filter(item => item.providerId === props.providerId)
+  }
   if (!props.excludePlatforms?.length) {
     return options
   }

@@ -1,117 +1,320 @@
 <template>
-  <view class="shrink-0 bg-[#f7f8fa] px-20rpx pb-[calc(18rpx+env(safe-area-inset-bottom))] pt-12rpx">
-    <view class="border border-[#eee] rounded-28rpx bg-white px-22rpx pb-16rpx pt-18rpx shadow-[0_12rpx_48rpx_rgba(0,0,0,0.08)]">
-      <wd-textarea
-        v-model="formData.prompt"
-        placeholder="输入写作要求"
-        :maxlength="1200"
-        auto-height
-        compact
-        custom-style="--wot-textarea-inner-min-height: 54rpx; --wot-textarea-inner-max-height: 180rpx; --wot-textarea-inner-font-size: 28rpx; --wot-textarea-inner-line-height: 42rpx;"
-      />
-      <view class="mt-14rpx flex items-center justify-between">
-        <view class="flex items-center gap-12rpx">
-          <view class="flex items-center gap-8rpx rounded-full bg-[#f5f5f5] px-18rpx py-10rpx" @click="settingsVisible = true">
-            <wd-icon name="settings" size="26rpx" color="#666" />
-            <text class="text-22rpx text-[#555]">{{ formData.type === AiWriteTypeEnum.WRITING ? '撰写' : '回复' }} · 参数</text>
-          </view>
-          <view v-if="hasResult" class="rounded-full bg-[#f5f5f5] px-18rpx py-10rpx text-22rpx text-[#666]" @click="emit('reset')">
-            新建
-          </view>
-        </view>
-        <view
-          class="h-64rpx w-64rpx flex items-center justify-center rounded-full"
-          :class="formData.prompt.trim() && !writing ? 'bg-[#615ced]' : 'bg-[#d9d9d9]'"
-          @click="writing ? emit('stop') : emit('submit')"
-        >
-          <wd-icon :name="writing ? 'stop' : 'arrow-up'" size="32rpx" color="#fff" />
-        </view>
+  <!-- 写作参数：按场景显示字段 -->
+  <view class="overflow-hidden rounded-16rpx bg-white shadow-sm">
+    <view class="flex items-center justify-between px-24rpx pt-24rpx">
+      <text class="text-30rpx text-[#222] font-semibold">写作参数</text>
+      <view class="flex items-center gap-6rpx text-24rpx text-[#1677ff]" @click="handleExample">
+        <wd-icon name="question-circle" size="28rpx" color="#1677ff" />
+        <text>示例</text>
       </view>
     </view>
-    <view class="pt-10rpx text-center text-20rpx text-[#aaa]">
-      内容由 AI 生成，请注意甄别
+
+    <!-- 场景 -->
+    <view class="px-24rpx pt-20rpx">
+      <view class="mb-12rpx text-26rpx text-[#666]">
+        场景
+      </view>
+      <WriteTag :model-value="formData.type" :tags="sceneOptions" @update:model-value="switchScene" />
+    </view>
+
+    <wd-form ref="formRef" :model="formData">
+      <wd-cell-group border>
+        <ModelFormPicker
+          v-model="modelId"
+          :options="models"
+          label="模型"
+          label-width="160rpx"
+          placeholder="请选择对话模型"
+          :disabled="writing"
+        />
+      </wd-cell-group>
+    </wd-form>
+
+    <view class="px-24rpx pb-24rpx">
+      <!-- 原文类输入：回复、周报、润色 / 改写、文本翻译 -->
+      <view v-if="originalLabel" class="mt-20rpx">
+        <view class="mb-12rpx text-26rpx text-[#666]">
+          <text class="mr-4rpx text-[#f5222d]">*</text>{{ originalLabel }}
+        </view>
+        <wd-textarea
+          v-model="formData.originalContent"
+          :placeholder="`请输入${originalLabel}`"
+          :maxlength="-1"
+          custom-class="rounded-12rpx bg-[#f7f8fa]"
+        />
+        <view class="mt-6rpx text-right text-22rpx text-[#999]">
+          {{ formData.originalContent.length }} 字
+        </view>
+      </view>
+      <!-- 主题 / 要求 / 补充说明 -->
+      <view class="mt-20rpx">
+        <view class="mb-12rpx text-26rpx text-[#666]">
+          <text v-if="promptRequired" class="mr-4rpx text-[#f5222d]">*</text>{{ promptLabel }}
+        </view>
+        <wd-textarea
+          v-model="formData.prompt"
+          :placeholder="promptRequired ? `请输入${promptLabel}` : '选填'"
+          :maxlength="-1"
+          custom-class="rounded-12rpx bg-[#f7f8fa]"
+        />
+      </view>
+
+      <!-- 周报 -->
+      <template v-if="formData.type === AiWriteTypeEnum.WEEKLY_REPORT">
+        <view class="mt-20rpx">
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            周期
+          </view>
+          <wd-input v-model="formData.sceneParams!.period" :maxlength="50" placeholder="选填，如：本周" clearable />
+        </view>
+        <view class="mt-20rpx">
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            岗位 / 团队
+          </view>
+          <wd-input v-model="formData.sceneParams!.role" :maxlength="50" placeholder="选填" clearable />
+        </view>
+      </template>
+      <!-- 小红书 -->
+      <template v-if="formData.type === AiWriteTypeEnum.XIAOHONGSHU">
+        <view class="mt-20rpx">
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            <text class="mr-4rpx text-[#f5222d]">*</text>目标受众
+          </view>
+          <wd-input v-model="formData.sceneParams!.audience" :maxlength="100" placeholder="如：刚入职的程序员" clearable />
+        </view>
+        <view class="mt-20rpx">
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            <text class="mr-4rpx text-[#f5222d]">*</text>风格
+          </view>
+          <WriteTag v-model="formData.sceneParams!.style" :tags="toOptions(AI_WRITE_XHS_STYLES)" />
+        </view>
+        <view class="mt-20rpx flex items-center justify-between">
+          <text class="text-26rpx text-[#666]">使用 emoji</text>
+          <wd-switch v-model="formData.sceneParams!.emoji" />
+        </view>
+        <view class="mt-20rpx flex items-center justify-between">
+          <text class="text-26rpx text-[#666]">话题标签数</text>
+          <wd-input-number v-model="formData.sceneParams!.tagCount" :min="0" :max="10" />
+        </view>
+      </template>
+      <!-- 润色 / 改写 -->
+      <view v-if="formData.type === AiWriteTypeEnum.REWRITE" class="mt-20rpx">
+        <view class="mb-12rpx text-26rpx text-[#666]">
+          <text class="mr-4rpx text-[#f5222d]">*</text>方式
+        </view>
+        <WriteTag v-model="formData.sceneParams!.mode" :tags="toOptions(AI_WRITE_REWRITE_MODES)" />
+      </view>
+      <!-- 文本翻译：目标语言必选且不同于源语言；不使用“输出语言” -->
+      <template v-if="formData.type === AiWriteTypeEnum.TRANSLATE">
+        <view class="mt-20rpx">
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            源语言
+          </view>
+          <WriteTag v-model="formData.sceneParams!.sourceLanguage" :tags="languageOptions" />
+        </view>
+        <view class="mt-20rpx">
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            <text class="mr-4rpx text-[#f5222d]">*</text>目标语言
+          </view>
+          <WriteTag v-model="formData.sceneParams!.targetLanguage" :tags="targetLanguageOptions" />
+        </view>
+        <view class="mt-20rpx">
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            <text class="mr-4rpx text-[#f5222d]">*</text>领域
+          </view>
+          <WriteTag v-model="formData.sceneParams!.domain" :tags="toOptions(AI_WRITE_TRANSLATE_DOMAINS)" />
+        </view>
+        <view class="mt-20rpx flex items-center justify-between gap-16rpx">
+          <text class="text-26rpx text-[#666]">保留格式（换行、列表、Markdown、代码、链接）</text>
+          <wd-switch v-model="formData.sceneParams!.preserveFormat" />
+        </view>
+      </template>
+
+      <!-- 字典项：按场景显示 -->
+      <view v-if="show.format" class="mt-20rpx">
+        <view class="mb-12rpx text-26rpx text-[#666]">
+          格式
+        </view>
+        <WriteTag v-model="formData.format" :tags="getIntDictOptions(DICT_TYPE.AI_WRITE_FORMAT)" />
+      </view>
+      <view v-if="show.tone" class="mt-20rpx">
+        <view class="mb-12rpx text-26rpx text-[#666]">
+          语气
+        </view>
+        <WriteTag v-model="formData.tone" :tags="getIntDictOptions(DICT_TYPE.AI_WRITE_TONE)" />
+      </view>
+      <view v-if="show.language" class="mt-20rpx">
+        <view class="mb-12rpx text-26rpx text-[#666]">
+          输出语言
+        </view>
+        <WriteTag v-model="formData.language" :tags="languageOptions" />
+      </view>
+      <view v-if="show.length" class="mt-20rpx">
+        <view class="mb-12rpx text-26rpx text-[#666]">
+          长度
+        </view>
+        <WriteTag v-model="formData.length" :tags="getIntDictOptions(DICT_TYPE.AI_WRITE_LENGTH)" />
+      </view>
     </view>
   </view>
-
-  <!-- 写作参数 -->
-  <wd-popup
-    v-model="settingsVisible"
-    position="bottom"
-    root-portal
-    safe-area-inset-bottom
-    :lazy-render="false"
-    custom-style="max-height: 86vh; overflow: auto; border-radius: 32rpx 32rpx 0 0;"
-  >
-    <view class="px-24rpx pb-28rpx pt-24rpx">
-      <view class="mb-22rpx flex items-center justify-between px-4rpx">
-        <text class="text-32rpx text-[#222] font-semibold">写作参数</text>
-        <wd-icon name="close" size="36rpx" color="#999" @click="settingsVisible = false" />
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="类型" title-width="160rpx" prop="type" center>
-            <wd-radio-group v-model="formData.type" type="button">
-              <wd-radio :value="AiWriteTypeEnum.WRITING">
-                撰写
-              </wd-radio>
-              <wd-radio :value="AiWriteTypeEnum.REPLY">
-                回复
-              </wd-radio>
-            </wd-radio-group>
-          </wd-form-item>
-          <wd-form-item v-if="formData.type === AiWriteTypeEnum.REPLY" title="原文" title-width="160rpx" prop="originalContent">
-            <wd-textarea
-              v-model="formData.originalContent"
-              placeholder="请输入需要回复的原文"
-              :maxlength="2000"
-              show-word-limit
-              clearable
-            />
-          </wd-form-item>
-          <yd-form-picker v-model="formData.length" label="长度" label-width="160rpx" :dict-type="DICT_TYPE.AI_WRITE_LENGTH" />
-          <yd-form-picker v-model="formData.format" label="格式" label-width="160rpx" :dict-type="DICT_TYPE.AI_WRITE_FORMAT" />
-          <yd-form-picker v-model="formData.tone" label="语气" label-width="160rpx" :dict-type="DICT_TYPE.AI_WRITE_TONE" />
-          <yd-form-picker v-model="formData.language" label="语言" label-width="160rpx" :dict-type="DICT_TYPE.AI_WRITE_LANGUAGE" />
-        </wd-cell-group>
-      </wd-form>
-      <view class="mt-24rpx">
-        <wd-button block type="primary" @click="settingsVisible = false">
-          完成
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
 </template>
 
 <script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiWriteGenerateReq } from '@/api/ai/write'
-import { ref } from 'vue'
-import { AiWriteTypeEnum, DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
+import type { AiModel } from '@/api/ai/model/model'
+import { computed, onMounted, ref } from 'vue'
+import { getModelSimpleList } from '@/api/ai/model/model'
+import { getIntDictOptions } from '@/hooks/useDict'
+import ModelFormPicker from '@/pages-ai/model/model/components/model-form-picker.vue'
+import {
+  AI_WRITE_ORIGINAL_LABELS,
+  AI_WRITE_PROMPT_LABELS,
+  AI_WRITE_REWRITE_MODES,
+  AI_WRITE_TRANSLATE_DOMAINS,
+  AI_WRITE_XHS_STYLES,
+  AiModelTypeEnum,
+  AiWriteOptionEnum,
+  AiWriteTypeEnum,
+  DICT_TYPE,
+} from '@/utils/constants'
+import { WRITE_EXAMPLE } from '../constants'
+import WriteTag from './write-tag.vue'
 
 defineProps<{
-  hasResult: boolean
-  writing: boolean
+  writing: boolean // 是否生成中
 }>()
+
 const emit = defineEmits<{
-  reset: []
-  stop: []
-  submit: []
+  example: [type: AiWriteTypeEnum] // 点击示例
+  reset: [] // 重置当前场景
 }>()
-const formData = defineModel<AiWriteGenerateReq>({ required: true })
-const formRef = ref<FormInstance>() // 表单组件引用
-const settingsVisible = ref(false) // 写作参数弹窗
-const formSchema = createFormSchema({
-  type: [{ required: true, message: '请选择写作类型' }],
-  prompt: [{ required: true, message: '请输入写作要求' }],
-  originalContent: [{ required: () => formData.value.type === AiWriteTypeEnum.REPLY, message: '请输入需要回复的原文' }],
+
+const models = ref<AiModel[]>([]) // 可用的对话模型
+const modelId = ref<number>() // 模型：各场景共用
+const formData = ref<AiWriteGenerateReq>(initData(AiWriteTypeEnum.WRITING)) // 当前场景的表单
+const recordFormData = {} as Record<AiWriteTypeEnum, AiWriteGenerateReq> // 切换场景时保留各场景已填的内容
+
+const sceneOptions = computed(() => // 场景选项：字典中前端已支持（有示例）的场景
+  getIntDictOptions(DICT_TYPE.AI_WRITE_TYPE).filter(item => item.value in WRITE_EXAMPLE))
+const languageOptions = computed(() => getIntDictOptions(DICT_TYPE.AI_WRITE_LANGUAGE)) // 含“自动”
+const targetLanguageOptions = computed(() => languageOptions.value.filter(item => item.value !== AiWriteOptionEnum.AUTO)) // 目标语言不含“自动”
+const originalLabel = computed(() => AI_WRITE_ORIGINAL_LABELS[formData.value.type] || '') // 原文标题，为空不显示
+const promptLabel = computed(() => AI_WRITE_PROMPT_LABELS[formData.value.type]) // 要求标题
+const promptRequired = computed(() => [ // 要求是否必填
+  AiWriteTypeEnum.WRITING,
+  AiWriteTypeEnum.REPLY,
+  AiWriteTypeEnum.GENERAL,
+  AiWriteTypeEnum.XIAOHONGSHU,
+].includes(formData.value.type))
+const show = computed(() => { // 按场景显示的字典字段；润色保持原文语言、翻译使用目标语言，都不显示“输出语言”和长度
+  const type = formData.value.type
+  const article = [AiWriteTypeEnum.WRITING, AiWriteTypeEnum.REPLY, AiWriteTypeEnum.GENERAL]
+  const withLanguage = [...article, AiWriteTypeEnum.WEEKLY_REPORT, AiWriteTypeEnum.XIAOHONGSHU]
+  return {
+    format: article.includes(type),
+    tone: type !== AiWriteTypeEnum.XIAOHONGSHU,
+    language: withLanguage.includes(type),
+    length: withLanguage.includes(type),
+  }
 })
 
-/** 校验写作参数 */
-function validate() {
-  return formRef.value?.validate()
+/** 字符串数组转选项 */
+function toOptions(values: string[]) {
+  return values.map(value => ({ label: value, value }))
 }
 
-defineExpose({ validate })
+/** 场景的初始表单：字典选项默认“自动”，周报语气默认“专业” */
+function initData(type: AiWriteTypeEnum): AiWriteGenerateReq {
+  const data: AiWriteGenerateReq = {
+    type,
+    prompt: '',
+    originalContent: '',
+    length: AiWriteOptionEnum.AUTO,
+    format: AiWriteOptionEnum.AUTO,
+    tone: type === AiWriteTypeEnum.WEEKLY_REPORT ? AiWriteOptionEnum.TONE_PROFESSIONAL : AiWriteOptionEnum.AUTO,
+    language: AiWriteOptionEnum.AUTO,
+    sceneParams: {},
+  }
+  if (type === AiWriteTypeEnum.XIAOHONGSHU) {
+    data.sceneParams = { audience: '', style: AI_WRITE_XHS_STYLES[0], emoji: true, tagCount: 5 }
+  } else if (type === AiWriteTypeEnum.REWRITE) {
+    data.sceneParams = { mode: AI_WRITE_REWRITE_MODES[0] }
+  } else if (type === AiWriteTypeEnum.TRANSLATE) {
+    data.sceneParams = {
+      sourceLanguage: AiWriteOptionEnum.AUTO,
+      targetLanguage: undefined,
+      domain: AI_WRITE_TRANSLATE_DOMAINS[0],
+      preserveFormat: true,
+    }
+  }
+  return data
+}
+
+/** 加载对话模型：未选择时选中第一个（列表与系统默认模型同排序，首个即系统默认） */
+async function getModelList() {
+  models.value = await getModelSimpleList(AiModelTypeEnum.CHAT)
+  modelId.value ??= models.value[0]?.id
+}
+
+/** 切换场景 */
+function switchScene(type: AiWriteTypeEnum) {
+  if (type === formData.value.type) {
+    return
+  }
+  recordFormData[formData.value.type] = formData.value
+  formData.value = recordFormData[type] || initData(type)
+}
+
+/** 示例：填入当前场景的示例表单 */
+function handleExample() {
+  const type = formData.value.type
+  const { data: _data, sceneParams, ...form } = WRITE_EXAMPLE[type]
+  const init = initData(type)
+  formData.value = { ...init, ...form, sceneParams: { ...init.sceneParams, ...sceneParams } }
+  emit('example', type)
+}
+
+/** 重置当前场景 */
+function reset() {
+  formData.value = initData(formData.value.type)
+  emit('reset')
+}
+
+/** 前端校验：与服务端规则一致，服务端还会再校验；返回错误提示 */
+function validate(): string | undefined {
+  const { type, prompt, originalContent, sceneParams } = formData.value
+  if (!modelId.value) {
+    return '请选择对话模型'
+  }
+  if (originalLabel.value && !originalContent.trim()) {
+    return `请输入${originalLabel.value}`
+  }
+  if (promptRequired.value && !prompt.trim()) {
+    return `请输入${promptLabel.value}`
+  }
+  if (type === AiWriteTypeEnum.XIAOHONGSHU && !sceneParams?.audience?.trim()) {
+    return '请输入目标受众'
+  }
+  if (type === AiWriteTypeEnum.TRANSLATE) {
+    if (!sceneParams?.targetLanguage) {
+      return '请选择目标语言'
+    }
+    if (sceneParams.targetLanguage === sceneParams.sourceLanguage) {
+      return '目标语言不能与源语言相同'
+    }
+  }
+  return undefined
+}
+
+/** 获得提交数据：不相关的字段由服务端按场景丢弃 */
+function getSubmitData(): AiWriteGenerateReq {
+  return { ...formData.value, modelId: modelId.value }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getModelList()
+})
+
+defineExpose({ validate, getSubmitData, reset })
 </script>

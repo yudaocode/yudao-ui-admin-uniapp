@@ -84,7 +84,7 @@
 <script lang="ts" setup>
 import type { DramaPublic } from '@/api/ai/drama/project'
 import { ref } from 'vue'
-import { getDramaProjectPublicDetail } from '@/api/ai/drama/project'
+import { getDramaProjectMarketDetail } from '@/api/ai/drama/project'
 import { DICT_TYPE, formatAiDramaDuration } from '@/utils/constants'
 import { openAttachment } from '@/utils/download'
 
@@ -98,7 +98,7 @@ async function open(id: number) {
   detail.value = undefined
   loading.value = true
   try {
-    detail.value = await getDramaProjectPublicDetail(id)
+    detail.value = await getDramaProjectMarketDetail(id)
   } catch {
     visible.value = false
   } finally {

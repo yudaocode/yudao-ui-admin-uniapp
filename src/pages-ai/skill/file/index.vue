@@ -12,7 +12,12 @@
       <view class="break-all text-28rpx text-[#333] font-semibold">
         技能：{{ skill?.name || '-' }}
       </view>
-      <view class="mt-8rpx text-22rpx text-[#999] leading-32rpx">
+      <view v-if="isReadonly" class="mt-8rpx">
+        <wd-tag type="warning" variant="light">
+          只读
+        </wd-tag>
+      </view>
+      <view v-else class="mt-8rpx text-22rpx text-[#999] leading-32rpx">
         仅 SKILL.md 与 scripts/、reference/ 固定，其余可自由扩展
       </view>
     </view>
@@ -82,7 +87,7 @@
     </view>
 
     <!-- 底部新建按钮 -->
-    <view v-if="hasAccessByCodes(['ai:skill:update'])" class="yd-detail-footer">
+    <view v-if="canUpdate" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button class="flex-1" variant="plain" @click="handleCreate(false)">
           新建文件
@@ -129,6 +134,8 @@ import DirectoryPicker from './components/directory-picker.vue'
 
 const props = defineProps<{
   skillId?: number | any
+  from?: string // 入口：config - Skills 配置；manager - Skills 管理；market - Skills 市场
+  readonly?: string // 是否只读：由入口页面决定，最终以后端校验为准
 }>()
 
 definePage({
@@ -148,6 +155,8 @@ const currentParentId = ref(0) // 当前目录编号，根目录为 0
 const selectedNode = ref<SkillFile>() // 当前操作的节点
 const actionVisible = ref(false) // 节点操作面板显示状态
 const moveVisible = ref(false) // 移动目录弹窗显示状态
+const isReadonly = computed(() => props.readonly === 'true') // 是否只读
+const canUpdate = computed(() => !isReadonly.value && hasAccessByCodes(['ai:skill:update'])) // 可新建、重命名、移动、删除
 
 const nodeMap = computed(() => new Map(list.value.map(item => [item.id, item]))) // 节点编号 -> 节点
 const currentList = computed(() => { // 当前目录的节点：目录在前，文件在后
@@ -185,22 +194,32 @@ function getNodeMeta(item: SkillFile) {
     const count = list.value.filter(child => child.parentId === item.id).length
     return `${count} 项`
   }
-  return [item.fileType, item.size ? formatFileSize(item.size) : '0 B'].filter(Boolean).join(' · ')
+  return [item.fileType, item.fileSize ? formatFileSize(item.fileSize) : '0 B'].filter(Boolean).join(' · ')
 }
 
-/** 节点的操作项：固定节点只能打开 */
+/** 节点的操作项：固定节点、只读时只能打开 */
 function getNodeActions(item: SkillFile) {
-  const actions = [{ name: isDirectory(item) ? '打开目录' : '打开编辑', value: 'open' }]
-  if (item.locked) {
+  const actions = [{ name: isDirectory(item) ? '打开目录' : (isReadonly.value ? '查看' : '打开编辑'), value: 'open' }]
+  if (item.locked || !canUpdate.value) {
     return actions
   }
-  if (hasAccessByCodes(['ai:skill:update'])) {
-    actions.push({ name: '重命名', value: 'rename' }, { name: '移动', value: 'move' })
-  }
-  if (hasAccessByCodes(['ai:skill:delete'])) {
-    actions.push({ name: '删除', value: 'delete', color: '#f5222d' } as any)
-  }
+  actions.push(
+    { name: '重命名', value: 'rename' },
+    { name: '移动', value: 'move' },
+    { name: '删除', value: 'delete', color: '#f5222d' } as any,
+  )
   return actions
+}
+
+/** 返回入口页面：控制台进入回 Skills 管理，市场进入回 Skills 市场，其它回 Skills 配置 */
+function getFallbackUrl() {
+  if (props.from === 'manager') {
+    return '/pages-ai/skill/manager/index'
+  }
+  if (props.from === 'market') {
+    return '/pages-ai/skill/market/index'
+  }
+  return '/pages-ai/skill/index'
 }
 
 /** 返回上一级目录或上一页 */
@@ -209,7 +228,7 @@ function handleBack() {
     currentParentId.value = nodeMap.value.get(currentParentId.value)?.parentId ?? 0
     return
   }
-  navigateBackPlus('/pages-ai/skill/index')
+  navigateBackPlus(getFallbackUrl())
 }
 
 /** 加载技能信息 */
@@ -227,7 +246,7 @@ async function getList() {
   }
 }
 
-/** 文件变更后刷新：本页列表，以及技能列表、详情中的文件数和描述 */
+/** 文件变更后刷新：本页列表，以及技能列表、详情中的文件数 */
 async function refresh() {
   await getList()
   uni.$emit('ai:skill:reload')
@@ -239,9 +258,12 @@ function handleOpen(item: SkillFile) {
     currentParentId.value = item.id
     return
   }
-  uni.navigateTo({
-    url: `/pages-ai/skill/file/editor/index?id=${item.id}`,
-  })
+  const query = [
+    `id=${item.id}`,
+    props.from ? `from=${props.from}` : '',
+    isReadonly.value ? 'readonly=true' : '',
+  ].filter(Boolean).join('&')
+  uni.navigateTo({ url: `/pages-ai/skill/file/editor/index?${query}` })
 }
 
 /** 打开节点操作 */

@@ -25,10 +25,28 @@
       </view>
       <UserSearchPicker ref="userPickerRef" v-model="formData.userId" label="用户" placeholder="请选择用户" />
       <yd-search-picker v-model="formData.bizType" label="业务类型" :dict-type="DICT_TYPE.AI_REQUEST_LOG_BIZ_TYPE" all-option />
-      <yd-search-picker v-model="formData.platform" label="平台" :dict-type="DICT_TYPE.AI_PLATFORM" dict-kind="str" all-option />
+      <yd-search-picker
+        v-model="formData.agentId"
+        label="Agent"
+        :columns="agentList"
+        label-key="name"
+        value-key="id"
+        all-option
+      />
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          会话编号
+        </view>
+        <wd-input
+          v-model="formData.sessionId"
+          placeholder="请输入会话编号"
+          clearable
+        />
+      </view>
+      <yd-search-picker v-model="formData.platform" label="模型平台" :dict-type="DICT_TYPE.AI_PLATFORM" dict-kind="str" all-option />
       <yd-search-picker
         v-model="formData.modelId"
-        label="模型配置"
+        label="模型"
         :columns="modelList"
         label-key="name"
         value-key="id"
@@ -45,7 +63,7 @@
         />
       </view>
       <yd-search-picker v-model="formData.status" label="状态" :dict-type="DICT_TYPE.AI_REQUEST_LOG_STATUS" all-option />
-      <yd-search-date-range v-model="formData.beginTime" label="开始时间" />
+      <yd-search-date-range v-model="formData.beginTime" label="请求时间" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">
           重置
@@ -59,8 +77,10 @@
 </template>
 
 <script lang="ts" setup>
+import type { Agent } from '@/api/ai/agent'
 import type { AiModel } from '@/api/ai/model/model'
 import { computed, onMounted, reactive, ref } from 'vue'
+import { getAgentAdminSimpleList } from '@/api/ai/agent'
 import { getModelSimpleList } from '@/api/ai/model/model'
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
 import { getDictLabel } from '@/hooks/useDict'
@@ -76,10 +96,13 @@ const emit = defineEmits<{
 const visible = ref(false) // 搜索弹窗显示状态
 const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 用户选择器引用
 const modelList = ref<AiModel[]>([]) // 对话模型选项
+const agentList = ref<Pick<Agent, 'id' | 'name' | 'avatar'>[]>([]) // Agent 选项
 const formData = reactive({
   requestId: undefined as string | undefined,
   userId: undefined as number | undefined,
   bizType: undefined as number | undefined,
+  agentId: undefined as number | undefined,
+  sessionId: undefined as string | undefined,
   platform: undefined as string | undefined,
   modelId: undefined as number | undefined,
   model: undefined as string | undefined,
@@ -97,6 +120,12 @@ const placeholder = computed(() => {
   }
   if (formData.bizType !== undefined) {
     conditions.push(`业务:${getDictLabel(DICT_TYPE.AI_REQUEST_LOG_BIZ_TYPE, formData.bizType)}`)
+  }
+  if (formData.agentId !== undefined) {
+    conditions.push(`Agent:${agentList.value.find(item => item.id === formData.agentId)?.name || formData.agentId}`)
+  }
+  if (formData.sessionId) {
+    conditions.push(`会话:${formData.sessionId}`)
   }
   if (formData.platform) {
     conditions.push(`平台:${getDictLabel(DICT_TYPE.AI_PLATFORM, formData.platform) || formData.platform}`)
@@ -123,6 +152,8 @@ function handleSearch() {
     requestId: formData.requestId || undefined,
     userId: formData.userId,
     bizType: formData.bizType,
+    agentId: formData.agentId,
+    sessionId: formData.sessionId || undefined,
     platform: formData.platform || undefined,
     modelId: formData.modelId,
     model: formData.model || undefined,
@@ -136,6 +167,8 @@ function handleReset() {
   formData.requestId = undefined
   formData.userId = undefined
   formData.bizType = undefined
+  formData.agentId = undefined
+  formData.sessionId = undefined
   formData.platform = undefined
   formData.modelId = undefined
   formData.model = undefined
@@ -145,8 +178,9 @@ function handleReset() {
   emit('reset')
 }
 
-/** 初始化模型选项 */
+/** 初始化模型、Agent 选项 */
 onMounted(async () => {
   modelList.value = await getModelSimpleList(AiModelTypeEnum.CHAT).catch(() => [])
+  agentList.value = await getAgentAdminSimpleList().catch(() => [])
 })
 </script>

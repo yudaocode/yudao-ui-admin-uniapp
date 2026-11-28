@@ -2,7 +2,7 @@
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      title="思维导图生成"
+      title="AI 思维导图"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -15,19 +15,28 @@
       </wd-tabs>
     </view>
 
-    <!-- 当前生成 -->
-    <view v-show="tabIndex === 0" class="min-h-0 flex flex-1 flex-col">
-      <MindmapResult :content="generatedContent" :generating="isGenerating" :usage="tokenUsage" />
-      <MindmapInputPanel
-        ref="inputRef"
-        :model-value="formData"
-        :generating="isGenerating"
-        :has-result="Boolean(generatedContent)"
-        @submit="handleSubmit"
-        @stop="stopStream"
-        @reset="handleReset"
-      />
-    </view>
+    <!-- 当前生成：切换 Tab 时保留输入和画布 -->
+    <scroll-view v-show="tabIndex === 0" scroll-y class="min-h-0 flex-1">
+      <view class="p-24rpx">
+        <MindmapInputPanel
+          ref="inputRef"
+          :generating="isGenerating"
+          @submit="handleSubmit"
+          @direct-generate="directGenerate"
+        />
+        <view class="mt-24rpx">
+          <MindmapResult
+            :content="canvasContent"
+            :stream-content="streamContent"
+            :generating="isGenerating"
+            :status="status"
+            :show-usage="showUsage"
+            :usage="usage"
+            @stop="stopStream"
+          />
+        </view>
+      </view>
+    </scroll-view>
 
     <!-- 历史列表 -->
     <MindmapHistoryList v-if="tabIndex === 1" />
@@ -36,16 +45,16 @@
 
 <script lang="ts" setup>
 import type { AiMindMapGenerateReq, AiMindMapGenerateResp } from '@/api/ai/mindmap'
+import type { MindMapStatus } from './constants'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onUnmounted, reactive, ref } from 'vue'
+import { onUnmounted, ref } from 'vue'
 import { generateMindMap } from '@/api/ai/mindmap'
 import { createSseController } from '@/http/sse'
 import { navigateBackPlus } from '@/utils'
+import { MindMapContentExample } from '@/utils/constants'
 import MindmapHistoryList from './components/mindmap-history-list.vue'
 import MindmapInputPanel from './components/mindmap-input-panel.vue'
 import MindmapResult from './components/mindmap-result.vue'
-
-interface MindmapInputPanelExpose { validate: () => Promise<{ valid: boolean }> | undefined }
 
 definePage({
   style: {
@@ -55,94 +64,117 @@ definePage({
 })
 
 const toast = useToast()
-const tabIndex = ref(0)
-const inputRef = ref<MindmapInputPanelExpose>() // 输入组件引用
-const generatedContent = ref('') // 生成结果
-const isGenerating = ref(false) // 生成状态
-const tokenUsage = ref<Pick<AiMindMapGenerateResp, 'inputTokens' | 'outputTokens' | 'totalTokens'>>() // 本次生成的 Token 最新快照；示例或未生成为空
+const tabIndex = ref(0) // 当前 Tab：0 生成、1 历史
+const inputRef = ref<InstanceType<typeof MindmapInputPanel>>() // 输入组件引用
+// 以下状态只在当前页面内存，离开页面后不恢复
+const canvasContent = ref(MindMapContentExample) // 画布渲染的 Markdown；首次进入为内置示例
+const streamContent = ref('') // 本次生成的流式内容
+const isGenerating = ref(false) // 是否正在生成
+const status = ref<MindMapStatus>('') // 状态标签
+const usage = ref<Pick<AiMindMapGenerateResp, 'inputTokens' | 'outputTokens' | 'totalTokens'>>() // 本次请求的 Token 快照，不归属画布上的旧导图
+const showUsage = ref(false) // 只有 AI 生成的请求展示 Token
 const streamController = ref<AbortController>() // 流式请求控制器
-const formData = reactive<AiMindMapGenerateReq>({
-  prompt: '',
-}) // 生成表单数据
 
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
 }
 
-/** 提交生成 */
-async function handleSubmit() {
+/** 使用已有 Markdown 直接渲染：不调模型、不展示 Token、不落库 */
+function directGenerate(content: string) {
+  if (!content || !content.trim()) {
+    toast.warning('请输入 Markdown 内容')
+    return
+  }
+  canvasContent.value = content
+  status.value = ''
+  usage.value = undefined
+  showUsage.value = false
+}
+
+/** 生成失败：画布仍是原来的导图，不回填文本框 */
+function finishFail(msg: string) {
+  if (!isGenerating.value) {
+    return
+  }
+  isGenerating.value = false
+  status.value = 'fail'
+  toast.error(msg)
+}
+
+/** 正常结束：非空结果交给画布并回填“已有 Markdown”；空结果保留原来的导图 */
+function finishClose() {
+  if (!isGenerating.value) {
+    return
+  }
+  isGenerating.value = false
+  const content = streamContent.value
+  if (!content.trim()) {
+    status.value = 'empty'
+    toast.warning('生成结果为空，请重试或更换模型')
+    return
+  }
+  status.value = 'success'
+  canvasContent.value = content
+  inputRef.value?.setMarkdown(content)
+}
+
+/** 提交 AI 生成：不自动重试 */
+function handleSubmit(data: AiMindMapGenerateReq) {
   if (isGenerating.value) {
     return
   }
-  const result = await inputRef.value?.validate()
-  if (!result?.valid) {
-    return
-  }
-  generatedContent.value = ''
-  tokenUsage.value = undefined
   isGenerating.value = true
-  streamController.value = createSseController()
+  status.value = 'generating'
+  streamContent.value = ''
+  usage.value = undefined
+  showUsage.value = true
+  const ctrl = createSseController()
+  streamController.value = ctrl
   void generateMindMap({
-    data: { ...formData },
-    ctrl: streamController.value,
+    data,
+    ctrl,
     onMessage: (res) => {
-      const data = parseStreamData(res.data)
-      if (data === undefined) {
+      const { code, data, msg } = JSON.parse(res.data)
+      // 业务错误帧（模型不可用、上游失败等）：提示原因并结束
+      if (code !== 0) {
+        finishFail(msg || '生成失败')
+        ctrl.abort()
         return
       }
-      if (typeof data === 'string') { // 非 JSON 帧按原样追加
-        generatedContent.value += data
-        return
+      // Token 取最新快照，不累加；仅携带用量的尾帧 content 为空字符串
+      usage.value = {
+        inputTokens: data?.inputTokens ?? null,
+        outputTokens: data?.outputTokens ?? null,
+        totalTokens: data?.totalTokens ?? null,
       }
-      generatedContent.value += data.content || ''
-      tokenUsage.value = { // 按最新快照赋值，仅用量尾帧 content 为空也要更新
-        inputTokens: data.inputTokens,
-        outputTokens: data.outputTokens,
-        totalTokens: data.totalTokens,
+      if (data?.content) {
+        streamContent.value += data.content
       }
-    },
-    onError: (error) => {
-      console.error('AI 思维导图异常', error)
-      toast.error('思维导图生成失败')
-      isGenerating.value = false
     },
     onClose: () => {
-      isGenerating.value = false
-      streamController.value = undefined
+      if (streamController.value === ctrl) {
+        streamController.value = undefined
+      }
+      finishClose()
+    },
+    onError: (error) => {
+      console.error('生成思维导图失败', error)
+      finishFail('生成失败，请稍后重试')
     },
   }).catch(() => undefined)
 }
 
-/** 停止生成 */
+/** 终止生成：保留原来的导图 */
 function stopStream() {
   streamController.value?.abort()
   streamController.value = undefined
-  isGenerating.value = false
-}
-
-/** 新建导图 */
-function handleReset() {
-  formData.prompt = ''
-  generatedContent.value = ''
-  tokenUsage.value = undefined
-}
-
-/** 解析流式消息 */
-function parseStreamData(raw: string): AiMindMapGenerateResp | string | undefined {
-  try {
-    const result = JSON.parse(raw)
-    if (result.code !== 0) {
-      toast.error(result.msg || result.message || '生成失败')
-      stopStream()
-      return undefined
-    }
-    return result.data
-  } catch {
-    return raw
+  if (isGenerating.value) {
+    isGenerating.value = false
+    status.value = ''
   }
 }
 
-/** 卸载 */
+/** 卸载：取消生成 */
 onUnmounted(stopStream)
 </script>

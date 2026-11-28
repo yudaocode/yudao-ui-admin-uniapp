@@ -13,6 +13,9 @@
     :inside-more="true"
     :loading-more-default-as-loading="true"
     empty-view-text="暂无生成任务"
+    :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+    :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+    :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
     @query="queryList"
   >
     <view class="p-24rpx">
@@ -105,6 +108,7 @@ import { AiDramaStatusEnum, AiDramaTaskTypeEnum, DICT_TYPE, isAiDramaRunning } f
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
 import TaskSearchForm from './task-search-form.vue'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 const actions = { // 任务操作：重新提交、同步状态、标记失败
   resubmit: { text: '重新提交', api: resubmitDramaTask },

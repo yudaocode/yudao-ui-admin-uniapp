@@ -4,7 +4,9 @@
     <wd-navbar
       title="AI 音乐生成"
       left-arrow placeholder safe-area-inset-top fixed
+      right-text="市场"
       @click-left="handleBack"
+      @click-right="handleMarket"
     />
 
     <!-- Tab 切换 -->
@@ -12,7 +14,6 @@
       <wd-tabs v-model="tabIndex" shrink>
         <wd-tab title="创作" />
         <wd-tab title="我的作品" />
-        <wd-tab title="音乐广场" />
       </wd-tabs>
     </view>
 
@@ -21,12 +22,10 @@
       <MusicCreatePanel ref="createPanelRef" @submitted="handleSubmitted" />
     </scroll-view>
 
-    <!-- 我的作品 / 音乐广场 -->
+    <!-- 我的作品 -->
     <MusicList
-      v-if="tabIndex !== 0"
-      :key="tabIndex"
+      v-if="tabIndex === 1"
       ref="listRef"
-      :square="tabIndex === 2"
       :current-id="playerState.id"
       :playing="playerState.playing"
       @play="handlePlay"
@@ -73,7 +72,7 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const tabIndex = ref(0) // 当前 Tab：0 创作、1 我的作品、2 音乐广场
+const tabIndex = ref(0) // 当前 Tab：0 创作、1 我的作品
 const createPanelRef = ref<InstanceType<typeof MusicCreatePanel>>() // 创作面板引用
 const listRef = ref<InstanceType<typeof MusicList>>() // 作品列表引用
 const playerRef = ref<InstanceType<typeof MusicPlayer>>() // 播放器引用
@@ -84,6 +83,11 @@ const playerState = ref<{ id?: number, playing: boolean }>({ playing: false }) /
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
+}
+
+/** 音乐市场 */
+function handleMarket() {
+  uni.navigateTo({ url: '/pages-ai/music/market/index' })
 }
 
 /** 刷新作品列表 */

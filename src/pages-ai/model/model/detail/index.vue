@@ -24,13 +24,14 @@
         <wd-cell title="模型类型">
           <dict-tag :type="DICT_TYPE.AI_MODEL_TYPE" :value="formData?.type" />
         </wd-cell>
-        <wd-cell title="API 密钥编号" :value="formData?.keyId ?? '-'" />
+        <wd-cell title="模型供应商" :value="providerName || '-'" />
         <wd-cell title="排序" :value="formData?.sort ?? '-'" />
         <template v-if="formData?.type === AiModelTypeEnum.CHAT">
           <wd-cell title="温度参数" :value="formData.temperature ?? '-'" />
-          <wd-cell title="Token 数" :value="formData.maxTokens ?? '-'" />
-          <wd-cell title="上下文数量" :value="formData.maxContexts ?? '-'" />
+          <wd-cell title="回复 Token 数" :value="formData.maxTokens ?? '-'" />
           <wd-cell title="输入能力" :value="formData.inputModalities?.join(', ') || '-'" />
+          <wd-cell title="思考档位" :value="formatReasoningLevels(formData) || '未配置'" />
+          <wd-cell v-if="formData.reasoningConfig?.defaultLevel" title="默认档位" :value="formData.reasoningConfig.defaultLevel" />
         </template>
         <wd-cell title="状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData?.status" />
@@ -45,6 +46,9 @@
         <wd-button v-if="hasAccessByCodes(['ai:model:update'])" class="flex-1" type="warning" @click="handleEdit">
           编辑
         </wd-button>
+        <wd-button v-if="hasAccessByCodes(['ai:model:update'])" class="flex-1" type="primary" :loading="testing" @click="handleTest">
+          验证
+        </wd-button>
         <wd-button v-if="hasAccessByCodes(['ai:model:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
           删除
         </wd-button>
@@ -55,11 +59,13 @@
 
 <script lang="ts" setup>
 import type { AiModel } from '@/api/ai/model/model'
+import type { ModelProvider } from '@/api/ai/model/provider'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { deleteModel, getModel } from '@/api/ai/model/model'
+import { computed, onMounted, ref } from 'vue'
+import { deleteModel, getModel, testModel } from '@/api/ai/model/model'
+import { getModelProviderSimpleList } from '@/api/ai/model/provider'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
@@ -79,6 +85,9 @@ const toast = useToast()
 const dialog = useDialog()
 const formData = ref<AiModel>() // 详情数据
 const deleting = ref(false) // 删除状态
+const testing = ref(false) // 验证状态
+const providerList = ref<ModelProvider[]>([]) // 模型供应商列表
+const providerName = computed(() => providerList.value.find(item => item.id === formData.value?.providerId)?.name) // 模型供应商名称
 
 /** 返回上一页 */
 function handleBack() {
@@ -92,9 +101,30 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getModel(props.id)
+    formData.value = await getModel(Number(props.id))
   } finally {
     toast.close()
+  }
+}
+
+/** 格式化思考档位 */
+function formatReasoningLevels(data?: AiModel) {
+  return data?.reasoningConfig?.levels?.map(item => item.level).join(' / ')
+}
+
+/** 验证模型：按类型实际调用一次，展示根因 */
+async function handleTest() {
+  testing.value = true
+  try {
+    const result = await testModel(Number(props.id))
+    const detail = `${result.message}${result.elapsedMs !== undefined ? `（${result.elapsedMs}ms）` : ''}`
+    if (result.success) {
+      toast.success(detail)
+    } else {
+      dialog.alert({ title: '验证失败', msg: detail })
+    }
+  } finally {
+    testing.value = false
   }
 }
 
@@ -120,7 +150,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteModel(props.id)
+    await deleteModel(Number(props.id))
     toast.success('删除成功')
     uni.$emit('ai:model:reload')
     delay(handleBack)
@@ -133,6 +163,9 @@ async function handleDelete() {
 onMounted(() => {
   uni.$on('ai:model:reload', getDetail)
   getDetail()
+  getModelProviderSimpleList().then((data) => {
+    providerList.value = data
+  })
 })
 
 /** 卸载 */

@@ -9,6 +9,9 @@
     :inside-more="true"
     :loading-more-default-as-loading="true"
     :empty-view-text="square ? '暂无公开作品' : '暂无作品，去「创作」开始吧'"
+    :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+    :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+    :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
     @query="queryList"
   >
     <!-- 筛选：创作类型；公开作品支持搜索提示词 -->
@@ -70,9 +73,6 @@
           </view>
           <view class="absolute left-16rpx top-16rpx flex gap-8rpx">
             <dict-tag :type="DICT_TYPE.AI_VIDEO_TYPE" :value="item.type" />
-            <wd-tag v-if="!square && item.publicStatus" type="success">
-              已公开
-            </wd-tag>
           </view>
         </view>
 
@@ -117,13 +117,14 @@
 <script lang="ts" setup>
 import type { Video } from '@/api/ai/video'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { getVideoDetail, getVideoMyPage, getVideoPublicPage } from '@/api/ai/video'
+import { getVideoDetail, getVideoMarketPage, getVideoMyPage } from '@/api/ai/video'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { AiVideoStatusEnum, DICT_TYPE, isAiVideoRunning } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 const props = withDefaults(defineProps<{
-  square?: boolean // 是否公开作品：只读，显示作者
+  square?: boolean // 是否公开作品（视频市场）：不展示删除，展示作者
 }>(), {
   square: false,
 })
@@ -147,7 +148,7 @@ let polling = false // 上一次轮询未返回时不再发起
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = props.square
-      ? await getVideoPublicPage({ pageNo, pageSize, type: type.value, prompt: prompt.value || undefined })
+      ? await getVideoMarketPage({ pageNo, pageSize, type: type.value, prompt: prompt.value || undefined })
       : await getVideoMyPage({ pageNo, pageSize, type: type.value })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {

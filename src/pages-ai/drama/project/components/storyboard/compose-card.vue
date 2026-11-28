@@ -1,15 +1,12 @@
 <template>
-  <!-- 成片卡片 -->
-  <view class="mb-16rpx bg-white p-24rpx">
+  <!-- 成片卡片：画布只用合成弹窗 -->
+  <view v-if="!hideCard" class="mb-16rpx bg-white p-24rpx">
     <view class="flex flex-wrap items-center gap-12rpx">
       <text class="text-32rpx text-[#333] font-semibold">{{ previous ? '上次成片' : '成片' }}</text>
       <wd-tag v-if="stale" type="warning">
         待重新合成
       </wd-tag>
       <dict-tag v-else-if="project.composeStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="project.composeStatus" />
-      <wd-tag v-if="hasFile && project.publicStatus" type="success">
-        已公开
-      </wd-tag>
     </view>
     <view v-if="stale" class="mt-12rpx break-all text-24rpx text-[#fa8c16]">
       {{ project.composeStaleReason || '合成使用的镜头已变化' }}
@@ -72,13 +69,16 @@
         <!-- 镜头：按镜头顺序拼接，与勾选先后无关 -->
         <view class="px-24rpx">
           <view class="mb-12rpx flex items-center justify-between">
-            <text class="text-28rpx text-[#333] font-semibold">镜头（按镜头顺序拼接）</text>
+            <text class="text-28rpx text-[#333] font-semibold">镜头（{{ playOrder ? '按画布中的镜头顺序拼接' : '按镜头顺序拼接' }}）</text>
             <text class="text-26rpx text-[#1677ff]" @click="handleCheckAll">
-              {{ formData.storyboardIds.length === successStoryboards.length ? '取消全选' : '全选' }}
+              {{ formData.storyboardIds.length === orderedStoryboards.length ? '取消全选' : '全选' }}
             </text>
           </view>
+          <view v-if="!orderedStoryboards.length" class="text-24rpx text-[#999]">
+            {{ playOrder ? '画布中的视频节点还没有视频已完成的镜头' : '还没有视频已完成的镜头' }}
+          </view>
           <wd-checkbox-group v-model="formData.storyboardIds">
-            <wd-checkbox v-for="item in successStoryboards" :key="item.id" :name="item.id">
+            <wd-checkbox v-for="item in orderedStoryboards" :key="item.id" :name="item.id">
               镜 {{ item.sceneNo }} {{ item.title || '未命名镜头' }}（{{ item.duration || '-' }} 秒）
             </wd-checkbox>
           </wd-checkbox-group>
@@ -154,6 +154,7 @@ import NarrationForm from './narration-form.vue'
 
 const props = defineProps<{
   detail: DramaProjectDetail // 项目详情
+  hideCard?: boolean // 不展示成片卡片，只通过 open 打开合成弹窗：画布使用
 }>()
 
 const emit = defineEmits<{
@@ -188,6 +189,10 @@ const successStoryboards = computed(() => // 视频已完成的镜头
   props.detail.storyboards.filter(item => item.videoStatus === AiDramaStatusEnum.SUCCESS && item.videoUrl),
 )
 const successCount = computed(() => successStoryboards.value.length) // 视频已完成的镜头数
+const playOrder = ref<number[]>() // 拼接顺序：画布指定时按画布中视频节点的顺序，只含其中的镜头；否则按镜头顺序
+const orderedStoryboards = computed(() => playOrder.value
+  ? playOrder.value.map(id => successStoryboards.value.find(item => item.id === id)!).filter(Boolean)
+  : successStoryboards.value)
 const narrations = computed(() => props.detail.audios.filter(item => item.type === AiDramaAudioTypeEnum.NARRATION)) // 已有的旁白音频
 const narrationColumns = computed(() => narrations.value.map((item, index) => ({ label: `旁白 ${index + 1}`, value: item.id })))
 const narrationUrl = computed(() => narrations.value.find(item => item.id === formData.narrationAudioId)?.fileUrl) // 所选旁白的音频地址
@@ -205,7 +210,13 @@ const summary = computed(() => { // 摘要：时长 · 画幅 · 镜头数 · �
 
 /** 打开合成弹窗：默认选中全部已完成镜头；转场、画幅取上次合成的设置 */
 function handleOpen() {
-  formData.storyboardIds = successStoryboards.value.map(item => item.id)
+  open()
+}
+
+/** 打开合成弹窗：storyboardIds 为画布中视频节点的镜头顺序，为空时按镜头顺序 */
+function open(storyboardIds?: number[]) {
+  playOrder.value = storyboardIds
+  formData.storyboardIds = orderedStoryboards.value.map(item => item.id)
   formData.aspectRatio = project.value.composeAspectRatio || '9:16'
   formData.transitionType = project.value.composeTransitionType ?? 0
   formData.transitionDuration = project.value.composeTransitionDurationSeconds || 0.5
@@ -216,10 +227,12 @@ function handleOpen() {
 
 /** 全选、取消全选镜头 */
 function handleCheckAll() {
-  formData.storyboardIds = formData.storyboardIds.length === successStoryboards.value.length
+  formData.storyboardIds = formData.storyboardIds.length === orderedStoryboards.value.length
     ? []
-    : successStoryboards.value.map(item => item.id)
+    : orderedStoryboards.value.map(item => item.id)
 }
+
+defineExpose({ open })
 
 /** 提交合成 */
 async function handleSubmit() {
@@ -231,8 +244,8 @@ async function handleSubmit() {
   try {
     await composeDramaProject({
       projectId: project.value.id,
-      // 按镜头顺序拼接，不按勾选先后
-      storyboardIds: successStoryboards.value.map(item => item.id).filter(id => formData.storyboardIds.includes(id)),
+      // 按镜头顺序（画布打开时为画布顺序）拼接，不按勾选先后
+      storyboardIds: orderedStoryboards.value.map(item => item.id).filter(id => formData.storyboardIds.includes(id)),
       aspectRatio: formData.aspectRatio,
       transitionType: formData.transitionType,
       // 无转场时不传时长；没有水印、旁白时不传

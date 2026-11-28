@@ -12,27 +12,33 @@
       <view class="p-24rpx">
         <view class="overflow-hidden rounded-16rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="编号" :value="formData?.id ?? ''" />
+            <wd-cell title="日志编号" :value="formData?.id ?? ''" />
+            <wd-cell title="状态">
+              <dict-tag v-if="formData?.status != null" :type="DICT_TYPE.AI_REQUEST_LOG_STATUS" :value="formData.status" />
+            </wd-cell>
             <wd-cell title="请求编号">
-              <text selectable class="text-24rpx">{{ formData?.requestId || '' }}</text>
+              <text selectable class="break-all text-24rpx">{{ formData?.requestId || '' }}</text>
+              <view v-if="formData?.requestId" class="mt-8rpx text-24rpx text-[#1677ff]" @click="handleCopyRequestId">
+                复制
+              </view>
             </wd-cell>
             <wd-cell title="业务类型">
               <dict-tag v-if="formData?.bizType != null" :type="DICT_TYPE.AI_REQUEST_LOG_BIZ_TYPE" :value="formData.bizType" />
             </wd-cell>
             <wd-cell title="业务编号" :value="formData?.bizId ?? ''" />
-            <wd-cell title="用户" :value="getUserName(formData)" />
-            <wd-cell title="平台">
+            <wd-cell title="Agent 编号" :value="formData?.agentId ?? '-'" />
+            <wd-cell title="会话编号" :value="formData?.sessionId ?? '-'" />
+            <wd-cell title="用户编号" :value="formData?.userId ?? ''" />
+            <wd-cell title="模型平台">
               <dict-tag v-if="formData?.platform" :type="DICT_TYPE.AI_PLATFORM" :value="formData.platform" />
             </wd-cell>
             <wd-cell title="模型编号" :value="formData?.modelId ?? ''" />
             <wd-cell title="模型标识" :value="formData?.model || ''" />
-            <wd-cell title="状态">
-              <dict-tag v-if="formData?.status != null" :type="DICT_TYPE.AI_REQUEST_LOG_STATUS" :value="formData.status" />
+            <wd-cell title="请求时间" :value="formData ? `${formatDateTime(formData.beginTime) || ''} ~ ${formatDateTime(formData.endTime) || ''}` : ''" />
+            <wd-cell title="请求耗时" :value="formData ? `${formData.duration ?? ''} ms` : ''" />
+            <wd-cell v-if="formData?.errorMessage" title="错误信息">
+              <text class="whitespace-pre-wrap break-all text-[#f5222d]">{{ formData.errorMessage }}</text>
             </wd-cell>
-            <wd-cell title="开始时间" :value="formatDateTime(formData?.beginTime) || ''" />
-            <wd-cell title="结束时间" :value="formatDateTime(formData?.endTime) || ''" />
-            <wd-cell title="耗时" :value="formData?.duration != null ? `${formData.duration} ms` : ''" />
-            <wd-cell title="错误信息" :value="formData?.errorMessage || ''" />
             <wd-cell title="输入 Token" :value="formData ? formatAiTokens(formData.inputTokens) : ''" />
             <wd-cell title="输出 Token" :value="formData ? formatAiTokens(formData.outputTokens) : ''" />
             <wd-cell title="合计 Token" :value="formData ? formatAiTokens(formData.totalTokens) : ''" />
@@ -43,7 +49,7 @@
         <!-- 响应元数据原始 JSON：纯文本展示，水平滚动 -->
         <view class="mt-24rpx overflow-hidden rounded-16rpx bg-white shadow-sm">
           <wd-collapse v-model="activeNames">
-            <wd-collapse-item name="metadata" title="响应元数据 (JSON)">
+            <wd-collapse-item name="metadata" :title="metadataText ? '响应元数据' : '响应元数据（未取得）'">
               <scroll-view v-if="metadataText" scroll-x class="rounded-8rpx bg-[#f7f8fa]">
                 <text selectable class="block whitespace-pre p-20rpx text-24rpx text-[#333]">{{ metadataText }}</text>
               </scroll-view>
@@ -102,9 +108,12 @@ async function getDetail() {
   }
 }
 
-/** 获取用户昵称：后端已拼接，用户不存在时显示编号 */
-function getUserName(item?: AiRequestLog) {
-  return item?.userNickname || (item?.userId ? String(item.userId) : '')
+/** 复制请求编号 */
+function handleCopyRequestId() {
+  uni.setClipboardData({
+    data: formData.value?.requestId || '',
+    success: () => toast.success('复制成功'),
+  })
 }
 
 /** 初始化 */

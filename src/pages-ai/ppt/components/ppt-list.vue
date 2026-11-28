@@ -9,6 +9,9 @@
     :inside-more="true"
     :loading-more-default-as-loading="true"
     empty-view-text="暂无任务，去「创建」生成吧～"
+    :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+    :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+    :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
     @query="queryList"
   >
     <!-- 轮询提示 -->
@@ -96,6 +99,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { getPptMy, getPptMyPage } from '@/api/ai/ppt'
 import { AiPptStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 const emit = defineEmits<{
   preview: [item: Ppt]

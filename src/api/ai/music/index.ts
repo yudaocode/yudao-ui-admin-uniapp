@@ -10,8 +10,8 @@ export interface Music {
   platform: string // 平台
   modelId: number // 模型编号
   model: string // 模型标识
-  apiKeyId?: number // API 密钥编号，仅管理端返回
-  apiKeyName?: string // API 密钥名称，仅管理端详情返回
+  providerId?: number // 模型供应商编号，仅管理端返回
+  providerName?: string // 模型供应商名称，仅管理端详情返回
   title?: string // 音乐名称
   prompt?: string // 歌曲描述（灵感模式）
   lyric?: string // 歌词
@@ -107,16 +107,16 @@ export function generateLyric(prompt: string) {
   return http.post<MusicLyricResp>('/ai/music/generate-lyric', { prompt })
 }
 
-// ========== 我的作品、音乐广场 ==========
+// ========== 我的作品、音乐市场 ==========
 
 /** 获得我的音乐分页 */
 export function getMusicMyPage(params: PageParam) {
   return http.get<PageResult<Music>>('/ai/music/my-page', params)
 }
 
-/** 获得音乐广场分页 */
-export function getMusicPublicPage(params: PageParam) {
-  return http.get<PageResult<Music>>('/ai/music/public-page', params)
+/** 获得音乐市场分页 */
+export function getMusicMarketPage(params: PageParam) {
+  return http.get<PageResult<Music>>('/ai/music/market-page', params)
 }
 
 /** 获得音乐详情（本人，或已公开） */

@@ -9,6 +9,9 @@
     :inside-more="true"
     :loading-more-default-as-loading="true"
     empty-view-text="暂无项目，点击右下角新建"
+    :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+    :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+    :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
     @query="queryList"
   >
     <!-- 搜索：项目名称 -->
@@ -41,9 +44,6 @@
           <text>成片：</text>
           <dict-tag v-if="item.composeStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="item.composeStatus" />
           <text v-else>未合成</text>
-          <wd-tag v-if="item.publicStatus" type="success">
-            已公开
-          </wd-tag>
         </view>
         <view v-if="item.description" class="line-clamp-2 mt-12rpx break-all text-26rpx text-[#666]">
           {{ item.description }}
@@ -78,6 +78,7 @@ import { ref } from 'vue'
 import { deleteDramaProjectMy, getDramaProjectMyPage } from '@/api/ai/drama/project'
 import { DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 const toast = useToast()
 const dialog = useDialog()
