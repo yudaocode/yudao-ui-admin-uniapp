@@ -33,7 +33,7 @@
         />
       </view>
       <view v-else class="max-h-[760rpx] overflow-y-auto rounded-8rpx bg-[#f7f8fa] p-20rpx">
-        <text class="whitespace-pre-wrap break-all font-mono text-24rpx text-[#333]">{{ savedContent || '未配置脚本' }}</text>
+        <text class="whitespace-pre-wrap break-all text-24rpx text-[#333] font-mono">{{ savedContent || '未配置脚本' }}</text>
       </view>
       <view v-if="hasAccessByCodes(['iot:product:script-edit'])" class="mt-16rpx text-24rpx text-[#999]">
         保存或启停后，连接健康时通常一个刷新周期内生效；未保存的修改只保留在当前页面。
