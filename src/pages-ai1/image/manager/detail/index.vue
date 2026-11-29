@@ -1,0 +1,124 @@
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="绘图详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容：管理员视角 -->
+    <view v-if="formData" class="pb-160rpx">
+      <wd-cell-group border>
+        <wd-cell title="用户" :value="getUserName(formData.userId)" />
+      </wd-cell-group>
+      <ImageDetail :image="formData" scope="admin" @open="handleOpen" />
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view v-if="formData && hasAccessByCodes(['ai1:image:update'])" class="yd-detail-footer">
+      <wd-button
+        :type="formData.publicStatus ? 'warning' : 'success'"
+        block
+        :disabled="!formData.publicStatus && formData.status !== AiImageStatusEnum.SUCCESS"
+        :loading="updating"
+        @click="handlePublicStatus"
+      >
+        {{ formData.publicStatus ? '不公开' : '公开' }}
+      </wd-button>
+    </view>
+  </view>
+</template>
+
+<script lang="ts" setup>
+import type { AiImage } from '@/api/ai1/image'
+import type { User } from '@/api/system/user'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+import { getImage, updateImage } from '@/api/ai1/image'
+import { getSimpleUserList } from '@/api/system/user'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { AiImageStatusEnum } from '@/utils/constants'
+import ImageDetail from '../../components/image-detail.vue'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const formData = ref<AiImage>() // 详情数据
+const updating = ref(false) // 公开状态修改中
+const userList = ref<User[]>([]) // 用户精简列表
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-ai1/image/manager/index')
+}
+
+/** 加载绘图详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    formData.value = await getImage(Number(props.id))
+  } finally {
+    toast.close()
+  }
+}
+
+/** 打开来源、派生作品 */
+function handleOpen(id: number) {
+  uni.navigateTo({ url: `/pages-ai1/image/manager/detail/index?id=${id}` })
+}
+
+/** 公开 / 不公开 */
+async function handlePublicStatus() {
+  if (!formData.value) {
+    return
+  }
+  const publicStatus = !formData.value.publicStatus
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确认要将该图片设为【${publicStatus ? '公开' : '不公开'}】吗？`,
+    })
+  } catch {
+    return
+  }
+  updating.value = true
+  try {
+    await updateImage({ id: formData.value.id, publicStatus })
+    formData.value.publicStatus = publicStatus
+    toast.success('操作成功')
+    uni.$emit('ai1:image:reload')
+  } finally {
+    updating.value = false
+  }
+}
+
+/** 获取用户昵称 */
+function getUserName(userId?: number) {
+  return userList.value.find(user => user.id === userId)?.nickname || String(userId ?? '-')
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await Promise.all([
+    getDetail(),
+    getSimpleUserList().then(data => userList.value = data),
+  ])
+})
+</script>
