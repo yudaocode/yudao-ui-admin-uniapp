@@ -3584,6 +3584,14 @@
               "permission": "ai:mcp:query"
             },
             {
+              "key": "aiTool",
+              "name": "工具管理",
+              "icon": "tool",
+              "iconColor": "#fa8c16",
+              "url": "/pages-ai/model/tool/index",
+              "permission": "ai:tool:query"
+            },
+            {
               "key": "aiMemoryManager",
               "name": "记忆管理",
               "icon": "book",
@@ -3702,51 +3710,6 @@
               "iconColor": "#52c41a",
               "url": "/pages-ai/mindmap/manager/index",
               "permission": "ai:mind-map:query"
-            }
-          ]
-        },
-        {
-          "key": "legacy",
-          "name": "AI1 旧版（保留）",
-          "menus": [
-            {
-              "key": "aiChat",
-              "name": "AI 对话",
-              "icon": "message",
-              "iconColor": "#13c2c2",
-              "url": "/pages-ai/chat/index"
-            },
-            {
-              "key": "aiApiKey",
-              "name": "API 密钥",
-              "icon": "lock",
-              "iconColor": "#1677ff",
-              "url": "/pages-ai/model/apiKey/index",
-              "permission": "ai:api-key:query"
-            },
-            {
-              "key": "aiChatRole",
-              "name": "聊天角色",
-              "icon": "user",
-              "iconColor": "#722ed1",
-              "url": "/pages-ai/model/chatRole/index",
-              "permission": "ai:chat-role:query"
-            },
-            {
-              "key": "aiTool",
-              "name": "工具管理",
-              "icon": "tool",
-              "iconColor": "#fa8c16",
-              "url": "/pages-ai/model/tool/index",
-              "permission": "ai:tool:query"
-            },
-            {
-              "key": "aiChatManager",
-              "name": "对话管理",
-              "icon": "message",
-              "iconColor": "#2f54eb",
-              "url": "/pages-ai/chat/manager/index",
-              "permission": "ai:chat-conversation:query"
             }
           ]
         }

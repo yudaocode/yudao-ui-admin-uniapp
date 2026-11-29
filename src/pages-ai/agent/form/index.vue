@@ -42,24 +42,21 @@
         模型
       </view>
       <wd-cell-group border>
-        <yd-form-picker
+        <ModelProviderFormPicker
           v-model="formData.providerId"
           label="模型供应商"
+          label-width="200rpx"
           prop="providerId"
-          :columns="providerList"
-          label-key="name"
-          value-key="id"
-          filterable
           placeholder="请选择模型供应商"
-          @confirm="handleProviderChange"
+          @change="handleProviderChange"
         />
-        <yd-form-picker
+        <ModelFormPicker
           v-model="formData.modelId"
+          :model-type="AiModelTypeEnum.CHAT"
+          :provider-id="formData.providerId"
           label="对话模型"
+          label-width="200rpx"
           prop="modelId"
-          :columns="modelOptions"
-          label-key="name"
-          value-key="id"
           filterable
           placeholder="请选择对话模型"
         />
@@ -114,15 +111,13 @@
         <wd-form-item title="启用 SKILL" title-width="200rpx" prop="skillEnabled" center>
           <wd-switch v-model="formData.skillEnabled" />
         </wd-form-item>
-        <yd-form-picker
+        <SkillFormPicker
           v-model="formData.skillIds"
           label="关联 SKILL"
+          label-width="200rpx"
           prop="skillIds"
           type="checkbox"
           filterable
-          :columns="skillList"
-          label-key="name"
-          value-key="id"
           :disabled="!formData.skillEnabled"
           placeholder="请选择 SKILL"
         />
@@ -144,15 +139,13 @@
         <wd-form-item title="启用知识库" title-width="200rpx" prop="knowledgeEnabled" center>
           <wd-switch v-model="formData.knowledgeEnabled" />
         </wd-form-item>
-        <yd-form-picker
+        <KnowledgeFormPicker
           v-model="formData.knowledgeBaseIds"
           label="关联知识库"
+          label-width="200rpx"
           prop="knowledgeBaseIds"
           type="checkbox"
           filterable
-          :columns="knowledgeList"
-          label-key="name"
-          value-key="id"
           :disabled="!formData.knowledgeEnabled"
           placeholder="请选择知识库"
         />
@@ -181,16 +174,14 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { Agent, AgentDraft } from '@/api/ai/agent'
-import type { AiModel } from '@/api/ai/model/model'
-import type { ModelProvider } from '@/api/ai/model/provider'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createAgentMy, getAgentMy, updateAgentMy } from '@/api/ai/agent'
-import { getSimpleKnowledgeList } from '@/api/ai/knowledge/knowledge'
 import { getMcpSimpleList } from '@/api/ai/mcp'
-import { getModelSimpleList } from '@/api/ai/model/model'
-import { getModelProviderSimpleList } from '@/api/ai/model/provider'
-import { getSimpleSkillList } from '@/api/ai/skill'
+import KnowledgeFormPicker from '@/pages-ai/knowledge/components/knowledge-form-picker.vue'
+import ModelFormPicker from '@/pages-ai/model/model/components/model-form-picker.vue'
+import ModelProviderFormPicker from '@/pages-ai/model/model/components/model-provider-form-picker.vue'
+import SkillFormPicker from '@/pages-ai/skill/components/skill-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/format'
@@ -202,7 +193,7 @@ const props = defineProps<{
   draft?: string // 为 1 时进入页面即打开智能创建
 }>()
 
-interface ResourceItem { // 能力绑定的下拉项：SKILL、MCP、知识库
+interface ResourceItem { // 能力绑定的下拉项：MCP
   id?: number
   name?: string
 }
@@ -257,14 +248,7 @@ const formSchema = createFormSchema({
 })
 const formRef = ref<FormInstance>() // 表单组件引用
 const draftRef = ref<InstanceType<typeof AgentDraftPopup>>() // 智能创建弹窗引用
-const providerList = ref<ModelProvider[]>([]) // 模型供应商列表
-const modelList = ref<AiModel[]>([]) // 对话模型列表
-const modelOptions = computed(() => // 当前供应商下的对话模型
-  formData.value.providerId ? modelList.value.filter(item => item.providerId === formData.value.providerId) : modelList.value,
-)
-const skillList = ref<ResourceItem[]>([]) // 可用 SKILL：本人的，或已公开且启用的
 const mcpList = ref<ResourceItem[]>([]) // 可用 MCP
-const knowledgeList = ref<ResourceItem[]>([]) // 可用知识库
 
 /** 返回上一页 */
 function handleBack() {
@@ -293,13 +277,7 @@ function handleDraftSuccess(draft: AgentDraft) {
 async function getDetail() {
   formLoading.value = true
   try {
-    ;[providerList.value, modelList.value, skillList.value, mcpList.value, knowledgeList.value] = await Promise.all([
-      getModelProviderSimpleList(),
-      getModelSimpleList(AiModelTypeEnum.CHAT),
-      getSimpleSkillList(),
-      getMcpSimpleList(),
-      getSimpleKnowledgeList(),
-    ])
+    mcpList.value = await getMcpSimpleList()
     if (props.id) {
       const data = await getAgentMy(Number(props.id))
       // 预设问题可能为空，列表编辑需要数组

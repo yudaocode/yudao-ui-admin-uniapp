@@ -6,6 +6,7 @@
     :prop="prop"
     :disabled="disabled"
     :clearable="clearable"
+    :filterable="filterable"
     :columns="pickerOptions"
     label-key="name"
     value-key="id"
@@ -33,6 +34,7 @@ const props = withDefaults(defineProps<{
   prop?: string
   disabled?: boolean
   clearable?: boolean
+  filterable?: boolean
 }>(), {
   label: '模型',
   labelWidth: '220rpx',
@@ -40,6 +42,7 @@ const props = withDefaults(defineProps<{
   prop: '',
   disabled: false,
   clearable: false,
+  filterable: false,
 })
 
 const emit = defineEmits<{

@@ -1,5 +1,3 @@
-import { formatNumber } from '@/utils/format'
-
 /** AI 平台枚举 */
 export const AiPlatformEnum = {
   ALIBABA: 'ALIBABA',
@@ -196,13 +194,6 @@ export const AiKnowledgeDocumentPreviewTypeEnum = {
   ORIGINAL: 'ORIGINAL', // 原文
   MARKDOWN: 'MARKDOWN', // Markdown
   SUMMARY: 'SUMMARY', // 解析摘要
-} as const
-
-/** AI 聊天消息类型枚举 */
-export const AiChatMessageTypeEnum = {
-  USER: 'user', // 用户
-  ASSISTANT: 'assistant', // 助手
-  SYSTEM: 'system', // 系统
 } as const
 
 /** AI 模型输入模态的枚举 */
@@ -412,11 +403,6 @@ export const AI_WRITE_PROMPT_LABELS: Record<AiWriteTypeEnum, string> = { // 各�
   [AiWriteTypeEnum.XIAOHONGSHU]: '主题 / 产品',
   [AiWriteTypeEnum.REWRITE]: '补充要求',
   [AiWriteTypeEnum.TRANSLATE]: '术语 / 补充说明',
-}
-
-/** 格式化 AI Token 数：未知（空）显示「未取得」，真实 0 显示 0 */
-export function formatAiTokens(value?: number | null) {
-  return value === undefined || value === null ? '未取得' : formatNumber(value)
 }
 
 /** 图片热词 */
