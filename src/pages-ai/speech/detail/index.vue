@@ -25,9 +25,9 @@ import type { Speech } from '@/api/ai/speech'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSpeechMy } from '@/api/ai/speech'
+import { isSpeechRunning } from '@/pages-ai/utils/speech'
 import { navigateBackPlus } from '@/utils'
 import SpeechDetailContent from '../components/speech-detail-content.vue'
-import { isSpeechRunning } from '../utils'
 
 const props = defineProps<{
   id?: number | any

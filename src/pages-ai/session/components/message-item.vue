@@ -28,7 +28,7 @@
         <view
           v-if="webPageCount > 0"
           class="flex items-center gap-6rpx rounded-full bg-[#f5f5f5] px-18rpx py-8rpx text-22rpx text-[#666]"
-          @click="emit('toggleSource', item, 'web')"
+          @click="emit('toggleSource', item, AiSessionSourceTypeEnum.WEB)"
         >
           <wd-icon name="link" size="24rpx" />
           <text>{{ webPageCount }} 个网页</text>
@@ -36,7 +36,7 @@
         <view
           v-if="knowledgeLabel"
           class="flex items-center gap-6rpx rounded-full bg-[#f5f5f5] px-18rpx py-8rpx text-22rpx text-[#666]"
-          @click="emit('toggleSource', item, 'knowledge')"
+          @click="emit('toggleSource', item, AiSessionSourceTypeEnum.KNOWLEDGE)"
         >
           <wd-icon name="book" size="24rpx" />
           <text>{{ knowledgeLabel }}</text>
@@ -71,7 +71,7 @@
       <template v-if="!isUser">
         <text v-if="item.model">{{ item.model }}</text>
         <text v-if="item.totalTokens">
-          输入 {{ formatAiTokens(item.inputTokens) }} · 输出 {{ formatAiTokens(item.outputTokens) }} · 合计 {{ formatAiTokens(item.totalTokens) }} Token
+          输入 {{ formatTokenCount(item.inputTokens) }} · 输出 {{ formatTokenCount(item.outputTokens) }} · 合计 {{ formatTokenCount(item.totalTokens) }} Token
         </text>
       </template>
     </view>
@@ -79,11 +79,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiSessionMessageItem, SessionSourceType } from '../utils'
+import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai/utils/session'
 import { computed } from 'vue'
-import { AiSessionMessagePartTypeEnum, AiSessionMessageRoleEnum, AiSessionMessageStatusEnum, formatAiTokens } from '@/utils/constants'
+import { formatTokenCount, getSessionKnowledgeLabel } from '@/pages-ai/utils/format'
+import { getSessionMessageText, getSessionWebPages } from '@/pages-ai/utils/session'
+import { AiSessionMessagePartTypeEnum, AiSessionMessageRoleEnum, AiSessionMessageStatusEnum, AiSessionSourceTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { getSessionKnowledgeLabel, getSessionMessageText, getSessionWebPages } from '../utils'
 import MessageFiles from './message-files.vue'
 import MessageParts from './message-parts.vue'
 

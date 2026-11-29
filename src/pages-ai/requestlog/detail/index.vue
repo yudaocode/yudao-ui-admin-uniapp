@@ -29,6 +29,7 @@
             <wd-cell title="Agent 编号" :value="formData?.agentId ?? '-'" />
             <wd-cell title="会话编号" :value="formData?.sessionId ?? '-'" />
             <wd-cell title="用户编号" :value="formData?.userId ?? ''" />
+            <wd-cell v-if="formData?.userNickname" title="用户昵称" :value="formData.userNickname" />
             <wd-cell title="模型平台">
               <dict-tag v-if="formData?.platform" :type="DICT_TYPE.AI_PLATFORM" :value="formData.platform" />
             </wd-cell>
@@ -39,9 +40,9 @@
             <wd-cell v-if="formData?.errorMessage" title="错误信息">
               <text class="whitespace-pre-wrap break-all text-[#f5222d]">{{ formData.errorMessage }}</text>
             </wd-cell>
-            <wd-cell title="输入 Token" :value="formData ? formatAiTokens(formData.inputTokens) : ''" />
-            <wd-cell title="输出 Token" :value="formData ? formatAiTokens(formData.outputTokens) : ''" />
-            <wd-cell title="合计 Token" :value="formData ? formatAiTokens(formData.totalTokens) : ''" />
+            <wd-cell title="输入 Token" :value="formData ? formatTokenCount(formData.inputTokens) : ''" />
+            <wd-cell title="输出 Token" :value="formData ? formatTokenCount(formData.outputTokens) : ''" />
+            <wd-cell title="合计 Token" :value="formData ? formatTokenCount(formData.totalTokens) : ''" />
             <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || ''" />
           </wd-cell-group>
         </view>
@@ -69,8 +70,9 @@ import type { AiRequestLog } from '@/api/ai/requestlog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { getRequestLog } from '@/api/ai/requestlog'
+import { formatTokenCount } from '@/pages-ai/utils/format'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE, formatAiTokens } from '@/utils/constants'
+import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { formatJson } from '@/utils/format'
 

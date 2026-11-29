@@ -130,13 +130,14 @@
 
 <script lang="ts" setup>
 import type { Speech } from '@/api/ai/speech'
-import type { SpeechModel } from '../utils'
+import type { SpeechModel } from '@/pages-ai/utils/speech'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
 import { generateSpeech } from '@/api/ai/speech'
 import { getDictLabel } from '@/hooks/useDict'
+import { getSpeechFormatLabel } from '@/pages-ai/utils/format'
+import { getSpeechTextLength, SPEECH_TEXT_UNIT_GBK } from '@/pages-ai/utils/speech'
 import { DICT_TYPE } from '@/utils/constants'
-import { getSpeechFormatLabel, getSpeechTextLength, SPEECH_TEXT_UNIT_GBK } from '../utils'
 
 const props = defineProps<{
   models: SpeechModel[] // 可用的语音模型

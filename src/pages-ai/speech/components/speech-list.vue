@@ -86,18 +86,20 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { deleteSpeechMy, getSpeechMy, getSpeechMyPage } from '@/api/ai/speech'
-import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
+import {
+  formatSpeechSpeed,
+  getSpeechFormatLabel,
+  getSpeechVoiceLabel,
+} from '@/pages-ai/utils/format'
 import {
   AiSpeechStatusEnum,
   AiSpeechStatusLabels,
   canPlaySpeech,
-  formatSpeechSpeed,
-  getSpeechFormatLabel,
   getSpeechStatusTagType,
-  getSpeechVoiceLabel,
   isSpeechRunning,
-} from '../utils'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
+} from '@/pages-ai/utils/speech'
+import { formatDateTime } from '@/utils/date'
 
 const emit = defineEmits<{
   detail: [item: Speech] // 查看详情

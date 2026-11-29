@@ -75,20 +75,22 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { deleteSpeech, getSpeechPage } from '@/api/ai/speech'
 import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 import {
-  AiSpeechStatusEnum,
-  AiSpeechStatusLabels,
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
-  getSpeechStatusTagType,
   getSpeechVoiceLabel,
-} from '../utils'
+} from '@/pages-ai/utils/format'
+import {
+  AiSpeechStatusEnum,
+  AiSpeechStatusLabels,
+  getSpeechStatusTagType,
+} from '@/pages-ai/utils/speech'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import SearchForm from './components/search-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 definePage({
   style: {

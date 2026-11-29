@@ -39,7 +39,7 @@
           <dict-tag v-if="formData.project.composeStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="formData.project.composeStatus" />
           <text v-else>未合成</text>
         </wd-cell>
-        <wd-cell title="成片时长" :value="formatAiDramaDuration(formData.project.composeDuration)" />
+        <wd-cell title="成片时长" :value="formatDramaDuration(formData.project.composeDuration)" />
         <wd-cell title="成片镜头数" :value="formData.project.composeStoryboardCount ? `${formData.project.composeStoryboardCount} 个` : '-'" />
         <wd-cell
           v-if="formData.project.composeStatus === AiDramaStatusEnum.FAIL && formData.project.composeErrorMessage"
@@ -224,8 +224,9 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { getDramaProjectDetail, updateDramaProjectPublic } from '@/api/ai/drama/project'
 import { useAccess } from '@/hooks/useAccess'
+import { formatDramaDuration } from '@/pages-ai/utils/format'
 import { navigateBackPlus } from '@/utils'
-import { AiDramaStatusEnum, AiDramaVisualAssetKindEnum, DICT_TYPE, formatAiDramaDuration, isAiDramaRunning } from '@/utils/constants'
+import { AiDramaStatusEnum, AiDramaVisualAssetKindEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 const props = defineProps<{

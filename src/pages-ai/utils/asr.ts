@@ -19,14 +19,6 @@ export function getAsrMaxSeconds(platform?: string): number {
   return (platform && ASR_PLATFORM_MAX_SECONDS[platform]) || 60
 }
 
-/** 识别耗时：毫秒转秒 */
-export function formatAsrDuration(duration?: number | null) {
-  if (duration === undefined || duration === null) {
-    return '-'
-  }
-  return `${(duration / 1000).toFixed(1)} 秒`
-}
-
 // #ifdef H5
 export interface WavRecorder {
   stop: () => Promise<Blob> // 停止录音，返回 WAV

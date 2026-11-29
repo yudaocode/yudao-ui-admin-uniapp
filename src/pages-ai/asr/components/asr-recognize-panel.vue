@@ -147,13 +147,13 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { recognizeAsr } from '@/api/ai/asr'
 import { getModelSimpleList } from '@/api/ai/model/model'
 import { getDictLabel } from '@/hooks/useDict'
+import { ASR_SAMPLE_RATE, convertToWav, getAsrMaxSeconds, startWavRecorder } from '@/pages-ai/utils/asr'
 import { AiAsrStatusEnum, AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { downloadTextFileH5 } from '@/utils/download'
 import { uploadFileFromPath } from '@/utils/uploadFile'
-import { ASR_SAMPLE_RATE, convertToWav, getAsrMaxSeconds, startWavRecorder } from '../utils'
 // #ifdef H5
-import type { WavRecorder } from '../utils'
+import type { WavRecorder } from '@/pages-ai/utils/asr'
 // #endif
 import AsrAudioPlayer from './asr-audio-player.vue'
 

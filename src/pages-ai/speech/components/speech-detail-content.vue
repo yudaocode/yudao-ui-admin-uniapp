@@ -66,21 +66,23 @@
 <script lang="ts" setup>
 import type { Speech } from '@/api/ai/speech'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import AsrAudioPlayer from '../../asr/components/asr-audio-player.vue'
+import {
+  formatSpeechSize,
+  formatSpeechSpeed,
+  getSpeechFormatLabel,
+  getSpeechVoiceLabel,
+} from '@/pages-ai/utils/format'
 import {
   AiSpeechStatusEnum,
   AiSpeechStatusLabels,
   canPlaySpeech,
   downloadSpeech,
-  formatSpeechSize,
-  formatSpeechSpeed,
-  getSpeechFormatLabel,
   getSpeechStatusTagType,
-  getSpeechVoiceLabel,
   isSpeechRunning,
-} from '../utils'
+} from '@/pages-ai/utils/speech'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import AsrAudioPlayer from '../../asr/components/asr-audio-player.vue'
 
 defineProps<{
   detail: Speech // 语音详情：加载前为空对象

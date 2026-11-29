@@ -16,30 +16,36 @@
     </view>
     <view class="rounded-12rpx bg-white p-20rpx shadow-sm">
       <view class="text-22rpx text-[#999]">
-        已知输入合计
+        已知输入 Token 合计
       </view>
       <view class="mt-8rpx text-34rpx text-[#333] font-semibold">
-        {{ statistics ? formatAiTokens(statistics.inputTokens) : '' }}
+        {{ statistics ? formatTokenCount(statistics.inputTokens) : '' }}
+      </view>
+      <view class="mt-6rpx text-20rpx text-[#999]">
+        仅累加已返回输入用量的请求
       </view>
     </view>
     <view class="rounded-12rpx bg-white p-20rpx shadow-sm">
       <view class="text-22rpx text-[#999]">
-        已知输出合计
+        已知输出 Token 合计
       </view>
       <view class="mt-8rpx text-34rpx text-[#333] font-semibold">
-        {{ statistics ? formatAiTokens(statistics.outputTokens) : '' }}
+        {{ statistics ? formatTokenCount(statistics.outputTokens) : '' }}
+      </view>
+      <view class="mt-6rpx text-20rpx text-[#999]">
+        仅累加已返回输出用量的请求
       </view>
     </view>
     <view class="rounded-12rpx bg-white p-20rpx shadow-sm">
       <view class="text-22rpx text-[#999]">
-        完整总计
+        完整用量合计 Token
       </view>
       <view class="mt-8rpx text-34rpx text-[#333] font-semibold">
-        {{ statistics ? formatAiTokens(statistics.totalTokens) : '' }}
+        {{ statistics ? formatTokenCount(statistics.totalTokens) : '' }}
       </view>
       <view class="mt-6rpx text-20rpx text-[#999]">
         <template v-if="statistics">
-          已知 {{ formatNumber(statistics.knownUsageCount) }} / 未知 {{ formatNumber(statistics.unknownUsageCount) }}
+          完整用量 {{ formatNumber(statistics.knownUsageCount) }} 条，用量未知 {{ formatNumber(statistics.unknownUsageCount) }} 条
         </template>
       </view>
     </view>
@@ -50,21 +56,25 @@
 import type { AiRequestLogStatistics } from '@/api/ai/requestlog'
 import { ref } from 'vue'
 import { getRequestLogStatistics } from '@/api/ai/requestlog'
-import { formatAiTokens } from '@/utils/constants'
+import { formatTokenCount } from '@/pages-ai/utils/format'
 import { formatNumber } from '@/utils/format'
 
+const loading = ref(false) // 统计加载状态
 const statistics = ref<AiRequestLogStatistics>() // 筛选结果统计；未加载或加载失败时为空，不展示 0
-let statisticsRequestId = 0 // 统计请求序号：筛选快速切换时，只采用最后一次请求的结果
 
 /** 查询筛选结果统计 */
 async function getStatistics(params: Record<string, any>) {
-  const requestId = ++statisticsRequestId
+  if (loading.value) {
+    return
+  }
+  loading.value = true
   statistics.value = undefined
-  const data = await getRequestLogStatistics({ ...params }).catch(() => undefined)
-  if (requestId === statisticsRequestId) {
-    statistics.value = data
+  try {
+    statistics.value = await getRequestLogStatistics({ ...params }).catch(() => undefined)
+  } finally {
+    loading.value = false
   }
 }
 
-defineExpose({ getStatistics })
+defineExpose({ getStatistics, loading })
 </script>

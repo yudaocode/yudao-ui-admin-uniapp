@@ -22,7 +22,7 @@
           </view>
         </view>
         <text v-else class="text-30rpx text-[#333] font-semibold">
-          {{ (activeType === 'web' ? webLabel : knowledgeLabel) || '来源' }}
+          {{ (activeType === AiSessionSourceTypeEnum.WEB ? webLabel : knowledgeLabel) || '来源' }}
         </text>
         <view class="ml-auto" @click="emit('close')">
           <wd-icon name="close" size="36rpx" color="#666" />
@@ -32,7 +32,7 @@
       <scroll-view scroll-y class="min-h-0 flex-1">
         <view class="px-28rpx pb-[calc(24rpx+env(safe-area-inset-bottom))]">
           <!-- 网页：标题、站点与原链接、摘要 -->
-          <template v-if="activeType === 'web' && webPages.length > 0">
+          <template v-if="activeType === AiSessionSourceTypeEnum.WEB && webPages.length > 0">
             <view
               v-for="(page, index) in webPages"
               :key="index"
@@ -58,7 +58,7 @@
             </view>
           </template>
           <!-- 知识引用：知识库 > 文档 > 分段 -->
-          <template v-else-if="activeType === 'knowledge' && chunkCount > 0">
+          <template v-else-if="activeType === AiSessionSourceTypeEnum.KNOWLEDGE && chunkCount > 0">
             <view v-for="knowledge in knowledgeGroups" :key="knowledge.key" class="py-16rpx">
               <view
                 v-if="knowledge.id != null || knowledgeGroups.length > 1"
@@ -103,10 +103,12 @@
 
 <script lang="ts" setup>
 import type { SessionMessageChunk, SessionMessageWebPage } from '@/api/ai/session/message'
-import type { AiSessionMessageItem, SessionSourceType } from '../utils'
+import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai/utils/session'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed } from 'vue'
-import { getSessionKnowledgeLabel, getSessionWebPages } from '../utils'
+import { getSessionKnowledgeLabel } from '@/pages-ai/utils/format'
+import { getSessionWebPages } from '@/pages-ai/utils/session'
+import { AiSessionSourceTypeEnum } from '@/utils/constants'
 
 /** 知识引用的文档 */
 interface SourceDocument {
@@ -138,8 +140,8 @@ const chunkCount = computed(() => props.message?.chunks?.length || 0) // 知识�
 const webLabel = computed(() => webPages.value.length > 0 ? `${webPages.value.length} 个网页` : '') // 网页标签文案
 const knowledgeLabel = computed(() => getSessionKnowledgeLabel(props.message?.chunks)) // 知识引用标签文案
 const tabs = computed<{ label: string, value: SessionSourceType }[]>(() => [ // 来源切换项
-  { label: webLabel.value, value: 'web' },
-  { label: knowledgeLabel.value, value: 'knowledge' },
+  { label: webLabel.value, value: AiSessionSourceTypeEnum.WEB },
+  { label: knowledgeLabel.value, value: AiSessionSourceTypeEnum.KNOWLEDGE },
 ])
 
 const knowledgeGroups = computed(() => { // 知识引用分组：按知识库、文档聚合；缺知识库编号的引用归入同一组，缺文档编号时按文档名称聚合
@@ -165,10 +167,10 @@ const knowledgeGroups = computed(() => { // 知识引用分组：按知识库、
 })
 
 const activeType = computed<SessionSourceType>(() => { // 实际展示的来源类型：所选类型没有数据时，展示另一类
-  if (props.type === 'web') {
-    return webPages.value.length > 0 || chunkCount.value === 0 ? 'web' : 'knowledge'
+  if (props.type === AiSessionSourceTypeEnum.WEB) {
+    return webPages.value.length > 0 || chunkCount.value === 0 ? AiSessionSourceTypeEnum.WEB : AiSessionSourceTypeEnum.KNOWLEDGE
   }
-  return chunkCount.value > 0 || webPages.value.length === 0 ? 'knowledge' : 'web'
+  return chunkCount.value > 0 || webPages.value.length === 0 ? AiSessionSourceTypeEnum.KNOWLEDGE : AiSessionSourceTypeEnum.WEB
 })
 
 /** 网页的可点击地址：只有 http(s) 地址才生成链接 */

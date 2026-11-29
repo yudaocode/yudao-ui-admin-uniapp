@@ -79,11 +79,11 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { deleteAsr, getAsr } from '@/api/ai/asr'
 import { useAccess } from '@/hooks/useAccess'
+import { formatAsrDuration } from '@/pages-ai/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiAsrStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import AsrAudioPlayer from '../../components/asr-audio-player.vue'
-import { formatAsrDuration } from '../../utils'
 
 const props = defineProps<{
   id?: number | any

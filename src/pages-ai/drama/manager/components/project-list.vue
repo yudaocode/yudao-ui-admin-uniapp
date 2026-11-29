@@ -41,7 +41,7 @@
           <text>· 成片：</text>
           <dict-tag v-if="item.composeStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="item.composeStatus" />
           <text v-else>未合成</text>
-          <text v-if="item.composeStatus === AiDramaStatusEnum.SUCCESS">· {{ formatAiDramaDuration(item.composeDuration) }}</text>
+          <text v-if="item.composeStatus === AiDramaStatusEnum.SUCCESS">· {{ formatDramaDuration(item.composeDuration) }}</text>
         </view>
         <view class="mt-12rpx text-22rpx text-[#999]">
           #{{ item.id }} · 更新于 {{ formatDateTime(item.updateTime) || '-' }}
@@ -71,7 +71,8 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { getDramaProjectPage, updateDramaProjectPublic } from '@/api/ai/drama/project'
 import { useAccess } from '@/hooks/useAccess'
-import { AiDramaStatusEnum, DICT_TYPE, formatAiDramaDuration } from '@/utils/constants'
+import { formatDramaDuration } from '@/pages-ai/utils/format'
+import { AiDramaStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import ProjectSearchForm from './project-search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'

@@ -65,7 +65,8 @@
 
 <script lang="ts" setup>
 import type { Video } from '@/api/ai/video'
-import { AI_VIDEO_MODE_LABELS, AI_VIDEO_ROLE_LABELS, AiVideoStatusEnum, DICT_TYPE, formatVideoOptions, isAiVideoRunning } from '@/utils/constants'
+import { formatVideoOptions } from '@/pages-ai/utils/format'
+import { AI_VIDEO_MODE_LABELS, AI_VIDEO_ROLE_LABELS, AiVideoStatusEnum, DICT_TYPE, isAiVideoRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
 

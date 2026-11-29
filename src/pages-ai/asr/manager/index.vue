@@ -73,12 +73,12 @@ import type { Asr } from '@/api/ai/asr'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getAsrPage } from '@/api/ai/asr'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
+import { formatAsrDuration } from '@/pages-ai/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { AiAsrStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatAsrDuration } from '../utils'
 import SearchForm from './components/search-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 definePage({
   style: {

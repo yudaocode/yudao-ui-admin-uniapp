@@ -8,7 +8,7 @@
     />
 
     <!-- 搜索组件 -->
-    <SearchForm :agent-id="initialAgentId" @search="handleQuery" @reset="handleReset" />
+    <SearchForm :agent-id="initialAgentId" :disabled="querying" @search="handleQuery" @reset="handleReset" />
 
     <!-- 会话列表 -->
     <z-paging
@@ -66,14 +66,15 @@
 
 <script lang="ts" setup>
 import type { Session } from '@/api/ai/session'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { getSessionPage } from '@/api/ai/session'
 import { useAccess } from '@/hooks/useAccess'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
+import { setCurrentManagerSession } from '@/pages-ai/utils/session'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import SearchForm from './components/search-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 const props = defineProps<{
   agentId?: string // 从 Agent 管理跳转时预选
@@ -91,6 +92,7 @@ const initialAgentId = parseId(props.agentId) || undefined // 预选的 Agent �
 const list = ref<Session[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ agentId: initialAgentId }) // 查询参数
+const querying = ref(false) // 查询中（防止筛选切换与分页并发）
 
 /** 返回上一页 */
 function handleBack() {
@@ -99,20 +101,30 @@ function handleBack() {
 
 /** 查询会话列表 */
 async function queryList(pageNo: number, pageSize: number) {
+  if (querying.value) {
+    return
+  }
+  querying.value = true
   try {
     const data = await getSessionPage({
       ...queryParams.value,
       pageNo,
       pageSize,
     })
-    pagingRef.value?.completeByTotal(data.list, data.total)
+    await pagingRef.value?.completeByTotal(data.list, data.total)
+    await nextTick()
   } catch {
-    pagingRef.value?.complete(false)
+    pagingRef.value?.complete(false)?.catch?.(() => {})
+  } finally {
+    querying.value = false
   }
 }
 
 /** 搜索按钮操作 */
 function handleQuery(data?: Record<string, any>) {
+  if (querying.value) {
+    return
+  }
   queryParams.value = { ...data }
   pagingRef.value?.reload()
 }
@@ -124,6 +136,7 @@ function handleReset() {
 
 /** 查看会话明细 */
 function handleDetail(item: Session) {
+  setCurrentManagerSession(item)
   uni.navigateTo({
     url: `/pages-ai/session/manager/detail/index?id=${item.id}&title=${encodeURIComponent(item.title || '')}`,
   })

@@ -144,16 +144,6 @@ export const AI_MCP_TRANSPORT_OPTIONS = [ // AI MCP 传输方式选项
   { label: '本地进程（stdio）', value: AiMcpTransportEnum.STDIO },
 ]
 
-/** 获取 MCP 传输方式名称 */
-export function getMcpTransportLabel(transport?: string) {
-  return AI_MCP_TRANSPORT_OPTIONS.find(item => item.value === transport)?.label || transport || '-'
-}
-
-/** 格式化 MCP 服务地址：本地进程不展示命令行 */
-export function formatMcpDisplayUrl(mcp: { transport?: string, url?: string }) {
-  return mcp.transport === AiMcpTransportEnum.STDIO ? '本地进程' : mcp.url || '-'
-}
-
 /** AI 会话消息生成状态枚举，与后端一致 */
 export const AiSessionMessageStatusEnum = {
   GENERATING: 0, // 生成中
@@ -193,6 +183,12 @@ export const AiSessionMessagePartTypeEnum = {
   TEXT: 'text', // 正文
   REASONING: 'reasoning', // 思考
   TOOL: 'tool', // 工具调用
+} as const
+
+/** AI 会话来源栏类型枚举 */
+export const AiSessionSourceTypeEnum = {
+  WEB: 'web', // 网页
+  KNOWLEDGE: 'knowledge', // 知识引用
 } as const
 
 /** AI 知识库文档预览类型枚举 */
@@ -327,22 +323,6 @@ export const AI_MUSIC_PRESET_TAGS = [
   { label: '嘻哈', value: 'hip hop' },
 ]
 
-/** 格式化音乐时长（秒）为 mm:ss；为空时返回 - */
-export function formatMusicDuration(seconds?: number | null) {
-  if (seconds === undefined || seconds === null || Number.isNaN(seconds)) {
-    return '-'
-  }
-  const total = Math.max(0, Math.floor(seconds))
-  const minute = Math.floor(total / 60)
-  const second = total % 60
-  return `${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`
-}
-
-/** 音乐名称为空时的展示文案 */
-export function getMusicTitle(title?: string | null) {
-  return title || '未命名歌曲'
-}
-
 /** AI PPT 状态枚举：任务、每页共用；每页的状态为空表示待生成 */
 export const AiPptStatusEnum = {
   IN_PROGRESS: 10, // 生成中
@@ -389,11 +369,6 @@ export const AI_PPT_IMAGE_PLATFORMS: string[] = [
 
 /** AI PPT 材料支持的格式，与后端一致 */
 export const AI_PPT_FILE_TYPES = ['pdf', 'doc', 'docx', 'txt', 'md', 'markdown']
-
-/** 格式化 PPT 语言 */
-export function formatPptLanguage(language?: string) {
-  return language === AiPptLanguageEnum.EN ? 'English' : '中文'
-}
 
 /** AI 文字识别状态枚举，与后端一致 */
 export const AiOcrStatusEnum = {
@@ -1381,24 +1356,6 @@ export function getVideoInputRoles(type: number, mode?: string): string[] {
   }
 }
 
-/** 格式化视频生成参数：分辨率、比例、时长与其它参数一起展示，只展示有值的 */
-export function formatVideoOptions(video: { resolution?: string, ratio?: string, duration?: number, options?: object }) {
-  const params: Record<string, unknown> = {
-    resolution: video.resolution,
-    ratio: video.ratio,
-    duration: video.duration,
-    ...video.options,
-  }
-  const text = Object.entries(params)
-    .filter(([, value]) => value !== undefined && value !== null && value !== '')
-    .map(([key, value]) => {
-      const display = typeof value === 'boolean' ? (value ? '是' : '否') : value
-      return `${AI_VIDEO_OPTION_LABELS[key] || key}：${display}`
-    })
-    .join('；')
-  return text || '-'
-}
-
 // ========== AI 短剧 ==========
 
 /** AI 短剧生成状态枚举，与后端 AiDramaStatusEnum 一致：角色形象、场景图、镜头视频、成片合成共用 */
@@ -1473,11 +1430,20 @@ export const AiDramaTaskTypeEnum = {
   COMPOSE: 5, // 成片合成
 } as const
 
-/** 格式化 AI 短剧时长：秒转 m:ss */
-export function formatAiDramaDuration(seconds?: number) {
-  if (seconds === undefined || seconds === null) {
-    return '-'
-  }
-  const total = Math.round(seconds)
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
-}
+// ========== AI 用量分析 ==========
+
+export const AI_HOME_USAGE_DAYS = [7, 14, 30] // AI 首页使用概览支持的统计天数，含今天
+
+/** AI 用量明细维度的枚举，与后端 AiUsageReqVO 一致 */
+export const AiUsageDimensionEnum = {
+  USER: 'user', // 用户
+  AGENT: 'agent', // Agent
+  MODEL: 'model', // 模型
+  DATE: 'date', // 日期
+} as const
+
+/** AI 用量趋势粒度的枚举，与后端 AiUsageReqVO 一致 */
+export const AiUsageGranularityEnum = {
+  DAY: 'day', // 按日
+  HOUR: 'hour', // 按小时
+} as const

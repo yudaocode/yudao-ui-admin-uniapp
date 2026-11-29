@@ -3387,6 +3387,19 @@
       "name": "AI 大模型",
       "subGroups": [
         {
+          "key": "overview",
+          "name": "概览",
+          "menus": [
+            {
+              "key": "aiHome",
+              "name": "AI 首页",
+              "icon": "dashboard",
+              "iconColor": "#1677ff",
+              "url": "/pages-ai/home/index"
+            }
+          ]
+        },
+        {
           "key": "tools",
           "name": "AI 工具",
           "menus": [
@@ -3424,6 +3437,13 @@
               "icon": "folder",
               "iconColor": "#2f54eb",
               "url": "/pages-ai/knowledge/index"
+            },
+            {
+              "key": "aiMemory",
+              "name": "我的记忆",
+              "icon": "book",
+              "iconColor": "#52c41a",
+              "url": "/pages-ai/memory/index"
             },
             {
               "key": "aiWorkflow",
@@ -3594,6 +3614,14 @@
               "iconColor": "#1677ff",
               "url": "/pages-ai/requestlog/index",
               "permission": "ai:request-log:query"
+            },
+            {
+              "key": "aiUsage",
+              "name": "用量分析",
+              "icon": "dashboard",
+              "iconColor": "#722ed1",
+              "url": "/pages-ai/usage/index",
+              "permission": "ai:usage:query"
             },
             {
               "key": "aiImageManager",

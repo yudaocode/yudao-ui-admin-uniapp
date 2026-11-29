@@ -73,7 +73,8 @@
 import type { Ppt } from '@/api/ai/ppt'
 import { computed, ref } from 'vue'
 import { getPpt, getPptMy } from '@/api/ai/ppt'
-import { AiPptModeEnum, AiPptSourceEnum, formatPptLanguage } from '@/utils/constants'
+import { formatPptLanguage } from '@/pages-ai/utils/format'
+import { AiPptModeEnum, AiPptSourceEnum } from '@/utils/constants'
 
 const props = withDefaults(defineProps<{
   readonly?: boolean // 管理端：使用管理端的详情接口

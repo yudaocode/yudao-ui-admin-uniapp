@@ -154,7 +154,7 @@ import type { Agent } from '@/api/ai/agent'
 import type { AiModel } from '@/api/ai/model/model'
 import type { Session } from '@/api/ai/session'
 import type { SessionStreamHandlers } from '@/api/ai/session/message'
-import type { AiSessionMessageItem, SessionSourceType } from './utils'
+import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai/utils/session'
 import { onShow, onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -175,12 +175,15 @@ import {
   stopSessionMessageMy,
 } from '@/api/ai/session/message'
 import { createSseController } from '@/http/sse'
+import { getReasoningLevels, resolveReasoningLevel } from '@/pages-ai/utils/reasoning'
+import { getSessionMessageText } from '@/pages-ai/utils/session'
 import { navigateBackPlus } from '@/utils'
 import {
   AiModelTypeEnum,
   AiSessionMessagePartTypeEnum,
   AiSessionMessageRoleEnum,
   AiSessionMessageStatusEnum,
+  AiSessionSourceTypeEnum,
   AiSessionStreamEventEnum,
 } from '@/utils/constants'
 import { getFileNameFromUrl } from '@/utils/download'
@@ -192,11 +195,11 @@ import MessageInput from './components/message-input.vue'
 import MessageItem from './components/message-item.vue'
 import MessageSourcesPopup from './components/message-sources-popup.vue'
 import SessionListPopup from './components/session-list-popup.vue'
-import { getReasoningLevels, getSessionMessageText } from './utils'
 
 const props = defineProps<{
   agentId?: string // 以指定 Agent 开始新会话
   id?: string // 打开指定会话
+  intent?: string // 页面打开意图，sessions 表示初始化后打开会话列表抽屉
 }>()
 
 definePage({
@@ -473,7 +476,7 @@ const reasoningLevels = computed(() => getReasoningLevels(effectiveModel.value?.
 
 /** 生效模型变化时，思考档位恢复为模型默认档位 */
 watch(effectiveModel, (model) => {
-  reasoningLevel.value = model?.reasoningConfig?.defaultLevel
+  reasoningLevel.value = resolveReasoningLevel(model?.reasoningConfig)
 }, { immediate: true })
 
 /** 修改会话模型：已有会话立即保存，新会话在创建时一并保存 */
@@ -574,7 +577,7 @@ function handleCopy(item: AiSessionMessageItem) {
 
 // ==================== 来源 ====================
 
-const sourceType = ref<SessionSourceType>('web') // 来源弹窗查看的来源类型
+const sourceType = ref<SessionSourceType>(AiSessionSourceTypeEnum.WEB) // 来源弹窗查看的来源类型
 const sourceMessage = computed(() => messageList.value.find(item => item.id === sourceTarget.value?.id)) // 实际展示的消息：消息不在当前列表时不展示
 
 /** 打开来源弹窗 */
@@ -712,7 +715,7 @@ async function sendMessage(override?: { content: string, attachments?: string[] 
     content,
     webSearch: webSearch.value && !!activeAgent.value?.webSearchEnabled,
     attachmentUrls: attachments,
-    reasoningLevel: reasoningLevels.value.length > 0 ? reasoningLevel.value : undefined,
+    reasoningLevel: resolveReasoningLevel(effectiveModel.value?.reasoningConfig, reasoningLevel.value),
   }, controller, handlers))
 }
 
@@ -997,6 +1000,9 @@ let initialized = false // 是否已初始化
 
 /** 初始化 */
 onMounted(async () => {
+  if (props.intent === 'sessions') {
+    sessionListVisible.value = true
+  }
   getModelSimpleList(AiModelTypeEnum.CHAT).then(list => (chatModelList.value = list))
   await Promise.all([getAgentList(), getSessionList()])
   const sessionId = parseId(props.id)

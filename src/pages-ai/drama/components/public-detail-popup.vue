@@ -31,7 +31,7 @@
           <!-- 基本信息 -->
           <wd-cell-group border>
             <wd-cell title="作者" :value="detail.userNickname || '-'" />
-            <wd-cell title="时长" :value="formatAiDramaDuration(detail.composeDuration)" />
+            <wd-cell title="时长" :value="formatDramaDuration(detail.composeDuration)" />
             <wd-cell title="画风">
               <dict-tag v-if="detail.style" :type="DICT_TYPE.AI_DRAMA_STYLE" :value="detail.style" />
               <text v-else>-</text>
@@ -85,7 +85,8 @@
 import type { DramaPublic } from '@/api/ai/drama/project'
 import { ref } from 'vue'
 import { getDramaProjectMarketDetail } from '@/api/ai/drama/project'
-import { DICT_TYPE, formatAiDramaDuration } from '@/utils/constants'
+import { formatDramaDuration } from '@/pages-ai/utils/format'
+import { DICT_TYPE } from '@/utils/constants'
 import { openAttachment } from '@/utils/download'
 
 const visible = ref(false) // 弹窗显示状态

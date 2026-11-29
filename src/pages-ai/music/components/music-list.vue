@@ -135,7 +135,8 @@
 import type { Music } from '@/api/ai/music'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { getMusicDetail, getMusicMarketPage, getMusicMyPage } from '@/api/ai/music'
-import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE, formatMusicDuration, getMusicTitle, isAiMusicRunning } from '@/utils/constants'
+import { formatMusicDuration, getMusicTitle } from '@/pages-ai/utils/format'
+import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE, isAiMusicRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 

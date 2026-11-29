@@ -37,15 +37,15 @@
 
 <script lang="ts" setup>
 import type { Speech } from '@/api/ai/speech'
-import type { SpeechModel } from './utils'
+import type { SpeechModel } from '@/pages-ai/utils/speech'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getModelSimpleList } from '@/api/ai/model/model'
+import { buildSpeechModels } from '@/pages-ai/utils/speech'
 import { navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum } from '@/utils/constants'
 import SpeechCreatePanel from './components/speech-create-panel.vue'
 import SpeechList from './components/speech-list.vue'
-import { buildSpeechModels } from './utils'
 
 definePage({
   style: {

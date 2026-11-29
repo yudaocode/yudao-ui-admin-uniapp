@@ -87,7 +87,8 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import { getMusicDetail } from '@/api/ai/music'
 import { getDictLabel } from '@/hooks/useDict'
-import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE, formatMusicDuration, getMusicTitle } from '@/utils/constants'
+import { formatMusicDuration, getMusicTitle } from '@/pages-ai/utils/format'
+import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 const emit = defineEmits<{

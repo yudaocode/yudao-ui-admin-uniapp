@@ -8,7 +8,7 @@
     />
 
     <!-- 搜索组件 -->
-    <SearchForm @search="handleQuery" @reset="handleReset" />
+    <SearchForm :disabled="querying" @search="handleQuery" @reset="handleReset" />
 
     <!-- 请求日志列表 -->
     <z-paging
@@ -56,7 +56,7 @@
             <text v-if="item.sessionId != null"> · 会话 {{ item.sessionId }}</text>
           </view>
           <view class="mt-12rpx text-24rpx text-[#666]">
-            输入 {{ formatAiTokens(item.inputTokens) }} / 输出 {{ formatAiTokens(item.outputTokens) }} / 合计 {{ formatAiTokens(item.totalTokens) }}
+            输入 {{ formatTokenCount(item.inputTokens) }} / 输出 {{ formatTokenCount(item.outputTokens) }} / 合计 {{ formatTokenCount(item.totalTokens) }}
           </view>
           <view v-if="item.errorMessage" class="line-clamp-2 mt-8rpx text-24rpx text-[#f5222d]">
             {{ item.errorMessage }}
@@ -73,11 +73,12 @@
 
 <script lang="ts" setup>
 import type { AiRequestLog } from '@/api/ai/requestlog'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { getRequestLogPage } from '@/api/ai/requestlog'
 import { getDictLabel } from '@/hooks/useDict'
+import { formatTokenCount } from '@/pages-ai/utils/format'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE, formatAiTokens } from '@/utils/constants'
+import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import SearchForm from './components/search-form.vue'
 import Statistics from './components/statistics.vue'
@@ -93,6 +94,7 @@ definePage({
 const list = ref<AiRequestLog[]>([]) // 请求日志列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
+const querying = ref(false) // 查询中（防止筛选切换与分页并发）
 const statisticsRef = ref<InstanceType<typeof Statistics>>() // 统计组件引用
 
 /** 返回上一页 */
@@ -100,26 +102,34 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询请求日志列表 */
+/** 查询请求日志列表：等待列表与统计均结束后再解锁，避免列表早失败导致统计锁错位 */
 async function queryList(pageNo: number, pageSize: number) {
-  if (pageNo === 1) {
-    statisticsRef.value?.getStatistics(queryParams.value)
+  if (querying.value) {
+    return
   }
+  querying.value = true
+  const params = { ...queryParams.value }
   try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
+    const [pageResult] = await Promise.allSettled([
+      getRequestLogPage({ ...params, pageNo, pageSize }),
+      pageNo === 1 ? statisticsRef.value?.getStatistics(params) : Promise.resolve(),
+    ])
+    if (pageResult.status === 'fulfilled') {
+      await pagingRef.value?.completeByTotal(pageResult.value.list, pageResult.value.total)
+      await nextTick()
+    } else {
+      pagingRef.value?.complete(false)?.catch?.(() => {})
     }
-    const data = await getRequestLogPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
+  } finally {
+    querying.value = false
   }
 }
 
 /** 搜索按钮操作 */
 function handleQuery(data?: Record<string, any>) {
+  if (querying.value) {
+    return
+  }
   queryParams.value = { ...data }
   pagingRef.value?.reload()
 }

@@ -68,7 +68,7 @@
         <view class="relative h-240rpx flex items-center justify-center bg-[#1f1f1f]">
           <wd-icon name="play-circle-fill" size="88rpx" color="#fff" />
           <text class="absolute bottom-12rpx right-12rpx rounded-8rpx bg-black/60 px-12rpx text-22rpx text-white">
-            {{ formatAiDramaDuration(item.composeDuration) }}
+            {{ formatDramaDuration(item.composeDuration) }}
           </text>
         </view>
         <view class="p-24rpx">
@@ -89,7 +89,8 @@
 import type { DramaPublic } from '@/api/ai/drama/project'
 import { ref } from 'vue'
 import { getDramaProjectMarketPage } from '@/api/ai/drama/project'
-import { AI_DRAMA_ASPECT_RATIOS, AI_DRAMA_DURATION_TYPE_OPTIONS, formatAiDramaDuration } from '@/utils/constants'
+import { formatDramaDuration } from '@/pages-ai/utils/format'
+import { AI_DRAMA_ASPECT_RATIOS, AI_DRAMA_DURATION_TYPE_OPTIONS } from '@/utils/constants'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai/components/constants'
 
 const emit = defineEmits<{

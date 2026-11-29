@@ -137,8 +137,8 @@
 <script lang="ts" setup>
 import type { AiModel } from '@/api/ai/model/model'
 import { computed, ref } from 'vue'
+import { getReasoningLevelLabel } from '@/pages-ai/utils/format'
 import { getFileNameFromUrl } from '@/utils/download'
-import { getReasoningLevelLabel } from '../utils'
 
 const props = defineProps<{
   disabled?: boolean // 是否禁用：没有可用的 Agent

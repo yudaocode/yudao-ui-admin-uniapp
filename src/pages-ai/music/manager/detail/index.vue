@@ -99,8 +99,9 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { getMusic, updateMusic } from '@/api/ai/music'
 import { useAccess } from '@/hooks/useAccess'
+import { formatMusicDuration } from '@/pages-ai/utils/format'
 import { navigateBackPlus } from '@/utils'
-import { AiMusicStatusEnum, DICT_TYPE, formatMusicDuration, isAiMusicRunning } from '@/utils/constants'
+import { AiMusicStatusEnum, DICT_TYPE, isAiMusicRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 const props = defineProps<{

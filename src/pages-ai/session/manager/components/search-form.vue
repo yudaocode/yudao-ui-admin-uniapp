@@ -1,6 +1,6 @@
 <template>
   <!-- 搜索框入口 -->
-  <view @click="visible = true">
+  <view @click="!disabled && (visible = true)">
     <wd-search :placeholder="placeholder" hide-cancel disabled />
   </view>
 
@@ -10,18 +10,11 @@
     position="top"
     :custom-style="getTopPopupStyle()"
     :modal-style="getTopPopupModalStyle()"
+    :lazy-render="false"
     @close="visible = false"
   >
     <view class="yd-search-form-container">
-      <yd-search-picker
-        v-model="formData.agentId"
-        label="Agent"
-        :columns="agentList"
-        label-key="name"
-        value-key="id"
-        filterable
-        all-option
-      />
+      <AgentSearchPicker ref="agentPickerRef" v-model="formData.agentId" label="Agent" />
       <view class="yd-search-form-item">
         <view class="yd-search-form-label">
           标题
@@ -30,10 +23,10 @@
       </view>
       <UserSearchPicker ref="userPickerRef" v-model="formData.userId" label="用户" placeholder="请选择用户" />
       <view class="yd-search-form-actions">
-        <wd-button class="flex-1" variant="plain" @click="handleReset">
+        <wd-button class="flex-1" variant="plain" :disabled="disabled" @click="handleReset">
           重置
         </wd-button>
-        <wd-button class="flex-1" type="primary" @click="handleSearch">
+        <wd-button class="flex-1" type="primary" :disabled="disabled" @click="handleSearch">
           搜索
         </wd-button>
       </view>
@@ -42,14 +35,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Agent } from '@/api/ai/agent'
-import { computed, onMounted, reactive, ref } from 'vue'
-import { getAgentAdminSimpleList } from '@/api/ai/agent'
+import { computed, reactive, ref } from 'vue'
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
+import AgentSearchPicker from '@/pages-ai/agent/components/agent-search-picker.vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const props = defineProps<{
   agentId?: number // 预选的 Agent 编号：从 Agent 管理跳转时带入
+  disabled?: boolean // 查询期间禁用重新提交筛选
 }>()
 
 const emit = defineEmits<{
@@ -58,8 +51,8 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(false) // 搜索弹窗显示状态
+const agentPickerRef = ref<InstanceType<typeof AgentSearchPicker>>() // Agent 选择器引用
 const userPickerRef = ref<any>() // 用户选择器引用
-const agentList = ref<Pick<Agent, 'id' | 'name' | 'avatar'>[]>([]) // Agent 精简列表
 const formData = reactive({
   agentId: props.agentId as number | undefined,
   title: undefined as string | undefined,
@@ -69,7 +62,7 @@ const formData = reactive({
 const placeholder = computed(() => { // 搜索条件 placeholder 拼接
   const conditions: string[] = []
   if (formData.agentId) {
-    conditions.push(`Agent:${agentList.value.find(item => item.id === formData.agentId)?.name || formData.agentId}`)
+    conditions.push(`Agent:${agentPickerRef.value?.format(formData.agentId) || formData.agentId}`)
   }
   if (formData.title) {
     conditions.push(`标题:${formData.title}`)
@@ -82,6 +75,9 @@ const placeholder = computed(() => { // 搜索条件 placeholder 拼接
 
 /** 搜索按钮操作 */
 function handleSearch() {
+  if (props.disabled) {
+    return
+  }
   visible.value = false
   emit('search', {
     agentId: formData.agentId,
@@ -92,15 +88,13 @@ function handleSearch() {
 
 /** 重置按钮操作 */
 function handleReset() {
+  if (props.disabled) {
+    return
+  }
   formData.agentId = undefined
   formData.title = undefined
   formData.userId = undefined
   visible.value = false
   emit('reset')
 }
-
-/** 初始化 */
-onMounted(async () => {
-  agentList.value = await getAgentAdminSimpleList()
-})
 </script>

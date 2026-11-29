@@ -15,3 +15,8 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 export function isSameArray<T>(left: T[] = [], right: T[] = []) {
   return left.length === right.length && left.every((item, index) => item === right[index])
 }
+
+/** 判断字符串是否包含中文 */
+export function hasChinese(str: string) {
+  return /[\u4E00-\u9FA5]/.test(str)
+}
