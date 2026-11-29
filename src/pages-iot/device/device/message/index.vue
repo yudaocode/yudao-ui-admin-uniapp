@@ -107,7 +107,7 @@
                 复制
               </wd-button>
             </view>
-            <view class="break-all rounded-8rpx bg-[#f7f8fa] p-16rpx font-mono text-24rpx text-[#666]">
+            <view class="break-all rounded-8rpx bg-[#f7f8fa] p-16rpx text-24rpx text-[#666] font-mono">
               {{ formatRawPreview(item.raw) }}
             </view>
           </view>

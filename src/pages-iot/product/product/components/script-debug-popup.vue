@@ -57,14 +57,14 @@
               解析消息
             </view>
             <view class="rounded-8rpx bg-[#f7f8fa] p-16rpx">
-              <text class="whitespace-pre-wrap break-all font-mono text-24rpx text-[#333]">{{ messageJson }}</text>
+              <text class="whitespace-pre-wrap break-all text-24rpx text-[#333] font-mono">{{ messageJson }}</text>
             </view>
           </template>
           <template v-if="direction === 'encode' && result.success && !result.standard">
             <view class="mb-8rpx mt-16rpx text-26rpx text-[#666]">
               输出 HEX
             </view>
-            <view class="break-all rounded-8rpx bg-[#f7f8fa] p-16rpx font-mono text-24rpx text-[#333]">
+            <view class="break-all rounded-8rpx bg-[#f7f8fa] p-16rpx text-24rpx text-[#333] font-mono">
               {{ formatHex(result.outputHex) || '-' }}
             </view>
           </template>
