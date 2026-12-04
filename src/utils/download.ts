@@ -166,7 +166,7 @@ export function sanitizeFileName(value: string) {
 }
 
 /** 构造后端下载地址 */
-function buildApiDownloadUrl(url: string, params?: Record<string, any>) {
+export function buildApiDownloadUrl(url: string, params?: Record<string, any>) {
   let requestUrl = url
   if (!requestUrl.startsWith('http')) {
     // #ifdef H5
@@ -189,8 +189,8 @@ function buildApiDownloadUrl(url: string, params?: Record<string, any>) {
   return requestUrl
 }
 
-/** 构造下载请求头 */
-async function buildDownloadHeader() {
+/** 构造下载请求头：令牌只放请求头，不进 URL */
+export async function buildDownloadHeader() {
   const header: Record<string, any> = {}
   const token = await useTokenStore().tryGetValidToken()
   if (token) {

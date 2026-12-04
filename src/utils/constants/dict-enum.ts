@@ -40,6 +40,15 @@ const INFRA_DICT = {
   INFRA_OPERATE_TYPE: 'infra_operate_type',
 } as const
 
+/** ========== REPORT - 报表模块 ========== */
+const REPORT_DICT = {
+  REPORT_AJ_DATA_SOURCE_TYPE: 'report_aj_data_source_type', // AJ 报表数据源类型
+  REPORT_AJ_DATA_SET_TYPE: 'report_aj_data_set_type', // AJ 报表数据集类型
+  REPORT_AJ_DATA_SET_TRANSFORM_TYPE: 'report_aj_data_set_transform_type', // AJ 报表数据转换类型
+  REPORT_AJ_REPORT_TYPE: 'report_aj_report_type', // AJ 报表类型
+  REPORT_AJ_SHARE_VALID_DAYS: 'report_aj_share_valid_days', // AJ 报表分享有效期
+} as const
+
 /** ========== BPM - 工作流模块 ========== */
 const BPM_DICT = {
   BPM_COMMENT_TYPE: 'bpm_comment_type', // BPM 评论类型
@@ -458,6 +467,7 @@ export const DICT_TYPE = {
   ...PAY_DICT,
   ...MEMBER_DICT,
   ...BPM_DICT,
+  ...REPORT_DICT,
   ...INFRA_DICT,
   ...SYSTEM_DICT,
   ...COMMON_DICT,

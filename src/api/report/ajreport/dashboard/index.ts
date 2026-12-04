@@ -1,0 +1,33 @@
+import type { AjReport, AjReportCopyReq } from '../report'
+import type { PageParam, PageResult } from '@/http/types'
+import { http } from '@/http/http'
+
+/** 获取大屏分页列表 */
+export function getDashboardPage(params: PageParam) {
+  return http.get<PageResult<AjReport>>('/report/aj/dashboard/page', params)
+}
+
+/** 获取大屏详情：基本信息、可见范围、版本号，不含设计内容 */
+export function getDashboard(id: number) {
+  return http.get<AjReport>(`/report/aj/dashboard/get?id=${id}`)
+}
+
+/** 新增大屏 */
+export function createDashboard(data: AjReport) {
+  return http.post<number>('/report/aj/dashboard/create', data)
+}
+
+/** 修改大屏：必须带详情返回的 version */
+export function updateDashboard(data: AjReport) {
+  return http.put<boolean>('/report/aj/dashboard/update', data)
+}
+
+/** 删除大屏：同时删除设计内容，撤销全部分享 */
+export function deleteDashboard(id: number) {
+  return http.delete<boolean>(`/report/aj/dashboard/delete?id=${id}`)
+}
+
+/** 复制大屏：复制基本信息、可见范围和设计内容，不复制分享 */
+export function copyDashboard(data: AjReportCopyReq) {
+  return http.post<number>('/report/aj/dashboard/copy', data)
+}
