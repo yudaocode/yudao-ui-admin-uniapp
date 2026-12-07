@@ -51,7 +51,7 @@
 
 <script lang="ts" setup>
 import type { QcIndicator } from '@/api/mes/qc/indicator'
-import type { DictType } from '@/api/system/dict/type'
+import type { DictTypeSimpleRespVO } from '@/api/system/dict/type'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -75,7 +75,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const formData = ref<QcIndicator>() // 详情数据
-const dictTypeList = ref<DictType[]>([]) // 系统字典类型列表
+const dictTypeList = ref<DictTypeSimpleRespVO[]>([]) // 系统字典类型列表
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

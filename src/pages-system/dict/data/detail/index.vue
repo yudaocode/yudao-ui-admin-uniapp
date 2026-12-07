@@ -57,7 +57,7 @@
 
 <script lang="ts" setup>
 import type { TagType } from '@wot-ui/ui/components/wd-tag/types'
-import type { DictData } from '@/api/system/dict/data'
+import type { DictDataRespVO } from '@/api/system/dict/data'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -84,7 +84,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const dictStore = useDictStore()
-const formData = ref<DictData>() // 详情数据
+const formData = ref<DictDataRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 颜色类型 => wd-tag 的 type 映射 */

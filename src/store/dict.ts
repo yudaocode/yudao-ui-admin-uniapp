@@ -1,4 +1,4 @@
-import type { DictData } from '@/api/system/dict/data'
+import type { DictDataSimpleRespVO } from '@/api/system/dict/data'
 import { defineStore } from 'pinia'
 
 import { computed, ref } from 'vue'
@@ -49,7 +49,7 @@ export const useDictStore = defineStore(
         }
         // 返回空列表时同样覆盖，清除旧的字典数据
         const dictCacheData: DictCache = {}
-        dicts.forEach((dict: DictData) => {
+        dicts.forEach((dict: DictDataSimpleRespVO) => {
           if (!dictCacheData[dict.dictType]) {
             dictCacheData[dict.dictType] = []
           }

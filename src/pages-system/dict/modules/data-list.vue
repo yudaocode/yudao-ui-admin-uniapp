@@ -74,7 +74,7 @@
 
 <script lang="ts" setup>
 import type { TagType } from '@wot-ui/ui/components/wd-tag/types'
-import type { DictData } from '@/api/system/dict/data'
+import type { DictDataPageReqVO, DictDataRespVO } from '@/api/system/dict/data'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { getDictDataPage } from '@/api/system/dict/data'
 import { useAccess } from '@/hooks/useAccess'
@@ -87,9 +87,9 @@ const props = defineProps<{
 }>()
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<DictData[]>([]) // 列表数据
+const list = ref<DictDataRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<DictDataPageReqVO>({}) // 查询参数
 
 /** 颜色类型 => wd-tag 的 type 映射，和 src/components/dict-tag/dict-tag.vue 是一致的 */
 const COLOR_TYPE_MAP: Record<string, TagType> = {
@@ -123,7 +123,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: DictDataPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -146,7 +146,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: DictData) {
+function handleDetail(item: DictDataRespVO) {
   uni.navigateTo({
     url: `/pages-system/dict/data/detail/index?id=${item.id}`,
   })

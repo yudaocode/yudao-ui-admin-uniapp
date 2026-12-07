@@ -64,7 +64,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DictType } from '@/api/system/dict/type'
+import type { DictTypeSaveReqVO } from '@/api/system/dict/type'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createDictType, getDictType, updateDictType } from '@/api/system/dict/type'
@@ -89,7 +89,7 @@ const toast = useToast()
 const dictStore = useDictStore()
 const getTitle = computed(() => props.id ? '编辑字典类型' : '新增字典类型')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<DictType>({
+const formData = ref<DictTypeSaveReqVO>({
   id: undefined,
   name: '',
   type: '',

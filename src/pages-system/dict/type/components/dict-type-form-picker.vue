@@ -15,7 +15,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DictType } from '@/api/system/dict/type'
+import type { DictTypeSimpleRespVO } from '@/api/system/dict/type'
 import { onMounted, ref } from 'vue'
 import { getSimpleDictTypeList } from '@/api/system/dict/type'
 
@@ -36,10 +36,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: string | undefined]
-  'change': [item: DictType | undefined]
+  'change': [item: DictTypeSimpleRespVO | undefined]
 }>()
 
-const options = ref<DictType[]>([]) // 字典类型选项
+const options = ref<DictTypeSimpleRespVO[]>([]) // 字典类型选项
 
 /** 加载字典类型选项 */
 async function loadOptions() {

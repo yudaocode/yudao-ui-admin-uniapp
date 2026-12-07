@@ -65,7 +65,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DictType } from '@/api/system/dict/type'
+import type { DictTypePageReqVO, DictTypeRespVO } from '@/api/system/dict/type'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { getDictTypePage } from '@/api/system/dict/type'
 import { useAccess } from '@/hooks/useAccess'
@@ -78,9 +78,9 @@ const emit = defineEmits<{
 }>()
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<DictType[]>([]) // 列表数据
+const list = ref<DictTypeRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<DictTypePageReqVO>({}) // 查询参数
 
 /** 查询列表 */
 async function queryList(pageNo: number, pageSize: number) {
@@ -98,7 +98,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: DictTypePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -121,14 +121,14 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: DictType) {
+function handleDetail(item: DictTypeRespVO) {
   uni.navigateTo({
     url: `/pages-system/dict/type/detail/index?id=${item.id}`,
   })
 }
 
 /** 选择字典类型，查看数据 */
-function handleSelectType(item: DictType) {
+function handleSelectType(item: DictTypeRespVO) {
   emit('select', item.type)
 }
 

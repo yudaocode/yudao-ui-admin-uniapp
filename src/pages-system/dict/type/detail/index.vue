@@ -42,7 +42,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DictType } from '@/api/system/dict/type'
+import type { DictTypeRespVO } from '@/api/system/dict/type'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -69,7 +69,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const dictStore = useDictStore()
-const formData = ref<DictType>() // 详情数据
+const formData = ref<DictTypeRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

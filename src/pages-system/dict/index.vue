@@ -23,8 +23,8 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
 import { navigateBackPlus } from '@/utils'
-import DataList from './components/data-list.vue'
-import TypeList from './components/type-list.vue'
+import DataList from './modules/data-list.vue'
+import TypeList from './modules/type-list.vue'
 
 definePage({
   style: {
