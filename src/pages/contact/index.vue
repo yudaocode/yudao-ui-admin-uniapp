@@ -81,7 +81,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Dept } from '@/api/system/dept'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { User } from '@/api/system/user'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -89,6 +89,8 @@ import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList, getUser } from '@/api/system/user'
 import { findChildren, handleTree } from '@/utils/tree'
 import Breadcrumb from './components/breadcrumb.vue'
+
+type DeptTreeNode = DeptSimpleRespVO & { children?: DeptTreeNode[] } // 精简部门构成的树节点
 
 definePage({
   style: {
@@ -98,7 +100,7 @@ definePage({
 })
 
 const loading = ref(false) // 列表加载状态
-const deptList = ref<Dept[]>([]) // 完整部门列表（树形结构）
+const deptList = ref<DeptTreeNode[]>([]) // 完整部门列表（树形结构）
 const userList = ref<User[]>([]) // 用户列表
 const toast = useToast()
 
@@ -126,7 +128,7 @@ const currentUserList = computed(() => {
 })
 
 /** 进入部门层级 */
-function handleEnterDept(item: Dept) {
+function handleEnterDept(item: DeptTreeNode) {
   breadcrumbRef.value?.enter({ id: item.id!, name: item.name })
 }
 

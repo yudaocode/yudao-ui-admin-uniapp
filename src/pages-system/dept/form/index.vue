@@ -78,7 +78,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Dept } from '@/api/system/dept'
+import type { DeptSaveReqVO } from '@/api/system/dept'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createDept, getDept, updateDept } from '@/api/system/dept'
@@ -102,10 +102,10 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑部门' : '新增部门')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Omit<Dept, 'parentId'> & { parentId?: number }>({
+const formData = ref<DeptSaveReqVO>({
   id: undefined,
   name: '',
-  parentId: parseId(props.parentId) || undefined,
+  parentId: parseId(props.parentId),
   sort: 0,
   status: CommonStatusEnum.ENABLE,
   leaderUserId: undefined,
@@ -145,10 +145,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateDept(formData.value as Dept)
+      await updateDept(formData.value)
       toast.success('修改成功')
     } else {
-      await createDept(formData.value as Dept)
+      await createDept(formData.value)
       toast.success('新增成功')
     }
     uni.$emit('system:dept:reload')

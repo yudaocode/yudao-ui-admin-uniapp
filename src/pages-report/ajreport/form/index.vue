@@ -103,7 +103,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AjReport } from '@/api/report/ajreport/report'
-import type { Role } from '@/api/system/role'
+import type { RoleRespVO } from '@/api/system/role'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createDashboard, getDashboard, updateDashboard } from '@/api/report/ajreport/dashboard'
@@ -147,7 +147,7 @@ const getTitle = computed(() => `${props.id ? '编辑' : '新增'}${config.value
 const typeColumns = computed(() => getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE)
   .filter(dict => AJ_DOCUMENT_TYPES.includes(dict.value))
   .map(dict => ({ label: dict.label, value: dict.value }))) // 类型下拉：只列 Excel、Word、PDF
-const roleOptions = ref<Role[]>([]) // 角色选项
+const roleOptions = ref<RoleRespVO[]>([]) // 角色选项
 const formLoading = ref(false) // 表单提交状态
 const detailLoading = ref(false) // 详情加载中：加载完成前不提交，避免缺版本号
 const formData = ref<AjReport>({

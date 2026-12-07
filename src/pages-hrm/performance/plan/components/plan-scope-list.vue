@@ -85,7 +85,7 @@
 
 <script lang="ts" setup>
 import type { PerformanceScope } from '@/api/hrm/performance/plan'
-import type { Dept } from '@/api/system/dept'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
 import { computed, onMounted, ref } from 'vue'
 import { getSimpleDeptList } from '@/api/system/dept'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
@@ -110,7 +110,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: PerformanceScope[]]
 }>()
 
-const deptList = ref<Dept[]>([]) // 部门列表
+const deptList = ref<DeptSimpleRespVO[]>([]) // 部门列表
 const treeProps = { label: 'name', value: 'id', children: 'children' } // 部门树字段
 const deptOptions = computed(() => handleTree(deptList.value)) // 部门树形选项
 const model = computed({

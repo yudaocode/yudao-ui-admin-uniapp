@@ -30,8 +30,8 @@ export type IResponse<T = any> = {
 
 /** 分页参数 */
 export interface PageParam {
-  pageNo: number
-  pageSize: number
+  pageNo?: number
+  pageSize?: number
   [key: string]: any // 允许额外属性
 }
 

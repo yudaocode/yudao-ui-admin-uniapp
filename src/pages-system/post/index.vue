@@ -62,14 +62,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Post } from '@/api/system/post'
+import type { PostPageReqVO, PostRespVO } from '@/api/system/post'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getPostPage } from '@/api/system/post'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -79,9 +79,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Post[]>([]) // 列表数据
+const list = ref<PostRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<PostPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -104,7 +104,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: PostPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -127,7 +127,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Post) {
+function handleDetail(item: PostRespVO) {
   uni.navigateTo({
     url: `/pages-system/post/detail/index?id=${item.id}`,
   })

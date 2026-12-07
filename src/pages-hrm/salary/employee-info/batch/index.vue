@@ -126,7 +126,7 @@
 import { isIdType, parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Dept } from '@/api/system/dept'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { SalaryEmployeeInfoUpdateListReq } from '@/api/hrm/salary/employee-info'
 import dayjs from 'dayjs'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -160,7 +160,7 @@ const toast = useToast()
 const formRef = ref<FormInstance>() // 表单引用
 const formLoading = ref(false) // 表单提交状态
 const minEffectDate = ref<string>() // 最早调薪生效日期
-const deptList = ref<Dept[]>([]) // 部门列表
+const deptList = ref<DeptSimpleRespVO[]>([]) // 部门列表
 const effectTimeVisible = ref(false) // 生效日期选择器显隐
 const formData = ref<SalaryEmployeeInfoUpdateListReq>(createDefaultFormData()) // 表单数据
 const treeProps = {

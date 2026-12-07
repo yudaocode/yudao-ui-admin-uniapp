@@ -108,7 +108,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { Dept } from '@/api/system/dept'
+import type { DeptRespVO } from '@/api/system/dept'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getEmployeeDeptStatistics } from '@/api/hrm/employee'
@@ -137,7 +137,7 @@ const tabs = [ // tab 配置
 ]
 
 const { hasAccessByCodes } = useAccess()
-const formData = ref<Dept>({} as Dept) // 详情数据
+const formData = ref<DeptRespVO>({} as DeptRespVO) // 详情数据
 const parentDeptName = ref<string>() // 上级部门名称
 const leaderUserName = ref<string>() // 部门负责人名称
 const statistics = ref({

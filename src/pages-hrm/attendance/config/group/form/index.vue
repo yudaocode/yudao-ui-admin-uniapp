@@ -320,7 +320,7 @@
 import { isIdType, parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Dept } from '@/api/system/dept'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type {
   AttendanceDeductRule,
   AttendanceGroup,
@@ -378,7 +378,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑考勤组' : '新增考勤组')
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
-const deptList = ref<Dept[]>([]) // 部门列表
+const deptList = ref<DeptSimpleRespVO[]>([]) // 部门列表
 const formData = ref<AttendanceGroupFormData>(createDefaultFormData()) // 表单数据
 const shiftFormRef = ref<InstanceType<typeof ShiftForm>>() // 班次表单
 const specialDateFormRef = ref<InstanceType<typeof SpecialDateForm>>() // 特殊日期表单

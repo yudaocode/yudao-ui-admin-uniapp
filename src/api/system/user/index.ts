@@ -56,16 +56,6 @@ export function updateUserStatus(id: number, status: number) {
   return http.put<boolean>('/system/user/update-status', { id, status })
 }
 
-/** 获取用户拥有的角色列表 */
-export function getUserRoleIds(userId: number) {
-  return http.get<number[]>(`/system/permission/list-user-roles?userId=${userId}`)
-}
-
-/** 分配用户角色 */
-export function assignUserRole(userId: number, roleIds: number[]) {
-  return http.post<boolean>('/system/permission/assign-user-role', { userId, roleIds })
-}
-
 /** 获取用户精简列表 */
 export function getSimpleUserList() {
   return http.get<User[]>('/system/user/simple-list')

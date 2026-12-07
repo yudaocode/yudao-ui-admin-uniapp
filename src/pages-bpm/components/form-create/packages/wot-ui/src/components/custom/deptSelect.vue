@@ -111,11 +111,13 @@
 import type { CascaderOption } from '@wot-ui/ui/components/wd-cascader/types'
 import type { NormalizedFormCreateRule } from '../../../../../types/typing'
 import type { CustomSelectOption, CustomSelectValue } from './types'
-import type { Dept } from '@/api/system/dept'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
 import { computed, ref, watch } from 'vue'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getPlaceholder } from '../../core/utils'
 import { isMultipleSelect, isSameValue, normalizeSelectValue } from './utils'
+
+type DeptTreeNode = DeptSimpleRespVO & { children?: DeptTreeNode[] } // 精简部门构成的树节点
 
 type DeptOption = CascaderOption & CustomSelectOption & {
   children?: DeptOption[]
@@ -290,7 +292,7 @@ async function doLoadOptions() {
   loadError.value = ''
   try {
     const list = await getSimpleDeptList()
-    deptOptions.value = buildDeptTree(list as Dept[])
+    deptOptions.value = buildDeptTree(list)
     flatDeptOptions.value = flattenDeptOptions(deptOptions.value)
   } catch (error) {
     console.error('加载部门选项失败:', error)
@@ -303,14 +305,14 @@ async function doLoadOptions() {
   }
 }
 
-function buildDeptTree(list: Dept[]) {
+function buildDeptTree(list: DeptTreeNode[]) {
   if (list.some(item => Array.isArray(item.children) && item.children.length > 0)) {
     return buildNestedDeptTree(list)
   }
   return buildFlatDeptTree(list)
 }
 
-function buildNestedDeptTree(list: Dept[], parentPath = '', level = 0): DeptOption[] {
+function buildNestedDeptTree(list: DeptTreeNode[], parentPath = '', level = 0): DeptOption[] {
   return list
     .map((dept) => {
       const option = toDeptOption(dept, parentPath, level)
@@ -323,9 +325,9 @@ function buildNestedDeptTree(list: Dept[], parentPath = '', level = 0): DeptOpti
     .filter(Boolean) as DeptOption[]
 }
 
-function buildFlatDeptTree(list: Dept[]) {
-  const nodeMap = new Map<number, Dept & { children: Dept[] }>()
-  const roots: Array<Dept & { children: Dept[] }> = []
+function buildFlatDeptTree(list: DeptTreeNode[]) {
+  const nodeMap = new Map<number, DeptTreeNode & { children: DeptTreeNode[] }>()
+  const roots: Array<DeptTreeNode & { children: DeptTreeNode[] }> = []
 
   list.forEach((dept) => {
     if (dept.id === undefined || dept.id === null) {
@@ -347,7 +349,7 @@ function buildFlatDeptTree(list: Dept[]) {
   return buildNestedDeptTree(roots.length ? roots : Array.from(nodeMap.values()))
 }
 
-function toDeptOption(dept: Dept, parentPath: string, level: number): DeptOption | undefined {
+function toDeptOption(dept: DeptTreeNode, parentPath: string, level: number): DeptOption | undefined {
   const name = dept.name || String(dept.id || '')
   const value = returnType.value === 'name' ? name : dept.id
   if (value === undefined || value === null || value === '') {

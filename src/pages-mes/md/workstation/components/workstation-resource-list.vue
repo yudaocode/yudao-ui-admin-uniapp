@@ -220,7 +220,7 @@
 import { isPositiveId, parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Post } from '@/api/system/post'
+import type { PostSimpleRespVO } from '@/api/system/post'
 import type { DvMachinery } from '@/api/mes/dv/machinery'
 import type { MdWorkstationMachine } from '@/api/mes/md/workstation/machine'
 import type { MdWorkstationTool } from '@/api/mes/md/workstation/tool'
@@ -295,7 +295,7 @@ const resourceAction = ref<ResourceAction>('create') // 当前表单动作
 const formRef = ref<FormInstance>() // 表单组件引用
 const formData = ref<WorkstationResourceFormData>(getDefaultFormData()) // 表单数据
 const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>() // 设备选择器
-const postOptions = ref<Post[]>([]) // 岗位选项
+const postOptions = ref<PostSimpleRespVO[]>([]) // 岗位选项
 const formSchema = createFormSchema({
   machineryId: [{ required: () => resourceType.value === 'machine', message: '设备不能为空' }],
   toolTypeId: [{ required: () => resourceType.value === 'tool', message: '工具类型不能为空' }],

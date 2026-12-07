@@ -69,8 +69,8 @@
 <script lang="ts" setup>
 import { isIdType, parseId } from '@/utils/id'
 
-import type { Role } from '@/api/system/role'
-import type { Dept } from '@/api/system/dept'
+import type { RoleRespVO } from '@/api/system/role'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
 import { getSimpleDeptList } from '@/api/system/dept'
@@ -82,7 +82,7 @@ import { getWotPickerFormValue } from '@/utils/wot'
 
 const props = defineProps<{
   modelValue: boolean
-  role?: Role
+  role?: RoleRespVO
 }>()
 
 const emit = defineEmits<{
@@ -98,7 +98,7 @@ const visible = computed({
 const loading = ref(false) // 表单提交状态
 const dataLoaded = ref(false) // 权限加载状态
 const deptLoaded = ref(false) // 部门加载状态
-const deptList = ref<Dept[]>([]) // 部门列表
+const deptList = ref<DeptSimpleRespVO[]>([]) // 部门列表
 const deptTreeRef = ref<any>() // 部门树组件引用
 const pickerVisible = ref({
   dataScope: false,

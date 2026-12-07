@@ -47,21 +47,22 @@
 </template>
 
 <script lang="ts" setup>
+import type { RolePageReqVO } from '@/api/system/role'
 import { computed, reactive, ref } from 'vue'
 import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: RolePageReqVO]
   reset: []
 }>()
 
 const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  name: undefined as string | undefined,
-  code: undefined as string | undefined,
-  status: undefined as number | undefined,
+const formData = reactive<RolePageReqVO>({
+  name: undefined,
+  code: undefined,
+  status: undefined,
 }) // 搜索表单数据
 
 /** 搜索条件 placeholder 拼接 */

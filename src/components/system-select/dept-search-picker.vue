@@ -35,7 +35,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { Dept } from '@/api/system/dept'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
 import { computed, onMounted, ref } from 'vue'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { handleTree } from '@/utils/tree'
@@ -67,7 +67,7 @@ const emit = defineEmits<{
   'clear': []
 }>()
 
-const deptList = ref<Dept[]>([]) // 部门选项
+const deptList = ref<DeptSimpleRespVO[]>([]) // 部门选项
 const treeProps = {
   children: 'children',
   label: 'name',

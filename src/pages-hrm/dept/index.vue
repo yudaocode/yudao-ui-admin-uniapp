@@ -87,7 +87,7 @@
 
 <script lang="ts" setup>
 import type { EmployeeDeptStatistics } from '@/api/hrm/employee'
-import type { Dept } from '@/api/system/dept'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { User } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
@@ -114,8 +114,12 @@ interface EmployeeStatistics {
   nonFullTimeCount: number
 }
 
-interface DeptTreeNode extends Dept {
+type DeptSimpleTreeNode = DeptSimpleRespVO & { children?: DeptSimpleTreeNode[] } // 精简部门构成的树节点
+
+interface DeptTreeNode extends DeptSimpleRespVO {
   children?: DeptTreeNode[]
+  status?: number // 精简列表不返回该字段，沿用原页面展示
+  leaderUserId?: number // 精简列表不返回该字段，沿用原页面展示
   directStatistics: EmployeeStatistics
   totalStatistics: EmployeeStatistics
 }
@@ -169,10 +173,10 @@ function handleEnterChildren(item: DeptTreeNode) {
 
 /** 构建包含直属与下级人数统计的组织树 */
 function buildDeptTree(
-  deptList: Dept[],
+  deptList: DeptSimpleRespVO[],
   statisticsList: EmployeeDeptStatistics[],
 ): DeptTreeNode[] {
-  function buildNode(dept: Dept): DeptTreeNode {
+  function buildNode(dept: DeptSimpleTreeNode): DeptTreeNode {
     const children = (dept.children || []).map(buildNode)
     const matched = statisticsList.find(statistics => statistics.deptId === dept.id)
     const directStatistics = matched
@@ -198,7 +202,7 @@ function buildDeptTree(
     }
   }
 
-  return (handleTree(deptList) as Dept[]).map(buildNode)
+  return handleTree<DeptSimpleTreeNode>(deptList).map(buildNode)
 }
 
 /** 按部门名称过滤组织树，并保留命中节点的上级路径 */

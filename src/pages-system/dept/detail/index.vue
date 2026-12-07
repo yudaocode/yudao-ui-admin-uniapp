@@ -44,7 +44,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Dept } from '@/api/system/dept'
+import type { DeptRespVO, DeptSimpleRespVO } from '@/api/system/dept'
 import type { User } from '@/api/system/user'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -71,9 +71,9 @@ definePage({
 const dialog = useDialog()
 const toast = useToast()
 const { hasAccessByCodes } = useAccess()
-const formData = ref<Dept>() // 详情数据
+const formData = ref<DeptRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
-const deptList = ref<Dept[]>([])
+const deptList = ref<DeptSimpleRespVO[]>([])
 const userList = ref<User[]>([])
 
 /** 返回上一页 */

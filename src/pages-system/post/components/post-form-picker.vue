@@ -24,7 +24,7 @@
 import { isIdType, parseId } from '@/utils/id'
 
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { Post } from '@/api/system/post'
+import type { PostSimpleRespVO } from '@/api/system/post'
 import { computed, onMounted, ref, watch } from 'vue'
 import { getSimplePostList } from '@/api/system/post'
 
@@ -36,7 +36,7 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: number[]): void
 }>()
 
-const postList = ref<Post[]>([])
+const postList = ref<PostSimpleRespVO[]>([])
 const selectedIds = ref<number[]>([])
 const pickerRef = ref<SelectPickerInstance>() // 岗位选择器
 

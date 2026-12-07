@@ -62,14 +62,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Role } from '@/api/system/role'
+import type { RolePageReqVO, RoleRespVO } from '@/api/system/role'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getRolePage } from '@/api/system/role'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -79,8 +79,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Role[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const list = ref<RoleRespVO[]>([]) // 列表数据
+const queryParams = ref<RolePageReqVO>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */
@@ -104,7 +104,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: RolePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -127,7 +127,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Role) {
+function handleDetail(item: RoleRespVO) {
   uni.navigateTo({
     url: `/pages-system/role/detail/index?id=${item.id}`,
   })

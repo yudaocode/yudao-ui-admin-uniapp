@@ -69,7 +69,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Dept } from '@/api/system/dept'
+import type { DeptListReqVO, DeptRespVO } from '@/api/system/dept'
 import type { User } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
@@ -79,8 +79,8 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { findChildren, handleTree } from '@/utils/tree'
-import Breadcrumb from './components/breadcrumb.vue'
-import SearchForm from './components/search-form.vue'
+import Breadcrumb from './modules/breadcrumb.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -91,7 +91,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const loading = ref(false) // 列表加载状态
-const list = ref<Dept[]>([]) // 完整部门列表（树形结构）
+const list = ref<DeptRespVO[]>([]) // 完整部门列表（树形结构）
 const userList = ref<User[]>([]) // 用户列表
 
 const currentParentId = ref(0) // 当前层级的父节点编号
@@ -103,7 +103,7 @@ const currentList = computed(() => {
 }) // 当前层级的部门列表
 const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
 
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<DeptListReqVO>({}) // 查询参数
 
 /** 返回上一页或上一层级 */
 function handleBack() {
@@ -122,7 +122,7 @@ function getLeaderName(leaderUserId?: number): string {
 }
 
 /** 进入子部门层级 */
-function handleEnterChildren(item: Dept) {
+function handleEnterChildren(item: DeptRespVO) {
   breadcrumbRef.value?.enter({ id: item.id!, name: item.name })
 }
 
@@ -138,7 +138,7 @@ async function getList() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: DeptListReqVO) {
   queryParams.value = { ...data }
   // 重置面包屑
   currentParentId.value = 0
@@ -159,7 +159,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Dept) {
+function handleDetail(item: DeptRespVO) {
   uni.navigateTo({
     url: `/pages-system/dept/detail/index?id=${item.id}`,
   })

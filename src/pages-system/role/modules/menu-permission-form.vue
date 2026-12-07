@@ -46,7 +46,7 @@
 <script lang="ts" setup>
 import { isIdType, parseId } from '@/utils/id'
 
-import type { Role } from '@/api/system/role'
+import type { RoleRespVO } from '@/api/system/role'
 import type { Menu } from '@/api/system/menu'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
@@ -56,7 +56,7 @@ import { handleTree } from '@/utils/tree'
 
 const props = defineProps<{
   modelValue: boolean
-  role?: Role
+  role?: RoleRespVO
 }>()
 
 const emit = defineEmits<{

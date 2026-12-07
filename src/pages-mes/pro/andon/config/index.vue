@@ -135,7 +135,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ProAndonConfig } from '@/api/mes/pro/andon/config'
-import type { Role } from '@/api/system/role'
+import type { RoleRespVO } from '@/api/system/role'
 import type { User } from '@/api/system/user'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -238,7 +238,7 @@ function handleCancelForm() {
 }
 
 /** 选择处置角色 */
-function handleRoleChange(role?: Role) {
+function handleRoleChange(role?: RoleRespVO) {
   formData.value.handlerRoleName = role?.name
 }
 

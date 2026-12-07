@@ -65,7 +65,7 @@
 
 <script lang="ts" setup>
 import type { FilePermission } from '@/api/oa/file'
-import type { Dept } from '@/api/system/dept'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { User } from '@/api/system/user'
 import { ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -90,7 +90,7 @@ const loading = ref(false) // 列表加载中
 const nodeId = ref(0) // 文件节点编号
 const list = ref<FilePermission[]>([]) // 共享权限列表
 const userList = ref<User[]>([]) // 用户列表
-const deptList = ref<Dept[]>([]) // 部门列表
+const deptList = ref<DeptSimpleRespVO[]>([]) // 部门列表
 const formVisible = ref(false) // 共享表单显示状态
 const formLoading = ref(false) // 表单提交状态
 const formData = ref<Partial<FilePermission>>({}) // 共享表单数据

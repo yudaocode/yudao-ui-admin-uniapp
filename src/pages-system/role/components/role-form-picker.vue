@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Role } from '@/api/system/role'
+import type { RoleRespVO } from '@/api/system/role'
 import { onMounted, ref } from 'vue'
 import { getSimpleRoleList } from '@/api/system/role'
 
@@ -41,10 +41,10 @@ withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Role | undefined]
+  'change': [item: RoleRespVO | undefined]
 }>()
 
-const options = ref<Role[]>([]) // 角色选项
+const options = ref<RoleRespVO[]>([]) // 角色选项
 
 /** 加载角色选项 */
 async function loadOptions() {

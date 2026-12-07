@@ -67,7 +67,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Post } from '@/api/system/post'
+import type { PostSaveReqVO } from '@/api/system/post'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createPost, getPost, updatePost } from '@/api/system/post'
@@ -89,7 +89,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑岗位' : '新增岗位')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Post>({
+const formData = ref<PostSaveReqVO>({
   id: undefined,
   name: '',
   code: '',

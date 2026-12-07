@@ -68,7 +68,7 @@
 import { isIdType, parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Dept } from '@/api/system/dept'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { SalaryGroup } from '@/api/hrm/salary/config/group'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -103,7 +103,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑薪资组' : '新增薪资组')
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
-const deptList = ref<Dept[]>([]) // 部门列表
+const deptList = ref<DeptSimpleRespVO[]>([]) // 部门列表
 const taxRuleColumns = ref<{ label: string, value: number }[]>([]) // 计税规则选项
 const formData = ref<SalaryGroup>(createDefaultFormData()) // 表单数据
 const treeProps = {

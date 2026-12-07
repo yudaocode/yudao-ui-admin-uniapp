@@ -67,7 +67,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Role } from '@/api/system/role'
+import type { RoleSaveReqVO } from '@/api/system/role'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createRole, getRole, updateRole } from '@/api/system/role'
@@ -89,7 +89,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑角色' : '新增角色')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Role>({
+const formData = ref<RoleSaveReqVO>({
   id: undefined,
   name: '',
   code: '',

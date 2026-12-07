@@ -20,11 +20,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { Role } from '@/api/system/role'
+import type { RoleRespVO } from '@/api/system/role'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
+import { assignUserRole, getUserRoleIds } from '@/api/system/permission'
 import { getSimpleRoleList } from '@/api/system/role'
-import { assignUserRole, getUserRoleIds } from '@/api/system/user'
 
 const props = defineProps<{
   modelValue: boolean
@@ -42,7 +42,7 @@ const visible = computed({
   set: val => emit('update:modelValue', val),
 }) // 分配角色弹窗显示状态
 const loading = ref(false) // 表单提交状态
-const roleList = ref<Role[]>([])
+const roleList = ref<RoleRespVO[]>([])
 const selectedIds = ref<number[]>([])
 
 /** 监听弹窗打开，加载数据 */

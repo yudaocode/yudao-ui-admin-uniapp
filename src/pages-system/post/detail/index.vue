@@ -42,7 +42,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Post } from '@/api/system/post'
+import type { PostRespVO } from '@/api/system/post'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
@@ -67,7 +67,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Post>() // 详情数据
+const formData = ref<PostRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

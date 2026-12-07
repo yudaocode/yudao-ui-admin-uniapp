@@ -1,6 +1,5 @@
 import type { FormCreateOptionItem, NormalizedFormCreateRule } from '../../../../../types/typing'
 import type { CustomSelectOption } from './types'
-import type { Dept } from '@/api/system/dept'
 import type { User } from '@/api/system/user'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
@@ -15,7 +14,7 @@ export async function loadUserOptions(): Promise<CustomSelectOption[]> {
 
 export async function loadDeptOptions(returnType: 'id' | 'name' = 'id'): Promise<CustomSelectOption[]> {
   const depts = await getSimpleDeptList()
-  return flattenDeptList(depts as Dept[]).map(dept => toDeptOption(dept, returnType)).filter(Boolean) as CustomSelectOption[]
+  return flattenDeptList(depts).map(dept => toDeptOption(dept, returnType)).filter(Boolean) as CustomSelectOption[]
 }
 
 export function loadDictOptions(dictType: string, valueType: 'string' | 'number' | 'boolean' = 'string') {

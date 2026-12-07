@@ -55,7 +55,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Role } from '@/api/system/role'
+import type { RoleRespVO } from '@/api/system/role'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
@@ -65,8 +65,8 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, SystemRoleTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import DataPermissionForm from './components/data-permission-form.vue'
-import MenuPermissionForm from './components/menu-permission-form.vue'
+import DataPermissionForm from '../modules/data-permission-form.vue'
+import MenuPermissionForm from '../modules/menu-permission-form.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -82,7 +82,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Role>() // 详情数据
+const formData = ref<RoleRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const moreActionVisible = ref(false) // 更多操作菜单
 const menuPermissionVisible = ref(false) // 菜单权限弹窗

@@ -98,7 +98,7 @@ export default defineConfig(({ command, mode }) => {
         dts: 'src/types/local-components.d.ts', // 仅生成项目本地组件类型，避免拉入第三方 Vue 源码
       }),
       UniPages({
-        exclude: ['**/components/**/**.*', '**/sections/**/**.*'],
+        exclude: ['**/components/**/**.*', '**/sections/**/**.*', '**/modules/**/**.*'],
         // pages 目录为 src/pages，分包目录不能配置在pages目录下！！
         // 是个数组，可以配置多个，但是不能为pages里面的目录！！
         subPackages: [
