@@ -21,11 +21,11 @@
 
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { computed, onMounted, ref } from 'vue'
 import { getSimpleUserList } from '@/api/system/user'
 
-interface UserPickerOption extends User {
+interface UserPickerOption extends UserSimpleRespVO {
   disabled: boolean
   pickerLabel: string
 }
@@ -51,10 +51,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
-  'confirm': [users: User[]]
+  'confirm': [users: UserSimpleRespVO[]]
 }>()
 
-const userList = ref<User[]>([]) // 用户选项
+const userList = ref<UserSimpleRespVO[]>([]) // 用户选项
 const loading = ref(false) // 用户选项加载状态
 const pickerRef = ref<SelectPickerInstance>() // 用户选择器
 const hideIdSet = computed(() => new Set(props.hideIds)) // 隐藏用户编号

@@ -136,7 +136,7 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ProAndonConfig } from '@/api/mes/pro/andon/config'
 import type { RoleRespVO } from '@/api/system/role'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -173,7 +173,7 @@ const pagingRef = ref<ZPagingRef<ProAndonConfig>>() // 分页组件引用
 const formRef = ref<FormInstance>() // 表单组件引用
 const formVisible = ref(false) // 表单弹层
 const formLoading = ref(false) // 表单提交状态
-const selectedUser = ref<User>() // 当前选择用户
+const selectedUser = ref<UserSimpleRespVO>() // 当前选择用户
 const formData = ref<AndonConfigFormData>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   reason: [{ required: true, message: '呼叫原因不能为空' }],
@@ -243,7 +243,7 @@ function handleRoleChange(role?: RoleRespVO) {
 }
 
 /** 选择处置人 */
-function handleUserConfirm(users: User[]) {
+function handleUserConfirm(users: UserSimpleRespVO[]) {
   selectedUser.value = users[0]
   formData.value.handlerUserNickname = users[0]?.nickname
 }

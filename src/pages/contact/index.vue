@@ -54,7 +54,7 @@
             v-else
             class="mr-16rpx h-80rpx w-80rpx flex items-center justify-center rounded-full bg-[#1890ff] text-32rpx text-white"
           >
-            {{ item.nickname?.charAt(0) || item.username?.charAt(0) }}
+            {{ item.nickname?.charAt(0) }}
           </view>
           <view class="flex-1">
             <view class="text-28rpx text-[#333] font-medium">
@@ -82,7 +82,7 @@
 
 <script lang="ts" setup>
 import type { DeptSimpleRespVO } from '@/api/system/dept'
-import type { User } from '@/api/system/user'
+import type { UserRespVO, UserSimpleRespVO } from '@/api/system/user'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { getSimpleDeptList } from '@/api/system/dept'
@@ -101,13 +101,13 @@ definePage({
 
 const loading = ref(false) // 列表加载状态
 const deptList = ref<DeptTreeNode[]>([]) // 完整部门列表（树形结构）
-const userList = ref<User[]>([]) // 用户列表
+const userList = ref<UserSimpleRespVO[]>([]) // 用户列表
 const toast = useToast()
 
 const currentDeptId = ref(0) // 当前层级的部门编号
 const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
 const contactActionVisible = ref(false) // 联系方式菜单显示状态
-const contactUser = ref<User>() // 当前查看的用户
+const contactUser = ref<UserRespVO>() // 当前查看的用户
 const contactActions = ref<Array<{ name: string, value: 'mobile' | 'email' }>>([]) // 联系方式菜单项
 
 /** 当前层级的部门列表 */
@@ -133,7 +133,7 @@ function handleEnterDept(item: DeptTreeNode) {
 }
 
 /** 点击用户：弹出联系方式 */
-async function handleUserClick(item: User) {
+async function handleUserClick(item: UserSimpleRespVO) {
   const userInfo = await getUser(item.id!)
   const actions: Array<{ name: string, value: 'mobile' | 'email' }> = []
   if (userInfo.mobile) {

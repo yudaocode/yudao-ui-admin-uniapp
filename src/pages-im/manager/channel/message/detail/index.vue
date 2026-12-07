@@ -91,7 +91,7 @@
 import { parseId } from '@/utils/id'
 
 import type { ImManagerChannelMessageVO } from '@/api/im/manager/channel/message'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { getManagerChannelMessage } from '@/api/im/manager/channel/message'
@@ -116,7 +116,7 @@ definePage({
 
 const toast = useToast()
 const formData = ref<ImManagerChannelMessageVO>() // 详情数据
-const userMap = ref(new Map<number, User>()) // 接收用户映射
+const userMap = ref(new Map<number, UserSimpleRespVO>()) // 接收用户映射
 const receiverText = computed(() => formData.value?.receiverUserIds?.length
   ? `指定用户（${formData.value.receiverUserIds.length} 人）`
   : '全员') // 接收范围

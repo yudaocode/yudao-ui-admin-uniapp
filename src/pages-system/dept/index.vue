@@ -70,7 +70,7 @@
 
 <script lang="ts" setup>
 import type { DeptListReqVO, DeptRespVO } from '@/api/system/dept'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getDeptList } from '@/api/system/dept'
@@ -92,7 +92,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const loading = ref(false) // 列表加载状态
 const list = ref<DeptRespVO[]>([]) // 完整部门列表（树形结构）
-const userList = ref<User[]>([]) // 用户列表
+const userList = ref<UserSimpleRespVO[]>([]) // 用户列表
 
 const currentParentId = ref(0) // 当前层级的父节点编号
 const currentList = computed(() => {

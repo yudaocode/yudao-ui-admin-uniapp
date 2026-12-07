@@ -1,6 +1,6 @@
 import type { FormCreateOptionItem, NormalizedFormCreateRule } from '../../../../../types/typing'
 import type { CustomSelectOption } from './types'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { getDictOptions } from '@/hooks/useDict'
@@ -47,13 +47,13 @@ export async function loadApiSelectOptions(rule: NormalizedFormCreateRule): Prom
   })).filter(item => item.value !== undefined && item.value !== null && item.value !== '') as CustomSelectOption[]
 }
 
-function toUserOption(user: User): CustomSelectOption | undefined {
+function toUserOption(user: UserSimpleRespVO): CustomSelectOption | undefined {
   if (user.id === undefined || user.id === null) {
     return undefined
   }
-  const displayLabel = user.nickname || user.username || String(user.id)
+  const displayLabel = user.nickname || String(user.id)
   const deptLabel = user.deptName || '未分配部门'
-  const description = [user.username, user.deptName, user.mobile].filter(Boolean).join(' / ')
+  const description = user.deptName || ''
   return {
     avatar: user.avatar,
     description,

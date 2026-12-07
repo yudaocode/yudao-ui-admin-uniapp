@@ -123,7 +123,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { StockTakingTask } from '@/api/mes/wm/stocktaking/task'
 import type { StockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
@@ -256,7 +256,7 @@ function handlePlanChange(plan?: StockTakingPlan) {
 }
 
 /** 确认盘点人 */
-function handleUserConfirm(users: User[]) {
+function handleUserConfirm(users: UserSimpleRespVO[]) {
   formData.value.userNickname = users[0]?.nickname
 }
 

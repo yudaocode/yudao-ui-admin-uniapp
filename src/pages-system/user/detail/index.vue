@@ -66,7 +66,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { User } from '@/api/system/user'
+import type { UserRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -76,8 +76,8 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import PasswordForm from './components/password-form.vue'
-import RoleAssignForm from './components/role-assign-form.vue'
+import PasswordForm from '../modules/password-form.vue'
+import RoleAssignForm from '../modules/role-assign-form.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -93,7 +93,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<User>() // 详情数据
+const formData = ref<UserRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const moreActionVisible = ref(false) // 更多操作菜单
 const passwordFormVisible = ref(false) // 密码表单弹窗

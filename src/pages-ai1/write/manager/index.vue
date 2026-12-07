@@ -58,7 +58,7 @@
 
 <script lang="ts" setup>
 import type { AiWrite } from '@/api/ai1/write'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getWritePage } from '@/api/ai1/write'
@@ -79,7 +79,7 @@ definePage({
 const list = ref<AiWrite[]>([]) // 写作列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
-const userList = ref<User[]>([]) // 用户精简列表
+const userList = ref<UserSimpleRespVO[]>([]) // 用户精简列表
 
 /** 返回上一页 */
 function handleBack() {

@@ -59,7 +59,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import type { Friend } from '../../types'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -76,7 +76,7 @@ import RecommendCardPicker from './recommend-card-picker.vue'
 export type UserInfoRelation = 'friend' | 'stranger' | 'self'
 
 const props = defineProps<{
-  user: User | null
+  user: UserSimpleRespVO | null
   relation: UserInfoRelation
   displayName?: string
   addSource?: number
@@ -85,9 +85,9 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'saved': [value: string] // 好友备注已保存
-  'chat': [user: User] // 发消息
-  'deleted': [user: User] // 好友已删除
-  'add-friend': [user: User, source: number, sourceExtra?: string] // 添加好友
+  'chat': [user: UserSimpleRespVO] // 发消息
+  'deleted': [user: UserSimpleRespVO] // 好友已删除
+  'add-friend': [user: UserSimpleRespVO, source: number, sourceExtra?: string] // 添加好友
 }>()
 
 const toast = useToast()

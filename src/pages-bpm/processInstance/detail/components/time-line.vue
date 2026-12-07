@@ -274,7 +274,7 @@
 
 <script lang="ts" setup>
 import type { ApprovalNodeInfo, ApprovalTaskInfo, User } from '@/api/bpm/processInstance'
-import type { User as SystemUser } from '@/api/system/user'
+import type { UserSimpleRespVO as SystemUser } from '@/api/system/user'
 import { nextTick, ref } from 'vue'
 import { UserPicker } from '@/components/system-select'
 import { BpmCandidateStrategyEnum, BpmNodeTypeEnum, BpmTaskStatusEnum } from '@/utils/constants'

@@ -25,7 +25,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { ref } from 'vue'
 import UserPicker from './user-picker.vue'
 
@@ -54,7 +54,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
-  'confirm': [users: User[]]
+  'confirm': [users: UserSimpleRespVO[]]
 }>()
 
 const pickerRef = ref<InstanceType<typeof UserPicker>>() // 用户选择器
@@ -65,7 +65,7 @@ function handleUpdate(value: number | number[] | undefined) {
 }
 
 /** 确认用户选择 */
-function handleConfirm(users: User[]) {
+function handleConfirm(users: UserSimpleRespVO[]) {
   emit('confirm', users)
 }
 

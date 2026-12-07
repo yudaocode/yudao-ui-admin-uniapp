@@ -88,7 +88,7 @@
 
 <script lang="ts" setup>
 import type { AccountUser } from '@/api/fms/config/account-user'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
   AccountUserLevel,
@@ -134,13 +134,12 @@ async function getList() {
 }
 
 /** 添加成员确认（默认查看者，可在列表中调整级别） */
-function handleAddConfirm(users: User[]) {
+function handleAddConfirm(users: UserSimpleRespVO[]) {
   for (const user of users) {
     memberList.value.push({
       userId: user.id,
       nickname: user.nickname,
       deptName: user.deptName,
-      status: user.status,
       defaultStatus: false,
       founder: false,
       level: AccountUserLevel.READ,

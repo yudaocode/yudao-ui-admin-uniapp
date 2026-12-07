@@ -110,7 +110,7 @@
 
 <script lang="ts" setup>
 import type { Reimbursement } from '@/api/oa/reimbursement'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -140,7 +140,7 @@ const dialog = useDialog()
 const toast = useToast()
 const formData = ref<Reimbursement>() // 详情数据
 const submitting = ref(false) // 提交审批状态
-const userList = ref<User[]>([]) // 用户列表，用于证明人昵称回显
+const userList = ref<UserSimpleRespVO[]>([]) // 用户列表，用于证明人昵称回显
 const witnessUserName = computed(() => // 证明人昵称
   userList.value.find(user => user.id === formData.value?.witnessUserId)?.nickname)
 

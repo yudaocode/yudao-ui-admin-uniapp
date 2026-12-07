@@ -53,7 +53,7 @@
 
 <script lang="ts" setup>
 import type { MindMap } from '@/api/ai1/mindmap'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getMindMapPage } from '@/api/ai1/mindmap'
@@ -73,7 +73,7 @@ definePage({
 const list = ref<MindMap[]>([]) // 导图列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
-const userList = ref<User[]>([]) // 用户精简列表
+const userList = ref<UserSimpleRespVO[]>([]) // 用户精简列表
 
 /** 返回上一页 */
 function handleBack() {

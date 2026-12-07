@@ -87,7 +87,7 @@
 
 <script lang="ts" setup>
 import type { AiImage } from '@/api/ai1/image'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -114,7 +114,7 @@ const dialog = useDialog()
 const list = ref<AiImage[]>([]) // 绘图列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
-const userList = ref<User[]>([]) // 用户精简列表
+const userList = ref<UserSimpleRespVO[]>([]) // 用户精简列表
 
 /** 返回上一页 */
 function handleBack() {

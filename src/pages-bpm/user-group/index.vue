@@ -79,7 +79,7 @@
 
 <script lang="ts" setup>
 import type { UserGroup } from '@/api/bpm/user-group'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getUserGroupPage } from '@/api/bpm/user-group'
@@ -101,7 +101,7 @@ const { hasAccessByCodes } = useAccess()
 const list = ref<UserGroup[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
-const userList = ref<User[]>([]) // 用户昵称回显数据源
+const userList = ref<UserSimpleRespVO[]>([]) // 用户昵称回显数据源
 
 /** 返回上一页 */
 function handleBack() {

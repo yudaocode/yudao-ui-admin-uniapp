@@ -76,7 +76,7 @@
 
 <script lang="ts" setup>
 import type { AiWrite } from '@/api/ai1/write'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
@@ -105,7 +105,7 @@ const toast = useToast()
 const dialog = useDialog()
 const formData = ref<AiWrite>() // 详情数据
 const deleting = ref(false) // 删除状态
-const userList = ref<User[]>([]) // 用户精简列表
+const userList = ref<UserSimpleRespVO[]>([]) // 用户精简列表
 
 /** 返回上一页 */
 function handleBack() {

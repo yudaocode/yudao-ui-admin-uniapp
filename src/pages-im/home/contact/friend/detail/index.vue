@@ -46,7 +46,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import type { UserInfoRelation } from '../../../components/user/user-info.vue'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
@@ -70,7 +70,7 @@ const props = defineProps<{
 definePage({ style: { navigationBarTitleText: '', navigationStyle: 'custom' } })
 
 const friendStore = useFriendStore()
-const user = ref<User | null>(null) // 用户精简资料
+const user = ref<UserSimpleRespVO | null>(null) // 用户精简资料
 const relation = ref<UserInfoRelation | null>(null) // 当前用户关系
 const loading = ref(false) // 资料加载状态
 const callActionVisible = ref(false) // 通话方式菜单显示状态
@@ -139,7 +139,7 @@ function sendMessage() {
 }
 
 /** 打开好友申请 */
-function openFriendApply(target: User, source: number, sourceExtra?: string) {
+function openFriendApply(target: UserSimpleRespVO, source: number, sourceExtra?: string) {
   const extra = sourceExtra ? `&sourceExtra=${encodeURIComponent(sourceExtra)}` : ''
   uni.navigateTo({ url: `/pages-im/home/contact/friend/apply/index?toUserId=${target.id}&source=${source}${extra}` })
 }

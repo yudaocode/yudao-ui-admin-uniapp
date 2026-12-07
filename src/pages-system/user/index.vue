@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { User } from '@/api/system/user'
+import type { UserPageReqVO, UserRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getUserPage } from '@/api/system/user'
@@ -86,7 +86,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -96,8 +96,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<User[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const list = ref<UserRespVO[]>([]) // 列表数据
+const queryParams = ref<UserPageReqVO>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */
@@ -121,7 +121,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: UserPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -144,7 +144,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: User) {
+function handleDetail(item: UserRespVO) {
   uni.navigateTo({
     url: `/pages-system/user/detail/index?id=${item.id}`,
   })

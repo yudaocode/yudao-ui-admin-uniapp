@@ -55,7 +55,7 @@
 
 <script lang="ts" setup>
 import type { UserGroup } from '@/api/bpm/user-group'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
@@ -82,7 +82,7 @@ const toast = useToast()
 const dialog = useDialog()
 const formData = ref<UserGroup>() // 详情数据
 const deleting = ref(false) // 删除状态
-const userList = ref<User[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
 
 /** 返回上一页 */
 function handleBack() {

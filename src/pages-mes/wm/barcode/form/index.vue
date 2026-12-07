@@ -152,7 +152,7 @@ import type { WmWarehouse } from '@/api/mes/wm/warehouse'
 import type { WmWarehouseArea } from '@/api/mes/wm/warehouse/area'
 import type { WmWarehouseLocation } from '@/api/mes/wm/warehouse/location'
 import type { TmTool } from '@/api/mes/tm/tool'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
@@ -559,12 +559,12 @@ function handleWorkshopConfirm(item: MdWorkshop) {
 }
 
 /** 确认人员 */
-function handleUserConfirm(users: User[]) {
+function handleUserConfirm(users: UserSimpleRespVO[]) {
   const user = users[0]
   if (!user?.id) {
     return
   }
-  fillBizObject(user.id, user.username || String(user.id), user.nickname || user.username || '')
+  fillBizObject(user.id, String(user.id), user.nickname || '')
 }
 
 /** 加载详情 */

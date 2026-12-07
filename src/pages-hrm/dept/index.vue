@@ -88,7 +88,7 @@
 <script lang="ts" setup>
 import type { EmployeeDeptStatistics } from '@/api/hrm/employee'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getEmployeeDeptStatistics } from '@/api/hrm/employee'
@@ -133,7 +133,7 @@ const EMPTY_STATISTICS: EmployeeStatistics = {
 const { hasAccessByCodes } = useAccess()
 const loading = ref(false) // 列表加载状态
 const deptTree = ref<DeptTreeNode[]>([]) // 组织树
-const userList = ref<User[]>([]) // 用户列表
+const userList = ref<UserSimpleRespVO[]>([]) // 用户列表
 const appliedName = ref<string>() // 已应用的部门名称
 const currentParentId = ref(0) // 当前层级的父节点编号
 const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()

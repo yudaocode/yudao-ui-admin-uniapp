@@ -179,7 +179,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { getSimpleUserList } from '@/api/system/user'
@@ -243,13 +243,13 @@ const messageReverseList = computed(() => {
 const sendText = ref('')
 const pickerVisible = ref<Record<string, boolean>>({})
 const sendUserId = ref('all')
-const userList = ref<User[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
 const userColumns = computed(() => {
   const list = [
     { value: 'all', label: '所有人' },
     ...userList.value.map(user => ({
       value: String(user.id),
-      label: user.nickname || user.username,
+      label: user.nickname,
     })),
   ]
   return [list]
@@ -259,7 +259,7 @@ const selectedUserLabel = computed(() => {
     return '所有人'
   }
   const user = userList.value.find(u => String(u.id) === sendUserId.value)
-  return user?.nickname || user?.username || '所有人'
+  return user?.nickname || '所有人'
 }) // 选中的用户标签
 
 // ======================= WebSocket 方法 =======================

@@ -89,7 +89,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { User } from '@/api/system/user'
+import type { UserSaveReqVO } from '@/api/system/user'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createUser, getUser, updateUser } from '@/api/system/user'
@@ -97,7 +97,7 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import { DeptFormPicker } from '@/components/system-select'
 import PostFormPicker from '@/pages-system/post/components/post-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -114,7 +114,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑用户' : '新增用户')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<User>({
+const formData = ref<UserSaveReqVO>({
   id: undefined,
   username: '',
   nickname: '',
@@ -124,7 +124,6 @@ const formData = ref<User>({
   sex: undefined,
   deptId: undefined,
   postIds: [],
-  status: CommonStatusEnum.ENABLE,
   remark: '',
 }) // 表单数据
 const formSchema = createFormSchema({

@@ -138,7 +138,6 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MeetingRoom } from '@/api/oa/meetingroom/room'
-import type { User } from '@/api/system/user'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createMeetingRoom, getMeetingRoom, updateMeetingRoom } from '@/api/oa/meetingroom/room'
@@ -195,9 +194,9 @@ function createDefaultFormData(): Partial<MeetingRoom> {
   }
 }
 
-/** 选择负责人，回显联系方式 */
-function handleManagerChange(users: User[]) {
-  formData.value.managerPhone = users[0]?.mobile
+/** 选择负责人：精简用户信息不含手机号，清空联系方式由用户填写 */
+function handleManagerChange() {
+  formData.value.managerPhone = undefined
 }
 
 /** 加载会议室详情 */
