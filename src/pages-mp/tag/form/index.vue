@@ -29,7 +29,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Tag } from '@/api/mp/tag'
+import type { MpTagCreateReqVO, MpTagUpdateReqVO } from '@/api/mp/tag'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createTag, getTag, updateTag } from '@/api/mp/tag'
@@ -52,7 +52,7 @@ const toast = useToast()
 const accountId = computed(() => props.accountId || undefined)
 const getTitle = computed(() => props.id ? '编辑公众号标签' : '新增公众号标签')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Tag>({
+const formData = ref<Partial<MpTagCreateReqVO & MpTagUpdateReqVO>>({
   id: undefined,
   accountId: accountId.value,
   name: '',
@@ -89,10 +89,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateTag({ ...formData.value, id: props.id, accountId: accountId.value })
+      await updateTag({ ...formData.value, id: props.id, accountId: accountId.value } as MpTagUpdateReqVO)
       toast.success('修改成功')
     } else {
-      await createTag({ ...formData.value, accountId: accountId.value })
+      await createTag({ ...formData.value, accountId: accountId.value } as MpTagCreateReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mp:tag:reload')

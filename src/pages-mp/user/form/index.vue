@@ -33,7 +33,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MpUser } from '@/api/mp/user'
+import type { MpUserUpdateReqVO } from '@/api/mp/user'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getUser, updateUser } from '@/api/mp/user'
@@ -53,7 +53,7 @@ definePage({
 
 const toast = useToast()
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<MpUser>({
+const formData = ref<Partial<MpUserUpdateReqVO>>({
   id: undefined,
   nickname: '',
   remark: '',

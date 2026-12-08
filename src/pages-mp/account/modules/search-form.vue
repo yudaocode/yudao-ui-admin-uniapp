@@ -15,15 +15,21 @@
     <view class="yd-search-form-container">
       <view class="yd-search-form-item">
         <view class="yd-search-form-label">
-          用户标识
+          名称
         </view>
-        <wd-input v-model="formData.openid" placeholder="请输入用户标识" clearable />
+        <wd-input v-model="formData.name" placeholder="请输入名称" clearable />
       </view>
       <view class="yd-search-form-item">
         <view class="yd-search-form-label">
-          昵称
+          微信号
         </view>
-        <wd-input v-model="formData.nickname" placeholder="请输入昵称" clearable />
+        <wd-input v-model="formData.account" placeholder="请输入微信号" clearable />
+      </view>
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          AppID
+        </view>
+        <wd-input v-model="formData.appId" placeholder="请输入 AppID" clearable />
       </view>
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">
@@ -38,44 +44,51 @@
 </template>
 
 <script lang="ts" setup>
+import type { MpAccountPageReqVO } from '@/api/mp/account'
 import { computed, reactive, ref } from 'vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: MpAccountPageReqVO]
   reset: []
 }>()
 
 const visible = ref(false) // 搜索弹窗显示状态
 const formData = reactive({
-  openid: undefined as string | undefined,
-  nickname: undefined as string | undefined,
+  name: undefined as string | undefined,
+  account: undefined as string | undefined,
+  appId: undefined as string | undefined,
 }) // 搜索表单数据
 
 const placeholder = computed(() => {
   const conditions: string[] = []
-  if (formData.openid) {
-    conditions.push(`标识:${formData.openid}`)
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
   }
-  if (formData.nickname) {
-    conditions.push(`昵称:${formData.nickname}`)
+  if (formData.account) {
+    conditions.push(`微信号:${formData.account}`)
   }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索粉丝'
+  if (formData.appId) {
+    conditions.push(`AppID:${formData.appId}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索公众号账号'
 })
 
 /** 搜索按钮操作 */
 function handleSearch() {
   visible.value = false
   emit('search', {
-    openid: formData.openid || undefined,
-    nickname: formData.nickname || undefined,
+    name: formData.name || undefined,
+    account: formData.account || undefined,
+    appId: formData.appId || undefined,
   })
 }
 
 /** 重置按钮操作 */
 function handleReset() {
-  formData.openid = undefined
-  formData.nickname = undefined
+  formData.name = undefined
+  formData.account = undefined
+  formData.appId = undefined
   visible.value = false
   emit('reset')
 }

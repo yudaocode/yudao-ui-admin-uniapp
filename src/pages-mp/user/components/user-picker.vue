@@ -84,7 +84,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MpUser } from '@/api/mp/user'
+import type { MpUserPageReqVO, MpUserRespVO } from '@/api/mp/user'
 import { ref } from 'vue'
 import { getUserPage } from '@/api/mp/user'
 
@@ -97,14 +97,14 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  confirm: [users: MpUser[]]
+  confirm: [users: MpUserRespVO[]]
 }>()
 
 const visible = ref(false) // 弹窗显示状态
-const userList = ref<MpUser[]>([]) // 用户列表
-const tempSelected = ref<MpUser[]>([]) // 临时选中用户
-const pagingRef = ref<ZPagingRef<MpUser>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
+const userList = ref<MpUserRespVO[]>([]) // 用户列表
+const tempSelected = ref<MpUserRespVO[]>([]) // 临时选中用户
+const pagingRef = ref<ZPagingRef<MpUserRespVO>>() // 分页组件引用
+const queryParams = ref<Partial<MpUserPageReqVO>>({ // 查询参数
   openid: '',
   nickname: '',
 })
@@ -115,7 +115,7 @@ function isTempSelected(id?: number) {
 }
 
 /** 切换选中 */
-function toggleItem(item: MpUser) {
+function toggleItem(item: MpUserRespVO) {
   if (isTempSelected(item.id)) {
     tempSelected.value = []
     return
@@ -144,7 +144,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 打开选择器 */
-function open(selected?: MpUser) {
+function open(selected?: MpUserRespVO) {
   visible.value = true
   tempSelected.value = selected ? [selected] : []
   queryParams.value = {

@@ -96,7 +96,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MpArticle } from '@/api/mp/message'
+import type { MpMessageArticle } from '@/api/mp/message'
 import { computed } from 'vue'
 import YdMap from '@/components/yudao-ui/yd-map/yd-map.vue'
 import { gcj02ToBd09 } from '@/utils/coordinate'
@@ -121,7 +121,7 @@ const props = defineProps<{
   url?: string
   event?: string
   eventKey?: string
-  articles?: MpArticle[]
+  articles?: MpMessageArticle[]
   thumbMediaUrl?: string
   musicUrl?: string
   hqMusicUrl?: string

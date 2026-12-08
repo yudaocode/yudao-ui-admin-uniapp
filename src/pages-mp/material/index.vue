@@ -117,7 +117,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Material } from '@/api/mp/material'
+import type { MpMaterialRespVO } from '@/api/mp/material'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref } from 'vue'
@@ -125,7 +125,7 @@ import { deletePermanentMaterial, getMaterialPage } from '@/api/mp/material'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import AccountPicker from '@/pages-mp/account/components/account-picker.vue'
+import AccountPicker from '@/components/mp-select/account-picker.vue'
 import MediaPreview from '@/pages-mp/components/media-preview.vue'
 import { useMaterialUpload } from '@/pages-mp/utils/upload'
 
@@ -145,7 +145,7 @@ const dialog = useDialog()
 const { uploading, chooseAndUpload } = useMaterialUpload()
 const accountId = ref<number>() // 当前公众号编号
 const tabIndex = ref(0) // 素材类型索引
-const list = ref<Material[]>([]) // 列表数据
+const list = ref<MpMaterialRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const videoFormVisible = ref(false) // 视频表单弹窗
 const videoForm = reactive({
@@ -253,7 +253,7 @@ async function handleChooseVideo() {
 }
 
 /** 删除素材 */
-async function handleDelete(item: Material) {
+async function handleDelete(item: MpMaterialRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

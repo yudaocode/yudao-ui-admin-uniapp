@@ -43,21 +43,23 @@
 </template>
 
 <script lang="ts" setup>
-import type { MpArticle } from '@/api/mp/message'
+import type { MpMessageArticle } from '@/api/mp/message'
 import { computed } from 'vue'
 
+type NewsCardArticle = MpMessageArticle & { digest?: string, thumbUrl?: string, thumbMediaUrl?: string } // 图文条目，兼容草稿、已发布的扩展字段
+
 const props = defineProps<{
-  articles?: MpArticle[]
+  articles?: NewsCardArticle[]
 }>()
 
 const emit = defineEmits<{
-  (e: 'articleClick', article: MpArticle): void
+  (e: 'articleClick', article: NewsCardArticle): void
 }>()
 
 const safeArticles = computed(() => props.articles || [])
 
 /** 获取图文封面 */
-function getImageUrl(article: MpArticle) {
+function getImageUrl(article: NewsCardArticle) {
   return article?.picUrl || article?.thumbUrl || article?.thumbMediaUrl || ''
 }
 </script>

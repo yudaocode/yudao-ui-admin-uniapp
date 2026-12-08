@@ -86,16 +86,16 @@
 </template>
 
 <script lang="ts" setup>
-import type { MpMessage } from '@/api/mp/message'
+import type { MpMessagePageReqVO, MpMessageRespVO } from '@/api/mp/message'
 import { ref } from 'vue'
 import { getMessagePage } from '@/api/mp/message'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import AccountPicker from '@/pages-mp/account/components/account-picker.vue'
+import AccountPicker from '@/components/mp-select/account-picker.vue'
 import ReplyContent from '../components/reply-content.vue'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -106,9 +106,9 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const accountId = ref<number>() // 当前公众号编号
-const list = ref<MpMessage[]>([]) // 列表数据
+const list = ref<MpMessageRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<Partial<MpMessagePageReqVO>>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -141,7 +141,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: Partial<MpMessagePageReqVO>) {
   queryParams.value = { ...data }
   reload()
 }
@@ -157,7 +157,7 @@ function reload() {
 }
 
 /** 进入消息会话 */
-function handleOpenChat(item: MpMessage) {
+function handleOpenChat(item: MpMessageRespVO) {
   const params = [
     `userId=${item.userId}`,
     `accountId=${item.accountId || accountId.value || ''}`,

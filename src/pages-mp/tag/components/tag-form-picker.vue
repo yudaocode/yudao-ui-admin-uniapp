@@ -27,7 +27,7 @@
 import { isIdType, parseId } from '@/utils/id'
 
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { Tag } from '@/api/mp/tag'
+import type { MpTagSimpleRespVO } from '@/api/mp/tag'
 import { computed, onMounted, ref } from 'vue'
 import { getSimpleTagList } from '@/api/mp/tag'
 
@@ -45,7 +45,7 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ (e: 'update:modelValue', value: number[]): void }>()
 
 const pickerRef = ref<SelectPickerInstance>() // 标签选择器
-const tagList = ref<Tag[]>([]) // 标签列表
+const tagList = ref<MpTagSimpleRespVO[]>([]) // 标签列表
 
 /** 选中标签名拼接展示 */
 const selectedLabel = computed(() =>

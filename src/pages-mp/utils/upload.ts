@@ -1,4 +1,4 @@
-import type { Material } from '@/api/mp/material'
+import type { MpMaterialUploadPermanentReqVO, MpMaterialUploadRespVO } from '@/api/mp/material'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import { uploadPermanentMaterial, uploadTemporaryMaterial } from '@/api/mp/material'
@@ -57,7 +57,7 @@ export function useMaterialUpload() {
   const uploading = ref(false)
 
   /** 选择并上传素材，返回上传成功的素材（取消 / 失败返回 undefined） */
-  async function chooseAndUpload(type: MaterialUploadType, options: UploadOptions): Promise<Material | undefined> {
+  async function chooseAndUpload(type: MaterialUploadType, options: UploadOptions): Promise<MpMaterialUploadRespVO | undefined> {
     if (!options.accountId) {
       toast.show('请先选择公众号')
       return undefined
@@ -71,7 +71,7 @@ export function useMaterialUpload() {
       // thumb 仅用于临时素材（音乐缩略图），永久上传按 image 处理
       if (options.permanent !== false) {
         // 仅视频素材带 title/introduction；非视频不带这两个 key，避免 H5 下 formData 把 undefined 写成字符串 "undefined"
-        const data: { accountId: number, type: string, title?: string, introduction?: string } = {
+        const data: MpMaterialUploadPermanentReqVO = {
           accountId: options.accountId,
           type: type === 'thumb' ? 'image' : type,
         }

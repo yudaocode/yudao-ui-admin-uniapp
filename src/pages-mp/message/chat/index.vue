@@ -235,8 +235,9 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { MpArticle, MpMessage, MpMessageSend } from '@/api/mp/message'
-import type { MpUser } from '@/api/mp/user'
+import type { MpDraftArticle } from '@/api/mp/draft'
+import type { MpMessageArticle, MpMessageRespVO, MpMessageSendReqVO } from '@/api/mp/message'
+import type { MpUserRespVO } from '@/api/mp/user'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { getMessagePage, sendMessage } from '@/api/mp/message'
@@ -265,21 +266,23 @@ definePage({
 
 const toast = useToast()
 const { uploading, chooseAndUpload } = useMaterialUpload()
+type NewsArticle = MpMessageArticle & Pick<MpDraftArticle, 'digest' | 'thumbUrl' | 'contentSourceUrl'> & { thumbMediaUrl?: string } // 素材库图文（含草稿、已发布的扩展字段）
+
 const PAGE_SIZE = 14 // 每页消息数
 const userId = computed(() => props.userId ? parseId(props.userId) : undefined) // 粉丝编号
 const routeAccountId = computed(() => props.accountId ? parseId(props.accountId) : undefined) // 路由公众号编号
 const routeOpenid = computed(() => props.openid || '') // 路由 OpenID
 const accountId = ref<number>() // 当前公众号编号
-const userInfo = reactive<MpUser>({ // 粉丝信息
+const userInfo = reactive<Partial<MpUserRespVO>>({ // 粉丝信息
   id: undefined,
   nickname: '',
   openid: '',
   headImageUrl: '',
 })
 const pagingRef = ref<any>() // 分页组件引用
-const list = ref<MpMessage[]>([]) // 消息列表（最新在前）
+const list = ref<MpMessageRespVO[]>([]) // 消息列表（最新在前）
 const firstPageLoading = ref(true) // 首屏消息加载状态
-const pendingLatestMessages = ref<MpMessage[]>([]) // 首屏加载期间待追加消息
+const pendingLatestMessages = ref<MpMessageRespVO[]>([]) // 首屏加载期间待追加消息
 const cellStyle = ref<Record<string, string>>({ transform: 'scaleY(-1)' }) // 聊天记录模式单元格倒置样式
 const sending = ref(false) // 发送状态
 const sendTypePickerVisible = ref(false) // 类型选择器
@@ -291,7 +294,7 @@ const sendForm = reactive({ // 发送表单
   url: '',
   title: '',
   description: '',
-  articles: [] as MpArticle[],
+  articles: [] as MpMessageArticle[],
   thumbMediaId: '',
   thumbMediaUrl: '',
   musicUrl: '',
@@ -362,8 +365,8 @@ async function queryList(pageNo: number, pageSize: number) {
     const data = await getMessagePage({
       pageNo,
       pageSize,
-      userId: userId.value,
-      accountId: accountId.value,
+      userId: userId.value?.toString(),
+      accountId: accountId.value!,
     })
     const rawMessages = data.list || []
     if (isFirstPage) {
@@ -441,7 +444,7 @@ function getNewsArticles(item: any) {
 }
 
 /** 规整图文字段，满足后端 Article 结构 */
-function normalizeArticles(articles: MpArticle[]) {
+function normalizeArticles(articles: NewsArticle[]) {
   return articles.map(article => ({
     ...article,
     title: article.title || '',
@@ -478,7 +481,7 @@ function clearSendForm() {
 }
 
 /** 去重后追加最新消息并滚动到底部 */
-function addLatestMessage(message: MpMessage) {
+function addLatestMessage(message: MpMessageRespVO) {
   if (message.id && (list.value.some(item => item.id === message.id)
     || pendingLatestMessages.value.some(item => item.id === message.id))) {
     return
@@ -526,7 +529,7 @@ async function handleSend() {
     return
   }
 
-  let articles: MpArticle[] | undefined
+  let articles: MpMessageArticle[] | undefined
   if (sendForm.type === 'news') {
     if (!sendForm.articles.length) {
       toast.show('请从素材库选择图文素材')
@@ -539,7 +542,8 @@ async function handleSend() {
     }
   }
 
-  const data: MpMessageSend = {
+  // accountId、url、thumbMediaUrl 后端 MpMessageSendReqVO 不接收，保留原有提交内容
+  const data: MpMessageSendReqVO & { accountId?: number, url?: string, thumbMediaUrl?: string } = {
     userId: userId.value,
     accountId: accountId.value,
     type: sendForm.type,

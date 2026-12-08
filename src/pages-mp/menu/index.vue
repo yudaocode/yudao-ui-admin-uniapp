@@ -255,7 +255,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MenuReply, MpMenu } from '@/api/mp/menu'
+import type { MenuReply, MpMenuRespVO, MpMenuSaveReqMenu } from '@/api/mp/menu'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref } from 'vue'
@@ -263,7 +263,7 @@ import { deleteMenu, getMenuList, saveMenu } from '@/api/mp/menu'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { handleTree } from '@/utils/tree'
-import AccountPicker from '@/pages-mp/account/components/account-picker.vue'
+import AccountPicker from '@/components/mp-select/account-picker.vue'
 import MediaPreview from '@/pages-mp/components/media-preview.vue'
 import NewsCard from '@/pages-mp/components/news-card.vue'
 import MaterialPicker from '@/pages-mp/material/components/material-picker.vue'
@@ -275,6 +275,8 @@ definePage({
     navigationStyle: 'custom',
   },
 })
+
+type MenuNode = Partial<MpMenuRespVO> & { reply?: MenuReply, children?: MenuNode[] } // 菜单编辑节点（含回复聚合与子菜单）
 
 const menuTypeOptions = [
   { value: 'view', label: '跳转网页' },
@@ -306,12 +308,12 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const accountId = ref<number>() // 当前公众号编号
-const menuList = ref<MpMenu[]>([]) // 菜单列表
+const menuList = ref<MenuNode[]>([]) // 菜单列表
 const loading = ref(false) // 加载状态
 const saving = ref(false) // 保存状态
 const clearing = ref(false) // 清空状态
 const editorVisible = ref(false) // 编辑弹窗
-const activeMenu = ref<MpMenu>({ reply: {} }) // 当前菜单
+const activeMenu = ref<MenuNode>({ reply: {} }) // 当前菜单
 const activePosition = reactive({
   parentIndex: -1,
   childIndex: -1,
@@ -319,7 +321,7 @@ const activePosition = reactive({
 const materialPickerVisible = ref(false) // 素材选择弹窗
 const { uploading, chooseAndUpload } = useMaterialUpload() // 回复素材本地上传
 let replyCache: Record<string, MenuReply> = {} // 当前菜单编辑期内按回复类型缓存已填内容，切换类型时保留
-let replyCacheMenu: MpMenu | null = null // replyCache 所属的菜单，切换到别的菜单才清空
+let replyCacheMenu: MenuNode | null = null // replyCache 所属的菜单，切换到别的菜单才清空
 
 const isLeafMenu = computed(() => !(activeMenu.value.children && activeMenu.value.children.length > 0))
 const canPickReplyMaterial = computed(() => ['image', 'voice', 'video', 'news', 'music'].includes(String(activeMenu.value.reply?.type)))
@@ -374,7 +376,7 @@ async function getList() {
 }
 
 /** 后端菜单转前端菜单 */
-function menuToFrontend(item: MpMenu): MpMenu {
+function menuToFrontend(item: MpMenuRespVO): MenuNode {
   return {
     ...item,
     reply: {
@@ -395,14 +397,13 @@ function menuToFrontend(item: MpMenu): MpMenu {
 }
 
 /** 前端菜单转后端菜单 */
-function menuToBackend(menu: MpMenu): MpMenu {
+function menuToBackend(menu: MenuNode): MpMenuSaveReqMenu {
+  const { reply: _reply, children: _children, ...rest } = menu
   const reply = menu.reply || {}
   // article_view_limited 的图文存于顶层 replyArticles；click/scancode 回复图文存于 reply.articles
   const replyArticles = menu.type === 'article_view_limited' ? menu.replyArticles : reply.articles
   return {
-    ...menu,
-    children: undefined,
-    reply: undefined,
+    ...rest,
     replyMessageType: reply.type,
     replyContent: reply.content,
     replyMediaId: reply.mediaId,
@@ -418,7 +419,7 @@ function menuToBackend(menu: MpMenu): MpMenu {
 }
 
 /** 校验单个菜单的图文必填，返回错误提示（无错误返回空串） */
-function validateMenuArticles(menu: MpMenu): string {
+function validateMenuArticles(menu: MenuNode): string {
   // 图文跳转：需选择素材库（articleId）并填好图文数组
   if (menu.type === 'article_view_limited') {
     if (!menu.articleId || !menu.replyArticles?.length) {
@@ -505,7 +506,7 @@ function handleAddParent() {
     toast.show('请先选择公众号')
     return
   }
-  const menu: MpMenu = {
+  const menu: MenuNode = {
     name: '菜单名称',
     children: [],
     reply: {
@@ -518,10 +519,10 @@ function handleAddParent() {
 }
 
 /** 新增子菜单 */
-function handleAddChild(parent: MpMenu, parentIndex: number) {
+function handleAddChild(parent: MenuNode, parentIndex: number) {
   parent.children = parent.children || []
   // 不预设 type，由用户主动选择菜单内容，避免空内容直接 400
-  const menu: MpMenu = {
+  const menu: MenuNode = {
     name: '子菜单名称',
     reply: {
       type: 'text',
@@ -538,7 +539,7 @@ function handleMoveParent(index: number, offset: number) {
 }
 
 /** 移动子菜单 */
-function handleMoveChild(parent: MpMenu, index: number, offset: number) {
+function handleMoveChild(parent: MenuNode, index: number, offset: number) {
   if (!parent.children) {
     return
   }
@@ -557,7 +558,7 @@ function moveItem<T>(list: T[], index: number, offset: number) {
 }
 
 /** 编辑一级菜单 */
-function handleEditParent(menu: MpMenu, parentIndex: number) {
+function handleEditParent(menu: MenuNode, parentIndex: number) {
   activeMenu.value = ensureMenu(menu)
   activePosition.parentIndex = parentIndex
   activePosition.childIndex = -1
@@ -565,7 +566,7 @@ function handleEditParent(menu: MpMenu, parentIndex: number) {
 }
 
 /** 编辑子菜单 */
-function handleEditChild(menu: MpMenu, parentIndex: number, childIndex: number) {
+function handleEditChild(menu: MenuNode, parentIndex: number, childIndex: number) {
   activeMenu.value = ensureMenu(menu)
   activePosition.parentIndex = parentIndex
   activePosition.childIndex = childIndex
@@ -573,7 +574,7 @@ function handleEditChild(menu: MpMenu, parentIndex: number, childIndex: number) 
 }
 
 /** 补齐菜单默认值 */
-function ensureMenu(menu: MpMenu) {
+function ensureMenu(menu: MenuNode) {
   menu.reply = menu.reply || { type: 'text', accountId: accountId.value }
   menu.children = menu.children || []
   // 回复类型缓存按菜单隔离：切到别的菜单才重置，同一菜单编辑期内（含重入）保留各类型已填内容

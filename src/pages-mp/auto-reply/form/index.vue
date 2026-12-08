@@ -183,12 +183,13 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AutoReply } from '@/api/mp/autoReply'
-import type { MpArticle } from '@/api/mp/message'
+import type { MpAutoReplyCreateReqVO, MpAutoReplyUpdateReqVO } from '@/api/mp/auto-reply'
+import type { MpDraftArticle } from '@/api/mp/draft'
+import type { MpMessageArticle } from '@/api/mp/message'
 import type { MaterialUploadType } from '@/pages-mp/utils/upload'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { createAutoReply, getAutoReply, updateAutoReply } from '@/api/mp/autoReply'
+import { createAutoReply, getAutoReply, updateAutoReply } from '@/api/mp/auto-reply'
 import { getStrDictOptions } from '@/hooks/useDict'
 import MediaPreview from '@/pages-mp/components/media-preview.vue'
 import NewsCard from '@/pages-mp/components/news-card.vue'
@@ -221,7 +222,7 @@ const replyType = computed(() => props.type ? Number(props.type) : MpAutoReplyTy
 const getTitle = computed(() => props.id ? '编辑自动回复' : '新增自动回复')
 const formLoading = ref(false) // 表单提交状态
 const materialPickerVisible = ref(false) // 素材选择弹窗
-const formData = ref<AutoReply>({
+const formData = ref<Partial<MpAutoReplyCreateReqVO & MpAutoReplyUpdateReqVO>>({
   id: undefined,
   accountId: accountId.value,
   type: replyType.value,
@@ -269,6 +270,8 @@ const responseMaterialValue = computed(() => { // 素材库选择状态文案
   }
   return formData.value.responseMediaUrl ? '重新选择' : '选择素材'
 })
+
+type NewsArticle = MpMessageArticle & Pick<MpDraftArticle, 'digest' | 'thumbUrl' | 'contentSourceUrl'> & { thumbMediaUrl?: string } // 素材库图文（含草稿、已发布的扩展字段）
 
 const ready = ref(false) // 详情回填完成后才允许换类型清字段，避免回填触发清空
 
@@ -345,12 +348,12 @@ function applyMaterial(type: string | undefined, item: any) {
 }
 
 /** 获取素材图文列表 */
-function getNewsArticles(item: any): MpArticle[] {
+function getNewsArticles(item: any): NewsArticle[] {
   return item?.content?.newsItem || item?.articles || []
 }
 
 /** 规整图文字段，满足后端 responseArticles 结构 */
-function normalizeArticles(articles: MpArticle[]) {
+function normalizeArticles(articles: NewsArticle[]) {
   return articles.map(article => ({
     ...article,
     title: article.title || '',
@@ -382,7 +385,7 @@ async function handleSubmit() {
   }
 
   // 表单提交
-  const data: AutoReply = { ...formData.value }
+  const data = { ...formData.value }
   data.id = props.id ? props.id : data.id
   if (!props.id) {
     data.accountId = accountId.value
@@ -391,10 +394,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateAutoReply(data)
+      await updateAutoReply(data as MpAutoReplyUpdateReqVO)
       toast.success('修改成功')
     } else {
-      await createAutoReply(data)
+      await createAutoReply(data as MpAutoReplyCreateReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mp:auto-reply:reload')

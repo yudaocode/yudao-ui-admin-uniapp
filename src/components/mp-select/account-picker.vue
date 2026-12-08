@@ -23,7 +23,7 @@
 import { parseId } from '@/utils/id'
 
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { AccountSimple } from '@/api/mp/account'
+import type { MpAccountSimpleRespVO } from '@/api/mp/account'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
 import { getSimpleAccountList } from '@/api/mp/account'
@@ -43,7 +43,7 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const accountList = ref<AccountSimple[]>([]) // 公众号列表
+const accountList = ref<MpAccountSimpleRespVO[]>([]) // 公众号列表
 const selectedId = ref<number | string>('')
 const pickerRef = ref<SelectPickerInstance>() // 公众号选择器
 

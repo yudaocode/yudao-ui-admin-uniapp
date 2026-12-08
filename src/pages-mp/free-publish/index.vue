@@ -26,7 +26,7 @@
       <view class="p-24rpx">
         <view
           v-for="item in list"
-          :key="item.articleId || item.mediaId"
+          :key="item.articleId"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
         >
           <NewsCard :articles="getArticles(item)" @article-click="article => openUrl(article.url)" />
@@ -51,7 +51,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { FreePublish } from '@/api/mp/freePublish'
+import type { MpFreePublishItem } from '@/api/mp/freePublish'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
@@ -59,7 +59,7 @@ import { deleteFreePublish, getFreePublishPage } from '@/api/mp/freePublish'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { openUrl } from '@/utils/url'
-import AccountPicker from '@/pages-mp/account/components/account-picker.vue'
+import AccountPicker from '@/components/mp-select/account-picker.vue'
 import NewsCard from '../components/news-card.vue'
 
 definePage({
@@ -73,7 +73,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const accountId = ref<number>() // 当前公众号编号
-const list = ref<FreePublish[]>([]) // 列表数据
+const list = ref<MpFreePublishItem[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */
@@ -82,8 +82,8 @@ function handleBack() {
 }
 
 /** 获取图文列表 */
-function getArticles(item: FreePublish) {
-  return item.content?.newsItem || item.articles || []
+function getArticles(item: MpFreePublishItem) {
+  return item.content?.newsItem || []
 }
 
 /** 公众号切换 */
@@ -116,7 +116,7 @@ function reload() {
 }
 
 /** 删除发表记录 */
-async function handleDelete(item: FreePublish) {
+async function handleDelete(item: MpFreePublishItem) {
   if (!accountId.value || !item.articleId) {
     return
   }

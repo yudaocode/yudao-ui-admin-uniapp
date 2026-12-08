@@ -74,7 +74,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Draft } from '@/api/mp/draft'
+import type { MpDraftItem } from '@/api/mp/draft'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -85,7 +85,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { openUrl } from '@/utils/url'
-import AccountPicker from '@/pages-mp/account/components/account-picker.vue'
+import AccountPicker from '@/components/mp-select/account-picker.vue'
 import NewsCard from '../components/news-card.vue'
 
 definePage({
@@ -99,7 +99,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const accountId = ref<number>() // 当前公众号编号
-const list = ref<Draft[]>([]) // 列表数据
+const list = ref<MpDraftItem[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */
@@ -108,8 +108,8 @@ function handleBack() {
 }
 
 /** 获取图文列表 */
-function getArticles(item: Draft) {
-  return item.content?.newsItem || item.articles || []
+function getArticles(item: MpDraftItem) {
+  return item.content?.newsItem || []
 }
 
 /** 公众号切换 */
@@ -151,7 +151,7 @@ function handleAdd() {
 }
 
 /** 编辑草稿 */
-function handleEdit(item: Draft) {
+function handleEdit(item: MpDraftItem) {
   if (!accountId.value || !item.mediaId) {
     return
   }
@@ -160,7 +160,7 @@ function handleEdit(item: Draft) {
 }
 
 /** 发布草稿 */
-async function handlePublish(item: Draft) {
+async function handlePublish(item: MpDraftItem) {
   if (!accountId.value || !item.mediaId) {
     return
   }
@@ -178,7 +178,7 @@ async function handlePublish(item: Draft) {
 }
 
 /** 删除草稿 */
-async function handleDelete(item: Draft) {
+async function handleDelete(item: MpDraftItem) {
   if (!accountId.value || !item.mediaId) {
     return
   }

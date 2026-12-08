@@ -59,7 +59,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Account } from '@/api/mp/account'
+import type { MpAccountRespVO } from '@/api/mp/account'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -82,7 +82,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Account>() // 详情数据
+const formData = ref<MpAccountRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const moreActionVisible = ref(false) // 更多操作菜单
 const moreActions = computed(() => {

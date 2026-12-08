@@ -79,7 +79,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { Tag } from '@/api/mp/tag'
+import type { MpTagRespVO } from '@/api/mp/tag'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -88,7 +88,7 @@ import { deleteTag, getTagPage, syncTag } from '@/api/mp/tag'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import AccountPicker from '@/pages-mp/account/components/account-picker.vue'
+import AccountPicker from '@/components/mp-select/account-picker.vue'
 
 definePage({
   style: {
@@ -101,7 +101,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const accountId = ref<number>() // 当前公众号编号
-const list = ref<Tag[]>([]) // 列表数据
+const list = ref<MpTagRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const syncing = ref(false) // 同步状态
 
@@ -149,12 +149,12 @@ function handleAdd() {
 }
 
 /** 编辑标签 */
-function handleEdit(item: Tag) {
+function handleEdit(item: MpTagRespVO) {
   uni.navigateTo({ url: `/pages-mp/tag/form/index?id=${item.id}&accountId=${accountId.value}` })
 }
 
 /** 删除标签 */
-async function handleDelete(item: Tag) {
+async function handleDelete(item: MpTagRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

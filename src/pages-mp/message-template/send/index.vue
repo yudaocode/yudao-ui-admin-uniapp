@@ -63,10 +63,10 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MsgTemplate, MsgTemplateSend } from '@/api/mp/messageTemplate'
+import type { MpMessageTemplateRespVO, MpMessageTemplateSendReqVO } from '@/api/mp/message-template'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
-import { getMessageTemplate, sendMessageTemplate } from '@/api/mp/messageTemplate'
+import { getMessageTemplate, sendMessageTemplate } from '@/api/mp/message-template'
 import MpUserFormPicker from '@/pages-mp/user/components/user-form-picker.vue'
 import { delay, navigateBackPlus, normalizeEscapedNewlines } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
@@ -83,17 +83,19 @@ definePage({
   },
 })
 
+type TemplateSendForm = Partial<MpMessageTemplateSendReqVO> & { miniProgramAppId?: string, miniProgramPagePath?: string } // 发送表单（含小程序跳转的页面态字段）
+
 const toast = useToast()
 const accountId = computed(() => props.accountId ? parseId(props.accountId) : undefined)
-const template = ref<MsgTemplate>() // 模板详情
+const template = ref<MpMessageTemplateRespVO>() // 模板详情
 const templateParams = ref<string[]>([]) // 模板变量名
 const paramValues = reactive<Record<string, string>>({}) // 各参数填写值
 const templateContent = computed(() => normalizeEscapedNewlines(template.value?.content || '')) // 模板内容展示文案
 const templateTitle = computed(() => template.value?.title || '') // 模板标题展示文案
 const loading = ref(false) // 发送状态
-const formData = ref<MsgTemplateSend>({
+const formData = ref<TemplateSendForm>({
   id: props.id ? parseId(props.id) : undefined,
-  userId: undefined!,
+  userId: undefined,
   data: {},
   url: '',
   miniProgramAppId: '',
@@ -140,7 +142,7 @@ async function handleSubmit() {
     return
   }
 
-  const data: MsgTemplateSend = { ...formData.value, id: parseId(props.id) as number }
+  const data: TemplateSendForm = { ...formData.value, id: parseId(props.id) as number }
   // 按模板参数构建微信 data：{ 参数名: 参数值 }
   data.data = Object.fromEntries(templateParams.value.map(param => [param, paramValues[param] || '']))
   if (data.miniProgramAppId && data.miniProgramPagePath) {
@@ -152,7 +154,7 @@ async function handleSubmit() {
 
   loading.value = true
   try {
-    await sendMessageTemplate(data)
+    await sendMessageTemplate(data as MpMessageTemplateSendReqVO)
     toast.success('发送成功')
     delay(handleBack)
   } finally {

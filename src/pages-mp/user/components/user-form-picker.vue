@@ -13,7 +13,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MpUser } from '@/api/mp/user'
+import type { MpUserRespVO } from '@/api/mp/user'
 import { computed, ref, watch } from 'vue'
 import { getUser } from '@/api/mp/user'
 import UserPicker from './user-picker.vue'
@@ -36,11 +36,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [user: MpUser | undefined]
+  'change': [user: MpUserRespVO | undefined]
 }>()
 
 const pickerRef = ref<InstanceType<typeof UserPicker>>() // 用户选择器
-const selectedUser = ref<MpUser>() // 当前用户
+const selectedUser = ref<MpUserRespVO>() // 当前用户
 const displayValue = computed(() => {
   if (selectedUser.value) {
     return selectedUser.value.nickname || selectedUser.value.openid || '-'
@@ -57,7 +57,7 @@ function handleOpen() {
 }
 
 /** 选择用户 */
-function handleConfirm(users: MpUser[]) {
+function handleConfirm(users: MpUserRespVO[]) {
   const user = users[0]
   if (!user || user.id == null) {
     return

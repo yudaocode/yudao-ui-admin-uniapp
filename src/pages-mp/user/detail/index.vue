@@ -50,8 +50,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { Tag } from '@/api/mp/tag'
-import type { MpUser } from '@/api/mp/user'
+import type { MpTagSimpleRespVO } from '@/api/mp/tag'
+import type { MpUserRespVO } from '@/api/mp/user'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getSimpleTagList } from '@/api/mp/tag'
@@ -73,8 +73,8 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const formData = ref<MpUser>() // 详情数据
-const tagList = ref<Tag[]>([]) // 标签列表
+const formData = ref<MpUserRespVO>() // 详情数据
+const tagList = ref<MpTagSimpleRespVO[]>([]) // 标签列表
 
 /** 返回上一页 */
 function handleBack() {

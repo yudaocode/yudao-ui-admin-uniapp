@@ -72,6 +72,12 @@
 <script lang="ts" setup>
 import dayjs from 'dayjs'
 import { computed, reactive, ref } from 'vue'
+import type {
+  MpStatisticsInterfaceSummaryRespVO,
+  MpStatisticsUpstreamMessageRespVO,
+  MpStatisticsUserCumulateRespVO,
+  MpStatisticsUserSummaryRespVO,
+} from '@/api/mp/statistics'
 import {
   getInterfaceSummary,
   getUpstreamMessage,
@@ -80,7 +86,7 @@ import {
 } from '@/api/mp/statistics'
 import { navigateBackPlus } from '@/utils'
 import { formatDate, formatDateTime } from '@/utils/date'
-import AccountPicker from '@/pages-mp/account/components/account-picker.vue'
+import AccountPicker from '@/components/mp-select/account-picker.vue'
 import YdChart from '../components/yd-chart/yd-chart.vue'
 
 const CHART_COLORS = ['#67C23A', '#E5323E', '#E6A23C', '#409EFF'] // 图表配色
@@ -109,10 +115,10 @@ const dateRange = ref<[number, number]>([
   dayjs().subtract(7, 'day').startOf('day').valueOf(),
   dayjs().subtract(1, 'day').endOf('day').valueOf(),
 ]) // 查询日期范围
-const userSummaryList = ref<any[]>([]) // 用户增减数据
-const userCumulateList = ref<any[]>([]) // 累计用户数据
-const upstreamMessageList = ref<any[]>([]) // 消息概况数据
-const interfaceSummaryList = ref<any[]>([]) // 接口分析数据
+const userSummaryList = ref<MpStatisticsUserSummaryRespVO[]>([]) // 用户增减数据
+const userCumulateList = ref<MpStatisticsUserCumulateRespVO[]>([]) // 累计用户数据
+const upstreamMessageList = ref<MpStatisticsUpstreamMessageRespVO[]>([]) // 消息概况数据
+const interfaceSummaryList = ref<MpStatisticsInterfaceSummaryRespVO[]>([]) // 接口分析数据
 const dateLabels = computed(() => { // 横轴日期范围
   const start = dayjs(dateRange.value[0]).startOf('day')
   const end = dayjs(dateRange.value[1]).startOf('day')

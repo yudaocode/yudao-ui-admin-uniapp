@@ -98,17 +98,17 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { AutoReply } from '@/api/mp/autoReply'
+import type { MpAutoReplyRespVO } from '@/api/mp/auto-reply'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { deleteAutoReply, getAutoReplyPage } from '@/api/mp/autoReply'
+import { deleteAutoReply, getAutoReplyPage } from '@/api/mp/auto-reply'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MpAutoReplyTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import AccountPicker from '@/pages-mp/account/components/account-picker.vue'
+import AccountPicker from '@/components/mp-select/account-picker.vue'
 import ReplyContent from '../components/reply-content.vue'
 
 definePage({
@@ -124,7 +124,7 @@ const toast = useToast()
 const dialog = useDialog()
 const accountId = ref<number>() // 当前公众号编号
 const tabIndex = ref(2) // 回复类型索引
-const list = ref<AutoReply[]>([]) // 列表数据
+const list = ref<MpAutoReplyRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 const currentType = computed(() => typeList[tabIndex.value])
@@ -187,12 +187,12 @@ function handleAdd() {
 }
 
 /** 编辑自动回复 */
-function handleEdit(item: AutoReply) {
+function handleEdit(item: MpAutoReplyRespVO) {
   uni.navigateTo({ url: `/pages-mp/auto-reply/form/index?id=${item.id}&accountId=${accountId.value}&type=${currentType.value}` })
 }
 
 /** 删除自动回复 */
-async function handleDelete(item: AutoReply) {
+async function handleDelete(item: MpAutoReplyRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

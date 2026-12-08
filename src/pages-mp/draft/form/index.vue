@@ -119,7 +119,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { NewsItem } from '@/api/mp/draft'
+import type { MpDraftArticle } from '@/api/mp/draft'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createDraft, createEmptyNewsItem, updateDraft } from '@/api/mp/draft'
@@ -146,8 +146,8 @@ const mediaId = computed(() => props.mediaId || '')
 const getTitle = computed(() => mediaId.value ? '编辑公众号草稿' : '新增公众号草稿')
 const isCreating = computed(() => !mediaId.value) // 仅新建态可增删图文（编辑走 updateDraft 按 index 改写，增删会保存失败/微信端残留）
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<NewsItem>(createEmptyNewsItem()) // 表单数据
-const articles = ref<NewsItem[]>([formData.value]) // 图文列表
+const formData = ref<MpDraftArticle>(createEmptyNewsItem()) // 表单数据
+const articles = ref<MpDraftArticle[]>([formData.value]) // 图文列表
 const activeIndex = ref(0) // 当前图文索引
 const formSchema = createFormSchema({
   title: [{ required: true, message: '标题不能为空' }],
@@ -199,7 +199,7 @@ function getDetail() {
 }
 
 /** 设置图文列表 */
-function setArticles(value: NewsItem[]) {
+function setArticles(value: MpDraftArticle[]) {
   articles.value = value.map(item => ({
     ...createEmptyNewsItem(),
     ...item,

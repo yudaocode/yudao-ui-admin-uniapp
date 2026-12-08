@@ -6,32 +6,53 @@ import { getEnvBaseUrl } from '@/utils'
 
 const baseUrl = '/mp/material'
 
-/** 公众号素材 */
-export interface Material {
-  id: number
-  accountId?: number
-  appId?: string
-  type?: string
-  permanent?: boolean
-  name?: string
-  mediaId?: string
-  url?: string
-  mpUrl?: string
-  title?: string
-  introduction?: string
-  createTime?: Date
+/** 管理后台 - 公众号素材的分页 Request VO */
+export interface MpMaterialPageReqVO extends PageParam {
+  accountId: number // 公众号账号的编号
+  permanent?: boolean // 是否永久
+  type?: string // 文件类型 参见 WxConsts.MediaFileType 枚举
 }
 
-/** 公众号素材分页查询参数 */
-export interface MaterialPageParam extends PageParam {
-  accountId: number
-  type?: string
-  permanent?: boolean
+/** 管理后台 - 公众号素材 Response VO */
+export interface MpMaterialRespVO {
+  id: number // 主键
+  accountId: number // 公众号账号的编号
+  appId: string // 公众号账号的 appId
+  mediaId: string // 素材的 media_id
+  type: string // 文件类型 参见 WxConsts.MediaFileType 枚举
+  permanent: boolean // 是否永久 true - 永久；false - 临时
+  url: string // 素材的 URL
+  name?: string // 名字
+  mpUrl?: string // 公众号文件 URL 只有【永久素材】使用
+  title?: string // 视频素材的标题 只有【永久素材】使用
+  introduction?: string // 视频素材的描述 只有【永久素材】使用
+  createTime: Date // 创建时间
+}
+
+/** 管理后台 - 公众号素材上传临时 Request VO（file 为 multipart 文件，另行传递） */
+export interface MpMaterialUploadTemporaryReqVO {
+  accountId: number // 公众号账号的编号
+  type: string // 文件类型 参见 WxConsts.MediaFileType 枚举
+}
+
+/** 管理后台 - 公众号素材上传永久 Request VO（file 为 multipart 文件，另行传递） */
+export interface MpMaterialUploadPermanentReqVO {
+  accountId: number // 公众号账号的编号
+  type: string // 文件类型 参见 WxConsts.MediaFileType 枚举
+  name?: string // 名字 如果 name 为空，则使用 file 文件名
+  title?: string // 视频素材的标题 文件类型为 video 时，必填
+  introduction?: string // 视频素材的描述 文件类型为 video 时，必填
+}
+
+/** 管理后台 - 公众号素材上传结果 Response VO */
+export interface MpMaterialUploadRespVO {
+  mediaId: string // 素材的 media_id
+  url: string // 素材的 URL
 }
 
 /** 获取公众号素材分页 */
-export function getMaterialPage(params: MaterialPageParam) {
-  return http.get<PageResult<Material>>(`${baseUrl}/page`, params)
+export function getMaterialPage(params: MpMaterialPageReqVO) {
+  return http.get<PageResult<MpMaterialRespVO>>(`${baseUrl}/page`, params)
 }
 
 /** 删除公众号永久素材 */
@@ -42,7 +63,7 @@ export function deletePermanentMaterial(id: number) {
 /** 上传公众号永久素材 */
 export function uploadPermanentMaterial(
   filePath: string,
-  data: { accountId: number, type: string, title?: string, introduction?: string },
+  data: MpMaterialUploadPermanentReqVO,
 ) {
   return doUploadMaterial('upload-permanent', filePath, data)
 }
@@ -50,17 +71,17 @@ export function uploadPermanentMaterial(
 /** 上传公众号临时素材（自动回复 / 客服 / 菜单回复用临时素材） */
 export function uploadTemporaryMaterial(
   filePath: string,
-  data: { accountId: number, type: string },
+  data: MpMaterialUploadTemporaryReqVO,
 ) {
   return doUploadMaterial('upload-temporary', filePath, data)
 }
 
 /** 执行素材上传 */
-async function doUploadMaterial(path: string, filePath: string, data: Record<string, any>) {
+async function doUploadMaterial(path: string, filePath: string, data: MpMaterialUploadTemporaryReqVO | MpMaterialUploadPermanentReqVO) {
   const tokenStore = useTokenStore()
   const userStore = useUserStore()
   const token = await tokenStore.tryGetValidToken()
-  return new Promise<Material>((resolve, reject) => {
+  return new Promise<MpMaterialUploadRespVO>((resolve, reject) => {
     uni.uploadFile({
       url: getUploadUrl(path),
       filePath,

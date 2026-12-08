@@ -72,15 +72,15 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { MsgTemplate } from '@/api/mp/messageTemplate'
+import type { MpMessageTemplateRespVO } from '@/api/mp/message-template'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
-import { deleteMessageTemplate, getMessageTemplateList, syncMessageTemplate } from '@/api/mp/messageTemplate'
+import { deleteMessageTemplate, getMessageTemplateList, syncMessageTemplate } from '@/api/mp/message-template'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus, normalizeEscapedNewlines } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import AccountPicker from '@/pages-mp/account/components/account-picker.vue'
+import AccountPicker from '@/components/mp-select/account-picker.vue'
 
 definePage({
   style: {
@@ -93,7 +93,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const accountId = ref<number>() // 当前公众号编号
-const list = ref<MsgTemplate[]>([]) // 列表数据
+const list = ref<MpMessageTemplateRespVO[]>([]) // 列表数据
 const loading = ref(false) // 列表加载状态
 const syncing = ref(false) // 同步状态
 
@@ -150,14 +150,14 @@ async function handleSync() {
 }
 
 /** 发送模板消息 */
-function handleSend(item: MsgTemplate) {
+function handleSend(item: MpMessageTemplateRespVO) {
   uni.navigateTo({
     url: `/pages-mp/message-template/send/index?id=${item.id}&accountId=${accountId.value}`,
   })
 }
 
 /** 删除模板 */
-async function handleDelete(item: MsgTemplate) {
+async function handleDelete(item: MpMessageTemplateRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

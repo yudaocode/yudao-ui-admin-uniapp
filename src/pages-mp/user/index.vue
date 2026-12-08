@@ -78,8 +78,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { MpUser } from '@/api/mp/user'
-import type { Tag } from '@/api/mp/tag'
+import type { MpTagSimpleRespVO } from '@/api/mp/tag'
+import type { MpUserPageReqVO, MpUserRespVO } from '@/api/mp/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -89,8 +89,8 @@ import { getUserPage, syncUser } from '@/api/mp/user'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import AccountPicker from '@/pages-mp/account/components/account-picker.vue'
-import SearchForm from './components/search-form.vue'
+import AccountPicker from '@/components/mp-select/account-picker.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -103,10 +103,10 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const accountId = ref<number>() // 当前公众号编号
-const list = ref<MpUser[]>([]) // 列表数据
-const tagList = ref<Tag[]>([]) // 标签列表
+const list = ref<MpUserRespVO[]>([]) // 列表数据
+const tagList = ref<MpTagSimpleRespVO[]>([]) // 标签列表
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<Partial<MpUserPageReqVO>>({}) // 查询参数
 const syncing = ref(false) // 同步状态
 
 /** 返回上一页 */
@@ -146,7 +146,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: Partial<MpUserPageReqVO>) {
   queryParams.value = { ...data }
   reload()
 }
@@ -172,7 +172,7 @@ async function loadTagList() {
 }
 
 /** 查看详情 */
-function handleDetail(item: MpUser) {
+function handleDetail(item: MpUserRespVO) {
   uni.navigateTo({ url: `/pages-mp/user/detail/index?id=${item.id}` })
 }
 

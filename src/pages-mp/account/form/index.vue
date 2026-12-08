@@ -47,7 +47,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Account } from '@/api/mp/account'
+import type { MpAccountCreateReqVO } from '@/api/mp/account'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createAccount, getAccount, updateAccount } from '@/api/mp/account'
@@ -68,8 +68,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑公众号账号' : '新增公众号账号')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Account>({
-  id: undefined,
+const formData = ref<MpAccountCreateReqVO>({
   name: '',
   account: '',
   appId: '',
