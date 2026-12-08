@@ -65,7 +65,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Area } from '@/api/system/area'
+import type { AreaNodeRespVO } from '@/api/system/area'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { getAreaTree } from '@/api/system/area'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
@@ -77,7 +77,7 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(false) // 搜索弹窗显示状态
-const areaTree = ref<Area[]>([]) // 地区树
+const areaTree = ref<AreaNodeRespVO[]>([]) // 地区树
 const formData = reactive({
   employeeName: undefined as string | undefined,
   schemeId: undefined as number | undefined,

@@ -34,7 +34,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { NotifyMessage } from '@/api/system/notify/message'
+import type { NotifyMessageRespVO } from '@/api/system/notify/message'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getNotifyMessage } from '@/api/system/notify/message'
@@ -54,7 +54,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<NotifyMessage>() // 详情数据
+const formData = ref<NotifyMessageRespVO>() // 详情数据
 
 /** 返回上一页 */
 function handleBack() {

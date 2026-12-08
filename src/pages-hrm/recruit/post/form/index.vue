@@ -220,7 +220,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Area } from '@/api/system/area'
+import type { AreaNodeRespVO } from '@/api/system/area'
 import type { RecruitPost } from '@/api/hrm/recruit/post'
 import type { RecruitPostType } from '@/api/hrm/recruit/post/type'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -266,7 +266,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑招聘职位' : '新增招聘职位')
 const formLoading = ref(false) // 表单提交状态
-const areaTree = ref<Area[]>([]) // 地区树
+const areaTree = ref<AreaNodeRespVO[]>([]) // 地区树
 const postTypeTree = ref<RecruitPostType[]>([]) // 职位类型树
 const salaryNegotiable = ref(false) // 薪资是否面议
 const ageUnlimited = ref(false) // 年龄是否不限

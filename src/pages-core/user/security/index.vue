@@ -40,7 +40,6 @@
 </template>
 
 <script lang="ts" setup>
-import type { SocialUserBind } from '@/api/system/social/user'
 import { onShow } from '@dcloudio/uni-app'
 import { isH5, isMpWeixin } from '@uni-helper/uni-env'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -57,6 +56,9 @@ import { SystemUserSocialTypeEnum } from '@/utils/constants/biz-system-enum'
 import { startH5SocialAuth } from '@/utils/social-login'
 import PasswordForm from './components/password-form.vue'
 
+/** 已绑定的社交用户，接口只返回精简字段 */
+type BindSocialUser = Awaited<ReturnType<typeof getBindSocialUserList>>[number]
+
 definePage({
   style: {
     navigationBarTitleText: '',
@@ -67,7 +69,7 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const showPasswordPopup = ref(false) // 密码弹窗相关
-const socialUserList = ref<SocialUserBind[]>([]) // 当前用户的三方绑定列表
+const socialUserList = ref<BindSocialUser[]>([]) // 当前用户的三方绑定列表
 const socialLoading = ref(false) // 三方绑定列表加载状态
 const bindingType = ref<number>() // 正在绑定的三方类型
 const unbindingType = ref<number>() // 正在解绑的三方类型
@@ -219,7 +221,7 @@ async function handleBindWechatMiniProgram(type: number) {
 }
 
 /** 解除三方绑定 */
-async function handleUnbind(item: SocialPlatform, socialUser: SocialUserBind) {
+async function handleUnbind(item: SocialPlatform, socialUser: BindSocialUser) {
   try {
     await dialog.confirm({
       title: '解除绑定',

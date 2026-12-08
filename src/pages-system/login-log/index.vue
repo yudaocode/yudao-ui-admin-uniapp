@@ -56,7 +56,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { LoginLog } from '@/api/system/login-log'
+import type { LoginLogPageReqVO, LoginLogRespVO } from '@/api/system/login-log'
 import { ref } from 'vue'
 
 import { getLoginLogPage } from '@/api/system/login-log'
@@ -73,9 +73,9 @@ definePage({
   },
 })
 
-const list = ref<LoginLog[]>([]) // 列表数据
+const list = ref<LoginLogRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<LoginLogPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -98,7 +98,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: LoginLogPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -114,7 +114,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: LoginLog) {
+function handleDetail(item: LoginLogRespVO) {
   uni.navigateTo({
     url: `/pages-system/login-log/detail/index?id=${item.id}`,
   })

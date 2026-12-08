@@ -47,7 +47,7 @@
 import { isIdType, parseId } from '@/utils/id'
 
 import type { RoleRespVO } from '@/api/system/role'
-import type { Menu } from '@/api/system/menu'
+import type { MenuSimpleRespVO } from '@/api/system/menu'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
 import { getSimpleMenuList } from '@/api/system/menu'
@@ -71,7 +71,7 @@ const visible = computed({
 }) // 菜单权限弹窗显示状态
 const loading = ref(false) // 表单提交状态
 const loadSucceeded = ref(false) // 权限加载状态
-const menuList = ref<Menu[]>([]) // 菜单列表
+const menuList = ref<MenuSimpleRespVO[]>([]) // 菜单列表
 const selectedMenuIds = ref<number[]>([]) // 已选菜单编号
 const menuTreeRef = ref<any>() // 菜单树组件引用
 const treeProps = {

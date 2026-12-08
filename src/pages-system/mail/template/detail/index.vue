@@ -57,8 +57,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { MailAccount } from '@/api/system/mail/account'
-import type { MailTemplate } from '@/api/system/mail/template'
+import type { MailAccountSimpleRespVO } from '@/api/system/mail/account'
+import type { MailTemplateRespVO } from '@/api/system/mail/template'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
@@ -69,7 +69,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SendForm from './components/send-form.vue'
+import SendForm from './modules/send-form.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -85,18 +85,18 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<MailTemplate>() // 详情数据
+const formData = ref<MailTemplateRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 // 发送测试邮件相关
 const sendVisible = ref(false)
 
 /** 邮箱账号列表 */
-const accountList = ref<MailAccount[]>([])
+const accountList = ref<MailAccountSimpleRespVO[]>([])
 
 /** 获取邮箱账号名称 */
 function getAccountMail(accountId?: number) {
-  return accountList.value.find((item: MailAccount) => item.id === accountId)?.mail
+  return accountList.value.find((item: MailAccountSimpleRespVO) => item.id === accountId)?.mail
 }
 
 /** 返回上一页 */

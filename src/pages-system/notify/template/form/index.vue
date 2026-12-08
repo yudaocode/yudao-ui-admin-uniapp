@@ -85,7 +85,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { NotifyTemplate } from '@/api/system/notify/template'
+import type { NotifyTemplateSaveReqVO } from '@/api/system/notify/template'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createNotifyTemplate, getNotifyTemplate, updateNotifyTemplate } from '@/api/system/notify/template'
@@ -108,7 +108,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑站内信模板' : '新增站内信模板')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<NotifyTemplate>({
+const formData = ref<NotifyTemplateSaveReqVO>({
   id: undefined,
   name: '',
   code: '',

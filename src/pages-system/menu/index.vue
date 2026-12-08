@@ -69,7 +69,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Menu } from '@/api/system/menu'
+import type { MenuListReqVO, MenuRespVO } from '@/api/system/menu'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getMenuList } from '@/api/system/menu'
@@ -77,8 +77,8 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, SystemMenuTypeEnum } from '@/utils/constants'
 import { findChildren, handleTree } from '@/utils/tree'
-import Breadcrumb from './components/breadcrumb.vue'
-import SearchForm from './components/search-form.vue'
+import Breadcrumb from './modules/breadcrumb.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -89,7 +89,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const loading = ref(false) // 列表加载状态
-const list = ref<Menu[]>([]) // 完整菜单列表（树形结构）
+const list = ref<MenuRespVO[]>([]) // 完整菜单列表（树形结构）
 
 const currentParentId = ref(0) // 当前层级的父节点编号
 const currentList = computed(() => {
@@ -100,7 +100,7 @@ const currentList = computed(() => {
 }) // 当前层级的菜单列表
 const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
 
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<MenuListReqVO>({}) // 查询参数
 
 /** 返回上一页或上一层级 */
 function handleBack() {
@@ -138,7 +138,7 @@ function getTypeIconBg(type: number): string {
 }
 
 /** 获取菜单类型描述（根据类型展示不同信息） */
-function getTypeDesc(item: Menu): string {
+function getTypeDesc(item: MenuRespVO): string {
   switch (item.type) {
     case SystemMenuTypeEnum.DIR:
       return `路由：${item.path}`
@@ -152,7 +152,7 @@ function getTypeDesc(item: Menu): string {
 }
 
 /** 进入子菜单层级 */
-function handleEnterChildren(item: Menu) {
+function handleEnterChildren(item: MenuRespVO) {
   breadcrumbRef.value?.enter({ id: item.id!, name: item.name })
 }
 
@@ -168,7 +168,7 @@ async function getList() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: MenuListReqVO) {
   queryParams.value = { ...data }
   // 重置面包屑
   currentParentId.value = 0
@@ -189,7 +189,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Menu) {
+function handleDetail(item: MenuRespVO) {
   uni.navigateTo({
     url: `/pages-system/menu/detail/index?id=${item.id}`,
   })

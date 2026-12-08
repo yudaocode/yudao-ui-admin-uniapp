@@ -144,7 +144,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OAuth2Client } from '@/api/system/oauth2/client'
+import type { OAuth2ClientSaveReqVO } from '@/api/system/oauth2/client'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createOAuth2Client, getOAuth2Client, updateOAuth2Client } from '@/api/system/oauth2/client'
@@ -167,7 +167,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑应用' : '新增应用')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<OAuth2Client>({
+const formData = ref<OAuth2ClientSaveReqVO>({
   id: undefined,
   clientId: '',
   secret: '',

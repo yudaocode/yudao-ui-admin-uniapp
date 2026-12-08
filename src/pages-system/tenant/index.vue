@@ -25,8 +25,8 @@
 import { computed, ref } from 'vue'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import PackageList from './components/package-list.vue'
-import TenantList from './components/tenant-list.vue'
+import PackageList from './modules/package-list.vue'
+import TenantList from './modules/tenant-list.vue'
 
 definePage({
   style: {

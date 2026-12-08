@@ -47,7 +47,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SmsChannel } from '@/api/system/sms/channel'
+import type { SmsChannelRespVO } from '@/api/system/sms/channel'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
@@ -72,7 +72,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<SmsChannel>() // 详情数据
+const formData = ref<SmsChannelRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

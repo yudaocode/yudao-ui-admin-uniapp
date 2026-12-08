@@ -1,41 +1,67 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 短信渠道信息 */
-export interface SmsChannel {
-  id?: number
-  code: string
-  status: number
-  signature: string
-  remark?: string
-  apiKey: string
-  apiSecret?: string
-  callbackUrl?: string
-  createTime?: Date
+/** 短信渠道分页 Request VO */
+export interface SmsChannelPageReqVO extends PageParam {
+  status?: number // 启用状态，参见 CommonStatusEnum 枚举
+  signature?: string // 短信签名，模糊匹配
+  createTime?: string[] // 创建时间
+}
+
+/** 短信渠道创建/修改 Request VO */
+export interface SmsChannelSaveReqVO {
+  id?: number // 编号
+  signature: string // 短信签名
+  code: string // 渠道编码，参见 SmsChannelEnum 枚举类
+  status: number // 启用状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+  apiKey: string // 短信 API 的账号
+  apiSecret?: string // 短信 API 的密钥
+  callbackUrl?: string // 短信发送回调 URL
+}
+
+/** 短信渠道 Response VO */
+export interface SmsChannelRespVO {
+  id: number // 编号
+  signature: string // 短信签名
+  code: string // 渠道编码，参见 SmsChannelEnum 枚举类
+  status: number // 启用状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+  apiKey: string // 短信 API 的账号
+  apiSecret?: string // 短信 API 的密钥
+  callbackUrl?: string // 短信发送回调 URL
+  createTime: Date // 创建时间
+}
+
+/** 短信渠道的精简 Response VO */
+export interface SmsChannelSimpleRespVO {
+  id: number // 编号
+  signature: string // 短信签名
+  code: string // 渠道编码，参见 SmsChannelEnum 枚举类
 }
 
 /** 获取短信渠道分页列表 */
-export function getSmsChannelPage(params: PageParam) {
-  return http.get<PageResult<SmsChannel>>('/system/sms-channel/page', params)
+export function getSmsChannelPage(params: SmsChannelPageReqVO) {
+  return http.get<PageResult<SmsChannelRespVO>>('/system/sms-channel/page', params)
 }
 
 /** 获取短信渠道精简列表 */
 export function getSimpleSmsChannelList() {
-  return http.get<SmsChannel[]>('/system/sms-channel/simple-list')
+  return http.get<SmsChannelSimpleRespVO[]>('/system/sms-channel/simple-list')
 }
 
 /** 获取短信渠道详情 */
 export function getSmsChannel(id: number) {
-  return http.get<SmsChannel>(`/system/sms-channel/get?id=${id}`)
+  return http.get<SmsChannelRespVO>(`/system/sms-channel/get?id=${id}`)
 }
 
 /** 创建短信渠道 */
-export function createSmsChannel(data: SmsChannel) {
+export function createSmsChannel(data: SmsChannelSaveReqVO) {
   return http.post<number>('/system/sms-channel/create', data)
 }
 
 /** 更新短信渠道 */
-export function updateSmsChannel(data: SmsChannel) {
+export function updateSmsChannel(data: SmsChannelSaveReqVO) {
   return http.put<boolean>('/system/sms-channel/update', data)
 }
 

@@ -73,8 +73,8 @@
 import { isIdType, parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Menu } from '@/api/system/menu'
-import type { TenantPackage } from '@/api/system/tenant/package'
+import type { MenuSimpleRespVO } from '@/api/system/menu'
+import type { TenantPackageSaveReqVO } from '@/api/system/tenant/package'
 import type YdTreeSelect from '@/components/yudao-ui/yd-tree-select/yd-tree-select.vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -100,7 +100,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑租户套餐' : '新增租户套餐')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<TenantPackage>({
+const formData = ref<TenantPackageSaveReqVO>({
   id: undefined,
   name: '',
   status: CommonStatusEnum.ENABLE,
@@ -114,7 +114,7 @@ const formSchema = createFormSchema({
 })
 const formRef = ref<FormInstance>() // 表单组件引用
 const menuTreeRef = ref<InstanceType<typeof YdTreeSelect>>() // 菜单树组件引用
-const menuOptions = ref<Menu[]>([]) // 菜单树形结构
+const menuOptions = ref<MenuSimpleRespVO[]>([]) // 菜单树形结构
 const menuTreeProps = {
   children: 'children',
   label: 'name',

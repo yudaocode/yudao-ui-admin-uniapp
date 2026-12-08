@@ -95,7 +95,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SocialClient } from '@/api/system/social/client'
+import type { SocialClientSaveReqVO } from '@/api/system/social/client'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createSocialClient, getSocialClient, updateSocialClient } from '@/api/system/social/client'
@@ -118,7 +118,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑三方应用' : '新增三方应用')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<SocialClient>({
+const formData = ref<SocialClientSaveReqVO>({
   id: undefined,
   name: '',
   socialType: undefined,

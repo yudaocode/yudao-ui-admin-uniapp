@@ -27,9 +27,9 @@
 import { computed, ref } from 'vue'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import ChannelList from './channel/components/list.vue'
-import LogList from './log/components/list.vue'
-import TemplateList from './template/components/list.vue'
+import ChannelList from './modules/channel-list.vue'
+import LogList from './modules/log-list.vue'
+import TemplateList from './modules/template-list.vue'
 
 definePage({
   style: {

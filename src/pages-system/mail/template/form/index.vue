@@ -86,7 +86,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MailTemplate } from '@/api/system/mail/template'
+import type { MailTemplateSaveReqVO } from '@/api/system/mail/template'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createMailTemplate, getMailTemplate, updateMailTemplate } from '@/api/system/mail/template'
@@ -110,7 +110,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑邮件模板' : '新增邮件模板')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<MailTemplate>({
+const formData = ref<MailTemplateSaveReqVO>({
   id: undefined,
   name: '',
   code: '',

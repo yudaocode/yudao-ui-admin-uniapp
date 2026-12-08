@@ -73,13 +73,14 @@
 </template>
 
 <script lang="ts" setup>
+import type { OperateLogPageReqVO } from '@/api/system/operate-log'
 import { computed, reactive, ref } from 'vue'
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: OperateLogPageReqVO]
   reset: []
 }>()
 

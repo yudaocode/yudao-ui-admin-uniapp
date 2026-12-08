@@ -27,7 +27,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { LoginLog } from '@/api/system/login-log'
+import type { LoginLogRespVO } from '@/api/system/login-log'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 
@@ -48,7 +48,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<LoginLog>() // 详情数据
+const formData = ref<LoginLogRespVO>() // 详情数据
 
 /** 返回上一页 */
 function handleBack() {

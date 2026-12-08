@@ -47,7 +47,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SocialUser } from '@/api/system/social/user'
+import type { SocialUserRespVO } from '@/api/system/social/user'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getSocialUser } from '@/api/system/social/user'
@@ -67,7 +67,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<SocialUser>() // 详情数据
+const formData = ref<SocialUserRespVO>() // 详情数据
 
 /** 返回上一页 */
 function handleBack() {

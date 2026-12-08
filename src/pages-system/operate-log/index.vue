@@ -65,7 +65,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OperateLog } from '@/api/system/operate-log'
+import type { OperateLogPageReqVO, OperateLogRespVO } from '@/api/system/operate-log'
 import { ref } from 'vue'
 import { getOperateLogPage } from '@/api/system/operate-log'
 import { navigateBackPlus } from '@/utils'
@@ -80,9 +80,9 @@ definePage({
   },
 })
 
-const list = ref<OperateLog[]>([]) // 列表数据
+const list = ref<OperateLogRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OperateLogPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -105,7 +105,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OperateLogPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -121,7 +121,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: OperateLog) {
+function handleDetail(item: OperateLogRespVO) {
   uni.navigateTo({
     url: `/pages-system/operate-log/detail/index?id=${item.id}`,
   })

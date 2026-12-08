@@ -58,17 +58,17 @@
 </template>
 
 <script lang="ts" setup>
-import type { NotifyMessage } from '@/api/system/notify/message'
+import type { NotifyMessageRespVO } from '@/api/system/notify/message'
 import { ref } from 'vue'
 import { getDictLabel } from '@/hooks/useDict'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 const visible = ref(false) // 详情弹窗显示状态
-const formData = ref<NotifyMessage>() // 详情数据
+const formData = ref<NotifyMessageRespVO>() // 详情数据
 
 /** 打开弹窗 */
-function open(data: NotifyMessage) {
+function open(data: NotifyMessageRespVO) {
   formData.value = data
   visible.value = true
 }

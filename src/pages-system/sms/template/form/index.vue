@@ -86,7 +86,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SmsTemplate } from '@/api/system/sms/template'
+import type { SmsTemplateSaveReqVO } from '@/api/system/sms/template'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createSmsTemplate, getSmsTemplate, updateSmsTemplate } from '@/api/system/sms/template'
@@ -110,7 +110,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑短信模板' : '新增短信模板')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<SmsTemplate>({
+const formData = ref<SmsTemplateSaveReqVO>({
   id: undefined,
   type: undefined,
   name: '',

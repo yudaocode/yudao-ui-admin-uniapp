@@ -47,12 +47,13 @@
 </template>
 
 <script lang="ts" setup>
+import type { LoginLogPageReqVO } from '@/api/system/login-log'
 import { computed, reactive, ref } from 'vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: LoginLogPageReqVO]
   reset: []
 }>()
 

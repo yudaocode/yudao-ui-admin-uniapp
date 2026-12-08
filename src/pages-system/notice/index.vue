@@ -66,7 +66,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Notice } from '@/api/system/notice'
+import type { NoticePageReqVO, NoticeRespVO } from '@/api/system/notice'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getNoticePage } from '@/api/system/notice'
@@ -74,7 +74,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -84,9 +84,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Notice[]>([]) // 列表数据
+const list = ref<NoticeRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<NoticePageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -109,7 +109,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: NoticePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -132,7 +132,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Notice) {
+function handleDetail(item: NoticeRespVO) {
   uni.navigateTo({
     url: `/pages-system/notice/detail/index?id=${item.id}`,
   })

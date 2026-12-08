@@ -1,52 +1,81 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 邮件模板信息 */
-export interface MailTemplate {
-  id?: number
-  name: string
-  code: string
-  accountId?: number
-  nickname?: string
-  title: string
-  content: string
-  status: number
-  remark?: string
-  params?: string[]
-  createTime?: string
+/** 邮件模版分页 Request VO */
+export interface MailTemplatePageReqVO extends PageParam {
+  status?: number // 状态，参见 CommonStatusEnum 枚举
+  code?: string // 标识，模糊匹配
+  name?: string // 名称，模糊匹配
+  accountId?: number // 账号编号
+  createTime?: string[] // 创建时间
 }
 
-/** 发送邮件请求 */
-export interface MailSendReqVO {
-  templateCode: string
-  templateParams: Record<string, any>
-  toMails: string[]
-  ccMails?: string[]
-  bccMails?: string[]
+/** 邮件模版创建/修改 Request VO */
+export interface MailTemplateSaveReqVO {
+  id?: number // 编号
+  name: string // 模版名称
+  code: string // 模版编号
+  accountId: number // 发送的邮箱账号编号
+  nickname?: string // 发送人名称
+  title: string // 标题
+  content: string // 内容
+  status: number // 状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+}
+
+/** 邮件模版 Response VO */
+export interface MailTemplateRespVO {
+  id: number // 编号
+  name: string // 模版名称
+  code: string // 模版编号
+  accountId: number // 发送的邮箱账号编号
+  nickname?: string // 发送人名称
+  title: string // 标题
+  content: string // 内容
+  params?: string[] // 参数数组
+  status: number // 状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+  createTime: string // 创建时间
+}
+
+/** 邮件模版的精简 Response VO */
+export interface MailTemplateSimpleRespVO {
+  id: number // 模版编号
+  name: string // 模版名字
+  code: string // 模版编码
+}
+
+/** 邮件发送 Request VO */
+export interface MailTemplateSendReqVO {
+  toMails: string[] // 接收邮箱
+  ccMails?: string[] // 抄送邮箱
+  bccMails?: string[] // 密送邮箱
+  templateCode: string // 模板编码
+  templateParams?: Record<string, any> // 模板参数
 }
 
 /** 获取邮件模板分页列表 */
-export function getMailTemplatePage(params: PageParam) {
-  return http.get<PageResult<MailTemplate>>('/system/mail-template/page', params)
+export function getMailTemplatePage(params: MailTemplatePageReqVO) {
+  return http.get<PageResult<MailTemplateRespVO>>('/system/mail-template/page', params)
 }
 
 /** 获取邮件模板精简列表 */
 export function getSimpleMailTemplateList() {
-  return http.get<MailTemplate[]>('/system/mail-template/simple-list')
+  return http.get<MailTemplateSimpleRespVO[]>('/system/mail-template/simple-list')
 }
 
 /** 获取邮件模板详情 */
 export function getMailTemplate(id: number) {
-  return http.get<MailTemplate>(`/system/mail-template/get?id=${id}`)
+  return http.get<MailTemplateRespVO>(`/system/mail-template/get?id=${id}`)
 }
 
 /** 创建邮件模板 */
-export function createMailTemplate(data: MailTemplate) {
+export function createMailTemplate(data: MailTemplateSaveReqVO) {
   return http.post<number>('/system/mail-template/create', data)
 }
 
 /** 更新邮件模板 */
-export function updateMailTemplate(data: MailTemplate) {
+export function updateMailTemplate(data: MailTemplateSaveReqVO) {
   return http.put<boolean>('/system/mail-template/update', data)
 }
 
@@ -56,6 +85,6 @@ export function deleteMailTemplate(id: number) {
 }
 
 /** 发送邮件 */
-export function sendMail(data: MailSendReqVO) {
+export function sendMail(data: MailTemplateSendReqVO) {
   return http.post<number>('/system/mail-template/send-mail', data)
 }

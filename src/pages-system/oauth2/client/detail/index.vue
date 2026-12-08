@@ -55,7 +55,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OAuth2Client } from '@/api/system/oauth2/client'
+import type { OAuth2ClientRespVO } from '@/api/system/oauth2/client'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
@@ -80,7 +80,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<OAuth2Client>() // 详情数据
+const formData = ref<OAuth2ClientRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

@@ -46,14 +46,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Tenant } from '@/api/system/tenant'
-import type { TenantPackage } from '@/api/system/tenant/package'
+import type { TenantRespVO } from '@/api/system/tenant'
+import type { TenantPackageSimpleRespVO } from '@/api/system/tenant/package'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { deleteTenant, getTenant } from '@/api/system/tenant'
-import { getTenantPackageList } from '@/api/system/tenant/package'
+import { getSimpleTenantPackageList } from '@/api/system/tenant/package'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -73,8 +73,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Tenant>() // 详情数据
-const packageList = ref<TenantPackage[]>([])
+const formData = ref<TenantRespVO>() // 详情数据
+const packageList = ref<TenantPackageSimpleRespVO[]>([])
 const deleting = ref(false) // 删除状态
 
 /** 获取套餐名称 */
@@ -93,7 +93,7 @@ function handleBack() {
 
 /** 加载租户套餐列表 */
 async function loadPackageList() {
-  packageList.value = await getTenantPackageList()
+  packageList.value = await getSimpleTenantPackageList()
 }
 
 /** 加载租户详情 */

@@ -25,8 +25,8 @@
 import { computed, ref } from 'vue'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import MessageList from './components/message-list.vue'
-import TemplateList from './components/template-list.vue'
+import MessageList from './modules/message-list.vue'
+import TemplateList from './modules/template-list.vue'
 
 definePage({
   style: {

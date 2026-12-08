@@ -15,9 +15,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { TenantPackage } from '@/api/system/tenant/package'
+import type { TenantPackageSimpleRespVO } from '@/api/system/tenant/package'
 import { onMounted, ref } from 'vue'
-import { getTenantPackageList } from '@/api/system/tenant/package'
+import { getSimpleTenantPackageList } from '@/api/system/tenant/package'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -36,10 +36,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: TenantPackage | undefined]
+  'change': [item: TenantPackageSimpleRespVO | undefined]
 }>()
 
-const options = ref<TenantPackage[]>([]) // 租户套餐选项
+const options = ref<TenantPackageSimpleRespVO[]>([]) // 租户套餐选项
 let loadingPromise: Promise<void> | undefined // 加载中的套餐请求
 
 /** 加载租户套餐选项 */
@@ -48,7 +48,7 @@ async function loadOptions() {
     return
   }
   if (!loadingPromise) {
-    loadingPromise = getTenantPackageList()
+    loadingPromise = getSimpleTenantPackageList()
       .then((data) => {
         options.value = data
       })

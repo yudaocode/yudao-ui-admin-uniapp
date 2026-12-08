@@ -126,7 +126,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Area } from '@/api/system/area'
+import type { AreaNodeRespVO } from '@/api/system/area'
 import type { TravelApply } from '@/api/oa/travel/apply'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
@@ -159,7 +159,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const formData = ref<TravelApply>() // 详情数据
-const areaTree = ref<Area[]>([]) // 地区树数据，用于行程城市回显
+const areaTree = ref<AreaNodeRespVO[]>([]) // 地区树数据，用于行程城市回显
 const submitting = ref(false) // 提交审批状态
 const deleting = ref(false) // 删除状态
 const cancelling = ref(false) // 撤回申请状态
@@ -178,7 +178,7 @@ function getAreaName(areaId?: number) {
   if (areaId == null) {
     return ''
   }
-  const find = (list: Area[]): Area | undefined => {
+  const find = (list: AreaNodeRespVO[]): AreaNodeRespVO | undefined => {
     for (const area of list) {
       if (area.id === areaId) {
         return area

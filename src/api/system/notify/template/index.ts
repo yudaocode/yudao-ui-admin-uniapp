@@ -1,50 +1,77 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 站内信模板信息 */
-export interface NotifyTemplate {
-  id?: number
-  name: string
-  nickname: string
-  code: string
-  content: string
-  type?: number
-  params?: string[]
-  status: number
-  remark?: string
-  createTime?: Date
+/** 站内信模版分页 Request VO */
+export interface NotifyTemplatePageReqVO extends PageParam {
+  code?: string // 模版编码
+  name?: string // 模版名称
+  status?: number // 状态，参见 CommonStatusEnum 枚举类
+  createTime?: string[] // 创建时间
 }
 
-/** 发送站内信请求 */
-export interface NotifySendReqVO {
-  userId: number
-  userType: number
-  templateCode: string
-  templateParams: Record<string, any>
+/** 站内信模版创建/修改 Request VO */
+export interface NotifyTemplateSaveReqVO {
+  id?: number // ID
+  name: string // 模版名称
+  code: string // 模版编码
+  type: number // 模版类型，对应 system_notify_template_type 字典
+  nickname: string // 发送人名称
+  content: string // 模版内容
+  status: number // 状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+}
+
+/** 站内信模版 Response VO */
+export interface NotifyTemplateRespVO {
+  id: number // ID
+  name: string // 模版名称
+  code: string // 模版编码
+  type: number // 模版类型，对应 system_notify_template_type 字典
+  nickname: string // 发送人名称
+  content: string // 模版内容
+  params?: string[] // 参数数组
+  status: number // 状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+  createTime: Date // 创建时间
+}
+
+/** 站内信模版的精简 Response VO */
+export interface NotifyTemplateSimpleRespVO {
+  id: number // 编号
+  name: string // 模版名称
+  code: string // 模版编码
+}
+
+/** 站内信模板的发送 Request VO */
+export interface NotifyTemplateSendReqVO {
+  userId: number // 用户id
+  userType: number // 用户类型，参见 UserTypeEnum 枚举
+  templateCode: string // 模板编码
+  templateParams?: Record<string, any> // 模板参数
 }
 
 /** 查询站内信模板列表 */
-export function getNotifyTemplatePage(params: PageParam) {
-  return http.get<PageResult<NotifyTemplate>>('/system/notify-template/page', params)
+export function getNotifyTemplatePage(params: NotifyTemplatePageReqVO) {
+  return http.get<PageResult<NotifyTemplateRespVO>>('/system/notify-template/page', params)
 }
 
 /** 获取站内信模板精简列表 */
 export function getSimpleNotifyTemplateList() {
-  return http.get<NotifyTemplate[]>('/system/notify-template/simple-list')
+  return http.get<NotifyTemplateSimpleRespVO[]>('/system/notify-template/simple-list')
 }
 
 /** 查询站内信模板详情 */
 export function getNotifyTemplate(id: number) {
-  return http.get<NotifyTemplate>(`/system/notify-template/get`, { id })
+  return http.get<NotifyTemplateRespVO>(`/system/notify-template/get`, { id })
 }
 
 /** 新增站内信模板 */
-export function createNotifyTemplate(data: NotifyTemplate) {
+export function createNotifyTemplate(data: NotifyTemplateSaveReqVO) {
   return http.post<number>('/system/notify-template/create', data)
 }
 
 /** 修改站内信模板 */
-export function updateNotifyTemplate(data: NotifyTemplate) {
+export function updateNotifyTemplate(data: NotifyTemplateSaveReqVO) {
   return http.put<boolean>('/system/notify-template/update', data)
 }
 
@@ -54,6 +81,6 @@ export function deleteNotifyTemplate(id: number) {
 }
 
 /** 发送站内信 */
-export function sendNotify(data: NotifySendReqVO) {
+export function sendNotify(data: NotifyTemplateSendReqVO) {
   return http.post<number>('/system/notify-template/send-notify', data)
 }

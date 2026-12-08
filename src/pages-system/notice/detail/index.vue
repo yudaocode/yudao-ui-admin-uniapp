@@ -49,7 +49,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Notice } from '@/api/system/notice'
+import type { NoticeRespVO } from '@/api/system/notice'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
@@ -74,7 +74,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Notice>() // 详情数据
+const formData = ref<NoticeRespVO & { remark?: string }>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

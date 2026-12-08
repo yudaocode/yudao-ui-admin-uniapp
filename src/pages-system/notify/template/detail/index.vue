@@ -56,7 +56,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { NotifyTemplate } from '@/api/system/notify/template'
+import type { NotifyTemplateRespVO } from '@/api/system/notify/template'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
@@ -66,7 +66,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SendForm from './components/send-form.vue'
+import SendForm from './modules/send-form.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -82,7 +82,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<NotifyTemplate>() // 详情数据
+const formData = ref<NotifyTemplateRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 const sendVisible = ref(false) // 发送测试站内信弹窗

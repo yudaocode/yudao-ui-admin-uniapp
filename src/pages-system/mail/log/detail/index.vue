@@ -34,7 +34,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MailLog } from '@/api/system/mail/log'
+import type { MailLogRespVO } from '@/api/system/mail/log'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getMailLog } from '@/api/system/mail/log'
@@ -54,7 +54,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<MailLog>() // 详情数据
+const formData = ref<MailLogRespVO>() // 详情数据
 
 /** 返回上一页 */
 function handleBack() {
@@ -62,7 +62,7 @@ function handleBack() {
 }
 
 /** 格式化接收信息 */
-function formatReceiveInfo(data?: MailLog) {
+function formatReceiveInfo(data?: MailLogRespVO) {
   if (!data) {
     return '-'
   }

@@ -75,7 +75,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { NotifyMessage } from '@/api/system/notify/message'
+import type { NotifyMessageRespVO } from '@/api/system/notify/message'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
@@ -99,7 +99,7 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<NotifyMessage[]>([]) // 列表数据
+const list = ref<NotifyMessageRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const detailPopupRef = ref<InstanceType<typeof DetailPopup>>() // 详情弹窗
@@ -136,7 +136,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: NotifyMessage) {
+function handleDetail(item: NotifyMessageRespVO) {
   // 如果未读，先标记已读
   if (!item.readStatus) {
     handleReadOne(item, false)
@@ -146,7 +146,7 @@ function handleDetail(item: NotifyMessage) {
 }
 
 /** 标记单条已读 */
-async function handleReadOne(item: NotifyMessage, showToast = true) {
+async function handleReadOne(item: NotifyMessageRespVO, showToast = true) {
   await updateNotifyMessageRead(item.id)
   // 更新本地状态
   item.readStatus = true

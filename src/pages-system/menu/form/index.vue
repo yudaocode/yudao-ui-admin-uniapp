@@ -115,7 +115,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Menu } from '@/api/system/menu'
+import type { MenuSaveVO } from '@/api/system/menu'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createMenu, getMenu, updateMenu } from '@/api/system/menu'
@@ -123,7 +123,7 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, SystemMenuTypeEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import MenuFormPicker from './components/menu-form-picker.vue'
+import MenuFormPicker from './modules/menu-form-picker.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -140,7 +140,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑菜单' : '新增菜单')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Menu>({
+const formData = ref<MenuSaveVO>({
   id: undefined,
   name: '',
   permission: '',

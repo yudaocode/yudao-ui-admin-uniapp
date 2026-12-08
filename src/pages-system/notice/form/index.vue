@@ -77,7 +77,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Notice } from '@/api/system/notice'
+import type { NoticeSaveReqVO } from '@/api/system/notice'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createNotice, getNotice, updateNotice } from '@/api/system/notice'
@@ -100,7 +100,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑通知公告' : '新增通知公告')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Notice>({
+const formData = ref<NoticeSaveReqVO & { remark?: string }>({
   id: undefined,
   title: '',
   content: '',

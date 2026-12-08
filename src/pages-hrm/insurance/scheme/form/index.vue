@@ -76,7 +76,7 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { InsuranceScheme, InsuranceSchemeProject } from '@/api/hrm/insurance/scheme'
 import type { InsuranceStandardType } from '@/api/hrm/insurance/standard'
-import type { Area } from '@/api/system/area'
+import type { AreaNodeRespVO } from '@/api/system/area'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -118,7 +118,7 @@ const formLoading = ref(false) // 表单提交状态
 const standardLoading = ref(false) // 标准参保加载中
 const formRef = ref<FormInstance>() // 表单组件引用
 const projectListRef = ref<InstanceType<typeof ProjectList>>() // 项目列表
-const areaTree = ref<Area[]>([]) // 地区树
+const areaTree = ref<AreaNodeRespVO[]>([]) // 地区树
 const insuranceTypeList = ref<InsuranceStandardType[]>([]) // 标准参保方案
 const formData = ref<InsuranceScheme>(createDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({

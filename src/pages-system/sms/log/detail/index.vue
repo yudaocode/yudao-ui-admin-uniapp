@@ -46,7 +46,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SmsLog } from '@/api/system/sms/log'
+import type { SmsLogRespVO } from '@/api/system/sms/log'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getSmsLog } from '@/api/system/sms/log'
@@ -66,7 +66,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<SmsLog>() // 详情数据
+const formData = ref<SmsLogRespVO>() // 详情数据
 
 /** 返回上一页 */
 function handleBack() {

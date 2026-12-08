@@ -85,7 +85,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MailAccount } from '@/api/system/mail/account'
+import type { MailAccountSaveReqVO } from '@/api/system/mail/account'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createMailAccount, getMailAccount, updateMailAccount } from '@/api/system/mail/account'
@@ -108,7 +108,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑邮箱账号' : '新增邮箱账号')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<MailAccount>({
+const formData = ref<MailAccountSaveReqVO>({
   id: undefined,
   mail: '',
   username: '',
@@ -117,6 +117,7 @@ const formData = ref<MailAccount>({
   port: 465,
   sslEnable: true,
   starttlsEnable: false,
+  timeout: 0,
 }) // 表单数据
 const formSchema = createFormSchema({
   mail: [{ required: true, message: '邮箱不能为空' }, { type: 'email', message: '请输入正确的邮箱地址' }],
@@ -151,11 +152,12 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
+    const data = formData.value
     if (props.id) {
-      await updateMailAccount(formData.value)
+      await updateMailAccount(data)
       toast.success('修改成功')
     } else {
-      await createMailAccount(formData.value)
+      await createMailAccount(data)
       toast.success('新增成功')
     }
     uni.$emit('system:mail-account:reload')

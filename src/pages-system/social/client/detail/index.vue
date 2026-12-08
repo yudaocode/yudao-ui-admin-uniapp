@@ -50,7 +50,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SocialClient } from '@/api/system/social/client'
+import type { SocialClientRespVO } from '@/api/system/social/client'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -75,7 +75,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<SocialClient>() // 详情数据
+const formData = ref<SocialClientRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

@@ -64,7 +64,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Menu } from '@/api/system/menu'
+import type { MenuRespVO, MenuSimpleRespVO } from '@/api/system/menu'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
@@ -89,7 +89,7 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const { hasAccessByCodes } = useAccess()
-const formData = ref<Menu>() // 详情数据
+const formData = ref<MenuRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const parentMenuName = ref('-') // 上级菜单名称链
 
@@ -121,8 +121,8 @@ async function getDetail() {
 }
 
 /** 获取父菜单名称链 */
-function getParentMenuName(menuList: Menu[], parentId: number) {
-  const menuMap = new Map<number, Menu>()
+function getParentMenuName(menuList: MenuSimpleRespVO[], parentId: number) {
+  const menuMap = new Map<number, MenuSimpleRespVO>()
   menuList.forEach((item) => {
     if (item.id !== undefined) {
       menuMap.set(item.id, item)

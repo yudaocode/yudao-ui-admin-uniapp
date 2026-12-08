@@ -110,7 +110,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Tenant } from '@/api/system/tenant'
+import type { TenantSaveReqVO } from '@/api/system/tenant'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createTenant, getTenant, updateTenant } from '@/api/system/tenant'
@@ -135,7 +135,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑租户' : '新增租户')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Tenant>({
+const formData = ref<TenantSaveReqVO>({
   id: undefined,
   name: '',
   packageId: undefined,

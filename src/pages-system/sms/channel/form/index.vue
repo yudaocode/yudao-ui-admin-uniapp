@@ -85,7 +85,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SmsChannel } from '@/api/system/sms/channel'
+import type { SmsChannelSaveReqVO } from '@/api/system/sms/channel'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createSmsChannel, getSmsChannel, updateSmsChannel } from '@/api/system/sms/channel'
@@ -108,7 +108,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑短信渠道' : '新增短信渠道')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<SmsChannel>({
+const formData = ref<SmsChannelSaveReqVO>({
   id: undefined,
   signature: '',
   code: '',

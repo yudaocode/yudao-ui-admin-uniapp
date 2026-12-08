@@ -69,13 +69,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { Area } from '@/api/system/area'
+import type { AreaNodeRespVO } from '@/api/system/area'
 import { computed, onMounted, ref } from 'vue'
 import { getAreaTree } from '@/api/system/area'
 import { navigateBackPlus } from '@/utils'
 import { findChildren } from '@/utils/tree'
-import Breadcrumb from './components/breadcrumb.vue'
-import IpQueryForm from './components/ip-query-form.vue'
+import Breadcrumb from './modules/breadcrumb.vue'
+import IpQueryForm from './modules/ip-query-form.vue'
 
 definePage({
   style: {
@@ -85,7 +85,7 @@ definePage({
 })
 
 const loading = ref(false) // 地区树加载状态
-const areaList = ref<Area[]>([]) // 完整地区树数据
+const areaList = ref<AreaNodeRespVO[]>([]) // 完整地区树数据
 const showIpQuery = ref(false) // 是否显示 IP 查询弹窗
 
 const currentParentId = ref(0) // 当前层级的父节点编号
@@ -105,7 +105,7 @@ function handleBack() {
 }
 
 /** 进入子层级 */
-function handleEnter(item: Area) {
+function handleEnter(item: AreaNodeRespVO) {
   if (!item.children || item.children.length === 0) {
     return
   }
