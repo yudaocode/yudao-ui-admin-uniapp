@@ -65,7 +65,7 @@ import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
 import { onUnload } from '@dcloudio/uni-app'
 import { getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
 import { useAccess } from '@/hooks/useAccess'
-import { AccountSetSwitch } from '@/components/fms-account-set'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 

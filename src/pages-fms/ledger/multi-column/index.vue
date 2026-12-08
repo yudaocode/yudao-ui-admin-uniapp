@@ -129,7 +129,7 @@ import type { FmsLedgerDetailRespVO, FmsLedgerMultiColumnRespVO } from '@/api/fm
 import { getSubjectList } from '@/api/fms/config/subject'
 import { FmsLedgerRowType, getLedgerMultiColumn } from '@/api/fms/ledger'
 import { useAccess } from '@/hooks/useAccess'
-import { AccountSetSwitch } from '@/components/fms-account-set'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
 import { useFmsStore } from '@/store/fms'
 import { FmsDebitCreditDirection } from '@/pages-fms/utils/constants'

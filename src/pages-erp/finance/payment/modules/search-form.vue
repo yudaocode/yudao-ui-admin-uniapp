@@ -52,7 +52,7 @@ import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
-import { UserSearchPicker } from '@/components/system-select'
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
 import AccountSearchPicker from '@/pages-erp/finance/account/components/account-search-picker.vue'
 import SupplierSearchPicker from '@/pages-erp/purchase/supplier/components/supplier-search-picker.vue'
 

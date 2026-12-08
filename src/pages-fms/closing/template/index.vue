@@ -80,7 +80,7 @@ import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { getClosingTemplateList } from '@/api/fms/closing/template'
 import { getSubjectList } from '@/api/fms/config/subject'
 import { useAccess } from '@/hooks/useAccess'
-import { AccountSetSwitch } from '@/components/fms-account-set'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useFmsStore } from '@/store/fms'
 import {
   FmsBalanceFormulaRuleOptions,

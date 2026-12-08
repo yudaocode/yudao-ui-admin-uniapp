@@ -172,7 +172,7 @@ import type { FmsVoucherStatisticsReqVO, FmsVoucherStatisticsRespVO } from '@/ap
 import dayjs from 'dayjs'
 import { getVoucherStatisticsList } from '@/api/fms/voucher'
 import { useAccess } from '@/hooks/useAccess'
-import { AccountSetSwitch } from '@/components/fms-account-set'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import VoucherWordSearchPicker from '@/pages-fms/config/voucher-word/components/voucher-word-search-picker.vue'
 import { useFmsStore } from '@/store/fms'
 import { formatFmsMonth, formatFmsPeriodLabel, parseFmsMonth } from '@/pages-fms/utils/format'

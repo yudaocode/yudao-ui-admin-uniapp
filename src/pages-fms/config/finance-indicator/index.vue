@@ -68,7 +68,7 @@ import type { FmsFinanceIndicatorRespVO } from '@/api/fms/config/finance-indicat
 import { onUnload } from '@dcloudio/uni-app'
 import { getFinanceIndicatorList } from '@/api/fms/config/finance-indicator'
 import { useAccess } from '@/hooks/useAccess'
-import { AccountSetSwitch } from '@/components/fms-account-set'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 import { getDictLabel } from '@/hooks/useDict'

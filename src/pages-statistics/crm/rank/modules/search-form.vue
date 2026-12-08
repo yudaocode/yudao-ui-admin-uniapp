@@ -56,7 +56,7 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { DeptSearchPicker } from '@/components/system-select'
+import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { formatDate } from '@/utils/date'
 

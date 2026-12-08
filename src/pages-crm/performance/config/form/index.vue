@@ -78,7 +78,8 @@ import {
   updatePerformanceConfig,
 } from '@/api/crm/performance/config'
 import { BizTypeEnum } from '@/api/crm/permission'
-import { DeptFormPicker, UserFormPicker } from '@/components/system-select'
+import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { formatMoney } from '@/utils/format'

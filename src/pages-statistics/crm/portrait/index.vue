@@ -67,7 +67,7 @@ import {
   getCustomerLevel,
   getCustomerSource,
 } from '@/api/crm/statistics/portrait'
-import { DeptFormPicker } from '@/components/system-select'
+import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'

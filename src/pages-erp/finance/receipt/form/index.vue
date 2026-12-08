@@ -72,7 +72,7 @@ import { createFinanceReceipt, getFinanceReceipt, updateFinanceReceipt } from '@
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import { UserFormPicker } from '@/components/system-select'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import CustomerFormPicker from '@/pages-erp/sale/customer/components/customer-form-picker.vue'
 import ReceiptItemForm from './modules/receipt-item-form.vue'

@@ -276,7 +276,7 @@
 import type { BpmApprovalDetailActivityNode, BpmApprovalDetailActivityNodeTask, UserSimpleBaseVO } from '@/api/bpm/process-instance'
 import type { UserSimpleRespVO as SystemUser } from '@/api/system/user'
 import { nextTick, ref } from 'vue'
-import { UserPicker } from '@/components/system-select'
+import UserPicker from '@/components/system-select/user-picker.vue'
 import { BpmCandidateStrategyEnum, BpmNodeTypeEnum, BpmTaskStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, isImageFile, openAttachment } from '@/utils/download'

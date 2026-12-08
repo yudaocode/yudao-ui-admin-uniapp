@@ -50,7 +50,7 @@ import { computed, reactive, ref } from 'vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
-import { UserSearchPicker } from '@/components/system-select'
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
 import ProductSearchPicker from '@/pages-erp/product/product/components/product-search-picker.vue'
 import CustomerSearchPicker from '@/pages-erp/sale/customer/components/customer-search-picker.vue'
 

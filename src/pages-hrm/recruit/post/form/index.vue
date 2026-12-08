@@ -238,7 +238,7 @@ import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
-import { DeptFormPicker } from '@/components/system-select'
+import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
 import {
   AGE_UNLIMITED_VALUE,

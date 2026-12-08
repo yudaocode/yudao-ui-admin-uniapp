@@ -131,7 +131,7 @@ import type { WorkReportStatistics, WorkReportUserStatistics } from '@/api/oa/wo
 import dayjs from 'dayjs'
 import { computed, onMounted, ref } from 'vue'
 import { getWorkReportStatistics } from '@/api/oa/workreport'
-import { DeptSearchPicker } from '@/components/system-select'
+import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 import { navigateBackPlus } from '@/utils'
 import { formatDate, formatDateEndTime, formatDateStartTime } from '@/utils/date'
 import { OA_WORK_REPORT_TYPE } from '../../utils/constants'

@@ -69,7 +69,7 @@ import {
   getBusinessSummaryByStatus,
   getFunnelSummary,
 } from '@/api/crm/statistics/funnel'
-import { DeptFormPicker } from '@/components/system-select'
+import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import BusinessStatusTypeFormPicker from '@/components/crm-select/business-status-type-form-picker.vue'
 import { useUserStore } from '@/store/user'

@@ -66,7 +66,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { DeptSearchPicker } from '@/components/system-select'
+import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 
 const props = defineProps<{
   levelList?: string[]

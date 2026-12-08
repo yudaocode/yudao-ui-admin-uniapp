@@ -234,7 +234,7 @@ import type { WmsHomeInventorySummaryRespVO, WmsHomeOrderSummaryRespVO, WmsHomeO
 import { computed, onMounted, reactive, ref } from 'vue'
 import { getInventorySummary, getOrderSummary, getOrderTrend } from '@/api/wms/home'
 import { getDictLabel } from '@/hooks/useDict'
-import { WarehouseFormPicker } from '@/components/wms-select'
+import WarehouseFormPicker from '@/components/wms-select/warehouse-form-picker.vue'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, WmsOrderStatusEnum, WmsOrderTypeEnum } from '@/utils/constants'
 import { formatDateTime, formatTrendDate } from '@/utils/date'

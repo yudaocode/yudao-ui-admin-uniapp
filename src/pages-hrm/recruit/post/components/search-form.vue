@@ -84,7 +84,7 @@ import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { HrmEmployeeEntryStatus } from '@/pages-hrm/utils/constants'
-import { DeptSearchPicker } from '@/components/system-select'
+import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 import EmployeeSearchPicker from '@/pages-hrm/employee/components/employee-search-picker.vue'
 
 const emit = defineEmits<{

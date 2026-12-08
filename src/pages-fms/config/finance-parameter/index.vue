@@ -133,7 +133,7 @@ import { getAccountSet } from '@/api/fms/config/account-set'
 import { getCurrencySimpleList } from '@/api/fms/config/currency'
 import { getFinanceParameter, updateFinanceParameter } from '@/api/fms/config/finance-parameter'
 import { useAccess } from '@/hooks/useAccess'
-import { AccountSetSwitch } from '@/components/fms-account-set'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useFmsStore } from '@/store/fms'
 import {
   FMS_DEFAULT_SUBJECT_CODE_RULE,

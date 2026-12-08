@@ -125,7 +125,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { getInventoryList } from '@/api/wms/inventory'
 import { createCheckOrder, getCheckOrder, updateCheckOrder } from '@/api/wms/order/check'
 import ItemSkuPicker from '@/pages-wms/md/item/components/item-sku-picker.vue'
-import { WarehouseFormPicker } from '@/components/wms-select'
+import WarehouseFormPicker from '@/components/wms-select/warehouse-form-picker.vue'
 import {
   dividePrice,
   formatPrice,

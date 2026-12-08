@@ -93,7 +93,7 @@ import { onUnload } from '@dcloudio/uni-app'
 import { getSubjectList } from '@/api/fms/config/subject'
 import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
-import { AccountSetSwitch } from '@/components/fms-account-set'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useFmsStore } from '@/store/fms'
 import {
   FMS_SUBJECT_PARENT_ID_ROOT,

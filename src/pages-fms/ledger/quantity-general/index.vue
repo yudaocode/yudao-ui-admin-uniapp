@@ -119,7 +119,7 @@
 import type { FmsLedgerQuantityGeneralRespVO } from '@/api/fms/ledger'
 import { getLedgerQuantityGeneralList } from '@/api/fms/ledger'
 import { useAccess } from '@/hooks/useAccess'
-import { AccountSetSwitch } from '@/components/fms-account-set'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
 import { useFmsStore } from '@/store/fms'
 import { FMS_SUBJECT_LEVEL_MAX, FMS_SUBJECT_LEVEL_MIN } from '@/pages-fms/utils/constants'

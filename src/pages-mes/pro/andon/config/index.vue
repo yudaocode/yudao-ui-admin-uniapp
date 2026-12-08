@@ -147,7 +147,8 @@ import { MesProAndonLevelEnum } from '@/utils/constants/biz-mes-enum'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import { RoleFormPicker, UserFormPicker } from '@/components/system-select'
+import RoleFormPicker from '@/components/system-select/role-form-picker.vue'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 
 interface ZPagingRef<T> {
   reload: () => void
