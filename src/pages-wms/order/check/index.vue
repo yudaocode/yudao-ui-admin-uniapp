@@ -70,7 +70,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { CheckOrder } from '@/api/wms/order/check'
+import type { WmsCheckOrderRespVO } from '@/api/wms/order/check'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getCheckOrderPage } from '@/api/wms/order/check'
@@ -79,7 +79,7 @@ import { formatPrice, formatQuantity, getLossClass, roundPrice } from '@/pages-w
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -89,7 +89,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<CheckOrder[]>([]) // 列表数据
+const list = ref<WmsCheckOrderRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -129,7 +129,7 @@ function reload() {
 }
 
 /** 获取盈亏金额 */
-function getDifferencePrice(item: CheckOrder) {
+function getDifferencePrice(item: WmsCheckOrderRespVO) {
   return roundPrice(Number(item.actualPrice || 0) - Number(item.totalPrice || 0))
 }
 
@@ -141,7 +141,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: CheckOrder) {
+function handleDetail(item: WmsCheckOrderRespVO) {
   uni.navigateTo({
     url: `/pages-wms/order/check/detail/index?id=${item.id}`,
   })

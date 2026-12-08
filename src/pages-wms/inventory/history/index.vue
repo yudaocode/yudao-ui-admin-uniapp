@@ -70,14 +70,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { InventoryHistory } from '@/api/wms/inventory/history'
+import type { WmsInventoryHistoryRespVO } from '@/api/wms/inventory/history'
 import { ref } from 'vue'
 import { getInventoryHistoryPage } from '@/api/wms/inventory/history'
 import { formatPrice, formatQuantity } from '@/pages-wms/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -86,7 +86,7 @@ definePage({
   },
 })
 
-const list = ref<InventoryHistory[]>([]) // 列表数据
+const list = ref<WmsInventoryHistoryRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 

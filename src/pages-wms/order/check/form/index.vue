@@ -113,11 +113,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Inventory } from '@/api/wms/inventory'
-import type { ItemSku } from '@/api/wms/md/item/sku'
-import type { Warehouse } from '@/api/wms/md/warehouse'
-import type { CheckOrder } from '@/api/wms/order/check'
-import type { CheckOrderDetail } from '@/api/wms/order/check/detail'
+import type { WmsInventoryRespVO } from '@/api/wms/inventory'
+import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
+import type { WmsWarehouseRespVO } from '@/api/wms/md/warehouse'
+import type { WmsCheckOrderRespVO, WmsCheckOrderSaveReqVO } from '@/api/wms/order/check'
+import type { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
 import type { InputNumberValue } from '@/pages-wms/utils/format'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -125,7 +125,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { getInventoryList } from '@/api/wms/inventory'
 import { createCheckOrder, getCheckOrder, updateCheckOrder } from '@/api/wms/order/check'
 import ItemSkuPicker from '@/pages-wms/md/item/components/item-sku-picker.vue'
-import WarehouseFormPicker from '@/pages-wms/md/warehouse/components/warehouse-form-picker.vue'
+import { WarehouseFormPicker } from '@/components/wms-select'
 import {
   dividePrice,
   formatPrice,
@@ -145,12 +145,12 @@ import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
 type DetailNumberKey = 'checkQuantity' | 'price'
-type CheckOrderFormDetail = Omit<CheckOrderDetail, DetailNumberKey> & Record<DetailNumberKey, InputNumberValue> & {
+type CheckOrderFormDetail = Omit<Partial<WmsCheckOrderDetailRespVO>, DetailNumberKey> & Record<DetailNumberKey, InputNumberValue> & {
   availableQuantity?: number
   actualPrice?: InputNumberValue
 }
-type CheckOrderFormData = Omit<CheckOrder, 'details'> & { details?: CheckOrderFormDetail[] }
-type CheckInventoryRow = Inventory & { price?: number, availableQuantity?: number }
+type CheckOrderFormData = Omit<Partial<WmsCheckOrderRespVO>, 'details'> & { details?: CheckOrderFormDetail[] }
+type CheckInventoryRow = WmsInventoryRespVO & { price?: number, availableQuantity?: number }
 
 const props = defineProps<{
   id?: number | any
@@ -232,7 +232,7 @@ function buildDetail(inventory: CheckInventoryRow): CheckOrderFormDetail {
 }
 
 /** 构建零库存盘库明细 */
-function buildZeroInventoryDetail(sku: ItemSku): CheckOrderFormDetail {
+function buildZeroInventoryDetail(sku: WmsItemSkuRespVO): CheckOrderFormDetail {
   return {
     id: undefined,
     itemId: sku.itemId,
@@ -254,7 +254,7 @@ function buildZeroInventoryDetail(sku: ItemSku): CheckOrderFormDetail {
 }
 
 /** 规范明细金额 */
-function normalizeDetails(details: CheckOrderDetail[]): CheckOrderFormDetail[] {
+function normalizeDetails(details: WmsCheckOrderDetailRespVO[]): CheckOrderFormDetail[] {
   return details.map(detail => ({
     ...detail,
     checkQuantity: detail.checkQuantity ?? '',
@@ -298,7 +298,7 @@ function handleAddDetail() {
 }
 
 /** 选择商品 SKU */
-async function handleSelectSku(skus: ItemSku[]) {
+async function handleSelectSku(skus: WmsItemSkuRespVO[]) {
   if (!skus.length) {
     return
   }
@@ -332,7 +332,7 @@ function getSelectedSkuIds() {
 }
 
 /** 查询当前仓库库存 */
-async function loadWarehouseInventoryList(): Promise<Inventory[]> {
+async function loadWarehouseInventoryList(): Promise<WmsInventoryRespVO[]> {
   return await getInventoryList({ warehouseId: formData.value.warehouseId! })
 }
 
@@ -352,7 +352,7 @@ function handleDeleteDetail(index: number) {
 }
 
 /** 仓库变化 */
-function handleWarehouseChange(warehouse?: Warehouse) {
+function handleWarehouseChange(warehouse?: WmsWarehouseRespVO) {
   if (props.id) {
     return
   }
@@ -413,7 +413,7 @@ function validateDetails() {
 }
 
 /** 构建提交数据 */
-function buildSubmitData(): CheckOrder {
+function buildSubmitData(): WmsCheckOrderSaveReqVO {
   const { totalQuantity: _totalQuantity, totalPrice: _totalPrice, actualPrice: _actualPrice, details, ...order } = formData.value
   return {
     ...order,
@@ -422,7 +422,7 @@ function buildSubmitData(): CheckOrder {
       checkQuantity: toOptionalNumber(detail.checkQuantity),
       price: toOptionalNumber(detail.price),
     })),
-  }
+  } as WmsCheckOrderSaveReqVO
 }
 
 /** 提交表单 */

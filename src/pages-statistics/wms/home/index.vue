@@ -230,15 +230,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmsHomeInventorySummaryResp, WmsHomeOrderSummaryResp, WmsHomeOrderTrendResp } from '@/api/wms/home'
+import type { WmsHomeInventorySummaryRespVO, WmsHomeOrderSummaryRespVO, WmsHomeOrderTrendRespVO } from '@/api/wms/home'
 import { computed, onMounted, reactive, ref } from 'vue'
-import { getWmsHomeInventorySummary, getWmsHomeOrderSummary, getWmsHomeOrderTrend } from '@/api/wms/home'
+import { getInventorySummary, getOrderSummary, getOrderTrend } from '@/api/wms/home'
 import { getDictLabel } from '@/hooks/useDict'
-import WarehouseFormPicker from '@/pages-wms/md/warehouse/components/warehouse-form-picker.vue'
-import { formatQuantity } from '@/pages-wms/utils/format'
+import { WarehouseFormPicker } from '@/components/wms-select'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, WmsOrderStatusEnum, WmsOrderTypeEnum } from '@/utils/constants'
 import { formatDateTime, formatTrendDate } from '@/utils/date'
+import { toFiniteNumber } from '@/utils/format'
 
 definePage({
   style: {
@@ -257,9 +257,9 @@ const statTime = ref('') // 统计刷新时间
 const queryParams = reactive({
   warehouseId: undefined as number | undefined,
 }) // 查询参数
-const orderSummary = ref<WmsHomeOrderSummaryResp[]>([]) // 单据汇总
-const orderTrend = ref<WmsHomeOrderTrendResp[]>([]) // 单据趋势
-const inventorySummary = ref<WmsHomeInventorySummaryResp>() // 库存汇总
+const orderSummary = ref<WmsHomeOrderSummaryRespVO[]>([]) // 单据汇总
+const orderTrend = ref<WmsHomeOrderTrendRespVO[]>([]) // 单据趋势
+const inventorySummary = ref<WmsHomeInventorySummaryRespVO>() // 库存汇总
 type OrderTrendField = 'receiptCount' | 'shipmentCount' | 'movementCount' | 'checkCount'
 
 const WMS_HOME_TAB = {
@@ -357,8 +357,8 @@ function buildStatisticsParams() {
 async function loadOverviewStatistics() {
   const params = buildStatisticsParams()
   const [summary, inventory] = await Promise.all([
-    getWmsHomeOrderSummary(params),
-    getWmsHomeInventorySummary(params),
+    getOrderSummary(params),
+    getInventorySummary(params),
   ])
   orderSummary.value = summary
   inventorySummary.value = inventory
@@ -366,12 +366,12 @@ async function loadOverviewStatistics() {
 
 /** 加载单据趋势 */
 async function loadOrderTrendStatistics() {
-  orderTrend.value = await getWmsHomeOrderTrend(trendDays.value, buildStatisticsParams())
+  orderTrend.value = await getOrderTrend(trendDays.value, buildStatisticsParams())
 }
 
 /** 加载库存统计 */
 async function loadInventoryStatistics() {
-  inventorySummary.value = await getWmsHomeInventorySummary(buildStatisticsParams())
+  inventorySummary.value = await getInventorySummary(buildStatisticsParams())
 }
 
 /** 加载当前分组统计 */
@@ -440,22 +440,28 @@ function getOrderStatusName(status: number, fallback: string = `状态 ${status}
 }
 
 /** 获取趋势总数 */
-function getTrendTotal(item: WmsHomeOrderTrendResp) {
+function getTrendTotal(item: WmsHomeOrderTrendRespVO) {
   return getTrendValues(item).reduce((sum, value) => sum + value, 0)
 }
 
 /** 获取趋势单项数值 */
-function getTrendValues(item: WmsHomeOrderTrendResp) {
+function getTrendValues(item: WmsHomeOrderTrendRespVO) {
   return orderDefinitions.map(definition => Number(item[definition.trendField] || 0))
 }
 
 /** 获取趋势柱高度 */
-function getTrendBarHeight(item: WmsHomeOrderTrendResp, field: OrderTrendField) {
+function getTrendBarHeight(item: WmsHomeOrderTrendRespVO, field: OrderTrendField) {
   if (!trendMax.value) {
     return 0
   }
   const value = Number(item[field] || 0)
   return value > 0 ? Math.max(8, Math.round((value / trendMax.value) * 180)) : 0
+}
+
+/** 格式化数量：保留 2 位小数，空值 / 非有限数字返回空串 */
+function formatQuantity(value?: number | string | null) {
+  const quantity = toFiniteNumber(value)
+  return quantity === undefined ? '' : quantity.toFixed(2)
 }
 
 /** 获取占比文案 */

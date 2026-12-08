@@ -56,12 +56,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { Inventory } from '@/api/wms/inventory'
+import type { WmsInventoryRespVO } from '@/api/wms/inventory'
 import { ref } from 'vue'
 import { getInventoryPage } from '@/api/wms/inventory'
 import { formatQuantity } from '@/pages-wms/utils/format'
 import { navigateBackPlus } from '@/utils'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -70,7 +70,7 @@ definePage({
   },
 })
 
-const list = ref<Inventory[]>([]) // 列表数据
+const list = ref<WmsInventoryRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({
   type: 'warehouse',

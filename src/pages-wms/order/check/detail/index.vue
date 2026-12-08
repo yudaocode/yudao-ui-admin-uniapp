@@ -101,8 +101,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { CheckOrder } from '@/api/wms/order/check'
-import type { CheckOrderDetail } from '@/api/wms/order/check/detail'
+import type { WmsCheckOrderRespVO } from '@/api/wms/order/check'
+import type { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -132,7 +132,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<CheckOrder>() // 详情数据
+const formData = ref<WmsCheckOrderRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const actionLoading = ref(false) // 单据动作状态
 const moreActionVisible = ref(false) // 更多操作菜单
@@ -164,22 +164,22 @@ async function getDetail() {
 }
 
 /** 获取单据盈亏金额 */
-function getOrderDifferencePrice(order?: CheckOrder) {
+function getOrderDifferencePrice(order?: WmsCheckOrderRespVO) {
   return roundPrice(Number(order?.actualPrice || 0) - Number(order?.totalPrice || 0))
 }
 
 /** 获取实际金额 */
-function getActualPrice(detail: CheckOrderDetail) {
+function getActualPrice(detail: WmsCheckOrderDetailRespVO) {
   return multiplyPrice(detail.checkQuantity, detail.price)
 }
 
 /** 获取盈亏数量 */
-function getDifferenceQuantity(detail: CheckOrderDetail) {
+function getDifferenceQuantity(detail: WmsCheckOrderDetailRespVO) {
   return Number(detail.checkQuantity || 0) - Number(detail.quantity || 0)
 }
 
 /** 获取盈亏金额 */
-function getDifferencePrice(detail: CheckOrderDetail) {
+function getDifferencePrice(detail: WmsCheckOrderDetailRespVO) {
   if (detail.price === undefined || detail.price === null) {
     return undefined
   }

@@ -86,8 +86,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { ShipmentOrder } from '@/api/wms/order/shipment'
-import type { ShipmentOrderDetail } from '@/api/wms/order/shipment/detail'
+import type { WmsShipmentOrderRespVO } from '@/api/wms/order/shipment'
+import type { WmsShipmentOrderDetailRespVO } from '@/api/wms/order/shipment/detail'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -114,14 +114,14 @@ definePage({
   },
 })
 
-interface DetailRow extends ShipmentOrderDetail {
+interface DetailRow extends WmsShipmentOrderDetailRespVO {
   totalPrice?: number
 }
 
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ShipmentOrder>() // 详情数据
+const formData = ref<WmsShipmentOrderRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const actionLoading = ref(false) // 单据动作状态
 const moreActionVisible = ref(false) // 更多操作菜单

@@ -76,7 +76,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ItemCategory } from '@/api/wms/md/item/category'
+import type { WmsItemCategoryRespVO } from '@/api/wms/md/item/category'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getItemCategoryList } from '@/api/wms/md/item/category'
@@ -85,7 +85,7 @@ import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -95,10 +95,10 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-type ItemCategoryListItem = ItemCategory & { depth: number }
-type ItemCategoryTreeItem = ItemCategory & { children?: ItemCategoryTreeItem[] }
+type ItemCategoryListItem = WmsItemCategoryRespVO & { depth: number }
+type ItemCategoryTreeItem = WmsItemCategoryRespVO & { children?: ItemCategoryTreeItem[] }
 const list = ref<ItemCategoryListItem[]>([]) // 列表数据
-const categoryList = ref<ItemCategory[]>([]) // 原始分类列表
+const categoryList = ref<WmsItemCategoryRespVO[]>([]) // 原始分类列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -167,14 +167,14 @@ function handleAdd() {
 }
 
 /** 新增下级分类 */
-function handleAddChild(item: ItemCategory) {
+function handleAddChild(item: WmsItemCategoryRespVO) {
   uni.navigateTo({
     url: `/pages-wms/md/item/category/form/index?parentId=${item.id}`,
   })
 }
 
 /** 查看详情 */
-function handleDetail(item: ItemCategory) {
+function handleDetail(item: WmsItemCategoryRespVO) {
   uni.navigateTo({
     url: `/pages-wms/md/item/category/detail/index?id=${item.id}`,
   })

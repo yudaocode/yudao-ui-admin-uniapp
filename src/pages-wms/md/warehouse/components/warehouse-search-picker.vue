@@ -13,7 +13,7 @@
 
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { Warehouse } from '@/api/wms/md/warehouse'
+import type { WmsWarehouseRespVO } from '@/api/wms/md/warehouse'
 import { onMounted, ref } from 'vue'
 import { getSimpleWarehouseList } from '@/api/wms/md/warehouse'
 
@@ -28,11 +28,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Warehouse | undefined]
+  'change': [item: WmsWarehouseRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<Warehouse[]>([]) // 仓库选项
+const options = ref<WmsWarehouseRespVO[]>([]) // 仓库选项
 
 /** 更新仓库编号 */
 function handleUpdate(value?: number) {

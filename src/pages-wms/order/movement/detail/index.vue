@@ -81,8 +81,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { MovementOrder } from '@/api/wms/order/movement'
-import type { MovementOrderDetail } from '@/api/wms/order/movement/detail'
+import type { WmsMovementOrderRespVO } from '@/api/wms/order/movement'
+import type { WmsMovementOrderDetailRespVO } from '@/api/wms/order/movement/detail'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -109,14 +109,14 @@ definePage({
   },
 })
 
-interface DetailRow extends MovementOrderDetail {
+interface DetailRow extends WmsMovementOrderDetailRespVO {
   totalPrice?: number
 }
 
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<MovementOrder>() // 详情数据
+const formData = ref<WmsMovementOrderRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const actionLoading = ref(false) // 单据动作状态
 const moreActionVisible = ref(false) // 更多操作菜单

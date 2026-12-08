@@ -70,7 +70,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MovementOrder } from '@/api/wms/order/movement'
+import type { WmsMovementOrderRespVO } from '@/api/wms/order/movement'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getMovementOrderPage } from '@/api/wms/order/movement'
@@ -79,7 +79,7 @@ import { formatPrice, formatQuantity } from '@/pages-wms/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -89,7 +89,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<MovementOrder[]>([]) // 列表数据
+const list = ref<WmsMovementOrderRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -136,7 +136,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: MovementOrder) {
+function handleDetail(item: WmsMovementOrderRespVO) {
   uni.navigateTo({
     url: `/pages-wms/order/movement/detail/index?id=${item.id}`,
   })

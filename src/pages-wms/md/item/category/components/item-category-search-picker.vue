@@ -15,12 +15,12 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ItemCategory } from '@/api/wms/md/item/category'
+import type { WmsItemCategoryRespVO } from '@/api/wms/md/item/category'
 import { computed, onMounted, ref } from 'vue'
 import { getSimpleItemCategoryList } from '@/api/wms/md/item/category'
 import { handleTree } from '@/utils/tree'
 
-type ItemCategoryTreeItem = ItemCategory & { children?: ItemCategoryTreeItem[] }
+type ItemCategoryTreeItem = WmsItemCategoryRespVO & { children?: ItemCategoryTreeItem[] }
 
 const props = withDefaults(defineProps<{
   modelValue?: number

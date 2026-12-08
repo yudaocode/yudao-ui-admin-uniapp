@@ -97,17 +97,17 @@
 </template>
 
 <script lang="ts" setup>
-import type { ItemSku } from '@/api/wms/md/item/sku'
+import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
 import { computed, nextTick, ref } from 'vue'
 import { getItemSkuPage } from '@/api/wms/md/item/sku'
 
 const emit = defineEmits<{
-  change: [list: ItemSku[]]
+  change: [list: WmsItemSkuRespVO[]]
 }>()
 
 const visible = ref(false) // 选择器显示状态
-const list = ref<ItemSku[]>([]) // 当前页 SKU 列表
-const selectedMap = ref<Map<number, ItemSku>>(new Map()) // 跨页已选 SKU
+const list = ref<WmsItemSkuRespVO[]>([]) // 当前页 SKU 列表
+const selectedMap = ref<Map<number, WmsItemSkuRespVO>>(new Map()) // 跨页已选 SKU
 const disabledSkuIds = ref<Set<number>>(new Set()) // 已在业务明细中使用的 SKU
 const multiple = ref(true) // 是否多选
 const pagingRef = ref<any>() // 分页组件引用
@@ -169,17 +169,17 @@ function handleReset() {
 }
 
 /** 是否已禁用 */
-function isDisabled(item: ItemSku) {
+function isDisabled(item: WmsItemSkuRespVO) {
   return !!item.id && disabledSkuIds.value.has(item.id)
 }
 
 /** 是否已选择 */
-function isSelected(item: ItemSku) {
+function isSelected(item: WmsItemSkuRespVO) {
   return !!item.id && selectedMap.value.has(item.id)
 }
 
 /** 选择标签文案 */
-function getSelectTagText(item: ItemSku) {
+function getSelectTagText(item: WmsItemSkuRespVO) {
   if (isDisabled(item)) {
     return '已添加'
   }
@@ -187,7 +187,7 @@ function getSelectTagText(item: ItemSku) {
 }
 
 /** 选择标签样式 */
-function getSelectTagClass(item: ItemSku) {
+function getSelectTagClass(item: WmsItemSkuRespVO) {
   if (isDisabled(item)) {
     return 'bg-[#f5f5f5] text-[#bbb]'
   }
@@ -195,7 +195,7 @@ function getSelectTagClass(item: ItemSku) {
 }
 
 /** 切换选择 */
-function toggleSelected(item: ItemSku) {
+function toggleSelected(item: WmsItemSkuRespVO) {
   if (!item.id || isDisabled(item)) {
     return
   }

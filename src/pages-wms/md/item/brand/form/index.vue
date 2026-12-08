@@ -37,7 +37,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ItemBrand } from '@/api/wms/md/item/brand'
+import type { WmsItemBrandSaveReqVO } from '@/api/wms/md/item/brand'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createItemBrand, getItemBrand, updateItemBrand } from '@/api/wms/md/item/brand'
@@ -59,7 +59,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑商品品牌' : '新增商品品牌')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<ItemBrand>({
+const formData = ref<WmsItemBrandSaveReqVO>({
   id: undefined,
   code: undefined,
   name: undefined,
@@ -80,7 +80,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getItemBrand(props.id)
+  formData.value = await getItemBrand(props.id) as typeof formData.value
 }
 
 /** 提交表单 */

@@ -74,7 +74,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ShipmentOrder } from '@/api/wms/order/shipment'
+import type { WmsShipmentOrderRespVO } from '@/api/wms/order/shipment'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getShipmentOrderPage } from '@/api/wms/order/shipment'
@@ -83,7 +83,7 @@ import { formatPrice, formatQuantity } from '@/pages-wms/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -93,7 +93,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ShipmentOrder[]>([]) // 列表数据
+const list = ref<WmsShipmentOrderRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -140,7 +140,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ShipmentOrder) {
+function handleDetail(item: WmsShipmentOrderRespVO) {
   uni.navigateTo({
     url: `/pages-wms/order/shipment/detail/index?id=${item.id}`,
   })

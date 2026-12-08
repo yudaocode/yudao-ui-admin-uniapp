@@ -42,7 +42,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ItemCategory } from '@/api/wms/md/item/category'
+import type { WmsItemCategoryRespVO } from '@/api/wms/md/item/category'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -66,8 +66,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ItemCategory>() // 详情数据
-const categoryList = ref<ItemCategory[]>([]) // 分类列表
+const formData = ref<WmsItemCategoryRespVO>() // 详情数据
+const categoryList = ref<WmsItemCategoryRespVO[]>([]) // 分类列表
 const deleting = ref(false) // 删除状态
 
 const parentName = computed(() => {

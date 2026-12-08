@@ -13,7 +13,7 @@
 
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { Merchant } from '@/api/wms/md/merchant'
+import type { WmsMerchantRespVO } from '@/api/wms/md/merchant'
 import { onMounted, ref } from 'vue'
 import { getSimpleMerchantList } from '@/api/wms/md/merchant'
 import { WmsCustomerMerchantTypeList, WmsSupplierMerchantTypeList } from '@/utils/constants'
@@ -33,11 +33,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Merchant | undefined]
+  'change': [item: WmsMerchantRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<Merchant[]>([]) // 往来企业选项
+const options = ref<WmsMerchantRespVO[]>([]) // 往来企业选项
 
 /** 更新往来企业编号 */
 function handleUpdate(value?: number) {

@@ -110,16 +110,16 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ItemSku } from '@/api/wms/md/item/sku'
-import type { ReceiptOrder } from '@/api/wms/order/receipt'
-import type { ReceiptOrderDetail } from '@/api/wms/order/receipt/detail'
+import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
+import type { WmsReceiptOrderRespVO, WmsReceiptOrderSaveReqVO } from '@/api/wms/order/receipt'
+import type { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
 import type { InputNumberValue } from '@/pages-wms/utils/format'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { createReceiptOrder, getReceiptOrder, updateReceiptOrder } from '@/api/wms/order/receipt'
 import ItemSkuPicker from '@/pages-wms/md/item/components/item-sku-picker.vue'
 import MerchantFormPicker from '@/pages-wms/md/merchant/components/merchant-form-picker.vue'
-import WarehouseFormPicker from '@/pages-wms/md/warehouse/components/warehouse-form-picker.vue'
+import { WarehouseFormPicker } from '@/components/wms-select'
 import { dividePrice, multiplyPrice, PRICE_PRECISION, QUANTITY_PRECISION, toOptionalNumber } from '@/pages-wms/utils/format'
 import { generateOrderNo } from '@/pages-wms/utils/order'
 import { delay, navigateBackPlus } from '@/utils'
@@ -128,8 +128,8 @@ import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
 type DetailNumberKey = 'quantity' | 'price' | 'totalPrice'
-type ReceiptOrderFormDetail = Omit<ReceiptOrderDetail, DetailNumberKey> & Record<DetailNumberKey, InputNumberValue>
-type ReceiptOrderFormData = Omit<ReceiptOrder, 'details'> & { details?: ReceiptOrderFormDetail[] }
+type ReceiptOrderFormDetail = Omit<Partial<WmsReceiptOrderDetailRespVO>, DetailNumberKey> & Record<DetailNumberKey, InputNumberValue>
+type ReceiptOrderFormData = Omit<Partial<WmsReceiptOrderRespVO>, 'details'> & { details?: ReceiptOrderFormDetail[] }
 
 const props = defineProps<{
   id?: number | any
@@ -190,7 +190,7 @@ async function getDetail() {
 }
 
 /** 构建入库明细 */
-function buildDetail(sku: ItemSku): ReceiptOrderFormDetail {
+function buildDetail(sku: WmsItemSkuRespVO): ReceiptOrderFormDetail {
   return {
     id: undefined,
     itemId: sku.itemId,
@@ -207,7 +207,7 @@ function buildDetail(sku: ItemSku): ReceiptOrderFormDetail {
 }
 
 /** 规范明细金额 */
-function normalizeDetails(details: ReceiptOrderDetail[]): ReceiptOrderFormDetail[] {
+function normalizeDetails(details: WmsReceiptOrderDetailRespVO[]): ReceiptOrderFormDetail[] {
   return details.map(detail => ({
     ...detail,
     quantity: detail.quantity ?? '',
@@ -222,7 +222,7 @@ function handleAddDetail() {
 }
 
 /** 选择商品 SKU */
-function handleSelectSku(skus: ItemSku[]) {
+function handleSelectSku(skus: WmsItemSkuRespVO[]) {
   const selectedSkuIds = new Set(getSelectedSkuIds())
   formData.value.details = formData.value.details || []
   skus.forEach((sku) => {
@@ -280,7 +280,7 @@ function validateDetails() {
 }
 
 /** 构建提交数据 */
-function buildSubmitData(): ReceiptOrder {
+function buildSubmitData(): WmsReceiptOrderSaveReqVO {
   const { totalQuantity: _totalQuantity, totalPrice: _totalPrice, details, ...order } = formData.value
   return {
     ...order,
@@ -290,7 +290,7 @@ function buildSubmitData(): ReceiptOrder {
       price: toOptionalNumber(detail.price),
       totalPrice: toOptionalNumber(detail.totalPrice),
     })),
-  }
+  } as WmsReceiptOrderSaveReqVO
 }
 
 /** 提交表单 */

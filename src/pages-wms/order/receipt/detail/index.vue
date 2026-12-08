@@ -86,8 +86,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { ReceiptOrder } from '@/api/wms/order/receipt'
-import type { ReceiptOrderDetail } from '@/api/wms/order/receipt/detail'
+import type { WmsReceiptOrderRespVO } from '@/api/wms/order/receipt'
+import type { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -114,14 +114,14 @@ definePage({
   },
 })
 
-interface DetailRow extends ReceiptOrderDetail {
+interface DetailRow extends WmsReceiptOrderDetailRespVO {
   totalPrice?: number
 }
 
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ReceiptOrder>() // 详情数据
+const formData = ref<WmsReceiptOrderRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const actionLoading = ref(false) // 单据动作状态
 const moreActionVisible = ref(false) // 更多操作菜单

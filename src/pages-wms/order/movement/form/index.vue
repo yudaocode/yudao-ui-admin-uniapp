@@ -104,15 +104,15 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MovementOrder } from '@/api/wms/order/movement'
-import type { MovementOrderDetail } from '@/api/wms/order/movement/detail'
+import type { WmsMovementOrderRespVO, WmsMovementOrderSaveReqVO } from '@/api/wms/order/movement'
+import type { WmsMovementOrderDetailRespVO } from '@/api/wms/order/movement/detail'
 import type { InventoryPickerRow } from '@/pages-wms/inventory/components/inventory-picker.vue'
 import type { InputNumberValue } from '@/pages-wms/utils/format'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { createMovementOrder, getMovementOrder, updateMovementOrder } from '@/api/wms/order/movement'
 import InventoryPicker from '@/pages-wms/inventory/components/inventory-picker.vue'
-import WarehouseFormPicker from '@/pages-wms/md/warehouse/components/warehouse-form-picker.vue'
+import { WarehouseFormPicker } from '@/components/wms-select'
 import { dividePrice, formatQuantity, multiplyPrice, PRICE_PRECISION, QUANTITY_PRECISION, toOptionalNumber } from '@/pages-wms/utils/format'
 import { generateOrderNo } from '@/pages-wms/utils/order'
 import { delay, navigateBackPlus } from '@/utils'
@@ -121,10 +121,10 @@ import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
 type DetailNumberKey = 'quantity' | 'price' | 'totalPrice'
-type MovementOrderFormDetail = Omit<MovementOrderDetail, DetailNumberKey> & Record<DetailNumberKey, InputNumberValue> & {
+type MovementOrderFormDetail = Omit<Partial<WmsMovementOrderDetailRespVO>, DetailNumberKey> & Record<DetailNumberKey, InputNumberValue> & {
   availableQuantity?: number
 }
-type MovementOrderFormData = Omit<MovementOrder, 'details'> & { details?: MovementOrderFormDetail[] }
+type MovementOrderFormData = Omit<Partial<WmsMovementOrderRespVO>, 'details'> & { details?: MovementOrderFormDetail[] }
 
 const props = defineProps<{
   id?: number | any
@@ -204,7 +204,7 @@ function buildDetail(inventory: InventoryPickerRow): MovementOrderFormDetail {
 }
 
 /** 规范明细金额 */
-function normalizeDetails(details: MovementOrderDetail[]): MovementOrderFormDetail[] {
+function normalizeDetails(details: WmsMovementOrderDetailRespVO[]): MovementOrderFormDetail[] {
   return details.map(detail => ({
     ...detail,
     quantity: detail.quantity ?? '',
@@ -307,7 +307,7 @@ function validateDetails() {
 }
 
 /** 构建提交数据 */
-function buildSubmitData(): MovementOrder {
+function buildSubmitData(): WmsMovementOrderSaveReqVO {
   const { totalQuantity: _totalQuantity, totalPrice: _totalPrice, details, ...order } = formData.value
   return {
     ...order,
@@ -317,7 +317,7 @@ function buildSubmitData(): MovementOrder {
       price: toOptionalNumber(detail.price),
       totalPrice: toOptionalNumber(detail.totalPrice),
     })),
-  }
+  } as WmsMovementOrderSaveReqVO
 }
 
 /** 提交表单 */

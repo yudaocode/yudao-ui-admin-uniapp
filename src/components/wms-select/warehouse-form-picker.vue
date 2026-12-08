@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Warehouse } from '@/api/wms/md/warehouse'
+import type { WmsWarehouseRespVO } from '@/api/wms/md/warehouse'
 import { onMounted, ref } from 'vue'
 import { getSimpleWarehouseList } from '@/api/wms/md/warehouse'
 
@@ -41,11 +41,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'confirm': [item: Warehouse | undefined]
-  'change': [item: Warehouse | undefined]
+  'confirm': [item: WmsWarehouseRespVO | undefined]
+  'change': [item: WmsWarehouseRespVO | undefined]
 }>()
 
-const options = ref<Warehouse[]>([]) // 仓库选项
+const options = ref<WmsWarehouseRespVO[]>([]) // 仓库选项
 
 /** 加载仓库选项 */
 async function loadOptions() {

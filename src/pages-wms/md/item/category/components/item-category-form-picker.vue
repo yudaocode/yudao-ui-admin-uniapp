@@ -16,12 +16,12 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ItemCategory } from '@/api/wms/md/item/category'
+import type { WmsItemCategoryRespVO } from '@/api/wms/md/item/category'
 import { computed, onMounted, ref } from 'vue'
 import { getSimpleItemCategoryList } from '@/api/wms/md/item/category'
 import { handleTree } from '@/utils/tree'
 
-type ItemCategoryTreeItem = ItemCategory & { children?: ItemCategoryTreeItem[] }
+type ItemCategoryTreeItem = WmsItemCategoryRespVO & { children?: ItemCategoryTreeItem[] }
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -54,7 +54,7 @@ const selectedValue = computed(() => props.modelValue ?? (props.showRoot ? 0 : u
 const options = computed<ItemCategoryTreeItem[]>(() => { // 商品分类树形选项
   const topCategories = handleTree<ItemCategoryTreeItem>(list.value)
   return props.showRoot
-    ? [{ id: 0, name: '顶级分类' }, ...topCategories]
+    ? [{ id: 0, name: '顶级分类' } as ItemCategoryTreeItem, ...topCategories]
     : topCategories
 })
 

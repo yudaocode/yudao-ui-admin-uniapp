@@ -49,7 +49,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Warehouse } from '@/api/wms/md/warehouse'
+import type { WmsWarehouseSaveReqVO } from '@/api/wms/md/warehouse'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createWarehouse, getWarehouse, updateWarehouse } from '@/api/wms/md/warehouse'
@@ -71,7 +71,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑仓库' : '新增仓库')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Warehouse>({
+const formData = ref<WmsWarehouseSaveReqVO>({
   id: undefined,
   code: undefined,
   name: undefined,
@@ -95,7 +95,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getWarehouse(props.id)
+  formData.value = await getWarehouse(props.id) as typeof formData.value
 }
 
 /** 提交表单 */

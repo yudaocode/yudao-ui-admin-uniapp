@@ -49,7 +49,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Merchant } from '@/api/wms/md/merchant'
+import type { WmsMerchantRespVO } from '@/api/wms/md/merchant'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
@@ -73,7 +73,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Merchant>() // 详情数据
+const formData = ref<WmsMerchantRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

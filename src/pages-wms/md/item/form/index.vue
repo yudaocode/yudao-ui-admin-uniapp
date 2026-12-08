@@ -104,8 +104,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Item } from '@/api/wms/md/item'
-import type { ItemSku } from '@/api/wms/md/item/sku'
+import type { WmsItemRespVO, WmsItemSaveReqVO } from '@/api/wms/md/item'
+import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
 import type { InputNumberValue } from '@/pages-wms/utils/format'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -118,8 +118,8 @@ import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 
 type SkuNumberKey = 'length' | 'width' | 'height' | 'grossWeight' | 'netWeight' | 'costPrice' | 'sellingPrice'
-type ItemSkuForm = Omit<ItemSku, SkuNumberKey> & Record<SkuNumberKey, InputNumberValue>
-type ItemFormData = Omit<Item, 'skus'> & { skus?: ItemSkuForm[] }
+type ItemSkuForm = Omit<Partial<WmsItemSkuRespVO>, SkuNumberKey> & Record<SkuNumberKey, InputNumberValue>
+type ItemFormData = Omit<Partial<WmsItemRespVO>, 'skus'> & { skus?: ItemSkuForm[] }
 
 const props = defineProps<{
   id?: number | any
@@ -171,7 +171,7 @@ function buildEmptySku(): ItemSkuForm {
 }
 
 /** 转换规格表单数据 */
-function normalizeSkuForm(sku: ItemSku): ItemSkuForm {
+function normalizeSkuForm(sku: WmsItemSkuRespVO): ItemSkuForm {
   return {
     ...sku,
     length: sku.length ?? '',
@@ -231,7 +231,7 @@ function validateSkus() {
 }
 
 /** 构建提交数据 */
-function buildSubmitData(): Item {
+function buildSubmitData(): WmsItemSaveReqVO {
   return {
     ...formData.value,
     skus: (formData.value.skus || []).map(sku => ({
@@ -244,7 +244,7 @@ function buildSubmitData(): Item {
       costPrice: toOptionalNumber(sku.costPrice),
       sellingPrice: toOptionalNumber(sku.sellingPrice),
     })),
-  }
+  } as WmsItemSaveReqVO
 }
 
 /** 提交表单 */

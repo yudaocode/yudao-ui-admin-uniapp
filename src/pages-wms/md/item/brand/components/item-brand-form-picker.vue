@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ItemBrand } from '@/api/wms/md/item/brand'
+import type { WmsItemBrandRespVO } from '@/api/wms/md/item/brand'
 import { onMounted, ref } from 'vue'
 import { getSimpleItemBrandList } from '@/api/wms/md/item/brand'
 
@@ -41,11 +41,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'confirm': [item: ItemBrand | undefined]
-  'change': [item: ItemBrand | undefined]
+  'confirm': [item: WmsItemBrandRespVO | undefined]
+  'change': [item: WmsItemBrandRespVO | undefined]
 }>()
 
-const options = ref<ItemBrand[]>([]) // 商品品牌选项
+const options = ref<WmsItemBrandRespVO[]>([]) // 商品品牌选项
 
 /** 加载商品品牌选项 */
 async function loadOptions() {

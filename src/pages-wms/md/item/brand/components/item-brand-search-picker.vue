@@ -13,7 +13,7 @@
 
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { ItemBrand } from '@/api/wms/md/item/brand'
+import type { WmsItemBrandRespVO } from '@/api/wms/md/item/brand'
 import { onMounted, ref } from 'vue'
 import { getSimpleItemBrandList } from '@/api/wms/md/item/brand'
 
@@ -28,11 +28,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ItemBrand | undefined]
+  'change': [item: WmsItemBrandRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<ItemBrand[]>([]) // 商品品牌选项
+const options = ref<WmsItemBrandRespVO[]>([]) // 商品品牌选项
 
 /** 更新商品品牌编号 */
 function handleUpdate(value?: number) {

@@ -95,8 +95,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { Item } from '@/api/wms/md/item'
-import type { ItemSku } from '@/api/wms/md/item/sku'
+import type { WmsItemRespVO } from '@/api/wms/md/item'
+import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getItemPage } from '@/api/wms/md/item'
@@ -104,7 +104,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { formatDimensionText, formatPrice, formatWeight } from '@/pages-wms/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -115,7 +115,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const previewSkuLimit = 2 // 列表中预览的规格数量
-const list = ref<Item[]>([]) // 列表数据
+const list = ref<WmsItemRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -155,7 +155,7 @@ function reload() {
 }
 
 /** 获取列表预览规格 */
-function getPreviewSkus(item: Item): ItemSku[] {
+function getPreviewSkus(item: WmsItemRespVO): WmsItemSkuRespVO[] {
   return (item.skus || []).slice(0, previewSkuLimit)
 }
 
@@ -167,7 +167,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Item) {
+function handleDetail(item: WmsItemRespVO) {
   uni.navigateTo({
     url: `/pages-wms/md/item/detail/index?id=${item.id}`,
   })

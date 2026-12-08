@@ -78,7 +78,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Merchant } from '@/api/wms/md/merchant'
+import type { WmsMerchantSaveReqVO } from '@/api/wms/md/merchant'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createMerchant, getMerchant, updateMerchant } from '@/api/wms/md/merchant'
@@ -101,7 +101,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑往来企业' : '新增往来企业')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Merchant>({
+const formData = ref<WmsMerchantSaveReqVO>({
   id: undefined,
   code: undefined,
   name: undefined,
@@ -135,7 +135,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getMerchant(props.id)
+  formData.value = await getMerchant(props.id) as typeof formData.value
 }
 
 /** 提交表单 */

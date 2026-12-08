@@ -96,12 +96,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { Inventory } from '@/api/wms/inventory'
+import type { WmsInventoryRespVO } from '@/api/wms/inventory'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, ref } from 'vue'
 import { getInventoryPage } from '@/api/wms/inventory'
 
-export interface InventoryPickerRow extends Inventory {
+export interface InventoryPickerRow extends WmsInventoryRespVO {
   availableQuantity?: number
   pickerKey: string
 }
@@ -130,7 +130,7 @@ const queryParams = ref({
 const selectedCount = computed(() => selectedMap.value.size)
 
 /** 获得业务库存标识 */
-function getInventoryKey(row: Pick<Inventory, 'skuId' | 'warehouseId'>) {
+function getInventoryKey(row: Pick<WmsInventoryRespVO, 'skuId' | 'warehouseId'>) {
   return row.skuId && row.warehouseId ? `${row.skuId}-${row.warehouseId}` : ''
 }
 

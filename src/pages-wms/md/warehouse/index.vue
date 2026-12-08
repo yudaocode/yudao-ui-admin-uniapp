@@ -65,14 +65,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Warehouse } from '@/api/wms/md/warehouse'
+import type { WmsWarehouseRespVO } from '@/api/wms/md/warehouse'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getWarehousePage } from '@/api/wms/md/warehouse'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -82,7 +82,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Warehouse[]>([]) // 列表数据
+const list = ref<WmsWarehouseRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -129,7 +129,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Warehouse) {
+function handleDetail(item: WmsWarehouseRespVO) {
   uni.navigateTo({
     url: `/pages-wms/md/warehouse/detail/index?id=${item.id}`,
   })

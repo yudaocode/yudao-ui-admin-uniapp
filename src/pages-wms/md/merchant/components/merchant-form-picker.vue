@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Merchant } from '@/api/wms/md/merchant'
+import type { WmsMerchantRespVO } from '@/api/wms/md/merchant'
 import { onMounted, ref } from 'vue'
 import { getSimpleMerchantList } from '@/api/wms/md/merchant'
 import { WmsCustomerMerchantTypeList, WmsSupplierMerchantTypeList } from '@/utils/constants'
@@ -46,11 +46,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'confirm': [item: Merchant | undefined]
-  'change': [item: Merchant | undefined]
+  'confirm': [item: WmsMerchantRespVO | undefined]
+  'change': [item: WmsMerchantRespVO | undefined]
 }>()
 
-const options = ref<Merchant[]>([]) // 往来企业选项
+const options = ref<WmsMerchantRespVO[]>([]) // 往来企业选项
 
 /** 加载往来企业选项 */
 async function loadOptions() {
