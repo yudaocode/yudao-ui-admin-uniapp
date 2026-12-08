@@ -52,7 +52,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { StockMove } from '@/api/erp/stock/move'
+import type { ErpStockMoveRespVO } from '@/api/erp/stock/move'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getStockMovePage } from '@/api/erp/stock/move'
@@ -60,7 +60,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { formatCount } from '@/pages-erp/utils/format'
 import { formatMoney } from '@/utils/format'
 
@@ -72,7 +72,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<StockMove[]>([]) // 列表数据
+const list = ref<ErpStockMoveRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -113,7 +113,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: StockMove) {
+function handleDetail(item: ErpStockMoveRespVO) {
   uni.navigateTo({ url: `/pages-erp/stock/move/detail/index?id=${item.id}` })
 }
 

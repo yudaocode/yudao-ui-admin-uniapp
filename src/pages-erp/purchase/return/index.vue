@@ -77,7 +77,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { PurchaseReturn } from '@/api/erp/purchase/return'
+import type { ErpPurchaseReturnRespVO } from '@/api/erp/purchase/return'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getPurchaseReturnPage } from '@/api/erp/purchase/return'
@@ -85,7 +85,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { formatCount } from '@/pages-erp/utils/format'
 import { formatMoney } from '@/utils/format'
 
@@ -97,7 +97,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PurchaseReturn[]>([]) // 列表数据
+const list = ref<ErpPurchaseReturnRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -107,7 +107,7 @@ function handleBack() {
 }
 
 /** 计算未退款金额 */
-function getUnrefundedPrice(item: PurchaseReturn) {
+function getUnrefundedPrice(item: ErpPurchaseReturnRespVO) {
   return Number(item.totalPrice || 0) - Number(item.refundPrice || 0)
 }
 
@@ -143,7 +143,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PurchaseReturn) {
+function handleDetail(item: ErpPurchaseReturnRespVO) {
   uni.navigateTo({ url: `/pages-erp/purchase/return/detail/index?id=${item.id}` })
 }
 

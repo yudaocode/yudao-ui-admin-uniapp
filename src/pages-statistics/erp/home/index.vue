@@ -80,8 +80,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { ErpPurchaseSummaryResp, ErpPurchaseTimeSummaryResp } from '@/api/erp/statistics/purchase'
-import type { ErpSaleSummaryResp, ErpSaleTimeSummaryResp } from '@/api/erp/statistics/sale'
+import type { ErpPurchaseSummaryRespVO, ErpPurchaseTimeSummaryRespVO } from '@/api/erp/statistics/purchase'
+import type { ErpSaleSummaryRespVO, ErpSaleTimeSummaryRespVO } from '@/api/erp/statistics/sale'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { getPurchaseSummary, getPurchaseTimeSummary } from '@/api/erp/statistics/purchase'
 import { getSaleSummary, getSaleTimeSummary } from '@/api/erp/statistics/sale'
@@ -105,13 +105,13 @@ const tabs = [ // 分组配置
   { key: ERP_HOME_TAB.SALE, title: '销售统计' },
   { key: ERP_HOME_TAB.PURCHASE, title: '采购统计' },
 ]
-const emptySaleSummary: ErpSaleSummaryResp = {
+const emptySaleSummary: ErpSaleSummaryRespVO = {
   todayPrice: 0,
   yesterdayPrice: 0,
   monthPrice: 0,
   yearPrice: 0,
 } // 销售概况默认值
-const emptyPurchaseSummary: ErpPurchaseSummaryResp = {
+const emptyPurchaseSummary: ErpPurchaseSummaryRespVO = {
   todayPrice: 0,
   yesterdayPrice: 0,
   monthPrice: 0,
@@ -121,10 +121,10 @@ const activeTab = ref<number>(ERP_HOME_TAB.SALE) // 当前分组
 const loadedTabs = reactive<Record<number, boolean>>({}) // 已加载分组
 const loadingTabs = reactive<Record<number, boolean>>({}) // 加载中分组
 const loadErrors = reactive<Record<number, boolean>>({}) // 加载失败分组
-const saleSummary = ref<ErpSaleSummaryResp>({ ...emptySaleSummary }) // 销售概况统计
-const purchaseSummary = ref<ErpPurchaseSummaryResp>({ ...emptyPurchaseSummary }) // 采购概况统计
-const saleTimeSummaryList = ref<ErpSaleTimeSummaryResp[]>([]) // 销售时段统计
-const purchaseTimeSummaryList = ref<ErpPurchaseTimeSummaryResp[]>([]) // 采购时段统计
+const saleSummary = ref<ErpSaleSummaryRespVO>({ ...emptySaleSummary }) // 销售概况统计
+const purchaseSummary = ref<ErpPurchaseSummaryRespVO>({ ...emptyPurchaseSummary }) // 采购概况统计
+const saleTimeSummaryList = ref<ErpSaleTimeSummaryRespVO[]>([]) // 销售时段统计
+const purchaseTimeSummaryList = ref<ErpPurchaseTimeSummaryRespVO[]>([]) // 采购时段统计
 const isActiveTabLoaded = computed(() => !!loadedTabs[activeTab.value]) // 当前分组是否已加载
 const isActiveTabLoading = computed(() => !!loadingTabs[activeTab.value]) // 当前分组是否加载中
 const activeLoadError = computed(() => !!loadErrors[activeTab.value]) // 当前分组是否加载失败

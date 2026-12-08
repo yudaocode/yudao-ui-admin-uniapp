@@ -1,39 +1,54 @@
 import { http } from '@/http/http'
 
-/** ERP 产品分类 */
-export interface ProductCategory {
-  id?: number // 分类编号
-  parentId?: number // 父分类编号
+/** ERP 产品分类列表 Request VO */
+export interface ErpProductCategoryListReqVO {
   name?: string // 分类名称
-  code?: string // 分类编码
-  sort?: number // 分类排序
   status?: number // 开启状态
-  createTime?: Date // 创建时间
-  children?: ProductCategory[] // 子分类
+}
+
+/** ERP 产品分类新增/修改 Request VO */
+export interface ErpProductCategorySaveReqVO {
+  id?: number // 分类编号
+  parentId: number // 父分类编号
+  name: string // 分类名称
+  code: string // 分类编码
+  sort: number // 分类排序
+  status: number // 开启状态
+}
+
+/** ERP 产品分类 Response VO */
+export interface ErpProductCategoryRespVO {
+  id: number // 分类编号
+  parentId: number // 父分类编号
+  name: string // 分类名称
+  code: string // 分类编码
+  sort?: number // 分类排序
+  status: number // 开启状态
+  createTime: Date // 创建时间
 }
 
 /** 获取产品分类列表 */
-export function getProductCategoryList(params?: { name?: string, status?: number }) {
-  return http.get<ProductCategory[]>('/erp/product-category/list', params)
+export function getProductCategoryList(params?: ErpProductCategoryListReqVO) {
+  return http.get<ErpProductCategoryRespVO[]>('/erp/product-category/list', params)
 }
 
 /** 获取产品分类精简列表 */
 export function getProductCategorySimpleList() {
-  return http.get<ProductCategory[]>('/erp/product-category/simple-list')
+  return http.get<ErpProductCategoryRespVO[]>('/erp/product-category/simple-list')
 }
 
 /** 获取产品分类详情 */
 export function getProductCategory(id: number) {
-  return http.get<ProductCategory>(`/erp/product-category/get?id=${id}`)
+  return http.get<ErpProductCategoryRespVO>(`/erp/product-category/get?id=${id}`)
 }
 
 /** 创建产品分类 */
-export function createProductCategory(data: ProductCategory) {
+export function createProductCategory(data: ErpProductCategorySaveReqVO) {
   return http.post<number>('/erp/product-category/create', data)
 }
 
 /** 更新产品分类 */
-export function updateProductCategory(data: ProductCategory) {
+export function updateProductCategory(data: ErpProductCategorySaveReqVO) {
   return http.put<boolean>('/erp/product-category/update', data)
 }
 

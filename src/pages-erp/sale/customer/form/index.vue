@@ -75,7 +75,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Customer } from '@/api/erp/sale/customer'
+import type { ErpCustomerSaveReqVO } from '@/api/erp/sale/customer'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createCustomer, getCustomer, updateCustomer } from '@/api/erp/sale/customer'
@@ -95,7 +95,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑客户' : '新增客户')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Customer>({
+const formData = ref<ErpCustomerSaveReqVO>({
   id: undefined,
   name: '',
   contact: '',

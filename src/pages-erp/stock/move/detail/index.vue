@@ -103,7 +103,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { StockMove } from '@/api/erp/stock/move'
+import type { ErpStockMoveRespVO } from '@/api/erp/stock/move'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -129,10 +129,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<StockMove>() // 详情数据
+const formData = ref<ErpStockMoveRespVO & Record<string, any>>() // 详情数据（含 buildErpDocumentDetail 补全的展示名）
 const deleting = ref(false) // 删除状态
 const statusLoading = ref(false) // 审批状态
-const items = computed(() => Array.isArray(formData.value?.items) ? formData.value.items : [])
+const items = computed<Record<string, any>[]>(() => Array.isArray(formData.value?.items) ? formData.value.items : [])
 const canUpdate = computed(() => formData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:stock-move:update']))
 const canDelete = computed(() => formData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:stock-move:delete']))
 const canUpdateStatus = computed(() => hasAccessByCodes(['erp:stock-move:update-status']) && (formData.value?.status === ErpAuditStatusEnum.UNAUDITED || formData.value?.status === ErpAuditStatusEnum.AUDITED))
@@ -150,7 +150,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await buildErpDocumentDetail(await getStockMove(props.id), 'stock-move') as StockMove
+    formData.value = await buildErpDocumentDetail(await getStockMove(props.id), 'stock-move')
   } finally {
     toast.close()
   }

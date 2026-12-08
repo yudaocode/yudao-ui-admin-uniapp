@@ -17,7 +17,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Warehouse } from '@/api/erp/stock/warehouse'
+import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 import { onMounted, ref } from 'vue'
 import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
 
@@ -40,10 +40,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Warehouse | undefined]
+  'change': [item: ErpWarehouseRespVO | undefined]
 }>()
 
-const options = ref<Warehouse[]>([]) // 仓库选项
+const options = ref<ErpWarehouseRespVO[]>([]) // 仓库选项
 
 /** 加载仓库选项 */
 async function loadOptions() {

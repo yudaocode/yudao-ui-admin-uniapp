@@ -65,9 +65,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SaleOrder } from '@/api/erp/sale/order'
-import type { SaleReturn } from '@/api/erp/sale/return'
-import type { Warehouse } from '@/api/erp/stock/warehouse'
+import type { ErpSaleOrderRespVO } from '@/api/erp/sale/order'
+import type { ErpSaleReturnSaveReqVO } from '@/api/erp/sale/return'
+import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { createSaleReturn, getSaleReturn, updateSaleReturn } from '@/api/erp/sale/return'
@@ -78,10 +78,13 @@ import { createFormSchema } from '@/utils/wot'
 import { UserFormPicker } from '@/components/system-select'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import CustomerFormPicker from '@/pages-erp/sale/customer/components/customer-form-picker.vue'
-import ReturnItemForm from '../components/return-item-form.vue'
-import SaleOrderReturnPicker from '../components/sale-order-return-picker.vue'
+import ReturnItemForm from './modules/return-item-form.vue'
+import SaleOrderReturnPicker from './modules/sale-order-return-picker.vue'
 import { roundPrice } from '@/pages-erp/utils/format'
 import { formatMoney, toNumber } from '@/utils/format'
+
+/** 表单数据：提交字段 + 页面展示/汇总字段，明细含前端计算字段，提交时按 ErpSaleReturnSaveReqVO 发送 */
+type SaleReturnFormData = Omit<ErpSaleReturnSaveReqVO, 'items'> & Record<string, any> & { items: Record<string, any>[] }
 
 const props = defineProps<{ id?: number }>()
 definePage({
@@ -94,7 +97,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑销售退货' : '新增销售退货')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<SaleReturn>({
+const formData = ref<SaleReturnFormData>({
   id: undefined,
   no: undefined,
   customerId: undefined,
@@ -114,7 +117,7 @@ const formData = ref<SaleReturn>({
 const formRef = ref<FormInstance>() // 表单组件引用
 const itemEditorRef = ref<InstanceType<typeof ReturnItemForm>>() // 明细组件引用
 const orderSelectorRef = ref<InstanceType<typeof SaleOrderReturnPicker>>() // 可退货订单选择器引用
-const warehouseOptions = ref<Warehouse[]>([]) // 仓库选项
+const warehouseOptions = ref<ErpWarehouseRespVO[]>([]) // 仓库选项
 const dateVisible = reactive({ returnTime: false }) // 日期选择器状态
 const formSchema = createFormSchema({
   orderId: [{ required: true, message: '销售订单不能为空' }],
@@ -165,7 +168,7 @@ function openOrderSelector() {
 }
 
 /** 应用销售订单到退货单 */
-function handleSaleOrderChange(order: SaleOrder) {
+function handleSaleOrderChange(order: ErpSaleOrderRespVO) {
   formData.value.orderId = order.id
   formData.value.orderNo = order.no
   formData.value.customerId = order.customerId
@@ -200,10 +203,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateSaleReturn(formData.value)
+      await updateSaleReturn(formData.value as ErpSaleReturnSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createSaleReturn(formData.value)
+      await createSaleReturn(formData.value as ErpSaleReturnSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('erp:sale-return:reload')

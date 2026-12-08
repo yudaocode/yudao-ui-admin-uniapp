@@ -1,75 +1,111 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** ERP 采购入库明细 */
-export interface PurchaseInItem {
-  id?: number
-  orderItemId?: number
-  warehouseId?: number
-  warehouseName?: string
-  productId?: number
-  productUnitId?: number
-  productName?: string
-  productUnitName?: string
-  productBarCode?: string
-  productPrice?: number
-  stockCount?: number
-  totalCount?: number
-  inCount?: number
-  count?: number
-  totalProductPrice?: number
-  taxPercent?: number
-  taxPrice?: number
-  totalPrice?: number
-  remark?: string
+/** ERP 采购入库分页 Request VO */
+export interface ErpPurchaseInPageReqVO extends PageParam {
+  no?: string // 采购单编号
+  supplierId?: number // 供应商编号
+  inTime?: string[] // 入库时间
+  remark?: string // 备注
+  status?: number // 入库状态
+  creator?: string // 创建者
+  productId?: number // 产品编号
+  warehouseId?: number // 仓库编号
+  accountId?: number // 结算账号编号
+  paymentStatus?: number // 付款状态
+  paymentEnable?: boolean // 是否可付款
+  orderNo?: string // 采购单号
 }
 
-/** ERP 采购入库 */
-export interface PurchaseIn {
-  id?: number // 入库工单编号
-  no?: string // 采购入库号
-  supplierId?: number // 供应商编号
-  supplierName?: string // 供应商名称
+/** ERP 采购入库新增/修改 Request VO */
+export interface ErpPurchaseInSaveReqVO {
+  id?: number // 编号
   accountId?: number // 结算账户编号
-  accountName?: string // 结算账户名称
-  orderId?: number // 关联订单编号
-  inTime?: Date | string | number // 入库时间
-  orderNo?: string // 关联订单
-  discountPercent?: number // 优惠率
-  discountPrice?: number // 付款优惠
-  totalPrice?: number // 优惠后金额
-  otherPrice?: number // 其它费用
-  paymentPrice?: number // 应付金额
-  totalProductPrice?: number // 合计产品金额
-  totalTaxPrice?: number // 合计税额
-  totalCount?: number // 合计数量
-  status?: number // 状态
+  inTime: Date | string | number // 入库时间
+  orderId: number // 采购订单编号
+  discountPercent?: number // 优惠率，百分比
+  otherPrice?: number // 其它金额，单位：元
+  fileUrl?: string // 附件地址
+  remark?: string // 备注
+  items?: ErpPurchaseInItemSaveReqVO[] // 入库清单列表
+}
+
+/** ERP 采购入库明细新增/修改 Request VO */
+export interface ErpPurchaseInItemSaveReqVO {
+  id?: number // 入库项编号
+  orderItemId: number // 采购订单项编号
+  warehouseId: number // 仓库编号
+  productId: number // 产品编号
+  productUnitId: number // 产品单位单位
+  productPrice?: number // 产品单价
+  count: number // 产品数量
+  taxPercent?: number // 税率，百分比
+  remark?: string // 备注
+}
+
+/** ERP 采购入库 Response VO */
+export interface ErpPurchaseInRespVO {
+  id: number // 编号
+  no: string // 入库单编号
+  status: number // 入库状态
+  supplierId: number // 供应商编号
+  supplierName?: string // 供应商名称
+  accountId: number // 结算账户编号
+  inTime: Date | string | number // 入库时间
+  orderId: number // 采购订单编号
+  orderNo: string // 采购订单号
+  totalCount: number // 合计数量
+  totalPrice: number // 最终合计价格
+  paymentPrice: number // 已付款金额，单位：元
+  totalProductPrice: number // 合计产品价格，单位：元
+  totalTaxPrice: number // 合计税额，单位：元
+  discountPercent: number // 优惠率，百分比
+  discountPrice: number // 优惠金额，单位：元
+  otherPrice: number // 定金金额，单位：元
+  fileUrl?: string // 附件地址
+  remark?: string // 备注
   creator?: string // 创建人
   creatorName?: string // 创建人名称
-  createTime?: Date // 创建时间
-  productNames?: string // 产品信息
+  createTime: Date // 创建时间
+  items: ErpPurchaseInItemRespVO[] // 入库项列表
+  productNames: string // 产品信息
+}
+
+/** ERP 采购入库明细 Response VO */
+export interface ErpPurchaseInItemRespVO {
+  id: number // 入库项编号
+  orderItemId: number // 采购订单项编号
+  warehouseId: number // 仓库编号
+  productId: number // 产品编号
+  productUnitId: number // 产品单位单位
+  productPrice?: number // 产品单价
+  count: number // 产品数量
+  taxPercent?: number // 税率，百分比
+  taxPrice?: number // 税额，单位：元
   remark?: string // 备注
-  fileUrl?: string // 附件地址
-  items?: PurchaseInItem[] // 入库明细
+  productName: string // 产品名称
+  productBarCode: string // 产品条码
+  productUnitName: string // 产品单位名称
+  stockCount: number // 库存数量
 }
 
 /** 获取采购入库分页列表 */
-export function getPurchaseInPage(params: PageParam) {
-  return http.get<PageResult<PurchaseIn>>('/erp/purchase-in/page', params)
+export function getPurchaseInPage(params: ErpPurchaseInPageReqVO) {
+  return http.get<PageResult<ErpPurchaseInRespVO>>('/erp/purchase-in/page', params)
 }
 
 /** 获取采购入库详情 */
 export function getPurchaseIn(id: number) {
-  return http.get<PurchaseIn>(`/erp/purchase-in/get?id=${id}`)
+  return http.get<ErpPurchaseInRespVO>(`/erp/purchase-in/get?id=${id}`)
 }
 
 /** 创建采购入库 */
-export function createPurchaseIn(data: PurchaseIn) {
+export function createPurchaseIn(data: ErpPurchaseInSaveReqVO) {
   return http.post<number>('/erp/purchase-in/create', data)
 }
 
 /** 更新采购入库 */
-export function updatePurchaseIn(data: PurchaseIn) {
+export function updatePurchaseIn(data: ErpPurchaseInSaveReqVO) {
   return http.put<boolean>('/erp/purchase-in/update', data)
 }
 

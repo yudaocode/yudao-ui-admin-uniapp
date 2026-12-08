@@ -16,7 +16,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductUnit } from '@/api/erp/product/unit'
+import type { ErpProductUnitRespVO } from '@/api/erp/product/unit'
 import { onMounted, ref } from 'vue'
 import { getProductUnitSimpleList } from '@/api/erp/product/unit'
 
@@ -39,7 +39,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const options = ref<ProductUnit[]>([]) // 产品单位选项
+const options = ref<ErpProductUnitRespVO[]>([]) // 产品单位选项
 
 /** 加载产品单位选项 */
 async function loadOptions() {

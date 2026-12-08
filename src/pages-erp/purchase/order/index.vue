@@ -77,7 +77,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { PurchaseOrder } from '@/api/erp/purchase/order'
+import type { ErpPurchaseOrderRespVO } from '@/api/erp/purchase/order'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getPurchaseOrderPage } from '@/api/erp/purchase/order'
@@ -85,7 +85,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { formatCount } from '@/pages-erp/utils/format'
 import { formatMoney } from '@/utils/format'
 
@@ -97,7 +97,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PurchaseOrder[]>([]) // 列表数据
+const list = ref<ErpPurchaseOrderRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -138,7 +138,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PurchaseOrder) {
+function handleDetail(item: ErpPurchaseOrderRespVO) {
   uni.navigateTo({ url: `/pages-erp/purchase/order/detail/index?id=${item.id}` })
 }
 

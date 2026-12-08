@@ -1,75 +1,111 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** ERP 采购退货明细 */
-export interface PurchaseReturnItem {
-  id?: number
-  orderItemId?: number
-  warehouseId?: number
-  warehouseName?: string
-  productId?: number
-  productUnitId?: number
-  productName?: string
-  productUnitName?: string
-  productBarCode?: string
-  productPrice?: number
-  stockCount?: number
-  inCount?: number
-  returnCount?: number
-  count?: number
-  totalProductPrice?: number
-  taxPercent?: number
-  taxPrice?: number
-  totalPrice?: number
-  remark?: string
+/** ERP 采购退货分页 Request VO */
+export interface ErpPurchaseReturnPageReqVO extends PageParam {
+  no?: string // 采购单编号
+  supplierId?: number // 供应商编号
+  returnTime?: string[] // 退货时间
+  remark?: string // 备注
+  status?: number // 退货状态
+  creator?: string // 创建者
+  productId?: number // 产品编号
+  warehouseId?: number // 仓库编号
+  accountId?: number // 结算账号编号
+  orderNo?: string // 采购单号
+  refundStatus?: number // 退款状态
+  refundEnable?: boolean // 是否可退款
 }
 
-/** ERP 采购退货 */
-export interface PurchaseReturn {
-  id?: number // 采购退货编号
-  no?: string // 采购退货号
-  supplierId?: number // 供应商编号
-  supplierName?: string // 供应商名称
+/** ERP 采购退货新增/修改 Request VO */
+export interface ErpPurchaseReturnSaveReqVO {
+  id?: number // 编号
   accountId?: number // 结算账户编号
-  accountName?: string // 结算账户名称
-  orderId?: number // 关联订单编号
-  returnTime?: Date | string | number // 退货时间
-  orderNo?: string // 关联订单
-  discountPercent?: number // 优惠率
-  discountPrice?: number // 退款优惠
-  totalPrice?: number // 优惠后金额
-  otherPrice?: number // 其它费用
-  refundPrice?: number // 应退金额
-  totalProductPrice?: number // 合计产品金额
-  totalTaxPrice?: number // 合计税额
-  totalCount?: number // 合计数量
-  status?: number // 状态
+  returnTime: Date | string | number // 退货时间
+  orderId: number // 采购订单编号
+  discountPercent?: number // 优惠率，百分比
+  otherPrice?: number // 其它金额，单位：元
+  fileUrl?: string // 附件地址
+  remark?: string // 备注
+  items?: ErpPurchaseReturnItemSaveReqVO[] // 退货清单列表
+}
+
+/** ERP 采购退货明细新增/修改 Request VO */
+export interface ErpPurchaseReturnItemSaveReqVO {
+  id?: number // 退货项编号
+  orderItemId: number // 采购订单项编号
+  warehouseId: number // 仓库编号
+  productId: number // 产品编号
+  productUnitId: number // 产品单位单位
+  productPrice?: number // 产品单价
+  count: number // 产品数量
+  taxPercent?: number // 税率，百分比
+  remark?: string // 备注
+}
+
+/** ERP 采购退货 Response VO */
+export interface ErpPurchaseReturnRespVO {
+  id: number // 编号
+  no: string // 退货单编号
+  status: number // 退货状态
+  supplierId: number // 供应商编号
+  supplierName?: string // 供应商名称
+  accountId: number // 结算账户编号
+  returnTime: Date | string | number // 退货时间
+  orderId: number // 采购订单编号
+  orderNo: string // 采购订单号
+  totalCount: number // 合计数量
+  totalPrice: number // 最终合计价格
+  refundPrice: number // 已退款金额，单位：元
+  totalProductPrice: number // 合计产品价格，单位：元
+  totalTaxPrice: number // 合计税额，单位：元
+  discountPercent: number // 优惠率，百分比
+  discountPrice: number // 优惠金额，单位：元
+  otherPrice: number // 定金金额，单位：元
+  fileUrl?: string // 附件地址
+  remark?: string // 备注
   creator?: string // 创建人
   creatorName?: string // 创建人名称
-  createTime?: Date // 创建时间
-  productNames?: string // 产品信息
+  createTime: Date // 创建时间
+  items: ErpPurchaseReturnItemRespVO[] // 退货项列表
+  productNames: string // 产品信息
+}
+
+/** ERP 采购退货明细 Response VO */
+export interface ErpPurchaseReturnItemRespVO {
+  id: number // 退货项编号
+  orderItemId: number // 采购订单项编号
+  warehouseId: number // 仓库编号
+  productId: number // 产品编号
+  productUnitId: number // 产品单位单位
+  productPrice?: number // 产品单价
+  count: number // 产品数量
+  taxPercent?: number // 税率，百分比
+  taxPrice?: number // 税额，单位：元
   remark?: string // 备注
-  fileUrl?: string // 附件地址
-  items?: PurchaseReturnItem[] // 退货明细
+  productName: string // 产品名称
+  productBarCode: string // 产品条码
+  productUnitName: string // 产品单位名称
+  stockCount: number // 库存数量
 }
 
 /** 获取采购退货分页列表 */
-export function getPurchaseReturnPage(params: PageParam) {
-  return http.get<PageResult<PurchaseReturn>>('/erp/purchase-return/page', params)
+export function getPurchaseReturnPage(params: ErpPurchaseReturnPageReqVO) {
+  return http.get<PageResult<ErpPurchaseReturnRespVO>>('/erp/purchase-return/page', params)
 }
 
 /** 获取采购退货详情 */
 export function getPurchaseReturn(id: number) {
-  return http.get<PurchaseReturn>(`/erp/purchase-return/get?id=${id}`)
+  return http.get<ErpPurchaseReturnRespVO>(`/erp/purchase-return/get?id=${id}`)
 }
 
 /** 创建采购退货 */
-export function createPurchaseReturn(data: PurchaseReturn) {
+export function createPurchaseReturn(data: ErpPurchaseReturnSaveReqVO) {
   return http.post<number>('/erp/purchase-return/create', data)
 }
 
 /** 更新采购退货 */
-export function updatePurchaseReturn(data: PurchaseReturn) {
+export function updatePurchaseReturn(data: ErpPurchaseReturnSaveReqVO) {
   return http.put<boolean>('/erp/purchase-return/update', data)
 }
 

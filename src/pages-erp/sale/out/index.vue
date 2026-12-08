@@ -84,7 +84,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SaleOut } from '@/api/erp/sale/out'
+import type { ErpSaleOutRespVO } from '@/api/erp/sale/out'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSaleOutPage } from '@/api/erp/sale/out'
@@ -92,7 +92,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { formatCount } from '@/pages-erp/utils/format'
 import { formatMoney } from '@/utils/format'
 
@@ -104,7 +104,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<SaleOut[]>([]) // 列表数据
+const list = ref<ErpSaleOutRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -114,7 +114,7 @@ function handleBack() {
 }
 
 /** 获取未收金额 */
-function getUnpaidPrice(item: SaleOut) {
+function getUnpaidPrice(item: ErpSaleOutRespVO) {
   return Number(item.totalPrice || 0) - Number(item.receiptPrice || 0)
 }
 
@@ -150,7 +150,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: SaleOut) {
+function handleDetail(item: ErpSaleOutRespVO) {
   uni.navigateTo({ url: `/pages-erp/sale/out/detail/index?id=${item.id}` })
 }
 

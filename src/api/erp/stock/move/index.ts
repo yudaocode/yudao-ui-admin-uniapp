@@ -1,58 +1,87 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** ERP 库存调拨明细 */
-export interface StockMoveItem {
-  id?: number
-  fromWarehouseId?: number
-  fromWarehouseName?: string
-  toWarehouseId?: number
-  toWarehouseName?: string
-  productId?: number
-  productName?: string
-  productUnitName?: string
-  productBarCode?: string
-  productPrice?: number
-  stockCount?: number
-  count?: number
-  totalPrice?: number
-  remark?: string
+/** ERP 库存调拨单分页 Request VO */
+export interface ErpStockMovePageReqVO extends PageParam {
+  no?: string // 调拨单号
+  moveTime?: string[] // 调拨时间
+  status?: number // 状态，参见 ErpAuditStatus 枚举
+  remark?: string // 备注
+  creator?: string // 创建者
+  productId?: number // 产品编号
+  fromWarehouseId?: number // 调出仓库编号
 }
 
-/** ERP 库存调拨 */
-export interface StockMove {
+/** ERP 库存调拨单新增/修改 Request VO */
+export interface ErpStockMoveSaveReqVO {
   id?: number // 调拨编号
-  no?: string // 调拨单号
-  moveTime?: Date | string | number // 调拨时间
-  totalCount?: number // 合计数量
-  totalPrice?: number // 合计金额，单位：元
-  status?: number // 状态
+  customerId?: number // 客户编号
+  moveTime: Date | string | number // 调拨时间
+  remark?: string // 备注
+  fileUrl?: string // 附件 URL
+  items: ErpStockMoveItemSaveReqVO[] // 调拨项列表
+}
+
+/** ERP 库存调拨单明细新增/修改 Request VO */
+export interface ErpStockMoveItemSaveReqVO {
+  id?: number // 调拨项编号
+  fromWarehouseId: number // 调出仓库编号
+  toWarehouseId: number // 调入仓库编号
+  productId: number // 产品编号
+  productPrice?: number // 产品单价
+  count: number // 产品数量
+  remark?: string // 备注
+}
+
+/** ERP 库存调拨单 Response VO */
+export interface ErpStockMoveRespVO {
+  id: number // 调拨编号
+  no: string // 调拨单号
+  moveTime: Date | string | number // 调拨时间
+  totalCount: number // 合计数量
+  totalPrice: number // 合计金额，单位：元
+  status: number // 状态
+  remark?: string // 备注
+  fileUrl?: string // 附件 URL
   creator?: string // 创建人
   creatorName?: string // 创建人名称
-  createTime?: Date // 创建时间
-  productNames?: string // 产品信息
+  createTime: Date // 创建时间
+  items: ErpStockMoveItemRespVO[] // 调拨项列表
+  productNames: string // 产品信息
+}
+
+/** ERP 库存调拨单明细 Response VO */
+export interface ErpStockMoveItemRespVO {
+  id: number // 调拨项编号
+  fromWarehouseId: number // 调出仓库编号
+  toWarehouseId: number // 调入仓库编号
+  productId: number // 产品编号
+  productPrice: number // 产品单价
+  count: number // 产品数量
   remark?: string // 备注
-  fileUrl?: string // 附件地址
-  items?: StockMoveItem[] // 调拨明细
+  productName: string // 产品名称
+  productBarCode: string // 产品条码
+  productUnitName: string // 产品单位名称
+  stockCount: number // 库存数量
 }
 
 /** 获取库存调拨分页列表 */
-export function getStockMovePage(params: PageParam) {
-  return http.get<PageResult<StockMove>>('/erp/stock-move/page', params)
+export function getStockMovePage(params: ErpStockMovePageReqVO) {
+  return http.get<PageResult<ErpStockMoveRespVO>>('/erp/stock-move/page', params)
 }
 
 /** 获取库存调拨详情 */
 export function getStockMove(id: number) {
-  return http.get<StockMove>(`/erp/stock-move/get?id=${id}`)
+  return http.get<ErpStockMoveRespVO>(`/erp/stock-move/get?id=${id}`)
 }
 
 /** 创建库存调拨 */
-export function createStockMove(data: StockMove) {
+export function createStockMove(data: ErpStockMoveSaveReqVO) {
   return http.post<number>('/erp/stock-move/create', data)
 }
 
 /** 更新库存调拨 */
-export function updateStockMove(data: StockMove) {
+export function updateStockMove(data: ErpStockMoveSaveReqVO) {
   return http.put<boolean>('/erp/stock-move/update', data)
 }
 

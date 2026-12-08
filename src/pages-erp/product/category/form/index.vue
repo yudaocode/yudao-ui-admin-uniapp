@@ -58,7 +58,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductCategory } from '@/api/erp/product/category'
+import type { ErpProductCategoryRespVO, ErpProductCategorySaveReqVO } from '@/api/erp/product/category'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createProductCategory, getProductCategory, getProductCategoryList, updateProductCategory } from '@/api/erp/product/category'
@@ -66,6 +66,9 @@ import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
+
+/** 产品分类树节点（前端构造的 children，含“顶级产品分类”虚拟节点） */
+type ProductCategoryNode = Partial<ErpProductCategoryRespVO> & { children?: ProductCategoryNode[] }
 
 const props = defineProps<{ id?: number, parentId?: number }>()
 
@@ -81,7 +84,7 @@ const getTitle = computed(() => props.id ? '编辑产品分类' : '新增产品�
 const formLoading = ref(false) // 表单提交状态
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): ProductCategory {
+function createDefaultFormData(): ErpProductCategorySaveReqVO {
   return {
     id: undefined,
     parentId: 0,
@@ -92,9 +95,9 @@ function createDefaultFormData(): ProductCategory {
   }
 }
 
-const formData = ref<ProductCategory>(createDefaultFormData()) // 表单数据
+const formData = ref<ErpProductCategorySaveReqVO>(createDefaultFormData()) // 表单数据
 const formRef = ref<FormInstance>() // 表单组件引用
-const categoryTree = ref<ProductCategory[]>([]) // 产品分类树
+const categoryTree = ref<ProductCategoryNode[]>([]) // 产品分类树
 const formSchema = createFormSchema({
   parentId: [{ required: true, message: '父级分类不能为空' }],
   name: [{ required: true, message: '分类名称不能为空' }],
@@ -142,7 +145,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getProductCategory(props.id)
+    formData.value = await getProductCategory(props.id) as ErpProductCategorySaveReqVO
   } finally {
     toast.close()
   }

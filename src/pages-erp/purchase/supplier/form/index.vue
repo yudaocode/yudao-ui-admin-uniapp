@@ -75,7 +75,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Supplier } from '@/api/erp/purchase/supplier'
+import type { ErpSupplierSaveReqVO } from '@/api/erp/purchase/supplier'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createSupplier, getSupplier, updateSupplier } from '@/api/erp/purchase/supplier'
@@ -95,7 +95,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑供应商' : '新增供应商')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Supplier>({
+const formData = ref<ErpSupplierSaveReqVO>({
   id: undefined,
   name: '',
   contact: '',

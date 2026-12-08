@@ -65,7 +65,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { FinanceReceipt } from '@/api/erp/finance/receipt'
+import type { ErpFinanceReceiptSaveReqVO } from '@/api/erp/finance/receipt'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { createFinanceReceipt, getFinanceReceipt, updateFinanceReceipt } from '@/api/erp/finance/receipt'
@@ -75,9 +75,12 @@ import { createFormSchema } from '@/utils/wot'
 import { UserFormPicker } from '@/components/system-select'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import CustomerFormPicker from '@/pages-erp/sale/customer/components/customer-form-picker.vue'
-import ReceiptItemForm from '../components/receipt-item-form.vue'
+import ReceiptItemForm from './modules/receipt-item-form.vue'
 import { roundPrice } from '@/pages-erp/utils/format'
 import { formatMoney, toNumber } from '@/utils/format'
+
+/** 表单数据：提交字段 + 页面展示/汇总字段，明细含前端计算字段，提交时按 ErpFinanceReceiptSaveReqVO 发送 */
+type FinanceReceiptFormData = Omit<ErpFinanceReceiptSaveReqVO, 'items'> & Record<string, any> & { items: Record<string, any>[] }
 
 const props = defineProps<{ id?: number }>()
 definePage({
@@ -90,7 +93,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑收款单' : '新增收款单')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<FinanceReceipt>({
+const formData = ref<FinanceReceiptFormData>({
   id: undefined,
   no: undefined,
   customerId: undefined,
@@ -153,10 +156,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateFinanceReceipt(formData.value)
+      await updateFinanceReceipt(formData.value as ErpFinanceReceiptSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createFinanceReceipt(formData.value)
+      await createFinanceReceipt(formData.value as ErpFinanceReceiptSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('erp:finance-receipt:reload')

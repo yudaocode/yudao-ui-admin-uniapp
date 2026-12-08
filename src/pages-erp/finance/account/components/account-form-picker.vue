@@ -27,7 +27,7 @@
 import { parseId } from '@/utils/id'
 
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { Account } from '@/api/erp/finance/account'
+import type { ErpAccountRespVO } from '@/api/erp/finance/account'
 import { computed, onMounted, ref, watch } from 'vue'
 import { getAccountSimpleList } from '@/api/erp/finance/account'
 
@@ -50,11 +50,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'confirm': [account: Account | undefined]
-  'change': [account: Account | undefined]
+  'confirm': [account: ErpAccountRespVO | undefined]
+  'change': [account: ErpAccountRespVO | undefined]
 }>()
 
-const accountList = ref<Account[]>([]) // 结算账户选项
+const accountList = ref<ErpAccountRespVO[]>([]) // 结算账户选项
 const selectedId = ref<number | string>('') // 当前选中账户编号
 const pickerRef = ref<SelectPickerInstance>() // 结算账户选择器
 const selectedLabel = computed(() => format())

@@ -39,7 +39,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductUnit } from '@/api/erp/product/unit'
+import type { ErpProductUnitRespVO } from '@/api/erp/product/unit'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -62,7 +62,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ProductUnit>() // 详情数据
+const formData = ref<ErpProductUnitRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

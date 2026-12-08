@@ -73,9 +73,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SaleOrder } from '@/api/erp/sale/order'
-import type { SaleOut } from '@/api/erp/sale/out'
-import type { Warehouse } from '@/api/erp/stock/warehouse'
+import type { ErpSaleOrderRespVO } from '@/api/erp/sale/order'
+import type { ErpSaleOutSaveReqVO } from '@/api/erp/sale/out'
+import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { createSaleOut, getSaleOut, updateSaleOut } from '@/api/erp/sale/out'
@@ -86,10 +86,13 @@ import { createFormSchema } from '@/utils/wot'
 import { UserFormPicker } from '@/components/system-select'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import CustomerFormPicker from '@/pages-erp/sale/customer/components/customer-form-picker.vue'
-import OutItemForm from '../components/out-item-form.vue'
-import SaleOrderOutPicker from '../components/sale-order-out-picker.vue'
+import OutItemForm from './modules/out-item-form.vue'
+import SaleOrderOutPicker from './modules/sale-order-out-picker.vue'
 import { roundPrice } from '@/pages-erp/utils/format'
 import { formatMoney, toNumber } from '@/utils/format'
+
+/** 表单数据：提交字段 + 页面展示/汇总字段，明细含前端计算字段，提交时按 ErpSaleOutSaveReqVO 发送 */
+type SaleOutFormData = Omit<ErpSaleOutSaveReqVO, 'items'> & Record<string, any> & { items: Record<string, any>[] }
 
 const props = defineProps<{ id?: number }>()
 definePage({
@@ -102,7 +105,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑销售出库' : '新增销售出库')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<SaleOut>({
+const formData = ref<SaleOutFormData>({
   id: undefined,
   no: undefined,
   customerId: undefined,
@@ -122,7 +125,7 @@ const formData = ref<SaleOut>({
 const formRef = ref<FormInstance>() // 表单组件引用
 const itemEditorRef = ref<InstanceType<typeof OutItemForm>>() // 明细组件引用
 const orderSelectorRef = ref<InstanceType<typeof SaleOrderOutPicker>>() // 可出库订单选择器引用
-const warehouseOptions = ref<Warehouse[]>([]) // 仓库选项
+const warehouseOptions = ref<ErpWarehouseRespVO[]>([]) // 仓库选项
 const dateVisible = reactive({
   outTime: false,
 }) // 日期选择器状态
@@ -175,7 +178,7 @@ function openOrderSelector() {
 }
 
 /** 应用销售订单到出库单 */
-function handleSaleOrderChange(order: SaleOrder) {
+function handleSaleOrderChange(order: ErpSaleOrderRespVO) {
   formData.value.orderId = order.id
   formData.value.orderNo = order.no
   formData.value.customerId = order.customerId
@@ -210,10 +213,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateSaleOut(formData.value)
+      await updateSaleOut(formData.value as ErpSaleOutSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createSaleOut(formData.value)
+      await createSaleOut(formData.value as ErpSaleOutSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('erp:sale-out:reload')

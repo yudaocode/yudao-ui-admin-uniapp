@@ -17,7 +17,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Customer } from '@/api/erp/sale/customer'
+import type { ErpCustomerRespVO } from '@/api/erp/sale/customer'
 import { onMounted, ref } from 'vue'
 import { getCustomerSimpleList } from '@/api/erp/sale/customer'
 
@@ -40,10 +40,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Customer | undefined]
+  'change': [item: ErpCustomerRespVO | undefined]
 }>()
 
-const options = ref<Customer[]>([]) // 客户选项
+const options = ref<ErpCustomerRespVO[]>([]) // 客户选项
 
 /** 加载客户选项 */
 async function loadOptions() {

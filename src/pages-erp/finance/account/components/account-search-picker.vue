@@ -13,7 +13,7 @@
 
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { Account } from '@/api/erp/finance/account'
+import type { ErpAccountRespVO } from '@/api/erp/finance/account'
 import { onMounted, ref } from 'vue'
 import { getAccountSimpleList } from '@/api/erp/finance/account'
 
@@ -28,11 +28,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Account | undefined]
+  'change': [item: ErpAccountRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<Account[]>([]) // 结算账户选项
+const options = ref<ErpAccountRespVO[]>([]) // 结算账户选项
 
 /** 更新结算账户 */
 function handleUpdate(value?: number) {

@@ -94,14 +94,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Product } from '@/api/erp/product/product'
+import type { ErpProductRespVO } from '@/api/erp/product/product'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getProductPage } from '@/api/erp/product/product'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { formatMoney } from '@/utils/format'
 
 definePage({
@@ -112,7 +112,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Product[]>([]) // 列表数据
+const list = ref<ErpProductRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -155,7 +155,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Product) {
+function handleDetail(item: ErpProductRespVO) {
   uni.navigateTo({
     url: `/pages-erp/product/product/detail/index?id=${item.id}`,
   })

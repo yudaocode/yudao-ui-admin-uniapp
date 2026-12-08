@@ -17,7 +17,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Supplier } from '@/api/erp/purchase/supplier'
+import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
 import { onMounted, ref } from 'vue'
 import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
 
@@ -40,10 +40,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Supplier | undefined]
+  'change': [item: ErpSupplierRespVO | undefined]
 }>()
 
-const options = ref<Supplier[]>([]) // 供应商选项
+const options = ref<ErpSupplierRespVO[]>([]) // 供应商选项
 
 /** 加载供应商选项 */
 async function loadOptions() {

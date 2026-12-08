@@ -61,13 +61,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { StockRecord } from '@/api/erp/stock/record'
+import type { ErpStockRecordRespVO } from '@/api/erp/stock/record'
 import { ref } from 'vue'
 import { getStockRecordPage } from '@/api/erp/stock/record'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { formatCount } from '@/pages-erp/utils/format'
 
 definePage({
@@ -77,7 +77,7 @@ definePage({
   },
 })
 
-const list = ref<StockRecord[]>([]) // 列表数据
+const list = ref<ErpStockRecordRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -125,7 +125,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: StockRecord) {
+function handleDetail(item: ErpStockRecordRespVO) {
   uni.navigateTo({ url: `/pages-erp/stock/record/detail/index?id=${item.id}` })
 }
 </script>

@@ -128,7 +128,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SaleReturn } from '@/api/erp/sale/return'
+import type { ErpSaleReturnRespVO } from '@/api/erp/sale/return'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -154,10 +154,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<SaleReturn>() // 详情数据
+const formData = ref<ErpSaleReturnRespVO & Record<string, any>>() // 详情数据（含 buildErpDocumentDetail 补全的展示名）
 const deleting = ref(false) // 删除状态
 const statusLoading = ref(false) // 审批状态
-const items = computed(() => Array.isArray(formData.value?.items) ? formData.value.items : [])
+const items = computed<Record<string, any>[]>(() => Array.isArray(formData.value?.items) ? formData.value.items : [])
 const unrefundedPrice = computed(() => Number(formData.value?.totalPrice || 0) - Number(formData.value?.refundPrice || 0))
 const canUpdate = computed(() => formData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:sale-return:update']))
 const canDelete = computed(() => formData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:sale-return:delete']))
@@ -176,7 +176,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await buildErpDocumentDetail(await getSaleReturn(props.id), 'sale-return') as SaleReturn
+    formData.value = await buildErpDocumentDetail(await getSaleReturn(props.id), 'sale-return')
   } finally {
     toast.close()
   }

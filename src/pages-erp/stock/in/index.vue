@@ -55,7 +55,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { StockIn } from '@/api/erp/stock/in'
+import type { ErpStockInRespVO } from '@/api/erp/stock/in'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getStockInPage } from '@/api/erp/stock/in'
@@ -63,7 +63,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { formatCount } from '@/pages-erp/utils/format'
 import { formatMoney } from '@/utils/format'
 
@@ -75,7 +75,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<StockIn[]>([]) // 列表数据
+const list = ref<ErpStockInRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -116,7 +116,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: StockIn) {
+function handleDetail(item: ErpStockInRespVO) {
   uni.navigateTo({ url: `/pages-erp/stock/in/detail/index?id=${item.id}` })
 }
 

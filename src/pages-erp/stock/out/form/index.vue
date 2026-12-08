@@ -55,9 +55,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Product } from '@/api/erp/product/product'
-import type { StockOut } from '@/api/erp/stock/out'
-import type { Warehouse } from '@/api/erp/stock/warehouse'
+import type { ErpProductRespVO } from '@/api/erp/product/product'
+import type { ErpStockOutSaveReqVO } from '@/api/erp/stock/out'
+import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { getProductSimpleList } from '@/api/erp/product/product'
@@ -67,9 +67,12 @@ import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import CustomerFormPicker from '@/pages-erp/sale/customer/components/customer-form-picker.vue'
-import OutItemForm from '../components/out-item-form.vue'
+import OutItemForm from './modules/out-item-form.vue'
 import { formatCount, roundPrice } from '@/pages-erp/utils/format'
 import { formatMoney, toNumber } from '@/utils/format'
+
+/** 表单数据：提交字段 + 页面展示/汇总字段，明细含前端计算字段，提交时按 ErpStockOutSaveReqVO 发送 */
+type StockOutFormData = Omit<ErpStockOutSaveReqVO, 'items'> & Record<string, any> & { items: Record<string, any>[] }
 
 const props = defineProps<{ id?: number }>()
 definePage({
@@ -82,7 +85,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑其它出库' : '新增其它出库')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<StockOut>({
+const formData = ref<StockOutFormData>({
   id: undefined,
   no: undefined,
   customerId: undefined,
@@ -95,8 +98,8 @@ const formData = ref<StockOut>({
 }) // 表单数据
 const formRef = ref<FormInstance>() // 表单组件引用
 const itemEditorRef = ref<InstanceType<typeof OutItemForm>>() // 明细组件引用
-const productOptions = ref<Product[]>([]) // 产品选项
-const warehouseOptions = ref<Warehouse[]>([]) // 仓库选项
+const productOptions = ref<ErpProductRespVO[]>([]) // 产品选项
+const warehouseOptions = ref<ErpWarehouseRespVO[]>([]) // 仓库选项
 const dateVisible = reactive({
   outTime: false,
 }) // 日期选择器状态
@@ -153,10 +156,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateStockOut(formData.value)
+      await updateStockOut(formData.value as ErpStockOutSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createStockOut(formData.value)
+      await createStockOut(formData.value as ErpStockOutSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('erp:stock-out:reload')

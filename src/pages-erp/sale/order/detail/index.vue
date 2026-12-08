@@ -125,7 +125,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SaleOrder } from '@/api/erp/sale/order'
+import type { ErpSaleOrderRespVO } from '@/api/erp/sale/order'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -151,10 +151,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<SaleOrder>() // 详情数据
+const formData = ref<ErpSaleOrderRespVO & Record<string, any>>() // 详情数据（含 buildErpDocumentDetail 补全的展示名）
 const deleting = ref(false) // 删除状态
 const statusLoading = ref(false) // 审批状态
-const items = computed(() => Array.isArray(formData.value?.items) ? formData.value.items : [])
+const items = computed<Record<string, any>[]>(() => Array.isArray(formData.value?.items) ? formData.value.items : [])
 const canUpdate = computed(() => formData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:sale-order:update']))
 const canDelete = computed(() => formData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:sale-order:delete']))
 const canUpdateStatus = computed(() => hasAccessByCodes(['erp:sale-order:update-status']) && (formData.value?.status === ErpAuditStatusEnum.UNAUDITED || formData.value?.status === ErpAuditStatusEnum.AUDITED))

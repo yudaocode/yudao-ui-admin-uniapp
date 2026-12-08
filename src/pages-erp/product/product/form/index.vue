@@ -116,8 +116,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductCategory } from '@/api/erp/product/category'
-import type { Product } from '@/api/erp/product/product'
+import type { ErpProductCategoryRespVO } from '@/api/erp/product/category'
+import type { ProductSaveReqVO } from '@/api/erp/product/product'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { getProductCategorySimpleList } from '@/api/erp/product/category'
@@ -128,6 +128,9 @@ import { CommonStatusEnum } from '@/utils/constants'
 import { toOptionalNumber } from '@/utils/format'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
+
+/** 产品分类树节点（前端构造的 children） */
+type ProductCategoryNode = ErpProductCategoryRespVO & { children?: ProductCategoryNode[] }
 
 const props = defineProps<{ id?: number }>()
 
@@ -141,7 +144,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑产品' : '新增产品')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Product>({
+const formData = ref<ProductSaveReqVO>({
   id: undefined,
   name: '',
   barCode: '',
@@ -157,7 +160,7 @@ const formData = ref<Product>({
   minPrice: undefined,
 }) // 表单数据
 const formRef = ref<FormInstance>() // 表单组件引用
-const categoryTree = ref<ProductCategory[]>([]) // 产品分类树
+const categoryTree = ref<ProductCategoryNode[]>([]) // 产品分类树
 const formSchema = createFormSchema({
   name: [{ required: true, message: '产品名称不能为空' }],
   barCode: [{ required: true, message: '产品条码不能为空' }],

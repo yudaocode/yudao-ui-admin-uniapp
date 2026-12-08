@@ -45,7 +45,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductCategory } from '@/api/erp/product/category'
+import type { ErpProductCategoryRespVO } from '@/api/erp/product/category'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -68,8 +68,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ProductCategory>() // 详情数据
-const categoryList = ref<ProductCategory[]>([]) // 产品分类列表
+const formData = ref<ErpProductCategoryRespVO>() // 详情数据
+const categoryList = ref<ErpProductCategoryRespVO[]>([]) // 产品分类列表
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

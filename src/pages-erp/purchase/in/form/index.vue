@@ -62,9 +62,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PurchaseIn } from '@/api/erp/purchase/in'
-import type { PurchaseOrder } from '@/api/erp/purchase/order'
-import type { Warehouse } from '@/api/erp/stock/warehouse'
+import type { ErpPurchaseInSaveReqVO } from '@/api/erp/purchase/in'
+import type { ErpPurchaseOrderRespVO } from '@/api/erp/purchase/order'
+import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { createPurchaseIn, getPurchaseIn, updatePurchaseIn } from '@/api/erp/purchase/in'
@@ -74,10 +74,13 @@ import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
-import InItemForm from '../components/in-item-form.vue'
-import PurchaseOrderInPicker from '../components/purchase-order-in-picker.vue'
+import InItemForm from './modules/in-item-form.vue'
+import PurchaseOrderInPicker from './modules/purchase-order-in-picker.vue'
 import { roundPrice } from '@/pages-erp/utils/format'
 import { formatMoney, toNumber } from '@/utils/format'
+
+/** 表单数据：提交字段 + 页面展示/汇总字段，明细含前端计算字段，提交时按 ErpPurchaseInSaveReqVO 发送 */
+type PurchaseInFormData = Omit<ErpPurchaseInSaveReqVO, 'items'> & Record<string, any> & { items: Record<string, any>[] }
 
 const props = defineProps<{ id?: number }>()
 definePage({
@@ -90,10 +93,11 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑采购入库' : '新增采购入库')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<PurchaseIn>({
+const formData = ref<PurchaseInFormData>({
   id: undefined,
   no: undefined,
   supplierId: undefined,
+  orderId: undefined,
   accountId: undefined,
   inTime: Date.now(),
   orderNo: undefined,
@@ -108,7 +112,7 @@ const formData = ref<PurchaseIn>({
 const formRef = ref<FormInstance>()
 const itemEditorRef = ref<InstanceType<typeof InItemForm>>()
 const orderSelectorRef = ref<InstanceType<typeof PurchaseOrderInPicker>>()
-const warehouseOptions = ref<Warehouse[]>([])
+const warehouseOptions = ref<ErpWarehouseRespVO[]>([])
 const dateVisible = reactive({
   inTime: false,
 })
@@ -160,7 +164,7 @@ function openOrderSelector() {
 }
 
 /** 选择采购订单后回填 */
-function handlePurchaseOrderChange(order: PurchaseOrder) {
+function handlePurchaseOrderChange(order: ErpPurchaseOrderRespVO) {
   formData.value.orderId = order.id
   formData.value.orderNo = order.no
   formData.value.supplierId = order.supplierId
@@ -194,10 +198,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updatePurchaseIn(formData.value)
+      await updatePurchaseIn(formData.value as ErpPurchaseInSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createPurchaseIn(formData.value)
+      await createPurchaseIn(formData.value as ErpPurchaseInSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('erp:purchase-in:reload')

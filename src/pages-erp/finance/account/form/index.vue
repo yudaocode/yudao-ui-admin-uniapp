@@ -54,7 +54,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Account } from '@/api/erp/finance/account'
+import type { ErpAccountSaveReqVO } from '@/api/erp/finance/account'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createAccount, getAccount, updateAccount } from '@/api/erp/finance/account'
@@ -73,7 +73,7 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑结算账户' : '新增结算账户')
-const formData = ref<Account>({
+const formData = ref<ErpAccountSaveReqVO>({
   id: undefined,
   name: '',
   no: '',

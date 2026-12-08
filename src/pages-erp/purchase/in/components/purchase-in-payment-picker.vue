@@ -89,20 +89,20 @@
 <script lang="ts" setup>
 import { reactive, ref } from 'vue'
 import ProductFormPicker from '@/pages-erp/product/product/components/product-form-picker.vue'
-import type { PurchaseIn } from '@/api/erp/purchase/in'
+import type { ErpPurchaseInRespVO } from '@/api/erp/purchase/in'
 import { getPurchaseInPage } from '@/api/erp/purchase/in'
 import { formatDateRange, formatDateTime } from '@/utils/date'
 import { formatMoney } from '@/utils/format'
 
 const emit = defineEmits<{
-  success: [rows: PurchaseIn[]]
+  success: [rows: ErpPurchaseInRespVO[]]
 }>()
 
 const visible = ref(false) // 弹窗显示状态
 const supplierId = ref<number>() // 供应商编号
-const list = ref<PurchaseIn[]>([]) // 可付款采购入库列表
-const selectedRows = ref<PurchaseIn[]>([]) // 已选采购入库
-const pagingRef = ref<ZPagingRef<PurchaseIn>>() // 分页组件引用
+const list = ref<ErpPurchaseInRespVO[]>([]) // 可付款采购入库列表
+const selectedRows = ref<ErpPurchaseInRespVO[]>([]) // 已选采购入库
+const pagingRef = ref<ZPagingRef<ErpPurchaseInRespVO>>() // 分页组件引用
 const queryParams = reactive({ // 查询参数
   no: undefined as string | undefined,
   productId: undefined as number | undefined,
@@ -110,12 +110,12 @@ const queryParams = reactive({ // 查询参数
 })
 
 /** 判断是否已选择 */
-function isSelected(item: PurchaseIn) {
+function isSelected(item: ErpPurchaseInRespVO) {
   return selectedRows.value.some(row => String(row.id) === String(item.id))
 }
 
 /** 切换选择状态 */
-function toggleSelect(item: PurchaseIn) {
+function toggleSelect(item: ErpPurchaseInRespVO) {
   if (isSelected(item)) {
     selectedRows.value = selectedRows.value.filter(row => String(row.id) !== String(item.id))
   } else {

@@ -94,7 +94,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { FinanceReceipt } from '@/api/erp/finance/receipt'
+import type { ErpFinanceReceiptRespVO } from '@/api/erp/finance/receipt'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -119,10 +119,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<FinanceReceipt>() // 详情数据
+const formData = ref<ErpFinanceReceiptRespVO & Record<string, any>>() // 详情数据（含 buildErpDocumentDetail 补全的展示名）
 const deleting = ref(false) // 删除状态
 const statusLoading = ref(false) // 审批提交状态
-const items = computed(() => Array.isArray(formData.value?.items) ? formData.value.items : [])
+const items = computed<Record<string, any>[]>(() => Array.isArray(formData.value?.items) ? formData.value.items : [])
 const canUpdate = computed(() => formData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:finance-receipt:update']))
 const canDelete = computed(() => formData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:finance-receipt:delete']))
 const canUpdateStatus = computed(() => hasAccessByCodes(['erp:finance-receipt:update-status']) && (formData.value?.status === ErpAuditStatusEnum.UNAUDITED || formData.value?.status === ErpAuditStatusEnum.AUDITED))

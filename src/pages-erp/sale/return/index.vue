@@ -63,7 +63,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SaleReturn } from '@/api/erp/sale/return'
+import type { ErpSaleReturnRespVO } from '@/api/erp/sale/return'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSaleReturnPage } from '@/api/erp/sale/return'
@@ -71,7 +71,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { formatCount } from '@/pages-erp/utils/format'
 import { formatMoney } from '@/utils/format'
 
@@ -83,7 +83,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<SaleReturn[]>([]) // 列表数据
+const list = ref<ErpSaleReturnRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -93,7 +93,7 @@ function handleBack() {
 }
 
 /** 获取未退金额 */
-function getUnrefundedPrice(item: SaleReturn) {
+function getUnrefundedPrice(item: ErpSaleReturnRespVO) {
   return Number(item.totalPrice || 0) - Number(item.refundPrice || 0)
 }
 
@@ -129,7 +129,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: SaleReturn) {
+function handleDetail(item: ErpSaleReturnRespVO) {
   uni.navigateTo({ url: `/pages-erp/sale/return/detail/index?id=${item.id}` })
 }
 

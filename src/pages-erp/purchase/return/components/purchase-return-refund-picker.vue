@@ -89,20 +89,20 @@
 <script lang="ts" setup>
 import { reactive, ref } from 'vue'
 import ProductFormPicker from '@/pages-erp/product/product/components/product-form-picker.vue'
-import type { PurchaseReturn } from '@/api/erp/purchase/return'
+import type { ErpPurchaseReturnRespVO } from '@/api/erp/purchase/return'
 import { getPurchaseReturnPage } from '@/api/erp/purchase/return'
 import { formatDateRange, formatDateTime } from '@/utils/date'
 import { formatMoney } from '@/utils/format'
 
 const emit = defineEmits<{
-  success: [rows: PurchaseReturn[]]
+  success: [rows: ErpPurchaseReturnRespVO[]]
 }>()
 
 const visible = ref(false) // 弹窗显示状态
 const supplierId = ref<number>() // 供应商编号
-const list = ref<PurchaseReturn[]>([]) // 可退款采购退货列表
-const selectedRows = ref<PurchaseReturn[]>([]) // 已选采购退货
-const pagingRef = ref<ZPagingRef<PurchaseReturn>>() // 分页组件引用
+const list = ref<ErpPurchaseReturnRespVO[]>([]) // 可退款采购退货列表
+const selectedRows = ref<ErpPurchaseReturnRespVO[]>([]) // 已选采购退货
+const pagingRef = ref<ZPagingRef<ErpPurchaseReturnRespVO>>() // 分页组件引用
 const queryParams = reactive({ // 查询参数
   no: undefined as string | undefined,
   productId: undefined as number | undefined,
@@ -110,12 +110,12 @@ const queryParams = reactive({ // 查询参数
 })
 
 /** 判断是否已选择 */
-function isSelected(item: PurchaseReturn) {
+function isSelected(item: ErpPurchaseReturnRespVO) {
   return selectedRows.value.some(row => String(row.id) === String(item.id))
 }
 
 /** 切换选择状态 */
-function toggleSelect(item: PurchaseReturn) {
+function toggleSelect(item: ErpPurchaseReturnRespVO) {
   if (isSelected(item)) {
     selectedRows.value = selectedRows.value.filter(row => String(row.id) !== String(item.id))
   } else {

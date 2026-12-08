@@ -125,7 +125,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { PurchaseIn } from '@/api/erp/purchase/in'
+import type { ErpPurchaseInRespVO } from '@/api/erp/purchase/in'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -151,10 +151,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PurchaseIn>() // 详情数据
+const formData = ref<ErpPurchaseInRespVO & Record<string, any>>() // 详情数据（含 buildErpDocumentDetail 补全的展示名）
 const deleting = ref(false) // 删除状态
 const statusLoading = ref(false) // 审批提交状态
-const items = computed(() => Array.isArray(formData.value?.items) ? formData.value.items : [])
+const items = computed<Record<string, any>[]>(() => Array.isArray(formData.value?.items) ? formData.value.items : [])
 const unpaidPrice = computed(() => Number(formData.value?.totalPrice || 0) - Number(formData.value?.paymentPrice || 0))
 const canUpdate = computed(() => formData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:purchase-in:update']))
 const canDelete = computed(() => formData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:purchase-in:delete']))

@@ -73,7 +73,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductCategory } from '@/api/erp/product/category'
+import type { ErpProductCategoryRespVO } from '@/api/erp/product/category'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getProductCategoryList } from '@/api/erp/product/category'
@@ -81,8 +81,11 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { findChildren, handleTree } from '@/utils/tree'
-import Breadcrumb from './components/breadcrumb.vue'
-import SearchForm from './components/search-form.vue'
+import Breadcrumb from './modules/breadcrumb.vue'
+import SearchForm from './modules/search-form.vue'
+
+/** 产品分类树节点（前端构造的 children） */
+type ProductCategoryNode = ErpProductCategoryRespVO & { children?: ProductCategoryNode[] }
 
 definePage({
   style: {
@@ -93,7 +96,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const loading = ref(false) // 列表加载状态
-const list = ref<ProductCategory[]>([]) // 树形分类列表
+const list = ref<ProductCategoryNode[]>([]) // 树形分类列表
 const currentParentId = ref(0) // 当前层级的父节点编号
 const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>() // 面包屑引用
 const queryParams = ref<Record<string, any>>({}) // 已生效搜索条件
@@ -112,7 +115,7 @@ function handleBack() {
 }
 
 /** 进入子分类层级 */
-function handleEnterChildren(item: ProductCategory) {
+function handleEnterChildren(item: ProductCategoryNode) {
   if (!item.id) {
     return
   }
@@ -151,7 +154,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ProductCategory) {
+function handleDetail(item: ProductCategoryNode) {
   uni.navigateTo({
     url: `/pages-erp/product/category/detail/index?id=${item.id}`,
   })

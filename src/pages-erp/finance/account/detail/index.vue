@@ -59,7 +59,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Account } from '@/api/erp/finance/account'
+import type { ErpAccountRespVO } from '@/api/erp/finance/account'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -82,7 +82,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Account>() // 详情数据
+const formData = ref<ErpAccountRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const defaultLoading = ref(false) // 默认状态修改状态
 

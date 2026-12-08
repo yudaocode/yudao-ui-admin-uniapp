@@ -47,7 +47,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Supplier } from '@/api/erp/purchase/supplier'
+import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -69,7 +69,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Supplier>() // 详情数据
+const formData = ref<ErpSupplierRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

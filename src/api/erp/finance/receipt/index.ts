@@ -1,58 +1,92 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** ERP 收款单明细 */
-export interface FinanceReceiptItem {
-  id?: number
-  bizType?: number
-  bizId?: number
-  bizNo?: string
-  totalPrice?: number
-  receiptedPrice?: number
-  receiptPrice?: number
-  remark?: string
+/** ERP 收款单分页 Request VO */
+export interface ErpFinanceReceiptPageReqVO extends PageParam {
+  no?: string // 收款单编号
+  receiptTime?: string[] // 收款时间
+  customerId?: number // 客户编号
+  creator?: string // 创建者
+  financeUserId?: string // 财务人员编号
+  accountId?: number // 收款账户编号
+  status?: number // 收款状态
+  remark?: string // 备注
+  bizNo?: string // 业务编号
 }
 
-/** ERP 收款单 */
-export interface FinanceReceipt {
-  id?: number // 收款单编号
-  no?: string // 收款单号
-  customerId?: number // 客户编号
-  customerName?: string // 客户名称
-  accountId?: number // 结算账户编号
-  accountName?: string // 结算账户名称
+/** ERP 收款单新增/修改 Request VO */
+export interface ErpFinanceReceiptSaveReqVO {
+  id?: number // 编号
+  receiptTime: Date | string | number // 收款时间
+  financeUserId?: number // 财务人员编号
+  customerId: number // 客户编号
+  accountId: number // 收款账户编号
+  discountPrice: number // 优惠金额，单位：元
+  remark?: string // 备注
+  items: ErpFinanceReceiptItemSaveReqVO[] // 收款项列表
+}
+
+/** ERP 收款项新增/修改 Request VO */
+export interface ErpFinanceReceiptItemSaveReqVO {
+  id?: number // 收款项编号
+  bizType: number // 业务类型
+  bizId: number // 业务编号
+  receiptedPrice: number // 已收金额，单位：分
+  receiptPrice: number // 本次收款，单位：分
+  remark?: string // 备注
+}
+
+/** ERP 收款单 Response VO */
+export interface ErpFinanceReceiptRespVO {
+  id: number // 编号
+  no: string // 收款单号
+  status: number // 收款状态
+  receiptTime: Date | string | number // 收款时间
   financeUserId?: number // 财务人员编号
   financeUserName?: string // 财务人员名称
-  receiptTime?: Date | string | number // 收款时间
-  totalPrice?: number // 合计金额，单位：元
-  discountPrice?: number // 优惠金额，单位：元
-  receiptPrice?: number // 实际收款，单位：元
-  status?: number // 状态
+  customerId: number // 客户编号
+  customerName: string // 客户名称
+  accountId: number // 收款账户编号
+  accountName: string // 收款账户名称
+  totalPrice: number // 合计价格，单位：元
+  discountPrice: number // 优惠金额，单位：元
+  receiptPrice: number // 实际价格，单位：元
+  remark?: string // 备注
   creator?: string // 创建人
   creatorName?: string // 创建人名称
-  createTime?: Date // 创建时间
+  createTime: Date // 创建时间
+  items: ErpFinanceReceiptItemRespVO[] // 收款项列表
+}
+
+/** ERP 收款项 Response VO */
+export interface ErpFinanceReceiptItemRespVO {
+  id: number // 收款项编号
+  bizType: number // 业务类型
+  bizId: number // 业务编号
+  bizNo: string // 业务单号
+  totalPrice: number // 应收金额，单位：分
+  receiptedPrice: number // 已收金额，单位：分
+  receiptPrice: number // 本次收款，单位：分
   remark?: string // 备注
-  fileUrl?: string // 附件地址
-  items?: FinanceReceiptItem[] // 收款明细
 }
 
 /** 获取收款单分页列表 */
-export function getFinanceReceiptPage(params: PageParam) {
-  return http.get<PageResult<FinanceReceipt>>('/erp/finance-receipt/page', params)
+export function getFinanceReceiptPage(params: ErpFinanceReceiptPageReqVO) {
+  return http.get<PageResult<ErpFinanceReceiptRespVO>>('/erp/finance-receipt/page', params)
 }
 
 /** 获取收款单详情 */
 export function getFinanceReceipt(id: number) {
-  return http.get<FinanceReceipt>(`/erp/finance-receipt/get?id=${id}`)
+  return http.get<ErpFinanceReceiptRespVO>(`/erp/finance-receipt/get?id=${id}`)
 }
 
 /** 创建收款单 */
-export function createFinanceReceipt(data: FinanceReceipt) {
+export function createFinanceReceipt(data: ErpFinanceReceiptSaveReqVO) {
   return http.post<number>('/erp/finance-receipt/create', data)
 }
 
 /** 更新收款单 */
-export function updateFinanceReceipt(data: FinanceReceipt) {
+export function updateFinanceReceipt(data: ErpFinanceReceiptSaveReqVO) {
   return http.put<boolean>('/erp/finance-receipt/update', data)
 }
 

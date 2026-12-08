@@ -14,7 +14,7 @@
 
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { Product } from '@/api/erp/product/product'
+import type { ErpProductRespVO } from '@/api/erp/product/product'
 import { onMounted, ref } from 'vue'
 import { getProductSimpleList } from '@/api/erp/product/product'
 
@@ -29,11 +29,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Product | undefined]
+  'change': [item: ErpProductRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<Product[]>([]) // 产品选项
+const options = ref<ErpProductRespVO[]>([]) // 产品选项
 let loadingPromise: Promise<void> | undefined // 加载中的产品请求
 
 /** 加载产品选项 */

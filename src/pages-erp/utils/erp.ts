@@ -68,13 +68,13 @@ function getErpProductOption(optionsMap: ErpOptionsMap, productId?: unknown) {
 }
 
 /** 构建 ERP 单据详情 */
-export async function buildErpDocumentDetail(data: Record<string, any>, moduleKey: string) {
-  const detail = data || {}
+export async function buildErpDocumentDetail<T extends object>(data: T | null, moduleKey: string): Promise<T & Record<string, any>> {
+  const detail: Record<string, any> = data || {}
 
   // 详情接口可能只返回编号，移动端按当前选项补齐展示名
   const optionsMap = await buildErpDetailOptionsMap()
   const productOption = getErpProductOption(optionsMap, detail.productId)
-  const result = {
+  const result: Record<string, any> = {
     ...detail,
     customerName: detail.customerName || getErpOptionLabel(optionsMap.customer || [], detail.customerId),
     supplierName: detail.supplierName || getErpOptionLabel(optionsMap.supplier || [], detail.supplierId),
@@ -98,7 +98,7 @@ export async function buildErpDocumentDetail(data: Record<string, any>, moduleKe
 
   // 老数据或部分详情接口可能缺汇总字段，只补缺失值，不覆盖后端已有值
   refreshErpDocumentAmount(result, moduleKey)
-  return result
+  return result as T & Record<string, any>
 }
 
 /** 刷新 ERP 单据金额 */

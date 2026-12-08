@@ -45,7 +45,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductUnit } from '@/api/erp/product/unit'
+import type { ErpProductUnitSaveReqVO } from '@/api/erp/product/unit'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createProductUnit, getProductUnit, updateProductUnit } from '@/api/erp/product/unit'
@@ -65,7 +65,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑产品单位' : '新增产品单位')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<ProductUnit>({
+const formData = ref<ErpProductUnitSaveReqVO>({
   id: undefined,
   name: '',
   status: CommonStatusEnum.ENABLE,

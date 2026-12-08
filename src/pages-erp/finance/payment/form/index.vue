@@ -65,7 +65,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { FinancePayment } from '@/api/erp/finance/payment'
+import type { ErpFinancePaymentSaveReqVO } from '@/api/erp/finance/payment'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { createFinancePayment, getFinancePayment, updateFinancePayment } from '@/api/erp/finance/payment'
@@ -75,9 +75,12 @@ import { createFormSchema } from '@/utils/wot'
 import { UserFormPicker } from '@/components/system-select'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
-import PaymentItemForm from '../components/payment-item-form.vue'
+import PaymentItemForm from './modules/payment-item-form.vue'
 import { roundPrice } from '@/pages-erp/utils/format'
 import { formatMoney, toNumber } from '@/utils/format'
+
+/** 表单数据：提交字段 + 页面展示/汇总字段，明细含前端计算字段，提交时按 ErpFinancePaymentSaveReqVO 发送 */
+type FinancePaymentFormData = Omit<ErpFinancePaymentSaveReqVO, 'items'> & Record<string, any> & { items: Record<string, any>[] }
 
 const props = defineProps<{ id?: number }>()
 
@@ -91,7 +94,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑付款单' : '新增付款单')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<FinancePayment>({
+const formData = ref<FinancePaymentFormData>({
   id: undefined,
   no: undefined,
   supplierId: undefined,
@@ -154,10 +157,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateFinancePayment(formData.value)
+      await updateFinancePayment(formData.value as ErpFinancePaymentSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createFinancePayment(formData.value)
+      await createFinancePayment(formData.value as ErpFinancePaymentSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('erp:finance-payment:reload')

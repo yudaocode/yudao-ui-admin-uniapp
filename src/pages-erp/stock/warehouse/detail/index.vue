@@ -43,7 +43,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Warehouse } from '@/api/erp/stock/warehouse'
+import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -66,7 +66,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Warehouse>() // 详情数据
+const formData = ref<ErpWarehouseRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const defaultLoading = ref(false) // 默认状态修改状态
 

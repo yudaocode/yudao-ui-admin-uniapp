@@ -75,7 +75,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Account } from '@/api/erp/finance/account'
+import type { ErpAccountRespVO } from '@/api/erp/finance/account'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getAccountPage } from '@/api/erp/finance/account'
@@ -83,7 +83,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -93,7 +93,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Account[]>([]) // 列表数据
+const list = ref<ErpAccountRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -141,7 +141,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Account) {
+function handleDetail(item: ErpAccountRespVO) {
   uni.navigateTo({
     url: `/pages-erp/finance/account/detail/index?id=${item.id}`,
   })

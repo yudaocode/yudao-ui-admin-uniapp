@@ -29,7 +29,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Stock } from '@/api/erp/stock/stock'
+import type { ErpStockRespVO } from '@/api/erp/stock/stock'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getStock } from '@/api/erp/stock/stock'
@@ -46,7 +46,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<Stock>() // 详情数据
+const formData = ref<ErpStockRespVO>() // 详情数据
 
 /** 返回上一页 */
 function handleBack() {
@@ -60,7 +60,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await buildErpDocumentDetail(await getStock(props.id), 'stock') as Stock
+    formData.value = await buildErpDocumentDetail(await getStock(props.id), 'stock') as ErpStockRespVO
   } finally {
     toast.close()
   }

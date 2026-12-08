@@ -62,8 +62,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Product } from '@/api/erp/product/product'
-import type { PurchaseOrder } from '@/api/erp/purchase/order'
+import type { ErpProductRespVO } from '@/api/erp/product/product'
+import type { ErpPurchaseOrderSaveReqVO } from '@/api/erp/purchase/order'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { getProductSimpleList } from '@/api/erp/product/product'
@@ -73,9 +73,12 @@ import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
-import OrderItemForm from '../components/order-item-form.vue'
+import OrderItemForm from './modules/order-item-form.vue'
 import { roundPrice } from '@/pages-erp/utils/format'
 import { formatMoney, toNumber } from '@/utils/format'
+
+/** 表单数据：提交字段 + 页面展示/汇总字段，明细含前端计算字段，提交时按 ErpPurchaseOrderSaveReqVO 发送 */
+type PurchaseOrderFormData = Omit<ErpPurchaseOrderSaveReqVO, 'items'> & Record<string, any> & { items: Record<string, any>[] }
 
 const props = defineProps<{ id?: number }>()
 definePage({
@@ -88,7 +91,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑采购订单' : '新增采购订单')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<PurchaseOrder>({
+const formData = ref<PurchaseOrderFormData>({
   id: undefined,
   no: undefined,
   supplierId: undefined,
@@ -104,7 +107,7 @@ const formData = ref<PurchaseOrder>({
 }) // 表单数据
 const formRef = ref<FormInstance>()
 const itemEditorRef = ref<InstanceType<typeof OrderItemForm>>()
-const productOptions = ref<Product[]>([])
+const productOptions = ref<ErpProductRespVO[]>([])
 const dateVisible = reactive({
   orderTime: false,
 })
@@ -160,10 +163,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updatePurchaseOrder(formData.value)
+      await updatePurchaseOrder(formData.value as ErpPurchaseOrderSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createPurchaseOrder(formData.value)
+      await createPurchaseOrder(formData.value as ErpPurchaseOrderSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('erp:purchase-order:reload')
