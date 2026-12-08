@@ -1,71 +1,83 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 退款订单 */
-export interface PayRefund {
-  id?: number
-  no?: string
-  merchantId?: number
-  appId?: number
-  appName?: string
-  channelId?: number
-  channelCode?: string
-  orderId?: number | string
-  tradeNo?: string
-  merchantOrderId?: string
-  merchantRefundId?: string
-  notifyUrl?: string
-  notifyStatus?: number
-  status?: number
-  type?: number
-  payPrice?: number
-  refundPrice?: number
-  reason?: string
-  userIp?: string
-  channelOrderNo?: string
-  channelRefundNo?: string
-  channelErrorCode?: string
-  channelErrorMsg?: string
-  channelNotifyData?: string
-  expireTime?: string
-  successTime?: string
-  notifyTime?: string
-  createTime?: string
+/** 退款订单分页 Request VO */
+export interface PayRefundPageReqVO extends PageParam {
+  appId?: number // 应用编号
+  channelCode?: string // 渠道编码
+  merchantOrderId?: string // 商户支付单号
+  merchantRefundId?: string // 商户退款单号
+  channelOrderNo?: string // 渠道支付单号
+  channelRefundNo?: string // 渠道退款单号
+  status?: number // 退款状态
+  createTime?: string[] // 创建时间
 }
 
-/** 退款订单分页参数 */
-export interface PayRefundPageParam extends PageParam {
-  appId?: number
-  channelCode?: string
-  merchantOrderId?: string
-  merchantRefundId?: string
-  channelOrderNo?: string
-  channelRefundNo?: string
-  status?: number
-  createTime?: string[]
+/** 退款订单分页查询 Response VO */
+export interface PayRefundPageItemRespVO {
+  id: number // 支付订单编号
+  no: string // 外部退款号
+  appId: number // 应用编号
+  appName: string // 应用名称
+  channelId: number // 渠道编号
+  channelCode: string // 渠道编码
+  orderId: number // 订单编号
+  merchantOrderId: string // 商户订单编号
+  merchantRefundId: string // 商户退款订单号
+  notifyUrl: string // 异步通知地址
+  status: number // 退款状态
+  payPrice: number // 支付金额
+  refundPrice: number // 退款金额,单位分
+  reason: string // 退款原因
+  userIp: string // 用户 IP
+  channelOrderNo: string // 渠道订单号
+  channelRefundNo?: string // 渠道退款单号
+  successTime?: string // 退款成功时间
+  channelErrorCode?: string // 调用渠道的错误码
+  channelErrorMsg?: string // 调用渠道的错误提示
+  channelNotifyData?: string // 支付渠道的额外参数
+  createTime: string // 创建时间
 }
 
-/** 获取退款订单分页列表 */
-export function getPayRefundPage(params: PayRefundPageParam) {
-  return http.get<PageResult<PayRefund>>('/pay/refund/page', params)
+/** 退款订单的支付订单 */
+export interface PayRefundOrderRespVO {
+  subject: string // 商品标题
 }
 
-/** 获取退款订单详情 */
-export function getPayRefund(id: number) {
-  return http.get<PayRefund>(`/pay/refund/get?id=${id}`)
+/** 退款订单详情 Response VO */
+export interface PayRefundDetailsRespVO {
+  id: number // 支付退款编号
+  no: string // 外部退款号
+  appId: number // 应用编号
+  appName: string // 应用名称
+  channelId: number // 渠道编号
+  channelCode: string // 渠道编码
+  orderId: number // 订单编号
+  merchantOrderId: string // 商户订单编号
+  merchantRefundId: string // 商户退款订单号
+  notifyUrl: string // 异步通知地址
+  status: number // 退款状态
+  payPrice: number // 支付金额
+  refundPrice: number // 退款金额,单位分
+  reason: string // 退款原因
+  userIp: string // 用户 IP
+  channelOrderNo: string // 渠道订单号
+  channelRefundNo?: string // 渠道退款单号
+  successTime?: string // 退款成功时间
+  channelErrorCode?: string // 调用渠道的错误码
+  channelErrorMsg?: string // 调用渠道的错误提示
+  channelNotifyData?: string // 支付渠道的额外参数
+  order?: PayRefundOrderRespVO // 支付订单（后端详情接口当前未填充）
+  createTime?: string // 创建时间
+  updateTime?: string // 更新时间
 }
 
-/** 创建退款订单 */
-export function createPayRefund(data: PayRefund) {
-  return http.post<number>('/pay/refund/create', data)
+/** 获得退款订单分页 */
+export function getRefundPage(params: PayRefundPageReqVO) {
+  return http.get<PageResult<PayRefundPageItemRespVO>>('/pay/refund/page', params)
 }
 
-/** 更新退款订单 */
-export function updatePayRefund(data: PayRefund) {
-  return http.put<boolean>('/pay/refund/update', data)
-}
-
-/** 删除退款订单 */
-export function deletePayRefund(id: number) {
-  return http.delete<boolean>(`/pay/refund/delete?id=${id}`)
+/** 获得退款订单 */
+export function getRefund(id: number) {
+  return http.get<PayRefundDetailsRespVO>(`/pay/refund/get?id=${id}`)
 }

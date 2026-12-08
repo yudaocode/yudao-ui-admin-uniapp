@@ -122,10 +122,10 @@
 
 <!-- suppress UnreachableCodeJS -->
 <script lang="ts" setup>
-import type { PayOrder } from '@/api/pay/order'
+import type { PayOrderRespVO } from '@/api/pay/order'
+import { getOrder, submitOrder } from '@/api/pay/order'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, onUnmounted, ref } from 'vue'
-import { getPayOrder, submitPayOrder } from '@/api/pay/order'
 import { decodeUrlText, navigateBackPlus } from '@/utils'
 import { isOpenableUrl } from '@/utils/url'
 import { PayChannelEnum, PayDisplayModeEnum, PayOrderStatusEnum } from '@/utils/constants'
@@ -145,7 +145,7 @@ definePage({
 })
 
 const toast = useToast()
-const payOrder = ref<PayOrder>({}) // 支付订单详情
+const payOrder = ref<PayOrderRespVO>({} as PayOrderRespVO) // 支付订单详情
 const submitLoading = ref(false) // 支付提交状态
 const currentChannelCode = ref('') // 当前提交渠道
 const interval = ref<any>() // 支付结果轮询
@@ -203,7 +203,7 @@ async function getDetail() {
     goReturnUrl('cancel')
     return
   }
-  const data = await getPayOrder(props.id, true)
+  const data = await getOrder(props.id, true)
   if (!data) {
     toast.error('支付订单不存在，请检查')
     goReturnUrl('cancel')
@@ -258,7 +258,7 @@ async function submit0(channelCode: string) {
   submitLoading.value = true
   currentChannelCode.value = channelCode
   try {
-    const data = await submitPayOrder({
+    const data = await submitOrder({
       id: props.id,
       channelCode,
       returnUrl: getCurrentUrl(),
@@ -356,7 +356,7 @@ function createQueryInterval() {
     return
   }
   interval.value = setInterval(async () => {
-    const data = await getPayOrder(props.id)
+    const data = await getOrder(props.id)
     if (data.status === PayOrderStatusEnum.SUCCESS.status) {
       clearQueryInterval()
       toast.success('支付成功')

@@ -148,15 +148,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PayDemoWithdraw } from '@/api/pay/demo/withdraw'
+import type { PayDemoWithdrawRespVO } from '@/api/pay/demo/withdraw'
+import { createDemoWithdraw, getDemoWithdrawPage, transferDemoWithdraw } from '@/api/pay/demo/withdraw'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
-import {
-  createPayDemoWithdraw,
-  getPayDemoWithdrawPage,
-  transferPayDemoWithdraw,
-} from '@/api/pay/demo/withdraw'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -172,7 +168,7 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<PayDemoWithdraw[]>([]) // 列表数据
+const list = ref<PayDemoWithdrawRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const formRef = ref<FormInstance>() // 表单组件引用
 const createVisible = ref(false) // 创建弹窗状态
@@ -215,7 +211,7 @@ function handleBack() {
 /** 查询列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPayDemoWithdrawPage({ pageNo, pageSize })
+    const data = await getDemoWithdrawPage({ pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -237,7 +233,7 @@ function getWithdrawTypeText(type?: number) {
 }
 
 /** 提现状态展示 */
-function getStatusText(item: PayDemoWithdraw) {
+function getStatusText(item: PayDemoWithdrawRespVO) {
   if (item.status === 0 && !item.payTransferId) {
     return '等待转账'
   }
@@ -254,7 +250,7 @@ function getStatusText(item: PayDemoWithdraw) {
 }
 
 /** 提现状态标签 */
-function getStatusTagType(item: PayDemoWithdraw) {
+function getStatusTagType(item: PayDemoWithdrawRespVO) {
   if (item.status === 10) {
     return 'success'
   }
@@ -268,7 +264,7 @@ function getStatusTagType(item: PayDemoWithdraw) {
 }
 
 /** 是否可转账 */
-function canTransfer(item: PayDemoWithdraw) {
+function canTransfer(item: PayDemoWithdrawRespVO) {
   return (item.status === 0 && !item.payTransferId) || item.status === 20
 }
 
@@ -299,7 +295,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    await createPayDemoWithdraw({
+    await createDemoWithdraw({
       ...formData.value,
       price: yuanToFen(formData.value.price),
     })
@@ -312,7 +308,7 @@ async function handleSubmit() {
 }
 
 /** 发起转账 */
-async function handleTransfer(item: PayDemoWithdraw) {
+async function handleTransfer(item: PayDemoWithdrawRespVO) {
   if (!item.id) {
     return
   }
@@ -327,7 +323,7 @@ async function handleTransfer(item: PayDemoWithdraw) {
 
   transferringId.value = item.id
   try {
-    const payTransferId = await transferPayDemoWithdraw(item.id)
+    const payTransferId = await transferDemoWithdraw(item.id)
     toast.success(`转账提交成功，转账单号：${payTransferId}`)
     pagingRef.value?.reload()
   } finally {

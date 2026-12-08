@@ -34,10 +34,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { PayWallet } from '@/api/pay/wallet/balance'
+import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
+import { getWallet } from '@/api/pay/wallet/balance'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { getPayWallet } from '@/api/pay/wallet/balance'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -56,7 +56,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<PayWallet>({}) // 详情数据
+const formData = ref<PayWalletRespVO>({} as PayWalletRespVO) // 详情数据
 
 /** 返回上一页 */
 function handleBack() {
@@ -70,7 +70,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPayWallet({ userId: props.userId })
+    formData.value = await getWallet({ userId: props.userId })
   } finally {
     toast.close()
   }

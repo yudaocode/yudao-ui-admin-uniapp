@@ -43,10 +43,6 @@
           </view>
 
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">商户名称：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.merchantName || '-' }}</text>
-          </view>
-          <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">支付渠道：</text>
             <view class="min-w-0 flex-1">
               <dict-tag v-if="item.channelCodes?.length" :type="DICT_TYPE.PAY_CHANNEL_CODE" :value="item.channelCodes" />
@@ -73,15 +69,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { PayApp } from '@/api/pay/app'
+import type { PayAppPageItemRespVO } from '@/api/pay/app'
+import { getAppPage } from '@/api/pay/app'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getPayAppPage } from '@/api/pay/app'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -91,7 +87,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PayApp[]>([]) // 列表数据
+const list = ref<PayAppPageItemRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -103,7 +99,7 @@ function handleBack() {
 /** 查询支付应用列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPayAppPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getAppPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -132,7 +128,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PayApp) {
+function handleDetail(item: PayAppPageItemRespVO) {
   uni.navigateTo({ url: `/pages-pay/app/detail/index?id=${item.id}` })
 }
 

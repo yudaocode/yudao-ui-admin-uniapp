@@ -14,9 +14,9 @@
 
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { PayApp } from '@/api/pay/app'
+import type { PayAppRespVO } from '@/api/pay/app'
+import { getAppList } from '@/api/pay/app'
 import { onMounted, ref } from 'vue'
-import { getPayAppList } from '@/api/pay/app'
 
 const props = defineProps<{
   modelValue?: number
@@ -28,7 +28,7 @@ const emit = defineEmits<{
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<PayApp[]>([]) // 支付应用选项
+const options = ref<PayAppRespVO[]>([]) // 支付应用选项
 
 /** 更新支付应用编号 */
 function handleUpdate(value?: number) {
@@ -49,6 +49,6 @@ defineExpose({ format })
 
 /** 初始化 */
 onMounted(async () => {
-  options.value = await getPayAppList().catch(() => [])
+  options.value = await getAppList().catch(() => [])
 })
 </script>

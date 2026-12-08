@@ -16,15 +16,8 @@
         <dict-tag v-if="formData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="formData.status" />
         <text v-else>-</text>
       </wd-cell>
-      <wd-cell title="商户名称" :value="formData.merchantName || '-'" />
-      <wd-cell title="支付渠道">
-        <view class="flex justify-end">
-          <dict-tag v-if="formData.channelCodes?.length" :type="DICT_TYPE.PAY_CHANNEL_CODE" :value="formData.channelCodes" />
-          <text v-else>-</text>
-        </view>
-      </wd-cell>
       <wd-cell title="支付回调">
-        <text class="break-all text-right text-[#333]">{{ formData.orderNotifyUrl || formData.payNotifyUrl || '-' }}</text>
+        <text class="break-all text-right text-[#333]">{{ formData.orderNotifyUrl || '-' }}</text>
       </wd-cell>
       <wd-cell title="退款回调">
         <text class="break-all text-right text-[#333]">{{ formData.refundNotifyUrl || '-' }}</text>
@@ -57,12 +50,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { PayApp } from '@/api/pay/app'
+import type { PayAppRespVO } from '@/api/pay/app'
+import { deleteApp, getApp, updateAppStatus } from '@/api/pay/app'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { deletePayApp, getPayApp, updatePayAppStatus } from '@/api/pay/app'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -80,7 +73,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PayApp>({}) // 详情数据
+const formData = ref<PayAppRespVO>({} as PayAppRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 const statusChanging = ref(false) // 状态切换中
 const canConfigChannel = computed(() => !!props.id && hasAccessByCodes(['pay:channel:query'])) // 可查看渠道配置
@@ -100,7 +93,7 @@ async function handleToggleStatus() {
   }
   statusChanging.value = true
   try {
-    await updatePayAppStatus({ id: props.id, status: next })
+    await updateAppStatus({ id: props.id, status: next })
     toast.success('操作成功')
     uni.$emit('pay:app:reload')
     await getDetail()
@@ -116,7 +109,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPayApp(props.id)
+    formData.value = await getApp(props.id)
   } finally {
     toast.close()
   }
@@ -144,7 +137,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePayApp(props.id)
+    await deleteApp(props.id)
     toast.success('删除成功')
     uni.$emit('pay:app:reload')
     delay(handleBack)

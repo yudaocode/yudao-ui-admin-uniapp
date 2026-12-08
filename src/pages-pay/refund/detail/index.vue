@@ -42,10 +42,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { PayRefund } from '@/api/pay/refund'
+import type { PayRefundDetailsRespVO } from '@/api/pay/refund'
+import { getRefund } from '@/api/pay/refund'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { getPayRefund } from '@/api/pay/refund'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -61,7 +61,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<PayRefund>({}) // 详情数据
+const formData = ref<PayRefundDetailsRespVO>({} as PayRefundDetailsRespVO) // 详情数据
 
 /** 返回上一页 */
 function handleBack() {
@@ -75,7 +75,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPayRefund(props.id)
+    formData.value = await getRefund(props.id)
   } finally {
     toast.close()
   }

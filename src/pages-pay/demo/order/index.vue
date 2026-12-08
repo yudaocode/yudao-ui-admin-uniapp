@@ -142,15 +142,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PayDemoOrder } from '@/api/pay/demo/order'
+import type { PayDemoOrderRespVO } from '@/api/pay/demo/order'
+import { createDemoOrder, getDemoOrderPage, refundDemoOrder } from '@/api/pay/demo/order'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
-import {
-  createPayDemoOrder,
-  getPayDemoOrderPage,
-  refundPayDemoOrder,
-} from '@/api/pay/demo/order'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
@@ -165,7 +161,7 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<PayDemoOrder[]>([]) // 列表数据
+const list = ref<PayDemoOrderRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const formRef = ref<FormInstance>() // 表单组件引用
 const createVisible = ref(false) // 发起订单弹窗状态
@@ -193,7 +189,7 @@ function handleBack() {
 /** 查询列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPayDemoOrderPage({ pageNo, pageSize })
+    const data = await getDemoOrderPage({ pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -201,7 +197,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 支付状态文案：已退款 / 已支付 / 未支付 */
-function payStatusLabel(item: PayDemoOrder) {
+function payStatusLabel(item: PayDemoOrderRespVO) {
   if (item.refundPrice || item.payRefundId) {
     return '已退款'
   }
@@ -209,7 +205,7 @@ function payStatusLabel(item: PayDemoOrder) {
 }
 
 /** 支付状态标签样式 */
-function payStatusClass(item: PayDemoOrder) {
+function payStatusClass(item: PayDemoOrderRespVO) {
   if (item.refundPrice || item.payRefundId) {
     return 'bg-[#fff1f0] text-[#fa4350]'
   }
@@ -217,7 +213,7 @@ function payStatusClass(item: PayDemoOrder) {
 }
 
 /** 退款时间展示 */
-function getRefundText(item: PayDemoOrder) {
+function getRefundText(item: PayDemoOrderRespVO) {
   if (item.refundTime) {
     return formatDateTime(item.refundTime) || '-'
   }
@@ -250,7 +246,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    await createPayDemoOrder(formData.value)
+    await createDemoOrder(formData.value)
     toast.success('创建成功')
     createVisible.value = false
     pagingRef.value?.reload()
@@ -260,7 +256,7 @@ async function handleSubmit() {
 }
 
 /** 前往支付 */
-function handlePay(item: PayDemoOrder) {
+function handlePay(item: PayDemoOrderRespVO) {
   if (!item.payOrderId) {
     return
   }
@@ -270,7 +266,7 @@ function handlePay(item: PayDemoOrder) {
 }
 
 /** 发起退款 */
-async function handleRefund(item: PayDemoOrder) {
+async function handleRefund(item: PayDemoOrderRespVO) {
   if (!item.id) {
     return
   }
@@ -285,7 +281,7 @@ async function handleRefund(item: PayDemoOrder) {
 
   refundingId.value = item.id
   try {
-    await refundPayDemoOrder(item.id)
+    await refundDemoOrder(item.id)
     toast.success('发起退款成功')
     pagingRef.value?.reload()
   } finally {

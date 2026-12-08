@@ -61,10 +61,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { PayChannel } from '@/api/pay/channel'
+import type { PayChannelRespVO } from '@/api/pay/channel'
+import { getChannelList } from '@/api/pay/channel'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
-import { getPayChannelList } from '@/api/pay/channel'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, PayChannelEnum } from '@/utils/constants'
@@ -81,7 +81,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PayChannel[]>([]) // 渠道列表
+const list = ref<PayChannelRespVO[]>([]) // 渠道列表
 const channelGroups = [
   {
     title: '支付宝支付',
@@ -113,7 +113,7 @@ const channelGroups = [
   },
 ]
 const channelMap = computed(() => {
-  return list.value.reduce<Record<string, PayChannel>>((map, item) => {
+  return list.value.reduce<Record<string, PayChannelRespVO>>((map, item) => {
     if (item.code) {
       map[item.code] = item
     }
@@ -146,7 +146,7 @@ async function loadChannels() {
   if (!props.appId || !hasAccessByCodes(['pay:channel:query'])) {
     return
   }
-  list.value = await getPayChannelList(props.appId) || []
+  list.value = await getChannelList(props.appId) || []
 }
 
 /** 初始化 */

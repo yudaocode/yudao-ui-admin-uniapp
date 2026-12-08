@@ -35,12 +35,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { PayWalletRechargePackage } from '@/api/pay/wallet/rechargePackage'
+import type { WalletRechargePackageRespVO } from '@/api/pay/wallet/rechargePackage'
+import { deleteWalletRechargePackage, getWalletRechargePackage } from '@/api/pay/wallet/rechargePackage'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { deletePayWalletRechargePackage, getPayWalletRechargePackage } from '@/api/pay/wallet/rechargePackage'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -59,7 +59,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PayWalletRechargePackage>({}) // 详情数据
+const formData = ref<WalletRechargePackageRespVO>({} as WalletRechargePackageRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */
@@ -74,7 +74,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPayWalletRechargePackage(props.id)
+    formData.value = await getWalletRechargePackage(props.id)
   } finally {
     toast.close()
   }
@@ -97,7 +97,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePayWalletRechargePackage(props.id)
+    await deleteWalletRechargePackage(props.id)
     toast.success('删除成功')
     uni.$emit('pay:recharge-package:reload')
     delay(handleBack)

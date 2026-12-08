@@ -1,44 +1,61 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 钱包充值套餐 */
-export interface PayWalletRechargePackage {
-  id?: number
-  name?: string
-  payPrice?: number
-  bonusPrice?: number
-  status?: number
-  createTime?: string
+/** 充值套餐分页 Request VO */
+export interface WalletRechargePackagePageReqVO extends PageParam {
+  name?: string // 套餐名
+  status?: number // 状态
+  createTime?: string[] // 创建时间
 }
 
-/** 钱包充值套餐分页参数 */
-export interface PayWalletRechargePackagePageParam extends PageParam {
-  name?: string
-  status?: number
-  createTime?: string[]
+/** 充值套餐创建 Request VO */
+export interface WalletRechargePackageCreateReqVO {
+  name: string // 套餐名
+  payPrice: number // 支付金额
+  bonusPrice: number // 赠送金额
+  status: number // 状态
 }
 
-/** 获取钱包充值套餐分页列表 */
-export function getPayWalletRechargePackagePage(params: PayWalletRechargePackagePageParam) {
-  return http.get<PageResult<PayWalletRechargePackage>>('/pay/wallet-recharge-package/page', params)
+/** 充值套餐更新 Request VO */
+export interface WalletRechargePackageUpdateReqVO {
+  id: number // 编号
+  name: string // 套餐名
+  payPrice: number // 支付金额
+  bonusPrice: number // 赠送金额
+  status: number // 状态
 }
 
-/** 获取钱包充值套餐详情 */
-export function getPayWalletRechargePackage(id: number) {
-  return http.get<PayWalletRechargePackage>(`/pay/wallet-recharge-package/get?id=${id}`)
+/** 充值套餐 Response VO */
+export interface WalletRechargePackageRespVO {
+  id: number // 编号
+  name: string // 套餐名
+  payPrice: number // 支付金额
+  bonusPrice: number // 赠送金额
+  status: number // 状态
+  createTime: string // 创建时间
+}
+
+/** 获得钱包充值套餐分页 */
+export function getWalletRechargePackagePage(params: WalletRechargePackagePageReqVO) {
+  return http.get<PageResult<WalletRechargePackageRespVO>>('/pay/wallet-recharge-package/page', params)
+}
+
+/** 获得钱包充值套餐 */
+export function getWalletRechargePackage(id: number) {
+  return http.get<WalletRechargePackageRespVO>(`/pay/wallet-recharge-package/get?id=${id}`)
 }
 
 /** 创建钱包充值套餐 */
-export function createPayWalletRechargePackage(data: PayWalletRechargePackage) {
+export function createWalletRechargePackage(data: WalletRechargePackageCreateReqVO) {
   return http.post<number>('/pay/wallet-recharge-package/create', data)
 }
 
 /** 更新钱包充值套餐 */
-export function updatePayWalletRechargePackage(data: PayWalletRechargePackage) {
+export function updateWalletRechargePackage(data: WalletRechargePackageUpdateReqVO) {
   return http.put<boolean>('/pay/wallet-recharge-package/update', data)
 }
 
 /** 删除钱包充值套餐 */
-export function deletePayWalletRechargePackage(id: number) {
+export function deleteWalletRechargePackage(id: number) {
   return http.delete<boolean>(`/pay/wallet-recharge-package/delete?id=${id}`)
 }

@@ -65,16 +65,16 @@
 </template>
 
 <script lang="ts" setup>
-import type { PayWalletRechargePackage } from '@/api/pay/wallet/rechargePackage'
+import type { WalletRechargePackageRespVO } from '@/api/pay/wallet/rechargePackage'
+import { getWalletRechargePackagePage } from '@/api/pay/wallet/rechargePackage'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getPayWalletRechargePackagePage } from '@/api/pay/wallet/rechargePackage'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { formatDisplayMoney } from '@/utils/format'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -84,7 +84,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PayWalletRechargePackage[]>([]) // 列表数据
+const list = ref<WalletRechargePackageRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -96,7 +96,7 @@ function handleBack() {
 /** 查询充值套餐列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPayWalletRechargePackagePage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getWalletRechargePackagePage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -125,7 +125,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PayWalletRechargePackage) {
+function handleDetail(item: WalletRechargePackageRespVO) {
   uni.navigateTo({ url: `/pages-pay/wallet/recharge-package/detail/index?id=${item.id}` })
 }
 

@@ -65,14 +65,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { PayWallet } from '@/api/pay/wallet/balance'
+import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
+import { getWalletPage } from '@/api/pay/wallet/balance'
 import { ref } from 'vue'
-import { getPayWalletPage } from '@/api/pay/wallet/balance'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { formatDisplayMoney } from '@/utils/format'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -81,7 +81,7 @@ definePage({
   },
 })
 
-const list = ref<PayWallet[]>([]) // 列表数据
+const list = ref<PayWalletRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -93,7 +93,7 @@ function handleBack() {
 /** 查询钱包余额列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPayWalletPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getWalletPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -117,7 +117,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PayWallet) {
+function handleDetail(item: PayWalletRespVO) {
   uni.navigateTo({ url: `/pages-pay/wallet/balance/detail/index?id=${item.id}&userId=${item.userId}` })
 }
 </script>

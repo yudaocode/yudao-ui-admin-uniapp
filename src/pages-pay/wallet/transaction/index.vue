@@ -60,13 +60,13 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { PayWalletTransaction } from '@/api/pay/wallet/transaction'
+import type { PayWalletTransactionRespVO } from '@/api/pay/wallet/transaction'
+import { getWalletTransactionPage } from '@/api/pay/wallet/transaction'
 import { ref } from 'vue'
-import { getPayWalletTransactionPage } from '@/api/pay/wallet/transaction'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { formatDisplayMoney } from '@/utils/format'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 const props = defineProps<{
   walletId?: number | any
@@ -79,7 +79,7 @@ definePage({
   },
 })
 
-const list = ref<PayWalletTransaction[]>([]) // 列表数据
+const list = ref<PayWalletTransactionRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>(props.walletId ? { walletId: parseId(props.walletId) } : {}) // 查询参数
 
@@ -91,7 +91,7 @@ function handleBack() {
 /** 查询钱包流水列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPayWalletTransactionPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getWalletTransactionPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)

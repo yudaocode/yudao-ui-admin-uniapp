@@ -55,21 +55,17 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PayWalletRechargePackage } from '@/api/pay/wallet/rechargePackage'
+import type { WalletRechargePackageUpdateReqVO } from '@/api/pay/wallet/rechargePackage'
+import { createWalletRechargePackage, getWalletRechargePackage, updateWalletRechargePackage } from '@/api/pay/wallet/rechargePackage'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  createPayWalletRechargePackage,
-  getPayWalletRechargePackage,
-  updatePayWalletRechargePackage,
-} from '@/api/pay/wallet/rechargePackage'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 import { fenToYuan, yuanToFen } from '@/utils/format'
 
-interface RechargePackageFormData extends Omit<PayWalletRechargePackage, 'bonusPrice' | 'payPrice'> {
+interface RechargePackageFormData extends Omit<WalletRechargePackageUpdateReqVO, 'bonusPrice' | 'payPrice'> {
   bonusPrice?: number
   payPrice?: number
 }
@@ -113,7 +109,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const data = await getPayWalletRechargePackage(props.id)
+  const data = await getWalletRechargePackage(props.id)
   formData.value = {
     ...data,
     payPrice: fenToYuan(data.payPrice),
@@ -136,10 +132,10 @@ async function handleSubmit() {
       bonusPrice: yuanToFen(formData.value.bonusPrice),
     }
     if (props.id) {
-      await updatePayWalletRechargePackage(data)
+      await updateWalletRechargePackage(data)
       toast.success('修改成功')
     } else {
-      await createPayWalletRechargePackage(data)
+      await createWalletRechargePackage(data)
       toast.success('新增成功')
     }
     uni.$emit('pay:recharge-package:reload')

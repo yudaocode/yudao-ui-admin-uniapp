@@ -1,48 +1,50 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 转账单 */
-export interface PayTransfer {
-  id?: number
-  no?: string
-  appId?: number
-  appName?: string
-  channelId?: number
-  channelCode?: string
-  merchantTransferId?: string
-  status?: number
-  successTime?: string
-  price?: number
-  subject?: string
-  userName?: string
-  userAccount?: string
-  channelTransferNo?: string
-  channelErrorCode?: string
-  channelErrorMsg?: string
-  notifyUrl?: string
-  userIp?: string
-  channelNotifyData?: string
-  createTime?: string
+/** 转账单分页 Request VO */
+export interface PayTransferPageReqVO extends PageParam {
+  no?: string // 转账单号
+  appId?: number // 应用编号
+  channelCode?: string // 渠道编码
+  merchantOrderId?: string // 商户转账单编号
+  status?: number // 转账状态
+  userName?: string // 收款人姓名
+  userAccount?: string // 收款人账号
+  channelTransferNo?: string // 渠道转账单号
+  createTime?: string[] // 创建时间
 }
 
-/** 转账单分页参数 */
-export interface PayTransferPageParam extends PageParam {
-  no?: string
-  channelCode?: string
-  merchantOrderId?: string
-  status?: number | string
-  userName?: string
-  userAccount?: string
-  channelTransferNo?: string
-  createTime?: string[]
+/** 转账单 Response VO */
+export interface PayTransferRespVO {
+  id: number // 编号
+  no: string // 转账单号
+  appId: number // 应用编号
+  appName: string // 应用名称
+  channelId: number // 转账渠道编号
+  channelCode: string // 转账渠道编码
+  merchantTransferId: string // 商户转账单编号
+  status: number // 转账状态
+  successTime?: string // 转账成功时间
+  price: number // 转账金额
+  subject: string // 转账标题
+  userName?: string // 收款人姓名
+  userAccount: string // 收款人账号
+  notifyUrl: string // 异步通知商户地址
+  userIp: string // 用户 IP
+  channelExtras?: Record<string, string> // 渠道的额外参数
+  channelTransferNo?: string // 渠道转账单号
+  channelErrorCode?: string // 调用渠道的错误码
+  channelErrorMsg?: string // 调用渠道的错误提示
+  channelNotifyData?: string // 渠道的同步/异步通知的内容
+  createTime: string // 创建时间
 }
 
-/** 获取转账单分页列表 */
-export function getPayTransferPage(params: PayTransferPageParam) {
-  return http.get<PageResult<PayTransfer>>('/pay/transfer/page', params)
+/** 获得转账单分页 */
+export function getTransferPage(params: PayTransferPageReqVO) {
+  return http.get<PageResult<PayTransferRespVO>>('/pay/transfer/page', params)
 }
 
-/** 获取转账单详情 */
-export function getPayTransfer(id: number) {
-  return http.get<PayTransfer>(`/pay/transfer/get?id=${id}`)
+/** 获得转账单 */
+export function getTransfer(id: number) {
+  return http.get<PayTransferRespVO>(`/pay/transfer/get?id=${id}`)
 }

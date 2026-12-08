@@ -60,10 +60,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { PayNotifyTask } from '@/api/pay/notify'
+import type { PayNotifyTaskDetailRespVO } from '@/api/pay/notify'
+import { getNotifyTaskDetail } from '@/api/pay/notify'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { getPayNotifyTaskDetail } from '@/api/pay/notify'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -78,7 +78,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<PayNotifyTask>({}) // 详情数据
+const formData = ref<PayNotifyTaskDetailRespVO>({} as PayNotifyTaskDetailRespVO) // 详情数据
 
 /** 返回上一页 */
 function handleBack() {
@@ -92,7 +92,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPayNotifyTaskDetail(props.id)
+    formData.value = await getNotifyTaskDetail(props.id)
   } finally {
     toast.close()
   }

@@ -64,18 +64,14 @@ import { parseId } from '@/utils/id'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  createPayChannel,
-  getPayChannel,
-  updatePayChannel,
-} from '@/api/pay/channel'
+import { createChannel, getChannel, updateChannel } from '@/api/pay/channel'
 import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, PayChannelEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import AlipayConfig from '../components/alipay-config.vue'
-import WeixinConfig from '../components/weixin-config.vue'
+import AlipayConfig from '../modules/alipay-config.vue'
+import WeixinConfig from '../modules/weixin-config.vue'
 
 const props = defineProps<{
   appId?: number | any
@@ -180,7 +176,7 @@ async function getDetail() {
   }
   formLoading.value = true
   try {
-    const data = await getPayChannel(props.appId, props.code)
+    const data = await getChannel(props.appId, props.code)
     if (!data?.id) {
       return
     }
@@ -217,10 +213,10 @@ async function handleSubmit() {
       config: JSON.stringify(formData.value.config),
     }
     if (formData.value.id) {
-      await updatePayChannel(data)
+      await updateChannel(data)
       toast.success('修改成功')
     } else {
-      await createPayChannel(data)
+      await createChannel(data)
       toast.success('新增成功')
     }
     uni.$emit('pay-channel:reload')

@@ -1,22 +1,25 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 钱包流水 */
-export interface PayWalletTransaction {
-  id?: number
-  walletId?: number
-  title?: string
-  price?: number
-  balance?: number
-  createTime?: string
+/** 钱包流水分页 Request VO */
+export interface PayWalletTransactionPageReqVO extends PageParam {
+  walletId?: number // 钱包编号
+  userId?: number // 用户编号
+  userType?: number // 用户类型
 }
 
-/** 钱包流水分页参数 */
-export interface PayWalletTransactionPageParam extends PageParam {
-  walletId?: number
+/** 钱包流水分页 Response VO */
+export interface PayWalletTransactionRespVO {
+  id: number // 编号
+  walletId: number // 钱包编号
+  bizType: number // 业务分类
+  price: number // 交易金额，单位分
+  title: string // 流水标题
+  balance: number // 交易后的余额，单位分
+  createTime: string // 交易时间
 }
 
-/** 获取钱包流水分页列表 */
-export function getPayWalletTransactionPage(params: PayWalletTransactionPageParam) {
-  return http.get<PageResult<PayWalletTransaction>>('/pay/wallet-transaction/page', params)
+/** 获得钱包流水分页 */
+export function getWalletTransactionPage(params: PayWalletTransactionPageReqVO) {
+  return http.get<PageResult<PayWalletTransactionRespVO>>('/pay/wallet-transaction/page', params)
 }

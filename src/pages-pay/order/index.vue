@@ -70,14 +70,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { PayOrder } from '@/api/pay/order'
+import type { PayOrderPageItemRespVO } from '@/api/pay/order'
+import { getOrderPage } from '@/api/pay/order'
 import { ref } from 'vue'
-import { getPayOrderPage } from '@/api/pay/order'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { formatDisplayMoney } from '@/utils/format'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -86,7 +86,7 @@ definePage({
   },
 })
 
-const list = ref<PayOrder[]>([]) // 列表数据
+const list = ref<PayOrderPageItemRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -98,7 +98,7 @@ function handleBack() {
 /** 查询支付订单列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPayOrderPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getOrderPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -122,7 +122,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PayOrder) {
+function handleDetail(item: PayOrderPageItemRespVO) {
   uni.navigateTo({ url: `/pages-pay/order/detail/index?id=${item.id}` })
 }
 </script>

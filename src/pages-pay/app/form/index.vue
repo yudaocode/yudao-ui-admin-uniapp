@@ -88,10 +88,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PayApp } from '@/api/pay/app'
+import type { PayAppUpdateReqVO } from '@/api/pay/app'
+import { createApp, getApp, updateApp } from '@/api/pay/app'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { createPayApp, getPayApp, updatePayApp } from '@/api/pay/app'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -111,7 +111,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑支付应用' : '新增支付应用')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<PayApp>({
+const formData = ref<PayAppUpdateReqVO>({
   id: undefined,
   name: '',
   appKey: '',
@@ -140,7 +140,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getPayApp(props.id)
+  formData.value = await getApp(props.id)
 }
 
 /** 提交表单 */
@@ -154,10 +154,10 @@ async function handleSubmit() {
   try {
     const data = { ...formData.value }
     if (props.id) {
-      await updatePayApp(data)
+      await updateApp(data)
       toast.success('修改成功')
     } else {
-      await createPayApp(data)
+      await createApp(data)
       toast.success('新增成功')
     }
     uni.$emit('pay:app:reload')

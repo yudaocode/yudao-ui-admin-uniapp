@@ -1,67 +1,101 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 支付应用 */
-export interface PayApp {
-  id?: number
-  appKey?: string
-  name?: string
-  status?: number
-  remark?: string
-  orderNotifyUrl?: string
-  payNotifyUrl?: string
-  refundNotifyUrl?: string
-  transferNotifyUrl?: string
-  merchantId?: number
-  merchantName?: string
-  channelCodes?: string[]
-  createTime?: string
+/** 支付应用信息分页 Request VO */
+export interface PayAppPageReqVO extends PageParam {
+  name?: string // 应用名
+  appKey?: string // 应用标识
+  status?: number // 开启状态
+  createTime?: string[] // 创建时间
 }
 
-/** 支付应用分页参数 */
-export interface PayAppPageParam extends PageParam {
-  name?: string
-  status?: number
-  createTime?: string[]
+/** 支付应用信息创建 Request VO */
+export interface PayAppCreateReqVO {
+  appKey: string // 应用标识
+  name: string // 应用名
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+  orderNotifyUrl: string // 支付结果的回调地址
+  refundNotifyUrl: string // 退款结果的回调地址
+  transferNotifyUrl?: string // 转账结果的回调地址
 }
 
-/** 支付应用状态修改参数 */
-export interface PayAppUpdateStatusReq {
-  id: number
-  status: number
+/** 支付应用信息更新 Request VO */
+export interface PayAppUpdateReqVO {
+  id: number // 应用编号
+  appKey: string // 应用标识
+  name: string // 应用名
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+  orderNotifyUrl: string // 支付结果的回调地址
+  refundNotifyUrl: string // 退款结果的回调地址
+  transferNotifyUrl?: string // 转账结果的回调地址
 }
 
-/** 获取支付应用分页列表 */
-export function getPayAppPage(params: PayAppPageParam) {
-  return http.get<PageResult<PayApp>>('/pay/app/page', params)
+/** 应用更新状态 Request VO */
+export interface PayAppUpdateStatusReqVO {
+  id: number // 应用编号
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
-/** 获取支付应用详情 */
-export function getPayApp(id: number) {
-  return http.get<PayApp>(`/pay/app/get?id=${id}`)
+/** 支付应用信息 Response VO */
+export interface PayAppRespVO {
+  id: number // 应用编号
+  appKey: string // 应用标识
+  name: string // 应用名
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+  orderNotifyUrl: string // 支付结果的回调地址
+  refundNotifyUrl: string // 退款结果的回调地址
+  transferNotifyUrl?: string // 转账结果的回调地址
+  createTime: string // 创建时间
 }
 
-/** 创建支付应用 */
-export function createPayApp(data: PayApp) {
+/** 支付应用信息分页查询 Response VO，相比于支付信息，还会多出应用渠道的开关信息 */
+export interface PayAppPageItemRespVO {
+  id: number // 应用编号
+  appKey: string // 应用标识
+  name: string // 应用名
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+  orderNotifyUrl: string // 支付结果的回调地址
+  refundNotifyUrl: string // 退款结果的回调地址
+  transferNotifyUrl?: string // 转账结果的回调地址
+  createTime: string // 创建时间
+  channelCodes: string[] // 已配置的支付渠道编码
+}
+
+/** 获得支付应用信息分页 */
+export function getAppPage(params: PayAppPageReqVO) {
+  return http.get<PageResult<PayAppPageItemRespVO>>('/pay/app/page', params)
+}
+
+/** 获得支付应用信息 */
+export function getApp(id: number) {
+  return http.get<PayAppRespVO>(`/pay/app/get?id=${id}`)
+}
+
+/** 创建支付应用信息 */
+export function createApp(data: PayAppCreateReqVO) {
   return http.post<number>('/pay/app/create', data)
 }
 
-/** 更新支付应用 */
-export function updatePayApp(data: PayApp) {
+/** 更新支付应用信息 */
+export function updateApp(data: PayAppUpdateReqVO) {
   return http.put<boolean>('/pay/app/update', data)
 }
 
-/** 修改支付应用状态 */
-export function updatePayAppStatus(data: PayAppUpdateStatusReq) {
+/** 更新支付应用状态 */
+export function updateAppStatus(data: PayAppUpdateStatusReqVO) {
   return http.put<boolean>('/pay/app/update-status', data)
 }
 
-/** 删除支付应用 */
-export function deletePayApp(id: number) {
+/** 删除支付应用信息 */
+export function deleteApp(id: number) {
   return http.delete<boolean>(`/pay/app/delete?id=${id}`)
 }
 
-/** 获取支付应用列表 */
-export function getPayAppList() {
-  return http.get<PayApp[]>('/pay/app/list')
+/** 获得应用信息列表 */
+export function getAppList() {
+  return http.get<PayAppRespVO[]>('/pay/app/list')
 }
