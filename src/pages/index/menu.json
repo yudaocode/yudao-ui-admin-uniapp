@@ -3785,6 +3785,111 @@
           ]
         }
       ]
+    },
+    {
+      "key": "property",
+      "name": "物业员工端",
+      "visible": true,
+      "subGroups": [
+        {
+          "key": "roleWorkbench",
+          "name": "岗位工作台",
+          "visible": true,
+          "menus": [
+            {
+              "key": "propRoleManager",
+              "name": "主管工作台",
+              "icon": "home",
+              "iconColor": "#1E40AF",
+              "url": "/pages-property/home/index?role=manager"
+            },
+            {
+              "key": "propRoleConcierge",
+              "name": "客服管家",
+              "icon": "chat1",
+              "iconColor": "#1E40AF",
+              "url": "/pages-property/home/index?role=concierge"
+            },
+            {
+              "key": "propRoleFinance",
+              "name": "财务收费岗",
+              "icon": "wallet",
+              "iconColor": "#1E40AF",
+              "url": "/pages-property/home/index?role=finance"
+            },
+            {
+              "key": "propRoleEngineer",
+              "name": "工程维修岗",
+              "icon": "tools",
+              "iconColor": "#1E40AF",
+              "url": "/pages-property/home/index?role=engineer"
+            },
+            {
+              "key": "propRoleSecurity",
+              "name": "秩序安保岗",
+              "icon": "shield",
+              "iconColor": "#1E40AF",
+              "url": "/pages-property/home/index?role=security"
+            },
+            {
+              "key": "propRoleCleaning",
+              "name": "保洁绿化岗",
+              "icon": "leaf",
+              "iconColor": "#1E40AF",
+              "url": "/pages-property/home/index?role=cleaning"
+            }
+          ]
+        },
+        {
+          "key": "business",
+          "name": "业务页面",
+          "visible": true,
+          "menus": [
+            {
+              "key": "propFinance",
+              "name": "财务收费",
+              "icon": "money-circle",
+              "iconColor": "#B45309",
+              "url": "/pages-property/finance/index"
+            },
+            {
+              "key": "propAnnouncement",
+              "name": "公告发布",
+              "icon": "notification",
+              "iconColor": "#1E40AF",
+              "url": "/pages-property/announcement/index"
+            },
+            {
+              "key": "propActivity",
+              "name": "活动发布",
+              "icon": "calendar",
+              "iconColor": "#1E40AF",
+              "url": "/pages-property/activity/index"
+            },
+            {
+              "key": "propOrders",
+              "name": "我的工单",
+              "icon": "list",
+              "iconColor": "#1E40AF",
+              "url": "/pages-property/orders/index"
+            },
+            {
+              "key": "propHandle",
+              "name": "处理回填",
+              "icon": "edit-outline",
+              "iconColor": "#1E40AF",
+              "url": "/pages-property/handle/index"
+            },
+            {
+              "key": "propInspection",
+              "name": "设备巡检",
+              "icon": "scan",
+              "iconColor": "#1E40AF",
+              "url": "/pages-property/inspection/index"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
