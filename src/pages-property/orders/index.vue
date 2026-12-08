@@ -14,6 +14,8 @@ import {
 import { toLoginPage } from '@/utils/toLoginPage'
 import StaffTabbar from '../components/staff-tabbar.vue'
 import { usePropertyContext } from '../composables/usePropertyContext'
+import { defaultOrdersViewForRole } from '../config/roles'
+import { currentRole } from '../store'
 
 defineOptions({ name: 'PropertyStaffOrders' })
 
@@ -40,11 +42,15 @@ const {
 } = usePropertyContext()
 
 const loading = ref(false)
+const loadingMore = ref(false)
 const listError = ref('')
+const explicitView = ref<WorkOrderViewScope | null>(null)
 const activeView = ref<WorkOrderViewScope>('MINE')
 const searchField = ref<'houseCode' | 'title' | 'workOrderNo'>('title')
 const searchKeyword = ref('')
 const sortAsc = ref(true)
+const pageNo = ref(1)
+const total = ref(0)
 
 const orders = ref<WorkOrderView[]>([])
 const assignees = ref<EmployeeCandidate[]>([])
@@ -89,42 +95,59 @@ function formatDue(value?: null | string): string {
   return value ? dayjs(value).format('MM-DD HH:mm') : '未设定'
 }
 
-async function loadOrders() {
+async function loadOrders(append = false) {
   if (!projectId.value)
     return
-  loading.value = true
+  if (append) {
+    if (loadingMore.value || orders.value.length >= total.value)
+      return
+    loadingMore.value = true
+  } else {
+    loading.value = true
+    pageNo.value = 1
+  }
   listError.value = ''
   try {
+    const nextPage = append ? pageNo.value + 1 : 1
     const kw = searchKeyword.value.trim()
     const res = await getWorkOrders(projectId.value, {
-      pageNo: 1,
-      pageSize: 40,
+      pageNo: nextPage,
+      pageSize: 20,
       view: activeView.value,
       title: searchField.value === 'title' && kw ? kw : undefined,
       houseCode: searchField.value === 'houseCode' && kw ? kw : undefined,
       workOrderNo: searchField.value === 'workOrderNo' && kw ? kw : undefined,
     })
-    orders.value = res.list || []
+    const fetched = res.list || []
+    orders.value = append ? [...orders.value, ...fetched] : fetched
+    total.value = res.total ?? orders.value.length
+    pageNo.value = nextPage
     assignees.value = res.assignees || []
     summary.value = res.summary || { mine: 0, acceptance: 0, unassigned: 0, overdue: 0, total: 0 }
   } catch (err: any) {
     listError.value = err?.msg || err?.message || '加载工单列表失败'
-    orders.value = []
+    if (!append)
+      orders.value = []
   } finally {
     loading.value = false
+    loadingMore.value = false
   }
 }
 
 async function initAndLoad() {
   const ctx = await loadContext()
   if (ctx && projectId.value) {
-    await loadOrders()
+    if (!explicitView.value) {
+      activeView.value = defaultOrdersViewForRole(currentRole.value)
+    }
+    await loadOrders(false)
   }
 }
 
 onLoad((options: Record<string, string> | undefined) => {
   const view = options?.view as WorkOrderViewScope | undefined
   if (view && ['ALL', 'MINE', 'ACCEPT', 'UNASSIGNED', 'OVERDUE'].includes(view)) {
+    explicitView.value = view
     activeView.value = view
   }
 })
@@ -224,7 +247,7 @@ async function submitActionModal() {
       {
         expectedVersion: ord.version,
         action: actionModal.mode,
-        assigneeId: actionModal.assigneeId ? Number(actionModal.assigneeId) : undefined,
+        assigneeId: actionModal.assigneeId || undefined,
         reason: actionModal.reason.trim() || undefined,
       },
       propertyCommandKey(),
@@ -328,9 +351,9 @@ async function submitAcceptModal() {
             class="search-input"
             :placeholder="`按${searchFieldLabel}搜索工单`"
             confirm-type="search"
-            @confirm="loadOrders"
+            @confirm="loadOrders()"
           >
-          <view class="search-action" @click="loadOrders">
+          <view class="search-action" @click="loadOrders()">
             搜索
           </view>
         </view>
@@ -468,6 +491,9 @@ async function submitAcceptModal() {
               </view>
             </view>
           </view>
+        </view>
+        <view v-if="orders.length < total" class="prop-btn secondary" @click="loadOrders(true)">
+          {{ loadingMore ? '加载中...' : `加载更多 (${orders.length}/${total})` }}
         </view>
       </template>
     </view>

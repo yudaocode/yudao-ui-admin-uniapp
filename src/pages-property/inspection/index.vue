@@ -26,6 +26,8 @@ import {
 import { useTokenStore } from '@/store/token'
 import { toLoginPage } from '@/utils/toLoginPage'
 import StaffTabbar from '../components/staff-tabbar.vue'
+import { defaultInspectionModeForRole } from '../config/roles'
+import { currentRole, resetRoleState, syncRoleForContext } from '../store'
 
 defineOptions({ name: 'PropertyStaffInspection' })
 
@@ -49,6 +51,7 @@ const projectId = ref('')
 const tasks = ref<InspectionTask[]>([])
 const activeTaskId = ref('')
 const statusFilter = ref<'ALL' | 'COMPLETED' | 'MISSED' | 'OPEN' | 'PENDING_REVIEW'>('OPEN')
+const explicitMode = ref<'ALL' | 'MINE' | null>(null)
 const assigneeMode = ref<'ALL' | 'MINE'>('MINE')
 const canManage = ref(false)
 const executorCandidates = ref<EmployeeCandidate[]>([])
@@ -113,6 +116,7 @@ function parseOptions(raw?: null | string): string[] {
 async function initAndLoad() {
   if (!tokenStore.hasLogin) {
     errorText.value = '请先登录员工账号后再执行巡检任务'
+    resetRoleState()
     return
   }
   loading.value = true
@@ -120,6 +124,10 @@ async function initAndLoad() {
   try {
     const ctx = await getPropertyContext()
     employeeName.value = ctx.employee?.nickname || ''
+    syncRoleForContext(ctx.employee?.id || '', ctx.roles)
+    if (!explicitMode.value) {
+      assigneeMode.value = defaultInspectionModeForRole(currentRole.value)
+    }
     projects.value = ctx.projects || []
     if (projects.value.length === 0) {
       errorText.value = '当前账号未分配任何物业项目权限'
@@ -583,8 +591,10 @@ async function submitConvert() {
 }
 
 onLoad((options: Record<string, string> | undefined) => {
-  if (options?.mode === 'ALL' || options?.mode === 'MINE')
+  if (options?.mode === 'ALL' || options?.mode === 'MINE') {
+    explicitMode.value = options.mode
     assigneeMode.value = options.mode
+  }
 })
 
 onShow(() => {

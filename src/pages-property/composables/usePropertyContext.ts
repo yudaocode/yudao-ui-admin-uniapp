@@ -1,4 +1,5 @@
 import type { PropertyContext, PropertyProject } from '@/api/property/common'
+import type { StaffRole } from '../store'
 import { computed, ref } from 'vue'
 import {
   getPropertyContext,
@@ -6,6 +7,7 @@ import {
   setSelectedProjectId,
 } from '@/api/property/common'
 import { useTokenStore } from '@/store/token'
+import { resetRoleState, syncRoleForContext } from '../store'
 
 export function usePropertyContext() {
   const tokenStore = useTokenStore()
@@ -20,7 +22,7 @@ export function usePropertyContext() {
 
   const activeProject = computed(() => projects.value.find(p => p.id === projectId.value))
 
-  async function loadContext(): Promise<PropertyContext | null> {
+  async function loadContext(explicitRole?: StaffRole): Promise<PropertyContext | null> {
     if (!tokenStore.hasLogin) {
       ctxError.value = '请先登录员工账号后再访问物业工作台'
       employeeId.value = ''
@@ -28,6 +30,7 @@ export function usePropertyContext() {
       deptName.value = ''
       projects.value = []
       projectId.value = ''
+      resetRoleState()
       return null
     }
     ctxLoading.value = true
@@ -37,6 +40,7 @@ export function usePropertyContext() {
       employeeId.value = ctx.employee?.id || ''
       employeeName.value = ctx.employee?.nickname || ctx.employee?.username || ''
       deptName.value = ctx.employee?.deptName || ''
+      syncRoleForContext(employeeId.value, ctx.roles, explicitRole)
       projects.value = ctx.projects || []
       if (projects.value.length === 0) {
         ctxError.value = '当前员工账号尚未分配任何物业项目权限'

@@ -5,6 +5,7 @@ import { computed, ref } from 'vue'
 import { propertyCommandKey } from '@/api/property/common'
 import { getBills, getHouseArPage, getReceipts, quickCollect } from '@/api/property/finance'
 import { toLoginPage } from '@/utils/toLoginPage'
+import StaffTabbar from '../components/staff-tabbar.vue'
 import { usePropertyContext } from '../composables/usePropertyContext'
 
 defineOptions({ name: 'PropertyStaffFinance' })
@@ -43,12 +44,18 @@ const loadingReceipts = ref(false)
 const pageError = ref('')
 
 const houses = ref<HouseAr[]>([])
+const housesPageNo = ref(1)
+const housesTotal = ref(0)
+const loadingMoreHouses = ref(false)
 const selectedHouse = ref<HouseAr | null>(null)
 const housePickerOpen = ref(false)
 
 const bills = ref<BillItem[]>([])
 const checkedIds = ref<string[]>([])
 const receipts = ref<ReceiptItem[]>([])
+const receiptsPageNo = ref(1)
+const receiptsTotal = ref(0)
+const loadingMoreReceipts = ref(false)
 
 const payMethods = [
   { key: 'WECHAT' as const, label: '微信' },
@@ -96,7 +103,7 @@ async function loadHouseBills(house: HouseAr) {
   pageError.value = ''
   try {
     const res = await getBills(projectId.value, {
-      houseId: Number(house.houseId),
+      houseId: house.houseId,
       pushed: 'YES',
       pageNo: 1,
       pageSize: 100,
@@ -116,60 +123,90 @@ async function loadHouseBills(house: HouseAr) {
   }
 }
 
-async function loadHouses(preferHouseId?: string) {
+async function loadHouses(preferHouseId?: string, append = false) {
   if (!projectId.value)
     return
-  loadingHouses.value = true
+  if (append) {
+    if (loadingMoreHouses.value || houses.value.length >= housesTotal.value)
+      return
+    loadingMoreHouses.value = true
+  } else {
+    loadingHouses.value = true
+    housesPageNo.value = 1
+  }
   pageError.value = ''
   try {
+    const nextPage = append ? housesPageNo.value + 1 : 1
     const kw = searchKeyword.value.trim()
     const res = await getHouseArPage(projectId.value, {
-      houseId: !kw && preferHouseId ? Number(preferHouseId) : undefined,
+      houseId: !kw && preferHouseId ? preferHouseId : undefined,
       houseCode: searchMode.value === 'houseCode' && kw ? kw : undefined,
       ownerName: searchMode.value === 'ownerName' && kw ? kw : undefined,
-      pageNo: 1,
+      pageNo: nextPage,
       pageSize: 30,
     })
     let list = res.list || []
-    if (!kw && preferHouseId && list.length === 0) {
+    let totalCount = res.total ?? list.length
+    if (!append && !kw && preferHouseId && list.length === 0) {
       const fallback = await getHouseArPage(projectId.value, { pageNo: 1, pageSize: 30 })
       list = fallback.list || []
+      totalCount = fallback.total ?? list.length
     }
-    houses.value = list
-    const target = (preferHouseId && list.find(h => h.houseId === preferHouseId))
-      ?? list.find(h => Number(h.outstanding || 0) > 0)
-      ?? list[0]
-      ?? null
-    selectedHouse.value = target
-    if (target) {
-      await loadHouseBills(target)
-    } else {
-      bills.value = []
-      checkedIds.value = []
+    houses.value = append ? [...houses.value, ...list] : list
+    housesTotal.value = totalCount
+    housesPageNo.value = nextPage
+    if (!append) {
+      const target = (preferHouseId && list.find(h => h.houseId === preferHouseId))
+        ?? list.find(h => Number(h.outstanding || 0) > 0)
+        ?? list[0]
+        ?? null
+      selectedHouse.value = target
+      if (target) {
+        await loadHouseBills(target)
+      } else {
+        bills.value = []
+        checkedIds.value = []
+      }
     }
   } catch (err: any) {
     pageError.value = err?.msg || err?.message || '加载收费房屋列表失败'
-    houses.value = []
-    selectedHouse.value = null
-    bills.value = []
+    if (!append) {
+      houses.value = []
+      selectedHouse.value = null
+      bills.value = []
+    }
   } finally {
     loadingHouses.value = false
+    loadingMoreHouses.value = false
   }
 }
 
-async function loadReceiptsList() {
+async function loadReceiptsList(append = false) {
   if (!projectId.value)
     return
-  loadingReceipts.value = true
+  if (append) {
+    if (loadingMoreReceipts.value || receipts.value.length >= receiptsTotal.value)
+      return
+    loadingMoreReceipts.value = true
+  } else {
+    loadingReceipts.value = true
+    receiptsPageNo.value = 1
+  }
   pageError.value = ''
   try {
-    const res = await getReceipts(projectId.value, { pageNo: 1, pageSize: 30 })
-    receipts.value = res.list || []
+    const nextPage = append ? receiptsPageNo.value + 1 : 1
+    const res = await getReceipts(projectId.value, { pageNo: nextPage, pageSize: 20 })
+    const list = res.list || []
+    receipts.value = append ? [...receipts.value, ...list] : list
+    receiptsTotal.value = res.total ?? receipts.value.length
+    receiptsPageNo.value = nextPage
   } catch (err: any) {
     pageError.value = err?.msg || err?.message || '加载收款记录失败'
-    receipts.value = []
+    if (!append)
+      receipts.value = []
   } finally {
     loadingReceipts.value = false
+    loadingMoreReceipts.value = false
   }
 }
 
@@ -232,7 +269,7 @@ async function submitCollect() {
     return
   const selectedBills = bills.value.filter(b => checkedIds.value.includes(b.id))
   const totalStr = money(selectedTotal.value)
-  const receiverId = Number(employeeId.value)
+  const receiverId = employeeId.value
   if (!receiverId) {
     uni.showToast({ title: '缺少当前员工ID，无法发起线下收款', icon: 'none' })
     return
@@ -244,7 +281,7 @@ async function submitCollect() {
       projectId.value,
       {
         bills: selectedBills.map(b => ({
-          billId: Number(b.id),
+          billId: b.id,
           amount: money(b.outstandingAmount),
         })),
         payments: [
@@ -505,13 +542,16 @@ async function submitCollect() {
                 <text>{{ rc.receivedAt ? dayjs(rc.receivedAt).format('MM-DD HH:mm') : '' }}</text>
               </view>
             </view>
+            <view v-if="receipts.length < receiptsTotal" class="prop-btn secondary" @click="loadReceiptsList(true)">
+              {{ loadingMoreReceipts ? '加载中...' : `加载更多 (${receipts.length}/${receiptsTotal})` }}
+            </view>
           </view>
         </template>
       </template>
     </view>
 
-    <!-- 底部结算栏 -->
-    <view v-if="!ctxError && !pageError && activeTab === 'collect' && bills.length > 0" class="prop-footer checkout">
+    <!-- 底部结算栏（位于底栏上方） -->
+    <view v-if="!ctxError && !pageError && activeTab === 'collect' && bills.length > 0" class="prop-footer checkout above-tabbar">
       <view class="prop-row prop-between checkout-top">
         <view class="receivable">
           <text>本次实收</text>
@@ -558,8 +598,13 @@ async function submitCollect() {
             ¥{{ money(h.outstanding) }}
           </view>
         </view>
+        <view v-if="houses.length < housesTotal" class="prop-btn secondary more-houses" @click="loadHouses(undefined, true)">
+          {{ loadingMoreHouses ? '加载中...' : `加载更多房屋 (${houses.length}/${housesTotal})` }}
+        </view>
       </scroll-view>
     </view>
+
+    <StaffTabbar active-action="finance" />
   </view>
 </template>
 
@@ -571,10 +616,20 @@ async function submitCollect() {
   flex-direction: column;
   gap: 16rpx;
   padding: 24rpx 28rpx 32rpx;
+  padding-bottom: calc(156rpx + env(safe-area-inset-bottom));
 
   &.with-footer {
-    padding-bottom: calc(220rpx + env(safe-area-inset-bottom));
+    padding-bottom: calc(360rpx + env(safe-area-inset-bottom));
   }
+}
+
+.above-tabbar {
+  bottom: calc(126rpx + env(safe-area-inset-bottom));
+  z-index: 95;
+}
+
+.more-houses {
+  margin-top: 16rpx;
 }
 
 .mode-switch {

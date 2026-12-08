@@ -160,20 +160,22 @@ async function loadRoleDashboard() {
   }
 
   if (role === 'manager') {
-    const [woRes, inspRes] = await Promise.all([
+    const [woRes, inspAllRes, inspDoneRes] = await Promise.all([
       safeCall(() => getWorkOrders(pid, { pageNo: 1, pageSize: 10, view: 'ALL' })),
       safeCall(() => getInspectionTasks(pid, { assigneeMode: 'ALL', pageNo: 1, pageSize: 20 })),
+      safeCall(() => getInspectionTasks(pid, { assigneeMode: 'ALL', status: 'COMPLETED', pageNo: 1, pageSize: 1 })),
     ])
-    anyFailed = woRes.failed && inspRes.failed
+    anyFailed = woRes.failed || inspAllRes.failed || inspDoneRes.failed
     const woPage: WorkOrderPage | null = woRes.data
-    const tasks = inspRes.data?.list ?? []
-    const completedCount = tasks.filter(t => t.status === 'COMPLETED').length
-    const rate = tasks.length > 0 ? `${Math.round((completedCount / tasks.length) * 100)}%` : '0%'
+    const tasks = inspAllRes.data?.list ?? []
+    const totalTasks = inspAllRes.data?.total ?? 0
+    const completedTotal = inspDoneRes.data?.total ?? 0
+    const rate = totalTasks > 0 ? `${Math.round((completedTotal / totalTasks) * 100)}%` : '0%'
 
     metrics.value = [
       { value: woPage ? String(woPage.summary.total) : '—', label: '项目工单' },
       { value: woPage ? String(woPage.summary.overdue) : '—', label: '超时工单', tone: 'amber' },
-      { value: inspRes.data ? rate : '—', label: '巡检完成率' },
+      { value: inspAllRes.data && inspDoneRes.data ? rate : '—', label: '巡检完成率' },
     ]
 
     const openOrders = (woPage?.list ?? []).filter(isOpenOrder)
@@ -208,7 +210,7 @@ async function loadRoleDashboard() {
       safeCall(() => getAnnouncements(pid, { pageNo: 1, pageSize: 5 })),
       safeCall(() => getActivities(pid, { pageNo: 1, pageSize: 5 })),
     ])
-    anyFailed = pendingReqRes.failed && butlerRes.failed && annRes.failed && actRes.failed
+    anyFailed = pendingReqRes.failed || procReqRes.failed || butlerRes.failed || annRes.failed || actRes.failed
     const butlerData: WorkbenchTodos | null = butlerRes.data
 
     metrics.value = [
@@ -236,7 +238,7 @@ async function loadRoleDashboard() {
         pillText: draftAnn.status === 'DRAFT' ? '待发布草稿' : '已发布',
         pillTone: draftAnn.status === 'DRAFT' ? 'amber' : 'cobalt',
         title: draftAnn.title,
-        detail: `${draftAnn.createdByName || '物业团队'} · ${draftAnn.content.slice(0, 28)}`,
+        detail: `${draftAnn.createdByName || '物业团队'} · ${(draftAnn.content || '').slice(0, 28)}`,
         deadline: draftAnn.expireAt ? `有效期至 ${formatDue(draftAnn.expireAt)}` : '进入公告管理编辑发布',
         action: '公告管理',
         url: '/pages-property/announcement/index',
@@ -273,7 +275,7 @@ async function loadRoleDashboard() {
       safeCall(() => getHouseArPage(pid, { status: 'OVERDUE', pageNo: 1, pageSize: 5 })),
       safeCall(() => getFinanceTodos()),
     ])
-    anyFailed = arRes.failed && todosRes.failed
+    anyFailed = arRes.failed || todosRes.failed
     const arPage: HouseArPage | null = arRes.data
     const financeTodos: WorkbenchTodos | null = todosRes.data
 
@@ -325,7 +327,7 @@ async function loadRoleDashboard() {
       safeCall(() => getWorkOrders(pid, { pageNo: 1, pageSize: 10, view: 'MINE' })),
       safeCall(() => getInspectionTasks(pid, { assigneeMode: 'MINE', pageNo: 1, pageSize: 10 })),
     ])
-    anyFailed = woRes.failed && inspRes.failed
+    anyFailed = woRes.failed || inspRes.failed
     const woPage = woRes.data
     const myOrders = woPage?.list ?? []
     const myTasks = inspRes.data?.list ?? []
@@ -367,7 +369,7 @@ async function loadRoleDashboard() {
       safeCall(() => getInspectionTasks(pid, { assigneeMode: 'MINE', pageNo: 1, pageSize: 20 })),
       safeCall(() => getWorkOrders(pid, { pageNo: 1, pageSize: 10, view: 'MINE' })),
     ])
-    anyFailed = inspRes.failed && woRes.failed
+    anyFailed = inspRes.failed || woRes.failed
     const myTasks = inspRes.data?.list ?? []
     const openTasks = myTasks.filter(isOpenTask)
     const remainingPoints = openTasks.reduce((sum, t) => sum + Math.max(0, t.totalPoints - t.completedPoints), 0)
@@ -425,8 +427,10 @@ async function loadRoleDashboard() {
   loadingData.value = false
 }
 
+const explicitRoleRef = ref<StaffRole | undefined>(undefined)
+
 async function initAndLoad() {
-  const ctx = await loadContext()
+  const ctx = await loadContext(explicitRoleRef.value)
   if (ctx && projectId.value) {
     await loadRoleDashboard()
   }
@@ -434,8 +438,10 @@ async function initAndLoad() {
 
 onLoad((options: Record<string, string> | undefined) => {
   const role = options?.role as StaffRole | undefined
-  if (role && role in ROLE_CONFIGS)
+  if (role && role in ROLE_CONFIGS) {
+    explicitRoleRef.value = role
     setCurrentRole(role)
+  }
 })
 
 onShow(() => {

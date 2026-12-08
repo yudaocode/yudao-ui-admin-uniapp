@@ -81,16 +81,16 @@ export interface ReceiptPage {
 }
 
 export interface QuickCollectInput {
-  bills: Array<{ billId: number, amount: string }>
+  bills: Array<{ billId: string, amount: string }>
   payments: Array<{
     settlementMode: 'CHANNEL' | 'OFFLINE'
     paymentMethod: 'ALIPAY' | 'BANK_TRANSFER' | 'CASH' | 'OTHER' | 'WECHAT'
     amount: string
-    receivedBy?: number
+    receivedBy?: string
     paidAt?: string
   }>
   receivedAt?: string
-  payerResidentId?: number
+  payerResidentId?: string
   payerName?: string
   note?: string
 }
@@ -104,7 +104,7 @@ export function getHouseArPage(
   params: {
     houseCode?: string
     ownerName?: string
-    houseId?: number
+    houseId?: string
     status?: 'ALL' | 'OVERDUE' | 'SETTLED'
     pageNo: number
     pageSize: number
@@ -121,7 +121,7 @@ export function getHouseArPage(
 export function getBills(
   projectId: string,
   params: {
-    houseId?: number
+    houseId?: string
     houseCode?: string
     payerName?: string
     pushed?: 'NO' | 'YES'

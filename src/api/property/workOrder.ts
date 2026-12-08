@@ -126,7 +126,7 @@ export interface WorkOrderDetail {
 export interface ActionInput {
   expectedVersion: number
   action: 'ACK' | 'ASSIGN' | 'CANCEL' | 'PAUSE' | 'REFUSE' | 'RESUME' | 'START' | 'SUBMIT' | 'TRANSFER'
-  assigneeId?: number
+  assigneeId?: string
   reason?: string
   remark?: string
   laborMinutes?: number

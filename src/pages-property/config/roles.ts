@@ -1,6 +1,6 @@
 import type { StaffRole } from '../store'
 
-export type TabAction = 'announcement' | 'finance' | 'home' | 'inspection' | 'message' | 'mine' | 'orders'
+export type TabAction = 'activity' | 'announcement' | 'finance' | 'home' | 'inspection' | 'message' | 'mine' | 'orders'
 
 export interface RoleApp {
   icon: string
@@ -12,6 +12,7 @@ export interface RoleTab {
   icon: string
   label: string
   action: TabAction
+  url?: string
 }
 
 export interface RoleConfig {
@@ -26,13 +27,23 @@ export interface RoleConfig {
 export const ROLE_HOME_PATH = '/pages-property/home/index'
 
 const sharedTabs = {
-  home: { icon: 'i-lucide-layout-grid', label: '工作台', action: 'home' } satisfies RoleTab,
-  orders: { icon: 'i-lucide-clipboard-list', label: '工单', action: 'orders' } satisfies RoleTab,
-  inspection: { icon: 'i-lucide-scan-line', label: '巡检', action: 'inspection' } satisfies RoleTab,
-  finance: { icon: 'i-lucide-wallet', label: '收费', action: 'finance' } satisfies RoleTab,
-  announcement: { icon: 'i-lucide-megaphone', label: '公告', action: 'announcement' } satisfies RoleTab,
+  home: { icon: 'i-lucide-layout-grid', label: '工作台', action: 'home', url: ROLE_HOME_PATH } satisfies RoleTab,
+  ordersAll: { icon: 'i-lucide-clipboard-list', label: '工单', action: 'orders', url: '/pages-property/orders/index?view=ALL' } satisfies RoleTab,
+  ordersMine: { icon: 'i-lucide-clipboard-list', label: '工单', action: 'orders', url: '/pages-property/orders/index?view=MINE' } satisfies RoleTab,
+  inspectionAll: { icon: 'i-lucide-scan-line', label: '巡检', action: 'inspection', url: '/pages-property/inspection/index?mode=ALL' } satisfies RoleTab,
+  inspectionMine: { icon: 'i-lucide-scan-line', label: '巡检', action: 'inspection', url: '/pages-property/inspection/index?mode=MINE' } satisfies RoleTab,
+  finance: { icon: 'i-lucide-wallet', label: '收费', action: 'finance', url: '/pages-property/finance/index' } satisfies RoleTab,
+  announcement: { icon: 'i-lucide-megaphone', label: '公告', action: 'announcement', url: '/pages-property/announcement/index' } satisfies RoleTab,
   message: { icon: 'i-lucide-message-square', label: '消息', action: 'message' } satisfies RoleTab,
   mine: { icon: 'i-lucide-user', label: '我的', action: 'mine' } satisfies RoleTab,
+}
+
+export function defaultOrdersViewForRole(role: StaffRole): 'ALL' | 'MINE' {
+  return role === 'manager' || role === 'concierge' || role === 'finance' ? 'ALL' : 'MINE'
+}
+
+export function defaultInspectionModeForRole(role: StaffRole): 'ALL' | 'MINE' {
+  return role === 'manager' ? 'ALL' : 'MINE'
 }
 
 export const ROLE_CONFIGS: Record<StaffRole, RoleConfig> = {
@@ -47,7 +58,7 @@ export const ROLE_CONFIGS: Record<StaffRole, RoleConfig> = {
       { icon: 'i-lucide-wallet', name: '收费概览', url: '/pages-property/finance/index' },
       { icon: 'i-lucide-megaphone', name: '公告管理', url: '/pages-property/announcement/index' },
     ],
-    tabs: [sharedTabs.home, sharedTabs.orders, sharedTabs.inspection, sharedTabs.message, sharedTabs.mine],
+    tabs: [sharedTabs.home, sharedTabs.ordersAll, sharedTabs.inspectionAll, sharedTabs.message, sharedTabs.mine],
   },
   concierge: {
     key: 'concierge',
@@ -60,7 +71,7 @@ export const ROLE_CONFIGS: Record<StaffRole, RoleConfig> = {
       { icon: 'i-lucide-clipboard-list', name: '工单跟进', url: '/pages-property/orders/index?view=ALL' },
       { icon: 'i-lucide-wallet', name: '房屋收费', url: '/pages-property/finance/index' },
     ],
-    tabs: [sharedTabs.home, sharedTabs.announcement, sharedTabs.orders, sharedTabs.message, sharedTabs.mine],
+    tabs: [sharedTabs.home, sharedTabs.announcement, sharedTabs.ordersAll, sharedTabs.message, sharedTabs.mine],
   },
   finance: {
     key: 'finance',
@@ -84,7 +95,7 @@ export const ROLE_CONFIGS: Record<StaffRole, RoleConfig> = {
       { icon: 'i-lucide-wrench', name: '处理回填', url: '/pages-property/handle/index' },
       { icon: 'i-lucide-scan-line', name: '设备巡检', url: '/pages-property/inspection/index?mode=MINE' },
     ],
-    tabs: [sharedTabs.home, sharedTabs.orders, sharedTabs.inspection, sharedTabs.message, sharedTabs.mine],
+    tabs: [sharedTabs.home, sharedTabs.ordersMine, sharedTabs.inspectionMine, sharedTabs.message, sharedTabs.mine],
   },
   security: {
     key: 'security',
@@ -96,7 +107,7 @@ export const ROLE_CONFIGS: Record<StaffRole, RoleConfig> = {
       { icon: 'i-lucide-clipboard-list', name: '我的工单', url: '/pages-property/orders/index?view=MINE' },
       { icon: 'i-lucide-wrench', name: '处理回填', url: '/pages-property/handle/index' },
     ],
-    tabs: [sharedTabs.home, sharedTabs.inspection, sharedTabs.orders, sharedTabs.message, sharedTabs.mine],
+    tabs: [sharedTabs.home, sharedTabs.inspectionMine, sharedTabs.ordersMine, sharedTabs.message, sharedTabs.mine],
   },
   cleaning: {
     key: 'cleaning',
@@ -108,6 +119,6 @@ export const ROLE_CONFIGS: Record<StaffRole, RoleConfig> = {
       { icon: 'i-lucide-wrench', name: '处理回填', url: '/pages-property/handle/index' },
       { icon: 'i-lucide-scan-line', name: '点位巡检', url: '/pages-property/inspection/index?mode=MINE' },
     ],
-    tabs: [sharedTabs.home, sharedTabs.orders, sharedTabs.inspection, sharedTabs.message, sharedTabs.mine],
+    tabs: [sharedTabs.home, sharedTabs.ordersMine, sharedTabs.inspectionMine, sharedTabs.message, sharedTabs.mine],
   },
 }

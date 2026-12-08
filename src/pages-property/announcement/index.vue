@@ -43,8 +43,12 @@ const mode = ref<'edit' | 'list'>('list')
 const statusFilter = ref<'' | AnnouncementStatus>('')
 const keyword = ref('')
 const loading = ref(false)
+const loadingMore = ref(false)
 const listError = ref('')
 const items = ref<AnnouncementView[]>([])
+const pageNo = ref(1)
+const total = ref(0)
+const togglingId = ref('')
 
 const editing = reactive({
   id: '',
@@ -58,24 +62,37 @@ const editing = reactive({
 const uploadingImg = ref(false)
 const saving = ref(false)
 
-async function loadList() {
+async function loadList(append = false) {
   if (!projectId.value)
     return
-  loading.value = true
+  if (append) {
+    if (loadingMore.value || items.value.length >= total.value)
+      return
+    loadingMore.value = true
+  } else {
+    loading.value = true
+    pageNo.value = 1
+  }
   listError.value = ''
   try {
+    const nextPage = append ? pageNo.value + 1 : 1
     const res = await getAnnouncements(projectId.value, {
-      pageNo: 1,
-      pageSize: 30,
+      pageNo: nextPage,
+      pageSize: 20,
       status: statusFilter.value || undefined,
       keyword: keyword.value.trim() || undefined,
     })
-    items.value = res.list || []
+    const list = res.list || []
+    items.value = append ? [...items.value, ...list] : list
+    total.value = res.total ?? items.value.length
+    pageNo.value = nextPage
   } catch (err: any) {
     listError.value = err?.msg || err?.message || '加载公告列表失败'
-    items.value = []
+    if (!append)
+      items.value = []
   } finally {
     loading.value = false
+    loadingMore.value = false
   }
 }
 
@@ -211,6 +228,9 @@ async function saveAnnouncement(andPublish: boolean) {
 }
 
 async function toggleStop(item: AnnouncementView) {
+  if (togglingId.value)
+    return
+  togglingId.value = item.id
   const action = item.status === 'PUBLISHED' ? 'STOP' : 'PUBLISH'
   try {
     await publishAnnouncement(
@@ -223,6 +243,8 @@ async function toggleStop(item: AnnouncementView) {
     await loadList()
   } catch {
     /* 拦截器已提示 */
+  } finally {
+    togglingId.value = ''
   }
 }
 
@@ -281,9 +303,9 @@ function formatTime(val?: null | string) {
               class="search-input"
               placeholder="搜索公告标题或正文"
               confirm-type="search"
-              @confirm="loadList"
+              @confirm="loadList()"
             >
-            <view class="search-action" @click="loadList">
+            <view class="search-action" @click="loadList()">
               搜索
             </view>
           </view>
@@ -365,6 +387,9 @@ function formatTime(val?: null | string) {
                   </view>
                 </view>
               </view>
+            </view>
+            <view v-if="items.length < total" class="prop-btn secondary" @click="loadList(true)">
+              {{ loadingMore ? '加载中...' : `加载更多 (${items.length}/${total})` }}
             </view>
           </view>
         </template>

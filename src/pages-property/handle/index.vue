@@ -46,6 +46,7 @@ const loading = ref(false)
 const pageError = ref('')
 const submitting = ref(false)
 const uploadingPhoto = ref(false)
+const choosingPhoto = ref(false)
 
 const form = reactive({
   remark: '',
@@ -204,6 +205,10 @@ onLoad((options: Record<string, string> | undefined) => {
 })
 
 onShow(() => {
+  if (choosingPhoto.value)
+    return
+  if (detail.value && canSubmit.value && (!requestedOrderId.value || detail.value.workOrder.id === requestedOrderId.value))
+    return
   void initAndLoad()
 })
 
@@ -232,6 +237,7 @@ function onSwitchCandidate() {
 function chooseAndUploadPhotos() {
   if (uploadingPhoto.value || !canSubmit.value)
     return
+  choosingPhoto.value = true
   uni.chooseImage({
     count: Math.max(1, 9 - form.photos.length),
     sizeType: ['compressed'],
@@ -249,6 +255,9 @@ function chooseAndUploadPhotos() {
       } finally {
         uploadingPhoto.value = false
       }
+    },
+    complete: () => {
+      choosingPhoto.value = false
     },
   })
 }
@@ -343,7 +352,7 @@ async function submitReasonModal() {
       {
         expectedVersion: wo.value.version,
         action: reasonModal.action,
-        assigneeId: reasonModal.assigneeId ? Number(reasonModal.assigneeId) : undefined,
+        assigneeId: reasonModal.assigneeId || undefined,
         reason: reasonModal.reason.trim() || undefined,
       },
       propertyCommandKey(),

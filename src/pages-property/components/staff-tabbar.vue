@@ -19,32 +19,35 @@ function isTabActive(tab: RoleTab, index: number): boolean {
   return index === props.activeIndex
 }
 
+function defaultUrlForAction(action: Exclude<TabAction, 'message' | 'mine'>): string {
+  switch (action) {
+    case 'home':
+      return ROLE_HOME_PATH
+    case 'orders':
+      return '/pages-property/orders/index'
+    case 'finance':
+      return '/pages-property/finance/index'
+    case 'inspection':
+      return '/pages-property/inspection/index'
+    case 'announcement':
+      return '/pages-property/announcement/index'
+    case 'activity':
+      return '/pages-property/activity/index'
+  }
+}
+
 function onTab(tab: RoleTab, index: number) {
   if (isTabActive(tab, index))
     return
-  switch (tab.action) {
-    case 'home':
-      uni.redirectTo({ url: ROLE_HOME_PATH })
-      break
-    case 'orders':
-      uni.redirectTo({ url: '/pages-property/orders/index' })
-      break
-    case 'finance':
-      uni.redirectTo({ url: '/pages-property/finance/index' })
-      break
-    case 'inspection':
-      uni.redirectTo({ url: '/pages-property/inspection/index' })
-      break
-    case 'announcement':
-      uni.redirectTo({ url: '/pages-property/announcement/index' })
-      break
-    case 'message':
-      uni.switchTab({ url: '/pages/message/index' })
-      break
-    case 'mine':
-      uni.switchTab({ url: '/pages/user/index' })
-      break
+  if (tab.action === 'message') {
+    uni.switchTab({ url: '/pages/message/index' })
+    return
   }
+  if (tab.action === 'mine') {
+    uni.switchTab({ url: '/pages/user/index' })
+    return
+  }
+  uni.redirectTo({ url: tab.url || defaultUrlForAction(tab.action) })
 }
 </script>
 
@@ -148,6 +151,7 @@ function onTab(tab: RoleTab, index: number) {
 
 .tab.active {
   color: #1e40af;
+
   .label {
     font-weight: 600;
   }

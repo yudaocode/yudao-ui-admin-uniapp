@@ -13,6 +13,7 @@ import {
 } from '@/api/property/activity'
 import { propertyCommandKey } from '@/api/property/common'
 import { toLoginPage } from '@/utils/toLoginPage'
+import StaffTabbar from '../components/staff-tabbar.vue'
 import { usePropertyContext } from '../composables/usePropertyContext'
 
 defineOptions({ name: 'PropertyStaffActivity' })
@@ -43,9 +44,13 @@ const mode = ref<'edit' | 'list'>('list')
 const statusFilter = ref<'' | ActivityStatus>('')
 const titleKeyword = ref('')
 const loading = ref(false)
+const loadingMore = ref(false)
 const listError = ref('')
 const items = ref<ActivityItem[]>([])
-const canManage = ref(true)
+const pageNo = ref(1)
+const total = ref(0)
+const canManage = ref(false)
+const actingId = ref('')
 
 const activityTypeOptions: Array<{ key: ActivityType, label: string }> = [
   { key: 'COMMUNITY', label: '社区活动' },
@@ -72,25 +77,38 @@ const editing = reactive({
 const uploadingCover = ref(false)
 const saving = ref(false)
 
-async function loadList() {
+async function loadList(append = false) {
   if (!projectId.value)
     return
-  loading.value = true
+  if (append) {
+    if (loadingMore.value || items.value.length >= total.value)
+      return
+    loadingMore.value = true
+  } else {
+    loading.value = true
+    pageNo.value = 1
+  }
   listError.value = ''
   try {
+    const nextPage = append ? pageNo.value + 1 : 1
     const res = await getActivities(projectId.value, {
-      pageNo: 1,
-      pageSize: 30,
+      pageNo: nextPage,
+      pageSize: 20,
       status: statusFilter.value || undefined,
       title: titleKeyword.value.trim() || undefined,
     })
-    items.value = res.list || []
+    const list = res.list || []
+    items.value = append ? [...items.value, ...list] : list
+    total.value = res.total ?? items.value.length
+    pageNo.value = nextPage
     canManage.value = res.canManage
   } catch (err: any) {
     listError.value = err?.msg || err?.message || '加载活动列表失败'
-    items.value = []
+    if (!append)
+      items.value = []
   } finally {
     loading.value = false
+    loadingMore.value = false
   }
 }
 
@@ -244,6 +262,9 @@ async function saveActivity(andPublish: boolean) {
 }
 
 async function runStatusAction(item: ActivityItem, action: 'END' | 'PUBLISH') {
+  if (actingId.value || !canManage.value)
+    return
+  actingId.value = item.id
   try {
     await changeActivityStatus(
       projectId.value,
@@ -255,6 +276,8 @@ async function runStatusAction(item: ActivityItem, action: 'END' | 'PUBLISH') {
     await loadList()
   } catch {
     /* 拦截器已提示 */
+  } finally {
+    actingId.value = ''
   }
 }
 
@@ -313,9 +336,9 @@ function formatRange(startAt: string, endAt: string): string {
               class="search-input"
               placeholder="按活动名称检索"
               confirm-type="search"
-              @confirm="loadList"
+              @confirm="loadList()"
             >
-            <view class="search-action" @click="loadList">
+            <view class="search-action" @click="loadList()">
               搜索
             </view>
           </view>
@@ -360,7 +383,12 @@ function formatRange(startAt: string, endAt: string): string {
           </view>
 
           <view v-else class="act-list">
-            <view v-for="item in items" :key="item.id" class="prop-card act-card" @click="openEdit(item)">
+            <view
+              v-for="item in items"
+              :key="item.id"
+              class="prop-card act-card"
+              @click="canManage && openEdit(item)"
+            >
               <view class="prop-row prop-between">
                 <text class="pill gray">{{ ACTIVITY_TYPE_NAMES[item.activityType as ActivityType] || item.activityType }}</text>
                 <text class="pill" :class="statusPill(item.status)">
@@ -394,6 +422,9 @@ function formatRange(startAt: string, endAt: string): string {
                   </view>
                 </view>
               </view>
+            </view>
+            <view v-if="items.length < total" class="prop-btn secondary" @click="loadList(true)">
+              {{ loadingMore ? '加载中...' : `加载更多 (${items.length}/${total})` }}
             </view>
           </view>
         </template>
@@ -534,7 +565,7 @@ function formatRange(startAt: string, endAt: string): string {
       </template>
     </view>
 
-    <view v-if="mode === 'edit' && editing.status !== 'ENDED' && !ctxError" class="prop-footer">
+    <view v-if="canManage && mode === 'edit' && editing.status !== 'ENDED' && !ctxError" class="prop-footer">
       <view class="dual-buttons">
         <view class="prop-btn secondary" @click="saveActivity(false)">
           <text>{{ saving ? '保存中...' : editing.id ? '保存修改' : '存草稿' }}</text>
@@ -545,6 +576,8 @@ function formatRange(startAt: string, endAt: string): string {
         </view>
       </view>
     </view>
+
+    <StaffTabbar v-if="mode === 'list'" active-action="activity" />
   </view>
 </template>
 
@@ -556,6 +589,7 @@ function formatRange(startAt: string, endAt: string): string {
   flex-direction: column;
   gap: 16rpx;
   padding: 24rpx 28rpx 32rpx;
+  padding-bottom: calc(156rpx + env(safe-area-inset-bottom));
 
   &.with-footer {
     padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
