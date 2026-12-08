@@ -1,40 +1,60 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 生产退料单 */
-export interface WmReturnIssue {
-  id?: number
-  code?: string
-  name?: string
-  workstationId?: number
-  workstationCode?: string
-  workstationName?: string
-  workOrderId?: number
-  workOrderCode?: string
-  type?: number
-  returnDate?: string | number | Date
-  status?: number
-  remark?: string
-  createTime?: Date
+/** MES 生产退料单分页 Request VO */
+export interface MesWmReturnIssuePageReqVO extends PageParam {
+  code?: string // 退料单编号
+  name?: string // 退料单名称
+  workstationId?: number // 工作站 ID
+  workOrderId?: number // 生产工单 ID
+  type?: number // 退料类型
+}
+
+/** MES 生产退料单新增/修改 Request VO */
+export interface MesWmReturnIssueSaveReqVO {
+  id?: number // 编号
+  code: string // 退料单编号
+  name: string // 退料单名称
+  workOrderId: number // 生产工单 ID
+  workstationId?: number // 工作站 ID
+  type: number // 退料类型
+  returnDate?: string | number | Date // 退料日期
+  remark?: string // 备注
+}
+
+/** MES 生产退料单 Response VO */
+export interface MesWmReturnIssueRespVO {
+  id: number // 编号
+  code: string // 退料单编号
+  name: string // 退料单名称
+  workOrderId: number // 生产工单 ID
+  workOrderCode: string // 生产工单编号
+  workstationId: number // 工作站 ID
+  workstationName?: string // 工作站名称
+  type?: number // 退料类型
+  returnDate?: string | number | Date // 退料日期
+  status: number // 状态
+  remark?: string // 备注
+  createTime: Date // 创建时间
 }
 
 /** 查询生产退料单分页 */
-export function getReturnIssuePage(params: PageParam) {
-  return http.get<PageResult<WmReturnIssue>>('/mes/wm/return-issue/page', params)
+export function getReturnIssuePage(params: MesWmReturnIssuePageReqVO) {
+  return http.get<PageResult<MesWmReturnIssueRespVO>>('/mes/wm/return-issue/page', params)
 }
 
 /** 查询生产退料单详情 */
 export function getReturnIssue(id: number) {
-  return http.get<WmReturnIssue>(`/mes/wm/return-issue/get?id=${id}`)
+  return http.get<MesWmReturnIssueRespVO>(`/mes/wm/return-issue/get?id=${id}`)
 }
 
 /** 新增生产退料单 */
-export function createReturnIssue(data: WmReturnIssue) {
+export function createReturnIssue(data: MesWmReturnIssueSaveReqVO) {
   return http.post<number>('/mes/wm/return-issue/create', data)
 }
 
 /** 修改生产退料单 */
-export function updateReturnIssue(data: WmReturnIssue) {
+export function updateReturnIssue(data: MesWmReturnIssueSaveReqVO) {
   return http.put<boolean>('/mes/wm/return-issue/update', data)
 }
 

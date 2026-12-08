@@ -105,7 +105,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WmMiscIssue } from '@/api/mes/wm/miscissue'
+import type { MesWmMiscIssueRespVO, MesWmMiscIssueSaveReqVO } from '@/api/mes/wm/miscissue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -148,7 +148,7 @@ const formLoading = ref(false) // 表单提交状态
 const submitLoading = ref(false) // 提交状态
 const finishLoading = ref(false) // 执行出库状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<WmMiscIssue>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesWmMiscIssueRespVO>>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   code: [{ required: true, message: '出库单编号不能为空' }],
   name: [{ required: true, message: '出库单名称不能为空' }],
@@ -170,7 +170,7 @@ const canSubmit = computed(() => (
 ))
 
 /** 默认表单数据 */
-function getDefaultFormData(): WmMiscIssue {
+function getDefaultFormData(): Partial<MesWmMiscIssueRespVO> {
   return {}
 }
 
@@ -218,10 +218,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateMiscIssue(formData.value)
+      await updateMiscIssue(formData.value as MesWmMiscIssueSaveReqVO)
       toast.success('修改成功')
     } else {
-      const id = await createMiscIssue(formData.value)
+      const id = await createMiscIssue(formData.value as MesWmMiscIssueSaveReqVO)
       toast.success('新增成功')
       formData.value.id = id
       formData.value.status = MesWmMiscIssueStatusEnum.PREPARE
@@ -252,7 +252,7 @@ async function handleSubmitIssue() {
 
   submitLoading.value = true
   try {
-    await updateMiscIssue(formData.value)
+    await updateMiscIssue(formData.value as MesWmMiscIssueSaveReqVO)
     await submitMiscIssue(formData.value.id)
     toast.success('提交成功')
     uni.$emit('mes:wm:miscissue:reload')

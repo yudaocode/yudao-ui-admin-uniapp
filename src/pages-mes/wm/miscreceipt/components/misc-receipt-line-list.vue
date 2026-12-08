@@ -143,8 +143,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItem } from '@/api/mes/md/item'
-import type { WmMiscReceiptLine } from '@/api/mes/wm/miscreceipt/line'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesWmMiscReceiptLineRespVO, MesWmMiscReceiptLineSaveReqVO } from '@/api/mes/wm/miscreceipt/line'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -167,12 +167,12 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<WmMiscReceiptLine[]>([]) // 入库物料列表
-const pagingRef = ref<ZPagingRef<WmMiscReceiptLine>>() // 分页组件引用
+const list = ref<MesWmMiscReceiptLineRespVO[]>([]) // 入库物料列表
+const pagingRef = ref<ZPagingRef<MesWmMiscReceiptLineRespVO>>() // 分页组件引用
 const formVisible = ref(false) // 行表单显示状态
 const formLoading = ref(false) // 行表单提交状态
 const formRef = ref<FormInstance>() // 行表单引用
-const formData = ref<WmMiscReceiptLine>(getDefaultFormData()) // 行表单数据
+const formData = ref<Partial<MesWmMiscReceiptLineRespVO>>(getDefaultFormData()) // 行表单数据
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
 const formTitle = computed(() => formData.value.id ? '编辑入库物料' : '添加入库物料')
 const selectedItemText = computed(() => {
@@ -194,7 +194,7 @@ const formSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): WmMiscReceiptLine {
+function getDefaultFormData(): Partial<MesWmMiscReceiptLineRespVO> {
   return {
     receiptId: props.receiptId,
   }
@@ -233,7 +233,7 @@ function openCreateForm() {
 }
 
 /** 打开编辑表单 */
-function openUpdateForm(item: WmMiscReceiptLine) {
+function openUpdateForm(item: MesWmMiscReceiptLineRespVO) {
   if (props.readonly) {
     return
   }
@@ -250,7 +250,7 @@ function openItemPicker() {
 }
 
 /** 确认选择物料 */
-function handleItemConfirm(items: MdItem[]) {
+function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
   if (!item) {
     return
@@ -289,10 +289,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateMiscReceiptLine(formData.value)
+      await updateMiscReceiptLine(formData.value as MesWmMiscReceiptLineSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createMiscReceiptLine(formData.value)
+      await createMiscReceiptLine(formData.value as MesWmMiscReceiptLineSaveReqVO)
       toast.success('添加成功')
     }
     formVisible.value = false
@@ -303,7 +303,7 @@ async function handleSubmit() {
 }
 
 /** 删除入库物料 */
-async function handleDelete(item: WmMiscReceiptLine) {
+async function handleDelete(item: MesWmMiscReceiptLineRespVO) {
   if (props.readonly) {
     return
   }

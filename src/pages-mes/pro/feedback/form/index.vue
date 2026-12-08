@@ -126,8 +126,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdWorkstation } from '@/api/mes/md/workstation'
-import type { ProFeedback } from '@/api/mes/pro/feedback'
+import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
+import type { MesProFeedbackRespVO, MesProFeedbackSaveReqVO } from '@/api/mes/pro/feedback'
 import {
   approveFeedback,
   createFeedback,
@@ -136,7 +136,7 @@ import {
   submitFeedback,
   updateFeedback,
 } from '@/api/mes/pro/feedback'
-import type { ProTask } from '@/api/mes/pro/task'
+import type { MesProTaskRespVO } from '@/api/mes/pro/task'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -179,7 +179,7 @@ const routeMode = computed<FormMode>(() => props.mode || (props.id ? 'update' : 
 const formMode = ref<FormMode>(routeMode.value)
 const checkFlag = ref(true) // 是否需要质检
 const originalFormData = ref('') // 原始表单数据快照
-const formData = ref<ProFeedback>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesProFeedbackRespVO>>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   code: [{ required: true, message: '报工单号不能为空' }],
   type: [{ required: true, message: '报工类型不能为空' }],
@@ -232,7 +232,7 @@ function handleBack() {
 }
 
 /** 默认表单数据 */
-function getDefaultFormData(): ProFeedback {
+function getDefaultFormData(): Partial<MesProFeedbackRespVO> {
   return {
     feedbackTime: Date.now(),
     feedbackQuantity: 0,
@@ -283,7 +283,7 @@ function handleWorkOrderChange() {
 }
 
 /** 工作站变更：清空任务，重新按工作站筛选 */
-function handleWorkstationChange(item?: MdWorkstation) {
+function handleWorkstationChange(item?: MesMdWorkstationRespVO) {
   formData.value.workstationId = item?.id
   formData.value.taskId = undefined
   formData.value.routeId = undefined
@@ -297,7 +297,7 @@ function handleWorkstationChange(item?: MdWorkstation) {
 }
 
 /** 任务变更：自动填充关联字段 */
-async function handleTaskChange(task?: ProTask) {
+async function handleTaskChange(task?: MesProTaskRespVO) {
   if (!task) {
     formData.value.taskId = undefined
     formData.value.routeId = undefined
@@ -350,7 +350,7 @@ function handleScrapChanged() {
 }
 
 /** 对齐数量字段 */
-function alignQuantity(data: ProFeedback) {
+function alignQuantity(data: Partial<MesProFeedbackRespVO>) {
   if (checkFlag.value) {
     data.uncheckQuantity = data.feedbackQuantity
     data.qualifiedQuantity = 0
@@ -365,10 +365,10 @@ function alignQuantity(data: ProFeedback) {
 }
 
 /** 获取保存参数 */
-function getSubmitData(): ProFeedback {
+function getSubmitData(): MesProFeedbackSaveReqVO {
   const data = { ...formData.value }
   alignQuantity(data)
-  return data
+  return data as MesProFeedbackSaveReqVO
 }
 
 /** 提交表单（create/update 模式） */

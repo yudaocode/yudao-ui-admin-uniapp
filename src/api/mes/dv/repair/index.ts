@@ -1,12 +1,46 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 维修工单 */
-export interface DvRepair {
+/** MES 维修工单分页 Request VO */
+export interface MesDvRepairPageReqVO extends PageParam {
+  code?: string // 维修工单编码
+  name?: string // 维修工单名称
+  machineryId?: number // 设备编号
+  result?: number // 维修结果
+  status?: number // 状态
+  requireDate?: string[] // 报修日期
+}
+
+/** MES 维修工单确认完成 Request VO */
+export interface MesDvRepairConfirmReqVO {
+  id: number // 编号
+  finishDate: string | number | Date // 维修完成日期
+}
+
+/** MES 维修工单新增/修改 Request VO */
+export interface MesDvRepairSaveReqVO {
   id?: number // 编号
   code: string // 维修工单编码
   name: string // 维修工单名称
-  machineryId?: number // 设备编号
+  machineryId: number // 设备编号
+  requireDate: string | number | Date // 报修日期
+  finishDate?: string | number | Date // 维修完成日期
+  confirmDate?: string | number | Date // 验收日期
+  result?: number // 维修结果
+  acceptedUserId?: number // 维修人用户编号
+  confirmUserId?: number // 验收人用户编号
+  sourceDocType?: number // 来源单据类型
+  sourceDocId?: number // 来源单据编号
+  sourceDocCode?: string // 来源单据编码
+  remark?: string // 备注
+}
+
+/** MES 维修工单 Response VO */
+export interface MesDvRepairRespVO {
+  id: number // 编号
+  code: string // 维修工单编码
+  name?: string // 维修工单名称
+  machineryId: number // 设备编号
   machineryCode?: string // 设备编码
   machineryName?: string // 设备名称
   machineryBrand?: string // 品牌
@@ -22,34 +56,28 @@ export interface DvRepair {
   sourceDocType?: number // 来源单据类型
   sourceDocId?: number // 来源单据编号
   sourceDocCode?: string // 来源单据编码
-  status?: number // 状态
+  status: number // 状态
   remark?: string // 备注
-  createTime?: Date
-}
-
-/** MES 维修完成确认参数 */
-export interface DvRepairConfirmReq {
-  id: number
-  finishDate?: string | number | Date
+  createTime: Date // 创建时间
 }
 
 /** 查询维修工单分页 */
-export function getRepairPage(params: PageParam) {
-  return http.get<PageResult<DvRepair>>('/mes/dv/repair/page', params)
+export function getRepairPage(params: MesDvRepairPageReqVO) {
+  return http.get<PageResult<MesDvRepairRespVO>>('/mes/dv/repair/page', params)
 }
 
 /** 查询维修工单详情 */
 export function getRepair(id: number) {
-  return http.get<DvRepair>(`/mes/dv/repair/get?id=${id}`)
+  return http.get<MesDvRepairRespVO>(`/mes/dv/repair/get?id=${id}`)
 }
 
 /** 新增维修工单 */
-export function createRepair(data: DvRepair) {
+export function createRepair(data: MesDvRepairSaveReqVO) {
   return http.post<number>('/mes/dv/repair/create', data)
 }
 
 /** 修改维修工单 */
-export function updateRepair(data: DvRepair) {
+export function updateRepair(data: MesDvRepairSaveReqVO) {
   return http.put<boolean>('/mes/dv/repair/update', data)
 }
 
@@ -64,7 +92,7 @@ export function submitRepair(id: number) {
 }
 
 /** 确认维修完成（维修中→待验收） */
-export function confirmRepair(data: DvRepairConfirmReq) {
+export function confirmRepair(data: MesDvRepairConfirmReqVO) {
   return http.put<boolean>('/mes/dv/repair/confirm', data)
 }
 

@@ -23,7 +23,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProTask } from '@/api/mes/pro/task'
+import type { MesProTaskRespVO } from '@/api/mes/pro/task'
 import { computed, ref, watch } from 'vue'
 import { getTask } from '@/api/mes/pro/task'
 import { MesProTaskStatusEnum } from '@/utils/constants'
@@ -54,11 +54,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProTask | undefined]
+  'change': [item: MesProTaskRespVO | undefined]
 }>()
 
 const pickerRef = ref<InstanceType<typeof TaskPicker>>() // 任务选择器
-const selectedItem = ref<ProTask>() // 当前任务
+const selectedItem = ref<MesProTaskRespVO>() // 当前任务
 const displayValue = computed(() => {
   if (selectedItem.value) {
     return `${selectedItem.value.code || '-'} / ${selectedItem.value.processName || '-'}`
@@ -80,7 +80,7 @@ function handleUpdate(value?: number) {
 }
 
 /** 选择任务 */
-function handleChange(item?: ProTask) {
+function handleChange(item?: MesProTaskRespVO) {
   selectedItem.value = item
   emit('change', item)
 }

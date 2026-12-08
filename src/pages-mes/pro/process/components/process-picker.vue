@@ -81,7 +81,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProProcess } from '@/api/mes/pro/process'
+import type { MesProProcessRespVO } from '@/api/mes/pro/process'
 import { computed, reactive, ref, watch } from 'vue'
 import { getProcess, getProcessPage } from '@/api/mes/pro/process'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -97,16 +97,16 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProProcess | undefined]
-  'confirm': [item: ProProcess]
+  'change': [item: MesProProcessRespVO | undefined]
+  'confirm': [item: MesProProcessRespVO]
   'clear': []
 }>()
 
 const visible = ref(false) // 弹层显示状态
-const list = ref<ProProcess[]>([]) // 工序列表
-const selectedItem = ref<ProProcess>() // 当前选中工序
-const selected = ref<ProProcess>() // 当前选中
-const pagingRef = ref<ZPagingRef<ProProcess>>() // 分页组件引用
+const list = ref<MesProProcessRespVO[]>([]) // 工序列表
+const selectedItem = ref<MesProProcessRespVO>() // 当前选中工序
+const selected = ref<MesProProcessRespVO>() // 当前选中
+const pagingRef = ref<ZPagingRef<MesProProcessRespVO>>() // 分页组件引用
 const pendingSelectedId = ref<number>() // 待回显编号
 const queryParams = reactive<Record<string, any>>({ // 查询参数
   code: undefined,
@@ -181,7 +181,7 @@ async function resolveItemById(id?: number) {
 }
 
 /** 选择工序 */
-function handleSelect(item: ProProcess) {
+function handleSelect(item: MesProProcessRespVO) {
   selected.value = item
   pendingSelectedId.value = undefined
 }

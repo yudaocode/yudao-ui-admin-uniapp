@@ -81,7 +81,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdWorkstation } from '@/api/mes/md/workstation'
+import type { MesMdWorkstationRespVO, MesMdWorkstationSaveReqVO } from '@/api/mes/md/workstation'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createWorkstation, getWorkstation, updateWorkstation } from '@/api/mes/md/workstation'
@@ -106,7 +106,7 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑工作站' : '新增工作站')
-type WorkstationFormData = Omit<MdWorkstation, 'workshopId' | 'processId'> & {
+type WorkstationFormData = Omit<Partial<MesMdWorkstationRespVO>, 'workshopId' | 'processId'> & {
   workshopId?: number
   processId?: number
 }
@@ -185,16 +185,16 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    const data: MdWorkstation = {
+    const data: Partial<MesMdWorkstationRespVO> = {
       ...formData.value,
       workshopId: formData.value.workshopId!,
       processId: formData.value.processId!,
     }
     if (props.id) {
-      await updateWorkstation(data)
+      await updateWorkstation(data as MesMdWorkstationSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createWorkstation(data)
+      await createWorkstation(data as MesMdWorkstationSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:md:workstation:reload')

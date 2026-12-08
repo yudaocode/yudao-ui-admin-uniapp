@@ -77,7 +77,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DvMaintenRecord } from '@/api/mes/dv/maintenrecord'
+import type { MesDvMaintenRecordRespVO } from '@/api/mes/dv/maintenrecord'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getMaintenRecordPage } from '@/api/mes/dv/maintenrecord'
@@ -85,7 +85,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -95,8 +95,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<DvMaintenRecord[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<DvMaintenRecord>>() // 分页组件引用
+const list = ref<MesDvMaintenRecordRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesDvMaintenRecordRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -143,7 +143,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: DvMaintenRecord) {
+function handleDetail(item: MesDvMaintenRecordRespVO) {
   if (!hasAccessByCodes(['mes:dv-mainten-record:query'])) {
     return
   }

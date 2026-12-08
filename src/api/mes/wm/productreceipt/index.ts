@@ -1,41 +1,59 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 产品入库单 */
-export interface WmProductReceipt {
-  id?: number
-  code?: string
-  name?: string
-  workOrderId?: number
-  workOrderCode?: string
-  itemId?: number
-  itemCode?: string
-  itemName?: string
-  specification?: string
-  unitMeasureName?: string
-  receiptDate?: string | number | Date
-  status?: number
-  remark?: string
-  createTime?: Date
+/** MES 产品收货单分页 Request VO */
+export interface MesWmProductReceiptPageReqVO extends PageParam {
+  code?: string // 收货单编码
+  name?: string // 收货单名称
+  workOrderId?: number // 生产工单编号
+  itemId?: number // 产品物料编号
+}
+
+/** MES 产品收货单新增/修改 Request VO */
+export interface MesWmProductReceiptSaveReqVO {
+  id?: number // 编号
+  code: string // 收货单编码
+  name: string // 收货单名称
+  workOrderId?: number // 生产工单编号
+  receiptDate: string | number | Date // 收货日期
+  remark?: string // 备注
+}
+
+/** MES 产品收货单 Response VO */
+export interface MesWmProductReceiptRespVO {
+  id: number // 编号
+  code: string // 收货单编码
+  name?: string // 收货单名称
+  workOrderId?: number // 生产工单编号
+  workOrderCode?: string // 生产工单编码
+  itemId?: number // 产品物料编号
+  itemCode?: string // 产品物料编码
+  itemName?: string // 产品物料名称
+  specification?: string // 规格型号
+  unitMeasureName?: string // 计量单位名称
+  receiptDate?: string | number | Date // 收货日期
+  status: number // 状态
+  remark?: string // 备注
+  createTime: Date // 创建时间
 }
 
 /** 查询产品入库单分页 */
-export function getProductReceiptPage(params: PageParam) {
-  return http.get<PageResult<WmProductReceipt>>('/mes/wm/product-receipt/page', params)
+export function getProductReceiptPage(params: MesWmProductReceiptPageReqVO) {
+  return http.get<PageResult<MesWmProductReceiptRespVO>>('/mes/wm/product-receipt/page', params)
 }
 
 /** 查询产品入库单详情 */
 export function getProductReceipt(id: number) {
-  return http.get<WmProductReceipt>(`/mes/wm/product-receipt/get?id=${id}`)
+  return http.get<MesWmProductReceiptRespVO>(`/mes/wm/product-receipt/get?id=${id}`)
 }
 
 /** 新增产品入库单 */
-export function createProductReceipt(data: WmProductReceipt) {
+export function createProductReceipt(data: MesWmProductReceiptSaveReqVO) {
   return http.post<number>('/mes/wm/product-receipt/create', data)
 }
 
 /** 修改产品入库单 */
-export function updateProductReceipt(data: WmProductReceipt) {
+export function updateProductReceipt(data: MesWmProductReceiptSaveReqVO) {
   return http.put<boolean>('/mes/wm/product-receipt/update', data)
 }
 

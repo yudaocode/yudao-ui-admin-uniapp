@@ -82,19 +82,19 @@
 </template>
 
 <script lang="ts" setup>
-import type { QcIndicator } from '@/api/mes/qc/indicator'
+import type { MesQcIndicatorRespVO } from '@/api/mes/qc/indicator'
 import { reactive, ref } from 'vue'
 import { getIndicatorPage } from '@/api/mes/qc/indicator'
 import { DICT_TYPE } from '@/utils/constants'
 
 const emit = defineEmits<{
-  confirm: [item: QcIndicator]
+  confirm: [item: MesQcIndicatorRespVO]
 }>()
 
 const visible = ref(false) // 弹层显示状态
-const list = ref<QcIndicator[]>([]) // 指标列表
-const selected = ref<QcIndicator>() // 当前选中
-const pagingRef = ref<ZPagingRef<QcIndicator>>() // 分页组件引用
+const list = ref<MesQcIndicatorRespVO[]>([]) // 指标列表
+const selected = ref<MesQcIndicatorRespVO>() // 当前选中
+const pagingRef = ref<ZPagingRef<MesQcIndicatorRespVO>>() // 分页组件引用
 const pendingSelectedId = ref<number>() // 待回显编号
 const queryParams = reactive<Record<string, any>>({ // 查询参数
   code: undefined,

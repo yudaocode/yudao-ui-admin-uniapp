@@ -54,8 +54,8 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdWorkstation } from '@/api/mes/md/workstation'
-import type { ProTask } from '@/api/mes/pro/task'
+import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
+import type { MesProTaskRespVO } from '@/api/mes/pro/task'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
@@ -88,12 +88,12 @@ const toast = useToast()
 const formRef = ref<FormInstance>() // 表单组件引用
 const workstationPickerRef = ref<InstanceType<typeof WorkstationPicker>>() // 工作站选择器
 const formLoading = ref(false) // 表单提交状态
-const taskDetail = ref<ProTask>() // 编辑详情
-const selectedWorkstation = ref<MdWorkstation>() // 当前工作站
+const taskDetail = ref<MesProTaskRespVO>() // 编辑详情
+const selectedWorkstation = ref<MesMdWorkstationRespVO>() // 当前工作站
 const dateVisible = reactive({ startTime: false }) // 日期选择器显示状态
 const readonly = computed(() => String(props.readonly) === 'true')
 const getTitle = computed(() => readonly.value ? '生产任务详情' : props.id ? '编辑生产任务' : '新增生产任务')
-const formData = ref<ProTask>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesProTaskRespVO>>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   workstationId: [{ required: true, message: '工作站不能为空' }],
   quantity: [{ required: true, message: '排产数量不能为空' }],
@@ -108,7 +108,7 @@ const selectedWorkstationText = computed(() => {
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): ProTask {
+function getDefaultFormData(): Partial<MesProTaskRespVO> {
   return {
     quantity: 1,
     startTime: '',
@@ -118,7 +118,7 @@ function getDefaultFormData(): ProTask {
 }
 
 /** 创建态路由参数回填 */
-function getCreateFormData(): ProTask {
+function getCreateFormData(): Partial<MesProTaskRespVO> {
   return {
     ...getDefaultFormData(),
     workOrderId: props.workOrderId ? parseId(props.workOrderId) : undefined,
@@ -176,7 +176,7 @@ function openWorkstationPicker() {
 }
 
 /** 选择工作站 */
-function handleWorkstationConfirm(item: MdWorkstation) {
+function handleWorkstationConfirm(item: MesMdWorkstationRespVO) {
   selectedWorkstation.value = item
   formData.value.workstationId = item.id
 }

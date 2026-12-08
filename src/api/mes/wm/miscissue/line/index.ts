@@ -1,52 +1,73 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 杂项出库单行 */
-export interface WmMiscIssueLine {
-  id?: number
-  issueId?: number
-  sourceDocLineId?: number
-  materialStockId?: number
-  itemId?: number
-  itemCode?: string
-  itemName?: string
-  specification?: string
-  unitMeasureName?: string
-  quantity?: number
-  batchId?: number
-  batchCode?: string
-  warehouseId?: number
-  warehouseName?: string
-  locationId?: number
-  locationName?: string
-  areaId?: number
-  areaName?: string
-  remark?: string
-  createTime?: Date
+/** MES 杂项出库单行分页 Request VO */
+export interface MesWmMiscIssueLinePageReqVO extends PageParam {
+  issueId?: number // 出库单编号
+}
+
+/** MES 杂项出库单行新增/修改 Request VO */
+export interface MesWmMiscIssueLineSaveReqVO {
+  id?: number // 编号
+  issueId: number // 出库单编号
+  sourceDocLineId?: number // 来源单据行ID
+  materialStockId?: number // 库存记录ID
+  itemId: number // 物料编号
+  quantity: number // 出库数量
+  batchId?: number // 批次编号
+  batchCode?: string // 批次号
+  warehouseId: number // 仓库编号
+  locationId: number // 库区编号
+  areaId: number // 库位编号
+  remark?: string // 备注
+}
+
+/** MES 杂项出库单行 Response VO */
+export interface MesWmMiscIssueLineRespVO {
+  id: number // 编号
+  issueId: number // 出库单编号
+  sourceDocLineId?: number // 来源单据行ID
+  materialStockId?: number // 库存记录ID
+  itemId: number // 物料编号
+  itemCode?: string // 物料编码
+  itemName?: string // 物料名称
+  specification?: string // 规格型号
+  unitMeasureName?: string // 计量单位名称
+  quantity?: number // 出库数量
+  batchId?: number // 批次编号
+  batchCode?: string // 批次号
+  warehouseId?: number // 仓库编号
+  locationId?: number // 库区编号
+  areaId?: number // 库位编号
+  warehouseName?: string // 仓库名称
+  locationName?: string // 库区名称
+  areaName?: string // 库位名称
+  remark?: string // 备注
+  createTime: Date // 创建时间
 }
 
 /** 查询杂项出库单行分页 */
-export function getMiscIssueLinePage(params: PageParam) {
-  return http.get<PageResult<WmMiscIssueLine>>('/mes/wm/misc-issue-line/page', params)
+export function getMiscIssueLinePage(params: MesWmMiscIssueLinePageReqVO) {
+  return http.get<PageResult<MesWmMiscIssueLineRespVO>>('/mes/wm/misc-issue-line/page', params)
 }
 
 /** 根据出库单ID查询杂项出库单行列表 */
 export function getMiscIssueLineListByIssueId(issueId: number) {
-  return http.get<WmMiscIssueLine[]>(`/mes/wm/misc-issue-line/list-by-issue-id?issueId=${issueId}`)
+  return http.get<MesWmMiscIssueLineRespVO[]>(`/mes/wm/misc-issue-line/list-by-issue-id?issueId=${issueId}`)
 }
 
 /** 查询杂项出库单行详情 */
 export function getMiscIssueLine(id: number) {
-  return http.get<WmMiscIssueLine>(`/mes/wm/misc-issue-line/get?id=${id}`)
+  return http.get<MesWmMiscIssueLineRespVO>(`/mes/wm/misc-issue-line/get?id=${id}`)
 }
 
 /** 新增杂项出库单行 */
-export function createMiscIssueLine(data: WmMiscIssueLine) {
+export function createMiscIssueLine(data: MesWmMiscIssueLineSaveReqVO) {
   return http.post<number>('/mes/wm/misc-issue-line/create', data)
 }
 
 /** 修改杂项出库单行 */
-export function updateMiscIssueLine(data: WmMiscIssueLine) {
+export function updateMiscIssueLine(data: MesWmMiscIssueLineSaveReqVO) {
   return http.put<boolean>('/mes/wm/misc-issue-line/update', data)
 }
 

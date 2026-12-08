@@ -1,19 +1,29 @@
 import { http } from '@/http/http'
 
-/** MES 班组排班 */
-export interface CalTeamShift {
-  id: number
-  planId: number // 排班计划编号
+/** MES 班组排班列表 Request VO */
+export interface MesCalTeamShiftListReqVO {
+  teamId?: number // 班组编号
+  teamIds?: number[] // 班组编号集合
+  planId?: number // 排班计划编号
+  startDay?: string // 开始日期
+  endDay?: string // 结束日期
+}
+
+/** MES 班组排班 Response VO */
+export interface MesCalTeamShiftRespVO {
+  id: number // 编号
+  planId?: number // 排班计划编号
   teamId: number // 班组编号
+  teamName?: string // 班组名称
   shiftId: number // 班次编号
+  shiftName?: string // 班次名称
   day: number // 日期
-  sort: number // 排序
-  teamName: string // 班组名称（关联查询）
-  shiftName: string // 班次名称（关联查询）
-  remark: string // 备注
+  sort?: number // 排序
+  remark?: string // 备注
+  createTime: number // 创建时间
 }
 
 /** 查询班组排班列表 */
-export function getTeamShiftList(params?: Record<string, any>) {
-  return http.get<CalTeamShift[]>(`/mes/cal/team-shift/list`, params)
+export function getTeamShiftList(params?: MesCalTeamShiftListReqVO) {
+  return http.get<MesCalTeamShiftRespVO[]>(`/mes/cal/team-shift/list`, params)
 }

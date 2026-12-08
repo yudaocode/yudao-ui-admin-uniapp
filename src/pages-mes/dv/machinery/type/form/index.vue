@@ -60,10 +60,10 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DvMachineryType } from '@/api/mes/dv/machinery/type'
+import type { MesDvMachineryTypeRespVO, MesDvMachineryTypeSaveReqVO } from '@/api/mes/dv/machinery/type'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { createMachineryType, getMachineryType, getMachineryTypeSimpleList, updateMachineryType } from '@/api/mes/dv/machinery/type'
+import { createMachineryType, getMachineryType, getSimpleMachineryTypeList, updateMachineryType } from '@/api/mes/dv/machinery/type'
 import { generateAutoCode } from '@/api/mes/md/autocode/record'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -83,11 +83,11 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑设备类型' : '新增设备类型')
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-type MachineryTypeTreeNode = Omit<DvMachineryType, 'children'> & {
+type MachineryTypeTreeNode = Omit<MesDvMachineryTypeRespVO, 'children'> & {
   children?: MachineryTypeTreeNode[]
   disabled?: boolean
 }
-const formData = ref<DvMachineryType>({
+const formData = ref<Partial<MesDvMachineryTypeRespVO>>({
   id: undefined,
   parentId: props.parentId ? parseId(props.parentId) as number : 0,
   code: '',
@@ -104,7 +104,7 @@ const formSchema = createFormSchema({
   status: [{ required: true, message: '状态不能为空' }],
 })
 const formRef = ref<FormInstance>() // 表单组件引用
-const machineryTypeList = ref<DvMachineryType[]>([]) // 类型列表
+const machineryTypeList = ref<MesDvMachineryTypeRespVO[]>([]) // 类型列表
 const machineryTypeTree = computed(() => { // 类型树形选项
   const tree = buildTreeNodes(handleTree(machineryTypeList.value) as MachineryTypeTreeNode[])
   return [{ id: 0, name: '顶级类型' }, ...tree]
@@ -167,10 +167,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateMachineryType(formData.value)
+      await updateMachineryType(formData.value as MesDvMachineryTypeSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createMachineryType(formData.value)
+      await createMachineryType(formData.value as MesDvMachineryTypeSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:dv:machinery-type:reload')
@@ -182,7 +182,7 @@ async function handleSubmit() {
 
 /** 初始化 */
 onMounted(async () => {
-  machineryTypeList.value = await getMachineryTypeSimpleList()
+  machineryTypeList.value = await getSimpleMachineryTypeList()
   await getDetail()
 })
 </script>

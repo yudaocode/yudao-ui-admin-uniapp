@@ -79,19 +79,19 @@
 </template>
 
 <script lang="ts" setup>
-import type { Batch } from '@/api/mes/wm/batch'
+import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
 import { ref } from 'vue'
 import { getBatchPage } from '@/api/mes/wm/batch'
 import { DICT_TYPE } from '@/utils/constants'
 
 const emit = defineEmits<{
-  confirm: [item: Batch]
+  confirm: [item: MesWmBatchRespVO]
 }>()
 
 const visible = ref(false) // 弹层显示状态
-const list = ref<Batch[]>([]) // 批次列表
-const selected = ref<Batch>() // 当前选择批次
-const pagingRef = ref<ZPagingRef<Batch>>() // 分页组件引用
+const list = ref<MesWmBatchRespVO[]>([]) // 批次列表
+const selected = ref<MesWmBatchRespVO>() // 当前选择批次
+const pagingRef = ref<ZPagingRef<MesWmBatchRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ // 查询参数
   code: '',
   lotNumber: '',

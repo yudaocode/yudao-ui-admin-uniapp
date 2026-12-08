@@ -77,7 +77,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmProductReceipt } from '@/api/mes/wm/productreceipt'
+import type { MesWmProductReceiptRespVO } from '@/api/mes/wm/productreceipt'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getProductReceiptPage } from '@/api/mes/wm/productreceipt'
@@ -85,7 +85,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -95,8 +95,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WmProductReceipt[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmProductReceipt>>() // 分页组件引用
+const list = ref<MesWmProductReceiptRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmProductReceiptRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -105,7 +105,7 @@ function handleBack() {
 }
 
 /** 产品展示文案 */
-function getItemText(item: WmProductReceipt) {
+function getItemText(item: MesWmProductReceiptRespVO) {
   if (item.itemCode || item.itemName) {
     return `${item.itemCode || '-'} / ${item.itemName || '-'}`.trim()
   }
@@ -151,7 +151,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WmProductReceipt) {
+function handleDetail(item: MesWmProductReceiptRespVO) {
   uni.navigateTo({
     url: `/pages-mes/wm/productreceipt/detail/index?id=${item.id}`,
   })

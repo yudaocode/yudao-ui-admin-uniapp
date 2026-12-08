@@ -58,14 +58,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdWorkshop } from '@/api/mes/md/workstation/workshop'
+import type { MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getWorkshopPage } from '@/api/mes/md/workstation/workshop'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -75,8 +75,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<MdWorkshop[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MdWorkshop>>() // 分页组件引用
+const list = ref<MesMdWorkshopRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesMdWorkshopRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -116,7 +116,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: MdWorkshop) {
+function handleDetail(item: MesMdWorkshopRespVO) {
   uni.navigateTo({ url: `/pages-mes/md/workstation/workshop/detail/index?id=${item.id}` })
 }
 

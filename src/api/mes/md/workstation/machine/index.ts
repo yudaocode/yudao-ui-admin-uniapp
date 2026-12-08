@@ -1,23 +1,33 @@
 import { http } from '@/http/http'
 
-/** MES 设备资源 */
-export interface MdWorkstationMachine {
-  id?: number
-  workstationId: number // 工作站 ID
-  machineryId: number // 设备 ID
-  machineryName?: string // 设备名称
+/** MES 设备资源新增 Request VO */
+export interface MesMdWorkstationMachineSaveReqVO {
+  id?: number // 编号
+  workstationId: number // 工作站编号
+  machineryId: number // 设备编号
+  quantity?: number // 数量
+  remark?: string // 备注
+}
+
+/** MES 设备资源 Response VO */
+export interface MesMdWorkstationMachineRespVO {
+  id: number // 编号
+  workstationId: number // 工作站编号
+  machineryId: number // 设备编号
   machineryCode?: string // 设备编码
-  quantity: number // 数量
-  remark: string // 备注
+  machineryName?: string // 设备名称
+  quantity?: number // 数量
+  remark?: string // 备注
+  createTime?: number // 创建时间
 }
 
 /** 查询设备资源列表 */
 export function getWorkstationMachineList(workstationId: number) {
-  return http.get<MdWorkstationMachine[]>(`/mes/md-workstation-machine/list-by-workstation?workstationId=${workstationId}`)
+  return http.get<MesMdWorkstationMachineRespVO[]>(`/mes/md-workstation-machine/list-by-workstation?workstationId=${workstationId}`)
 }
 
 /** 新增设备资源 */
-export function createWorkstationMachine(data: MdWorkstationMachine) {
+export function createWorkstationMachine(data: MesMdWorkstationMachineSaveReqVO) {
   return http.post<number>(`/mes/md-workstation-machine/create`, data)
 }
 

@@ -175,9 +175,9 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdClient } from '@/api/mes/md/client'
-import type { WmProductSales } from '@/api/mes/wm/productsales'
-import type { WmSalesNotice } from '@/api/mes/wm/salesnotice'
+import type { MesMdClientRespVO } from '@/api/mes/md/client'
+import type { MesWmProductSalesRespVO, MesWmProductSalesSaveReqVO } from '@/api/mes/wm/productsales'
+import type { MesWmSalesNoticeRespVO } from '@/api/mes/wm/salesnotice'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -242,7 +242,7 @@ const formLoading = ref(false) // 表单提交状态
 const submitLoading = ref(false) // 提交状态
 const actionLoading = ref(false) // 状态动作状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<WmProductSales>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesWmProductSalesRespVO>>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   code: [{ required: true, message: '出库单编号不能为空' }],
   name: [{ required: true, message: '出库单名称不能为空' }],
@@ -283,7 +283,7 @@ const canSubmit = computed(() => (
 const selectedNoticeText = computed(() => formData.value.noticeCode ?? '')
 
 /** 默认表单数据 */
-function getDefaultFormData(): WmProductSales {
+function getDefaultFormData(): Partial<MesWmProductSalesRespVO> {
   return {}
 }
 
@@ -332,14 +332,14 @@ function openNoticePicker() {
 }
 
 /** 客户变更 */
-function handleClientChange(client?: MdClient) {
+function handleClientChange(client?: MesMdClientRespVO) {
   formData.value.clientId = client?.id
   formData.value.clientCode = client?.code
   formData.value.clientName = client?.name
 }
 
 /** 确认选择发货通知 */
-function handleNoticeConfirm(notice: WmSalesNotice) {
+function handleNoticeConfirm(notice: MesWmSalesNoticeRespVO) {
   formData.value.noticeId = notice.id
   formData.value.noticeCode = notice.code
   formData.value.salesOrderCode = notice.salesOrderCode
@@ -374,10 +374,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (currentId.value) {
-      await updateProductSales(formData.value)
+      await updateProductSales(formData.value as MesWmProductSalesSaveReqVO)
       toast.success('修改成功')
     } else {
-      const id = await createProductSales(formData.value)
+      const id = await createProductSales(formData.value as MesWmProductSalesSaveReqVO)
       toast.success('新增成功')
       currentId.value = id
       formData.value.id = id
@@ -408,7 +408,7 @@ async function handleSubmitProductSales() {
   }
   submitLoading.value = true
   try {
-    await updateProductSales(formData.value)
+    await updateProductSales(formData.value as MesWmProductSalesSaveReqVO)
     await submitProductSales(currentId.value)
     toast.success('提交成功')
     uni.$emit('mes:wm:productsales:reload')

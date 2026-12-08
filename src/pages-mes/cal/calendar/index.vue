@@ -152,8 +152,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { CalCalendarDay, CalCalendarTeamShiftItem } from '@/api/mes/cal/calendar'
-import type { CalHoliday } from '@/api/mes/cal/holiday'
+import type { MesCalCalendarRespVO, MesCalCalendarTeamShiftItemRespVO } from '@/api/mes/cal/calendar'
+import type { MesCalHolidayRespVO } from '@/api/mes/cal/holiday'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
@@ -191,8 +191,8 @@ definePage({
 const toast = useToast()
 const activeTab = ref<CalendarTab>('type') // 当前视图
 const currentMonth = ref(dayjs().startOf('month')) // 当前查看月份
-const calendarDayMap = ref<Record<string, CalCalendarDay>>({}) // 日期维度排班
-const holidayMap = ref<Record<string, CalHoliday>>({}) // 日期维度假期
+const calendarDayMap = ref<Record<string, MesCalCalendarRespVO>>({}) // 日期维度排班
+const holidayMap = ref<Record<string, MesCalHolidayRespVO>>({}) // 日期维度假期
 const loading = ref(false) // 排班加载状态
 const selectedCalendarType = ref<number>() // 当前班组类型
 const selectedTeamId = ref<number>() // 当前班组
@@ -275,7 +275,7 @@ function getMonthRange() {
 async function loadHolidays() {
   const { startDay, endDay } = getMonthRange()
   const list = await getHolidayList({ startDay, endDay })
-  holidayMap.value = list.reduce<Record<string, CalHoliday>>((map, item) => {
+  holidayMap.value = list.reduce<Record<string, MesCalHolidayRespVO>>((map, item) => {
     const day = formatDateOnly(item.day)
     if (day) {
       map[day] = item
@@ -294,7 +294,7 @@ async function fetchCalendar() {
   loading.value = true
   try {
     const list = await getCalendarList(params)
-    calendarDayMap.value = list.reduce<Record<string, CalCalendarDay>>((map, item) => {
+    calendarDayMap.value = list.reduce<Record<string, MesCalCalendarRespVO>>((map, item) => {
       const day = formatDateOnly(item.day)
       if (day) {
         map[day] = {
@@ -332,7 +332,7 @@ function buildCalendarParams(): Record<string, any> | undefined {
 }
 
 /** 班次按顺序排列 */
-function sortTeamShifts(list: CalCalendarTeamShiftItem[]) {
+function sortTeamShifts(list: MesCalCalendarTeamShiftItemRespVO[]) {
   return [...list].sort((a, b) => a.sort - b.sort)
 }
 

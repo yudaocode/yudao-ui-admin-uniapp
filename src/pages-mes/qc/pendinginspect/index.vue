@@ -91,7 +91,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { QcPendingInspect } from '@/api/mes/qc/pendinginspect'
+import type { MesQcPendingInspectRespVO } from '@/api/mes/qc/pendinginspect'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getPendingInspectPage } from '@/api/mes/qc/pendinginspect'
@@ -99,7 +99,10 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, MesQcTypeEnum } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
+
+/** 待检任务（以下字段为页面带入检验单使用，后端 VO 未返回） */
+type PendingInspect = MesQcPendingInspectRespVO & { workOrderCode?: string, workOrderName?: string, workstationCode?: string, processId?: number, processName?: string, batchCode?: string }
 
 const props = defineProps<{
   sourceDocCode?: string
@@ -115,8 +118,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<QcPendingInspect[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<QcPendingInspect>>() // 分页组件引用
+const list = ref<PendingInspect[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<PendingInspect>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>(getInitialQuery()) // 查询参数
 
 interface CreateAction {
@@ -194,7 +197,7 @@ function reload() {
 }
 
 /** 生产信息展示 */
-function getProductionText(item: QcPendingInspect) {
+function getProductionText(item: PendingInspect) {
   return [
     item.taskCode ? `任务 ${item.taskCode}` : '',
     item.workstationName ? `工位 ${item.workstationName}` : '',
@@ -202,12 +205,12 @@ function getProductionText(item: QcPendingInspect) {
 }
 
 /** 列表唯一标识 */
-function getItemKey(item: QcPendingInspect) {
+function getItemKey(item: PendingInspect) {
   return `${item.sourceDocType}-${item.sourceDocId}-${item.sourceLineId}-${item.qcType}`
 }
 
 /** 获取创建动作 */
-function getCreateAction(item: QcPendingInspect): CreateAction | undefined {
+function getCreateAction(item: PendingInspect): CreateAction | undefined {
   const action = createActions[item.qcType]
   if (!action || !hasAccessByCodes([action.permission])) {
     return undefined
@@ -224,7 +227,7 @@ function addQueryParam(params: string[], key: string, value: unknown) {
 }
 
 /** 构造发起检验单参数 */
-function buildCreateQuery(item: QcPendingInspect) {
+function buildCreateQuery(item: PendingInspect) {
   const params: string[] = []
   // 通用参数
   addQueryParam(params, 'sourceDocType', item.sourceDocType)
@@ -268,7 +271,7 @@ function buildCreateQuery(item: QcPendingInspect) {
 }
 
 /** 创建检验单 */
-function handleCreateInspect(item: QcPendingInspect) {
+function handleCreateInspect(item: PendingInspect) {
   const action = getCreateAction(item)
   if (!action) {
     return

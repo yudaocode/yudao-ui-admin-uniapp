@@ -146,8 +146,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WmMaterialStock } from '@/api/mes/wm/materialstock'
-import type { WmMiscIssueLine } from '@/api/mes/wm/miscissue/line'
+import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/materialstock'
+import type { MesWmMiscIssueLineRespVO, MesWmMiscIssueLineSaveReqVO } from '@/api/mes/wm/miscissue/line'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -168,14 +168,14 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<WmMiscIssueLine[]>([]) // 出库物料列表
-const pagingRef = ref<ZPagingRef<WmMiscIssueLine>>() // 分页组件引用
+const list = ref<MesWmMiscIssueLineRespVO[]>([]) // 出库物料列表
+const pagingRef = ref<ZPagingRef<MesWmMiscIssueLineRespVO>>() // 分页组件引用
 const formVisible = ref(false) // 行表单显示状态
 const formLoading = ref(false) // 行表单提交状态
 const formRef = ref<FormInstance>() // 行表单引用
-const formData = ref<WmMiscIssueLine>(getDefaultFormData()) // 行表单数据
+const formData = ref<Partial<MesWmMiscIssueLineRespVO>>(getDefaultFormData()) // 行表单数据
 const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>() // 库存选择器引用
-const selectedStock = ref<WmMaterialStock>() // 当前选择库存
+const selectedStock = ref<MesWmMaterialStockRespVO>() // 当前选择库存
 const quantityMax = ref<number>() // 当前可用库存
 const quantityInputMax = computed(() => quantityMax.value ?? 999999999)
 const formTitle = computed(() => formData.value.id ? '编辑出库物料' : '添加出库物料')
@@ -202,7 +202,7 @@ const formSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): WmMiscIssueLine {
+function getDefaultFormData(): Partial<MesWmMiscIssueLineRespVO> {
   return {
     issueId: props.issueId,
   }
@@ -243,7 +243,7 @@ function openCreateForm() {
 }
 
 /** 打开编辑表单 */
-async function openUpdateForm(item: WmMiscIssueLine) {
+async function openUpdateForm(item: MesWmMiscIssueLineRespVO) {
   if (props.readonly) {
     return
   }
@@ -267,7 +267,7 @@ function openStockPicker() {
 }
 
 /** 确认库存选择 */
-function handleStockConfirm(rows: WmMaterialStock[]) {
+function handleStockConfirm(rows: MesWmMaterialStockRespVO[]) {
   const stock = rows[0]
   if (!stock) {
     return
@@ -309,10 +309,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateMiscIssueLine(formData.value)
+      await updateMiscIssueLine(formData.value as MesWmMiscIssueLineSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createMiscIssueLine(formData.value)
+      await createMiscIssueLine(formData.value as MesWmMiscIssueLineSaveReqVO)
       toast.success('添加成功')
     }
     formVisible.value = false
@@ -323,7 +323,7 @@ async function handleSubmit() {
 }
 
 /** 删除出库物料 */
-async function handleDelete(item: WmMiscIssueLine) {
+async function handleDelete(item: MesWmMiscIssueLineRespVO) {
   if (props.readonly) {
     return
   }

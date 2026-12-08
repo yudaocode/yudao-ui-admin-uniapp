@@ -47,7 +47,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmWarehouse } from '@/api/mes/wm/warehouse'
+import type { MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -72,7 +72,11 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<WmWarehouse>() // 详情数据
+
+/** 仓库详情（chargeUserName 为前端按用户列表回填） */
+type WarehouseDetail = MesWmWarehouseRespVO & { chargeUserName?: string | null }
+
+const formData = ref<WarehouseDetail>() // 详情数据
 const deleting = ref(false) // 删除状态
 const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码弹窗
 

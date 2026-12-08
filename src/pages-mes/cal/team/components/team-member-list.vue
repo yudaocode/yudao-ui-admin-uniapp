@@ -83,7 +83,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { CalTeamMember } from '@/api/mes/cal/team/member'
+import type { MesCalTeamMemberRespVO, MesCalTeamMemberSaveReqVO } from '@/api/mes/cal/team/member'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
@@ -102,11 +102,11 @@ const props = withDefaults(defineProps<{
 const dialog = useDialog()
 const toast = useToast()
 const loading = ref(false) // 成员加载状态
-const list = ref<CalTeamMember[]>([]) // 成员列表
+const list = ref<MesCalTeamMemberRespVO[]>([]) // 成员列表
 const formVisible = ref(false) // 表单弹层显示状态
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 添加表单引用
-const formData = reactive<CalTeamMember>({
+const formData = reactive<Partial<MesCalTeamMemberRespVO>>({
   teamId: undefined,
   userId: undefined,
   remark: undefined,
@@ -154,7 +154,7 @@ async function handleCreateMember() {
 
   formLoading.value = true
   try {
-    await createTeamMember(formData)
+    await createTeamMember(formData as MesCalTeamMemberSaveReqVO)
     toast.success('添加成功')
     formVisible.value = false
     await getList()
@@ -164,7 +164,7 @@ async function handleCreateMember() {
 }
 
 /** 删除成员 */
-async function handleDelete(item: CalTeamMember) {
+async function handleDelete(item: MesCalTeamMemberRespVO) {
   if (!item.id) {
     return
   }

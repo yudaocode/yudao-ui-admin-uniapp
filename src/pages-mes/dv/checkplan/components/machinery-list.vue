@@ -92,13 +92,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { DvCheckPlanMachinery } from '@/api/mes/dv/checkplan/machinery'
-import type { DvMachinery } from '@/api/mes/dv/machinery'
+import type { MesDvCheckPlanMachineryRespVO } from '@/api/mes/dv/checkplan/machinery'
+import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { create, deleteCheckPlanMachinery, getListByPlan } from '@/api/mes/dv/checkplan/machinery'
+import { createCheckPlanMachinery, deleteCheckPlanMachinery, getCheckPlanMachineryListByPlan } from '@/api/mes/dv/checkplan/machinery'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 import MachineryPicker from '../../machinery/components/machinery-picker.vue'
@@ -115,7 +115,7 @@ const props = withDefaults(defineProps<{
 const dialog = useDialog()
 const toast = useToast()
 const loading = ref(false) // 列表加载状态
-const list = ref<DvCheckPlanMachinery[]>([]) // 设备清单
+const list = ref<MesDvCheckPlanMachineryRespVO[]>([]) // 设备清单
 const formVisible = ref(false) // 添加弹窗显示状态
 const formLoading = ref(false) // 添加提交状态
 const deletingId = ref<number>() // 删除中编号
@@ -124,7 +124,7 @@ const formData = ref({
   machineryId: undefined,
   remark: '',
 }) // 添加表单数据
-const selectedMachinery = ref<DvMachinery>() // 当前选择设备
+const selectedMachinery = ref<MesDvMachineryRespVO>() // 当前选择设备
 const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>() // 设备选择器引用
 const formSchema = createFormSchema({
   machineryId: [{ required: true, message: '设备不能为空' }],
@@ -145,7 +145,7 @@ async function getList() {
   }
   loading.value = true
   try {
-    list.value = await getListByPlan(props.planId)
+    list.value = await getCheckPlanMachineryListByPlan(props.planId)
   } finally {
     loading.value = false
   }
@@ -167,7 +167,7 @@ function openMachineryPicker() {
 }
 
 /** 确认选择设备 */
-function handleMachineryConfirm(item: DvMachinery) {
+function handleMachineryConfirm(item: MesDvMachineryRespVO) {
   selectedMachinery.value = item
   formData.value.machineryId = item.id
 }
@@ -183,7 +183,7 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    await create({
+    await createCheckPlanMachinery({
       planId: props.planId,
       machineryId: formData.value.machineryId,
       remark: formData.value.remark || undefined,
@@ -197,7 +197,7 @@ async function handleSubmit() {
 }
 
 /** 删除设备 */
-async function handleDelete(item: DvCheckPlanMachinery) {
+async function handleDelete(item: MesDvCheckPlanMachineryRespVO) {
   if (deletingId.value) {
     return
   }

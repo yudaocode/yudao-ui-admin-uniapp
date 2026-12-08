@@ -121,7 +121,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { MdProductSip } from '@/api/mes/md/item/productSip'
+import type { MesMdProductSipRespVO, MesMdProductSipSaveReqVO } from '@/api/mes/md/item/productSip'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -149,15 +149,15 @@ const isEdit = computed(() => props.mode === 'edit') // 是否编辑模式
 const canCreate = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:create'])) // 是否可以新增
 const canUpdate = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:update'])) // 是否可以编辑
 const canDelete = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:delete'])) // 是否可以删除
-const list = ref<MdProductSip[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MdProductSip>>() // 分页组件引用
+const list = ref<MesMdProductSipRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesMdProductSipRespVO>>() // 分页组件引用
 const deletingId = ref<number>() // 正在删除的 SIP 编号
 
 const formVisible = ref(false) // 表单弹层状态
 const formType = ref<'create' | 'update'>('create') // 表单类型
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<MdProductSip>({ // 表单数据
+const formData = ref<Partial<MesMdProductSipRespVO>>({ // 表单数据
   itemId: 0,
   sort: 0,
   title: '',
@@ -177,7 +177,7 @@ function handleBack() {
 }
 
 /** 获取工序展示文案 */
-function getProcessLabel(sip: MdProductSip): string {
+function getProcessLabel(sip: MesMdProductSipRespVO): string {
   const name = sip.processName || ''
   const code = sip.processCode || ''
   if (name && code) {
@@ -194,7 +194,7 @@ async function queryList(pageNo: number, pageSize: number) {
   }
   try {
     const data = await getProductSipPage({
-      itemId: props.itemId,
+      itemId: props.itemId as number,
       pageNo,
       pageSize,
     })
@@ -210,7 +210,7 @@ function reload() {
 }
 
 /** 打开新增/编辑弹层 */
-function openForm(type: 'create' | 'update', sip?: MdProductSip) {
+function openForm(type: 'create' | 'update', sip?: MesMdProductSipRespVO) {
   formType.value = type
   formData.value = type === 'update' && sip
     ? {
@@ -260,9 +260,9 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (isCreate) {
-      await createProductSip(formData.value)
+      await createProductSip(formData.value as MesMdProductSipSaveReqVO)
     } else {
-      await updateProductSip(formData.value)
+      await updateProductSip(formData.value as MesMdProductSipSaveReqVO)
     }
     formVisible.value = false
     toast.success(`${actionName}成功`)
@@ -273,7 +273,7 @@ async function submitForm() {
 }
 
 /** 删除 SIP */
-async function handleDelete(sip: MdProductSip) {
+async function handleDelete(sip: MesMdProductSipRespVO) {
   if (deletingId.value !== undefined) {
     return
   }

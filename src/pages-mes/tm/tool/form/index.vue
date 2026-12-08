@@ -60,9 +60,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { TmTool } from '@/api/mes/tm/tool'
+import type { MesTmToolRespVO, MesTmToolSaveReqVO } from '@/api/mes/tm/tool'
 import { createTool, getTool, updateTool } from '@/api/mes/tm/tool'
-import type { TmToolType } from '@/api/mes/tm/tool/type'
+import type { MesTmToolTypeRespVO } from '@/api/mes/tm/tool/type'
 import { getToolType } from '@/api/mes/tm/tool/type'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
@@ -86,7 +86,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑工具' : '新增工具')
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<TmTool>({
+const formData = ref<Partial<MesTmToolRespVO>>({
   id: undefined,
   code: '',
   name: '',
@@ -109,7 +109,7 @@ const formSchema = createFormSchema({
   status: [{ required: true, message: '状态不能为空' }],
 })
 const formRef = ref<FormInstance>() // 表单组件引用
-const selectedToolType = ref<TmToolType>() // 当前选中的工具类型
+const selectedToolType = ref<MesTmToolTypeRespVO>() // 当前选中的工具类型
 const dateVisible = reactive({
   nextMaintenDate: false,
 }) // 日期选择器状态
@@ -145,7 +145,7 @@ async function handleGenerateCode() {
 }
 
 /** 工具类型变更 */
-function handleToolTypeChange(toolType?: TmToolType) {
+function handleToolTypeChange(toolType?: MesTmToolTypeRespVO) {
   selectedToolType.value = toolType
   if (selectedToolType.value?.codeFlag === true) {
     formData.value.quantity = 1
@@ -175,10 +175,10 @@ async function handleSubmit() {
       formData.value.nextMaintenPeriod = undefined
     }
     if (props.id) {
-      await updateTool(formData.value)
+      await updateTool(formData.value as MesTmToolSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createTool(formData.value)
+      await createTool(formData.value as MesTmToolSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:tm:tool:reload')

@@ -230,9 +230,9 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WmMaterialStock } from '@/api/mes/wm/materialstock'
-import type { WmTransferDetail } from '@/api/mes/wm/transfer/detail'
-import type { WmTransferLine } from '@/api/mes/wm/transfer/line'
+import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/materialstock'
+import type { MesWmTransferDetailRespVO, MesWmTransferDetailSaveReqVO } from '@/api/mes/wm/transfer/detail'
+import type { MesWmTransferLineRespVO, MesWmTransferLineSaveReqVO } from '@/api/mes/wm/transfer/line'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -264,20 +264,20 @@ const props = defineProps<{
 const dialog = useDialog()
 const toast = useToast()
 const loading = ref(false) // 列表加载状态
-const list = ref<WmTransferLine[]>([]) // 调拨物料列表
-const detailMap = ref<Record<number, WmTransferDetail[]>>({}) // 上架明细映射
+const list = ref<MesWmTransferLineRespVO[]>([]) // 调拨物料列表
+const detailMap = ref<Record<number, MesWmTransferDetailRespVO[]>>({}) // 上架明细映射
 const lineFormVisible = ref(false) // 调拨物料表单显示
 const lineFormLoading = ref(false) // 调拨物料提交状态
 const lineFormRef = ref<FormInstance>() // 调拨物料表单引用
-const lineFormData = ref<WmTransferLine>(getDefaultLineFormData()) // 调拨物料表单数据
+const lineFormData = ref<Partial<MesWmTransferLineRespVO>>(getDefaultLineFormData()) // 调拨物料表单数据
 const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>() // 库存选择器引用
-const selectedStock = ref<WmMaterialStock>() // 当前选择库存
+const selectedStock = ref<MesWmMaterialStockRespVO>() // 当前选择库存
 const lineQuantityMax = ref<number>() // 当前可用库存
 const detailFormVisible = ref(false) // 上架明细表单显示
 const detailFormLoading = ref(false) // 上架明细提交状态
 const detailFormRef = ref<FormInstance>() // 上架明细表单引用
-const currentLine = ref<WmTransferLine>() // 当前上架行
-const detailFormData = ref<WmTransferDetail>(getDefaultDetailFormData()) // 上架明细表单数据
+const currentLine = ref<MesWmTransferLineRespVO>() // 当前上架行
+const detailFormData = ref<Partial<MesWmTransferDetailRespVO>>(getDefaultDetailFormData()) // 上架明细表单数据
 const lineQuantityInputMax = computed(() => lineQuantityMax.value ?? 999999999)
 const detailQuantityMax = computed(() => getDetailRemainingQuantity(currentLine.value, detailFormData.value.id))
 const detailQuantityInputMax = computed(() => detailQuantityMax.value ?? 999999999)
@@ -323,14 +323,14 @@ const detailFormSchema = createFormSchema({
 })
 
 /** 默认调拨物料表单数据 */
-function getDefaultLineFormData(): WmTransferLine {
+function getDefaultLineFormData(): Partial<MesWmTransferLineRespVO> {
   return {
     transferId: props.transferId,
   }
 }
 
 /** 默认上架明细表单数据 */
-function getDefaultDetailFormData(): WmTransferDetail {
+function getDefaultDetailFormData(): Partial<MesWmTransferDetailRespVO> {
   return {
     lineId: currentLine.value?.id,
     transferId: props.transferId,
@@ -352,7 +352,7 @@ async function getList() {
     list.value = lineList
     const entries = await Promise.all(lineList
       .filter(line => line.id)
-      .map(async (line): Promise<[number, WmTransferDetail[]]> => {
+      .map(async (line): Promise<[number, MesWmTransferDetailRespVO[]]> => {
         const lineId = parseId(line.id) as number
         const details = await getTransferDetailListByLineId(lineId)
         return [lineId, details]
@@ -382,7 +382,7 @@ function getDetailQuantityTotal(lineId?: number) {
 }
 
 /** 计算剩余可上架数量 */
-function getDetailRemainingQuantity(line?: WmTransferLine, editingDetailId?: number) {
+function getDetailRemainingQuantity(line?: MesWmTransferLineRespVO, editingDetailId?: number) {
   if (!line) {
     return undefined
   }
@@ -407,7 +407,7 @@ function openCreateLineForm() {
 }
 
 /** 打开编辑调拨物料 */
-async function openUpdateLineForm(item: WmTransferLine) {
+async function openUpdateLineForm(item: MesWmTransferLineRespVO) {
   if (props.readonly || props.stockMode) {
     return
   }
@@ -433,7 +433,7 @@ function openStockPicker() {
 }
 
 /** 确认库存选择 */
-function handleStockConfirm(rows: WmMaterialStock[]) {
+function handleStockConfirm(rows: MesWmMaterialStockRespVO[]) {
   const stock = rows[0]
   if (!stock) {
     return
@@ -471,10 +471,10 @@ async function handleSubmitLine() {
   lineFormLoading.value = true
   try {
     if (lineFormData.value.id) {
-      await updateTransferLine(lineFormData.value)
+      await updateTransferLine(lineFormData.value as MesWmTransferLineSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createTransferLine(lineFormData.value)
+      await createTransferLine(lineFormData.value as MesWmTransferLineSaveReqVO)
       toast.success('添加成功')
     }
     lineFormVisible.value = false
@@ -485,7 +485,7 @@ async function handleSubmitLine() {
 }
 
 /** 删除调拨物料 */
-async function handleDeleteLine(item: WmTransferLine) {
+async function handleDeleteLine(item: MesWmTransferLineRespVO) {
   if (props.readonly || props.stockMode) {
     return
   }
@@ -503,7 +503,7 @@ async function handleDeleteLine(item: WmTransferLine) {
 }
 
 /** 打开新增上架明细 */
-function openCreateDetailForm(line: WmTransferLine) {
+function openCreateDetailForm(line: MesWmTransferLineRespVO) {
   if (!props.stockMode) {
     return
   }
@@ -513,7 +513,7 @@ function openCreateDetailForm(line: WmTransferLine) {
 }
 
 /** 打开编辑上架明细 */
-function openUpdateDetailForm(line: WmTransferLine, detail: WmTransferDetail) {
+function openUpdateDetailForm(line: MesWmTransferLineRespVO, detail: MesWmTransferDetailRespVO) {
   if (!props.stockMode) {
     return
   }
@@ -547,10 +547,10 @@ async function handleSubmitDetail() {
   detailFormLoading.value = true
   try {
     if (detailFormData.value.id) {
-      await updateTransferDetail(detailFormData.value)
+      await updateTransferDetail(detailFormData.value as MesWmTransferDetailSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createTransferDetail(detailFormData.value)
+      await createTransferDetail(detailFormData.value as MesWmTransferDetailSaveReqVO)
       toast.success('添加成功')
     }
     detailFormVisible.value = false
@@ -561,7 +561,7 @@ async function handleSubmitDetail() {
 }
 
 /** 删除上架明细 */
-async function handleDeleteDetail(line: WmTransferLine, detail: WmTransferDetail) {
+async function handleDeleteDetail(line: MesWmTransferLineRespVO, detail: MesWmTransferDetailRespVO) {
   if (!props.stockMode) {
     return
   }

@@ -83,7 +83,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdWorkstation } from '@/api/mes/md/workstation'
+import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
 import { computed, reactive, ref, watch } from 'vue'
 import { getWorkstation, getWorkstationPage } from '@/api/mes/md/workstation'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -99,16 +99,16 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: MdWorkstation | undefined]
-  'confirm': [item: MdWorkstation]
+  'change': [item: MesMdWorkstationRespVO | undefined]
+  'confirm': [item: MesMdWorkstationRespVO]
   'clear': []
 }>()
 
 const visible = ref(false) // 弹层显示状态
-const list = ref<MdWorkstation[]>([]) // 工作站列表
-const selectedItem = ref<MdWorkstation>() // 当前选中工作站
-const selected = ref<MdWorkstation>() // 当前选中
-const pagingRef = ref<ZPagingRef<MdWorkstation>>() // 分页组件引用
+const list = ref<MesMdWorkstationRespVO[]>([]) // 工作站列表
+const selectedItem = ref<MesMdWorkstationRespVO>() // 当前选中工作站
+const selected = ref<MesMdWorkstationRespVO>() // 当前选中
+const pagingRef = ref<ZPagingRef<MesMdWorkstationRespVO>>() // 分页组件引用
 const pendingSelectedId = ref<number>() // 待回显编号
 const queryParams = reactive<Record<string, any>>({ // 查询参数
   code: undefined,
@@ -183,7 +183,7 @@ async function resolveItemById(id?: number) {
 }
 
 /** 选择工作站 */
-function handleSelect(item: MdWorkstation) {
+function handleSelect(item: MesMdWorkstationRespVO) {
   selected.value = item
   pendingSelectedId.value = undefined
 }

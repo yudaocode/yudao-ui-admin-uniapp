@@ -84,7 +84,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProTask } from '@/api/mes/pro/task'
+import type { MesProTaskRespVO } from '@/api/mes/pro/task'
 import { computed, reactive, ref, watch } from 'vue'
 import { getTask, getTaskPage } from '@/api/mes/pro/task'
 import { DICT_TYPE } from '@/utils/constants'
@@ -106,16 +106,16 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProTask | undefined]
-  'confirm': [item: ProTask]
+  'change': [item: MesProTaskRespVO | undefined]
+  'confirm': [item: MesProTaskRespVO]
   'clear': []
 }>()
 
 const visible = ref(false) // 弹层显示状态
-const list = ref<ProTask[]>([]) // 任务列表
-const selectedItem = ref<ProTask>() // 当前选中任务
-const selected = ref<ProTask>() // 当前选中
-const pagingRef = ref<ZPagingRef<ProTask>>() // 分页组件引用
+const list = ref<MesProTaskRespVO[]>([]) // 任务列表
+const selectedItem = ref<MesProTaskRespVO>() // 当前选中任务
+const selected = ref<MesProTaskRespVO>() // 当前选中
+const pagingRef = ref<ZPagingRef<MesProTaskRespVO>>() // 分页组件引用
 const pendingSelectedId = ref<number>() // 待回显编号
 const queryParams = reactive<Record<string, any>>({ // 查询参数
   code: undefined,
@@ -187,7 +187,7 @@ async function open(currentId?: number) {
 }
 
 /** 选择任务 */
-function handleSelect(item: ProTask) {
+function handleSelect(item: MesProTaskRespVO) {
   selected.value = item
   pendingSelectedId.value = undefined
 }

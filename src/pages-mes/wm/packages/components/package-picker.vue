@@ -83,7 +83,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmPackage } from '@/api/mes/wm/packages'
+import type { MesWmPackageRespVO } from '@/api/mes/wm/packages'
 import { ref } from 'vue'
 import { getPackagePage } from '@/api/mes/wm/packages'
 import { DICT_TYPE, MesWmPackageStatusEnum } from '@/utils/constants'
@@ -102,13 +102,13 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  confirm: [item: WmPackage]
+  confirm: [item: MesWmPackageRespVO]
 }>()
 
 const visible = ref(false) // 选择器显示状态
-const list = ref<WmPackage[]>([]) // 装箱单列表
-const tempSelected = ref<WmPackage>() // 临时选择装箱单
-const pagingRef = ref<ZPagingRef<WmPackage>>() // 分页组件引用
+const list = ref<MesWmPackageRespVO[]>([]) // 装箱单列表
+const tempSelected = ref<MesWmPackageRespVO>() // 临时选择装箱单
+const pagingRef = ref<ZPagingRef<MesWmPackageRespVO>>() // 分页组件引用
 const pendingSelectedId = ref<number>() // 待回显编号
 const queryParams = ref<Record<string, any>>({ // 查询参数
   code: '',
@@ -116,20 +116,20 @@ const queryParams = ref<Record<string, any>>({ // 查询参数
 })
 
 /** 客户展示 */
-function getClientText(item: WmPackage) {
+function getClientText(item: MesWmPackageRespVO) {
   const code = item.clientCode || ''
   const name = item.clientName || ''
   return [code, name].filter(Boolean).join(' / ') || '-'
 }
 
 /** 尺寸展示 */
-function getSizeText(item: WmPackage) {
+function getSizeText(item: MesWmPackageRespVO) {
   const values = [item.length, item.width, item.height].map(value => value ?? '-').join(' x ')
   return `${values} ${item.sizeUnitName || ''}`.trim()
 }
 
 /** 重量展示 */
-function getWeightText(item: WmPackage) {
+function getWeightText(item: MesWmPackageRespVO) {
   const net = item.netWeight ?? '-'
   const gross = item.grossWeight ?? '-'
   return `净重 ${net} / 毛重 ${gross} ${item.weightUnitName || ''}`.trim()

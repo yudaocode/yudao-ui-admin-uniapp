@@ -61,9 +61,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItem } from '@/api/mes/md/item'
-import type { ProCard } from '@/api/mes/pro/card'
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesProCardRespVO, MesProCardSaveReqVO } from '@/api/mes/pro/card'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -93,7 +93,7 @@ const getTitle = computed(() => props.id ? '编辑流转卡' : '新增流转卡'
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
 const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<ProCard>({
+const formData = ref<Partial<MesProCardRespVO>>({
   code: '',
   batchCode: '',
   remark: '',
@@ -126,7 +126,7 @@ async function getDetail() {
 }
 
 /** 选择工单 */
-function handleWorkOrderChange(item?: ProWorkOrder) {
+function handleWorkOrderChange(item?: MesProWorkOrderRespVO) {
   if (!item) {
     return
   }
@@ -143,7 +143,7 @@ function handleWorkOrderChange(item?: ProWorkOrder) {
 }
 
 /** 选择产品 */
-function handleItemChange(item?: MdItem) {
+function handleItemChange(item?: MesMdItemRespVO) {
   if (!item || item.id == null) {
     return
   }
@@ -179,10 +179,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateCard(formData.value)
+      await updateCard(formData.value as MesProCardSaveReqVO)
       toast.success('修改成功')
     } else {
-      const id = await createCard(formData.value)
+      const id = await createCard(formData.value as MesProCardSaveReqVO)
       toast.success('新增成功')
       formData.value.id = id
       formData.value.status = MesProCardStatusEnum.PREPARE
@@ -212,7 +212,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (JSON.stringify(formData.value) !== originalFormData.value) {
-      await updateCard(formData.value)
+      await updateCard(formData.value as MesProCardSaveReqVO)
       originalFormData.value = JSON.stringify(formData.value)
     }
     await submitCard(formData.value.id)

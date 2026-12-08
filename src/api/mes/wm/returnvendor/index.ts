@@ -1,13 +1,35 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 供应商退货单 */
-export interface WmReturnVendor {
-  id?: number // 退货单编号
-  code?: string // 退货单编码
+/** MES 供应商退货单分页 Request VO */
+export interface MesWmReturnVendorPageReqVO extends PageParam {
+  code?: string // 退货单编号
   name?: string // 退货单名称
   purchaseOrderCode?: string // 采购订单编号
-  vendorId?: number // 供应商编号
+  vendorId?: number // 供应商 ID
+}
+
+/** MES 供应商退货单新增/修改 Request VO */
+export interface MesWmReturnVendorSaveReqVO {
+  id?: number // 编号
+  code: string // 退货单编号
+  name: string // 退货单名称
+  purchaseOrderCode?: string // 采购订单编号
+  vendorId: number // 供应商 ID
+  returnDate: string | number | Date // 退货日期
+  returnReason?: string // 退货原因
+  transportCode?: string // 物流单号
+  transportTelephone?: string // 物流联系电话
+  remark?: string // 备注
+}
+
+/** MES 供应商退货单 Response VO */
+export interface MesWmReturnVendorRespVO {
+  id: number // 编号
+  code: string // 退货单编号
+  name: string // 退货单名称
+  purchaseOrderCode?: string // 采购订单编号
+  vendorId: number // 供应商 ID
   vendorCode?: string // 供应商编码
   vendorName?: string // 供应商名称
   vendorNickname?: string // 供应商简称
@@ -15,28 +37,28 @@ export interface WmReturnVendor {
   returnReason?: string // 退货原因
   transportCode?: string // 物流单号
   transportTelephone?: string // 物流联系电话
-  status?: number // 单据状态
+  status: number // 状态
   remark?: string // 备注
-  createTime?: Date // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询供应商退货单分页 */
-export function getReturnVendorPage(params: PageParam) {
-  return http.get<PageResult<WmReturnVendor>>('/mes/wm/return-vendor/page', params)
+export function getReturnVendorPage(params: MesWmReturnVendorPageReqVO) {
+  return http.get<PageResult<MesWmReturnVendorRespVO>>('/mes/wm/return-vendor/page', params)
 }
 
 /** 查询供应商退货单详情 */
 export function getReturnVendor(id: number) {
-  return http.get<WmReturnVendor>(`/mes/wm/return-vendor/get?id=${id}`)
+  return http.get<MesWmReturnVendorRespVO>(`/mes/wm/return-vendor/get?id=${id}`)
 }
 
 /** 新增供应商退货单 */
-export function createReturnVendor(data: WmReturnVendor) {
+export function createReturnVendor(data: MesWmReturnVendorSaveReqVO) {
   return http.post<number>('/mes/wm/return-vendor/create', data)
 }
 
 /** 修改供应商退货单 */
-export function updateReturnVendor(data: WmReturnVendor) {
+export function updateReturnVendor(data: MesWmReturnVendorSaveReqVO) {
   return http.put<boolean>('/mes/wm/return-vendor/update', data)
 }
 

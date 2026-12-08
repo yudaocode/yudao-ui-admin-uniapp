@@ -1,38 +1,62 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 杂项入库单 */
-export interface WmMiscReceipt {
-  id?: number
-  code?: string
-  name?: string
-  type?: number
-  sourceDocType?: string
-  sourceDocId?: number
-  sourceDocCode?: string
-  receiptDate?: string | number | Date
-  status?: number
-  remark?: string
-  createTime?: Date
+/** MES 杂项入库单分页 Request VO */
+export interface MesWmMiscReceiptPageReqVO extends PageParam {
+  code?: string // 入库单编码
+  name?: string // 入库单名称
+  type?: number // 杂项类型
+  sourceDocCode?: string // 来源单据编号
+  sourceDocType?: string // 来源单据类型
+  status?: number // 状态
+  receiptDate?: string[] // 入库日期
+}
+
+/** MES 杂项入库单新增/修改 Request VO */
+export interface MesWmMiscReceiptSaveReqVO {
+  id?: number // 编号
+  code: string // 入库单编码
+  name: string // 入库单名称
+  type: number // 杂项类型
+  sourceDocType?: string // 来源单据类型
+  sourceDocId?: number // 来源单据 ID
+  sourceDocCode?: string // 来源单据编码
+  receiptDate: string | number | Date // 入库日期
+  remark?: string // 备注
+}
+
+/** MES 杂项入库单 Response VO */
+export interface MesWmMiscReceiptRespVO {
+  id: number // 编号
+  code?: string // 入库单编码
+  name?: string // 入库单名称
+  type?: number // 杂项类型
+  sourceDocType?: string // 来源单据类型
+  sourceDocId?: number // 来源单据 ID
+  sourceDocCode?: string // 来源单据编码
+  receiptDate?: string | number | Date // 入库日期
+  status?: number // 状态
+  remark?: string // 备注
+  createTime?: Date // 创建时间
 }
 
 /** 查询杂项入库单分页 */
-export function getMiscReceiptPage(params: PageParam) {
-  return http.get<PageResult<WmMiscReceipt>>('/mes/wm/misc-receipt/page', params)
+export function getMiscReceiptPage(params: MesWmMiscReceiptPageReqVO) {
+  return http.get<PageResult<MesWmMiscReceiptRespVO>>('/mes/wm/misc-receipt/page', params)
 }
 
 /** 查询杂项入库单详情 */
 export function getMiscReceipt(id: number) {
-  return http.get<WmMiscReceipt>(`/mes/wm/misc-receipt/get?id=${id}`)
+  return http.get<MesWmMiscReceiptRespVO>(`/mes/wm/misc-receipt/get?id=${id}`)
 }
 
 /** 新增杂项入库单 */
-export function createMiscReceipt(data: WmMiscReceipt) {
+export function createMiscReceipt(data: MesWmMiscReceiptSaveReqVO) {
   return http.post<number>('/mes/wm/misc-receipt/create', data)
 }
 
 /** 修改杂项入库单 */
-export function updateMiscReceipt(data: WmMiscReceipt) {
+export function updateMiscReceipt(data: MesWmMiscReceiptSaveReqVO) {
   return http.put<boolean>('/mes/wm/misc-receipt/update', data)
 }
 

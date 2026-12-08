@@ -176,8 +176,8 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DvMachinery } from '@/api/mes/dv/machinery'
-import type { DvRepair } from '@/api/mes/dv/repair'
+import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
+import type { MesDvRepairRespVO, MesDvRepairSaveReqVO } from '@/api/mes/dv/repair'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -207,7 +207,7 @@ definePage({
 const dialog = useDialog()
 const toast = useToast()
 const formMode = ref<RepairFormMode>('create') // 当前表单模式
-const formData = ref<DvRepair>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesDvRepairRespVO>>(getDefaultFormData()) // 表单数据
 const getTitle = computed(() => {
   const titles: Record<RepairFormMode, string> = {
     create: '新增维修工单',
@@ -249,7 +249,7 @@ const selectedMachineryText = computed(() => {
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): DvRepair {
+function getDefaultFormData(): Partial<MesDvRepairRespVO> {
   return {
     code: '',
     name: '',
@@ -324,7 +324,7 @@ function openMachineryPicker() {
 }
 
 /** 确认选择设备 */
-function handleMachineryConfirm(item: DvMachinery) {
+function handleMachineryConfirm(item: MesDvMachineryRespVO) {
   formData.value = {
     ...formData.value,
     machineryId: item.id,
@@ -358,10 +358,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateRepair(formData.value)
+      await updateRepair(formData.value as MesDvRepairSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createRepair(formData.value)
+      await createRepair(formData.value as MesDvRepairSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:dv:repair:reload')
@@ -390,7 +390,7 @@ async function handleSubmitRepair() {
   }
   submitLoading.value = true
   try {
-    await updateRepair(formData.value)
+    await updateRepair(formData.value as MesDvRepairSaveReqVO)
     await submitRepair(props.id as number)
     toast.success('提交成功')
     uni.$emit('mes:dv:repair:reload')

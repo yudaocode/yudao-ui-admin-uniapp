@@ -1,8 +1,16 @@
 import { http } from '@/http/http'
 
-/** MES 点检保养方案项目 */
-export interface DvCheckPlanSubject {
-  id?: number
+/** MES 点检保养方案项目新增 Request VO */
+export interface MesDvCheckPlanSubjectSaveReqVO {
+  id?: number // 编号
+  planId: number // 方案编号
+  subjectId: number // 项目编号
+  remark?: string // 备注
+}
+
+/** MES 点检保养方案项目 Response VO */
+export interface MesDvCheckPlanSubjectRespVO {
+  id: number // 编号
   planId: number // 方案编号
   subjectId: number // 项目编号
   subjectCode?: string // 项目编码
@@ -15,12 +23,12 @@ export interface DvCheckPlanSubject {
 }
 
 /** 查询指定方案的项目列表 */
-export function getListByPlan(planId: number) {
-  return http.get<DvCheckPlanSubject[]>(`/mes/dv/check-plan-subject/list-by-plan?planId=${planId}`)
+export function getCheckPlanSubjectListByPlan(planId: number) {
+  return http.get<MesDvCheckPlanSubjectRespVO[]>(`/mes/dv/check-plan-subject/list-by-plan?planId=${planId}`)
 }
 
 /** 新增方案项目关联 */
-export function create(data: DvCheckPlanSubject) {
+export function createCheckPlanSubject(data: MesDvCheckPlanSubjectSaveReqVO) {
   return http.post<number>('/mes/dv/check-plan-subject/create', data)
 }
 

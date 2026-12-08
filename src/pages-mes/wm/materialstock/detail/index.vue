@@ -69,7 +69,7 @@
 
 <script lang="ts" setup>
 import { onShow } from '@dcloudio/uni-app'
-import type { WmMaterialStock } from '@/api/mes/wm/materialstock'
+import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/materialstock'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
@@ -92,7 +92,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<WmMaterialStock>() // 详情数据
+const formData = ref<MesWmMaterialStockRespVO>() // 详情数据
 const frozenLoading = ref(false) // 冻结操作状态
 const quantityText = computed(() => {
   if (!formData.value) {

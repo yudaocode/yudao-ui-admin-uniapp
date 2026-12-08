@@ -71,7 +71,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmOutsourceReceipt } from '@/api/mes/wm/outsourcereceipt'
+import type { MesWmOutsourceReceiptRespVO } from '@/api/mes/wm/outsourcereceipt'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getOutsourceReceiptPage } from '@/api/mes/wm/outsourcereceipt'
@@ -79,7 +79,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -89,7 +89,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WmOutsourceReceipt[]>([]) // 列表数据
+const list = ref<MesWmOutsourceReceiptRespVO[]>([]) // 列表数据
 const pagingRef = ref<ZPagingInstance>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -134,7 +134,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WmOutsourceReceipt) {
+function handleDetail(item: MesWmOutsourceReceiptRespVO) {
   uni.navigateTo({ url: `/pages-mes/wm/outsourcereceipt/detail/index?id=${item.id}` })
 }
 

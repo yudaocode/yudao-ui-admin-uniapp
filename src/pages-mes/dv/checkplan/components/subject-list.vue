@@ -103,13 +103,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { DvCheckPlanSubject } from '@/api/mes/dv/checkplan/subject'
-import type { DvSubject } from '@/api/mes/dv/subject'
+import type { MesDvCheckPlanSubjectRespVO } from '@/api/mes/dv/checkplan/subject'
+import type { MesDvSubjectRespVO } from '@/api/mes/dv/subject'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { create, deleteCheckPlanSubject, getListByPlan } from '@/api/mes/dv/checkplan/subject'
+import { createCheckPlanSubject, deleteCheckPlanSubject, getCheckPlanSubjectListByPlan } from '@/api/mes/dv/checkplan/subject'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE, MesDvSubjectTypeEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
@@ -128,7 +128,7 @@ const props = withDefaults(defineProps<{
 const dialog = useDialog()
 const toast = useToast()
 const loading = ref(false) // 列表加载状态
-const list = ref<DvCheckPlanSubject[]>([]) // 项目清单
+const list = ref<MesDvCheckPlanSubjectRespVO[]>([]) // 项目清单
 const formVisible = ref(false) // 添加弹窗显示状态
 const formLoading = ref(false) // 添加提交状态
 const deletingId = ref<number>() // 删除中编号
@@ -137,7 +137,7 @@ const formData = ref({
   subjectId: undefined,
   remark: '',
 }) // 添加表单数据
-const selectedSubject = ref<DvSubject>() // 当前选择项目
+const selectedSubject = ref<MesDvSubjectRespVO>() // 当前选择项目
 const subjectPickerRef = ref<InstanceType<typeof SubjectPicker>>() // 项目选择器引用
 const formSchema = createFormSchema({
   subjectId: [{ required: true, message: '项目不能为空' }],
@@ -168,7 +168,7 @@ async function getList() {
   }
   loading.value = true
   try {
-    list.value = await getListByPlan(props.planId)
+    list.value = await getCheckPlanSubjectListByPlan(props.planId)
   } finally {
     loading.value = false
   }
@@ -190,7 +190,7 @@ function openSubjectPicker() {
 }
 
 /** 确认选择项目 */
-function handleSubjectConfirm(item: DvSubject) {
+function handleSubjectConfirm(item: MesDvSubjectRespVO) {
   selectedSubject.value = item
   formData.value.subjectId = item.id
 }
@@ -206,7 +206,7 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    await create({
+    await createCheckPlanSubject({
       planId: props.planId,
       subjectId: formData.value.subjectId,
       remark: formData.value.remark || undefined,
@@ -220,7 +220,7 @@ async function handleSubmit() {
 }
 
 /** 删除项目 */
-async function handleDelete(item: DvCheckPlanSubject) {
+async function handleDelete(item: MesDvCheckPlanSubjectRespVO) {
   if (deletingId.value) {
     return
   }

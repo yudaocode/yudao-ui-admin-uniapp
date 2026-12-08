@@ -147,9 +147,9 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdWorkstation } from '@/api/mes/md/workstation'
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
-import type { WmReturnIssue } from '@/api/mes/wm/returnissue'
+import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
+import type { MesWmReturnIssueRespVO, MesWmReturnIssueSaveReqVO } from '@/api/mes/wm/returnissue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -169,6 +169,9 @@ import { createFormSchema } from '@/utils/wot'
 import WorkstationFormPicker from '@/pages-mes/md/workstation/components/workstation-form-picker.vue'
 import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
 import ReturnIssueLineList from '../components/return-issue-line-list.vue'
+
+/** 生产退料单（workstationCode 为前端展示字段，后端 VO 未返回） */
+type ReturnIssue = MesWmReturnIssueRespVO & { workstationCode?: string }
 
 const props = defineProps<{
   id?: number | string
@@ -202,7 +205,7 @@ const submitLoading = ref(false) // 提交状态
 const stockLoading = ref(false) // 上架状态
 const finishLoading = ref(false) // 执行状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<WmReturnIssue>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<ReturnIssue>>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   code: [{ required: true, message: '退料单编号不能为空' }],
   name: [{ required: true, message: '退料单名称不能为空' }],
@@ -224,7 +227,7 @@ const canSubmit = computed(() => (
   && formData.value.status === MesWmReturnIssueStatusEnum.PREPARE
 ))
 /** 默认表单数据 */
-function getDefaultFormData(): WmReturnIssue {
+function getDefaultFormData(): Partial<ReturnIssue> {
   return {}
 }
 
@@ -250,13 +253,13 @@ function openReturnDatePicker() {
 }
 
 /** 工单变更 */
-function handleWorkOrderChange(workOrder?: ProWorkOrder) {
+function handleWorkOrderChange(workOrder?: MesProWorkOrderRespVO) {
   formData.value.workOrderId = workOrder?.id
   formData.value.workOrderCode = workOrder?.code
 }
 
 /** 工作站变更 */
-function handleWorkstationChange(workstation?: MdWorkstation) {
+function handleWorkstationChange(workstation?: MesMdWorkstationRespVO) {
   formData.value.workstationId = workstation?.id
   formData.value.workstationCode = workstation?.code
   formData.value.workstationName = workstation?.name
@@ -285,10 +288,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (currentId.value) {
-      await updateReturnIssue(formData.value)
+      await updateReturnIssue(formData.value as MesWmReturnIssueSaveReqVO)
       toast.success('修改成功')
     } else {
-      const id = await createReturnIssue(formData.value)
+      const id = await createReturnIssue(formData.value as MesWmReturnIssueSaveReqVO)
       toast.success('新增成功')
       currentId.value = id
       formData.value.id = id
@@ -319,7 +322,7 @@ async function handleSubmitIssue() {
   }
   submitLoading.value = true
   try {
-    await updateReturnIssue(formData.value)
+    await updateReturnIssue(formData.value as MesWmReturnIssueSaveReqVO)
     await submitReturnIssue(currentId.value)
     toast.success('提交成功')
     uni.$emit('mes:wm:returnissue:reload')

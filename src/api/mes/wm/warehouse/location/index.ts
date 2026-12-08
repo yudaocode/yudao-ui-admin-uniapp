@@ -1,41 +1,59 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 库区 */
-export interface WmWarehouseLocation {
-  id?: number
-  code: string
-  name: string
-  warehouseId?: number
-  warehouseName?: string
-  area?: number | null
-  frozen: boolean
-  remark: string | null
-  createTime?: Date
+/** MES 库区分页 Request VO */
+export interface MesWmWarehouseLocationPageReqVO extends PageParam {
+  code?: string // 库区编码
+  name?: string // 库区名称
+  warehouseId?: number // 仓库编号
+}
+
+/** MES 库区新增/修改 Request VO */
+export interface MesWmWarehouseLocationSaveReqVO {
+  id?: number // 编号
+  code: string // 库区编码
+  name: string // 库区名称
+  warehouseId: number // 仓库编号
+  area?: number // 面积
+  frozen: boolean // 是否冻结
+  remark?: string // 备注
+}
+
+/** MES 库区 Response VO */
+export interface MesWmWarehouseLocationRespVO {
+  id: number // 编号
+  code: string // 库区编码
+  name: string // 库区名称
+  warehouseId: number // 仓库编号
+  warehouseName?: string // 仓库名称
+  area?: number // 面积
+  frozen: boolean // 是否冻结
+  remark?: string // 备注
+  createTime: Date // 创建时间
 }
 
 /** 查询库区分页 */
-export function getWarehouseLocationPage(params: PageParam) {
-  return http.get<PageResult<WmWarehouseLocation>>(`/mes/wm/warehouse-location/page`, params)
+export function getWarehouseLocationPage(params: MesWmWarehouseLocationPageReqVO) {
+  return http.get<PageResult<MesWmWarehouseLocationRespVO>>(`/mes/wm/warehouse-location/page`, params)
 }
 
 /** 查询库区精简列表 */
-export function getWarehouseLocationSimpleList(warehouseId?: number) {
-  return http.get<WmWarehouseLocation[]>(`/mes/wm/warehouse-location/simple-list`, { warehouseId })
+export function getSimpleWarehouseLocationList(warehouseId?: number) {
+  return http.get<MesWmWarehouseLocationRespVO[]>(`/mes/wm/warehouse-location/simple-list`, { warehouseId })
 }
 
 /** 查询库区详情 */
 export function getWarehouseLocation(id: number) {
-  return http.get<WmWarehouseLocation>(`/mes/wm/warehouse-location/get?id=${id}`)
+  return http.get<MesWmWarehouseLocationRespVO>(`/mes/wm/warehouse-location/get?id=${id}`)
 }
 
 /** 新增库区 */
-export function createWarehouseLocation(data: WmWarehouseLocation) {
+export function createWarehouseLocation(data: MesWmWarehouseLocationSaveReqVO) {
   return http.post<number>(`/mes/wm/warehouse-location/create`, data)
 }
 
 /** 修改库区 */
-export function updateWarehouseLocation(data: WmWarehouseLocation) {
+export function updateWarehouseLocation(data: MesWmWarehouseLocationSaveReqVO) {
   return http.put<boolean>(`/mes/wm/warehouse-location/update`, data)
 }
 

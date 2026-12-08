@@ -74,7 +74,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { CalPlan } from '@/api/mes/cal/plan'
+import type { MesCalPlanRespVO } from '@/api/mes/cal/plan'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -99,7 +99,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<CalPlan>() // 详情数据
+const formData = ref<MesCalPlanRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const tabType = ref('basic') // 当前 tab 类型
 const isPrepare = computed(() => formData.value?.status === MesCalPlanStatusEnum.PREPARE)

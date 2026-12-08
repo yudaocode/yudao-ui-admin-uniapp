@@ -1,48 +1,48 @@
 import { http } from '@/http/http'
 
-/** MES 首页汇总统计 */
-export interface MesHomeSummary {
-  workOrderActiveCount: number
-  workOrderPrepareCount: number
-  workOrderFinishedCount: number
-  todayOutput: number
-  yesterdayOutput: number
-  todayQualifiedQuantity: number
-  todayUnqualifiedQuantity: number
-  machineryTotal: number
-  machineryProducing: number
-  machineryStop: number
-  machineryMaintenance: number
-  andonActiveCount: number
-  repairActiveCount: number
+/** MES 首页生产趋势 Response VO */
+export interface MesHomeProductionTrendRespVO {
+  date: string // 日期
+  quantity: number // 产量
+  qualifiedQuantity: number // 合格品数量
+  unqualifiedQuantity: number // 不良品数量
 }
 
-/** MES 工单状态分布 */
-export interface MesHomeWorkOrderStatus {
-  status: number
-  statusName: string
-  count: number
+/** MES 首页汇总统计 Response VO */
+export interface MesHomeSummaryRespVO {
+  workOrderActiveCount: number // 进行中工单数
+  workOrderPrepareCount: number // 待排产工单数（草稿）
+  workOrderFinishedCount: number // 已完成工单数
+  todayOutput: number // 今日报工总产量
+  yesterdayOutput: number // 昨日报工总产量
+  todayQualifiedQuantity: number // 今日合格品数量
+  todayUnqualifiedQuantity: number // 今日不良品数量
+  machineryTotal: number // 设备总数
+  machineryProducing: number // 运行中设备数
+  machineryStop: number // 停机设备数
+  machineryMaintenance: number // 维护中设备数
+  andonActiveCount: number // 未处置安灯报警数
+  repairActiveCount: number // 未完成维修工单数
 }
 
-/** MES 生产趋势 */
-export interface MesHomeProductionTrend {
-  date: string
-  quantity: number
-  qualifiedQuantity: number
-  unqualifiedQuantity: number
+/** MES 首页工单状态分布 Response VO */
+export interface MesHomeWorkOrderStatusRespVO {
+  status: number // 状态值
+  statusName: string // 状态名
+  count: number // 工单数量
 }
 
 /** 获得首页汇总统计 */
 export function getHomeSummary() {
-  return http.get<MesHomeSummary>(`/mes/home-statistics/summary`)
+  return http.get<MesHomeSummaryRespVO>(`/mes/home-statistics/summary`)
 }
 
 /** 获得工单状态分布 */
 export function getWorkOrderStatusDistribution() {
-  return http.get<MesHomeWorkOrderStatus[]>(`/mes/home-statistics/work-order-status`)
+  return http.get<MesHomeWorkOrderStatusRespVO[]>(`/mes/home-statistics/work-order-status`)
 }
 
 /** 获得生产趋势 */
 export function getProductionTrend(days?: number) {
-  return http.get<MesHomeProductionTrend[]>(`/mes/home-statistics/production-trend`, { days })
+  return http.get<MesHomeProductionTrendRespVO[]>(`/mes/home-statistics/production-trend`, { days })
 }

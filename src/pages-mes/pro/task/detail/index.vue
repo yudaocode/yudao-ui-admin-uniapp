@@ -66,8 +66,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProRouteProcess } from '@/api/mes/pro/route/process'
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
+import type { MesProRouteProcessRespVO } from '@/api/mes/pro/route/process'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -78,7 +78,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesProWorkOrderSourceTypeEnum, MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import ProcessTaskList from '../components/process-task-list.vue'
+import ProcessTaskList from './modules/process-task-list.vue'
 
 const props = defineProps<{
   id?: number | string
@@ -97,8 +97,8 @@ const toast = useToast()
 const { hasAccessByCodes } = useAccess()
 const loading = ref(false) // 页面加载状态
 const finishing = ref(false) // 完成工单状态
-const formData = ref<ProWorkOrder>() // 工单详情
-const routeProcessList = ref<ProRouteProcess[]>([]) // 工艺路线工序列表
+const formData = ref<MesProWorkOrderRespVO>() // 工单详情
+const routeProcessList = ref<MesProRouteProcessRespVO[]>([]) // 工艺路线工序列表
 const currentRouteId = ref(0) // 当前工艺路线编号
 const routeMode = computed(() => props.mode)
 const isReadonly = computed(() => routeMode.value !== 'schedule')

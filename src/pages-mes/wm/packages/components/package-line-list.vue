@@ -162,9 +162,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdItem } from '@/api/mes/md/item'
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
-import type { WmPackageLine } from '@/api/mes/wm/packages/line'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
+import type { MesWmPackageLineRespVO, MesWmPackageLineSaveReqVO } from '@/api/mes/wm/packages/line'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -193,12 +193,12 @@ const props = withDefaults(defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<WmPackageLine[]>([]) // 装箱明细列表
-const pagingRef = ref<ZPagingRef<WmPackageLine>>() // 分页组件引用
+const list = ref<MesWmPackageLineRespVO[]>([]) // 装箱明细列表
+const pagingRef = ref<ZPagingRef<MesWmPackageLineRespVO>>() // 分页组件引用
 const lineFormVisible = ref(false) // 明细表单显示
 const lineFormLoading = ref(false) // 明细提交状态
 const lineFormRef = ref<FormInstance>() // 明细表单引用
-const lineFormData = ref<WmPackageLine>(getDefaultLineFormData()) // 明细表单数据
+const lineFormData = ref<Partial<MesWmPackageLineRespVO>>(getDefaultLineFormData()) // 明细表单数据
 const expirePickerVisible = ref(false) // 有效期选择器
 const workOrderPickerRef = ref<InstanceType<typeof WorkOrderPicker>>() // 工单选择器
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器
@@ -221,7 +221,7 @@ const lineFormSchema = createFormSchema({
 })
 
 /** 默认明细表单数据 */
-function getDefaultLineFormData(): WmPackageLine {
+function getDefaultLineFormData(): Partial<MesWmPackageLineRespVO> {
   return {
     packageId: props.packageId,
   }
@@ -251,7 +251,7 @@ function reload() {
 }
 
 /** 打开明细表单 */
-async function openLineForm(item?: WmPackageLine) {
+async function openLineForm(item?: MesWmPackageLineRespVO) {
   lineFormVisible.value = true
   lineFormData.value = getDefaultLineFormData()
   if (!item?.id) {
@@ -272,7 +272,7 @@ function openWorkOrderPicker() {
 }
 
 /** 确认选择工单 */
-function handleWorkOrderConfirm(item: ProWorkOrder) {
+function handleWorkOrderConfirm(item: MesProWorkOrderRespVO) {
   lineFormData.value.workOrderId = item.id
   lineFormData.value.workOrderCode = item.code
   lineFormData.value.batchCode = item.batchCode
@@ -284,7 +284,7 @@ function openItemPicker() {
 }
 
 /** 确认选择物料 */
-function handleItemConfirm(items: MdItem[]) {
+function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
   if (!item) {
     return
@@ -308,10 +308,10 @@ async function handleSubmitLine() {
   lineFormLoading.value = true
   try {
     if (lineFormData.value.id) {
-      await updatePackageLine(lineFormData.value)
+      await updatePackageLine(lineFormData.value as MesWmPackageLineSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createPackageLine(lineFormData.value)
+      await createPackageLine(lineFormData.value as MesWmPackageLineSaveReqVO)
       toast.success('新增成功')
     }
     lineFormVisible.value = false
@@ -322,7 +322,7 @@ async function handleSubmitLine() {
 }
 
 /** 删除明细 */
-async function handleDeleteLine(item: WmPackageLine) {
+async function handleDeleteLine(item: MesWmPackageLineRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

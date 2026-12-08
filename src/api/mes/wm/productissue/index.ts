@@ -1,43 +1,65 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 领料出库单 */
-export interface WmProductIssue {
-  id?: number
-  code?: string
-  name?: string
-  workOrderId?: number
-  workOrderCode?: string
-  workstationId?: number
-  workstationCode?: string
-  workstationName?: string
-  clientCode?: string
-  clientName?: string
-  taskId?: number
-  issueDate?: string | number | Date
-  requiredTime?: string | number | Date
-  status?: number
-  remark?: string
-  createTime?: Date
+/** MES 领料出库单分页 Request VO */
+export interface MesWmProductIssuePageReqVO extends PageParam {
+  code?: string // 领料单编号
+  name?: string // 领料单名称
+  workstationId?: number // 工作站ID
+  workOrderId?: number // 生产工单ID
+  taskId?: number // 生产任务ID
+  clientId?: number // 客户ID
+  status?: number // 状态
+  issueDate?: string[] // 领料日期范围
+}
+
+/** MES 领料出库单新增/修改 Request VO */
+export interface MesWmProductIssueSaveReqVO {
+  id?: number // 编号
+  code: string // 领料单编号
+  name: string // 领料单名称
+  workOrderId: number // 生产工单 ID
+  workstationId?: number // 工作站 ID
+  requiredTime: string | number | Date // 需求时间
+  remark?: string // 备注
+}
+
+/** MES 领料出库单 Response VO */
+export interface MesWmProductIssueRespVO {
+  id: number // 编号
+  code: string // 领料单编号
+  name: string // 领料单名称
+  workOrderId: number // 生产工单 ID
+  workOrderCode: string // 生产工单编号
+  workstationId?: number // 工作站 ID
+  workstationName?: string // 工作站名称
+  clientCode?: string // 客户编号
+  clientName?: string // 客户名称
+  taskId?: number // 生产任务 ID
+  issueDate?: string | number | Date // 领料日期
+  requiredTime: string | number | Date // 需求时间
+  status: number // 状态
+  remark?: string // 备注
+  createTime: Date // 创建时间
 }
 
 /** 查询领料出库单分页 */
-export function getProductIssuePage(params: PageParam) {
-  return http.get<PageResult<WmProductIssue>>('/mes/wm/product-issue/page', params)
+export function getProductIssuePage(params: MesWmProductIssuePageReqVO) {
+  return http.get<PageResult<MesWmProductIssueRespVO>>('/mes/wm/product-issue/page', params)
 }
 
 /** 查询领料出库单详情 */
 export function getProductIssue(id: number) {
-  return http.get<WmProductIssue>(`/mes/wm/product-issue/get?id=${id}`)
+  return http.get<MesWmProductIssueRespVO>(`/mes/wm/product-issue/get?id=${id}`)
 }
 
 /** 新增领料出库单 */
-export function createProductIssue(data: WmProductIssue) {
+export function createProductIssue(data: MesWmProductIssueSaveReqVO) {
   return http.post<number>('/mes/wm/product-issue/create', data)
 }
 
 /** 修改领料出库单 */
-export function updateProductIssue(data: WmProductIssue) {
+export function updateProductIssue(data: MesWmProductIssueSaveReqVO) {
   return http.put<boolean>('/mes/wm/product-issue/update', data)
 }
 

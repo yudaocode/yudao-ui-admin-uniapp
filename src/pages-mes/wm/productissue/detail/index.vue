@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmProductIssue } from '@/api/mes/wm/productissue'
+import type { MesWmProductIssueRespVO } from '@/api/mes/wm/productissue'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -89,6 +89,9 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesWmProductIssueStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import ProductIssueLineList from '../components/product-issue-line-list.vue'
+
+/** 生产领料单（workstationCode 为前端展示字段，后端 VO 未返回） */
+type ProductIssue = MesWmProductIssueRespVO & { workstationCode?: string }
 
 const props = defineProps<{
   id?: number | string
@@ -104,7 +107,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<WmProductIssue>() // 详情数据
+const formData = ref<ProductIssue>() // 详情数据
 const currentId = computed(() => props.id ? props.id as number : undefined) // 当前详情编号
 const deleting = ref(false) // 删除状态
 const submitting = ref(false) // 提交状态

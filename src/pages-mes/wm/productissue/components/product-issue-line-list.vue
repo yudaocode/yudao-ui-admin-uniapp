@@ -218,10 +218,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItem } from '@/api/mes/md/item'
-import type { WmMaterialStock } from '@/api/mes/wm/materialstock'
-import type { WmProductIssueDetail } from '@/api/mes/wm/productissue/detail'
-import type { WmProductIssueLine } from '@/api/mes/wm/productissue/line'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/materialstock'
+import type { MesWmProductIssueDetailRespVO, MesWmProductIssueDetailSaveReqVO } from '@/api/mes/wm/productissue/detail'
+import type { MesWmProductIssueLineRespVO, MesWmProductIssueLineSaveReqVO } from '@/api/mes/wm/productissue/line'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -250,22 +250,22 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<WmProductIssueLine[]>([]) // 领料物料列表
-const pagingRef = ref<ZPagingRef<WmProductIssueLine>>() // 分页组件引用
+const list = ref<MesWmProductIssueLineRespVO[]>([]) // 领料物料列表
+const pagingRef = ref<ZPagingRef<MesWmProductIssueLineRespVO>>() // 分页组件引用
 const formVisible = ref(false) // 行表单显示状态
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<WmProductIssueLine>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesWmProductIssueLineRespVO>>(getDefaultFormData()) // 表单数据
 const detailFormVisible = ref(false) // 拣货明细表单显示状态
 const detailFormLoading = ref(false) // 拣货明细表单提交状态
 const detailFormRef = ref<FormInstance>() // 拣货明细表单引用
-const detailFormData = ref<WmProductIssueDetail>(getDefaultDetailFormData()) // 拣货明细表单数据
-const currentDetailLine = ref<WmProductIssueLine>() // 当前拣货明细所属行
+const detailFormData = ref<Partial<MesWmProductIssueDetailRespVO>>(getDefaultDetailFormData()) // 拣货明细表单数据
+const currentDetailLine = ref<MesWmProductIssueLineRespVO>() // 当前拣货明细所属行
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
-const detailListMap = ref<Record<number, WmProductIssueDetail[]>>({}) // 拣货明细列表
+const detailListMap = ref<Record<number, MesWmProductIssueDetailRespVO[]>>({}) // 拣货明细列表
 const detailLoadingMap = ref<Record<number, boolean>>({}) // 拣货明细加载状态
 const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>() // 库存选择器引用
-const selectedStock = ref<WmMaterialStock>() // 当前选择库存记录
+const selectedStock = ref<MesWmMaterialStockRespVO>() // 当前选择库存记录
 const quantityMax = ref<number>() // 当前库存数量上限
 const formTitle = computed(() => formData.value.id ? '编辑领料物料' : '添加领料物料')
 const detailFormTitle = computed(() => detailFormData.value.id ? '编辑拣货明细' : '添加拣货明细')
@@ -309,14 +309,14 @@ const detailFormSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): WmProductIssueLine {
+function getDefaultFormData(): Partial<MesWmProductIssueLineRespVO> {
   return {
     issueId: props.issueId,
   }
 }
 
 /** 默认拣货明细表单数据 */
-function getDefaultDetailFormData(): WmProductIssueDetail {
+function getDefaultDetailFormData(): Partial<MesWmProductIssueDetailRespVO> {
   return {
     issueId: props.issueId,
   }
@@ -391,7 +391,7 @@ function openCreateForm() {
 }
 
 /** 打开编辑表单 */
-function openUpdateForm(item: WmProductIssueLine) {
+function openUpdateForm(item: MesWmProductIssueLineRespVO) {
   formData.value = { ...item }
   formVisible.value = true
 }
@@ -402,7 +402,7 @@ function openItemPicker() {
 }
 
 /** 选择物料 */
-function handleItemConfirm(items: MdItem[]) {
+function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
   if (!item || item.id == null) {
     return
@@ -430,10 +430,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateProductIssueLine(formData.value)
+      await updateProductIssueLine(formData.value as MesWmProductIssueLineSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createProductIssueLine(formData.value)
+      await createProductIssueLine(formData.value as MesWmProductIssueLineSaveReqVO)
       toast.success('添加成功')
     }
     formVisible.value = false
@@ -444,7 +444,7 @@ async function handleSubmit() {
 }
 
 /** 删除领料物料 */
-async function handleDelete(item: WmProductIssueLine) {
+async function handleDelete(item: MesWmProductIssueLineRespVO) {
   try {
     await dialog.confirm({
       title: '提示',
@@ -459,7 +459,7 @@ async function handleDelete(item: WmProductIssueLine) {
 }
 
 /** 打开新增拣货明细表单 */
-function openCreateDetailForm(item: WmProductIssueLine) {
+function openCreateDetailForm(item: MesWmProductIssueLineRespVO) {
   currentDetailLine.value = item
   detailFormData.value = {
     ...getDefaultDetailFormData(),
@@ -473,7 +473,7 @@ function openCreateDetailForm(item: WmProductIssueLine) {
 }
 
 /** 打开编辑拣货明细表单 */
-async function openUpdateDetailForm(item: WmProductIssueLine, detail: WmProductIssueDetail) {
+async function openUpdateDetailForm(item: MesWmProductIssueLineRespVO, detail: MesWmProductIssueDetailRespVO) {
   currentDetailLine.value = item
   detailFormData.value = { ...detail }
   selectedStock.value = undefined
@@ -499,7 +499,7 @@ function openStockPicker() {
 }
 
 /** 确认选择库存记录 */
-function handleStockConfirm(rows: WmMaterialStock[]) {
+function handleStockConfirm(rows: MesWmMaterialStockRespVO[]) {
   const stock = rows[0]
   if (!stock) {
     return
@@ -524,7 +524,7 @@ function handleStockConfirm(rows: WmMaterialStock[]) {
 }
 
 /** 删除拣货明细 */
-async function handleDeleteDetail(detail: WmProductIssueDetail) {
+async function handleDeleteDetail(detail: MesWmProductIssueDetailRespVO) {
   try {
     await dialog.confirm({
       title: '提示',
@@ -552,10 +552,10 @@ async function handleSubmitDetail() {
   detailFormLoading.value = true
   try {
     if (detailFormData.value.id) {
-      await updateProductIssueDetail(detailFormData.value)
+      await updateProductIssueDetail(detailFormData.value as MesWmProductIssueDetailSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createProductIssueDetail(detailFormData.value)
+      await createProductIssueDetail(detailFormData.value as MesWmProductIssueDetailSaveReqVO)
       toast.success('新增成功')
     }
     detailFormVisible.value = false

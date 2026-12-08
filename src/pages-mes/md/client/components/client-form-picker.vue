@@ -13,7 +13,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdClient } from '@/api/mes/md/client'
+import type { MesMdClientRespVO } from '@/api/mes/md/client'
 import { computed, ref, watch } from 'vue'
 import { getClient } from '@/api/mes/md/client'
 import ClientPicker from './client-picker.vue'
@@ -37,11 +37,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: MdClient | undefined]
+  'change': [item: MesMdClientRespVO | undefined]
 }>()
 
 const pickerRef = ref<InstanceType<typeof ClientPicker>>() // 客户选择器
-const selectedClient = ref<MdClient>() // 当前客户
+const selectedClient = ref<MesMdClientRespVO>() // 当前客户
 const displayValue = computed(() => {
   if (selectedClient.value) {
     return `${selectedClient.value.code || '-'} / ${selectedClient.value.name || '-'}`
@@ -58,7 +58,7 @@ function handleOpen() {
 }
 
 /** 选择客户 */
-function handleConfirm(items: MdClient[]) {
+function handleConfirm(items: MesMdClientRespVO[]) {
   const item = items[0]
   if (!item || item.id == null) {
     return

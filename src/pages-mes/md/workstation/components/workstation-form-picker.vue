@@ -20,7 +20,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdWorkstation } from '@/api/mes/md/workstation'
+import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
 import { computed, ref, watch } from 'vue'
 import { getWorkstation } from '@/api/mes/md/workstation'
 import WorkstationPicker from './workstation-picker.vue'
@@ -44,11 +44,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: MdWorkstation | undefined]
+  'change': [item: MesMdWorkstationRespVO | undefined]
 }>()
 
 const pickerRef = ref<InstanceType<typeof WorkstationPicker>>() // 工作站选择器
-const selectedItem = ref<MdWorkstation>() // 当前工作站
+const selectedItem = ref<MesMdWorkstationRespVO>() // 当前工作站
 const displayValue = computed(() => {
   if (selectedItem.value) {
     return `${selectedItem.value.code || '-'} / ${selectedItem.value.name || '-'}`
@@ -70,7 +70,7 @@ function handleUpdate(value?: number) {
 }
 
 /** 选择工作站 */
-function handleChange(item?: MdWorkstation) {
+function handleChange(item?: MesMdWorkstationRespVO) {
   selectedItem.value = item
   emit('change', item)
 }

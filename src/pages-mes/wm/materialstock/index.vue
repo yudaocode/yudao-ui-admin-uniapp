@@ -77,13 +77,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmMaterialStock } from '@/api/mes/wm/materialstock'
+import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/materialstock'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getMaterialStockPage } from '@/api/mes/wm/materialstock'
 import { navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -92,8 +92,8 @@ definePage({
   },
 })
 
-const list = ref<WmMaterialStock[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmMaterialStock>>() // 分页组件引用
+const list = ref<MesWmMaterialStockRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmMaterialStockRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -133,14 +133,14 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WmMaterialStock) {
+function handleDetail(item: MesWmMaterialStockRespVO) {
   uni.navigateTo({
     url: `/pages-mes/wm/materialstock/detail/index?id=${item.id}`,
   })
 }
 
 /** 库存位置展示 */
-function stockPlaceText(item: WmMaterialStock) {
+function stockPlaceText(item: MesWmMaterialStockRespVO) {
   return [
     item.warehouseName,
     item.locationName,

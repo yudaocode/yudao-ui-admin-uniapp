@@ -69,7 +69,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProAndonConfig } from '@/api/mes/pro/andon/config'
+import type { MesProAndonConfigRespVO } from '@/api/mes/pro/andon/config'
 import { computed, ref, watch } from 'vue'
 import { getAndonConfig, getAndonConfigList } from '@/api/mes/pro/andon/config'
 import { DICT_TYPE } from '@/utils/constants'
@@ -85,17 +85,17 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProAndonConfig | undefined]
-  'confirm': [item: ProAndonConfig]
+  'change': [item: MesProAndonConfigRespVO | undefined]
+  'confirm': [item: MesProAndonConfigRespVO]
   'clear': []
 }>()
 
 const visible = ref(false) // 弹层显示状态
 const loading = ref(false) // 列表加载状态
-const list = ref<ProAndonConfig[]>([]) // 配置列表
+const list = ref<MesProAndonConfigRespVO[]>([]) // 配置列表
 const keyword = ref('') // 搜索关键字
-const selectedItem = ref<ProAndonConfig>() // 当前选中配置
-const selected = ref<ProAndonConfig>() // 当前选中
+const selectedItem = ref<MesProAndonConfigRespVO>() // 当前选中配置
+const selected = ref<MesProAndonConfigRespVO>() // 当前选中
 const pendingSelectedId = ref<number>() // 待回显编号
 const canClear = computed(() => Boolean(selected.value || selectedItem.value || props.modelValue != null)) // 是否可清空
 const filteredList = computed(() => {
@@ -167,7 +167,7 @@ async function resolveItemById(id?: number) {
 }
 
 /** 选择配置 */
-function handleSelect(item: ProAndonConfig) {
+function handleSelect(item: MesProAndonConfigRespVO) {
   selected.value = item
   pendingSelectedId.value = undefined
 }

@@ -1,14 +1,25 @@
 import { http } from '@/http/http'
 
-/** MES 工艺路线产品 BOM */
-export interface ProRouteProductBom {
+/** MES 工艺路线产品 BOM 新增/修改 Request VO */
+export interface MesProRouteProductBomSaveReqVO {
   id?: number // 编号
   routeId: number // 工艺路线编号
-  processId?: number // 工序编号
+  processId: number // 工序编号
   productId: number // 产品物料编号
-  itemId?: number // BOM 物料编号
-  itemCode?: string // 物料编码
-  itemName?: string // 物料名称
+  itemId: number // BOM 物料编号
+  quantity?: number // 用料比例
+  remark?: string // 备注
+}
+
+/** MES 工艺路线产品 BOM Response VO */
+export interface MesProRouteProductBomRespVO {
+  id: number // 编号
+  routeId: number // 工艺路线编号
+  processId: number // 工序编号
+  productId: number // 产品物料编号
+  itemId: number // BOM 物料编号
+  itemCode?: string // BOM 物料编码
+  itemName?: string // BOM 物料名称
   specification?: string // 规格型号
   unitName?: string // 单位名称
   quantity?: number // 用料比例
@@ -22,21 +33,21 @@ export function getRouteProductBomList(params: {
   processId?: number
   productId?: number
 }) {
-  return http.get<ProRouteProductBom[]>(`/mes/pro/route-product-bom/list`, params)
+  return http.get<MesProRouteProductBomRespVO[]>(`/mes/pro/route-product-bom/list`, params)
 }
 
 /** 查询工艺路线产品 BOM 详情 */
 export function getRouteProductBom(id: number) {
-  return http.get<ProRouteProductBom>(`/mes/pro/route-product-bom/get?id=${id}`)
+  return http.get<MesProRouteProductBomRespVO>(`/mes/pro/route-product-bom/get?id=${id}`)
 }
 
 /** 新增工艺路线产品 BOM */
-export function createRouteProductBom(data: ProRouteProductBom) {
+export function createRouteProductBom(data: MesProRouteProductBomSaveReqVO) {
   return http.post<number>('/mes/pro/route-product-bom/create', data)
 }
 
 /** 修改工艺路线产品 BOM */
-export function updateRouteProductBom(data: ProRouteProductBom) {
+export function updateRouteProductBom(data: MesProRouteProductBomSaveReqVO) {
   return http.put<boolean>('/mes/pro/route-product-bom/update', data)
 }
 

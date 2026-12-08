@@ -242,9 +242,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WmMaterialStock } from '@/api/mes/wm/materialstock'
-import type { WmReturnIssueDetail } from '@/api/mes/wm/returnissue/detail'
-import type { WmReturnIssueLine } from '@/api/mes/wm/returnissue/line'
+import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/materialstock'
+import type { MesWmReturnIssueDetailRespVO, MesWmReturnIssueDetailSaveReqVO } from '@/api/mes/wm/returnissue/detail'
+import type { MesWmReturnIssueLineRespVO, MesWmReturnIssueLineSaveReqVO } from '@/api/mes/wm/returnissue/line'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -274,25 +274,25 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<WmReturnIssueLine[]>([]) // 退料物料列表
-const pagingRef = ref<ZPagingRef<WmReturnIssueLine>>() // 分页组件引用
+const list = ref<MesWmReturnIssueLineRespVO[]>([]) // 退料物料列表
+const pagingRef = ref<ZPagingRef<MesWmReturnIssueLineRespVO>>() // 分页组件引用
 const formVisible = ref(false) // 行表单显示状态
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<WmReturnIssueLine>(getDefaultFormData()) // 表单数据
-const selectedLineStock = ref<WmMaterialStock>() // 行表单库存记录
+const formData = ref<Partial<MesWmReturnIssueLineRespVO>>(getDefaultFormData()) // 表单数据
+const selectedLineStock = ref<MesWmMaterialStockRespVO>() // 行表单库存记录
 const lineQuantityMax = ref<number>() // 行表单数量上限
 const detailFormVisible = ref(false) // 上架明细表单显示状态
 const detailFormLoading = ref(false) // 上架明细提交状态
 const detailFormRef = ref<FormInstance>() // 上架明细表单引用
-const detailFormData = ref<WmReturnIssueDetail>(getDefaultDetailFormData()) // 上架明细数据
-const currentDetailLine = ref<WmReturnIssueLine>() // 当前上架明细所属行
-const detailListMap = ref<Record<number, WmReturnIssueDetail[]>>({}) // 上架明细列表
+const detailFormData = ref<Partial<MesWmReturnIssueDetailRespVO>>(getDefaultDetailFormData()) // 上架明细数据
+const currentDetailLine = ref<MesWmReturnIssueLineRespVO>() // 当前上架明细所属行
+const detailListMap = ref<Record<number, MesWmReturnIssueDetailRespVO[]>>({}) // 上架明细列表
 const detailLoadingMap = ref<Record<number, boolean>>({}) // 上架明细加载状态
 const stockPickerTarget = ref<'line' | 'detail'>('line') // 当前库存选择目标
 const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>() // 库存选择器引用
 const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码弹窗
-const selectedDetailStock = ref<WmMaterialStock>() // 上架明细库存记录
+const selectedDetailStock = ref<MesWmMaterialStockRespVO>() // 上架明细库存记录
 const detailQuantityMax = ref<number>() // 上架明细数量上限
 const formTitle = computed(() => formData.value.id ? '编辑退料物料' : '添加退料物料')
 const detailFormTitle = computed(() => detailFormData.value.id ? '编辑上架明细' : '添加上架明细')
@@ -352,7 +352,7 @@ const detailFormSchema = createFormSchema({
 })
 
 /** 默认退料物料表单 */
-function getDefaultFormData(): WmReturnIssueLine {
+function getDefaultFormData(): Partial<MesWmReturnIssueLineRespVO> {
   return {
     issueId: props.issueId,
     rqcCheckFlag: false,
@@ -360,7 +360,7 @@ function getDefaultFormData(): WmReturnIssueLine {
 }
 
 /** 默认上架明细表单 */
-function getDefaultDetailFormData(): WmReturnIssueDetail {
+function getDefaultDetailFormData(): Partial<MesWmReturnIssueDetailRespVO> {
   return {
     issueId: props.issueId,
   }
@@ -437,7 +437,7 @@ function openCreateForm() {
 }
 
 /** 打开编辑退料物料 */
-async function openUpdateForm(item: WmReturnIssueLine) {
+async function openUpdateForm(item: MesWmReturnIssueLineRespVO) {
   formData.value = {
     ...item,
     rqcCheckFlag: item.rqcCheckFlag ?? false,
@@ -476,7 +476,7 @@ function openStockPicker(target: 'line' | 'detail') {
 }
 
 /** 确认选择库存记录 */
-function handleStockConfirm(rows: WmMaterialStock[]) {
+function handleStockConfirm(rows: MesWmMaterialStockRespVO[]) {
   const stock = rows[0]
   if (!stock) {
     return
@@ -489,7 +489,7 @@ function handleStockConfirm(rows: WmMaterialStock[]) {
 }
 
 /** 回填退料物料库存 */
-function applyLineStock(stock: WmMaterialStock) {
+function applyLineStock(stock: MesWmMaterialStockRespVO) {
   selectedLineStock.value = stock
   formData.value.materialStockId = stock.id
   formData.value.itemId = stock.itemId
@@ -504,7 +504,7 @@ function applyLineStock(stock: WmMaterialStock) {
 }
 
 /** 回填上架明细库存 */
-function applyDetailStock(stock: WmMaterialStock) {
+function applyDetailStock(stock: MesWmMaterialStockRespVO) {
   selectedDetailStock.value = stock
   detailFormData.value.materialStockId = stock.id
   detailFormData.value.itemId = stock.itemId
@@ -536,10 +536,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateReturnIssueLine(formData.value)
+      await updateReturnIssueLine(formData.value as MesWmReturnIssueLineSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createReturnIssueLine(formData.value)
+      await createReturnIssueLine(formData.value as MesWmReturnIssueLineSaveReqVO)
       toast.success('添加成功')
     }
     formVisible.value = false
@@ -550,7 +550,7 @@ async function handleSubmit() {
 }
 
 /** 删除退料物料 */
-async function handleDelete(item: WmReturnIssueLine) {
+async function handleDelete(item: MesWmReturnIssueLineRespVO) {
   try {
     await dialog.confirm({
       title: '提示',
@@ -565,7 +565,7 @@ async function handleDelete(item: WmReturnIssueLine) {
 }
 
 /** 查看物料条码 */
-function handleBarcode(item: WmReturnIssueLine) {
+function handleBarcode(item: MesWmReturnIssueLineRespVO) {
   if (!item.itemId) {
     return
   }
@@ -578,7 +578,7 @@ function handleBarcode(item: WmReturnIssueLine) {
 }
 
 /** 打开新增上架明细 */
-function openCreateDetailForm(item: WmReturnIssueLine) {
+function openCreateDetailForm(item: MesWmReturnIssueLineRespVO) {
   currentDetailLine.value = item
   detailFormData.value = {
     ...getDefaultDetailFormData(),
@@ -592,7 +592,7 @@ function openCreateDetailForm(item: WmReturnIssueLine) {
 }
 
 /** 打开编辑上架明细 */
-async function openUpdateDetailForm(item: WmReturnIssueLine, detail: WmReturnIssueDetail) {
+async function openUpdateDetailForm(item: MesWmReturnIssueLineRespVO, detail: MesWmReturnIssueDetailRespVO) {
   currentDetailLine.value = item
   detailFormData.value = { ...detail }
   selectedDetailStock.value = undefined
@@ -605,7 +605,7 @@ async function openUpdateDetailForm(item: WmReturnIssueLine, detail: WmReturnIss
 }
 
 /** 删除上架明细 */
-async function handleDeleteDetail(detail: WmReturnIssueDetail) {
+async function handleDeleteDetail(detail: MesWmReturnIssueDetailRespVO) {
   try {
     await dialog.confirm({
       title: '提示',
@@ -632,10 +632,10 @@ async function handleSubmitDetail() {
   detailFormLoading.value = true
   try {
     if (detailFormData.value.id) {
-      await updateReturnIssueDetail(detailFormData.value)
+      await updateReturnIssueDetail(detailFormData.value as MesWmReturnIssueDetailSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createReturnIssueDetail(detailFormData.value)
+      await createReturnIssueDetail(detailFormData.value as MesWmReturnIssueDetailSaveReqVO)
       toast.success('新增成功')
     }
     detailFormVisible.value = false

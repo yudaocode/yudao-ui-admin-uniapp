@@ -140,9 +140,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdProductBom } from '@/api/mes/md/item/productBom'
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
-import type { ProWorkOrderBom } from '@/api/mes/pro/workorder/bom'
+import type { MesMdProductBomRespVO } from '@/api/mes/md/item/productBom'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
+import type { MesProWorkOrderBomRespVO, MesProWorkOrderBomSaveReqVO } from '@/api/mes/pro/workorder/bom'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -160,7 +160,7 @@ import { createFormSchema } from '@/utils/wot'
 
 const props = withDefaults(defineProps<{
   workOrderId?: number
-  workOrder?: ProWorkOrder
+  workOrder?: Partial<MesProWorkOrderRespVO>
   readonly?: boolean
   showTitle?: boolean
 }>(), {
@@ -171,7 +171,7 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  generateWorkOrder: [row: ProWorkOrderBom]
+  generateWorkOrder: [row: MesProWorkOrderBomRespVO]
 }>()
 
 const { hasAccessByCodes } = useAccess()
@@ -181,15 +181,15 @@ const canEditBom = computed(() => { // 草稿工单可维护 BOM
   return !props.readonly
     && props.workOrder?.status === MesProWorkOrderStatusEnum.PREPARE
 })
-const list = ref<ProWorkOrderBom[]>([]) // 明细数据
+const list = ref<MesProWorkOrderBomRespVO[]>([]) // 明细数据
 const total = ref(0) // 明细总数
-const pagingRef = ref<ZPagingRef<ProWorkOrderBom>>() // 分页组件引用
+const pagingRef = ref<ZPagingRef<MesProWorkOrderBomRespVO>>() // 分页组件引用
 const existingBomItemIds = ref<number[]>([]) // 已有 BOM 物料编号
 const formVisible = ref(false) // 表单弹层状态
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const productBomPickerRef = ref<InstanceType<typeof ProductBomPicker>>() // 产品 BOM 选择器引用
-const formData = ref<ProWorkOrderBom>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesProWorkOrderBomRespVO>>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   quantity: [{ required: true, message: '预计使用量不能为空' }],
 })
@@ -227,7 +227,7 @@ async function loadExistingBomItemIds() {
 }
 
 /** 默认表单数据 */
-function getDefaultFormData(): ProWorkOrderBom {
+function getDefaultFormData(): Partial<MesProWorkOrderBomRespVO> {
   return {
     workOrderId: props.workOrderId,
     quantity: 1,
@@ -246,7 +246,7 @@ async function handleAdd() {
 }
 
 /** 确认产品 BOM */
-function handleConfirmBom(bom: MdProductBom) {
+function handleConfirmBom(bom: MesMdProductBomRespVO) {
   if (!bom.bomItemId) {
     return
   }
@@ -263,7 +263,7 @@ function handleConfirmBom(bom: MdProductBom) {
 }
 
 /** 编辑 BOM */
-function handleEdit(item: ProWorkOrderBom) {
+function handleEdit(item: MesProWorkOrderBomRespVO) {
   formData.value = {
     ...item,
   }
@@ -284,10 +284,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateWorkOrderBom(formData.value)
+      await updateWorkOrderBom(formData.value as MesProWorkOrderBomSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createWorkOrderBom(formData.value)
+      await createWorkOrderBom(formData.value as MesProWorkOrderBomSaveReqVO)
       toast.success('新增成功')
     }
     formVisible.value = false
@@ -298,7 +298,7 @@ async function handleSubmit() {
 }
 
 /** 删除 BOM */
-async function handleDelete(item: ProWorkOrderBom) {
+async function handleDelete(item: MesProWorkOrderBomRespVO) {
   try {
     await dialog.confirm({
       title: '提示',
@@ -313,14 +313,14 @@ async function handleDelete(item: ProWorkOrderBom) {
 }
 
 /** 是否可从 BOM 生成子工单 */
-function canGenerateWorkOrder(item: ProWorkOrderBom) {
+function canGenerateWorkOrder(item: MesProWorkOrderBomRespVO) {
   return props.workOrder?.status === MesProWorkOrderStatusEnum.CONFIRMED
     && props.workOrder?.type === MesProWorkOrderTypeEnum.SELF
     && item.itemOrProduct === 'PRODUCT'
 }
 
 /** 生成子工单 */
-function handleGenerateWorkOrder(item: ProWorkOrderBom) {
+function handleGenerateWorkOrder(item: MesProWorkOrderBomRespVO) {
   emit('generateWorkOrder', item)
 }
 

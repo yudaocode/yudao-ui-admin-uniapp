@@ -75,12 +75,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { Batch } from '@/api/mes/wm/batch'
+import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getBatchPage } from '@/api/mes/wm/batch'
 import { navigateBackPlus } from '@/utils'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -89,8 +89,8 @@ definePage({
   },
 })
 
-const list = ref<Batch[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<Batch>>() // 分页组件引用
+const list = ref<MesWmBatchRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmBatchRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -130,7 +130,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Batch) {
+function handleDetail(item: MesWmBatchRespVO) {
   uni.navigateTo({ url: `/pages-mes/qc/batchtrace/detail/index?id=${item.id}` })
 }
 

@@ -77,7 +77,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmItemReceipt } from '@/api/mes/wm/itemreceipt'
+import type { MesWmItemReceiptRespVO } from '@/api/mes/wm/itemreceipt'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getItemReceiptPage } from '@/api/mes/wm/itemreceipt'
@@ -85,7 +85,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -95,8 +95,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WmItemReceipt[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmItemReceipt>>() // 分页组件引用
+const list = ref<MesWmItemReceiptRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmItemReceiptRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -143,7 +143,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WmItemReceipt) {
+function handleDetail(item: MesWmItemReceiptRespVO) {
   uni.navigateTo({
     url: `/pages-mes/wm/itemreceipt/detail/index?id=${item.id}`,
   })

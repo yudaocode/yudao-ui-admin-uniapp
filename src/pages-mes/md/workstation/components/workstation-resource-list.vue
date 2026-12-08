@@ -221,10 +221,10 @@ import { isPositiveId, parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { PostSimpleRespVO } from '@/api/system/post'
-import type { DvMachinery } from '@/api/mes/dv/machinery'
-import type { MdWorkstationMachine } from '@/api/mes/md/workstation/machine'
-import type { MdWorkstationTool } from '@/api/mes/md/workstation/tool'
-import type { MdWorkstationWorker } from '@/api/mes/md/workstation/worker'
+import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
+import type { MesMdWorkstationMachineRespVO, MesMdWorkstationMachineSaveReqVO } from '@/api/mes/md/workstation/machine'
+import type { MesMdWorkstationToolRespVO, MesMdWorkstationToolSaveReqVO } from '@/api/mes/md/workstation/tool'
+import type { MesMdWorkstationWorkerRespVO, MesMdWorkstationWorkerSaveReqVO } from '@/api/mes/md/workstation/worker'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -254,7 +254,7 @@ import MachineryPicker from '../../../dv/machinery/components/machinery-picker.v
 type ResourceType = 'machine' | 'tool' | 'worker'
 type ResourceFilter = ResourceType | 'all'
 type ResourceAction = 'create' | 'update'
-type ResourceRow = MdWorkstationMachine | MdWorkstationTool | MdWorkstationWorker
+type ResourceRow = MesMdWorkstationMachineRespVO | MesMdWorkstationToolRespVO | MesMdWorkstationWorkerRespVO
 
 interface WorkstationResourceFormData {
   id?: number
@@ -284,9 +284,9 @@ const dialog = useDialog()
 const toast = useToast()
 const { hasAccessByCodes } = useAccess()
 const loading = ref(false) // 资源加载状态
-const machineList = ref<MdWorkstationMachine[]>([]) // 设备资源
-const toolList = ref<MdWorkstationTool[]>([]) // 工装夹具
-const workerList = ref<MdWorkstationWorker[]>([]) // 人力资源
+const machineList = ref<MesMdWorkstationMachineRespVO[]>([]) // 设备资源
+const toolList = ref<MesMdWorkstationToolRespVO[]>([]) // 工装夹具
+const workerList = ref<MesMdWorkstationWorkerRespVO[]>([]) // 人力资源
 const formVisible = ref(false) // 表单弹层状态
 const saving = ref(false) // 保存状态
 const deletingKey = ref('') // 删除中资源标识
@@ -407,7 +407,7 @@ async function openCreateForm(type: ResourceType) {
 }
 
 /** 打开工具编辑 */
-async function openToolEditForm(tool: MdWorkstationTool) {
+async function openToolEditForm(tool: MesMdWorkstationToolRespVO) {
   resourceType.value = 'tool'
   resourceAction.value = 'update'
   await loadResourceOptions('tool')
@@ -423,7 +423,7 @@ async function openToolEditForm(tool: MdWorkstationTool) {
 }
 
 /** 打开人员编辑 */
-async function openWorkerEditForm(worker: MdWorkstationWorker) {
+async function openWorkerEditForm(worker: MesMdWorkstationWorkerRespVO) {
   resourceType.value = 'worker'
   resourceAction.value = 'update'
   await loadResourceOptions('worker')
@@ -444,7 +444,7 @@ function openMachineryPicker() {
 }
 
 /** 确认设备选择 */
-function handleMachineryConfirm(item: DvMachinery) {
+function handleMachineryConfirm(item: MesDvMachineryRespVO) {
   formData.value.machineryId = item.id
   formData.value.machineryCode = item.code
   formData.value.machineryName = item.name
@@ -468,7 +468,7 @@ function handlePostConfirm(value?: number | string) {
 }
 
 /** 构造设备提交数据 */
-function buildMachineData(): MdWorkstationMachine | undefined {
+function buildMachineData(): MesMdWorkstationMachineSaveReqVO | undefined {
   const workstationId = getWorkstationId()
   if (!workstationId || !formData.value.machineryId) {
     return undefined
@@ -482,12 +482,12 @@ function buildMachineData(): MdWorkstationMachine | undefined {
 }
 
 /** 构造工具提交数据 */
-function buildToolData(): MdWorkstationTool | undefined {
+function buildToolData(): MesMdWorkstationToolSaveReqVO | undefined {
   const workstationId = getWorkstationId()
   if (!workstationId || !formData.value.toolTypeId) {
     return undefined
   }
-  const data: MdWorkstationTool = {
+  const data: MesMdWorkstationToolSaveReqVO = {
     id: formData.value.id,
     workstationId,
     toolTypeId: formData.value.toolTypeId,
@@ -498,12 +498,12 @@ function buildToolData(): MdWorkstationTool | undefined {
 }
 
 /** 构造人员提交数据 */
-function buildWorkerData(): MdWorkstationWorker | undefined {
+function buildWorkerData(): MesMdWorkstationWorkerSaveReqVO | undefined {
   const workstationId = getWorkstationId()
   if (!workstationId || !formData.value.postId) {
     return undefined
   }
-  const data: MdWorkstationWorker = {
+  const data: MesMdWorkstationWorkerSaveReqVO = {
     id: formData.value.id,
     workstationId,
     postId: formData.value.postId,

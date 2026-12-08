@@ -78,27 +78,27 @@
 </template>
 
 <script lang="ts" setup>
-import type { StockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
+import type { MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
 import { ref } from 'vue'
 import { getStockTakingPlanPage } from '@/api/mes/wm/stocktaking/plan'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 const emit = defineEmits<{
-  confirm: [item: StockTakingPlan]
+  confirm: [item: MesWmStockTakingPlanRespVO]
 }>()
 
 const visible = ref(false) // 弹窗显示状态
-const list = ref<StockTakingPlan[]>([]) // 盘点方案列表
-const selected = ref<StockTakingPlan>() // 当前选择方案
-const pagingRef = ref<ZPagingRef<StockTakingPlan>>() // 分页组件引用
+const list = ref<MesWmStockTakingPlanRespVO[]>([]) // 盘点方案列表
+const selected = ref<MesWmStockTakingPlanRespVO>() // 当前选择方案
+const pagingRef = ref<ZPagingRef<MesWmStockTakingPlanRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ // 查询参数
   code: '',
   name: '',
 })
 
 /** 选择盘点方案 */
-function handleSelect(item: StockTakingPlan) {
+function handleSelect(item: MesWmStockTakingPlanRespVO) {
   selected.value = item
 }
 
@@ -119,7 +119,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 打开选择器 */
-function open(current?: StockTakingPlan) {
+function open(current?: MesWmStockTakingPlanRespVO) {
   visible.value = true
   selected.value = current
   queryParams.value = {

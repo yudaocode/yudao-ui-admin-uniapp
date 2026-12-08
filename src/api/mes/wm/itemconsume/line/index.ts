@@ -1,20 +1,28 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 物资消耗行 */
-export interface WmItemConsumeLine {
-  id: number
-  feedbackId?: number
-  itemId?: number
-  itemCode?: string
-  itemName?: string
-  specification?: string
-  quantity?: number
-  unitName?: string
-  batchCode?: string
+/** MES 物料消耗记录行分页 Request VO */
+export interface MesWmItemConsumeLinePageReqVO extends PageParam {
+  feedbackId?: number // 报工记录编号
+}
+
+/** MES 物料消耗记录行 Response VO */
+export interface MesWmItemConsumeLineRespVO {
+  id: number // 编号
+  consumeId: number // 消耗记录编号
+  itemId: number // 物料编号
+  quantity: number // 消耗数量
+  batchId?: number // 批次编号
+  batchCode?: string // 批次号
+  remark?: string // 备注
+  createTime?: number // 创建时间
+  itemCode?: string // 物资编码
+  itemName?: string // 物资名称
+  specification?: string // 规格型号
+  unitName?: string // 单位
 }
 
 /** 根据报工编号分页获取消耗行列表 */
-export function getItemConsumeLinePage(params: PageParam) {
-  return http.get<PageResult<WmItemConsumeLine>>('/mes/wm/item-consume-line/page', params)
+export function getItemConsumeLinePage(params: MesWmItemConsumeLinePageReqVO) {
+  return http.get<PageResult<MesWmItemConsumeLineRespVO>>('/mes/wm/item-consume-line/page', params)
 }

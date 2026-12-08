@@ -38,7 +38,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmWarehouseLocation } from '@/api/mes/wm/warehouse/location'
+import type { MesWmWarehouseLocationRespVO } from '@/api/mes/wm/warehouse/location'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -62,7 +62,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<WmWarehouseLocation>() // 详情数据
+const formData = ref<MesWmWarehouseLocationRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码弹窗
 

@@ -49,7 +49,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { TmToolType } from '@/api/mes/tm/tool/type'
+import type { MesTmToolTypeRespVO, MesTmToolTypeSaveReqVO } from '@/api/mes/tm/tool/type'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createToolType, getToolType, updateToolType } from '@/api/mes/tm/tool/type'
@@ -71,7 +71,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑工具类型' : '新增工具类型')
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<TmToolType>({
+const formData = ref<Partial<MesTmToolTypeRespVO>>({
   id: undefined,
   code: '',
   name: '',
@@ -133,10 +133,10 @@ async function handleSubmit() {
       formData.value.maintenPeriod = undefined
     }
     if (props.id) {
-      await updateToolType(formData.value)
+      await updateToolType(formData.value as MesTmToolTypeSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createToolType(formData.value)
+      await createToolType(formData.value as MesTmToolTypeSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:tm:tool-type:reload')

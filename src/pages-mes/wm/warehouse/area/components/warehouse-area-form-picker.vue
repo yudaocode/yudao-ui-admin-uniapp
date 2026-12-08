@@ -18,10 +18,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmWarehouseArea } from '@/api/mes/wm/warehouse/area'
+import type { MesWmWarehouseAreaRespVO } from '@/api/mes/wm/warehouse/area'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref, watch } from 'vue'
-import { getWarehouseAreaSimpleList } from '@/api/mes/wm/warehouse/area'
+import { getSimpleWarehouseAreaList } from '@/api/mes/wm/warehouse/area'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | null
@@ -43,11 +43,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: WmWarehouseArea | undefined]
+  'change': [item: MesWmWarehouseAreaRespVO | undefined]
 }>()
 
 const toast = useToast()
-const options = ref<WmWarehouseArea[]>([]) // 库位选项
+const options = ref<MesWmWarehouseAreaRespVO[]>([]) // 库位选项
 const loading = ref(false) // 库位选项加载状态
 
 /** 加载库位选项 */
@@ -60,7 +60,7 @@ async function loadOptions() {
   }
   loading.value = true
   try {
-    const list = await getWarehouseAreaSimpleList(locationId) || []
+    const list = await getSimpleWarehouseAreaList(locationId) || []
     if (locationId === props.locationId) {
       options.value = list
     }

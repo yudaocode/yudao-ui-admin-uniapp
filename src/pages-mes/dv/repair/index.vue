@@ -82,7 +82,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DvRepair } from '@/api/mes/dv/repair'
+import type { MesDvRepairRespVO } from '@/api/mes/dv/repair'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getRepairPage } from '@/api/mes/dv/repair'
@@ -90,7 +90,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -100,8 +100,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<DvRepair[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<DvRepair>>() // 分页组件引用
+const list = ref<MesDvRepairRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesDvRepairRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -148,7 +148,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: DvRepair) {
+function handleDetail(item: MesDvRepairRespVO) {
   if (!hasAccessByCodes(['mes:dv-repair:query'])) {
     return
   }

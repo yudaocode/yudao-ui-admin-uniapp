@@ -72,7 +72,7 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import type { WmBarcodeConfig } from '@/api/mes/wm/barcode/config'
+import type { MesWmBarcodeConfigRespVO, MesWmBarcodeConfigSaveReqVO } from '@/api/mes/wm/barcode/config'
 import { createBarcodeConfig, getBarcodeConfig, updateBarcodeConfig } from '@/api/mes/wm/barcode/config'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -92,7 +92,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑条码配置' : '新增条码配置')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<WmBarcodeConfig>({
+const formData = ref<Partial<MesWmBarcodeConfigRespVO>>({
   id: undefined,
   format: undefined,
   bizType: undefined,
@@ -140,10 +140,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateBarcodeConfig(formData.value)
+      await updateBarcodeConfig(formData.value as MesWmBarcodeConfigSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createBarcodeConfig(formData.value)
+      await createBarcodeConfig(formData.value as MesWmBarcodeConfigSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:wm:barcode:config:reload')

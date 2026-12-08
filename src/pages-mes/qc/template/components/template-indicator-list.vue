@@ -129,9 +129,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdUnitMeasure } from '@/api/mes/md/unitmeasure'
-import type { QcIndicator } from '@/api/mes/qc/indicator'
-import type { QcTemplateIndicator } from '@/api/mes/qc/template/indicator'
+import type { MesMdUnitMeasureRespVO } from '@/api/mes/md/unitmeasure'
+import type { MesQcIndicatorRespVO } from '@/api/mes/qc/indicator'
+import type { MesQcTemplateIndicatorRespVO, MesQcTemplateIndicatorSaveReqVO } from '@/api/mes/qc/template/indicator'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
@@ -160,7 +160,7 @@ const PAGE_SIZE = 20 // 每页条数
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<QcTemplateIndicator[]>([]) // 检测指标项
+const list = ref<MesQcTemplateIndicatorRespVO[]>([]) // 检测指标项
 const total = ref(0) // 检测指标项总数
 const pageNo = ref(0) // 已成功加载的页码
 const loading = ref(false) // 列表加载状态
@@ -171,9 +171,9 @@ const editingId = ref<number>() // 当前编辑编号
 const formRef = ref<FormInstance>() // 表单组件引用
 const indicatorPickerRef = ref<InstanceType<typeof QcIndicatorPicker>>() // 指标选择器
 const unitPickerRef = ref<InstanceType<typeof UnitMeasurePicker>>() // 单位选择器
-const selectedIndicator = ref<QcIndicator>() // 当前选择指标
-const selectedUnit = ref<MdUnitMeasure>() // 当前选择单位
-const formData = ref<QcTemplateIndicator>({
+const selectedIndicator = ref<MesQcIndicatorRespVO>() // 当前选择指标
+const selectedUnit = ref<MesMdUnitMeasureRespVO>() // 当前选择单位
+const formData = ref<Partial<MesQcTemplateIndicatorRespVO>>({
   templateId: props.templateId,
 }) // 表单数据
 
@@ -251,7 +251,7 @@ function handleAdd() {
 }
 
 /** 编辑检测指标项 */
-async function handleEdit(item: QcTemplateIndicator) {
+async function handleEdit(item: MesQcTemplateIndicatorRespVO) {
   resetForm()
   formVisible.value = true
   const data = await getTemplateIndicator(item.id)
@@ -260,7 +260,7 @@ async function handleEdit(item: QcTemplateIndicator) {
 }
 
 /** 选择质检指标 */
-function handleIndicatorConfirm(item: QcIndicator) {
+function handleIndicatorConfirm(item: MesQcIndicatorRespVO) {
   selectedIndicator.value = item
   formData.value.indicatorId = item.id
   formData.value.indicatorCode = item.code
@@ -270,7 +270,7 @@ function handleIndicatorConfirm(item: QcIndicator) {
 }
 
 /** 选择计量单位 */
-function handleUnitConfirm(item: MdUnitMeasure) {
+function handleUnitConfirm(item: MesMdUnitMeasureRespVO) {
   if (!item.id) {
     return
   }
@@ -280,11 +280,11 @@ function handleUnitConfirm(item: MdUnitMeasure) {
 }
 
 /** 构造提交数据 */
-function buildSubmitData(): QcTemplateIndicator {
+function buildSubmitData(): MesQcTemplateIndicatorSaveReqVO {
   return {
     ...formData.value,
     templateId: props.templateId,
-  }
+  } as MesQcTemplateIndicatorSaveReqVO
 }
 
 /** 提交检测指标项 */
@@ -311,7 +311,7 @@ async function handleSubmit() {
 }
 
 /** 删除检测指标项 */
-async function handleDelete(item: QcTemplateIndicator) {
+async function handleDelete(item: MesQcTemplateIndicatorRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

@@ -93,7 +93,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdItem } from '@/api/mes/md/item'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getItemPage, updateItemStatus } from '@/api/mes/md/item'
@@ -103,7 +103,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -115,9 +115,9 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MdItem[]>([]) // 列表数据
+const list = ref<MesMdItemRespVO[]>([]) // 列表数据
 const statusTogglingId = ref<number>() // 正在切换状态的物料 ID
-const pagingRef = ref<ZPagingRef<MdItem>>() // 分页组件引用
+const pagingRef = ref<ZPagingRef<MesMdItemRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -158,7 +158,7 @@ function handleAdd() {
 }
 
 /** 执行物料状态切换 */
-async function handleStatusAction(item: MdItem) {
+async function handleStatusAction(item: MesMdItemRespVO) {
   if (statusTogglingId.value || !item.id) {
     return
   }
@@ -183,7 +183,7 @@ async function handleStatusAction(item: MdItem) {
 }
 
 /** 查看详情 */
-function handleDetail(item: MdItem) {
+function handleDetail(item: MesMdItemRespVO) {
   uni.navigateTo({ url: `/pages-mes/md/item/detail/index?id=${item.id}` })
 }
 

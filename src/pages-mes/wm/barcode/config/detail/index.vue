@@ -56,7 +56,7 @@
 
 <script lang="ts" setup>
 import { onShow } from '@dcloudio/uni-app'
-import type { WmBarcodeConfig } from '@/api/mes/wm/barcode/config'
+import type { MesWmBarcodeConfigRespVO } from '@/api/mes/wm/barcode/config'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
@@ -80,7 +80,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<WmBarcodeConfig>() // 详情数据
+const formData = ref<MesWmBarcodeConfigRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

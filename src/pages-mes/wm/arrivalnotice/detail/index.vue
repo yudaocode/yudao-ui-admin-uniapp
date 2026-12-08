@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmArrivalNotice } from '@/api/mes/wm/arrivalnotice'
+import type { MesWmArrivalNoticeRespVO } from '@/api/mes/wm/arrivalnotice'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -104,7 +104,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<WmArrivalNotice>() // 详情数据
+const formData = ref<MesWmArrivalNoticeRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const submitting = ref(false) // 提交状态
 const canUpdatePrepare = computed(() => (

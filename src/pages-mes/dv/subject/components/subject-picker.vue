@@ -81,7 +81,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DvSubject } from '@/api/mes/dv/subject'
+import type { MesDvSubjectRespVO } from '@/api/mes/dv/subject'
 import { ref } from 'vue'
 import { getSubjectPage } from '@/api/mes/dv/subject'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -96,13 +96,13 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  confirm: [item: DvSubject]
+  confirm: [item: MesDvSubjectRespVO]
 }>()
 
 const visible = ref(false) // 弹层显示状态
-const list = ref<DvSubject[]>([]) // 项目列表
-const selected = ref<DvSubject>() // 当前选择项目
-const pagingRef = ref<ZPagingRef<DvSubject>>() // 分页组件引用
+const list = ref<MesDvSubjectRespVO[]>([]) // 项目列表
+const selected = ref<MesDvSubjectRespVO>() // 当前选择项目
+const pagingRef = ref<ZPagingRef<MesDvSubjectRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ // 查询参数
   code: '',
   name: '',
@@ -114,7 +114,7 @@ function isDisabled(id: number) {
 }
 
 /** 选择项目 */
-function handleSelect(item: DvSubject) {
+function handleSelect(item: MesDvSubjectRespVO) {
   if (isDisabled(item.id)) {
     return
   }

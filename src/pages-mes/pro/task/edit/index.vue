@@ -34,7 +34,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ProTask, ProTaskGantt } from '@/api/mes/pro/task'
+import type { GanttDataRespVO, MesProTaskSaveReqVO } from '@/api/mes/pro/task'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -43,7 +43,7 @@ import { getGanttTaskList, getTask, updateTask } from '@/api/mes/pro/task'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { BarcodeBizTypeEnum, MesProTaskStatusEnum, MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/utils/constants'
-import TaskGanttPreview from '../components/task-gantt-preview.vue'
+import TaskGanttPreview from './modules/task-gantt-preview.vue'
 
 definePage({
   style: {
@@ -57,8 +57,8 @@ const dialog = useDialog()
 const { hasAccessByCodes } = useAccess()
 const loading = ref(false) // 页面加载状态
 const formLoading = ref(false) // 保存状态
-const ganttTasks = ref<ProTaskGantt[]>([]) // 甘特任务数据
-const pendingChanges = ref(new Map<number, ProTask>()) // 待保存修改
+const ganttTasks = ref<GanttDataRespVO[]>([]) // 甘特任务数据
+const pendingChanges = ref(new Map<number, MesProTaskSaveReqVO>()) // 待保存修改
 const needReloadOnShow = ref(false) // 从任务表单返回后刷新
 const pendingCount = computed(() => pendingChanges.value.size)
 
@@ -100,7 +100,7 @@ async function confirmDiscardChanges() {
 }
 
 /** 记录拖拽修改 */
-function handleTaskUpdate(change: ProTask) {
+function handleTaskUpdate(change: MesProTaskSaveReqVO) {
   if (!change.id) {
     return
   }
@@ -173,7 +173,7 @@ async function handleRefresh() {
 }
 
 /** 编辑任务 */
-async function handleEdit(item: ProTaskGantt) {
+async function handleEdit(item: GanttDataRespVO) {
   if (item.type !== BarcodeBizTypeEnum.TASK || !item.originalId) {
     return
   }

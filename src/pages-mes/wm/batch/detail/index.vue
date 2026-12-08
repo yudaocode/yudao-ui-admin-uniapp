@@ -51,7 +51,7 @@
 
 <script lang="ts" setup>
 import { onShow } from '@dcloudio/uni-app'
-import type { Batch } from '@/api/mes/wm/batch'
+import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import { getBatch } from '@/api/mes/wm/batch'
@@ -71,7 +71,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<Batch>() // 详情数据
+const formData = ref<MesWmBatchRespVO>() // 详情数据
 
 /** 返回上一页 */
 function handleBack() {

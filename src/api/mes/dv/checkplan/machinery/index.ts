@@ -1,8 +1,16 @@
 import { http } from '@/http/http'
 
-/** MES 点检保养方案设备 */
-export interface DvCheckPlanMachinery {
-  id?: number
+/** MES 点检保养方案设备新增 Request VO */
+export interface MesDvCheckPlanMachinerySaveReqVO {
+  id?: number // 编号
+  planId: number // 方案编号
+  machineryId: number // 设备编号
+  remark?: string // 备注
+}
+
+/** MES 点检保养方案设备 Response VO */
+export interface MesDvCheckPlanMachineryRespVO {
+  id: number // 编号
   planId: number // 方案编号
   machineryId: number // 设备编号
   machineryCode?: string // 设备编码
@@ -14,12 +22,12 @@ export interface DvCheckPlanMachinery {
 }
 
 /** 查询指定方案的设备列表 */
-export function getListByPlan(planId: number) {
-  return http.get<DvCheckPlanMachinery[]>(`/mes/dv/check-plan-machinery/list-by-plan?planId=${planId}`)
+export function getCheckPlanMachineryListByPlan(planId: number) {
+  return http.get<MesDvCheckPlanMachineryRespVO[]>(`/mes/dv/check-plan-machinery/list-by-plan?planId=${planId}`)
 }
 
 /** 新增方案设备关联 */
-export function create(data: DvCheckPlanMachinery) {
+export function createCheckPlanMachinery(data: MesDvCheckPlanMachinerySaveReqVO) {
   return http.post<number>('/mes/dv/check-plan-machinery/create', data)
 }
 

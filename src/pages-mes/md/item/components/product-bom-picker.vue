@@ -59,7 +59,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdProductBom } from '@/api/mes/md/item/productBom'
+import type { MesMdProductBomRespVO } from '@/api/mes/md/item/productBom'
 import { ref } from 'vue'
 import { getProductBomListByItemId } from '@/api/mes/md/item/productBom'
 import { DICT_TYPE } from '@/utils/constants'
@@ -75,13 +75,13 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  confirm: [bom: MdProductBom]
+  confirm: [bom: MesMdProductBomRespVO]
 }>()
 
 const visible = ref(false) // 弹窗显示状态
 const loading = ref(false) // 列表加载状态
-const list = ref<MdProductBom[]>([]) // 可选 BOM 物料
-const selectedBom = ref<MdProductBom>() // 当前选择 BOM
+const list = ref<MesMdProductBomRespVO[]>([]) // 可选 BOM 物料
+const selectedBom = ref<MesMdProductBomRespVO>() // 当前选择 BOM
 
 /** 打开选择器 */
 async function open(selectedBomItemId?: number) {

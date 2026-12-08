@@ -30,7 +30,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { StockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
+import type { MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
 import { computed, ref, watch } from 'vue'
 import { getStockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
 import PlanPicker from './plan-picker.vue'
@@ -54,13 +54,13 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: StockTakingPlan | undefined]
+  'change': [item: MesWmStockTakingPlanRespVO | undefined]
   'confirm': [value: number | undefined]
   'clear': []
 }>()
 
 const pickerRef = ref<InstanceType<typeof PlanPicker>>() // 盘点方案选择器
-const selectedPlan = ref<StockTakingPlan>() // 当前盘点方案
+const selectedPlan = ref<MesWmStockTakingPlanRespVO>() // 当前盘点方案
 const displayValue = computed(() => {
   if (selectedPlan.value) {
     return selectedPlan.value.name || selectedPlan.value.code || '-'
@@ -80,7 +80,7 @@ async function handleOpen() {
 }
 
 /** 选择盘点方案 */
-function handleConfirm(item: StockTakingPlan) {
+function handleConfirm(item: MesWmStockTakingPlanRespVO) {
   if (item.id == null) {
     return
   }

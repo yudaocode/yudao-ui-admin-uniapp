@@ -1,42 +1,65 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 转移单 */
-export interface WmTransfer {
-  id?: number
-  code?: string
-  name?: string
-  type?: number
-  deliveryFlag?: boolean
-  recipientName?: string
-  recipientTelephone?: string
-  destinationAddress?: string
-  carrier?: string
-  shippingNumber?: string
-  confirmFlag?: boolean
-  transferDate?: string | number | Date
-  status?: number
-  remark?: string
-  createTime?: Date
+/** MES 转移单分页 Request VO */
+export interface MesWmTransferPageReqVO extends PageParam {
+  code?: string // 转移单编号
+  name?: string // 转移单名称
+  type?: number // 转移单类型
+  status?: number // 单据状态
+}
+
+/** MES 转移单 Save Request VO */
+export interface MesWmTransferSaveReqVO {
+  id?: number // 编号
+  code: string // 转移单编号
+  name: string // 转移单名称
+  type: number // 转移单类型
+  deliveryFlag: boolean // 是否配送
+  recipientName?: string // 收货人
+  recipientTelephone?: string // 联系方式
+  destinationAddress?: string // 目的地
+  carrier?: string // 承运商
+  shippingNumber?: string // 运输单号
+  transferDate: string | number | Date // 转移日期
+  remark?: string // 备注
+}
+
+/** MES 转移单 Response VO */
+export interface MesWmTransferRespVO {
+  id: number // 编号
+  code?: string // 转移单编号
+  name?: string // 转移单名称
+  type?: number // 转移单类型
+  deliveryFlag?: boolean // 是否配送
+  recipientName?: string // 收货人
+  recipientTelephone?: string // 联系方式
+  destinationAddress?: string // 目的地
+  carrier?: string // 承运商
+  shippingNumber?: string // 运输单号
+  confirmFlag?: boolean // 是否已确认
+  transferDate?: string | number | Date // 转移日期
+  status?: number // 单据状态
+  remark?: string // 备注
 }
 
 /** 查询转移单分页 */
-export function getTransferPage(params: PageParam) {
-  return http.get<PageResult<WmTransfer>>('/mes/wm/transfer/page', params)
+export function getTransferPage(params: MesWmTransferPageReqVO) {
+  return http.get<PageResult<MesWmTransferRespVO>>('/mes/wm/transfer/page', params)
 }
 
 /** 查询转移单详情 */
 export function getTransfer(id: number) {
-  return http.get<WmTransfer>(`/mes/wm/transfer/get?id=${id}`)
+  return http.get<MesWmTransferRespVO>(`/mes/wm/transfer/get?id=${id}`)
 }
 
 /** 新增转移单 */
-export function createTransfer(data: WmTransfer) {
+export function createTransfer(data: MesWmTransferSaveReqVO) {
   return http.post<number>('/mes/wm/transfer/create', data)
 }
 
 /** 修改转移单 */
-export function updateTransfer(data: WmTransfer) {
+export function updateTransfer(data: MesWmTransferSaveReqVO) {
   return http.put<boolean>('/mes/wm/transfer/update', data)
 }
 

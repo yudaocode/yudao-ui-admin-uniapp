@@ -1,42 +1,59 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 质检方案-产品关联 */
-export interface QcTemplateItem {
+/** MES 质检方案-产品关联分页 Request VO */
+export interface MesQcTemplateItemPageReqVO extends PageParam {
+  templateId?: number // 质检方案ID
+}
+
+/** MES 质检方案-产品关联新增/修改 Request VO */
+export interface MesQcTemplateItemSaveReqVO {
   id?: number // 编号
   templateId: number // 质检方案ID
-  itemId?: number // 产品物料ID
+  itemId: number // 产品物料ID（关联 mes_md_item）
   quantityCheck?: number // 最低检测数
   quantityUnqualified?: number // 最大不合格数
   criticalRate?: number // 最大致命缺陷率（%）
   majorRate?: number // 最大严重缺陷率（%）
   minorRate?: number // 最大轻微缺陷率（%）
   remark?: string // 备注
-  // JOIN mes_md_item
+}
+
+/** MES 质检方案-产品关联 Response VO */
+export interface MesQcTemplateItemRespVO {
+  id: number // 编号
+  templateId: number // 质检方案ID
+  itemId: number // 产品物料ID
+  quantityCheck?: number // 最低检测数
+  quantityUnqualified?: number // 最大不合格数
+  criticalRate?: number // 最大致命缺陷率（%）
+  majorRate?: number // 最大严重缺陷率（%）
+  minorRate?: number // 最大轻微缺陷率（%）
+  remark?: string // 备注
+  createTime: Date // 创建时间
   itemCode?: string // 物料编码
   itemName?: string // 物料名称
   specification?: string // 规格型号
   unitMeasureName?: string // 计量单位名称
-  createTime?: Date // 创建时间
 }
 
 /** 查询产品关联分页 */
-export function getTemplateItemPage(params: PageParam) {
-  return http.get<PageResult<QcTemplateItem>>(`/mes/qc/template/item/page`, params)
+export function getTemplateItemPage(params: MesQcTemplateItemPageReqVO) {
+  return http.get<PageResult<MesQcTemplateItemRespVO>>(`/mes/qc/template/item/page`, params)
 }
 
 /** 查询产品关联详情 */
 export function getTemplateItem(id: number) {
-  return http.get<QcTemplateItem>(`/mes/qc/template/item/get?id=${id}`)
+  return http.get<MesQcTemplateItemRespVO>(`/mes/qc/template/item/get?id=${id}`)
 }
 
 /** 新增产品关联 */
-export function createTemplateItem(data: QcTemplateItem) {
+export function createTemplateItem(data: MesQcTemplateItemSaveReqVO) {
   return http.post<number>(`/mes/qc/template/item/create`, data)
 }
 
 /** 修改产品关联 */
-export function updateTemplateItem(data: QcTemplateItem) {
+export function updateTemplateItem(data: MesQcTemplateItemSaveReqVO) {
   return http.put<boolean>(`/mes/qc/template/item/update`, data)
 }
 

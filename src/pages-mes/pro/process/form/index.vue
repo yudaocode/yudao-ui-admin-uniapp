@@ -45,7 +45,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProProcess } from '@/api/mes/pro/process'
+import type { MesProProcessRespVO, MesProProcessSaveReqVO } from '@/api/mes/pro/process'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createProcess, getProcess, updateProcess } from '@/api/mes/pro/process'
@@ -68,7 +68,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑生产工序' : '新增生产工序')
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<ProProcess>({
+const formData = ref<Partial<MesProProcessRespVO>>({
   code: '',
   name: '',
   attention: '',
@@ -119,10 +119,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateProcess(formData.value)
+      await updateProcess(formData.value as MesProProcessSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createProcess(formData.value)
+      await createProcess(formData.value as MesProProcessSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:pro:process:reload')

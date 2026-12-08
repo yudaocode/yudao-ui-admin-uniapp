@@ -13,7 +13,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdUnitMeasure } from '@/api/mes/md/unitmeasure'
+import type { MesMdUnitMeasureRespVO } from '@/api/mes/md/unitmeasure'
 import { computed, ref, watch } from 'vue'
 import { getUnitMeasure } from '@/api/mes/md/unitmeasure'
 import UnitMeasurePicker from './unit-measure-picker.vue'
@@ -35,11 +35,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: MdUnitMeasure | undefined]
+  'change': [item: MesMdUnitMeasureRespVO | undefined]
 }>()
 
 const pickerRef = ref<InstanceType<typeof UnitMeasurePicker>>() // 计量单位选择器
-const selectedItem = ref<MdUnitMeasure>() // 当前计量单位
+const selectedItem = ref<MesMdUnitMeasureRespVO>() // 当前计量单位
 const displayValue = computed(() => {
   if (selectedItem.value) {
     return selectedItem.value.code ? `${selectedItem.value.name} (${selectedItem.value.code})` : selectedItem.value.name
@@ -56,7 +56,7 @@ function handleOpen() {
 }
 
 /** 确认计量单位 */
-function handleConfirm(item: MdUnitMeasure) {
+function handleConfirm(item: MesMdUnitMeasureRespVO) {
   selectedItem.value = item
   emit('update:modelValue', item.id)
   emit('change', item)

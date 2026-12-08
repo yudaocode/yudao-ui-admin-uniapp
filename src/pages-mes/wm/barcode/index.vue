@@ -90,7 +90,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmBarcode } from '@/api/mes/wm/barcode'
+import type { MesWmBarcodeRespVO } from '@/api/mes/wm/barcode'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getBarcodePage } from '@/api/mes/wm/barcode'
@@ -99,7 +99,7 @@ import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import BarcodePreview from './components/barcode-preview.vue'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -109,8 +109,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WmBarcode[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmBarcode>>() // 分页组件引用
+const list = ref<MesWmBarcodeRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmBarcodeRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const hasTopActions = computed(() => {
   return hasAccessByCodes(['mes:wm-barcode:create'])
@@ -161,7 +161,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WmBarcode) {
+function handleDetail(item: MesWmBarcodeRespVO) {
   uni.navigateTo({
     url: `/pages-mes/wm/barcode/detail/index?id=${item.id}`,
   })

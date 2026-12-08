@@ -14,9 +14,9 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { TmToolType } from '@/api/mes/tm/tool/type'
+import type { MesTmToolTypeRespVO } from '@/api/mes/tm/tool/type'
 import { computed, onMounted, ref, watch } from 'vue'
-import { getToolTypeSimpleList } from '@/api/mes/tm/tool/type'
+import { getSimpleToolTypeList } from '@/api/mes/tm/tool/type'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -29,10 +29,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: TmToolType | undefined]
+  'change': [item: MesTmToolTypeRespVO | undefined]
 }>()
 
-const options = ref<TmToolType[]>([]) // 工具类型选项
+const options = ref<MesTmToolTypeRespVO[]>([]) // 工具类型选项
 const pickerValue = computed(() => props.modelValue)
 
 /** 加载工具类型选项 */
@@ -40,7 +40,7 @@ async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getToolTypeSimpleList() || []
+  options.value = await getSimpleToolTypeList() || []
 }
 
 /** 更新工具类型编号 */

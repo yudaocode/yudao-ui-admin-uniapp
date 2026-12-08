@@ -128,10 +128,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdWorkstation } from '@/api/mes/md/workstation'
-import type { ProAndonConfig } from '@/api/mes/pro/andon/config'
-import type { ProAndonRecord } from '@/api/mes/pro/andon/record'
-import type { ProProcess } from '@/api/mes/pro/process'
+import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
+import type { MesProAndonConfigRespVO } from '@/api/mes/pro/andon/config'
+import type { MesProAndonRecordCreateReqVO, MesProAndonRecordRespVO, MesProAndonRecordUpdateReqVO } from '@/api/mes/pro/andon/record'
+import type { MesProProcessRespVO } from '@/api/mes/pro/process'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -171,10 +171,10 @@ const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const dateVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
 const routeMode = computed(() => props.mode || 'create')
-const formData = ref<ProAndonRecord>(getDefaultFormData()) // 表单数据
-const selectedWorkstation = ref<MdWorkstation>() // 已选工作站
-const selectedProcess = ref<ProProcess>() // 已选工序
-const selectedConfig = ref<ProAndonConfig>() // 已选安灯配置
+const formData = ref<Partial<MesProAndonRecordRespVO>>(getDefaultFormData()) // 表单数据
+const selectedWorkstation = ref<MesMdWorkstationRespVO>() // 已选工作站
+const selectedProcess = ref<MesProProcessRespVO>() // 已选工序
+const selectedConfig = ref<MesProAndonConfigRespVO>() // 已选安灯配置
 const workstationPickerRef = ref<InstanceType<typeof WorkstationPicker>>() // 工作站选择器
 const processPickerRef = ref<InstanceType<typeof ProcessPicker>>() // 工序选择器
 const configPickerRef = ref<InstanceType<typeof AndonConfigPicker>>() // 安灯配置选择器
@@ -208,7 +208,7 @@ function handleBack() {
 }
 
 /** 默认表单数据 */
-function getDefaultFormData(): ProAndonRecord {
+function getDefaultFormData(): Partial<MesProAndonRecordRespVO> {
   return {
     userId: userStore.userInfo?.userId,
   }
@@ -239,19 +239,19 @@ function openConfigPicker() {
 }
 
 /** 选择工作站 */
-function handleWorkstationConfirm(item: MdWorkstation) {
+function handleWorkstationConfirm(item: MesMdWorkstationRespVO) {
   selectedWorkstation.value = item
   formData.value.workstationId = item.id
 }
 
 /** 选择工序 */
-function handleProcessConfirm(item: ProProcess) {
+function handleProcessConfirm(item: MesProProcessRespVO) {
   selectedProcess.value = item
   formData.value.processId = item.id
 }
 
 /** 选择呼叫原因 */
-function handleConfigConfirm(item: ProAndonConfig) {
+function handleConfigConfirm(item: MesProAndonConfigRespVO) {
   selectedConfig.value = item
   formData.value.configId = item.id
   formData.value.reason = item.reason
@@ -275,7 +275,7 @@ async function handleCreate() {
 
   formLoading.value = true
   try {
-    const data: ProAndonRecord = {
+    const data: Partial<MesProAndonRecordRespVO> = {
       configId: formData.value.configId!,
       workstationId: formData.value.workstationId!,
       userId: formData.value.userId!,
@@ -283,7 +283,7 @@ async function handleCreate() {
       processId: formData.value.processId,
       remark: formData.value.remark || undefined,
     }
-    await createAndonRecord(data)
+    await createAndonRecord(data as MesProAndonRecordCreateReqVO)
     toast.success('新增成功')
     uni.$emit('mes:pro:andon:record:reload')
     delay(handleBack)
@@ -300,7 +300,7 @@ async function handleSave() {
   formLoading.value = true
   try {
     const data = { ...formData.value, status: MesProAndonStatusEnum.ACTIVE }
-    await updateAndonRecord(data)
+    await updateAndonRecord(data as MesProAndonRecordUpdateReqVO)
     toast.success('保存成功')
     uni.$emit('mes:pro:andon:record:reload')
     delay(handleBack)
@@ -331,7 +331,7 @@ async function handleFinish() {
   formLoading.value = true
   try {
     const data = { ...formData.value, status: MesProAndonStatusEnum.HANDLED }
-    await updateAndonRecord(data)
+    await updateAndonRecord(data as MesProAndonRecordUpdateReqVO)
     toast.success('处置成功')
     uni.$emit('mes:pro:andon:record:reload')
     delay(handleBack)

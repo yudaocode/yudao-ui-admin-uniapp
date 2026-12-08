@@ -47,7 +47,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DvMachinery } from '@/api/mes/dv/machinery'
+import type { MesDvMachineryRespVO, MesDvMachinerySaveReqVO } from '@/api/mes/dv/machinery'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createMachinery, getMachinery, updateMachinery } from '@/api/mes/dv/machinery'
@@ -57,7 +57,7 @@ import WorkshopFormPicker from '@/pages-mes/md/workstation/workshop/components/w
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesDvMachineryStatusEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import MachineryRecordList from '../components/machinery-record-list.vue'
+import MachineryRecordList from './modules/machinery-record-list.vue'
 
 const props = defineProps<{ id?: number | string }>()
 
@@ -72,7 +72,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑设备' : '新增设备')
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<DvMachinery>({
+const formData = ref<Partial<MesDvMachineryRespVO>>({
   id: undefined,
   code: '',
   name: '',
@@ -128,10 +128,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateMachinery(formData.value)
+      await updateMachinery(formData.value as MesDvMachinerySaveReqVO)
       toast.success('修改成功')
     } else {
-      await createMachinery(formData.value)
+      await createMachinery(formData.value as MesDvMachinerySaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:dv:machinery:reload')

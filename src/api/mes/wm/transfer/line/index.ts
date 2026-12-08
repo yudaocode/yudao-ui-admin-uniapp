@@ -1,46 +1,58 @@
 import { http } from '@/http/http'
 
-/** MES 转移单行 */
-export interface WmTransferLine {
-  id?: number
-  transferId?: number
-  materialStockId?: number
-  itemId?: number
-  itemCode?: string
-  itemName?: string
-  specification?: string
-  unitName?: string
-  unitMeasureName?: string
-  quantity?: number
-  batchId?: number
-  batchCode?: string
-  fromWarehouseId?: number
-  fromWarehouseName?: string
-  fromLocationId?: number
-  fromLocationName?: string
-  fromAreaId?: number
-  fromAreaName?: string
-  remark?: string
-  createTime?: Date
+/** MES 转移单行 Save Request VO */
+export interface MesWmTransferLineSaveReqVO {
+  id?: number // 编号
+  transferId: number // 转移单编号
+  materialStockId: number // 库存记录编号
+  itemId: number // 物料编号
+  quantity: number // 转移数量
+  batchId?: number // 批次编号
+  fromWarehouseId: number // 移出仓库编号
+  fromLocationId: number // 移出库区编号
+  fromAreaId: number // 移出库位编号
+  remark?: string // 备注
+}
+
+/** MES 转移单行 Response VO */
+export interface MesWmTransferLineRespVO {
+  id: number // 编号
+  transferId?: number // 转移单编号
+  materialStockId?: number // 库存记录编号
+  itemId?: number // 物料编号
+  itemCode?: string // 物料编码
+  itemName?: string // 物料名称
+  specification?: string // 规格型号
+  unitMeasureName?: string // 单位名称
+  quantity?: number // 转移数量
+  batchId?: number // 批次编号
+  batchCode?: string // 批次号
+  fromWarehouseId?: number // 移出仓库编号
+  fromWarehouseName?: string // 移出仓库名称
+  fromLocationId?: number // 移出库区编号
+  fromLocationName?: string // 移出库区名称
+  fromAreaId?: number // 移出库位编号
+  fromAreaName?: string // 移出库位名称
+  remark?: string // 备注
 }
 
 /** 查询转移单行列表 */
 export function getTransferLineList(transferId: number) {
-  return http.get<WmTransferLine[]>('/mes/wm/transfer-line/list', { transferId })
+  return http.get<MesWmTransferLineRespVO[]>('/mes/wm/transfer-line/list', { transferId })
 }
 
 /** 查询转移单行详情 */
 export function getTransferLine(id: number) {
-  return http.get<WmTransferLine>(`/mes/wm/transfer-line/get?id=${id}`)
+  return http.get<MesWmTransferLineRespVO>(`/mes/wm/transfer-line/get?id=${id}`)
 }
 
 /** 新增转移单行 */
-export function createTransferLine(data: WmTransferLine) {
+export function createTransferLine(data: MesWmTransferLineSaveReqVO) {
   return http.post<number>('/mes/wm/transfer-line/create', data)
 }
 
 /** 修改转移单行 */
-export function updateTransferLine(data: WmTransferLine) {
+export function updateTransferLine(data: MesWmTransferLineSaveReqVO) {
   return http.put<boolean>('/mes/wm/transfer-line/update', data)
 }
 

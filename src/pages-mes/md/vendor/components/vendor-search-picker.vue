@@ -23,7 +23,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { MdVendor } from '@/api/mes/md/vendor'
+import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
 import { computed, ref, watch } from 'vue'
 import { getVendor } from '@/api/mes/md/vendor'
 import VendorPicker from './vendor-picker.vue'
@@ -45,12 +45,12 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: MdVendor | undefined]
+  'change': [item: MesMdVendorRespVO | undefined]
   'clear': []
 }>()
 
 const pickerRef = ref<InstanceType<typeof VendorPicker>>() // 供应商选择器
-const selectedItem = ref<MdVendor>() // 当前供应商
+const selectedItem = ref<MesMdVendorRespVO>() // 当前供应商
 const displayValue = computed(() => {
   return format(props.modelValue)
 })
@@ -64,7 +64,7 @@ function handleOpen() {
 }
 
 /** 确认供应商 */
-function handleConfirm(items: MdVendor[]) {
+function handleConfirm(items: MesMdVendorRespVO[]) {
   const item = items[0]
   if (!item || item.id == null) {
     return

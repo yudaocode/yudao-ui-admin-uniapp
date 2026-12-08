@@ -101,9 +101,9 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DvCheckPlan } from '@/api/mes/dv/checkplan'
-import type { DvMachinery } from '@/api/mes/dv/machinery'
-import type { DvMaintenRecord } from '@/api/mes/dv/maintenrecord'
+import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/checkplan'
+import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
+import type { MesDvMaintenRecordRespVO, MesDvMaintenRecordSaveReqVO } from '@/api/mes/dv/maintenrecord'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -133,7 +133,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑保养记录' : '新增保养记录')
 const formLoading = ref(false) // 表单提交状态
 const submitLoading = ref(false) // 提交状态
-const formData = ref<DvMaintenRecord>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesDvMaintenRecordRespVO>>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   machineryId: [{ required: true, message: '设备不能为空' }],
   planId: [{ required: true, message: '保养计划不能为空' }],
@@ -160,7 +160,7 @@ const selectedPlanText = computed(() => {
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): DvMaintenRecord {
+function getDefaultFormData(): Partial<MesDvMaintenRecordRespVO> {
   return {
     planId: undefined,
     machineryId: undefined,
@@ -207,7 +207,7 @@ function openPlanPicker() {
 }
 
 /** 确认选择设备 */
-function handleMachineryConfirm(item: DvMachinery) {
+function handleMachineryConfirm(item: MesDvMachineryRespVO) {
   formData.value = {
     ...formData.value,
     machineryId: item.id,
@@ -219,7 +219,7 @@ function handleMachineryConfirm(item: DvMachinery) {
 }
 
 /** 确认选择计划 */
-function handlePlanConfirm(item: DvCheckPlan) {
+function handlePlanConfirm(item: MesDvCheckPlanRespVO) {
   formData.value = {
     ...formData.value,
     planId: item.id,
@@ -244,10 +244,10 @@ async function handleSubmit() {
       status: undefined,
     }
     if (props.id) {
-      await updateMaintenRecord(data)
+      await updateMaintenRecord(data as MesDvMaintenRecordSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createMaintenRecord(data)
+      await createMaintenRecord(data as MesDvMaintenRecordSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:dv:maintenrecord:reload')
@@ -281,7 +281,7 @@ async function handleSubmitRecord() {
       ...formData.value,
       status: undefined,
     }
-    await updateMaintenRecord(data)
+    await updateMaintenRecord(data as MesDvMaintenRecordSaveReqVO)
     await submitMaintenRecord(props.id as number)
     toast.success('提交成功')
     uni.$emit('mes:dv:maintenrecord:reload')

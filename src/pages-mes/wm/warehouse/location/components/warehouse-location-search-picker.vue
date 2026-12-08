@@ -14,9 +14,9 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { WmWarehouseLocation } from '@/api/mes/wm/warehouse/location'
+import type { MesWmWarehouseLocationRespVO } from '@/api/mes/wm/warehouse/location'
 import { computed, ref, watch } from 'vue'
-import { getWarehouseLocationSimpleList } from '@/api/mes/wm/warehouse/location'
+import { getSimpleWarehouseLocationList } from '@/api/mes/wm/warehouse/location'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -32,10 +32,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: WmWarehouseLocation | undefined]
+  'change': [item: MesWmWarehouseLocationRespVO | undefined]
 }>()
 
-const options = ref<WmWarehouseLocation[]>([]) // 库区选项
+const options = ref<MesWmWarehouseLocationRespVO[]>([]) // 库区选项
 const pickerValue = computed(() => props.modelValue)
 
 /** 加载库区选项 */
@@ -44,7 +44,7 @@ async function loadOptions() {
     options.value = []
     return
   }
-  options.value = await getWarehouseLocationSimpleList(props.warehouseId) || []
+  options.value = await getSimpleWarehouseLocationList(props.warehouseId) || []
 }
 
 /** 更新库区编号 */

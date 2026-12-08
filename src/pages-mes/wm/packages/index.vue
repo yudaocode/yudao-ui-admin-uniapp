@@ -87,7 +87,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmPackage } from '@/api/mes/wm/packages'
+import type { MesWmPackageRespVO } from '@/api/mes/wm/packages'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getPackagePage } from '@/api/mes/wm/packages'
@@ -95,7 +95,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -105,8 +105,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WmPackage[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmPackage>>() // 分页组件引用
+const list = ref<MesWmPackageRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmPackageRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -115,7 +115,7 @@ function handleBack() {
 }
 
 /** 客户展示 */
-function getClientText(item: WmPackage) {
+function getClientText(item: MesWmPackageRespVO) {
   const code = item.clientCode || ''
   const name = item.clientName || ''
   if (!code && !name) {
@@ -125,13 +125,13 @@ function getClientText(item: WmPackage) {
 }
 
 /** 尺寸展示 */
-function getSizeText(item: WmPackage) {
+function getSizeText(item: MesWmPackageRespVO) {
   const values = [item.length, item.width, item.height].map(value => value ?? '-').join(' x ')
   return `${values} ${item.sizeUnitName || ''}`.trim()
 }
 
 /** 重量展示 */
-function getWeightText(item: WmPackage) {
+function getWeightText(item: MesWmPackageRespVO) {
   const net = item.netWeight ?? '-'
   const gross = item.grossWeight ?? '-'
   return `净重 ${net} / 毛重 ${gross} ${item.weightUnitName || ''}`.trim()
@@ -176,7 +176,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WmPackage) {
+function handleDetail(item: MesWmPackageRespVO) {
   uni.navigateTo({
     url: `/pages-mes/wm/packages/detail/index?id=${item.id}`,
   })

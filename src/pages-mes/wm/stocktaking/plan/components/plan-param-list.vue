@@ -211,11 +211,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItem } from '@/api/mes/md/item'
-import type { Batch } from '@/api/mes/wm/batch'
-import type { StockTakingPlanParam } from '@/api/mes/wm/stocktaking/plan'
-import type { WmWarehouse } from '@/api/mes/wm/warehouse'
-import type { WmWarehouseLocation } from '@/api/mes/wm/warehouse/location'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
+import type { MesWmStockTakingPlanParamRespVO, MesWmStockTakingPlanParamSaveReqVO } from '@/api/mes/wm/stocktaking/plan'
+import type { MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
+import type { MesWmWarehouseLocationRespVO } from '@/api/mes/wm/warehouse/location'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -244,14 +244,14 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<StockTakingPlanParam[]>([]) // 盘点参数列表
-const pagingRef = ref<ZPagingRef<StockTakingPlanParam>>() // 分页组件引用
+const list = ref<MesWmStockTakingPlanParamRespVO[]>([]) // 盘点参数列表
+const pagingRef = ref<ZPagingRef<MesWmStockTakingPlanParamRespVO>>() // 分页组件引用
 const total = ref(0) // 参数总数
 const formVisible = ref(false) // 表单显示状态
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单引用
 const formMode = ref<'create' | 'update'>('create') // 表单模式
-const formData = ref<StockTakingPlanParam>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesWmStockTakingPlanParamRespVO>>(getDefaultFormData()) // 表单数据
 const loadingDetail = ref(false) // 编辑回显状态
 const locationWarehouseId = ref<number>() // 库区条件所属仓库
 const areaWarehouseId = ref<number>() // 库位条件所属仓库
@@ -267,7 +267,7 @@ const formSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): StockTakingPlanParam {
+function getDefaultFormData(): Partial<MesWmStockTakingPlanParamRespVO> {
   return {
     planId: props.planId,
   }
@@ -324,7 +324,7 @@ function openCreateForm() {
 }
 
 /** 打开编辑表单 */
-async function openUpdateForm(item: StockTakingPlanParam) {
+async function openUpdateForm(item: MesWmStockTakingPlanParamRespVO) {
   if (!item.id) {
     return
   }
@@ -377,20 +377,20 @@ async function loadCascadeData() {
 }
 
 /** 选择库区条件所属仓库 */
-function handleLocationWarehouseChange(item?: WmWarehouse) {
+function handleLocationWarehouseChange(item?: MesWmWarehouseRespVO) {
   locationWarehouseId.value = item?.id
   clearSelectedValue()
 }
 
 /** 选择库位条件所属仓库 */
-function handleAreaWarehouseChange(item?: WmWarehouse) {
+function handleAreaWarehouseChange(item?: MesWmWarehouseRespVO) {
   areaWarehouseId.value = item?.id
   areaLocationId.value = undefined
   clearSelectedValue()
 }
 
 /** 选择库位条件所属库区 */
-function handleAreaLocationChange(item?: WmWarehouseLocation) {
+function handleAreaLocationChange(item?: MesWmWarehouseLocationRespVO) {
   areaLocationId.value = item?.id
   clearSelectedValue()
 }
@@ -401,7 +401,7 @@ function openItemPicker() {
 }
 
 /** 物料选择确认 */
-function handleItemConfirm(items: MdItem[]) {
+function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
   if (!item) {
     return
@@ -417,7 +417,7 @@ function openBatchPicker() {
 }
 
 /** 批次选择确认 */
-function handleBatchConfirm(batch: Batch) {
+function handleBatchConfirm(batch: MesWmBatchRespVO) {
   if (!batch) {
     return
   }
@@ -459,7 +459,7 @@ function clearSelectedValue() {
 }
 
 /** 删除参数 */
-async function handleDelete(item: StockTakingPlanParam) {
+async function handleDelete(item: MesWmStockTakingPlanParamRespVO) {
   if (!item.id) {
     return
   }
@@ -493,10 +493,10 @@ async function handleSubmit() {
       formData.value.valueId = undefined
     }
     if (formMode.value === 'create') {
-      await createStockTakingPlanParam(formData.value)
+      await createStockTakingPlanParam(formData.value as MesWmStockTakingPlanParamSaveReqVO)
       toast.success('新增成功')
     } else if (formData.value.id) {
-      await updateStockTakingPlanParam(formData.value)
+      await updateStockTakingPlanParam(formData.value as MesWmStockTakingPlanParamSaveReqVO)
       toast.success('修改成功')
     }
     formVisible.value = false

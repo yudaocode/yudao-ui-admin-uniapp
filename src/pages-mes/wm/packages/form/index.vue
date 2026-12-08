@@ -195,9 +195,9 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { MdClient } from '@/api/mes/md/client'
-import type { MdUnitMeasure } from '@/api/mes/md/unitmeasure'
-import type { WmPackage } from '@/api/mes/wm/packages'
+import type { MesMdClientRespVO } from '@/api/mes/md/client'
+import type { MesMdUnitMeasureRespVO } from '@/api/mes/md/unitmeasure'
+import type { MesWmPackageRespVO, MesWmPackageSaveReqVO } from '@/api/mes/wm/packages'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -242,7 +242,7 @@ const getTitle = computed(() => {
 const formLoading = ref(false) // 表单提交状态
 const finishLoading = ref(false) // 完成状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<WmPackage>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesWmPackageRespVO>>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   code: [{ required: true, message: '装箱单编号不能为空' }],
   packageDate: [{ required: true, message: '装箱日期不能为空' }],
@@ -261,7 +261,7 @@ const canFinish = computed(() => {
 const hasFooterActions = computed(() => isEditable.value || canFinish.value)
 
 /** 默认表单数据 */
-function getDefaultFormData(): WmPackage {
+function getDefaultFormData(): Partial<MesWmPackageRespVO> {
   return {}
 }
 
@@ -287,19 +287,19 @@ function openPackageDatePicker() {
 }
 
 /** 客户变更 */
-function handleClientChange(client?: MdClient) {
+function handleClientChange(client?: MesMdClientRespVO) {
   formData.value.clientId = client?.id
   formData.value.clientCode = client?.code
   formData.value.clientName = client?.name
 }
 
 /** 尺寸单位变更 */
-function handleSizeUnitChange(unit?: MdUnitMeasure) {
+function handleSizeUnitChange(unit?: MesMdUnitMeasureRespVO) {
   formData.value.sizeUnitName = unit?.name
 }
 
 /** 重量单位变更 */
-function handleWeightUnitChange(unit?: MdUnitMeasure) {
+function handleWeightUnitChange(unit?: MesMdUnitMeasureRespVO) {
   formData.value.weightUnitName = unit?.name
 }
 
@@ -326,10 +326,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (currentId.value) {
-      await updatePackage(formData.value)
+      await updatePackage(formData.value as MesWmPackageSaveReqVO)
       toast.success('修改成功')
     } else {
-      const id = await createPackage(formData.value)
+      const id = await createPackage(formData.value as MesWmPackageSaveReqVO)
       currentId.value = id
       formData.value.id = id
       formData.value.status = MesWmPackageStatusEnum.PREPARE
@@ -362,7 +362,7 @@ async function handleFinishPackage() {
   finishLoading.value = true
   try {
     if (isEditable.value) {
-      await updatePackage(formData.value)
+      await updatePackage(formData.value as MesWmPackageSaveReqVO)
     }
     await finishPackage(currentId.value)
     toast.success('完成成功')

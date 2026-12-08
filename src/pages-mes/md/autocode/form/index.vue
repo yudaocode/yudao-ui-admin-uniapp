@@ -104,7 +104,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AutoCodeRule } from '@/api/mes/md/autocode/rule'
+import type { MesMdAutoCodeRuleRespVO, MesMdAutoCodeRuleSaveReqVO } from '@/api/mes/md/autocode/rule'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createAutoCodeRule, getAutoCodeRule, updateAutoCodeRule } from '@/api/mes/md/autocode/rule'
@@ -128,11 +128,11 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑编码规则' : '新增编码规则')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<AutoCodeRule>(createDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesMdAutoCodeRuleRespVO>>(createDefaultFormData()) // 表单数据
 const paddedOptions = getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING) // 是否补齐选项
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): AutoCodeRule {
+function createDefaultFormData(): Partial<MesMdAutoCodeRuleRespVO> {
   return {
     id: undefined,
     code: '',
@@ -189,10 +189,10 @@ async function handleSubmit() {
       paddedMethod: formData.value.padded ? formData.value.paddedMethod : undefined,
     }
     if (props.id) {
-      await updateAutoCodeRule(data)
+      await updateAutoCodeRule(data as MesMdAutoCodeRuleSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createAutoCodeRule(data)
+      await createAutoCodeRule(data as MesMdAutoCodeRuleSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:md:autocode:reload')

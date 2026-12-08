@@ -119,8 +119,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdVendor } from '@/api/mes/md/vendor'
-import type { WmArrivalNotice } from '@/api/mes/wm/arrivalnotice'
+import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
+import type { MesWmArrivalNoticeRespVO, MesWmArrivalNoticeSaveReqVO } from '@/api/mes/wm/arrivalnotice'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -150,7 +150,7 @@ const getTitle = computed(() => props.id ? '编辑到货通知' : '新增到货�
 const formLoading = ref(false) // 表单提交状态
 const submitLoading = ref(false) // 提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<WmArrivalNotice>({
+const formData = ref<Partial<MesWmArrivalNoticeRespVO>>({
   code: '',
   name: '',
   purchaseOrderCode: '',
@@ -189,7 +189,7 @@ async function getDetail() {
 }
 
 /** 供应商变更 */
-function handleVendorChange(vendor?: MdVendor) {
+function handleVendorChange(vendor?: MesMdVendorRespVO) {
   if (!vendor) {
     return
   }
@@ -231,10 +231,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateArrivalNotice(formData.value)
+      await updateArrivalNotice(formData.value as MesWmArrivalNoticeSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createArrivalNotice(formData.value)
+      await createArrivalNotice(formData.value as MesWmArrivalNoticeSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:wm:arrivalnotice:reload')
@@ -264,7 +264,7 @@ async function handleSubmitNotice() {
 
   submitLoading.value = true
   try {
-    await updateArrivalNotice(formData.value)
+    await updateArrivalNotice(formData.value as MesWmArrivalNoticeSaveReqVO)
     await submitArrivalNotice(props.id as number)
     toast.success('提交成功')
     uni.$emit('mes:wm:arrivalnotice:reload')

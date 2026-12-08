@@ -23,7 +23,7 @@
 
 <script lang="ts" setup>
 import { onShow } from '@dcloudio/uni-app'
-import type { ProWorkRecordLog } from '@/api/mes/pro/workrecord'
+import type { MesProWorkRecordLogRespVO } from '@/api/mes/pro/workrecord'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import { getWorkRecordLog } from '@/api/mes/pro/workrecord'
@@ -43,7 +43,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<ProWorkRecordLog>() // 详情数据
+const formData = ref<MesProWorkRecordLogRespVO>() // 详情数据
 
 /** 返回上一页 */
 function handleBack() {

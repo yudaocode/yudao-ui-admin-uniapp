@@ -80,7 +80,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmPackage } from '@/api/mes/wm/packages'
+import type { MesWmPackageRespVO } from '@/api/mes/wm/packages'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
@@ -101,25 +101,25 @@ const props = withDefaults(defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<WmPackage[]>([]) // 子箱列表
-const pagingRef = ref<ZPagingRef<WmPackage>>() // 分页组件引用
+const list = ref<MesWmPackageRespVO[]>([]) // 子箱列表
+const pagingRef = ref<ZPagingRef<MesWmPackageRespVO>>() // 分页组件引用
 const packagePickerRef = ref<InstanceType<typeof PackagePicker>>() // 装箱单选择器
 
 /** 客户展示 */
-function getClientText(item: WmPackage) {
+function getClientText(item: MesWmPackageRespVO) {
   const code = item.clientCode || ''
   const name = item.clientName || ''
   return [code, name].filter(Boolean).join(' / ') || '-'
 }
 
 /** 尺寸展示 */
-function getSizeText(item: WmPackage) {
+function getSizeText(item: MesWmPackageRespVO) {
   const values = [item.length, item.width, item.height].map(value => value ?? '-').join(' x ')
   return `${values} ${item.sizeUnitName || ''}`.trim()
 }
 
 /** 重量展示 */
-function getWeightText(item: WmPackage) {
+function getWeightText(item: MesWmPackageRespVO) {
   const net = item.netWeight ?? '-'
   const gross = item.grossWeight ?? '-'
   return `净重 ${net} / 毛重 ${gross} ${item.weightUnitName || ''}`.trim()
@@ -157,7 +157,7 @@ function openPackagePicker() {
 }
 
 /** 添加子箱 */
-async function handlePackageConfirm(item: WmPackage) {
+async function handlePackageConfirm(item: MesWmPackageRespVO) {
   if (!props.packageId) {
     return
   }
@@ -167,7 +167,7 @@ async function handlePackageConfirm(item: WmPackage) {
 }
 
 /** 移除子箱 */
-async function handleRemoveChild(item: WmPackage) {
+async function handleRemoveChild(item: MesWmPackageRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

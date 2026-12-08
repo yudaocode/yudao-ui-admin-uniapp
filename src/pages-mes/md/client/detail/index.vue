@@ -60,7 +60,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdClient } from '@/api/mes/md/client'
+import type { MesMdClientRespVO } from '@/api/mes/md/client'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -70,8 +70,8 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import ClientProductSalesLineList from '../components/client-product-sales-line-list.vue'
-import ClientProductSalesList from '../components/client-product-sales-list.vue'
+import ClientProductSalesLineList from './modules/client-product-sales-line-list.vue'
+import ClientProductSalesList from './modules/client-product-sales-list.vue'
 
 const props = defineProps<{ id?: number | string }>()
 definePage({
@@ -84,7 +84,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<MdClient>() // 详情数据
+const formData = ref<MesMdClientRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const tabTypes = ['basic', 'products', 'sales'] // tab 配置
 const tabIndex = ref(0) // 当前 tab 索引

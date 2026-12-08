@@ -78,19 +78,19 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdWorkshop } from '@/api/mes/md/workstation/workshop'
+import type { MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
 import { ref } from 'vue'
 import { getWorkshopPage } from '@/api/mes/md/workstation/workshop'
 import { DICT_TYPE } from '@/utils/constants'
 
 const emit = defineEmits<{
-  confirm: [item: MdWorkshop]
+  confirm: [item: MesMdWorkshopRespVO]
 }>()
 
 const visible = ref(false) // 弹层显示状态
-const list = ref<MdWorkshop[]>([]) // 车间列表
-const selected = ref<MdWorkshop>() // 当前选择车间
-const pagingRef = ref<ZPagingRef<MdWorkshop>>() // 分页组件引用
+const list = ref<MesMdWorkshopRespVO[]>([]) // 车间列表
+const selected = ref<MesMdWorkshopRespVO>() // 当前选择车间
+const pagingRef = ref<ZPagingRef<MesMdWorkshopRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ // 查询参数
   code: '',
   name: '',

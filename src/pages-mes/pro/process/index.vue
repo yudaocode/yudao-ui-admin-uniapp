@@ -36,7 +36,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProProcess } from '@/api/mes/pro/process'
+import type { MesProProcessRespVO } from '@/api/mes/pro/process'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getProcessPage } from '@/api/mes/pro/process'
@@ -44,7 +44,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -54,8 +54,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ProProcess[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<ProProcess>>() // 分页组件引用
+const list = ref<MesProProcessRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesProProcessRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -95,7 +95,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ProProcess) {
+function handleDetail(item: MesProProcessRespVO) {
   uni.navigateTo({ url: `/pages-mes/pro/process/detail/index?id=${item.id}` })
 }
 

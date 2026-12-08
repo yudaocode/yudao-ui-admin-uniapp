@@ -53,7 +53,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProRoute } from '@/api/mes/pro/route'
+import type { MesProRouteRespVO, MesProRouteSaveReqVO } from '@/api/mes/pro/route'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createRoute, getRoute, updateRoute } from '@/api/mes/pro/route'
@@ -77,7 +77,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑工艺路线' : '新增工艺路线')
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<ProRoute>({
+const formData = ref<Partial<MesProRouteRespVO>>({
   code: '',
   name: '',
   description: '',
@@ -126,10 +126,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateRoute(formData.value)
+      await updateRoute(formData.value as MesProRouteSaveReqVO)
       toast.success('修改成功')
     } else {
-      const id = await createRoute(formData.value)
+      const id = await createRoute(formData.value as MesProRouteSaveReqVO)
       toast.success('新增成功')
       uni.$emit('mes:pro:route:reload')
       uni.redirectTo({ url: `/pages-mes/pro/route/form/index?id=${id}` })

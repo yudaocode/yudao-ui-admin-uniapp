@@ -89,7 +89,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { DvCheckPlan } from '@/api/mes/dv/checkplan'
+import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/checkplan'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -116,7 +116,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<DvCheckPlan>() // 详情数据
+const formData = ref<MesDvCheckPlanRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const tabType = ref('basic') // 当前 tab 类型
 const canUpdatePrepare = computed(() => (

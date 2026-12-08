@@ -117,7 +117,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { CalHoliday } from '@/api/mes/cal/holiday'
+import type { MesCalHolidayRespVO, MesCalHolidaySaveReqVO } from '@/api/mes/cal/holiday'
 import { onUnload } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
@@ -147,12 +147,12 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const currentMonth = ref(dayjs().startOf('month')) // 当前查看月份
-const holidayMap = ref<Record<string, CalHoliday>>({}) // 日期维度的假期配置
+const holidayMap = ref<Record<string, MesCalHolidayRespVO>>({}) // 日期维度的假期配置
 const formVisible = ref(false) // 设置弹层显示状态
 const formLoading = ref(false) // 设置提交状态
 const selectedDay = ref('') // 当前设置日期
 const formRef = ref<FormInstance>() // 设置表单引用
-const formData = reactive<CalHoliday>({
+const formData = reactive<Partial<MesCalHolidayRespVO>>({
   id: undefined,
   day: '',
   type: MesCalHolidayTypeEnum.WORKDAY,
@@ -195,7 +195,7 @@ async function getList() {
   const startDay = formatDateStartTime(currentMonth.value.subtract(1, 'month').startOf('month'))
   const endDay = formatDateEndTime(currentMonth.value.add(1, 'month').endOf('month'))
   const list = await getHolidayList({ startDay, endDay })
-  holidayMap.value = list.reduce<Record<string, CalHoliday>>((map, item) => {
+  holidayMap.value = list.reduce<Record<string, MesCalHolidayRespVO>>((map, item) => {
     const day = formatDateOnly(item.day)
     if (day) {
       map[day] = item
@@ -248,7 +248,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    await saveHoliday(formData)
+    await saveHoliday(formData as MesCalHolidaySaveReqVO)
     toast.success('设置成功')
     formVisible.value = false
     await getList()

@@ -89,7 +89,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmPackage } from '@/api/mes/wm/packages'
+import type { MesWmPackageRespVO } from '@/api/mes/wm/packages'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -116,7 +116,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<WmPackage>() // 详情数据
+const formData = ref<MesWmPackageRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const finishLoading = ref(false) // 完成状态
 const packageId = computed(() => props.id ? props.id as number : undefined)

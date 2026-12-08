@@ -85,7 +85,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { CalPlanShift } from '@/api/mes/cal/plan/shift'
+import type { MesCalPlanShiftRespVO, MesCalPlanShiftSaveReqVO } from '@/api/mes/cal/plan/shift'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
@@ -105,11 +105,11 @@ const props = withDefaults(defineProps<{
 const dialog = useDialog()
 const toast = useToast()
 const loading = ref(false) // 班次加载状态
-const list = ref<CalPlanShift[]>([]) // 班次列表
+const list = ref<MesCalPlanShiftRespVO[]>([]) // 班次列表
 const formVisible = ref(false) // 表单弹层显示状态
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单引用
-const formData = reactive<CalPlanShift>({
+const formData = reactive<Partial<MesCalPlanShiftRespVO>>({
   id: undefined,
   planId: 0,
   sort: 1,
@@ -140,7 +140,7 @@ async function getList() {
 }
 
 /** 打开班次表单 */
-function openForm(row?: CalPlanShift) {
+function openForm(row?: MesCalPlanShiftRespVO) {
   if (!props.planId) {
     toast.warning('请先保存排班计划后再维护班次')
     return
@@ -169,10 +169,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.id) {
-      await updatePlanShift(formData)
+      await updatePlanShift(formData as MesCalPlanShiftSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createPlanShift(formData)
+      await createPlanShift(formData as MesCalPlanShiftSaveReqVO)
       toast.success('新增成功')
     }
     formVisible.value = false
@@ -183,7 +183,7 @@ async function handleSubmit() {
 }
 
 /** 删除班次 */
-async function handleDelete(item: CalPlanShift) {
+async function handleDelete(item: MesCalPlanShiftRespVO) {
   if (!item.id) {
     return
   }

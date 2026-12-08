@@ -140,9 +140,9 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdVendor } from '@/api/mes/md/vendor'
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
-import type { WmOutsourceIssue } from '@/api/mes/wm/outsourceissue'
+import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
+import type { MesWmOutsourceIssueRespVO, MesWmOutsourceIssueSaveReqVO } from '@/api/mes/wm/outsourceissue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -201,7 +201,7 @@ const submitLoading = ref(false) // 提交状态
 const stockLoading = ref(false) // 拣货状态
 const finishLoading = ref(false) // 领出状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<WmOutsourceIssue>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesWmOutsourceIssueRespVO>>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   code: [{ required: true, message: '发料单编号不能为空' }],
   name: [{ required: true, message: '发料单名称不能为空' }],
@@ -222,7 +222,7 @@ const canSubmit = computed(() => (
   && formData.value.status === MesWmOutsourceIssueStatusEnum.PREPARE
 ))
 /** 默认表单数据 */
-function getDefaultFormData(): WmOutsourceIssue {
+function getDefaultFormData(): Partial<MesWmOutsourceIssueRespVO> {
   return {}
 }
 
@@ -248,7 +248,7 @@ function openIssueDatePicker() {
 }
 
 /** 工单变更 */
-function handleWorkOrderChange(workOrder?: ProWorkOrder) {
+function handleWorkOrderChange(workOrder?: MesProWorkOrderRespVO) {
   formData.value.workOrderId = workOrder?.id
   formData.value.workOrderCode = workOrder?.code
   formData.value.workOrderName = workOrder?.name
@@ -258,7 +258,7 @@ function handleWorkOrderChange(workOrder?: ProWorkOrder) {
 }
 
 /** 供应商变更 */
-function handleVendorChange(vendor?: MdVendor) {
+function handleVendorChange(vendor?: MesMdVendorRespVO) {
   formData.value.vendorId = vendor?.id
   formData.value.vendorCode = vendor?.code
   formData.value.vendorName = vendor?.name
@@ -287,10 +287,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (currentId.value) {
-      await updateOutsourceIssue(formData.value)
+      await updateOutsourceIssue(formData.value as MesWmOutsourceIssueSaveReqVO)
       toast.success('修改成功')
     } else {
-      const id = await createOutsourceIssue(formData.value)
+      const id = await createOutsourceIssue(formData.value as MesWmOutsourceIssueSaveReqVO)
       toast.success('新增成功')
       currentId.value = id
       formData.value.id = id
@@ -322,7 +322,7 @@ async function handleSubmitIssue() {
 
   submitLoading.value = true
   try {
-    await updateOutsourceIssue(formData.value)
+    await updateOutsourceIssue(formData.value as MesWmOutsourceIssueSaveReqVO)
     await submitOutsourceIssue(currentId.value)
     toast.success('提交成功')
     uni.$emit('mes:wm:outsourceissue:reload')

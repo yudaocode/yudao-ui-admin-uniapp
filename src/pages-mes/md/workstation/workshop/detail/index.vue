@@ -62,7 +62,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdWorkshop } from '@/api/mes/md/workstation/workshop'
+import type { MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -73,7 +73,7 @@ import BarcodeDetailPopup from '@/pages-mes/wm/barcode/components/barcode-detail
 import { delay, navigateBackPlus } from '@/utils'
 import { BarcodeBizTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import WorkshopWorkstationList from '../components/workshop-workstation-list.vue'
+import WorkshopWorkstationList from './modules/workshop-workstation-list.vue'
 
 const props = defineProps<{ id?: number | string }>()
 
@@ -87,7 +87,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<MdWorkshop>() // 详情数据
+const formData = ref<MesMdWorkshopRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码弹窗
 const tabs = [ // 详情 tab 配置

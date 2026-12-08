@@ -161,7 +161,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WmTransfer } from '@/api/mes/wm/transfer'
+import type { MesWmTransferRespVO, MesWmTransferSaveReqVO } from '@/api/mes/wm/transfer'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -215,7 +215,7 @@ const formLoading = ref(false) // 表单提交状态
 const submitLoading = ref(false) // 提交状态
 const actionLoading = ref(false) // 状态动作状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<WmTransfer>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesWmTransferRespVO>>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   code: [{ required: true, message: '转移单编号不能为空' }],
   name: [{ required: true, message: '转移单名称不能为空' }],
@@ -242,7 +242,7 @@ const canSubmit = computed(() => (
 ))
 
 /** 默认表单数据 */
-function getDefaultFormData(): WmTransfer {
+function getDefaultFormData(): Partial<MesWmTransferRespVO> {
   return {
     deliveryFlag: false,
     confirmFlag: false,
@@ -307,10 +307,10 @@ async function handleSubmit() {
   try {
     normalizeDeliveryFields()
     if (currentId.value) {
-      await updateTransfer(formData.value)
+      await updateTransfer(formData.value as MesWmTransferSaveReqVO)
       toast.success('修改成功')
     } else {
-      const id = await createTransfer(formData.value)
+      const id = await createTransfer(formData.value as MesWmTransferSaveReqVO)
       currentId.value = id
       formData.value.id = id
       formData.value.status = MesWmTransferStatusEnum.PREPARE
@@ -343,7 +343,7 @@ async function handleSubmitTransfer() {
   submitLoading.value = true
   try {
     normalizeDeliveryFields()
-    await updateTransfer(formData.value)
+    await updateTransfer(formData.value as MesWmTransferSaveReqVO)
     await submitTransfer(currentId.value)
     toast.success('提交成功')
     await getDetail()

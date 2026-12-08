@@ -109,7 +109,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { StockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
+import type { MesWmStockTakingPlanRespVO, MesWmStockTakingPlanSaveReqVO } from '@/api/mes/wm/stocktaking/plan'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -138,7 +138,7 @@ const currentId = ref<number>() // 当前编辑编号
 const getTitle = computed(() => currentId.value ? '编辑盘点方案' : '新增盘点方案')
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<StockTakingPlan>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesWmStockTakingPlanRespVO>>(getDefaultFormData()) // 表单数据
 const formRef = ref<FormInstance>() // 表单组件引用
 const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
 const isDynamicType = computed(() => formData.value.type === MesWmStockTakingTypeEnum.DYNAMIC)
@@ -165,7 +165,7 @@ const formSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): StockTakingPlan {
+function getDefaultFormData(): Partial<MesWmStockTakingPlanRespVO> {
   return {
     blindFlag: false,
     frozen: false,
@@ -213,10 +213,10 @@ async function handleSubmit() {
       formData.value.endTime = undefined
     }
     if (currentId.value) {
-      await updateStockTakingPlan(formData.value)
+      await updateStockTakingPlan(formData.value as MesWmStockTakingPlanSaveReqVO)
       toast.success('修改成功')
     } else {
-      const id = await createStockTakingPlan(formData.value)
+      const id = await createStockTakingPlan(formData.value as MesWmStockTakingPlanSaveReqVO)
       currentId.value = id
       formData.value.id = id
       formData.value.status = CommonStatusEnum.DISABLE

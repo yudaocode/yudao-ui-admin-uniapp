@@ -69,7 +69,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { QcTemplate } from '@/api/mes/qc/template'
+import type { MesQcTemplateRespVO, MesQcTemplateSaveReqVO } from '@/api/mes/qc/template'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createTemplate, getTemplate, updateTemplate } from '@/api/mes/qc/template'
@@ -96,7 +96,7 @@ const codeLoading = ref(false) // 编码生成状态
 const tabTypes = ['basic', 'indicators', 'items'] // tab 配置
 const tabIndex = ref(0) // 当前 tab 索引
 const tabType = computed(() => tabTypes[tabIndex.value]) // 当前 tab 类型
-const formData = ref<QcTemplate>({
+const formData = ref<Partial<MesQcTemplateRespVO>>({
   code: '',
   name: '',
   types: [],
@@ -152,10 +152,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateTemplate(formData.value)
+      await updateTemplate(formData.value as MesQcTemplateSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createTemplate(formData.value)
+      await createTemplate(formData.value as MesQcTemplateSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:qc:template:reload')

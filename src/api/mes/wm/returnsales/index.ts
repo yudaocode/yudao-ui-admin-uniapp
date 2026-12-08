@@ -1,40 +1,62 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 销售退货单 */
-export interface WmReturnSales {
-  id?: number
-  code?: string
-  name?: string
-  salesOrderCode?: string
-  clientId?: number
-  clientCode?: string
-  clientName?: string
-  clientNickname?: string
-  returnDate?: string | number | Date
-  returnReason?: string
-  status?: number
-  remark?: string
-  createTime?: Date
+/** MES 销售退货单分页 Request VO */
+export interface MesWmReturnSalesPageReqVO extends PageParam {
+  code?: string // 退货单编号
+  name?: string // 退货单名称
+  salesOrderCode?: string // 销售订单编号
+  clientId?: number // 客户 ID
+  status?: number // 状态
+  returnDate?: string[] // 退货日期
+}
+
+/** MES 销售退货单新增/修改 Request VO */
+export interface MesWmReturnSalesSaveReqVO {
+  id?: number // 编号
+  code: string // 退货单编号
+  name: string // 退货单名称
+  salesOrderCode?: string // 销售订单编号
+  clientId: number // 客户 ID
+  returnDate: string | number | Date // 退货日期
+  returnReason: string // 退货原因
+  remark?: string // 备注
+}
+
+/** MES 销售退货单 Response VO */
+export interface MesWmReturnSalesRespVO {
+  id: number // 编号
+  code: string // 退货单编号
+  name: string // 退货单名称
+  salesOrderCode?: string // 销售订单编号
+  clientId: number // 客户 ID
+  clientCode?: string // 客户编码
+  clientName?: string // 客户名称
+  clientNickname?: string // 客户简称
+  returnDate?: string | number | Date // 退货日期
+  returnReason?: string // 退货原因
+  status: number // 状态
+  remark?: string // 备注
+  createTime: Date // 创建时间
 }
 
 /** 查询销售退货单分页 */
-export function getReturnSalesPage(params: PageParam) {
-  return http.get<PageResult<WmReturnSales>>('/mes/wm/return-sales/page', params)
+export function getReturnSalesPage(params: MesWmReturnSalesPageReqVO) {
+  return http.get<PageResult<MesWmReturnSalesRespVO>>('/mes/wm/return-sales/page', params)
 }
 
 /** 查询销售退货单详情 */
 export function getReturnSales(id: number) {
-  return http.get<WmReturnSales>(`/mes/wm/return-sales/get?id=${id}`)
+  return http.get<MesWmReturnSalesRespVO>(`/mes/wm/return-sales/get?id=${id}`)
 }
 
 /** 新增销售退货单 */
-export function createReturnSales(data: WmReturnSales) {
+export function createReturnSales(data: MesWmReturnSalesSaveReqVO) {
   return http.post<number>('/mes/wm/return-sales/create', data)
 }
 
 /** 修改销售退货单 */
-export function updateReturnSales(data: WmReturnSales) {
+export function updateReturnSales(data: MesWmReturnSalesSaveReqVO) {
   return http.put<boolean>('/mes/wm/return-sales/update', data)
 }
 

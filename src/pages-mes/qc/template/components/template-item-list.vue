@@ -124,8 +124,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItem } from '@/api/mes/md/item'
-import type { QcTemplateItem } from '@/api/mes/qc/template/item'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesQcTemplateItemRespVO, MesQcTemplateItemSaveReqVO } from '@/api/mes/qc/template/item'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
@@ -152,7 +152,7 @@ const PAGE_SIZE = 20 // 每页条数
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<QcTemplateItem[]>([]) // 产品关联
+const list = ref<MesQcTemplateItemRespVO[]>([]) // 产品关联
 const total = ref(0) // 产品关联总数
 const pageNo = ref(0) // 已成功加载的页码
 const loading = ref(false) // 列表加载状态
@@ -162,8 +162,8 @@ const formLoading = ref(false) // 表单提交状态
 const editingId = ref<number>() // 当前编辑编号
 const formRef = ref<FormInstance>() // 表单组件引用
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器
-const selectedItem = ref<MdItem>() // 当前选择物料
-const formData = ref<QcTemplateItem>({
+const selectedItem = ref<MesMdItemRespVO>() // 当前选择物料
+const formData = ref<Partial<MesQcTemplateItemRespVO>>({
   templateId: props.templateId,
   quantityCheck: 1,
   quantityUnqualified: 0,
@@ -247,7 +247,7 @@ function handleAdd() {
 }
 
 /** 编辑产品关联 */
-async function handleEdit(item: QcTemplateItem) {
+async function handleEdit(item: MesQcTemplateItemRespVO) {
   resetForm()
   formVisible.value = true
   const data = await getTemplateItem(item.id)
@@ -256,7 +256,7 @@ async function handleEdit(item: QcTemplateItem) {
 }
 
 /** 选择产品物料 */
-function handleItemConfirm(items: MdItem[]) {
+function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
   if (!item) {
     return
@@ -270,11 +270,11 @@ function handleItemConfirm(items: MdItem[]) {
 }
 
 /** 构造提交数据 */
-function buildSubmitData(): QcTemplateItem {
+function buildSubmitData(): MesQcTemplateItemSaveReqVO {
   return {
     ...formData.value,
     templateId: props.templateId,
-  }
+  } as MesQcTemplateItemSaveReqVO
 }
 
 /** 提交产品关联 */
@@ -301,7 +301,7 @@ async function handleSubmit() {
 }
 
 /** 删除产品关联 */
-async function handleDelete(item: QcTemplateItem) {
+async function handleDelete(item: MesQcTemplateItemRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

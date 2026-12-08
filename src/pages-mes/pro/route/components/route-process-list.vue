@@ -126,7 +126,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProRouteProcess } from '@/api/mes/pro/route/process'
+import type { MesProRouteProcessRespVO, MesProRouteProcessSaveReqVO } from '@/api/mes/pro/route/process'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -149,12 +149,12 @@ const props = withDefaults(defineProps<{
 })
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<ProRouteProcess[]>([]) // 工序列表
+const list = ref<MesProRouteProcessRespVO[]>([]) // 工序列表
 const loading = ref(false) // 列表加载状态
 const formVisible = ref(false) // 表单弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
 const formType = ref<'create' | 'update'>('create') // 表单类型
-const formData = ref<ProRouteProcess>(createDefaultFormData(props.routeId, 1)) // 表单数据
+const formData = ref<Partial<MesProRouteProcessRespVO>>(createDefaultFormData(props.routeId, 1)) // 表单数据
 const formRef = ref<FormInstance>() // 表单组件引用
 const colorOptions = ['#00AEF3', '#67C23A', '#E6A23C', '#F56C6C', '#909399'] // 甘特图预设色
 const formTitle = computed(() => formType.value === 'create' ? '添加工序' : '编辑工序')
@@ -174,7 +174,7 @@ const formSchema = createFormSchema({
 })
 
 /** 创建默认表单数据 */
-function createDefaultFormData(routeId: number, sort: number): ProRouteProcess {
+function createDefaultFormData(routeId: number, sort: number): Partial<MesProRouteProcessRespVO> {
   return {
     routeId,
     sort,
@@ -206,7 +206,7 @@ function reload() {
 }
 
 /** 打开新增或编辑弹层 */
-function openForm(type: 'create' | 'update', row?: ProRouteProcess) {
+function openForm(type: 'create' | 'update', row?: MesProRouteProcessRespVO) {
   formType.value = type
   const maxSort = list.value.reduce((max, item) => Math.max(max, item.sort || 0), 0)
   formData.value = {
@@ -239,10 +239,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await createRouteProcess(formData.value)
+      await createRouteProcess(formData.value as MesProRouteProcessSaveReqVO)
       toast.success('新增成功')
     } else {
-      await updateRouteProcess(formData.value)
+      await updateRouteProcess(formData.value as MesProRouteProcessSaveReqVO)
       toast.success('修改成功')
     }
     formVisible.value = false
@@ -253,7 +253,7 @@ async function handleSubmit() {
 }
 
 /** 删除路线工序 */
-async function handleDelete(item: ProRouteProcess) {
+async function handleDelete(item: MesProRouteProcessRespVO) {
   if (!item.id) {
     return
   }

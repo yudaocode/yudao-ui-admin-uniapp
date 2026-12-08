@@ -231,12 +231,12 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { QcIndicatorResult, QcIndicatorResultDetail } from '@/api/mes/qc/indicatorresult'
+import type { MesQcIndicatorResultRespVO, MesQcIndicatorResultSaveReqVO, QcIndicatorResultDetail } from '@/api/mes/qc/indicatorresult'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import { createResult, deleteResult, getDetail, getResultPage, updateResult } from '@/api/mes/qc/indicatorresult'
+import { createIndicatorResult, deleteIndicatorResult, getIndicatorResultDetail, getIndicatorResultPage, updateIndicatorResult } from '@/api/mes/qc/indicatorresult'
 import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel, getStrDictOptions } from '@/hooks/useDict'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesQcResultValueTypeEnum, MesQcTypeEnum } from '@/utils/constants'
@@ -246,7 +246,7 @@ import { createFormSchema } from '@/utils/wot'
 
 type ResultFormType = 'create' | 'update'
 type QcIndicatorResultFormItem = QcIndicatorResultDetail & { valueNumber?: number | string }
-type QcIndicatorResultFormData = Partial<QcIndicatorResult> & { items: QcIndicatorResultFormItem[] }
+type QcIndicatorResultFormData = Omit<Partial<MesQcIndicatorResultRespVO>, 'items'> & { items: QcIndicatorResultFormItem[] }
 
 const props = withDefaults(defineProps<{
   qcId?: number
@@ -262,11 +262,11 @@ const dialog = useDialog()
 const toast = useToast()
 const { hasAccessByCodes } = useAccess()
 const total = ref(0) // 结果总数
-const list = ref<QcIndicatorResult[]>([]) // 检测结果记录
-const pagingRef = ref<ZPagingRef<QcIndicatorResult>>() // 分页组件引用
+const list = ref<MesQcIndicatorResultRespVO[]>([]) // 检测结果记录
+const pagingRef = ref<ZPagingRef<MesQcIndicatorResultRespVO>>() // 分页组件引用
 const detailVisible = ref(false) // 明细弹层状态
 const detailLoading = ref(false) // 明细加载状态
-const currentResult = ref<QcIndicatorResult>() // 当前结果
+const currentResult = ref<MesQcIndicatorResultRespVO>() // 当前结果
 const detailItems = ref<QcIndicatorResultDetail[]>([]) // 检测值明细
 const formVisible = ref(false) // 表单弹层状态
 const formLoading = ref(false) // 表单加载状态
@@ -291,7 +291,7 @@ async function queryList(pageNo: number, pageSize: number) {
     return
   }
   try {
-    const data = await getResultPage({
+    const data = await getIndicatorResultPage({
       pageNo,
       pageSize,
       qcId: props.qcId,
@@ -326,7 +326,7 @@ function getReloadEvent() {
 }
 
 /** 打开检测值明细 */
-async function openDetail(item: QcIndicatorResult) {
+async function openDetail(item: MesQcIndicatorResultRespVO) {
   if (!props.qcId) {
     return
   }
@@ -334,7 +334,7 @@ async function openDetail(item: QcIndicatorResult) {
   detailVisible.value = true
   detailLoading.value = true
   try {
-    const data = await getDetail(props.qcId, props.qcType, item.id)
+    const data = await getIndicatorResultDetail(props.qcId, props.qcType, item.id)
     detailItems.value = data.items || []
   } finally {
     detailLoading.value = false
@@ -347,7 +347,7 @@ async function handleAddResult() {
 }
 
 /** 打开编辑检测结果 */
-async function handleEditResult(item: QcIndicatorResult) {
+async function handleEditResult(item: MesQcIndicatorResultRespVO) {
   await openResultForm('update', item.id)
 }
 
@@ -363,7 +363,7 @@ async function openResultForm(type: ResultFormType, id?: number) {
   formData.value = { qcId, qcType: props.qcType, items: [] }
   formLoading.value = true
   try {
-    const data = await getDetail(qcId, props.qcType, id)
+    const data = await getIndicatorResultDetail(qcId, props.qcType, id)
     formData.value = {
       ...data,
       qcId,
@@ -416,7 +416,7 @@ async function handleSubmitResult() {
     toast.warning('请先保存质检单')
     return
   }
-  const data: QcIndicatorResult = {
+  const data: QcIndicatorResultFormData = {
     ...formData.value,
     qcId,
     qcType: props.qcType,
@@ -430,10 +430,10 @@ async function handleSubmitResult() {
   formLoading.value = true
   try {
     if (formType.value === 'update') {
-      await updateResult(data)
+      await updateIndicatorResult(data as MesQcIndicatorResultSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createResult(data)
+      await createIndicatorResult(data as MesQcIndicatorResultSaveReqVO)
       toast.success('新增成功')
     }
     formVisible.value = false
@@ -444,7 +444,7 @@ async function handleSubmitResult() {
 }
 
 /** 删除检测结果 */
-async function handleDeleteResult(item: QcIndicatorResult) {
+async function handleDeleteResult(item: MesQcIndicatorResultRespVO) {
   try {
     await dialog.confirm({
       title: '提示',
@@ -453,7 +453,7 @@ async function handleDeleteResult(item: QcIndicatorResult) {
   } catch {
     return
   }
-  await deleteResult(item.id)
+  await deleteIndicatorResult(item.id)
   toast.success('删除成功')
   reloadList()
 }

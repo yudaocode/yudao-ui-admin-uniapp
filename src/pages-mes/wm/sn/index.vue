@@ -80,7 +80,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmSnGroup } from '@/api/mes/wm/sn'
+import type { MesWmSnGroupRespVO } from '@/api/mes/wm/sn'
 import { onUnload } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
@@ -88,7 +88,7 @@ import { getSnGroupPage } from '@/api/mes/wm/sn'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -99,8 +99,8 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const list = ref<WmSnGroup[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmSnGroup>>() // 分页组件引用
+const list = ref<MesWmSnGroupRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmSnGroupRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -147,7 +147,7 @@ function handleGenerate() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WmSnGroup) {
+function handleDetail(item: MesWmSnGroupRespVO) {
   if (!item.uuid) {
     toast.warning('当前批次缺少 UUID，无法查看明细')
     return

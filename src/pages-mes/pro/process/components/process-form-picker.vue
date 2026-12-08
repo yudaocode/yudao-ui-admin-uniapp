@@ -20,7 +20,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProProcess } from '@/api/mes/pro/process'
+import type { MesProProcessRespVO } from '@/api/mes/pro/process'
 import { computed, ref, watch } from 'vue'
 import { getProcess } from '@/api/mes/pro/process'
 import ProcessPicker from './process-picker.vue'
@@ -44,11 +44,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProProcess | undefined]
+  'change': [item: MesProProcessRespVO | undefined]
 }>()
 
 const pickerRef = ref<InstanceType<typeof ProcessPicker>>() // 工序选择器
-const selectedItem = ref<ProProcess>() // 当前工序
+const selectedItem = ref<MesProProcessRespVO>() // 当前工序
 const displayValue = computed(() => {
   if (selectedItem.value) {
     return `${selectedItem.value.code || '-'} / ${selectedItem.value.name || '-'}`
@@ -70,7 +70,7 @@ function handleUpdate(value?: number) {
 }
 
 /** 选择工序 */
-function handleChange(item?: ProProcess) {
+function handleChange(item?: MesProProcessRespVO) {
   selectedItem.value = item
   emit('change', item)
 }

@@ -20,7 +20,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { CalTeam } from '@/api/mes/cal/team'
+import type { MesCalTeamRespVO } from '@/api/mes/cal/team'
 import { onMounted, ref } from 'vue'
 import { getTeamList } from '@/api/mes/cal/team'
 
@@ -45,12 +45,12 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: CalTeam | undefined]
+  'change': [item: MesCalTeamRespVO | undefined]
 }>()
 
-const options = ref<CalTeam[]>([]) // 班组选项
+const options = ref<MesCalTeamRespVO[]>([]) // 班组选项
 const loaded = ref(false) // 是否已加载班组
-let loadingPromise: Promise<CalTeam[]> | undefined
+let loadingPromise: Promise<MesCalTeamRespVO[]> | undefined
 
 /** 加载班组选项 */
 function loadOptions() {

@@ -74,7 +74,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmOutsourceReceipt } from '@/api/mes/wm/outsourcereceipt'
+import type { MesWmOutsourceReceiptRespVO } from '@/api/mes/wm/outsourcereceipt'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -105,7 +105,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<WmOutsourceReceipt>() // 详情数据
+const formData = ref<MesWmOutsourceReceiptRespVO>() // 详情数据
 const currentId = computed(() => props.id ? props.id as number : undefined) // 当前详情编号
 const deleting = ref(false) // 删除状态
 const submitting = ref(false) // 提交状态

@@ -85,8 +85,8 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItem } from '@/api/mes/md/item'
-import type { QcRqc } from '@/api/mes/qc/rqc'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesQcRqcRespVO, MesQcRqcSaveReqVO } from '@/api/mes/qc/rqc'
 import ItemFormPicker from '@/pages-mes/md/item/components/item-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -129,7 +129,7 @@ const getTitle = computed(() => props.id ? '编辑退料检验单（RQC）' : '�
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
 const dateVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const formData = ref<QcRqc>({
+const formData = ref<Partial<MesQcRqcRespVO>>({
   code: '',
   name: '',
   checkQuantity: 0,
@@ -191,7 +191,7 @@ async function handleGenerateCode() {
 }
 
 /** 物料变更 */
-function handleItemChange(item?: MdItem) {
+function handleItemChange(item?: MesMdItemRespVO) {
   formData.value.itemId = item?.id
   formData.value.itemCode = item?.code || ''
   formData.value.itemName = item?.name || ''
@@ -251,10 +251,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateRqc(formData.value)
+      await updateRqc(formData.value as MesQcRqcSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createRqc(formData.value)
+      await createRqc(formData.value as MesQcRqcSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:qc:rqc:reload')

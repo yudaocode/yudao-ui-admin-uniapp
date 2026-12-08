@@ -129,8 +129,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItem } from '@/api/mes/md/item'
-import type { WmSalesNoticeLine } from '@/api/mes/wm/salesnotice/line'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesWmSalesNoticeLineRespVO, MesWmSalesNoticeLineSaveReqVO } from '@/api/mes/wm/salesnotice/line'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -151,12 +151,12 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<WmSalesNoticeLine[]>([]) // 发货物料列表
-const pagingRef = ref<ZPagingRef<WmSalesNoticeLine>>() // 分页组件引用
+const list = ref<MesWmSalesNoticeLineRespVO[]>([]) // 发货物料列表
+const pagingRef = ref<ZPagingRef<MesWmSalesNoticeLineRespVO>>() // 分页组件引用
 const formVisible = ref(false) // 行表单显示状态
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<WmSalesNoticeLine>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesWmSalesNoticeLineRespVO>>(getDefaultFormData()) // 表单数据
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
 const formTitle = computed(() => formData.value.id ? '编辑发货物料' : '添加发货物料')
 const selectedItemText = computed(() => {
@@ -175,7 +175,7 @@ const formSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): WmSalesNoticeLine {
+function getDefaultFormData(): Partial<MesWmSalesNoticeLineRespVO> {
   return {
     noticeId: props.noticeId,
     oqcCheckFlag: true,
@@ -212,7 +212,7 @@ function openCreateForm() {
 }
 
 /** 打开编辑表单 */
-function openUpdateForm(item: WmSalesNoticeLine) {
+function openUpdateForm(item: MesWmSalesNoticeLineRespVO) {
   formData.value = {
     ...item,
     oqcCheckFlag: item.oqcCheckFlag ?? true,
@@ -226,7 +226,7 @@ function openItemPicker() {
 }
 
 /** 选择物料 */
-function handleItemConfirm(items: MdItem[]) {
+function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
   if (!item || item.id == null) {
     return
@@ -253,10 +253,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateSalesNoticeLine(formData.value)
+      await updateSalesNoticeLine(formData.value as MesWmSalesNoticeLineSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createSalesNoticeLine(formData.value)
+      await createSalesNoticeLine(formData.value as MesWmSalesNoticeLineSaveReqVO)
       toast.success('添加成功')
     }
     formVisible.value = false
@@ -267,7 +267,7 @@ async function handleSubmit() {
 }
 
 /** 删除发货物料 */
-async function handleDelete(item: WmSalesNoticeLine) {
+async function handleDelete(item: MesWmSalesNoticeLineRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

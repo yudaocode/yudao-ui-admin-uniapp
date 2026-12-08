@@ -46,7 +46,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { CalPlan } from '@/api/mes/cal/plan'
+import type { MesCalPlanRespVO } from '@/api/mes/cal/plan'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getPlanPage } from '@/api/mes/cal/plan'
@@ -54,7 +54,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -64,8 +64,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<CalPlan[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<CalPlan>>() // 分页组件引用
+const list = ref<MesCalPlanRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesCalPlanRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -105,7 +105,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: CalPlan) {
+function handleDetail(item: MesCalPlanRespVO) {
   if (!item.id) {
     return
   }

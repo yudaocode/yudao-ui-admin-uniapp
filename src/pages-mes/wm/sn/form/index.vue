@@ -38,7 +38,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WmSnGenerate } from '@/api/mes/wm/sn'
+import type { MesWmSnGenerateReqVO } from '@/api/mes/wm/sn'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import { generateSnCodes } from '@/api/mes/wm/sn'
@@ -87,7 +87,7 @@ function handleBack() {
 }
 
 /** 组装提交参数 */
-function buildSubmitData(): WmSnGenerate | undefined {
+function buildSubmitData(): MesWmSnGenerateReqVO | undefined {
   if (!formData.value.itemId || !formData.value.count) {
     return undefined
   }

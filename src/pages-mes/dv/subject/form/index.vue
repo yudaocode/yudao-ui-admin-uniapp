@@ -78,7 +78,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DvSubject } from '@/api/mes/dv/subject'
+import type { MesDvSubjectRespVO, MesDvSubjectSaveReqVO } from '@/api/mes/dv/subject'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createSubject, getSubject, updateSubject } from '@/api/mes/dv/subject'
@@ -102,7 +102,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑点检项目' : '新增点检项目')
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<DvSubject>({
+const formData = ref<Partial<MesDvSubjectRespVO>>({
   code: '',
   name: '',
   type: undefined,
@@ -156,10 +156,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateSubject(formData.value)
+      await updateSubject(formData.value as MesDvSubjectSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createSubject(formData.value)
+      await createSubject(formData.value as MesDvSubjectSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:dv:subject:reload')

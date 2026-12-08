@@ -135,23 +135,23 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DvMachinery } from '@/api/mes/dv/machinery'
-import type { MdClient } from '@/api/mes/md/client'
-import type { MdItem } from '@/api/mes/md/item'
-import type { MdVendor } from '@/api/mes/md/vendor'
-import type { MdWorkstation } from '@/api/mes/md/workstation'
-import type { MdWorkshop } from '@/api/mes/md/workstation/workshop'
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
-import type { ProCard } from '@/api/mes/pro/card'
-import type { ProTask } from '@/api/mes/pro/task'
-import type { WmBarcode } from '@/api/mes/wm/barcode'
-import type { Batch } from '@/api/mes/wm/batch'
-import type { WmMaterialStock } from '@/api/mes/wm/materialstock'
-import type { WmPackage } from '@/api/mes/wm/packages'
-import type { WmWarehouse } from '@/api/mes/wm/warehouse'
-import type { WmWarehouseArea } from '@/api/mes/wm/warehouse/area'
-import type { WmWarehouseLocation } from '@/api/mes/wm/warehouse/location'
-import type { TmTool } from '@/api/mes/tm/tool'
+import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
+import type { MesMdClientRespVO } from '@/api/mes/md/client'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
+import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
+import type { MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
+import type { MesProCardRespVO } from '@/api/mes/pro/card'
+import type { MesProTaskRespVO } from '@/api/mes/pro/task'
+import type { MesWmBarcodeSaveReqVO } from '@/api/mes/wm/barcode'
+import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
+import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/materialstock'
+import type { MesWmPackageRespVO } from '@/api/mes/wm/packages'
+import type { MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
+import type { MesWmWarehouseAreaRespVO } from '@/api/mes/wm/warehouse/area'
+import type { MesWmWarehouseLocationRespVO } from '@/api/mes/wm/warehouse/location'
+import type { MesTmToolRespVO } from '@/api/mes/tm/tool'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -440,7 +440,7 @@ async function generateContent() {
 }
 
 /** 确认物料 */
-function handleItemConfirm(items: MdItem[]) {
+function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
   if (!item) {
     return
@@ -449,7 +449,7 @@ function handleItemConfirm(items: MdItem[]) {
 }
 
 /** 确认供应商 */
-function handleVendorConfirm(vendors: MdVendor[]) {
+function handleVendorConfirm(vendors: MesMdVendorRespVO[]) {
   const vendor = vendors[0]
   if (!vendor) {
     return
@@ -458,7 +458,7 @@ function handleVendorConfirm(vendors: MdVendor[]) {
 }
 
 /** 确认客户 */
-function handleClientConfirm(clients: MdClient[]) {
+function handleClientConfirm(clients: MesMdClientRespVO[]) {
   const client = clients[0]
   if (!client) {
     return
@@ -467,17 +467,17 @@ function handleClientConfirm(clients: MdClient[]) {
 }
 
 /** 确认生产工单 */
-function handleWorkOrderConfirm(item: ProWorkOrder) {
+function handleWorkOrderConfirm(item: MesProWorkOrderRespVO) {
   fillBizObject(item.id, item.code || '', item.name || item.code || '')
 }
 
 /** 确认装箱单 */
-function handlePackageConfirm(item: WmPackage) {
+function handlePackageConfirm(item: MesWmPackageRespVO) {
   fillBizObject(item.id, item.code || '', item.clientName || item.code || '')
 }
 
 /** 确认库存台账 */
-function handleMaterialStockConfirm(rows: WmMaterialStock[]) {
+function handleMaterialStockConfirm(rows: MesWmMaterialStockRespVO[]) {
   const stock = rows[0]
   if (!stock) {
     return
@@ -486,7 +486,7 @@ function handleMaterialStockConfirm(rows: WmMaterialStock[]) {
 }
 
 /** 仓库变更 */
-async function handleWarehouseChange(warehouse?: WmWarehouse) {
+async function handleWarehouseChange(warehouse?: MesWmWarehouseRespVO) {
   if (!warehouse?.id) {
     clearWarehouseObject()
     return
@@ -501,7 +501,7 @@ async function handleWarehouseChange(warehouse?: WmWarehouse) {
 }
 
 /** 库区变更 */
-async function handleLocationChange(location?: WmWarehouseLocation) {
+async function handleLocationChange(location?: MesWmWarehouseLocationRespVO) {
   if (!location?.id) {
     clearLocationObject()
     return
@@ -515,7 +515,7 @@ async function handleLocationChange(location?: WmWarehouseLocation) {
 }
 
 /** 库位变更 */
-async function handleAreaChange(area?: WmWarehouseArea) {
+async function handleAreaChange(area?: MesWmWarehouseAreaRespVO) {
   if (!area?.id) {
     clearAreaObject()
     return
@@ -524,37 +524,37 @@ async function handleAreaChange(area?: WmWarehouseArea) {
 }
 
 /** 确认批次 */
-function handleBatchConfirm(item: Batch) {
+function handleBatchConfirm(item: MesWmBatchRespVO) {
   fillBizObject(item.id, item.code || '', item.itemName || item.code || '')
 }
 
 /** 确认设备 */
-function handleMachineryConfirm(item: DvMachinery) {
+function handleMachineryConfirm(item: MesDvMachineryRespVO) {
   fillBizObject(item.id, item.code || '', item.name || item.code || '')
 }
 
 /** 确认工具 */
-function handleToolConfirm(item: TmTool) {
+function handleToolConfirm(item: MesTmToolRespVO) {
   fillBizObject(item.id, item.code || '', item.name || item.code || '')
 }
 
 /** 确认工作站 */
-function handleWorkstationConfirm(item: MdWorkstation) {
+function handleWorkstationConfirm(item: MesMdWorkstationRespVO) {
   fillBizObject(item.id, item.code || '', item.name || item.code || '')
 }
 
 /** 确认流转卡 */
-function handleCardConfirm(item: ProCard) {
+function handleCardConfirm(item: MesProCardRespVO) {
   fillBizObject(item.id, item.code || '', item.workOrderName || item.itemName || item.code || '')
 }
 
 /** 确认生产任务 */
-function handleTaskConfirm(item: ProTask) {
+function handleTaskConfirm(item: MesProTaskRespVO) {
   fillBizObject(item.id, item.code || item.name || String(item.id), item.name || item.itemName || item.processName || '')
 }
 
 /** 确认车间 */
-function handleWorkshopConfirm(item: MdWorkshop) {
+function handleWorkshopConfirm(item: MesMdWorkshopRespVO) {
   fillBizObject(item.id, item.code || '', item.name || item.code || '')
 }
 
@@ -591,8 +591,8 @@ async function getDetail() {
 }
 
 /** 构造提交数据 */
-function buildSubmitData(): WmBarcode {
-  const data: WmBarcode = {
+function buildSubmitData(): MesWmBarcodeSaveReqVO {
+  const data: MesWmBarcodeSaveReqVO = {
     bizType: Number(formData.value.bizType),
     bizId: parseId(formData.value.bizId) as number,
     bizCode: formData.value.bizCode,

@@ -79,7 +79,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdVendor } from '@/api/mes/md/vendor'
+import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
 import { ref } from 'vue'
 import { getVendorPage } from '@/api/mes/md/vendor'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -93,13 +93,13 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  confirm: [vendors: MdVendor[]]
+  confirm: [vendors: MesMdVendorRespVO[]]
 }>()
 
 const visible = ref(false) // 弹层显示状态
-const vendorList = ref<MdVendor[]>([]) // 供应商列表
-const tempSelected = ref<MdVendor[]>([]) // 临时选中供应商
-const pagingRef = ref<ZPagingRef<MdVendor>>() // 分页组件引用
+const vendorList = ref<MesMdVendorRespVO[]>([]) // 供应商列表
+const tempSelected = ref<MesMdVendorRespVO[]>([]) // 临时选中供应商
+const pagingRef = ref<ZPagingRef<MesMdVendorRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ // 查询参数
   code: '',
   name: '',
@@ -112,7 +112,7 @@ function isTempSelected(id: number): boolean {
 }
 
 /** 切换选中 */
-function toggleItem(item: MdVendor) {
+function toggleItem(item: MesMdVendorRespVO) {
   const idx = tempSelected.value.findIndex(vendor => vendor.id === item.id)
   if (idx >= 0) {
     tempSelected.value.splice(idx, 1)

@@ -97,7 +97,7 @@
 
 <script lang="ts" setup>
 import { onShow } from '@dcloudio/uni-app'
-import type { WmSn, WmSnGroup } from '@/api/mes/wm/sn'
+import type { MesWmSnGroupRespVO, MesWmSnRespVO } from '@/api/mes/wm/sn'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
@@ -122,8 +122,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const groupData = ref<WmSnGroup>() // 批次概要
-const detailList = ref<WmSn[]>([]) // SN 明细列表
+const groupData = ref<MesWmSnGroupRespVO>() // 批次概要
+const detailList = ref<MesWmSnRespVO[]>([]) // SN 明细列表
 const loading = ref(false) // 明细加载状态
 const deleting = ref(false) // 删除状态
 const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码弹窗
@@ -178,7 +178,7 @@ function loadMoreDetails() {
 }
 
 /** 查看条码 */
-function handleBarcode(item: WmSn) {
+function handleBarcode(item: MesWmSnRespVO) {
   if (!item.id) {
     return
   }

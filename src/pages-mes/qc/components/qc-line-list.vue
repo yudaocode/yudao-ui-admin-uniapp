@@ -232,11 +232,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { QcIqcLine } from '@/api/mes/qc/iqc/line'
-import type { QcIpqcLine } from '@/api/mes/qc/ipqc/line'
-import type { QcOqcLine } from '@/api/mes/qc/oqc/line'
-import type { QcRqcLine } from '@/api/mes/qc/rqc/line'
-import type { QcDefectRecord } from '@/api/mes/qc/defectrecord'
+import type { MesQcIqcLineRespVO } from '@/api/mes/qc/iqc/line'
+import type { MesQcIpqcLineRespVO } from '@/api/mes/qc/ipqc/line'
+import type { MesQcOqcLineRespVO } from '@/api/mes/qc/oqc/line'
+import type { MesQcRqcLineRespVO } from '@/api/mes/qc/rqc/line'
+import type { MesQcDefectRecordRespVO, MesQcDefectRecordSaveReqVO } from '@/api/mes/qc/defectrecord'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -251,7 +251,7 @@ import { formatDateTime } from '@/utils/date'
 import { formatDisplayValue } from '@/utils/format'
 import { createFormSchema } from '@/utils/wot'
 
-type QcLineItem = QcIqcLine | QcIpqcLine | QcOqcLine | QcRqcLine
+type QcLineItem = MesQcIqcLineRespVO | MesQcIpqcLineRespVO | MesQcOqcLineRespVO | MesQcRqcLineRespVO
 
 const props = withDefaults(defineProps<{
   orderId?: number
@@ -271,13 +271,13 @@ const total = ref(0) // 明细总数
 const list = ref<QcLineItem[]>([]) // 检验项明细
 const pagingRef = ref<ZPagingRef<QcLineItem>>() // 分页组件引用
 const defectVisible = ref(false) // 缺陷弹层状态
-const defectPagingRef = ref<ZPagingRef<QcDefectRecord>>() // 缺陷分页组件引用
+const defectPagingRef = ref<ZPagingRef<MesQcDefectRecordRespVO>>() // 缺陷分页组件引用
 const currentLine = ref<QcLineItem>() // 当前检验项
-const defectList = ref<QcDefectRecord[]>([]) // 缺陷记录
+const defectList = ref<MesQcDefectRecordRespVO[]>([]) // 缺陷记录
 const defectFormVisible = ref(false) // 缺陷表单弹层状态
 const defectFormLoading = ref(false) // 缺陷表单提交状态
 const defectFormRef = ref<FormInstance>() // 缺陷表单引用
-const defectFormData = ref<QcDefectRecord>({ quantity: 1 }) // 缺陷表单数据
+const defectFormData = ref<Partial<MesQcDefectRecordRespVO>>({ quantity: 1 }) // 缺陷表单数据
 const defectFormSchema = createFormSchema({
   name: [{ required: true, message: '缺陷描述不能为空' }],
   level: [{ required: true, message: '缺陷等级不能为空' }],
@@ -389,7 +389,7 @@ function handleAddDefect() {
 }
 
 /** 编辑缺陷记录 */
-function handleEditDefect(record: QcDefectRecord) {
+function handleEditDefect(record: MesQcDefectRecordRespVO) {
   defectFormData.value = {
     ...record,
     qcType: props.qcType,
@@ -409,7 +409,7 @@ async function handleSubmitDefect() {
     toast.warning('请先选择检验项')
     return
   }
-  const data: QcDefectRecord = {
+  const data: Partial<MesQcDefectRecordRespVO> = {
     ...defectFormData.value,
     qcType: props.qcType,
     qcId: props.orderId,
@@ -418,10 +418,10 @@ async function handleSubmitDefect() {
   defectFormLoading.value = true
   try {
     if (data.id) {
-      await updateDefectRecord(data)
+      await updateDefectRecord(data as MesQcDefectRecordSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createDefectRecord(data)
+      await createDefectRecord(data as MesQcDefectRecordSaveReqVO)
       toast.success('新增成功')
     }
     defectFormVisible.value = false
@@ -433,7 +433,7 @@ async function handleSubmitDefect() {
 }
 
 /** 删除缺陷记录 */
-async function handleDeleteDefect(record: QcDefectRecord) {
+async function handleDeleteDefect(record: MesQcDefectRecordRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

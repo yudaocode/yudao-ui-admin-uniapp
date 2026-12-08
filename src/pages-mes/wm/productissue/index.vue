@@ -77,7 +77,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmProductIssue } from '@/api/mes/wm/productissue'
+import type { MesWmProductIssueRespVO } from '@/api/mes/wm/productissue'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getProductIssuePage } from '@/api/mes/wm/productissue'
@@ -85,7 +85,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -95,8 +95,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WmProductIssue[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmProductIssue>>() // 分页组件引用
+const list = ref<MesWmProductIssueRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmProductIssueRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -105,7 +105,7 @@ function handleBack() {
 }
 
 /** 客户展示文案 */
-function getClientText(item: WmProductIssue) {
+function getClientText(item: MesWmProductIssueRespVO) {
   if (item.clientCode || item.clientName) {
     return `${item.clientCode || '-'} / ${item.clientName || '-'}`.trim()
   }
@@ -151,7 +151,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WmProductIssue) {
+function handleDetail(item: MesWmProductIssueRespVO) {
   uni.navigateTo({
     url: `/pages-mes/wm/productissue/detail/index?id=${item.id}`,
   })

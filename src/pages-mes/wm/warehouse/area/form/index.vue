@@ -70,7 +70,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WmWarehouseArea } from '@/api/mes/wm/warehouse/area'
+import type { MesWmWarehouseAreaRespVO, MesWmWarehouseAreaSaveReqVO } from '@/api/mes/wm/warehouse/area'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createWarehouseArea, getWarehouseArea, updateWarehouseArea } from '@/api/mes/wm/warehouse/area'
@@ -101,7 +101,7 @@ const routeWarehouseId = computed(() => props.warehouseId ? parseId(props.wareho
 const routeLocationId = computed(() => props.locationId ? parseId(props.locationId) : undefined) // 路由库区编号
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<WmWarehouseArea>({
+const formData = ref<Partial<MesWmWarehouseAreaRespVO>>({
   id: undefined,
   code: '',
   name: '',
@@ -188,10 +188,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateWarehouseArea(formData.value)
+      await updateWarehouseArea(formData.value as MesWmWarehouseAreaSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createWarehouseArea(formData.value)
+      await createWarehouseArea(formData.value as MesWmWarehouseAreaSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:wm:warehouse-area:reload')

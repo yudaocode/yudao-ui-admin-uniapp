@@ -42,7 +42,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DvMachinery } from '@/api/mes/dv/machinery'
+import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getMachineryPage } from '@/api/mes/dv/machinery'
@@ -50,7 +50,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import BarcodeDetailPopup from '@/pages-mes/wm/barcode/components/barcode-detail-popup.vue'
 import { BarcodeBizTypeEnum, DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -60,8 +60,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<DvMachinery[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<DvMachinery>>() // 分页组件引用
+const list = ref<MesDvMachineryRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesDvMachineryRespVO>>() // 分页组件引用
 const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码详情弹窗
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -102,14 +102,14 @@ function handleAdd() {
 }
 
 /** 查看设备条码 */
-function handleBarcode(item: DvMachinery) {
+function handleBarcode(item: MesDvMachineryRespVO) {
   if (!item.id)
     return
   barcodeDetailPopupRef.value?.openByBusiness(item.id, BarcodeBizTypeEnum.MACHINERY)
 }
 
 /** 查看详情 */
-function handleDetail(item: DvMachinery) {
+function handleDetail(item: MesDvMachineryRespVO) {
   uni.navigateTo({ url: `/pages-mes/dv/machinery/detail/index?id=${item.id}` })
 }
 

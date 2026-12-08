@@ -48,7 +48,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { TmTool } from '@/api/mes/tm/tool'
+import type { MesTmToolRespVO } from '@/api/mes/tm/tool'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -72,7 +72,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<TmTool>() // 详情数据
+const formData = ref<MesTmToolRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码弹窗
 
@@ -113,7 +113,7 @@ function handleBarcode() {
 }
 
 /** 格式化下次保养 */
-function formatNextMainten(data?: TmTool) {
+function formatNextMainten(data?: MesTmToolRespVO) {
   if (data?.maintenType === MesMaintenTypeEnum.REGULAR) {
     return formatDate(data.nextMaintenDate) || '-'
   }

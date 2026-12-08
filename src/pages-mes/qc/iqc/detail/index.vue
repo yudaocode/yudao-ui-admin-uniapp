@@ -103,7 +103,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { QcIqc } from '@/api/mes/qc/iqc'
+import type { MesQcIqcRespVO } from '@/api/mes/qc/iqc'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -131,7 +131,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<QcIqc>() // 详情数据
+const formData = ref<MesQcIqcRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const finishing = ref(false) // 完成状态
 const tabType = ref('basic') // 当前 tab 类型

@@ -38,10 +38,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProWorkOrderBom } from '@/api/mes/pro/workorder/bom'
+import type { MesProWorkOrderItemRespVO } from '@/api/mes/pro/workorder/bom'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { getWorkOrderBomItemListByWorkOrderId } from '@/api/mes/pro/workorder/bom'
 import { DICT_TYPE } from '@/utils/constants'
+
+/** 工单物料需求行（id 仅作列表 key 兜底，后端 VO 未返回） */
+type WorkOrderItemRow = MesProWorkOrderItemRespVO & { id?: number }
 
 const props = withDefaults(defineProps<{
   workOrderId?: number
@@ -51,7 +54,7 @@ const props = withDefaults(defineProps<{
 })
 
 const loading = ref(false) // 列表加载状态
-const list = ref<ProWorkOrderBom[]>([]) // 物料需求数据
+const list = ref<WorkOrderItemRow[]>([]) // 物料需求数据
 
 /** 查询物料需求列表 */
 async function getList() {

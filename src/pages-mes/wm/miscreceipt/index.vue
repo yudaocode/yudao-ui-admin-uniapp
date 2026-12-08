@@ -75,7 +75,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmMiscReceipt } from '@/api/mes/wm/miscreceipt'
+import type { MesWmMiscReceiptRespVO } from '@/api/mes/wm/miscreceipt'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getMiscReceiptPage } from '@/api/mes/wm/miscreceipt'
@@ -83,7 +83,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -93,8 +93,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WmMiscReceipt[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmMiscReceipt>>() // 分页组件引用
+const list = ref<MesWmMiscReceiptRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmMiscReceiptRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -141,7 +141,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WmMiscReceipt) {
+function handleDetail(item: MesWmMiscReceiptRespVO) {
   uni.navigateTo({
     url: `/pages-mes/wm/miscreceipt/detail/index?id=${item.id}`,
   })

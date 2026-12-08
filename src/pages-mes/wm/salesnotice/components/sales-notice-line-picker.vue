@@ -75,7 +75,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmSalesNoticeLine } from '@/api/mes/wm/salesnotice/line'
+import type { MesWmSalesNoticeLineRespVO } from '@/api/mes/wm/salesnotice/line'
 import { ref } from 'vue'
 import { getSalesNoticeLinePage } from '@/api/mes/wm/salesnotice/line'
 import { DICT_TYPE } from '@/utils/constants'
@@ -85,13 +85,13 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  confirm: [line: WmSalesNoticeLine]
+  confirm: [line: MesWmSalesNoticeLineRespVO]
 }>()
 
 const visible = ref(false) // 弹层显示状态
-const lineList = ref<WmSalesNoticeLine[]>([]) // 发货通知单行列表
-const selectedLine = ref<WmSalesNoticeLine>() // 当前选中行
-const pagingRef = ref<ZPagingRef<WmSalesNoticeLine>>() // 分页组件引用
+const lineList = ref<MesWmSalesNoticeLineRespVO[]>([]) // 发货通知单行列表
+const selectedLine = ref<MesWmSalesNoticeLineRespVO>() // 当前选中行
+const pagingRef = ref<ZPagingRef<MesWmSalesNoticeLineRespVO>>() // 分页组件引用
 
 /** 查询发货通知单行 */
 async function queryList(pageNo: number, pageSize: number) {

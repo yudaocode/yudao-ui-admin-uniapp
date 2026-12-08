@@ -82,7 +82,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmSalesNotice } from '@/api/mes/wm/salesnotice'
+import type { MesWmSalesNoticeRespVO } from '@/api/mes/wm/salesnotice'
 import { ref } from 'vue'
 import { getSalesNoticePage } from '@/api/mes/wm/salesnotice'
 import { DICT_TYPE, MesWmSalesNoticeStatusEnum } from '@/utils/constants'
@@ -97,13 +97,13 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  confirm: [notice: WmSalesNotice]
+  confirm: [notice: MesWmSalesNoticeRespVO]
 }>()
 
 const visible = ref(false) // 弹层显示状态
-const noticeList = ref<WmSalesNotice[]>([]) // 发货通知列表
-const selectedNotice = ref<WmSalesNotice>() // 当前选中通知
-const pagingRef = ref<ZPagingRef<WmSalesNotice>>() // 分页组件引用
+const noticeList = ref<MesWmSalesNoticeRespVO[]>([]) // 发货通知列表
+const selectedNotice = ref<MesWmSalesNoticeRespVO>() // 当前选中通知
+const pagingRef = ref<ZPagingRef<MesWmSalesNoticeRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ // 查询参数
   code: '',
   name: '',

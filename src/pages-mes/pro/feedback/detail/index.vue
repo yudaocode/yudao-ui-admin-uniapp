@@ -99,7 +99,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProFeedback } from '@/api/mes/pro/feedback'
+import type { MesProFeedbackRespVO } from '@/api/mes/pro/feedback'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -128,7 +128,7 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ProFeedback>() // 详情数据
+const formData = ref<MesProFeedbackRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const submitting = ref(false) // 提交状态
 const currentUserId = computed(() => userStore.userInfo?.userId)

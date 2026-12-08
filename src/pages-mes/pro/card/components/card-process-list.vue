@@ -132,7 +132,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProCardProcess } from '@/api/mes/pro/card/process'
+import type { MesProCardProcessRespVO, MesProCardProcessSaveReqVO } from '@/api/mes/pro/card/process'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -151,14 +151,14 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<ProCardProcess[]>([]) // 工序记录列表
+const list = ref<MesProCardProcessRespVO[]>([]) // 工序记录列表
 const total = ref(0) // 工序记录总数
-const pagingRef = ref<ZPagingRef<ProCardProcess>>() // 分页组件引用
+const pagingRef = ref<ZPagingRef<MesProCardProcessRespVO>>() // 分页组件引用
 const formVisible = ref(false) // 表单弹层
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const dateVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const formData = ref<ProCardProcess>(createDefaultFormData(1)) // 表单数据
+const formData = ref<Partial<MesProCardProcessRespVO>>(createDefaultFormData(1)) // 表单数据
 const formTitle = computed(() => formData.value.id ? '编辑工序记录' : '新增工序记录')
 const formSchema = createFormSchema({
   sort: [{ required: true, message: '序号不能为空' }],
@@ -197,7 +197,7 @@ const formSchema = createFormSchema({
 })
 
 /** 创建默认表单数据 */
-function createDefaultFormData(sort: number): ProCardProcess {
+function createDefaultFormData(sort: number): Partial<MesProCardProcessRespVO> {
   return {
     cardId: props.cardId,
     sort,
@@ -230,7 +230,7 @@ function reload() {
 }
 
 /** 打开工序记录表单 */
-function openForm(row?: ProCardProcess) {
+function openForm(row?: MesProCardProcessRespVO) {
   const data = createDefaultFormData(row?.sort || total.value + 1)
   formData.value = {
     ...data,
@@ -250,10 +250,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateCardProcess(formData.value)
+      await updateCardProcess(formData.value as MesProCardProcessSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createCardProcess(formData.value)
+      await createCardProcess(formData.value as MesProCardProcessSaveReqVO)
       toast.success('新增成功')
     }
     formVisible.value = false
@@ -264,7 +264,7 @@ async function handleSubmit() {
 }
 
 /** 删除工序记录 */
-async function removeProcess(item: ProCardProcess) {
+async function removeProcess(item: MesProCardProcessRespVO) {
   if (!item.id) {
     return
   }

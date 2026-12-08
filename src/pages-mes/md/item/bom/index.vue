@@ -101,8 +101,8 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { MdProductBom } from '@/api/mes/md/item/productBom'
-import type { MdItem } from '@/api/mes/md/item'
+import type { MesMdProductBomRespVO } from '@/api/mes/md/item/productBom'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -130,7 +130,7 @@ const canCreate = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:
 const canUpdate = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:update']))
 const canDelete = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:delete']))
 const itemId = computed(() => parseId(props.itemId) || 0) // 当前物料编号
-const bomList = ref<MdProductBom[]>([]) // BOM 列表
+const bomList = ref<MesMdProductBomRespVO[]>([]) // BOM 列表
 const loading = ref(false) // 列表加载状态
 const deletingId = ref<number>() // 正在删除的 BOM 编号
 const creating = ref(false) // 添加状态
@@ -178,7 +178,7 @@ function handleAdd() {
 }
 
 /** 物料选择确认 */
-async function handleItemConfirm(items: MdItem[]) {
+async function handleItemConfirm(items: MesMdItemRespVO[]) {
   if (!items.length || creating.value) {
     return
   }
@@ -218,7 +218,7 @@ async function handleItemConfirm(items: MdItem[]) {
 }
 
 /** 打开编辑 */
-function openEdit(bom: MdProductBom) {
+function openEdit(bom: MesMdProductBomRespVO) {
   editForm.value = {
     id: bom.id,
     itemId: bom.itemId,
@@ -259,7 +259,7 @@ async function submitEdit() {
 }
 
 /** 删除 */
-async function handleDelete(bom: MdProductBom) {
+async function handleDelete(bom: MesMdProductBomRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

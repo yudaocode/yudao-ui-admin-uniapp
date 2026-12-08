@@ -53,7 +53,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdWorkshop } from '@/api/mes/md/workstation/workshop'
+import type { MesMdWorkshopRespVO, MesMdWorkshopSaveReqVO } from '@/api/mes/md/workstation/workshop'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createWorkshop, getWorkshop, updateWorkshop } from '@/api/mes/md/workstation/workshop'
@@ -77,7 +77,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑车间' : '新增车间')
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<MdWorkshop>({
+const formData = ref<Partial<MesMdWorkshopRespVO>>({
   id: undefined,
   code: '',
   name: '',
@@ -129,10 +129,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateWorkshop(formData.value)
+      await updateWorkshop(formData.value as MesMdWorkshopSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createWorkshop(formData.value)
+      await createWorkshop(formData.value as MesMdWorkshopSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:md:workshop:reload')

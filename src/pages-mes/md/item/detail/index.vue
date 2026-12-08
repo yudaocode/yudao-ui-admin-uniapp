@@ -90,7 +90,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdItem } from '@/api/mes/md/item'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -101,10 +101,10 @@ import BarcodeDetailPopup from '@/pages-mes/wm/barcode/components/barcode-detail
 import { delay, navigateBackPlus } from '@/utils'
 import { BarcodeBizTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import ItemBatchConfigSection from '../components/item-batch-config-section.vue'
-import ItemBomList from '../components/item-bom-list.vue'
-import ItemProcessPictureList from '../components/item-process-picture-list.vue'
-import ItemSubstituteList from '../components/item-substitute-list.vue'
+import ItemBatchConfigSection from './modules/item-batch-config-section.vue'
+import ItemBomList from './modules/item-bom-list.vue'
+import ItemProcessPictureList from './modules/item-process-picture-list.vue'
+import ItemSubstituteList from './modules/item-substitute-list.vue'
 
 const props = defineProps<{ id?: number | string }>()
 
@@ -118,7 +118,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<MdItem>() // 详情数据
+const formData = ref<MesMdItemRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码弹窗
 const tabIndex = ref(0) // 当前 tab 索引

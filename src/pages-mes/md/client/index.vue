@@ -69,14 +69,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdClient } from '@/api/mes/md/client'
+import type { MesMdClientRespVO } from '@/api/mes/md/client'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getClientPage } from '@/api/mes/md/client'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -86,8 +86,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<MdClient[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MdClient>>() // 分页组件引用
+const list = ref<MesMdClientRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesMdClientRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -127,7 +127,7 @@ function handleAdd() {
 }
 
 /** 查看客户详情 */
-function handleDetail(item: MdClient) {
+function handleDetail(item: MesMdClientRespVO) {
   uni.navigateTo({ url: `/pages-mes/md/client/detail/index?id=${item.id}` })
 }
 

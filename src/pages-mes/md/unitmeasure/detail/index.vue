@@ -58,12 +58,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdUnitMeasure } from '@/api/mes/md/unitmeasure'
+import type { MesMdUnitMeasureRespVO } from '@/api/mes/md/unitmeasure'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
-import { deleteUnitMeasure, getUnitMeasure, getUnitMeasureSimpleList } from '@/api/mes/md/unitmeasure'
+import { deleteUnitMeasure, getSimpleUnitMeasureList, getUnitMeasure } from '@/api/mes/md/unitmeasure'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -81,8 +81,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<MdUnitMeasure>() // 详情数据
-const unitOptions = ref<MdUnitMeasure[]>([]) // 单位选项
+const formData = ref<MesMdUnitMeasureRespVO>() // 详情数据
+const unitOptions = ref<MesMdUnitMeasureRespVO[]>([]) // 单位选项
 const deleting = ref(false) // 删除状态
 const primaryUnitName = computed(() => {
   const primaryId = formData.value?.primaryId
@@ -111,7 +111,7 @@ async function getDetail() {
     toast.loading('加载中...')
     const [detail, units] = await Promise.all([
       getUnitMeasure(props.id as number),
-      getUnitMeasureSimpleList(),
+      getSimpleUnitMeasureList(),
     ])
     formData.value = detail
     unitOptions.value = units

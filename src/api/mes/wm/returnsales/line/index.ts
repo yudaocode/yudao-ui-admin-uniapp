@@ -1,47 +1,65 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 销售退货单行 */
-export interface WmReturnSalesLine {
-  id?: number // 行编号
-  returnId?: number // 退货单编号
-  itemId?: number // 物料编号
+/** MES 销售退货单行分页 Request VO */
+export interface MesWmReturnSalesLinePageReqVO extends PageParam {
+  returnId?: number // 退货单ID
+  itemId?: number // 物料ID
+}
+
+/** MES 销售退货单行新增/修改 Request VO */
+export interface MesWmReturnSalesLineSaveReqVO {
+  id?: number // 行ID
+  returnId: number // 退货单ID
+  itemId: number // 物料ID
+  quantity: number // 退货数量
+  batchId?: number // 批次ID
+  batchCode?: string // 批次号
+  rqcCheckFlag?: boolean // 是否需要质检
+  remark?: string // 备注
+}
+
+/** MES 销售退货单行 Response VO */
+export interface MesWmReturnSalesLineRespVO {
+  id: number // 行ID
+  returnId: number // 退货单ID
+  itemId: number // 物料ID
   itemCode?: string // 物料编码
   itemName?: string // 物料名称
-  itemSpecification?: string // 规格型号
-  itemUnit?: string // 单位名称
-  quantity?: number // 退货数量
-  batchId?: number // 批次编号
-  batchCode?: string // 批次号
-  rqcId?: number // 退货检验单编号
+  itemSpecification?: string // 物料规格
+  itemUnit?: string // 计量单位
+  quantity: number // 退货数量
+  batchId?: number // 批次ID
+  rqcId?: number // 退货检验单 ID
   rqcCheckFlag?: boolean // 是否需要质检
+  batchCode?: string // 批次号
   qualityStatus?: number // 质量状态
   remark?: string // 备注
-  createTime?: Date // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询销售退货单行分页 */
-export function getReturnSalesLinePage(params: PageParam) {
-  return http.get<PageResult<WmReturnSalesLine>>('/mes/wm/return-sales-line/page', params)
+export function getReturnSalesLinePage(params: MesWmReturnSalesLinePageReqVO) {
+  return http.get<PageResult<MesWmReturnSalesLineRespVO>>('/mes/wm/return-sales-line/page', params)
 }
 
 /** 查询销售退货单行列表 */
 export function getReturnSalesLineListByReturnId(returnId: number) {
-  return http.get<WmReturnSalesLine[]>(`/mes/wm/return-sales-line/list-by-return-sales?returnId=${returnId}`)
+  return http.get<MesWmReturnSalesLineRespVO[]>(`/mes/wm/return-sales-line/list-by-return-sales?returnId=${returnId}`)
 }
 
 /** 查询销售退货单行详情 */
 export function getReturnSalesLine(id: number) {
-  return http.get<WmReturnSalesLine>(`/mes/wm/return-sales-line/get?id=${id}`)
+  return http.get<MesWmReturnSalesLineRespVO>(`/mes/wm/return-sales-line/get?id=${id}`)
 }
 
 /** 新增销售退货单行 */
-export function createReturnSalesLine(data: WmReturnSalesLine) {
+export function createReturnSalesLine(data: MesWmReturnSalesLineSaveReqVO) {
   return http.post<number>('/mes/wm/return-sales-line/create', data)
 }
 
 /** 修改销售退货单行 */
-export function updateReturnSalesLine(data: WmReturnSalesLine) {
+export function updateReturnSalesLine(data: MesWmReturnSalesLineSaveReqVO) {
   return http.put<boolean>('/mes/wm/return-sales-line/update', data)
 }
 

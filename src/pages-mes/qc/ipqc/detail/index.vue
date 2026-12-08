@@ -113,7 +113,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { QcIpqc } from '@/api/mes/qc/ipqc'
+import type { MesQcIpqcRespVO } from '@/api/mes/qc/ipqc'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -126,6 +126,9 @@ import { formatDateTime } from '@/utils/date'
 import { formatDisplayPercent, formatDisplayValue } from '@/utils/format'
 import IndicatorResultList from '../../indicatorresult/components/indicator-result-list.vue'
 import QcLineList from '../../components/qc-line-list.vue'
+
+/** 过程检验单（taskCode、workstationCode 为前端带入或展示字段，后端 VO 未返回） */
+type QcIpqc = MesQcIpqcRespVO & { taskCode?: string, workstationCode?: string }
 
 const props = defineProps<{
   id?: number | string

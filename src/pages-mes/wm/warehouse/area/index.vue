@@ -49,8 +49,8 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { WmWarehouseArea } from '@/api/mes/wm/warehouse/area'
-import type { WmWarehouseLocation } from '@/api/mes/wm/warehouse/location'
+import type { MesWmWarehouseAreaRespVO } from '@/api/mes/wm/warehouse/area'
+import type { MesWmWarehouseLocationRespVO } from '@/api/mes/wm/warehouse/location'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getWarehouseAreaPage } from '@/api/mes/wm/warehouse/area'
@@ -59,7 +59,7 @@ import { useAccess } from '@/hooks/useAccess'
 import BarcodeDetailPopup from '@/pages-mes/wm/barcode/components/barcode-detail-popup.vue'
 import { navigateBackPlus } from '@/utils'
 import { BarcodeBizTypeEnum, DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 const props = defineProps<{
   locationId?: number | string
@@ -73,10 +73,10 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WmWarehouseArea[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmWarehouseArea>>() // 分页组件引用
+const list = ref<MesWmWarehouseAreaRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmWarehouseAreaRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
-const currentLocation = ref<WmWarehouseLocation>() // 当前库区上下文
+const currentLocation = ref<MesWmWarehouseLocationRespVO>() // 当前库区上下文
 const routeLocationId = computed(() => props.locationId ? parseId(props.locationId) : undefined) // 路由库区编号
 const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码弹窗
 
@@ -128,12 +128,12 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WmWarehouseArea) {
+function handleDetail(item: MesWmWarehouseAreaRespVO) {
   uni.navigateTo({ url: `/pages-mes/wm/warehouse/area/detail/index?id=${item.id}` })
 }
 
 /** 查看条码 */
-function handleBarcode(item: WmWarehouseArea) {
+function handleBarcode(item: MesWmWarehouseAreaRespVO) {
   barcodeDetailPopupRef.value?.openByBusiness(
     item.id,
     BarcodeBizTypeEnum.AREA,

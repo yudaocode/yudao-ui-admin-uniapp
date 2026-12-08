@@ -48,7 +48,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { CalTeam } from '@/api/mes/cal/team'
+import type { MesCalTeamRespVO, MesCalTeamSaveReqVO } from '@/api/mes/cal/team'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createTeam, getTeam, updateTeam } from '@/api/mes/cal/team'
@@ -71,7 +71,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑班组' : '新增班组')
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<CalTeam>({
+const formData = ref<Partial<MesCalTeamRespVO>>({
   id: undefined,
   code: '',
   name: '',
@@ -121,10 +121,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateTeam(formData.value)
+      await updateTeam(formData.value as MesCalTeamSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createTeam(formData.value)
+      await createTeam(formData.value as MesCalTeamSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:cal:team:reload')

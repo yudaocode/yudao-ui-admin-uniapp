@@ -24,7 +24,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
 import { computed, ref, watch } from 'vue'
 import { getWorkOrder } from '@/api/mes/pro/workorder'
 import WorkOrderPicker from './workorder-picker.vue'
@@ -55,11 +55,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProWorkOrder | undefined]
+  'change': [item: MesProWorkOrderRespVO | undefined]
 }>()
 
 const pickerRef = ref<InstanceType<typeof WorkOrderPicker>>() // 工单选择器
-const selectedItem = ref<ProWorkOrder>() // 当前工单
+const selectedItem = ref<MesProWorkOrderRespVO>() // 当前工单
 const displayValue = computed(() => {
   if (selectedItem.value) {
     return `${selectedItem.value.code || '-'} / ${selectedItem.value.name || '-'}`
@@ -81,7 +81,7 @@ function handleUpdate(value?: number) {
 }
 
 /** 选择工单 */
-function handleChange(item?: ProWorkOrder) {
+function handleChange(item?: MesProWorkOrderRespVO) {
   selectedItem.value = item
   emit('change', item)
 }

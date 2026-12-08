@@ -106,9 +106,9 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { CalTeamMember } from '@/api/mes/cal/team/member'
-import type { CalTeam } from '@/api/mes/cal/team'
-import type { CalPlanTeam } from '@/api/mes/cal/plan/team'
+import type { MesCalTeamMemberRespVO } from '@/api/mes/cal/team/member'
+import type { MesCalTeamRespVO } from '@/api/mes/cal/team'
+import type { MesCalPlanTeamRespVO } from '@/api/mes/cal/plan/team'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -129,16 +129,16 @@ const props = withDefaults(defineProps<{
 const dialog = useDialog()
 const toast = useToast()
 const loading = ref(false) // 计划班组加载状态
-const list = ref<CalPlanTeam[]>([]) // 计划班组列表
+const list = ref<MesCalPlanTeamRespVO[]>([]) // 计划班组列表
 const selectedTeamId = ref<number>() // 当前预览班组
 const selectedTeamName = ref('') // 当前预览班组名称
 const memberLoading = ref(false) // 成员加载状态
-const memberList = ref<CalTeamMember[]>([]) // 成员列表
+const memberList = ref<MesCalTeamMemberRespVO[]>([]) // 成员列表
 const formVisible = ref(false) // 表单弹层显示状态
 const formLoading = ref(false) // 表单提交状态
 const teamLoading = ref(false) // 班组选项加载状态
 const teamKeyword = ref('') // 班组搜索关键字
-const teamList = ref<CalTeam[]>([]) // 班组选项
+const teamList = ref<MesCalTeamRespVO[]>([]) // 班组选项
 const selectedTeamIds = ref<number[]>([]) // 已选班组编号
 const teamOptions = computed(() => { // 可选班组
   const existingTeamIds = new Set(list.value.map(item => item.teamId))
@@ -190,7 +190,7 @@ async function loadTeamOptions() {
 }
 
 /** 选择或取消班组 */
-function toggleTeam(team: CalTeam) {
+function toggleTeam(team: MesCalTeamRespVO) {
   if (!team.id) {
     return
   }
@@ -222,7 +222,7 @@ async function handleCreateTeams() {
 }
 
 /** 删除计划班组 */
-async function handleDelete(item: CalPlanTeam) {
+async function handleDelete(item: MesCalPlanTeamRespVO) {
   if (!item.id) {
     return
   }
@@ -245,7 +245,7 @@ async function handleDelete(item: CalPlanTeam) {
 }
 
 /** 预览班组成员 */
-async function handlePreviewMembers(item: CalPlanTeam) {
+async function handlePreviewMembers(item: MesCalPlanTeamRespVO) {
   selectedTeamId.value = item.teamId
   selectedTeamName.value = item.teamName || `班组 #${item.teamId}`
   memberLoading.value = true

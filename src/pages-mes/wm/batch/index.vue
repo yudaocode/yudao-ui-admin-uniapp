@@ -70,7 +70,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Batch } from '@/api/mes/wm/batch'
+import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getBatchPage } from '@/api/mes/wm/batch'
@@ -78,7 +78,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -88,8 +88,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Batch[]>([]) // 批次列表
-const pagingRef = ref<ZPagingRef<Batch>>() // 分页组件引用
+const list = ref<MesWmBatchRespVO[]>([]) // 批次列表
+const pagingRef = ref<ZPagingRef<MesWmBatchRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -129,7 +129,7 @@ function reload() {
 }
 
 /** 物料展示 */
-function getItemText(item: Batch) {
+function getItemText(item: MesWmBatchRespVO) {
   if (item.itemCode || item.itemName) {
     return `${item.itemCode || '-'} / ${item.itemName || '-'}`.trim()
   }
@@ -137,7 +137,7 @@ function getItemText(item: Batch) {
 }
 
 /** 规格单位展示 */
-function getSpecUnitText(item: Batch) {
+function getSpecUnitText(item: MesWmBatchRespVO) {
   return [
     item.itemSpecification,
     item.unitName,
@@ -145,7 +145,7 @@ function getSpecUnitText(item: Batch) {
 }
 
 /** 供应商展示 */
-function getVendorText(item: Batch) {
+function getVendorText(item: MesWmBatchRespVO) {
   return [
     item.vendorCode,
     item.vendorName,
@@ -153,7 +153,7 @@ function getVendorText(item: Batch) {
 }
 
 /** 客户展示 */
-function getClientText(item: Batch) {
+function getClientText(item: MesWmBatchRespVO) {
   return [
     item.clientCode,
     item.clientName,
@@ -161,7 +161,7 @@ function getClientText(item: Batch) {
 }
 
 /** 查看详情 */
-function handleDetail(item: Batch) {
+function handleDetail(item: MesWmBatchRespVO) {
   if (!hasAccessByCodes(['mes:wm-batch:query'])) {
     return
   }

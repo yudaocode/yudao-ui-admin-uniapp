@@ -53,7 +53,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WmWarehouse } from '@/api/mes/wm/warehouse'
+import type { MesWmWarehouseRespVO, MesWmWarehouseSaveReqVO } from '@/api/mes/wm/warehouse'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createWarehouse, getWarehouse, updateWarehouse } from '@/api/mes/wm/warehouse'
@@ -76,7 +76,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑仓库' : '新增仓库')
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<WmWarehouse>({
+const formData = ref<Partial<MesWmWarehouseRespVO>>({
   id: undefined,
   code: '',
   name: '',
@@ -128,10 +128,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateWarehouse(formData.value)
+      await updateWarehouse(formData.value as MesWmWarehouseSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createWarehouse(formData.value)
+      await createWarehouse(formData.value as MesWmWarehouseSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:wm:warehouse:reload')

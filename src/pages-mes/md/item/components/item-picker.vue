@@ -100,8 +100,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdItem } from '@/api/mes/md/item'
-import type { MdItemType } from '@/api/mes/md/item/type'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
 import { ref } from 'vue'
 import { getItemPage } from '@/api/mes/md/item'
 import { getItemTypeList } from '@/api/mes/md/item/type'
@@ -128,20 +128,20 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  confirm: [items: MdItem[]]
+  confirm: [items: MesMdItemRespVO[]]
 }>()
 
 const visible = ref(false) // 弹窗显示状态
-const itemList = ref<MdItem[]>([]) // 物料列表
-const tempSelected = ref<MdItem[]>([]) // 临时选中物料
-const pagingRef = ref<ZPagingRef<MdItem>>() // 分页组件引用
+const itemList = ref<MesMdItemRespVO[]>([]) // 物料列表
+const tempSelected = ref<MesMdItemRespVO[]>([]) // 临时选中物料
+const pagingRef = ref<ZPagingRef<MesMdItemRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ // 查询参数
   code: '',
   name: '',
   itemTypeId: undefined,
 })
 const canLoadNextPage = ref(false) // 当前过滤模式仍有后续页
-const itemTypeTree = ref<MdItemType[]>([]) // 分类树
+const itemTypeTree = ref<MesMdItemTypeRespVO[]>([]) // 分类树
 
 /** 加载分类树 */
 async function loadTree() {
@@ -150,7 +150,7 @@ async function loadTree() {
 }
 
 /** 判断物料是否禁用 */
-function isDisabled(item: MdItem): boolean {
+function isDisabled(item: MesMdItemRespVO): boolean {
   if (props.itemId && item.id === props.itemId)
     return true
   if (props.existingIds.includes(item.id))
@@ -164,7 +164,7 @@ function isTempSelected(id: number): boolean {
 }
 
 /** 切换选中 */
-function toggleItem(item: MdItem) {
+function toggleItem(item: MesMdItemRespVO) {
   if (isDisabled(item))
     return
   const idx = tempSelected.value.findIndex(i => i.id === item.id)

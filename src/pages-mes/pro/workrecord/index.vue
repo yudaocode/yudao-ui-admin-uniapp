@@ -56,15 +56,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProWorkRecordLog } from '@/api/mes/pro/workrecord'
+import type { MesProWorkRecordLogRespVO } from '@/api/mes/pro/workrecord'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getWorkRecordLogPage } from '@/api/mes/pro/workrecord'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
-import WorkRecordStatusBar from './components/work-record-status-bar.vue'
+import SearchForm from './modules/search-form.vue'
+import WorkRecordStatusBar from './modules/work-record-status-bar.vue'
 
 definePage({
   style: {
@@ -73,8 +73,8 @@ definePage({
   },
 })
 
-const list = ref<ProWorkRecordLog[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<ProWorkRecordLog>>() // 分页组件引用
+const list = ref<MesProWorkRecordLogRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesProWorkRecordLogRespVO>>() // 分页组件引用
 const statusBarRef = ref<InstanceType<typeof WorkRecordStatusBar>>() // 当前状态引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -115,7 +115,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ProWorkRecordLog) {
+function handleDetail(item: MesProWorkRecordLogRespVO) {
   uni.navigateTo({
     url: `/pages-mes/pro/workrecord/detail/index?id=${item.id}`,
   })

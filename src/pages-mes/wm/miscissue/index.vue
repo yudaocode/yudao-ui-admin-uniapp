@@ -75,7 +75,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmMiscIssue } from '@/api/mes/wm/miscissue'
+import type { MesWmMiscIssueRespVO } from '@/api/mes/wm/miscissue'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getMiscIssuePage } from '@/api/mes/wm/miscissue'
@@ -83,7 +83,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -93,8 +93,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WmMiscIssue[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmMiscIssue>>() // 分页组件引用
+const list = ref<MesWmMiscIssueRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmMiscIssueRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -141,7 +141,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WmMiscIssue) {
+function handleDetail(item: MesWmMiscIssueRespVO) {
   uni.navigateTo({
     url: `/pages-mes/wm/miscissue/detail/index?id=${item.id}`,
   })

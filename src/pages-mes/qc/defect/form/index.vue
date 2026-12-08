@@ -42,7 +42,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { QcDefect } from '@/api/mes/qc/defect'
+import type { MesQcDefectRespVO, MesQcDefectSaveReqVO } from '@/api/mes/qc/defect'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createDefect, getDefect, updateDefect } from '@/api/mes/qc/defect'
@@ -64,7 +64,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑缺陷类型' : '新增缺陷类型')
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<QcDefect>({
+const formData = ref<Partial<MesQcDefectRespVO>>({
   code: '',
   name: '',
 }) // 表单数据
@@ -113,10 +113,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateDefect(formData.value)
+      await updateDefect(formData.value as MesQcDefectSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createDefect(formData.value)
+      await createDefect(formData.value as MesQcDefectSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:qc:defect:reload')

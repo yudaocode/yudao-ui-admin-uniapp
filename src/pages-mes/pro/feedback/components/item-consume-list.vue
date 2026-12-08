@@ -36,7 +36,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmItemConsumeLine } from '@/api/mes/wm/itemconsume/line'
+import type { MesWmItemConsumeLineRespVO } from '@/api/mes/wm/itemconsume/line'
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { getItemConsumeLinePage } from '@/api/mes/wm/itemconsume/line'
 
@@ -47,8 +47,8 @@ const props = withDefaults(defineProps<{
   showTitle: true,
 })
 
-const list = ref<WmItemConsumeLine[]>([]) // 消耗行列表
-const pagingRef = ref<ZPagingRef<WmItemConsumeLine>>() // 分页组件引用
+const list = ref<MesWmItemConsumeLineRespVO[]>([]) // 消耗行列表
+const pagingRef = ref<ZPagingRef<MesWmItemConsumeLineRespVO>>() // 分页组件引用
 
 /** 查询消耗行列表 */
 async function queryList(pageNo: number, pageSize: number) {

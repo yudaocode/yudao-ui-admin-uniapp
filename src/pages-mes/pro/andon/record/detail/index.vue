@@ -69,7 +69,7 @@
 
 <script lang="ts" setup>
 import { onShow } from '@dcloudio/uni-app'
-import type { ProAndonRecord } from '@/api/mes/pro/andon/record'
+import type { MesProAndonRecordRespVO } from '@/api/mes/pro/andon/record'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
@@ -93,7 +93,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ProAndonRecord>() // 详情数据
+const formData = ref<MesProAndonRecordRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const hasActiveActions = computed(() => {
   return formData.value?.status === MesProAndonStatusEnum.ACTIVE

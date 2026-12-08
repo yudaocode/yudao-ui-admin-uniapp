@@ -96,9 +96,9 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItem } from '@/api/mes/md/item'
-import type { MdVendor } from '@/api/mes/md/vendor'
-import type { QcIqc } from '@/api/mes/qc/iqc'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
+import type { MesQcIqcRespVO, MesQcIqcSaveReqVO } from '@/api/mes/qc/iqc'
 import ItemFormPicker from '@/pages-mes/md/item/components/item-form-picker.vue'
 import VendorFormPicker from '@/pages-mes/md/vendor/components/vendor-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
@@ -143,7 +143,7 @@ const getTitle = computed(() => props.id ? '编辑来料检验单（IQC）' : '�
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
 const dateVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const formData = ref<QcIqc>({
+const formData = ref<Partial<MesQcIqcRespVO>>({
   code: '',
   name: '',
   receivedQuantity: 0,
@@ -222,13 +222,13 @@ function applyPendingInspectPreset() {
 }
 
 /** 供应商变更 */
-function handleVendorChange(vendor?: MdVendor) {
+function handleVendorChange(vendor?: MesMdVendorRespVO) {
   formData.value.vendorId = vendor?.id
   formData.value.vendorNickname = vendor?.nickname || vendor?.name || ''
 }
 
 /** 物料变更 */
-function handleItemChange(item?: MdItem) {
+function handleItemChange(item?: MesMdItemRespVO) {
   formData.value.itemId = item?.id
   formData.value.itemCode = item?.code || ''
   formData.value.itemName = item?.name || ''
@@ -275,10 +275,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateIqc(formData.value)
+      await updateIqc(formData.value as MesQcIqcSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createIqc(formData.value)
+      await createIqc(formData.value as MesQcIqcSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:qc:iqc:reload')

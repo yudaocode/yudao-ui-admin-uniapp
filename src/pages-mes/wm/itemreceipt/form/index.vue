@@ -134,8 +134,8 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WmArrivalNotice } from '@/api/mes/wm/arrivalnotice'
-import type { WmItemReceipt } from '@/api/mes/wm/itemreceipt'
+import type { MesWmArrivalNoticeRespVO } from '@/api/mes/wm/arrivalnotice'
+import type { MesWmItemReceiptRespVO, MesWmItemReceiptSaveReqVO } from '@/api/mes/wm/itemreceipt'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -181,7 +181,7 @@ const submitLoading = ref(false) // 提交状态
 const stockLoading = ref(false) // 上架状态
 const finishLoading = ref(false) // 入库状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<WmItemReceipt>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesWmItemReceiptRespVO>>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   code: [{ required: true, message: '入库单编号不能为空' }],
   name: [{ required: true, message: '入库单名称不能为空' }],
@@ -208,7 +208,7 @@ const selectedNoticeText = computed(() => {
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): WmItemReceipt {
+function getDefaultFormData(): Partial<MesWmItemReceiptRespVO> {
   return {}
 }
 
@@ -257,7 +257,7 @@ function openNoticePicker() {
 }
 
 /** 确认选择到货通知 */
-function handleNoticeConfirm(notice: WmArrivalNotice) {
+function handleNoticeConfirm(notice: MesWmArrivalNoticeRespVO) {
   formData.value.noticeId = notice.id
   formData.value.noticeCode = notice.code
   formData.value.vendorId = notice.vendorId
@@ -287,10 +287,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateItemReceipt(formData.value)
+      await updateItemReceipt(formData.value as MesWmItemReceiptSaveReqVO)
       toast.success('修改成功')
     } else {
-      const id = await createItemReceipt(formData.value)
+      const id = await createItemReceipt(formData.value as MesWmItemReceiptSaveReqVO)
       toast.success('新增成功')
       formData.value.id = id
       formData.value.status = MesWmItemReceiptStatusEnum.PREPARE
@@ -321,7 +321,7 @@ async function handleSubmitReceipt() {
 
   submitLoading.value = true
   try {
-    await updateItemReceipt(formData.value)
+    await updateItemReceipt(formData.value as MesWmItemReceiptSaveReqVO)
     await submitItemReceipt(formData.value.id)
     toast.success('提交成功')
     uni.$emit('mes:wm:itemreceipt:reload')

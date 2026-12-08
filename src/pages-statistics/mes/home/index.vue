@@ -176,7 +176,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MesHomeProductionTrend, MesHomeSummary, MesHomeWorkOrderStatus } from '@/api/mes/home'
+import type { MesHomeProductionTrendRespVO, MesHomeSummaryRespVO, MesHomeWorkOrderStatusRespVO } from '@/api/mes/home'
 import { computed, onMounted, ref } from 'vue'
 import { getHomeSummary, getProductionTrend, getWorkOrderStatusDistribution } from '@/api/mes/home'
 import { useAccess } from '@/hooks/useAccess'
@@ -191,7 +191,7 @@ definePage({
   },
 })
 
-const summary = ref<MesHomeSummary>({
+const summary = ref<MesHomeSummaryRespVO>({
   workOrderActiveCount: 0,
   workOrderPrepareCount: 0,
   workOrderFinishedCount: 0,
@@ -220,8 +220,8 @@ const activeTab = ref<number>(MES_HOME_TAB.TREND) // 当前分组
 const loading = ref(false) // 汇总加载状态
 const loaded = ref(false) // 是否已完成首次加载
 const loadError = ref(false) // 汇总加载失败状态
-const productionTrend = ref<MesHomeProductionTrend[]>([]) // 生产趋势
-const workOrderStatus = ref<MesHomeWorkOrderStatus[]>([]) // 工单状态分布
+const productionTrend = ref<MesHomeProductionTrendRespVO[]>([]) // 生产趋势
+const workOrderStatus = ref<MesHomeWorkOrderStatusRespVO[]>([]) // 工单状态分布
 const trendDayOptions = [ // 趋势统计周期
   { value: 7, label: '近 7 天' },
   { value: 30, label: '近 30 天' },

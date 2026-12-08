@@ -96,9 +96,9 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DvCheckPlan } from '@/api/mes/dv/checkplan'
-import type { DvMachinery } from '@/api/mes/dv/machinery'
-import type { DvCheckRecord } from '@/api/mes/dv/checkrecord'
+import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/checkplan'
+import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
+import type { MesDvCheckRecordRespVO, MesDvCheckRecordSaveReqVO } from '@/api/mes/dv/checkrecord'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -128,7 +128,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑点检记录' : '新增点检记录')
 const formLoading = ref(false) // 表单提交状态
 const submitLoading = ref(false) // 提交状态
-const formData = ref<DvCheckRecord>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesDvCheckRecordRespVO>>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   machineryId: [{ required: true, message: '设备不能为空' }],
   planId: [{ required: true, message: '点检方案不能为空' }],
@@ -155,7 +155,7 @@ const selectedPlanText = computed(() => {
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): DvCheckRecord {
+function getDefaultFormData(): Partial<MesDvCheckRecordRespVO> {
   return {
     planId: undefined,
     machineryId: undefined,
@@ -202,7 +202,7 @@ function openPlanPicker() {
 }
 
 /** 确认选择设备 */
-function handleMachineryConfirm(item: DvMachinery) {
+function handleMachineryConfirm(item: MesDvMachineryRespVO) {
   formData.value = {
     ...formData.value,
     machineryId: item.id,
@@ -214,7 +214,7 @@ function handleMachineryConfirm(item: DvMachinery) {
 }
 
 /** 确认选择方案 */
-function handlePlanConfirm(item: DvCheckPlan) {
+function handlePlanConfirm(item: MesDvCheckPlanRespVO) {
   formData.value = {
     ...formData.value,
     planId: item.id,
@@ -239,10 +239,10 @@ async function handleSubmit() {
       status: undefined,
     }
     if (props.id) {
-      await updateCheckRecord(data)
+      await updateCheckRecord(data as MesDvCheckRecordSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createCheckRecord(data)
+      await createCheckRecord(data as MesDvCheckRecordSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:dv:checkrecord:reload')
@@ -276,7 +276,7 @@ async function handleSubmitRecord() {
       ...formData.value,
       status: undefined,
     }
-    await updateCheckRecord(data)
+    await updateCheckRecord(data as MesDvCheckRecordSaveReqVO)
     await submitCheckRecord(props.id as number)
     toast.success('提交成功')
     uni.$emit('mes:dv:checkrecord:reload')

@@ -80,7 +80,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DvCheckPlan } from '@/api/mes/dv/checkplan'
+import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/checkplan'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getCheckPlanPage } from '@/api/mes/dv/checkplan'
@@ -88,7 +88,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -98,8 +98,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<DvCheckPlan[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<DvCheckPlan>>() // 分页组件引用
+const list = ref<MesDvCheckPlanRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesDvCheckPlanRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -146,7 +146,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: DvCheckPlan) {
+function handleDetail(item: MesDvCheckPlanRespVO) {
   uni.navigateTo({
     url: `/pages-mes/dv/checkplan/detail/index?id=${item.id}`,
   })

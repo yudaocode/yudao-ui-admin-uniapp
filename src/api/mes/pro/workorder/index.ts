@@ -1,9 +1,42 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 生产工单 */
-export interface ProWorkOrder {
+/** MES 生产工单分页 Request VO */
+export interface MesProWorkOrderPageReqVO extends PageParam {
+  code?: string // 工单编码
+  name?: string // 工单名称
+  type?: number // 工单类型
+  orderSourceCode?: string // 来源单据编号
+  productId?: number // 产品编号
+  clientId?: number // 客户编号
+  status?: number // 工单状态
+  requestDate?: string[] // 需求日期
+}
+
+/** MES 生产工单新增/修改 Request VO */
+export interface MesProWorkOrderSaveReqVO {
   id?: number // 编号
+  code: string // 工单编码
+  name: string // 工单名称
+  type: number // 工单类型
+  orderSourceType: number // 来源类型
+  orderSourceCode?: string // 来源单据编号
+  productId: number // 产品编号
+  quantity: number // 生产数量
+  quantityProduced?: number // 已生产数量
+  quantityChanged?: number // 调整数量
+  quantityScheduled?: number // 已排产数量
+  clientId?: number // 客户编号
+  vendorId?: number // 供应商编号
+  batchCode?: string // 批次号
+  requestDate: string | number | Date // 需求日期
+  parentId?: number // 父工单编号
+  remark?: string // 备注
+}
+
+/** MES 生产工单 Response VO */
+export interface MesProWorkOrderRespVO {
+  id: number // 编号
   code?: string // 工单编码
   name?: string // 工单名称
   type?: number // 工单类型
@@ -22,8 +55,8 @@ export interface ProWorkOrder {
   clientCode?: string // 客户编码
   clientName?: string // 客户名称
   vendorId?: number // 供应商编号
-  vendorName?: string // 供应商名称
   vendorCode?: string // 供应商编码
+  vendorName?: string // 供应商名称
   batchCode?: string // 批次号
   requestDate?: string | number | Date // 需求日期
   parentId?: number // 父工单编号
@@ -32,27 +65,26 @@ export interface ProWorkOrder {
   cancelDate?: string | number | Date // 取消时间
   status?: number // 工单状态
   remark?: string // 备注
-  createTime?: Date // 创建时间
-  children?: ProWorkOrder[] // 子工单
+  createTime: Date // 创建时间
 }
 
 /** 查询生产工单分页 */
-export function getWorkOrderPage(params: PageParam) {
-  return http.get<PageResult<ProWorkOrder>>(`/mes/pro/work-order/page`, params)
+export function getWorkOrderPage(params: MesProWorkOrderPageReqVO) {
+  return http.get<PageResult<MesProWorkOrderRespVO>>(`/mes/pro/work-order/page`, params)
 }
 
 /** 查询生产工单详情 */
 export function getWorkOrder(id: number) {
-  return http.get<ProWorkOrder>(`/mes/pro/work-order/get?id=${id}`)
+  return http.get<MesProWorkOrderRespVO>(`/mes/pro/work-order/get?id=${id}`)
 }
 
 /** 新增生产工单 */
-export function createWorkOrder(data: ProWorkOrder) {
+export function createWorkOrder(data: MesProWorkOrderSaveReqVO) {
   return http.post<number>(`/mes/pro/work-order/create`, data)
 }
 
 /** 修改生产工单 */
-export function updateWorkOrder(data: ProWorkOrder) {
+export function updateWorkOrder(data: MesProWorkOrderSaveReqVO) {
   return http.put<boolean>(`/mes/pro/work-order/update`, data)
 }
 

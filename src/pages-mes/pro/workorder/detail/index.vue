@@ -99,8 +99,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
-import type { ProWorkOrderBom } from '@/api/mes/pro/workorder/bom'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
+import type { MesProWorkOrderBomRespVO } from '@/api/mes/pro/workorder/bom'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -127,7 +127,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ProWorkOrder>() // 详情数据
+const formData = ref<MesProWorkOrderRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码弹窗
 const workOrderId = computed(() => formData.value?.id)
@@ -194,7 +194,7 @@ function handleAddChild() {
 }
 
 /** 从 BOM 行生成子工单 */
-function handleGenerateWorkOrder(row: ProWorkOrderBom) {
+function handleGenerateWorkOrder(row: MesProWorkOrderBomRespVO) {
   if (!formData.value?.id || !row.id) {
     return
   }

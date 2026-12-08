@@ -114,8 +114,8 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItem } from '@/api/mes/md/item'
-import type { ProRouteProduct } from '@/api/mes/pro/route/product'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesProRouteProductRespVO, MesProRouteProductSaveReqVO } from '@/api/mes/pro/route/product'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -140,14 +140,14 @@ const props = withDefaults(defineProps<{
 })
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<ProRouteProduct[]>([]) // 产品列表
+const list = ref<MesProRouteProductRespVO[]>([]) // 产品列表
 const loading = ref(false) // 列表加载状态
 const formVisible = ref(false) // 表单弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
 const formType = ref<'create' | 'update'>('create') // 表单类型
-const formData = ref<ProRouteProduct>(createDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesProRouteProductRespVO>>(createDefaultFormData()) // 表单数据
 const formRef = ref<FormInstance>() // 表单组件引用
-const selectedProduct = ref<MdItem>() // 已选产品
+const selectedProduct = ref<MesMdItemRespVO>() // 已选产品
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
 const formTitle = computed(() => formType.value === 'create' ? '关联产品' : '编辑产品')
 const existingProductIds = computed(() => list.value
@@ -171,7 +171,7 @@ const formSchema = createFormSchema({
 })
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): ProRouteProduct {
+function createDefaultFormData(): Partial<MesProRouteProductRespVO> {
   return {
     routeId: props.routeId,
     quantity: 1,
@@ -200,7 +200,7 @@ function reload() {
 }
 
 /** 打开新增或编辑弹层 */
-function openForm(type: 'create' | 'update', row?: ProRouteProduct) {
+function openForm(type: 'create' | 'update', row?: MesProRouteProductRespVO) {
   formType.value = type
   selectedProduct.value = undefined
   formData.value = row ? { ...row } : createDefaultFormData()
@@ -214,7 +214,7 @@ function openProductPicker() {
 }
 
 /** 选择产品 */
-function handleProductConfirm(items: MdItem[]) {
+function handleProductConfirm(items: MesMdItemRespVO[]) {
   const product = items[0]
   if (!product) {
     return
@@ -239,16 +239,16 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    const data: ProRouteProduct = {
+    const data: Partial<MesProRouteProductRespVO> = {
       ...formData.value,
       routeId: props.routeId,
       itemId: parseId(formData.value.itemId) as number,
     }
     if (formType.value === 'create') {
-      await createRouteProduct(data)
+      await createRouteProduct(data as MesProRouteProductSaveReqVO)
       toast.success('新增成功')
     } else {
-      await updateRouteProduct(data)
+      await updateRouteProduct(data as MesProRouteProductSaveReqVO)
       toast.success('修改成功')
     }
     formVisible.value = false
@@ -259,7 +259,7 @@ async function handleSubmit() {
 }
 
 /** 删除关联产品 */
-async function handleDelete(item: ProRouteProduct) {
+async function handleDelete(item: MesProRouteProductRespVO) {
   if (!item.id) {
     return
   }

@@ -80,14 +80,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmBarcodeConfig } from '@/api/mes/wm/barcode/config'
+import type { MesWmBarcodeConfigRespVO } from '@/api/mes/wm/barcode/config'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getBarcodeConfigPage } from '@/api/mes/wm/barcode/config'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -97,8 +97,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WmBarcodeConfig[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmBarcodeConfig>>() // 分页组件引用
+const list = ref<MesWmBarcodeConfigRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmBarcodeConfigRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -145,7 +145,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WmBarcodeConfig) {
+function handleDetail(item: MesWmBarcodeConfigRespVO) {
   uni.navigateTo({
     url: `/pages-mes/wm/barcode/config/detail/index?id=${item.id}`,
   })

@@ -39,14 +39,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProCard } from '@/api/mes/pro/card'
+import type { MesProCardRespVO } from '@/api/mes/pro/card'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getCardPage } from '@/api/mes/pro/card'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -56,8 +56,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ProCard[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<ProCard>>() // 分页组件引用
+const list = ref<MesProCardRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesProCardRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 /** 返回上一页 */
 function handleBack() {
@@ -100,7 +100,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ProCard) {
+function handleDetail(item: MesProCardRespVO) {
   uni.navigateTo({ url: `/pages-mes/pro/card/detail/index?id=${item.id}` })
 }
 

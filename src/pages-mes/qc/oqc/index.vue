@@ -90,7 +90,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { QcOqc } from '@/api/mes/qc/oqc'
+import type { MesQcOqcRespVO } from '@/api/mes/qc/oqc'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getOqcPage } from '@/api/mes/qc/oqc'
@@ -98,7 +98,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -108,8 +108,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<QcOqc[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<QcOqc>>() // 分页组件引用
+const list = ref<MesQcOqcRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesQcOqcRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -149,7 +149,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: QcOqc) {
+function handleDetail(item: MesQcOqcRespVO) {
   if (!hasAccessByCodes(['mes:qc-oqc:query'])) {
     return
   }

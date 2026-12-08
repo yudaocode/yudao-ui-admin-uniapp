@@ -55,7 +55,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmItemReceipt } from '@/api/mes/wm/itemreceipt'
+import type { MesWmItemReceiptRespVO } from '@/api/mes/wm/itemreceipt'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -81,7 +81,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<WmItemReceipt>() // 详情数据
+const formData = ref<MesWmItemReceiptRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const submitting = ref(false) // 提交状态
 const canceling = ref(false) // 取消状态

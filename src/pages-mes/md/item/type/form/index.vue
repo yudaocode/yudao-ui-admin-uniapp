@@ -90,11 +90,11 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItemType } from '@/api/mes/md/item/type'
+import type { MesMdItemTypeRespVO, MesMdItemTypeSaveReqVO } from '@/api/mes/md/item/type'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import { createItemType, getItemType, getItemTypeSimpleList, updateItemType } from '@/api/mes/md/item/type'
+import { createItemType, getItemType, getSimpleItemTypeList, updateItemType } from '@/api/mes/md/item/type'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { handleTree } from '@/utils/tree'
@@ -113,7 +113,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑物料产品分类' : '新增物料产品分类')
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<MdItemType>({
+const formData = ref<Partial<MesMdItemTypeRespVO>>({
   id: undefined,
   parentId: props.parentId ? parseId(props.parentId) as number : 0,
   code: '',
@@ -132,11 +132,11 @@ const formSchema = createFormSchema({
   status: [{ required: true, message: '状态不能为空' }],
 })
 const formRef = ref<FormInstance>() // 表单组件引用
-type ItemTypeTreeNode = Omit<MdItemType, 'children'> & {
+type ItemTypeTreeNode = Omit<MesMdItemTypeRespVO, 'children'> & {
   children?: ItemTypeTreeNode[]
   disabled?: boolean
 }
-const itemTypeList = ref<MdItemType[]>([]) // 分类列表
+const itemTypeList = ref<MesMdItemTypeRespVO[]>([]) // 分类列表
 const itemTypeTree = computed(() => { // 分类树形选项
   const tree = buildTreeNodes(handleTree(itemTypeList.value) as ItemTypeTreeNode[])
   return [{ id: 0, name: '顶级分类' }, ...tree]
@@ -191,10 +191,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateItemType(formData.value)
+      await updateItemType(formData.value as MesMdItemTypeSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createItemType(formData.value)
+      await createItemType(formData.value as MesMdItemTypeSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:md:item:type:reload')
@@ -206,7 +206,7 @@ async function handleSubmit() {
 
 /** 初始化 */
 onMounted(async () => {
-  itemTypeList.value = await getItemTypeSimpleList()
+  itemTypeList.value = await getSimpleItemTypeList()
   await getDetail()
 })
 </script>

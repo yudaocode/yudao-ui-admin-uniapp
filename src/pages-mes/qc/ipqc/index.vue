@@ -96,7 +96,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { QcIpqc } from '@/api/mes/qc/ipqc'
+import type { MesQcIpqcRespVO } from '@/api/mes/qc/ipqc'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getIpqcPage } from '@/api/mes/qc/ipqc'
@@ -104,7 +104,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -114,6 +114,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
+/** 过程检验单（taskCode、workstationCode 为前端带入或展示字段，后端 VO 未返回） */
+type QcIpqc = MesQcIpqcRespVO & { taskCode?: string, workstationCode?: string }
+
 const list = ref<QcIpqc[]>([]) // 列表数据
 const pagingRef = ref<ZPagingRef<QcIpqc>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数

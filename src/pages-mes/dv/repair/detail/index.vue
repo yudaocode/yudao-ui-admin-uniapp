@@ -88,7 +88,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { DvRepair } from '@/api/mes/dv/repair'
+import type { MesDvRepairRespVO } from '@/api/mes/dv/repair'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -114,7 +114,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<DvRepair>() // 详情数据
+const formData = ref<MesDvRepairRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const submitting = ref(false) // 提交状态
 const canUpdatePrepare = computed(() => (

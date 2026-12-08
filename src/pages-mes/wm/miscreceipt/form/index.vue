@@ -109,7 +109,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WmMiscReceipt } from '@/api/mes/wm/miscreceipt'
+import type { MesWmMiscReceiptRespVO, MesWmMiscReceiptSaveReqVO } from '@/api/mes/wm/miscreceipt'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -152,7 +152,7 @@ const formLoading = ref(false) // 表单提交状态
 const submitLoading = ref(false) // 提交状态
 const finishLoading = ref(false) // 执行入库状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<WmMiscReceipt>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesWmMiscReceiptRespVO>>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   code: [{ required: true, message: '入库单编号不能为空' }],
   name: [{ required: true, message: '入库单名称不能为空' }],
@@ -174,7 +174,7 @@ const canSubmit = computed(() => (
 ))
 
 /** 默认表单数据 */
-function getDefaultFormData(): WmMiscReceipt {
+function getDefaultFormData(): Partial<MesWmMiscReceiptRespVO> {
   return {}
 }
 
@@ -222,10 +222,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateMiscReceipt(formData.value)
+      await updateMiscReceipt(formData.value as MesWmMiscReceiptSaveReqVO)
       toast.success('修改成功')
     } else {
-      const id = await createMiscReceipt(formData.value)
+      const id = await createMiscReceipt(formData.value as MesWmMiscReceiptSaveReqVO)
       toast.success('新增成功')
       formData.value.id = id
       formData.value.status = MesWmMiscReceiptStatusEnum.PREPARE
@@ -255,7 +255,7 @@ async function handleSubmitReceipt() {
   }
   submitLoading.value = true
   try {
-    await updateMiscReceipt(formData.value)
+    await updateMiscReceipt(formData.value as MesWmMiscReceiptSaveReqVO)
     await submitMiscReceipt(formData.value.id)
     toast.success('提交成功')
     uni.$emit('mes:wm:miscreceipt:reload')

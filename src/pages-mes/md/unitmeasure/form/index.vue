@@ -79,13 +79,13 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdUnitMeasure } from '@/api/mes/md/unitmeasure'
+import type { MesMdUnitMeasureRespVO, MesMdUnitMeasureSaveReqVO } from '@/api/mes/md/unitmeasure'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
   createUnitMeasure,
+  getSimpleUnitMeasureList,
   getUnitMeasure,
-  getUnitMeasureSimpleList,
   updateUnitMeasure,
 } from '@/api/mes/md/unitmeasure'
 import { delay, navigateBackPlus } from '@/utils'
@@ -105,7 +105,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑计量单位' : '新增计量单位')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<MdUnitMeasure>({
+const formData = ref<Partial<MesMdUnitMeasureRespVO>>({
   id: undefined,
   code: '',
   name: '',
@@ -116,7 +116,7 @@ const formData = ref<MdUnitMeasure>({
   remark: '',
 }) // 表单数据
 const formRef = ref<FormInstance>() // 表单组件引用
-const unitMeasureList = ref<MdUnitMeasure[]>([]) // 计量单位列表
+const unitMeasureList = ref<MesMdUnitMeasureRespVO[]>([]) // 计量单位列表
 const primaryUnitOptions = computed(() => unitMeasureList.value.filter(item => item.primaryFlag && item.id !== parseId(props.id))) // 主单位选项
 const formSchema = createFormSchema(() => ({
   code: [{ required: true, message: '单位编码不能为空' }],
@@ -137,7 +137,7 @@ function handleBack() {
 
 /** 加载计量单位列表 */
 async function loadUnitMeasureList() {
-  unitMeasureList.value = await getUnitMeasureSimpleList()
+  unitMeasureList.value = await getSimpleUnitMeasureList()
 }
 
 /** 加载计量单位详情 */
@@ -157,7 +157,7 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
-  const data: MdUnitMeasure = {
+  const data: Partial<MesMdUnitMeasureRespVO> = {
     ...formData.value,
     primaryId: formData.value.primaryFlag ? undefined : formData.value.primaryId,
     changeRate: formData.value.primaryFlag ? undefined : formData.value.changeRate,
@@ -165,10 +165,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateUnitMeasure(data)
+      await updateUnitMeasure(data as MesMdUnitMeasureSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createUnitMeasure(data)
+      await createUnitMeasure(data as MesMdUnitMeasureSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:md:unitmeasure:reload')

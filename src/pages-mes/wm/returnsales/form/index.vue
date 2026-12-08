@@ -158,8 +158,8 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdClient } from '@/api/mes/md/client'
-import type { WmReturnSales } from '@/api/mes/wm/returnsales'
+import type { MesMdClientRespVO } from '@/api/mes/md/client'
+import type { MesWmReturnSalesRespVO, MesWmReturnSalesSaveReqVO } from '@/api/mes/wm/returnsales'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -215,7 +215,7 @@ const formLoading = ref(false) // 表单提交状态
 const submitLoading = ref(false) // 提交状态
 const actionLoading = ref(false) // 状态动作状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<WmReturnSales>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesWmReturnSalesRespVO>>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   code: [{ required: true, message: '退货单编号不能为空' }],
   name: [{ required: true, message: '退货单名称不能为空' }],
@@ -247,7 +247,7 @@ const canSubmit = computed(() => (
   && formData.value.status === MesWmReturnSalesStatusEnum.PREPARE
 ))
 /** 默认表单数据 */
-function getDefaultFormData(): WmReturnSales {
+function getDefaultFormData(): Partial<MesWmReturnSalesRespVO> {
   return {}
 }
 
@@ -273,7 +273,7 @@ function openReturnDatePicker() {
 }
 
 /** 客户变更 */
-function handleClientChange(client?: MdClient) {
+function handleClientChange(client?: MesMdClientRespVO) {
   formData.value.clientId = client?.id
   formData.value.clientCode = client?.code
   formData.value.clientName = client?.name
@@ -303,10 +303,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (currentId.value) {
-      await updateReturnSales(formData.value)
+      await updateReturnSales(formData.value as MesWmReturnSalesSaveReqVO)
       toast.success('修改成功')
     } else {
-      const id = await createReturnSales(formData.value)
+      const id = await createReturnSales(formData.value as MesWmReturnSalesSaveReqVO)
       toast.success('新增成功')
       currentId.value = id
       formData.value.id = id
@@ -337,7 +337,7 @@ async function handleSubmitReturnSales() {
   }
   submitLoading.value = true
   try {
-    await updateReturnSales(formData.value)
+    await updateReturnSales(formData.value as MesWmReturnSalesSaveReqVO)
     await submitReturnSales(currentId.value)
     toast.success('提交成功')
     uni.$emit('mes:wm:returnsales:reload')

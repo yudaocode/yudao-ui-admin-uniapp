@@ -253,9 +253,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItem } from '@/api/mes/md/item'
-import type { WmOutsourceReceiptDetail } from '@/api/mes/wm/outsourcereceipt/detail'
-import type { WmOutsourceReceiptLine } from '@/api/mes/wm/outsourcereceipt/line'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesWmOutsourceReceiptDetailRespVO, MesWmOutsourceReceiptDetailSaveReqVO } from '@/api/mes/wm/outsourcereceipt/detail'
+import type { MesWmOutsourceReceiptLineRespVO, MesWmOutsourceReceiptLineSaveReqVO } from '@/api/mes/wm/outsourcereceipt/line'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -279,6 +279,9 @@ import WarehouseAreaFormPicker from '../../warehouse/area/components/warehouse-a
 import WarehouseFormPicker from '../../warehouse/components/warehouse-form-picker.vue'
 import WarehouseLocationFormPicker from '../../warehouse/location/components/warehouse-location-form-picker.vue'
 
+/** 外协入库行（qualityStatus 为前端展示字段，后端 VO 未返回） */
+type OutsourceReceiptLine = MesWmOutsourceReceiptLineRespVO & { qualityStatus?: number }
+
 const props = defineProps<{
   receiptId?: number
   readonly?: boolean
@@ -287,21 +290,21 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<WmOutsourceReceiptLine[]>([]) // 入库物料列表
-const pagingRef = ref<ZPagingRef<WmOutsourceReceiptLine>>() // 分页组件引用
+const list = ref<OutsourceReceiptLine[]>([]) // 入库物料列表
+const pagingRef = ref<ZPagingRef<OutsourceReceiptLine>>() // 分页组件引用
 const formVisible = ref(false) // 行表单显示状态
 const formLoading = ref(false) // 行表单提交状态
 const formRef = ref<FormInstance>() // 行表单引用
-const formData = ref<WmOutsourceReceiptLine>(getDefaultFormData()) // 行表单数据
+const formData = ref<Partial<OutsourceReceiptLine>>(getDefaultFormData()) // 行表单数据
 const detailFormVisible = ref(false) // 上架明细表单显示状态
 const detailFormLoading = ref(false) // 上架明细提交状态
 const detailFormRef = ref<FormInstance>() // 上架明细表单引用
-const detailFormData = ref<WmOutsourceReceiptDetail>(getDefaultDetailFormData()) // 上架明细表单数据
+const detailFormData = ref<Partial<MesWmOutsourceReceiptDetailRespVO>>(getDefaultDetailFormData()) // 上架明细表单数据
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
 const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器状态
-const detailMap = ref<Record<number, WmOutsourceReceiptDetail[]>>({}) // 行编号对应上架明细
+const detailMap = ref<Record<number, MesWmOutsourceReceiptDetailRespVO[]>>({}) // 行编号对应上架明细
 const detailLoadingMap = ref<Record<number, boolean>>({}) // 行编号对应明细加载状态
-const currentDetailLine = ref<WmOutsourceReceiptLine>() // 当前上架明细所属行
+const currentDetailLine = ref<OutsourceReceiptLine>() // 当前上架明细所属行
 const detailBatchCode = ref<string>() // 上架明细展示批次号
 const detailQuantityMax = ref<number>() // 上架数量上限
 const formTitle = computed(() => formData.value.id ? '编辑入库物料' : '添加入库物料')
@@ -344,7 +347,7 @@ const detailFormSchema = createFormSchema({
 })
 
 /** 默认入库物料表单数据 */
-function getDefaultFormData(): WmOutsourceReceiptLine {
+function getDefaultFormData(): Partial<OutsourceReceiptLine> {
   return {
     receiptId: props.receiptId,
     iqcCheckFlag: false,
@@ -352,7 +355,7 @@ function getDefaultFormData(): WmOutsourceReceiptLine {
 }
 
 /** 默认上架明细表单数据 */
-function getDefaultDetailFormData(): WmOutsourceReceiptDetail {
+function getDefaultDetailFormData(): Partial<MesWmOutsourceReceiptDetailRespVO> {
   return {
     receiptId: props.receiptId,
   }
@@ -409,7 +412,7 @@ function getDetailList(lineId?: number) {
 }
 
 /** 计算剩余可上架数量 */
-function getDetailRemainingQuantity(line?: WmOutsourceReceiptLine, editingDetailId?: number) {
+function getDetailRemainingQuantity(line?: OutsourceReceiptLine, editingDetailId?: number) {
   if (!line) {
     return undefined
   }
@@ -437,7 +440,7 @@ function openCreateForm() {
 }
 
 /** 打开编辑表单 */
-function openUpdateForm(item: WmOutsourceReceiptLine) {
+function openUpdateForm(item: OutsourceReceiptLine) {
   formData.value = { ...item }
   formVisible.value = true
 }
@@ -448,7 +451,7 @@ function openItemPicker() {
 }
 
 /** 选择物料 */
-function handleItemConfirm(items: MdItem[]) {
+function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
   if (!item || item.id == null) {
     return
@@ -476,10 +479,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateOutsourceReceiptLine(formData.value)
+      await updateOutsourceReceiptLine(formData.value as MesWmOutsourceReceiptLineSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createOutsourceReceiptLine(formData.value)
+      await createOutsourceReceiptLine(formData.value as MesWmOutsourceReceiptLineSaveReqVO)
       toast.success('添加成功')
     }
     formVisible.value = false
@@ -490,7 +493,7 @@ async function handleSubmit() {
 }
 
 /** 删除入库物料 */
-async function handleDelete(item: WmOutsourceReceiptLine) {
+async function handleDelete(item: OutsourceReceiptLine) {
   try {
     await dialog.confirm({
       title: '提示',
@@ -505,7 +508,7 @@ async function handleDelete(item: WmOutsourceReceiptLine) {
 }
 
 /** 打开新增上架明细表单 */
-function openCreateDetailForm(line: WmOutsourceReceiptLine) {
+function openCreateDetailForm(line: OutsourceReceiptLine) {
   currentDetailLine.value = line
   detailQuantityMax.value = getDetailRemainingQuantity(line)
   detailFormData.value = {
@@ -520,7 +523,7 @@ function openCreateDetailForm(line: WmOutsourceReceiptLine) {
 }
 
 /** 打开编辑上架明细表单 */
-function openUpdateDetailForm(line: WmOutsourceReceiptLine, detail: WmOutsourceReceiptDetail) {
+function openUpdateDetailForm(line: OutsourceReceiptLine, detail: MesWmOutsourceReceiptDetailRespVO) {
   currentDetailLine.value = line
   detailFormData.value = { ...detail }
   detailBatchCode.value = line.batchCode
@@ -552,10 +555,10 @@ async function handleSubmitDetail() {
   detailFormLoading.value = true
   try {
     if (detailFormData.value.id) {
-      await updateOutsourceReceiptDetail(detailFormData.value)
+      await updateOutsourceReceiptDetail(detailFormData.value as MesWmOutsourceReceiptDetailSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createOutsourceReceiptDetail(detailFormData.value)
+      await createOutsourceReceiptDetail(detailFormData.value as MesWmOutsourceReceiptDetailSaveReqVO)
       toast.success('添加成功')
     }
     detailFormVisible.value = false
@@ -567,7 +570,7 @@ async function handleSubmitDetail() {
 }
 
 /** 删除上架明细 */
-async function handleDeleteDetail(detail: WmOutsourceReceiptDetail) {
+async function handleDeleteDetail(detail: MesWmOutsourceReceiptDetailRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

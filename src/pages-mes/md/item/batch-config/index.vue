@@ -161,8 +161,8 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { MdItemBatchConfig } from '@/api/mes/md/item/batchConfig'
-import type { MdItem } from '@/api/mes/md/item'
+import type { MesMdItemBatchConfigRespVO, MesMdItemBatchConfigSaveReqVO } from '@/api/mes/md/item/batchConfig'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -185,7 +185,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const isEdit = computed(() => props.mode === 'edit') // 是否编辑模式
-const item = ref<MdItem>() // 物料信息
+const item = ref<MesMdItemRespVO>() // 物料信息
 const itemOrProduct = computed(() => String(item.value?.itemOrProduct || '').toUpperCase()) // 物料产品标识
 const isItem = computed(() => itemOrProduct.value === 'ITEM') // 是否物料
 const isProduct = computed(() => itemOrProduct.value === 'PRODUCT') // 是否产品
@@ -193,7 +193,7 @@ const loading = ref(false) // 页面加载状态
 const saving = ref(false) // 保存状态
 
 /** 所有属性字段默认 false */
-function defaultForm(): MdItemBatchConfig {
+function defaultForm(): MesMdItemBatchConfigSaveReqVO {
   return {
     itemId: parseId(props.itemId) || 0,
     produceDateFlag: false,
@@ -213,10 +213,10 @@ function defaultForm(): MdItemBatchConfig {
   }
 }
 
-const formData = ref<MdItemBatchConfig>(defaultForm()) // 表单数据
+const formData = ref<MesMdItemBatchConfigSaveReqVO>(defaultForm()) // 表单数据
 
 /** 接口可空布尔统一按关闭处理，避免覆盖本地默认值。 */
-function hydrateConfig(config: MdItemBatchConfig | null): MdItemBatchConfig {
+function hydrateConfig(config: MesMdItemBatchConfigRespVO | null): MesMdItemBatchConfigSaveReqVO {
   if (!config) {
     return defaultForm()
   }

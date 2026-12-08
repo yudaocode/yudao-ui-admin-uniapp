@@ -84,7 +84,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProCard } from '@/api/mes/pro/card'
+import type { MesProCardRespVO } from '@/api/mes/pro/card'
 import { computed, ref, watch } from 'vue'
 import { getCard, getCardPage } from '@/api/mes/pro/card'
 import { DICT_TYPE } from '@/utils/constants'
@@ -100,16 +100,16 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProCard | undefined]
-  'confirm': [item: ProCard]
+  'change': [item: MesProCardRespVO | undefined]
+  'confirm': [item: MesProCardRespVO]
   'clear': []
 }>()
 
 const visible = ref(false) // 弹层显示状态
-const list = ref<ProCard[]>([]) // 流转卡列表
-const selectedItem = ref<ProCard>() // 当前选中流转卡
-const selected = ref<ProCard>() // 当前选择流转卡
-const pagingRef = ref<ZPagingRef<ProCard>>() // 分页组件引用
+const list = ref<MesProCardRespVO[]>([]) // 流转卡列表
+const selectedItem = ref<MesProCardRespVO>() // 当前选中流转卡
+const selected = ref<MesProCardRespVO>() // 当前选择流转卡
+const pagingRef = ref<ZPagingRef<MesProCardRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ // 查询参数
   code: '',
   batchCode: '',
@@ -183,7 +183,7 @@ async function resolveItemById(id?: number) {
 }
 
 /** 选择流转卡 */
-function handleSelect(item: ProCard) {
+function handleSelect(item: MesProCardRespVO) {
   selected.value = item
   pendingSelectedId.value = undefined
 }

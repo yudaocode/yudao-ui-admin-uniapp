@@ -102,7 +102,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmMaterialStock } from '@/api/mes/wm/materialstock'
+import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/materialstock'
 import { ref } from 'vue'
 import { getMaterialStockPage } from '@/api/mes/wm/materialstock'
 
@@ -123,14 +123,14 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  confirm: [rows: WmMaterialStock[]]
+  confirm: [rows: MesWmMaterialStockRespVO[]]
 }>()
 
 const visible = ref(false) // 弹窗显示状态
-const list = ref<WmMaterialStock[]>([]) // 库存列表
-const selectedList = ref<WmMaterialStock[]>([]) // 已选库存
+const list = ref<MesWmMaterialStockRespVO[]>([]) // 库存列表
+const selectedList = ref<MesWmMaterialStockRespVO[]>([]) // 已选库存
 const presetSelectedIds = ref<number[]>([]) // 打开时预选库存编号
-const pagingRef = ref<ZPagingRef<WmMaterialStock>>() // 分页组件引用
+const pagingRef = ref<ZPagingRef<MesWmMaterialStockRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const openFilters = ref<Record<string, any>>({}) // 本次打开透传过滤条件
 const canLoadNextPage = ref(false) // 当前过滤模式仍有后续页
@@ -197,7 +197,7 @@ function handleReset() {
 }
 
 /** 库存位置展示 */
-function getStockPlaceText(item: WmMaterialStock) {
+function getStockPlaceText(item: MesWmMaterialStockRespVO) {
   return [
     item.warehouseName,
     item.locationName,
@@ -206,12 +206,12 @@ function getStockPlaceText(item: WmMaterialStock) {
 }
 
 /** 是否已选择 */
-function isSelected(item: WmMaterialStock) {
+function isSelected(item: MesWmMaterialStockRespVO) {
   return selectedList.value.some(selected => selected.id === item.id)
 }
 
 /** 切换选择 */
-function toggleSelected(item: WmMaterialStock) {
+function toggleSelected(item: MesWmMaterialStockRespVO) {
   if (isSelected(item)) {
     selectedList.value = selectedList.value.filter(selected => selected.id !== item.id)
     return
@@ -235,7 +235,7 @@ function handleConfirm() {
 }
 
 /** 回显预选库存 */
-function applyPresetSelected(rows: WmMaterialStock[]) {
+function applyPresetSelected(rows: MesWmMaterialStockRespVO[]) {
   if (presetSelectedIds.value.length === 0) {
     return
   }

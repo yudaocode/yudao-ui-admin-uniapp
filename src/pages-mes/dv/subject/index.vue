@@ -72,7 +72,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DvSubject } from '@/api/mes/dv/subject'
+import type { MesDvSubjectRespVO } from '@/api/mes/dv/subject'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSubjectPage } from '@/api/mes/dv/subject'
@@ -80,7 +80,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -90,8 +90,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<DvSubject[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<DvSubject>>() // 分页组件引用
+const list = ref<MesDvSubjectRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesDvSubjectRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -138,7 +138,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: DvSubject) {
+function handleDetail(item: MesDvSubjectRespVO) {
   uni.navigateTo({
     url: `/pages-mes/dv/subject/detail/index?id=${item.id}`,
   })

@@ -87,9 +87,9 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItem } from '@/api/mes/md/item'
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
-import type { ProWorkOrderBom } from '@/api/mes/pro/workorder/bom'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesProWorkOrderRespVO, MesProWorkOrderSaveReqVO } from '@/api/mes/pro/workorder'
+import type { MesProWorkOrderBomRespVO } from '@/api/mes/pro/workorder/bom'
 import ClientFormPicker from '@/pages-mes/md/client/components/client-form-picker.vue'
 import ItemFormPicker from '@/pages-mes/md/item/components/item-form-picker.vue'
 import VendorFormPicker from '@/pages-mes/md/vendor/components/vendor-form-picker.vue'
@@ -126,8 +126,8 @@ const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const dateVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const parentWorkOrder = ref<ProWorkOrder>() // 父工单
-const formData = ref<ProWorkOrder>(getDefaultFormData()) // 表单数据
+const parentWorkOrder = ref<MesProWorkOrderRespVO>() // 父工单
+const formData = ref<Partial<MesProWorkOrderRespVO>>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   code: [{ required: true, message: '工单编码不能为空' }],
   name: [{ required: true, message: '工单名称不能为空' }],
@@ -149,7 +149,7 @@ function handleBack() {
 }
 
 /** 默认表单数据 */
-function getDefaultFormData(): ProWorkOrder {
+function getDefaultFormData(): Partial<MesProWorkOrderRespVO> {
   return {
     orderSourceType: MesProWorkOrderSourceTypeEnum.STORE,
     quantity: 1,
@@ -174,7 +174,7 @@ async function getDetail() {
 }
 
 /** 应用子工单预填 */
-async function applyChildWorkOrderPreset(parent: ProWorkOrder) {
+async function applyChildWorkOrderPreset(parent: MesProWorkOrderRespVO) {
   formData.value = {
     ...formData.value,
     parentId: parent.id,
@@ -215,7 +215,7 @@ async function handleGenerateCode() {
 }
 
 /** 选择产品 */
-function handleProductChange(product?: MdItem) {
+function handleProductChange(product?: MesMdItemRespVO) {
   if (!product) {
     return
   }
@@ -226,7 +226,7 @@ function handleProductChange(product?: MdItem) {
 }
 
 /** 从 BOM 行生成子工单 */
-function handleGenerateWorkOrder(row: ProWorkOrderBom) {
+function handleGenerateWorkOrder(row: MesProWorkOrderBomRespVO) {
   if (!formData.value.id || !row.id) {
     return
   }
@@ -246,7 +246,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   const isOrderSource = formData.value.orderSourceType === MesProWorkOrderSourceTypeEnum.ORDER
-  const data: ProWorkOrder = {
+  const data: Partial<MesProWorkOrderRespVO> = {
     ...formData.value,
     orderSourceCode: isOrderSource ? formData.value.orderSourceCode || undefined : undefined,
     clientId: isOrderSource ? formData.value.clientId : undefined,
@@ -254,10 +254,10 @@ async function handleSubmit() {
   }
   try {
     if (formData.value.id) {
-      await updateWorkOrder(data)
+      await updateWorkOrder(data as MesProWorkOrderSaveReqVO)
       toast.success('修改成功')
     } else {
-      formData.value.id = await createWorkOrder(data)
+      formData.value.id = await createWorkOrder(data as MesProWorkOrderSaveReqVO)
       formData.value.status = MesProWorkOrderStatusEnum.PREPARE
       toast.success('新增成功')
     }

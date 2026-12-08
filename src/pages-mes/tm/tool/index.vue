@@ -39,7 +39,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { TmTool } from '@/api/mes/tm/tool'
+import type { MesTmToolRespVO } from '@/api/mes/tm/tool'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getToolPage } from '@/api/mes/tm/tool'
@@ -47,7 +47,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesMaintenTypeEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -57,8 +57,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<TmTool[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<TmTool>>() // 分页组件引用
+const list = ref<MesTmToolRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesTmToolRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -93,7 +93,7 @@ function reload() {
 }
 
 /** 下次保养展示 */
-function formatNextMainten(item: TmTool) {
+function formatNextMainten(item: MesTmToolRespVO) {
   if (item.maintenType === MesMaintenTypeEnum.REGULAR) {
     return formatDate(item.nextMaintenDate) || '-'
   }
@@ -109,7 +109,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: TmTool) {
+function handleDetail(item: MesTmToolRespVO) {
   uni.navigateTo({ url: `/pages-mes/tm/tool/detail/index?id=${item.id}` })
 }
 

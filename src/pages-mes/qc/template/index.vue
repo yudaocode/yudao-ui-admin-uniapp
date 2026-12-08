@@ -74,7 +74,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { QcTemplate } from '@/api/mes/qc/template'
+import type { MesQcTemplateRespVO } from '@/api/mes/qc/template'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getTemplatePage } from '@/api/mes/qc/template'
@@ -82,7 +82,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -92,8 +92,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<QcTemplate[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<QcTemplate>>() // 分页组件引用
+const list = ref<MesQcTemplateRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesQcTemplateRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -133,7 +133,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: QcTemplate) {
+function handleDetail(item: MesQcTemplateRespVO) {
   uni.navigateTo({ url: `/pages-mes/qc/template/detail/index?id=${item.id}` })
 }
 

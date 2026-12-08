@@ -74,7 +74,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmReturnIssue } from '@/api/mes/wm/returnissue'
+import type { MesWmReturnIssueRespVO } from '@/api/mes/wm/returnissue'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getReturnIssuePage } from '@/api/mes/wm/returnissue'
@@ -82,7 +82,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -92,8 +92,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WmReturnIssue[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmReturnIssue>>() // 分页组件引用
+const list = ref<MesWmReturnIssueRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmReturnIssueRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -140,7 +140,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WmReturnIssue) {
+function handleDetail(item: MesWmReturnIssueRespVO) {
   uni.navigateTo({
     url: `/pages-mes/wm/returnissue/detail/index?id=${item.id}`,
   })

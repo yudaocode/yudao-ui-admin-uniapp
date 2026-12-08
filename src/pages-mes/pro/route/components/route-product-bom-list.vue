@@ -103,9 +103,9 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdProductBom } from '@/api/mes/md/item/productBom'
-import type { ProRouteProcess } from '@/api/mes/pro/route/process'
-import type { ProRouteProductBom } from '@/api/mes/pro/route/productbom'
+import type { MesMdProductBomRespVO } from '@/api/mes/md/item/productBom'
+import type { MesProRouteProcessRespVO } from '@/api/mes/pro/route/process'
+import type { MesProRouteProductBomRespVO, MesProRouteProductBomSaveReqVO } from '@/api/mes/pro/route/productbom'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
@@ -128,14 +128,14 @@ const props = defineProps<{
 }>()
 const dialog = useDialog()
 const toast = useToast()
-const processList = ref<ProRouteProcess[]>([]) // 路线工序列表
+const processList = ref<MesProRouteProcessRespVO[]>([]) // 路线工序列表
 const activeProcessId = ref<number>() // 当前工序编号
-const bomList = ref<ProRouteProductBom[]>([]) // BOM 列表
+const bomList = ref<MesProRouteProductBomRespVO[]>([]) // BOM 列表
 const loading = ref(false) // 列表加载状态
 const formVisible = ref(false) // 表单弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
 const formType = ref<'create' | 'update'>('create') // 表单类型
-const formData = ref<ProRouteProductBom>(createDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesProRouteProductBomRespVO>>(createDefaultFormData()) // 表单数据
 const formRef = ref<FormInstance>() // 表单组件引用
 const productBomPickerRef = ref<InstanceType<typeof ProductBomPicker>>() // 产品 BOM 选择器引用
 const formTitle = computed(() => formType.value === 'create' ? '添加 BOM 物料' : '编辑 BOM 物料')
@@ -158,7 +158,7 @@ const formSchema = createFormSchema({
 })
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): ProRouteProductBom {
+function createDefaultFormData(): Partial<MesProRouteProductBomRespVO> {
   return {
     routeId: props.routeId,
     processId: activeProcessId.value,
@@ -201,7 +201,7 @@ async function handleProcessChange(processId: number) {
 }
 
 /** 打开新增或编辑弹层 */
-function openForm(type: 'create' | 'update', row?: ProRouteProductBom) {
+function openForm(type: 'create' | 'update', row?: MesProRouteProductBomRespVO) {
   if (!activeProcessId.value) {
     toast.warning('请先配置路线工序')
     return
@@ -218,7 +218,7 @@ function openBomPicker() {
 }
 
 /** 选择 BOM 物料 */
-function handleBomItemConfirm(bom: MdProductBom) {
+function handleBomItemConfirm(bom: MesMdProductBomRespVO) {
   formData.value.itemId = bom.bomItemId
   formData.value.itemCode = bom.bomItemCode
   formData.value.itemName = bom.bomItemName
@@ -240,7 +240,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data: ProRouteProductBom = {
+    const data: Partial<MesProRouteProductBomRespVO> = {
       ...formData.value,
       routeId: props.routeId,
       processId: parseId(activeProcessId.value) as number,
@@ -248,10 +248,10 @@ async function handleSubmit() {
       itemId: parseId(formData.value.itemId) as number,
     }
     if (formType.value === 'create') {
-      await createRouteProductBom(data)
+      await createRouteProductBom(data as MesProRouteProductBomSaveReqVO)
       toast.success('新增成功')
     } else {
-      await updateRouteProductBom(data)
+      await updateRouteProductBom(data as MesProRouteProductBomSaveReqVO)
       toast.success('修改成功')
     }
     formVisible.value = false
@@ -262,7 +262,7 @@ async function handleSubmit() {
 }
 
 /** 删除 BOM 配置 */
-async function handleDelete(item: ProRouteProductBom) {
+async function handleDelete(item: MesProRouteProductBomRespVO) {
   if (!item.id) {
     return
   }

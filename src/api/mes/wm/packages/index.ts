@@ -1,41 +1,70 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 装箱单 */
-export interface WmPackage {
-  id?: number
-  code?: string
-  parentId?: number
-  packageDate?: string | number | Date
-  salesOrderCode?: string
-  invoiceCode?: string
-  clientId?: number
-  clientCode?: string
-  clientName?: string
-  clientNickname?: string
-  length?: number
-  width?: number
-  height?: number
-  sizeUnitId?: number
-  sizeUnitName?: string
-  netWeight?: number
-  grossWeight?: number
-  weightUnitId?: number
-  weightUnitName?: string
-  inspectorUserId?: number
-  inspectorName?: string
-  status?: number
-  remark?: string
-  createTime?: Date
+/** MES 装箱单分页 Request VO */
+export interface MesWmPackagePageReqVO extends PageParam {
+  code?: string // 装箱单编号
+  salesOrderCode?: string // 销售订单编号
+  clientId?: number // 客户 ID
+  parentId?: number // 父箱 ID
+  inspectorUserId?: number // 检查员用户 ID
+  status?: number // 单据状态
+}
+
+/** MES 装箱单新增/修改 Request VO */
+export interface MesWmPackageSaveReqVO {
+  id?: number // 编号
+  code: string // 装箱单编号
+  packageDate: string | number | Date // 装箱日期
+  salesOrderCode?: string // 销售订单编号
+  invoiceCode?: string // 发票编号
+  clientId?: number // 客户 ID
+  length?: number // 箱长度
+  width?: number // 箱宽度
+  height?: number // 箱高度
+  sizeUnitId?: number // 尺寸单位 ID
+  netWeight?: number // 净重
+  grossWeight?: number // 毛重
+  weightUnitId?: number // 重量单位 ID
+  inspectorUserId?: number // 检查员用户 ID
+  remark?: string // 备注
+}
+
+/** MES 装箱单 Response VO */
+export interface MesWmPackageRespVO {
+  id: number // 编号
+  code: string // 装箱单编号
+  parentId?: number // 父箱 ID
+  packageDate?: string | number | Date // 装箱日期
+  salesOrderCode?: string // 销售订单编号
+  invoiceCode?: string // 发票编号
+  clientId?: number // 客户 ID
+  clientCode?: string // 客户编码
+  clientName?: string // 客户名称
+  clientNickname?: string // 客户简称
+  length?: number // 箱长度
+  width?: number // 箱宽度
+  height?: number // 箱高度
+  sizeUnitId?: number // 尺寸单位 ID
+  sizeUnitName?: string // 尺寸单位名称
+  netWeight?: number // 净重
+  grossWeight?: number // 毛重
+  weightUnitId?: number // 重量单位 ID
+  weightUnitName?: string // 重量单位名称
+  inspectorUserId?: number // 检查员用户 ID
+  inspectorName?: string // 检查员姓名
+  status: number // 状态
+  remark?: string // 备注
+  createTime: Date // 创建时间
 }
 
 /** 创建装箱单 */
-export function createPackage(data: WmPackage) {
+export function createPackage(data: MesWmPackageSaveReqVO) {
   return http.post<number>('/mes/wm/package/create', data)
 }
 
 /** 修改装箱单 */
-export function updatePackage(data: WmPackage) {
+export function updatePackage(data: MesWmPackageSaveReqVO) {
   return http.put<boolean>('/mes/wm/package/update', data)
 }
 
@@ -46,12 +75,12 @@ export function deletePackage(id: number) {
 
 /** 获取装箱单详情 */
 export function getPackage(id: number) {
-  return http.get<WmPackage>(`/mes/wm/package/get?id=${id}`)
+  return http.get<MesWmPackageRespVO>(`/mes/wm/package/get?id=${id}`)
 }
 
 /** 分页查询装箱单 */
-export function getPackagePage(params: PageParam) {
-  return http.get<PageResult<WmPackage>>('/mes/wm/package/page', params)
+export function getPackagePage(params: MesWmPackagePageReqVO) {
+  return http.get<PageResult<MesWmPackageRespVO>>('/mes/wm/package/page', params)
 }
 
 /** 完成装箱单 */

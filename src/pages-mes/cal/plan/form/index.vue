@@ -64,7 +64,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { CalPlan } from '@/api/mes/cal/plan'
+import type { MesCalPlanRespVO, MesCalPlanSaveReqVO } from '@/api/mes/cal/plan'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
@@ -93,7 +93,7 @@ const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
 const confirmLoading = ref(false) // 确认状态
 const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<CalPlan>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesCalPlanRespVO>>(getDefaultFormData()) // 表单数据
 const dateVisible = reactive({
   startDate: false,
   endDate: false,
@@ -115,7 +115,7 @@ function handleBack() {
 }
 
 /** 默认表单数据 */
-function getDefaultFormData(): CalPlan {
+function getDefaultFormData(): Partial<MesCalPlanRespVO> {
   return {
     code: '',
     name: '',
@@ -163,16 +163,16 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const shiftMethod = showShiftMethod.value ? formData.value.shiftMethod : undefined
-    const data: CalPlan = {
+    const data: Partial<MesCalPlanRespVO> = {
       ...formData.value,
       shiftMethod,
       shiftCount: shiftMethod === MesCalShiftMethodEnum.DAY ? formData.value.shiftCount : undefined,
     }
     if (props.id) {
-      await updatePlan(data)
+      await updatePlan(data as MesCalPlanSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createPlan(data)
+      await createPlan(data as MesCalPlanSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:cal:plan:reload')
@@ -207,7 +207,7 @@ async function handleConfirm() {
       ...formData.value,
       shiftMethod,
       shiftCount: shiftMethod === MesCalShiftMethodEnum.DAY ? formData.value.shiftCount : undefined,
-    })
+    } as MesCalPlanSaveReqVO)
     await confirmPlan(props.id as number)
     toast.success('确认成功')
     uni.$emit('mes:cal:plan:reload')

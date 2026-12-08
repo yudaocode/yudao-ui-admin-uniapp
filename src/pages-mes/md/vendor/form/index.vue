@@ -107,7 +107,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdVendor } from '@/api/mes/md/vendor'
+import type { MesMdVendorRespVO, MesMdVendorSaveReqVO } from '@/api/mes/md/vendor'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createVendor, getVendor, updateVendor } from '@/api/mes/md/vendor'
@@ -129,7 +129,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑供应商' : '新增供应商')
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<MdVendor>({
+const formData = ref<Partial<MesMdVendorRespVO>>({
   id: undefined,
   code: '',
   name: '',
@@ -199,10 +199,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateVendor(formData.value)
+      await updateVendor(formData.value as MesMdVendorSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createVendor(formData.value)
+      await createVendor(formData.value as MesMdVendorSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:md:vendor:reload')

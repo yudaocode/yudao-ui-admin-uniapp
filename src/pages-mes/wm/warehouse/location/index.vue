@@ -59,8 +59,8 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { WmWarehouseLocation } from '@/api/mes/wm/warehouse/location'
-import type { WmWarehouse } from '@/api/mes/wm/warehouse'
+import type { MesWmWarehouseLocationRespVO } from '@/api/mes/wm/warehouse/location'
+import type { MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getWarehouseLocationPage } from '@/api/mes/wm/warehouse/location'
@@ -69,7 +69,7 @@ import { useAccess } from '@/hooks/useAccess'
 import BarcodeDetailPopup from '@/pages-mes/wm/barcode/components/barcode-detail-popup.vue'
 import { navigateBackPlus } from '@/utils'
 import { BarcodeBizTypeEnum } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 const props = defineProps<{
   warehouseId?: number | string
@@ -83,10 +83,10 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WmWarehouseLocation[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmWarehouseLocation>>() // 分页组件引用
+const list = ref<MesWmWarehouseLocationRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmWarehouseLocationRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
-const currentWarehouse = ref<WmWarehouse>() // 当前仓库上下文
+const currentWarehouse = ref<MesWmWarehouseRespVO>() // 当前仓库上下文
 const routeWarehouseId = computed(() => props.warehouseId ? parseId(props.warehouseId) : undefined) // 路由仓库编号
 const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码弹窗
 
@@ -134,17 +134,17 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WmWarehouseLocation) {
+function handleDetail(item: MesWmWarehouseLocationRespVO) {
   uni.navigateTo({ url: `/pages-mes/wm/warehouse/location/detail/index?id=${item.id}` })
 }
 
 /** 查看库位 */
-function handleArea(item: WmWarehouseLocation) {
+function handleArea(item: MesWmWarehouseLocationRespVO) {
   uni.navigateTo({ url: `/pages-mes/wm/warehouse/area/index?locationId=${item.id}` })
 }
 
 /** 查看条码 */
-function handleBarcode(item: WmWarehouseLocation) {
+function handleBarcode(item: MesWmWarehouseLocationRespVO) {
   barcodeDetailPopupRef.value?.openByBusiness(
     item.id,
     BarcodeBizTypeEnum.LOCATION,

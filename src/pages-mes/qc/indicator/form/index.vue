@@ -62,7 +62,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { QcIndicator } from '@/api/mes/qc/indicator'
+import type { MesQcIndicatorRespVO, MesQcIndicatorSaveReqVO } from '@/api/mes/qc/indicator'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createIndicator, getIndicator, updateIndicator } from '@/api/mes/qc/indicator'
@@ -84,7 +84,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑质检指标' : '新增质检指标')
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<QcIndicator>({
+const formData = ref<Partial<MesQcIndicatorRespVO>>({
   code: '',
   name: '',
 }) // 表单数据
@@ -156,15 +156,15 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data: QcIndicator = {
+    const data: Partial<MesQcIndicatorRespVO> = {
       ...formData.value,
       resultSpecification: needResultSpecification.value ? formData.value.resultSpecification : undefined,
     }
     if (props.id) {
-      await updateIndicator(data)
+      await updateIndicator(data as MesQcIndicatorSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createIndicator(data)
+      await createIndicator(data as MesQcIndicatorSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:qc:indicator:reload')

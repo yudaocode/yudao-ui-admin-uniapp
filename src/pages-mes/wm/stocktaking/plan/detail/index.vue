@@ -65,7 +65,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { StockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
+import type { MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -91,7 +91,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<StockTakingPlan>() // 详情数据
+const formData = ref<MesWmStockTakingPlanRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const statusLoading = ref(false) // 状态操作状态
 const planId = computed(() => props.id ? props.id as number : undefined)

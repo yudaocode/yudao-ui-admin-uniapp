@@ -84,7 +84,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
 import { computed, ref, watch } from 'vue'
 import { getWorkOrder, getWorkOrderPage } from '@/api/mes/pro/workorder'
 import { DICT_TYPE, MesProWorkOrderStatusEnum } from '@/utils/constants'
@@ -107,16 +107,16 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProWorkOrder | undefined]
-  'confirm': [item: ProWorkOrder]
+  'change': [item: MesProWorkOrderRespVO | undefined]
+  'confirm': [item: MesProWorkOrderRespVO]
   'clear': []
 }>()
 
 const visible = ref(false) // 选择器显示状态
-const list = ref<ProWorkOrder[]>([]) // 工单列表
-const selectedItem = ref<ProWorkOrder>() // 当前选中工单
-const tempSelected = ref<ProWorkOrder>() // 临时选择工单
-const pagingRef = ref<ZPagingRef<ProWorkOrder>>() // 分页组件引用
+const list = ref<MesProWorkOrderRespVO[]>([]) // 工单列表
+const selectedItem = ref<MesProWorkOrderRespVO>() // 当前选中工单
+const tempSelected = ref<MesProWorkOrderRespVO>() // 临时选择工单
+const pagingRef = ref<ZPagingRef<MesProWorkOrderRespVO>>() // 分页组件引用
 const pendingSelectedId = ref<number>() // 待回显编号
 const queryParams = ref<Record<string, any>>({ // 查询参数
   code: '',
@@ -197,7 +197,7 @@ async function resolveItemById(id?: number) {
 }
 
 /** 选择工单 */
-function handleSelect(item: ProWorkOrder) {
+function handleSelect(item: MesProWorkOrderRespVO) {
   tempSelected.value = item
   pendingSelectedId.value = undefined
 }

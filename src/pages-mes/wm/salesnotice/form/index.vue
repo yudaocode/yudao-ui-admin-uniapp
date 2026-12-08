@@ -120,8 +120,8 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdClient } from '@/api/mes/md/client'
-import type { WmSalesNotice } from '@/api/mes/wm/salesnotice'
+import type { MesMdClientRespVO } from '@/api/mes/md/client'
+import type { MesWmSalesNoticeRespVO, MesWmSalesNoticeSaveReqVO } from '@/api/mes/wm/salesnotice'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -161,7 +161,7 @@ const getTitle = computed(() => {
 const formLoading = ref(false) // 表单提交状态
 const submitLoading = ref(false) // 提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<WmSalesNotice>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesWmSalesNoticeRespVO>>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   code: [{ required: true, message: '通知单编号不能为空' }],
   name: [{ required: true, message: '通知单名称不能为空' }],
@@ -185,7 +185,7 @@ const canSubmit = computed(() => (
   && formData.value.status === MesWmSalesNoticeStatusEnum.PREPARE
 ))
 /** 默认表单数据 */
-function getDefaultFormData(): WmSalesNotice {
+function getDefaultFormData(): Partial<MesWmSalesNoticeRespVO> {
   return {}
 }
 
@@ -211,7 +211,7 @@ function openSalesDatePicker() {
 }
 
 /** 客户变更 */
-function handleClientChange(client?: MdClient) {
+function handleClientChange(client?: MesMdClientRespVO) {
   formData.value.clientId = client?.id
   formData.value.clientCode = client?.code
   formData.value.clientName = client?.name
@@ -240,10 +240,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (currentId.value) {
-      await updateSalesNotice(formData.value)
+      await updateSalesNotice(formData.value as MesWmSalesNoticeSaveReqVO)
       toast.success('修改成功')
     } else {
-      const id = await createSalesNotice(formData.value)
+      const id = await createSalesNotice(formData.value as MesWmSalesNoticeSaveReqVO)
       toast.success('新增成功')
       currentId.value = id
       formData.value.id = id
@@ -274,7 +274,7 @@ async function handleSubmitSalesNotice() {
   }
   submitLoading.value = true
   try {
-    await updateSalesNotice(formData.value)
+    await updateSalesNotice(formData.value as MesWmSalesNoticeSaveReqVO)
     await submitSalesNotice(currentId.value)
     toast.success('提交成功')
     uni.$emit('mes:wm:salesnotice:reload')

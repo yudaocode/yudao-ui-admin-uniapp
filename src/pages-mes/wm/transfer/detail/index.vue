@@ -82,7 +82,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmTransfer } from '@/api/mes/wm/transfer'
+import type { MesWmTransferRespVO } from '@/api/mes/wm/transfer'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -108,7 +108,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<WmTransfer>() // 详情数据
+const formData = ref<MesWmTransferRespVO>() // 详情数据
 const currentId = computed(() => props.id ? props.id as number : undefined) // 当前详情编号
 const deleting = ref(false) // 删除状态
 const submitting = ref(false) // 提交状态

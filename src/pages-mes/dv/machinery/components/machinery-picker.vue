@@ -82,7 +82,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DvMachinery } from '@/api/mes/dv/machinery'
+import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
 import { ref } from 'vue'
 import { getMachineryPage } from '@/api/mes/dv/machinery'
 import { DICT_TYPE } from '@/utils/constants'
@@ -94,13 +94,13 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  confirm: [item: DvMachinery]
+  confirm: [item: MesDvMachineryRespVO]
 }>()
 
 const visible = ref(false) // 弹层显示状态
-const list = ref<DvMachinery[]>([]) // 设备列表
-const selected = ref<DvMachinery>() // 当前选择设备
-const pagingRef = ref<ZPagingRef<DvMachinery>>() // 分页组件引用
+const list = ref<MesDvMachineryRespVO[]>([]) // 设备列表
+const selected = ref<MesDvMachineryRespVO>() // 当前选择设备
+const pagingRef = ref<ZPagingRef<MesDvMachineryRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ // 查询参数
   code: '',
   name: '',
@@ -112,7 +112,7 @@ function isDisabled(id: number) {
 }
 
 /** 选择设备 */
-function handleSelect(item: DvMachinery) {
+function handleSelect(item: MesDvMachineryRespVO) {
   if (isDisabled(item.id)) {
     return
   }

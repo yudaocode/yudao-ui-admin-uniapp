@@ -52,7 +52,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DvMachineryType } from '@/api/mes/dv/machinery/type'
+import type { MesDvMachineryTypeRespVO } from '@/api/mes/dv/machinery/type'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getMachineryTypeList } from '@/api/mes/dv/machinery/type'
@@ -60,8 +60,8 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { findChildren, handleTree } from '@/utils/tree'
-import Breadcrumb from './components/breadcrumb.vue'
-import SearchForm from './components/search-form.vue'
+import Breadcrumb from './modules/breadcrumb.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -69,9 +69,13 @@ definePage({
     navigationStyle: 'custom',
   },
 })
+
+/** 设备类型树节点（children 由 handleTree 前端组装） */
+type MachineryTypeTreeNode = MesDvMachineryTypeRespVO & { children?: MachineryTypeTreeNode[] }
+
 const { hasAccessByCodes } = useAccess()
 const loading = ref(false) // 列表加载状态
-const list = ref<DvMachineryType[]>([]) // 设备类型树
+const list = ref<MachineryTypeTreeNode[]>([]) // 设备类型树
 const currentParentId = ref(0) // 当前父级编号
 const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>() // 面包屑组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
@@ -90,7 +94,7 @@ function handleBack() {
 }
 
 /** 进入子类型 */
-function handleEnterChildren(item: DvMachineryType) {
+function handleEnterChildren(item: MesDvMachineryTypeRespVO) {
   breadcrumbRef.value?.enter({ id: item.id!, name: item.name || '-' })
 }
 
@@ -125,7 +129,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: DvMachineryType) {
+function handleDetail(item: MesDvMachineryTypeRespVO) {
   uni.navigateTo({ url: `/pages-mes/dv/machinery/type/detail/index?id=${item.id}` })
 }
 

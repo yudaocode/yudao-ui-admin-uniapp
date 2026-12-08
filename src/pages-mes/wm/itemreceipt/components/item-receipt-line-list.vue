@@ -246,10 +246,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItem } from '@/api/mes/md/item'
-import type { WmArrivalNoticeLine } from '@/api/mes/wm/arrivalnotice/line'
-import type { WmItemReceiptLine } from '@/api/mes/wm/itemreceipt/line'
-import type { WmItemReceiptDetail } from '@/api/mes/wm/itemreceipt/detail'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesWmArrivalNoticeLineRespVO } from '@/api/mes/wm/arrivalnotice/line'
+import type { MesWmItemReceiptLineRespVO, MesWmItemReceiptLineSaveReqVO } from '@/api/mes/wm/itemreceipt/line'
+import type { MesWmItemReceiptDetailRespVO, MesWmItemReceiptDetailSaveReqVO } from '@/api/mes/wm/itemreceipt/detail'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -277,22 +277,22 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<WmItemReceiptLine[]>([]) // 入库行列表
-const pagingRef = ref<ZPagingRef<WmItemReceiptLine>>() // 分页组件引用
+const list = ref<MesWmItemReceiptLineRespVO[]>([]) // 入库行列表
+const pagingRef = ref<ZPagingRef<MesWmItemReceiptLineRespVO>>() // 分页组件引用
 const formVisible = ref(false) // 行表单显示状态
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<WmItemReceiptLine>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesWmItemReceiptLineRespVO>>(getDefaultFormData()) // 表单数据
 const detailFormVisible = ref(false) // 上架明细表单显示状态
 const detailFormLoading = ref(false) // 上架明细表单提交状态
 const detailFormRef = ref<FormInstance>() // 上架明细表单引用
-const detailFormData = ref<WmItemReceiptDetail>(getDefaultDetailFormData()) // 上架明细表单数据
-const currentDetailLine = ref<WmItemReceiptLine>() // 当前上架明细所属行
+const detailFormData = ref<Partial<MesWmItemReceiptDetailRespVO>>(getDefaultDetailFormData()) // 上架明细表单数据
+const currentDetailLine = ref<MesWmItemReceiptLineRespVO>() // 当前上架明细所属行
 const detailQuantityMax = ref<number>() // 上架数量上限
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
 const noticeLinePickerRef = ref<InstanceType<typeof ArrivalNoticeLinePicker>>() // 到货通知单行选择器引用
 const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器状态
-const detailMap = ref<Record<number, WmItemReceiptDetail[]>>({}) // 行编号对应上架明细
+const detailMap = ref<Record<number, MesWmItemReceiptDetailRespVO[]>>({}) // 行编号对应上架明细
 const detailLoadingMap = ref<Record<number, boolean>>({}) // 行编号对应明细加载状态
 const formTitle = computed(() => formData.value.id ? '编辑物料' : '添加物料')
 const detailFormTitle = computed(() => detailFormData.value.id ? '编辑上架明细' : '添加上架明细')
@@ -341,14 +341,14 @@ const detailFormSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): WmItemReceiptLine {
+function getDefaultFormData(): Partial<MesWmItemReceiptLineRespVO> {
   return {
     receiptId: props.receiptId,
   }
 }
 
 /** 默认上架明细表单数据 */
-function getDefaultDetailFormData(): WmItemReceiptDetail {
+function getDefaultDetailFormData(): Partial<MesWmItemReceiptDetailRespVO> {
   return {
     receiptId: props.receiptId,
   }
@@ -404,7 +404,7 @@ function getDetailList(lineId?: number) {
 }
 
 /** 计算剩余可上架数量 */
-function getDetailRemainingQuantity(line?: WmItemReceiptLine, editingDetailId?: number) {
+function getDetailRemainingQuantity(line?: MesWmItemReceiptLineRespVO, editingDetailId?: number) {
   if (!line) {
     return undefined
   }
@@ -432,7 +432,7 @@ function openCreateForm() {
 }
 
 /** 打开编辑表单 */
-function openUpdateForm(item: WmItemReceiptLine) {
+function openUpdateForm(item: MesWmItemReceiptLineRespVO) {
   formData.value = { ...item }
   formVisible.value = true
 }
@@ -451,7 +451,7 @@ function openItemPicker() {
 }
 
 /** 选择到货通知单行 */
-function handleNoticeLineConfirm(line: WmArrivalNoticeLine) {
+function handleNoticeLineConfirm(line: MesWmArrivalNoticeLineRespVO) {
   formData.value = {
     ...formData.value,
     arrivalNoticeLineId: line.id,
@@ -465,7 +465,7 @@ function handleNoticeLineConfirm(line: WmArrivalNoticeLine) {
 }
 
 /** 选择物料 */
-function handleItemConfirm(items: MdItem[]) {
+function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
   if (!item || item.id == null) {
     return
@@ -493,10 +493,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateItemReceiptLine(formData.value)
+      await updateItemReceiptLine(formData.value as MesWmItemReceiptLineSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createItemReceiptLine(formData.value)
+      await createItemReceiptLine(formData.value as MesWmItemReceiptLineSaveReqVO)
       toast.success('添加成功')
     }
     formVisible.value = false
@@ -507,7 +507,7 @@ async function handleSubmit() {
 }
 
 /** 打开新增上架明细表单 */
-function openCreateDetailForm(line: WmItemReceiptLine) {
+function openCreateDetailForm(line: MesWmItemReceiptLineRespVO) {
   currentDetailLine.value = line
   detailQuantityMax.value = getDetailRemainingQuantity(line)
   detailFormData.value = {
@@ -521,7 +521,7 @@ function openCreateDetailForm(line: WmItemReceiptLine) {
 }
 
 /** 打开编辑上架明细表单 */
-function openUpdateDetailForm(line: WmItemReceiptLine, detail: WmItemReceiptDetail) {
+function openUpdateDetailForm(line: MesWmItemReceiptLineRespVO, detail: MesWmItemReceiptDetailRespVO) {
   currentDetailLine.value = line
   detailQuantityMax.value = getDetailRemainingQuantity(line, detail.id)
   detailFormData.value = { ...detail }
@@ -552,10 +552,10 @@ async function handleSubmitDetail() {
   detailFormLoading.value = true
   try {
     if (detailFormData.value.id) {
-      await updateItemReceiptDetail(detailFormData.value)
+      await updateItemReceiptDetail(detailFormData.value as MesWmItemReceiptDetailSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createItemReceiptDetail(detailFormData.value)
+      await createItemReceiptDetail(detailFormData.value as MesWmItemReceiptDetailSaveReqVO)
       toast.success('添加成功')
     }
     detailFormVisible.value = false
@@ -567,7 +567,7 @@ async function handleSubmitDetail() {
 }
 
 /** 删除上架明细 */
-async function handleDeleteDetail(detail: WmItemReceiptDetail) {
+async function handleDeleteDetail(detail: MesWmItemReceiptDetailRespVO) {
   try {
     await dialog.confirm({
       title: '提示',
@@ -583,7 +583,7 @@ async function handleDeleteDetail(detail: WmItemReceiptDetail) {
 }
 
 /** 删除入库行 */
-async function handleDelete(item: WmItemReceiptLine) {
+async function handleDelete(item: MesWmItemReceiptLineRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

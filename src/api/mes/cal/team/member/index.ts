@@ -1,18 +1,32 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 班组成员 */
-export interface CalTeamMember {
-  id?: number
+/** MES 班组成员分页 Request VO */
+export interface MesCalTeamMemberPageReqVO extends PageParam {
   teamId?: number // 班组编号
-  userId?: number // 用户编号
-  nickname?: string // 用户昵称（关联查询）
-  telephone?: string // 用户手机号（关联查询）
+}
+
+/** MES 班组成员新增 Request VO */
+export interface MesCalTeamMemberSaveReqVO {
+  id?: number // 班组成员编号
+  teamId: number // 班组编号
+  userId: number // 用户编号
   remark?: string // 备注
 }
 
+/** MES 班组成员 Response VO */
+export interface MesCalTeamMemberRespVO {
+  id: number // 班组成员编号
+  teamId: number // 班组编号
+  userId: number // 用户编号
+  nickname?: string // 用户昵称
+  telephone?: string // 电话
+  remark?: string // 备注
+  createTime: number // 创建时间
+}
+
 /** 创建班组成员 */
-export function createTeamMember(data: CalTeamMember) {
+export function createTeamMember(data: MesCalTeamMemberSaveReqVO) {
   return http.post<number>(`/mes/cal/team-member/create`, data)
 }
 
@@ -22,18 +36,18 @@ export function deleteTeamMember(id: number) {
 }
 
 /** 查询班组成员分页 */
-export function getTeamMemberPage(params: PageParam) {
-  return http.get<PageResult<CalTeamMember>>(`/mes/cal/team-member/page`, params)
+export function getTeamMemberPage(params: MesCalTeamMemberPageReqVO) {
+  return http.get<PageResult<MesCalTeamMemberRespVO>>(`/mes/cal/team-member/page`, params)
 }
 
 /** 查询指定班组的成员列表 */
 export function getTeamMemberListByTeam(teamId: number) {
-  return http.get<CalTeamMember[]>(`/mes/cal/team-member/list-by-team`, { teamId })
+  return http.get<MesCalTeamMemberRespVO[]>(`/mes/cal/team-member/list-by-team`, { teamId })
 }
 
 /** 查询多个班组的成员列表 */
 export function getTeamMemberListByTeamIds(teamIds: number[]) {
-  return http.get<CalTeamMember[]>(`/mes/cal/team-member/list-by-team`, {
+  return http.get<MesCalTeamMemberRespVO[]>(`/mes/cal/team-member/list-by-team`, {
     teamIds: teamIds.join(','),
   })
 }

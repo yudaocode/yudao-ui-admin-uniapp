@@ -61,7 +61,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdVendor } from '@/api/mes/md/vendor'
+import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -71,8 +71,8 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import VendorItemReceiptLineList from '../components/vendor-item-receipt-line-list.vue'
-import VendorItemReceiptList from '../components/vendor-item-receipt-list.vue'
+import VendorItemReceiptLineList from './modules/vendor-item-receipt-line-list.vue'
+import VendorItemReceiptList from './modules/vendor-item-receipt-list.vue'
 
 const props = defineProps<{ id?: number | string }>()
 definePage({
@@ -85,7 +85,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<MdVendor>() // 详情数据
+const formData = ref<MesMdVendorRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const tabTypes = ['basic', 'items', 'receipts'] // tab 配置
 const tabIndex = ref(0) // 当前 tab 索引

@@ -77,7 +77,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DvCheckRecord } from '@/api/mes/dv/checkrecord'
+import type { MesDvCheckRecordRespVO } from '@/api/mes/dv/checkrecord'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getCheckRecordPage } from '@/api/mes/dv/checkrecord'
@@ -85,7 +85,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -95,8 +95,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<DvCheckRecord[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<DvCheckRecord>>() // 分页组件引用
+const list = ref<MesDvCheckRecordRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesDvCheckRecordRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -143,7 +143,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: DvCheckRecord) {
+function handleDetail(item: MesDvCheckRecordRespVO) {
   if (!hasAccessByCodes(['mes:dv-check-record:query'])) {
     return
   }

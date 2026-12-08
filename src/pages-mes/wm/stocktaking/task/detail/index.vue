@@ -100,7 +100,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { StockTakingTask } from '@/api/mes/wm/stocktaking/task'
+import type { MesWmStockTakingTaskRespVO } from '@/api/mes/wm/stocktaking/task'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -115,8 +115,8 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesWmStockTakingTaskStatusEnum } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import TaskLinePreview from '../components/task-line-preview.vue'
-import TaskResultPreview from '../components/task-result-preview.vue'
+import TaskLinePreview from './modules/task-line-preview.vue'
+import TaskResultPreview from './modules/task-result-preview.vue'
 
 const props = defineProps<{
   id?: number | string
@@ -133,7 +133,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const currentId = computed(() => props.id ? props.id as number : undefined) // 当前详情编号
-const formData = ref<StockTakingTask>() // 详情数据
+const formData = ref<MesWmStockTakingTaskRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const tabType = ref('basic') // 当前 tab 类型
 

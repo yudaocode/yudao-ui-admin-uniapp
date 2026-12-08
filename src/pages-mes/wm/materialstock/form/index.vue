@@ -45,7 +45,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmMaterialStock } from '@/api/mes/wm/materialstock'
+import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/materialstock'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -67,7 +67,7 @@ definePage({
 const dialog = useDialog()
 const toast = useToast()
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<WmMaterialStock>() // 库存详情
+const formData = ref<MesWmMaterialStockRespVO>() // 库存详情
 const frozen = ref(false) // 冻结状态
 const quantityText = computed(() => {
   if (!formData.value) {

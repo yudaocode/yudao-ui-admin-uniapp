@@ -58,12 +58,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdItemType } from '@/api/mes/md/item/type'
+import type { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { deleteItemType, getItemType, getItemTypeSimpleList } from '@/api/mes/md/item/type'
+import { deleteItemType, getItemType, getSimpleItemTypeList } from '@/api/mes/md/item/type'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -81,9 +81,9 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<MdItemType>() // 详情数据
+const formData = ref<MesMdItemTypeRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
-const itemTypeList = ref<MdItemType[]>([]) // 分类列表
+const itemTypeList = ref<MesMdItemTypeRespVO[]>([]) // 分类列表
 
 /** 返回上一页 */
 function handleBack() {
@@ -158,7 +158,7 @@ async function handleDelete() {
 
 /** 初始化 */
 onMounted(async () => {
-  itemTypeList.value = await getItemTypeSimpleList()
+  itemTypeList.value = await getSimpleItemTypeList()
 })
 
 /** 加载详情 */

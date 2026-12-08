@@ -75,7 +75,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { StockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
+import type { MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getStockTakingPlanPage } from '@/api/mes/wm/stocktaking/plan'
@@ -83,7 +83,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -93,8 +93,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<StockTakingPlan[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<StockTakingPlan>>() // 分页组件引用
+const list = ref<MesWmStockTakingPlanRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmStockTakingPlanRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -103,7 +103,7 @@ function handleBack() {
 }
 
 /** 计划时间展示 */
-function getPlanTimeText(item: StockTakingPlan) {
+function getPlanTimeText(item: MesWmStockTakingPlanRespVO) {
   const start = formatDateTime(item.startTime)
   const end = formatDateTime(item.endTime)
   if (!start && !end) {
@@ -148,7 +148,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: StockTakingPlan) {
+function handleDetail(item: MesWmStockTakingPlanRespVO) {
   uni.navigateTo({ url: `/pages-mes/wm/stocktaking/plan/detail/index?id=${item.id}` })
 }
 

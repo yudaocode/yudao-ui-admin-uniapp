@@ -62,14 +62,14 @@
 
 <script lang="ts" setup>
 import { onShow } from '@dcloudio/uni-app'
-import type { Batch } from '@/api/mes/wm/batch'
+import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import { getBatch } from '@/api/mes/wm/batch'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import BatchTraceList from '../components/batch-trace-list.vue'
+import BatchTraceList from './modules/batch-trace-list.vue'
 
 const props = defineProps<{
   id?: number | string
@@ -83,7 +83,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<Batch>() // 详情数据
+const formData = ref<MesWmBatchRespVO>() // 详情数据
 const activeTab = ref('forward') // 当前追溯方向
 
 /** 返回上一页 */

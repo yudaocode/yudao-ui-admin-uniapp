@@ -73,7 +73,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmReturnVendor } from '@/api/mes/wm/returnvendor'
+import type { MesWmReturnVendorRespVO } from '@/api/mes/wm/returnvendor'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getReturnVendorPage } from '@/api/mes/wm/returnvendor'
@@ -81,7 +81,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -91,8 +91,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WmReturnVendor[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmReturnVendor>>() // 分页组件引用
+const list = ref<MesWmReturnVendorRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmReturnVendorRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -139,7 +139,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WmReturnVendor) {
+function handleDetail(item: MesWmReturnVendorRespVO) {
   uni.navigateTo({
     url: `/pages-mes/wm/returnvendor/detail/index?id=${item.id}`,
   })

@@ -134,10 +134,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProAndonConfig } from '@/api/mes/pro/andon/config'
+import type { MesProAndonConfigRespVO, MesProAndonConfigSaveReqVO } from '@/api/mes/pro/andon/config'
 import type { RoleRespVO } from '@/api/system/role'
 import type { UserSimpleRespVO } from '@/api/system/user'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
@@ -148,7 +147,7 @@ import { MesProAndonLevelEnum } from '@/utils/constants/biz-mes-enum'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import RoleFormPicker from '@/pages-system/role/components/role-form-picker.vue'
+import { RoleFormPicker, UserFormPicker } from '@/components/system-select'
 
 interface ZPagingRef<T> {
   reload: () => void
@@ -156,7 +155,7 @@ interface ZPagingRef<T> {
   complete: (success: boolean) => void
 }
 
-type AndonConfigFormData = ProAndonConfig
+type AndonConfigFormData = Partial<MesProAndonConfigRespVO>
 
 definePage({
   style: {
@@ -168,8 +167,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<ProAndonConfig[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<ProAndonConfig>>() // 分页组件引用
+const list = ref<MesProAndonConfigRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesProAndonConfigRespVO>>() // 分页组件引用
 const formRef = ref<FormInstance>() // 表单组件引用
 const formVisible = ref(false) // 表单弹层
 const formLoading = ref(false) // 表单提交状态
@@ -226,7 +225,7 @@ function handleAdd() {
 }
 
 /** 编辑配置 */
-function handleEdit(item: ProAndonConfig) {
+function handleEdit(item: MesProAndonConfigRespVO) {
   formData.value = { ...item }
   selectedUser.value = undefined
   formVisible.value = true
@@ -266,10 +265,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateAndonConfig(formData.value)
+      await updateAndonConfig(formData.value as MesProAndonConfigSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createAndonConfig(formData.value)
+      await createAndonConfig(formData.value as MesProAndonConfigSaveReqVO)
       toast.success('新增成功')
     }
     formVisible.value = false
@@ -280,7 +279,7 @@ async function handleSubmit() {
 }
 
 /** 删除配置 */
-async function handleDelete(item: ProAndonConfig) {
+async function handleDelete(item: MesProAndonConfigRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确定要删除「${item.reason || item.id}」安灯配置吗？` })
   } catch {

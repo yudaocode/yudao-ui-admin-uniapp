@@ -104,8 +104,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdItem } from '@/api/mes/md/item'
-import type { MdItemType } from '@/api/mes/md/item/type'
+import type { MesMdItemRespVO, MesMdItemSaveReqVO } from '@/api/mes/md/item'
+import type { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -129,7 +129,7 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑物料产品' : '新增物料产品')
-type ItemFormData = Omit<MdItem, 'unitMeasureId' | 'itemTypeId'> & {
+type ItemFormData = Omit<Partial<MesMdItemRespVO>, 'unitMeasureId' | 'itemTypeId'> & {
   unitMeasureId?: number
   itemTypeId?: number
 }
@@ -158,8 +158,8 @@ const formSchema = createFormSchema({
   itemTypeId: [{ required: true, message: '物料分类不能为空' }],
 })
 const formRef = ref<FormInstance>() // 表单组件引用
-const itemTypeTree = ref<MdItemType[]>([]) // 分类树数据
-const itemTypeFlat = ref<MdItemType[]>([]) // 分类扁平列表
+const itemTypeTree = ref<MesMdItemTypeRespVO[]>([]) // 分类树数据
+const itemTypeFlat = ref<MesMdItemTypeRespVO[]>([]) // 分类扁平列表
 
 /** 进入 BOM 组成 */
 function handleBom() {
@@ -210,7 +210,7 @@ async function getDetail() {
 }
 
 /** 分类选择确认：从 selectedNode 同步 itemOrProduct */
-function handleItemTypeConfirm(payload: { selectedNode?: MdItemType }) {
+function handleItemTypeConfirm(payload: { selectedNode?: Partial<MesMdItemTypeRespVO> }) {
   const node = payload?.selectedNode
   if (node?.itemOrProduct) {
     formData.value.itemOrProduct = node.itemOrProduct
@@ -250,7 +250,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data: MdItem = {
+    const data: Partial<MesMdItemRespVO> = {
       ...formData.value,
       unitMeasureId: formData.value.unitMeasureId!,
       itemTypeId: formData.value.itemTypeId!,
@@ -258,12 +258,12 @@ async function handleSubmit() {
       maxStock: formData.value.safeStockFlag ? formData.value.maxStock : undefined,
     }
     if (props.id) {
-      await updateItem(data)
+      await updateItem(data as MesMdItemSaveReqVO)
       toast.success('修改成功')
       uni.$emit('mes:md:item:reload')
       delay(handleBack)
     } else {
-      const id = await createItem(data)
+      const id = await createItem(data as MesMdItemSaveReqVO)
       toast.success('新增成功')
       uni.$emit('mes:md:item:reload')
       delay(() => {

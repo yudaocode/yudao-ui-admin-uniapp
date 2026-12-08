@@ -69,17 +69,17 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdWorkstation } from '@/api/mes/md/workstation'
+import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import { deleteWorkstation, getWorkstation } from '@/api/mes/md/workstation'
-import { getWorkshopSimpleList } from '@/api/mes/md/workstation/workshop'
-import { getProcessSimpleList } from '@/api/mes/pro/process'
-import { getWarehouseSimpleList } from '@/api/mes/wm/warehouse'
-import { getWarehouseLocationSimpleList } from '@/api/mes/wm/warehouse/location'
-import { getWarehouseAreaSimpleList } from '@/api/mes/wm/warehouse/area'
+import { getSimpleWorkshopList } from '@/api/mes/md/workstation/workshop'
+import { getSimpleProcessList } from '@/api/mes/pro/process'
+import { getSimpleWarehouseList } from '@/api/mes/wm/warehouse'
+import { getSimpleWarehouseLocationList } from '@/api/mes/wm/warehouse/location'
+import { getSimpleWarehouseAreaList } from '@/api/mes/wm/warehouse/area'
 import { useAccess } from '@/hooks/useAccess'
 import BarcodeDetailPopup from '@/pages-mes/wm/barcode/components/barcode-detail-popup.vue'
 import { delay, navigateBackPlus } from '@/utils'
@@ -98,7 +98,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-interface MdWorkstationDetail extends MdWorkstation {
+interface MdWorkstationDetail extends MesMdWorkstationRespVO {
   warehouseName?: string
   locationName?: string
   areaName?: string
@@ -135,11 +135,11 @@ async function getDetail() {
     toast.loading('加载中...')
     const data = await getWorkstation(props.id as number)
     const [workshops, processes, warehouses, locations, areas] = await Promise.all([
-      getWorkshopSimpleList(),
-      getProcessSimpleList(),
-      getWarehouseSimpleList(),
-      data.warehouseId ? getWarehouseLocationSimpleList(data.warehouseId) : Promise.resolve([]),
-      data.locationId ? getWarehouseAreaSimpleList(data.locationId) : Promise.resolve([]),
+      getSimpleWorkshopList(),
+      getSimpleProcessList(),
+      getSimpleWarehouseList(),
+      data.warehouseId ? getSimpleWarehouseLocationList(data.warehouseId) : Promise.resolve([]),
+      data.locationId ? getSimpleWarehouseAreaList(data.locationId) : Promise.resolve([]),
     ])
     formData.value = {
       ...data,

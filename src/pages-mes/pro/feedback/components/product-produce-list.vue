@@ -39,7 +39,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmProductProduceLine } from '@/api/mes/wm/productproduce/line'
+import type { MesWmProductProduceLineRespVO } from '@/api/mes/wm/productproduce/line'
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { getProductProduceLinePage } from '@/api/mes/wm/productproduce/line'
 import { DICT_TYPE } from '@/utils/constants'
@@ -51,8 +51,8 @@ const props = withDefaults(defineProps<{
   showTitle: true,
 })
 
-const list = ref<WmProductProduceLine[]>([]) // 产出行列表
-const pagingRef = ref<ZPagingRef<WmProductProduceLine>>() // 分页组件引用
+const list = ref<MesWmProductProduceLineRespVO[]>([]) // 产出行列表
+const pagingRef = ref<ZPagingRef<MesWmProductProduceLineRespVO>>() // 分页组件引用
 
 /** 查询产出行列表 */
 async function queryList(pageNo: number, pageSize: number) {

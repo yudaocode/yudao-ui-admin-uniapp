@@ -1,50 +1,78 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 库位 */
-export interface WmWarehouseArea {
-  id?: number
-  code: string
-  name: string
-  warehouseId?: number
-  warehouseName?: string
-  locationId?: number
-  locationName?: string
-  area?: number | null
-  maxLoad?: number | null
-  positionX?: number | null
-  positionY?: number | null
-  positionZ?: number | null
-  status: number
-  frozen: boolean
-  allowItemMixing: boolean
-  allowBatchMixing: boolean
-  remark: string | null
-  createTime?: Date
+/** MES 库位分页 Request VO */
+export interface MesWmWarehouseAreaPageReqVO extends PageParam {
+  code?: string // 库位编码
+  name?: string // 库位名称
+  locationId?: number // 库区编号
+  positionX?: number // 位置 X
+  positionY?: number // 位置 Y
+  positionZ?: number // 位置 Z
+}
+
+/** MES 库位新增/修改 Request VO */
+export interface MesWmWarehouseAreaSaveReqVO {
+  id?: number // 编号
+  code: string // 库位编码
+  name: string // 库位名称
+  locationId: number // 库区编号
+  area?: number // 面积
+  maxLoad?: number // 最大载重
+  positionX?: number // 位置 X
+  positionY?: number // 位置 Y
+  positionZ?: number // 位置 Z
+  status: number // 状态
+  frozen: boolean // 是否冻结
+  allowItemMixing: boolean // 是否允许物料混放
+  allowBatchMixing: boolean // 是否允许批次混放
+  remark?: string // 备注
+}
+
+/** MES 库位 Response VO */
+export interface MesWmWarehouseAreaRespVO {
+  id: number // 编号
+  code: string // 库位编码
+  name: string // 库位名称
+  locationId: number // 库区编号
+  locationName?: string // 库区名称
+  warehouseId?: number // 仓库编号
+  warehouseName?: string // 仓库名称
+  area?: number // 面积
+  maxLoad?: number // 最大载重
+  positionX?: number // 位置 X
+  positionY?: number // 位置 Y
+  positionZ?: number // 位置 Z
+  status: number // 状态
+  frozen: boolean // 是否冻结
+  allowItemMixing: boolean // 是否允许物料混放
+  allowBatchMixing: boolean // 是否允许批次混放
+  remark?: string // 备注
+  createTime: Date // 创建时间
 }
 
 /** 查询库位分页 */
-export function getWarehouseAreaPage(params: PageParam) {
-  return http.get<PageResult<WmWarehouseArea>>(`/mes/wm/warehouse-area/page`, params)
+export function getWarehouseAreaPage(params: MesWmWarehouseAreaPageReqVO) {
+  return http.get<PageResult<MesWmWarehouseAreaRespVO>>(`/mes/wm/warehouse-area/page`, params)
 }
 
 /** 查询库位精简列表 */
-export function getWarehouseAreaSimpleList(locationId?: number) {
-  return http.get<WmWarehouseArea[]>(`/mes/wm/warehouse-area/simple-list`, { locationId })
+export function getSimpleWarehouseAreaList(locationId?: number) {
+  return http.get<MesWmWarehouseAreaRespVO[]>(`/mes/wm/warehouse-area/simple-list`, { locationId })
 }
 
 /** 查询库位详情 */
 export function getWarehouseArea(id: number) {
-  return http.get<WmWarehouseArea>(`/mes/wm/warehouse-area/get?id=${id}`)
+  return http.get<MesWmWarehouseAreaRespVO>(`/mes/wm/warehouse-area/get?id=${id}`)
 }
 
 /** 新增库位 */
-export function createWarehouseArea(data: WmWarehouseArea) {
+export function createWarehouseArea(data: MesWmWarehouseAreaSaveReqVO) {
   return http.post<number>(`/mes/wm/warehouse-area/create`, data)
 }
 
 /** 修改库位 */
-export function updateWarehouseArea(data: WmWarehouseArea) {
+export function updateWarehouseArea(data: MesWmWarehouseAreaSaveReqVO) {
   return http.put<boolean>(`/mes/wm/warehouse-area/update`, data)
 }
 

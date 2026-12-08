@@ -306,10 +306,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItem } from '@/api/mes/md/item'
-import type { Batch } from '@/api/mes/wm/batch'
-import type { WmReturnSalesDetail } from '@/api/mes/wm/returnsales/detail'
-import type { WmReturnSalesLine } from '@/api/mes/wm/returnsales/line'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
+import type { MesWmReturnSalesDetailRespVO, MesWmReturnSalesDetailSaveReqVO } from '@/api/mes/wm/returnsales/detail'
+import type { MesWmReturnSalesLineRespVO, MesWmReturnSalesLineSaveReqVO } from '@/api/mes/wm/returnsales/line'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -344,24 +344,24 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<WmReturnSalesLine[]>([]) // 退货行列表
-const pagingRef = ref<ZPagingRef<WmReturnSalesLine>>() // 分页组件引用
+const list = ref<MesWmReturnSalesLineRespVO[]>([]) // 退货行列表
+const pagingRef = ref<ZPagingRef<MesWmReturnSalesLineRespVO>>() // 分页组件引用
 const formVisible = ref(false) // 行表单显示状态
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<WmReturnSalesLine>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesWmReturnSalesLineRespVO>>(getDefaultFormData()) // 表单数据
 const detailFormVisible = ref(false) // 上架明细表单显示状态
 const detailFormLoading = ref(false) // 上架明细表单提交状态
 const detailFormRef = ref<FormInstance>() // 上架明细表单引用
-const detailFormData = ref<WmReturnSalesDetail>(getDefaultDetailFormData()) // 上架明细表单数据
-const currentDetailLine = ref<WmReturnSalesLine>() // 当前上架明细所属行
+const detailFormData = ref<Partial<MesWmReturnSalesDetailRespVO>>(getDefaultDetailFormData()) // 上架明细表单数据
+const currentDetailLine = ref<MesWmReturnSalesLineRespVO>() // 当前上架明细所属行
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
 const batchPickerVisible = ref(false) // 批次选择器显示状态
-const batchList = ref<Batch[]>([]) // 批次列表
-const batchPagingRef = ref<ZPagingRef<Batch>>() // 批次分页组件引用
-const selectedBatch = ref<Batch>() // 当前临时选择批次
+const batchList = ref<MesWmBatchRespVO[]>([]) // 批次列表
+const batchPagingRef = ref<ZPagingRef<MesWmBatchRespVO>>() // 批次分页组件引用
+const selectedBatch = ref<MesWmBatchRespVO>() // 当前临时选择批次
 const batchQueryParams = ref<Record<string, any>>({ code: '' }) // 批次查询参数
-const detailListMap = ref<Record<number, WmReturnSalesDetail[]>>({}) // 上架明细列表
+const detailListMap = ref<Record<number, MesWmReturnSalesDetailRespVO[]>>({}) // 上架明细列表
 const detailLoadingMap = ref<Record<number, boolean>>({}) // 上架明细加载状态
 const formSchema = createFormSchema({
   itemId: [{ required: true, message: '物料不能为空' }],
@@ -398,7 +398,7 @@ const selectedBatchText = computed(() => { // 批次回显文本
   return formData.value.batchCode || selectedBatch.value?.code || ''
 })
 /** 默认表单数据 */
-function getDefaultFormData(): WmReturnSalesLine {
+function getDefaultFormData(): Partial<MesWmReturnSalesLineRespVO> {
   return {
     returnId: props.returnId,
     rqcCheckFlag: true,
@@ -406,7 +406,7 @@ function getDefaultFormData(): WmReturnSalesLine {
 }
 
 /** 默认上架明细表单数据 */
-function getDefaultDetailFormData(): WmReturnSalesDetail {
+function getDefaultDetailFormData(): Partial<MesWmReturnSalesDetailRespVO> {
   return {
     returnId: props.returnId,
   }
@@ -482,7 +482,7 @@ function openCreateForm() {
 }
 
 /** 打开编辑表单 */
-function openUpdateForm(item: WmReturnSalesLine) {
+function openUpdateForm(item: MesWmReturnSalesLineRespVO) {
   formData.value = {
     ...item,
     rqcCheckFlag: item.rqcCheckFlag ?? true,
@@ -497,7 +497,7 @@ function openItemPicker() {
 }
 
 /** 确认选择物料 */
-function handleItemConfirm(items: MdItem[]) {
+function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
   if (!item) {
     return
@@ -573,7 +573,7 @@ function handleBatchConfirm() {
 }
 
 /** 删除退货行 */
-async function handleDelete(item: WmReturnSalesLine) {
+async function handleDelete(item: MesWmReturnSalesLineRespVO) {
   try {
     await dialog.confirm({
       title: '提示',
@@ -588,7 +588,7 @@ async function handleDelete(item: WmReturnSalesLine) {
 }
 
 /** 打开新增上架明细表单 */
-function openCreateDetailForm(item: WmReturnSalesLine) {
+function openCreateDetailForm(item: MesWmReturnSalesLineRespVO) {
   currentDetailLine.value = item
   detailFormData.value = {
     ...getDefaultDetailFormData(),
@@ -602,7 +602,7 @@ function openCreateDetailForm(item: WmReturnSalesLine) {
 }
 
 /** 打开编辑上架明细表单 */
-function openUpdateDetailForm(item: WmReturnSalesLine, detail: WmReturnSalesDetail) {
+function openUpdateDetailForm(item: MesWmReturnSalesLineRespVO, detail: MesWmReturnSalesDetailRespVO) {
   currentDetailLine.value = item
   detailFormData.value = { ...detail }
   detailFormVisible.value = true
@@ -620,7 +620,7 @@ function handleLocationChange() {
 }
 
 /** 删除上架明细 */
-async function handleDeleteDetail(detail: WmReturnSalesDetail) {
+async function handleDeleteDetail(detail: MesWmReturnSalesDetailRespVO) {
   try {
     await dialog.confirm({
       title: '提示',
@@ -647,10 +647,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateReturnSalesLine(formData.value)
+      await updateReturnSalesLine(formData.value as MesWmReturnSalesLineSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createReturnSalesLine(formData.value)
+      await createReturnSalesLine(formData.value as MesWmReturnSalesLineSaveReqVO)
       toast.success('新增成功')
     }
     formVisible.value = false
@@ -672,10 +672,10 @@ async function handleSubmitDetail() {
   detailFormLoading.value = true
   try {
     if (detailFormData.value.id) {
-      await updateReturnSalesDetail(detailFormData.value)
+      await updateReturnSalesDetail(detailFormData.value as MesWmReturnSalesDetailSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createReturnSalesDetail(detailFormData.value)
+      await createReturnSalesDetail(detailFormData.value as MesWmReturnSalesDetailSaveReqVO)
       toast.success('添加成功')
     }
     detailFormVisible.value = false

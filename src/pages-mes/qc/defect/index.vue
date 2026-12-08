@@ -63,7 +63,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { QcDefect } from '@/api/mes/qc/defect'
+import type { MesQcDefectRespVO } from '@/api/mes/qc/defect'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getDefectPage } from '@/api/mes/qc/defect'
@@ -71,7 +71,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -81,8 +81,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<QcDefect[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<QcDefect>>() // 分页组件引用
+const list = ref<MesQcDefectRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesQcDefectRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -122,7 +122,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: QcDefect) {
+function handleDetail(item: MesQcDefectRespVO) {
   uni.navigateTo({ url: `/pages-mes/qc/defect/detail/index?id=${item.id}` })
 }
 

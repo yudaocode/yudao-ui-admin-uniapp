@@ -81,7 +81,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdItemType } from '@/api/mes/md/item/type'
+import type { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getItemTypeList } from '@/api/mes/md/item/type'
@@ -89,8 +89,8 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { findChildren, handleTree } from '@/utils/tree'
-import Breadcrumb from './components/breadcrumb.vue'
-import SearchForm from './components/search-form.vue'
+import Breadcrumb from './modules/breadcrumb.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -99,9 +99,12 @@ definePage({
   },
 })
 
+/** 物料分类树节点（children 由 handleTree 前端组装） */
+type ItemTypeTreeNode = MesMdItemTypeRespVO & { children?: ItemTypeTreeNode[] }
+
 const { hasAccessByCodes } = useAccess()
 const loading = ref(false) // 列表加载状态
-const list = ref<MdItemType[]>([]) // 完整分类列表（树形结构）
+const list = ref<ItemTypeTreeNode[]>([]) // 完整分类列表（树形结构）
 const currentParentId = ref(0) // 当前层级的父节点编号
 const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
 const queryParams = ref<Record<string, any>>({}) // 查询参数
@@ -120,7 +123,7 @@ function handleBack() {
 }
 
 /** 进入子分类层级 */
-function handleEnterChildren(item: MdItemType) {
+function handleEnterChildren(item: MesMdItemTypeRespVO) {
   breadcrumbRef.value?.enter({ id: item.id!, name: item.name || '-' })
 }
 
@@ -157,7 +160,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: MdItemType) {
+function handleDetail(item: MesMdItemTypeRespVO) {
   uni.navigateTo({
     url: `/pages-mes/md/item/type/detail/index?id=${item.id}`,
   })

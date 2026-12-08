@@ -72,7 +72,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProAndonRecord } from '@/api/mes/pro/andon/record'
+import type { MesProAndonRecordRespVO } from '@/api/mes/pro/andon/record'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getAndonRecordPage } from '@/api/mes/pro/andon/record'
@@ -80,7 +80,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -90,7 +90,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ProAndonRecord[]>([]) // 列表数据
+const list = ref<MesProAndonRecordRespVO[]>([]) // 列表数据
 const pagingRef = ref() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 /** 返回上一页 */
@@ -139,7 +139,7 @@ function handleConfig() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ProAndonRecord) {
+function handleDetail(item: MesProAndonRecordRespVO) {
   uni.navigateTo({ url: `/pages-mes/pro/andon/record/detail/index?id=${item.id}` })
 }
 

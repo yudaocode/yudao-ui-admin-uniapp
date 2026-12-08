@@ -70,14 +70,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdVendor } from '@/api/mes/md/vendor'
+import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getVendorPage } from '@/api/mes/md/vendor'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -87,8 +87,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<MdVendor[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MdVendor>>() // 分页组件引用
+const list = ref<MesMdVendorRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesMdVendorRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -128,7 +128,7 @@ function handleAdd() {
 }
 
 /** 查看供应商详情 */
-function handleDetail(item: MdVendor) {
+function handleDetail(item: MesMdVendorRespVO) {
   uni.navigateTo({ url: `/pages-mes/md/vendor/detail/index?id=${item.id}` })
 }
 

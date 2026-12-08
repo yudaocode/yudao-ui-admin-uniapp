@@ -84,7 +84,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProProcessContent } from '@/api/mes/pro/process/content'
+import type { MesProProcessContentRespVO, MesProProcessContentSaveReqVO } from '@/api/mes/pro/process/content'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -107,12 +107,12 @@ const props = withDefaults(defineProps<{
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<ProProcessContent[]>([]) // 内容列表
+const list = ref<MesProProcessContentRespVO[]>([]) // 内容列表
 const loading = ref(false) // 列表加载状态
 const formVisible = ref(false) // 表单弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
 const formType = ref<'create' | 'update'>('create') // 表单类型
-const formData = ref<ProProcessContent>(createDefaultFormData(props.processId, 1)) // 表单数据
+const formData = ref<Partial<MesProProcessContentRespVO>>(createDefaultFormData(props.processId, 1)) // 表单数据
 const formRef = ref<FormInstance>() // 表单组件引用
 const formTitle = computed(() => formType.value === 'create' ? '添加操作步骤' : '编辑操作步骤')
 const formSchema = createFormSchema({
@@ -123,7 +123,7 @@ const formSchema = createFormSchema({
 })
 
 /** 创建默认表单数据 */
-function createDefaultFormData(processId: number, sort: number): ProProcessContent {
+function createDefaultFormData(processId: number, sort: number): Partial<MesProProcessContentRespVO> {
   return {
     processId,
     sort,
@@ -146,7 +146,7 @@ async function getList() {
 }
 
 /** 打开新增或编辑弹层 */
-function openForm(type: 'create' | 'update', row?: ProProcessContent) {
+function openForm(type: 'create' | 'update', row?: MesProProcessContentRespVO) {
   formType.value = type
   const maxSort = list.value.reduce((max, item) => Math.max(max, item.sort || 0), 0)
   formData.value = row ? { ...row } : createDefaultFormData(props.processId, maxSort + 1)
@@ -166,12 +166,12 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data: ProProcessContent = { ...formData.value, processId: props.processId }
+    const data: Partial<MesProProcessContentRespVO> = { ...formData.value, processId: props.processId }
     if (formType.value === 'create') {
-      await createProcessContent(data)
+      await createProcessContent(data as MesProProcessContentSaveReqVO)
       toast.success('新增成功')
     } else {
-      await updateProcessContent(data)
+      await updateProcessContent(data as MesProProcessContentSaveReqVO)
       toast.success('修改成功')
     }
     formVisible.value = false
@@ -182,7 +182,7 @@ async function handleSubmit() {
 }
 
 /** 删除操作步骤 */
-async function handleDelete(item: ProProcessContent) {
+async function handleDelete(item: MesProProcessContentRespVO) {
   if (!item.id) {
     return
   }

@@ -214,9 +214,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WmMaterialStock } from '@/api/mes/wm/materialstock'
-import type { WmProductReceiptDetail } from '@/api/mes/wm/productreceipt/detail'
-import type { WmProductReceiptLine } from '@/api/mes/wm/productreceipt/line'
+import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/materialstock'
+import type { MesWmProductReceiptDetailRespVO, MesWmProductReceiptDetailSaveReqVO } from '@/api/mes/wm/productreceipt/detail'
+import type { MesWmProductReceiptLineRespVO, MesWmProductReceiptLineSaveReqVO } from '@/api/mes/wm/productreceipt/line'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -249,23 +249,23 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<WmProductReceiptLine[]>([]) // 入库物料列表
-const pagingRef = ref<ZPagingRef<WmProductReceiptLine>>() // 分页组件引用
+const list = ref<MesWmProductReceiptLineRespVO[]>([]) // 入库物料列表
+const pagingRef = ref<ZPagingRef<MesWmProductReceiptLineRespVO>>() // 分页组件引用
 const formVisible = ref(false) // 行表单显示状态
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<WmProductReceiptLine>(getDefaultFormData()) // 表单数据
-const selectedStock = ref<WmMaterialStock>() // 当前选择线边库存
+const formData = ref<Partial<MesWmProductReceiptLineRespVO>>(getDefaultFormData()) // 表单数据
+const selectedStock = ref<MesWmMaterialStockRespVO>() // 当前选择线边库存
 const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>() // 库存选择器引用
 const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码弹窗
 const quantityMax = ref<number>() // 当前库存数量上限
-const detailListMap = ref<Record<number, WmProductReceiptDetail[]>>({}) // 入库明细列表
+const detailListMap = ref<Record<number, MesWmProductReceiptDetailRespVO[]>>({}) // 入库明细列表
 const detailLoadingMap = ref<Record<number, boolean>>({}) // 入库明细加载状态
 const detailFormVisible = ref(false) // 入库明细表单显示状态
 const detailFormLoading = ref(false) // 入库明细表单提交状态
 const detailFormRef = ref<FormInstance>() // 入库明细表单引用
-const detailFormData = ref<WmProductReceiptDetail>(getDefaultDetailFormData()) // 入库明细表单数据
-const currentDetailLine = ref<WmProductReceiptLine>() // 当前入库明细所属行
+const detailFormData = ref<Partial<MesWmProductReceiptDetailRespVO>>(getDefaultDetailFormData()) // 入库明细表单数据
+const currentDetailLine = ref<MesWmProductReceiptLineRespVO>() // 当前入库明细所属行
 const detailQuantityMax = ref<number>() // 入库明细数量上限
 const formTitle = computed(() => formData.value.id ? '编辑入库物料' : '添加入库物料')
 const detailFormTitle = computed(() => detailFormData.value.id ? '编辑入库明细' : '添加入库明细')
@@ -318,14 +318,14 @@ const detailFormSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): WmProductReceiptLine {
+function getDefaultFormData(): Partial<MesWmProductReceiptLineRespVO> {
   return {
     receiptId: props.receiptId,
   }
 }
 
 /** 默认入库明细表单数据 */
-function getDefaultDetailFormData(): WmProductReceiptDetail {
+function getDefaultDetailFormData(): Partial<MesWmProductReceiptDetailRespVO> {
   return {
     receiptId: props.receiptId,
   }
@@ -368,7 +368,7 @@ function getDetailList(lineId?: number) {
 }
 
 /** 计算剩余可上架数量 */
-function getDetailRemainingQuantity(line?: WmProductReceiptLine, editingDetailId?: number) {
+function getDetailRemainingQuantity(line?: MesWmProductReceiptLineRespVO, editingDetailId?: number) {
   if (!line) {
     return undefined
   }
@@ -412,7 +412,7 @@ function openCreateForm() {
 }
 
 /** 打开编辑表单 */
-async function openUpdateForm(item: WmProductReceiptLine) {
+async function openUpdateForm(item: MesWmProductReceiptLineRespVO) {
   formData.value = {
     ...item,
   }
@@ -428,7 +428,7 @@ function openStockPicker() {
 }
 
 /** 确认选择线边库存 */
-function handleStockConfirm(rows: WmMaterialStock[]) {
+function handleStockConfirm(rows: MesWmMaterialStockRespVO[]) {
   const stock = rows[0]
   if (!stock) {
     return
@@ -458,10 +458,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateProductReceiptLine(formData.value)
+      await updateProductReceiptLine(formData.value as MesWmProductReceiptLineSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createProductReceiptLine(formData.value)
+      await createProductReceiptLine(formData.value as MesWmProductReceiptLineSaveReqVO)
       toast.success('添加成功')
     }
     formVisible.value = false
@@ -472,7 +472,7 @@ async function handleSubmit() {
 }
 
 /** 删除入库物料 */
-async function handleDelete(item: WmProductReceiptLine) {
+async function handleDelete(item: MesWmProductReceiptLineRespVO) {
   try {
     await dialog.confirm({
       title: '提示',
@@ -487,7 +487,7 @@ async function handleDelete(item: WmProductReceiptLine) {
 }
 
 /** 查看物料条码 */
-function handleBarcode(item: WmProductReceiptLine) {
+function handleBarcode(item: MesWmProductReceiptLineRespVO) {
   if (!item.itemId) {
     return
   }
@@ -500,7 +500,7 @@ function handleBarcode(item: WmProductReceiptLine) {
 }
 
 /** 打开新增入库明细表单 */
-function openCreateDetailForm(line: WmProductReceiptLine) {
+function openCreateDetailForm(line: MesWmProductReceiptLineRespVO) {
   currentDetailLine.value = line
   detailQuantityMax.value = getDetailRemainingQuantity(line)
   detailFormData.value = {
@@ -514,7 +514,7 @@ function openCreateDetailForm(line: WmProductReceiptLine) {
 }
 
 /** 打开编辑入库明细表单 */
-function openUpdateDetailForm(line: WmProductReceiptLine, detail: WmProductReceiptDetail) {
+function openUpdateDetailForm(line: MesWmProductReceiptLineRespVO, detail: MesWmProductReceiptDetailRespVO) {
   currentDetailLine.value = line
   detailFormData.value = { ...detail }
   detailQuantityMax.value = getDetailRemainingQuantity(line, detail.id)
@@ -545,10 +545,10 @@ async function handleSubmitDetail() {
   detailFormLoading.value = true
   try {
     if (detailFormData.value.id) {
-      await updateProductReceiptDetail(detailFormData.value)
+      await updateProductReceiptDetail(detailFormData.value as MesWmProductReceiptDetailSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createProductReceiptDetail(detailFormData.value)
+      await createProductReceiptDetail(detailFormData.value as MesWmProductReceiptDetailSaveReqVO)
       toast.success('添加成功')
     }
     detailFormVisible.value = false
@@ -560,7 +560,7 @@ async function handleSubmitDetail() {
 }
 
 /** 删除入库明细 */
-async function handleDeleteDetail(detail: WmProductReceiptDetail) {
+async function handleDeleteDetail(detail: MesWmProductReceiptDetailRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

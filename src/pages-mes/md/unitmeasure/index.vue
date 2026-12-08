@@ -70,7 +70,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MdUnitMeasure } from '@/api/mes/md/unitmeasure'
+import type { MesMdUnitMeasureRespVO } from '@/api/mes/md/unitmeasure'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getUnitMeasurePage } from '@/api/mes/md/unitmeasure'
@@ -78,7 +78,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -88,8 +88,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<MdUnitMeasure[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MdUnitMeasure>>() // 分页组件引用
+const list = ref<MesMdUnitMeasureRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesMdUnitMeasureRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -139,7 +139,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: MdUnitMeasure) {
+function handleDetail(item: MesMdUnitMeasureRespVO) {
   uni.navigateTo({ url: `/pages-mes/md/unitmeasure/detail/index?id=${item.id}` })
 }
 

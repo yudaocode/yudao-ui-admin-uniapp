@@ -61,7 +61,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmBarcode } from '@/api/mes/wm/barcode'
+import type { MesWmBarcodeRespVO } from '@/api/mes/wm/barcode'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import { createBarcode, getBarcodeByBusiness } from '@/api/mes/wm/barcode'
@@ -76,7 +76,7 @@ const visible = ref(false) // 弹窗显示状态
 const loading = ref(false) // 条码加载状态
 const creating = ref(false) // 条码生成状态
 const loadError = ref(false) // 条码加载失败状态
-const barcodeData = ref<Partial<WmBarcode>>({}) // 条码数据
+const barcodeData = ref<Partial<MesWmBarcodeRespVO>>({}) // 条码数据
 const canGenerate = computed(() => {
   return visible.value
     && !loading.value
@@ -88,7 +88,7 @@ const canGenerate = computed(() => {
 })
 
 /** 打开弹窗 */
-function open(row: Partial<WmBarcode>) {
+function open(row: Partial<MesWmBarcodeRespVO>) {
   visible.value = true
   loadError.value = false
   barcodeData.value = { ...row }

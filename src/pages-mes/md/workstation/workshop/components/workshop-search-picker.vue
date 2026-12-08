@@ -23,7 +23,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { MdWorkshop } from '@/api/mes/md/workstation/workshop'
+import type { MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
 import { computed, ref, watch } from 'vue'
 import { getWorkshop } from '@/api/mes/md/workstation/workshop'
 import WorkshopPicker from './workshop-picker.vue'
@@ -43,12 +43,12 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: MdWorkshop | undefined]
+  'change': [item: MesMdWorkshopRespVO | undefined]
   'clear': []
 }>()
 
 const pickerRef = ref<InstanceType<typeof WorkshopPicker>>() // 车间选择器
-const selectedItem = ref<MdWorkshop>() // 当前车间
+const selectedItem = ref<MesMdWorkshopRespVO>() // 当前车间
 const displayValue = computed(() => format(props.modelValue))
 
 /** 打开选择器 */
@@ -60,7 +60,7 @@ function handleOpen() {
 }
 
 /** 确认车间 */
-function handleConfirm(item: MdWorkshop) {
+function handleConfirm(item: MesMdWorkshopRespVO) {
   selectedItem.value = item
   emit('update:modelValue', item.id)
   emit('change', item)

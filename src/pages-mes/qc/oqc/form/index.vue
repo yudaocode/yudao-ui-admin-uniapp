@@ -98,9 +98,9 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdClient } from '@/api/mes/md/client'
-import type { MdItem } from '@/api/mes/md/item'
-import type { QcOqc } from '@/api/mes/qc/oqc'
+import type { MesMdClientRespVO } from '@/api/mes/md/client'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesQcOqcRespVO, MesQcOqcSaveReqVO } from '@/api/mes/qc/oqc'
 import ClientFormPicker from '@/pages-mes/md/client/components/client-form-picker.vue'
 import ItemFormPicker from '@/pages-mes/md/item/components/item-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
@@ -146,7 +146,7 @@ const getTitle = computed(() => props.id ? '编辑出货检验单（OQC）' : '�
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
 const dateVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const formData = ref<QcOqc>({
+const formData = ref<Partial<MesQcOqcRespVO>>({
   code: '',
   name: '',
   outQuantity: 0,
@@ -222,13 +222,13 @@ async function handleGenerateCode() {
 }
 
 /** 客户变更 */
-function handleClientChange(client?: MdClient) {
+function handleClientChange(client?: MesMdClientRespVO) {
   formData.value.clientId = client?.id
   formData.value.clientNickname = client?.nickname || client?.name || ''
 }
 
 /** 物料变更 */
-function handleItemChange(item?: MdItem) {
+function handleItemChange(item?: MesMdItemRespVO) {
   formData.value.itemId = item?.id
   formData.value.itemCode = item?.code || ''
   formData.value.itemName = item?.name || ''
@@ -292,10 +292,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateOqc(formData.value)
+      await updateOqc(formData.value as MesQcOqcSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createOqc(formData.value)
+      await createOqc(formData.value as MesQcOqcSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:qc:oqc:reload')

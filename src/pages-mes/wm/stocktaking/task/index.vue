@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { StockTakingTask } from '@/api/mes/wm/stocktaking/task'
+import type { MesWmStockTakingTaskRespVO } from '@/api/mes/wm/stocktaking/task'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getStockTakingPage } from '@/api/mes/wm/stocktaking/task'
@@ -86,7 +86,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -96,8 +96,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<StockTakingTask[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<StockTakingTask>>() // 分页组件引用
+const list = ref<MesWmStockTakingTaskRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesWmStockTakingTaskRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -141,7 +141,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: StockTakingTask) {
+function handleDetail(item: MesWmStockTakingTaskRespVO) {
   uni.navigateTo({ url: `/pages-mes/wm/stocktaking/task/detail/index?id=${item.id}` })
 }
 

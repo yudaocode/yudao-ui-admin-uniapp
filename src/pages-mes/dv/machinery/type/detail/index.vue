@@ -41,12 +41,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { DvMachineryType } from '@/api/mes/dv/machinery/type'
+import type { MesDvMachineryTypeRespVO } from '@/api/mes/dv/machinery/type'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { deleteMachineryType, getMachineryType, getMachineryTypeSimpleList } from '@/api/mes/dv/machinery/type'
+import { deleteMachineryType, getMachineryType, getSimpleMachineryTypeList } from '@/api/mes/dv/machinery/type'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -64,9 +64,9 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<DvMachineryType>() // 详情数据
+const formData = ref<MesDvMachineryTypeRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
-const machineryTypeList = ref<DvMachineryType[]>([]) // 类型列表
+const machineryTypeList = ref<MesDvMachineryTypeRespVO[]>([]) // 类型列表
 
 /** 返回上一页 */
 function handleBack() {
@@ -134,7 +134,7 @@ async function handleDelete() {
 
 /** 初始化 */
 onMounted(async () => {
-  machineryTypeList.value = await getMachineryTypeSimpleList()
+  machineryTypeList.value = await getSimpleMachineryTypeList()
 })
 
 /** 加载详情 */

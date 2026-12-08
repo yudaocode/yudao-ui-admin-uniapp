@@ -79,19 +79,19 @@
 </template>
 
 <script lang="ts" setup>
-import type { TmTool } from '@/api/mes/tm/tool'
+import type { MesTmToolRespVO } from '@/api/mes/tm/tool'
 import { ref } from 'vue'
 import { getToolPage } from '@/api/mes/tm/tool'
 import { DICT_TYPE } from '@/utils/constants'
 
 const emit = defineEmits<{
-  confirm: [item: TmTool]
+  confirm: [item: MesTmToolRespVO]
 }>()
 
 const visible = ref(false) // 弹层显示状态
-const list = ref<TmTool[]>([]) // 工具列表
-const selected = ref<TmTool>() // 当前选择工具
-const pagingRef = ref<ZPagingRef<TmTool>>() // 分页组件引用
+const list = ref<MesTmToolRespVO[]>([]) // 工具列表
+const selected = ref<MesTmToolRespVO>() // 当前选择工具
+const pagingRef = ref<ZPagingRef<MesTmToolRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ // 查询参数
   code: '',
   name: '',

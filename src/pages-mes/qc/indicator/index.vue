@@ -69,7 +69,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { QcIndicator } from '@/api/mes/qc/indicator'
+import type { MesQcIndicatorRespVO } from '@/api/mes/qc/indicator'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getIndicatorPage } from '@/api/mes/qc/indicator'
@@ -77,7 +77,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesQcResultValueTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -87,8 +87,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<QcIndicator[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<QcIndicator>>() // 分页组件引用
+const list = ref<MesQcIndicatorRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MesQcIndicatorRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 返回上一页 */
@@ -97,7 +97,7 @@ function handleBack() {
 }
 
 /** 格式化结果值属性 */
-function formatResultSpecification(item: QcIndicator) {
+function formatResultSpecification(item: MesQcIndicatorRespVO) {
   if (item.resultType === MesQcResultValueTypeEnum.FILE) {
     return item.resultSpecification === 'IMG' ? '图片/照片' : '文件'
   }
@@ -136,7 +136,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: QcIndicator) {
+function handleDetail(item: MesQcIndicatorRespVO) {
   uni.navigateTo({ url: `/pages-mes/qc/indicator/detail/index?id=${item.id}` })
 }
 

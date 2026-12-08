@@ -45,7 +45,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WmWarehouse } from '@/api/mes/wm/warehouse'
+import type { MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getWarehousePage } from '@/api/mes/wm/warehouse'
@@ -53,7 +53,7 @@ import { getSimpleUserList } from '@/api/system/user'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -63,8 +63,12 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WmWarehouse[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmWarehouse>>() // 分页组件引用
+
+/** 仓库列表行（chargeUserName 为前端按用户列表回填） */
+type WarehouseRow = MesWmWarehouseRespVO & { chargeUserName?: string | null }
+
+const list = ref<WarehouseRow[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<WarehouseRow>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 let userMapPromise: Promise<Map<number, string>> | undefined // 用户名称映射缓存
 
@@ -119,7 +123,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WmWarehouse) {
+function handleDetail(item: WarehouseRow) {
   uni.navigateTo({ url: `/pages-mes/wm/warehouse/detail/index?id=${item.id}` })
 }
 

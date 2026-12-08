@@ -35,7 +35,7 @@
 
 <script lang="ts" setup>
 import { onShow } from '@dcloudio/uni-app'
-import type { CalHoliday } from '@/api/mes/cal/holiday'
+import type { MesCalHolidayRespVO } from '@/api/mes/cal/holiday'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import { getHolidayByDay } from '@/api/mes/cal/holiday'
@@ -55,7 +55,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const formData = ref<CalHoliday>() // 详情数据
+const formData = ref<MesCalHolidayRespVO>() // 详情数据
 const dayText = computed(() => formatDateOnly(props.day)) // 日期文案
 
 /** 返回上一页 */

@@ -82,7 +82,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DvCheckPlan } from '@/api/mes/dv/checkplan'
+import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/checkplan'
 import { ref } from 'vue'
 import { getCheckPlanPage } from '@/api/mes/dv/checkplan'
 import { getDictLabel } from '@/hooks/useDict'
@@ -99,20 +99,20 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  confirm: [item: DvCheckPlan]
+  confirm: [item: MesDvCheckPlanRespVO]
 }>()
 
 const visible = ref(false) // 弹层显示状态
-const list = ref<DvCheckPlan[]>([]) // 方案列表
-const selected = ref<DvCheckPlan>() // 当前选择方案
-const pagingRef = ref<ZPagingRef<DvCheckPlan>>() // 分页组件引用
+const list = ref<MesDvCheckPlanRespVO[]>([]) // 方案列表
+const selected = ref<MesDvCheckPlanRespVO>() // 当前选择方案
+const pagingRef = ref<ZPagingRef<MesDvCheckPlanRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ // 查询参数
   code: '',
   name: '',
 })
 
 /** 选择方案 */
-function handleSelect(item: DvCheckPlan) {
+function handleSelect(item: MesDvCheckPlanRespVO) {
   selected.value = item
 }
 

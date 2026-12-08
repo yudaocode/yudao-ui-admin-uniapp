@@ -1,52 +1,79 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 销售出库单 */
-export interface WmProductSales {
-  id?: number // 销售出库编号
-  code?: string // 出库单编号
+/** MES 销售出库单分页 Request VO */
+export interface MesWmProductSalesPageReqVO extends PageParam {
+  code?: string // 出库单号
   name?: string // 出库单名称
-  clientId?: number // 客户编号
-  clientCode?: string // 客户编码
-  clientName?: string // 客户名称
   salesOrderCode?: string // 销售订单编号
-  salesDate?: string | number | Date // 出库日期
-  noticeId?: number // 发货通知单编号
-  noticeCode?: string // 发货通知单号
+  clientId?: number // 客户编号
+  status?: number // 状态
+  shipmentDate?: string[] // 计划发货日期
+}
+
+/** MES 销售出库单填写运单 Request VO */
+export interface MesWmProductSalesShippingReqVO {
+  id: number // 编号
+  carrier?: string // 承运商
+  shippingNumber?: string // 运输单号
+}
+
+/** MES 销售出库单新增/修改 Request VO */
+export interface MesWmProductSalesSaveReqVO {
+  id?: number // 编号
+  code: string // 出库单号
+  name: string // 出库单名称
+  clientId: number // 客户ID
+  salesOrderCode?: string // 销售订单号
+  salesDate: string | number | Date // 出库日期
+  noticeId?: number // 发货通知单ID
   contactName?: string // 收货人
   contactTelephone?: string // 联系方式
   contactAddress?: string // 收货地址
   carrier?: string // 承运商
   shippingNumber?: string // 运输单号
-  status?: number // 单据状态
   remark?: string // 备注
-  createTime?: Date // 创建时间
 }
 
-/** MES 销售出库单填写运单参数 */
-export interface WmProductSalesShippingReq {
-  id: number // 销售出库编号
+/** MES 销售出库单 Response VO */
+export interface MesWmProductSalesRespVO {
+  id: number // 编号
+  code: string // 出库单号
+  name?: string // 出库单名称
+  clientId?: number // 客户ID
+  clientName?: string // 客户名称
+  salesOrderCode?: string // 销售订单号
+  salesDate?: string | number | Date // 出库日期
+  noticeId?: number // 发货通知单ID
+  noticeCode?: string // 发货通知单编号
+  clientCode?: string // 客户编码
+  contactName?: string // 收货人
+  contactTelephone?: string // 联系方式
+  contactAddress?: string // 收货地址
   carrier?: string // 承运商
   shippingNumber?: string // 运输单号
+  status: number // 状态
+  remark?: string // 备注
+  createTime: Date // 创建时间
 }
 
 /** 查询销售出库单分页 */
-export function getProductSalesPage(params: PageParam) {
-  return http.get<PageResult<WmProductSales>>('/mes/wm/product-sales/page', params)
+export function getProductSalesPage(params: MesWmProductSalesPageReqVO) {
+  return http.get<PageResult<MesWmProductSalesRespVO>>('/mes/wm/product-sales/page', params)
 }
 
 /** 查询销售出库单详情 */
 export function getProductSales(id: number) {
-  return http.get<WmProductSales>(`/mes/wm/product-sales/get?id=${id}`)
+  return http.get<MesWmProductSalesRespVO>(`/mes/wm/product-sales/get?id=${id}`)
 }
 
 /** 新增销售出库单 */
-export function createProductSales(data: WmProductSales) {
+export function createProductSales(data: MesWmProductSalesSaveReqVO) {
   return http.post<number>('/mes/wm/product-sales/create', data)
 }
 
 /** 修改销售出库单 */
-export function updateProductSales(data: WmProductSales) {
+export function updateProductSales(data: MesWmProductSalesSaveReqVO) {
   return http.put<boolean>('/mes/wm/product-sales/update', data)
 }
 
@@ -71,7 +98,7 @@ export function stockProductSales(id: number) {
 }
 
 /** 填写运单 */
-export function shippingProductSales(data: WmProductSalesShippingReq) {
+export function shippingProductSales(data: MesWmProductSalesShippingReqVO) {
   return http.put<boolean>('/mes/wm/product-sales/shipping', data)
 }
 

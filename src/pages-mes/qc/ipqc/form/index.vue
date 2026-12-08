@@ -115,10 +115,10 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdWorkstation } from '@/api/mes/md/workstation'
-import type { ProTask } from '@/api/mes/pro/task'
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
-import type { QcIpqc } from '@/api/mes/qc/ipqc'
+import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
+import type { MesProTaskRespVO } from '@/api/mes/pro/task'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
+import type { MesQcIpqcRespVO, MesQcIpqcSaveReqVO } from '@/api/mes/qc/ipqc'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import TaskFormPicker from '@/pages-mes/pro/task/components/task-form-picker.vue'
 import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
@@ -134,6 +134,9 @@ import { toFiniteNumber } from '@/utils/format'
 import { createFormSchema } from '@/utils/wot'
 import IndicatorResultList from '../../indicatorresult/components/indicator-result-list.vue'
 import QcLineList from '../../components/qc-line-list.vue'
+
+/** 过程检验单（taskCode、workstationCode 为前端带入或展示字段，后端 VO 未返回） */
+type QcIpqc = MesQcIpqcRespVO & { taskCode?: string, workstationCode?: string }
 
 const props = defineProps<{
   id?: number | string
@@ -172,7 +175,7 @@ const getTitle = computed(() => props.id ? '编辑过程检验单（IPQC）' : '
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
 const dateVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const formData = ref<QcIpqc>({
+const formData = ref<Partial<QcIpqc>>({
   code: '',
   name: '',
   checkQuantity: 0,
@@ -279,7 +282,7 @@ async function handleGenerateCode() {
 }
 
 /** 工单变更 */
-function handleWorkOrderChange(workOrder?: ProWorkOrder) {
+function handleWorkOrderChange(workOrder?: MesProWorkOrderRespVO) {
   if (!workOrder) {
     return
   }
@@ -296,7 +299,7 @@ function handleWorkOrderChange(workOrder?: ProWorkOrder) {
 }
 
 /** 工位变更 */
-function handleWorkstationChange(workstation?: MdWorkstation) {
+function handleWorkstationChange(workstation?: MesMdWorkstationRespVO) {
   formData.value.workstationId = workstation?.id
   formData.value.workstationCode = workstation?.code || ''
   formData.value.workstationName = workstation?.name || ''
@@ -307,7 +310,7 @@ function handleWorkstationChange(workstation?: MdWorkstation) {
 }
 
 /** 生产任务变更 */
-function handleTaskChange(task?: ProTask) {
+function handleTaskChange(task?: MesProTaskRespVO) {
   if (!task) {
     formData.value.taskId = undefined
     formData.value.taskCode = ''
@@ -391,10 +394,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateIpqc(formData.value)
+      await updateIpqc(formData.value as MesQcIpqcSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createIpqc(formData.value)
+      await createIpqc(formData.value as MesQcIpqcSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mes:qc:ipqc:reload')

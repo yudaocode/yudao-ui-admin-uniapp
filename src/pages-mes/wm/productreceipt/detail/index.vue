@@ -59,7 +59,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { WmProductReceipt } from '@/api/mes/wm/productreceipt'
+import type { MesWmProductReceiptRespVO } from '@/api/mes/wm/productreceipt'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -85,7 +85,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<WmProductReceipt>() // 详情数据
+const formData = ref<MesWmProductReceiptRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const submitting = ref(false) // 提交状态
 const canceling = ref(false) // 取消状态

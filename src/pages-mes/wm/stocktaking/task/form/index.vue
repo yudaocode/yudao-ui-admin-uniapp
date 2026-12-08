@@ -125,8 +125,8 @@ import { parseId } from '@/utils/id'
 
 import type { UserSimpleRespVO } from '@/api/system/user'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { StockTakingTask } from '@/api/mes/wm/stocktaking/task'
-import type { StockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
+import type { MesWmStockTakingTaskRespVO, MesWmStockTakingTaskSaveReqVO } from '@/api/mes/wm/stocktaking/task'
+import type { MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -143,8 +143,8 @@ import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import { useAccess } from '@/hooks/useAccess'
 import PlanFormPicker from '../../plan/components/plan-form-picker.vue'
-import TaskLineMaintain from '../components/task-line-maintain.vue'
-import TaskResultMaintain from '../components/task-result-maintain.vue'
+import TaskLineMaintain from './modules/task-line-maintain.vue'
+import TaskResultMaintain from './modules/task-result-maintain.vue'
 
 const props = defineProps<{
   id?: number | string
@@ -174,7 +174,7 @@ const getTitle = computed(() => {
 })
 const formLoading = ref(false) // 表单提交状态
 const codeLoading = ref(false) // 编码生成状态
-const formData = ref<StockTakingTask>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesWmStockTakingTaskRespVO>>(getDefaultFormData()) // 表单数据
 const canExecuteTask = computed(() => { // 审批中任务可执行盘点
   return isExecuteMode.value
     && formData.value.status === MesWmStockTakingTaskStatusEnum.APPROVING
@@ -203,7 +203,7 @@ const formSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): StockTakingTask {
+function getDefaultFormData(): Partial<MesWmStockTakingTaskRespVO> {
   return {
     blindFlag: false,
     frozen: false,
@@ -221,7 +221,7 @@ async function getDetail() {
   if (!currentId.value) {
     return
   }
-  const data: StockTakingTask = await getStockTaking(currentId.value)
+  const data: MesWmStockTakingTaskRespVO = await getStockTaking(currentId.value)
   formData.value = {
     ...data,
     blindFlag: Boolean(data.blindFlag),
@@ -238,7 +238,7 @@ function openDatePicker(key: string) {
 }
 
 /** 选择盘点方案 */
-function handlePlanChange(plan?: StockTakingPlan) {
+function handlePlanChange(plan?: MesWmStockTakingPlanRespVO) {
   if (!plan) {
     return
   }
@@ -283,10 +283,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (currentId.value) {
-      await updateStockTaking(formData.value)
+      await updateStockTaking(formData.value as MesWmStockTakingTaskSaveReqVO)
       toast.success('修改成功')
     } else {
-      const id = await createStockTaking(formData.value)
+      const id = await createStockTaking(formData.value as MesWmStockTakingTaskSaveReqVO)
       currentId.value = id
       formData.value.id = id
       toast.success('新增成功')

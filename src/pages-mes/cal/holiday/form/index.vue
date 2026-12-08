@@ -36,7 +36,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { CalHoliday } from '@/api/mes/cal/holiday'
+import type { MesCalHolidayRespVO, MesCalHolidaySaveReqVO } from '@/api/mes/cal/holiday'
 import { onMounted, reactive, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getHolidayByDay, saveHoliday } from '@/api/mes/cal/holiday'
@@ -57,7 +57,7 @@ definePage({
 const toast = useToast()
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
-const formData = reactive<CalHoliday>({
+const formData = reactive<Partial<MesCalHolidayRespVO>>({
   id: undefined,
   day: '',
   type: MesCalHolidayTypeEnum.WORKDAY,
@@ -95,7 +95,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    await saveHoliday(formData)
+    await saveHoliday(formData as MesCalHolidaySaveReqVO)
     toast.success('设置成功')
     uni.$emit('mes:cal:holiday:reload')
     delay(handleBack)

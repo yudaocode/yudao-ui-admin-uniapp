@@ -1,9 +1,28 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 计量单位 */
-export interface MdUnitMeasure {
+/** MES 计量单位分页 Request VO */
+export interface MesMdUnitMeasurePageReqVO extends PageParam {
+  code?: string // 单位编码
+  name?: string // 单位名称
+  status?: number // 状态
+}
+
+/** MES 计量单位新增/修改 Request VO */
+export interface MesMdUnitMeasureSaveReqVO {
   id?: number // 单位编号
+  code: string // 单位编码
+  name: string // 单位名称
+  primaryFlag: boolean // 是否主单位
+  primaryId?: number // 主单位编号
+  changeRate?: number // 与主单位换算比例
+  status: number // 状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+}
+
+/** MES 计量单位 Response VO */
+export interface MesMdUnitMeasureRespVO {
+  id: number // 单位编号
   code: string // 单位编码
   name: string // 单位名称
   primaryFlag: boolean // 是否主单位
@@ -11,31 +30,31 @@ export interface MdUnitMeasure {
   changeRate?: number // 与主单位换算比例
   status: number // 状态
   remark?: string // 备注
-  createTime?: Date // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询计量单位分页 */
-export function getUnitMeasurePage(params: PageParam) {
-  return http.get<PageResult<MdUnitMeasure>>(`/mes/md/unit-measure/page`, params)
+export function getUnitMeasurePage(params: MesMdUnitMeasurePageReqVO) {
+  return http.get<PageResult<MesMdUnitMeasureRespVO>>(`/mes/md/unit-measure/page`, params)
 }
 
 /** 查询计量单位精简列表 */
-export function getUnitMeasureSimpleList() {
-  return http.get<MdUnitMeasure[]>(`/mes/md/unit-measure/simple-list`)
+export function getSimpleUnitMeasureList() {
+  return http.get<MesMdUnitMeasureRespVO[]>(`/mes/md/unit-measure/simple-list`)
 }
 
 /** 查询计量单位详情 */
 export function getUnitMeasure(id: number) {
-  return http.get<MdUnitMeasure>(`/mes/md/unit-measure/get?id=${id}`)
+  return http.get<MesMdUnitMeasureRespVO>(`/mes/md/unit-measure/get?id=${id}`)
 }
 
 /** 新增计量单位 */
-export function createUnitMeasure(data: MdUnitMeasure) {
+export function createUnitMeasure(data: MesMdUnitMeasureSaveReqVO) {
   return http.post<number>(`/mes/md/unit-measure/create`, data)
 }
 
 /** 修改计量单位 */
-export function updateUnitMeasure(data: MdUnitMeasure) {
+export function updateUnitMeasure(data: MesMdUnitMeasureSaveReqVO) {
   return http.put<boolean>(`/mes/md/unit-measure/update`, data)
 }
 
