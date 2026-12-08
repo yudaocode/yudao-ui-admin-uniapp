@@ -60,8 +60,8 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import { getProductCategoryList } from '@/api/mall/product/category'
-import { getSimpleProductSpuList } from '@/api/mall/product/spu'
+import { getCategoryList } from '@/api/mall/product/category'
+import { getSpuSimpleList } from '@/api/mall/product/spu'
 import { PromotionProductScopeEnum } from '@/utils/constants'
 
 const props = defineProps<{
@@ -94,8 +94,8 @@ const filteredOptions = computed(() => { // 按关键字过滤
 /** 加载范围选项（商品或分类） */
 async function loadOptions() {
   options.value = props.scope === PromotionProductScopeEnum.CATEGORY
-    ? await getProductCategoryList()
-    : await getSimpleProductSpuList()
+    ? await getCategoryList({})
+    : await getSpuSimpleList()
 }
 
 /** 打开弹窗 */

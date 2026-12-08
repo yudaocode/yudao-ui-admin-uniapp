@@ -50,11 +50,7 @@
 import type { SummaryItem } from '@/pages-statistics/components/card/summary-grid.vue'
 import type { StatisticsSection } from '@/pages-statistics/utils/statistics'
 import { computed, onMounted, reactive, ref } from 'vue'
-import {
-  getTradeStatisticsAnalyse,
-  getTradeStatisticsList,
-  getTradeStatisticsSummary,
-} from '@/api/mall/statistics'
+import { getTradeStatisticsAnalyse, getTradeStatisticsList, getTradeSummaryComparison } from '@/api/mall/statistics'
 import { navigateBackPlus } from '@/utils'
 import { formatDateRange } from '@/utils/date'
 import SearchForm from '../components/search-form.vue'
@@ -138,7 +134,7 @@ function handleBack() {
 
 /** 加载交易概览 */
 async function loadSummary() {
-  const data = await getTradeStatisticsSummary().catch(() => ({ value: {}, reference: {} }))
+  const data = await getTradeSummaryComparison().catch(() => ({ value: {}, reference: {} }))
   summary.value = data || { value: {}, reference: {} }
 }
 

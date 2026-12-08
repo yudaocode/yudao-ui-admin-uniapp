@@ -65,14 +65,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { DeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'
+import type { DeliveryPickUpStoreRespVO } from '@/api/mall/trade/delivery/pick-up-store'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getDeliveryPickUpStorePage } from '@/api/mall/trade/delivery/pick-up-store'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -82,7 +82,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<DeliveryPickUpStore[]>([]) // 列表数据
+const list = ref<DeliveryPickUpStoreRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -123,7 +123,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: DeliveryPickUpStore) {
+function handleDetail(item: DeliveryPickUpStoreRespVO) {
   uni.navigateTo({ url: `/pages-mall/trade/delivery/pick-up-store/detail/index?id=${item.id}` })
 }
 

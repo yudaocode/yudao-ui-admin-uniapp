@@ -166,16 +166,12 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PromotionCouponTemplate } from '@/api/mall/promotion/coupon/coupon-template'
-import type { PromotionRewardActivity } from '@/api/mall/promotion/reward'
+import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
+import type { RewardActivityUpdateReqVO } from '@/api/mall/promotion/reward'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { getPromotionCouponTemplateList, getPromotionCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
-import {
-  createPromotionRewardActivity,
-  getPromotionRewardActivity,
-  updatePromotionRewardActivity,
-} from '@/api/mall/promotion/reward'
+import { getCouponTemplateList, getCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
+import { createRewardActivity, getRewardActivity, updateRewardActivity } from '@/api/mall/promotion/reward'
 import { getIntDictOptions } from '@/hooks/useDict'
 import ScopePicker from '@/pages-mall/promotion/components/scope-picker.vue'
 import { fenToYuan, yuanToFen } from '@/utils/format'
@@ -205,13 +201,13 @@ const formRef = ref<FormInstance>() // 表单组件引用
 const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
 const scopeValues = ref<number[]>([]) // 指定商品/分类编号
 const rules = ref<RewardRuleForm[]>([createRule()]) // 优惠规则（金额为元）
-const couponTemplates = ref<PromotionCouponTemplate[]>([]) // 优惠券模板列表（用于选择 + 名称回显）
-const couponTemplateMap = ref(new Map<number, PromotionCouponTemplate>()) // 优惠券模板映射
-const couponPagingRef = ref<ZPagingRef<PromotionCouponTemplate>>() // 优惠券分页组件引用
+const couponTemplates = ref<CouponTemplateRespVO[]>([]) // 优惠券模板列表（用于选择 + 名称回显）
+const couponTemplateMap = ref(new Map<number, CouponTemplateRespVO>()) // 优惠券模板映射
+const couponPagingRef = ref<ZPagingRef<CouponTemplateRespVO>>() // 优惠券分页组件引用
 const couponPickerVisible = ref(false) // 优惠券选择弹窗显示状态
 const couponTempSelected = ref<number[]>([]) // 弹窗内临时选中的优惠券模板编号
 const couponEditingIndex = ref(-1) // 当前编辑赠券的规则下标
-const formData = ref<PromotionRewardActivity>({
+const formData = ref<Partial<RewardActivityUpdateReqVO>>({
   id: undefined,
   name: '',
   startTime: undefined,
@@ -280,7 +276,7 @@ function handleBack() {
 /** 查询赠券候选（仅「后台指定发放」ADMIN=2 类型） */
 async function queryCouponTemplates(pageNo: number, pageSize: number) {
   try {
-    const data = await getPromotionCouponTemplatePage({ pageNo, pageSize, canTakeTypes: [2] })
+    const data = await getCouponTemplatePage({ pageNo, pageSize, canTakeTypes: [2] })
     data.list.forEach((item) => {
       if (item.id != null) {
         couponTemplateMap.value.set(item.id, item)
@@ -300,7 +296,7 @@ async function ensureSelectedCouponTemplates() {
   if (!missing.length) {
     return
   }
-  const extra = await getPromotionCouponTemplateList(missing)
+  const extra = await getCouponTemplateList(missing)
   extra.forEach((item) => {
     if (item.id != null) {
       couponTemplateMap.value.set(item.id, item)
@@ -313,7 +309,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const data = await getPromotionRewardActivity(props.id)
+  const data = await getRewardActivity(props.id)
   formData.value = {
     ...data,
     conditionType: data.conditionType ?? PromotionConditionTypeEnum.PRICE,
@@ -373,16 +369,16 @@ async function handleSubmit() {
   const productScopeValues = formData.value.productScope === PromotionProductScopeEnum.ALL ? [] : scopeValues.value
   formLoading.value = true
   try {
-    const data: PromotionRewardActivity = {
+    const data: Partial<RewardActivityUpdateReqVO> = {
       ...formData.value,
       productScopeValues,
       rules: submitRules,
     }
     if (props.id) {
-      await updatePromotionRewardActivity(data)
+      await updateRewardActivity(data as RewardActivityUpdateReqVO)
       toast.success('修改成功')
     } else {
-      await createPromotionRewardActivity(data)
+      await createRewardActivity(data as RewardActivityUpdateReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:promotion-reward-activity:reload')

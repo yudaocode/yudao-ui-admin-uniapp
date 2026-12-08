@@ -65,15 +65,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionKefuConversation } from '@/api/mall/promotion/kefu/conversation'
+import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import {
-  deletePromotionKefuConversation,
-  getPromotionKefuConversationList,
-  updatePromotionKefuConversationPinned,
-} from '@/api/mall/promotion/kefu/conversation'
+import { deleteConversation, getConversationList, updateConversationPinned } from '@/api/mall/promotion/kefu/conversation'
 import { navigateBackPlus } from '@/utils'
 import { formatChatTime } from '@/utils/date'
 import { connectKefuWebSocket, disconnectKefuWebSocket } from './composables/useKefuWebSocket'
@@ -87,9 +83,9 @@ definePage({
 })
 
 const toast = useToast()
-const conversations = ref<PromotionKefuConversation[]>([]) // 会话列表
+const conversations = ref<KeFuConversationRespVO[]>([]) // 会话列表
 const actionVisible = ref(false) // 会话操作菜单显示状态
-const actionConversation = ref<PromotionKefuConversation>() // 当前操作的会话
+const actionConversation = ref<KeFuConversationRespVO>() // 当前操作的会话
 const conversationActions = ref<Array<{ name: string, value: 'pin' | 'delete', color?: string }>>([]) // 会话操作菜单项
 const sortedConversations = computed(() => [...conversations.value].sort((a, b) => {
   if (!!a.adminPinned !== !!b.adminPinned) {
@@ -105,11 +101,11 @@ function handleBack() {
 
 /** 加载会话列表 */
 async function loadConversations() {
-  conversations.value = await getPromotionKefuConversationList()
+  conversations.value = await getConversationList()
 }
 
 /** 长按会话：置顶 / 删除 */
-function handleLongPress(item: PromotionKefuConversation) {
+function handleLongPress(item: KeFuConversationRespVO) {
   actionConversation.value = item
   conversationActions.value = [
     { name: item.adminPinned ? '取消置顶' : '置顶', value: 'pin' },
@@ -131,14 +127,14 @@ function handleConversationAction({ item }: { item: { value: 'pin' | 'delete' } 
 }
 
 /** 切换会话置顶状态 */
-async function togglePin(item: PromotionKefuConversation) {
-  await updatePromotionKefuConversationPinned({ id: item.id, adminPinned: !item.adminPinned })
+async function togglePin(item: KeFuConversationRespVO) {
+  await updateConversationPinned({ id: item.id, adminPinned: !item.adminPinned })
   toast.success(item.adminPinned ? '已取消置顶' : '已置顶')
   await loadConversations()
 }
 
 /** 删除会话（二次确认） */
-function confirmDelete(item: PromotionKefuConversation) {
+function confirmDelete(item: KeFuConversationRespVO) {
   uni.showModal({
     title: '提示',
     content: '确定删除该会话吗？',
@@ -146,7 +142,7 @@ function confirmDelete(item: PromotionKefuConversation) {
       if (!confirm) {
         return
       }
-      await deletePromotionKefuConversation(item.id!)
+      await deleteConversation(item.id!)
       toast.success('删除成功')
       await loadConversations()
     },
@@ -154,7 +150,7 @@ function confirmDelete(item: PromotionKefuConversation) {
 }
 
 /** 打开会话详情 */
-function handleOpen(item: PromotionKefuConversation) {
+function handleOpen(item: KeFuConversationRespVO) {
   const query = [
     `id=${item.id}`,
     item.userId != null ? `userId=${item.userId}` : '',

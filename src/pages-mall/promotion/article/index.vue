@@ -73,15 +73,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionArticle } from '@/api/mall/promotion/article'
+import type { ArticleRespVO } from '@/api/mall/promotion/article'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getPromotionArticlePage } from '@/api/mall/promotion/article'
+import { getArticlePage } from '@/api/mall/promotion/article'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -91,7 +91,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PromotionArticle[]>([]) // 列表数据
+const list = ref<ArticleRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -103,7 +103,7 @@ function handleBack() {
 /** 查询文章列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPromotionArticlePage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getArticlePage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -132,7 +132,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PromotionArticle) {
+function handleDetail(item: ArticleRespVO) {
   uni.navigateTo({ url: `/pages-mall/promotion/article/detail/index?id=${item.id}` })
 }
 

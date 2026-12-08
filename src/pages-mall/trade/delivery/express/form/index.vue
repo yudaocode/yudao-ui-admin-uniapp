@@ -54,14 +54,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DeliveryExpress } from '@/api/mall/trade/delivery/express'
+import type { DeliveryExpressUpdateReqVO } from '@/api/mall/trade/delivery/express'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  createDeliveryExpress,
-  getDeliveryExpress,
-  updateDeliveryExpress,
-} from '@/api/mall/trade/delivery/express'
+import { createDeliveryExpress, getDeliveryExpress, updateDeliveryExpress } from '@/api/mall/trade/delivery/express'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -81,7 +77,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑快递公司' : '新增快递公司')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<DeliveryExpress>({
+const formData = ref<Partial<DeliveryExpressUpdateReqVO>>({
   id: undefined,
   code: '',
   name: '',
@@ -120,12 +116,12 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data = { ...formData.value }
+    const data = { ...formData.value } as DeliveryExpressUpdateReqVO
     if (props.id) {
-      await updateDeliveryExpress(data)
+      await updateDeliveryExpress(data as DeliveryExpressUpdateReqVO)
       toast.success('修改成功')
     } else {
-      await createDeliveryExpress(data)
+      await createDeliveryExpress(data as DeliveryExpressUpdateReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:delivery-express:reload')

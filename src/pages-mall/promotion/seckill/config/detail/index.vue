@@ -52,15 +52,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionSeckillConfig } from '@/api/mall/promotion/seckill'
+import type { SeckillConfigRespVO } from '@/api/mall/promotion/seckill'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import {
-  deletePromotionSeckillConfig,
-  getPromotionSeckillConfig,
-  updatePromotionSeckillConfigStatus,
-} from '@/api/mall/promotion/seckill'
+import { deleteSeckillConfig, getSeckillConfig, updateSeckillConfigStatus } from '@/api/mall/promotion/seckill'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -78,7 +74,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PromotionSeckillConfig>({}) // 详情数据
+const formData = ref<SeckillConfigRespVO>({} as SeckillConfigRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 const submitting = ref(false) // 状态切换提交状态
 
@@ -94,7 +90,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPromotionSeckillConfig(props.id)
+    formData.value = await getSeckillConfig(props.id)
   } finally {
     toast.close()
   }
@@ -115,7 +111,7 @@ async function handleToggle() {
   }
   submitting.value = true
   try {
-    await updatePromotionSeckillConfigStatus({ id: props.id, status })
+    await updateSeckillConfigStatus({ id: props.id, status })
     toast.success('切换成功')
     uni.$emit('mall:promotion-seckill-config:reload')
     await getDetail()
@@ -133,7 +129,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePromotionSeckillConfig(props.id)
+    await deleteSeckillConfig(props.id)
     toast.success('删除成功')
     uni.$emit('mall:promotion-seckill-config:reload')
     delay(handleBack)

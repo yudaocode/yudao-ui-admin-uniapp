@@ -78,16 +78,11 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { TradeBrokerageUser } from '@/api/mall/trade/brokerage/user'
+import type { BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import {
-  clearTradeBrokerageUserBind,
-  getTradeBrokerageUser,
-  updateTradeBrokerageUser,
-  updateTradeBrokerageUserEnabled,
-} from '@/api/mall/trade/brokerage/user'
+import { clearBindUser, getBrokerageUser, updateBindUser, updateBrokerageEnabled } from '@/api/mall/trade/brokerage/user'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDisplayMoney } from '@/utils/format'
 import { navigateBackPlus } from '@/utils'
@@ -105,9 +100,9 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<TradeBrokerageUser>({}) // 详情数据
+const formData = ref<BrokerageUserRespVO>({} as BrokerageUserRespVO) // 详情数据
 const submitting = ref(false) // 操作提交状态
-const bindUser = ref<TradeBrokerageUser>() // 已查询确认的推广员
+const bindUser = ref<BrokerageUserRespVO>() // 已查询确认的推广员
 const bindSearching = ref(false) // 推广员查询状态
 const bindVisible = ref(false) // 修改推广员弹窗
 const bindUserId = ref<number | string>('') // 推广员编号输入
@@ -124,7 +119,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getTradeBrokerageUser(props.id)
+    formData.value = await getBrokerageUser(props.id)
     bindUserId.value = formData.value.bindUserId ?? ''
   } finally {
     toast.close()
@@ -151,7 +146,7 @@ async function handleSearchBindUser() {
   }
   bindSearching.value = true
   try {
-    bindUser.value = await getTradeBrokerageUser(id)
+    bindUser.value = await getBrokerageUser(id)
     if (!bindUser.value?.id)
       toast.warning('推广员不存在')
   } finally {
@@ -175,7 +170,7 @@ async function handleUpdateBind() {
   }
   submitting.value = true
   try {
-    await updateTradeBrokerageUser({ id: props.id, bindUserId: bindUserId.value })
+    await updateBindUser({ id: props.id, bindUserId: bindUserId.value as number }) // 输入值原样提交
     toast.success('修改成功')
     bindVisible.value = false
     uni.$emit('mall:brokerage-user:reload')
@@ -194,7 +189,7 @@ async function handleClearBind() {
   }
   submitting.value = true
   try {
-    await clearTradeBrokerageUserBind(props.id)
+    await clearBindUser(props.id)
     toast.success('清除成功')
     uni.$emit('mall:brokerage-user:reload')
     await getDetail()
@@ -213,7 +208,7 @@ async function handleToggleEnabled() {
   }
   submitting.value = true
   try {
-    await updateTradeBrokerageUserEnabled({ id: props.id, enabled })
+    await updateBrokerageEnabled({ id: props.id, enabled })
     toast.success('修改成功')
     uni.$emit('mall:brokerage-user:reload')
     await getDetail()

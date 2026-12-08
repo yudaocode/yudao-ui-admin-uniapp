@@ -1,52 +1,89 @@
 import type { PageParam, PageResult } from '@/http/types'
+import type { ProductSkuSavePropertyReqVO } from '@/api/mall/product/spu'
 import { http } from '@/http/http'
 
-/** 商品评论 */
-export interface ProductComment {
-  id?: number
-  userId?: number
-  userNickname?: string
-  userAvatar?: string
-  anonymous?: boolean
-  orderId?: number
-  orderItemId?: number
-  spuId?: number
-  spuName?: string
-  skuId?: number
-  visible?: boolean
-  scores?: number
-  descriptionScores?: number
-  benefitScores?: number
-  content?: string
-  picUrls?: string[]
-  replyStatus?: boolean
-  replyUserId?: number
-  replyContent?: string
-  replyTime?: string
-  createTime?: string
+/** 商品评价分页 Request VO */
+export interface ProductCommentPageReqVO extends PageParam {
+  userNickname?: string // 评价人名称
+  orderId?: number // 交易订单编号
+  spuId?: number // 商品SPU编号
+  spuName?: string // 商品SPU名称
+  scores?: number // 评分星级 1-5 分
+  replyStatus?: boolean // 商家是否回复
+  createTime?: string[] // 创建时间
 }
 
-/** 获取商品评论分页列表 */
-export function getProductCommentPage(params: PageParam) {
-  return http.get<PageResult<ProductComment>>('/product/comment/page', params)
+/** 商品评价 Response VO */
+export interface ProductCommentRespVO {
+  id: number // 订单项编号
+  userId: number // 评价人
+  userNickname: string // 评价人名称
+  userAvatar: string // 评价人头像
+  anonymous: boolean // 是否匿名
+  orderId: number // 交易订单编号
+  orderItemId: number // 评价订单项
+  spuId: number // 商品 SPU 编号
+  skuId: number // 商品 SKU 编号
+  spuName: string // 商品 SPU 名称
+  skuPicUrl?: string // 商品 SKU 图片地址
+  skuProperties?: ProductSkuSavePropertyReqVO[] // 商品 SKU 规格值数组
+  visible: boolean // 是否可见
+  scores: number // 评分星级 1-5 分
+  descriptionScores: number // 描述星级 1-5 分
+  benefitScores: number // 服务星级 1-5 分
+  content: string // 评论内容
+  picUrls: string[] // 评论图片地址数组，以逗号分隔最多上传 9 张
+  replyStatus: boolean // 商家是否回复
+  replyUserId?: number // 回复管理员编号
+  replyContent?: string // 商家回复内容
+  replyTime?: string // 商家回复时间
+  createTime: string // 创建时间
 }
 
-/** 获取商品评论详情 */
-export function getProductComment(id: number) {
-  return http.get<ProductComment>(`/product/comment/get?id=${id}`)
+/** 商品评价创建 Request VO */
+export interface ProductCommentCreateReqVO {
+  userNickname: string // 评价人名称
+  userAvatar: string // 评价人头像
+  skuId: number // 商品 SKU 编号
+  descriptionScores: number // 描述星级 1-5 分
+  benefitScores: number // 服务星级 1-5 分
+  content: string // 评论内容
+  picUrls?: string[] // 评论图片地址数组，以逗号分隔最多上传 9 张
 }
 
-/** 创建商品评论 */
-export function createProductComment(data: ProductComment) {
-  return http.post<number>('/product/comment/create', data as Record<string, any>)
+/** 商品评价可见修改 Request VO */
+export interface ProductCommentUpdateVisibleReqVO {
+  id: number // 评价编号
+  visible: boolean // 是否可见
 }
 
-/** 显示或隐藏商品评论 */
-export function updateProductCommentVisible(data: { id: number, visible: boolean }) {
+/** 商品评价的商家回复 Request VO */
+export interface ProductCommentReplyReqVO {
+  id: number // 评价编号
+  replyContent: string // 商家回复内容
+}
+
+/** 获得商品评价分页 */
+export function getCommentPage(params: ProductCommentPageReqVO) {
+  return http.get<PageResult<ProductCommentRespVO>>('/product/comment/page', params)
+}
+
+/** 获得商品评价 */
+export function getComment(id: number) {
+  return http.get<ProductCommentRespVO>(`/product/comment/get?id=${id}`)
+}
+
+/** 添加自评 */
+export function createComment(data: ProductCommentCreateReqVO) {
+  return http.post<boolean>('/product/comment/create', data)
+}
+
+/** 显示 / 隐藏评论 */
+export function updateCommentVisible(data: ProductCommentUpdateVisibleReqVO) {
   return http.put<boolean>('/product/comment/update-visible', data)
 }
 
-/** 商家回复商品评论 */
-export function replyProductComment(data: { id: number, replyContent: string }) {
+/** 商家回复 */
+export function commentReply(data: ProductCommentReplyReqVO) {
   return http.put<boolean>('/product/comment/reply', data)
 }

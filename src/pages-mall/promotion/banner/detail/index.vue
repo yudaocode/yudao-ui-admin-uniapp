@@ -44,12 +44,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionBanner } from '@/api/mall/promotion/banner'
+import type { BannerRespVO } from '@/api/mall/promotion/banner'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { deletePromotionBanner, getPromotionBanner } from '@/api/mall/promotion/banner'
+import { deleteBanner, getBanner } from '@/api/mall/promotion/banner'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -67,7 +67,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PromotionBanner>({} as PromotionBanner) // 详情数据
+const formData = ref<BannerRespVO>({} as BannerRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */
@@ -82,7 +82,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPromotionBanner(props.id)
+    formData.value = await getBanner(props.id)
   } finally {
     toast.close()
   }
@@ -105,7 +105,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePromotionBanner(props.id)
+    await deleteBanner(props.id)
     toast.success('删除成功')
     uni.$emit('mall:promotion-banner:reload')
     delay(handleBack)

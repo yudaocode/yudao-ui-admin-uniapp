@@ -38,12 +38,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductCategory } from '@/api/mall/product/category'
+import type { ProductCategoryRespVO } from '@/api/mall/product/category'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { deleteProductCategory, getProductCategory, getProductCategoryList } from '@/api/mall/product/category'
+import { deleteCategory, getCategory, getCategoryList } from '@/api/mall/product/category'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -61,7 +61,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ProductCategory>({} as ProductCategory) // 详情数据
+const formData = ref<ProductCategoryRespVO>({} as ProductCategoryRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 const categoryNameMap = ref<Record<number, string>>({}) // 分类编号到名称映射，用于回显上级分类名
 
@@ -88,8 +88,8 @@ async function getDetail() {
     toast.loading('加载中...')
     // 同时加载分类列表以解析上级分类名
     const [detail, all] = await Promise.all([
-      getProductCategory(props.id),
-      getProductCategoryList({}),
+      getCategory(props.id),
+      getCategoryList({}),
     ])
     const map: Record<number, string> = {}
     all.forEach((item) => {
@@ -121,7 +121,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteProductCategory(props.id)
+    await deleteCategory(props.id)
     toast.success('删除成功')
     uni.$emit('mall:product-category:reload')
     delay(handleBack)

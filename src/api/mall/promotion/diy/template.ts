@@ -1,56 +1,93 @@
 import type { PageParam, PageResult } from '@/http/types'
+import type { DiyPagePropertyRespVO } from '@/api/mall/promotion/diy/page'
 import { http } from '@/http/http'
-import type { PromotionDiyPage } from './page'
 
-/** 装修模板 */
-export interface PromotionDiyTemplate {
-  id?: number
-  name?: string
-  used?: boolean
-  usedTime?: string
-  remark?: string
-  previewPicUrls?: string[]
-  property?: string
-  pages?: PromotionDiyPage[]
-  createTime?: string
+/** 装修模板分页 Request VO */
+export interface DiyTemplatePageReqVO extends PageParam {
+  name?: string // 模板名称
+  used?: boolean // 是否使用
+  usedTime?: string[] // 使用时间
+  createTime?: string[] // 创建时间
 }
 
-/** 获取装修模板分页列表 */
-export function getPromotionDiyTemplatePage(params: PageParam) {
-  return http.get<PageResult<PromotionDiyTemplate>>('/promotion/diy-template/page', params)
+/** 装修模板 Response VO */
+export interface DiyTemplateRespVO {
+  name: string // 模板名称
+  remark?: string // 备注
+  previewPicUrls?: string[] // 预览图
+  id: number // 装修模板编号
+  createTime: string // 创建时间
+  used: boolean // 是否使用
+  usedTime?: string // 使用时间
 }
 
-/** 获取装修模板详情 */
-export function getPromotionDiyTemplate(id: number) {
-  return http.get<PromotionDiyTemplate>(`/promotion/diy-template/get?id=${id}`)
+/** 装修模板创建 Request VO */
+export interface DiyTemplateCreateReqVO {
+  name: string // 模板名称
+  remark?: string // 备注
+  previewPicUrls?: string[] // 预览图
+}
+
+/** 装修模板更新 Request VO */
+export interface DiyTemplateUpdateReqVO {
+  name: string // 模板名称
+  remark?: string // 备注
+  previewPicUrls?: string[] // 预览图
+  id: number // 装修模板编号
+}
+
+/** 装修模板属性 Response VO */
+export interface DiyTemplatePropertyRespVO {
+  name: string // 模板名称
+  remark?: string // 备注
+  previewPicUrls?: string[] // 预览图
+  id: number // 装修模板编号
+  property: string // 模板属性，JSON 格式
+  pages: DiyPagePropertyRespVO[] // 模板页面
+}
+
+/** 装修模板属性更新 Request VO */
+export interface DiyTemplatePropertyUpdateRequestVO {
+  id: number // 装修模板编号
+  property: string // 模板属性，JSON 格式
+}
+
+/** 获得装修模板分页 */
+export function getDiyTemplatePage(params: DiyTemplatePageReqVO) {
+  return http.get<PageResult<DiyTemplateRespVO>>('/promotion/diy-template/page', params)
+}
+
+/** 获得装修模板 */
+export function getDiyTemplate(id: number) {
+  return http.get<DiyTemplateRespVO>(`/promotion/diy-template/get?id=${id}`)
 }
 
 /** 创建装修模板 */
-export function createPromotionDiyTemplate(data: PromotionDiyTemplate) {
-  return http.post<number>('/promotion/diy-template/create', data as Record<string, any>)
+export function createDiyTemplate(data: DiyTemplateCreateReqVO) {
+  return http.post<number>('/promotion/diy-template/create', data)
 }
 
 /** 更新装修模板 */
-export function updatePromotionDiyTemplate(data: PromotionDiyTemplate) {
-  return http.put<boolean>('/promotion/diy-template/update', data as Record<string, any>)
+export function updateDiyTemplate(data: DiyTemplateUpdateReqVO) {
+  return http.put<boolean>('/promotion/diy-template/update', data)
 }
 
 /** 删除装修模板 */
-export function deletePromotionDiyTemplate(id: number) {
+export function deleteDiyTemplate(id: number) {
   return http.delete<boolean>(`/promotion/diy-template/delete?id=${id}`)
 }
 
 /** 使用装修模板 */
-export function usePromotionDiyTemplate(id: number) {
+export function useDiyTemplate(id: number) {
   return http.put<boolean>(`/promotion/diy-template/use?id=${id}`)
 }
 
-/** 获取装修模板属性 */
-export function getPromotionDiyTemplateProperty(id: number) {
-  return http.get<PromotionDiyTemplate>(`/promotion/diy-template/get-property?id=${id}`)
+/** 获得装修模板属性 */
+export function getDiyTemplateProperty(id: number) {
+  return http.get<DiyTemplatePropertyRespVO>(`/promotion/diy-template/get-property?id=${id}`)
 }
 
 /** 更新装修模板属性 */
-export function updatePromotionDiyTemplateProperty(data: PromotionDiyTemplate) {
-  return http.put<boolean>('/promotion/diy-template/update-property', data as Record<string, any>)
+export function updateDiyTemplateProperty(data: DiyTemplatePropertyUpdateRequestVO) {
+  return http.put<boolean>('/promotion/diy-template/update-property', data)
 }

@@ -98,14 +98,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PromotionArticle } from '@/api/mall/promotion/article'
+import type { ArticleUpdateReqVO } from '@/api/mall/promotion/article'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  createPromotionArticle,
-  getPromotionArticle,
-  updatePromotionArticle,
-} from '@/api/mall/promotion/article'
+import { createArticle, getArticle, updateArticle } from '@/api/mall/promotion/article'
 import { getIntDictOptions } from '@/hooks/useDict'
 import ArticleCategoryFormPicker from '@/pages-mall/promotion/article/category/components/article-category-form-picker.vue'
 import SpuSelect from '@/pages-mall/promotion/components/spu-select.vue'
@@ -127,7 +123,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑文章' : '新增文章')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<PromotionArticle>({
+const formData = ref<Partial<ArticleUpdateReqVO>>({
   id: undefined,
   categoryId: undefined,
   title: '',
@@ -162,7 +158,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getPromotionArticle(props.id)
+  formData.value = await getArticle(props.id)
 }
 
 /** 提交表单 */
@@ -174,12 +170,12 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data = { ...formData.value }
+    const data = { ...formData.value } as ArticleUpdateReqVO
     if (props.id) {
-      await updatePromotionArticle(data)
+      await updateArticle(data as ArticleUpdateReqVO)
       toast.success('修改成功')
     } else {
-      await createPromotionArticle(data)
+      await createArticle(data as ArticleUpdateReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:promotion-article:reload')

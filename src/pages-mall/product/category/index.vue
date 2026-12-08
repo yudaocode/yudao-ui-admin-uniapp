@@ -72,19 +72,19 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductCategory } from '@/api/mall/product/category'
+import type { ProductCategoryRespVO } from '@/api/mall/product/category'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
-import { getProductCategoryList } from '@/api/mall/product/category'
+import { getCategoryList } from '@/api/mall/product/category'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { findChildren, handleTree } from '@/utils/tree'
-import Breadcrumb from './components/breadcrumb.vue'
-import SearchForm from './components/search-form.vue'
+import Breadcrumb from './modules/breadcrumb.vue'
+import SearchForm from './modules/search-form.vue'
 
 // 前端 handleTree 构造的分类树节点（children 为前端拼接，非后端字段）
-interface CategoryTreeNode extends ProductCategory {
+interface CategoryTreeNode extends ProductCategoryRespVO {
   children?: CategoryTreeNode[]
 }
 
@@ -113,7 +113,7 @@ function handleBack() {
 }
 
 /** 进入子分类层级 */
-function handleEnterChildren(item: ProductCategory) {
+function handleEnterChildren(item: ProductCategoryRespVO) {
   breadcrumbRef.value?.enter({ id: item.id!, name: item.name })
 }
 
@@ -121,7 +121,7 @@ function handleEnterChildren(item: ProductCategory) {
 async function getList() {
   loading.value = true
   try {
-    const data = await getProductCategoryList({ ...queryParams.value })
+    const data = await getCategoryList({ ...queryParams.value })
     list.value = handleTree(data) as CategoryTreeNode[]
   } finally {
     loading.value = false
@@ -147,12 +147,12 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ProductCategory) {
+function handleDetail(item: ProductCategoryRespVO) {
   uni.navigateTo({ url: `/pages-mall/product/category/detail/index?id=${item.id}` })
 }
 
 /** 查看该分类下的商品 */
-function handleViewSpu(item: ProductCategory) {
+function handleViewSpu(item: ProductCategoryRespVO) {
   uni.navigateTo({ url: `/pages-mall/product/spu/index?categoryId=${item.id}` })
 }
 

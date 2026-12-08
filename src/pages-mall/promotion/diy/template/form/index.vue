@@ -54,15 +54,10 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { DiyTemplatePropertyRespVO } from '@/api/mall/promotion/diy/template'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  createPromotionDiyTemplate,
-  getPromotionDiyTemplate,
-  getPromotionDiyTemplateProperty,
-  updatePromotionDiyTemplate,
-  updatePromotionDiyTemplateProperty,
-} from '@/api/mall/promotion/diy/template'
+import { createDiyTemplate, getDiyTemplate, getDiyTemplateProperty, updateDiyTemplate, updateDiyTemplateProperty } from '@/api/mall/promotion/diy/template'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatJson } from '@/utils/format'
 import { createFormSchema } from '@/utils/wot'
@@ -126,14 +121,14 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const detail = await getPromotionDiyTemplate(props.id)
-  const property = await getPromotionDiyTemplateProperty(props.id)
+  const detail = await getDiyTemplate(props.id)
+  const property = await getDiyTemplateProperty(props.id)
   formData.value = {
     id: parseId(props.id) as number,
     name: detail.name,
     remark: detail.remark,
     previewPicUrls: detail.previewPicUrls || [],
-    property: formatJson(property.property ?? detail.property, '{}'),
+    property: formatJson(property.property ?? (detail as Partial<DiyTemplatePropertyRespVO>).property, '{}'),
   }
 }
 
@@ -153,15 +148,15 @@ async function handleSubmit() {
       previewPicUrls: formData.value.previewPicUrls || [],
     }
     if (props.id) {
-      await updatePromotionDiyTemplate(baseData)
+      await updateDiyTemplate(baseData)
       // 装修属性走独立接口更新
-      await updatePromotionDiyTemplateProperty({
+      await updateDiyTemplateProperty({
         id: formData.value.id,
         property: formData.value.property?.trim() || '{}',
       })
       toast.success('修改成功')
     } else {
-      await createPromotionDiyTemplate(baseData)
+      await createDiyTemplate(baseData)
       toast.success('新增成功')
     }
     uni.$emit('mall:promotion-diy-template:reload')

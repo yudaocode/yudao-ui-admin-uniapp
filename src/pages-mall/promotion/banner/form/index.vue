@@ -65,14 +65,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PromotionBanner } from '@/api/mall/promotion/banner'
+import type { BannerUpdateReqVO } from '@/api/mall/promotion/banner'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  createPromotionBanner,
-  getPromotionBanner,
-  updatePromotionBanner,
-} from '@/api/mall/promotion/banner'
+import { createBanner, getBanner, updateBanner } from '@/api/mall/promotion/banner'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -92,7 +88,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑 Banner' : '新增 Banner')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<PromotionBanner>({
+const formData = ref<Partial<BannerUpdateReqVO>>({
   id: undefined,
   title: '',
   picUrl: '',
@@ -122,7 +118,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getPromotionBanner(props.id)
+  formData.value = await getBanner(props.id)
 }
 
 /** 提交表单 */
@@ -134,12 +130,12 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data = { ...formData.value }
+    const data = { ...formData.value } as BannerUpdateReqVO
     if (props.id) {
-      await updatePromotionBanner(data)
+      await updateBanner(data as BannerUpdateReqVO)
       toast.success('修改成功')
     } else {
-      await createPromotionBanner(data)
+      await createBanner(data as BannerUpdateReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:promotion-banner:reload')

@@ -67,17 +67,13 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Area } from '@/api/system/area'
-import type { DeliveryExpressTemplate } from '@/api/mall/trade/delivery/express-template'
+import type { AreaNodeRespVO } from '@/api/system/area'
+import type { DeliveryExpressTemplateUpdateReqVO } from '@/api/mall/trade/delivery/express-template'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  createDeliveryExpressTemplate,
-  getDeliveryExpressTemplate,
-  updateDeliveryExpressTemplate,
-} from '@/api/mall/trade/delivery/express-template'
+import { createDeliveryExpressTemplate, getDeliveryExpressTemplate, updateDeliveryExpressTemplate } from '@/api/mall/trade/delivery/express-template'
 import { getAreaTree } from '@/api/system/area'
-import RegionEditor from '@/pages-mall/trade/delivery/express-template/components/region-editor.vue'
+import RegionEditor from '@/pages-mall/trade/delivery/express-template/modules/region-editor.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { fenToYuan, yuanToFen } from '@/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
@@ -97,12 +93,12 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑运费模板' : '新增运费模板')
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
-const areaTree = ref<Area[]>([]) // 地区树
+const areaTree = ref<AreaNodeRespVO[]>([]) // 地区树
 const charges = ref<Record<string, any>[]>([
   { areaIds: [1], startCount: 2, startPrice: 5, extraCount: 5, extraPrice: 10 },
 ]) // 计费区域规则（金额单位元）
 const frees = ref<Record<string, any>[]>([]) // 包邮区域规则（金额单位元）
-const formData = ref<DeliveryExpressTemplate>({
+const formData = ref<Partial<DeliveryExpressTemplateUpdateReqVO>>({
   id: undefined,
   name: '',
   chargeMode: DeliveryExpressChargeModeEnum.COUNT,
@@ -153,7 +149,7 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    const data: DeliveryExpressTemplate = {
+    const data: Partial<DeliveryExpressTemplateUpdateReqVO> = {
       ...formData.value,
       // 区域金额 元→分 提交
       charges: charges.value.map(item => ({
@@ -170,10 +166,10 @@ async function handleSubmit() {
       })),
     }
     if (props.id) {
-      await updateDeliveryExpressTemplate(data)
+      await updateDeliveryExpressTemplate(data as DeliveryExpressTemplateUpdateReqVO)
       toast.success('修改成功')
     } else {
-      await createDeliveryExpressTemplate(data)
+      await createDeliveryExpressTemplate(data as DeliveryExpressTemplateUpdateReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:delivery-express-template:reload')

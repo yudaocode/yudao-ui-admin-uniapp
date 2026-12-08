@@ -56,16 +56,16 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionBargainRecord } from '@/api/mall/promotion/bargain'
+import type { BargainRecordPageItemRespVO } from '@/api/mall/promotion/bargain'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getPromotionBargainRecordPage } from '@/api/mall/promotion/bargain'
+import { getBargainRecordPage } from '@/api/mall/promotion/bargain'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDisplayMoney } from '@/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -75,7 +75,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PromotionBargainRecord[]>([]) // 列表数据
+const list = ref<BargainRecordPageItemRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -85,14 +85,14 @@ function handleBack() {
 }
 
 /** 查看砍价助力 */
-function handleHelp(item: PromotionBargainRecord) {
+function handleHelp(item: BargainRecordPageItemRespVO) {
   uni.navigateTo({ url: `/pages-mall/promotion/bargain/help/index?recordId=${item.id}` })
 }
 
 /** 查询砍价记录列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPromotionBargainRecordPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getBargainRecordPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)

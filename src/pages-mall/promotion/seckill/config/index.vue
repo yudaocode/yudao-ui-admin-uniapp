@@ -58,14 +58,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionSeckillConfig } from '@/api/mall/promotion/seckill'
+import type { SeckillConfigRespVO } from '@/api/mall/promotion/seckill'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getPromotionSeckillConfigPage } from '@/api/mall/promotion/seckill'
+import { getSeckillConfigPage } from '@/api/mall/promotion/seckill'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -75,7 +75,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PromotionSeckillConfig[]>([]) // 列表数据
+const list = ref<SeckillConfigRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -87,7 +87,7 @@ function handleBack() {
 /** 查询秒杀时段列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPromotionSeckillConfigPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getSeckillConfigPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -116,7 +116,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PromotionSeckillConfig) {
+function handleDetail(item: SeckillConfigRespVO) {
   uni.navigateTo({ url: `/pages-mall/promotion/seckill/config/detail/index?id=${item.id}` })
 }
 

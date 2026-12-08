@@ -57,17 +57,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionBargainActivity } from '@/api/mall/promotion/bargain'
+import type { BargainActivityRespVO } from '@/api/mall/promotion/bargain'
 import type { SpuSkuViewField } from '@/pages-mall/promotion/components/spu-sku-view.vue'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  closePromotionBargainActivity,
-  deletePromotionBargainActivity,
-  getPromotionBargainActivity,
-} from '@/api/mall/promotion/bargain'
+import { closeBargainActivity, deleteBargainActivity, getBargainActivity } from '@/api/mall/promotion/bargain'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDisplayMoney } from '@/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
@@ -87,7 +83,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PromotionBargainActivity>({}) // 详情数据
+const formData = ref<BargainActivityRespVO>({} as BargainActivityRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 const closing = ref(false) // 关闭状态
 
@@ -118,7 +114,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPromotionBargainActivity(props.id)
+    formData.value = await getBargainActivity(props.id)
   } finally {
     toast.close()
   }
@@ -138,7 +134,7 @@ async function handleClose() {
   }
   closing.value = true
   try {
-    await closePromotionBargainActivity(props.id)
+    await closeBargainActivity(props.id)
     toast.success('关闭成功')
     uni.$emit('mall:promotion-bargain-activity:reload')
     await getDetail()
@@ -156,7 +152,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePromotionBargainActivity(props.id)
+    await deleteBargainActivity(props.id)
     toast.success('删除成功')
     uni.$emit('mall:promotion-bargain-activity:reload')
     delay(handleBack)

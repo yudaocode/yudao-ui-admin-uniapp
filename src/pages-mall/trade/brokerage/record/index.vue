@@ -56,14 +56,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { TradeBrokerageRecord } from '@/api/mall/trade/brokerage/record'
+import type { BrokerageRecordRespVO } from '@/api/mall/trade/brokerage/record'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getTradeBrokerageRecordPage } from '@/api/mall/trade/brokerage/record'
+import { getBrokerageRecordPage } from '@/api/mall/trade/brokerage/record'
 import { formatDisplayMoney } from '@/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -72,7 +72,7 @@ definePage({
   },
 })
 
-const list = ref<TradeBrokerageRecord[]>([]) // 列表数据
+const list = ref<BrokerageRecordRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -84,7 +84,7 @@ function handleBack() {
 /** 查询佣金记录列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getTradeBrokerageRecordPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getBrokerageRecordPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -108,7 +108,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: TradeBrokerageRecord) {
+function handleDetail(item: BrokerageRecordRespVO) {
   uni.navigateTo({ url: `/pages-mall/trade/brokerage/record/detail/index?id=${item.id}` })
 }
 

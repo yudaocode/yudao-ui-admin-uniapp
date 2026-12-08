@@ -60,10 +60,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductCategory } from '@/api/mall/product/category'
+import type { ProductCategorySaveReqVO } from '@/api/mall/product/category'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { createProductCategory, getProductCategory, getProductCategoryList, updateProductCategory } from '@/api/mall/product/category'
+import { createCategory, getCategory, getCategoryList, updateCategory } from '@/api/mall/product/category'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -84,7 +84,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑分类' : '新增分类')
 const formLoading = ref(false) // 表单提交状态
 const parentOptions = ref<{ id?: number, name: string }[]>([]) // 上级分类选项（顶级分类 + 一级分类）
-const formData = ref<ProductCategory>({
+const formData = ref<Partial<ProductCategorySaveReqVO>>({
   id: undefined,
   parentId: 0,
   name: '',
@@ -108,7 +108,7 @@ function handleBack() {
 
 /** 加载上级分类选项：顶级分类 + 一级分类 */
 async function loadOptions() {
-  const list = await getProductCategoryList({ parentId: 0 })
+  const list = await getCategoryList({ parentId: 0 })
   parentOptions.value = [{ id: 0, name: '顶级分类' }, ...list]
 }
 
@@ -117,7 +117,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getProductCategory(props.id)
+  formData.value = await getCategory(props.id)
 }
 
 /** 提交表单 */
@@ -129,12 +129,12 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data = { ...formData.value }
+    const data = { ...formData.value } as ProductCategorySaveReqVO
     if (props.id) {
-      await updateProductCategory(data)
+      await updateCategory(data as ProductCategorySaveReqVO)
       toast.success('修改成功')
     } else {
-      await createProductCategory(data)
+      await createCategory(data as ProductCategorySaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:product-category:reload')

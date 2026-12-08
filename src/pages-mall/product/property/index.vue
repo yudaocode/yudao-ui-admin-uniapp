@@ -63,13 +63,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductProperty } from '@/api/mall/product/property'
+import type { ProductPropertyRespVO } from '@/api/mall/product/property'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getProductPropertyPage } from '@/api/mall/product/property'
+import { getPropertyPage } from '@/api/mall/product/property'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -79,7 +80,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ProductProperty[]>([]) // 列表数据
+const list = ref<ProductPropertyRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -91,7 +92,7 @@ function handleBack() {
 /** 查询属性列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getProductPropertyPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getPropertyPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -120,12 +121,12 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ProductProperty) {
+function handleDetail(item: ProductPropertyRespVO) {
   uni.navigateTo({ url: `/pages-mall/product/property/detail/index?id=${item.id}` })
 }
 
 /** 查看该属性的属性值列表 */
-function handleViewValues(item: ProductProperty) {
+function handleViewValues(item: ProductPropertyRespVO) {
   uni.navigateTo({ url: `/pages-mall/product/property/value/index?propertyId=${item.id}` })
 }
 

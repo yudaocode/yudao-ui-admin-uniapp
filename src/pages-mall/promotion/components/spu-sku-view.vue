@@ -66,9 +66,9 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ProductSpu } from '@/api/mall/product/spu'
+import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import { computed, ref, watch } from 'vue'
-import { getProductSpuDetailList } from '@/api/mall/product/spu'
+import { getSpuList } from '@/api/mall/product/spu'
 import { formatDisplayMoney } from '@/utils/format'
 
 /** 活动配置字段：声明式渲染每个 SKU 的活动值 */
@@ -106,7 +106,7 @@ const props = withDefaults(defineProps<{
 })
 
 const loading = ref(false) // 商品详情加载状态
-const spuMap = ref<Record<number, ProductSpu>>({}) // spuId -> SPU 详情（含 skus）
+const spuMap = ref<Record<number, ProductSpuRespVO>>({}) // spuId -> SPU 详情（含 skus）
 
 const groups = computed<SpuGroup[]>(() => {
   const order: number[] = []
@@ -166,7 +166,7 @@ async function loadSpus(list: Record<string, any>[]) {
   }
   loading.value = true
   try {
-    const details = await getProductSpuDetailList(missing)
+    const details = await getSpuList(missing)
     const next = { ...spuMap.value }
     details.forEach((detail) => {
       if (detail.id != null) {

@@ -61,16 +61,16 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionSeckillActivity } from '@/api/mall/promotion/seckill'
+import type { SeckillActivityRespVO } from '@/api/mall/promotion/seckill'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getPromotionSeckillActivityPage } from '@/api/mall/promotion/seckill'
+import { getSeckillActivityPage } from '@/api/mall/promotion/seckill'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDisplayMoney } from '@/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -80,12 +80,12 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PromotionSeckillActivity[]>([]) // 列表数据
+const list = ref<SeckillActivityRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 秒杀价：取商品中最低秒杀价（活动级 seckillPrice 列表接口不返回） */
-function seckillPriceText(item: PromotionSeckillActivity) {
+function seckillPriceText(item: SeckillActivityRespVO) {
   const prices = (item.products || []).map(product => product.seckillPrice).filter((price): price is number => price != null)
   return prices.length ? formatDisplayMoney(Math.min(...prices)) : '-'
 }
@@ -98,7 +98,7 @@ function handleBack() {
 /** 查询秒杀活动列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPromotionSeckillActivityPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getSeckillActivityPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -127,7 +127,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PromotionSeckillActivity) {
+function handleDetail(item: SeckillActivityRespVO) {
   uni.navigateTo({ url: `/pages-mall/promotion/seckill/activity/detail/index?id=${item.id}` })
 }
 

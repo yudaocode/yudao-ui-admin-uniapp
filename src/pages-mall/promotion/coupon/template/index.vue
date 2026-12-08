@@ -60,15 +60,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionCouponTemplate } from '@/api/mall/promotion/coupon/coupon-template'
+import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getPromotionCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
+import { getCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDisplayMoney } from '@/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -78,7 +78,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PromotionCouponTemplate[]>([]) // 列表数据
+const list = ref<CouponTemplateRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -90,7 +90,7 @@ function handleBack() {
 /** 查询优惠券模板列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPromotionCouponTemplatePage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getCouponTemplatePage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -119,7 +119,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PromotionCouponTemplate) {
+function handleDetail(item: CouponTemplateRespVO) {
   uni.navigateTo({ url: `/pages-mall/promotion/coupon/template/detail/index?id=${item.id}` })
 }
 

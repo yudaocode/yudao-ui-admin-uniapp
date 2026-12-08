@@ -275,20 +275,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { TradeOrder } from '@/api/mall/trade/order'
-import type { DeliveryExpress } from '@/api/mall/trade/delivery/express'
+import type { TradeOrderDetailRespVO, TradeOrderUpdateAddressReqVO } from '@/api/mall/trade/order'
+import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/express'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
-import {
-  deliveryTradeOrder,
-  getTradeOrder,
-  getTradeOrderExpressTrackList,
-  pickUpTradeOrder,
-  updateTradeOrderAddress,
-  updateTradeOrderPrice,
-  updateTradeOrderRemark,
-} from '@/api/mall/trade/order'
+import { deliveryOrder, getOrderDetail, getOrderExpressTrackList, pickUpOrderById, updateOrderAddress, updateOrderPrice, updateOrderRemark } from '@/api/mall/trade/order'
 import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick-up-store'
 import { getAreaTree } from '@/api/system/area'
@@ -312,7 +304,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const detailId = computed(() => props.id != null && props.id !== '' ? props.id : undefined) // 订单编号（路由透传）
-const formData = ref<TradeOrder>() // 订单详情
+const formData = ref<TradeOrderDetailRespVO>() // 订单详情
 const expressTracks = ref<Record<string, any>[]>([]) // 物流轨迹
 const areaTree = ref<any[]>([]) // 地区树（修改地址用）
 const submitting = ref(false) // 动作提交状态
@@ -326,7 +318,7 @@ const priceForm = reactive({ adjustPrice: 0 }) // 改价表单（元）
 const deliveryForm = reactive<{ logisticsId?: number, logisticsNo: string }>({ logisticsId: undefined, logisticsNo: '' }) // 发货表单
 const addressForm = reactive<Record<string, any>>({ receiverName: '', receiverMobile: '', receiverAreaId: undefined, receiverDetailAddress: '' }) // 地址表单
 const expressPickerVisible = ref(false) // 快递公司选择器
-const expressList = ref<DeliveryExpress[]>([]) // 快递公司列表
+const expressList = ref<DeliveryExpressSimpleRespVO[]>([]) // 快递公司列表
 const expressName = computed(() => expressList.value.find(item => item.id === deliveryForm.logisticsId)?.name || '') // 当前选中快递公司名
 const pickUpStoreList = ref<Record<string, any>[]>([]) // 自提门店列表（解析门店名）
 const pickUpStoreName = computed(() => pickUpStoreList.value.find(item => item.id === formData.value?.pickUpStoreId)?.name || '') // 自提门店名
@@ -348,8 +340,8 @@ async function loadDetail() {
   if (!detailId.value) {
     return
   }
-  formData.value = await getTradeOrder(detailId.value)
-  expressTracks.value = formData.value.logisticsId ? await getTradeOrderExpressTrackList(detailId.value) : []
+  formData.value = await getOrderDetail(detailId.value)
+  expressTracks.value = formData.value.logisticsId ? await getOrderExpressTrackList(detailId.value) : []
 }
 
 /** 提交后统一处理：成功提示 + 通知列表刷新 + 重载详情 */
@@ -373,7 +365,7 @@ async function handleRemark() {
   }
   submitting.value = true
   try {
-    await updateTradeOrderRemark({ id: detailId.value, remark: remarkForm.remark })
+    await updateOrderRemark({ id: detailId.value, remark: remarkForm.remark })
     remarkVisible.value = false
     await afterSubmit()
   } finally {
@@ -399,7 +391,7 @@ async function handlePrice() {
   }
   submitting.value = true
   try {
-    await updateTradeOrderPrice({ id: detailId.value, adjustPrice })
+    await updateOrderPrice({ id: detailId.value, adjustPrice })
     priceVisible.value = false
     await afterSubmit()
   } finally {
@@ -426,7 +418,7 @@ async function handleDelivery() {
   }
   submitting.value = true
   try {
-    await deliveryTradeOrder({ id: detailId.value, logisticsId: deliveryForm.logisticsId ?? null, logisticsNo: deliveryForm.logisticsNo })
+    await deliveryOrder({ id: detailId.value, logisticsId: deliveryForm.logisticsId ?? null, logisticsNo: deliveryForm.logisticsNo })
     deliveryVisible.value = false
     await afterSubmit()
   } finally {
@@ -451,7 +443,7 @@ async function handleAddress() {
   }
   submitting.value = true
   try {
-    await updateTradeOrderAddress({ id: detailId.value, ...addressForm })
+    await updateOrderAddress({ id: detailId.value, ...addressForm } as TradeOrderUpdateAddressReqVO)
     addressVisible.value = false
     await afterSubmit()
   } finally {
@@ -468,7 +460,7 @@ async function handlePickUp() {
   }
   submitting.value = true
   try {
-    await pickUpTradeOrder(detailId.value)
+    await pickUpOrderById(detailId.value)
     await afterSubmit()
   } finally {
     submitting.value = false

@@ -76,13 +76,7 @@
 import type { SummaryItem } from '@/pages-statistics/components/card/summary-grid.vue'
 import type { StatisticsSection } from '@/pages-statistics/utils/statistics'
 import { computed, onMounted, reactive, ref } from 'vue'
-import {
-  getMemberAnalyse,
-  getMemberAreaStatisticsList,
-  getMemberSexStatisticsList,
-  getMemberSummary,
-  getMemberTerminalStatisticsList,
-} from '@/api/mall/statistics'
+import { getMemberAnalyse, getMemberAreaStatisticsList, getMemberSexStatisticsList, getMemberSummary, getMemberTerminalStatisticsList } from '@/api/mall/statistics'
 import { getDictLabel } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'

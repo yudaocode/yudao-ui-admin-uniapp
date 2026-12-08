@@ -87,14 +87,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionCombinationRecord, PromotionCombinationRecordSummary } from '@/api/mall/promotion/combination'
+import type { CombinationRecordPageItemRespVO, CombinationRecordSummaryVO } from '@/api/mall/promotion/combination'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getPromotionCombinationRecordPage, getPromotionCombinationRecordSummary } from '@/api/mall/promotion/combination'
+import { getCombinationRecordPage, getCombinationRecordSummary } from '@/api/mall/promotion/combination'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -103,13 +103,13 @@ definePage({
   },
 })
 
-const summary = ref<PromotionCombinationRecordSummary>({ userCount: 0, successCount: 0, virtualGroupCount: 0 })
+const summary = ref<CombinationRecordSummaryVO>({ userCount: 0, successCount: 0, virtualGroupCount: 0 })
 
 async function getSummary() {
-  summary.value = await getPromotionCombinationRecordSummary()
+  summary.value = await getCombinationRecordSummary()
 }
 
-const list = ref<PromotionCombinationRecord[]>([]) // 列表数据
+const list = ref<CombinationRecordPageItemRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -121,7 +121,7 @@ function handleBack() {
 /** 查询拼团记录列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPromotionCombinationRecordPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getCombinationRecordPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)

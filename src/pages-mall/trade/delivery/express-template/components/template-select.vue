@@ -16,7 +16,7 @@
 import { parseId } from '@/utils/id'
 
 import { onMounted, ref } from 'vue'
-import { getSimpleDeliveryExpressTemplateList } from '@/api/mall/trade/delivery/express-template'
+import { getSimpleTemplateList } from '@/api/mall/trade/delivery/express-template'
 
 withDefaults(defineProps<{
   modelValue?: number // 已选运费模板编号
@@ -41,7 +41,7 @@ const options = ref<{ label: string, value: number }[]>([]) // 运费模板选�
 
 /** 加载运费模板列表（回显需要据此解析名称） */
 onMounted(async () => {
-  const list = await getSimpleDeliveryExpressTemplateList()
+  const list = await getSimpleTemplateList()
   options.value = list.map(item => ({ label: item.name || String(item.id), value: parseId(item.id) as number }))
 })
 </script>

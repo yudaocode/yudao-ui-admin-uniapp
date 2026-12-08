@@ -1,79 +1,108 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 商品属性 */
-export interface ProductProperty {
-  id?: number
-  name: string
-  remark?: string
-  createTime?: string
+/** 属性项 Request VO */
+export interface ProductPropertyPageReqVO extends PageParam {
+  name?: string // 名称
+  status?: number // 状态
+  createTime?: string[] // 创建时间
 }
 
-/** 商品属性值 */
-export interface ProductPropertyValue {
-  id?: number
-  propertyId?: number
-  name: string
-  remark?: string
-  createTime?: string
+/** 属性项 Response VO */
+export interface ProductPropertyRespVO {
+  id: number // 编号
+  name: string // 名称
+  remark?: string // 备注
+  createTime: string // 创建时间
 }
 
-/** 获取商品属性分页列表 */
-export function getProductPropertyPage(params: PageParam) {
-  return http.get<PageResult<ProductProperty>>('/product/property/page', params)
+/** 属性项新增/更新 Request VO */
+export interface ProductPropertySaveReqVO {
+  id?: number // 主键
+  name: string // 名称
+  remark?: string // 备注
 }
 
-/** 获取商品属性详情 */
-export function getProductProperty(id: number) {
-  return http.get<ProductProperty>(`/product/property/get?id=${id}`)
+/** 商品属性值分页 Request VO */
+export interface ProductPropertyValuePageReqVO extends PageParam {
+  propertyId?: number // 属性项的编号
+  name?: string // 名称
+  status?: number // 状态
 }
 
-/** 创建商品属性 */
-export function createProductProperty(data: ProductProperty) {
+/** 商品属性值 Response VO */
+export interface ProductPropertyValueRespVO {
+  id?: number // 主键
+  propertyId: number // 属性项的编号
+  name: string // 名称
+  remark?: string // 备注
+  createTime?: string // 创建时间
+}
+
+/** 商品属性值新增/更新 Request VO */
+export interface ProductPropertyValueSaveReqVO {
+  id?: number // 主键
+  propertyId: number // 属性项的编号
+  name: string // 名称
+  remark?: string // 备注
+}
+
+/** 获得属性项分页 */
+export function getPropertyPage(params: ProductPropertyPageReqVO) {
+  return http.get<PageResult<ProductPropertyRespVO>>('/product/property/page', params)
+}
+
+/** 获得属性项 */
+export function getProperty(id: number) {
+  return http.get<ProductPropertyRespVO>(`/product/property/get?id=${id}`)
+}
+
+/** 创建属性项 */
+export function createProperty(data: ProductPropertySaveReqVO) {
   return http.post<number>('/product/property/create', data)
 }
 
-/** 更新商品属性 */
-export function updateProductProperty(data: ProductProperty) {
+/** 更新属性项 */
+export function updateProperty(data: ProductPropertySaveReqVO) {
   return http.put<boolean>('/product/property/update', data)
 }
 
-/** 删除商品属性 */
-export function deleteProductProperty(id: number) {
+/** 删除属性项 */
+export function deleteProperty(id: number) {
   return http.delete<boolean>(`/product/property/delete?id=${id}`)
 }
 
-/** 获取商品属性精简列表 */
-export function getSimpleProductPropertyList() {
-  return http.get<ProductProperty[]>('/product/property/simple-list')
+/** 获得属性项精简列表 */
+export function getPropertySimpleList() {
+  return http.get<ProductPropertyRespVO[]>('/product/property/simple-list')
 }
 
-/** 获取商品属性值分页列表 */
-export function getProductPropertyValuePage(params: PageParam) {
-  return http.get<PageResult<ProductPropertyValue>>('/product/property/value/page', params)
+/** 获得属性值分页 */
+export function getPropertyValuePage(params: ProductPropertyValuePageReqVO) {
+  return http.get<PageResult<ProductPropertyValueRespVO>>('/product/property/value/page', params)
 }
 
-/** 获取商品属性值详情 */
-export function getProductPropertyValue(id: number) {
-  return http.get<ProductPropertyValue>(`/product/property/value/get?id=${id}`)
+/** 获得属性值 */
+export function getPropertyValue(id: number) {
+  return http.get<ProductPropertyValueRespVO>(`/product/property/value/get?id=${id}`)
 }
 
-/** 创建商品属性值 */
-export function createProductPropertyValue(data: ProductPropertyValue) {
+/** 创建属性值 */
+export function createPropertyValue(data: ProductPropertyValueSaveReqVO) {
   return http.post<number>('/product/property/value/create', data)
 }
 
-/** 更新商品属性值 */
-export function updateProductPropertyValue(data: ProductPropertyValue) {
+/** 更新属性值 */
+export function updatePropertyValue(data: ProductPropertyValueSaveReqVO) {
   return http.put<boolean>('/product/property/value/update', data)
 }
 
-/** 删除商品属性值 */
-export function deleteProductPropertyValue(id: number) {
+/** 删除属性值 */
+export function deletePropertyValue(id: number) {
   return http.delete<boolean>(`/product/property/value/delete?id=${id}`)
 }
 
-/** 获取商品属性值精简列表 */
-export function getSimpleProductPropertyValueList(propertyId: number) {
-  return http.get<ProductPropertyValue[]>('/product/property/value/simple-list', { propertyId })
+/** 获得属性值精简列表 */
+export function getPropertyValueSimpleList(propertyId: number) {
+  return http.get<ProductPropertyValueRespVO[]>('/product/property/value/simple-list', { propertyId })
 }

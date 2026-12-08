@@ -14,12 +14,12 @@
 
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { DeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'
+import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/pick-up-store'
 import { computed, onMounted, ref } from 'vue'
 import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick-up-store'
 
 const props = withDefaults(defineProps<{
-  options?: DeliveryPickUpStore[]
+  options?: DeliveryPickUpStoreSimpleRespVO[]
   allOption?: boolean
   modelValue?: number
   label?: string
@@ -33,11 +33,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value?: number]
-  'change': [item: DeliveryPickUpStore | undefined]
+  'change': [item: DeliveryPickUpStoreSimpleRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const loadedOptions = ref<DeliveryPickUpStore[]>([])
+const loadedOptions = ref<DeliveryPickUpStoreSimpleRespVO[]>([])
 const options = computed(() => props.options ?? loadedOptions.value) // 自提门店选项
 
 /** 更新自提门店 */

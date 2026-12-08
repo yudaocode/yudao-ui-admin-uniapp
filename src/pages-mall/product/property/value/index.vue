@@ -59,14 +59,14 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ProductPropertyValue } from '@/api/mall/product/property'
+import type { ProductPropertyValueRespVO } from '@/api/mall/product/property'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
-import { getProductPropertyValuePage, getSimpleProductPropertyList } from '@/api/mall/product/property'
+import { getPropertySimpleList, getPropertyValuePage } from '@/api/mall/product/property'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 const props = defineProps<{
   propertyId?: number | any // 由属性列表「属性值」入口传入，进入后仅展示该属性下的属性值
@@ -80,7 +80,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ProductPropertyValue[]>([]) // 列表数据
+const list = ref<ProductPropertyValueRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const scopedPropertyId = props.propertyId != null && props.propertyId !== '' ? parseId(props.propertyId) : undefined // 路由透传的属性编号（限定作用域），undefined 表示展示全部
 const queryParams = ref<Record<string, any>>(scopedPropertyId != null ? { propertyId: scopedPropertyId } : {}) // 查询参数
@@ -102,7 +102,7 @@ function getPropertyName(propertyId?: number) {
 
 /** 加载属性名称映射 */
 async function loadPropertyNames() {
-  const list = await getSimpleProductPropertyList()
+  const list = await getPropertySimpleList()
   const map: Record<number, string> = {}
   list.forEach((item) => {
     if (item.id != null) {
@@ -115,7 +115,7 @@ async function loadPropertyNames() {
 /** 查询属性值列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getProductPropertyValuePage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getPropertyValuePage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -149,7 +149,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ProductPropertyValue) {
+function handleDetail(item: ProductPropertyValueRespVO) {
   uni.navigateTo({ url: `/pages-mall/product/property/value/detail/index?id=${item.id}` })
 }
 

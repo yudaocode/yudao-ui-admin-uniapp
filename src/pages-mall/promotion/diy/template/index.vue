@@ -67,15 +67,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionDiyTemplate } from '@/api/mall/promotion/diy/template'
+import type { DiyTemplateRespVO } from '@/api/mall/promotion/diy/template'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getPromotionDiyTemplatePage } from '@/api/mall/promotion/diy/template'
+import { getDiyTemplatePage } from '@/api/mall/promotion/diy/template'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -85,7 +85,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PromotionDiyTemplate[]>([]) // 列表数据
+const list = ref<DiyTemplateRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -97,7 +97,7 @@ function handleBack() {
 /** 查询装修模板列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPromotionDiyTemplatePage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getDiyTemplatePage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -126,7 +126,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PromotionDiyTemplate) {
+function handleDetail(item: DiyTemplateRespVO) {
   uni.navigateTo({ url: `/pages-mall/promotion/diy/template/detail/index?id=${item.id}` })
 }
 

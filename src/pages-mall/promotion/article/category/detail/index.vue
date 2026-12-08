@@ -38,12 +38,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionArticleCategory } from '@/api/mall/promotion/article-category'
+import type { ArticleCategoryRespVO } from '@/api/mall/promotion/article-category'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { deletePromotionArticleCategory, getPromotionArticleCategory } from '@/api/mall/promotion/article-category'
+import { deleteArticleCategory, getArticleCategory } from '@/api/mall/promotion/article-category'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -61,7 +61,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PromotionArticleCategory>({} as PromotionArticleCategory) // 详情数据
+const formData = ref<ArticleCategoryRespVO>({} as ArticleCategoryRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */
@@ -76,7 +76,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPromotionArticleCategory(props.id)
+    formData.value = await getArticleCategory(props.id)
   } finally {
     toast.close()
   }
@@ -99,7 +99,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePromotionArticleCategory(props.id)
+    await deleteArticleCategory(props.id)
     toast.success('删除成功')
     uni.$emit('mall:promotion-article-category:reload')
     delay(handleBack)

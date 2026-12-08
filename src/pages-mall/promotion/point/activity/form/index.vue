@@ -74,16 +74,12 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductSku } from '@/api/mall/product/spu'
-import type { PromotionPointActivity } from '@/api/mall/promotion/point'
+import type { ProductSkuRespVO } from '@/api/mall/product/spu'
+import type { PointActivitySaveReqVO, PointProductSaveReqVO } from '@/api/mall/promotion/point'
 import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  createPromotionPointActivity,
-  getPromotionPointActivity,
-  updatePromotionPointActivity,
-} from '@/api/mall/promotion/point'
+import { createPointActivity, getPointActivity, updatePointActivity } from '@/api/mall/promotion/point'
 import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 import { fenToYuan, yuanToFen } from '@/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
@@ -105,7 +101,7 @@ const formRef = ref<FormInstance>() // 表单组件引用
 const editorRef = ref<InstanceType<typeof SpuSkuEditor>>() // 商品编辑器引用
 const spuId = ref<number>() // 选中的 SPU 编号
 const products = ref<SpuSkuRow[]>([]) // 每个 SKU 的兑换配置（金额为元）
-const formData = ref<PromotionPointActivity>({
+const formData = ref<Partial<PointActivitySaveReqVO>>({
   id: undefined,
   sort: 0,
   remark: '',
@@ -113,7 +109,7 @@ const formData = ref<PromotionPointActivity>({
 const formSchema = createFormSchema({})
 
 /** 创建单个 SKU 的兑换配置默认值 */
-function createConfig(_sku: ProductSku) {
+function createConfig(_sku: ProductSkuRespVO) {
   return { point: 0, price: 0, stock: 0, count: 0 }
 }
 
@@ -137,7 +133,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const data = await getPromotionPointActivity(props.id)
+  const data = await getPointActivity(props.id)
   formData.value = { ...data }
   if (data.products?.length) {
     spuId.value = data.products[0].spuId
@@ -155,7 +151,8 @@ async function handleSubmit() {
     toast.warning('请选择活动商品')
     return
   }
-  const submitProducts = products.value.map(row => ({
+  // activityId、activityStatus 由后端按活动回填，前端提交时不带
+  const submitProducts: Omit<PointProductSaveReqVO, 'activityId' | 'activityStatus'>[] = products.value.map(row => ({
     spuId: spuId.value,
     skuId: row.skuId,
     point: Number(row.point) || 0,
@@ -165,16 +162,16 @@ async function handleSubmit() {
   }))
   formLoading.value = true
   try {
-    const data: PromotionPointActivity = {
+    const data: Omit<Partial<PointActivitySaveReqVO>, 'products'> & { products: typeof submitProducts } = {
       ...formData.value,
       spuId: spuId.value,
       products: submitProducts,
     }
     if (props.id) {
-      await updatePromotionPointActivity(data)
+      await updatePointActivity(data as PointActivitySaveReqVO)
       toast.success('修改成功')
     } else {
-      await createPromotionPointActivity(data)
+      await createPointActivity(data as PointActivitySaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:promotion-point-activity:reload')

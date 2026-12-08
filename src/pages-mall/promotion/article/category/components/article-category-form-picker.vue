@@ -16,7 +16,7 @@
 import { parseId } from '@/utils/id'
 
 import { onMounted, ref } from 'vue'
-import { getSimplePromotionArticleCategoryList } from '@/api/mall/promotion/article-category'
+import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-category'
 
 withDefaults(defineProps<{
   modelValue?: number // 已选分类编号
@@ -41,7 +41,7 @@ const options = ref<{ label: string, value: number }[]>([]) // 文章分类选�
 
 /** 加载文章分类列表（回显需要据此解析分类名称） */
 onMounted(async () => {
-  const list = await getSimplePromotionArticleCategoryList()
+  const list = await getSimpleArticleCategoryList()
   options.value = list.map(item => ({ label: item.name || String(item.id), value: parseId(item.id) as number }))
 })
 </script>

@@ -154,15 +154,15 @@
 import { parseId } from '@/utils/id'
 
 import type { PageParam } from '@/http/types'
-import type { MemberUser } from '@/api/member/user'
-import type { PayWallet } from '@/api/pay/wallet/balance'
-import type { TradeOrder } from '@/api/mall/trade/order'
+import type { MemberUserRespVO } from '@/api/member/user'
+import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
+import type { TradeOrderDetailRespVO } from '@/api/mall/trade/order'
 import { computed, ref } from 'vue'
-import { getMemberUser } from '@/api/member/user'
-import { getPayWallet } from '@/api/pay/wallet/balance'
-import { getProductBrowseHistoryPage } from '@/api/mall/product/browse-history'
-import { getProductSpuDetailList } from '@/api/mall/product/spu'
-import { getTradeOrderPage } from '@/api/mall/trade/order'
+import { getUser } from '@/api/member/user'
+import { getWallet } from '@/api/pay/wallet/balance'
+import { getBrowseHistoryPage } from '@/api/mall/product/browse-history'
+import { getSpuList } from '@/api/mall/product/spu'
+import { getOrderPage } from '@/api/mall/trade/order'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { fenToYuan } from '@/utils/format'
@@ -180,13 +180,13 @@ definePage({
 const userId = computed(() => props.userId != null && props.userId !== '' ? parseId(props.userId) : undefined) // 会员编号
 const activeTab = ref(0) // 当前 tab
 
-const member = ref<MemberUser>({}) // 会员信息
-const wallet = ref<PayWallet>({}) // 钱包信息
+const member = ref<MemberUserRespVO>({} as MemberUserRespVO) // 会员信息
+const wallet = ref<PayWalletRespVO>({} as PayWalletRespVO) // 钱包信息
 
 interface BrowseRow { id?: number, spuId?: number, spuName?: string, picUrl?: string, price: string, createTime?: string }
 const browseList = ref<BrowseRow[]>([]) // 最近浏览
 const browsePaging = ref<any>() // 最近浏览分页引用
-const orderList = ref<TradeOrder[]>([]) // 交易订单
+const orderList = ref<TradeOrderDetailRespVO[]>([]) // 交易订单
 const orderPaging = ref<any>() // 交易订单分页引用
 
 /** 返回上一页 */
@@ -200,14 +200,14 @@ async function loadMember() {
     return
   }
   const [memberRes, walletRes] = await Promise.allSettled([
-    getMemberUser(userId.value),
-    getPayWallet({ userId: userId.value }),
+    getUser(userId.value),
+    getWallet({ userId: userId.value }),
   ])
   if (memberRes.status === 'fulfilled') {
-    member.value = memberRes.value || {}
+    member.value = memberRes.value || ({} as MemberUserRespVO)
   }
   if (walletRes.status === 'fulfilled') {
-    wallet.value = walletRes.value || {}
+    wallet.value = walletRes.value || ({} as PayWalletRespVO)
   }
 }
 
@@ -218,10 +218,10 @@ async function queryBrowse(pageNo: number, pageSize: number) {
     return
   }
   try {
-    const data = await getProductBrowseHistoryPage({ pageNo, pageSize, userId: userId.value, userDeleted: false })
+    const data = await getBrowseHistoryPage({ pageNo, pageSize, userId: userId.value, userDeleted: false })
     const records = data.list || []
     const spuIds = Array.from(new Set(records.map(item => item.spuId).filter(Boolean))) as number[]
-    const spus = spuIds.length ? await getProductSpuDetailList(spuIds) : []
+    const spus = spuIds.length ? await getSpuList(spuIds) : []
     const spuMap = new Map(spus.map(spu => [spu.id, spu]))
     const rows: BrowseRow[] = records.map((record) => {
       const spu = spuMap.get(record.spuId)
@@ -231,7 +231,7 @@ async function queryBrowse(pageNo: number, pageSize: number) {
         spuName: spu?.name,
         picUrl: spu?.picUrl,
         price: fenToYuan(spu?.price).toFixed(2),
-        createTime: record.createTime,
+        createTime: (record as { createTime?: string }).createTime, // 后端浏览记录 VO 未声明 createTime，沿用原展示逻辑
       }
     })
     browsePaging.value?.completeByTotal(rows, data.total)
@@ -248,7 +248,7 @@ async function queryOrder(pageNo: number, pageSize: number) {
   }
   try {
     const query: Record<string, any> = { userId: userId.value }
-    const data = await getTradeOrderPage({ ...query, pageNo, pageSize } as PageParam)
+    const data = await getOrderPage({ ...query, pageNo, pageSize } as PageParam)
     orderPaging.value?.completeByTotal(data.list, data.total)
   } catch {
     orderPaging.value?.complete(false)

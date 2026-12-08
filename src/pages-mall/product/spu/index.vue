@@ -79,15 +79,15 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ProductSpu } from '@/api/mall/product/spu'
+import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
-import { getProductSpuPage, getProductSpuTabsCount } from '@/api/mall/product/spu'
+import { getSpuCount, getSpuPage } from '@/api/mall/product/spu'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDisplayMoney } from '@/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 const props = defineProps<{ categoryId?: number | any }>()
 
@@ -107,7 +107,7 @@ const SPU_TABS = [ // 商品状态 tab（value 即后端 tabType；count 由 get
 ]
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ProductSpu[]>([]) // 列表数据
+const list = ref<ProductSpuRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const tabIndex = ref(0) // 当前 tab 下标
 const tabCounts = ref<Record<number, number>>({}) // 各 tab 商品数量（key 为 tabType）
@@ -123,7 +123,7 @@ function handleBack() {
 /** 查询商品列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getProductSpuPage({
+    const data = await getSpuPage({
       ...queryParams.value,
       tabType: tabType.value,
       categoryId: categoryId.value,
@@ -138,7 +138,7 @@ async function queryList(pageNo: number, pageSize: number) {
 
 /** 加载各 tab 数量（带上当前筛选条件，与列表口径一致） */
 async function loadTabCounts() {
-  const res = await getProductSpuTabsCount({ ...queryParams.value, categoryId: categoryId.value })
+  const res = await getSpuCount({ ...queryParams.value, categoryId: categoryId.value })
   const counts: Record<number, number> = {}
   Object.keys(res || {}).forEach((key) => {
     counts[Number(key)] = Number(res[key]) || 0
@@ -178,7 +178,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ProductSpu) {
+function handleDetail(item: ProductSpuRespVO) {
   uni.navigateTo({ url: `/pages-mall/product/spu/detail/index?id=${item.id}` })
 }
 

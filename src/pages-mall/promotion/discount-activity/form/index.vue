@@ -69,16 +69,12 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductSku } from '@/api/mall/product/spu'
-import type { PromotionDiscountActivity } from '@/api/mall/promotion/discount'
+import type { ProductSkuRespVO } from '@/api/mall/product/spu'
+import type { DiscountActivityUpdateReqVO } from '@/api/mall/promotion/discount'
 import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  createPromotionDiscountActivity,
-  getPromotionDiscountActivity,
-  updatePromotionDiscountActivity,
-} from '@/api/mall/promotion/discount'
+import { createDiscountActivity, getDiscountActivity, updateDiscountActivity } from '@/api/mall/promotion/discount'
 import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 import { fenToYuan, yuanToFen } from '@/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
@@ -103,7 +99,7 @@ const editorRef = ref<InstanceType<typeof SpuSkuEditor>>() // 商品编辑器引
 const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
 const spuId = ref<number>() // 选中的 SPU 编号
 const products = ref<SpuSkuRow[]>([]) // 每个 SKU 的优惠配置（金额为元）
-const formData = ref<PromotionDiscountActivity>({
+const formData = ref<Partial<DiscountActivityUpdateReqVO>>({
   id: undefined,
   name: '',
   startTime: undefined,
@@ -117,7 +113,7 @@ const formSchema = createFormSchema({
 })
 
 /** 创建单个 SKU 的优惠配置默认值 */
-function createConfig(_sku: ProductSku) {
+function createConfig(_sku: ProductSkuRespVO) {
   return { discountType: PromotionDiscountTypeEnum.PRICE, discountPrice: 0, discountPercent: 0 }
 }
 
@@ -140,7 +136,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const data = await getPromotionDiscountActivity(props.id)
+  const data = await getDiscountActivity(props.id)
   formData.value = {
     ...data,
   }
@@ -180,16 +176,15 @@ async function handleSubmit() {
   })
   formLoading.value = true
   try {
-    const data: PromotionDiscountActivity = {
+    const data: Partial<DiscountActivityUpdateReqVO> = {
       ...formData.value,
-      spuId: spuId.value,
-      products: submitProducts,
+      products: submitProducts, // 后端 DiscountActivity Save VO 无顶层 spuId，商品编号随 products 提交
     }
     if (props.id) {
-      await updatePromotionDiscountActivity(data)
+      await updateDiscountActivity(data as DiscountActivityUpdateReqVO)
       toast.success('修改成功')
     } else {
-      await createPromotionDiscountActivity(data)
+      await createDiscountActivity(data as DiscountActivityUpdateReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:promotion-discount-activity:reload')

@@ -23,7 +23,7 @@
 <script lang="ts" setup>
 import type { CascaderOption } from '@wot-ui/ui/components/wd-cascader/types'
 import { computed, onMounted, ref, watch } from 'vue'
-import { getProductCategoryList } from '@/api/mall/product/category'
+import { getCategoryList } from '@/api/mall/product/category'
 
 const props = withDefaults(defineProps<{
   modelValue?: number // 选中的分类编号
@@ -48,7 +48,7 @@ const displayText = computed(() => props.modelValue != null ? (pathTextMap.value
 
 /** 加载分类并构建树 + 路径文案 */
 async function loadCategories() {
-  const list = (await getProductCategoryList()).filter(item => item.id != null)
+  const list = (await getCategoryList({})).filter(item => item.id != null)
   const map = new Map<number, CascaderOption>()
   list.forEach(item => map.set(item.id as number, { value: item.id as number, text: item.name, children: [] }))
   const roots: CascaderOption[] = []

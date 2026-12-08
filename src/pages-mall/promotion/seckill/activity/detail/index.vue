@@ -53,17 +53,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionSeckillActivity } from '@/api/mall/promotion/seckill'
+import type { SeckillActivityDetailRespVO } from '@/api/mall/promotion/seckill'
 import type { SpuSkuViewField } from '@/pages-mall/promotion/components/spu-sku-view.vue'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import {
-  closePromotionSeckillActivity,
-  deletePromotionSeckillActivity,
-  getPromotionSeckillActivity,
-} from '@/api/mall/promotion/seckill'
+import { closeSeckillActivity, deleteSeckillActivity, getSeckillActivity } from '@/api/mall/promotion/seckill'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -81,7 +77,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PromotionSeckillActivity>({}) // 详情数据
+// 详情 VO 不含 createTime，沿用原页面展示（后端未返回时显示 -）
+const formData = ref<SeckillActivityDetailRespVO & { createTime?: string }>({} as SeckillActivityDetailRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 const closing = ref(false) // 关闭状态
 
@@ -102,7 +99,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPromotionSeckillActivity(props.id)
+    formData.value = await getSeckillActivity(props.id)
   } finally {
     toast.close()
   }
@@ -122,7 +119,7 @@ async function handleClose() {
   }
   closing.value = true
   try {
-    await closePromotionSeckillActivity(props.id)
+    await closeSeckillActivity(props.id)
     toast.success('关闭成功')
     uni.$emit('mall:promotion-seckill-activity:reload')
     await getDetail()
@@ -140,7 +137,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePromotionSeckillActivity(props.id)
+    await deleteSeckillActivity(props.id)
     toast.success('删除成功')
     uni.$emit('mall:promotion-seckill-activity:reload')
     delay(handleBack)

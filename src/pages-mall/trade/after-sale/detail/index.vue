@@ -187,18 +187,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { TradeAfterSale } from '@/api/mall/trade/after-sale'
+import type { AfterSaleDetailRespVO } from '@/api/mall/trade/after-sale'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  agreeTradeAfterSale,
-  disagreeTradeAfterSale,
-  getTradeAfterSale,
-  receiveTradeAfterSale,
-  refundTradeAfterSale,
-  refuseTradeAfterSale,
-} from '@/api/mall/trade/after-sale'
+import { agreeAfterSale, disagreeAfterSale, getAfterSaleDetail, receiveAfterSale, refundAfterSale, refuseAfterSale } from '@/api/mall/trade/after-sale'
 import { getDictLabel, getDictObj } from '@/hooks/useDict'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDisplayMoney } from '@/utils/format'
@@ -219,7 +212,12 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const detailId = computed(() => props.id != null && props.id !== '' ? props.id : undefined) // 售后编号（路由透传）
-const formData = ref<TradeAfterSale>() // 售后详情
+// 后端详情 VO 不返回 createTime、顶层 properties（properties 位于 orderItem），沿用原展示逻辑
+type AfterSaleDetail = AfterSaleDetailRespVO & {
+  createTime?: string
+  properties?: { propertyName?: string, valueName?: string }[]
+}
+const formData = ref<AfterSaleDetail>() // 售后详情
 const rejectVisible = ref(false) // 拒绝弹窗
 const rejectReason = ref('') // 拒绝原因
 const rejectAction = ref<'disagree' | 'refuse'>('disagree') // 拒绝弹窗对应动作：拒绝售后 / 拒绝收货
@@ -262,7 +260,7 @@ async function loadDetail() {
   if (!detailId.value) {
     return
   }
-  formData.value = await getTradeAfterSale(detailId.value)
+  formData.value = await getAfterSaleDetail(detailId.value)
 }
 
 /** 提交后统一处理：成功提示 + 通知列表刷新 + 重载详情 */
@@ -284,7 +282,7 @@ async function handleAgree() {
   }
   submitting.value = true
   try {
-    await agreeTradeAfterSale(detailId.value)
+    await agreeAfterSale(detailId.value)
     await afterSubmit()
   } finally {
     submitting.value = false
@@ -303,7 +301,7 @@ async function handleReceive() {
   }
   submitting.value = true
   try {
-    await receiveTradeAfterSale(detailId.value)
+    await receiveAfterSale(detailId.value)
     await afterSubmit()
   } finally {
     submitting.value = false
@@ -322,7 +320,7 @@ async function handleRefund() {
   }
   submitting.value = true
   try {
-    await refundTradeAfterSale(detailId.value)
+    await refundAfterSale(detailId.value)
     await afterSubmit()
   } finally {
     submitting.value = false
@@ -348,9 +346,9 @@ async function handleReject() {
   submitting.value = true
   try {
     if (rejectAction.value === 'refuse') {
-      await refuseTradeAfterSale(detailId.value, rejectReason.value)
+      await refuseAfterSale(detailId.value, rejectReason.value)
     } else {
-      await disagreeTradeAfterSale({ id: detailId.value, auditReason: rejectReason.value })
+      await disagreeAfterSale({ id: detailId.value, auditReason: rejectReason.value })
     }
     rejectVisible.value = false
     await afterSubmit()

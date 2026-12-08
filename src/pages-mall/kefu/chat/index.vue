@@ -150,14 +150,10 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { PromotionKefuMessage } from '@/api/mall/promotion/kefu/message'
+import type { KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import {
-  getPromotionKefuMessageList,
-  sendPromotionKefuMessage,
-  updatePromotionKefuMessageReadStatus,
-} from '@/api/mall/promotion/kefu/message'
+import { getKeFuMessageList, sendKeFuMessage, updateKeFuMessageReadStatus } from '@/api/mall/promotion/kefu/message'
 import { navigateBackPlus } from '@/utils'
 import { KeFuMessageContentTypeEnum } from '@/utils/constants'
 import { formatDate, formatDateTime, toTimestamp } from '@/utils/date'
@@ -186,14 +182,14 @@ const nickname = computed(() => props.nickname ? decodeURIComponent(String(props
 const receiverId = computed(() => props.userId != null && props.userId !== '' ? parseId(props.userId) : undefined) // 接收者（会员）编号
 
 const pagingRef = ref<any>() // z-paging 引用
-const messages = ref<PromotionKefuMessage[]>([]) // 消息列表（最新在前）
+const messages = ref<KeFuMessageRespVO[]>([]) // 消息列表（最新在前）
 const cellStyle = ref<Record<string, string>>({ transform: 'scaleY(-1)' }) // 聊天记录模式单元格倒置样式
 const messageContent = ref('') // 输入内容
 const sending = ref(false) // 发送状态
 const historyCursor = ref<string>() // 历史游标（已加载最早一条 createTime）
 const emojiVisible = ref(false) // 表情面板是否展开
 const firstPageLoading = ref(true) // 首屏消息加载状态
-const pendingLatestMessages = ref<PromotionKefuMessage[]>([]) // 首屏加载期间待追加消息
+const pendingLatestMessages = ref<KeFuMessageRespVO[]>([]) // 首屏加载期间待追加消息
 
 /** 毫秒时间戳，解析失败按 0（用于时间间隔比较） */
 function toMs(time?: string | number) {
@@ -229,7 +225,7 @@ async function markRead() {
   if (!conversationId.value) {
     return
   }
-  await updatePromotionKefuMessageReadStatus(conversationId.value)
+  await updateKeFuMessageReadStatus(conversationId.value)
   uni.$emit('mall:kefu:read')
 }
 
@@ -249,7 +245,7 @@ async function queryList(pageNo: number) {
   }
   try {
     const createTime = pageNo === 1 ? undefined : historyCursor.value
-    const res = await getPromotionKefuMessageList({ conversationId: conversationId.value, createTime })
+    const res = await getKeFuMessageList({ conversationId: conversationId.value, createTime }) // limit 使用后端默认值
     const list = res || []
     if (list.length) {
       historyCursor.value = formatDateTime(list.at(-1)!.createTime)
@@ -270,7 +266,7 @@ async function syncLatest() {
   if (!conversationId.value) {
     return
   }
-  const res = await getPromotionKefuMessageList({ conversationId: conversationId.value })
+  const res = await getKeFuMessageList({ conversationId: conversationId.value })
   // 倒序逐条插入，使最新消息落在最底部
   for (const item of [...(res || [])].reverse()) {
     addLatestMessage(item)
@@ -284,7 +280,7 @@ async function handleSend() {
   }
   sending.value = true
   try {
-    await sendPromotionKefuMessage({
+    await sendKeFuMessage({
       conversationId: conversationId.value,
       contentType: KeFuMessageContentTypeEnum.TEXT,
       content: JSON.stringify({ text: messageContent.value.trim() }),
@@ -312,7 +308,7 @@ function handleSendImage() {
       sending.value = true
       try {
         const picUrl = await uploadFileFromPath(path, 'mall/kefu')
-        await sendPromotionKefuMessage({
+        await sendKeFuMessage({
           conversationId: conversationId.value,
           contentType: KeFuMessageContentTypeEnum.IMAGE,
           content: JSON.stringify({ picUrl }),
@@ -336,7 +332,7 @@ function appendEmoji(emoji: string) {
 }
 
 /** 去重后追加最新消息并滚动到底部 */
-function addLatestMessage(message: PromotionKefuMessage) {
+function addLatestMessage(message: KeFuMessageRespVO) {
   if (message.id && (messages.value.some(item => item.id === message.id)
     || pendingLatestMessages.value.some(item => item.id === message.id))) {
     return
@@ -362,7 +358,7 @@ function flushPendingLatestMessages() {
 }
 
 /** 收到新消息：属于当前会话时追加底部，并标记已读 */
-function handleWsMessage(message: PromotionKefuMessage) {
+function handleWsMessage(message: KeFuMessageRespVO) {
   if (!message || message.conversationId !== conversationId.value) {
     return
   }

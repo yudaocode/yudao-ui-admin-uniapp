@@ -88,10 +88,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductSku, ProductSpu } from '@/api/mall/product/spu'
+import type { ProductSkuRespVO, ProductSpuRespVO, ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
-import { getProductSpu, getSimpleProductSpuList } from '@/api/mall/product/spu'
+import { getSpuDetail, getSpuSimpleList } from '@/api/mall/product/spu'
 import { fenToYuan, formatDisplayMoney } from '@/utils/format'
 
 /** SKU 行：合并 SKU 基础信息与活动配置，money 字段已转为元 */
@@ -111,7 +111,7 @@ const props = defineProps<{
   single?: boolean
   disabled?: boolean
   // 创建每个 SKU 的活动配置默认值（元）；row 提供 sku 基础信息
-  createConfig: (sku: ProductSku) => Record<string, any>
+  createConfig: (sku: ProductSkuRespVO) => Record<string, any>
   // 加载详情时，把后端 product（分）合并进配置（自行 fenToYuan 需要的字段）
   mergeConfig?: (config: Record<string, any>, product: Record<string, any>) => Record<string, any>
 }>()
@@ -124,8 +124,8 @@ const emit = defineEmits<{
 const toast = useToast()
 const pickerVisible = ref(false) // 商品选择弹窗
 const keyword = ref('') // 商品搜索关键字
-const spuList = ref<ProductSpu[]>([]) // 商品精简列表
-const spu = ref<ProductSpu>() // 当前选中的 SPU 详情
+const spuList = ref<(ProductSpuSimpleRespVO & Partial<Pick<ProductSpuRespVO, 'picUrl'>>)[]>([]) // 商品精简列表（精简 VO 不含 picUrl，沿用原模板展示）
+const spu = ref<ProductSpuRespVO>() // 当前选中的 SPU 详情
 const skuRows = computed(() => props.modelValue || [])
 
 const filteredSpuList = computed(() => {
@@ -139,13 +139,13 @@ const filteredSpuList = computed(() => {
 /** 打开商品选择弹窗 */
 async function openPicker() {
   if (!spuList.value.length) {
-    spuList.value = await getSimpleProductSpuList()
+    spuList.value = await getSpuSimpleList()
   }
   pickerVisible.value = true
 }
 
 /** 选中商品 */
-async function handleSelectSpu(item: ProductSpu) {
+async function handleSelectSpu(item: ProductSpuSimpleRespVO) {
   pickerVisible.value = false
   await loadSpuDetail(item.id!)
 }
@@ -154,7 +154,7 @@ async function handleSelectSpu(item: ProductSpu) {
 async function loadSpuDetail(spuId: number, products?: Record<string, any>[]) {
   toast.loading('加载商品...')
   try {
-    const detail = await getProductSpu(spuId)
+    const detail = await getSpuDetail(spuId)
     spu.value = detail
     let skus = detail.skus || []
     if (props.single && skus.length) {

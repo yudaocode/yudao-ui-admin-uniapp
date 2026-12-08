@@ -13,9 +13,9 @@
 
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { PromotionArticleCategory } from '@/api/mall/promotion/article-category'
+import type { ArticleCategorySimpleRespVO } from '@/api/mall/promotion/article-category'
 import { onMounted, ref } from 'vue'
-import { getSimplePromotionArticleCategoryList } from '@/api/mall/promotion/article-category'
+import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-category'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -28,11 +28,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: PromotionArticleCategory | undefined]
+  'change': [item: ArticleCategorySimpleRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<PromotionArticleCategory[]>([]) // 文章分类选项
+const options = ref<ArticleCategorySimpleRespVO[]>([]) // 文章分类选项
 
 /** 更新文章分类 */
 function handleUpdate(value?: number) {
@@ -49,6 +49,6 @@ defineExpose({ format })
 
 /** 初始化 */
 onMounted(async () => {
-  options.value = await getSimplePromotionArticleCategoryList()
+  options.value = await getSimpleArticleCategoryList()
 })
 </script>

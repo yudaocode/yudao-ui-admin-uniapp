@@ -103,17 +103,8 @@
 import type { SummaryItem } from '@/pages-statistics/components/card/summary-grid.vue'
 import type { StatisticsSection } from '@/pages-statistics/utils/statistics'
 import { computed, onMounted, reactive, ref } from 'vue'
-import { getProductSpuTabsCount } from '@/api/mall/product/spu'
-import {
-  getMemberAnalyse,
-  getMemberRegisterCountList,
-  getMemberTerminalStatisticsList,
-  getMemberUserCountComparison,
-  getTradeOrderComparison,
-  getTradeOrderCount,
-  getTradeStatisticsList,
-  getWalletRechargePrice,
-} from '@/api/mall/statistics'
+import { getSpuCount } from '@/api/mall/product/spu'
+import { getMemberAnalyse, getMemberRegisterCountList, getMemberTerminalStatisticsList, getOrderComparison, getOrderCount, getTradeStatisticsList, getUserCountComparison, getWalletRechargePrice } from '@/api/mall/statistics'
 import { getDictLabel } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -261,10 +252,10 @@ function updateOperationCard(key: string, value: string | number) {
 /** 加载仪表盘顶部：核心数据 + 运营数据 */
 async function loadBase() {
   const [order, user, orderCount, productCount, paySummary] = await Promise.allSettled([
-    getTradeOrderComparison(),
-    getMemberUserCountComparison(),
-    getTradeOrderCount(),
-    getProductSpuTabsCount(),
+    getOrderComparison(),
+    getUserCountComparison(),
+    getOrderCount(),
+    getSpuCount(),
     getWalletRechargePrice(),
   ])
   if (order.status === 'fulfilled') {

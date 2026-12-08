@@ -83,16 +83,16 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { TradeBrokerageUser } from '@/api/mall/trade/brokerage/user'
+import type { BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { getTradeBrokerageUserPage, updateTradeBrokerageUserEnabled } from '@/api/mall/trade/brokerage/user'
+import { getBrokerageUserPage, updateBrokerageEnabled } from '@/api/mall/trade/brokerage/user'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDisplayMoney } from '@/utils/format'
 import { navigateBackPlus } from '@/utils'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -104,7 +104,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<TradeBrokerageUser[]>([]) // 列表数据
+const list = ref<BrokerageUserRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -116,7 +116,7 @@ function handleBack() {
 /** 查询分销用户列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getTradeBrokerageUserPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getBrokerageUserPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -145,7 +145,7 @@ function handleAdd() {
 }
 
 /** 切换推广资格 */
-async function handleEnabledChange(item: TradeBrokerageUser) {
+async function handleEnabledChange(item: BrokerageUserRespVO) {
   const enabled = !item.brokerageEnabled
   try {
     await dialog.confirm({ title: '提示', msg: `确定要${enabled ? '开通' : '取消'}「${item.nickname || `用户 #${item.id}`}」的推广资格吗？` })
@@ -153,14 +153,14 @@ async function handleEnabledChange(item: TradeBrokerageUser) {
     return
   }
   try {
-    await updateTradeBrokerageUserEnabled({ id: parseId(item.id) as number, enabled })
+    await updateBrokerageEnabled({ id: parseId(item.id) as number, enabled })
     item.brokerageEnabled = enabled
     toast.success('修改成功')
   } catch {}
 }
 
 /** 查看详情 */
-function handleDetail(item: TradeBrokerageUser) {
+function handleDetail(item: BrokerageUserRespVO) {
   uni.navigateTo({ url: `/pages-mall/trade/brokerage/user/detail/index?id=${item.id}` })
 }
 

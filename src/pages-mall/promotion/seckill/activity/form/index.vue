@@ -72,7 +72,7 @@
                   </view>
                   <view class="flex items-center gap-12rpx py-8rpx">
                     <text class="w-160rpx shrink-0 text-26rpx text-[#666]">秒杀库存</text>
-                    <wd-input-number v-model="row.stock" :min="0" />
+                    <wd-input-number v-model="row.seckillStock" :min="0" />
                   </view>
                 </template>
               </SpuSkuEditor>
@@ -95,17 +95,12 @@
 import { isIdType, parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductSku } from '@/api/mall/product/spu'
-import type { PromotionSeckillActivity, PromotionSeckillConfig } from '@/api/mall/promotion/seckill'
+import type { ProductSkuRespVO } from '@/api/mall/product/spu'
+import type { SeckillActivityUpdateReqVO, SeckillConfigRespVO } from '@/api/mall/promotion/seckill'
 import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  createPromotionSeckillActivity,
-  getPromotionSeckillActivity,
-  getSimplePromotionSeckillConfigList,
-  updatePromotionSeckillActivity,
-} from '@/api/mall/promotion/seckill'
+import { createSeckillActivity, getSeckillActivity, getSeckillConfigList, updateSeckillActivity } from '@/api/mall/promotion/seckill'
 import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 import { fenToYuan, yuanToFen } from '@/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
@@ -129,9 +124,9 @@ const editorRef = ref<InstanceType<typeof SpuSkuEditor>>() // 商品编辑器引
 const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
 const spuId = ref<number>() // 选中的 SPU 编号
 const products = ref<SpuSkuRow[]>([]) // 每个 SKU 的秒杀配置（金额为元）
-const configList = ref<PromotionSeckillConfig[]>([]) // 秒杀时段列表
+const configList = ref<SeckillConfigRespVO[]>([]) // 秒杀时段列表
 const configIds = ref<number[]>([]) // 选中的秒杀时段编号
-const formData = ref<PromotionSeckillActivity>({
+const formData = ref<Partial<SeckillActivityUpdateReqVO>>({
   id: undefined,
   name: '',
   startTime: undefined,
@@ -147,16 +142,22 @@ const formSchema = createFormSchema({
   endTime: [{ required: true, message: '结束时间不能为空' }],
 })
 
-/** 创建单个 SKU 的秒杀配置默认值 */
-function createConfig(_sku: ProductSku) {
-  return { seckillPrice: 0, stock: 0 }
+/** 单个 SKU 的秒杀配置：秒杀库存用 seckillStock，与编辑器行上的商品库存 stock 分开 */
+interface SeckillSkuConfig {
+  seckillPrice: number // 秒杀价（元）
+  seckillStock: number // 秒杀库存
+}
+
+/** 创建单个 SKU 的秒杀配置默认值：秒杀库存以商品库存为初值 */
+function createConfig(sku: ProductSkuRespVO): SeckillSkuConfig {
+  return { seckillPrice: 0, seckillStock: sku.stock }
 }
 
 /** 编辑回显：后端 product（分）→ 配置（元） */
-function mergeConfig(_config: Record<string, any>, product: Record<string, any>) {
+function mergeConfig(_config: Record<string, any>, product: Record<string, any>): SeckillSkuConfig {
   return {
     seckillPrice: fenToYuan(product.seckillPrice),
-    stock: product.stock ?? 0,
+    seckillStock: product.stock ?? 0,
   }
 }
 
@@ -170,14 +171,14 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const data = await getPromotionSeckillActivity(props.id)
+  const data = await getSeckillActivity(props.id)
   formData.value = {
     ...data,
   }
   configIds.value = String(data.configIds || '').split(',').map(parseId).filter(isIdType).filter(Boolean)
   if (data.products?.length) {
-    spuId.value = data.products[0].spuId
-    await editorRef.value?.setFromDetail(data.products[0].spuId!, data.products)
+    spuId.value = data.spuId
+    await editorRef.value?.setFromDetail(data.spuId, data.products)
   }
 }
 
@@ -199,7 +200,7 @@ async function handleSubmit() {
     spuId: spuId.value,
     skuId: row.skuId,
     seckillPrice: yuanToFen(row.seckillPrice),
-    stock: Number(row.stock) || 0,
+    stock: Number(row.seckillStock) || 0,
   }))
   formLoading.value = true
   try {
@@ -210,10 +211,10 @@ async function handleSubmit() {
       products: submitProducts,
     } as any
     if (props.id) {
-      await updatePromotionSeckillActivity(data)
+      await updateSeckillActivity(data as SeckillActivityUpdateReqVO)
       toast.success('修改成功')
     } else {
-      await createPromotionSeckillActivity(data)
+      await createSeckillActivity(data as SeckillActivityUpdateReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:promotion-seckill-activity:reload')
@@ -225,7 +226,7 @@ async function handleSubmit() {
 
 /** 初始化 */
 onMounted(async () => {
-  configList.value = await getSimplePromotionSeckillConfigList()
+  configList.value = await getSeckillConfigList()
   await getDetail()
 })
 </script>

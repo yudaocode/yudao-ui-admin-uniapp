@@ -70,14 +70,10 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'
+import type { DeliveryPickUpStoreUpdateReqVO } from '@/api/mall/trade/delivery/pick-up-store'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
-import {
-  createDeliveryPickUpStore,
-  getDeliveryPickUpStore,
-  updateDeliveryPickUpStore,
-} from '@/api/mall/trade/delivery/pick-up-store'
+import { createDeliveryPickUpStore, getDeliveryPickUpStore, updateDeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'
 import { getAreaTree } from '@/api/system/area'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
@@ -100,7 +96,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑自提门店' : '新增自提门店')
 const formLoading = ref(false) // 表单提交状态
 const areaTree = ref<any[]>([]) // 地区树数据
-const formData = ref<DeliveryPickUpStore>({
+const formData = ref<Partial<DeliveryPickUpStoreUpdateReqVO>>({
   id: undefined,
   name: '',
   phone: '',
@@ -154,12 +150,12 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data: DeliveryPickUpStore = { ...formData.value }
+    const data: Partial<DeliveryPickUpStoreUpdateReqVO> = { ...formData.value }
     if (props.id) {
-      await updateDeliveryPickUpStore(data)
+      await updateDeliveryPickUpStore(data as DeliveryPickUpStoreUpdateReqVO)
       toast.success('修改成功')
     } else {
-      await createDeliveryPickUpStore(data)
+      await createDeliveryPickUpStore(data as DeliveryPickUpStoreUpdateReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:delivery-pick-up-store:reload')

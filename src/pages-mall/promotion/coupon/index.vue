@@ -64,15 +64,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionCoupon } from '@/api/mall/promotion/coupon/coupon'
+import type { CouponRespVO } from '@/api/mall/promotion/coupon/coupon'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getPromotionCouponPage } from '@/api/mall/promotion/coupon/coupon'
+import { getCouponPage } from '@/api/mall/promotion/coupon/coupon'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { formatDisplayMoney } from '@/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -81,7 +81,7 @@ definePage({
   },
 })
 
-const list = ref<PromotionCoupon[]>([]) // 列表数据
+const list = ref<CouponRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数（昵称 + 领取时间）
 const statusOptions = getIntDictOptions(DICT_TYPE.PROMOTION_COUPON_STATUS) // 优惠券状态选项
@@ -95,7 +95,7 @@ function handleBack() {
 /** 查询优惠券列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPromotionCouponPage({
+    const data = await getCouponPage({
       ...queryParams.value,
       status: statusTabIndex.value === 0 ? undefined : statusOptions[statusTabIndex.value - 1]?.value,
       pageNo,
@@ -124,7 +124,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PromotionCoupon) {
+function handleDetail(item: CouponRespVO) {
   uni.navigateTo({ url: `/pages-mall/promotion/coupon/detail/index?id=${item.id}` })
 }
 

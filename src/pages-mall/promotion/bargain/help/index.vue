@@ -49,10 +49,10 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { PromotionBargainHelp } from '@/api/mall/promotion/bargain'
+import type { BargainHelpRespVO } from '@/api/mall/promotion/bargain'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getPromotionBargainHelpPage } from '@/api/mall/promotion/bargain'
+import { getBargainHelpPage } from '@/api/mall/promotion/bargain'
 import { formatDisplayMoney } from '@/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -66,7 +66,7 @@ definePage({
   },
 })
 
-const list = ref<PromotionBargainHelp[]>([]) // 列表数据
+const list = ref<BargainHelpRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */
@@ -81,7 +81,7 @@ async function queryList(pageNo: number, pageSize: number) {
     if (props.recordId != null && props.recordId !== '') {
       query.recordId = parseId(props.recordId) as number
     }
-    const data = await getPromotionBargainHelpPage({ ...query, pageNo, pageSize })
+    const data = await getBargainHelpPage({ ...query, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)

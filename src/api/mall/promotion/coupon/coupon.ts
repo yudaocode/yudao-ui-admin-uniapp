@@ -1,39 +1,82 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 优惠券 */
-export interface PromotionCoupon {
-  id?: number
-  templateId?: number
-  name?: string
-  userId?: number
-  discountType?: number
-  discountPercent?: number
-  discountPrice?: number
-  discountLimitPrice?: number
-  usePrice?: number
-  takeType?: number
-  status?: number
-  createTime?: string
-  useTime?: string
+/** 优惠劵分页 Request VO */
+export interface CouponPageReqVO extends PageParam {
+  templateId?: number // 优惠劵模板编号
+  status?: number // 优惠码状态
+  createTime?: string[] // 创建时间
+  nickname?: string // 用户昵称
+  userIds?: number[] // 用户编号
 }
 
-/** 获取优惠券分页列表 */
-export function getPromotionCouponPage(params: PageParam) {
-  return http.get<PageResult<PromotionCoupon>>('/promotion/coupon/page', params)
+/** 优惠劵分页的每一项 Response VO */
+export interface CouponPageItemRespVO {
+  templateId: number // 优惠劵模板编号
+  name: string // 优惠劵名
+  status: number // 优惠码状态
+  userId: number // 用户编号
+  takeType: number // 领取方式
+  usePrice: number // 是否设置满多少金额可用
+  validStartTime?: string // 固定日期 - 生效开始时间
+  validEndTime?: string // 固定日期 - 生效结束时间
+  productScope: number // 商品范围
+  productScopeValues?: number[] // 商品范围编号的数组
+  discountType: number // 优惠类型
+  discountPercent?: number // 折扣百分比
+  discountPrice?: number // 优惠金额
+  discountLimitPrice?: number // 折扣上限
+  useOrderId?: number // 使用订单号
+  useTime?: string // 使用时间
+  id: number // 优惠劵编号
+  createTime: string // 创建时间
+  nickname?: string // 用户昵称
 }
 
-/** 获取优惠券详情 */
-export function getPromotionCoupon(id: number) {
-  return http.get<PromotionCoupon>(`/promotion/coupon/get?id=${id}`)
+/** 优惠劵 Response VO */
+export interface CouponRespVO {
+  templateId: number // 优惠劵模板编号
+  name: string // 优惠劵名
+  status: number // 优惠码状态
+  userId: number // 用户编号
+  takeType: number // 领取方式
+  usePrice: number // 是否设置满多少金额可用
+  validStartTime?: string // 固定日期 - 生效开始时间
+  validEndTime?: string // 固定日期 - 生效结束时间
+  productScope: number // 商品范围
+  productScopeValues?: number[] // 商品范围编号的数组
+  discountType: number // 优惠类型
+  discountPercent?: number // 折扣百分比
+  discountPrice?: number // 优惠金额
+  discountLimitPrice?: number // 折扣上限
+  useOrderId?: number // 使用订单号
+  useTime?: string // 使用时间
+  id: number // 优惠劵编号
+  createTime: string // 创建时间
 }
 
-/** 回收优惠券 */
-export function deletePromotionCoupon(id: number) {
+/** 优惠劵发放 Request VO */
+export interface CouponSendReqVO {
+  templateId: number // 优惠劵模板编号
+  userIds: number[] // 用户编号列表
+}
+
+/** 获得优惠劵分页 */
+export function getCouponPage(params: CouponPageReqVO) {
+  return http.get<PageResult<CouponPageItemRespVO>>('/promotion/coupon/page', params)
+}
+
+/** 获得优惠劵 */
+export function getCoupon(id: number) {
+  return http.get<CouponRespVO>(`/promotion/coupon/get?id=${id}`)
+}
+
+/** 回收优惠劵 */
+export function deleteCoupon(id: number) {
   return http.delete<boolean>(`/promotion/coupon/delete?id=${id}`)
 }
 
-/** 发送优惠券 */
-export function sendPromotionCoupon(data: { templateId: number, userIds: number[] }) {
+/** 发送优惠劵 */
+export function sendCoupon(data: CouponSendReqVO) {
   return http.post<boolean>('/promotion/coupon/send', data)
 }

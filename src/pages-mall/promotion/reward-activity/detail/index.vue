@@ -64,18 +64,14 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { PromotionCouponTemplate } from '@/api/mall/promotion/coupon/coupon-template'
-import type { PromotionRewardActivity, PromotionRewardRule } from '@/api/mall/promotion/reward'
+import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
+import type { RewardActivityRespVO, RewardActivityRuleVO } from '@/api/mall/promotion/reward'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { getPromotionCouponTemplateList } from '@/api/mall/promotion/coupon/coupon-template'
-import {
-  closePromotionRewardActivity,
-  deletePromotionRewardActivity,
-  getPromotionRewardActivity,
-} from '@/api/mall/promotion/reward'
+import { getCouponTemplateList } from '@/api/mall/promotion/coupon/coupon-template'
+import { closeRewardActivity, deleteRewardActivity, getRewardActivity } from '@/api/mall/promotion/reward'
 import { useAccess } from '@/hooks/useAccess'
 import { fenToYuan, formatDisplayMoney } from '@/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
@@ -94,8 +90,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PromotionRewardActivity>({}) // 详情数据
-const couponTemplates = ref<PromotionCouponTemplate[]>([]) // 优惠券模板列表（用于赠券名称回显）
+const formData = ref<RewardActivityRespVO>({} as RewardActivityRespVO) // 详情数据
+const couponTemplates = ref<CouponTemplateRespVO[]>([]) // 优惠券模板列表（用于赠券名称回显）
 const deleting = ref(false) // 删除状态
 const closing = ref(false) // 关闭状态
 const conditionTypeLabel = computed(() => formData.value.conditionType === PromotionConditionTypeEnum.COUNT ? '满件数' : '满金额') // 条件类型文案
@@ -115,7 +111,7 @@ function formatLimit(limit?: number) {
 }
 
 /** 规则赠送的优惠券（模板编号 + 数量）数组 */
-function couponCounts(rule: PromotionRewardRule) {
+function couponCounts(rule: RewardActivityRuleVO) {
   return Object.entries(rule.giveCouponTemplateCounts || {}).map(([templateId, count]) => ({
     templateId: parseId(templateId) as number,
     count: Number(count) || 0,
@@ -134,7 +130,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPromotionRewardActivity(props.id)
+    formData.value = await getRewardActivity(props.id)
   } finally {
     toast.close()
   }
@@ -154,7 +150,7 @@ async function handleClose() {
   }
   closing.value = true
   try {
-    await closePromotionRewardActivity(props.id)
+    await closeRewardActivity(props.id)
     toast.success('关闭成功')
     uni.$emit('mall:promotion-reward-activity:reload')
     await getDetail()
@@ -172,7 +168,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePromotionRewardActivity(props.id)
+    await deleteRewardActivity(props.id)
     toast.success('删除成功')
     uni.$emit('mall:promotion-reward-activity:reload')
     delay(handleBack)
@@ -188,7 +184,7 @@ async function loadCouponTemplates() {
     Object.keys(rule.giveCouponTemplateCounts || {}).forEach(id => templateIds.add(parseId(id) as number))
   })
   couponTemplates.value = templateIds.size
-    ? await getPromotionCouponTemplateList(Array.from(templateIds))
+    ? await getCouponTemplateList(Array.from(templateIds))
     : []
 }
 

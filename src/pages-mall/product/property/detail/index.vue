@@ -29,12 +29,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductProperty } from '@/api/mall/product/property'
+import type { ProductPropertyRespVO } from '@/api/mall/product/property'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { deleteProductProperty, getProductProperty } from '@/api/mall/product/property'
+import { deleteProperty, getProperty } from '@/api/mall/product/property'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -51,7 +51,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ProductProperty>({} as ProductProperty) // 详情数据
+const formData = ref<ProductPropertyRespVO>({} as ProductPropertyRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */
@@ -66,7 +66,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getProductProperty(props.id)
+    formData.value = await getProperty(props.id)
   } finally {
     toast.close()
   }
@@ -89,7 +89,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteProductProperty(props.id)
+    await deleteProperty(props.id)
     toast.success('删除成功')
     uni.$emit('mall:product-property:reload')
     delay(handleBack)

@@ -57,15 +57,10 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { DiyPagePropertyRespVO } from '@/api/mall/promotion/diy/page'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  createPromotionDiyPage,
-  getPromotionDiyPage,
-  getPromotionDiyPageProperty,
-  updatePromotionDiyPage,
-  updatePromotionDiyPageProperty,
-} from '@/api/mall/promotion/diy/page'
+import { createDiyPage, getDiyPage, getDiyPageProperty, updateDiyPage, updateDiyPageProperty } from '@/api/mall/promotion/diy/page'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatJson } from '@/utils/format'
 import { createFormSchema } from '@/utils/wot'
@@ -131,15 +126,15 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const detail = await getPromotionDiyPage(props.id)
-  const property = await getPromotionDiyPageProperty(props.id)
+  const detail = await getDiyPage(props.id)
+  const property = await getDiyPageProperty(props.id)
   formData.value = {
     id: parseId(props.id) as number,
     templateId: detail.templateId,
     name: detail.name,
     remark: detail.remark,
     previewPicUrls: detail.previewPicUrls || [],
-    property: formatJson(property.property ?? detail.property, '{}'),
+    property: formatJson(property.property ?? (detail as Partial<DiyPagePropertyRespVO>).property, '{}'),
   }
 }
 
@@ -160,15 +155,15 @@ async function handleSubmit() {
       previewPicUrls: formData.value.previewPicUrls || [],
     }
     if (props.id) {
-      await updatePromotionDiyPage(baseData)
+      await updateDiyPage(baseData)
       // 装修属性走独立接口更新
-      await updatePromotionDiyPageProperty({
+      await updateDiyPageProperty({
         id: formData.value.id,
         property: formData.value.property?.trim() || '{}',
       })
       toast.success('修改成功')
     } else {
-      await createPromotionDiyPage(baseData)
+      await createDiyPage(baseData)
       toast.success('新增成功')
     }
     uni.$emit('mall:promotion-diy-page:reload')

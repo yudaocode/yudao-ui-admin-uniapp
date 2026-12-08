@@ -54,10 +54,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductBrand } from '@/api/mall/product/brand'
+import type { ProductBrandUpdateReqVO } from '@/api/mall/product/brand'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { createProductBrand, getProductBrand, updateProductBrand } from '@/api/mall/product/brand'
+import { createBrand, getBrand, updateBrand } from '@/api/mall/product/brand'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -77,7 +77,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑品牌' : '新增品牌')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<ProductBrand>({
+const formData = ref<Partial<ProductBrandUpdateReqVO>>({
   id: undefined,
   name: '',
   picUrl: '',
@@ -103,7 +103,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getProductBrand(props.id)
+  formData.value = await getBrand(props.id)
 }
 
 /** 提交表单 */
@@ -115,12 +115,12 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data = { ...formData.value }
+    const data = { ...formData.value } as ProductBrandUpdateReqVO
     if (props.id) {
-      await updateProductBrand(data)
+      await updateBrand(data as ProductBrandUpdateReqVO)
       toast.success('修改成功')
     } else {
-      await createProductBrand(data)
+      await createBrand(data as ProductBrandUpdateReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:product-brand:reload')

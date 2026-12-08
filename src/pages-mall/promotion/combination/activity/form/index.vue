@@ -85,16 +85,12 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductSku } from '@/api/mall/product/spu'
-import type { PromotionCombinationActivity } from '@/api/mall/promotion/combination'
+import type { ProductSkuRespVO } from '@/api/mall/product/spu'
+import type { CombinationActivityUpdateReqVO } from '@/api/mall/promotion/combination'
 import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  createPromotionCombinationActivity,
-  getPromotionCombinationActivity,
-  updatePromotionCombinationActivity,
-} from '@/api/mall/promotion/combination'
+import { createCombinationActivity, getCombinationActivity, updateCombinationActivity } from '@/api/mall/promotion/combination'
 import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 import { fenToYuan, yuanToFen } from '@/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
@@ -118,7 +114,7 @@ const editorRef = ref<InstanceType<typeof SpuSkuEditor>>() // 商品编辑器引
 const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
 const spuId = ref<number>() // 选中的 SPU 编号
 const products = ref<SpuSkuRow[]>([]) // 每个 SKU 的拼团配置（金额为元）
-const formData = ref<PromotionCombinationActivity>({
+const formData = ref<Partial<CombinationActivityUpdateReqVO>>({
   id: undefined,
   name: '',
   startTime: undefined,
@@ -141,7 +137,7 @@ const formSchema = createFormSchema({
 })
 
 /** 创建单个 SKU 的拼团配置默认值 */
-function createConfig(_sku: ProductSku) {
+function createConfig(_sku: ProductSkuRespVO) {
   return { combinationPrice: 0 }
 }
 
@@ -160,7 +156,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const data = await getPromotionCombinationActivity(props.id)
+  const data = await getCombinationActivity(props.id)
   formData.value = {
     ...data,
     virtualGroup: !!data.virtualGroup,
@@ -188,16 +184,16 @@ async function handleSubmit() {
   }))
   formLoading.value = true
   try {
-    const data: PromotionCombinationActivity = {
+    const data: Partial<CombinationActivityUpdateReqVO> = {
       ...formData.value,
       spuId: spuId.value,
       products: submitProducts,
     }
     if (props.id) {
-      await updatePromotionCombinationActivity(data)
+      await updateCombinationActivity(data as CombinationActivityUpdateReqVO)
       toast.success('修改成功')
     } else {
-      await createPromotionCombinationActivity(data)
+      await createCombinationActivity(data as CombinationActivityUpdateReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:promotion-combination-activity:reload')

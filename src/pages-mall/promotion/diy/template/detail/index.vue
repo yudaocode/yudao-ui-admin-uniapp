@@ -65,17 +65,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionDiyTemplate } from '@/api/mall/promotion/diy/template'
+import type { DiyTemplatePropertyRespVO, DiyTemplateRespVO } from '@/api/mall/promotion/diy/template'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  deletePromotionDiyTemplate,
-  getPromotionDiyTemplate,
-  getPromotionDiyTemplateProperty,
-  usePromotionDiyTemplate,
-} from '@/api/mall/promotion/diy/template'
+import { deleteDiyTemplate, getDiyTemplate, getDiyTemplateProperty, useDiyTemplate } from '@/api/mall/promotion/diy/template'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -93,7 +88,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PromotionDiyTemplate>({} as PromotionDiyTemplate) // 详情数据
+const formData = ref<DiyTemplateRespVO & Partial<Pick<DiyTemplatePropertyRespVO, 'property'>>>({} as DiyTemplateRespVO) // 详情数据（含装修属性）
 const deleting = ref(false) // 删除状态
 const using = ref(false) // 使用模板状态
 const canUse = computed(() => !formData.value.used && hasAccessByCodes(['promotion:diy-template:use']))
@@ -110,9 +105,9 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    const detail = await getPromotionDiyTemplate(props.id)
-    const property = await getPromotionDiyTemplateProperty(props.id)
-    formData.value = { ...detail, property: property.property ?? detail.property }
+    const detail = await getDiyTemplate(props.id)
+    const property = await getDiyTemplateProperty(props.id)
+    formData.value = { ...detail, property: property.property ?? (detail as Partial<DiyTemplatePropertyRespVO>).property }
   } finally {
     toast.close()
   }
@@ -135,7 +130,7 @@ async function handleUse() {
   }
   using.value = true
   try {
-    await usePromotionDiyTemplate(props.id)
+    await useDiyTemplate(props.id)
     toast.success('使用成功')
     uni.$emit('mall:promotion-diy-template:reload')
     await getDetail()
@@ -156,7 +151,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePromotionDiyTemplate(props.id)
+    await deleteDiyTemplate(props.id)
     toast.success('删除成功')
     uni.$emit('mall:promotion-diy-template:reload')
     delay(handleBack)

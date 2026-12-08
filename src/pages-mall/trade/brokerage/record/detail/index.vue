@@ -33,10 +33,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { TradeBrokerageRecord } from '@/api/mall/trade/brokerage/record'
+import type { BrokerageRecordRespVO } from '@/api/mall/trade/brokerage/record'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { getTradeBrokerageRecord } from '@/api/mall/trade/brokerage/record'
+import { getBrokerageRecord } from '@/api/mall/trade/brokerage/record'
 import { formatDisplayMoney } from '@/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -52,7 +52,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<TradeBrokerageRecord>({}) // 详情数据
+const formData = ref<BrokerageRecordRespVO>({} as BrokerageRecordRespVO) // 详情数据
 
 /** 返回上一页 */
 function handleBack() {
@@ -66,7 +66,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getTradeBrokerageRecord(props.id)
+    formData.value = await getBrokerageRecord(props.id)
   } finally {
     toast.close()
   }

@@ -67,15 +67,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionCouponTemplate } from '@/api/mall/promotion/coupon/coupon-template'
+import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import {
-  deletePromotionCouponTemplate,
-  getPromotionCouponTemplate,
-  updatePromotionCouponTemplateStatus,
-} from '@/api/mall/promotion/coupon/coupon-template'
+import { deleteCouponTemplate, getCouponTemplate, updateCouponTemplateStatus } from '@/api/mall/promotion/coupon/coupon-template'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDisplayMoney } from '@/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
@@ -94,7 +90,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PromotionCouponTemplate>({}) // 详情数据
+const formData = ref<CouponTemplateRespVO>({} as CouponTemplateRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 const submitting = ref(false) // 状态切换提交状态
 
@@ -110,7 +106,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPromotionCouponTemplate(props.id)
+    formData.value = await getCouponTemplate(props.id)
   } finally {
     toast.close()
   }
@@ -130,7 +126,7 @@ async function handleStatus(status: number) {
   }
   submitting.value = true
   try {
-    await updatePromotionCouponTemplateStatus({ id: props.id, status })
+    await updateCouponTemplateStatus({ id: props.id, status })
     toast.success('操作成功')
     uni.$emit('mall:promotion-coupon-template:reload')
     await getDetail()
@@ -148,7 +144,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePromotionCouponTemplate(props.id)
+    await deleteCouponTemplate(props.id)
     toast.success('删除成功')
     uni.$emit('mall:promotion-coupon-template:reload')
     delay(handleBack)

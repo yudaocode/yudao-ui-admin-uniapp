@@ -56,14 +56,14 @@
 import { parseId } from '@/utils/id'
 
 import { computed, reactive, ref, watch } from 'vue'
-import type { DeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'
+import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/pick-up-store'
 import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
 import PickUpStoreSearchPicker from '../../pick-up-store/components/pick-up-store-search-picker.vue'
 
-const props = defineProps<{ stores: DeliveryPickUpStore[], defaultStoreId?: number }>()
+const props = defineProps<{ stores: DeliveryPickUpStoreSimpleRespVO[], defaultStoreId?: number }>()
 
 const emit = defineEmits<{
   search: [data: Record<string, any>]

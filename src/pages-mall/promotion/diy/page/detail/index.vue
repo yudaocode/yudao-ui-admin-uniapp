@@ -61,12 +61,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionDiyPage } from '@/api/mall/promotion/diy/page'
+import type { DiyPagePropertyRespVO, DiyPageRespVO } from '@/api/mall/promotion/diy/page'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { deletePromotionDiyPage, getPromotionDiyPage, getPromotionDiyPageProperty } from '@/api/mall/promotion/diy/page'
+import { deleteDiyPage, getDiyPage, getDiyPageProperty } from '@/api/mall/promotion/diy/page'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -84,7 +84,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PromotionDiyPage>({} as PromotionDiyPage) // 详情数据
+const formData = ref<DiyPageRespVO & Pick<DiyPagePropertyRespVO, 'property'>>({} as DiyPageRespVO) // 详情数据（含装修属性）
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */
@@ -99,9 +99,9 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    const detail = await getPromotionDiyPage(props.id)
-    const property = await getPromotionDiyPageProperty(props.id)
-    formData.value = { ...detail, property: property.property ?? detail.property }
+    const detail = await getDiyPage(props.id)
+    const property = await getDiyPageProperty(props.id)
+    formData.value = { ...detail, property: property.property ?? (detail as Partial<DiyPagePropertyRespVO>).property }
   } finally {
     toast.close()
   }
@@ -124,7 +124,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePromotionDiyPage(props.id)
+    await deleteDiyPage(props.id)
     toast.success('删除成功')
     uni.$emit('mall:promotion-diy-page:reload')
     delay(handleBack)

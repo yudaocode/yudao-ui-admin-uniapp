@@ -13,9 +13,9 @@
 
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { ProductProperty } from '@/api/mall/product/property'
+import type { ProductPropertyRespVO } from '@/api/mall/product/property'
 import { onMounted, ref } from 'vue'
-import { getSimpleProductPropertyList } from '@/api/mall/product/property'
+import { getPropertySimpleList } from '@/api/mall/product/property'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -28,11 +28,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProductProperty | undefined]
+  'change': [item: ProductPropertyRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<ProductProperty[]>([]) // 属性选项
+const options = ref<ProductPropertyRespVO[]>([]) // 属性选项
 
 /** 更新属性 */
 function handleUpdate(value?: number) {
@@ -49,6 +49,6 @@ defineExpose({ format })
 
 /** 初始化 */
 onMounted(async () => {
-  options.value = await getSimpleProductPropertyList()
+  options.value = await getPropertySimpleList()
 })
 </script>

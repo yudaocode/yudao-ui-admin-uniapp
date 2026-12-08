@@ -63,14 +63,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Area } from '@/api/system/area'
+import type { AreaNodeRespVO } from '@/api/system/area'
 import { computed } from 'vue'
 import { DeliveryExpressChargeModeEnum } from '@/utils/constants'
 
 const props = defineProps<{
   modelValue: Record<string, any>[] // 区域规则（金额单位元）
   mode: 'charge' | 'free' // 计费区域 / 包邮区域
-  areaTree: Area[] // 地区树
+  areaTree: AreaNodeRespVO[] // 地区树
   chargeMode?: number // 计费方式：1 件数、2 重量、3 体积
 }>()
 

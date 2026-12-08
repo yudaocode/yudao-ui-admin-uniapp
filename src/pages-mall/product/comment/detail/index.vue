@@ -99,12 +99,12 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductComment } from '@/api/mall/product/comment'
+import type { ProductCommentRespVO } from '@/api/mall/product/comment'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { getProductComment, replyProductComment, updateProductCommentVisible } from '@/api/mall/product/comment'
+import { commentReply, getComment, updateCommentVisible } from '@/api/mall/product/comment'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -122,7 +122,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ProductComment>({}) // 详情数据
+const formData = ref<ProductCommentRespVO>({} as ProductCommentRespVO) // 详情数据
 const picUrls = computed(() => formData.value.picUrls || []) // 评论图片
 const toggling = ref(false) // 显示/隐藏切换状态
 const replying = ref(false) // 回复提交状态
@@ -145,7 +145,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getProductComment(props.id)
+    formData.value = await getComment(props.id)
   } finally {
     toast.close()
   }
@@ -173,7 +173,7 @@ async function handleSubmitReply() {
   }
   replying.value = true
   try {
-    await replyProductComment({ id: props.id, replyContent: replyForm.value.replyContent })
+    await commentReply({ id: props.id, replyContent: replyForm.value.replyContent })
     toast.success('回复成功')
     replyVisible.value = false
     uni.$emit('mall:product-comment:reload')
@@ -196,7 +196,7 @@ async function handleToggleVisible() {
   }
   toggling.value = true
   try {
-    await updateProductCommentVisible({ id: props.id, visible: nextVisible })
+    await updateCommentVisible({ id: props.id, visible: nextVisible })
     toast.success('操作成功')
     uni.$emit('mall:product-comment:reload')
     await getDetail()

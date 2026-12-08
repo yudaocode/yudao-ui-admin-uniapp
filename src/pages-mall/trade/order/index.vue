@@ -60,16 +60,16 @@
 </template>
 
 <script lang="ts" setup>
-import type { TradeOrder } from '@/api/mall/trade/order'
+import type { TradeOrderDetailRespVO } from '@/api/mall/trade/order'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getTradeOrderPage } from '@/api/mall/trade/order'
+import { getOrderPage } from '@/api/mall/trade/order'
 import { getDictLabel } from '@/hooks/useDict'
 import { formatDisplayMoney } from '@/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -78,7 +78,7 @@ definePage({
   },
 })
 
-const list = ref<TradeOrder[]>([]) // 列表数据
+const list = ref<TradeOrderDetailRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -90,7 +90,7 @@ function handleBack() {
 /** 查询订单列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getTradeOrderPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getOrderPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -114,7 +114,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: TradeOrder) {
+function handleDetail(item: TradeOrderDetailRespVO) {
   uni.navigateTo({ url: `/pages-mall/trade/order/detail/index?id=${item.id}` })
 }
 

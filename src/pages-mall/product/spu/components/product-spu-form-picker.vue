@@ -17,9 +17,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductSpu } from '@/api/mall/product/spu'
+import type { ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
 import { onMounted, ref } from 'vue'
-import { getSimpleProductSpuList } from '@/api/mall/product/spu'
+import { getSpuSimpleList } from '@/api/mall/product/spu'
 
 withDefaults(defineProps<{
   modelValue?: number
@@ -38,15 +38,15 @@ withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProductSpu | undefined]
+  'change': [item: ProductSpuSimpleRespVO | undefined]
 }>()
 
-const options = ref<ProductSpu[]>([]) // 商品选项
+const options = ref<ProductSpuSimpleRespVO[]>([]) // 商品选项
 
 /** 加载商品选项 */
 async function loadOptions() {
   try {
-    options.value = await getSimpleProductSpuList()
+    options.value = await getSpuSimpleList()
   } catch {
     options.value = []
   }

@@ -45,14 +45,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionArticle } from '@/api/mall/promotion/article'
-import type { PromotionArticleCategory } from '@/api/mall/promotion/article-category'
+import type { ArticleRespVO } from '@/api/mall/promotion/article'
+import type { ArticleCategorySimpleRespVO } from '@/api/mall/promotion/article-category'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { deletePromotionArticle, getPromotionArticle } from '@/api/mall/promotion/article'
-import { getSimplePromotionArticleCategoryList } from '@/api/mall/promotion/article-category'
+import { deleteArticle, getArticle } from '@/api/mall/promotion/article'
+import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-category'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -70,9 +70,9 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PromotionArticle>({} as PromotionArticle) // 详情数据
+const formData = ref<ArticleRespVO>({} as ArticleRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
-const categories = ref<PromotionArticleCategory[]>([]) // 文章分类（按 id 解析名称）
+const categories = ref<ArticleCategorySimpleRespVO[]>([]) // 文章分类（按 id 解析名称）
 const categoryName = computed(() => categories.value.find(c => c.id === formData.value.categoryId)?.name || '-') // 文章分类名
 
 /** 返回上一页 */
@@ -87,7 +87,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPromotionArticle(props.id)
+    formData.value = await getArticle(props.id)
   } finally {
     toast.close()
   }
@@ -110,7 +110,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePromotionArticle(props.id)
+    await deleteArticle(props.id)
     toast.success('删除成功')
     uni.$emit('mall:promotion-article:reload')
     delay(handleBack)
@@ -121,7 +121,7 @@ async function handleDelete() {
 
 /** 初始化 */
 onMounted(async () => {
-  categories.value = await getSimplePromotionArticleCategoryList()
+  categories.value = await getSimpleArticleCategoryList()
   getDetail()
   uni.$on('mall:promotion-article:reload', getDetail)
 })

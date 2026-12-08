@@ -172,15 +172,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductProperty } from '@/api/mall/product/property'
-import type { ProductSku } from '@/api/mall/product/spu'
+import type { ProductPropertyRespVO } from '@/api/mall/product/property'
+import type { ProductSkuRespVO } from '@/api/mall/product/spu'
 import { computed, onMounted, ref, watch } from 'vue'
-import {
-  createProductProperty,
-  createProductPropertyValue,
-  getSimpleProductPropertyList,
-  getSimpleProductPropertyValueList,
-} from '@/api/mall/product/property'
+import { createProperty, createPropertyValue, getPropertySimpleList, getPropertyValueSimpleList } from '@/api/mall/product/property'
 
 /** 规格定义（生成 SKU 用） */
 interface SpecItem {
@@ -192,18 +187,18 @@ interface SpecItem {
 }
 
 const props = defineProps<{
-  modelValue: ProductSku[] // SKU 列表（金额单位元）
+  modelValue: Partial<ProductSkuRespVO>[] // SKU 列表（金额单位元）
   specType?: boolean // 是否多规格
   subCommissionType?: boolean // 是否单独分佣
 }>()
 
 const emit = defineEmits<{
-  'update:modelValue': [skus: ProductSku[]]
+  'update:modelValue': [skus: Partial<ProductSkuRespVO>[]]
 }>()
 
 const rows = computed(() => props.modelValue || []) // SKU 列表（直接编辑 modelValue 内元素）
 const specs = ref<SpecItem[]>([]) // 规格定义
-const propertyList = ref<ProductProperty[]>([]) // 全部商品属性
+const propertyList = ref<ProductPropertyRespVO[]>([]) // 全部商品属性
 const specPickerVisible = ref(false) // 规格选择弹窗
 const newPropertyName = ref('') // 手动新建规格名称
 const valuePickerVisible = ref(false) // 属性值选择弹窗显示状态
@@ -212,12 +207,12 @@ const availableProperties = computed(() => propertyList.value.filter(p => !specs
 const canGenerate = computed(() => specs.value.length > 0 && specs.value.every(s => s.selectedValueIds.length > 0)) // 可生成
 
 /** 创建一条默认 SKU（元） */
-function createSku(properties: ProductSku['properties'] = []): ProductSku {
+function createSku(properties: ProductSkuRespVO['properties'] = []): Partial<ProductSkuRespVO> {
   return { price: 0, marketPrice: 0, costPrice: 0, stock: 0, barCode: '', weight: 0, volume: 0, picUrl: '', firstBrokeragePrice: 0, secondBrokeragePrice: 0, properties }
 }
 
 /** SKU 规格组合文案 */
-function skuLabel(sku: ProductSku) {
+function skuLabel(sku: Partial<ProductSkuRespVO>) {
   return (sku.properties || []).map(p => p.valueName).filter(Boolean).join(' / ') || '默认'
 }
 
@@ -250,15 +245,15 @@ function emitChange() {
 /** 打开规格选择 */
 async function handleOpenSpecPicker() {
   if (!propertyList.value.length) {
-    propertyList.value = await getSimpleProductPropertyList()
+    propertyList.value = await getPropertySimpleList()
   }
   specPickerVisible.value = true
 }
 
 /** 添加规格并加载其属性值 */
-async function handleAddSpec(property: ProductProperty) {
+async function handleAddSpec(property: ProductPropertyRespVO) {
   specPickerVisible.value = false
-  const values = await getSimpleProductPropertyValueList(property.id!)
+  const values = await getPropertyValueSimpleList(property.id!)
   specs.value.push({
     propertyId: property.id!,
     propertyName: property.name,
@@ -274,11 +269,11 @@ async function handleCreateProperty() {
   if (!name) {
     return
   }
-  const id = await createProductProperty({ name })
+  const id = await createProperty({ name })
   newPropertyName.value = ''
   specPickerVisible.value = false
   specs.value.push({ propertyId: id, propertyName: name, allValues: [], selectedValueIds: [], newValueName: '' })
-  propertyList.value.push({ id, name }) // 同步到属性列表，避免重复新建
+  propertyList.value.push({ id, name } as ProductPropertyRespVO) // 同步到属性列表，避免重复新建
 }
 
 /** 手动新建属性值（创建后加入该规格并默认选中） */
@@ -287,7 +282,7 @@ async function handleCreateValue(spec: SpecItem) {
   if (!name) {
     return
   }
-  const id = await createProductPropertyValue({ propertyId: spec.propertyId, name })
+  const id = await createPropertyValue({ propertyId: spec.propertyId, name })
   spec.allValues.push({ id, name })
   spec.selectedValueIds.push(id)
   spec.newValueName = ''
@@ -301,9 +296,9 @@ function handleRemoveSpec(index: number) {
 /** 生成规格组合 SKU（保留已有组合的价格库存） */
 function handleGenerate() {
   // 每个规格取「选中值」做笛卡尔积
-  let combos: ProductSku['properties'][] = [[]]
+  let combos: ProductSkuRespVO['properties'][] = [[]]
   for (const spec of specs.value) {
-    const next: ProductSku['properties'][] = []
+    const next: ProductSkuRespVO['properties'][] = []
     for (const combo of combos) {
       for (const valueId of spec.selectedValueIds) {
         const value = spec.allValues.find(v => v.id === valueId)
@@ -322,7 +317,7 @@ function handleGenerate() {
 }
 
 /** 组合唯一 key（按 valueId 排序） */
-function comboKey(properties: ProductSku['properties'] = []) {
+function comboKey(properties: ProductSkuRespVO['properties'] = []) {
   return (properties || []).map(p => p.valueId).sort((a, b) => Number(a) - Number(b)).join('-')
 }
 

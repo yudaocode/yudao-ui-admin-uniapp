@@ -137,7 +137,7 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { getTradeConfig, saveTradeConfig } from '@/api/mall/trade/config'
+import { getConfig, updateConfig } from '@/api/mall/trade/config'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { fenToYuan, yuanToFen } from '@/utils/format'
 import { navigateBackPlus, trimArray } from '@/utils'
@@ -224,7 +224,7 @@ function handleBack() {
 
 /** 加载配置 */
 async function loadConfig() {
-  const data = await getTradeConfig()
+  const data = await getConfig()
   if (!data) {
     return
   }
@@ -261,7 +261,7 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    await saveTradeConfig({
+    await updateConfig({
       afterSaleRefundReasons: trimArray(formData.value.afterSaleRefundReasons),
       afterSaleReturnReasons: trimArray(formData.value.afterSaleReturnReasons),
       deliveryExpressFreeEnabled: formData.value.deliveryExpressFreeEnabled,

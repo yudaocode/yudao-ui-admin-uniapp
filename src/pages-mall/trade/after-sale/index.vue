@@ -60,16 +60,16 @@
 </template>
 
 <script lang="ts" setup>
-import type { TradeAfterSale } from '@/api/mall/trade/after-sale'
+import type { AfterSaleRespPageItemVO } from '@/api/mall/trade/after-sale'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getTradeAfterSalePage } from '@/api/mall/trade/after-sale'
+import { getAfterSalePage } from '@/api/mall/trade/after-sale'
 import { getDictLabel } from '@/hooks/useDict'
 import { formatDisplayMoney } from '@/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -78,7 +78,7 @@ definePage({
   },
 })
 
-const list = ref<TradeAfterSale[]>([]) // 列表数据
+const list = ref<AfterSaleRespPageItemVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -90,7 +90,7 @@ function handleBack() {
 /** 查询售后列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getTradeAfterSalePage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getAfterSalePage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -114,7 +114,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: TradeAfterSale) {
+function handleDetail(item: AfterSaleRespPageItemVO) {
   uni.navigateTo({ url: `/pages-mall/trade/after-sale/detail/index?id=${item.id}` })
 }
 

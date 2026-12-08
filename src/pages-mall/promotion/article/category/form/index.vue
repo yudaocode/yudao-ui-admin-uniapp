@@ -51,14 +51,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PromotionArticleCategory } from '@/api/mall/promotion/article-category'
+import type { ArticleCategoryUpdateReqVO } from '@/api/mall/promotion/article-category'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  createPromotionArticleCategory,
-  getPromotionArticleCategory,
-  updatePromotionArticleCategory,
-} from '@/api/mall/promotion/article-category'
+import { createArticleCategory, getArticleCategory, updateArticleCategory } from '@/api/mall/promotion/article-category'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -78,7 +74,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑文章分类' : '新增文章分类')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<PromotionArticleCategory>({
+const formData = ref<Partial<ArticleCategoryUpdateReqVO>>({
   id: undefined,
   name: '',
   picUrl: '',
@@ -103,7 +99,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getPromotionArticleCategory(props.id)
+  formData.value = await getArticleCategory(props.id)
 }
 
 /** 提交表单 */
@@ -115,12 +111,12 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data = { ...formData.value }
+    const data = { ...formData.value } as ArticleCategoryUpdateReqVO
     if (props.id) {
-      await updatePromotionArticleCategory(data)
+      await updateArticleCategory(data as ArticleCategoryUpdateReqVO)
       toast.success('修改成功')
     } else {
-      await createPromotionArticleCategory(data)
+      await createArticleCategory(data as ArticleCategoryUpdateReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:promotion-article-category:reload')

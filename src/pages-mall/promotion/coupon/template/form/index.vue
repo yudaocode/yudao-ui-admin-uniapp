@@ -125,14 +125,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PromotionCouponTemplate } from '@/api/mall/promotion/coupon/coupon-template'
+import type { CouponTemplateUpdateReqVO } from '@/api/mall/promotion/coupon/coupon-template'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  createPromotionCouponTemplate,
-  getPromotionCouponTemplate,
-  updatePromotionCouponTemplate,
-} from '@/api/mall/promotion/coupon/coupon-template'
+import { createCouponTemplate, getCouponTemplate, updateCouponTemplate } from '@/api/mall/promotion/coupon/coupon-template'
 import { getIntDictOptions } from '@/hooks/useDict'
 import ScopePicker from '@/pages-mall/promotion/components/scope-picker.vue'
 import { fenToYuan, yuanToFen } from '@/utils/format'
@@ -155,7 +151,8 @@ const getTitle = computed(() => props.id ? '编辑优惠券模板' : '新增优�
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const formData = ref<PromotionCouponTemplate>({
+// status 仅沿用原表单展示，后端 CouponTemplate Save VO 无 status，提交时被忽略
+const formData = ref<Partial<CouponTemplateUpdateReqVO> & { status?: number }>({
   id: undefined,
   name: '',
   totalCount: -1,
@@ -196,7 +193,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const data = await getPromotionCouponTemplate(props.id)
+  const data = await getCouponTemplate(props.id)
   formData.value = {
     ...data,
     productScopeValues: data.productScopeValues || [],
@@ -220,7 +217,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const isUserTake = formData.value.takeType === CouponTemplateTakeTypeEnum.USER
-    const data: PromotionCouponTemplate = {
+    const data: Partial<CouponTemplateUpdateReqVO> = {
       ...formData.value,
       // 非「直接领取」（指定发放/新人券）发放数量与每人限领锁 -1（不限）
       totalCount: isUserTake ? formData.value.totalCount : -1,
@@ -230,10 +227,10 @@ async function handleSubmit() {
       discountLimitPrice: yuanToFen(formData.value.discountLimitPrice),
     }
     if (props.id) {
-      await updatePromotionCouponTemplate(data)
+      await updateCouponTemplate(data as CouponTemplateUpdateReqVO)
       toast.success('修改成功')
     } else {
-      await createPromotionCouponTemplate(data)
+      await createCouponTemplate(data as CouponTemplateUpdateReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:promotion-coupon-template:reload')

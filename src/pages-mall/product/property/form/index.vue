@@ -37,10 +37,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductProperty } from '@/api/mall/product/property'
+import type { ProductPropertySaveReqVO } from '@/api/mall/product/property'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { createProductProperty, getProductProperty, updateProductProperty } from '@/api/mall/product/property'
+import { createProperty, getProperty, updateProperty } from '@/api/mall/product/property'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 
@@ -58,7 +58,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑属性' : '新增属性')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<ProductProperty>({
+const formData = ref<Partial<ProductPropertySaveReqVO>>({
   id: undefined,
   name: '',
   remark: '',
@@ -78,7 +78,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getProductProperty(props.id)
+  formData.value = await getProperty(props.id)
 }
 
 /** 提交表单 */
@@ -90,12 +90,12 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data = { ...formData.value }
+    const data = { ...formData.value } as ProductPropertySaveReqVO
     if (props.id) {
-      await updateProductProperty(data)
+      await updateProperty(data as ProductPropertySaveReqVO)
       toast.success('修改成功')
     } else {
-      await createProductProperty(data)
+      await createProperty(data as ProductPropertySaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:product-property:reload')

@@ -89,15 +89,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { TradeBrokerageWithdraw } from '@/api/mall/trade/brokerage/withdraw'
+import type { BrokerageWithdrawRespVO } from '@/api/mall/trade/brokerage/withdraw'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  approveTradeBrokerageWithdraw,
-  getTradeBrokerageWithdraw,
-  rejectTradeBrokerageWithdraw,
-} from '@/api/mall/trade/brokerage/withdraw'
+import { approveBrokerageWithdraw, getBrokerageWithdraw, rejectBrokerageWithdraw } from '@/api/mall/trade/brokerage/withdraw'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDisplayMoney } from '@/utils/format'
 import { navigateBackPlus } from '@/utils'
@@ -116,7 +112,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<TradeBrokerageWithdraw>({}) // 详情数据
+const formData = ref<BrokerageWithdrawRespVO>({} as BrokerageWithdrawRespVO) // 详情数据
 const submitting = ref(false) // 操作提交状态
 const rejectVisible = ref(false) // 驳回弹窗
 const auditReason = ref('') // 驳回原因
@@ -135,7 +131,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getTradeBrokerageWithdraw(props.id)
+    formData.value = await getBrokerageWithdraw(props.id)
   } finally {
     toast.close()
   }
@@ -151,7 +147,7 @@ async function handleApprove() {
   }
   submitting.value = true
   try {
-    await approveTradeBrokerageWithdraw(props.id)
+    await approveBrokerageWithdraw(props.id)
     toast.success(isRetry ? '已重新发起转账' : '审核通过')
     uni.$emit('mall:brokerage-withdraw:reload')
     await getDetail()
@@ -168,7 +164,7 @@ async function handleReject() {
   }
   submitting.value = true
   try {
-    await rejectTradeBrokerageWithdraw({ id: props.id, auditReason: auditReason.value })
+    await rejectBrokerageWithdraw({ id: props.id, auditReason: auditReason.value })
     toast.success('驳回成功')
     rejectVisible.value = false
     uni.$emit('mall:brokerage-withdraw:reload')

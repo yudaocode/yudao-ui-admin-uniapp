@@ -54,9 +54,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductSpu } from '@/api/mall/product/spu'
+import type { ProductSpuRespVO, ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
 import { computed, ref, watch } from 'vue'
-import { getSimpleProductSpuList } from '@/api/mall/product/spu'
+import { getSpuSimpleList } from '@/api/mall/product/spu'
 import { formatDisplayMoney } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
@@ -76,12 +76,15 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'confirm': [spu: ProductSpu]
+  'confirm': [spu: SpuOption]
 }>()
+
+/** 精简 VO 不含 picUrl，沿用原模板的图片展示（后端未返回时不显示） */
+type SpuOption = ProductSpuSimpleRespVO & Partial<Pick<ProductSpuRespVO, 'picUrl'>>
 
 const pickerVisible = ref(false) // 弹窗显示状态
 const keyword = ref('') // 搜索关键字
-const spuList = ref<ProductSpu[]>([]) // 商品精简列表
+const spuList = ref<SpuOption[]>([]) // 商品精简列表
 
 const selectedName = computed(() => spuList.value.find(item => item.id === props.modelValue)?.name || (props.modelValue ? `商品 #${props.modelValue}` : '')) // 已选商品名
 
@@ -96,7 +99,7 @@ const filteredSpuList = computed(() => {
 /** 加载商品精简列表（仅一次） */
 async function ensureSpuList() {
   if (!spuList.value.length) {
-    spuList.value = await getSimpleProductSpuList()
+    spuList.value = await getSpuSimpleList()
   }
 }
 
@@ -110,7 +113,7 @@ async function openPicker() {
 }
 
 /** 选中商品 */
-function handleSelect(item: ProductSpu) {
+function handleSelect(item: SpuOption) {
   emit('update:modelValue', item.id)
   emit('confirm', item)
   pickerVisible.value = false

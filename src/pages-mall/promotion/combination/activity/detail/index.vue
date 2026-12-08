@@ -53,17 +53,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionCombinationActivity } from '@/api/mall/promotion/combination'
+import type { CombinationActivityRespVO } from '@/api/mall/promotion/combination'
 import type { SpuSkuViewField } from '@/pages-mall/promotion/components/spu-sku-view.vue'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import {
-  closePromotionCombinationActivity,
-  deletePromotionCombinationActivity,
-  getPromotionCombinationActivity,
-} from '@/api/mall/promotion/combination'
+import { closeCombinationActivity, deleteCombinationActivity, getCombinationActivity } from '@/api/mall/promotion/combination'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -81,7 +77,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PromotionCombinationActivity>({}) // 详情数据
+const formData = ref<CombinationActivityRespVO>({} as CombinationActivityRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 const closing = ref(false) // 关闭状态
 
@@ -101,7 +97,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPromotionCombinationActivity(props.id)
+    formData.value = await getCombinationActivity(props.id)
   } finally {
     toast.close()
   }
@@ -121,7 +117,7 @@ async function handleClose() {
   }
   closing.value = true
   try {
-    await closePromotionCombinationActivity(props.id)
+    await closeCombinationActivity(props.id)
     toast.success('关闭成功')
     uni.$emit('mall:promotion-combination-activity:reload')
     await getDetail()
@@ -139,7 +135,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePromotionCombinationActivity(props.id)
+    await deleteCombinationActivity(props.id)
     toast.success('删除成功')
     uni.$emit('mall:promotion-combination-activity:reload')
     delay(handleBack)

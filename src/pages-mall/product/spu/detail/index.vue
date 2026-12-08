@@ -92,7 +92,8 @@
                 <text>市场价：{{ formatDisplayMoney(sku.marketPrice) }}</text>
                 <text>成本价：{{ formatDisplayMoney(sku.costPrice) }}</text>
                 <text>库存：{{ sku.stock ?? '-' }}</text>
-                <text>销量：{{ sku.salesCount ?? '-' }}</text>
+                <!-- 后端 SKU VO 未声明 salesCount，沿用原展示逻辑 -->
+                <text>销量：{{ (sku as { salesCount?: number }).salesCount ?? '-' }}</text>
                 <text v-if="sku.barCode">条码：{{ sku.barCode }}</text>
               </view>
             </view>
@@ -178,15 +179,15 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ProductSpu } from '@/api/mall/product/spu'
+import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { getSimpleProductBrandList } from '@/api/mall/product/brand'
-import { getProductCategoryList } from '@/api/mall/product/category'
-import { deleteProductSpu, getProductSpu, updateProductSpuStatus } from '@/api/mall/product/spu'
-import { getSimpleDeliveryExpressTemplateList } from '@/api/mall/trade/delivery/express-template'
+import { getSimpleBrandList } from '@/api/mall/product/brand'
+import { getCategoryList } from '@/api/mall/product/category'
+import { deleteSpu, getSpuDetail, updateStatus } from '@/api/mall/product/spu'
+import { getSimpleTemplateList } from '@/api/mall/trade/delivery/express-template'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDisplayMoney } from '@/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
@@ -207,7 +208,7 @@ const dialog = useDialog()
 const toast = useToast()
 const activeTab = ref(0) // 当前分组 tab 下标
 const SPU_DETAIL_TABS = ['基础设置', '价格库存', '物流设置', '商品详情', '其它设置'] // 分组 tab
-const formData = ref<ProductSpu>({}) // 详情数据
+const formData = ref<ProductSpuRespVO>({} as ProductSpuRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 const statusChanging = ref(false) // 回收/恢复切换中
 const categoryNameMap = ref<Record<number, string>>({}) // 分类 id→名称（详情仅返回 categoryId，按 id 映射）
@@ -225,9 +226,9 @@ function handleBack() {
 /** 加载分类/品牌/运费模板名称映射 */
 async function loadOptions() {
   const [categories, brands, templates] = await Promise.all([
-    getProductCategoryList({}),
-    getSimpleProductBrandList(),
-    getSimpleDeliveryExpressTemplateList(),
+    getCategoryList({}),
+    getSimpleBrandList(),
+    getSimpleTemplateList(),
   ])
   categoryNameMap.value = Object.fromEntries(categories.map(item => [parseId(item.id) as number, item.name || String(item.id)]))
   brandNameMap.value = Object.fromEntries(brands.map(item => [parseId(item.id) as number, item.name || String(item.id)]))
@@ -241,7 +242,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getProductSpu(props.id)
+    formData.value = await getSpuDetail(props.id)
   } finally {
     toast.close()
   }
@@ -265,7 +266,7 @@ async function handleStatusChange(status: number) {
   }
   statusChanging.value = true
   try {
-    await updateProductSpuStatus({ id: props.id, status })
+    await updateStatus({ id: props.id, status })
     toast.success(`${text}成功`)
     uni.$emit('mall:product-spu:reload')
     await getDetail()
@@ -286,7 +287,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteProductSpu(props.id)
+    await deleteSpu(props.id)
     toast.success('删除成功')
     uni.$emit('mall:product-spu:reload')
     delay(handleBack)

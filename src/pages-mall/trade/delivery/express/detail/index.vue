@@ -38,7 +38,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DeliveryExpress } from '@/api/mall/trade/delivery/express'
+import type { DeliveryExpressRespVO } from '@/api/mall/trade/delivery/express'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -61,7 +61,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<DeliveryExpress>({} as DeliveryExpress) // 详情数据
+const formData = ref<DeliveryExpressRespVO>({} as DeliveryExpressRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

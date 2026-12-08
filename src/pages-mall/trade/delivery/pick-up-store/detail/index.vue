@@ -61,16 +61,12 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { DeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'
+import type { DeliveryPickUpStoreRespVO } from '@/api/mall/trade/delivery/pick-up-store'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import {
-  bindDeliveryPickUpStoreStaff,
-  deleteDeliveryPickUpStore,
-  getDeliveryPickUpStore,
-} from '@/api/mall/trade/delivery/pick-up-store'
+import { bindDeliveryPickUpStore, deleteDeliveryPickUpStore, getDeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'
 import { UserPicker } from '@/components/system-select'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
@@ -89,7 +85,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<DeliveryPickUpStore>({} as DeliveryPickUpStore) // 详情数据
+const formData = ref<DeliveryPickUpStoreRespVO>({} as DeliveryPickUpStoreRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 const bindStaffIds = ref<number[]>([]) // 绑定的核销员用户编号（与已绑定保持同步，打开选择器即回显）
 const binding = ref(false) // 绑定提交状态
@@ -145,7 +141,7 @@ async function handleDelete() {
 async function handleBindStaff() {
   binding.value = true
   try {
-    await bindDeliveryPickUpStoreStaff({ id: formData.value.id, verifyUserIds: bindStaffIds.value })
+    await bindDeliveryPickUpStore({ id: formData.value.id, verifyUserIds: bindStaffIds.value })
     toast.success('绑定成功')
     uni.$emit('mall:delivery-pick-up-store:reload')
     await getDetail()

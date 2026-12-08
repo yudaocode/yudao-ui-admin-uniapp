@@ -66,13 +66,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductBrand } from '@/api/mall/product/brand'
+import type { ProductBrandRespVO } from '@/api/mall/product/brand'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getProductBrandPage } from '@/api/mall/product/brand'
+import { getBrandPage } from '@/api/mall/product/brand'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -82,7 +83,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ProductBrand[]>([]) // 列表数据
+const list = ref<ProductBrandRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -94,7 +95,7 @@ function handleBack() {
 /** 查询品牌列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getProductBrandPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getBrandPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -123,7 +124,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ProductBrand) {
+function handleDetail(item: ProductBrandRespVO) {
   uni.navigateTo({ url: `/pages-mall/product/brand/detail/index?id=${item.id}` })
 }
 

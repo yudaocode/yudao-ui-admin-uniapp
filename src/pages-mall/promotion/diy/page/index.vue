@@ -64,14 +64,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionDiyPage } from '@/api/mall/promotion/diy/page'
+import type { DiyPageRespVO } from '@/api/mall/promotion/diy/page'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getPromotionDiyPagePage } from '@/api/mall/promotion/diy/page'
+import { getDiyPagePage } from '@/api/mall/promotion/diy/page'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -81,7 +81,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PromotionDiyPage[]>([]) // 列表数据
+const list = ref<DiyPageRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -93,7 +93,7 @@ function handleBack() {
 /** 查询装修页面列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPromotionDiyPagePage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getDiyPagePage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -122,7 +122,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PromotionDiyPage) {
+function handleDetail(item: DiyPageRespVO) {
   uni.navigateTo({ url: `/pages-mall/promotion/diy/page/detail/index?id=${item.id}` })
 }
 

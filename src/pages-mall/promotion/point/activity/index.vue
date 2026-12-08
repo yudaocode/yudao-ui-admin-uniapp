@@ -63,14 +63,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionPointActivity } from '@/api/mall/promotion/point'
+import type { PointActivityRespVO } from '@/api/mall/promotion/point'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getPromotionPointActivityPage } from '@/api/mall/promotion/point'
+import { getPointActivityPage } from '@/api/mall/promotion/point'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -80,7 +80,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PromotionPointActivity[]>([]) // 列表数据
+const list = ref<PointActivityRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -92,7 +92,7 @@ function handleBack() {
 /** 查询积分商城活动列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPromotionPointActivityPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getPointActivityPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -121,7 +121,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PromotionPointActivity) {
+function handleDetail(item: PointActivityRespVO) {
   uni.navigateTo({ url: `/pages-mall/promotion/point/activity/detail/index?id=${item.id}` })
 }
 

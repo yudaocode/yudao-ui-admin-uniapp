@@ -48,17 +48,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionPointActivity } from '@/api/mall/promotion/point'
+import type { PointActivityRespVO } from '@/api/mall/promotion/point'
 import type { SpuSkuViewField } from '@/pages-mall/promotion/components/spu-sku-view.vue'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import {
-  closePromotionPointActivity,
-  deletePromotionPointActivity,
-  getPromotionPointActivity,
-} from '@/api/mall/promotion/point'
+import { closePointActivity, deletePointActivity, getPointActivity } from '@/api/mall/promotion/point'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -76,7 +72,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PromotionPointActivity>({}) // 详情数据
+const formData = ref<PointActivityRespVO>({} as PointActivityRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 const closing = ref(false) // 关闭状态
 
@@ -99,7 +95,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPromotionPointActivity(props.id)
+    formData.value = await getPointActivity(props.id)
   } finally {
     toast.close()
   }
@@ -119,7 +115,7 @@ async function handleClose() {
   }
   closing.value = true
   try {
-    await closePromotionPointActivity(props.id)
+    await closePointActivity(props.id)
     toast.success('关闭成功')
     uni.$emit('mall:promotion-point-activity:reload')
     await getDetail()
@@ -137,7 +133,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePromotionPointActivity(props.id)
+    await deletePointActivity(props.id)
     toast.success('删除成功')
     uni.$emit('mall:promotion-point-activity:reload')
     delay(handleBack)

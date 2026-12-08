@@ -80,16 +80,12 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductSku } from '@/api/mall/product/spu'
-import type { PromotionBargainActivity } from '@/api/mall/promotion/bargain'
+import type { ProductSkuRespVO } from '@/api/mall/product/spu'
+import type { BargainActivityUpdateReqVO } from '@/api/mall/promotion/bargain'
 import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  createPromotionBargainActivity,
-  getPromotionBargainActivity,
-  updatePromotionBargainActivity,
-} from '@/api/mall/promotion/bargain'
+import { createBargainActivity, getBargainActivity, updateBargainActivity } from '@/api/mall/promotion/bargain'
 import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 import { fenToYuan, yuanToFen } from '@/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
@@ -113,7 +109,7 @@ const editorRef = ref<InstanceType<typeof SpuSkuEditor>>() // 商品编辑器引
 const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
 const spuId = ref<number>() // 选中的 SPU 编号
 const products = ref<SpuSkuRow[]>([]) // 选中的 SKU（单个）
-const formData = ref<PromotionBargainActivity>({
+const formData = ref<Partial<BargainActivityUpdateReqVO>>({
   id: undefined,
   name: '',
   startTime: undefined,
@@ -134,7 +130,7 @@ const formSchema = createFormSchema({
 })
 
 /** 选择 SKU 时仅取标识 */
-function createConfig(_sku: ProductSku) {
+function createConfig(_sku: ProductSkuRespVO) {
   return {}
 }
 
@@ -148,7 +144,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const data = await getPromotionBargainActivity(props.id)
+  const data = await getBargainActivity(props.id)
   formData.value = {
     ...data,
     bargainFirstPrice: fenToYuan(data.bargainFirstPrice),
@@ -175,7 +171,7 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    const data: PromotionBargainActivity = {
+    const data: Partial<BargainActivityUpdateReqVO> = {
       ...formData.value,
       spuId: spuId.value,
       skuId,
@@ -185,10 +181,10 @@ async function handleSubmit() {
       randomMaxPrice: yuanToFen(formData.value.randomMaxPrice),
     }
     if (props.id) {
-      await updatePromotionBargainActivity(data)
+      await updateBargainActivity(data as BargainActivityUpdateReqVO)
       toast.success('修改成功')
     } else {
-      await createPromotionBargainActivity(data)
+      await createBargainActivity(data as BargainActivityUpdateReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:promotion-bargain-activity:reload')

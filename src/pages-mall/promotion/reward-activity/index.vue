@@ -56,15 +56,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionRewardActivity } from '@/api/mall/promotion/reward'
+import type { RewardActivityRespVO } from '@/api/mall/promotion/reward'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getPromotionRewardActivityPage } from '@/api/mall/promotion/reward'
+import { getRewardActivityPage } from '@/api/mall/promotion/reward'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -74,7 +74,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PromotionRewardActivity[]>([]) // 列表数据
+const list = ref<RewardActivityRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -86,7 +86,7 @@ function handleBack() {
 /** 查询满减送活动列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPromotionRewardActivityPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getRewardActivityPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -115,7 +115,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PromotionRewardActivity) {
+function handleDetail(item: RewardActivityRespVO) {
   uni.navigateTo({ url: `/pages-mall/promotion/reward-activity/detail/index?id=${item.id}` })
 }
 

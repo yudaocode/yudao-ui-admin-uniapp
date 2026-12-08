@@ -50,11 +50,7 @@
 import type { SummaryItem } from '@/pages-statistics/components/card/summary-grid.vue'
 import type { StatisticsSection } from '@/pages-statistics/utils/statistics'
 import { computed, onMounted, reactive, ref } from 'vue'
-import {
-  getProductStatisticsAnalyse,
-  getProductStatisticsList,
-  getProductStatisticsRankPage,
-} from '@/api/mall/statistics'
+import { getProductStatisticsAnalyse, getProductStatisticsList, getProductStatisticsRankPage } from '@/api/mall/statistics'
 import { navigateBackPlus } from '@/utils'
 import { formatDateRange } from '@/utils/date'
 import SearchForm from '../components/search-form.vue'

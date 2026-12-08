@@ -65,7 +65,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DeliveryExpress } from '@/api/mall/trade/delivery/express'
+import type { DeliveryExpressRespVO } from '@/api/mall/trade/delivery/express'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getDeliveryExpressPage } from '@/api/mall/trade/delivery/express'
@@ -73,7 +73,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -83,7 +83,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<DeliveryExpress[]>([]) // 列表数据
+const list = ref<DeliveryExpressRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -124,7 +124,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: DeliveryExpress) {
+function handleDetail(item: DeliveryExpressRespVO) {
   uni.navigateTo({ url: `/pages-mall/trade/delivery/express/detail/index?id=${item.id}` })
 }
 

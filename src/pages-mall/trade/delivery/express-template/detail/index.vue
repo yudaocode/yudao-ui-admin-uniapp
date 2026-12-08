@@ -63,8 +63,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { DeliveryExpressTemplate } from '@/api/mall/trade/delivery/express-template'
-import type { Area } from '@/api/system/area'
+import type { DeliveryExpressTemplateDetailRespVO } from '@/api/mall/trade/delivery/express-template'
+import type { AreaNodeRespVO } from '@/api/system/area'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -90,7 +90,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<DeliveryExpressTemplate>({} as DeliveryExpressTemplate) // 详情数据
+// 详情 VO 不含 createTime，沿用原页面展示（后端未返回时显示 -）
+const formData = ref<DeliveryExpressTemplateDetailRespVO & { createTime?: string }>({} as DeliveryExpressTemplateDetailRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 
 const regionPopupVisible = ref(false) // 区域明细弹窗
@@ -116,7 +117,7 @@ function openRegionPopup(type: 'charge' | 'free') {
 }
 
 /** 递归展平地区树为 id→名称映射 */
-function flattenArea(list: Area[]) {
+function flattenArea(list: AreaNodeRespVO[]) {
   for (const area of list || []) {
     areaNameMap.value.set(area.id, area.name)
     if (area.children?.length) {

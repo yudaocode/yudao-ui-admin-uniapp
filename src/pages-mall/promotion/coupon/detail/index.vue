@@ -36,11 +36,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionCoupon } from '@/api/mall/promotion/coupon/coupon'
+import type { CouponRespVO } from '@/api/mall/promotion/coupon/coupon'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { deletePromotionCoupon, getPromotionCoupon } from '@/api/mall/promotion/coupon/coupon'
+import { deleteCoupon, getCoupon } from '@/api/mall/promotion/coupon/coupon'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDisplayMoney } from '@/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
@@ -59,7 +59,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PromotionCoupon>({}) // 详情数据
+const formData = ref<CouponRespVO>({} as CouponRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */
@@ -74,7 +74,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPromotionCoupon(props.id)
+    formData.value = await getCoupon(props.id)
   } finally {
     toast.close()
   }
@@ -92,7 +92,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePromotionCoupon(props.id)
+    await deleteCoupon(props.id)
     toast.success('回收成功')
     uni.$emit('mall:promotion-coupon:reload')
     delay(handleBack)

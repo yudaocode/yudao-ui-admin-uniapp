@@ -47,14 +47,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PromotionSeckillConfig } from '@/api/mall/promotion/seckill'
+import type { SeckillConfigUpdateReqVO } from '@/api/mall/promotion/seckill'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
-import {
-  createPromotionSeckillConfig,
-  getPromotionSeckillConfig,
-  updatePromotionSeckillConfig,
-} from '@/api/mall/promotion/seckill'
+import { createSeckillConfig, getSeckillConfig, updateSeckillConfig } from '@/api/mall/promotion/seckill'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -75,7 +71,7 @@ const getTitle = computed(() => props.id ? '编辑秒杀时段' : '新增秒杀�
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const timePickerVisible = reactive({ start: false, end: false }) // 时段选择弹窗
-const formData = ref<PromotionSeckillConfig>({
+const formData = ref<Partial<SeckillConfigUpdateReqVO>>({
   id: undefined,
   name: '',
   startTime: '00:00',
@@ -101,7 +97,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const data = await getPromotionSeckillConfig(props.id)
+  const data = await getSeckillConfig(props.id)
   formData.value = {
     ...data,
     startTime: trimTimeSeconds(data.startTime),
@@ -118,16 +114,16 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 时段选择器产出 HH:mm
-    const data: PromotionSeckillConfig = {
+    const data: Partial<SeckillConfigUpdateReqVO> = {
       ...formData.value,
       startTime: padTimeSeconds(formData.value.startTime),
       endTime: padTimeSeconds(formData.value.endTime),
     }
     if (props.id) {
-      await updatePromotionSeckillConfig(data)
+      await updateSeckillConfig(data as SeckillConfigUpdateReqVO)
       toast.success('修改成功')
     } else {
-      await createPromotionSeckillConfig(data)
+      await createSeckillConfig(data as SeckillConfigUpdateReqVO)
       toast.success('新增成功')
     }
     uni.$emit('mall:promotion-seckill-config:reload')

@@ -55,17 +55,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionDiscountActivity } from '@/api/mall/promotion/discount'
+import type { DiscountActivityRespVO } from '@/api/mall/promotion/discount'
 import type { SpuSkuViewField } from '@/pages-mall/promotion/components/spu-sku-view.vue'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import {
-  closePromotionDiscountActivity,
-  deletePromotionDiscountActivity,
-  getPromotionDiscountActivity,
-} from '@/api/mall/promotion/discount'
+import { closeDiscountActivity, deleteDiscountActivity, getDiscountActivity } from '@/api/mall/promotion/discount'
 import { getDictLabel } from '@/hooks/useDict'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
@@ -85,7 +81,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PromotionDiscountActivity>({}) // 详情数据
+const formData = ref<DiscountActivityRespVO>({} as DiscountActivityRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 const closing = ref(false) // 关闭状态
 
@@ -107,7 +103,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPromotionDiscountActivity(props.id)
+    formData.value = await getDiscountActivity(props.id)
   } finally {
     toast.close()
   }
@@ -130,7 +126,7 @@ async function handleClose() {
   }
   closing.value = true
   try {
-    await closePromotionDiscountActivity(props.id)
+    await closeDiscountActivity(props.id)
     toast.success('关闭成功')
     uni.$emit('mall:promotion-discount-activity:reload')
     await getDetail()
@@ -151,7 +147,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePromotionDiscountActivity(props.id)
+    await deleteDiscountActivity(props.id)
     toast.success('删除成功')
     uni.$emit('mall:promotion-discount-activity:reload')
     delay(handleBack)

@@ -30,12 +30,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductPropertyValue } from '@/api/mall/product/property'
+import type { ProductPropertyValueRespVO } from '@/api/mall/product/property'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { deleteProductPropertyValue, getProductPropertyValue, getSimpleProductPropertyList } from '@/api/mall/product/property'
+import { deletePropertyValue, getPropertySimpleList, getPropertyValue } from '@/api/mall/product/property'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -52,7 +52,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ProductPropertyValue>({} as ProductPropertyValue) // 详情数据
+const formData = ref<ProductPropertyValueRespVO>({} as ProductPropertyValueRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 const propertyNameMap = ref<Record<number, string>>({}) // 属性编号到名称映射，用于回显所属属性名
 
@@ -79,8 +79,8 @@ async function getDetail() {
     toast.loading('加载中...')
     // 同时加载属性精简列表以解析所属属性名
     const [detail, properties] = await Promise.all([
-      getProductPropertyValue(props.id),
-      getSimpleProductPropertyList(),
+      getPropertyValue(props.id),
+      getPropertySimpleList(),
     ])
     const map: Record<number, string> = {}
     properties.forEach((item) => {
@@ -112,7 +112,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteProductPropertyValue(props.id)
+    await deletePropertyValue(props.id)
     toast.success('删除成功')
     uni.$emit('mall:product-property-value:reload')
     delay(handleBack)

@@ -1,37 +1,43 @@
 import { http } from '@/http/http'
 
-/** 客服会话 */
-export interface PromotionKefuConversation {
-  id?: number
-  userId?: number
-  userAvatar?: string
-  userNickname?: string
-  lastMessageTime?: string
-  lastMessageContent?: string
-  lastMessageContentType?: number
-  adminPinned?: boolean
-  userDeleted?: boolean
-  adminDeleted?: boolean
-  adminUnreadMessageCount?: number
-  createTime?: string
+/** 客服会话 Response VO */
+export interface KeFuConversationRespVO {
+  id: number // 编号
+  userId: number // 会话所属用户
+  userAvatar: string // 会话所属用户头像
+  userNickname: string // 会话所属用户昵称
+  lastMessageTime: string // 最后聊天时间
+  lastMessageContent: string // 最后聊天内容
+  lastMessageContentType: number // 最后发送的消息类型
+  adminPinned: boolean // 管理端置顶
+  userDeleted: boolean // 用户是否可见
+  adminDeleted: boolean // 管理员是否可见
+  adminUnreadMessageCount: number // 管理员未读消息数
+  createTime: string // 创建时间
 }
 
-/** 获取客服会话列表 */
-export function getPromotionKefuConversationList() {
-  return http.get<PromotionKefuConversation[]>('/promotion/kefu-conversation/list')
+/** 客服会话置顶 Request VO */
+export interface KeFuConversationUpdatePinnedReqVO {
+  id: number // 编号
+  adminPinned: boolean // 管理端置顶
 }
 
-/** 获取客服会话详情 */
-export function getPromotionKefuConversation(id: number) {
-  return http.get<PromotionKefuConversation>(`/promotion/kefu-conversation/get?id=${id}`)
+/** 获得客服会话列表 */
+export function getConversationList() {
+  return http.get<KeFuConversationRespVO[]>('/promotion/kefu-conversation/list')
 }
 
-/** 更新客服会话置顶状态 */
-export function updatePromotionKefuConversationPinned(data: Record<string, any>) {
+/** 获得客服会话 */
+export function getConversation(id: number) {
+  return http.get<KeFuConversationRespVO>(`/promotion/kefu-conversation/get?id=${id}`)
+}
+
+/** 置顶/取消置顶客服会话 */
+export function updateConversationPinned(data: KeFuConversationUpdatePinnedReqVO) {
   return http.put<boolean>('/promotion/kefu-conversation/update-conversation-pinned', data)
 }
 
 /** 删除客服会话 */
-export function deletePromotionKefuConversation(id: number) {
+export function deleteConversation(id: number) {
   return http.delete<boolean>(`/promotion/kefu-conversation/delete?id=${id}`)
 }

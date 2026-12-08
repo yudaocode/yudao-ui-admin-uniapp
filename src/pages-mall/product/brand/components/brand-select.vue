@@ -16,7 +16,7 @@
 import { parseId } from '@/utils/id'
 
 import { onMounted, ref } from 'vue'
-import { getSimpleProductBrandList } from '@/api/mall/product/brand'
+import { getSimpleBrandList } from '@/api/mall/product/brand'
 
 withDefaults(defineProps<{
   modelValue?: number // 已选品牌编号
@@ -41,7 +41,7 @@ const options = ref<{ label: string, value: number }[]>([]) // 商品品牌选�
 
 /** 加载商品品牌列表（回显需要据此解析名称） */
 onMounted(async () => {
-  const list = await getSimpleProductBrandList()
+  const list = await getSimpleBrandList()
   options.value = list.map(item => ({ label: item.name || String(item.id), value: parseId(item.id) as number }))
 })
 </script>

@@ -106,21 +106,21 @@
 </template>
 
 <script lang="ts" setup>
-import type { TradeOrder } from '@/api/mall/trade/order'
+import type { TradeOrderDetailRespVO } from '@/api/mall/trade/order'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import type { DeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'
+import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/pick-up-store'
 import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick-up-store'
 import { useUserStore } from '@/store/user'
-import { getDeliveryPickUpOrderPage } from '@/api/mall/trade/delivery/pick-up-order'
-import { getTradeOrderByPickUpVerifyCode, pickUpTradeOrderByVerifyCode } from '@/api/mall/trade/order'
+import { getOrderPage } from '@/api/mall/trade/delivery/pick-up-order'
+import { getOrderByPickUpVerifyCode, pickUpOrderByVerifyCode } from '@/api/mall/trade/order'
 import { formatDisplayMoney } from '@/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { useAccess } from '@/hooks/useAccess'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -132,14 +132,14 @@ definePage({
 const toast = useToast()
 const { hasAccessByCodes } = useAccess()
 
-const list = ref<TradeOrder[]>([]) // 列表数据
+const list = ref<TradeOrderDetailRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const pickUpStoreList = ref<DeliveryPickUpStore[]>([]) // 当前用户可核销的门店
+const pickUpStoreList = ref<DeliveryPickUpStoreSimpleRespVO[]>([]) // 当前用户可核销的门店
 const userStore = useUserStore()
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const verifyVisible = ref(false) // 核销码弹窗显示状态
 const verifyCode = ref('') // 核销码
-const verifyOrder = ref<TradeOrder>() // 按核销码查到的订单（确认态展示）
+const verifyOrder = ref<TradeOrderDetailRespVO>() // 按核销码查到的订单（确认态展示）
 const verifyQuerying = ref(false) // 查询订单状态
 const verifySubmitting = ref(false) // 核销提交状态
 
@@ -165,7 +165,7 @@ async function queryList(pageNo: number, pageSize: number) {
       toast.warning('无权核销该自提门店')
       return
     }
-    const data = await getDeliveryPickUpOrderPage({ ...queryParams.value, pickUpStoreIds: [storeId], pageNo, pageSize })
+    const data = await getOrderPage({ ...queryParams.value, pickUpStoreIds: [storeId], pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -189,7 +189,7 @@ function reload() {
 }
 
 /** 查看详情：复用订单详情页（其底部即支持自提核销） */
-function handleDetail(item: TradeOrder) {
+function handleDetail(item: TradeOrderDetailRespVO) {
   if (item.id == null) {
     return
   }
@@ -218,7 +218,7 @@ async function handleQueryVerify() {
   }
   verifyQuerying.value = true
   try {
-    const order = await getTradeOrderByPickUpVerifyCode(verifyCode.value)
+    const order = await getOrderByPickUpVerifyCode(verifyCode.value)
     if (!order?.id) {
       toast.error('未找到该核销码对应的订单')
       return
@@ -233,7 +233,7 @@ async function handleQueryVerify() {
 async function handleVerify() {
   verifySubmitting.value = true
   try {
-    await pickUpTradeOrderByVerifyCode(verifyCode.value)
+    await pickUpOrderByVerifyCode(verifyCode.value)
     toast.success('核销成功')
     closeVerifyPopup()
     uni.$emit('mall:trade-order:reload')

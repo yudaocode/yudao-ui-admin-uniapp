@@ -1,40 +1,70 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** Banner */
-export interface PromotionBanner {
-  id?: number
-  title: string
-  picUrl?: string
-  status: number
-  url?: string
-  position?: number
-  sort?: number
-  memo?: string
-  createTime?: string
+/** Banner 分页 Request VO */
+export interface BannerPageReqVO extends PageParam {
+  title?: string // 标题
+  status?: number // 状态
+  createTime?: string[] // 创建时间
 }
 
-/** 获取 Banner 分页列表 */
-export function getPromotionBannerPage(params: PageParam) {
-  return http.get<PageResult<PromotionBanner>>('/promotion/banner/page', params)
+/** Banner Response VO */
+export interface BannerRespVO {
+  title: string // 标题
+  url: string // 跳转链接
+  picUrl: string // 图片地址
+  position: number // position
+  sort: number // 排序
+  status: number // 状态
+  memo?: string // 备注
+  id: number // 编号
+  createTime: string // 创建时间
 }
 
-/** 获取 Banner 详情 */
-export function getPromotionBanner(id: number) {
-  return http.get<PromotionBanner>(`/promotion/banner/get?id=${id}`)
+/** Banner 创建 Request VO */
+export interface BannerCreateReqVO {
+  title: string // 标题
+  url: string // 跳转链接
+  picUrl: string // 图片地址
+  position: number // position
+  sort: number // 排序
+  status: number // 状态
+  memo?: string // 备注
+}
+
+/** Banner更新 Request VO */
+export interface BannerUpdateReqVO {
+  title: string // 标题
+  url: string // 跳转链接
+  picUrl: string // 图片地址
+  position: number // position
+  sort: number // 排序
+  status: number // 状态
+  memo?: string // 备注
+  id: number // banner 编号
+}
+
+/** 获得 Banner 分页 */
+export function getBannerPage(params: BannerPageReqVO) {
+  return http.get<PageResult<BannerRespVO>>('/promotion/banner/page', params)
+}
+
+/** 获得 Banner */
+export function getBanner(id: number) {
+  return http.get<BannerRespVO>(`/promotion/banner/get?id=${id}`)
 }
 
 /** 创建 Banner */
-export function createPromotionBanner(data: PromotionBanner) {
+export function createBanner(data: BannerCreateReqVO) {
   return http.post<number>('/promotion/banner/create', data)
 }
 
 /** 更新 Banner */
-export function updatePromotionBanner(data: PromotionBanner) {
+export function updateBanner(data: BannerUpdateReqVO) {
   return http.put<boolean>('/promotion/banner/update', data)
 }
 
 /** 删除 Banner */
-export function deletePromotionBanner(id: number) {
+export function deleteBanner(id: number) {
   return http.delete<boolean>(`/promotion/banner/delete?id=${id}`)
 }

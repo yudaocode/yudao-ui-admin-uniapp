@@ -66,11 +66,11 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductSku, ProductSpu } from '@/api/mall/product/spu'
+import type { ProductSkuRespVO, ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
-import { createProductComment } from '@/api/mall/product/comment'
-import { getProductSpu } from '@/api/mall/product/spu'
+import { createComment } from '@/api/mall/product/comment'
+import { getSpuDetail } from '@/api/mall/product/spu'
 import ProductSpuFormPicker from '@/pages-mall/product/spu/components/product-spu-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
@@ -84,7 +84,7 @@ definePage({
 
 const toast = useToast()
 const formLoading = ref(false) // 表单提交状态
-const skuList = ref<ProductSku[]>([]) // 当前商品下的 SKU 列表
+const skuList = ref<ProductSkuRespVO[]>([]) // 当前商品下的 SKU 列表
 const formData = ref({
   spuId: undefined as number | undefined, // 仅用于筛选 SKU，后端创建接口不接收 spuId
   skuId: undefined as number | undefined,
@@ -118,7 +118,7 @@ function handleBack() {
 }
 
 /** 选择商品后加载其 SKU 列表，并重置已选规格 */
-async function handleSpuConfirm(spu?: ProductSpu) {
+async function handleSpuConfirm(spu?: ProductSpuSimpleRespVO) {
   formData.value.skuId = undefined
   skuList.value = []
   if (!spu?.id) {
@@ -126,7 +126,7 @@ async function handleSpuConfirm(spu?: ProductSpu) {
   }
   try {
     toast.loading('加载规格...')
-    const detail = await getProductSpu(spu.id)
+    const detail = await getSpuDetail(spu.id)
     skuList.value = detail.skus || []
   } finally {
     toast.close()
@@ -152,7 +152,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 后端 ProductCommentCreateReqVO 仅接收 skuId/星级/内容等，不含 spuId
-    await createProductComment({
+    await createComment({
       skuId: formData.value.skuId,
       userAvatar: formData.value.userAvatar,
       userNickname: formData.value.userNickname,

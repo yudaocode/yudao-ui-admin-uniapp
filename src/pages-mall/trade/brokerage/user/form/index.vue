@@ -36,7 +36,7 @@ import { parseId } from '@/utils/id'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
-import { createTradeBrokerageUser } from '@/api/mall/trade/brokerage/user'
+import { createBrokerageUser } from '@/api/mall/trade/brokerage/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 
@@ -72,7 +72,7 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    await createTradeBrokerageUser({
+    await createBrokerageUser({
       userId: parseId(formData.value.userId) as number,
       bindUserId: parseId(formData.value.bindUserId) as number,
     })
