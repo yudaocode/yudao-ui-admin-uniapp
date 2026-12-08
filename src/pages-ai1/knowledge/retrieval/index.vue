@@ -294,7 +294,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiKnowledgeChunkSearchItem, AiKnowledgeChunkSearchReqVO, AiKnowledgeChunkSearchRespVO } from '@/api/ai1/knowledge/chunk'
+import type { AiKnowledgeChunkSearchReqVO, AiKnowledgeChunkSearchRespVO } from '@/api/ai1/knowledge/chunk'
 import type { AiKnowledgeRespVO, AiKnowledgeSearchConfig } from '@/api/ai1/knowledge/knowledge'
 import type { AiModelRespVO } from '@/api/ai1/model/model'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -308,6 +308,8 @@ import { delay, navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/format'
 import { getDefaultSearchConfig, KnowledgeRetrievalModeEnum } from '../constants'
+
+type SearchItem = AiKnowledgeChunkSearchRespVO['list'][number] // 召回命中结果
 
 const props = defineProps<{
   knowledgeId?: number | any
@@ -361,7 +363,7 @@ const libConfig = computed<AiKnowledgeSearchConfig>(() => {
     rerankCandidateCount: config.rerankCandidateCount,
   }
 })
-const results = computed<AiKnowledgeChunkSearchItem[]>(() => resp.value?.list || []) // 命中结果
+const results = computed<SearchItem[]>(() => resp.value?.list || []) // 命中结果
 const modeLabel = computed(() => getDictLabel(DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE, knowledge.value?.retrievalMode)) // 检索模式名称
 const stageCosts = computed(() => { // 阶段耗时
   const cost = resp.value?.diagnostics?.costMs || {}
@@ -538,7 +540,7 @@ async function handleSaveConfig() {
 }
 
 /** 文档名、分段号、页码、章节跳到分段页，按 documentId、chunkId 定位 */
-function goChunk(item: AiKnowledgeChunkSearchItem) {
+function goChunk(item: SearchItem) {
   uni.navigateTo({ url: `/pages-ai1/knowledge/chunk/index?documentId=${item.documentId}&chunkId=${item.chunkId}` })
 }
 

@@ -3,16 +3,16 @@ import { http } from '@/http/http'
 
 /** AI 知识库分段 */
 export interface KnowledgeSegment {
-  id?: number
-  documentId?: number
-  knowledgeId?: number
-  vectorId?: string
-  content?: string
-  contentLength?: number
-  tokens?: number
-  retrievalCount?: number
-  status?: number
-  createTime?: number
+  id?: number // 分段编号
+  documentId?: number // 文档编号
+  knowledgeId?: number // 知识库编号
+  vectorId?: string // 向量编号
+  content?: string // 内容
+  contentLength?: number // 内容长度
+  tokens?: number // Token 数
+  retrievalCount?: number // 召回次数
+  status?: number // 状态，参见 CommonStatusEnum 枚举
+  createTime?: number // 创建时间
 }
 
 /** 查询知识库分段分页 */

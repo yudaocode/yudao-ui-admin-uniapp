@@ -15,11 +15,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { SessionMessageAttachment } from '@/api/ai1/session/message'
+import type { AiSessionMessageRespVO } from '@/api/ai1/session/message'
 import { openAttachment } from '@/utils/download'
 
 defineProps<{
-  attachments?: SessionMessageAttachment[] // 附件
+  attachments?: AiSessionMessageRespVO['attachments'] // 附件
 }>()
 
 /** 点击文件：H5 新窗口打开，非 H5 下载后打开 */

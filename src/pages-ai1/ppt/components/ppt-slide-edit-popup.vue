@@ -75,7 +75,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiPptRespVO, AiPptSlide, AiPptSlideImage } from '@/api/ai1/ppt'
+import type { AiPptRespVO } from '@/api/ai1/ppt'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import { redrawSlideMy, updateSlideImageMy } from '@/api/ai1/ppt'
@@ -83,9 +83,12 @@ import { AiPptStatusEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import PptSlideImage from './ppt-slide-image.vue'
 
+type Slide = NonNullable<AiPptRespVO['slides']>[number] // 幻灯片
+type SlideImageVersion = NonNullable<Slide['images']>[number] // 幻灯片的一个图片版本
+
 const props = defineProps<{
   ppt?: AiPptRespVO // 当前 PPT
-  slide?: AiPptSlide // 当前页
+  slide?: Slide // 当前页
 }>()
 
 const emit = defineEmits<{
@@ -131,7 +134,7 @@ async function handleRedraw() {
 }
 
 /** 切换历史版本：立即设为当前，不重新生成 */
-async function handleSwitchImage(image: AiPptSlideImage) {
+async function handleSwitchImage(image: SlideImageVersion) {
   if (!props.ppt || !props.slide || image.url === props.slide.imageUrl) {
     return
   }

@@ -22,12 +22,6 @@ export interface SessionMessagePart {
   toolCall?: SessionMessageToolCall // 工具调用（tool）
 }
 
-/** 会话消息附件：非登记文件、签名失败或管理端查看时 url 为空 */
-export interface SessionMessageAttachment {
-  name: string // 文件名
-  url?: string // 临时访问地址
-}
-
 /** 知识库引用分块 */
 export interface SessionMessageChunk {
   id?: number // 分块编号
@@ -62,7 +56,10 @@ export interface AiSessionMessageRespVO {
   inputTokens?: number // 输入 Token 数
   outputTokens?: number // 输出 Token 数
   totalTokens?: number // 合计 Token 数
-  attachments?: SessionMessageAttachment[] // 附件：文件名 + 临时访问地址
+  attachments?: {
+    name: string // 文件名
+    url?: string // 访问地址，可能为空
+  }[] // 附件，仅用户消息
   chunks?: SessionMessageChunk[] // 知识库引用
   webSearchPages?: SessionMessageWebPage[] // 联网搜索结果
   createTime: string // 创建时间

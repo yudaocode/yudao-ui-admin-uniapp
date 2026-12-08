@@ -34,7 +34,7 @@ const emit = defineEmits<{
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const list = ref<Pick<AiAgentRespVO, 'id' | 'name' | 'avatar'>[]>([]) // Agent 列表
+const list = ref<AiAgentRespVO[]>([]) // Agent 列表
 
 /** 更新 Agent 编号 */
 function handleUpdate(value?: any) {

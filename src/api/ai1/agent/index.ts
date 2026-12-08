@@ -142,7 +142,7 @@ export function getAgentPage(params: AiAgentPageReqVO) {
 
 /** 获得 Agent 精简列表（控制台）：同租户全部 Agent，只返回编号、名称、头像；status 为空时不过滤 */
 export function getAgentAdminSimpleList(status?: number) {
-  return http.get<Pick<AiAgentRespVO, 'id' | 'name' | 'avatar'>[]>('/ai1/agent/admin-simple-list', { status })
+  return http.get<AiAgentRespVO[]>('/ai1/agent/admin-simple-list', { status })
 }
 
 /** 更新 Agent 状态 */

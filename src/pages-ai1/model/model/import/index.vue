@@ -63,7 +63,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiModelProviderImportModelsModel, AiModelProviderRemoteModelRespVO } from '@/api/ai1/model/provider'
+import type { AiModelProviderImportModelsReqVO, AiModelProviderRemoteModelRespVO } from '@/api/ai1/model/provider'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { getImportedModelList, getRemoteModelList, importModelList } from '@/api/ai1/model/provider'
@@ -133,7 +133,7 @@ async function handleSubmit() {
     return
   }
   // 后端要求每个模型都带上下文窗口、输出 Token 上限，只提交勾选的模型
-  const models: AiModelProviderImportModelsModel[] = []
+  const models: AiModelProviderImportModelsReqVO['models'] = []
   for (const item of list.value.filter(row => checkedModels.value.includes(row.model))) {
     if (!item.contextTokens || !item.maxOutputTokens) {
       toast.warning(`请填写模型「${item.model}」的上下文窗口、输出 Token 上限`)

@@ -15,12 +15,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiPptSlide } from '@/api/ai1/ppt'
+import type { AiPptRespVO } from '@/api/ai1/ppt'
 import { computed } from 'vue'
 import { AiPptStatusEnum } from '@/utils/constants'
 
+type Slide = NonNullable<AiPptRespVO['slides']>[number] // 幻灯片
+
 const props = withDefaults(defineProps<{
-  slide: AiPptSlide
+  slide: Slide
   running?: boolean // 任务是否生成中
   preview?: boolean // 是否可点击放大
 }>(), {

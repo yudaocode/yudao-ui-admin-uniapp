@@ -1,7 +1,9 @@
-import type { AiKnowledgeDocumentCreateListDocument, AiKnowledgeDocumentCreateListItem } from '@/api/ai1/knowledge/document'
+import type { AiKnowledgeDocumentCreateListReqVO, AiKnowledgeDocumentCreateListRespVO } from '@/api/ai1/knowledge/document'
+
+type CreateListDocument = AiKnowledgeDocumentCreateListReqVO['list'][number] // 批量创建的单个文档
 
 /** 导入列表中的文件：带前端预览用的分段 */
-export interface DocumentImportFile extends AiKnowledgeDocumentCreateListDocument {
+export interface DocumentImportFile extends CreateListDocument {
   id?: number // 文档编号（修改场景）
   chunks?: Array<{
     content?: string
@@ -21,6 +23,6 @@ export interface DocumentImportForm {
   chunkRegex?: string // 分段正则
   chunkModelId?: number // 智能分段模型
   documentIds: number[] // 提交后实际导入的文档编号
-  importItems: AiKnowledgeDocumentCreateListItem[] // 提交后每个文件的导入结果
+  importItems: AiKnowledgeDocumentCreateListRespVO['items'] // 提交后每个文件的导入结果
   list: DocumentImportFile[] // 导入的文件列表
 }

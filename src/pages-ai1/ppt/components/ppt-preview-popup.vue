@@ -124,13 +124,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiPptRespVO, AiPptSlide } from '@/api/ai1/ppt'
+import type { AiPptRespVO } from '@/api/ai1/ppt'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { getPpt, getPptMy } from '@/api/ai1/ppt'
 import { AiPptStatusEnum, DICT_TYPE } from '@/utils/constants'
 import PptSlideEditPopup from './ppt-slide-edit-popup.vue'
 import PptSlideImage from './ppt-slide-image.vue'
+
+type Slide = NonNullable<AiPptRespVO['slides']>[number] // 幻灯片
 
 const props = withDefaults(defineProps<{
   readonly?: boolean // 只读：管理端使用，没有修改、导出
@@ -150,8 +152,8 @@ const ppt = ref<AiPptRespVO>() // 详情数据
 const currentIndex = ref(0) // 当前页（slides 的下标）
 const showPrompt = ref(false) // 是否显示当前页提示词
 const editRef = ref<InstanceType<typeof PptSlideEditPopup>>() // 修改本页弹窗引用
-const slides = computed<AiPptSlide[]>(() => ppt.value?.slides || []) // 分镜列表
-const currentSlide = computed<AiPptSlide | undefined>(() => slides.value[currentIndex.value]) // 当前页
+const slides = computed<Slide[]>(() => ppt.value?.slides || []) // 分镜列表
+const currentSlide = computed<Slide | undefined>(() => slides.value[currentIndex.value]) // 当前页
 const isRunning = computed(() => ppt.value?.status === AiPptStatusEnum.IN_PROGRESS) // 任务是否生成中
 const currentPrompt = computed(() => { // 当前页当前版本的完整提示词：重绘过的取对应版本，否则取分镜的提示词
   const slide = currentSlide.value
