@@ -141,17 +141,17 @@
 </template>
 
 <script lang="ts" setup>
-import type { MemberUser } from '@/api/member/user'
+import type { MemberUserRespVO } from '@/api/member/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { getMemberUserPage } from '@/api/member/user'
+import { getUserPage } from '@/api/member/user'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
-import CouponSendForm from './detail/components/coupon-send-form.vue'
+import SearchForm from './modules/search-form.vue'
+import CouponSendForm from './components/coupon-send-form.vue'
 
 definePage({
   style: {
@@ -162,7 +162,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const list = ref<MemberUser[]>([]) // 列表数据
+const list = ref<MemberUserRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const selectMode = ref(false) // 批量选择状态
@@ -181,7 +181,7 @@ async function queryList(pageNo: number, pageSize: number) {
     selectedIds.value = []
   }
   try {
-    const data = await getMemberUserPage({
+    const data = await getUserPage({
       ...queryParams.value,
       pageNo,
       pageSize,
@@ -209,12 +209,12 @@ function reload() {
 }
 
 /** 是否已选择 */
-function isSelected(item: MemberUser) {
+function isSelected(item: MemberUserRespVO) {
   return !!item.id && selectedIds.value.includes(item.id)
 }
 
 /** 切换选择状态 */
-function toggleSelect(item: MemberUser) {
+function toggleSelect(item: MemberUserRespVO) {
   if (!item.id) {
     return
   }
@@ -242,14 +242,14 @@ function handleCancelSelect() {
 }
 
 /** 查看详情 */
-function handleDetail(item: MemberUser) {
+function handleDetail(item: MemberUserRespVO) {
   uni.navigateTo({
     url: `/pages-member/user/detail/index?id=${item.id}`,
   })
 }
 
 /** 点击会员卡片 */
-function handleCardClick(item: MemberUser) {
+function handleCardClick(item: MemberUserRespVO) {
   if (selectMode.value) {
     toggleSelect(item)
     return

@@ -1,9 +1,9 @@
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
     <!-- 搜索组件 -->
-    <OrderSearchForm @search="handleQuery" @reset="handleReset" />
+    <AfterSaleSearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 订单记录列表 -->
+    <!-- 售后记录列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -13,7 +13,7 @@
       :refresher-enabled="true"
       :inside-more="true"
       :loading-more-default-as-loading="true"
-      empty-view-text="暂无订单记录"
+      empty-view-text="暂无售后记录"
       @query="queryList"
     >
       <view class="p-24rpx pb-160rpx">
@@ -25,30 +25,30 @@
         >
           <view class="mb-16rpx flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-              {{ item.no || `订单 ${item.id}` }}
+              {{ item.no || `售后 ${item.id}` }}
             </view>
-            <dict-tag :type="DICT_TYPE.TRADE_ORDER_STATUS" :value="item.status" />
+            <dict-tag :type="DICT_TYPE.TRADE_AFTER_SALE_STATUS" :value="item.status" />
+          </view>
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            {{ item.spuName || '-' }}
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">支付金额：</text>
-            <text>{{ formatAmount(item.payPrice) }}</text>
+            <text class="mr-8rpx text-[#999]">订单编号：</text>
+            <text>{{ item.orderNo || '-' }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">商品数量：</text>
-            <text>{{ item.productCount ?? '-' }}</text>
+            <text class="mr-8rpx text-[#999]">退款金额：</text>
+            <text>{{ formatAmount(item.refundPrice) }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">配送方式：</text>
-            <dict-tag :type="DICT_TYPE.TRADE_DELIVERY_TYPE" :value="item.deliveryType" />
-          </view>
-          <view v-if="item.items?.length" class="mb-12rpx text-26rpx text-[#666]">
-            {{ item.items.map(goods => goods.spuName).filter(Boolean).join('、') }}
+            <text class="mr-8rpx text-[#999]">售后方式：</text>
+            <dict-tag :type="DICT_TYPE.TRADE_AFTER_SALE_WAY" :value="item.way" />
           </view>
           <view class="text-24rpx text-[#999]">
             {{ formatDateTime(item.createTime) || '-' }}
           </view>
           <view class="mt-16rpx text-right text-24rpx text-[#1890ff]">
-            查看详情
+            处理退款
           </view>
         </view>
       </view>
@@ -57,19 +57,19 @@
 </template>
 
 <script lang="ts" setup>
-import type { TradeOrder } from '@/api/mall/trade/order'
+import type { AfterSaleRespPageItemVO } from '@/api/mall/trade/after-sale'
 import { ref, watch } from 'vue'
-import { getTradeOrderPage } from '@/api/mall/trade/order'
+import { getAfterSalePage } from '@/api/mall/trade/after-sale'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import OrderSearchForm from './order-search-form.vue'
+import AfterSaleSearchForm from './after-sale-search-form.vue'
 
 const props = defineProps<{
   userId?: number | any
 }>()
 
-const list = ref<TradeOrder[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<TradeOrder>>() // 分页组件引用
+const list = ref<AfterSaleRespPageItemVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<AfterSaleRespPageItemVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 金额分转元展示 */
@@ -77,14 +77,14 @@ function formatAmount(value?: number | string) {
   return `￥${(Number(value || 0) / 100).toFixed(2)}`
 }
 
-/** 查询订单记录 */
+/** 查询售后记录 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.userId) {
     pagingRef.value?.complete([])
     return
   }
   try {
-    const data = await getTradeOrderPage({
+    const data = await getAfterSalePage({
       ...queryParams.value,
       userId: props.userId,
       pageNo,
@@ -112,13 +112,13 @@ function reload() {
   pagingRef.value?.reload()
 }
 
-/** 查看订单详情 */
-function handleDetail(item: TradeOrder) {
+/** 查看售后详情 */
+function handleDetail(item: AfterSaleRespPageItemVO) {
   if (!item.id) {
     return
   }
   uni.navigateTo({
-    url: `/pages-mall/trade/order/detail/index?id=${item.id}`,
+    url: `/pages-mall/trade/after-sale/detail/index?id=${item.id}`,
   })
 }
 

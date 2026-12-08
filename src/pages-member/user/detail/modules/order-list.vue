@@ -1,9 +1,9 @@
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
     <!-- 搜索组件 -->
-    <SearchForm @search="handleQuery" @reset="handleReset" />
+    <OrderSearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 积分记录列表 -->
+    <!-- 订单记录列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -13,7 +13,7 @@
       :refresher-enabled="true"
       :inside-more="true"
       :loading-more-default-as-loading="true"
-      empty-view-text="暂无积分记录"
+      empty-view-text="暂无订单记录"
       @query="queryList"
     >
       <view class="p-24rpx pb-160rpx">
@@ -21,28 +21,34 @@
           v-for="item in list"
           :key="item.id"
           class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+          @click="handleDetail(item)"
         >
-          <view class="mb-16rpx flex items-center justify-between">
+          <view class="mb-16rpx flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-              {{ item.title || '积分变动' }}
+              {{ item.no || `订单 ${item.id}` }}
             </view>
-            <wd-tag :type="(item.point || 0) > 0 ? 'success' : 'danger'" variant="plain">
-              {{ (item.point || 0) > 0 ? `+${item.point}` : item.point }}
-            </wd-tag>
-          </view>
-          <view class="mb-12rpx text-26rpx text-[#666]">
-            {{ item.description || '-' }}
+            <dict-tag :type="DICT_TYPE.TRADE_ORDER_STATUS" :value="item.status" />
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">总积分：</text>
-            <text>{{ item.totalPoint ?? '-' }}</text>
+            <text class="mr-8rpx text-[#999]">支付金额：</text>
+            <text>{{ formatAmount(item.payPrice) }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">业务类型：</text>
-            <dict-tag :type="DICT_TYPE.MEMBER_POINT_BIZ_TYPE" :value="item.bizType" />
+            <text class="mr-8rpx text-[#999]">商品数量：</text>
+            <text>{{ item.productCount ?? '-' }}</text>
+          </view>
+          <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">配送方式：</text>
+            <dict-tag :type="DICT_TYPE.TRADE_DELIVERY_TYPE" :value="item.deliveryType" />
+          </view>
+          <view v-if="item.items?.length" class="mb-12rpx text-26rpx text-[#666]">
+            {{ item.items.map(goods => goods.spuName).filter(Boolean).join('、') }}
           </view>
           <view class="text-24rpx text-[#999]">
             {{ formatDateTime(item.createTime) || '-' }}
+          </view>
+          <view class="mt-16rpx text-right text-24rpx text-[#1890ff]">
+            查看详情
           </view>
         </view>
       </view>
@@ -51,29 +57,34 @@
 </template>
 
 <script lang="ts" setup>
-import type { MemberPointRecord } from '@/api/member/point/record'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { getMemberPointRecordPage } from '@/api/member/point/record'
+import type { TradeOrderPageItemRespVO } from '@/api/mall/trade/order'
+import { ref, watch } from 'vue'
+import { getOrderPage } from '@/api/mall/trade/order'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from '../../../point/record/components/search-form.vue'
+import OrderSearchForm from './order-search-form.vue'
 
 const props = defineProps<{
   userId?: number | any
 }>()
 
-const list = ref<MemberPointRecord[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MemberPointRecord>>() // 分页组件引用
+const list = ref<TradeOrderPageItemRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<TradeOrderPageItemRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
-/** 查询积分记录 */
+/** 金额分转元展示 */
+function formatAmount(value?: number | string) {
+  return `￥${(Number(value || 0) / 100).toFixed(2)}`
+}
+
+/** 查询订单记录 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.userId) {
     pagingRef.value?.complete([])
     return
   }
   try {
-    const data = await getMemberPointRecordPage({
+    const data = await getOrderPage({
       ...queryParams.value,
       userId: props.userId,
       pageNo,
@@ -101,19 +112,19 @@ function reload() {
   pagingRef.value?.reload()
 }
 
+/** 查看订单详情 */
+function handleDetail(item: TradeOrderPageItemRespVO) {
+  if (!item.id) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-mall/trade/order/detail/index?id=${item.id}`,
+  })
+}
+
 /** 监听会员变化，重新加载列表 */
 watch(
   () => props.userId,
   () => reload(),
 )
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('member:user:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('member:user:reload', reload)
-})
 </script>

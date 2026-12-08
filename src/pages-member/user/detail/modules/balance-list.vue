@@ -39,17 +39,17 @@
 </template>
 
 <script lang="ts" setup>
-import type { PayWalletTransaction } from '@/api/pay/wallet/transaction'
+import type { PayWalletTransactionRespVO } from '@/api/pay/wallet/transaction'
+import { getWalletTransactionPage } from '@/api/pay/wallet/transaction'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { getPayWalletTransactionPage } from '@/api/pay/wallet/transaction'
 import { formatDateTime } from '@/utils/date'
 
 const props = defineProps<{
   walletId?: number
 }>()
 
-const list = ref<PayWalletTransaction[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<PayWalletTransaction>>() // 分页组件引用
+const list = ref<PayWalletTransactionRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<PayWalletTransactionRespVO>>() // 分页组件引用
 
 /** 金额分转元展示 */
 function formatAmount(value?: number | string) {
@@ -70,7 +70,7 @@ async function queryList(pageNo: number, pageSize: number) {
     return
   }
   try {
-    const data = await getPayWalletTransactionPage({
+    const data = await getWalletTransactionPage({
       walletId: props.walletId,
       pageNo,
       pageSize,

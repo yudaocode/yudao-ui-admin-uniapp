@@ -17,9 +17,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { MemberGroup } from '@/api/member/group'
+import type { MemberGroupSimpleRespVO } from '@/api/member/group'
 import { onMounted, ref } from 'vue'
-import { getSimpleMemberGroupList } from '@/api/member/group'
+import { getSimpleGroupList } from '@/api/member/group'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -38,17 +38,17 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: MemberGroup | undefined]
+  'change': [item: MemberGroupSimpleRespVO | undefined]
 }>()
 
-const options = ref<MemberGroup[]>([]) // 用户分组选项
+const options = ref<MemberGroupSimpleRespVO[]>([]) // 用户分组选项
 
 /** 加载用户分组选项 */
 async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getSimpleMemberGroupList()
+  options.value = await getSimpleGroupList()
 }
 
 /** 更新用户分组编号 */

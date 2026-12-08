@@ -69,10 +69,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { MemberSignInConfig } from '@/api/member/signin/config'
+import type { MemberSignInConfigRespVO } from '@/api/member/signin/config'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getMemberSignInConfigList } from '@/api/member/signin/config'
+import { getSignInConfigList } from '@/api/member/signin/config'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -85,7 +85,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<MemberSignInConfig[]>([]) // 列表数据
+const list = ref<MemberSignInConfigRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */
@@ -96,7 +96,7 @@ function handleBack() {
 /** 查询签到配置列表 */
 async function queryList() {
   try {
-    const data = await getMemberSignInConfigList()
+    const data = await getSignInConfigList()
     pagingRef.value?.completeByTotal(data, data.length)
   } catch {
     pagingRef.value?.complete(false)
@@ -111,7 +111,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: MemberSignInConfig) {
+function handleDetail(item: MemberSignInConfigRespVO) {
   uni.navigateTo({
     url: `/pages-member/signin/config/detail/index?id=${item.id}`,
   })

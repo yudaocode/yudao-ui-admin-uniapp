@@ -69,11 +69,11 @@
 <script lang="ts" setup>
 import { isIdType, parseId } from '@/utils/id'
 
-import type { PromotionCouponTemplate } from '@/api/mall/promotion/coupon/coupon-template'
+import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
-import { sendPromotionCoupon } from '@/api/mall/promotion/coupon/coupon'
-import { getPromotionCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
+import { sendCoupon } from '@/api/mall/promotion/coupon/coupon'
+import { getCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
 import { useAccess } from '@/hooks/useAccess'
 
 const props = defineProps<{
@@ -94,8 +94,8 @@ const visible = computed({ // 弹窗显示状态
   set: val => emit('update:modelValue', val),
 })
 const queryParams = ref<Record<string, any>>({ name: '' }) // 查询参数
-const list = ref<PromotionCouponTemplate[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<PromotionCouponTemplate>>() // 分页组件引用
+const list = ref<CouponTemplateRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<CouponTemplateRespVO>>() // 分页组件引用
 const sendingId = ref<number>() // 发送中的模板编号
 const targetUserIds = computed(() => { // 发券用户编号
   if (props.userIds?.length) {
@@ -110,7 +110,7 @@ function formatAmount(value?: number | string) {
 }
 
 /** 优惠信息展示 */
-function formatDiscount(item: PromotionCouponTemplate) {
+function formatDiscount(item: CouponTemplateRespVO) {
   if (item.discountType === 1) {
     return formatAmount(item.discountPrice)
   }
@@ -121,7 +121,7 @@ function formatDiscount(item: PromotionCouponTemplate) {
 }
 
 /** 剩余数量展示 */
-function formatRemainCount(item: PromotionCouponTemplate) {
+function formatRemainCount(item: CouponTemplateRespVO) {
   if (item.totalCount === -1) {
     return '不限'
   }
@@ -136,7 +136,7 @@ function handleClose() {
 /** 查询优惠券模板 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPromotionCouponTemplatePage({
+    const data = await getCouponTemplatePage({
       pageNo,
       pageSize,
       name: queryParams.value.name || undefined,
@@ -159,13 +159,13 @@ function reload() {
 }
 
 /** 发送优惠券 */
-async function handleSend(item: PromotionCouponTemplate) {
+async function handleSend(item: CouponTemplateRespVO) {
   if (targetUserIds.value.length === 0 || !item.id) {
     return
   }
   sendingId.value = item.id
   try {
-    await sendPromotionCoupon({
+    await sendCoupon({
       templateId: item.id,
       userIds: targetUserIds.value,
     })

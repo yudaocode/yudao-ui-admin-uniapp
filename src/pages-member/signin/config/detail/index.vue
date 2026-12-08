@@ -41,14 +41,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { MemberSignInConfig } from '@/api/member/signin/config'
+import type { MemberSignInConfigRespVO } from '@/api/member/signin/config'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import {
-  deleteMemberSignInConfig,
-  getMemberSignInConfig,
-} from '@/api/member/signin/config'
+import { deleteSignInConfig, getSignInConfig } from '@/api/member/signin/config'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -67,7 +64,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<MemberSignInConfig>() // 详情数据
+const formData = ref<MemberSignInConfigRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */
@@ -82,7 +79,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getMemberSignInConfig(props.id)
+    formData.value = await getSignInConfig(props.id)
   } finally {
     toast.close()
   }
@@ -110,7 +107,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteMemberSignInConfig(props.id)
+    await deleteSignInConfig(props.id)
     toast.success('删除成功')
     uni.$emit('member:signin-config:reload')
     delay(handleBack)

@@ -47,10 +47,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MemberConfig } from '@/api/member/config'
+import type { MemberConfigRespVO } from '@/api/member/config'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { getMemberConfig, saveMemberConfig } from '@/api/member/config'
+import { getConfig, saveConfig } from '@/api/member/config'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
@@ -65,7 +65,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<MemberConfig>({
+const formData = ref<MemberConfigRespVO>({
   id: undefined,
   pointTradeDeductEnable: true,
   pointTradeDeductUnitPrice: 0,
@@ -93,7 +93,7 @@ function handleBack() {
 
 /** 加载会员配置 */
 async function getDetail() {
-  const data = await getMemberConfig()
+  const data = await getConfig()
   if (data) {
     formData.value = data
   }
@@ -107,7 +107,7 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    await saveMemberConfig(formData.value)
+    await saveConfig(formData.value)
     toast.success('保存成功')
   } finally {
     formLoading.value = false

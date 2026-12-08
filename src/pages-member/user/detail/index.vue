@@ -170,31 +170,31 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { MemberUser } from '@/api/member/user'
-import type { PayWallet } from '@/api/pay/wallet/balance'
+import type { MemberUserRespVO } from '@/api/member/user'
+import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
+import { getWallet } from '@/api/pay/wallet/balance'
 import { onUnload } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { getMemberUser } from '@/api/member/user'
-import { getPayWallet } from '@/api/pay/wallet/balance'
+import { getUser } from '@/api/member/user'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import AddressList from './components/address-list.vue'
-import AfterSaleList from './components/after-sale-list.vue'
-import BalanceList from './components/balance-list.vue'
-import BalanceUpdateForm from './components/balance-update-form.vue'
-import BrokerageList from './components/brokerage-list.vue'
-import CouponList from './components/coupon-list.vue'
-import CouponSendForm from './components/coupon-send-form.vue'
-import ExperienceList from './components/experience-list.vue'
-import FavoriteList from './components/favorite-list.vue'
-import LevelUpdateForm from './components/level-update-form.vue'
-import OrderList from './components/order-list.vue'
-import PointList from './components/point-list.vue'
-import PointUpdateForm from './components/point-update-form.vue'
-import SignList from './components/sign-list.vue'
+import AddressList from './modules/address-list.vue'
+import AfterSaleList from './modules/after-sale-list.vue'
+import BalanceList from './modules/balance-list.vue'
+import BalanceUpdateForm from './modules/balance-update-form.vue'
+import BrokerageList from './modules/brokerage-list.vue'
+import CouponList from './modules/coupon-list.vue'
+import CouponSendForm from '../components/coupon-send-form.vue'
+import ExperienceList from './modules/experience-list.vue'
+import FavoriteList from './modules/favorite-list.vue'
+import LevelUpdateForm from './modules/level-update-form.vue'
+import OrderList from './modules/order-list.vue'
+import PointList from './modules/point-list.vue'
+import PointUpdateForm from './modules/point-update-form.vue'
+import SignList from './modules/sign-list.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -222,8 +222,8 @@ const tabs: { key: string, title: string }[] = [ // 详情分类
 ]
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const formData = ref<MemberUser>() // 详情数据
-const walletData = ref<PayWallet>() // 钱包数据
+const formData = ref<MemberUserRespVO>() // 详情数据
+const walletData = ref<PayWalletRespVO>() // 钱包数据
 const tabIndex = ref('0') // 当前详情分类下标
 const loadedTabs = ref(new Set<string>(['basic'])) // 已加载过的分类；懒加载，避免打开详情即并发全部列表请求
 const moreActionVisible = ref(false) // 更多操作菜单
@@ -272,9 +272,9 @@ async function getDetail() {
   try {
     toast.loading('加载中...')
     const userId = parseId(props.id) as number
-    formData.value = await getMemberUser(userId)
+    formData.value = await getUser(userId)
     if (hasAccessByCodes(['pay:wallet:query'])) {
-      walletData.value = await getPayWallet({ userId })
+      walletData.value = await getWallet({ userId })
     }
   } finally {
     toast.close()

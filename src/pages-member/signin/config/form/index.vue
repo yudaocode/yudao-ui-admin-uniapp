@@ -49,14 +49,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MemberSignInConfig } from '@/api/member/signin/config'
+import type { MemberSignInConfigUpdateReqVO } from '@/api/member/signin/config'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import {
-  createMemberSignInConfig,
-  getMemberSignInConfig,
-  updateMemberSignInConfig,
-} from '@/api/member/signin/config'
+import { createSignInConfig, getSignInConfig, updateSignInConfig } from '@/api/member/signin/config'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -76,7 +72,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑签到规则' : '新增签到规则')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<MemberSignInConfig>({
+const formData = ref<MemberSignInConfigUpdateReqVO>({
   id: undefined,
   day: 1,
   point: 0,
@@ -104,7 +100,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getMemberSignInConfig(props.id)
+  formData.value = await getSignInConfig(props.id)
 }
 
 /** 提交表单 */
@@ -117,10 +113,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateMemberSignInConfig(formData.value)
+      await updateSignInConfig(formData.value)
       toast.success('修改成功')
     } else {
-      await createMemberSignInConfig(formData.value)
+      await createSignInConfig(formData.value)
       toast.success('新增成功')
     }
     uni.$emit('member:signin-config:reload')

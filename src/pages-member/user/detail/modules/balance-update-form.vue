@@ -2,20 +2,20 @@
   <wd-popup v-model="visible" position="bottom" custom-style="border-radius: 24rpx 24rpx 0 0;" @close="handleClose">
     <view class="p-32rpx">
       <view class="mb-24rpx flex items-center justify-between">
-        <text class="text-32rpx text-[#333] font-semibold">修改用户积分</text>
+        <text class="text-32rpx text-[#333] font-semibold">修改用户余额</text>
         <wd-icon name="close" size="20px" @click="handleClose" />
       </view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-form-item title="用户编号" title-width="190rpx" prop="id">
+        <wd-form-item title="用户编号" title-width="210rpx" prop="id">
           <wd-input v-model="formData.id" disabled />
         </wd-form-item>
-        <wd-form-item title="用户昵称" title-width="190rpx" prop="nickname">
+        <wd-form-item title="用户昵称" title-width="210rpx" prop="nickname">
           <wd-input v-model="formData.nickname" disabled />
         </wd-form-item>
-        <wd-form-item title="变动前积分" title-width="190rpx" prop="point">
-          <wd-input v-model="formData.point" disabled />
+        <wd-form-item title="变动前余额" title-width="210rpx">
+          <text>{{ formatAmount(formData.balance) }}</text>
         </wd-form-item>
-        <wd-form-item title="变动类型" title-width="190rpx" prop="changeType" center>
+        <wd-form-item title="变动类型" title-width="210rpx" prop="changeType" center>
           <wd-radio-group v-model="formData.changeType" type="button">
             <wd-radio :value="1">
               增加
@@ -25,11 +25,11 @@
             </wd-radio>
           </wd-radio-group>
         </wd-form-item>
-        <wd-form-item title="变动积分" title-width="190rpx" prop="changePoint">
-          <wd-input-number v-model="formData.changePoint" :min="0" :precision="0" />
+        <wd-form-item title="变动余额" title-width="210rpx" prop="changeBalance">
+          <wd-input-number v-model="formData.changeBalance" :min="0" :step="0.01" :precision="2" />
         </wd-form-item>
-        <wd-form-item title="变动后积分" title-width="190rpx">
-          <text>{{ pointResult }}</text>
+        <wd-form-item title="变动后余额" title-width="210rpx">
+          <text>{{ formatAmount(balanceResult) }}</text>
         </wd-form-item>
       </wd-form>
       <view class="mt-32rpx">
@@ -45,7 +45,8 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
-import { getMemberUser, updateMemberUserPoint } from '@/api/member/user'
+import { getUser } from '@/api/member/user'
+import { getWallet, updateWalletBalance } from '@/api/pay/wallet/balance'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -67,38 +68,51 @@ const loading = ref(false) // 表单提交状态
 const formData = ref({
   id: undefined as number | undefined,
   nickname: undefined as string | undefined,
-  point: 0,
-  changePoint: 0,
+  balance: 0,
+  changeBalance: 0,
   changeType: 1,
 }) // 表单数据
-const pointResult = computed(() => formData.value.point + formData.value.changePoint * formData.value.changeType)
+const balanceResult = computed(() => {
+  return formData.value.balance + yuanToFen(formData.value.changeBalance) * formData.value.changeType
+}) // 变动后余额
 const formSchema = createFormSchema({
-  changePoint: [
-    { required: true, message: '变动积分不能为空' },
-    { validator: value => Number(value) > 0 || '变动积分不能小于 1' },
-    { validator: () => pointResult.value >= 0 || '变动后的积分不能小于 0' },
+  changeBalance: [
+    { required: true, message: '变动余额不能为空' },
+    { validator: value => Number(value) > 0 || '变动余额不能为零' },
+    { validator: () => balanceResult.value >= 0 || '变动后的余额不能小于 0' },
   ],
 })
 const formRef = ref<FormInstance>() // 表单组件引用
+
+/** 金额元转分 */
+function yuanToFen(value?: number | string) {
+  return Math.round(Number(value || 0) * 100)
+}
+
+/** 金额分转元展示 */
+function formatAmount(value?: number | string) {
+  return `￥${(Number(value || 0) / 100).toFixed(2)}`
+}
 
 /** 关闭弹窗 */
 function handleClose() {
   visible.value = false
 }
 
-/** 加载会员详情 */
+/** 加载会员钱包 */
 async function loadUser() {
   if (!props.userId) {
     return
   }
   loading.value = true
   try {
-    const user = await getMemberUser(props.userId)
+    const user = await getUser(props.userId)
+    const wallet = await getWallet({ userId: user.id || 0 })
     formData.value = {
       id: user.id,
       nickname: user.nickname,
-      point: user.point || 0,
-      changePoint: 0,
+      balance: wallet?.balance || 0,
+      changeBalance: 0,
       changeType: 1,
     }
   } finally {
@@ -114,9 +128,9 @@ async function handleConfirm() {
   }
   loading.value = true
   try {
-    await updateMemberUserPoint({
-      id: formData.value.id,
-      point: formData.value.changePoint * formData.value.changeType,
+    await updateWalletBalance({
+      userId: formData.value.id,
+      balance: yuanToFen(formData.value.changeBalance) * formData.value.changeType,
     })
     toast.success('修改成功')
     handleClose()

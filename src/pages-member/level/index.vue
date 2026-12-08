@@ -95,15 +95,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { MemberLevel } from '@/api/member/level'
+import type { MemberLevelRespVO } from '@/api/member/level'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getMemberLevelList } from '@/api/member/level'
+import { getLevelList } from '@/api/member/level'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -113,7 +113,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<MemberLevel[]>([]) // 列表数据
+const list = ref<MemberLevelRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -125,7 +125,7 @@ function handleBack() {
 /** 查询等级列表 */
 async function queryList() {
   try {
-    const data = await getMemberLevelList(queryParams.value)
+    const data = await getLevelList(queryParams.value)
     pagingRef.value?.completeByTotal(data, data.length)
   } catch {
     pagingRef.value?.complete(false)
@@ -156,7 +156,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: MemberLevel) {
+function handleDetail(item: MemberLevelRespVO) {
   uni.navigateTo({
     url: `/pages-member/level/detail/index?id=${item.id}`,
   })

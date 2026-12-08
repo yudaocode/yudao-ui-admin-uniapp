@@ -18,9 +18,9 @@
 <script lang="ts" setup>
 import { isIdType, parseId } from '@/utils/id'
 
-import type { MemberTag } from '@/api/member/tag'
+import type { MemberTagRespVO } from '@/api/member/tag'
 import { onMounted, ref } from 'vue'
-import { getSimpleMemberTagList } from '@/api/member/tag'
+import { getSimpleTagList } from '@/api/member/tag'
 
 const props = withDefaults(defineProps<{
   modelValue?: number[]
@@ -41,14 +41,14 @@ const emit = defineEmits<{
   'update:modelValue': [value: number[]]
 }>()
 
-const options = ref<MemberTag[]>([]) // 用户标签选项
+const options = ref<MemberTagRespVO[]>([]) // 用户标签选项
 
 /** 加载用户标签选项 */
 async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getSimpleMemberTagList()
+  options.value = await getSimpleTagList()
 }
 
 /** 更新用户标签编号 */

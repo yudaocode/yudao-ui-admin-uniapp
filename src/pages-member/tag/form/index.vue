@@ -29,10 +29,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MemberTag } from '@/api/member/tag'
+import type { MemberTagUpdateReqVO } from '@/api/member/tag'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { createMemberTag, getMemberTag, updateMemberTag } from '@/api/member/tag'
+import { createTag, getMemberTag, updateTag } from '@/api/member/tag'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 
@@ -50,7 +50,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑会员标签' : '新增会员标签')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<MemberTag>({
+const formData = ref<MemberTagUpdateReqVO>({
   id: undefined,
   name: '',
 }) // 表单数据
@@ -82,10 +82,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateMemberTag(formData.value)
+      await updateTag(formData.value)
       toast.success('修改成功')
     } else {
-      await createMemberTag(formData.value)
+      await createTag(formData.value)
       toast.success('新增成功')
     }
     uni.$emit('member:tag:reload')

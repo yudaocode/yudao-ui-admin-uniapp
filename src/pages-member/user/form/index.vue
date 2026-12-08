@@ -118,11 +118,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MemberUser } from '@/api/member/user'
-import type { Area } from '@/api/system/area'
+import type { MemberUserUpdateReqVO } from '@/api/member/user'
+import type { AreaNodeRespVO } from '@/api/system/area'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { getMemberUser, updateMemberUser } from '@/api/member/user'
+import { getUser, updateUser } from '@/api/member/user'
 import { getAreaTree } from '@/api/system/area'
 import { getIntDictOptions } from '@/hooks/useDict'
 import GroupFormPicker from '@/pages-member/group/components/group-form-picker.vue'
@@ -146,8 +146,8 @@ definePage({
 const toast = useToast()
 const formLoading = ref(false) // 表单提交状态
 const birthdayVisible = ref(false) // 出生日期选择器状态
-const areaList = ref<Area[]>([]) // 地区树
-const formData = ref<MemberUser>({
+const areaList = ref<AreaNodeRespVO[]>([]) // 地区树
+const formData = ref<MemberUserUpdateReqVO>({
   id: undefined,
   mobile: '',
   email: '',
@@ -179,7 +179,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const data = await getMemberUser(props.id)
+  const data = await getUser(props.id)
   formData.value = {
     ...data,
     birthday: data.birthday || '',
@@ -200,7 +200,7 @@ async function handleSubmit() {
       ...formData.value,
       birthday: formData.value.birthday || undefined,
     }
-    await updateMemberUser(data)
+    await updateUser(data)
     toast.success('修改成功')
     uni.$emit('member:user:reload')
     delay(handleBack)

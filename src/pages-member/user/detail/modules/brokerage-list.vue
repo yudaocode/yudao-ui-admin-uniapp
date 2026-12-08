@@ -60,9 +60,9 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { TradeBrokerageUser } from '@/api/mall/trade/brokerage/user'
+import type { BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
 import { ref, watch } from 'vue'
-import { getTradeBrokerageUserPage } from '@/api/mall/trade/brokerage/user'
+import { getBrokerageUserPage } from '@/api/mall/trade/brokerage/user'
 import { formatDateTime } from '@/utils/date'
 import BrokerageSearchForm from './brokerage-search-form.vue'
 
@@ -70,8 +70,8 @@ const props = defineProps<{
   bindUserId?: number | any
 }>()
 
-const list = ref<TradeBrokerageUser[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<TradeBrokerageUser>>() // 分页组件引用
+const list = ref<BrokerageUserRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<BrokerageUserRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 查询推广用户 */
@@ -81,7 +81,7 @@ async function queryList(pageNo: number, pageSize: number) {
     return
   }
   try {
-    const data = await getTradeBrokerageUserPage({
+    const data = await getBrokerageUserPage({
       ...queryParams.value,
       bindUserId: props.bindUserId,
       pageNo,

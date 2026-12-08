@@ -29,16 +29,16 @@
 </template>
 
 <script lang="ts" setup>
-import type { MemberAddress } from '@/api/member/address'
+import type { AddressRespVO } from '@/api/member/address'
 import { onMounted, ref, watch } from 'vue'
-import { getMemberAddressList } from '@/api/member/address'
+import { getAddressList } from '@/api/member/address'
 import { formatDateTime } from '@/utils/date'
 
 const props = defineProps<{
   userId?: number | any
 }>()
 
-const list = ref<MemberAddress[]>([]) // 列表数据
+const list = ref<AddressRespVO[]>([]) // 列表数据
 const loading = ref(false) // 加载状态
 
 /** 查询收货地址 */
@@ -49,7 +49,7 @@ async function getList() {
   }
   loading.value = true
   try {
-    list.value = await getMemberAddressList({ userId: props.userId })
+    list.value = await getAddressList({ userId: props.userId })
   } finally {
     loading.value = false
   }

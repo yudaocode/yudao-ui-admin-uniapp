@@ -50,9 +50,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { MemberSignInRecord } from '@/api/member/signin/record'
+import type { MemberSignInRecordRespVO } from '@/api/member/signin/record'
 import { ref } from 'vue'
-import { getMemberSignInRecordPage } from '@/api/member/signin/record'
+import { getSignInRecordPage } from '@/api/member/signin/record'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import SearchForm from './components/search-form.vue'
@@ -64,7 +64,7 @@ definePage({
   },
 })
 
-const list = ref<MemberSignInRecord[]>([]) // 列表数据
+const list = ref<MemberSignInRecordRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -76,7 +76,7 @@ function handleBack() {
 /** 查询签到记录 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getMemberSignInRecordPage({
+    const data = await getSignInRecordPage({
       ...queryParams.value,
       pageNo,
       pageSize,

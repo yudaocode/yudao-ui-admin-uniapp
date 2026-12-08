@@ -60,10 +60,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { PromotionCoupon } from '@/api/mall/promotion/coupon/coupon'
+import type { CouponPageItemRespVO } from '@/api/mall/promotion/coupon/coupon'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { deletePromotionCoupon, getPromotionCouponPage } from '@/api/mall/promotion/coupon/coupon'
+import { deleteCoupon, getCouponPage } from '@/api/mall/promotion/coupon/coupon'
 import { useAccess } from '@/hooks/useAccess'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -75,8 +75,8 @@ const props = defineProps<{
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const list = ref<PromotionCoupon[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<PromotionCoupon>>() // 分页组件引用
+const list = ref<CouponPageItemRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<CouponPageItemRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
 /** 查询优惠券 */
@@ -86,7 +86,7 @@ async function queryList(pageNo: number, pageSize: number) {
     return
   }
   try {
-    const data = await getPromotionCouponPage({
+    const data = await getCouponPage({
       ...queryParams.value,
       userIds: props.userId,
       pageNo,
@@ -115,7 +115,7 @@ function reload() {
 }
 
 /** 回收优惠券 */
-async function handleDelete(item: PromotionCoupon) {
+async function handleDelete(item: CouponPageItemRespVO) {
   try {
     const { confirm } = await uni.showModal({
       title: '确认回收',
@@ -124,7 +124,7 @@ async function handleDelete(item: PromotionCoupon) {
     if (!confirm) {
       return
     }
-    await deletePromotionCoupon(item.id!)
+    await deleteCoupon(item.id!)
     toast.success('回收成功')
     reload()
   } catch {}

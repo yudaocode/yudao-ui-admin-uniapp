@@ -13,9 +13,9 @@
 
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { MemberGroup } from '@/api/member/group'
+import type { MemberGroupSimpleRespVO } from '@/api/member/group'
 import { onMounted, ref } from 'vue'
-import { getSimpleMemberGroupList } from '@/api/member/group'
+import { getSimpleGroupList } from '@/api/member/group'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -28,11 +28,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: MemberGroup | undefined]
+  'change': [item: MemberGroupSimpleRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<MemberGroup[]>([]) // 用户分组选项
+const options = ref<MemberGroupSimpleRespVO[]>([]) // 用户分组选项
 
 /** 更新用户分组编号 */
 function handleUpdate(value?: number) {
@@ -49,6 +49,6 @@ defineExpose({ format })
 
 /** 初始化 */
 onMounted(async () => {
-  options.value = await getSimpleMemberGroupList()
+  options.value = await getSimpleGroupList()
 })
 </script>

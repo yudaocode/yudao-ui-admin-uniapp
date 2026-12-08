@@ -64,11 +64,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { MemberLevel } from '@/api/member/level'
+import type { MemberLevelRespVO } from '@/api/member/level'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { deleteMemberLevel, getMemberLevel } from '@/api/member/level'
+import { deleteLevel, getLevel } from '@/api/member/level'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -88,7 +88,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<MemberLevel>() // 详情数据
+const formData = ref<MemberLevelRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */
@@ -103,7 +103,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getMemberLevel(props.id)
+    formData.value = await getLevel(props.id)
   } finally {
     toast.close()
   }
@@ -131,7 +131,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteMemberLevel(props.id)
+    await deleteLevel(props.id)
     toast.success('删除成功')
     uni.$emit('member:level:reload')
     delay(handleBack)

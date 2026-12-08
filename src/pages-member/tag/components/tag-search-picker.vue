@@ -17,9 +17,9 @@
 import { isIdType, parseId } from '@/utils/id'
 
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { MemberTag } from '@/api/member/tag'
+import type { MemberTagRespVO } from '@/api/member/tag'
 import { onMounted, ref } from 'vue'
-import { getSimpleMemberTagList } from '@/api/member/tag'
+import { getSimpleTagList } from '@/api/member/tag'
 
 const props = withDefaults(defineProps<{
   modelValue?: number[]
@@ -35,7 +35,7 @@ const emit = defineEmits<{
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<MemberTag[]>([]) // 用户标签选项
+const options = ref<MemberTagRespVO[]>([]) // 用户标签选项
 
 /** 更新用户标签编号 */
 function handleUpdate(value?: number[]) {
@@ -51,6 +51,6 @@ defineExpose({ format })
 
 /** 初始化 */
 onMounted(async () => {
-  options.value = await getSimpleMemberTagList()
+  options.value = await getSimpleTagList()
 })
 </script>

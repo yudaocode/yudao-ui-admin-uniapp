@@ -55,10 +55,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MemberLevel } from '@/api/member/level'
+import type { MemberLevelUpdateReqVO } from '@/api/member/level'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { createMemberLevel, getMemberLevel, updateMemberLevel } from '@/api/member/level'
+import { createLevel, getLevel, updateLevel } from '@/api/member/level'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -78,7 +78,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑会员等级' : '新增会员等级')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<MemberLevel>({
+const formData = ref<MemberLevelUpdateReqVO>({
   id: undefined,
   name: '',
   level: undefined,
@@ -116,7 +116,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getMemberLevel(props.id)
+  formData.value = await getLevel(props.id)
 }
 
 /** 提交表单 */
@@ -129,10 +129,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateMemberLevel(formData.value)
+      await updateLevel(formData.value)
       toast.success('修改成功')
     } else {
-      await createMemberLevel(formData.value)
+      await createLevel(formData.value)
       toast.success('新增成功')
     }
     uni.$emit('member:level:reload')

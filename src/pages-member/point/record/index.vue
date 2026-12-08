@@ -59,9 +59,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { MemberPointRecord } from '@/api/member/point/record'
+import type { MemberPointRecordRespVO } from '@/api/member/point/record'
 import { ref } from 'vue'
-import { getMemberPointRecordPage } from '@/api/member/point/record'
+import { getPointRecordPage } from '@/api/member/point/record'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -74,7 +74,7 @@ definePage({
   },
 })
 
-const list = ref<MemberPointRecord[]>([]) // 列表数据
+const list = ref<MemberPointRecordRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -86,7 +86,7 @@ function handleBack() {
 /** 查询积分记录 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getMemberPointRecordPage({
+    const data = await getPointRecordPage({
       ...queryParams.value,
       pageNo,
       pageSize,

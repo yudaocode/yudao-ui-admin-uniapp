@@ -1,9 +1,9 @@
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
     <!-- 搜索组件 -->
-    <AfterSaleSearchForm @search="handleQuery" @reset="handleReset" />
+    <SearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 售后记录列表 -->
+    <!-- 积分记录列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -13,7 +13,7 @@
       :refresher-enabled="true"
       :inside-more="true"
       :loading-more-default-as-loading="true"
-      empty-view-text="暂无售后记录"
+      empty-view-text="暂无积分记录"
       @query="queryList"
     >
       <view class="p-24rpx pb-160rpx">
@@ -21,34 +21,28 @@
           v-for="item in list"
           :key="item.id"
           class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-          @click="handleDetail(item)"
         >
-          <view class="mb-16rpx flex items-center justify-between gap-16rpx">
+          <view class="mb-16rpx flex items-center justify-between">
             <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-              {{ item.no || `售后 ${item.id}` }}
+              {{ item.title || '积分变动' }}
             </view>
-            <dict-tag :type="DICT_TYPE.TRADE_AFTER_SALE_STATUS" :value="item.status" />
+            <wd-tag :type="(item.point || 0) > 0 ? 'success' : 'danger'" variant="plain">
+              {{ (item.point || 0) > 0 ? `+${item.point}` : item.point }}
+            </wd-tag>
           </view>
           <view class="mb-12rpx text-26rpx text-[#666]">
-            {{ item.spuName || '-' }}
+            {{ item.description || '-' }}
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">订单编号：</text>
-            <text>{{ item.orderNo || '-' }}</text>
+            <text class="mr-8rpx text-[#999]">总积分：</text>
+            <text>{{ item.totalPoint ?? '-' }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">退款金额：</text>
-            <text>{{ formatAmount(item.refundPrice) }}</text>
-          </view>
-          <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">售后方式：</text>
-            <dict-tag :type="DICT_TYPE.TRADE_AFTER_SALE_WAY" :value="item.way" />
+            <text class="mr-8rpx text-[#999]">业务类型：</text>
+            <dict-tag :type="DICT_TYPE.MEMBER_POINT_BIZ_TYPE" :value="item.bizType" />
           </view>
           <view class="text-24rpx text-[#999]">
             {{ formatDateTime(item.createTime) || '-' }}
-          </view>
-          <view class="mt-16rpx text-right text-24rpx text-[#1890ff]">
-            处理退款
           </view>
         </view>
       </view>
@@ -57,34 +51,29 @@
 </template>
 
 <script lang="ts" setup>
-import type { TradeAfterSale } from '@/api/mall/trade/after-sale'
-import { ref, watch } from 'vue'
-import { getTradeAfterSalePage } from '@/api/mall/trade/after-sale'
+import type { MemberPointRecordRespVO } from '@/api/member/point/record'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { getPointRecordPage } from '@/api/member/point/record'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import AfterSaleSearchForm from './after-sale-search-form.vue'
+import SearchForm from '../../../point/record/components/search-form.vue'
 
 const props = defineProps<{
   userId?: number | any
 }>()
 
-const list = ref<TradeAfterSale[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<TradeAfterSale>>() // 分页组件引用
+const list = ref<MemberPointRecordRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MemberPointRecordRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
-/** 金额分转元展示 */
-function formatAmount(value?: number | string) {
-  return `￥${(Number(value || 0) / 100).toFixed(2)}`
-}
-
-/** 查询售后记录 */
+/** 查询积分记录 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.userId) {
     pagingRef.value?.complete([])
     return
   }
   try {
-    const data = await getTradeAfterSalePage({
+    const data = await getPointRecordPage({
       ...queryParams.value,
       userId: props.userId,
       pageNo,
@@ -112,19 +101,19 @@ function reload() {
   pagingRef.value?.reload()
 }
 
-/** 查看售后详情 */
-function handleDetail(item: TradeAfterSale) {
-  if (!item.id) {
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-mall/trade/after-sale/detail/index?id=${item.id}`,
-  })
-}
-
 /** 监听会员变化，重新加载列表 */
 watch(
   () => props.userId,
   () => reload(),
 )
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('member:user:reload', reload)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('member:user:reload', reload)
+})
 </script>

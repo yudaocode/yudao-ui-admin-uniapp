@@ -17,9 +17,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { MemberLevel } from '@/api/member/level'
+import type { MemberLevelSimpleRespVO } from '@/api/member/level'
 import { onMounted, ref } from 'vue'
-import { getSimpleMemberLevelList } from '@/api/member/level'
+import { getSimpleLevelList } from '@/api/member/level'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -38,17 +38,17 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: MemberLevel | undefined]
+  'change': [item: MemberLevelSimpleRespVO | undefined]
 }>()
 
-const options = ref<MemberLevel[]>([]) // 用户等级选项
+const options = ref<MemberLevelSimpleRespVO[]>([]) // 用户等级选项
 
 /** 加载用户等级选项 */
 async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getSimpleMemberLevelList()
+  options.value = await getSimpleLevelList()
 }
 
 /** 更新用户等级编号 */

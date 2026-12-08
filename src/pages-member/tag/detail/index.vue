@@ -37,11 +37,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { MemberTag } from '@/api/member/tag'
+import type { MemberTagRespVO } from '@/api/member/tag'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { deleteMemberTag, getMemberTag } from '@/api/member/tag'
+import { deleteTag, getMemberTag } from '@/api/member/tag'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -60,7 +60,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<MemberTag>() // 详情数据
+const formData = ref<MemberTagRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */
@@ -103,7 +103,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteMemberTag(props.id)
+    await deleteTag(props.id)
     toast.success('删除成功')
     uni.$emit('member:tag:reload')
     delay(handleBack)

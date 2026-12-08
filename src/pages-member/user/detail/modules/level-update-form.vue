@@ -34,7 +34,7 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
-import { getMemberUser, updateMemberUserLevel } from '@/api/member/user'
+import { getUser, updateUserLevel } from '@/api/member/user'
 import LevelFormPicker from '@/pages-member/level/components/level-form-picker.vue'
 import { createFormSchema } from '@/utils/wot'
 
@@ -77,7 +77,7 @@ async function loadUser() {
   }
   loading.value = true
   try {
-    const user = await getMemberUser(props.userId)
+    const user = await getUser(props.userId)
     formData.value = {
       id: user.id,
       nickname: user.nickname,
@@ -97,7 +97,7 @@ async function handleConfirm() {
   }
   loading.value = true
   try {
-    await updateMemberUserLevel(formData.value)
+    await updateUserLevel(formData.value)
     toast.success('修改成功')
     handleClose()
     emit('success')

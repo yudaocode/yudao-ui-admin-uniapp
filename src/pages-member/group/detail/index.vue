@@ -41,11 +41,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { MemberGroup } from '@/api/member/group'
+import type { MemberGroupRespVO } from '@/api/member/group'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { deleteMemberGroup, getMemberGroup } from '@/api/member/group'
+import { deleteGroup, getGroup } from '@/api/member/group'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -65,7 +65,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<MemberGroup>() // 详情数据
+const formData = ref<MemberGroupRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */
@@ -80,7 +80,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getMemberGroup(props.id)
+    formData.value = await getGroup(props.id)
   } finally {
     toast.close()
   }
@@ -108,7 +108,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteMemberGroup(props.id)
+    await deleteGroup(props.id)
     toast.success('删除成功')
     uni.$emit('member:group:reload')
     delay(handleBack)

@@ -61,15 +61,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { MemberGroup } from '@/api/member/group'
+import type { MemberGroupRespVO } from '@/api/member/group'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getMemberGroupPage } from '@/api/member/group'
+import { getGroupPage } from '@/api/member/group'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -79,7 +79,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<MemberGroup[]>([]) // 列表数据
+const list = ref<MemberGroupRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -91,7 +91,7 @@ function handleBack() {
 /** 查询分组列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getMemberGroupPage({
+    const data = await getGroupPage({
       ...queryParams.value,
       pageNo,
       pageSize,
@@ -126,7 +126,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: MemberGroup) {
+function handleDetail(item: MemberGroupRespVO) {
   uni.navigateTo({
     url: `/pages-member/group/detail/index?id=${item.id}`,
   })

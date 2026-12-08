@@ -49,10 +49,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MemberGroup } from '@/api/member/group'
+import type { MemberGroupUpdateReqVO } from '@/api/member/group'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { createMemberGroup, getMemberGroup, updateMemberGroup } from '@/api/member/group'
+import { createGroup, getGroup, updateGroup } from '@/api/member/group'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -72,7 +72,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑用户分组' : '新增用户分组')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<MemberGroup>({
+const formData = ref<MemberGroupUpdateReqVO>({
   id: undefined,
   name: '',
   remark: '',
@@ -94,7 +94,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getMemberGroup(props.id)
+  formData.value = await getGroup(props.id)
 }
 
 /** 提交表单 */
@@ -107,10 +107,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateMemberGroup(formData.value)
+      await updateGroup(formData.value)
       toast.success('修改成功')
     } else {
-      await createMemberGroup(formData.value)
+      await createGroup(formData.value)
       toast.success('新增成功')
     }
     uni.$emit('member:group:reload')

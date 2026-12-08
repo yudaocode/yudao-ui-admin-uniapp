@@ -54,14 +54,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { MemberTag } from '@/api/member/tag'
+import type { MemberTagRespVO } from '@/api/member/tag'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getMemberTagPage } from '@/api/member/tag'
+import { getTagPage } from '@/api/member/tag'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -71,7 +71,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<MemberTag[]>([]) // 列表数据
+const list = ref<MemberTagRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -83,7 +83,7 @@ function handleBack() {
 /** 查询标签列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getMemberTagPage({
+    const data = await getTagPage({
       ...queryParams.value,
       pageNo,
       pageSize,
@@ -118,7 +118,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: MemberTag) {
+function handleDetail(item: MemberTagRespVO) {
   uni.navigateTo({
     url: `/pages-member/tag/detail/index?id=${item.id}`,
   })

@@ -1,9 +1,9 @@
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
     <!-- 搜索组件 -->
-    <SearchForm hide-user @search="handleQuery" @reset="handleReset" />
+    <ExperienceSearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 签到记录列表 -->
+    <!-- 成长值记录列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -13,7 +13,7 @@
       :refresher-enabled="true"
       :inside-more="true"
       :loading-more-default-as-loading="true"
-      empty-view-text="暂无签到记录"
+      empty-view-text="暂无成长值记录"
       @query="queryList"
     >
       <view class="p-24rpx pb-160rpx">
@@ -23,12 +23,23 @@
           class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
         >
           <view class="mb-16rpx flex items-center justify-between">
-            <view class="text-30rpx text-[#333] font-semibold">
-              第 {{ item.day || 0 }} 天
+            <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
+              {{ item.title || '成长值变动' }}
             </view>
-            <wd-tag :type="(item.point || 0) > 0 ? 'success' : 'danger'" variant="plain">
-              {{ (item.point || 0) > 0 ? `+${item.point}` : item.point }}
+            <wd-tag :type="(item.experience || 0) > 0 ? 'success' : 'danger'" variant="plain">
+              {{ (item.experience || 0) > 0 ? `+${item.experience}` : item.experience }}
             </wd-tag>
+          </view>
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            {{ item.description || '-' }}
+          </view>
+          <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">总成长值：</text>
+            <text>{{ item.totalExperience ?? '-' }}</text>
+          </view>
+          <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">业务类型：</text>
+            <dict-tag :type="DICT_TYPE.MEMBER_EXPERIENCE_BIZ_TYPE" :value="item.bizType" />
           </view>
           <view class="text-24rpx text-[#999]">
             {{ formatDateTime(item.createTime) || '-' }}
@@ -40,28 +51,29 @@
 </template>
 
 <script lang="ts" setup>
-import type { MemberSignInRecord } from '@/api/member/signin/record'
+import type { MemberExperienceRecordRespVO } from '@/api/member/experience-record'
 import { ref, watch } from 'vue'
-import { getMemberSignInRecordPage } from '@/api/member/signin/record'
+import { getExperienceRecordPage } from '@/api/member/experience-record'
+import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from '../../../signin/record/components/search-form.vue'
+import ExperienceSearchForm from './experience-search-form.vue'
 
 const props = defineProps<{
   userId?: number | any
 }>()
 
-const list = ref<MemberSignInRecord[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MemberSignInRecord>>() // 分页组件引用
+const list = ref<MemberExperienceRecordRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MemberExperienceRecordRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
-/** 查询签到记录 */
+/** 查询成长值记录 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.userId) {
     pagingRef.value?.complete([])
     return
   }
   try {
-    const data = await getMemberSignInRecordPage({
+    const data = await getExperienceRecordPage({
       ...queryParams.value,
       userId: props.userId,
       pageNo,

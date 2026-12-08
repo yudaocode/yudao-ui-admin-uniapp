@@ -53,9 +53,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductFavorite } from '@/api/mall/product/favorite'
+import type { ProductFavoriteRespVO } from '@/api/mall/product/favorite'
 import { ref, watch } from 'vue'
-import { getProductFavoritePage } from '@/api/mall/product/favorite'
+import { getFavoritePage } from '@/api/mall/product/favorite'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
@@ -63,8 +63,8 @@ const props = defineProps<{
   userId?: number | any
 }>()
 
-const list = ref<ProductFavorite[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<ProductFavorite>>() // 分页组件引用
+const list = ref<ProductFavoriteRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<ProductFavoriteRespVO>>() // 分页组件引用
 
 /** 金额分转元展示 */
 function formatAmount(value?: number | string) {
@@ -78,7 +78,7 @@ async function queryList(pageNo: number, pageSize: number) {
     return
   }
   try {
-    const data = await getProductFavoritePage({
+    const data = await getFavoritePage({
       userId: props.userId,
       pageNo,
       pageSize,
