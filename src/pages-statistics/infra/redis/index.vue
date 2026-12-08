@@ -110,7 +110,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { RedisMonitorInfo } from '@/api/infra/redis'
+import type { RedisMonitorRespVO } from '@/api/infra/redis'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { getRedisMonitorInfo } from '@/api/infra/redis'
@@ -133,7 +133,7 @@ definePage({
 })
 
 const loading = ref(false) // 加载状态
-const monitor = ref<RedisMonitorInfo>() // 监控信息
+const monitor = ref<RedisMonitorRespVO>() // 监控信息
 const tabIndex = ref(0) // 当前 tab 下标
 
 const activeTab = computed(() => TABS[tabIndex.value].key) // 当前 tab

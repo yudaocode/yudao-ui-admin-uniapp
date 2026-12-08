@@ -14,7 +14,6 @@
         <wd-cell title="任务编号" :value="formData?.jobId" />
         <wd-cell title="处理器名称" :value="formData?.handlerName" />
         <wd-cell title="处理器参数" :value="formData?.handlerParam ?? '-'" />
-        <wd-cell title="CRON 表达式" :value="formData?.cronExpression" />
         <wd-cell title="执行索引" :value="formData?.executeIndex" />
         <wd-cell title="执行状态">
           <dict-tag :type="DICT_TYPE.INFRA_JOB_LOG_STATUS" :value="formData?.status" />
@@ -30,10 +29,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { JobLog } from '@/api/infra/job/log'
+import type { JobLogRespVO } from '@/api/infra/job-log'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { getJobLog } from '@/api/infra/job/log'
+import { getJobLog } from '@/api/infra/job-log'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -50,7 +49,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<JobLog>() // 详情数据
+const formData = ref<JobLogRespVO>() // 详情数据
 
 /** 返回上一页 */
 function handleBack() {

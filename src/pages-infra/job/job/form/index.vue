@@ -84,12 +84,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Job } from '@/api/infra/job'
+import type { JobSaveReqVO } from '@/api/infra/job'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createJob, getJob, updateJob } from '@/api/infra/job'
 import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum } from '@/utils/constants/biz-system-enum'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -106,10 +105,9 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑定时任务' : '新增定时任务')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Job>({
+const formData = ref<JobSaveReqVO>({
   id: undefined,
   name: '',
-  status: CommonStatusEnum.ENABLE,
   handlerName: '',
   handlerParam: '',
   cronExpression: '',

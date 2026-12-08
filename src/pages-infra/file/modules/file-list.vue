@@ -86,7 +86,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { FileVO } from '@/api/infra/file'
+import type { FilePageReqVO, FileRespVO } from '@/api/infra/file'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, onUnmounted, ref } from 'vue'
@@ -99,9 +99,9 @@ import FileSearchForm from './file-search-form.vue'
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<FileVO[]>([]) // 列表数据
+const list = ref<FileRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<FilePageReqVO>({}) // 查询参数
 
 /** 查询列表 */
 async function queryList(pageNo: number, pageSize: number) {
@@ -119,7 +119,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: FilePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -154,7 +154,7 @@ function handleUpload() {
 }
 
 /** 复制链接 */
-function handleCopyUrl(item: FileVO) {
+function handleCopyUrl(item: FileRespVO) {
   if (!item.url) {
     toast.show('文件 URL 为空')
     return
@@ -168,14 +168,14 @@ function handleCopyUrl(item: FileVO) {
 }
 
 /** 查看详情 */
-function handleDetail(item: FileVO) {
+function handleDetail(item: FileRespVO) {
   uni.navigateTo({
     url: `/pages-infra/file/detail/index?id=${item.id}`,
   })
 }
 
 /** 删除文件 */
-async function handleDelete(item: FileVO) {
+async function handleDelete(item: FileRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

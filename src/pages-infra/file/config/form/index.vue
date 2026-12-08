@@ -177,10 +177,10 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { FileConfig } from '@/api/infra/file/config'
+import type { FileConfigSaveReqVO } from '@/api/infra/file-config'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { createFileConfig, getFileConfig, updateFileConfig } from '@/api/infra/file/config'
+import { createFileConfig, getFileConfig, updateFileConfig } from '@/api/infra/file-config'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, InfraFileStorageEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
@@ -199,7 +199,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑文件配置' : '新增文件配置')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<FileConfig>({
+const formData = ref<Partial<FileConfigSaveReqVO>>({
   id: undefined,
   name: '',
   storage: undefined,
@@ -259,10 +259,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateFileConfig(formData.value)
+      await updateFileConfig(formData.value as FileConfigSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createFileConfig(formData.value)
+      await createFileConfig(formData.value as FileConfigSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('infra:file-config:reload')

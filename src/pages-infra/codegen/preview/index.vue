@@ -65,7 +65,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { CodegenPreview } from '@/api/infra/codegen'
+import type { CodegenPreviewRespVO } from '@/api/infra/codegen'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { previewCodegen } from '@/api/infra/codegen'
@@ -84,7 +84,7 @@ definePage({
 
 const toast = useToast()
 const loading = ref(false) // 加载状态
-const files = ref<CodegenPreview[]>([]) // 预览文件列表
+const files = ref<CodegenPreviewRespVO[]>([]) // 预览文件列表
 const activeIndex = ref(0) // 当前文件下标
 const filePickerVisible = ref(false) // 文件选择弹窗
 

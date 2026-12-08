@@ -25,8 +25,8 @@
 import { computed, ref } from 'vue'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import ConfigList from './components/config-list.vue'
-import FileList from './components/file-list.vue'
+import ConfigList from './modules/config-list.vue'
+import FileList from './modules/file-list.vue'
 
 definePage({
   style: {

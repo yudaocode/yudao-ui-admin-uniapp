@@ -41,7 +41,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Demo02Category } from '@/api/infra/demo/demo02'
+import type { Demo02CategoryRespVO, Demo02CategorySaveReqVO } from '@/api/infra/demo/demo02'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createDemo02Category, getDemo02Category, getDemo02CategoryList, updateDemo02Category } from '@/api/infra/demo/demo02'
@@ -63,8 +63,8 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑示例分类' : '新增示例分类')
 const formLoading = ref(false) // 表单提交状态
-const categoryList = ref<Demo02Category[]>([]) // 全部分类（构造父级选项）
-const formData = ref<Demo02Category>({
+const categoryList = ref<Demo02CategoryRespVO[]>([]) // 全部分类（构造父级选项）
+const formData = ref<Partial<Demo02CategorySaveReqVO>>({
   id: undefined,
   name: '',
   parentId: 0,
@@ -79,7 +79,7 @@ const formRef = ref<FormInstance>() // 表单组件引用
 const parentOptions = computed(() => {
   const options: Array<{ id: number, name: string }> = [{ id: 0, name: '顶级分类' }]
   const tree = handleTree(categoryList.value.filter(item => item.id !== props.id))
-  const walk = (nodes: Demo02Category[], depth: number) => {
+  const walk = (nodes: Demo02CategoryRespVO[], depth: number) => {
     for (const node of nodes) {
       options.push({ id: node.id!, name: `${'　'.repeat(depth)}${node.name}` })
       if (node.children?.length) {
@@ -113,10 +113,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateDemo02Category(formData.value)
+      await updateDemo02Category(formData.value as Demo02CategorySaveReqVO)
       toast.success('修改成功')
     } else {
-      await createDemo02Category(formData.value)
+      await createDemo02Category(formData.value as Demo02CategorySaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('infra:demo02-category:reload')

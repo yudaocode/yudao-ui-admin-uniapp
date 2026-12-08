@@ -56,7 +56,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ApiAccessLog } from '@/api/infra/api-access-log'
+import type { ApiAccessLogRespVO } from '@/api/infra/api-access-log'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getApiAccessLog } from '@/api/infra/api-access-log'
@@ -75,7 +75,7 @@ definePage({
   },
 })
 
-const formData = ref<ApiAccessLog>() // 详情数据
+const formData = ref<ApiAccessLogRespVO>() // 详情数据
 const toast = useToast()
 
 /** 返回上一页 */

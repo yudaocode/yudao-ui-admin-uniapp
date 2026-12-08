@@ -62,13 +62,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { Demo02Category } from '@/api/infra/demo/demo02'
+import type { Demo02CategoryRespVO } from '@/api/infra/demo/demo02'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { getDemo02CategoryList } from '@/api/infra/demo/demo02'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { findChildren, handleTree } from '@/utils/tree'
-import Breadcrumb from './components/breadcrumb.vue'
+import Breadcrumb from './modules/breadcrumb.vue'
 
 definePage({
   style: {
@@ -80,7 +80,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const loading = ref(false) // 加载状态
 const searchName = ref('') // 名称搜索
-const list = ref<Demo02Category[]>([]) // 完整分类列表（树形结构）
+const list = ref<Demo02CategoryRespVO[]>([]) // 完整分类列表（树形结构）
 const currentParentId = ref(0) // 当前层级的父节点编号
 const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
 
@@ -124,7 +124,7 @@ function handleClear() {
 }
 
 /** 进入子层级 */
-function handleEnterChildren(item: Demo02Category) {
+function handleEnterChildren(item: Demo02CategoryRespVO) {
   breadcrumbRef.value?.enter({ id: item.id!, name: item.name })
 }
 
@@ -136,7 +136,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Demo02Category) {
+function handleDetail(item: Demo02CategoryRespVO) {
   uni.navigateTo({
     url: `/pages-infra/demo/demo02/detail/index?id=${item.id}`,
   })

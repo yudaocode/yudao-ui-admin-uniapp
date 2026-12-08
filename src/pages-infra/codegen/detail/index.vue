@@ -123,7 +123,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { CodegenColumn, CodegenTable } from '@/api/infra/codegen'
+import type { CodegenColumnRespVO, CodegenTableRespVO } from '@/api/infra/codegen'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onShow } from '@dcloudio/uni-app'
@@ -148,8 +148,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const table = ref<CodegenTable>() // 表定义
-const columns = ref<CodegenColumn[]>([]) // 字段定义
+const table = ref<CodegenTableRespVO>() // 表定义
+const columns = ref<CodegenColumnRespVO[]>([]) // 字段定义
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

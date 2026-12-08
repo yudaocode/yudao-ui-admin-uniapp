@@ -54,7 +54,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { FileVO } from '@/api/infra/file'
+import type { FileRespVO } from '@/api/infra/file'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
@@ -78,7 +78,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<FileVO>() // 详情数据
+const formData = ref<FileRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

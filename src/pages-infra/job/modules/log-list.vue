@@ -54,9 +54,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { JobLog } from '@/api/infra/job/log'
+import type { JobLogPageReqVO, JobLogRespVO } from '@/api/infra/job-log'
 import { ref, watch } from 'vue'
-import { getJobLogPage } from '@/api/infra/job/log'
+import { getJobLogPage } from '@/api/infra/job-log'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import LogSearchForm from './log-search-form.vue'
@@ -65,9 +65,9 @@ const props = defineProps<{
   jobId?: number
 }>()
 
-const list = ref<JobLog[]>([]) // 列表数据
+const list = ref<JobLogRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<JobLogPageReqVO>({}) // 查询参数
 
 /** 查询列表 */
 async function queryList(pageNo: number, pageSize: number) {
@@ -86,7 +86,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: JobLogPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -102,7 +102,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: JobLog) {
+function handleDetail(item: JobLogRespVO) {
   uni.navigateTo({
     url: `/pages-infra/job/log/detail/index?id=${item.id}`,
   })

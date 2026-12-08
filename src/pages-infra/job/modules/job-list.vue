@@ -76,7 +76,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Job } from '@/api/infra/job'
+import type { JobPageReqVO, JobRespVO } from '@/api/infra/job'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { getJobPage, syncJob } from '@/api/infra/job'
@@ -91,9 +91,9 @@ const emit = defineEmits<{
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const list = ref<Job[]>([]) // 列表数据
+const list = ref<JobRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<JobPageReqVO>({}) // 查询参数
 const syncing = ref(false) // 同步任务状态
 
 /** 查询列表 */
@@ -112,7 +112,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: JobPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -135,14 +135,14 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Job) {
+function handleDetail(item: JobRespVO) {
   uni.navigateTo({
     url: `/pages-infra/job/job/detail/index?id=${item.id}`,
   })
 }
 
 /** 查看调度日志 */
-function handleViewLog(item: Job) {
+function handleViewLog(item: JobRespVO) {
   emit('viewLog', item.id)
 }
 

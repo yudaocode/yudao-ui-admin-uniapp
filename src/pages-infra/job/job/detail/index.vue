@@ -60,12 +60,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { Job } from '@/api/infra/job'
+import type { JobRespVO } from '@/api/infra/job'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
-import { deleteJob, getJob, getJobNextTimes, runJob, updateJobStatus } from '@/api/infra/job'
+import { deleteJob, getJob, getJobNextTimes, triggerJob, updateJobStatus } from '@/api/infra/job'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, InfraJobStatusEnum } from '@/utils/constants'
@@ -85,7 +85,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Job>() // 详情数据
+const formData = ref<JobRespVO>() // 详情数据
 const nextTimes = ref<Date[]>([]) // 后续执行时间
 const deleting = ref(false) // 删除状态
 
@@ -143,7 +143,7 @@ async function handleRun() {
   }
   try {
     toast.loading('执行中...')
-    await runJob(props.id)
+    await triggerJob(props.id)
     toast.close()
     toast.success('执行成功')
   } catch {

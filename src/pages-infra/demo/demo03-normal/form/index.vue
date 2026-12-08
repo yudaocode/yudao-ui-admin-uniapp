@@ -101,7 +101,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Demo03Course, Demo03Grade, Demo03Student } from '@/api/infra/demo/demo03/normal'
+import type { Demo03Course, Demo03Grade, Demo03StudentNormalSaveReqVO } from '@/api/infra/demo/demo03/normal'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
 import {
@@ -132,7 +132,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑学生' : '新增学生')
 const formLoading = ref(false) // 表单提交状态
 const pickerVisible = reactive({ birthday: false }) // 日期选择器显示状态
-const formData = ref<Demo03Student>({
+const formData = ref<Partial<Demo03StudentNormalSaveReqVO>>({
   id: undefined,
   name: '',
   sex: undefined,
@@ -203,12 +203,12 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    const data: Demo03Student = {
+    const data = {
       ...formData.value,
       // 注意：子表字段用驼峰，避免后端反序列化丢失
       demo03Courses: courses.value.map(course => ({ ...course, score: course.score != null ? Number(course.score) : undefined })),
       demo03Grade: grade.value,
-    }
+    } as Demo03StudentNormalSaveReqVO
     if (props.id) {
       await updateDemo03Student(data)
       toast.success('修改成功')

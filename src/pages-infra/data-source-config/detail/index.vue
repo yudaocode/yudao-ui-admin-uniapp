@@ -43,7 +43,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DataSourceConfig } from '@/api/infra/data-source-config'
+import type { DataSourceConfigRespVO } from '@/api/infra/data-source-config'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onShow } from '@dcloudio/uni-app'
@@ -67,7 +67,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<DataSourceConfig>() // 详情数据
+const formData = ref<DataSourceConfigRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

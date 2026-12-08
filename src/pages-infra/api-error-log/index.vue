@@ -60,13 +60,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { ApiErrorLog } from '@/api/infra/api-error-log'
+import type { ApiErrorLogPageReqVO, ApiErrorLogRespVO } from '@/api/infra/api-error-log'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { getApiErrorLogPage } from '@/api/infra/api-error-log'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -75,9 +75,9 @@ definePage({
   },
 })
 
-const list = ref<ApiErrorLog[]>([]) // 列表数据
+const list = ref<ApiErrorLogRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<ApiErrorLogPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -100,7 +100,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: ApiErrorLogPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -116,7 +116,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ApiErrorLog) {
+function handleDetail(item: ApiErrorLogRespVO) {
   uni.navigateTo({
     url: `/pages-infra/api-error-log/detail/index?id=${item.id}`,
   })

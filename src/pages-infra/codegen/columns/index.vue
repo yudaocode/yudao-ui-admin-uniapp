@@ -114,7 +114,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { CodegenColumn } from '@/api/infra/codegen'
+import type { CodegenColumnRespVO, CodegenTableRespVO, CodegenTableSaveReqVO } from '@/api/infra/codegen'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, reactive, ref } from 'vue'
 import { getCodegenDetail, updateCodegenTable } from '@/api/infra/codegen'
@@ -145,13 +145,13 @@ const HTML_TYPE_OPTIONS = [ // 显示类型
 const CONDITION_OPTIONS = ['=', '!=', '>', '>=', '<', '<=', 'LIKE', 'BETWEEN'].map(v => ({ label: v, value: v })) // 查询方式
 
 const toast = useToast()
-const tableForm = ref<Record<string, any>>({}) // 表定义（原样回传）
-const columns = ref<CodegenColumn[]>([]) // 字段定义
+const tableForm = ref<Partial<CodegenTableRespVO>>({}) // 表定义（原样回传）
+const columns = ref<CodegenColumnRespVO[]>([]) // 字段定义
 const saving = ref(false) // 保存状态
-const popup = reactive({ visible: false, index: -1, form: {} as CodegenColumn }) // 字段编辑弹层
+const popup = reactive({ visible: false, index: -1, form: {} as CodegenColumnRespVO }) // 字段编辑弹层
 
 /** 字段是否启用任意操作 */
-function hasOperation(col: CodegenColumn) {
+function hasOperation(col: CodegenColumnRespVO) {
   return col.createOperation || col.updateOperation || col.listOperationResult || col.listOperation
 }
 
@@ -190,7 +190,7 @@ async function getDetail() {
     return
   }
   const data = await getCodegenDetail(props.id)
-  tableForm.value = data.table as Record<string, any>
+  tableForm.value = data.table
   columns.value = data.columns || []
 }
 
@@ -198,7 +198,7 @@ async function getDetail() {
 async function handleSubmit() {
   saving.value = true
   try {
-    await updateCodegenTable({ table: tableForm.value as any, columns: columns.value })
+    await updateCodegenTable({ table: tableForm.value as CodegenTableSaveReqVO, columns: columns.value })
     toast.success('保存成功')
     uni.$emit('infra:codegen:reload')
     delay(handleBack)

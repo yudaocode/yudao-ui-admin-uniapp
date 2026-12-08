@@ -47,7 +47,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Config } from '@/api/infra/config'
+import type { ConfigRespVO } from '@/api/infra/config'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onShow } from '@dcloudio/uni-app'
@@ -72,7 +72,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Config>() // 详情数据
+const formData = ref<ConfigRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

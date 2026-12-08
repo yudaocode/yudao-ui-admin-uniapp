@@ -48,6 +48,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { JobLogPageReqVO } from '@/api/infra/job-log'
 import { computed, reactive, ref, watch } from 'vue'
 import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
@@ -59,7 +60,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: JobLogPageReqVO]
   reset: []
 }>()
 

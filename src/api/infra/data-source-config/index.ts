@@ -1,32 +1,40 @@
 import { http } from '@/http/http'
 
-/** 数据源配置信息 */
-export interface DataSourceConfig {
-  id?: number
-  name: string
-  url: string
-  username: string
-  password?: string
-  createTime?: Date
+/** 数据源配置创建/修改 Request VO */
+export interface DataSourceConfigSaveReqVO {
+  id?: number // 主键编号
+  name: string // 数据源名称
+  url: string // 数据源连接
+  username: string // 用户名
+  password: string // 密码
 }
 
-/** 获取数据源配置列表（无分页） */
+/** 数据源配置 Response VO */
+export interface DataSourceConfigRespVO {
+  id: number // 主键编号
+  name: string // 数据源名称
+  url: string // 数据源连接
+  username: string // 用户名
+  createTime: Date // 创建时间
+}
+
+/** 获得数据源配置列表 */
 export function getDataSourceConfigList() {
-  return http.get<DataSourceConfig[]>('/infra/data-source-config/list')
+  return http.get<DataSourceConfigRespVO[]>('/infra/data-source-config/list')
 }
 
-/** 获取数据源配置详情 */
+/** 获得数据源配置 */
 export function getDataSourceConfig(id: number) {
-  return http.get<DataSourceConfig>(`/infra/data-source-config/get?id=${id}`)
+  return http.get<DataSourceConfigRespVO>(`/infra/data-source-config/get?id=${id}`)
 }
 
 /** 创建数据源配置 */
-export function createDataSourceConfig(data: DataSourceConfig) {
+export function createDataSourceConfig(data: DataSourceConfigSaveReqVO) {
   return http.post<number>('/infra/data-source-config/create', data)
 }
 
 /** 更新数据源配置 */
-export function updateDataSourceConfig(data: DataSourceConfig) {
+export function updateDataSourceConfig(data: DataSourceConfigSaveReqVO) {
   return http.put<boolean>('/infra/data-source-config/update', data)
 }
 

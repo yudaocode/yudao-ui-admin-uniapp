@@ -37,7 +37,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Demo02Category } from '@/api/infra/demo/demo02'
+import type { Demo02CategoryRespVO } from '@/api/infra/demo/demo02'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onShow } from '@dcloudio/uni-app'
@@ -61,8 +61,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Demo02Category>() // 详情数据
-const categoryList = ref<Demo02Category[]>([]) // 全部分类（解析父级名）
+const formData = ref<Demo02CategoryRespVO>() // 详情数据
+const categoryList = ref<Demo02CategoryRespVO[]>([]) // 全部分类（解析父级名）
 const deleting = ref(false) // 删除状态
 
 /** 父级名称 */

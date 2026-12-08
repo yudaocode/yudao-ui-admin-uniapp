@@ -56,7 +56,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Demo03Student } from '@/api/infra/demo/demo03/inner'
+import type { Demo03StudentInnerRespVO } from '@/api/infra/demo/demo03/inner'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { getDemo03StudentPage } from '@/api/infra/demo/demo03/inner'
 import { useAccess } from '@/hooks/useAccess'
@@ -72,7 +72,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Demo03Student[]>([]) // 列表数据
+const list = ref<Demo03StudentInnerRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */
@@ -103,7 +103,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Demo03Student) {
+function handleDetail(item: Demo03StudentInnerRespVO) {
   uni.navigateTo({
     url: `/pages-infra/demo/demo03-inner/detail/index?id=${item.id}`,
   })

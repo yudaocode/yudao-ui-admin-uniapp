@@ -66,7 +66,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Demo01Contact } from '@/api/infra/demo/demo01'
+import type { Demo01ContactSaveReqVO } from '@/api/infra/demo/demo01'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { createDemo01Contact, getDemo01Contact, updateDemo01Contact } from '@/api/infra/demo/demo01'
@@ -91,7 +91,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑示例联系人' : '新增示例联系人')
 const formLoading = ref(false) // 表单提交状态
 const pickerVisible = reactive({ birthday: false }) // 日期选择器显示状态
-const formData = ref<Demo01Contact>({
+const formData = ref<Partial<Demo01ContactSaveReqVO>>({
   id: undefined,
   name: '',
   sex: undefined,
@@ -129,10 +129,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateDemo01Contact(formData.value)
+      await updateDemo01Contact(formData.value as Demo01ContactSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createDemo01Contact(formData.value)
+      await createDemo01Contact(formData.value as Demo01ContactSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('infra:demo01-contact:reload')

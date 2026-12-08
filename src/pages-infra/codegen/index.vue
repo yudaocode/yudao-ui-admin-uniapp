@@ -71,14 +71,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { CodegenTable } from '@/api/infra/codegen'
+import type { CodegenTablePageReqVO, CodegenTableRespVO } from '@/api/infra/codegen'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { getCodegenTablePage } from '@/api/infra/codegen'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -88,9 +88,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<CodegenTable[]>([]) // 列表数据
+const list = ref<CodegenTableRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<CodegenTablePageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -113,7 +113,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: CodegenTablePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -129,7 +129,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: CodegenTable) {
+function handleDetail(item: CodegenTableRespVO) {
   uni.navigateTo({
     url: `/pages-infra/codegen/detail/index?id=${item.id}`,
   })

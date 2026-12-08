@@ -61,7 +61,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DataSourceConfig } from '@/api/infra/data-source-config'
+import type { DataSourceConfigRespVO } from '@/api/infra/data-source-config'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { getDataSourceConfigList } from '@/api/infra/data-source-config'
@@ -78,7 +78,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const list = ref<DataSourceConfig[]>([]) // 列表数据
+const list = ref<DataSourceConfigRespVO[]>([]) // 列表数据
 const loading = ref(false) // 列表加载状态
 
 /** 返回上一页 */
@@ -106,7 +106,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: DataSourceConfig) {
+function handleDetail(item: DataSourceConfigRespVO) {
   uni.navigateTo({
     url: `/pages-infra/data-source-config/detail/index?id=${item.id}`,
   })

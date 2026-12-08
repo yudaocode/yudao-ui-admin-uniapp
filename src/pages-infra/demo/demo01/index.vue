@@ -68,14 +68,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Demo01Contact } from '@/api/infra/demo/demo01'
+import type { Demo01ContactPageReqVO, Demo01ContactRespVO } from '@/api/infra/demo/demo01'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { getDemo01ContactPage } from '@/api/infra/demo/demo01'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -85,9 +85,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Demo01Contact[]>([]) // 列表数据
+const list = ref<Demo01ContactRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<Demo01ContactPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -110,7 +110,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: Demo01ContactPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -133,7 +133,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Demo01Contact) {
+function handleDetail(item: Demo01ContactRespVO) {
   uni.navigateTo({
     url: `/pages-infra/demo/demo01/detail/index?id=${item.id}`,
   })

@@ -1,0 +1,36 @@
+import type { PageParam, PageResult } from '@/http/types'
+import { http } from '@/http/http'
+
+/** 定时任务日志分页 Request VO */
+export interface JobLogPageReqVO extends PageParam {
+  jobId?: number // 任务编号
+  handlerName?: string // 处理器的名字，模糊匹配
+  beginTime?: string // 开始执行时间
+  endTime?: string // 结束执行时间
+  status?: number // 任务状态，参见 JobLogStatusEnum 枚举
+}
+
+/** 定时任务日志 Response VO */
+export interface JobLogRespVO {
+  id: number // 日志编号
+  jobId: number // 任务编号
+  handlerName: string // 处理器的名字
+  handlerParam?: string // 处理器的参数
+  executeIndex: number // 第几次执行
+  beginTime: Date // 开始执行时间
+  endTime?: Date // 结束执行时间
+  duration?: number // 执行时长
+  status: number // 任务状态，参见 JobLogStatusEnum 枚举
+  result?: string // 结果数据
+  createTime: string // 创建时间
+}
+
+/** 获得定时任务日志分页 */
+export function getJobLogPage(params: JobLogPageReqVO) {
+  return http.get<PageResult<JobLogRespVO>>('/infra/job-log/page', params)
+}
+
+/** 获得定时任务日志 */
+export function getJobLog(id: number) {
+  return http.get<JobLogRespVO>(`/infra/job-log/get?id=${id}`)
+}

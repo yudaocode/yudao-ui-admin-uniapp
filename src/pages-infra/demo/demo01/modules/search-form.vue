@@ -54,6 +54,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { Demo01ContactPageReqVO } from '@/api/infra/demo/demo01'
 import { computed, reactive, ref } from 'vue'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
@@ -61,7 +62,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: Demo01ContactPageReqVO]
   reset: []
 }>()
 

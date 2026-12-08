@@ -79,11 +79,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { FileConfig } from '@/api/infra/file/config'
+import type { FileConfigPageReqVO, FileConfigRespVO } from '@/api/infra/file-config'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, onUnmounted, ref } from 'vue'
-import { getFileConfigPage, testFileConfig, updateFileConfigMaster } from '@/api/infra/file/config'
+import { getFileConfigPage, testFileConfig, updateFileConfigMaster } from '@/api/infra/file-config'
 import { useAccess } from '@/hooks/useAccess'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -92,9 +92,9 @@ import ConfigSearchForm from './config-search-form.vue'
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<FileConfig[]>([]) // 列表数据
+const list = ref<FileConfigRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<FileConfigPageReqVO>({}) // 查询参数
 
 /** 查询列表 */
 async function queryList(pageNo: number, pageSize: number) {
@@ -112,7 +112,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: FileConfigPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -135,14 +135,14 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: FileConfig) {
+function handleDetail(item: FileConfigRespVO) {
   uni.navigateTo({
     url: `/pages-infra/file/config/detail/index?id=${item.id}`,
   })
 }
 
 /** 测试文件配置 */
-async function handleTest(item: FileConfig) {
+async function handleTest(item: FileConfigRespVO) {
   let url: string
   try {
     toast.loading('测试上传中...')
@@ -174,7 +174,7 @@ async function handleTest(item: FileConfig) {
 }
 
 /** 设为主配置 */
-async function handleMaster(item: FileConfig) {
+async function handleMaster(item: FileConfigRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

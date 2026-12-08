@@ -63,10 +63,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { CodegenDbTable } from '@/api/infra/codegen'
+import type { DatabaseTableRespVO } from '@/api/infra/codegen'
 import { ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createCodegenList, getCodegenDbTableList } from '@/api/infra/codegen'
+import { createCodegenList, getDatabaseTableList } from '@/api/infra/codegen'
 import { delay, navigateBackPlus } from '@/utils'
 import DataSourcePicker from '@/pages-infra/data-source-config/components/data-source-picker.vue'
 
@@ -80,7 +80,7 @@ definePage({
 const toast = useToast()
 const dataSourceConfigId = ref<number>() // 选中数据源
 const searchName = ref('') // 表名搜索
-const tables = ref<CodegenDbTable[]>([]) // 可导入的表
+const tables = ref<DatabaseTableRespVO[]>([]) // 可导入的表
 const selected = ref<string[]>([]) // 已选表名
 const loading = ref(false) // 列表加载状态
 const importing = ref(false) // 导入中状态
@@ -108,7 +108,7 @@ async function getList() {
   loading.value = true
   selected.value = []
   try {
-    tables.value = await getCodegenDbTableList({
+    tables.value = await getDatabaseTableList({
       dataSourceConfigId: dataSourceConfigId.value,
       name: searchName.value || undefined,
     })

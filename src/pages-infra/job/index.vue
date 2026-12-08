@@ -25,8 +25,8 @@ import { parseId } from '@/utils/id'
 
 import { computed, onMounted, ref } from 'vue'
 import { navigateBackPlus } from '@/utils'
-import JobList from './components/job-list.vue'
-import LogList from './components/log-list.vue'
+import JobList from './modules/job-list.vue'
+import LogList from './modules/log-list.vue'
 
 const props = defineProps<{
   tab?: string

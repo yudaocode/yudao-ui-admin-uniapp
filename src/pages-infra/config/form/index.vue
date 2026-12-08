@@ -77,7 +77,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Config } from '@/api/infra/config'
+import type { ConfigSaveReqVO } from '@/api/infra/config'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createConfig, getConfig, updateConfig } from '@/api/infra/config'
@@ -100,13 +100,12 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑参数配置' : '新增参数配置')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Config>({
+const formData = ref<ConfigSaveReqVO>({
   id: undefined,
   category: '',
   name: '',
   key: '',
   value: '',
-  type: undefined,
   visible: true,
   remark: '',
 }) // 表单数据

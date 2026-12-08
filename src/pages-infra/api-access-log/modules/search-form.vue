@@ -4,6 +4,7 @@
     <wd-search :placeholder="placeholder" hide-cancel disabled />
   </view>
 
+  <!-- 搜索弹窗 -->
   <wd-popup
     v-model="visible"
     position="top"
@@ -50,22 +51,27 @@
       />
       <view class="yd-search-form-item">
         <view class="yd-search-form-label">
-          处理状态
+          执行时长
         </view>
-        <wd-radio-group v-model="formData.processStatus" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.INFRA_API_ERROR_LOG_PROCESS_STATUS)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
+        <wd-input
+          v-model.number="formData.duration"
+          type="number"
+          placeholder="请输入执行时长（毫秒）"
+          clearable
+        />
       </view>
-      <yd-search-date-range v-model="formData.exceptionTime" label="异常时间" />
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          结果码
+        </view>
+        <wd-input
+          v-model.number="formData.resultCode"
+          type="number"
+          placeholder="请输入结果码"
+          clearable
+        />
+      </view>
+      <yd-search-date-range v-model="formData.createTime" label="访问时间" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">
           重置
@@ -79,14 +85,15 @@
 </template>
 
 <script lang="ts" setup>
+import type { ApiAccessLogPageReqVO } from '@/api/infra/api-access-log'
 import { computed, reactive, ref } from 'vue'
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: ApiAccessLogPageReqVO]
   reset: []
 }>()
 
@@ -96,8 +103,9 @@ const formData = reactive({
   applicationName: undefined as string | undefined,
   requestUrl: undefined as string | undefined,
   userType: undefined as number | undefined,
-  processStatus: -1, // -1 表示全部
-  exceptionTime: [undefined, undefined] as [number | undefined, number | undefined],
+  duration: undefined as number | undefined,
+  resultCode: undefined as number | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
 }) // 搜索表单数据
 
 /** 搜索条件 placeholder 拼接 */
@@ -115,11 +123,14 @@ const placeholder = computed(() => {
   if (formData.userType !== undefined) {
     conditions.push(`类型:${getDictLabel(DICT_TYPE.USER_TYPE, formData.userType)}`)
   }
-  if (formData.processStatus !== -1) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.INFRA_API_ERROR_LOG_PROCESS_STATUS, formData.processStatus)}`)
+  if (formData.duration != null) {
+    conditions.push(`时长:${formData.duration}ms`)
   }
-  if (formData.exceptionTime?.[0] && formData.exceptionTime?.[1]) {
-    conditions.push(`时间:${formatDate(formData.exceptionTime[0])}~${formatDate(formData.exceptionTime[1])}`)
+  if (formData.resultCode != null) {
+    conditions.push(`结果码:${formData.resultCode}`)
+  }
+  if (formData.createTime?.[0] && formData.createTime?.[1]) {
+    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
   }
   return conditions.length > 0 ? conditions.join(' | ') : '搜索日志'
 })
@@ -128,10 +139,13 @@ const placeholder = computed(() => {
 function handleSearch() {
   visible.value = false
   emit('search', {
-    ...formData,
+    userId: formData.userId,
+    applicationName: formData.applicationName,
+    requestUrl: formData.requestUrl,
     userType: formData.userType,
-    processStatus: formData.processStatus === -1 ? undefined : formData.processStatus,
-    exceptionTime: formatDateRange(formData.exceptionTime),
+    duration: formData.duration,
+    resultCode: formData.resultCode,
+    beginTime: formatDateRange(formData.createTime),
   })
 }
 
@@ -141,8 +155,9 @@ function handleReset() {
   formData.applicationName = undefined
   formData.requestUrl = undefined
   formData.userType = undefined
-  formData.processStatus = -1
-  formData.exceptionTime = [undefined, undefined]
+  formData.duration = undefined
+  formData.resultCode = undefined
+  formData.createTime = [undefined, undefined]
   visible.value = false
   emit('reset')
 }

@@ -118,7 +118,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Demo03Course, Demo03Grade, Demo03Student } from '@/api/infra/demo/demo03/erp'
+import type { Demo03Course, Demo03Grade, Demo03StudentErpRespVO } from '@/api/infra/demo/demo03/erp'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onShow } from '@dcloudio/uni-app'
@@ -150,7 +150,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Demo03Student>() // 主表数据
+const formData = ref<Demo03StudentErpRespVO>() // 主表数据
 const courses = ref<Demo03Course[]>([]) // 学生课程
 const courseTotal = ref(0) // 课程总数
 const coursePagingRef = ref<ZPagingRef<Demo03Course>>() // 课程分页组件引用

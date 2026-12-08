@@ -71,12 +71,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { FileConfig } from '@/api/infra/file/config'
+import type { FileConfigRespVO } from '@/api/infra/file-config'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
-import { deleteFileConfig, getFileConfig } from '@/api/infra/file/config'
+import { deleteFileConfig, getFileConfig } from '@/api/infra/file-config'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, InfraFileStorageEnum } from '@/utils/constants'
@@ -96,7 +96,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<FileConfig>() // 详情数据
+const formData = ref<FileConfigRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const isLocalLike = computed(() => [InfraFileStorageEnum.LOCAL, InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(formData.value?.storage as number)) // 本地/FTP/SFTP
 const isFtpLike = computed(() => [InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(formData.value?.storage as number)) // FTP/SFTP

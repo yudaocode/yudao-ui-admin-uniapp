@@ -71,12 +71,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { ApiAccessLog } from '@/api/infra/api-access-log'
+import type { ApiAccessLogPageReqVO, ApiAccessLogRespVO } from '@/api/infra/api-access-log'
 import { ref } from 'vue'
 import { getApiAccessLogPage } from '@/api/infra/api-access-log'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -85,9 +85,9 @@ definePage({
   },
 })
 
-const list = ref<ApiAccessLog[]>([]) // 列表数据
+const list = ref<ApiAccessLogRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<ApiAccessLogPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -110,7 +110,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: ApiAccessLogPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -126,7 +126,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ApiAccessLog) {
+function handleDetail(item: ApiAccessLogRespVO) {
   uni.navigateTo({
     url: `/pages-infra/api-access-log/detail/index?id=${item.id}`,
   })

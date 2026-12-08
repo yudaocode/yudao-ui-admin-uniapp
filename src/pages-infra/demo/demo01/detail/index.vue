@@ -45,7 +45,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Demo01Contact } from '@/api/infra/demo/demo01'
+import type { Demo01ContactRespVO } from '@/api/infra/demo/demo01'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onShow } from '@dcloudio/uni-app'
@@ -70,7 +70,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Demo01Contact>() // 详情数据
+const formData = ref<Demo01ContactRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

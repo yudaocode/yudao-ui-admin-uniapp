@@ -66,7 +66,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Demo03Student } from '@/api/infra/demo/demo03/erp'
+import type { Demo03StudentErpSaveReqVO } from '@/api/infra/demo/demo03/erp'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { createDemo03Student, getDemo03Student, updateDemo03Student } from '@/api/infra/demo/demo03/erp'
@@ -91,7 +91,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑学生' : '新增学生')
 const formLoading = ref(false) // 表单提交状态
 const pickerVisible = reactive({ birthday: false }) // 日期选择器显示状态
-const formData = ref<Demo03Student>({
+const formData = ref<Partial<Demo03StudentErpSaveReqVO>>({
   id: undefined,
   name: '',
   sex: undefined,
@@ -128,10 +128,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateDemo03Student(formData.value)
+      await updateDemo03Student(formData.value as Demo03StudentErpSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createDemo03Student(formData.value)
+      await createDemo03Student(formData.value as Demo03StudentErpSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('infra:demo03-erp:reload')

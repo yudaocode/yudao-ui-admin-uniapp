@@ -70,7 +70,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { CodegenColumn } from '@/api/infra/codegen'
+import type { CodegenColumnRespVO, CodegenTableRespVO, CodegenTableSaveReqVO } from '@/api/infra/codegen'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getCodegenDetail, updateCodegenTable } from '@/api/infra/codegen'
@@ -91,8 +91,8 @@ definePage({
 
 const toast = useToast()
 const formLoading = ref(false) // 表单提交状态
-const tableForm = ref<Record<string, any>>({}) // 表定义（保留全部字段回传）
-const columns = ref<CodegenColumn[]>([]) // 字段定义（原样回传）
+const tableForm = ref<Partial<CodegenTableRespVO>>({}) // 表定义（保留全部字段回传）
+const columns = ref<CodegenColumnRespVO[]>([]) // 字段定义（原样回传）
 const formSchema = createFormSchema({
   tableComment: [{ required: true, message: '表描述不能为空' }],
   className: [{ required: true, message: '实体类名不能为空' }],
@@ -115,7 +115,7 @@ async function getDetail() {
     return
   }
   const data = await getCodegenDetail(props.id)
-  tableForm.value = data.table as Record<string, any>
+  tableForm.value = data.table
   columns.value = data.columns || []
 }
 
@@ -127,7 +127,7 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    await updateCodegenTable({ table: tableForm.value as any, columns: columns.value })
+    await updateCodegenTable({ table: tableForm.value as CodegenTableSaveReqVO, columns: columns.value })
     toast.success('保存成功')
     uni.$emit('infra:codegen:reload')
     delay(handleBack)

@@ -60,7 +60,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DataSourceConfig } from '@/api/infra/data-source-config'
+import type { DataSourceConfigSaveReqVO } from '@/api/infra/data-source-config'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createDataSourceConfig, getDataSourceConfig, updateDataSourceConfig } from '@/api/infra/data-source-config'
@@ -81,7 +81,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑数据源' : '新增数据源')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<DataSourceConfig>({
+const formData = ref<Partial<DataSourceConfigSaveReqVO>>({
   id: undefined,
   name: '',
   url: '',
@@ -124,10 +124,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateDataSourceConfig(formData.value)
+      await updateDataSourceConfig(formData.value as DataSourceConfigSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createDataSourceConfig(formData.value)
+      await createDataSourceConfig(formData.value as DataSourceConfigSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('infra:data-source-config:reload')

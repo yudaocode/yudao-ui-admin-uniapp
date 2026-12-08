@@ -1,8 +1,8 @@
 import { http } from '@/http/http'
 import { getEnvBaseUrlRoot } from '@/utils'
 
-/** SSE 配置 */
-export interface SseConfig {
+/** SSE 配置 Response VO */
+export interface SseConfigRespVO {
   sseEnabled: boolean // SSE 是否开启
   ssePath?: string // SSE 接口路径前缀
   sseHeartbeatInterval?: number // SSE 心跳间隔，单位：毫秒
@@ -10,19 +10,19 @@ export interface SseConfig {
   websocketEnabled: boolean // WebSocket 是否开启，通知推送弹窗选择推送方式使用
 }
 
-/** SSE 演示消息 */
-export interface SseDemoSendReq {
+/** SSE 演示消息发送 Request VO */
+export interface SseDemoSendReqVO {
   toUserId?: number // 接收人编号，为空时发送给所有管理员
   text: string // 消息内容
 }
 
 /** 获得 SSE 配置 */
 export function getSseConfig() {
-  return http.get<SseConfig>('/infra/sse/get-config')
+  return http.get<SseConfigRespVO>('/infra/sse/get-config')
 }
 
 /** 发送 SSE 演示消息 */
-export function sendSseDemo(data: SseDemoSendReq) {
+export function sendSseDemo(data: SseDemoSendReqVO) {
   return http.post<string>('/infra/sse/send-demo', data)
 }
 
