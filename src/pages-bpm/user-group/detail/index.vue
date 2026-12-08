@@ -54,7 +54,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { UserGroup } from '@/api/bpm/user-group'
+import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -80,7 +80,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<UserGroup>() // 详情数据
+const formData = ref<BpmUserGroupRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const userList = ref<UserSimpleRespVO[]>([])
 

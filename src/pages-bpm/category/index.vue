@@ -70,7 +70,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Category } from '@/api/bpm/category'
+import type { BpmCategoryPageReqVO, BpmCategoryRespVO } from '@/api/bpm/category'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getCategoryPage } from '@/api/bpm/category'
@@ -78,7 +78,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -88,9 +88,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Category[]>([]) // 列表数据
+const list = ref<BpmCategoryRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<BpmCategoryPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -113,7 +113,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: BpmCategoryPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -136,7 +136,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Category) {
+function handleDetail(item: BpmCategoryRespVO) {
   uni.navigateTo({
     url: `/pages-bpm/category/detail/index?id=${item.id}`,
   })

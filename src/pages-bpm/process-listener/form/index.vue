@@ -89,7 +89,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProcessListener } from '@/api/bpm/process-listener'
+import type { BpmProcessListenerSaveReqVO } from '@/api/bpm/process-listener'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createProcessListener, getProcessListener, updateProcessListener } from '@/api/bpm/process-listener'
@@ -112,7 +112,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑流程监听器' : '新增流程监听器')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<ProcessListener>({
+const formData = ref<BpmProcessListenerSaveReqVO>({
   id: undefined,
   name: '',
   type: '',

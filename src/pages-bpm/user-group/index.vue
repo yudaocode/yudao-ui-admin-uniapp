@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { UserGroup } from '@/api/bpm/user-group'
+import type { BpmUserGroupPageReqVO, BpmUserGroupRespVO } from '@/api/bpm/user-group'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
@@ -88,7 +88,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -98,9 +98,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<UserGroup[]>([]) // 列表数据
+const list = ref<BpmUserGroupRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<BpmUserGroupPageReqVO>({}) // 查询参数
 const userList = ref<UserSimpleRespVO[]>([]) // 用户昵称回显数据源
 
 /** 返回上一页 */
@@ -135,7 +135,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: BpmUserGroupPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -158,7 +158,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: UserGroup) {
+function handleDetail(item: BpmUserGroupRespVO) {
   uni.navigateTo({
     url: `/pages-bpm/user-group/detail/index?id=${item.id}`,
   })

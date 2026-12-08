@@ -62,7 +62,7 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
-import { signCreateTask } from '@/api/bpm/task'
+import { createSignTask } from '@/api/bpm/task'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
@@ -109,7 +109,7 @@ async function handleSubmit(type: 'before' | 'after') {
   }
   formLoading.value = true
   try {
-    await signCreateTask({
+    await createSignTask({
       id: taskId.value as string,
       type,
       userIds: formData.userIds,

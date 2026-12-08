@@ -56,7 +56,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProcessExpression } from '@/api/bpm/process-expression'
+import type { BpmProcessExpressionSaveReqVO } from '@/api/bpm/process-expression'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createProcessExpression, getProcessExpression, updateProcessExpression } from '@/api/bpm/process-expression'
@@ -79,7 +79,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑流程表达式' : '新增流程表达式')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<ProcessExpression>({
+const formData = ref<BpmProcessExpressionSaveReqVO>({
   id: undefined,
   name: '',
   status: CommonStatusEnum.ENABLE,

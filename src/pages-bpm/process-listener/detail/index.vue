@@ -52,7 +52,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProcessListener } from '@/api/bpm/process-listener'
+import type { BpmProcessListenerRespVO } from '@/api/bpm/process-listener'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
@@ -76,7 +76,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<ProcessListener>() // 详情数据
+const formData = ref<BpmProcessListenerRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

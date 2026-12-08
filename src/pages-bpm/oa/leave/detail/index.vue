@@ -35,7 +35,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Leave } from '@/api/bpm/oa/leave'
+import type { BpmOALeaveRespVO } from '@/api/bpm/oa/leave'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getLeave } from '@/api/bpm/oa/leave'
@@ -58,7 +58,7 @@ definePage({
 
 const toast = useToast()
 const { hasAccessByCodes } = useAccess()
-const formData = ref<Partial<Leave>>({}) // 详情数据
+const formData = ref<Partial<BpmOALeaveRespVO>>({}) // 详情数据
 
 /** 编辑业务表单，保存后返回当前详情 */
 function handleEdit() {

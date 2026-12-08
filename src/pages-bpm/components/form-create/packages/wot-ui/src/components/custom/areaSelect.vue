@@ -26,7 +26,7 @@
 
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../../types/typing'
-import type { Area } from '@/api/system/area'
+import type { AreaNodeRespVO } from '@/api/system/area'
 import { computed, onMounted, ref, watch } from 'vue'
 import { getAreaTree } from '@/api/system/area'
 import { getPlaceholder } from '../../core/utils'
@@ -47,7 +47,7 @@ const emit = defineEmits<{
   'open': []
 }>()
 
-const areaList = ref<Area[]>([])
+const areaList = ref<AreaNodeRespVO[]>([])
 const loading = ref(false)
 const visible = ref(false)
 const closingByConfirm = ref(false)
@@ -127,7 +127,7 @@ async function loadAreaList() {
   }
 }
 
-function findAreaPath(list: Area[], targetId: number | string): Area[] {
+function findAreaPath(list: AreaNodeRespVO[], targetId: number | string): AreaNodeRespVO[] {
   for (const area of list) {
     if (isSameValue(area.id, targetId)) {
       return [area]

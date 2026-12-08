@@ -120,17 +120,17 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { UploadFileItem, UploadMethod } from '@wot-ui/ui/components/wd-upload/types'
-import type { ApprovalNodeInfo } from '@/api/bpm/processInstance'
-import type { Task } from '@/api/bpm/task'
+import type { BpmApprovalDetailActivityNode } from '@/api/bpm/process-instance'
+import type { BpmTaskRespVO } from '@/api/bpm/task'
 import type { FormCreateApi } from '@/pages-bpm/components/form-create/packages/wot-ui/types'
 import type { FormCreatePreview } from '@/pages-bpm/utils'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { getApprovalDetail, getNextApproveNodes } from '@/api/bpm/processInstance'
+import { getApprovalDetail, getNextApprovalNodes } from '@/api/bpm/process-instance'
 import { approveTask, rejectTask } from '@/api/bpm/task'
 import { uploadFile as uploadFileToServer } from '@/api/infra/file'
 import FormCreate from '@/pages-bpm/components/form-create/packages/wot-ui/src/index.vue'
-import ProcessInstanceTimeline from '@/pages-bpm/processInstance/detail/components/time-line.vue'
+import ProcessInstanceTimeline from '@/pages-bpm/processInstance/components/time-line.vue'
 import { setConfAndFields2 } from '@/pages-bpm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { BpmCandidateStrategyEnum } from '@/utils/constants'
@@ -157,7 +157,7 @@ const processInstanceId = computed(() => props.processInstanceId)
 const isApprove = computed(() => props.pass !== 'false') // true: 同意, false: 拒绝
 const toast = useToast()
 const formLoading = ref(false) // 审批提交状态
-const taskInfo = ref<Task | null>(null) // 任务信息
+const taskInfo = ref<BpmTaskRespVO | null>(null) // 任务信息
 const revisionId = computed(() => props.fromDetail === 'true' ? props.revisionId : taskInfo.value?.revisionId) // 退回修改的批次：从详情进入沿用详情快照（可能为空），从待办列表进入用本页加载的批次
 const attachmentFiles = ref<UploadFileItem[]>([]) // 审批附件
 const APPROVAL_ATTACHMENT_EXTENSIONS = [
@@ -186,8 +186,8 @@ const attachmentAccept = computed(() => {
   // #endif
 })
 
-const nextAssigneesActivityNode = ref<ApprovalNodeInfo[]>([]) // 下一个节点审批人列表
-const approveUserSelectTasks = ref<ApprovalNodeInfo[]>([]) // 需要选择审批人的节点列表
+const nextAssigneesActivityNode = ref<BpmApprovalDetailActivityNode[]>([]) // 下一个节点审批人列表
+const approveUserSelectTasks = ref<BpmApprovalDetailActivityNode[]>([]) // 需要选择审批人的节点列表
 const approveUserSelectAssignees = ref<Record<string, number[]>>({}) // 审批人选择的审批人数据
 const normalFormVariables = ref<Record<string, any>>({}) // 详情页流程表单暂存的可写变量
 const approveFormApi = ref<FormCreateApi>() // 节点表单 API
@@ -252,7 +252,7 @@ async function loadNextApproveNodes() {
     taskId: taskId.value,
     processVariablesStr: JSON.stringify(getApprovalVariables()),
   }
-  const data = await getNextApproveNodes(params)
+  const data = await getNextApprovalNodes(params)
   nextAssigneesActivityNode.value = []
   approveUserSelectTasks.value = []
   approveUserSelectAssignees.value = {}
@@ -260,7 +260,7 @@ async function loadNextApproveNodes() {
     nextAssigneesActivityNode.value = data
     // 获取需要自选审批人的节点（已返回 candidateUsers，则无需自选）
     approveUserSelectTasks.value = data.filter(
-      (node: ApprovalNodeInfo) =>
+      (node: BpmApprovalDetailActivityNode) =>
         // 审批人自选
         (BpmCandidateStrategyEnum.APPROVE_USER_SELECT === node.candidateStrategy
           && isEmptyValue(node.candidateUsers))

@@ -107,18 +107,18 @@
 </template>
 
 <script lang="ts" setup>
-import type { Leave } from '@/api/bpm/oa/leave'
+import type { BpmOALeavePageReqVO, BpmOALeaveRespVO } from '@/api/bpm/oa/leave'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getLeavePage } from '@/api/bpm/oa/leave'
-import { cancelProcessInstanceByStartUser } from '@/api/bpm/processInstance'
+import { cancelProcessInstanceByStartUser } from '@/api/bpm/process-instance'
 import { useAccess } from '@/hooks/useAccess'
 import { useUserStore } from '@/store'
 import { navigateBackPlus } from '@/utils'
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import LeaveSearchForm from './components/search-form.vue'
+import LeaveSearchForm from './modules/search-form.vue'
 import '@/pages/bpm/styles/index.scss'
 
 definePage({
@@ -133,9 +133,9 @@ const userStore = useUserStore()
 const toast = useToast()
 const userNickname = computed(() => userStore.userInfo?.nickname || '')
 
-const list = ref<Leave[]>([]) // 列表数据
+const list = ref<BpmOALeaveRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<BpmOALeavePageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -163,7 +163,7 @@ function reload() {
 }
 
 /** 搜索按钮操作 */
-function handleSearch(data?: Record<string, any>) {
+function handleSearch(data?: BpmOALeavePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -174,17 +174,17 @@ function handleReset() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Leave) {
+function handleDetail(item: BpmOALeaveRespVO) {
   uni.navigateTo({ url: `/pages-bpm/oa/leave/detail/index?id=${item.id}` })
 }
 
 /** 审批进度 */
-function handleProgress(item: Leave) {
+function handleProgress(item: BpmOALeaveRespVO) {
   uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.processInstanceId}` })
 }
 
 /** 取消请假 */
-function handleCancel(item: Leave) {
+function handleCancel(item: BpmOALeaveRespVO) {
   uni.showModal({
     title: '取消流程',
     editable: true,
@@ -211,7 +211,7 @@ function handleCreate() {
 }
 
 /** 重新发起请假 */
-function handleReCreate(item: Leave) {
+function handleReCreate(item: BpmOALeaveRespVO) {
   uni.navigateTo({ url: `/pages-bpm/oa/leave/create/index?id=${item.id}` })
 }
 

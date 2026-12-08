@@ -63,16 +63,16 @@
 </template>
 
 <script lang="ts" setup>
-import type { ApprovalNodeInfo } from '@/api/bpm/processInstance'
+import type { BpmApprovalDetailActivityNode } from '@/api/bpm/process-instance'
 import type { FormCreateApi } from '@/pages-bpm/components/form-create/packages/wot-ui/types'
 import type { FormCreatePreview } from '@/pages-bpm/utils'
 import { onLoad } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { nextTick, ref, watch } from 'vue'
 import { getProcessDefinition } from '@/api/bpm/definition'
-import { createProcessInstance, getApprovalDetail, getProcessInstance } from '@/api/bpm/processInstance'
+import { createProcessInstance, getApprovalDetail, getProcessInstance } from '@/api/bpm/process-instance'
 import FormCreate from '@/pages-bpm/components/form-create/packages/wot-ui/src/index.vue'
-import ProcessInstanceTimeline from '@/pages-bpm/processInstance/detail/components/time-line.vue'
+import ProcessInstanceTimeline from '@/pages-bpm/processInstance/components/time-line.vue'
 import { applySubFormsPermission, decodeFields, filterFormVariablesByFields, hasSubForm, isSubFieldPermissionField, setConfAndFields2 } from '@/pages-bpm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { BpmCandidateStrategyEnum, BpmNodeIdEnum } from '@/utils/constants'
@@ -100,8 +100,8 @@ const detailForm = ref<FormCreatePreview>({
   rule: [],
   value: {},
 }) // 流程表单配置和数据
-const activityNodes = ref<ApprovalNodeInfo[]>([]) // 流程预览节点
-const startUserSelectTasks = ref<ApprovalNodeInfo[]>([]) // 发起人需要选择审批人的节点
+const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]) // 流程预览节点
+const startUserSelectTasks = ref<BpmApprovalDetailActivityNode[]>([]) // 发起人需要选择审批人的节点
 const startUserSelectAssignees = ref<Record<string, number[]>>({}) // 发起人选择的审批人
 const tempStartUserSelectAssignees = ref<Record<string, number[]>>({}) // 刷新预览前临时保留的审批人
 let previewTimer: ReturnType<typeof setTimeout> | undefined // 流程预览刷新防抖定时器

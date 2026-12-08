@@ -63,7 +63,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { UserGroup } from '@/api/bpm/user-group'
+import type { BpmUserGroupSaveReqVO } from '@/api/bpm/user-group'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createUserGroup, getUserGroup, updateUserGroup } from '@/api/bpm/user-group'
@@ -87,13 +87,12 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑用户分组' : '新增用户分组')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<UserGroup>({
+const formData = ref<BpmUserGroupSaveReqVO>({
   id: undefined,
   name: '',
   description: '',
   userIds: [],
   status: CommonStatusEnum.ENABLE,
-  remark: '',
 }) // 表单数据
 const formSchema = createFormSchema({
   name: [{ required: true, message: '组名不能为空' }],

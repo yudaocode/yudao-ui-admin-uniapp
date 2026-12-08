@@ -71,7 +71,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Category } from '@/api/bpm/category'
+import type { BpmCategorySaveReqVO } from '@/api/bpm/category'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createCategory, getCategory, updateCategory } from '@/api/bpm/category'
@@ -94,7 +94,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑流程分类' : '新增流程分类')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Category>({
+const formData = ref<BpmCategorySaveReqVO>({
   id: undefined,
   name: '',
   code: '',

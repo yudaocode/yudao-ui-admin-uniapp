@@ -45,7 +45,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProcessExpression } from '@/api/bpm/process-expression'
+import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
@@ -69,7 +69,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<ProcessExpression>() // 详情数据
+const formData = ref<BpmProcessExpressionRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

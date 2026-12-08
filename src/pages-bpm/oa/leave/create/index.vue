@@ -92,15 +92,15 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Leave, LeaveUpdate } from '@/api/bpm/oa/leave'
-import type { ApprovalNodeInfo } from '@/api/bpm/processInstance'
+import type { BpmOALeaveCreateReqVO, BpmOALeaveUpdateReqVO } from '@/api/bpm/oa/leave'
+import type { BpmApprovalDetailActivityNode } from '@/api/bpm/process-instance'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
 import { getProcessDefinition } from '@/api/bpm/definition'
 import { createLeave, getLeave, updateLeave } from '@/api/bpm/oa/leave'
-import { getApprovalDetail } from '@/api/bpm/processInstance'
-import ProcessInstanceTimeline from '@/pages-bpm/processInstance/detail/components/time-line.vue'
+import { getApprovalDetail } from '@/api/bpm/process-instance'
+import ProcessInstanceTimeline from '@/pages-bpm/processInstance/components/time-line.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { BpmCandidateStrategyEnum, BpmNodeIdEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -129,13 +129,13 @@ const processTimeLineLoading = ref(false) // 流程预览加载状态
 // 流程相关数据
 const processDefineKey = 'oa_leave' // 流程定义 Key
 const processDefinitionId = ref('')
-const activityNodes = ref<ApprovalNodeInfo[]>([]) // 审批节点信息
+const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]) // 审批节点信息
 const startUserSelectTasks = ref<any[]>([]) // 发起人需要选择审批人的用户任务列表
 const startUserSelectAssignees = ref<any>({}) // 发起人选择审批人的数据
 const tempStartUserSelectAssignees = ref<any>({}) // 临时保存的审批人数据
 let previewPromise: Promise<void> | undefined // 进行中的流程预览重算
 
-const formData = ref<Partial<Leave>>({
+const formData = ref<Partial<BpmOALeaveCreateReqVO>>({
   type: undefined,
   startTime: undefined,
   endTime: undefined,
@@ -162,7 +162,7 @@ const leaveDays = computed(() => {
 
 /** 编辑模式只提交业务编号和发生变化的业务字段 */
 async function handleUpdate() {
-  const data: LeaveUpdate = {
+  const data: BpmOALeaveUpdateReqVO = {
     id: Number(props.id),
   }
   // 仅提交发生变化的业务字段，避免覆盖未编辑的数据
@@ -220,7 +220,7 @@ async function getProcessApprovalDetail() {
 
     // 获取发起人自选的任务
     startUserSelectTasks.value = data.activityNodes?.filter(
-      (node: ApprovalNodeInfo) =>
+      (node: BpmApprovalDetailActivityNode) =>
         BpmCandidateStrategyEnum.START_USER_SELECT === node.candidateStrategy,
     ) || []
 
@@ -304,7 +304,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const submitData = { ...formData.value }
+    const submitData = { ...formData.value } as BpmOALeaveCreateReqVO
     // 设置指定审批人
     if (startUserSelectTasks.value.length > 0) {
       submitData.startUserSelectAssignees = startUserSelectAssignees.value

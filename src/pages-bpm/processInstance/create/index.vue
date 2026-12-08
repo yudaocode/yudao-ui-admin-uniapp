@@ -84,14 +84,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Category } from '@/api/bpm/category'
-import type { ProcessDefinition } from '@/api/bpm/definition'
+import type { BpmCategoryRespVO } from '@/api/bpm/category'
+import type { BpmProcessDefinitionRespVO } from '@/api/bpm/definition'
 import { onLoad } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, ref } from 'vue'
-import { getCategorySimpleList } from '@/api/bpm/category'
+import { getSimpleCategoryList } from '@/api/bpm/category'
 import { getProcessDefinitionList } from '@/api/bpm/definition'
-import { getProcessInstance } from '@/api/bpm/processInstance'
+import { getProcessInstance } from '@/api/bpm/process-instance'
 import { getMobileFormCustomPath } from '@/pages-bpm/utils'
 import { navigateBackPlus } from '@/utils'
 import { BpmModelFormType } from '@/utils/constants'
@@ -107,12 +107,12 @@ const toast = useToast()
 
 const searchName = ref('')
 const activeCategory = ref('')
-const categoryList = ref<Category[]>([])
+const categoryList = ref<BpmCategoryRespVO[]>([])
 const categoryPositions = ref<{ code: string, top: number }[]>([]) // 分类区域位置信息（用于滚动时自动切换 tab）
 const scrollIntoView = ref('')
 const isTabClicking = ref(false) // 是否正在通过点击 tab 触发滚动（避免滚动事件反向更新 tab）
 
-const definitionList = ref<ProcessDefinition[]>([])
+const definitionList = ref<BpmProcessDefinitionRespVO[]>([])
 
 /** 根据流程名称获取图标背景色 */
 function getIconColor(name: string): string {
@@ -141,8 +141,8 @@ const filteredDefinitions = computed(() => {
 })
 
 /** 按分类分组的流程定义 */
-const groupedDefinitions = computed<Record<string, ProcessDefinition[]>>(() => {
-  const grouped: Record<string, ProcessDefinition[]> = {}
+const groupedDefinitions = computed<Record<string, BpmProcessDefinitionRespVO[]>>(() => {
+  const grouped: Record<string, BpmProcessDefinitionRespVO[]> = {}
   filteredDefinitions.value.forEach((item) => {
     if (!item.category)
       return
@@ -154,7 +154,7 @@ const groupedDefinitions = computed<Record<string, ProcessDefinition[]>>(() => {
 })
 
 /** 仅保留含流程定义的分类（空分类不展示 tab 与卡片） */
-const availableCategories = computed<Category[]>(() =>
+const availableCategories = computed<BpmCategoryRespVO[]>(() =>
   categoryList.value.filter(item => groupedDefinitions.value[item.code]?.length),
 )
 
@@ -225,7 +225,7 @@ function updateCategoryPositions() {
 }
 
 /** 选择流程定义 */
-function handleSelect(item: ProcessDefinition, processInstanceId?: string) {
+function handleSelect(item: BpmProcessDefinitionRespVO, processInstanceId?: string) {
   // 情况一：流程表单，跳转到移动端流程表单填写页
   if (item.formType === BpmModelFormType.NORMAL) {
     const restartQuery = processInstanceId ? `&processInstanceId=${processInstanceId}` : ''
@@ -246,7 +246,7 @@ function handleSelect(item: ProcessDefinition, processInstanceId?: string) {
 
 /** 加载分类列表 */
 async function loadCategoryList() {
-  categoryList.value = await getCategorySimpleList()
+  categoryList.value = await getSimpleCategoryList()
 }
 
 /** 加载流程定义列表 */

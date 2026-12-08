@@ -52,7 +52,7 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
-import { cancelProcessInstanceByStartUser } from '@/api/bpm/processInstance'
+import { cancelProcessInstanceByStartUser } from '@/api/bpm/process-instance'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 

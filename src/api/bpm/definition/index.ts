@@ -1,32 +1,32 @@
 import { http } from '@/http/http'
 
-/** 流程定义 */
-export interface ProcessDefinition {
-  id: string
-  key: string
-  version?: number
-  name: string
-  description?: string
-  icon?: string
-  category: string
-  formType?: number
-  formId?: number
-  formName?: string
-  formConf?: string
-  formFields?: string[]
-  formCustomCreatePath?: string
-  formCustomViewPath?: string
-  bpmnXml?: string
-  simpleModel?: string
-  suspensionState: number
+/** 流程定义 Response VO */
+export interface BpmProcessDefinitionRespVO {
+  id: string // 编号
+  key: string // 流程标识
+  version?: number // 版本
+  name: string // 流程名称
+  description?: string // 流程描述
+  icon?: string // 流程图标
+  category: string // 流程分类编码
+  formType?: number // 表单类型，参见 BpmModelFormTypeEnum 枚举
+  formId?: number // 表单编号
+  formName?: string // 表单名字
+  formConf?: string // 表单的配置
+  formFields?: string[] // 表单项的数组
+  formCustomCreatePath?: string // 自定义表单的提交路径
+  formCustomViewPath?: string // 自定义表单的查看路径
+  bpmnXml?: string // BPMN XML
+  simpleModel?: string // 仿钉钉流程设计模型
+  suspensionState: number // 中断状态
 }
 
 /** 获取流程定义列表 */
-export function getProcessDefinitionList(params?: { suspensionState?: number }) {
-  return http.get<ProcessDefinition[]>('/bpm/process-definition/list', params)
+export function getProcessDefinitionList(params: { suspensionState: number }) {
+  return http.get<BpmProcessDefinitionRespVO[]>('/bpm/process-definition/list', params)
 }
 
 /** 获取流程定义详情 */
 export function getProcessDefinition(id?: string, key?: string) {
-  return http.get<ProcessDefinition>('/bpm/process-definition/get', { id, key })
+  return http.get<BpmProcessDefinitionRespVO>('/bpm/process-definition/get', { id, key })
 }

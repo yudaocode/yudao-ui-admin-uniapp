@@ -53,7 +53,7 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
-import { signDeleteTask } from '@/api/bpm/task'
+import { deleteSignTask } from '@/api/bpm/task'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 
@@ -132,7 +132,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    await signDeleteTask({
+    await deleteSignTask({
       id: formData.deleteSignTaskId,
       reason: formData.reason,
     })

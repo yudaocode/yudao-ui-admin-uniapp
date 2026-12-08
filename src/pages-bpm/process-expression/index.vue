@@ -64,7 +64,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProcessExpression } from '@/api/bpm/process-expression'
+import type { BpmProcessExpressionPageReqVO, BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getProcessExpressionPage } from '@/api/bpm/process-expression'
@@ -72,7 +72,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -82,9 +82,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ProcessExpression[]>([]) // 列表数据
+const list = ref<BpmProcessExpressionRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<BpmProcessExpressionPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -107,7 +107,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: BpmProcessExpressionPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -130,7 +130,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ProcessExpression) {
+function handleDetail(item: BpmProcessExpressionRespVO) {
   uni.navigateTo({
     url: `/pages-bpm/process-expression/detail/index?id=${item.id}`,
   })

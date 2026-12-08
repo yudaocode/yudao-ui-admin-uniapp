@@ -29,11 +29,11 @@
 import { onShow } from '@dcloudio/uni-app'
 import { computed, reactive, ref, watch } from 'vue'
 import { getAndClearTabParams } from '@/utils/url'
-import CopyList from './components/copy-list.vue'
-import DoneList from './components/done-list.vue'
-import MyList from './components/my-list.vue'
-import RevisionList from './components/revision-list.vue'
-import TodoList from './components/todo-list.vue'
+import CopyList from './modules/copy-list.vue'
+import DoneList from './modules/done-list.vue'
+import MyList from './modules/my-list.vue'
+import RevisionList from './modules/revision-list.vue'
+import TodoList from './modules/todo-list.vue'
 
 definePage({
   style: {

@@ -77,14 +77,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Task } from '@/api/bpm/task'
+import type { BpmTaskPageReqVO, BpmTaskRespVO } from '@/api/bpm/task'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getTaskManagerPage } from '@/api/bpm/task'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -93,9 +93,9 @@ definePage({
   },
 })
 
-const list = ref<Task[]>([]) // 列表数据
+const list = ref<BpmTaskRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<BpmTaskPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -118,7 +118,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: BpmTaskPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -134,7 +134,7 @@ function reload() {
 }
 
 /** 查看详情（历史） */
-function handleDetail(item: Task) {
+function handleDetail(item: BpmTaskRespVO) {
   if (item.processInstance?.id) {
     uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.processInstance.id}` })
   }

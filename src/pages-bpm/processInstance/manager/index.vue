@@ -101,19 +101,19 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProcessInstance } from '@/api/bpm/processInstance'
+import type { BpmProcessInstancePageReqVO, BpmProcessInstanceRespVO } from '@/api/bpm/process-instance'
 import { onUnload } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import {
   cancelProcessInstanceByAdmin,
   getProcessInstanceManagerPage,
-} from '@/api/bpm/processInstance'
+} from '@/api/bpm/process-instance'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -124,9 +124,9 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const list = ref<ProcessInstance[]>([]) // 列表数据
+const list = ref<BpmProcessInstanceRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<BpmProcessInstancePageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -149,7 +149,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: BpmProcessInstancePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -165,17 +165,17 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ProcessInstance) {
+function handleDetail(item: BpmProcessInstanceRespVO) {
   uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.id}` })
 }
 
 /** 查看任务详情 */
-function handleTaskDetail(row: ProcessInstance, task: { id: string, name: string }) {
+function handleTaskDetail(row: BpmProcessInstanceRespVO, task: { id: string, name: string }) {
   uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${row.id}&taskId=${task.id}` })
 }
 
 /** 取消流程实例 */
-function handleCancel(item: ProcessInstance) {
+function handleCancel(item: BpmProcessInstanceRespVO) {
   uni.showModal({
     title: '取消流程',
     editable: true,

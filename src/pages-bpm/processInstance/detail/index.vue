@@ -121,21 +121,22 @@
 </template>
 
 <script lang="ts" setup>
-import type { ApprovalNodeInfo, ProcessDefinition, ProcessInstance } from '@/api/bpm/processInstance'
+import type { BpmProcessDefinitionRespVO } from '@/api/bpm/definition'
+import type { BpmApprovalDetailActivityNode, BpmProcessInstanceRespVO } from '@/api/bpm/process-instance'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, nextTick, onMounted, ref } from 'vue'
-import { getApprovalDetail } from '@/api/bpm/processInstance'
+import { getApprovalDetail } from '@/api/bpm/process-instance'
 import { resubmitTask } from '@/api/bpm/task'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { BpmProcessInstanceStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { setTabParams } from '@/utils/url'
-import ProcessInstanceCommentList from './components/comment-list.vue'
-import FormDetail from './components/form-detail.vue'
-import ProcessInstanceOperationButton from './components/operation-button.vue'
-import ProcessInstanceTimeline from './components/time-line.vue'
+import ProcessInstanceCommentList from './modules/comment-list.vue'
+import FormDetail from './modules/form-detail.vue'
+import ProcessInstanceOperationButton from './modules/operation-button.vue'
+import ProcessInstanceTimeline from '@/pages-bpm/processInstance/components/time-line.vue'
 
 const props = defineProps<{
   id: string // 流程实例的编号
@@ -155,11 +156,11 @@ const { hasAccessByCodes } = useAccess()
 const revisionTaskId = ref<string>() // 退回修改中的任务编号：当前用户是修改人时，由后端返回
 const revisionId = ref<string>() // 退回修改的批次编号：重新提交时传递，避免过期的页面提交
 const resubmitting = ref(false) // 重新提交状态
-const processInstance = ref<ProcessInstance>()
-const processDefinition = ref<ProcessDefinition>()
+const processInstance = ref<BpmProcessInstanceRespVO>()
+const processDefinition = ref<BpmProcessDefinitionRespVO>()
 const formFieldsPermission = ref<Record<string, string>>({})
 
-const activityNodes = ref<ApprovalNodeInfo[]>([]) // 审批节点信息
+const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]) // 审批节点信息
 const tabIndex = ref(0) // 当前选中的详情页签下标
 const tabTypes = ['detail', 'progress', 'comment', 'diagram'] as const
 const tabType = computed(() => tabTypes[tabIndex.value] || 'detail') // 当前选中的详情页签类型
