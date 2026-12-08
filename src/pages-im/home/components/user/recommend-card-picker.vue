@@ -34,7 +34,7 @@ import { ImConversationType, ImMessageType } from '@/pages-im/utils/constants'
 import { getClientConversationId } from '@/pages-im/utils/db'
 import { useConversationStore } from '../../store/conversationStore'
 import { sendMessageToConversation } from '../../composables/useMessageSender'
-import ForwardPicker from '../../conversation/message/components/forward-picker.vue'
+import ForwardPicker from '../forward-picker.vue'
 
 const props = defineProps<{
   modelValue: boolean // 是否显示

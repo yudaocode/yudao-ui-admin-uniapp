@@ -34,7 +34,7 @@ import { useConversationStore } from '../store/conversationStore'
 import { useGroupStore } from '../store/groupStore'
 import { useImRuntimeStore } from '../store/runtimeStore'
 import { useImUiStore } from '../store/uiStore'
-import ConversationList from './components/conversation-list.vue'
+import ConversationList from './modules/conversation-list.vue'
 
 definePage({
   style: {

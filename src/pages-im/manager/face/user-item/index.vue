@@ -59,16 +59,16 @@
 </template>
 
 <script lang="ts" setup>
-import type { ImManagerFaceUserItemVO } from '@/api/im/manager/face/userItem'
+import type { ImFaceUserItemManagerPageReqVO, ImFaceUserItemManagerRespVO } from '@/api/im/manager/face/user-item'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { deleteManagerFaceUserItem, getManagerFaceUserItemPage } from '@/api/im/manager/face/userItem'
+import { deleteManagerFaceUserItem, getManagerFaceUserItemPage } from '@/api/im/manager/face/user-item'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -80,9 +80,9 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<ImManagerFaceUserItemVO[]>([]) // 列表数据
+const list = ref<ImFaceUserItemManagerRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<ImFaceUserItemManagerPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -104,7 +104,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: ImFaceUserItemManagerPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -120,7 +120,7 @@ function reload() {
 }
 
 /** 长按删除 */
-async function handleLongPress(item: ImManagerFaceUserItemVO) {
+async function handleLongPress(item: ImFaceUserItemManagerRespVO) {
   if (!hasAccessByCodes(['im:manager:face-user-item:delete'])) {
     return
   }

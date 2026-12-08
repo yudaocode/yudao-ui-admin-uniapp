@@ -84,7 +84,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { useFriendBuckets } from '../../composables/useFriendBuckets'
 import { useSelectedItems } from '../../composables/useSelectedItems'
 import { useFriendStore } from '../../store/friendStore'
-import ImAvatar from '../../components/im-avatar.vue'
+import ImAvatar from '@/pages-im/components/im-avatar.vue'
 
 const props = withDefaults(defineProps<{
   modelValue: number[]

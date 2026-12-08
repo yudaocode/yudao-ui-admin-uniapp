@@ -71,14 +71,14 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ImManagerFacePackItemVO } from '@/api/im/manager/face/item'
+import type { ImFacePackItemPageReqVO, ImFacePackItemRespVO } from '@/api/im/manager/face/item'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getManagerFacePackItemPage } from '@/api/im/manager/face/item'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 const props = defineProps<{
   packId?: number | string
@@ -92,9 +92,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ImManagerFacePackItemVO[]>([]) // 列表数据
+const list = ref<ImFacePackItemRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
+const queryParams = ref<ImFacePackItemPageReqVO>({ // 查询参数
   packId: props.packId ? parseId(props.packId) : undefined,
 })
 
@@ -118,7 +118,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: ImFacePackItemPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -140,7 +140,7 @@ function handleAdd() {
 }
 
 /** 查看表情详情 */
-function handleDetail(item: ImManagerFacePackItemVO) {
+function handleDetail(item: ImFacePackItemRespVO) {
   uni.navigateTo({
     url: `/pages-im/manager/face/item/detail/index?id=${item.id}`,
   })

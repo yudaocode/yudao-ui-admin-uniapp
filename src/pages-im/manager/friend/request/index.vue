@@ -58,14 +58,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { ImManagerFriendRequestVO } from '@/api/im/manager/friend/request'
+import type { ImFriendRequestManagerPageReqVO, ImFriendRequestManagerRespVO } from '@/api/im/manager/friend/request'
 import { ref } from 'vue'
 import { getManagerFriendRequestPage } from '@/api/im/manager/friend/request'
 import { getDictLabel } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -74,9 +74,9 @@ definePage({
   },
 })
 
-const list = ref<ImManagerFriendRequestVO[]>([]) // 列表数据
+const list = ref<ImFriendRequestManagerRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<ImFriendRequestManagerPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -98,7 +98,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: ImFriendRequestManagerPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

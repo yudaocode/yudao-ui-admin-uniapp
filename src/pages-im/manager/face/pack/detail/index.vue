@@ -61,7 +61,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ImManagerFacePackVO } from '@/api/im/manager/face/pack'
+import type { ImFacePackRespVO } from '@/api/im/manager/face/pack'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -71,7 +71,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import PackItemList from '../../item/components/pack-item-list.vue'
+import PackItemList from './modules/pack-item-list.vue'
 
 const props = defineProps<{
   id?: number | string
@@ -87,7 +87,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ImManagerFacePackVO>() // 详情数据
+const formData = ref<ImFacePackRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

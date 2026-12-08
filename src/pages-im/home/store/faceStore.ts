@@ -1,5 +1,5 @@
-import type { ImFacePackUserVO } from '@/api/im/face/pack'
-import type { ImFaceUserItemSaveReq, ImFaceUserItemVO } from '@/api/im/face/useritem'
+import type { ImFacePackUserRespVO } from '@/api/im/face/pack'
+import type { ImFaceUserItemRespVO, ImFaceUserItemSaveReqVO } from '@/api/im/face/user-item'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { getFacePackList } from '@/api/im/face/pack'
@@ -7,7 +7,7 @@ import {
   createFaceUserItem,
   deleteFaceUserItem,
   getFaceUserItemList,
-} from '@/api/im/face/useritem'
+} from '@/api/im/face/user-item'
 import {
   ResourceRequestKey,
   ResourceRequestMode,
@@ -16,8 +16,8 @@ import {
 
 /** IM 表情 Store */
 export const useFaceStore = defineStore('imFace', () => {
-  const facePacks = ref<ImFacePackUserVO[]>([]) // 系统表情包
-  const faceUserItems = ref<ImFaceUserItemVO[]>([]) // 个人表情
+  const facePacks = ref<ImFacePackUserRespVO[]>([]) // 系统表情包
+  const faceUserItems = ref<ImFaceUserItemRespVO[]>([]) // 个人表情
   const facePackLoading = ref(false) // 系统表情包加载状态
   const faceUserItemLoading = ref(false) // 个人表情加载状态
   const loading = computed(() => facePackLoading.value || faceUserItemLoading.value) // 表情加载状态
@@ -52,7 +52,7 @@ export const useFaceStore = defineStore('imFace', () => {
 
   /** 添加个人表情 */
   async function addFaceUserItem(
-    data: ImFaceUserItemSaveReq,
+    data: ImFaceUserItemSaveReqVO,
   ): Promise<boolean> {
     try {
       await ensureFaceUserItemList()

@@ -134,11 +134,11 @@
 
 <script lang="ts" setup>
 import type {
-  ImStatisticsGroupSizeVO,
-  ImStatisticsMessageTypeVO,
-  ImStatisticsOverviewVO,
-  ImStatisticsTopSenderVO,
-  ImStatisticsTrendVO,
+  ImStatisticsManagerGroupSizeRespVO,
+  ImStatisticsManagerMessageTypeRespVO,
+  ImStatisticsManagerOverviewRespVO,
+  ImStatisticsManagerTopSenderRespVO,
+  ImStatisticsManagerTrendRespVO,
 } from '@/api/im/manager/statistics'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, reactive, ref } from 'vue'
@@ -175,12 +175,12 @@ definePage({
 const tabIndex = ref(0) // 当前维度下标
 const messageDays = ref(7) // 消息趋势天数
 const userDays = ref(7) // 用户趋势天数
-const overview = ref<ImStatisticsOverviewVO>() // 统计概览
-const messageTrend = ref<ImStatisticsTrendVO>({ dates: [], series: {} }) // 消息趋势
-const userTrend = ref<ImStatisticsTrendVO>({ dates: [], series: {} }) // 用户趋势
-const messageTypes = ref<ImStatisticsMessageTypeVO[]>([]) // 内容类型分布
-const groupSizes = ref<ImStatisticsGroupSizeVO[]>([]) // 群规模分布
-const topSenders = ref<ImStatisticsTopSenderVO[]>([]) // 消息 TOP 发送者
+const overview = ref<ImStatisticsManagerOverviewRespVO>() // 统计概览
+const messageTrend = ref<ImStatisticsManagerTrendRespVO>({ dates: [], series: {} }) // 消息趋势
+const userTrend = ref<ImStatisticsManagerTrendRespVO>({ dates: [], series: {} }) // 用户趋势
+const messageTypes = ref<ImStatisticsManagerMessageTypeRespVO[]>([]) // 内容类型分布
+const groupSizes = ref<ImStatisticsManagerGroupSizeRespVO[]>([]) // 群规模分布
+const topSenders = ref<ImStatisticsManagerTopSenderRespVO[]>([]) // 消息 TOP 发送者
 const loading = reactive({ // 各图表加载状态
   messageTrend: false,
   userTrend: false,
@@ -249,7 +249,7 @@ const overviewCards = computed(() => { // 概览卡片（对标 vue3 + ep：图�
 })
 
 /** 构建趋势双线图配置，将日期格式化为 MM-DD */
-function buildTrendOption(trend: ImStatisticsTrendVO, series: { name: string, key: string, color: string }[]) {
+function buildTrendOption(trend: ImStatisticsManagerTrendRespVO, series: { name: string, key: string, color: string }[]) {
   const dates = (trend.dates || []).map(date => formatDate(date, 'MM-DD'))
   return {
     color: series.map(item => item.color),

@@ -22,7 +22,7 @@ import { onHide, onShow } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import { ImConversationType, ImFriendAddSource } from '@/pages-im/utils/constants'
 import { navigateBackPlus } from '@/utils'
-import ConversationGroupSide from '../../../conversation/components/conversation-group-side.vue'
+import ConversationGroupSide from './modules/conversation-group-side.vue'
 
 defineProps<{
   id?: number | string

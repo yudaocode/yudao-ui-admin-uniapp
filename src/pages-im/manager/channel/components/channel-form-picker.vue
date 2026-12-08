@@ -19,7 +19,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ImManagerChannelVO } from '@/api/im/manager/channel'
+import type { ImChannelRespVO } from '@/api/im/manager/channel'
 import { onMounted, ref } from 'vue'
 import { getSimpleChannelList } from '@/api/im/manager/channel'
 
@@ -42,10 +42,10 @@ withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ImManagerChannelVO | undefined]
+  'change': [item: ImChannelRespVO | undefined]
 }>()
 
-const options = ref<ImManagerChannelVO[]>([]) // 频道选项
+const options = ref<ImChannelRespVO[]>([]) // 频道选项
 
 /** 加载频道选项 */
 async function loadOptions() {

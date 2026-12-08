@@ -52,7 +52,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ImManagerRtcCallVO } from '@/api/im/manager/rtc'
+import type { ImRtcCallManagerPageReqVO, ImRtcCallManagerRespVO } from '@/api/im/manager/rtc'
 import { ref } from 'vue'
 import { getManagerRtcCallPage } from '@/api/im/manager/rtc'
 import { getDictLabel } from '@/hooks/useDict'
@@ -60,7 +60,7 @@ import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { formatCallDuration } from './utils'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -69,9 +69,9 @@ definePage({
   },
 })
 
-const list = ref<ImManagerRtcCallVO[]>([]) // 列表数据
+const list = ref<ImRtcCallManagerRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<ImRtcCallManagerPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -93,7 +93,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: ImRtcCallManagerPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -109,7 +109,7 @@ function reload() {
 }
 
 /** 查看通话记录详情 */
-function handleDetail(item: ImManagerRtcCallVO) {
+function handleDetail(item: ImRtcCallManagerRespVO) {
   uni.navigateTo({ url: `/pages-im/manager/rtc/detail/index?id=${item.id}` })
 }
 </script>

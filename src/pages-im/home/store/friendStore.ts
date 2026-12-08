@@ -1,6 +1,6 @@
 import { compareId } from '@/utils/id'
 import type { ImFriendRespVO } from '@/api/im/friend'
-import type { ImFriendRequestApplyReq, ImFriendRequestRespVO } from '@/api/im/friend/request'
+import type { ImFriendRequestApplyReqVO, ImFriendRequestRespVO } from '@/api/im/friend/request'
 import type { ImDbClient } from '@/pages-im/utils/db'
 import type { Friend, FriendDO, FriendLite, FriendRequest, FriendRequestDO } from '../types'
 import { defineStore } from 'pinia'
@@ -172,7 +172,7 @@ export const useFriendStore = defineStore('imFriendStore', () => {
 
   /** 发起好友申请 */
   function applyFriendRequest(
-    data: ImFriendRequestApplyReq,
+    data: ImFriendRequestApplyReqVO,
   ) {
     return applyFriendRequestApi(data)
   }

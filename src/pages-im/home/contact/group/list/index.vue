@@ -37,7 +37,7 @@ import { navigateBackPlus } from '@/utils'
 import { ImConversationType } from '@/pages-im/utils/constants'
 import { useGroupStore } from '../../../store/groupStore'
 import { useImRuntimeStore } from '../../../store/runtimeStore'
-import GroupItem from '../components/group-item.vue'
+import GroupItem from './modules/group-item.vue'
 
 definePage({
   style: {

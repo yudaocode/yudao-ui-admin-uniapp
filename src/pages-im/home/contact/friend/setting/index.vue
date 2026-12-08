@@ -22,7 +22,7 @@ import { navigateBackPlus } from '@/utils'
 import { useConversationStore } from '../../../store/conversationStore'
 import { useGroupStore } from '../../../store/groupStore'
 import { useImRuntimeStore } from '../../../store/runtimeStore'
-import ConversationPrivateSide from '../../../conversation/components/conversation-private-side.vue'
+import ConversationPrivateSide from './modules/conversation-private-side.vue'
 
 const props = defineProps<{
   friendUserId?: number | string

@@ -62,7 +62,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ImManagerFriendVO } from '@/api/im/manager/friend'
+import type { ImFriendManagerPageReqVO, ImFriendManagerRespVO } from '@/api/im/manager/friend'
 import { ref } from 'vue'
 import { getManagerFriendPage } from '@/api/im/manager/friend'
 import { getDictLabel } from '@/hooks/useDict'
@@ -70,7 +70,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -80,9 +80,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ImManagerFriendVO[]>([]) // 列表数据
+const list = ref<ImFriendManagerRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<ImFriendManagerPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -104,7 +104,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: ImFriendManagerPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -120,7 +120,7 @@ function reload() {
 }
 
 /** 查看对话 */
-function handleViewChat(item: ImManagerFriendVO) {
+function handleViewChat(item: ImFriendManagerRespVO) {
   uni.navigateTo({
     url: `/pages-im/manager/message/private/index?senderId=${item.userId}&receiverId=${item.friendUserId}`,
   })

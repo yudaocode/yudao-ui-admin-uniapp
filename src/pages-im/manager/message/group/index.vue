@@ -59,7 +59,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ImManagerGroupMessageVO } from '@/api/im/manager/message/group'
+import type { ImGroupMessageManagerPageReqVO, ImGroupMessageManagerRespVO } from '@/api/im/manager/message/group'
 import { ref } from 'vue'
 import { getManagerGroupMessagePage } from '@/api/im/manager/message/group'
 import { getDictLabel } from '@/hooks/useDict'
@@ -67,7 +67,7 @@ import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getMessageSummary } from '@/pages-im/utils/conversation'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 const props = defineProps<{
   groupId?: number | string
@@ -80,9 +80,9 @@ definePage({
   },
 })
 
-const list = ref<ImManagerGroupMessageVO[]>([]) // 列表数据
+const list = ref<ImGroupMessageManagerRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
+const queryParams = ref<ImGroupMessageManagerPageReqVO>({ // 查询参数
   groupId: props.groupId ? parseId(props.groupId) : undefined,
 })
 
@@ -106,7 +106,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: ImGroupMessageManagerPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -124,7 +124,7 @@ function reload() {
 }
 
 /** 查看群聊消息详情 */
-function handleDetail(item: ImManagerGroupMessageVO) {
+function handleDetail(item: ImGroupMessageManagerRespVO) {
   uni.navigateTo({
     url: `/pages-im/manager/message/group/detail/index?id=${item.id}`,
   })

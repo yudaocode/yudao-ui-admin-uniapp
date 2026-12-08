@@ -1,4 +1,4 @@
-import type { ImManagerChannelVO } from '@/api/im/manager/channel'
+import type { ImChannelRespVO } from '@/api/im/manager/channel'
 import type { ImDbClient } from '@/pages-im/utils/db'
 import type { ChannelDO } from '../types'
 import { defineStore } from 'pinia'
@@ -15,11 +15,11 @@ import {
 
 /** IM 频道 Store */
 export const useChannelStore = defineStore('imChannelStore', () => {
-  const channels = ref<ImManagerChannelVO[]>([]) // 当前用户可见频道列表
+  const channels = ref<ImChannelRespVO[]>([]) // 当前用户可见频道列表
   let loaded = false // 是否已从服务端加载
 
   /** 按频道编号获取频道 */
-  function getChannel(id: number): ImManagerChannelVO | undefined {
+  function getChannel(id: number): ImChannelRespVO | undefined {
     return channels.value.find(channel => channel.id === id)
   }
 
@@ -41,7 +41,7 @@ export const useChannelStore = defineStore('imChannelStore', () => {
 
   /** 保存频道列表 */
   async function saveChannelList(
-    channelList: ImManagerChannelVO[],
+    channelList: ImChannelRespVO[],
     db: ImDbClient,
   ): Promise<void> {
     await db.clearStore('channels')

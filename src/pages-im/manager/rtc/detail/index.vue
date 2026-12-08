@@ -69,7 +69,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ImManagerRtcCallVO, ImManagerRtcParticipantVO } from '@/api/im/manager/rtc'
+import type { ImRtcCallManagerRespVO, ImRtcParticipantManagerRespVO } from '@/api/im/manager/rtc'
 import { onMounted, ref } from 'vue'
 import { getManagerRtcCall, getManagerRtcCallParticipantList } from '@/api/im/manager/rtc'
 import { navigateBackPlus } from '@/utils'
@@ -88,8 +88,8 @@ definePage({
   },
 })
 
-const call = ref<ImManagerRtcCallVO>() // 通话信息
-const participants = ref<ImManagerRtcParticipantVO[]>([]) // 参与者
+const call = ref<ImRtcCallManagerRespVO>() // 通话信息
+const participants = ref<ImRtcParticipantManagerRespVO[]>([]) // 参与者
 
 /** 返回上一页 */
 function handleBack() {

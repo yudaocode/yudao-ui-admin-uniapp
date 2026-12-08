@@ -1,36 +1,36 @@
 import { http } from '@/http/http'
 
-/** IM 加群申请 */
+/** IM 加群申请 Response VO */
 export interface ImGroupRequestRespVO {
-  id: number
-  groupId: number
-  userId: number
-  inviterUserId?: number
-  handleResult: number
-  applyContent?: string
-  handleContent?: string
-  handleUserId?: number
-  addSource?: number
-  handleTime?: string
-  createTime: string
-  updateTime?: number
-  userNickname?: string
-  userAvatar?: string
-  inviterNickname?: string
-  inviterAvatar?: string
-  groupName?: string
-  groupAvatar?: string
+  id: number // 申请编号
+  groupId: number // 群编号
+  userId: number // 申请人 / 被邀请人用户编号
+  inviterUserId?: number // 邀请人用户编号；NULL 表示用户主动申请
+  handleResult: number // 处理结果，参见 ImGroupRequestHandleResultEnum 枚举
+  applyContent?: string // 申请理由
+  handleContent?: string // 处理理由（拒绝时可选填）
+  handleUserId?: number // 处理人用户编号
+  addSource?: number // 加入来源，参见 ImGroupAddSourceEnum 枚举
+  handleTime?: string // 处理时间
+  createTime: string // 申请创建时间
+  updateTime?: number // 申请更新时间；增量拉取游标
+  userNickname?: string // 申请人 / 被邀请人昵称（实时聚合自 AdminUser）
+  userAvatar?: string // 申请人 / 被邀请人头像（实时聚合自 AdminUser）
+  inviterNickname?: string // 邀请人昵称（实时聚合自 AdminUser）
+  inviterAvatar?: string // 邀请人头像（实时聚合自 AdminUser）
+  groupName?: string // 群名称（实时聚合自 ImGroup）
+  groupAvatar?: string // 群头像（实时聚合自 ImGroup）
 }
 
-/** IM 加群申请发起 */
-export interface ImGroupRequestApplyReq {
-  groupId: number
-  applyContent?: string
-  addSource?: number
+/** IM 加群申请发起 Request VO */
+export interface ImGroupRequestApplyReqVO {
+  groupId: number // 群编号
+  applyContent?: string // 申请理由
+  addSource?: number // 加入来源
 }
 
 /** 申请加群 */
-export function applyJoinGroup(data: ImGroupRequestApplyReq) {
+export function applyJoinGroup(data: ImGroupRequestApplyReqVO) {
   return http.post<number | null>('/im/group-request/apply', data)
 }
 

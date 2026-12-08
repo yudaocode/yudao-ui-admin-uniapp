@@ -63,13 +63,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { ImManagerGroupVO } from '@/api/im/manager/group'
+import type { ImGroupManagerPageReqVO, ImGroupManagerRespVO } from '@/api/im/manager/group'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getManagerGroupPage } from '@/api/im/manager/group'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -78,9 +78,9 @@ definePage({
   },
 })
 
-const list = ref<ImManagerGroupVO[]>([]) // 列表数据
+const list = ref<ImGroupManagerRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<ImGroupManagerPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -102,7 +102,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: ImGroupManagerPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -118,7 +118,7 @@ function reload() {
 }
 
 /** 查看群聊详情 */
-function handleDetail(item: ImManagerGroupVO) {
+function handleDetail(item: ImGroupManagerRespVO) {
   uni.navigateTo({
     url: `/pages-im/manager/group/detail/index?id=${item.id}`,
   })

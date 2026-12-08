@@ -47,7 +47,7 @@
 import { parseId } from '@/utils/id'
 
 import type { UserSimpleRespVO } from '@/api/system/user'
-import type { UserInfoRelation } from '../../../components/user/user-info.vue'
+import type { UserInfoRelation } from './modules/user-info.vue'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { getSimpleUser } from '@/api/system/user'
@@ -59,7 +59,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { useImRtc } from '../../../composables/useImRtc'
 import { useFriendStore } from '../../../store/friendStore'
 import { useImRuntimeStore } from '../../../store/runtimeStore'
-import UserInfo from '../../../components/user/user-info.vue'
+import UserInfo from './modules/user-info.vue'
 
 const props = defineProps<{
   friendUserId?: number | string

@@ -67,7 +67,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ImManagerChannelMaterialVO } from '@/api/im/manager/channel/material'
+import type { ImChannelMaterialRespVO } from '@/api/im/manager/channel/material'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -92,7 +92,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ImManagerChannelMaterialVO>() // 详情数据
+const formData = ref<ImChannelMaterialRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

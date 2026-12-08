@@ -72,7 +72,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ImManagerChannelMessageVO } from '@/api/im/manager/channel/message'
+import type { ImChannelMessagePageReqVO, ImChannelMessageRespVO } from '@/api/im/manager/channel/message'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -81,7 +81,7 @@ import { deleteManagerChannelMessage, getManagerChannelMessagePage } from '@/api
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -93,12 +93,12 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<ImManagerChannelMessageVO[]>([]) // 列表数据
+const list = ref<ImChannelMessageRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<ImChannelMessagePageReqVO>({}) // 查询参数
 
 /** 接收人展示文案 */
-function getReceiverText(item: ImManagerChannelMessageVO) {
+function getReceiverText(item: ImChannelMessageRespVO) {
   return item.receiverUserIds?.length ? `${item.receiverUserIds.length} 人` : '全员'
 }
 
@@ -122,7 +122,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: ImChannelMessagePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -145,12 +145,12 @@ function handleSend() {
 }
 
 /** 查看频道消息详情 */
-function handleDetail(item: ImManagerChannelMessageVO) {
+function handleDetail(item: ImChannelMessageRespVO) {
   uni.navigateTo({ url: `/pages-im/manager/channel/message/detail/index?id=${item.id}` })
 }
 
 /** 长按删除 */
-async function handleLongPress(item: ImManagerChannelMessageVO) {
+async function handleLongPress(item: ImChannelMessageRespVO) {
   if (!hasAccessByCodes(['im:manager:channel-message:delete'])) {
     return
   }

@@ -70,7 +70,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ImManagerGroupVO } from '@/api/im/manager/group'
+import type { ImGroupManagerRespVO } from '@/api/im/manager/group'
 import { onMounted, ref, watch } from 'vue'
 import { getManagerGroup, getManagerGroupPage } from '@/api/im/manager/group'
 
@@ -87,14 +87,14 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [group: ImManagerGroupVO | undefined]
+  'change': [group: ImGroupManagerRespVO | undefined]
 }>()
 
 const visible = ref(false) // 选择弹窗显示状态
 const keyword = ref('') // 群名称关键字
-const list = ref<ImManagerGroupVO[]>([]) // 群聊候选列表
+const list = ref<ImGroupManagerRespVO[]>([]) // 群聊候选列表
 const pagingRef = ref<any>() // 分页组件引用
-const selected = ref<ImManagerGroupVO>() // 当前选择
+const selected = ref<ImGroupManagerRespVO>() // 当前选择
 const displayValue = ref('') // 已选群名称
 
 /** 打开群聊选择器 */

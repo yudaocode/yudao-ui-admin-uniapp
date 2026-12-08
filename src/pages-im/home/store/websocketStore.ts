@@ -3,7 +3,7 @@ import type { FriendNotificationPayload } from './friendStore'
 import type { ImNotificationWebSocketDTO, WebSocketFrame } from '../types'
 import type { ImPrivateMessageRespVO } from '@/api/im/message/private'
 import type { ImGroupMessageRespVO } from '@/api/im/message/group'
-import type { ImChannelMessageRespVO } from '@/api/im/message/channel'
+import type { ImChannelMessagePullRespVO } from '@/api/im/message/channel'
 import type { ImRtcCallNotification } from './rtcStore'
 import { useTokenStore } from '@/store/token'
 import { useUserStore } from '@/store/user'
@@ -369,7 +369,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', () => {
     const messagePayload = { ...payload, type: contentType } as
       | ImPrivateMessageRespVO
       | ImGroupMessageRespVO
-      | ImChannelMessageRespVO
+      | ImChannelMessagePullRespVO
     const message = messageStore.buildIncomingMessage(
       conversationType,
       messagePayload,

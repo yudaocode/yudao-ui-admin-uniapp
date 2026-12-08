@@ -141,7 +141,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ImManagerGroupMemberVO, ImManagerGroupVO } from '@/api/im/manager/group'
+import type { ImGroupManagerRespVO, ImGroupMemberManagerRespVO } from '@/api/im/manager/group'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -171,8 +171,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ImManagerGroupVO>() // 详情数据
-const members = ref<ImManagerGroupMemberVO[]>([]) // 群成员
+const formData = ref<ImGroupManagerRespVO>() // 详情数据
+const members = ref<ImGroupMemberManagerRespVO[]>([]) // 群成员
 const memberScope = ref<'current' | 'all'>('current') // 成员查看范围
 const processing = ref(false) // 操作中状态
 const currentMembers = computed(() => members.value.filter(

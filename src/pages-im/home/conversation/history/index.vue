@@ -22,7 +22,7 @@ import { computed, ref } from 'vue'
 import { ImConversationType } from '@/pages-im/utils/constants'
 import { buildConversationMessageUrl } from '@/pages-im/utils/conversation'
 import { navigateBackPlus } from '@/utils'
-import MessageHistory from '../message/components/message-history.vue'
+import MessageHistory from './modules/message-history.vue'
 
 const props = defineProps<{
   targetId?: number | string

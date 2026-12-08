@@ -91,7 +91,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { CommonStatusEnum } from '@/pages-im/utils/constants'
 import { getGroupMemberRoleLabel, getMemberDisplayName } from '@/pages-im/utils/user'
 import { useSelectedItems } from '../../../composables/useSelectedItems'
-import ImAvatar from '../../../components/im-avatar.vue'
+import ImAvatar from '@/pages-im/components/im-avatar.vue'
 
 const props = withDefaults(defineProps<{
   modelValue: number[] // 已选择成员编号

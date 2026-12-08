@@ -37,14 +37,14 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ImManagerSensitiveWordVO } from '@/api/im/manager/sensitiveword'
+import type { ImSensitiveWordSaveReqVO } from '@/api/im/manager/sensitive-word'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
   createManagerSensitiveWord,
   getManagerSensitiveWord,
   updateManagerSensitiveWord,
-} from '@/api/im/manager/sensitiveword'
+} from '@/api/im/manager/sensitive-word'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
@@ -63,7 +63,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑敏感词' : '新增敏感词') // 表单标题
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<ImManagerSensitiveWordVO>({
+const formData = ref<ImSensitiveWordSaveReqVO>({
   word: '',
   status: CommonStatusEnum.ENABLE,
 }) // 表单数据

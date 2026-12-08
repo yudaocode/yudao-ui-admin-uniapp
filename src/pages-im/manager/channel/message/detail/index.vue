@@ -90,13 +90,13 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ImManagerChannelMessageVO } from '@/api/im/manager/channel/message'
+import type { ImChannelMessageRespVO } from '@/api/im/manager/channel/message'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { getManagerChannelMessage } from '@/api/im/manager/channel/message'
 import { getSimpleUserList } from '@/api/system/user'
-import MessageContent from '@/pages-im/home/components/message-content.vue'
+import MessageContent from '@/pages-im/components/message-content.vue'
 import { ImConversationType } from '@/pages-im/utils/constants'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -115,7 +115,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<ImManagerChannelMessageVO>() // 详情数据
+const formData = ref<ImChannelMessageRespVO>() // 详情数据
 const userMap = ref(new Map<number, UserSimpleRespVO>()) // 接收用户映射
 const receiverText = computed(() => formData.value?.receiverUserIds?.length
   ? `指定用户（${formData.value.receiverUserIds.length} 人）`

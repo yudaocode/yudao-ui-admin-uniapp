@@ -1,30 +1,30 @@
 import { http } from '@/http/http'
 
-/** IM 好友 */
+/** IM 好友 Response VO */
 export interface ImFriendRespVO {
-  id: number
-  friendUserId: number
-  silent?: boolean
-  displayName?: string
-  displayNamePinyin?: string
-  addSource?: number
-  pinned?: boolean
-  blocked?: boolean
-  status?: number
-  addTime?: string
-  deleteTime?: string
-  updateTime?: number
-  nickname?: string
-  nicknamePinyin?: string
-  avatar?: string
+  id: number // 关系记录编号
+  friendUserId: number // 好友的用户编号
+  silent?: boolean // 是否免打扰
+  displayName?: string // 好友展示备注（仅自己可见）
+  displayNamePinyin?: string // 好友展示备注的拼音（小写无空格）
+  addSource?: number // 添加来源，参见 ImFriendAddSourceEnum 枚举
+  pinned?: boolean // 是否置顶联系人
+  blocked?: boolean // 是否拉黑（仅自己可见）
+  status?: number // 好友状态
+  addTime?: string // 添加好友时间
+  deleteTime?: string // 删除好友时间
+  updateTime?: number // 最近更新时间（增量拉取游标用）
+  nickname?: string // 好友昵称（实时聚合自 AdminUser）
+  nicknamePinyin?: string // 好友昵称的拼音（小写无空格）
+  avatar?: string // 好友头像（实时聚合自 AdminUser）
 }
 
-/** IM 好友更新 */
-export interface ImFriendUpdateReq {
-  friendUserId: number
-  silent?: boolean
-  displayName?: string
-  pinned?: boolean
+/** IM 好友更新 Request VO */
+export interface ImFriendUpdateReqVO {
+  friendUserId: number // 好友的用户编号
+  silent?: boolean // 是否免打扰；不传表示不修改
+  displayName?: string // 好友展示备注（仅自己可见）；不传表示不修改，传空串表示清空
+  pinned?: boolean // 是否置顶联系人；不传表示不修改
 }
 
 /** 获得当前登录用户的好友列表 */
@@ -48,7 +48,7 @@ export function deleteFriend(friendUserId: number | string, clear: boolean) {
 }
 
 /** 更新好友信息 */
-export function updateFriend(data: ImFriendUpdateReq) {
+export function updateFriend(data: ImFriendUpdateReqVO) {
   return http.put<boolean>('/im/friend/update', data)
 }
 

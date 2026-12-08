@@ -58,11 +58,11 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ImManagerGroupMessageVO } from '@/api/im/manager/message/group'
+import type { ImGroupMessageManagerRespVO } from '@/api/im/manager/message/group'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { getManagerGroupMessage } from '@/api/im/manager/message/group'
-import MessageContent from '@/pages-im/home/components/message-content.vue'
+import MessageContent from '@/pages-im/components/message-content.vue'
 import { ImConversationType } from '@/pages-im/utils/constants'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -81,7 +81,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<ImManagerGroupMessageVO>() // 详情数据
+const formData = ref<ImGroupMessageManagerRespVO>() // 详情数据
 
 /** @用户展示文案 */
 const atUserText = computed(() => {

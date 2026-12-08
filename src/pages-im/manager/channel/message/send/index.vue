@@ -56,7 +56,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ImManagerChannelVO } from '@/api/im/manager/channel'
+import type { ImChannelRespVO } from '@/api/im/manager/channel'
 import type { ImChannelMessageReceiverTypeValue } from '@/utils/constants'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
@@ -113,7 +113,7 @@ async function loadMaterialOptions(channelId: number) {
 }
 
 /** 选择频道 */
-async function handleChannelChange(channel?: ImManagerChannelVO) {
+async function handleChannelChange(channel?: ImChannelRespVO) {
   formData.value.materialId = undefined
   materialOptions.value = []
   if (channel?.id) {

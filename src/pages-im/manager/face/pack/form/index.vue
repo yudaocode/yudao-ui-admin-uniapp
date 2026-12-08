@@ -54,7 +54,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ImManagerFacePackVO } from '@/api/im/manager/face/pack'
+import type { ImFacePackSaveReqVO } from '@/api/im/manager/face/pack'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -80,7 +80,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑表情包' : '新增表情包') // 表单标题
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<ImManagerFacePackVO>({
+const formData = ref<ImFacePackSaveReqVO>({
   id: undefined,
   name: '',
   icon: '',

@@ -58,15 +58,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { ImManagerSensitiveWordVO } from '@/api/im/manager/sensitiveword'
+import type { ImSensitiveWordPageReqVO, ImSensitiveWordRespVO } from '@/api/im/manager/sensitive-word'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getManagerSensitiveWordPage } from '@/api/im/manager/sensitiveword'
+import { getManagerSensitiveWordPage } from '@/api/im/manager/sensitive-word'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -76,9 +76,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ImManagerSensitiveWordVO[]>([]) // 列表数据
+const list = ref<ImSensitiveWordRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<ImSensitiveWordPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -100,7 +100,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: ImSensitiveWordPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -123,7 +123,7 @@ function handleAdd() {
 }
 
 /** 查看敏感词详情 */
-function handleDetail(item: ImManagerSensitiveWordVO) {
+function handleDetail(item: ImSensitiveWordRespVO) {
   uni.navigateTo({
     url: `/pages-im/manager/sensitive-word/detail/index?id=${item.id}`,
   })

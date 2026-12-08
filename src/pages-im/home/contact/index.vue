@@ -26,7 +26,7 @@ import { ref } from 'vue'
 import { navigateBackPlus } from '@/utils'
 import ImTabbar from '../components/im-tabbar.vue'
 import { useImRuntimeStore } from '../store/runtimeStore'
-import FriendList from './components/friend-list.vue'
+import FriendList from './modules/friend-list.vue'
 
 definePage({
   style: {

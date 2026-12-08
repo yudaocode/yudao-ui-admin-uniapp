@@ -87,7 +87,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ImManagerFacePackVO } from '@/api/im/manager/face/pack'
+import type { ImFacePackPageReqVO, ImFacePackRespVO } from '@/api/im/manager/face/pack'
 import { ref } from 'vue'
 import { getManagerFacePackPage } from '@/api/im/manager/face/pack'
 import { DICT_TYPE } from '@/utils/constants'
@@ -99,14 +99,14 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  confirm: [pack: ImManagerFacePackVO]
+  confirm: [pack: ImFacePackRespVO]
 }>()
 
 const visible = ref(false) // 弹窗显示状态
-const list = ref<ImManagerFacePackVO[]>([]) // 表情包列表
-const tempSelected = ref<ImManagerFacePackVO>() // 临时选中表情包
-const pagingRef = ref<ZPagingRef<ImManagerFacePackVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
+const list = ref<ImFacePackRespVO[]>([]) // 表情包列表
+const tempSelected = ref<ImFacePackRespVO>() // 临时选中表情包
+const pagingRef = ref<ZPagingRef<ImFacePackRespVO>>() // 分页组件引用
+const queryParams = ref<ImFacePackPageReqVO>({ // 查询参数
   name: '',
 })
 
@@ -125,7 +125,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 打开选择器 */
-function open(selected?: ImManagerFacePackVO) {
+function open(selected?: ImFacePackRespVO) {
   visible.value = true
   tempSelected.value = selected
   queryParams.value = {
@@ -135,7 +135,7 @@ function open(selected?: ImManagerFacePackVO) {
 }
 
 /** 选择表情包 */
-function handleSelect(item: ImManagerFacePackVO) {
+function handleSelect(item: ImFacePackRespVO) {
   tempSelected.value = item
 }
 

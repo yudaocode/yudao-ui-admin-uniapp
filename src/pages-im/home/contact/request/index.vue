@@ -34,8 +34,8 @@ import { onShow } from '@dcloudio/uni-app'
 import { computed, nextTick, ref } from 'vue'
 import { navigateBackPlus } from '@/utils'
 import { useImRuntimeStore } from '../../store/runtimeStore'
-import FriendRequestList from './components/friend-request-list.vue'
-import GroupRequestList from './components/group-request-list.vue'
+import FriendRequestList from './modules/friend-request-list.vue'
+import GroupRequestList from './modules/group-request-list.vue'
 
 const props = defineProps<{
   tab?: string

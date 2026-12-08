@@ -1,46 +1,46 @@
 import { http } from '@/http/http'
 
-/** IM 私聊消息 */
+/** 私聊消息 Response VO */
 export interface ImPrivateMessageRespVO {
-  id: number
-  clientMessageId: string
-  senderId: number
-  receiverId: number
-  type: number
-  content: string
-  status: number
-  receiptStatus: number
-  sendTime: string
+  id: number // 消息编号
+  clientMessageId: string // 客户端消息编号
+  senderId: number // 发送人编号
+  receiverId: number // 接收人编号
+  type: number // 消息类型
+  content: string // 消息内容
+  status: number // 消息状态，参见 ImMessageStatusEnum 枚举类
+  receiptStatus: number // 回执状态，参见 ImMessageReceiptStatusEnum 枚举类
+  sendTime: string // 发送时间
 }
 
-/** IM 私聊消息发送 */
-export interface ImPrivateMessageSendReq {
-  clientMessageId: string
-  receiverId: number
-  type: number
-  content: string
-  receipt?: boolean
+/** 私聊消息发送 Request VO */
+export interface ImPrivateMessageSendReqVO {
+  clientMessageId: string // 客户端消息编号
+  receiverId: number // 接收人编号
+  type: number // 消息类型
+  content: string // 消息内容，JSON 格式
+  receipt?: boolean // 是否需要回执
 }
 
-/** IM 私聊历史消息查询 */
-export interface ImPrivateMessageListReq {
-  receiverId: number | string
-  maxId?: number | string
-  limit: number
+/** 私聊历史消息列表 Request VO */
+export interface ImPrivateMessageListReqVO {
+  receiverId: number | string // 接收人编号（对方）
+  maxId?: number | string // 起始消息编号，从该 id 往前拉取（不含）。为空则从最新消息开始
+  limit: number // 拉取数量
 }
 
 /** 发送私聊消息 */
-export function sendPrivateMessage(data: ImPrivateMessageSendReq) {
+export function sendPrivateMessage(data: ImPrivateMessageSendReqVO) {
   return http.post<ImPrivateMessageRespVO>('/im/message/private/send', data)
 }
 
 /** 拉取私聊消息 */
-export function pullPrivateMessages(params: { minId: number | string, size: number }) {
+export function pullPrivateMessageList(params: { minId: number | string, size: number }) {
   return http.get<ImPrivateMessageRespVO[]>('/im/message/private/pull', params)
 }
 
 /** 查询私聊历史消息 */
-export function getPrivateMessageList(params: ImPrivateMessageListReq) {
+export function getPrivateMessageList(params: ImPrivateMessageListReqVO) {
   return http.get<ImPrivateMessageRespVO[]>('/im/message/private/list', params)
 }
 

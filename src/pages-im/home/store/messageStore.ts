@@ -1,14 +1,14 @@
 import { compareId } from '@/utils/id'
 import type { ConversationDO, ConversationReadDO, ImDbClient, MessageDO } from '@/pages-im/utils/db'
 import type { Message } from '../types'
-import type { ImChannelMessageRespVO } from '@/api/im/message/channel'
+import type { ImChannelMessagePullRespVO } from '@/api/im/message/channel'
 import type { ImGroupMessageRespVO } from '@/api/im/message/group'
 import type { ImPrivateMessageRespVO } from '@/api/im/message/private'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { pullChannelMessages } from '@/api/im/message/channel'
-import { pullGroupMessages } from '@/api/im/message/group'
-import { pullPrivateMessages } from '@/api/im/message/private'
+import { pullChannelMessageList } from '@/api/im/message/channel'
+import { pullGroupMessageList } from '@/api/im/message/group'
+import { pullPrivateMessageList } from '@/api/im/message/private'
 import {
   getClientConversationId,
   getClientMessageKey,
@@ -248,7 +248,7 @@ export const useMessageStore = defineStore('imMessageStore', () => {
   }
 
   /** 频道消息 VO 转本地消息 */
-  function mapChannelMessage(vo: ImChannelMessageRespVO): MessageDO {
+  function mapChannelMessage(vo: ImChannelMessagePullRespVO): MessageDO {
     const clientConversationId = getClientConversationId(ImConversationType.CHANNEL, vo.channelId)
     const clientMessageId = vo.clientMessageId || generateClientMessageId()
     return {
@@ -408,21 +408,21 @@ export const useMessageStore = defineStore('imMessageStore', () => {
         db,
         ImConversationType.PRIVATE,
         StorageKeys.settings.privateMessageMaxId,
-        minId => pullPrivateMessages({ minId, size: MESSAGE_PRIVATE_PULL_SIZE }),
+        minId => pullPrivateMessageList({ minId, size: MESSAGE_PRIVATE_PULL_SIZE }),
         mapPrivateMessage,
       ),
       pullMessages(
         db,
         ImConversationType.GROUP,
         StorageKeys.settings.groupMessageMaxId,
-        minId => pullGroupMessages({ minId, size: MESSAGE_GROUP_PULL_SIZE }),
+        minId => pullGroupMessageList({ minId, size: MESSAGE_GROUP_PULL_SIZE }),
         mapGroupMessage,
       ),
       pullMessages(
         db,
         ImConversationType.CHANNEL,
         StorageKeys.settings.channelMessageMaxId,
-        minId => pullChannelMessages({ minId, size: MESSAGE_GROUP_PULL_SIZE }),
+        minId => pullChannelMessageList({ minId, size: MESSAGE_GROUP_PULL_SIZE }),
         mapChannelMessage,
       ),
     ])
@@ -431,7 +431,7 @@ export const useMessageStore = defineStore('imMessageStore', () => {
   /** 把 WebSocket 通知转换为本地消息 */
   function buildIncomingMessage(
     conversationType: number,
-    payload: ImPrivateMessageRespVO | ImGroupMessageRespVO | ImChannelMessageRespVO,
+    payload: ImPrivateMessageRespVO | ImGroupMessageRespVO | ImChannelMessagePullRespVO,
     currentUserId: number,
   ): MessageDO | null {
     if (conversationType === ImConversationType.PRIVATE) {
@@ -441,7 +441,7 @@ export const useMessageStore = defineStore('imMessageStore', () => {
       return mapGroupMessage(payload as ImGroupMessageRespVO, currentUserId)
     }
     if (conversationType === ImConversationType.CHANNEL) {
-      return mapChannelMessage(payload as ImChannelMessageRespVO)
+      return mapChannelMessage(payload as ImChannelMessagePullRespVO)
     }
     return null
   }

@@ -68,14 +68,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { ImManagerFacePackVO } from '@/api/im/manager/face/pack'
+import type { ImFacePackPageReqVO, ImFacePackRespVO } from '@/api/im/manager/face/pack'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getManagerFacePackPage } from '@/api/im/manager/face/pack'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -85,9 +85,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ImManagerFacePackVO[]>([]) // 列表数据
+const list = ref<ImFacePackRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<ImFacePackPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -109,7 +109,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: ImFacePackPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -132,7 +132,7 @@ function handleAdd() {
 }
 
 /** 查看表情包详情 */
-function handleDetail(item: ImManagerFacePackVO) {
+function handleDetail(item: ImFacePackRespVO) {
   uni.navigateTo({
     url: `/pages-im/manager/face/pack/detail/index?id=${item.id}`,
   })

@@ -61,11 +61,11 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ImManagerPrivateMessageVO } from '@/api/im/manager/message/private'
+import type { ImPrivateMessageManagerRespVO } from '@/api/im/manager/message/private'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getManagerPrivateMessage } from '@/api/im/manager/message/private'
-import MessageContent from '@/pages-im/home/components/message-content.vue'
+import MessageContent from '@/pages-im/components/message-content.vue'
 import { ImConversationType } from '@/pages-im/utils/constants'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -84,7 +84,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<ImManagerPrivateMessageVO>() // 详情数据
+const formData = ref<ImPrivateMessageManagerRespVO>() // 详情数据
 
 /** 返回上一页 */
 function handleBack() {

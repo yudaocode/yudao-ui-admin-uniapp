@@ -16,7 +16,7 @@ import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ImConversationType } from '@/pages-im/utils/constants'
-import MessagePanel from './components/message-panel.vue'
+import MessagePanel from './modules/message-panel.vue'
 
 const props = defineProps<{
   targetId?: number | string

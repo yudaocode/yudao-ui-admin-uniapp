@@ -78,7 +78,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ImManagerChannelMaterialVO } from '@/api/im/manager/channel/material'
+import type { ImChannelMaterialSaveReqVO } from '@/api/im/manager/channel/material'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -105,7 +105,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑频道素材' : '新增频道素材') // 表单标题
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<ImManagerChannelMaterialVO>({
+const formData = ref<ImChannelMaterialSaveReqVO>({
   id: undefined,
   channelId: undefined,
   type: ImChannelMaterialType.CONTENT,

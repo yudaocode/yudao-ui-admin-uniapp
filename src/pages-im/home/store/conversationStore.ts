@@ -2,7 +2,7 @@ import { compareId } from '@/utils/id'
 // IM 会话列表：基于本地 DB 聚合会话（私聊 + 群聊、本地未读、离线与实时消息）
 // 会话由消息流在客户端聚合，不依赖服务端会话接口
 
-import type { ImManagerChannelVO } from '@/api/im/manager/channel'
+import type { ImChannelRespVO } from '@/api/im/manager/channel'
 import type { ImConversationReadRespVO } from '@/api/im/conversation/read'
 import type { ConversationDO, ConversationReadDO, ImDbClient, MessageDO } from '@/pages-im/utils/db'
 import type { Friend, Group } from '../types'
@@ -115,7 +115,7 @@ export const useConversationStore = defineStore('imConversationStore', () => {
     db: ImDbClient,
     friendMap: Map<number, Friend>,
     groupMap: Map<number, Group>,
-    channelMap: Map<number, ImManagerChannelVO>,
+    channelMap: Map<number, ImChannelRespVO>,
   ): Promise<ConversationDO[]> {
     const [storedMessages, reads, existing] = await Promise.all([
       db.getAll<MessageDO>('messages'),
@@ -397,7 +397,7 @@ export const useConversationStore = defineStore('imConversationStore', () => {
       })
       let friends: Friend[]
       let groups: Group[]
-      let channels: ImManagerChannelVO[]
+      let channels: ImChannelRespVO[]
       try {
         const metadata = await pullOnce(forceMetadata)
         if (!metadata) {
@@ -616,7 +616,7 @@ export const useConversationStore = defineStore('imConversationStore', () => {
           ? db.filter<Friend>('friends', item => item.friendUserId === appliedMessage.targetId)
           : Promise.resolve([]),
         appliedMessage.conversationType === ImConversationType.CHANNEL
-          ? db.get<ImManagerChannelVO>('channels', appliedMessage.targetId)
+          ? db.get<ImChannelRespVO>('channels', appliedMessage.targetId)
           : Promise.resolve(undefined),
       ])
       const friend = friends[0]

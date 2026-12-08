@@ -43,12 +43,12 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ImManagerSensitiveWordVO } from '@/api/im/manager/sensitiveword'
+import type { ImSensitiveWordRespVO } from '@/api/im/manager/sensitive-word'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
-import { deleteManagerSensitiveWord, getManagerSensitiveWord } from '@/api/im/manager/sensitiveword'
+import { deleteManagerSensitiveWord, getManagerSensitiveWord } from '@/api/im/manager/sensitive-word'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -68,7 +68,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ImManagerSensitiveWordVO>() // 详情数据
+const formData = ref<ImSensitiveWordRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

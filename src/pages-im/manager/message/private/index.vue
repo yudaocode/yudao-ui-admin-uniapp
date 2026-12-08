@@ -66,7 +66,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ImManagerPrivateMessageVO } from '@/api/im/manager/message/private'
+import type { ImPrivateMessageManagerPageReqVO, ImPrivateMessageManagerRespVO } from '@/api/im/manager/message/private'
 import { ref } from 'vue'
 import { getManagerPrivateMessagePage } from '@/api/im/manager/message/private'
 import { getDictLabel } from '@/hooks/useDict'
@@ -74,7 +74,7 @@ import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getMessageSummary } from '@/pages-im/utils/conversation'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 const props = defineProps<{
   senderId?: number | string
@@ -88,9 +88,9 @@ definePage({
   },
 })
 
-const list = ref<ImManagerPrivateMessageVO[]>([]) // 列表数据
+const list = ref<ImPrivateMessageManagerRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
+const queryParams = ref<ImPrivateMessageManagerPageReqVO>({ // 查询参数
   senderId: props.senderId ? parseId(props.senderId) : undefined,
   receiverId: props.receiverId ? parseId(props.receiverId) : undefined,
 })
@@ -115,7 +115,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: ImPrivateMessageManagerPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -134,7 +134,7 @@ function reload() {
 }
 
 /** 查看私聊消息详情 */
-function handleDetail(item: ImManagerPrivateMessageVO) {
+function handleDetail(item: ImPrivateMessageManagerRespVO) {
   uni.navigateTo({
     url: `/pages-im/manager/message/private/detail/index?id=${item.id}`,
   })

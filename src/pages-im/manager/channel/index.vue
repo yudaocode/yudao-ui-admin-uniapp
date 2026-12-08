@@ -68,14 +68,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { ImManagerChannelVO } from '@/api/im/manager/channel'
+import type { ImChannelPageReqVO, ImChannelRespVO } from '@/api/im/manager/channel'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getManagerChannelPage } from '@/api/im/manager/channel'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -85,9 +85,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ImManagerChannelVO[]>([]) // 列表数据
+const list = ref<ImChannelRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<ImChannelPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -109,7 +109,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: ImChannelPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }
@@ -132,7 +132,7 @@ function handleAdd() {
 }
 
 /** 查看频道详情 */
-function handleDetail(item: ImManagerChannelVO) {
+function handleDetail(item: ImChannelRespVO) {
   uni.navigateTo({
     url: `/pages-im/manager/channel/detail/index?id=${item.id}`,
   })
