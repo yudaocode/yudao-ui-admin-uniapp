@@ -12,9 +12,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { Subject } from '@/api/fms/config/subject'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { getSubjectSimpleList } from '@/api/fms/config/subject'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { buildFmsSubjectOptions } from '@/pages-fms/utils/format'
 
 defineProps<{
@@ -23,11 +23,11 @@ defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Subject | undefined] // 选中项变化，供父级拼接搜索文案
+  'change': [item: FmsSubjectRespVO | undefined] // 选中项变化，供父级拼接搜索文案
 }>()
 
 const fmsStore = useFmsStore()
-const subjects = ref<Subject[]>([]) // 科目选项来源
+const subjects = ref<FmsSubjectRespVO[]>([]) // 科目选项来源
 
 const columns = computed(() => buildFmsSubjectOptions(subjects.value, true)) // 科目选项：编码 + 名称平铺，按编码排序
 

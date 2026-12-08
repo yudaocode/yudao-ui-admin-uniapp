@@ -71,18 +71,18 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { AuxiliaryItem } from '@/api/fms/config/auxiliary/item'
-import type { AuxiliaryType } from '@/api/fms/config/auxiliary/type'
+import type { FmsAuxiliaryItemPageReqVO, FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
 import { onUnload } from '@dcloudio/uni-app'
 import { getAuxiliaryItemPage } from '@/api/fms/config/auxiliary/item'
 import { getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
 import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { FmsAuxiliaryType } from '@/pages-fms/utils/constants'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 const props = defineProps<{
   auxiliaryTypeId?: number | any
@@ -97,10 +97,10 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const list = ref<AuxiliaryItem[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const list = ref<FmsAuxiliaryItemRespVO[]>([]) // 列表数据
+const queryParams = ref<Pick<FmsAuxiliaryItemPageReqVO, 'search'>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
-const auxiliaryType = ref<AuxiliaryType>() // 当前辅助核算类别
+const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>() // 当前辅助核算类别
 
 const isInventory = computed(() => auxiliaryType.value?.type === FmsAuxiliaryType.INVENTORY) // 是否存货类别
 const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:auxiliary:create'])) // 当前账套可写且有新增权限时才允许新增
@@ -142,7 +142,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: Pick<FmsAuxiliaryItemPageReqVO, 'search'>) {
   queryParams.value = { ...data }
   reload()
 }
@@ -163,7 +163,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: AuxiliaryItem) {
+function handleDetail(item: FmsAuxiliaryItemRespVO) {
   uni.navigateTo({
     url: `/pages-fms/config/auxiliary/item/detail/index?id=${item.id}&auxiliaryTypeId=${props.auxiliaryTypeId}`,
   })

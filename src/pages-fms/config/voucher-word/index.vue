@@ -60,12 +60,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { VoucherWord } from '@/api/fms/config/voucher-word'
+import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 import { onUnload } from '@dcloudio/uni-app'
 import { getVoucherWordList } from '@/api/fms/config/voucher-word'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { AccountSetSwitch } from '@/components/fms-account-set'
+import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 
@@ -78,7 +78,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const list = ref<VoucherWord[]>([]) // 列表数据
+const list = ref<FmsVoucherWordRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:voucher-word:create'])) // 当前账套可写且有新增权限时才允许新增
@@ -114,7 +114,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: VoucherWord) {
+function handleDetail(item: FmsVoucherWordRespVO) {
   uni.navigateTo({ url: `/pages-fms/config/voucher-word/detail/index?id=${item.id}` })
 }
 

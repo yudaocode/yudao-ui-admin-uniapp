@@ -93,7 +93,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Subject } from '@/api/fms/config/subject'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getSubjectSimpleList } from '@/api/fms/config/subject'
 import {
@@ -106,11 +106,11 @@ import { findChildren, handleTree } from '@/utils/tree'
 
 const props = defineProps<{
   accountSetId?: number
-  subjects?: Subject[] // 外部已加载的平铺科目列表，传入后选择器不再自行请求
+  subjects?: FmsSubjectRespVO[] // 外部已加载的平铺科目列表，传入后选择器不再自行请求
 }>()
 
 const emit = defineEmits<{
-  confirm: [subject: Subject]
+  confirm: [subject: FmsSubjectRespVO]
 }>()
 
 const toast = useToast()
@@ -120,7 +120,7 @@ const keyword = ref('') // 搜索关键词
 const type = ref<number>(FmsSubjectType.ASSET) // 当前科目类型
 const currentParentId = ref(FMS_SUBJECT_PARENT_ID_ROOT) // 当前层级的父节点编号
 const parentStack = ref<{ id: number, name: string }[]>([]) // 下钻层级栈
-const typeTreeCache = reactive(new Map<number, Subject[]>()) // 各类型科目树缓存（未传入 subjects 时使用）
+const typeTreeCache = reactive(new Map<number, FmsSubjectRespVO[]>()) // 各类型科目树缓存（未传入 subjects 时使用）
 
 const isSearching = computed(() => Boolean(keyword.value.trim())) // 是否处于搜索态
 const currentTree = computed(() => { // 当前类型的科目树
@@ -145,20 +145,20 @@ const displayList = computed(() => { // 当前展示的科目列表
 })
 
 /** 平铺科目树 */
-function flattenTree(tree: Subject[]): Subject[] {
-  return tree.reduce<Subject[]>((result, item) => {
+function flattenTree(tree: FmsSubjectRespVO[]): FmsSubjectRespVO[] {
+  return tree.reduce<FmsSubjectRespVO[]>((result, item) => {
     result.push(item, ...flattenTree(item.children || []))
     return result
   }, [])
 }
 
 /** 是否末级科目 */
-function isLeaf(item: Subject) {
+function isLeaf(item: FmsSubjectRespVO) {
   return !parentIdSet.value.has(item.id!)
 }
 
 /** 获取子科目数量 */
-function getChildCount(item: Subject) {
+function getChildCount(item: FmsSubjectRespVO) {
   return findChildren(currentTree.value, item.id!).length
 }
 
@@ -198,7 +198,7 @@ const backTargetName = computed(() => // 返回目标层级名称（上一层级
 )
 
 /** 进入子科目层级（栈内保存当前节点路径） */
-function handleEnterChildren(item: Subject) {
+function handleEnterChildren(item: FmsSubjectRespVO) {
   parentStack.value.push({ id: item.id!, name: `${item.code} ${item.name}` })
   currentParentId.value = item.id!
 }
@@ -210,7 +210,7 @@ function handleBackParent() {
 }
 
 /** 选择科目 */
-function handleSelect(item: Subject) {
+function handleSelect(item: FmsSubjectRespVO) {
   if (!isLeaf(item)) {
     if (isSearching.value) {
       toast.warning('请选择末级科目')

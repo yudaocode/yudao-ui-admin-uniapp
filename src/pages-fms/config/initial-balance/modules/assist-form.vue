@@ -50,24 +50,24 @@
 
 <script lang="ts" setup>
 import type {
-  InitialBalance,
-  InitialBalanceAuxiliaryConfig,
-  InitialBalanceAuxiliaryItem,
+  FmsInitialBalanceAuxiliaryConfigRespVO,
+  FmsInitialBalanceAuxiliaryItemRespVO,
+  FmsInitialBalanceRespVO,
 } from '@/api/fms/config/initial-balance'
-import AuxiliaryPicker from '@/pages-fms/voucher/components/auxiliary-picker.vue'
+import AuxiliaryPicker from '@/pages-fms/config/auxiliary/components/auxiliary-picker.vue'
 
 defineProps<{
   accountSetId?: number
 }>()
 
 const emit = defineEmits<{
-  success: [auxiliaries: InitialBalanceAuxiliaryItem[]]
+  success: [auxiliaries: FmsInitialBalanceAuxiliaryItemRespVO[]]
 }>()
 
 const visible = ref(false) // 弹窗显示状态
-const subject = ref<InitialBalance>() // 当前科目
-const selections = ref<Record<number, InitialBalanceAuxiliaryItem>>({}) // 各类别已选项目
-const currentConfig = ref<InitialBalanceAuxiliaryConfig>() // 当前编辑的辅助核算类别
+const subject = ref<FmsInitialBalanceRespVO>() // 当前科目
+const selections = ref<Record<number, FmsInitialBalanceAuxiliaryItemRespVO>>({}) // 各类别已选项目
+const currentConfig = ref<FmsInitialBalanceAuxiliaryConfigRespVO>() // 当前编辑的辅助核算类别
 const auxiliaryPickerRef = ref<InstanceType<typeof AuxiliaryPicker>>() // 辅助核算项目选择器
 
 const canConfirm = computed(() => // 所有辅助核算类别都已选择项目时才可确定
@@ -76,7 +76,7 @@ const canConfirm = computed(() => // 所有辅助核算类别都已选择项目�
 )
 
 /** 打开弹窗 */
-function open(row: InitialBalance) {
+function open(row: FmsInitialBalanceRespVO) {
   subject.value = row
   selections.value = {}
   currentConfig.value = undefined
@@ -84,7 +84,7 @@ function open(row: InitialBalance) {
 }
 
 /** 打开辅助核算项目选择器 */
-function handleOpen(config: InitialBalanceAuxiliaryConfig) {
+function handleOpen(config: FmsInitialBalanceAuxiliaryConfigRespVO) {
   currentConfig.value = config
   auxiliaryPickerRef.value?.open(config.auxiliaryTypeId, config.name)
 }

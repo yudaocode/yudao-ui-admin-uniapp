@@ -57,16 +57,21 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Currency } from '@/api/fms/config/currency'
+import type { FmsCurrencySaveReqVO } from '@/api/fms/config/currency'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
   createCurrency,
   getCurrencyList,
   updateCurrency,
 } from '@/api/fms/config/currency'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
+
+/** 币别表单数据：保存请求 + 回显携带的本位币标记 */
+type FmsCurrencyFormData = FmsCurrencySaveReqVO & {
+  standard: boolean // 是否本位币
+}
 
 const props = defineProps<{
   id?: number | any
@@ -83,7 +88,7 @@ const toast = useToast()
 const fmsStore = useFmsStore()
 const getTitle = computed(() => props.id ? '编辑币别' : '新增币别')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Currency>({ // 表单数据
+const formData = ref<FmsCurrencyFormData>({ // 表单数据
   id: undefined,
   accountSetId: 0,
   code: '',

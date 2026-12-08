@@ -75,13 +75,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { ClosingTemplate } from '@/api/fms/closing/template'
-import type { Subject } from '@/api/fms/config/subject'
+import type { FmsClosingTemplateRespVO } from '@/api/fms/closing/template'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { getClosingTemplateList } from '@/api/fms/closing/template'
 import { getSubjectList } from '@/api/fms/config/subject'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { AccountSetSwitch } from '@/components/fms-account-set'
+import { useFmsStore } from '@/store/fms'
 import {
   FmsBalanceFormulaRuleOptions,
   FmsClosingTemplateCategory,
@@ -101,8 +101,8 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const list = ref<ClosingTemplate[]>([]) // 列表数据
-const subjects = ref<Subject[]>([]) // 科目列表，用于分录规则展示科目名称
+const list = ref<FmsClosingTemplateRespVO[]>([]) // 列表数据
+const subjects = ref<FmsSubjectRespVO[]>([]) // 科目列表，用于分录规则展示科目名称
 const category = ref<number>(FmsClosingTemplateCategory.DAILY_EXPENSE) // 当前模板分类
 
 const filteredList = computed(() => // 当前分类的模板列表

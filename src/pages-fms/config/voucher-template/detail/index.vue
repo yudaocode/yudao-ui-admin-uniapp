@@ -80,17 +80,18 @@
 </template>
 
 <script lang="ts" setup>
+import { formatFmsAmount } from '@/utils/fms'
 import { parseId } from '@/utils/id'
 
-import type { Subject } from '@/api/fms/config/subject'
-import type { VoucherTemplate } from '@/api/fms/config/voucher-template'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import type { FmsVoucherTemplateRespVO } from '@/api/fms/config/voucher-template'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getSubjectList } from '@/api/fms/config/subject'
 import { deleteVoucherTemplate, getVoucherTemplateList } from '@/api/fms/config/voucher-template'
 import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/pages-fms/store/fms'
-import { formatFmsAmount, formatFmsQuantity } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
+import { formatFmsQuantity } from '@/pages-fms/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
 
 const props = defineProps<{
@@ -108,8 +109,8 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const formData = ref<VoucherTemplate>({} as VoucherTemplate) // 详情数据
-const subjects = ref<Subject[]>([]) // 平铺科目列表，用于拼接分录科目名称
+const formData = ref<FmsVoucherTemplateRespVO>({} as FmsVoucherTemplateRespVO) // 详情数据
+const subjects = ref<FmsSubjectRespVO[]>([]) // 平铺科目列表，用于拼接分录科目名称
 const deleting = ref(false) // 删除状态
 
 const canEdit = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:voucher-template:update'])) // 仅账套可写且有权限时可编辑

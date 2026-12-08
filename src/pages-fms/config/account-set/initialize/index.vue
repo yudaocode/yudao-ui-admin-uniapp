@@ -82,11 +82,11 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AccountSet, AccountSetInitializeReq } from '@/api/fms/config/account-set'
+import type { FmsAccountSetInitializeReqVO, FmsAccountSetRespVO } from '@/api/fms/config/account-set'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
 import { getAccountSet, initializeAccountSet } from '@/api/fms/config/account-set'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import {
   FMS_DEFAULT_SUBJECT_CODE_RULE,
   FMS_DEFAULT_SUBJECT_LEVEL,
@@ -112,11 +112,11 @@ definePage({
 
 const toast = useToast()
 const fmsStore = useFmsStore()
-const accountSet = ref<AccountSet>() // 当前账套
+const accountSet = ref<FmsAccountSetRespVO>() // 当前账套
 const formLoading = ref(false) // 表单提交状态
 const startTimeVisible = ref(false) // 启用期间选择器显隐
 const startTimePicker = ref<number | string>(dayjs().startOf('month').valueOf()) // 启用期间本地值
-const formData = ref<AccountSetInitializeReq>({ // 表单数据
+const formData = ref<FmsAccountSetInitializeReqVO>({ // 表单数据
   accountSetId: 0,
   currencyCode: FmsCurrencyCode.RMB,
   startTime: dayjs().startOf('month').valueOf(),

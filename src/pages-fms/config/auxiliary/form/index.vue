@@ -39,14 +39,14 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AuxiliaryType } from '@/api/fms/config/auxiliary/type'
+import type { FmsAuxiliaryTypeSaveReqVO } from '@/api/fms/config/auxiliary/type'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
   createAuxiliaryType,
   getAuxiliaryTypeList,
   updateAuxiliaryType,
 } from '@/api/fms/config/auxiliary/type'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 
@@ -65,7 +65,7 @@ const toast = useToast()
 const fmsStore = useFmsStore()
 const getTitle = computed(() => props.id ? '编辑类别' : '新增类别')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<AuxiliaryType>({ // 表单数据
+const formData = ref<FmsAuxiliaryTypeSaveReqVO>({ // 表单数据
   id: undefined,
   accountSetId: 0,
   name: '',

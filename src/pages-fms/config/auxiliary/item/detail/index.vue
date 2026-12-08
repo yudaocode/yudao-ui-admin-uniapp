@@ -50,19 +50,19 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { AuxiliaryItem } from '@/api/fms/config/auxiliary/item'
-import type { AuxiliaryType } from '@/api/fms/config/auxiliary/type'
+import type { FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
 import {
-  deleteAuxiliaryItem,
+  deleteAuxiliaryItemList,
   getAuxiliaryItem,
   updateAuxiliaryItemStatus,
 } from '@/api/fms/config/auxiliary/item'
 import { getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
 import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { FmsAuxiliaryType } from '@/pages-fms/utils/constants'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -89,8 +89,8 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const formData = ref<AuxiliaryItem>({} as AuxiliaryItem) // 详情数据
-const auxiliaryType = ref<AuxiliaryType>() // 当前辅助核算类别
+const formData = ref<FmsAuxiliaryItemRespVO>({} as FmsAuxiliaryItemRespVO) // 详情数据
+const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>() // 当前辅助核算类别
 const deleting = ref(false) // 删除状态
 const statusUpdating = ref(false) // 状态修改状态
 
@@ -180,7 +180,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteAuxiliaryItem(accountSetId, props.id)
+    await deleteAuxiliaryItemList(accountSetId, [props.id])
     toast.success('删除成功')
     uni.$emit('fms:config:auxiliary:reload')
     delay(handleBack)

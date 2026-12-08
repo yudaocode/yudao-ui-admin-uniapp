@@ -104,13 +104,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { LedgerAuxiliaryBalance } from '@/api/fms/ledger'
+import { formatFmsAmount } from '@/utils/fms'
+import type { FmsLedgerAuxiliaryBalanceRespVO } from '@/api/fms/ledger'
 import { getLedgerAuxiliaryBalanceList } from '@/api/fms/ledger'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
+import { AccountSetSwitch } from '@/components/fms-account-set'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
-import { formatFmsAmount } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 
 definePage({
@@ -123,7 +123,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const loading = ref(false) // 账簿加载状态
-const list = ref<LedgerAuxiliaryBalance[]>([]) // 核算项目余额列表
+const list = ref<FmsLedgerAuxiliaryBalanceRespVO[]>([]) // 核算项目余额列表
 const queryParams = reactive({ // 查询参数
   startMonth: '',
   endMonth: '',

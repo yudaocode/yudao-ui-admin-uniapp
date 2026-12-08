@@ -35,9 +35,9 @@
 </template>
 
 <script lang="ts" setup>
+import { FMS_HOME_METRIC_COLORS } from '@/utils/fms'
 import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/pages-fms/store/fms'
-import { FMS_HOME_METRIC_COLORS } from '@/pages-fms/utils/constants'
+import { useFmsStore } from '@/store/fms'
 
 const SHORTCUTS = [ // 常用功能；writeRequired 要求账套可写，对齐 PC FmsHomeShortcuts
   {

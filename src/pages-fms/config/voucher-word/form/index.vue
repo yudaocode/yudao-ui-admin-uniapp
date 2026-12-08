@@ -54,14 +54,14 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { VoucherWord } from '@/api/fms/config/voucher-word'
+import type { FmsVoucherWordSaveReqVO } from '@/api/fms/config/voucher-word'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
   createVoucherWord,
   getVoucherWordList,
   updateVoucherWord,
 } from '@/api/fms/config/voucher-word'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 
@@ -80,7 +80,7 @@ const toast = useToast()
 const fmsStore = useFmsStore()
 const getTitle = computed(() => props.id ? '编辑凭证字' : '新增凭证字')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<VoucherWord>({ // 表单数据
+const formData = ref<FmsVoucherWordSaveReqVO>({ // 表单数据
   id: undefined,
   accountSetId: 0,
   name: '',

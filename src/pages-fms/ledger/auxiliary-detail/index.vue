@@ -96,12 +96,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { LedgerAuxiliaryDetail } from '@/api/fms/ledger'
+import type { FmsLedgerAuxiliaryDetailRespVO } from '@/api/fms/ledger'
 import { FmsLedgerRowType, getLedgerAuxiliaryDetailList } from '@/api/fms/ledger'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
+import { AccountSetSwitch } from '@/components/fms-account-set'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { formatFmsMoney, formatFmsSubjectBalance } from '@/pages-fms/utils/format'
 import { navigateBackPlus } from '@/utils'
 
@@ -115,7 +115,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const loading = ref(false) // 账簿加载状态
-const list = ref<LedgerAuxiliaryDetail[]>([]) // 核算项目明细账行列表
+const list = ref<FmsLedgerAuxiliaryDetailRespVO[]>([]) // 核算项目明细账行列表
 const queryParams = reactive({ // 查询参数
   startMonth: '',
   endMonth: '',
@@ -174,7 +174,7 @@ function handleAccountSetChange() {
 }
 
 /** 打开凭证详情 */
-function openVoucher(row: LedgerAuxiliaryDetail) {
+function openVoucher(row: FmsLedgerAuxiliaryDetailRespVO) {
   uni.navigateTo({ url: `/pages-fms/voucher/detail/index?id=${row.voucherId}` })
 }
 

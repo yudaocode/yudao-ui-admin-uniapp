@@ -36,10 +36,11 @@
 </template>
 
 <script lang="ts" setup>
+import type { FmsAuxiliaryItemPageReqVO } from '@/api/fms/config/auxiliary/item'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: Pick<FmsAuxiliaryItemPageReqVO, 'search'>]
   reset: []
 }>()
 

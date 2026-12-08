@@ -10,9 +10,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { VoucherWord } from '@/api/fms/config/voucher-word'
+import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 import { getVoucherWordSimpleList } from '@/api/fms/config/voucher-word'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { buildFmsVoucherWordOptions } from '@/pages-fms/utils/format'
 
 defineProps<{
@@ -21,11 +21,11 @@ defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: VoucherWord | undefined] // 选中项变化，供父级拼接搜索文案
+  'change': [item: FmsVoucherWordRespVO | undefined] // 选中项变化，供父级拼接搜索文案
 }>()
 
 const fmsStore = useFmsStore()
-const voucherWords = ref<VoucherWord[]>([]) // 凭证字选项来源
+const voucherWords = ref<FmsVoucherWordRespVO[]>([]) // 凭证字选项来源
 
 const columns = computed(() => buildFmsVoucherWordOptions(voucherWords.value)) // 凭证字选项
 

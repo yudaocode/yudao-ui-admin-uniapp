@@ -85,7 +85,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { FinanceIndicator } from '@/api/fms/config/finance-indicator'
+import type { FmsFinanceIndicatorSaveReqVO } from '@/api/fms/config/finance-indicator'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
   createFinanceIndicator,
@@ -93,7 +93,7 @@ import {
   updateFinanceIndicator,
 } from '@/api/fms/config/finance-indicator'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { FmsFinanceIndicatorType } from '@/pages-fms/utils/constants'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -114,7 +114,7 @@ const toast = useToast()
 const fmsStore = useFmsStore()
 const getTitle = computed(() => props.id ? '编辑财务指标' : '新增财务指标')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<FinanceIndicator>({ // 表单数据
+const formData = ref<FmsFinanceIndicatorSaveReqVO>({ // 表单数据
   id: undefined,
   accountSetId: 0,
   name: '',

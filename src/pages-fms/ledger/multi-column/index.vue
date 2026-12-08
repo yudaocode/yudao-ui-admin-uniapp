@@ -124,14 +124,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Subject } from '@/api/fms/config/subject'
-import type { LedgerDetail, LedgerMultiColumn } from '@/api/fms/ledger'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import type { FmsLedgerDetailRespVO, FmsLedgerMultiColumnRespVO } from '@/api/fms/ledger'
 import { getSubjectList } from '@/api/fms/config/subject'
 import { FmsLedgerRowType, getLedgerMultiColumn } from '@/api/fms/ledger'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
+import { AccountSetSwitch } from '@/components/fms-account-set'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { FmsDebitCreditDirection } from '@/pages-fms/utils/constants'
 import { buildFmsSubjectOptions, formatFmsMoney, formatFmsSubjectBalance } from '@/pages-fms/utils/format'
 import { navigateBackPlus } from '@/utils'
@@ -146,8 +146,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const loading = ref(false) // 账簿加载状态
-const subjects = ref<Subject[]>([]) // 科目列表（用于筛选含下级科目的候选科目）
-const result = ref<LedgerMultiColumn>({ columns: [], rows: [] }) // 多栏账查询结果
+const subjects = ref<FmsSubjectRespVO[]>([]) // 科目列表（用于筛选含下级科目的候选科目）
+const result = ref<FmsLedgerMultiColumnRespVO>({ columns: [], rows: [] }) // 多栏账查询结果
 const searchReady = ref(false) // 搜索组件是否就绪，候选科目加载完成后渲染
 const initials = reactive<{ subjectId?: number, startMonth?: string, endMonth?: string }>({}) // 搜索组件初始值
 const queryParams = reactive({ // 查询参数
@@ -167,7 +167,7 @@ function handleBack() {
 }
 
 /** 获得当前行有金额的专栏（后端对无发生额的专栏补 0，零值专栏不展示） */
-function getRowColumnAmounts(row: LedgerDetail) {
+function getRowColumnAmounts(row: FmsLedgerDetailRespVO) {
   return result.value.columns
     .filter(column => Number(row.columnAmounts?.[column.subjectId] || 0) !== 0)
     .map(column => ({ column, amount: row.columnAmounts![column.subjectId] }))
@@ -233,7 +233,7 @@ function handleAccountSetChange() {
 }
 
 /** 打开凭证详情 */
-function openVoucher(row: LedgerDetail) {
+function openVoucher(row: FmsLedgerDetailRespVO) {
   uni.navigateTo({ url: `/pages-fms/voucher/detail/index?id=${row.voucherId}` })
 }
 

@@ -37,14 +37,14 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Digest } from '@/api/fms/config/digest'
+import type { FmsDigestSaveReqVO } from '@/api/fms/config/digest'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
   createDigest,
   getDigestList,
   updateDigest,
 } from '@/api/fms/config/digest'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 
@@ -63,7 +63,7 @@ const toast = useToast()
 const fmsStore = useFmsStore()
 const getTitle = computed(() => props.id ? '编辑摘要' : '新增摘要')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Digest>({ // 表单数据
+const formData = ref<FmsDigestSaveReqVO>({ // 表单数据
   id: undefined,
   accountSetId: 0,
   content: '',

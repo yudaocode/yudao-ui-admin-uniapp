@@ -33,7 +33,7 @@
 
 <script lang="ts" setup>
 import dayjs from 'dayjs'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import {
   formatFmsMonth,
   formatFmsPeriodLabel,

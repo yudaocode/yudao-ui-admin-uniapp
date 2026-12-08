@@ -178,11 +178,12 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Voucher, VoucherSaveReq } from '@/api/fms/voucher'
-import type { Subject } from '@/api/fms/config/subject'
-import type { VoucherTemplate } from '@/api/fms/config/voucher-template'
-import type { VoucherTemplateCategory } from '@/api/fms/config/voucher-template-category'
-import type { VoucherWord } from '@/api/fms/config/voucher-word'
+import { formatFmsAmount } from '@/utils/fms'
+import type { FmsVoucherRespVO, FmsVoucherSaveReqVO } from '@/api/fms/voucher'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import type { FmsVoucherTemplateRespVO } from '@/api/fms/config/voucher-template'
+import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
+import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
 import { getSubjectList } from '@/api/fms/config/subject'
@@ -197,14 +198,14 @@ import {
   updateVoucher,
 } from '@/api/fms/voucher'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { AccountSetSwitch } from '@/components/fms-account-set'
+import { useFmsStore } from '@/store/fms'
 import { FmsVoucherStatus } from '@/pages-fms/utils/constants'
-import { formatFmsAmount, formatFmsUppercaseMoney } from '@/pages-fms/utils/format'
+import { formatFmsUppercaseMoney } from '@/pages-fms/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import VoucherEntryForm from '../components/voucher-entry-form.vue'
+import VoucherEntryForm from './modules/entry-form.vue'
 
 /** 凭证分录编辑状态 */
 interface VoucherEntryFormState {
@@ -216,6 +217,14 @@ interface VoucherEntryFormState {
   debitAmount?: number // 借方金额
   creditAmount?: number // 贷方金额
   auxiliaries: { typeId: number, itemId?: number, name?: string }[] // 辅助核算项目
+}
+
+/** 凭证表单数据：凭证字、凭证号选择前允许为空，凭证日期选择前为空字符串 */
+interface FmsVoucherFormData extends Omit<FmsVoucherSaveReqVO, 'accountSetId' | 'voucherWordId' | 'voucherNumber' | 'voucherTime' | 'entries'> {
+  voucherWordId?: number // 凭证字编号
+  voucherNumber?: number // 凭证号
+  voucherTime: number | '' // 凭证日期
+  entries: VoucherEntryFormState[] // 凭证分录
 }
 
 const props = defineProps<{ id?: number }>()
@@ -232,25 +241,25 @@ const toast = useToast()
 const fmsStore = useFmsStore()
 const getTitle = computed(() => props.id ? '编辑凭证' : '录凭证')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref({
-  id: undefined as number | undefined,
-  voucherWordId: undefined as number | undefined,
-  voucherNumber: undefined as number | undefined,
-  voucherTime: '' as number | '',
+const formData = ref<FmsVoucherFormData>({ // 表单数据
+  id: undefined,
+  voucherWordId: undefined,
+  voucherNumber: undefined,
+  voucherTime: '',
   attachmentCount: 0,
-  entries: [] as VoucherEntryFormState[],
-}) // 表单数据
+  entries: [],
+})
 const formRef = ref<FormInstance>() // 表单组件引用
 const entryEditorRef = ref<InstanceType<typeof VoucherEntryForm>>() // 分录组件引用
 const dateVisible = ref(false) // 凭证日期选择器状态
-const voucherWordList = ref<VoucherWord[]>([]) // 凭证字列表
-const subjectList = ref<Subject[]>([]) // 平铺科目列表
-const detail = ref<Voucher>() // 凭证详情
+const voucherWordList = ref<FmsVoucherWordRespVO[]>([]) // 凭证字列表
+const subjectList = ref<FmsSubjectRespVO[]>([]) // 平铺科目列表
+const detail = ref<FmsVoucherRespVO>() // 凭证详情
 const templateSelectVisible = ref(false) // 套用模板弹窗状态
-const templateList = ref<VoucherTemplate[]>([]) // 凭证模板列表
+const templateList = ref<FmsVoucherTemplateRespVO[]>([]) // 凭证模板列表
 const templateSaveVisible = ref(false) // 保存为模板弹窗状态
 const templateSaveLoading = ref(false) // 模板保存状态
-const templateCategories = ref<VoucherTemplateCategory[]>([]) // 模板分类列表
+const templateCategories = ref<FmsVoucherTemplateCategoryRespVO[]>([]) // 模板分类列表
 const templateForm = ref({ name: '', categoryId: undefined as number | undefined }) // 模板保存表单
 const formSchema = createFormSchema({
   voucherWordId: [{ required: true, message: '凭证字不能为空' }],
@@ -391,7 +400,7 @@ async function handleSubmit() {
   if (!currentAccountSetId) {
     return
   }
-  const data: VoucherSaveReq = {
+  const data: FmsVoucherSaveReqVO = {
     id: formData.value.id,
     accountSetId: currentAccountSetId,
     voucherWordId: formData.value.voucherWordId!,
@@ -438,7 +447,7 @@ async function handleOpenTemplateApply() {
 }
 
 /** 套用凭证模板：模板分录填入当前分录区 */
-function handleApplyTemplate(template: VoucherTemplate) {
+function handleApplyTemplate(template: FmsVoucherTemplateRespVO) {
   const subjectIds = new Set(subjectList.value.map(item => item.id))
   if (template.entries.some(entry => !subjectIds.has(entry.subjectId))) {
     toast.warning('模板包含当前账套不可用的会计科目，暂不能套用')

@@ -90,10 +90,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { Subject } from '@/api/fms/config/subject'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import SubjectFormPicker from '@/pages-fms/config/subject/components/subject-form-picker.vue'
-import AuxiliaryPicker from '@/pages-fms/voucher/components/auxiliary-picker.vue'
+import AuxiliaryPicker from '@/pages-fms/config/auxiliary/components/auxiliary-picker.vue'
 import { FmsSubjectStatus } from '@/pages-fms/utils/constants'
 
 /** 凭证模板分录编辑状态 */
@@ -110,7 +110,7 @@ interface EntryFormItem {
 const props = defineProps<{
   accountSetId?: number
   modelValue?: EntryFormItem[]
-  subjects?: Subject[] // 平铺科目列表，用于辅助核算配置与末级校验
+  subjects?: FmsSubjectRespVO[] // 平铺科目列表，用于辅助核算配置与末级校验
 }>()
 
 const emit = defineEmits<{
@@ -160,7 +160,7 @@ function handleRemove(index: number) {
 }
 
 /** 科目选择确认后重建辅助核算项目，保留已有同类别的选择 */
-function handleSubjectConfirm(entry: EntryFormItem, subject?: Subject) {
+function handleSubjectConfirm(entry: EntryFormItem, subject?: FmsSubjectRespVO) {
   entry.auxiliaries = (subject?.auxiliaryTypeIds || []).map((typeId) => {
     const current = entry.auxiliaries.find(item => item.typeId === typeId)
     return current || { typeId }

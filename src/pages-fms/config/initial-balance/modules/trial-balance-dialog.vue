@@ -53,12 +53,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { TrialBalance } from '@/api/fms/config/initial-balance'
+import { formatFmsAmount } from '@/utils/fms'
+import type { FmsTrialBalanceRespVO } from '@/api/fms/config/initial-balance'
 import { getTrialBalance } from '@/api/fms/config/initial-balance'
-import { formatFmsAmount } from '@/pages-fms/utils/format'
 
 const visible = ref(false) // 弹窗显示状态
-const result = ref<TrialBalance>() // 试算平衡结果
+const result = ref<FmsTrialBalanceRespVO>() // 试算平衡结果
 const rows = computed(() => // 试算平衡明细行
   result.value
     ? [

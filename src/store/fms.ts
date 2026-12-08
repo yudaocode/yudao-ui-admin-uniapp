@@ -1,4 +1,4 @@
-import type { AccountSet } from '@/api/fms/config/account-set'
+import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
 import { defineStore } from 'pinia'
 import { getAccountSetList } from '@/api/fms/config/account-set'
 import { AccountUserLevel } from '@/api/fms/config/account-user'
@@ -23,7 +23,7 @@ function getCachedAccountSet(): FmsAccountSetContext | undefined {
 export const useFmsStore = defineStore('fms', () => {
   const accountSet = ref<FmsAccountSetContext | undefined>(getCachedAccountSet()) // 当前账套
   const currentMonth = ref<string>() // 当前会计期间，格式为 YYYY-MM
-  const accountSetList = ref<AccountSet[]>([]) // 当前用户可访问的账套
+  const accountSetList = ref<FmsAccountSetRespVO[]>([]) // 当前用户可访问的账套
   const accountSetListLoaded = ref(false) // 是否已加载账套列表
 
   /** 当前账套是否可写（成员为主管或会计） */
@@ -38,7 +38,7 @@ export const useFmsStore = defineStore('fms', () => {
    *
    * 优先使用缓存账套，其次使用默认账套，最后使用第一条已初始化账套
    */
-  async function loadAccountSetList(force = false): Promise<AccountSet[]> {
+  async function loadAccountSetList(force = false): Promise<FmsAccountSetRespVO[]> {
     if (accountSetListLoaded.value && !force) {
       return accountSetList.value
     }

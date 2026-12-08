@@ -116,12 +116,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { LedgerQuantityGeneral } from '@/api/fms/ledger'
+import type { FmsLedgerQuantityGeneralRespVO } from '@/api/fms/ledger'
 import { getLedgerQuantityGeneralList } from '@/api/fms/ledger'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
+import { AccountSetSwitch } from '@/components/fms-account-set'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { FMS_SUBJECT_LEVEL_MAX, FMS_SUBJECT_LEVEL_MIN } from '@/pages-fms/utils/constants'
 import { formatFmsMoney, formatFmsQuantity } from '@/pages-fms/utils/format'
 import { navigateBackPlus } from '@/utils'
@@ -136,7 +136,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const loading = ref(false) // 账簿加载状态
-const list = ref<LedgerQuantityGeneral[]>([]) // 数量金额总账树
+const list = ref<FmsLedgerQuantityGeneralRespVO[]>([]) // 数量金额总账树
 const queryParams = reactive({ // 查询参数
   startMonth: '',
   endMonth: '',
@@ -147,8 +147,8 @@ const queryParams = reactive({ // 查询参数
 })
 
 const flatList = computed(() => { // 平铺展示的科目列表（对齐 PC 全量展开，按层级缩进）
-  const result: { node: LedgerQuantityGeneral, depth: number }[] = []
-  const walk = (nodes: LedgerQuantityGeneral[], depth: number) => {
+  const result: { node: FmsLedgerQuantityGeneralRespVO, depth: number }[] = []
+  const walk = (nodes: FmsLedgerQuantityGeneralRespVO[], depth: number) => {
     for (const node of nodes) {
       result.push({ node, depth })
       if (node.children?.length) {
@@ -166,12 +166,12 @@ function handleBack() {
 }
 
 /** 获得期初余额金额 */
-function getOpeningAmount(node: LedgerQuantityGeneral) {
+function getOpeningAmount(node: FmsLedgerQuantityGeneralRespVO) {
   return node.openingDebitAmount || node.openingCreditAmount
 }
 
 /** 获得期末余额金额 */
-function getEndingAmount(node: LedgerQuantityGeneral) {
+function getEndingAmount(node: FmsLedgerQuantityGeneralRespVO) {
   return node.endingDebitAmount || node.endingCreditAmount
 }
 

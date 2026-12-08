@@ -33,13 +33,13 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { AuxiliaryType } from '@/api/fms/config/auxiliary/type'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
 import { deleteAuxiliaryType, getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
 import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { FmsAuxiliaryTypeOptions } from '@/pages-fms/utils/constants'
 import { delay, navigateBackPlus } from '@/utils'
 
@@ -58,7 +58,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const formData = ref<AuxiliaryType>({} as AuxiliaryType) // 详情数据
+const formData = ref<FmsAuxiliaryTypeRespVO>({} as FmsAuxiliaryTypeRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 
 const canEdit = computed(() => // 仅自定义类别、账套可写且有权限时可编辑

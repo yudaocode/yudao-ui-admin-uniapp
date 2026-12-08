@@ -32,13 +32,13 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { Digest } from '@/api/fms/config/digest'
+import type { FmsDigestRespVO } from '@/api/fms/config/digest'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
 import { deleteDigest, getDigestList } from '@/api/fms/config/digest'
 import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 
@@ -57,7 +57,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const formData = ref<Digest>({} as Digest) // 详情数据
+const formData = ref<FmsDigestRespVO>({} as FmsDigestRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 
 const canEdit = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:digest:update'])) // 仅账套可写且有权限时可编辑

@@ -64,12 +64,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { FinanceIndicator } from '@/api/fms/config/finance-indicator'
+import type { FmsFinanceIndicatorRespVO } from '@/api/fms/config/finance-indicator'
 import { onUnload } from '@dcloudio/uni-app'
 import { getFinanceIndicatorList } from '@/api/fms/config/finance-indicator'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { AccountSetSwitch } from '@/components/fms-account-set'
+import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 import { getDictLabel } from '@/hooks/useDict'
 import { DICT_TYPE } from '@/utils/constants'
@@ -83,7 +83,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const list = ref<FinanceIndicator[]>([]) // 列表数据
+const list = ref<FmsFinanceIndicatorRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:finance-indicator:create'])) // 当前账套可写且有新增权限时才允许新增
@@ -119,7 +119,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: FinanceIndicator) {
+function handleDetail(item: FmsFinanceIndicatorRespVO) {
   uni.navigateTo({ url: `/pages-fms/config/finance-indicator/detail/index?id=${item.id}` })
 }
 

@@ -52,12 +52,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { Digest } from '@/api/fms/config/digest'
+import type { FmsDigestRespVO } from '@/api/fms/config/digest'
 import { onUnload } from '@dcloudio/uni-app'
 import { getDigestList } from '@/api/fms/config/digest'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { AccountSetSwitch } from '@/components/fms-account-set'
+import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 
@@ -70,7 +70,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const list = ref<Digest[]>([]) // 列表数据
+const list = ref<FmsDigestRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:digest:create'])) // 当前账套可写且有新增权限时才允许新增
@@ -106,7 +106,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Digest) {
+function handleDetail(item: FmsDigestRespVO) {
   uni.navigateTo({ url: `/pages-fms/config/digest/detail/index?id=${item.id}` })
 }
 

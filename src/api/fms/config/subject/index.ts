@@ -1,30 +1,54 @@
 import { http } from '@/http/http'
 
-/** FMS 科目 */
-export interface Subject {
-  id?: number
+/** FMS 科目辅助核算历史数据迁移项目 Request VO（后端 FmsSubjectSaveReqVO.AuxiliaryMapping） */
+export interface FmsSubjectAuxiliaryMappingSaveReqVO {
+  typeId: number // 辅助核算类别编号
+  itemId: number // 辅助核算项目编号
+}
+
+/** FMS 科目保存 Request VO */
+export interface FmsSubjectSaveReqVO {
+  id?: number // 科目编号
   accountSetId: number // 账套编号
   code: string // 科目编码
   name: string // 科目名称
-  parentId: number // 上级科目编号，0 为根科目
+  parentId: number // 上级科目编号
   type: number // 科目类型
   category: number // 科目类别
   balanceDirection: number // 余额方向
   auxiliaryTypeIds: number[] // 辅助核算类别编号数组
-  auxiliaryTypeNames?: string[] // 辅助核算类别名称数组
   currencyIds: number[] // 外币核算币别编号数组
   quantityAccounting: boolean // 是否启用数量核算
   quantityUnit?: string // 数量单位
   cash: boolean // 是否现金及现金等价物
   migrateParentData?: boolean // 是否迁移上级科目历史数据
-  status?: number // 状态
-  level?: number // 层级
-  children?: Subject[] // 子级科目数组，由前端按需生成
-  createTime?: number // 创建时间
+  auxiliaryMappings?: FmsSubjectAuxiliaryMappingSaveReqVO[] // 辅助核算历史数据迁移项目数组
 }
 
-/** FMS 科目使用情况 */
-export interface SubjectUsage {
+/** FMS 科目 Response VO */
+export interface FmsSubjectRespVO {
+  id: number // 科目编号
+  accountSetId: number // 账套编号
+  code: string // 科目编码
+  name: string // 科目名称
+  parentId: number // 上级科目编号
+  type: number // 科目类型
+  category: number // 科目类别
+  balanceDirection: number // 余额方向
+  auxiliaryTypeIds: number[] // 辅助核算类别编号数组
+  currencyIds: number[] // 外币核算币别编号数组
+  quantityAccounting: boolean // 是否启用数量核算
+  quantityUnit?: string // 数量单位
+  cash: boolean // 是否现金及现金等价物
+  status: number // 状态
+  level: number // 层级
+  auxiliaryTypeNames?: string[] // 辅助核算类别名称数组
+  createTime: number // 创建时间
+  children?: FmsSubjectRespVO[] // 子级科目数组，由前端按需生成
+}
+
+/** FMS 科目使用情况 Response VO */
+export interface FmsSubjectUsageRespVO {
   childCount: number // 下级科目数量
   voucherEntryCount: number // 凭证分录数量
   initialBalanceCount: number // 初始余额数量
@@ -35,40 +59,40 @@ export interface SubjectUsage {
 
 /** 查询科目列表 */
 export function getSubjectList(accountSetId: number, type?: number) {
-  return http.get<Subject[]>('/fms/config/subject/list', { accountSetId, type })
+  return http.get<FmsSubjectRespVO[]>('/fms/config/subject/list', { accountSetId, type })
 }
 
 /** 查询科目精简列表 */
 export function getSubjectSimpleList(accountSetId: number, type?: number) {
-  return http.get<Subject[]>('/fms/config/subject/simple-list', { accountSetId, type })
+  return http.get<FmsSubjectRespVO[]>('/fms/config/subject/simple-list', { accountSetId, type })
 }
 
 /** 查询科目详情 */
 export function getSubject(accountSetId: number, id: number) {
-  return http.get<Subject>('/fms/config/subject/get', { accountSetId, id })
+  return http.get<FmsSubjectRespVO>('/fms/config/subject/get', { accountSetId, id })
 }
 
 /** 查询科目使用情况 */
 export function getSubjectUsage(accountSetId: number, id: number) {
-  return http.get<SubjectUsage>('/fms/config/subject/get-usage', { accountSetId, id })
+  return http.get<FmsSubjectUsageRespVO>('/fms/config/subject/get-usage', { accountSetId, id })
 }
 
 /** 新增科目 */
-export function createSubject(data: Subject) {
+export function createSubject(data: FmsSubjectSaveReqVO) {
   return http.post<number>('/fms/config/subject/create', data)
 }
 
 /** 修改科目 */
-export function updateSubject(data: Subject) {
+export function updateSubject(data: FmsSubjectSaveReqVO) {
   return http.put<boolean>('/fms/config/subject/update', data)
+}
+
+/** 批量删除科目 */
+export function deleteSubjectList(accountSetId: number, ids: number[]) {
+  return http.delete<boolean>('/fms/config/subject/delete-list', { accountSetId, ids })
 }
 
 /** 修改科目状态 */
 export function updateSubjectStatus(accountSetId: number, ids: number[], status: number) {
   return http.put<boolean>('/fms/config/subject/update-status', { accountSetId, ids, status })
-}
-
-/** 删除科目（后端为批量删除接口，单个删除传入单个编号） */
-export function deleteSubjectList(accountSetId: number, ids: number[]) {
-  return http.delete<boolean>('/fms/config/subject/delete-list', { accountSetId, ids })
 }

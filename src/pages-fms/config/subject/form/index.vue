@@ -159,9 +159,9 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AuxiliaryType } from '@/api/fms/config/auxiliary/type'
-import type { Currency } from '@/api/fms/config/currency'
-import type { Subject, SubjectUsage } from '@/api/fms/config/subject'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
+import type { FmsCurrencyRespVO } from '@/api/fms/config/currency'
+import type { FmsSubjectRespVO, FmsSubjectSaveReqVO, FmsSubjectUsageRespVO } from '@/api/fms/config/subject'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getAuxiliaryTypeSimpleList } from '@/api/fms/config/auxiliary/type'
@@ -175,7 +175,7 @@ import {
   updateSubject,
 } from '@/api/fms/config/subject'
 import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import {
   FMS_SUBJECT_PARENT_ID_ROOT,
   FmsDebitCreditDirection,
@@ -204,7 +204,7 @@ const dialog = useDialog()
 const fmsStore = useFmsStore()
 const getTitle = computed(() => props.id ? '编辑科目' : (parseId(props.parentId) ? '新建下级科目' : '新增科目'))
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Subject>({ // 表单数据
+const formData = ref<FmsSubjectSaveReqVO>({ // 表单数据
   id: undefined,
   accountSetId: 0,
   code: '',
@@ -236,11 +236,11 @@ const formSchema = createFormSchema({
 })
 const formRef = ref<FormInstance>() // 表单组件引用
 
-const subjectList = ref<Subject[]>([]) // 当前账套同类科目，用于上级选择和重名提示
+const subjectList = ref<FmsSubjectRespVO[]>([]) // 当前账套同类科目，用于上级选择和重名提示
 const subjectCodeRule = ref('') // 科目编码规则
-const auxiliaryTypeList = ref<AuxiliaryType[]>([]) // 辅助核算类别列表
-const currencyList = ref<Currency[]>([]) // 可选币别列表（不含本位币）
-const subjectUsage = ref<SubjectUsage>(createEmptyUsage()) // 科目使用情况
+const auxiliaryTypeList = ref<FmsAuxiliaryTypeRespVO[]>([]) // 辅助核算类别列表
+const currencyList = ref<FmsCurrencyRespVO[]>([]) // 可选币别列表（不含本位币）
+const subjectUsage = ref<FmsSubjectUsageRespVO>(createEmptyUsage()) // 科目使用情况
 const originalAuxiliaryTypeIds = ref<number[]>([]) // 修改前的辅助核算类别编号数组
 const lastSuggestedCode = ref('') // 上次自动建议的科目编码，用于判断编码是否被用户手动修改
 
@@ -269,7 +269,7 @@ const auxiliaryDisabled = computed(() => parentSubjectUsed.value || subjectUsage
 const quantityAccountingDisabled = computed(() => parentSubjectUsed.value || subjectUsage.value.quantityDataCount > 0) // 数量核算禁用条件
 
 /** 创建空的科目使用情况 */
-function createEmptyUsage(): SubjectUsage {
+function createEmptyUsage(): FmsSubjectUsageRespVO {
   return {
     childCount: 0,
     voucherEntryCount: 0,
@@ -281,7 +281,7 @@ function createEmptyUsage(): SubjectUsage {
 }
 
 /** 构造上级科目树形选项 */
-function buildParentOptions(subjects: Subject[]): { id: number, name: string, children: any[] }[] {
+function buildParentOptions(subjects: FmsSubjectRespVO[]): { id: number, name: string, children: any[] }[] {
   return subjects.map(item => ({
     id: item.id!,
     name: `${item.code} ${item.name}`,
@@ -313,7 +313,7 @@ async function loadOptions() {
 }
 
 /** 继承上级科目的核算配置 */
-function inheritParentConfig(parent?: Subject) {
+function inheritParentConfig(parent?: FmsSubjectRespVO) {
   if (!parent) {
     return
   }
@@ -327,7 +327,7 @@ function inheritParentConfig(parent?: Subject) {
 }
 
 /** 根据编码规则生成下级科目建议编码（对齐 PC suggestChildCode） */
-function suggestChildCode(parent: Subject): string {
+function suggestChildCode(parent: FmsSubjectRespVO): string {
   const codeRules = subjectCodeRule.value.split('-').map(Number)
   const segmentLength = codeRules[parent.level || 1] || 2
   const prefix = parent.code
@@ -347,7 +347,7 @@ function suggestChildCode(parent: Subject): string {
 }
 
 /** 带出下级科目建议编码：仅新增，且编码为空或仍等于上次自动值时覆盖 */
-function applySuggestedCode(parent?: Subject) {
+function applySuggestedCode(parent?: FmsSubjectRespVO) {
   if (props.id || !parent?.id || !subjectCodeRule.value) {
     return
   }

@@ -227,38 +227,44 @@
 
 <script lang="ts" setup>
 import type {
-  InitialBalance,
-  InitialBalanceAmounts,
-  InitialBalanceAssist,
-  InitialBalanceAuxiliaryItem,
-  InitialBalanceUpdate,
+  FmsInitialBalanceAmountsSaveReqVO,
+  FmsInitialBalanceAssistBalanceRespVO,
+  FmsInitialBalanceAuxiliaryItemRespVO,
+  FmsInitialBalanceBalanceSaveReqVO,
+  FmsInitialBalanceRespVO,
 } from '@/api/fms/config/initial-balance'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { formatFmsAmount } from '@/utils/fms'
 import { getAccountSet } from '@/api/fms/config/account-set'
 import { getInitialBalanceList, saveInitialBalance } from '@/api/fms/config/initial-balance'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { AccountSetSwitch } from '@/components/fms-account-set'
+import { useFmsStore } from '@/store/fms'
 import { FmsDebitCreditDirection, FmsSubjectType, FmsSubjectTypeOptions } from '@/pages-fms/utils/constants'
-import { formatFmsAmount, formatFmsQuantity, formatFmsStartTime } from '@/pages-fms/utils/format'
+import { formatFmsQuantity, formatFmsStartTime } from '@/pages-fms/utils/format'
 import { navigateBackPlus } from '@/utils'
-import AssistForm from './components/assist-form.vue'
-import TrialBalanceDialog from './components/trial-balance-dialog.vue'
+import AssistForm from './modules/assist-form.vue'
+import TrialBalanceDialog from './modules/trial-balance-dialog.vue'
 
 /** 初始余额平铺行：科目行在前，辅助核算明细行紧跟所属科目 */
-type ViewRow = InitialBalance & {
+type ViewRow = FmsInitialBalanceRespVO & {
   rowKey: string // 行唯一标识
   isAssist?: boolean // 是否辅助核算明细行
   isLeaf?: boolean // 是否末级科目
   level: number // 展示层级
   auxiliaryItemIds?: number[] // 辅助核算项目编号数组
-  auxiliaries?: InitialBalanceAuxiliaryItem[] // 辅助核算项目数组
+  auxiliaries?: FmsInitialBalanceAuxiliaryItemRespVO[] // 辅助核算项目数组
+}
+
+/** 辅助核算明细行来源：接口返回的余额，或页面新增的明细（尚无辅助核算组合编号） */
+type AssistRowSource = Omit<FmsInitialBalanceAssistBalanceRespVO, 'assistCombinationId'> & {
+  assistCombinationId?: number // 辅助核算组合编号
 }
 
 /** 金额和数量字段，父级行由子级行汇总 */
-const AMOUNT_FIELDS: (keyof InitialBalanceAmounts)[] = [
+const AMOUNT_FIELDS: (keyof FmsInitialBalanceAmountsSaveReqVO)[] = [
   'openingAmount',
   'openingQuantity',
   'yearDebitAmount',
@@ -271,7 +277,7 @@ const AMOUNT_FIELDS: (keyof InitialBalanceAmounts)[] = [
   'profitLossQuantity',
 ]
 /** 汇总时不区分余额方向、直接累加的字段 */
-const DIRECT_SUM_FIELDS: Set<keyof InitialBalanceAmounts> = new Set<keyof InitialBalanceAmounts>([
+const DIRECT_SUM_FIELDS: Set<keyof FmsInitialBalanceAmountsSaveReqVO> = new Set<keyof FmsInitialBalanceAmountsSaveReqVO>([
   'yearDebitAmount',
   'yearDebitQuantity',
   'yearCreditAmount',
@@ -373,7 +379,7 @@ async function handleTypeChange() {
 }
 
 /** 构建平铺行：父级科目在前，辅助核算明细紧跟所属科目 */
-function buildViewRows(list: InitialBalance[]): ViewRow[] {
+function buildViewRows(list: FmsInitialBalanceRespVO[]): ViewRow[] {
   const rows: ViewRow[] = []
   const levelMap = new Map<number, number>()
   const parentIds = new Set(list.map(item => item.parentId))
@@ -395,7 +401,7 @@ function buildViewRows(list: InitialBalance[]): ViewRow[] {
 }
 
 /** 构建辅助核算明细行 */
-function buildAssistViewRow(subject: ViewRow, assist: InitialBalanceAssist, index: number): ViewRow {
+function buildAssistViewRow(subject: ViewRow, assist: AssistRowSource, index: number): ViewRow {
   return {
     ...subject,
     ...assist,
@@ -440,7 +446,7 @@ function openAssistForm(row: ViewRow) {
 }
 
 /** 添加辅助核算明细行 */
-function addAssist(auxiliaries: InitialBalanceAuxiliaryItem[]) {
+function addAssist(auxiliaries: FmsInitialBalanceAuxiliaryItemRespVO[]) {
   const subject = assistSubject.value
   if (!subject) {
     return
@@ -545,7 +551,7 @@ async function handleSave() {
     return
   }
   const assistRows = tableData.value.filter(row => row.isAssist)
-  const balances: InitialBalanceUpdate[] = tableData.value
+  const balances: FmsInitialBalanceBalanceSaveReqVO[] = tableData.value
     .filter(row => !row.isAssist && row.isLeaf)
     .map(row => ({
       subjectId: row.subjectId,
@@ -579,7 +585,7 @@ async function handleSave() {
 }
 
 /** 提取行的金额和数量字段 */
-function pickAmounts(row: ViewRow): InitialBalanceAmounts {
+function pickAmounts(row: ViewRow): FmsInitialBalanceAmountsSaveReqVO {
   return {
     openingAmount: Number(row.openingAmount || 0),
     openingQuantity: Number(row.openingQuantity || 0),
@@ -595,7 +601,7 @@ function pickAmounts(row: ViewRow): InitialBalanceAmounts {
 }
 
 /** 构建全零的金额和数量字段 */
-function zeroAmounts(): InitialBalanceAmounts {
+function zeroAmounts(): Required<FmsInitialBalanceAmountsSaveReqVO> {
   return {
     openingAmount: 0,
     openingQuantity: 0,

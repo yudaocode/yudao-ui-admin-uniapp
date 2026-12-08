@@ -100,20 +100,20 @@
 </template>
 
 <script lang="ts" setup>
-import type { Voucher } from '@/api/fms/voucher'
+import { formatFmsAmount } from '@/utils/fms'
+import type { FmsVoucherPageReqVO, FmsVoucherRespVO } from '@/api/fms/voucher'
 import { onUnload } from '@dcloudio/uni-app'
 import { getVoucherPage } from '@/api/fms/voucher'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { AccountSetSwitch } from '@/components/fms-account-set'
+import { useFmsStore } from '@/store/fms'
 import { FmsVoucherStatus } from '@/pages-fms/utils/constants'
-import { formatFmsAmount } from '@/pages-fms/utils/format'
 import { navigateBackPlus } from '@/utils'
 import dayjs from 'dayjs'
 import { formatDate } from '@/utils/date'
-import MoveForm from './components/move-form.vue'
-import SearchForm from './components/search-form.vue'
-import TidyForm from './components/tidy-form.vue'
+import MoveForm from './modules/move-form.vue'
+import SearchForm from './modules/search-form.vue'
+import TidyForm from './modules/tidy-form.vue'
 
 definePage({
   style: {
@@ -122,11 +122,14 @@ definePage({
   },
 })
 
+/** 凭证查询条件：分页请求去掉账套与分页字段，由查询时合并 */
+type FmsVoucherQueryParams = Omit<FmsVoucherPageReqVO, 'accountSetId' | 'pageNo' | 'pageSize'>
+
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const list = ref<Voucher[]>([]) // 列表数据
+const list = ref<FmsVoucherRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<FmsVoucherQueryParams>({}) // 查询参数
 
 const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:voucher:create'])) // 当前账套可写且有新增权限时才允许新增
 const canTidy = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:voucher:tidy'])) // 可写且有整理权限时显示整理凭证
@@ -160,7 +163,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: FmsVoucherQueryParams) {
   queryParams.value = { ...data }
   reload()
 }
@@ -171,7 +174,7 @@ function handleReset() {
 }
 
 /** 默认查询参数：凭证日期限定当前会计期间（对齐 PC） */
-function getDefaultQueryParams(): Record<string, any> {
+function getDefaultQueryParams(): FmsVoucherQueryParams {
   const month = fmsStore.currentMonth || dayjs().format('YYYY-MM')
   const date = dayjs(`${month}-01`)
   return {
@@ -199,7 +202,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Voucher) {
+function handleDetail(item: FmsVoucherRespVO) {
   uni.navigateTo({ url: `/pages-fms/voucher/detail/index?id=${item.id}` })
 }
 

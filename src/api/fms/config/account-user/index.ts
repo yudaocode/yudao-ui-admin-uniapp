@@ -1,7 +1,26 @@
 import { http } from '@/http/http'
 
-/** FMS 账套用户 */
-export interface AccountUser {
+/** FMS 账套成员权限级别 */
+export const AccountUserLevel = {
+  OWNER: 1, // 主管
+  READ: 2, // 查看者
+  WRITE: 3, // 会计
+} as const
+
+/** FMS 账套成员 Request VO（后端 FmsAccountUserUpdateReqVO.Member） */
+export interface FmsAccountUserUpdateMemberReqVO {
+  userId: number // 后台用户编号
+  level: number // 成员权限级别
+}
+
+/** FMS 账套用户更新 Request VO */
+export interface FmsAccountUserUpdateReqVO {
+  accountSetId: number // 账套编号
+  members: FmsAccountUserUpdateMemberReqVO[] // 账套成员数组
+}
+
+/** FMS 账套用户 Response VO */
+export interface FmsAccountUserRespVO {
   userId: number // 后台用户编号
   nickname?: string // 用户昵称
   deptName?: string // 部门名称
@@ -13,32 +32,13 @@ export interface AccountUser {
   level: number // 成员权限级别
 }
 
-/** FMS 账套成员权限级别 */
-export const AccountUserLevel = {
-  OWNER: 1, // 主管
-  READ: 2, // 查看者
-  WRITE: 3, // 会计
-} as const
-
-/** FMS 账套成员修改参数 */
-export interface AccountUserUpdateMemberReq {
-  userId: number // 后台用户编号
-  level: number // 成员权限级别
-}
-
-/** FMS 账套用户修改参数 */
-export interface AccountUserUpdateReq {
-  accountSetId: number // 账套编号
-  members: AccountUserUpdateMemberReq[] // 账套成员数组
-}
-
 /** 查询账套用户列表 */
 export function getAccountUserList(accountSetId: number) {
-  return http.get<AccountUser[]>('/fms/config/account-user/list', { accountSetId })
+  return http.get<FmsAccountUserRespVO[]>('/fms/config/account-user/list', { accountSetId })
 }
 
 /** 修改账套用户列表 */
-export function updateAccountUserList(data: AccountUserUpdateReq) {
+export function updateAccountUserList(data: FmsAccountUserUpdateReqVO) {
   return http.put<boolean>('/fms/config/account-user/update', data)
 }
 

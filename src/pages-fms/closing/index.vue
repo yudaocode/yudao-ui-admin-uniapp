@@ -198,15 +198,16 @@
 </template>
 
 <script lang="ts" setup>
-import type { ClosingOverview } from '@/api/fms/closing/period'
+import { formatFmsAmount } from '@/utils/fms'
+import type { FmsClosingOverviewRespVO } from '@/api/fms/closing/period'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
 import { cancelClosePeriod, closePeriod, getClosingOverview } from '@/api/fms/closing/period'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
-import { formatFmsAmount, formatFmsPeriodLabel, formatFmsStartTime } from '@/pages-fms/utils/format'
+import { AccountSetSwitch } from '@/components/fms-account-set'
+import { useFmsStore } from '@/store/fms'
+import { formatFmsPeriodLabel, formatFmsStartTime } from '@/pages-fms/utils/format'
 import { navigateBackPlus } from '@/utils'
 
 definePage({
@@ -220,8 +221,8 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const overview = ref<ClosingOverview>() // 结账概况
-const prevOverview = ref<ClosingOverview>() // 上一月结账概况，用于判断是否可反结账
+const overview = ref<FmsClosingOverviewRespVO>() // 结账概况
+const prevOverview = ref<FmsClosingOverviewRespVO>() // 上一月结账概况，用于判断是否可反结账
 const overviewLoadFailed = ref(false) // 结账概况是否加载失败，失败时展示错误提示与重试
 const submitting = ref(false) // 结账操作的提交中
 

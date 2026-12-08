@@ -11,9 +11,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { VoucherWord } from '@/api/fms/config/voucher-word'
+import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 import { getVoucherWordSimpleList } from '@/api/fms/config/voucher-word'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 
 const props = defineProps<{
   modelValue?: number
@@ -24,7 +24,7 @@ const emit = defineEmits<{
 }>()
 
 const fmsStore = useFmsStore()
-const voucherWords = ref<VoucherWord[]>([]) // 凭证字选项来源
+const voucherWords = ref<FmsVoucherWordRespVO[]>([]) // 凭证字选项来源
 
 /** 账套变化时刷新凭证字选项 */
 watch(() => fmsStore.accountSet?.id, async () => {

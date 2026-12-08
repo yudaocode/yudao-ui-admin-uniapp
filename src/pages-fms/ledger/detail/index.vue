@@ -109,12 +109,13 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { LedgerDetail, LedgerDetailSubject } from '@/api/fms/ledger'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import type { FmsLedgerDetailRespVO } from '@/api/fms/ledger'
 import { FmsLedgerRowType, getLedgerDetailList, getLedgerDetailSubjectList } from '@/api/fms/ledger'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
+import { AccountSetSwitch } from '@/components/fms-account-set'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { buildFmsSubjectOptions, formatFmsMoney, formatFmsSubjectBalance } from '@/pages-fms/utils/format'
 import { navigateBackPlus } from '@/utils'
 
@@ -134,8 +135,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const loading = ref(false) // 账簿加载状态
-const list = ref<LedgerDetail[]>([]) // 明细账行列表
-const subjects = ref<LedgerDetailSubject[]>([]) // 期间有发生额的候选科目（含父级节点）
+const list = ref<FmsLedgerDetailRespVO[]>([]) // 明细账行列表
+const subjects = ref<FmsSubjectRespVO[]>([]) // 期间有发生额的候选科目（含父级节点）
 const subjectsLoadFailed = ref(false) // 候选科目是否加载失败，失败时展示重试入口而非空态
 const searchReady = ref(false) // 搜索组件是否就绪，候选科目加载完成后渲染
 const initials = reactive<{ subjectId?: number, startMonth?: string, endMonth?: string }>({}) // 搜索组件初始值
@@ -260,7 +261,7 @@ function handleAccountSetChange() {
 }
 
 /** 打开凭证详情 */
-function openVoucher(row: LedgerDetail) {
+function openVoucher(row: FmsLedgerDetailRespVO) {
   uni.navigateTo({ url: `/pages-fms/voucher/detail/index?id=${row.voucherId}` })
 }
 

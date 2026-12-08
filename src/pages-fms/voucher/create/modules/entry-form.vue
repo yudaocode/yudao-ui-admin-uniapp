@@ -136,13 +136,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { Digest } from '@/api/fms/config/digest'
-import type { Subject } from '@/api/fms/config/subject'
+import type { FmsDigestRespVO } from '@/api/fms/config/digest'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getDigestSimpleList } from '@/api/fms/config/digest'
 import SubjectFormPicker from '@/pages-fms/config/subject/components/subject-form-picker.vue'
 import { FmsSubjectStatus } from '@/pages-fms/utils/constants'
-import AuxiliaryPicker from './auxiliary-picker.vue'
+import AuxiliaryPicker from '../../../config/auxiliary/components/auxiliary-picker.vue'
 
 /** 凭证分录编辑状态 */
 interface EntryFormItem {
@@ -160,7 +160,7 @@ const props = defineProps<{
   accountSetId?: number
   disabled?: boolean
   modelValue?: EntryFormItem[]
-  subjects?: Subject[] // 平铺科目列表，用于辅助核算配置与末级校验
+  subjects?: FmsSubjectRespVO[] // 平铺科目列表，用于辅助核算配置与末级校验
 }>()
 
 const emit = defineEmits<{
@@ -171,7 +171,7 @@ const toast = useToast()
 const items = ref<EntryFormItem[]>([]) // 分录列表
 const digestVisible = ref(false) // 摘要库显示状态
 const digestKeyword = ref('') // 摘要搜索关键词
-const digestList = ref<Digest[]>([]) // 常用摘要列表
+const digestList = ref<FmsDigestRespVO[]>([]) // 常用摘要列表
 const digestEntryIndex = ref<number>() // 当前摘要分录索引
 const auxiliaryPickerRef = ref<InstanceType<typeof AuxiliaryPicker>>() // 辅助核算选择器
 const currentAuxiliary = ref<{ entryIndex: number, typeId: number }>() // 当前编辑的辅助核算
@@ -218,7 +218,7 @@ function handleRemove(index: number) {
 }
 
 /** 科目选择确认后重建辅助核算项目，保留已有同类别的选择 */
-function handleSubjectConfirm(entry: EntryFormItem, subject?: Subject) {
+function handleSubjectConfirm(entry: EntryFormItem, subject?: FmsSubjectRespVO) {
   entry.auxiliaries = (subject?.auxiliaryTypeIds || []).map((typeId) => {
     const current = entry.auxiliaries.find(item => item.typeId === typeId)
     return current || { typeId }
@@ -245,7 +245,7 @@ async function openDigestLibrary(index: number) {
 }
 
 /** 选择常用摘要 */
-function handleDigestSelect(digest: Digest) {
+function handleDigestSelect(digest: FmsDigestRespVO) {
   if (digestEntryIndex.value !== undefined) {
     items.value[digestEntryIndex.value].digest = digest.content
   }

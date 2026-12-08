@@ -68,13 +68,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { ClosingScheme } from '@/api/fms/closing/scheme'
+import { formatFmsAmount } from '@/utils/fms'
+import type { FmsClosingSchemeRespVO } from '@/api/fms/closing/scheme'
 import { getClosingSchemeList } from '@/api/fms/closing/scheme'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { AccountSetSwitch } from '@/components/fms-account-set'
+import { useFmsStore } from '@/store/fms'
 import { FmsClosingType } from '@/pages-fms/utils/constants'
-import { formatFmsAmount } from '@/pages-fms/utils/format'
 import { navigateBackPlus } from '@/utils'
 
 definePage({
@@ -86,7 +86,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const list = ref<ClosingScheme[]>([]) // 列表数据
+const list = ref<FmsClosingSchemeRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */
@@ -122,7 +122,7 @@ function handleTemplateList() {
 }
 
 /** 查看方案详情 */
-function handleDetail(item: ClosingScheme) {
+function handleDetail(item: FmsClosingSchemeRespVO) {
   uni.navigateTo({
     url: `/pages-fms/closing/scheme/detail/index?id=${item.id}&month=${fmsStore.currentMonth}`,
   })

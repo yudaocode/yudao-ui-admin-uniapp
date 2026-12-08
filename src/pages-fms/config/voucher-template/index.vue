@@ -81,16 +81,16 @@
 </template>
 
 <script lang="ts" setup>
-import type { VoucherTemplate } from '@/api/fms/config/voucher-template'
-import type { VoucherTemplateCategory } from '@/api/fms/config/voucher-template-category'
+import type { FmsVoucherTemplateRespVO } from '@/api/fms/config/voucher-template'
+import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
 import { onUnload } from '@dcloudio/uni-app'
 import { getVoucherTemplateList } from '@/api/fms/config/voucher-template'
 import { getVoucherTemplateCategoryList } from '@/api/fms/config/voucher-template-category'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { AccountSetSwitch } from '@/components/fms-account-set'
+import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
-import CategoryManage from './components/category-manage.vue'
+import CategoryManage from './modules/category-manage.vue'
 
 definePage({
   style: {
@@ -102,9 +102,9 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const loading = ref(false) // 列表加载状态
-const templates = ref<VoucherTemplate[]>([]) // 凭证模板列表
-const categories = ref<VoucherTemplateCategory[]>([]) // 凭证模板分类列表
-const currentCategory = ref<VoucherTemplateCategory>() // 当前凭证模板分类
+const templates = ref<FmsVoucherTemplateRespVO[]>([]) // 凭证模板列表
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]) // 凭证模板分类列表
+const currentCategory = ref<FmsVoucherTemplateCategoryRespVO>() // 当前凭证模板分类
 const categoryManageRef = ref<InstanceType<typeof CategoryManage>>() // 分类管理弹窗
 
 const currentTemplates = computed(() =>
@@ -154,7 +154,7 @@ function getCategoryTemplateCount(categoryId?: number) {
 }
 
 /** 切换凭证模板分类 */
-function handleCategoryChange(item: VoucherTemplateCategory) {
+function handleCategoryChange(item: FmsVoucherTemplateCategoryRespVO) {
   currentCategory.value = item
 }
 
@@ -169,7 +169,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: VoucherTemplate) {
+function handleDetail(item: FmsVoucherTemplateRespVO) {
   uni.navigateTo({ url: `/pages-fms/config/voucher-template/detail/index?id=${item.id}` })
 }
 

@@ -1,50 +1,67 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** FMS 辅助核算项目 */
-export interface AuxiliaryItem {
-  id?: number
+/** FMS 辅助核算项目分页 Request VO */
+export interface FmsAuxiliaryItemPageReqVO extends PageParam {
   accountSetId: number // 账套编号
   auxiliaryTypeId: number // 辅助核算类别编号
-  code: string // 项目编码
-  name: string // 项目名称
+  search?: string // 关键词，匹配编码或名称
+}
+
+/** FMS 辅助核算项目创建或修改 Request VO */
+export interface FmsAuxiliaryItemSaveReqVO {
+  id?: number // 编号
+  accountSetId: number // 账套编号
+  auxiliaryTypeId: number // 辅助核算类别编号
+  code: string // 编码
+  name: string // 名称
   remark?: string // 备注
-  specification?: string // 规格（存货类别）
-  unit?: string // 单位（存货类别）
-  status?: number // 状态（0 启用、1 停用）
-  createTime?: number // 创建时间
+  specification?: string // 规格
+  unit?: string // 单位
+}
+
+/** FMS 辅助核算项目 Response VO */
+export interface FmsAuxiliaryItemRespVO {
+  id: number // 编号
+  accountSetId: number // 账套编号
+  auxiliaryTypeId: number // 辅助核算类别编号
+  code: string // 编码
+  name: string // 名称
+  remark?: string // 备注
+  specification?: string // 规格
+  unit?: string // 单位
+  status: number // 状态
+  createTime: number // 创建时间
 }
 
 /** 查询辅助核算项目分页 */
-export function getAuxiliaryItemPage(
-  params: PageParam & { accountSetId: number, auxiliaryTypeId: number, search?: string },
-) {
-  return http.get<PageResult<AuxiliaryItem>>('/fms/config/auxiliary-item/page', params)
+export function getAuxiliaryItemPage(params: FmsAuxiliaryItemPageReqVO) {
+  return http.get<PageResult<FmsAuxiliaryItemRespVO>>('/fms/config/auxiliary-item/page', params)
 }
 
 /** 查询辅助核算项目详情 */
 export function getAuxiliaryItem(accountSetId: number, id: number) {
-  return http.get<AuxiliaryItem>('/fms/config/auxiliary-item/get', { accountSetId, id })
+  return http.get<FmsAuxiliaryItemRespVO>('/fms/config/auxiliary-item/get', { accountSetId, id })
 }
 
 /** 查询辅助核算项目精简列表（作为凭证分录辅助核算选项） */
 export function getAuxiliaryItemSimpleList(accountSetId: number, auxiliaryTypeId: number) {
-  return http.get<AuxiliaryItem[]>('/fms/config/auxiliary-item/simple-list', { accountSetId, auxiliaryTypeId })
+  return http.get<FmsAuxiliaryItemRespVO[]>('/fms/config/auxiliary-item/simple-list', { accountSetId, auxiliaryTypeId })
 }
 
 /** 新增辅助核算项目 */
-export function createAuxiliaryItem(data: AuxiliaryItem) {
+export function createAuxiliaryItem(data: FmsAuxiliaryItemSaveReqVO) {
   return http.post<number>('/fms/config/auxiliary-item/create', data)
 }
 
 /** 修改辅助核算项目 */
-export function updateAuxiliaryItem(data: AuxiliaryItem) {
+export function updateAuxiliaryItem(data: FmsAuxiliaryItemSaveReqVO) {
   return http.put<boolean>('/fms/config/auxiliary-item/update', data)
 }
 
-/** 删除辅助核算项目（后端为批量接口，单个删除传单个编号） */
-export function deleteAuxiliaryItem(accountSetId: number, id: number) {
-  return http.delete<boolean>('/fms/config/auxiliary-item/delete-list', undefined, { accountSetId, ids: `${id}` })
+/** 批量删除辅助核算项目 */
+export function deleteAuxiliaryItemList(accountSetId: number, ids: number[]) {
+  return http.delete<boolean>('/fms/config/auxiliary-item/delete-list', undefined, { accountSetId, ids: ids.join(',') })
 }
 
 /** 修改辅助核算项目状态 */

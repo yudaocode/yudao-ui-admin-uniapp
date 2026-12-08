@@ -73,7 +73,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { VoucherTemplateCategory } from '@/api/fms/config/voucher-template-category'
+import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -83,7 +83,7 @@ import {
   updateVoucherTemplateCategory,
 } from '@/api/fms/config/voucher-template-category'
 import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 
 const props = defineProps<{
   accountSetId?: number
@@ -99,7 +99,7 @@ const dialog = useDialog()
 const fmsStore = useFmsStore()
 const visible = ref(false) // 弹窗显示状态
 const submitting = ref(false) // 表单提交状态
-const list = ref<VoucherTemplateCategory[]>([]) // 分类列表
+const list = ref<FmsVoucherTemplateCategoryRespVO[]>([]) // 分类列表
 const formData = reactive({ // 分类表单数据
   id: undefined as number | undefined,
   name: '',
@@ -130,7 +130,7 @@ async function getList() {
 }
 
 /** 编辑分类 */
-function handleEdit(item: VoucherTemplateCategory) {
+function handleEdit(item: FmsVoucherTemplateCategoryRespVO) {
   formData.id = item.id
   formData.name = item.name
 }

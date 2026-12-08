@@ -90,12 +90,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { LedgerGeneral } from '@/api/fms/ledger'
+import type { FmsLedgerGeneralRespVO } from '@/api/fms/ledger'
 import { getLedgerGeneralList } from '@/api/fms/ledger'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
+import { AccountSetSwitch } from '@/components/fms-account-set'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { formatFmsMoney, formatFmsSubjectBalance } from '@/pages-fms/utils/format'
 import { navigateBackPlus } from '@/utils'
 
@@ -109,7 +109,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const loading = ref(false) // 账簿加载状态
-const list = ref<LedgerGeneral[]>([]) // 总账行列表
+const list = ref<FmsLedgerGeneralRespVO[]>([]) // 总账行列表
 const queryParams = reactive({ // 查询参数
   startMonth: '',
   endMonth: '',
@@ -120,7 +120,7 @@ const queryParams = reactive({ // 查询参数
 })
 
 const groups = computed(() => { // 按科目分组的总账列表（后端按科目连续返回，分组承接 PC 合并单元格语义）
-  const result: { subjectId: number, subjectCode: string, subjectName: string, rows: LedgerGeneral[] }[] = []
+  const result: { subjectId: number, subjectCode: string, subjectName: string, rows: FmsLedgerGeneralRespVO[] }[] = []
   for (const row of list.value) {
     let group = result[result.length - 1]
     if (!group || group.subjectId !== row.subjectId) {

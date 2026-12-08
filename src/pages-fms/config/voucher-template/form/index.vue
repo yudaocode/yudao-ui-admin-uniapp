@@ -54,9 +54,13 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Subject } from '@/api/fms/config/subject'
-import type { VoucherTemplate, VoucherTemplateEntry } from '@/api/fms/config/voucher-template'
-import type { VoucherTemplateCategory } from '@/api/fms/config/voucher-template-category'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import type {
+  FmsVoucherTemplateEntryAuxiliaryItemVO,
+  FmsVoucherTemplateEntryVO,
+  FmsVoucherTemplateSaveReqVO,
+} from '@/api/fms/config/voucher-template'
+import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getSubjectList } from '@/api/fms/config/subject'
 import {
@@ -65,11 +69,22 @@ import {
   updateVoucherTemplate,
 } from '@/api/fms/config/voucher-template'
 import { getVoucherTemplateCategorySimpleList } from '@/api/fms/config/voucher-template-category'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
-import CategoryPicker from '../components/category-picker.vue'
-import TemplateEntryForm from '../components/template-entry-form.vue'
+import CategoryPicker from './modules/category-picker.vue'
+import TemplateEntryForm from './modules/template-entry-form.vue'
+
+/** 凭证模板表单分录：编辑时辅助核算项目数组始终存在 */
+type FmsVoucherTemplateFormEntry = Omit<FmsVoucherTemplateEntryVO, 'auxiliaries'> & {
+  auxiliaries: FmsVoucherTemplateEntryAuxiliaryItemVO[] // 辅助核算项目数组
+}
+
+/** 凭证模板表单数据：分类编号选择前允许为空 */
+type FmsVoucherTemplateFormData = Omit<FmsVoucherTemplateSaveReqVO, 'categoryId' | 'entries'> & {
+  categoryId?: number // 分类编号
+  entries: FmsVoucherTemplateFormEntry[] // 凭证模板分录数组
+}
 
 const props = defineProps<{
   id?: number | any
@@ -86,12 +101,12 @@ const toast = useToast()
 const fmsStore = useFmsStore()
 const getTitle = computed(() => props.id ? '编辑凭证模板' : '新增凭证模板')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref({ // 表单数据
-  id: undefined as number | undefined,
+const formData = ref<FmsVoucherTemplateFormData>({ // 表单数据
+  id: undefined,
   accountSetId: 0,
-  categoryId: undefined as number | undefined,
+  categoryId: undefined,
   name: '',
-  entries: [] as VoucherTemplateEntry[],
+  entries: [],
 })
 const formSchema = createFormSchema({
   categoryId: [{ required: true, message: '请选择模板分类' }],
@@ -99,8 +114,8 @@ const formSchema = createFormSchema({
 })
 const formRef = ref<FormInstance>() // 表单组件引用
 const entryFormRef = ref<InstanceType<typeof TemplateEntryForm>>() // 分录编辑组件引用
-const categories = ref<VoucherTemplateCategory[]>([]) // 模板分类列表
-const subjects = ref<Subject[]>([]) // 平铺科目列表，用于分录科目选择与校验
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]) // 模板分类列表
+const subjects = ref<FmsSubjectRespVO[]>([]) // 平铺科目列表，用于分录科目选择与校验
 
 /** 返回上一页 */
 function handleBack() {
@@ -119,15 +134,12 @@ async function getDetail() {
   const list = await getVoucherTemplateList(accountSetId)
   const template = list.find(item => item.id === parseId(props.id))
   if (template) {
-    template.entries.forEach((entry) => {
-      entry.auxiliaries = entry.auxiliaries || []
-    })
     formData.value = {
       id: template.id,
       accountSetId: template.accountSetId,
       categoryId: template.categoryId,
       name: template.name,
-      entries: template.entries,
+      entries: template.entries.map(entry => ({ ...entry, auxiliaries: entry.auxiliaries || [] })),
     }
   }
 }
@@ -148,7 +160,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data: VoucherTemplate = {
+    const data: FmsVoucherTemplateSaveReqVO = {
       id: formData.value.id,
       accountSetId,
       name: formData.value.name,

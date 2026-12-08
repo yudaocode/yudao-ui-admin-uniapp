@@ -87,7 +87,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AccountUser } from '@/api/fms/config/account-user'
+import type { FmsAccountUserRespVO } from '@/api/fms/config/account-user'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -96,7 +96,7 @@ import {
   updateAccountUserList,
 } from '@/api/fms/config/account-user'
 import UserPicker from '@/components/system-select/user-picker.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { DICT_TYPE } from '@/utils/constants'
@@ -114,7 +114,7 @@ definePage({
 
 const toast = useToast()
 const fmsStore = useFmsStore()
-const memberList = ref<AccountUser[]>([]) // 账套成员列表
+const memberList = ref<FmsAccountUserRespVO[]>([]) // 账套成员列表
 const addUserIds = ref<number[]>([]) // 添加成员选择器选中值
 const formLoading = ref(false) // 表单提交状态
 

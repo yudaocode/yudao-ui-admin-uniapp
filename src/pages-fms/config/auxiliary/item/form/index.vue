@@ -70,8 +70,8 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AuxiliaryItem } from '@/api/fms/config/auxiliary/item'
-import type { AuxiliaryType } from '@/api/fms/config/auxiliary/type'
+import type { FmsAuxiliaryItemSaveReqVO } from '@/api/fms/config/auxiliary/item'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
   createAuxiliaryItem,
@@ -79,7 +79,7 @@ import {
   updateAuxiliaryItem,
 } from '@/api/fms/config/auxiliary/item'
 import { getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { FmsAuxiliaryType } from '@/pages-fms/utils/constants'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
@@ -98,11 +98,11 @@ definePage({
 
 const toast = useToast()
 const fmsStore = useFmsStore()
-const auxiliaryType = ref<AuxiliaryType>() // 当前辅助核算类别
+const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>() // 当前辅助核算类别
 const isInventory = computed(() => auxiliaryType.value?.type === FmsAuxiliaryType.INVENTORY) // 是否存货类别
 const getTitle = computed(() => props.id ? '编辑项目' : `新增${auxiliaryType.value?.name || '项目'}`)
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<AuxiliaryItem>({ // 表单数据
+const formData = ref<FmsAuxiliaryItemSaveReqVO>({ // 表单数据
   id: undefined,
   accountSetId: 0,
   auxiliaryTypeId: 0,

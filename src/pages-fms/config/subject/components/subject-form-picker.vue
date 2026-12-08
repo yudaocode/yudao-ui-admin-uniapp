@@ -20,7 +20,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Subject } from '@/api/fms/config/subject'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { getSubjectSimpleList } from '@/api/fms/config/subject'
 import SubjectPicker from './subject-picker.vue'
 
@@ -32,7 +32,7 @@ const props = withDefaults(defineProps<{
   modelValue?: number
   placeholder?: string
   prop?: string
-  subjects?: Subject[] // 外部已加载的平铺科目列表，用于回显与下钻，避免重复请求
+  subjects?: FmsSubjectRespVO[] // 外部已加载的平铺科目列表，用于回显与下钻，避免重复请求
 }>(), {
   disabled: false,
   label: '会计科目',
@@ -43,11 +43,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'confirm': [subject: Subject | undefined]
-  'change': [subject: Subject | undefined]
+  'confirm': [subject: FmsSubjectRespVO | undefined]
+  'change': [subject: FmsSubjectRespVO | undefined]
 }>()
 
-const loadedSubjects = ref<Subject[]>([]) // 自行加载的科目列表（未传入 subjects 时用于回显）
+const loadedSubjects = ref<FmsSubjectRespVO[]>([]) // 自行加载的科目列表（未传入 subjects 时用于回显）
 const pickerRef = ref<InstanceType<typeof SubjectPicker>>() // 科目选择器
 const subjectList = computed(() => props.subjects || loadedSubjects.value) // 科目列表
 const selectedLabel = computed(() => {
@@ -64,7 +64,7 @@ function handleOpen() {
 }
 
 /** 选择确认 */
-function handleConfirm(subject: Subject) {
+function handleConfirm(subject: FmsSubjectRespVO) {
   emit('update:modelValue', subject.id)
   emit('confirm', subject)
   emit('change', subject)

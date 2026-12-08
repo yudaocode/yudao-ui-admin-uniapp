@@ -147,7 +147,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { Voucher } from '@/api/fms/voucher'
+import { formatFmsAmount } from '@/utils/fms'
+import type { FmsVoucherRespVO } from '@/api/fms/voucher'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -158,9 +159,9 @@ import {
   reviewVoucher,
 } from '@/api/fms/voucher'
 import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { FmsVoucherStatus } from '@/pages-fms/utils/constants'
-import { formatFmsAmount, formatFmsQuantity, formatFmsSubjectDisplay } from '@/pages-fms/utils/format'
+import { formatFmsQuantity, formatFmsSubjectDisplay } from '@/pages-fms/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, isImageFile, openAttachment, staticUrl } from '@/utils/download'
@@ -180,7 +181,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const formData = ref<Voucher>({} as Voucher) // 详情数据
+const formData = ref<FmsVoucherRespVO>({} as FmsVoucherRespVO) // 详情数据
 const reviewing = ref(false) // 审核状态
 const deleting = ref(false) // 删除状态
 

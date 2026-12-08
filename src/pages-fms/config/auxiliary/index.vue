@@ -61,12 +61,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { AuxiliaryType } from '@/api/fms/config/auxiliary/type'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
 import { onUnload } from '@dcloudio/uni-app'
 import { getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { AccountSetSwitch } from '@/components/fms-account-set'
+import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 
 definePage({
@@ -78,7 +78,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const list = ref<AuxiliaryType[]>([]) // 列表数据
+const list = ref<FmsAuxiliaryTypeRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:auxiliary:create'])) // 当前账套可写且有新增权限时才允许新增
@@ -114,12 +114,12 @@ function handleAdd() {
 }
 
 /** 查看类别详情 */
-function handleDetail(item: AuxiliaryType) {
+function handleDetail(item: FmsAuxiliaryTypeRespVO) {
   uni.navigateTo({ url: `/pages-fms/config/auxiliary/detail/index?id=${item.id}` })
 }
 
 /** 进入该类别的项目列表 */
-function handleItems(item: AuxiliaryType) {
+function handleItems(item: FmsAuxiliaryTypeRespVO) {
   uni.navigateTo({ url: `/pages-fms/config/auxiliary/item/index?auxiliaryTypeId=${item.id}` })
 }
 

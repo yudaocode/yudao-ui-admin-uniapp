@@ -115,14 +115,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { LedgerSubjectBalance } from '@/api/fms/ledger'
+import { formatFmsAmount } from '@/utils/fms'
+import type { FmsLedgerSubjectBalanceRespVO } from '@/api/fms/ledger'
 import { getLedgerSubjectBalanceList } from '@/api/fms/ledger'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
+import { AccountSetSwitch } from '@/components/fms-account-set'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { FMS_SUBJECT_LEVEL_MAX, FmsSubjectBalanceNodeType } from '@/pages-fms/utils/constants'
-import { formatFmsAmount } from '@/pages-fms/utils/format'
 import { navigateBackPlus } from '@/utils'
 
 definePage({
@@ -135,7 +135,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const loading = ref(false) // 账簿加载状态
-const list = ref<LedgerSubjectBalance[]>([]) // 科目余额树
+const list = ref<FmsLedgerSubjectBalanceRespVO[]>([]) // 科目余额树
 const expandedKeys = ref<Set<string>>(new Set()) // 已展开节点键集合
 const queryParams = reactive({ // 查询参数
   startMonth: '',
@@ -147,8 +147,8 @@ const queryParams = reactive({ // 查询参数
 })
 
 const flatNodes = computed(() => { // 平铺展示的余额节点：默认只展示顶级，展开后按缩进展示下级
-  const result: { node: LedgerSubjectBalance, depth: number, hasChildren: boolean, expanded: boolean }[] = []
-  const walk = (nodes: LedgerSubjectBalance[], depth: number) => {
+  const result: { node: FmsLedgerSubjectBalanceRespVO, depth: number, hasChildren: boolean, expanded: boolean }[] = []
+  const walk = (nodes: FmsLedgerSubjectBalanceRespVO[], depth: number) => {
     for (const node of nodes) {
       const hasChildren = (node.children || []).length > 0
       const expanded = expandedKeys.value.has(node.nodeKey)
@@ -168,12 +168,12 @@ function handleBack() {
 }
 
 /** 科目节点是否可下钻明细账 */
-function canOpenDetail(node: LedgerSubjectBalance) {
+function canOpenDetail(node: FmsLedgerSubjectBalanceRespVO) {
   return node.nodeType === FmsSubjectBalanceNodeType.SUBJECT && hasAccessByCodes(['fms:ledger:detail:query'])
 }
 
 /** 节点标题点击：科目节点下钻明细账 */
-function handleNodeClick(node: LedgerSubjectBalance) {
+function handleNodeClick(node: FmsLedgerSubjectBalanceRespVO) {
   if (!canOpenDetail(node)) {
     return
   }

@@ -75,8 +75,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { Currency } from '@/api/fms/config/currency'
-import type { Subject } from '@/api/fms/config/subject'
+import type { FmsCurrencyRespVO } from '@/api/fms/config/currency'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
@@ -88,7 +88,7 @@ import {
   updateSubjectStatus,
 } from '@/api/fms/config/subject'
 import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { FMS_SUBJECT_PARENT_ID_ROOT, FmsSubjectStatus } from '@/pages-fms/utils/constants'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -109,11 +109,11 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const formData = ref<Subject>({} as Subject) // 详情数据
+const formData = ref<FmsSubjectRespVO>({} as FmsSubjectRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 const statusUpdating = ref(false) // 状态修改状态
-const subjectList = ref<Subject[]>([]) // 同类科目列表，用于上级科目名称
-const currencyList = ref<Currency[]>([]) // 币别列表，用于外币核算名称
+const subjectList = ref<FmsSubjectRespVO[]>([]) // 同类科目列表，用于上级科目名称
+const currencyList = ref<FmsCurrencyRespVO[]>([]) // 币别列表，用于外币核算名称
 
 const canEdit = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:subject:update'])) // 仅账套可写且有权限时可编辑
 const canDelete = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:subject:delete'])) // 仅账套可写且有权限时可删除；有下级或已被业务使用时由后端校验拦截

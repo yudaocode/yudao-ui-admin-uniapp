@@ -11,10 +11,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { VoucherTemplateCategory } from '@/api/fms/config/voucher-template-category'
+import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
 
 const props = withDefaults(defineProps<{
-  categories: VoucherTemplateCategory[]
+  categories: FmsVoucherTemplateCategoryRespVO[]
   modelValue?: number
   disabled?: boolean
   label?: string

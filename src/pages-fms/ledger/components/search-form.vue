@@ -151,13 +151,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { AuxiliaryItem } from '@/api/fms/config/auxiliary/item'
-import type { AuxiliaryType } from '@/api/fms/config/auxiliary/type'
-import type { Subject } from '@/api/fms/config/subject'
+import type { FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { getAuxiliaryItemSimpleList } from '@/api/fms/config/auxiliary/item'
 import { getAuxiliaryTypeSimpleList } from '@/api/fms/config/auxiliary/type'
 import { getSubjectList } from '@/api/fms/config/subject'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { buildFmsSubjectOptions, formatFmsMonth, formatFmsPeriodLabel, formatFmsStartTime, parseFmsMonth } from '@/pages-fms/utils/format'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
@@ -203,9 +203,9 @@ const emit = defineEmits<{
 const fmsStore = useFmsStore()
 const visible = ref(false) // 搜索弹窗显示状态
 const initializing = ref(true) // 是否正在初始化，期间不响应辅助类别联动
-const subjects = ref<Subject[]>([]) // 自行加载的科目列表（未传入 subjectOptions 时用于起止科目与可选科目）
-const auxiliaryTypes = ref<AuxiliaryType[]>([]) // 辅助核算类别选项来源
-const auxiliaryItems = ref<AuxiliaryItem[]>([]) // 辅助核算项目选项来源
+const subjects = ref<FmsSubjectRespVO[]>([]) // 自行加载的科目列表（未传入 subjectOptions 时用于起止科目与可选科目）
+const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([]) // 辅助核算类别选项来源
+const auxiliaryItems = ref<FmsAuxiliaryItemRespVO[]>([]) // 辅助核算项目选项来源
 const monthPickerVisible = ref<[boolean, boolean]>([false, false]) // 期间选择器状态
 const monthPickerValue = ref<[number, number]>([Date.now(), Date.now()]) // 期间选择器临时值
 const formData = reactive({

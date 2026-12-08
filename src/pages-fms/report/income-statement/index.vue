@@ -43,14 +43,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { ReportItem } from '@/api/fms/report'
-import type { ReportDisplayRow } from '@/pages-fms/report/components/report-row-list.vue'
+import type { FmsReportItemRespVO } from '@/api/fms/report'
+import type { ReportDisplayRow } from '@/pages-fms/report/components/row-list.vue'
 import { getIncomeStatement } from '@/api/fms/report'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import ReportPeriodBar from '@/pages-fms/report/components/report-period-bar.vue'
-import ReportRowList from '@/pages-fms/report/components/report-row-list.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { AccountSetSwitch } from '@/components/fms-account-set'
+import ReportPeriodBar from '@/pages-fms/report/components/period-bar.vue'
+import ReportRowList from '@/pages-fms/report/components/row-list.vue'
+import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 
 definePage({
@@ -64,7 +64,7 @@ const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 
 const loading = ref(false) // 报表加载状态
-const list = ref<ReportItem[]>([]) // 利润表项目列表
+const list = ref<FmsReportItemRespVO[]>([]) // 利润表项目列表
 const queryParams = reactive({ // 查询参数
   startMonth: '',
   endMonth: '',

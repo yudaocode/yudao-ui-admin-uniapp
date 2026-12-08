@@ -63,12 +63,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { Currency } from '@/api/fms/config/currency'
+import type { FmsCurrencyRespVO } from '@/api/fms/config/currency'
 import { onUnload } from '@dcloudio/uni-app'
 import { getCurrencyList } from '@/api/fms/config/currency'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { AccountSetSwitch } from '@/components/fms-account-set'
+import { useFmsStore } from '@/store/fms'
 import { formatFmsExchangeRate } from '@/pages-fms/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -82,7 +82,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const list = ref<Currency[]>([]) // 列表数据
+const list = ref<FmsCurrencyRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:currency:create'])) // 当前账套可写且有新增权限时才允许新增
@@ -118,7 +118,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Currency) {
+function handleDetail(item: FmsCurrencyRespVO) {
   uni.navigateTo({ url: `/pages-fms/config/currency/detail/index?id=${item.id}` })
 }
 

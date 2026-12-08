@@ -61,7 +61,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AccountSet } from '@/api/fms/config/account-set'
+import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
 import { onUnload } from '@dcloudio/uni-app'
 import { getAccountSet } from '@/api/fms/config/account-set'
 import { AccountUserLevel } from '@/api/fms/config/account-user'
@@ -82,7 +82,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const formData = ref<AccountSet>({} as AccountSet) // 详情数据
+const formData = ref<FmsAccountSetRespVO>({} as FmsAccountSetRespVO) // 详情数据
 
 const canEdit = computed(() => // 主管才可编辑账套
   formData.value.level === AccountUserLevel.OWNER

@@ -76,15 +76,16 @@
 </template>
 
 <script lang="ts" setup>
+import { formatFmsAmount } from '@/utils/fms'
 import { parseId } from '@/utils/id'
 
-import type { ClosingScheme } from '@/api/fms/closing/scheme'
-import type { Subject } from '@/api/fms/config/subject'
-import type { VoucherWord } from '@/api/fms/config/voucher-word'
+import type { FmsClosingSchemeRespVO } from '@/api/fms/closing/scheme'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 import { getClosingSchemeList } from '@/api/fms/closing/scheme'
 import { getSubjectList } from '@/api/fms/config/subject'
 import { getVoucherWordSimpleList } from '@/api/fms/config/voucher-word'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import {
   FmsBalanceFormulaRuleOptions,
   FmsClosingTimeTypeOptions,
@@ -92,7 +93,7 @@ import {
   FmsClosingVoucherTypeOptions,
   FmsDebitCreditDirection,
 } from '@/pages-fms/utils/constants'
-import { formatFmsAmount, formatFmsSubjectDisplay } from '@/pages-fms/utils/format'
+import { formatFmsSubjectDisplay } from '@/pages-fms/utils/format'
 import { navigateBackPlus } from '@/utils'
 
 const props = defineProps<{
@@ -108,9 +109,9 @@ definePage({
 })
 
 const fmsStore = useFmsStore()
-const formData = ref<ClosingScheme>({} as ClosingScheme) // 详情数据
-const subjects = ref<Subject[]>([]) // 科目列表，用于分录规则展示科目名称
-const voucherWords = ref<VoucherWord[]>([]) // 凭证字列表
+const formData = ref<FmsClosingSchemeRespVO>({} as FmsClosingSchemeRespVO) // 详情数据
+const subjects = ref<FmsSubjectRespVO[]>([]) // 科目列表，用于分录规则展示科目名称
+const voucherWords = ref<FmsVoucherWordRespVO[]>([]) // 凭证字列表
 
 const isSpecialClosing = computed(() => // 是否专用结转方案（未交增值税 / 地方税金 / 所得税）
   ([FmsClosingType.UNPAID_VAT, FmsClosingType.LOCAL_TAX, FmsClosingType.INCOME_TAX] as number[]).includes(formData.value.type),

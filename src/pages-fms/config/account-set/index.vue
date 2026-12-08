@@ -66,10 +66,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { AccountSet } from '@/api/fms/config/account-set'
+import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
 import { onUnload } from '@dcloudio/uni-app'
 import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { formatFmsStartTime } from '@/pages-fms/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -83,7 +83,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const list = ref<AccountSet[]>([]) // 列表数据
+const list = ref<FmsAccountSetRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */
@@ -112,7 +112,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: AccountSet) {
+function handleDetail(item: FmsAccountSetRespVO) {
   uni.navigateTo({ url: `/pages-fms/config/account-set/detail/index?id=${item.id}` })
 }
 

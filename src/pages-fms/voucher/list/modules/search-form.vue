@@ -84,18 +84,19 @@
 </template>
 
 <script lang="ts" setup>
+import type { FmsVoucherPageReqVO } from '@/api/fms/voucher'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
 import SubjectSearchPicker from '@/pages-fms/config/subject/components/subject-search-picker.vue'
 import VoucherWordSearchPicker from '@/pages-fms/config/voucher-word/components/voucher-word-search-picker.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { FmsVoucherStatusOptions } from '@/pages-fms/utils/constants'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import dayjs from 'dayjs'
 import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: Omit<FmsVoucherPageReqVO, 'accountSetId' | 'pageNo' | 'pageSize'>]
   reset: []
 }>()
 

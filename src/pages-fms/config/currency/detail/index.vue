@@ -35,13 +35,13 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { Currency } from '@/api/fms/config/currency'
+import type { FmsCurrencyRespVO } from '@/api/fms/config/currency'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
 import { deleteCurrency, getCurrencyList } from '@/api/fms/config/currency'
 import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { formatFmsExchangeRate } from '@/pages-fms/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -61,7 +61,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const formData = ref<Currency>({} as Currency) // 详情数据
+const formData = ref<FmsCurrencyRespVO>({} as FmsCurrencyRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 
 const canEdit = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:currency:update'])) // 仅账套可写且有权限时可编辑

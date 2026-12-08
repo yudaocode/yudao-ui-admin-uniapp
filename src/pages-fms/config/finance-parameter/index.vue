@@ -125,16 +125,16 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AccountSet } from '@/api/fms/config/account-set'
-import type { Currency } from '@/api/fms/config/currency'
-import type { FinanceParameter } from '@/api/fms/config/finance-parameter'
+import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
+import type { FmsCurrencyRespVO } from '@/api/fms/config/currency'
+import type { FmsFinanceParameterRespVO } from '@/api/fms/config/finance-parameter'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getAccountSet } from '@/api/fms/config/account-set'
 import { getCurrencySimpleList } from '@/api/fms/config/currency'
 import { getFinanceParameter, updateFinanceParameter } from '@/api/fms/config/finance-parameter'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { AccountSetSwitch } from '@/components/fms-account-set'
+import { useFmsStore } from '@/store/fms'
 import {
   FMS_DEFAULT_SUBJECT_CODE_RULE,
   FMS_DEFAULT_SUBJECT_LEVEL,
@@ -169,9 +169,9 @@ const toast = useToast()
 const fmsStore = useFmsStore()
 const loading = ref(true) // 参数加载中
 const formLoading = ref(false) // 表单提交状态
-const accountSetInfo = ref<AccountSet>() // 账套信息
-const currency = ref<Currency>() // 本位币信息
-const financeParameter = ref<FinanceParameter>() // 财务参数
+const accountSetInfo = ref<FmsAccountSetRespVO>() // 账套信息
+const currency = ref<FmsCurrencyRespVO>() // 本位币信息
+const financeParameter = ref<FmsFinanceParameterRespVO>() // 财务参数
 const originalLevel = ref(FMS_DEFAULT_SUBJECT_LEVEL) // 原科目级次
 const originalRules = ref<number[]>(parseSubjectCodeRules(FMS_DEFAULT_SUBJECT_CODE_RULE)) // 原科目编码规则
 const formData = ref<FinanceParameterFormData>(createDefaultFormData()) // 表单数据

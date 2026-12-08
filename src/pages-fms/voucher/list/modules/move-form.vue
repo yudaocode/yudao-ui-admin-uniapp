@@ -49,11 +49,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { VoucherMoveReq } from '@/api/fms/voucher'
+import type { FmsVoucherMoveReqVO } from '@/api/fms/voucher'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { moveVoucher } from '@/api/fms/voucher'
 import VoucherWordRadioGroup from '@/pages-fms/config/voucher-word/components/voucher-word-radio-group.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { formatFmsMonth, parseFmsMonth } from '@/pages-fms/utils/format'
 
 const emit = defineEmits<{
@@ -66,7 +66,7 @@ const visible = ref(false) // 弹窗显隐
 const formLoading = ref(false) // 表单提交状态
 const monthVisible = ref(false) // 月份选择器显隐
 const monthPicker = ref<number | string>('') // 月份本地值
-const formData = ref<VoucherMoveReq>({ // 表单数据
+const formData = ref<FmsVoucherMoveReqVO>({ // 表单数据
   accountSetId: 0,
   month: '',
   voucherWordId: 0,

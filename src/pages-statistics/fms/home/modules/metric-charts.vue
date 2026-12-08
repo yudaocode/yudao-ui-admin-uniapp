@@ -32,14 +32,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { FmsHome, FmsHomeMetricDetail } from '@/api/fms/home'
+import { FMS_HOME_METRIC_COLORS, formatFmsAmount } from '@/utils/fms'
+import type { FmsHomeMetricDetailRespVO, FmsHomeRespVO } from '@/api/fms/home'
 import YdChart from '../../../components/yd-chart/yd-chart.vue'
-import { FMS_HOME_METRIC_COLORS } from '@/pages-fms/utils/constants'
-import { formatFmsAmount } from '@/pages-fms/utils/format'
 
 const props = defineProps<{
-  home?: FmsHome
-  metricDetail?: FmsHomeMetricDetail
+  home?: FmsHomeRespVO
+  metricDetail?: FmsHomeMetricDetailRespVO
   selectedMetricKey?: string
   loading: boolean
 }>()

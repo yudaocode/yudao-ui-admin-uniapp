@@ -10,7 +10,7 @@
     <template v-if="hasAccessByCodes(['fms:home:query'])">
       <!-- 账套切换 -->
       <view class="p-24rpx pb-0">
-        <AccountSetSwitch @change="getHome" />
+        <AccountSetSwitch @change="loadHome" />
       </view>
       <template v-if="fmsStore.accountSet">
         <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
@@ -54,15 +54,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { FmsHome, FmsHomeMetric, FmsHomeMetricDetail } from '@/api/fms/home'
-import { getFmsHome, getFmsHomeMetricDetail } from '@/api/fms/home'
+import type { FmsHomeMetricDetailRespVO, FmsHomeMetricRespVO, FmsHomeRespVO } from '@/api/fms/home'
+import { getHome, getHomeMetricDetail } from '@/api/fms/home'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { AccountSetSwitch } from '@/components/fms-account-set'
+import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
-import HomeShortcuts from './components/home-shortcuts.vue'
-import MetricCards from './components/metric-cards.vue'
-import MetricCharts from './components/metric-charts.vue'
+import HomeShortcuts from './modules/shortcuts.vue'
+import MetricCards from './modules/metric-cards.vue'
+import MetricCharts from './modules/metric-charts.vue'
 
 definePage({
   style: {
@@ -76,8 +76,8 @@ const fmsStore = useFmsStore()
 
 const loading = ref(false) // 首页加载状态
 const metricLoading = ref(false) // 指标明细加载状态
-const home = ref<FmsHome>() // 首页数据
-const metricDetail = ref<FmsHomeMetricDetail>() // 指标明细
+const home = ref<FmsHomeRespVO>() // 首页数据
+const metricDetail = ref<FmsHomeMetricDetailRespVO>() // 指标明细
 const selectedMetricKey = ref<string>() // 选中的指标标识
 // TODO @AI：不做连续的 metricRequestSequence 校验；
 let metricRequestSequence = 0 // 指标明细请求序号，连点指标卡或切换账套时丢弃旧响应
@@ -88,7 +88,7 @@ function handleBack() {
 }
 
 /** 加载首页数据 */
-async function getHome() {
+async function loadHome() {
   const accountSetId = fmsStore.accountSet?.id
   if (!accountSetId) {
     return
@@ -99,7 +99,7 @@ async function getHome() {
   selectedMetricKey.value = undefined
   loading.value = true
   try {
-    const data = await getFmsHome(accountSetId)
+    const data = await getHome(accountSetId)
     home.value = data
     // 默认选中第一个指标，加载其趋势与结构明细
     const firstMetric = data.metrics[0]
@@ -112,7 +112,7 @@ async function getHome() {
 }
 
 /** 选择财务指标 */
-async function selectMetric(metric: FmsHomeMetric) {
+async function selectMetric(metric: FmsHomeMetricRespVO) {
   const accountSetId = fmsStore.accountSet?.id
   if (!accountSetId) {
     return
@@ -122,7 +122,7 @@ async function selectMetric(metric: FmsHomeMetric) {
   metricDetail.value = undefined
   metricLoading.value = true
   try {
-    const data = await getFmsHomeMetricDetail(accountSetId, metric.key)
+    const data = await getHomeMetricDetail(accountSetId, metric.key)
     if (sequence !== metricRequestSequence) {
       return // 已有更新的选择或账套已切换，丢弃旧响应
     }
@@ -137,6 +137,6 @@ async function selectMetric(metric: FmsHomeMetric) {
 /** 初始化 */
 onMounted(async () => {
   await fmsStore.loadAccountSetList()
-  getHome()
+  loadHome()
 })
 </script>

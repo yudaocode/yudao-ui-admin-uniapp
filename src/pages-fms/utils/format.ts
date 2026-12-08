@@ -1,8 +1,8 @@
-import type { VoucherWord } from '@/api/fms/config/voucher-word'
+import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 import dayjs from 'dayjs'
 
 /** 构建凭证字选择项 */
-export function buildFmsVoucherWordOptions(words: VoucherWord[]) {
+export function buildFmsVoucherWordOptions(words: FmsVoucherWordRespVO[]) {
   return words.map(item => ({ label: item.name, value: item.id! }))
 }
 
@@ -20,14 +20,6 @@ export function formatFmsMoney(value?: number | null): string {
     return ''
   }
   return Number(value).toLocaleString('zh-CN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
-}
-
-/** 格式化金额（空值按 0 展示） */
-export function formatFmsAmount(value?: number | null): string {
-  return Number(value || 0).toLocaleString('zh-CN', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })

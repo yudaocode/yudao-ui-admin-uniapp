@@ -39,16 +39,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { FmsHome, FmsHomeMetric } from '@/api/fms/home'
-import { FMS_HOME_METRIC_COLORS } from '@/pages-fms/utils/constants'
-import { formatFmsAmount } from '@/pages-fms/utils/format'
+import { FMS_HOME_METRIC_COLORS, formatFmsAmount } from '@/utils/fms'
+import type { FmsHomeMetricRespVO, FmsHomeRespVO } from '@/api/fms/home'
 
 defineProps<{
-  home?: FmsHome
+  home?: FmsHomeRespVO
   selectedMetricKey?: string
 }>()
 
 const emit = defineEmits<{
-  (e: 'select', metric: FmsHomeMetric): void
+  (e: 'select', metric: FmsHomeMetricRespVO): void
 }>()
 </script>

@@ -115,7 +115,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AccountSet } from '@/api/fms/config/account-set'
+import type { FmsAccountSetSaveReqVO } from '@/api/fms/config/account-set'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
   createAccountSet,
@@ -139,7 +139,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑账套' : '新增账套')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<AccountSet>({ // 表单数据
+const formData = ref<FmsAccountSetSaveReqVO>({ // 表单数据
   id: undefined,
   companyCode: '',
   companyName: '',

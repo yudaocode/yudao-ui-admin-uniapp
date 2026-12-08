@@ -38,13 +38,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { FinanceIndicator } from '@/api/fms/config/finance-indicator'
+import type { FmsFinanceIndicatorRespVO } from '@/api/fms/config/finance-indicator'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
 import { deleteFinanceIndicator, getFinanceIndicator } from '@/api/fms/config/finance-indicator'
 import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { getDictLabel } from '@/hooks/useDict'
 import { DICT_TYPE } from '@/utils/constants'
@@ -65,7 +65,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const formData = ref<FinanceIndicator>({} as FinanceIndicator) // 详情数据
+const formData = ref<FmsFinanceIndicatorRespVO>({} as FmsFinanceIndicatorRespVO) // 详情数据
 const deleting = ref(false) // 删除状态
 
 const canEdit = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:finance-indicator:update'])) // 仅账套可写且有权限时可编辑

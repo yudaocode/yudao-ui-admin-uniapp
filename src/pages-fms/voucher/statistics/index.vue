@@ -167,14 +167,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { VoucherStatistics, VoucherStatisticsReq } from '@/api/fms/voucher'
+import { formatFmsAmount } from '@/utils/fms'
+import type { FmsVoucherStatisticsReqVO, FmsVoucherStatisticsRespVO } from '@/api/fms/voucher'
 import dayjs from 'dayjs'
 import { getVoucherStatisticsList } from '@/api/fms/voucher'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
+import { AccountSetSwitch } from '@/components/fms-account-set'
 import VoucherWordSearchPicker from '@/pages-fms/config/voucher-word/components/voucher-word-search-picker.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
-import { formatFmsAmount, formatFmsMonth, formatFmsPeriodLabel, parseFmsMonth } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
+import { formatFmsMonth, formatFmsPeriodLabel, parseFmsMonth } from '@/pages-fms/utils/format'
 import { navigateBackPlus } from '@/utils'
 
 definePage({
@@ -187,8 +188,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const loading = ref(false) // 汇总加载状态
-const list = ref<VoucherStatistics[]>([]) // 汇总列表
-const queryParams = ref<VoucherStatisticsReq>({ // 查询参数，默认当前期间的一级科目
+const list = ref<FmsVoucherStatisticsRespVO[]>([]) // 汇总列表
+const queryParams = ref<FmsVoucherStatisticsReqVO>({ // 查询参数，默认当前期间的一级科目
   accountSetId: 0,
   startMonth: '',
   endMonth: '',

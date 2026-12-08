@@ -88,13 +88,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { Subject } from '@/api/fms/config/subject'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { onUnload } from '@dcloudio/uni-app'
 import { getSubjectList } from '@/api/fms/config/subject'
 import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { AccountSetSwitch } from '@/components/fms-account-set'
+import { useFmsStore } from '@/store/fms'
 import {
   FMS_SUBJECT_PARENT_ID_ROOT,
   FmsSubjectStatus,
@@ -103,7 +103,7 @@ import {
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { findChildren, handleTree } from '@/utils/tree'
-import Breadcrumb from './components/breadcrumb.vue'
+import Breadcrumb from './modules/breadcrumb.vue'
 
 const subjectTypeOptions = getIntDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE)
 
@@ -117,7 +117,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const loading = ref(false) // 列表加载状态
-const list = ref<Subject[]>([]) // 完整科目列表（树形结构）
+const list = ref<FmsSubjectRespVO[]>([]) // 完整科目列表（树形结构）
 const type = ref<number>(FmsSubjectType.ASSET) // 当前科目类型
 
 const currentParentId = ref(FMS_SUBJECT_PARENT_ID_ROOT) // 当前层级的父节点编号
@@ -139,17 +139,17 @@ function handleBack() {
 }
 
 /** 获取科目类别名称（字典值为 科目类型-类别） */
-function getCategoryLabel(item: Subject): string {
+function getCategoryLabel(item: FmsSubjectRespVO): string {
   return getDictLabel(DICT_TYPE.FMS_SUBJECT_CATEGORY, `${item.type}-${item.category}`) || '-'
 }
 
 /** 获取余额方向名称 */
-function getDirectionLabel(item: Subject): string {
+function getDirectionLabel(item: FmsSubjectRespVO): string {
   return getDictLabel(DICT_TYPE.FMS_DEBIT_CREDIT_DIRECTION, item.balanceDirection) || '-'
 }
 
 /** 进入子科目层级 */
-function handleEnterChildren(item: Subject) {
+function handleEnterChildren(item: FmsSubjectRespVO) {
   breadcrumbRef.value?.enter({ id: item.id!, name: `${item.code} ${item.name}` })
 }
 
@@ -194,7 +194,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Subject) {
+function handleDetail(item: FmsSubjectRespVO) {
   uni.navigateTo({ url: `/pages-fms/config/subject/detail/index?id=${item.id}` })
 }
 

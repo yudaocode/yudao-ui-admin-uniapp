@@ -124,14 +124,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Subject } from '@/api/fms/config/subject'
-import type { LedgerQuantityDetail } from '@/api/fms/ledger'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import type { FmsLedgerQuantityDetailRespVO } from '@/api/fms/ledger'
 import { getSubjectList } from '@/api/fms/config/subject'
 import { FmsLedgerRowType, getLedgerQuantityDetailList } from '@/api/fms/ledger'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
+import { AccountSetSwitch } from '@/components/fms-account-set'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { buildFmsSubjectOptions, formatFmsMoney, formatFmsQuantity, formatFmsSubjectBalance } from '@/pages-fms/utils/format'
 import { navigateBackPlus } from '@/utils'
 
@@ -145,8 +145,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const loading = ref(false) // 账簿加载状态
-const subjects = ref<Subject[]>([]) // 科目列表（用于筛选数量核算候选科目）
-const list = ref<LedgerQuantityDetail[]>([]) // 数量金额明细账行列表
+const subjects = ref<FmsSubjectRespVO[]>([]) // 科目列表（用于筛选数量核算候选科目）
+const list = ref<FmsLedgerQuantityDetailRespVO[]>([]) // 数量金额明细账行列表
 const searchReady = ref(false) // 搜索组件是否就绪，候选科目加载完成后渲染
 const initials = reactive<{ subjectId?: number, startMonth?: string, endMonth?: string }>({}) // 搜索组件初始值
 const queryParams = reactive({ // 查询参数
@@ -165,17 +165,17 @@ function handleBack() {
 }
 
 /** 计算借方单价 */
-function getDebitUnitPrice(row: LedgerQuantityDetail) {
+function getDebitUnitPrice(row: FmsLedgerQuantityDetailRespVO) {
   return row.debitQuantity ? row.debitAmount / row.debitQuantity : undefined
 }
 
 /** 计算贷方单价 */
-function getCreditUnitPrice(row: LedgerQuantityDetail) {
+function getCreditUnitPrice(row: FmsLedgerQuantityDetailRespVO) {
   return row.creditQuantity ? row.creditAmount / row.creditQuantity : undefined
 }
 
 /** 计算结存单价 */
-function getBalanceUnitPrice(row: LedgerQuantityDetail) {
+function getBalanceUnitPrice(row: FmsLedgerQuantityDetailRespVO) {
   return row.balanceQuantity ? row.balance / row.balanceQuantity : undefined
 }
 
@@ -239,7 +239,7 @@ function handleAccountSetChange() {
 }
 
 /** 打开凭证详情 */
-function openVoucher(row: LedgerQuantityDetail) {
+function openVoucher(row: FmsLedgerQuantityDetailRespVO) {
   uni.navigateTo({ url: `/pages-fms/voucher/detail/index?id=${row.voucherId}` })
 }
 
