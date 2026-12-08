@@ -39,27 +39,27 @@ export interface DeptSimpleRespVO {
   parentId: number // 父部门 ID
 }
 
-/** 获取部门列表 */
+/** 查询部门列表 */
 export function getDeptList(params?: DeptListReqVO) {
   return http.get<DeptRespVO[]>('/system/dept/list', params)
 }
 
-/** 获取部门精简列表 */
+/** 查询部门精简列表 */
 export function getSimpleDeptList() {
   return http.get<DeptSimpleRespVO[]>('/system/dept/simple-list')
 }
 
-/** 获取部门详情 */
+/** 查询部门详情 */
 export function getDept(id: number) {
   return http.get<DeptRespVO>(`/system/dept/get?id=${id}`)
 }
 
-/** 创建部门 */
+/** 新增部门 */
 export function createDept(data: DeptSaveReqVO) {
   return http.post<number>('/system/dept/create', data)
 }
 
-/** 更新部门 */
+/** 修改部门 */
 export function updateDept(data: DeptSaveReqVO) {
   return http.put<boolean>('/system/dept/update', data)
 }

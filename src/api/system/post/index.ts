@@ -35,27 +35,27 @@ export interface PostSimpleRespVO {
   name: string // 岗位名称
 }
 
-/** 获取岗位分页列表 */
+/** 查询岗位分页 */
 export function getPostPage(params: PostPageReqVO) {
   return http.get<PageResult<PostRespVO>>('/system/post/page', params)
 }
 
-/** 获取岗位精简列表 */
+/** 查询岗位精简列表 */
 export function getSimplePostList() {
   return http.get<PostSimpleRespVO[]>('/system/post/simple-list')
 }
 
-/** 获取岗位详情 */
+/** 查询岗位详情 */
 export function getPost(id: number) {
   return http.get<PostRespVO>(`/system/post/get?id=${id}`)
 }
 
-/** 创建岗位 */
+/** 新增岗位 */
 export function createPost(data: PostSaveReqVO) {
   return http.post<number>('/system/post/create', data)
 }
 
-/** 更新岗位 */
+/** 修改岗位 */
 export function updatePost(data: PostSaveReqVO) {
   return http.put<boolean>('/system/post/update', data)
 }

@@ -1,25 +1,3 @@
-<template>
-  <wd-form-item
-    title="岗位"
-    title-width="180rpx"
-    is-link
-    :value="selectedLabel"
-    placeholder="请选择岗位"
-    @click="handleOpen"
-  />
-  <wd-select-picker
-    ref="pickerRef"
-    v-model="selectedIds"
-    title="请选择岗位"
-    :columns="postList"
-    value-key="id"
-    label-key="name"
-    type="checkbox"
-    filterable
-    @update:model-value="handleChange"
-  />
-</template>
-
 <script lang="ts" setup>
 import { isIdType, parseId } from '@/utils/id'
 
@@ -71,7 +49,28 @@ function handleChange(value: Array<boolean | number | string>) {
   emit('update:modelValue', value.map(parseId).filter(isIdType))
 }
 
-onMounted(() => {
-  loadPostList()
-})
+/** 初始化 */
+onMounted(loadPostList)
 </script>
+
+<template>
+  <wd-form-item
+    title="岗位"
+    title-width="180rpx"
+    is-link
+    :value="selectedLabel"
+    placeholder="请选择岗位"
+    @click="handleOpen"
+  />
+  <wd-select-picker
+    ref="pickerRef"
+    v-model="selectedIds"
+    title="请选择岗位"
+    :columns="postList"
+    value-key="id"
+    label-key="name"
+    type="checkbox"
+    filterable
+    @update:model-value="handleChange"
+  />
+</template>

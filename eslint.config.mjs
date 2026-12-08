@@ -37,6 +37,8 @@ export default uniHelper({
     'import/no-duplicates': ['error', { 'prefer-inline': false }], // 类型和值允许分开导入
     // uni 条件编译注释可能包裹 import，自动排序会破坏平台条件边界
     'perfectionist/sort-imports': 'off',
+    // 允许 if (!id) return 这类单语句单行早退；该规则无可配置选项，只能关闭
+    'antfu/if-newline': 'off',
     'style/brace-style': 'off', // 参考 https://github.com/antfu/eslint-config/issues/322 帖子：关闭此规则，使用下面的 brace-style 规则
     'vue/singleline-html-element-content-newline': [
       'error',
@@ -65,5 +67,15 @@ export default uniHelper({
      * By default uses Prettier
      */
     html: true,
+  },
+}, {
+  // SFC 的 script 在 template 前，允许 computed 等回调引用后声明的同层变量
+  files: ['**/*.vue'],
+  rules: {
+    'ts/no-use-before-define': ['error', {
+      classes: false,
+      functions: false,
+      variables: false,
+    }],
   },
 })

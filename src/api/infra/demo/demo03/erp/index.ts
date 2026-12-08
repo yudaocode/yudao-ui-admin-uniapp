@@ -71,8 +71,6 @@ export function deleteDemo03Student(id: number) {
   return http.delete<boolean>(`${BASE}/delete?id=${id}`)
 }
 
-// ==================== 子表：学生课程 ====================
-
 /** 获取学生课程分页 */
 export function getDemo03CoursePage(params: PageParam & { studentId: number }) {
   return http.get<PageResult<Demo03Course>>(`${BASE}/demo03-course/page`, params)
@@ -97,8 +95,6 @@ export function updateDemo03Course(data: Demo03Course) {
 export function deleteDemo03Course(id: number) {
   return http.delete<boolean>(`${BASE}/demo03-course/delete?id=${id}`)
 }
-
-// ==================== 子表：学生班级 ====================
 
 /** 获取学生班级分页 */
 export function getDemo03GradePage(params: PageParam & { studentId: number }) {

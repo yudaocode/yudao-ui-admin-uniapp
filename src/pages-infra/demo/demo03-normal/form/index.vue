@@ -1,8 +1,151 @@
+<!-- 学生新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { Demo03Course, Demo03Grade, Demo03StudentNormalSaveReqVO } from '@/api/infra/demo/demo03/normal'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, reactive, ref } from 'vue'
+
+import {
+  createDemo03Student,
+  getDemo03CourseListByStudentId,
+  getDemo03GradeByStudentId,
+  getDemo03Student,
+  updateDemo03Student,
+} from '@/api/infra/demo/demo03/normal'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}学生`)
+const formData = ref<Partial<Demo03StudentNormalSaveReqVO>>({
+  id: undefined,
+  name: '',
+  sex: undefined,
+  birthday: undefined,
+  description: '',
+}) // 表单数据
+const formLoading = ref(false) // 表单加载或提交中
+const pickerVisible = reactive({ birthday: false }) // 日期选择器显示状态
+const courses = ref<Demo03Course[]>([]) // 学生课程（一对多）
+const grade = ref<Demo03Grade>({ name: '', teacher: '' }) // 学生班级（一对一）
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '名字不能为空' }],
+  sex: [{ required: true, message: '性别不能为空' }],
+  birthday: [{ required: true, message: '出生日期不能为空' }],
+  description: [{ required: true, message: '简介不能为空' }],
+})
+const formRef = ref<FormInstance>() // 表单组件引用
+
+/** 添加课程 */
+function handleCourseAdd() {
+  courses.value.push({ name: '', score: undefined })
+}
+
+/** 移除课程 */
+function handleCourseRemove(index: number) {
+  courses.value.splice(index, 1)
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-infra/demo/demo03-normal/index')
+}
+
+/** 加载学生详情 */
+async function getDetail() {
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value.id = id
+  formLoading.value = true
+  try {
+    const [student, courseList, gradeData] = await Promise.all([
+      getDemo03Student(id),
+      getDemo03CourseListByStudentId(id),
+      getDemo03GradeByStudentId(id),
+    ])
+    formData.value = student
+    courses.value = courseList
+    grade.value = gradeData || { name: '', teacher: '' }
+  } catch (error) {
+    handleBack()
+    throw error
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 校验课程明细 */
+function validateCourses() {
+  for (let index = 0; index < courses.value.length; index++) {
+    const course = courses.value[index]
+    if (!course.name?.trim()) {
+      toast.error(`第 ${index + 1} 行课程名称不能为空`)
+      return false
+    }
+    if (course.score == null || String(course.score).trim() === '') {
+      toast.error(`第 ${index + 1} 行课程分数不能为空`)
+      return false
+    }
+  }
+  return true
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  if (props.id !== undefined && !formData.value.id) return
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+  if (!validateCourses()) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = {
+      ...formData.value,
+      demo03Courses: courses.value.map(course => ({ ...course, score: course.score != null ? Number(course.score) : undefined })),
+      demo03Grade: grade.value,
+    } as Demo03StudentNormalSaveReqVO
+    if (formData.value.id) {
+      await updateDemo03Student(data)
+      toast.success('修改成功')
+    } else {
+      await createDemo03Student(data)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('infra:demo03-normal:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -49,7 +192,7 @@
       <!-- 子表：学生课程（一对多） -->
       <view class="mt-20rpx flex items-center justify-between px-24rpx py-16rpx">
         <text class="text-28rpx text-[#333] font-semibold">学生课程</text>
-        <wd-button size="small" type="primary" variant="plain" @click="addCourse">
+        <wd-button size="small" type="primary" variant="plain" @click="handleCourseAdd">
           添加课程
         </wd-button>
       </view>
@@ -64,7 +207,7 @@
         >
           <view class="mb-16rpx flex items-center justify-between">
             <text class="text-28rpx text-[#666]">课程 {{ index + 1 }}</text>
-            <wd-button size="small" type="danger" variant="plain" @click="removeCourse(index)">
+            <wd-button size="small" type="danger" variant="plain" @click="handleCourseRemove(index)">
               删除
             </wd-button>
           </view>
@@ -85,7 +228,7 @@
       </view>
     </view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button
         type="primary"
@@ -98,133 +241,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Demo03Course, Demo03Grade, Demo03StudentNormalSaveReqVO } from '@/api/infra/demo/demo03/normal'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, reactive, ref } from 'vue'
-import {
-  createDemo03Student,
-  getDemo03CourseListByStudentId,
-  getDemo03GradeByStudentId,
-  getDemo03Student,
-  updateDemo03Student,
-} from '@/api/infra/demo/demo03/normal'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑学生' : '新增学生')
-const formLoading = ref(false) // 表单提交状态
-const pickerVisible = reactive({ birthday: false }) // 日期选择器显示状态
-const formData = ref<Partial<Demo03StudentNormalSaveReqVO>>({
-  id: undefined,
-  name: '',
-  sex: undefined,
-  birthday: undefined,
-  description: '',
-}) // 主表数据
-const courses = ref<Demo03Course[]>([]) // 学生课程（一对多）
-const grade = ref<Demo03Grade>({ name: '', teacher: '' }) // 学生班级（一对一）
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '名字不能为空' }],
-  sex: [{ required: true, message: '性别不能为空' }],
-  birthday: [{ required: true, message: '出生日期不能为空' }],
-  description: [{ required: true, message: '简介不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 添加课程 */
-function addCourse() {
-  courses.value.push({ name: '', score: undefined })
-}
-
-/** 删除课程 */
-function removeCourse(index: number) {
-  courses.value.splice(index, 1)
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-infra/demo/demo03-normal/index')
-}
-
-/** 加载详情（主表 + 子表） */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const [student, courseList, gradeData] = await Promise.all([
-    getDemo03Student(props.id),
-    getDemo03CourseListByStudentId(props.id),
-    getDemo03GradeByStudentId(props.id),
-  ])
-  formData.value = student
-  courses.value = courseList || []
-  grade.value = gradeData || { name: '', teacher: '' }
-}
-
-/** 校验课程明细 */
-function validateCourses() {
-  for (let index = 0; index < courses.value.length; index++) {
-    const course = courses.value[index]
-    if (!course.name?.trim()) {
-      toast.error(`第 ${index + 1} 行课程名称不能为空`)
-      return false
-    }
-    if (course.score == null || String(course.score).trim() === '') {
-      toast.error(`第 ${index + 1} 行课程分数不能为空`)
-      return false
-    }
-  }
-  return true
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid || !validateCourses()) {
-    return
-  }
-  formLoading.value = true
-  try {
-    const data = {
-      ...formData.value,
-      // 注意：子表字段用驼峰，避免后端反序列化丢失
-      demo03Courses: courses.value.map(course => ({ ...course, score: course.score != null ? Number(course.score) : undefined })),
-      demo03Grade: grade.value,
-    } as Demo03StudentNormalSaveReqVO
-    if (props.id) {
-      await updateDemo03Student(data)
-      toast.success('修改成功')
-    } else {
-      await createDemo03Student(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('infra:demo03-normal:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>
