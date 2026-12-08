@@ -28,7 +28,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AjReport } from '@/api/report/ajreport/report'
+import type { AjReportRespVO } from '@/api/report/ajreport/report'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
 import { copyPrint } from '@/api/report/ajreport/print'
@@ -37,7 +37,7 @@ import { AJ_PRINT_CODE_PATTERN } from '../../utils/constants'
 
 const props = defineProps<{
   modelValue: boolean
-  source?: AjReport // 源模板：只用编号、编码、名称
+  source?: AjReportRespVO // 源模板：只用编号、编码、名称
 }>()
 
 const emit = defineEmits<{

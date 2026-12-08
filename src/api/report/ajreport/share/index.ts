@@ -1,45 +1,53 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 分享记录：任何接口都不返回分享码，只返回 passwordEnabled */
-export interface AjShare {
-  id?: number
+/** 分享记录 Response VO：任何接口都不返回分享码，只返回 passwordEnabled */
+export interface AjShareRespVO {
+  id: number // 编号
   code: string // 分享编码
   validDays: number // 有效天数：0 永久，见 DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS
   expireTime?: Date // 过期时间：永久有效时为空
   url: string // 管理后台内的路径
-  reportCode: string
-  reportName: string
+  reportCode: string // 报表编码
+  reportName: string // 报表名称
   reportType?: string // 报表类型：打印模板为 print
   passwordEnabled: boolean // 是否设置了分享码
-  createTime?: Date
-  updateTime?: Date
+  createTime?: Date // 创建时间
+  updateTime?: Date // 更新时间：创建或最近一次延期
 }
 
-/** 创建分享请求 */
-export interface AjShareCreateReq {
-  reportCode: string
-  validDays: number
-  passwordEnabled: boolean
+/** 分享分页 Request VO */
+export interface AjSharePageReqVO extends PageParam {
+  code?: string // 分享编码
+  reportCode?: string // 报表编码，模糊匹配
+  reportName?: string // 报表名称，模糊匹配
+  validDays?: number // 有效天数，见 DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS
+}
+
+/** 创建分享 Request VO */
+export interface AjShareCreateReqVO {
+  reportCode: string // 报表编码
+  validDays: number // 有效天数：0 永久，见 DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS
+  passwordEnabled: boolean // 是否设置分享码
   password?: string // 自定义分享码：4 ~ 10 位字母或数字，不填时随机生成
 }
 
-/** 创建分享响应 */
-export interface AjShareCreateResp {
+/** 创建分享 Response VO */
+export interface AjShareCreateRespVO {
   code: string // 分享编码
-  url: string
+  url: string // 应用内路径，展示前补全为完整地址
   password?: string // 分享码：只在创建时返回一次
-  expireTime?: Date
+  expireTime?: Date // 过期时间：永久有效时为空
 }
 
 /** 创建分享：按报表类型校验 report:aj:{document|dashboard|print}:share 权限及报表可见范围 */
-export function createShare(data: AjShareCreateReq) {
-  return http.post<AjShareCreateResp>('/report/aj/share/create', data)
+export function createShare(data: AjShareCreateReqVO) {
+  return http.post<AjShareCreateRespVO>('/report/aj/share/create', data)
 }
 
 /** 获取分享分页列表 */
-export function getSharePage(params: PageParam) {
-  return http.get<PageResult<AjShare>>('/report/aj/share/page', params)
+export function getSharePage(params: AjSharePageReqVO) {
+  return http.get<PageResult<AjShareRespVO>>('/report/aj/share/page', params)
 }
 
 /** 分享延期：在原过期时间上顺延 1、7、30 天 */

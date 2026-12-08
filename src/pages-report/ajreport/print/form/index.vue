@@ -48,7 +48,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AjPrint } from '@/api/report/ajreport/print'
+import type { AjPrintSaveReqVO } from '@/api/report/ajreport/print'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createPrint, getPrint, updatePrint } from '@/api/report/ajreport/print'
@@ -97,7 +97,7 @@ const toast = useToast()
 const permission = computed(() => props.id ? AJ_MANAGE_PERMISSIONS.PRINT.update : AJ_MANAGE_PERMISSIONS.PRINT.create)
 const formLoading = ref(false) // 表单提交状态
 const detailLoading = ref(false) // 详情加载中：加载完成前不提交，避免缺版本号
-const formData = ref<AjPrint>({ code: '', name: '', remark: '' }) // 表单数据
+const formData = ref<AjPrintSaveReqVO>({ code: '', name: '', remark: '' }) // 表单数据
 const formSchema = createFormSchema({
   code: [
     { required: true, message: '模板编码不能为空' },

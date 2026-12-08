@@ -67,7 +67,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AjReport } from '@/api/report/ajreport/report'
+import type { AjReportRespVO } from '@/api/report/ajreport/report'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
 import { createShare } from '@/api/report/ajreport/share'
@@ -80,7 +80,7 @@ import { buildShareLinkUrl, getAdminWebBaseUrl, useAdminWeb } from '../../utils/
 
 const props = defineProps<{
   modelValue: boolean
-  report?: AjReport // 分享的报表、打印模板：用编码、名称、类型
+  report?: AjReportRespVO // 分享的报表、打印模板：用编码、名称、类型
 }>()
 
 const emit = defineEmits<{

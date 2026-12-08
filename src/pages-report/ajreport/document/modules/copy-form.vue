@@ -2,7 +2,7 @@
   <wd-popup v-model="visible" position="bottom" custom-style="border-radius: 24rpx 24rpx 0 0;" @close="handleClose">
     <view class="p-32rpx">
       <view class="mb-24rpx flex items-center justify-between">
-        <text class="text-32rpx text-[#333] font-semibold">复制大屏</text>
+        <text class="text-32rpx text-[#333] font-semibold">复制报表</text>
         <wd-icon name="close" size="20px" @click="handleClose" />
       </view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
@@ -28,16 +28,16 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AjReport } from '@/api/report/ajreport/report'
+import type { AjReportRespVO } from '@/api/report/ajreport/report'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
-import { copyDashboard } from '@/api/report/ajreport/dashboard'
+import { copyDocument } from '@/api/report/ajreport/document'
 import { createFormSchema } from '@/utils/wot'
 import { AJ_CODE_PATTERN } from '../../utils/constants'
 
 const props = defineProps<{
   modelValue: boolean
-  source?: AjReport // 源大屏：只用编号、编码、名称
+  source?: AjReportRespVO // 源报表：只用编号、编码、名称
 }>()
 
 const emit = defineEmits<{
@@ -88,7 +88,7 @@ async function handleConfirm() {
   }
   loading.value = true
   try {
-    await copyDashboard({ id: props.source.id, ...formData.value })
+    await copyDocument({ id: props.source.id, ...formData.value })
     toast.success('复制成功')
     handleClose()
     emit('success')

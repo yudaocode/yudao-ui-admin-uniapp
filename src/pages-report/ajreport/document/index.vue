@@ -90,7 +90,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AjReport } from '@/api/report/ajreport/report'
+import type { AjReportRespVO } from '@/api/report/ajreport/report'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { computed, onMounted, ref } from 'vue'
@@ -103,8 +103,8 @@ import ShareForm from '../share/components/share-form.vue'
 import { AJ_DESIGN_PERMISSIONS, AJ_DESIGNER_REASON, AJ_REPORT_TYPE, AJ_VIEW_PERMISSIONS } from '../utils/constants'
 import { useReportManage } from '../utils/manage'
 import { buildDocumentDesignerUrl, useAdminWeb } from '../utils/web'
-import CopyForm from './components/copy-form.vue'
-import SearchForm from './components/search-form.vue'
+import CopyForm from './modules/copy-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -135,7 +135,7 @@ const {
   handleAction,
 } = useReportManage('document', dialog)
 const manageActions = computed(() => getActions()) // 卡片「更多」里按权限可用的操作
-const list = ref<AjReport[]>([]) // 列表数据
+const list = ref<AjReportRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 
@@ -170,12 +170,12 @@ function handleReset() {
 }
 
 /** 预览报表 */
-function handleView(item: AjReport) {
+function handleView(item: AjReportRespVO) {
   uni.navigateTo({ url: `/pages-report/ajreport/document/viewer/index?reportCode=${encodeURIComponent(item.code)}` })
 }
 
 /** 在浏览器中打开管理后台的数据报表设计器（Univer） */
-function handleDesign(item: AjReport) {
+function handleDesign(item: AjReportRespVO) {
   openAdminWeb(buildDocumentDesignerUrl(item.type, item.code), '报表设计器', AJ_DESIGNER_REASON)
 }
 

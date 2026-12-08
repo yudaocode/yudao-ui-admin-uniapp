@@ -115,7 +115,7 @@
 <script lang="ts" setup>
 import type { AjParamGroup } from '../../utils/params'
 import type { AjDocumentFile } from '@/api/report/ajreport/document'
-import type { AjReport } from '@/api/report/ajreport/report'
+import type { AjReportRespVO } from '@/api/report/ajreport/report'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { exportDocument, previewDocument, printDocument } from '@/api/report/ajreport/document'
@@ -125,7 +125,7 @@ import { decodeUrlText, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatFileSize } from '@/utils/download'
 import { AJ_DOCUMENT_TYPES, AJ_EXCEL_EXPORT_TYPE, AJ_REPORT_TYPE, AJ_VIEW_PERMISSIONS } from '../../utils/constants'
-import QueryParamField from '../components/query-param-field.vue'
+import QueryParamField from './modules/query-param-field.vue'
 import { cleanExpiredReportFiles, openReportFile } from '../../utils/file'
 import { buildParamGroups, buildSetParamText, parseExcelParamConfigs, parseSetParam } from '../../utils/params'
 
@@ -142,7 +142,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const report = ref<AjReport>() // 报表基本信息
+const report = ref<AjReportRespVO>() // 报表基本信息
 const previewFile = ref<AjDocumentFile>() // 预览 PDF
 const loadError = ref('') // 加载或生成失败的提示
 const loading = ref(false) // 加载报表、生成预览中：防止重复请求

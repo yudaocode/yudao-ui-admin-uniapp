@@ -58,7 +58,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AjDataSet } from '@/api/report/ajreport/dataset'
+import type { AjDataSetRespVO } from '@/api/report/ajreport/dataset'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getDataSetPage } from '@/api/report/ajreport/dataset'
@@ -68,7 +68,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import ReportCard from '../components/report-card.vue'
 import { AJ_DATA_PERMISSIONS } from '../utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -78,7 +78,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<AjDataSet[]>([]) // 列表数据
+const list = ref<AjDataSetRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 
@@ -104,7 +104,7 @@ function handleQuery(data?: Record<string, any>) {
 }
 
 /** 查看详情 */
-function handleDetail(item: AjDataSet) {
+function handleDetail(item: AjDataSetRespVO) {
   uni.navigateTo({ url: `/pages-report/ajreport/dataset/detail/index?id=${item.id}` })
 }
 

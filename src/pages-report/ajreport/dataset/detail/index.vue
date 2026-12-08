@@ -122,7 +122,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AjDataSet, AjDataSetTestResp } from '@/api/report/ajreport/dataset'
+import type { AjDataSetRespVO, AjDataSetTestRespVO } from '@/api/report/ajreport/dataset'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -150,8 +150,8 @@ const PREVIEW_ROWS = 10 // 测试预览显示的行数
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AjDataSet>() // 详情数据
-const testResult = ref<AjDataSetTestResp>() // 测试预览结果
+const formData = ref<AjDataSetRespVO>() // 详情数据
+const testResult = ref<AjDataSetTestRespVO>() // 测试预览结果
 const testing = ref(false) // 测试预览中
 const deleting = ref(false) // 删除状态
 const copyVisible = ref(false) // 复制弹窗

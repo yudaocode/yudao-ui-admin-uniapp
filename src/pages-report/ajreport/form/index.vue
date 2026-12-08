@@ -102,14 +102,14 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AjReport } from '@/api/report/ajreport/report'
+import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
 import type { RoleRespVO } from '@/api/system/role'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createDashboard, getDashboard, updateDashboard } from '@/api/report/ajreport/dashboard'
 import { createDocument, getDocument, updateDocument } from '@/api/report/ajreport/document'
 import { getSimpleRoleList } from '@/api/system/role'
-import { UserFormPicker } from '@/components/system-select'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
@@ -150,7 +150,7 @@ const typeColumns = computed(() => getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_
 const roleOptions = ref<RoleRespVO[]>([]) // 角色选项
 const formLoading = ref(false) // 表单提交状态
 const detailLoading = ref(false) // 详情加载中：加载完成前不提交，避免缺版本号
-const formData = ref<AjReport>({
+const formData = ref<AjReportSaveReqVO>({
   code: '',
   name: '',
   groupName: '',
@@ -219,7 +219,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const specified = formData.value.viewScope === AJ_VIEW_SCOPE.SPECIFIED
-    const data: AjReport = { // 可见范围选「全部」时不带用户、角色
+    const data: AjReportSaveReqVO = { // 可见范围选「全部」时不带用户、角色
       ...formData.value,
       viewUserIds: specified ? formData.value.viewUserIds : [],
       viewRoleIds: specified ? formData.value.viewRoleIds : [],

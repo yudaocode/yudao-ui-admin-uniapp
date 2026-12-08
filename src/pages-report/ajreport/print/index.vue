@@ -84,7 +84,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AjReport } from '@/api/report/ajreport/report'
+import type { AjReportRespVO } from '@/api/report/ajreport/report'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
@@ -97,8 +97,8 @@ import ShareForm from '../share/components/share-form.vue'
 import { AJ_DESIGN_PERMISSIONS, AJ_DESIGNER_REASON, AJ_VIEW_PERMISSIONS } from '../utils/constants'
 import { useReportManage } from '../utils/manage'
 import { buildPrintUrl, useAdminWeb } from '../utils/web'
-import CopyForm from './components/copy-form.vue'
-import SearchForm from './components/search-form.vue'
+import CopyForm from './modules/copy-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -123,7 +123,7 @@ const {
   handleAction,
 } = useReportManage('print', dialog)
 const manageActions = computed(() => getActions()) // 卡片「更多」里按权限可用的操作
-const list = ref<AjReport[]>([]) // 列表数据
+const list = ref<AjReportRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 
@@ -158,7 +158,7 @@ function handleReset() {
 }
 
 /** 打开管理后台页面前校验模板编号：列表数据缺编号时不拼地址 */
-function checkId(item: AjReport) {
+function checkId(item: AjReportRespVO) {
   if (item.id == null) {
     dialog.alert({ title: '暂不能打开', msg: '打印模板数据缺少编号，请刷新列表后重试。' })
     return false
@@ -167,14 +167,14 @@ function checkId(item: AjReport) {
 }
 
 /** 在浏览器中打开管理后台的打印预览页：模板渲染、打印依赖 HiPrint 与浏览器打印，移动端不原生渲染 */
-function handleView(item: AjReport) {
+function handleView(item: AjReportRespVO) {
   if (checkId(item)) {
     openAdminWeb(buildPrintUrl('viewer', item.id!), '打印预览页', '打印模板需要浏览器渲染和打印')
   }
 }
 
 /** 在浏览器中打开管理后台的打印模板设计器 */
-function handleDesign(item: AjReport) {
+function handleDesign(item: AjReportRespVO) {
   if (checkId(item)) {
     openAdminWeb(buildPrintUrl('designer', item.id!), '打印模板设计器', AJ_DESIGNER_REASON)
   }

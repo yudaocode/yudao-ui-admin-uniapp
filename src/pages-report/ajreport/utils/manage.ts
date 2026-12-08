@@ -1,4 +1,4 @@
-import type { AjReport } from '@/api/report/ajreport/report'
+import type { AjReportRespVO } from '@/api/report/ajreport/report'
 import type { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
@@ -18,7 +18,7 @@ export const AJ_DOMAIN_CONFIG: Record<AjDomain, {
   formUrl: string // 基本信息表单页
   reloadEvent: string // 列表刷新事件
   remove: (id: number) => Promise<any>
-  deleteMessage: (item: AjReport) => string
+  deleteMessage: (item: AjReportRespVO) => string
 }> = {
   document: {
     name: '报表',
@@ -62,7 +62,7 @@ export function useReportManage(domain: AjDomain, dialog: ReturnType<typeof useD
   const toast = useToast()
 
   const actionVisible = ref(false) // 操作菜单
-  const actionItem = ref<AjReport>() // 当前操作的卡片
+  const actionItem = ref<AjReportRespVO>() // 当前操作的卡片
   const copyVisible = ref(false) // 复制弹窗
   const shareVisible = ref(false) // 分享弹窗
   let deleting = false // 删除处理中
@@ -89,7 +89,7 @@ export function useReportManage(domain: AjDomain, dialog: ReturnType<typeof useD
   }
 
   /** 打开操作菜单 */
-  function openActions(item: AjReport) {
+  function openActions(item: AjReportRespVO) {
     actionItem.value = item
     actionVisible.value = true
   }
@@ -118,7 +118,7 @@ export function useReportManage(domain: AjDomain, dialog: ReturnType<typeof useD
   }
 
   /** 删除：后端同时撤销分享；处理中忽略重复触发，避免重复弹确认框 */
-  async function handleDelete(row: AjReport) {
+  async function handleDelete(row: AjReportRespVO) {
     if (deleting) {
       return
     }

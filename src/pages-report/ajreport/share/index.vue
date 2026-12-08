@@ -80,7 +80,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AjShare } from '@/api/report/ajreport/share'
+import type { AjShareRespVO } from '@/api/report/ajreport/share'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
@@ -92,7 +92,7 @@ import { formatDateTime } from '@/utils/date'
 import ReportCard from '../components/report-card.vue'
 import { AJ_SHARE_PERMISSIONS } from '../utils/constants'
 import { buildShareLinkUrl, useAdminWeb } from '../utils/web'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -105,11 +105,11 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const { openAdminWeb } = useAdminWeb(dialog) // 与页面共用弹框实例
-const list = ref<AjShare[]>([]) // 列表数据
+const list = ref<AjShareRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 const actionVisible = ref(false) // 操作菜单
-const actionItem = ref<AjShare>() // 当前操作的分享
+const actionItem = ref<AjShareRespVO>() // 当前操作的分享
 let acting = false // 操作处理中
 const manageActions = computed(() => { // 按权限可用的操作：延期在原过期时间上顺延
   const actions: { name: string, value: string }[] = []
@@ -149,17 +149,17 @@ function handleReset() {
 }
 
 /** 是否已过期：永久有效（有效天数 0）不过期 */
-function isExpired(item: AjShare) {
+function isExpired(item: AjShareRespVO) {
   return item.validDays !== 0 && !!item.expireTime && new Date(item.expireTime).getTime() < Date.now()
 }
 
 /** 分享链接：未配置管理后台地址时为空 */
-function getShareUrl(item: AjShare) {
+function getShareUrl(item: AjShareRespVO) {
   return buildShareLinkUrl(item.code)
 }
 
 /** 复制链接：分享码不回显，只复制链接 */
-function handleCopy(item: AjShare) {
+function handleCopy(item: AjShareRespVO) {
   const url = getShareUrl(item)
   if (!url) {
     dialog.alert({ title: '无法复制', msg: '当前未配置管理后台地址（VITE_ADMIN_WEB_BASEURL），无法生成可访问的分享链接。' })
@@ -169,12 +169,12 @@ function handleCopy(item: AjShare) {
 }
 
 /** 打开分享页：访问者看到的报表正文 */
-function handleOpen(item: AjShare) {
+function handleOpen(item: AjShareRespVO) {
   openAdminWeb(getShareUrl(item), '分享页', '分享页在浏览器中渲染报表正文', true)
 }
 
 /** 打开操作菜单 */
-function openActions(item: AjShare) {
+function openActions(item: AjShareRespVO) {
   actionItem.value = item
   actionVisible.value = true
 }

@@ -47,7 +47,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AjDataSource, AjDataSourceType } from '@/api/report/ajreport/datasource'
+import type { AjDataSourceRespVO, AjDataSourceTypeRespVO } from '@/api/report/ajreport/datasource'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -72,8 +72,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AjDataSource>() // 详情数据
-const types = ref<AjDataSourceType[]>([]) // 数据源类型的连接字段
+const formData = ref<AjDataSourceRespVO>() // 详情数据
+const types = ref<AjDataSourceTypeRespVO[]>([]) // 数据源类型的连接字段
 const deleting = ref(false) // 删除状态
 const configFields = computed(() => { // 连接项：类型定义的字段在前，未定义的键按原名补在后面
   let config: Record<string, any> = {}

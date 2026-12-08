@@ -1,24 +1,24 @@
-import type { AjReport, AjReportCopyReq } from '../report'
-import type { PageParam, PageResult } from '@/http/types'
+import type { AjReportCopyReqVO, AjReportPageReqVO, AjReportRespVO, AjReportSaveReqVO } from '../report'
+import type { PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
 /** 获取大屏分页列表 */
-export function getDashboardPage(params: PageParam) {
-  return http.get<PageResult<AjReport>>('/report/aj/dashboard/page', params)
+export function getDashboardPage(params: AjReportPageReqVO) {
+  return http.get<PageResult<AjReportRespVO>>('/report/aj/dashboard/page', params)
 }
 
 /** 获取大屏详情：基本信息、可见范围、版本号，不含设计内容 */
 export function getDashboard(id: number) {
-  return http.get<AjReport>(`/report/aj/dashboard/get?id=${id}`)
+  return http.get<AjReportRespVO>(`/report/aj/dashboard/get?id=${id}`)
 }
 
 /** 新增大屏 */
-export function createDashboard(data: AjReport) {
+export function createDashboard(data: AjReportSaveReqVO) {
   return http.post<number>('/report/aj/dashboard/create', data)
 }
 
 /** 修改大屏：必须带详情返回的 version */
-export function updateDashboard(data: AjReport) {
+export function updateDashboard(data: AjReportSaveReqVO) {
   return http.put<boolean>('/report/aj/dashboard/update', data)
 }
 
@@ -28,6 +28,6 @@ export function deleteDashboard(id: number) {
 }
 
 /** 复制大屏：复制基本信息、可见范围和设计内容，不复制分享 */
-export function copyDashboard(data: AjReportCopyReq) {
+export function copyDashboard(data: AjReportCopyReqVO) {
   return http.post<number>('/report/aj/dashboard/copy', data)
 }
