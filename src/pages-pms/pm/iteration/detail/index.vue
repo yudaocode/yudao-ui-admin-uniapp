@@ -307,9 +307,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { Iteration, IterationOverview } from '@/api/pms/pm/iteration'
-import type { WorkItem } from '@/api/pms/pm/workitem'
-import type { Project } from '@/api/pms/pm/project'
+import type { PmsIterationOverviewRespVO, PmsIterationRespVO } from '@/api/pms/pm/iteration'
+import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
 import IterationStartPopup from '@/pages-pms/pm/iteration/components/iteration-start-popup.vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -352,14 +352,14 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const iteration = ref<Iteration>() // 当前迭代
-const project = ref<Project>() // 所属项目
+const iteration = ref<PmsIterationRespVO>() // 当前迭代
+const project = ref<PmsProjectRespVO>() // 所属项目
 const tabIndex = ref(0) // 当前详情页签下标
 const workItemTabIndex = ref(0) // 当前事项类型页签下标
 const moreVisible = ref(false) // 更多操作弹窗显示状态
 const startPopupRef = ref<InstanceType<typeof IterationStartPopup>>() // 开始迭代弹窗引用
-const workItems = ref<WorkItem[]>([]) // 迭代内工作项（用于聚合参与成员）
-const overview = ref<IterationOverview>({
+const workItems = ref<PmsWorkItemRespVO[]>([]) // 迭代内工作项（用于聚合参与成员）
+const overview = ref<PmsIterationOverviewRespVO>({
   totalCount: 0,
   pendingCount: 0,
   processingCount: 0,

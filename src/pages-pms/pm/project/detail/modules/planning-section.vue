@@ -359,8 +359,8 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { Iteration } from '@/api/pms/pm/iteration'
-import type { WorkItem } from '@/api/pms/pm/workitem'
+import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
+import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
 import { computed, reactive, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -397,9 +397,9 @@ import { formatDate } from '@/utils/date'
 import { getAllPageItems } from '@/utils/page'
 import IterationStartPopup from '@/pages-pms/pm/iteration/components/iteration-start-popup.vue'
 
-interface PlanningIteration extends Iteration {
+interface PlanningIteration extends PmsIterationRespVO {
   expanded: boolean // 是否展开
-  list: WorkItem[] // 迭代内工作项
+  list: PmsWorkItemRespVO[] // 迭代内工作项
 }
 interface QuickWorkItemDraft {
   name: string
@@ -427,10 +427,10 @@ const backlogTypeVisible = ref(false) // Backlog 事项类型弹窗显示状态
 const iterationTypeVisible = ref(false) // 迭代事项类型弹窗显示状态
 const startPopupRef = ref<InstanceType<typeof IterationStartPopup>>() // 开始迭代弹窗引用
 const typeDraftIterationId = ref(0) // 正在选择事项类型的迭代编号
-const currentWorkItem = ref<WorkItem>() // 当前操作的工作项
+const currentWorkItem = ref<PmsWorkItemRespVO>() // 当前操作的工作项
 const currentIteration = ref<PlanningIteration>() // 当前操作的迭代
 const iterationList = ref<PlanningIteration[]>([]) // 规划中的迭代列表
-const unplannedWorkItems = ref<WorkItem[]>([]) // 待规划工作项列表
+const unplannedWorkItems = ref<PmsWorkItemRespVO[]>([]) // 待规划工作项列表
 const backlogDraft = reactive<QuickWorkItemDraft>({
   name: '',
   type: PmsWorkItemType.TASK,
@@ -635,13 +635,13 @@ function toggleIteration(iteration: PlanningIteration) {
 }
 
 /** 查看工作项详情 */
-function handleWorkItemDetail(item: WorkItem) {
+function handleWorkItemDetail(item: PmsWorkItemRespVO) {
   uni.navigateTo({ url: `/pages-pms/pm/workitem/detail/index?id=${item.id}` })
 }
 
 /** 打开工作项更多操作 */
 function handleWorkItemMore(
-  item: WorkItem,
+  item: PmsWorkItemRespVO,
   iteration: PlanningIteration | undefined,
 ) {
   currentWorkItem.value = item

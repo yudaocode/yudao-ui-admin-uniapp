@@ -57,7 +57,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Project } from '@/api/pms/pm/project'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { archiveProject, recycleProject } from '@/api/pms/pm/project'
@@ -67,7 +67,7 @@ import { navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 
 const props = defineProps<{
-  project: Project
+  project: PmsProjectRespVO
   editable: boolean
 }>()
 

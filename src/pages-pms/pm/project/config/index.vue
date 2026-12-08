@@ -43,15 +43,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { Project } from '@/api/pms/pm/project'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
 import { onUnload } from '@dcloudio/uni-app'
 import { getProject } from '@/api/pms/pm/project'
 import { PmsProjectStatus } from '@/pages-pms/pm/utils/constants'
 import { navigateBackPlus } from '@/utils'
-import AnnouncementSection from './components/announcement-section.vue'
-import BasicSection from './components/basic-section.vue'
-import CollaborationSection from './components/collaboration-section.vue'
-import MemberSection from './components/member-section.vue'
+import AnnouncementSection from './modules/announcement-section.vue'
+import BasicSection from './modules/basic-section.vue'
+import CollaborationSection from './modules/collaboration-section.vue'
+import MemberSection from './modules/member-section.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -65,7 +65,7 @@ definePage({
   },
 })
 
-const project = ref<Project>() // 项目详情
+const project = ref<PmsProjectRespVO>() // 项目详情
 const tabIndex = ref(0) // 当前配置页签下标
 
 const tabs = [ // 项目设置页签

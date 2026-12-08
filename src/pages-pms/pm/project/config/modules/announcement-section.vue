@@ -79,7 +79,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProjectAnnouncement } from '@/api/pms/pm/project/announcement'
+import type { PmsProjectAnnouncementRespVO, PmsProjectAnnouncementSaveReqVO } from '@/api/pms/pm/project/announcement'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -102,13 +102,13 @@ const props = defineProps<{
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<ProjectAnnouncement[]>([]) // 公告列表
+const list = ref<PmsProjectAnnouncementRespVO[]>([]) // 公告列表
 const formVisible = ref(false) // 公告表单弹窗显示状态
 const formLoading = ref(false) // 表单提交中
-const formData = ref({
-  id: undefined as number | undefined,
+const formData = ref<Omit<PmsProjectAnnouncementSaveReqVO, 'projectId'>>({
+  id: undefined,
   content: '',
-  fileUrls: [] as string[],
+  fileUrls: [],
 }) // 公告表单数据
 const formSchema = createFormSchema({
   content: [{ required: true, message: '公告内容不能为空' }],
@@ -127,7 +127,7 @@ function handleAdd() {
 }
 
 /** 编辑公告 */
-async function handleEdit(item: ProjectAnnouncement) {
+async function handleEdit(item: PmsProjectAnnouncementRespVO) {
   const data = await getProjectAnnouncement(item.id)
   formData.value = { id: data.id, content: data.content, fileUrls: data.fileUrls || [] }
   formVisible.value = true
@@ -142,10 +142,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateProjectAnnouncement({ ...formData.value, projectId: props.projectId } as Partial<ProjectAnnouncement>)
+      await updateProjectAnnouncement({ ...formData.value, projectId: props.projectId })
       toast.success('修改成功')
     } else {
-      await createProjectAnnouncement({ ...formData.value, projectId: props.projectId } as Partial<ProjectAnnouncement>)
+      await createProjectAnnouncement({ ...formData.value, projectId: props.projectId })
       toast.success('新增成功')
     }
     formVisible.value = false
@@ -156,7 +156,7 @@ async function handleSubmit() {
 }
 
 /** 删除公告 */
-async function handleDelete(item: ProjectAnnouncement) {
+async function handleDelete(item: PmsProjectAnnouncementRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: '确认删除这条公告吗？' })
   } catch {

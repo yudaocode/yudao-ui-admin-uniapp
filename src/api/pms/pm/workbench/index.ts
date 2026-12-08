@@ -1,16 +1,27 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** PMS 工作台数量 */
-export interface WorkbenchCount {
+/** 工作台分页 Request VO */
+export interface PmsWorkbenchPageReqVO extends PageParam {
+  projectId?: number // 项目编号
+  type?: number // 工作项类型
+  name?: string // 名称
+  status?: number // 状态，工作项为语义状态，迭代为迭代状态
+  priority?: number // 优先级
+  iterationId?: number // 迭代编号
+  endTime?: string[] // 截止时间范围
+}
+
+/** 工作台数量 Response VO */
+export interface PmsWorkbenchCountRespVO {
   requirementCount: number // 需求数量
   taskCount: number // 任务数量
   defectCount: number // 缺陷数量
   iterationCount: number // 迭代数量
 }
 
-/** PMS 工作台工作项 */
-export interface WorkbenchWorkItem {
+/** 工作台工作项 Response VO */
+export interface PmsWorkbenchWorkItemRespVO {
   id: number // 工作项编号
   projectId: number // 项目编号
   projectName: string // 项目名称
@@ -18,23 +29,23 @@ export interface WorkbenchWorkItem {
   type: number // 工作项类型
   serialNumber: number // 工作项序号
   name: string // 工作项名称
-  priority: number // 优先级
+  priority?: number // 优先级
   assigneeUserId?: number // 负责人用户编号
   assigneeUserName?: string // 负责人姓名
-  creatorUserId: number // 创建人用户编号
+  creatorUserId?: number // 创建人用户编号
   creatorUserName?: string // 创建人姓名
   statusId: number // 状态编号
-  statusName: string // 状态名称
-  status: number // 语义状态
-  progress: number // 进度
+  statusName?: string // 状态名称
+  status?: number // 语义状态
+  progress?: number // 进度
   startTime?: number // 开始时间
   endTime?: number // 结束时间
   writeStatus: boolean // 是否可编辑
   createTime: number // 创建时间
 }
 
-/** PMS 工作台迭代 */
-export interface WorkbenchIteration {
+/** 工作台迭代 Response VO */
+export interface PmsWorkbenchIterationRespVO {
   id: number // 迭代编号
   projectId: number // 项目编号
   projectName: string // 项目名称
@@ -47,16 +58,16 @@ export interface WorkbenchIteration {
 }
 
 /** 查询工作台待办统计 */
-export function getWorkbenchCount(params: Record<string, any>) {
-  return http.get<WorkbenchCount>('/pms/pm/workbench/count', params)
+export function getWorkbenchCount(params: PmsWorkbenchPageReqVO) {
+  return http.get<PmsWorkbenchCountRespVO>('/pms/pm/workbench/count', params)
 }
 
 /** 查询工作台工作项分页 */
-export function getWorkbenchWorkItemPage(params: PageParam & Record<string, any>) {
-  return http.get<PageResult<WorkbenchWorkItem>>('/pms/pm/workbench/work-item-page', params)
+export function getWorkbenchWorkItemPage(params: PmsWorkbenchPageReqVO) {
+  return http.get<PageResult<PmsWorkbenchWorkItemRespVO>>('/pms/pm/workbench/work-item-page', params)
 }
 
 /** 查询工作台迭代分页 */
-export function getWorkbenchIterationPage(params: PageParam & Record<string, any>) {
-  return http.get<PageResult<WorkbenchIteration>>('/pms/pm/workbench/iteration-page', params)
+export function getWorkbenchIterationPage(params: PmsWorkbenchPageReqVO) {
+  return http.get<PageResult<PmsWorkbenchIterationRespVO>>('/pms/pm/workbench/iteration-page', params)
 }

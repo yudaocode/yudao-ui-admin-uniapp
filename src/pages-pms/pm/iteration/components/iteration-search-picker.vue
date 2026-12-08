@@ -13,7 +13,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Iteration } from '@/api/pms/pm/iteration'
+import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
 import { getIterationPage } from '@/api/pms/pm/iteration'
 import { getAllPageItems } from '@/utils/page'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -25,11 +25,11 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Iteration | undefined] // 选中项变化，供父级拼接搜索文案
+  'change': [item: PmsIterationRespVO | undefined] // 选中项变化，供父级拼接搜索文案
 }>()
 
 const toast = useToast()
-const iterations = ref<Iteration[]>([]) // 迭代选项来源
+const iterations = ref<PmsIterationRespVO[]>([]) // 迭代选项来源
 
 const columns = computed(() => iterations.value.map(item => ({ label: item.name, value: item.id }))) // 迭代选项
 

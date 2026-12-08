@@ -12,7 +12,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Project } from '@/api/pms/pm/project'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
 import { getProjectPage } from '@/api/pms/pm/project'
 import { getAllPageItems } from '@/utils/page'
 
@@ -22,10 +22,10 @@ defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Project | undefined] // 选中项变化，供父级拼接搜索文案
+  'change': [item: PmsProjectRespVO | undefined] // 选中项变化，供父级拼接搜索文案
 }>()
 
-const projects = ref<Project[]>([]) // 项目选项来源
+const projects = ref<PmsProjectRespVO[]>([]) // 项目选项来源
 
 const columns = computed(() => projects.value.map(item => ({ label: item.name, value: item.id }))) // 项目选项
 

@@ -13,7 +13,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProjectMember } from '@/api/pms/pm/project/member'
+import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
 import { getProjectMemberList } from '@/api/pms/pm/project/member'
 
 const props = withDefaults(defineProps<{
@@ -33,10 +33,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
-  'change': [item: ProjectMember | undefined] // 选中项变化（单选），供父级拼接搜索文案
+  'change': [item: PmsProjectMemberRespVO | undefined] // 选中项变化（单选），供父级拼接搜索文案
 }>()
 
-const members = ref<ProjectMember[]>([]) // 项目成员选项来源
+const members = ref<PmsProjectMemberRespVO[]>([]) // 项目成员选项来源
 
 const columns = computed(() => members.value.map(item => ({ label: item.nickname, value: item.userId }))) // 项目成员选项
 

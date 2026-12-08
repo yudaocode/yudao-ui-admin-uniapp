@@ -94,7 +94,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { KnowledgeFolder } from '@/api/pms/kb/content/folder'
+import type { PmsKnowledgeFolderRespVO } from '@/api/pms/kb/content/folder'
 import type { KnowledgeTreeNode } from '@/pages-pms/kb/utils/tree'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -129,7 +129,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const folder = ref<KnowledgeFolder>() // 文件夹详情
+const folder = ref<PmsKnowledgeFolderRespVO>() // 文件夹详情
 const children = ref<KnowledgeTreeNode[]>([]) // 文件夹直属内容
 const moreVisible = ref(false) // 文件夹更多操作弹窗显示状态
 const createVisible = ref(false) // 新建命令弹窗显示状态

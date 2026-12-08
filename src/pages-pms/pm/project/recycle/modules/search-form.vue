@@ -32,6 +32,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { PmsProjectPageReqVO } from '@/api/pms/pm/project'
 import { computed, reactive, ref } from 'vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
@@ -42,7 +43,7 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: PmsProjectPageReqVO]
   reset: []
 }>()
 

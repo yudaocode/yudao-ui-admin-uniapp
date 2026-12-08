@@ -64,7 +64,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeInteractionItem } from '@/api/pms/kb/interaction/favorite'
+import type { PmsKnowledgeInteractionItemRespVO } from '@/api/pms/kb/interaction/types'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { deleteKnowledgeFavorite, getKnowledgeFavoritePage } from '@/api/pms/kb/interaction/favorite'
@@ -90,7 +90,7 @@ const typeTabs = [ // 对象类型页签
   { label: '文件夹', type: PmsKnowledgeObjectType.FOLDER },
   { label: '文件', type: PmsKnowledgeObjectType.FILE },
 ]
-const list = ref<KnowledgeInteractionItem[]>([]) // 列表数据
+const list = ref<PmsKnowledgeInteractionItemRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */
@@ -118,7 +118,7 @@ function handleTypeChange() {
 }
 
 /** 打开内容详情 */
-function handleDetail(item: KnowledgeInteractionItem) {
+function handleDetail(item: PmsKnowledgeInteractionItemRespVO) {
   if (item.type === PmsKnowledgeObjectType.LIBRARY) {
     uni.navigateTo({ url: `/pages-pms/kb/library/home/index?libraryId=${item.libraryId}` })
     return
@@ -131,7 +131,7 @@ function handleDetail(item: KnowledgeInteractionItem) {
 }
 
 /** 取消关注 */
-async function handleCancelFavorite(item: KnowledgeInteractionItem) {
+async function handleCancelFavorite(item: PmsKnowledgeInteractionItemRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确认取消关注“${item.name}”吗？` })
   } catch {

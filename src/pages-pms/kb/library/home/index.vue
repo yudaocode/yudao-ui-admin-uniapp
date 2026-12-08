@@ -113,9 +113,9 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { KnowledgeTree } from '@/api/pms/kb/content/folder'
-import type { KnowledgeInteractionItem } from '@/api/pms/kb/interaction/favorite'
-import type { KnowledgeLibrary } from '@/api/pms/kb/library'
+import type { PmsKnowledgeTreeRespVO } from '@/api/pms/kb/content/folder'
+import type { PmsKnowledgeInteractionItemRespVO } from '@/api/pms/kb/interaction/types'
+import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
 import type { KnowledgeTreeNode } from '@/pages-pms/kb/utils/tree'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -135,7 +135,7 @@ import {
 import { buildDocumentNode, buildFolderNode, getKnowledgeTreeNodeTypeName } from '@/pages-pms/kb/utils/tree'
 import { navigateBackPlus } from '@/utils'
 import FolderFormPopup from '../components/folder-form-popup.vue'
-import TreeNode from '../components/tree-node.vue'
+import TreeNode from './modules/tree-node.vue'
 
 const props = defineProps<{
   libraryId?: number | any
@@ -151,11 +151,11 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const library = ref<KnowledgeLibrary>() // 知识库详情
-const tree = ref<KnowledgeTree>() // 目录树
+const library = ref<PmsKnowledgeLibraryRespVO>() // 知识库详情
+const tree = ref<PmsKnowledgeTreeRespVO>() // 目录树
 const tabIndex = ref(0) // 当前内容页签下标
 const expandedKeys = ref<Set<string>>(new Set()) // 已展开节点标识
-const favoriteItems = ref<KnowledgeInteractionItem[]>([]) // 当前知识库关注内容
+const favoriteItems = ref<PmsKnowledgeInteractionItemRespVO[]>([]) // 当前知识库关注内容
 const moreVisible = ref(false) // 知识库更多操作弹窗显示状态
 const createVisible = ref(false) // 新建命令弹窗显示状态
 const nodeActionVisible = ref(false) // 目录节点更多操作弹窗显示状态

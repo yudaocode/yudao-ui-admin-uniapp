@@ -140,8 +140,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { Project } from '@/api/pms/pm/project'
-import type { ProjectGroup } from '@/api/pms/pm/project/group'
+import type { PmsProjectOverviewTrendPointRespVO, PmsProjectPageReqVO, PmsProjectRespVO } from '@/api/pms/pm/project'
+import type { PmsProjectGroupRespVO } from '@/api/pms/pm/project/group'
 import { onUnload } from '@dcloudio/uni-app'
 import {
   archiveProject,
@@ -167,7 +167,12 @@ import TrendBars from '@/pages-pms/pm/components/trend-bars.vue'
 import { formatDate } from '@/utils/date'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
+
+/** 星标项目（叠加完成趋势） */
+type FavoriteProject = PmsProjectRespVO & {
+  completedTrends?: PmsProjectOverviewTrendPointRespVO[] // 近十四日完成趋势
+}
 
 definePage({
   style: {
@@ -185,14 +190,14 @@ const sceneTabs = [ // 项目范围页签
   { label: '我负责的', value: PmsProjectSceneType.MANAGED },
   { label: '我参与的', value: PmsProjectSceneType.PARTICIPATED },
 ]
-const list = ref<Project[]>([]) // 列表数据
-const favoriteList = ref<Project[]>([]) // 星标项目列表
-const groupList = ref<ProjectGroup[]>([]) // 个人项目分组列表
+const list = ref<PmsProjectRespVO[]>([]) // 列表数据
+const favoriteList = ref<FavoriteProject[]>([]) // 星标项目列表
+const groupList = ref<PmsProjectGroupRespVO[]>([]) // 个人项目分组列表
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ sortType: PmsProjectSortType.ACCESS_TIME }) // 查询参数
+const queryParams = ref<PmsProjectPageReqVO>({ sortType: PmsProjectSortType.ACCESS_TIME }) // 查询参数
 const actionVisible = ref(false) // 更多操作弹窗显示状态
 const groupVisible = ref(false) // 移动分组弹窗显示状态
-const currentProject = ref<Project>() // 当前操作的项目
+const currentProject = ref<PmsProjectRespVO>() // 当前操作的项目
 
 const sceneType = computed(() => sceneTabs[tabIndex.value].value) // 当前项目范围
 const isParticipatedScene = computed(() => sceneType.value === PmsProjectSceneType.PARTICIPATED) // 是否「我参与的」场景
@@ -268,7 +273,7 @@ function handleSceneChange() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data: Record<string, any>) {
+function handleQuery(data: PmsProjectPageReqVO) {
   queryParams.value = { ...data }
   pagingRef.value?.reload()
 }
@@ -279,7 +284,7 @@ function handleReset() {
 }
 
 /** 查看项目详情（敏捷项目默认落「待规划」页签，对齐 PC） */
-function handleDetail(item: Project) {
+function handleDetail(item: PmsProjectRespVO) {
   const query = item.type === PmsProjectType.AGILE ? '&tabs=planning' : ''
   uni.navigateTo({ url: `/pages-pms/pm/project/detail/index?id=${item.id}${query}` })
 }
@@ -295,7 +300,7 @@ function handleGroupManage() {
 }
 
 /** 打开更多操作 */
-function handleMore(item: Project) {
+function handleMore(item: PmsProjectRespVO) {
   currentProject.value = item
   actionVisible.value = true
 }
@@ -345,7 +350,7 @@ async function handleGroupSelect({ index }: { index: number }) {
 }
 
 /** 主动退出项目 */
-async function handleExit(project: Project) {
+async function handleExit(project: PmsProjectRespVO) {
   try {
     await dialog.confirm({
       title: '提示',
@@ -360,7 +365,7 @@ async function handleExit(project: Project) {
 }
 
 /** 星标或取消星标项目 */
-async function handleCollect(item: Project) {
+async function handleCollect(item: PmsProjectRespVO) {
   if (item.favoriteStatus) {
     await deleteProjectFavorite(item.id)
   } else {

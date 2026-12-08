@@ -274,7 +274,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WorkItem } from '@/api/pms/pm/workitem'
+import type { PmsWorkItemSaveReqVO } from '@/api/pms/pm/workitem'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getProject } from '@/api/pms/pm/project'
 import {
@@ -297,8 +297,8 @@ import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime, toTimestamp } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import WorkItemFormPicker from '../components/work-item-form-picker.vue'
-import WorkItemLabelFormPicker from '../components/work-item-label-form-picker.vue'
-import WorkItemLabelManage from '../components/work-item-label-manage.vue'
+import WorkItemLabelFormPicker from './modules/label-form-picker.vue'
+import WorkItemLabelManage from './modules/label-manage.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -326,7 +326,7 @@ const startTimeVisible = ref(false) // 开始时间选择器显示状态
 const endTimeVisible = ref(false) // 截止时间选择器显示状态
 const labelPickerRef = ref<InstanceType<typeof WorkItemLabelFormPicker>>() // 标签选择器引用
 const labelManageRef = ref<InstanceType<typeof WorkItemLabelManage>>() // 标签管理弹窗引用
-const formData = ref<WorkItem>(getDefaultFormData()) // 表单数据
+const formData = ref<PmsWorkItemSaveReqVO>(getDefaultFormData()) // 表单数据
 const formRef = ref<FormInstance>() // 表单组件引用
 
 const workItemTypeName = computed(() => getWorkItemTypeName(type.value)) // 工作项业务名称
@@ -417,7 +417,7 @@ async function handleSubmit() {
 }
 
 /** 获得表单默认值 */
-function getDefaultFormData(): WorkItem {
+function getDefaultFormData(): PmsWorkItemSaveReqVO {
   return {
     projectId: projectId.value,
     type: type.value,

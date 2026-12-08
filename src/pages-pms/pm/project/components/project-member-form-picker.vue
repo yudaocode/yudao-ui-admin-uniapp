@@ -16,7 +16,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProjectMember } from '@/api/pms/pm/project/member'
+import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
 import { getProjectMemberList } from '@/api/pms/pm/project/member'
 
 const props = withDefaults(defineProps<{
@@ -45,7 +45,7 @@ const emit = defineEmits<{
   'change': [value: number | number[] | undefined]
 }>()
 
-const members = ref<ProjectMember[]>([]) // 项目成员选项来源
+const members = ref<PmsProjectMemberRespVO[]>([]) // 项目成员选项来源
 
 const columns = computed(() => members.value.map(item => ({ label: item.nickname, value: item.userId }))) // 项目成员选项
 

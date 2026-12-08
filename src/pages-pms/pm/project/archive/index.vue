@@ -46,7 +46,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Project } from '@/api/pms/pm/project'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
 import { getProjectPage, restoreProject } from '@/api/pms/pm/project'
 import { useAccess } from '@/hooks/useAccess'
 import { PmsProjectSceneType, PmsProjectSortType, PmsProjectStatus } from '@/pages-pms/pm/utils/constants'
@@ -66,7 +66,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<Project[]>([]) // 列表数据
+const list = ref<PmsProjectRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */
@@ -91,7 +91,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 恢复归档项目 */
-async function handleRestore(item: Project) {
+async function handleRestore(item: PmsProjectRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确认恢复项目“${item.name}”吗？` })
   } catch {

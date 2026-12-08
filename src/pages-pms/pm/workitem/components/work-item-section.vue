@@ -259,8 +259,8 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { WorkItem, WorkItemBoard } from '@/api/pms/pm/workitem'
-import type { WorkItemStatus } from '@/api/pms/pm/workitem/status'
+import type { PmsWorkItemBoardRespVO, PmsWorkItemPageReqVO, PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
+import type { PmsWorkItemStatusRespVO } from '@/api/pms/pm/workitem/status'
 import { computed, ref } from 'vue'
 import dayjs from 'dayjs'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -315,9 +315,9 @@ const emit = defineEmits<{ changed: [] }>() // 事项变化事件，供上层同
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<WorkItem[]>([]) // 列表数据
+const list = ref<PmsWorkItemRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>(
+const queryParams = ref<Omit<PmsWorkItemPageReqVO, 'projectId'>>(
   props.initialAssigneeUserId
     ? { assigneeUserIds: [props.initialAssigneeUserId] }
     : {},
@@ -325,14 +325,14 @@ const queryParams = ref<Record<string, any>>(
 const createVisible = ref(false) // 新建事项类型选择弹窗显示状态
 const actionVisible = ref(false) // 更多操作弹窗显示状态
 const statusVisible = ref(false) // 变更状态弹窗显示状态
-const currentItem = ref<WorkItem>() // 当前操作的工作项
-const statusOptions = ref<WorkItemStatus[]>([]) // 当前工作项可变更的状态选项
+const currentItem = ref<PmsWorkItemRespVO>() // 当前操作的工作项
+const statusOptions = ref<PmsWorkItemStatusRespVO[]>([]) // 当前工作项可变更的状态选项
 
 interface BoardStatusGroup {
-  status: WorkItemStatus // 状态
-  items: WorkItem[] // 状态内工作项
+  status: PmsWorkItemStatusRespVO // 状态
+  items: PmsWorkItemRespVO[] // 状态内工作项
 }
-interface BoardColumn extends WorkItemBoard {
+interface BoardColumn extends PmsWorkItemBoardRespVO {
   statusGroups: BoardStatusGroup[] // 合并列按状态拆分的投放区
 }
 
@@ -433,7 +433,7 @@ async function loadBoard() {
     type: props.type,
     iterationId: props.iterationId,
   })
-  const matchKeyword = (item: WorkItem) =>
+  const matchKeyword = (item: PmsWorkItemRespVO) =>
     !keyword
     || item.name.toLowerCase().includes(keyword)
     || String(item.serialNumber).includes(keyword)
@@ -451,7 +451,7 @@ async function loadBoard() {
 }
 
 /** 获得看板列包含的状态名称 */
-function getBoardColumnStatusNames(column: WorkItemBoard) {
+function getBoardColumnStatusNames(column: PmsWorkItemBoardRespVO) {
   return column.statuses.map(item => item.name).join(' · ')
 }
 
@@ -464,7 +464,7 @@ function getBoardColumnItemCount(column: BoardColumn) {
 }
 
 /** 判断工作项是否已经逾期 */
-function isWorkItemOverdue(item: WorkItem) {
+function isWorkItemOverdue(item: PmsWorkItemRespVO) {
   return (
     item.status !== PmsWorkItemStatusType.COMPLETED
     && Boolean(item.endTime)
@@ -580,7 +580,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data: Record<string, any>) {
+function handleQuery(data: Omit<PmsWorkItemPageReqVO, 'projectId'>) {
   queryParams.value = { ...data }
   if (viewMode.value === 'board') {
     loadBoard()
@@ -605,7 +605,7 @@ function reload() {
 }
 
 /** 查看工作项详情 */
-function handleDetail(item: WorkItem) {
+function handleDetail(item: PmsWorkItemRespVO) {
   uni.navigateTo({ url: `/pages-pms/pm/workitem/detail/index?id=${item.id}` })
 }
 
@@ -644,7 +644,7 @@ function openCreateForm(type: number) {
 }
 
 /** 打开更多操作 */
-function handleMore(item: WorkItem) {
+function handleMore(item: PmsWorkItemRespVO) {
   currentItem.value = item
   actionVisible.value = true
 }

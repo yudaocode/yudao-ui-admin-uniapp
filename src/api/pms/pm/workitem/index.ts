@@ -1,29 +1,112 @@
 import type { PageParam, PageResult } from '@/http/types'
-import type { WorkItemLabel } from './label'
-import type { WorkItemStatus } from './status'
+import type { PmsWorkItemLabelRespVO } from './label'
+import type { PmsWorkItemStatusRespVO } from './status'
 import { http } from '@/http/http'
 
-/** PMS 工作项 */
-export interface WorkItem {
+/** 工作项分页 Request VO */
+export interface PmsWorkItemPageReqVO extends PageParam {
+  projectId: number // 项目编号
+  type?: number // 工作项类型
+  types?: number[] // 工作项类型列表
+  name?: string // 工作项标题
+  status?: number // 语义状态
+  statuses?: number[] // 语义状态列表
+  priority?: number // 优先级
+  priorities?: number[] // 优先级列表
+  lifecycleStatus?: number // 生命周期状态，1 正常，2 已归档，3 回收站
+  statusId?: number // 看板状态编号
+  iterationId?: number // 迭代编号
+  iterationIds?: number[] // 迭代编号列表
+  excludedIterationIds?: number[] // 排除的迭代编号列表
+  parentId?: number // 父工作项编号
+  labelIds?: number[] // 标签编号列表
+  unplannedOnly?: boolean // 是否只查询未规划工作项
+  planningOnly?: boolean // 是否用于待规划视图；为 true 时只查询一级工作项并按规划顺序返回
+  rootOnly?: boolean // 是否只查询一级工作项
+  assigneeUserId?: number // 负责人用户编号
+  assigneeUserIds?: number[] // 负责人用户编号列表
+}
+
+/** 工作项看板 Request VO */
+export type PmsWorkItemBoardReqVO = PmsWorkItemPageReqVO
+
+/** 工作项新增/修改 Request VO */
+export interface PmsWorkItemSaveReqVO {
   id?: number // 工作项编号
   projectId: number // 项目编号
   type: number // 工作项类型
-  serialNumber?: number // 项目内工作项序号
+  name: string // 工作项标题
+  description?: string // 工作项描述
+  priority: number // 优先级
+  assigneeUserId?: number // 负责人用户编号
+  memberUserIds?: number[] // 参与人用户编号列表
+  iterationId?: number // 所属迭代编号
+  parentId?: number // 父工作项编号
+  relatedRequirementId?: number // 关联需求编号
+  defectType?: number // 缺陷类型
+  startTime?: number | string // 开始时间
+  endTime?: number | string // 截止时间
+  estimatedHours?: number // 预估工时，单位：小时
+  progress: number // 完成进度
+  fileUrls?: string[] // 附件地址列表
+  labelIds?: number[] // 标签编号列表
+  childWorkItemNames?: string[] // 创建时同时新增的子工作项标题列表
+  actualHours?: number // 创建时登记的实际投入工时，单位：小时
+  remainingHours?: number // 创建时登记的剩余工时，单位：小时
+}
+
+/** 工作项名称更新 Request VO */
+export interface PmsWorkItemNameUpdateReqVO {
+  id: number // 工作项编号
+  name: string // 工作项标题
+}
+
+/** 工作项状态更新 Request VO */
+export interface PmsWorkItemStatusUpdateReqVO {
+  id: number // 工作项编号
+  statusId: number // 目标看板状态编号
+}
+
+/** 工作项所属迭代更新 Request VO */
+export interface PmsWorkItemIterationUpdateReqVO {
+  id: number // 工作项编号
+  iterationId?: number // 迭代编号；为空表示移回待规划
+}
+
+/** 工作项看板排序 Request VO */
+export interface PmsWorkItemSortReqVO {
+  statusId: number // 看板状态编号
+  workItemIds: number[] // 工作项编号列表，顺序即看板显示顺序
+}
+
+/** 待规划和迭代工作项排序 Request VO */
+export interface PmsWorkItemPlanningSortReqVO {
+  projectId: number // 项目编号
+  iterationId?: number // 迭代编号；为空时表示 Backlog
+  workItemIds: number[] // 工作项编号列表，顺序即显示顺序
+}
+
+/** 工作项 Response VO */
+export interface PmsWorkItemRespVO {
+  id: number // 工作项编号
+  projectId: number // 项目编号
+  type: number // 工作项类型
+  serialNumber: number // 项目内工作项序号
   name: string // 工作项标题
   description?: string // 工作项描述
   priority: number // 优先级
   assigneeUserId?: number // 负责人用户编号
   assigneeUserName?: string // 负责人姓名
-  memberUserIds: number[] // 参与人用户编号列表
+  memberUserIds?: number[] // 参与人用户编号列表
   memberUserNames?: string[] // 参与人姓名列表
-  statusId?: number // 看板状态编号
-  statusName?: string // 看板状态名称
-  status?: number // 语义状态
-  lifecycleStatus?: number // 生命周期状态，1 正常，2 已归档，3 回收站
+  statusId: number // 看板状态编号
+  statusName: string // 看板状态名称
+  status: number // 语义状态
+  lifecycleStatus: number // 生命周期状态，1 正常，2 已归档，3 回收站
   archiveTime?: number // 归档时间
   recycleTime?: number // 移入回收站时间
   iterationId?: number // 所属迭代编号
-  iterationName?: string // 所属迭代名称
+  iterationName: string // 所属迭代名称
   parentId?: number // 父工作项编号
   relatedRequirementId?: number // 关联需求编号
   relatedRequirementName?: string // 关联需求标题
@@ -31,47 +114,50 @@ export interface WorkItem {
   startTime?: number | string // 开始时间
   endTime?: number | string // 截止时间
   estimatedHours?: number // 预估工时
-  progress?: number // 完成进度
-  fileUrls: string[] // 附件地址列表
+  progress: number // 完成进度
+  fileUrls?: string[] // 附件地址列表
   labelIds?: number[] // 标签编号列表
-  labels?: WorkItemLabel[] // 标签列表
-  childWorkItemNames?: string[] // 创建时同时新增的子工作项标题列表
-  actualHours?: number // 创建时登记的实际投入工时
-  remainingHours?: number // 创建时登记的剩余工时
-  sort?: number // 看板内显示顺序
-  createTime?: number // 创建时间
+  labels?: PmsWorkItemLabelRespVO[] // 标签列表
+  sort: number // 看板内显示顺序
+  createTime: number // 创建时间
 }
 
-/** PMS 工作项看板列 */
-export interface WorkItemBoard {
+/** 工作项看板列 Response VO */
+export interface PmsWorkItemBoardRespVO {
   id: number // 看板列编号
   name: string // 看板列名称
-  statuses: WorkItemStatus[] // 映射到当前列的状态列表
-  items: WorkItem[] // 工作项列表
+  statuses: PmsWorkItemStatusRespVO[] // 映射到当前列的状态列表
+  items: PmsWorkItemRespVO[] // 工作项列表
+}
+
+/** 工作项导入 Response VO */
+export interface PmsWorkItemImportRespVO {
+  successCount: number // 导入成功数量
+  failureReasons: Record<number, string> // 导入失败行及原因
 }
 
 /** 查询工作项分页 */
-export function getWorkItemPage(params: PageParam & Record<string, any>) {
-  return http.get<PageResult<WorkItem>>('/pms/pm/work-item/page', params)
+export function getWorkItemPage(params: PmsWorkItemPageReqVO) {
+  return http.get<PageResult<PmsWorkItemRespVO>>('/pms/pm/work-item/page', params)
 }
 
 /** 查询工作项详情 */
 export function getWorkItem(id: number) {
-  return http.get<WorkItem>('/pms/pm/work-item/get', { id })
+  return http.get<PmsWorkItemRespVO>('/pms/pm/work-item/get', { id })
 }
 
 /** 查询工作项看板 */
-export function getWorkItemBoard(params: Record<string, any>) {
-  return http.get<WorkItemBoard[]>('/pms/pm/work-item/board', params)
+export function getWorkItemBoard(params: PmsWorkItemBoardReqVO) {
+  return http.get<PmsWorkItemBoardRespVO[]>('/pms/pm/work-item/board', params)
 }
 
 /** 新增工作项 */
-export function createWorkItem(data: WorkItem) {
+export function createWorkItem(data: PmsWorkItemSaveReqVO) {
   return http.post<number>('/pms/pm/work-item/create', data)
 }
 
 /** 修改工作项 */
-export function updateWorkItem(data: WorkItem) {
+export function updateWorkItem(data: PmsWorkItemSaveReqVO) {
   return http.put<boolean>('/pms/pm/work-item/update', data)
 }
 

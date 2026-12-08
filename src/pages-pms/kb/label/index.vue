@@ -152,8 +152,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeDocument } from '@/api/pms/kb/content/document'
-import type { KnowledgeDocumentLabel } from '@/api/pms/kb/content/document/label'
+import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
+import type { PmsKnowledgeDocumentLabelRespVO, PmsKnowledgeDocumentLabelSaveReqVO } from '@/api/pms/kb/content/document/label'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createKnowledgeDocumentLabel, deleteKnowledgeDocumentLabel, getKnowledgeDocumentLabelList, getKnowledgeDocumentPageByLabel, updateKnowledgeDocumentLabel } from '@/api/pms/kb/content/document/label'
@@ -172,14 +172,14 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const labelList = ref<KnowledgeDocumentLabel[]>([]) // 标签列表
+const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([]) // 标签列表
 const selectedLabelId = ref<number>() // 当前标签编号
-const list = ref<KnowledgeDocument[]>([]) // 文档列表
+const list = ref<PmsKnowledgeDocumentRespVO[]>([]) // 文档列表
 const pagingRef = ref<any>() // 分页组件引用
 const manageVisible = ref(false) // 标签管理弹窗显示状态
 const formVisible = ref(false) // 标签表单弹窗显示状态
 const formLoading = ref(false) // 表单提交中
-const formData = ref<Partial<KnowledgeDocumentLabel>>({ name: '', color: '#409EFF' }) // 标签表单数据
+const formData = ref<PmsKnowledgeDocumentLabelSaveReqVO>({ name: '', color: '#409EFF' }) // 标签表单数据
 
 const colorPresets = [ // 预设标签颜色
   '#409EFF',
@@ -233,7 +233,7 @@ function handleSelectLabel(id: number) {
 }
 
 /** 打开文档详情 */
-function handleDetail(item: KnowledgeDocument) {
+function handleDetail(item: PmsKnowledgeDocumentRespVO) {
   uni.navigateTo({ url: `/pages-pms/kb/library/document/index?id=${item.id}` })
 }
 
@@ -244,7 +244,7 @@ function handleAdd() {
 }
 
 /** 编辑标签 */
-function handleEdit(item: KnowledgeDocumentLabel) {
+function handleEdit(item: PmsKnowledgeDocumentLabelRespVO) {
   formData.value = { id: item.id, name: item.name, color: item.color }
   formVisible.value = true
 }
@@ -276,7 +276,7 @@ async function handleSubmit() {
 }
 
 /** 删除标签 */
-async function handleDelete(item: KnowledgeDocumentLabel) {
+async function handleDelete(item: PmsKnowledgeDocumentLabelRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确认删除标签“${item.name}”吗？` })
   } catch {

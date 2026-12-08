@@ -1,7 +1,7 @@
 import { http } from '@/http/http'
 
-/** PMS 工作项动态 */
-export interface WorkItemActivity {
+/** 工作项动态 Response VO */
+export interface PmsWorkItemActivityRespVO {
   id: number // 动态编号
   workItemId: number // 工作项编号
   operatorUserId: number // 操作人用户编号
@@ -13,5 +13,5 @@ export interface WorkItemActivity {
 
 /** 查询工作项动态列表 */
 export function getWorkItemActivityList(workItemId: number) {
-  return http.get<WorkItemActivity[]>('/pms/pm/work-item-activity/list', { workItemId })
+  return http.get<PmsWorkItemActivityRespVO[]>('/pms/pm/work-item-activity/list', { workItemId })
 }

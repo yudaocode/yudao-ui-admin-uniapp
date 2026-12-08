@@ -130,7 +130,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WorkItemComment } from '@/api/pms/pm/workitem/comment'
+import type { PmsWorkItemCommentRespVO } from '@/api/pms/pm/workitem/comment'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -155,7 +155,7 @@ const loginAvatar = computed(() => useUserStore().userInfo.avatar) // 当前登�
 const loginNickname = computed(() => useUserStore().userInfo.nickname || '') // 当前登录用户昵称
 const submitting = ref(false) // 评论提交中
 const composing = ref(false) // 是否展开评论输入区
-const commentList = ref<WorkItemComment[]>([]) // 评论列表
+const commentList = ref<PmsWorkItemCommentRespVO[]>([]) // 评论列表
 const newContent = ref('') // 新评论内容
 const replyMainId = ref<number>() // 当前回复的主评论编号
 const replyUserId = ref<number>() // 当前回复对象用户编号
@@ -189,7 +189,7 @@ async function submitRootComment() {
 }
 
 /** 开始回复评论 */
-function startReply(mainComment: WorkItemComment, targetComment: WorkItemComment) {
+function startReply(mainComment: PmsWorkItemCommentRespVO, targetComment: PmsWorkItemCommentRespVO) {
   replyMainId.value = mainComment.id
   replyUserId.value = targetComment.userId
   replyUserName.value = targetComment.userName || '-'
@@ -228,7 +228,7 @@ async function submitReply() {
 }
 
 /** 开始编辑评论 */
-function startEdit(comment: WorkItemComment) {
+function startEdit(comment: PmsWorkItemCommentRespVO) {
   editingId.value = comment.id
   editingContent.value = comment.content
 }
@@ -240,12 +240,16 @@ function cancelEdit() {
 }
 
 /** 提交评论修改 */
-async function submitEdit(comment: WorkItemComment) {
+async function submitEdit(comment: PmsWorkItemCommentRespVO) {
   if (!editingContent.value.trim()) {
     toast.warning('请输入评论内容')
     return
   }
-  await updateWorkItemComment({ id: comment.id, content: editingContent.value })
+  await updateWorkItemComment({
+    id: comment.id,
+    workItemId: props.workItemId,
+    content: editingContent.value,
+  })
   toast.success('更新成功')
   cancelEdit()
   await getList()
@@ -253,7 +257,7 @@ async function submitEdit(comment: WorkItemComment) {
 }
 
 /** 删除评论 */
-async function handleDelete(comment: WorkItemComment) {
+async function handleDelete(comment: PmsWorkItemCommentRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: '确认删除这条评论吗？' })
   } catch {

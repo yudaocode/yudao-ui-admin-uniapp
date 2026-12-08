@@ -15,7 +15,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WorkItem } from '@/api/pms/pm/workitem'
+import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
 import { getWorkItemPage } from '@/api/pms/pm/workitem'
 import { getAllPageItems } from '@/utils/page'
 
@@ -44,10 +44,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: WorkItem | undefined]
+  'change': [item: PmsWorkItemRespVO | undefined]
 }>()
 
-const workItems = ref<WorkItem[]>([]) // 工作项选项来源
+const workItems = ref<PmsWorkItemRespVO[]>([]) // 工作项选项来源
 
 const columns = computed(() => workItems.value.map(item => ({
   label: `#${item.serialNumber} ${item.name}`,

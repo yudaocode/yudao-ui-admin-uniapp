@@ -157,11 +157,11 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { KnowledgeLibrary } from '@/api/pms/kb/library'
+import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
 import type {
-  KnowledgeRecycle,
-  KnowledgeRecycleDetail,
-  KnowledgeRecyclePreview,
+  PmsKnowledgeRecycleDetailRespVO,
+  PmsKnowledgeRecyclePreviewRespVO,
+  PmsKnowledgeRecycleRespVO,
 } from '@/api/pms/kb/recycle'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -203,13 +203,13 @@ const tabs = [ // 对象类型页签
   { key: 'folder', title: '文件夹', type: PmsKnowledgeObjectType.FOLDER },
   { key: 'file', title: '文件', type: PmsKnowledgeObjectType.FILE },
 ]
-const libraryList = ref<KnowledgeRecycle[]>([]) // 知识库回收站列表
-const contentList = ref<KnowledgeRecycle[]>([]) // 内容回收站列表
+const libraryList = ref<PmsKnowledgeRecycleRespVO[]>([]) // 知识库回收站列表
+const contentList = ref<PmsKnowledgeRecycleRespVO[]>([]) // 内容回收站列表
 const contentLibraryId = ref<number>() // 内容回收站的知识库编号
 const detailVisible = ref(false) // 详情弹窗显示状态
 const previewVisible = ref(false) // 预览弹窗显示状态
-const detail = ref<KnowledgeRecycleDetail>() // 回收站详情
-const preview = ref<KnowledgeRecyclePreview>() // 回收站内容预览
+const detail = ref<PmsKnowledgeRecycleDetailRespVO>() // 回收站详情
+const preview = ref<PmsKnowledgeRecyclePreviewRespVO>() // 回收站内容预览
 
 const tabsWithCount = computed(() => // 带数量徽标的页签
   tabs.map(tab => ({
@@ -248,12 +248,12 @@ async function getContentList() {
 }
 
 /** 切换内容回收站知识库 */
-function handleContentLibraryChange(_item?: KnowledgeLibrary) {
+function handleContentLibraryChange(_item?: PmsKnowledgeLibraryRespVO) {
   getContentList()
 }
 
 /** 查看本次删除对象的级联内容 */
-async function handleDetail(item: KnowledgeRecycle) {
+async function handleDetail(item: PmsKnowledgeRecycleRespVO) {
   if (activeTab.value === 'library') {
     return
   }
@@ -271,7 +271,7 @@ async function handlePreview(entityId: number) {
 }
 
 /** 恢复回收站记录 */
-async function handleRestore(item: KnowledgeRecycle) {
+async function handleRestore(item: PmsKnowledgeRecycleRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确认恢复“${item.name}”吗？` })
   } catch {
@@ -284,7 +284,7 @@ async function handleRestore(item: KnowledgeRecycle) {
 }
 
 /** 彻底删除回收站记录 */
-async function handlePermanentDelete(item: KnowledgeRecycle) {
+async function handlePermanentDelete(item: PmsKnowledgeRecycleRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `彻底删除后不可恢复，确认删除“${item.name}”吗？` })
   } catch {

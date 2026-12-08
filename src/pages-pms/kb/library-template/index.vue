@@ -72,7 +72,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeLibraryTemplate } from '@/api/pms/kb/library/template'
+import type { PmsKnowledgeLibraryTemplatePageReqVO, PmsKnowledgeLibraryTemplateRespVO } from '@/api/pms/kb/library/template'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -81,7 +81,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -93,9 +93,9 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<KnowledgeLibraryTemplate[]>([]) // 列表数据
+const list = ref<PmsKnowledgeLibraryTemplateRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<PmsKnowledgeLibraryTemplatePageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -113,7 +113,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data: Record<string, any>) {
+function handleQuery(data: PmsKnowledgeLibraryTemplatePageReqVO) {
   queryParams.value = { ...data }
   pagingRef.value?.reload()
 }
@@ -129,7 +129,7 @@ function handleAdd() {
 }
 
 /** 编辑知识库模板 */
-function handleEdit(item: KnowledgeLibraryTemplate) {
+function handleEdit(item: PmsKnowledgeLibraryTemplateRespVO) {
   if (!hasAccessByCodes(['pms:kb:library-template:update'])) {
     return
   }
@@ -137,13 +137,13 @@ function handleEdit(item: KnowledgeLibraryTemplate) {
 }
 
 /** 删除知识库模板 */
-async function handleDelete(item: KnowledgeLibraryTemplate) {
+async function handleDelete(item: PmsKnowledgeLibraryTemplateRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确认删除模板“${item.name}”吗？` })
   } catch {
     return
   }
-  await deleteKnowledgeLibraryTemplate(item.id!)
+  await deleteKnowledgeLibraryTemplate(item.id)
   toast.success('删除成功')
   pagingRef.value?.reload()
 }

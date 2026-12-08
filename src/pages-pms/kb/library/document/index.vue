@@ -149,8 +149,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeDocument } from '@/api/pms/kb/content/document'
-import type { KnowledgeDocumentLabel } from '@/api/pms/kb/content/document/label'
+import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
+import type { PmsKnowledgeDocumentLabelRespVO } from '@/api/pms/kb/content/document/label'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -171,8 +171,8 @@ import { formatDate } from '@/utils/date'
 import { isHtmlContent, sanitizeRichText } from '@/utils/format'
 import { openAttachment, openFile } from '@/utils/download'
 import { useUserStore } from '@/store/user'
-import DocumentComment from '../components/document-comment.vue'
-import DocumentSharePopup from '../components/document-share-popup.vue'
+import DocumentComment from './modules/comment.vue'
+import DocumentSharePopup from './modules/share-popup.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -188,8 +188,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const document = ref<KnowledgeDocument>() // 文档详情
-const labelList = ref<KnowledgeDocumentLabel[]>([]) // 文档标签列表
+const document = ref<PmsKnowledgeDocumentRespVO>() // 文档详情
+const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([]) // 文档标签列表
 const moreVisible = ref(false) // 更多操作弹窗显示状态
 const sharePopupRef = ref<InstanceType<typeof DocumentSharePopup>>() // 分享弹窗引用
 

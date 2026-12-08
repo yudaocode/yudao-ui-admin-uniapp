@@ -60,6 +60,10 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type {
+  PmsKnowledgeDocumentCreateReqVO,
+  PmsKnowledgeDocumentUpdateReqVO,
+} from '@/api/pms/kb/content/document'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
   createKnowledgeDocument,
@@ -74,6 +78,9 @@ import {
 import DocumentLabelFormPicker from '@/pages-pms/kb/label/components/document-label-form-picker.vue'
 import { navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
+
+/** 文档表单数据（新建提交创建请求，编辑提交修改请求） */
+type DocumentFormData = PmsKnowledgeDocumentCreateReqVO & Pick<PmsKnowledgeDocumentUpdateReqVO, 'id' | 'labelIds'>
 
 const props = defineProps<{
   id?: number | any
@@ -92,17 +99,17 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑文档' : '新建文档')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref({ // 表单数据
-  id: undefined as number | undefined,
+const formData = ref<DocumentFormData>({ // 表单数据
+  id: undefined,
   libraryId: parseId(props.libraryId) || 0,
   folderId: parseId(props.folderId) || PmsKnowledgeRootId,
   parentId: parseId(props.parentId) || PmsKnowledgeRootId,
   title: '',
-  type: PmsKnowledgeDocumentType.RICH_TEXT as number,
+  type: PmsKnowledgeDocumentType.RICH_TEXT,
   content: '',
-  labelIds: [] as number[],
-  fileType: undefined as string | undefined,
-  fileSize: undefined as number | undefined,
+  labelIds: [],
+  fileType: undefined,
+  fileSize: undefined,
 })
 const isFileDocument = computed(() => formData.value.type === PmsKnowledgeDocumentType.FILE) // 是否文件类型文档
 const formSchema = computed(() => createFormSchema({

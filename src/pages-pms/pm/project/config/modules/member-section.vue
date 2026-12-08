@@ -138,8 +138,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Project } from '@/api/pms/pm/project'
-import type { ProjectMember } from '@/api/pms/pm/project/member'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
+import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -156,17 +156,17 @@ import { formatProjectMemberLevel } from '@/pages-pms/pm/utils/format'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
-  project: Project
+  project: PmsProjectRespVO
   editable: boolean
 }>()
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<ProjectMember[]>([]) // 成员列表
+const list = ref<PmsProjectMemberRespVO[]>([]) // 成员列表
 const formVisible = ref(false) // 成员表单弹窗显示状态
 const formLoading = ref(false) // 表单提交中
-const currentMember = ref<ProjectMember>() // 当前编辑成员
+const currentMember = ref<PmsProjectMemberRespVO>() // 当前编辑成员
 const formData = ref({
   userIds: [] as number[],
   level: PmsProjectMemberLevel.WRITE as number,
@@ -199,7 +199,7 @@ function handleAdd() {
 }
 
 /** 修改成员 */
-function handleEdit(item: ProjectMember) {
+function handleEdit(item: PmsProjectMemberRespVO) {
   currentMember.value = item
   formData.value = { userIds: [item.userId], level: item.level }
   formVisible.value = true
@@ -230,7 +230,7 @@ async function handleSubmit() {
 }
 
 /** 删除项目成员 */
-async function handleDelete(item: ProjectMember) {
+async function handleDelete(item: PmsProjectMemberRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

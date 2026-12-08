@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WorkbenchWorkItem } from '@/api/pms/pm/workbench'
+import type { PmsWorkbenchWorkItemRespVO } from '@/api/pms/pm/workbench'
 import { ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -98,7 +98,7 @@ const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
 const saving = ref(false) // 保存中
 const endTimeVisible = ref(false) // 截止时间选择器显示状态
-const workItem = ref<WorkbenchWorkItem>() // 当前编辑的工作项
+const workItem = ref<PmsWorkbenchWorkItemRespVO>() // 当前编辑的工作项
 const statusColumns = ref<Array<{ label: string, value: number }>>([]) // 状态选项
 const formData = ref({
   priority: 0 as number,
@@ -108,7 +108,7 @@ const formData = ref({
 }) // 快捷编辑表单
 
 /** 打开弹窗 */
-async function open(item: WorkbenchWorkItem) {
+async function open(item: PmsWorkbenchWorkItemRespVO) {
   workItem.value = item
   formData.value = {
     priority: item.priority,

@@ -346,8 +346,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { WorkItem } from '@/api/pms/pm/workitem'
-import type { WorkItemStatus } from '@/api/pms/pm/workitem/status'
+import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
+import type { PmsWorkItemStatusRespVO } from '@/api/pms/pm/workitem/status'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getProject } from '@/api/pms/pm/project'
@@ -385,10 +385,10 @@ import {
   isHtmlContent,
   sanitizeRichText,
 } from '@/utils/format'
-import WorkItemActivity from './components/work-item-activity.vue'
-import WorkItemComment from './components/work-item-comment.vue'
-import WorkItemSubtaskList from './components/work-item-subtask-list.vue'
-import WorkItemWorkLogList from './components/work-item-worklog-list.vue'
+import WorkItemActivity from './modules/work-item-activity.vue'
+import WorkItemComment from './modules/work-item-comment.vue'
+import WorkItemSubtaskList from './modules/work-item-subtask-list.vue'
+import WorkItemWorkLogList from './modules/work-item-worklog-list.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -404,13 +404,13 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<WorkItem>({} as WorkItem) // 工作项详情
+const formData = ref<PmsWorkItemRespVO>({} as PmsWorkItemRespVO) // 工作项详情
 const projectType = ref<number>(PmsProjectType.GENERAL) // 项目类型
 const editable = ref(false) // 是否允许编辑
 const tabIndex = ref(0) // 当前协作信息页签下标
 const statusVisible = ref(false) // 变更状态弹窗显示状态
 const moreVisible = ref(false) // 更多操作弹窗显示状态
-const statusOptions = ref<WorkItemStatus[]>([]) // 可变更的状态选项
+const statusOptions = ref<PmsWorkItemStatusRespVO[]>([]) // 可变更的状态选项
 const activityRef = ref<InstanceType<typeof WorkItemActivity>>() // 动态列表引用
 
 const tabs = [

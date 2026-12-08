@@ -79,7 +79,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WorkItemLabel } from '@/api/pms/pm/workitem/label'
+import type { PmsWorkItemLabelRespVO, PmsWorkItemLabelSaveReqVO } from '@/api/pms/pm/workitem/label'
 import {
   createWorkItemLabel,
   deleteWorkItemLabel,
@@ -97,8 +97,8 @@ const dialog = useDialog()
 const visible = ref(false) // 管理弹窗显示状态
 const formVisible = ref(false) // 标签表单弹窗显示状态
 const formLoading = ref(false) // 表单提交中
-const list = ref<WorkItemLabel[]>([]) // 标签列表
-const formData = ref<Partial<WorkItemLabel>>({ name: '', color: '#409EFF' }) // 标签表单数据
+const list = ref<PmsWorkItemLabelRespVO[]>([]) // 标签列表
+const formData = ref<PmsWorkItemLabelSaveReqVO>({ name: '', color: '#409EFF' }) // 标签表单数据
 
 const colorPresets = [ // 预设标签颜色
   '#409EFF',
@@ -131,7 +131,7 @@ function handleAdd() {
 }
 
 /** 编辑标签 */
-function handleEdit(item: WorkItemLabel) {
+function handleEdit(item: PmsWorkItemLabelRespVO) {
   formData.value = { id: item.id, name: item.name, color: item.color }
   formVisible.value = true
 }
@@ -164,13 +164,13 @@ async function handleSubmit() {
 }
 
 /** 删除标签 */
-async function handleDelete(item: WorkItemLabel) {
+async function handleDelete(item: PmsWorkItemLabelRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确认删除标签“${item.name}”吗？` })
   } catch {
     return
   }
-  await deleteWorkItemLabel(item.id!)
+  await deleteWorkItemLabel(item.id)
   toast.success('删除成功')
   await getList()
   emit('success')

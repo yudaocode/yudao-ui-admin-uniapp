@@ -99,7 +99,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Project } from '@/api/pms/pm/project'
+import type { PmsProjectSaveReqVO } from '@/api/pms/pm/project'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createProject, getProject, updateProject } from '@/api/pms/pm/project'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
@@ -126,7 +126,7 @@ const startTime = ref<number | ''>('') // 开始时间选择器值，空字符�
 const endTime = ref<number | ''>('') // 截止时间选择器值，空字符串承接未选择
 const startTimeVisible = ref(false) // 开始时间选择器显示状态
 const endTimeVisible = ref(false) // 截止时间选择器显示状态
-const formData = ref<Partial<Project>>({ // 表单数据
+const formData = ref<PmsProjectSaveReqVO>({ // 表单数据
   id: undefined,
   name: '',
   type: PmsProjectType.GENERAL,

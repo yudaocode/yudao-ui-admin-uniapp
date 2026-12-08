@@ -85,7 +85,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { WorkItemWorkLog, WorkItemWorkLogSummary } from '@/api/pms/pm/workitem/worklog'
+import type {
+  PmsWorkItemWorkLogRespVO,
+  PmsWorkItemWorkLogSaveReqVO,
+  PmsWorkItemWorkLogSummaryRespVO,
+} from '@/api/pms/pm/workitem/worklog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
   createWorkItemWorkLog,
@@ -105,11 +109,11 @@ const emit = defineEmits<{ changed: [] }>() // 工时变化事件
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const summary = ref<WorkItemWorkLogSummary>({ actualHours: 0, records: [] }) // 工时汇总
+const summary = ref<PmsWorkItemWorkLogSummaryRespVO>({ actualHours: 0, records: [] }) // 工时汇总
 const formVisible = ref(false) // 工时表单弹窗显示状态
 const formLoading = ref(false) // 表单提交中
 const currentRemainingHours = ref(0) // 打开表单时工作项的剩余工时
-const formData = ref<Partial<WorkItemWorkLog>>({ actualHours: 1, remainingHours: 0, description: '' }) // 工时表单数据
+const formData = ref<Partial<PmsWorkItemWorkLogSaveReqVO>>({ actualHours: 1, remainingHours: 0, description: '' }) // 工时表单数据
 
 /** 查询工时汇总 */
 async function getSummary() {
@@ -129,8 +133,8 @@ function handleAdd() {
 }
 
 /** 编辑工时 */
-async function handleEdit(item: WorkItemWorkLog) {
-  formData.value = await getWorkItemWorkLog(item.id!)
+async function handleEdit(item: PmsWorkItemWorkLogRespVO) {
+  formData.value = await getWorkItemWorkLog(item.id)
   formVisible.value = true
 }
 
@@ -151,10 +155,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await updateWorkItemWorkLog(formData.value as WorkItemWorkLog)
+      await updateWorkItemWorkLog(formData.value as PmsWorkItemWorkLogSaveReqVO)
       toast.success('更新成功')
     } else {
-      await createWorkItemWorkLog(formData.value as WorkItemWorkLog)
+      await createWorkItemWorkLog(formData.value as PmsWorkItemWorkLogSaveReqVO)
       toast.success('登记成功')
     }
     formVisible.value = false

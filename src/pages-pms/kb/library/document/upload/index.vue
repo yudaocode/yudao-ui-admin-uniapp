@@ -48,6 +48,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { PmsKnowledgeDocumentCreateReqVO } from '@/api/pms/kb/content/document'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createKnowledgeDocument } from '@/api/pms/kb/content/document'
 import {
@@ -74,15 +75,15 @@ definePage({
 
 const toast = useToast()
 const formLoading = ref(false) // 表单提交状态
-const formData = ref({ // 表单数据
+const formData = ref<PmsKnowledgeDocumentCreateReqVO>({ // 表单数据
   libraryId: parseId(props.libraryId) || 0,
   folderId: parseId(props.folderId) || PmsKnowledgeRootId,
   parentId: parseId(props.parentId) || PmsKnowledgeRootId,
   title: '',
-  type: PmsKnowledgeDocumentType.FILE as number,
+  type: PmsKnowledgeDocumentType.FILE,
   content: '',
-  fileType: undefined as string | undefined,
-  fileSize: undefined as number | undefined,
+  fileType: undefined,
+  fileSize: undefined,
 })
 const formSchema = createFormSchema({
   content: [{ required: true, message: '请上传文件' }],

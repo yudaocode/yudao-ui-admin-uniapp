@@ -65,15 +65,20 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { KnowledgeDocument, KnowledgeDocumentTreeNode } from '@/api/pms/kb/content/document'
-import type { KnowledgeFolder, KnowledgeFolderTreeNode, KnowledgeTree } from '@/api/pms/kb/content/folder'
+import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
+import type {
+  PmsKnowledgeFolderRespVO,
+  PmsKnowledgeTreeDocumentNodeRespVO,
+  PmsKnowledgeTreeFolderNodeRespVO,
+  PmsKnowledgeTreeRespVO,
+} from '@/api/pms/kb/content/folder'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getKnowledgeDocument, moveKnowledgeDocument } from '@/api/pms/kb/content/document'
 import { getKnowledgeFolder, getKnowledgeTree, moveKnowledgeFolder } from '@/api/pms/kb/content/folder'
 import { PmsKnowledgeRootId } from '@/pages-pms/kb/utils/constants'
 import { canManageKnowledgeContent } from '@/pages-pms/kb/utils/permission'
 import { navigateBackPlus } from '@/utils'
-import LibraryFormPicker from '../components/library-form-picker.vue'
+import LibraryFormPicker from './modules/library-form-picker.vue'
 
 interface TargetOption {
   value: string // 选项标识
@@ -103,7 +108,7 @@ const contentTitle = ref('') // 内容标题
 const sourceLibraryId = ref(0) // 源知识库编号
 const sourceParentId = ref(0) // 源父文件夹或父文档编号
 const sourceFolderId = ref(0) // 源文档所属文件夹编号
-const targetTree = ref<KnowledgeTree>() // 目标知识库目录树
+const targetTree = ref<PmsKnowledgeTreeRespVO>() // 目标知识库目录树
 const targetVisible = ref(false) // 目标位置弹窗显示状态
 const formData = reactive({
   targetLibraryId: undefined as number | undefined,
@@ -140,7 +145,7 @@ function handleBack() {
 }
 
 /** 展开文件夹选项 */
-function flattenFolderOptions(folders: KnowledgeFolderTreeNode[], depth: number): TargetOption[] {
+function flattenFolderOptions(folders: PmsKnowledgeTreeFolderNodeRespVO[], depth: number): TargetOption[] {
   const result: TargetOption[] = []
   for (const folder of folders) {
     const isSourceOrDescendant = isFolder.value
@@ -164,7 +169,7 @@ function flattenFolderOptions(folders: KnowledgeFolderTreeNode[], depth: number)
 }
 
 /** 展开文档选项 */
-function flattenDocumentOptions(documents: KnowledgeDocumentTreeNode[], folderId: number, depth: number): TargetOption[] {
+function flattenDocumentOptions(documents: PmsKnowledgeTreeDocumentNodeRespVO[], folderId: number, depth: number): TargetOption[] {
   const result: TargetOption[] = []
   for (const document of documents) {
     const isSourceOrDescendant = formData.targetLibraryId === sourceLibraryId.value
@@ -184,12 +189,12 @@ function flattenDocumentOptions(documents: KnowledgeDocumentTreeNode[], folderId
 }
 
 /** 判断目录树是否包含文件夹 */
-function containsFolder(folder: KnowledgeFolderTreeNode, id: number): boolean {
+function containsFolder(folder: PmsKnowledgeTreeFolderNodeRespVO, id: number): boolean {
   return folder.id === id || folder.children.some(child => containsFolder(child, id))
 }
 
 /** 查找文件夹 */
-function findFolder(folders: KnowledgeFolderTreeNode[], id: number): KnowledgeFolderTreeNode | undefined {
+function findFolder(folders: PmsKnowledgeTreeFolderNodeRespVO[], id: number): PmsKnowledgeTreeFolderNodeRespVO | undefined {
   for (const folder of folders) {
     if (folder.id === id) {
       return folder
@@ -209,12 +214,12 @@ function isSourceFolderOrDescendant(targetId: number) {
 }
 
 /** 判断目录树是否包含文档 */
-function containsDocument(document: KnowledgeDocumentTreeNode, id: number): boolean {
+function containsDocument(document: PmsKnowledgeTreeDocumentNodeRespVO, id: number): boolean {
   return document.id === id || document.children.some(child => containsDocument(child, id))
 }
 
 /** 收集文件夹中的文档 */
-function collectFolderDocuments(folder: KnowledgeFolderTreeNode): KnowledgeDocumentTreeNode[] {
+function collectFolderDocuments(folder: PmsKnowledgeTreeFolderNodeRespVO): PmsKnowledgeTreeDocumentNodeRespVO[] {
   return [...folder.documents, ...folder.children.flatMap(collectFolderDocuments)]
 }
 
@@ -229,7 +234,7 @@ function isSourceDocumentOrDescendant(targetId: number) {
 }
 
 /** 查找文档 */
-function findDocument(documents: KnowledgeDocumentTreeNode[], id: number): KnowledgeDocumentTreeNode | undefined {
+function findDocument(documents: PmsKnowledgeTreeDocumentNodeRespVO[], id: number): PmsKnowledgeTreeDocumentNodeRespVO | undefined {
   for (const document of documents) {
     if (document.id === id) {
       return document
@@ -323,13 +328,13 @@ onMounted(async () => {
   if (!props.id) {
     return
   }
-  let content: KnowledgeFolder | KnowledgeDocument
+  let content: PmsKnowledgeFolderRespVO | PmsKnowledgeDocumentRespVO
   if (isFolder.value) {
     content = await getKnowledgeFolder(props.id)
     sourceFolderId.value = PmsKnowledgeRootId
   } else {
     content = await getKnowledgeDocument(props.id)
-    sourceFolderId.value = (content as KnowledgeDocument).folderId
+    sourceFolderId.value = (content as PmsKnowledgeDocumentRespVO).folderId
   }
   contentTitle.value = content.title
   sourceLibraryId.value = content.libraryId

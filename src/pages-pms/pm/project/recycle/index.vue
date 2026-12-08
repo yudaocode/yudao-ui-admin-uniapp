@@ -60,7 +60,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Project } from '@/api/pms/pm/project'
+import type { PmsProjectPageReqVO, PmsProjectRespVO } from '@/api/pms/pm/project'
 import { deleteProject, getProjectPage, restoreProject } from '@/api/pms/pm/project'
 import { useAccess } from '@/hooks/useAccess'
 import { PmsProjectSceneType, PmsProjectSortType, PmsProjectStatus } from '@/pages-pms/pm/utils/constants'
@@ -69,7 +69,7 @@ import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import ProjectNameSearchForm from '../components/project-name-search-form.vue'
+import ProjectNameSearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -81,9 +81,9 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<Project[]>([]) // 列表数据
+const list = ref<PmsProjectRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<PmsProjectPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -108,7 +108,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data: Record<string, any>) {
+function handleQuery(data: PmsProjectPageReqVO) {
   queryParams.value = { ...data }
   pagingRef.value?.reload()
 }
@@ -119,7 +119,7 @@ function handleReset() {
 }
 
 /** 恢复回收站项目 */
-async function handleRestore(item: Project) {
+async function handleRestore(item: PmsProjectRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确认恢复项目“${item.name}”吗？` })
   } catch {
@@ -131,7 +131,7 @@ async function handleRestore(item: Project) {
 }
 
 /** 彻底删除回收站项目 */
-async function handleDelete(item: Project) {
+async function handleDelete(item: PmsProjectRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `彻底删除后不可恢复，确认删除项目“${item.name}”吗？` })
   } catch {

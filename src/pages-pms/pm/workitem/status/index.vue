@@ -339,8 +339,8 @@
 import { parseId } from '@/utils/id'
 
 import type {
-  WorkItemBoardItem,
-  WorkItemStatus,
+  PmsWorkItemBoardConfigBoardRespVO,
+  PmsWorkItemStatusRespVO,
 } from '@/api/pms/pm/workitem/status'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -365,8 +365,13 @@ import {
 } from '@/pages-pms/pm/utils/format'
 import { navigateBackPlus } from '@/utils'
 
-interface BoardWithStatuses extends WorkItemBoardItem {
-  statuses: WorkItemStatus[] // 看板列内状态
+/** 状态项（本地暂存的新状态还没有所属看板列名称） */
+type StatusItem = Omit<PmsWorkItemStatusRespVO, 'boardName'> & {
+  boardName?: string // 所属看板列名称
+}
+
+interface BoardWithStatuses extends PmsWorkItemBoardConfigBoardRespVO {
+  statuses: StatusItem[] // 看板列内状态
 }
 
 const props = defineProps<{
@@ -386,9 +391,9 @@ const projectId = parseId(props.projectId) as number // 项目编号
 const type = Number(props.type || PmsWorkItemType.TASK) // 工作项类型
 const tabIndex = ref(0) // 当前配置页签下标
 const saving = ref(false) // 保存中
-const statusList = ref<WorkItemStatus[]>([]) // 状态列表
+const statusList = ref<StatusItem[]>([]) // 状态列表
 const boardList = ref<BoardWithStatuses[]>([]) // 看板列及其状态
-const unassignedStatuses = ref<WorkItemStatus[]>([]) // 未放入看板的状态
+const unassignedStatuses = ref<StatusItem[]>([]) // 未放入看板的状态
 const defaultStatusId = ref<number>() // 初始状态编号
 const statusVisible = ref(false) // 状态编辑弹窗显示状态
 const editingStatusIndex = ref(-1) // 当前编辑的状态下标，-1 表示新增
@@ -402,7 +407,7 @@ const editingBoard = ref<BoardWithStatuses>() // 当前关联状态的看板列
 const boardStatusForm = ref({ statusIds: [] as number[] }) // 看板列关联状态表单
 const deleteVisible = ref(false) // 迁移并删除弹窗显示状态
 const deleting = ref(false) // 删除提交中
-const deletingStatus = ref<WorkItemStatus>() // 待删除状态
+const deletingStatus = ref<StatusItem>() // 待删除状态
 const deleteForm = ref({ transferStatusId: undefined as number | undefined }) // 删除迁移表单
 
 let statusSortable: { destroy: () => void } | undefined // 状态列表拖拽实例
@@ -499,7 +504,7 @@ async function getList() {
 
 /** 添加状态（本地暂存，保存时创建） */
 function handleAddStatus() {
-  const status: WorkItemStatus = {
+  const status: StatusItem = {
     id: -Date.now(),
     projectId,
     workItemType: type,
@@ -520,7 +525,7 @@ function handleAddStatus() {
 }
 
 /** 编辑状态 */
-function handleEditStatus(status: WorkItemStatus) {
+function handleEditStatus(status: StatusItem) {
   editingStatusIndex.value = statusList.value.indexOf(status)
   statusForm.value = {
     name: status.name,
@@ -562,7 +567,7 @@ function handleMoveStatus(index: number, offset: number) {
 }
 
 /** 删除状态：未保存的直接移除，已保存的需要迁移工作项 */
-function handleDeleteStatus(status: WorkItemStatus) {
+function handleDeleteStatus(status: StatusItem) {
   if (status.id < 0) {
     statusList.value = statusList.value.filter(item => item.id !== status.id)
     unassignedStatuses.value = unassignedStatuses.value.filter(
@@ -685,8 +690,6 @@ async function handleSubmit() {
           name: status.name.trim(),
           statusType: status.statusType,
           description: status.description,
-          defaultStatus: status.defaultStatus,
-          sort: status.sort,
         })
         if (defaultStatusId.value === oldId) {
           defaultStatusId.value = status.id
@@ -694,13 +697,9 @@ async function handleSubmit() {
       } else {
         await updateWorkItemStatusConfig({
           id: status.id,
-          projectId: status.projectId,
-          workItemType: status.workItemType,
           name: status.name.trim(),
           statusType: status.statusType,
           description: status.description,
-          defaultStatus: status.defaultStatus,
-          sort: status.sort,
         })
       }
     }
@@ -711,7 +710,8 @@ async function handleSubmit() {
       projectId,
       type,
       boardList.value.map(board => ({
-        id: board.id,
+        // 新增看板列的负数编号只作页面 key，提交时不传，由后端新建
+        id: board.id > 0 ? board.id : undefined,
         name: board.name.trim(),
         statusIds: board.statuses.map(status => status.id),
       })),

@@ -35,7 +35,7 @@
         <!-- 工作项卡片 -->
         <template v-if="!isIterationTab">
           <view
-            v-for="item in (list as WorkbenchWorkItem[])"
+            v-for="item in (list as PmsWorkbenchWorkItemRespVO[])"
             :key="item.id"
             class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
             @click="handleWorkItemDetail(item)"
@@ -74,7 +74,7 @@
         <!-- 迭代卡片 -->
         <template v-else>
           <view
-            v-for="item in (list as WorkbenchIteration[])"
+            v-for="item in (list as PmsWorkbenchIterationRespVO[])"
             :key="item.id"
             class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
             @click="handleIterationDetail(item)"
@@ -105,7 +105,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { WorkbenchCount, WorkbenchIteration, WorkbenchWorkItem } from '@/api/pms/pm/workbench'
+import type {
+  PmsWorkbenchCountRespVO,
+  PmsWorkbenchIterationRespVO,
+  PmsWorkbenchPageReqVO,
+  PmsWorkbenchWorkItemRespVO,
+} from '@/api/pms/pm/workbench'
 import { computed, ref } from 'vue'
 import { onUnload } from '@dcloudio/uni-app'
 import { getWorkbenchCount, getWorkbenchIterationPage, getWorkbenchWorkItemPage } from '@/api/pms/pm/workbench'
@@ -124,8 +129,8 @@ import {
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
-import QuickEditForm from './components/quick-edit-form.vue'
-import SearchForm from './components/search-form.vue'
+import QuickEditForm from './modules/quick-edit-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -136,7 +141,7 @@ definePage({
 
 const tabIndex = ref(0) // 当前事项页签下标
 const tabs = PmsWorkbenchTabOptions // 工作台事项页签
-const countData = ref<WorkbenchCount>({
+const countData = ref<PmsWorkbenchCountRespVO>({
   requirementCount: 0,
   taskCount: 0,
   defectCount: 0,
@@ -146,9 +151,9 @@ const displayCountData = computed<Record<string, number>>(() => ({
   ...countData.value,
   allCount: countData.value.requirementCount + countData.value.taskCount + countData.value.defectCount,
 })) // 「全部」页签只汇总工作项，不包含独立的迭代页签
-const list = ref<(WorkbenchWorkItem | WorkbenchIteration)[]>([]) // 列表数据
+const list = ref<(PmsWorkbenchWorkItemRespVO | PmsWorkbenchIterationRespVO)[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<PmsWorkbenchPageReqVO>({}) // 查询参数
 const { hasAccessByCodes } = useAccess()
 const quickEditRef = ref<InstanceType<typeof QuickEditForm>>() // 快捷编辑弹窗引用
 
@@ -194,7 +199,7 @@ async function getCount() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data: Record<string, any>) {
+function handleQuery(data: PmsWorkbenchPageReqVO) {
   queryParams.value = { ...data }
   pagingRef.value?.reload()
   getCount()
@@ -211,12 +216,12 @@ function handleTabChange() {
 }
 
 /** 查看工作项详情 */
-function handleWorkItemDetail(item: WorkbenchWorkItem) {
+function handleWorkItemDetail(item: PmsWorkbenchWorkItemRespVO) {
   uni.navigateTo({ url: `/pages-pms/pm/workitem/detail/index?id=${item.id}` })
 }
 
 /** 查看迭代详情 */
-function handleIterationDetail(item: WorkbenchIteration) {
+function handleIterationDetail(item: PmsWorkbenchIterationRespVO) {
   uni.navigateTo({ url: `/pages-pms/pm/iteration/detail/index?id=${item.id}` })
 }
 

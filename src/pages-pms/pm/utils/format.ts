@@ -1,4 +1,4 @@
-import type { Project } from '@/api/pms/pm/project'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
 import { getDictLabel } from '@/hooks/useDict'
 import { DICT_TYPE } from '@/utils/constants'
 import dayjs from 'dayjs'
@@ -91,7 +91,7 @@ export function formatProjectMemberLevel(level: number) {
 }
 
 /** 计算项目工作项完成率 */
-export function formatProjectCompletionRate(project: Project) {
+export function formatProjectCompletionRate(project: PmsProjectRespVO) {
   const total
     = project.pendingWorkItemCount + project.processingWorkItemCount + project.completedWorkItemCount
   return total > 0 ? Math.round((project.completedWorkItemCount * 100) / total) : 0

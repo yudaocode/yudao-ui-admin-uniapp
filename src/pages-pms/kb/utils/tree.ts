@@ -1,5 +1,4 @@
-import type { KnowledgeDocumentTreeNode } from '@/api/pms/kb/content/document'
-import type { KnowledgeFolderTreeNode } from '@/api/pms/kb/content/folder'
+import type { PmsKnowledgeTreeDocumentNodeRespVO, PmsKnowledgeTreeFolderNodeRespVO } from '@/api/pms/kb/content/folder'
 import { PmsKnowledgeDocumentType } from './constants'
 
 /** 知识库目录树节点 */
@@ -14,7 +13,7 @@ export interface KnowledgeTreeNode {
 }
 
 /** 构建文件夹树节点 */
-export function buildFolderNode(folder: KnowledgeFolderTreeNode): KnowledgeTreeNode {
+export function buildFolderNode(folder: PmsKnowledgeTreeFolderNodeRespVO): KnowledgeTreeNode {
   return {
     key: `folder-${folder.id}`,
     entityId: folder.id,
@@ -26,7 +25,7 @@ export function buildFolderNode(folder: KnowledgeFolderTreeNode): KnowledgeTreeN
 }
 
 /** 构建文档树节点 */
-export function buildDocumentNode(document: KnowledgeDocumentTreeNode): KnowledgeTreeNode {
+export function buildDocumentNode(document: PmsKnowledgeTreeDocumentNodeRespVO): KnowledgeTreeNode {
   return {
     key: `document-${document.id}`,
     entityId: document.id,

@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProjectTemplate } from '@/api/pms/pm/project/template'
+import type { PmsProjectTemplatePageReqVO, PmsProjectTemplateRespVO } from '@/api/pms/pm/project/template'
 import { onUnload } from '@dcloudio/uni-app'
 import { deleteProjectTemplate, getProjectTemplatePage } from '@/api/pms/pm/project/template'
 import { useAccess } from '@/hooks/useAccess'
@@ -88,7 +88,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -100,9 +100,9 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<ProjectTemplate[]>([]) // 列表数据
+const list = ref<PmsProjectTemplateRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<PmsProjectTemplatePageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -120,7 +120,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data: Record<string, any>) {
+function handleQuery(data: PmsProjectTemplatePageReqVO) {
   queryParams.value = { ...data }
   pagingRef.value?.reload()
 }
@@ -136,7 +136,7 @@ function handleAdd() {
 }
 
 /** 编辑项目模板 */
-function handleEdit(item: ProjectTemplate) {
+function handleEdit(item: PmsProjectTemplateRespVO) {
   if (!hasAccessByCodes(['pms:pm:project-template:update'])) {
     return
   }
@@ -144,13 +144,13 @@ function handleEdit(item: ProjectTemplate) {
 }
 
 /** 删除项目模板 */
-async function handleDelete(item: ProjectTemplate) {
+async function handleDelete(item: PmsProjectTemplateRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确认删除模板“${item.name}”吗？` })
   } catch {
     return
   }
-  await deleteProjectTemplate(item.id!)
+  await deleteProjectTemplate(item.id)
   toast.success('删除成功')
   pagingRef.value?.reload()
 }

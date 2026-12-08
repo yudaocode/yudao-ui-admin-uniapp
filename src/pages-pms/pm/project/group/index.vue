@@ -112,7 +112,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProjectGroup } from '@/api/pms/pm/project/group'
+import type { PmsProjectGroupRespVO, PmsProjectGroupSaveReqVO } from '@/api/pms/pm/project/group'
 import {
   createProjectGroup,
   deleteProjectGroup,
@@ -139,12 +139,12 @@ let groupSortable: { destroy: () => void } | undefined // 分组拖拽实例
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<ProjectGroup[]>([]) // 分组列表
+const list = ref<PmsProjectGroupRespVO[]>([]) // 分组列表
 const sortChanged = ref(false) // 分组排序是否发生变化
 const sortLoading = ref(false) // 保存排序的加载中
 const formVisible = ref(false) // 分组表单弹窗显示状态
 const formLoading = ref(false) // 表单提交中
-const formData = ref<Partial<ProjectGroup>>({ name: '' }) // 分组表单数据
+const formData = ref<PmsProjectGroupSaveReqVO>({ name: '' }) // 分组表单数据
 
 /** 返回上一页 */
 function handleBack() {
@@ -197,7 +197,7 @@ function handleMove(index: number, offset: number) {
 async function handleSaveSort() {
   sortLoading.value = true
   try {
-    await updateProjectGroupSort(list.value.map((item, index) => ({ id: item.id!, sort: index })))
+    await updateProjectGroupSort(list.value.map((item, index) => ({ id: item.id, sort: index })))
     toast.success('保存排序成功')
     sortChanged.value = false
     emitReload()
@@ -213,7 +213,7 @@ function handleAdd() {
 }
 
 /** 编辑分组 */
-function handleEdit(item: ProjectGroup) {
+function handleEdit(item: PmsProjectGroupRespVO) {
   formData.value = { id: item.id, name: item.name }
   formVisible.value = true
 }
@@ -243,13 +243,13 @@ async function handleSubmit() {
 }
 
 /** 删除分组 */
-async function handleDelete(item: ProjectGroup) {
+async function handleDelete(item: PmsProjectGroupRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确认删除分组“${item.name}”吗？` })
   } catch {
     return
   }
-  await deleteProjectGroup(item.id!)
+  await deleteProjectGroup(item.id)
   toast.success('删除成功')
   await getList()
   emitReload()

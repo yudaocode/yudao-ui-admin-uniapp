@@ -100,7 +100,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeLibraryMember } from '@/api/pms/kb/library/member'
+import type { PmsKnowledgeLibraryMemberRespVO } from '@/api/pms/kb/library/member'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getKnowledgeLibraryMemberList, updateKnowledgeLibraryMemberList } from '@/api/pms/kb/library/member'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
@@ -108,7 +108,7 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { PmsKnowledgeLibraryMemberLevel } from '@/pages-pms/kb/utils/constants'
 import { navigateBackPlus } from '@/utils'
 
-interface EditableMember extends Partial<KnowledgeLibraryMember> {
+interface EditableMember extends Partial<PmsKnowledgeLibraryMemberRespVO> {
   identityType: 'user' | 'dept' // 成员身份类型
 }
 

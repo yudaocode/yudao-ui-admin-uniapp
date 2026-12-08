@@ -108,7 +108,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Iteration } from '@/api/pms/pm/iteration'
+import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
 import IterationStartPopup from '@/pages-pms/pm/iteration/components/iteration-start-popup.vue'
 import { computed, reactive, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -132,12 +132,12 @@ const props = defineProps<{
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<Iteration[]>([]) // 列表数据
+const list = ref<PmsIterationRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const searchVisible = ref(false) // 搜索弹窗显示状态
 const actionVisible = ref(false) // 更多操作弹窗显示状态
 const startPopupRef = ref<InstanceType<typeof IterationStartPopup>>() // 开始迭代弹窗引用
-const currentItem = ref<Iteration>() // 当前操作的迭代
+const currentItem = ref<PmsIterationRespVO>() // 当前操作的迭代
 const searchData = reactive({
   name: undefined as string | undefined,
   status: undefined as number | undefined,
@@ -210,7 +210,7 @@ function handleReset() {
 }
 
 /** 查看迭代详情 */
-function handleDetail(item: Iteration) {
+function handleDetail(item: PmsIterationRespVO) {
   uni.navigateTo({ url: `/pages-pms/pm/iteration/detail/index?id=${item.id}` })
 }
 
@@ -220,7 +220,7 @@ function handleAdd() {
 }
 
 /** 打开更多操作 */
-function handleMore(item: Iteration) {
+function handleMore(item: PmsIterationRespVO) {
   currentItem.value = item
   actionVisible.value = true
 }

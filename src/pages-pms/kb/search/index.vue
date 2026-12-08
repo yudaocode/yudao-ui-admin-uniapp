@@ -99,7 +99,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { KnowledgeDocument } from '@/api/pms/kb/content/document'
+import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
 import { computed, reactive, ref } from 'vue'
 import { getKnowledgeDocumentSearchPage } from '@/api/pms/kb/content/document'
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
@@ -124,7 +124,7 @@ definePage({
 const visible = ref(false) // 搜索弹窗显示状态
 const libraryName = ref('') // 已选知识库名称，用于 placeholder 展示
 const creatorUserName = ref('') // 已选创建人名称，用于 placeholder 展示
-const list = ref<KnowledgeDocument[]>([]) // 列表数据
+const list = ref<PmsKnowledgeDocumentRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const formData = reactive({
   keyword: undefined as string | undefined,
@@ -205,7 +205,7 @@ function highlightSummary(summary: string) {
 }
 
 /** 打开文档详情 */
-function handleDetail(item: KnowledgeDocument) {
+function handleDetail(item: PmsKnowledgeDocumentRespVO) {
   uni.navigateTo({ url: `/pages-pms/kb/library/document/index?id=${item.id}` })
 }
 </script>

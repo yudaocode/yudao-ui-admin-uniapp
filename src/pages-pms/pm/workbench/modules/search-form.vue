@@ -61,7 +61,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { Project } from '@/api/pms/pm/project'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
+import type { PmsWorkbenchPageReqVO } from '@/api/pms/pm/workbench'
 import { computed, reactive, ref } from 'vue'
 import IterationSearchPicker from '@/pages-pms/pm/iteration/components/iteration-search-picker.vue'
 import ProjectSearchPicker from '@/pages-pms/pm/project/components/project-search-picker.vue'
@@ -76,7 +77,7 @@ import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: PmsWorkbenchPageReqVO]
   reset: []
 }>()
 
@@ -119,7 +120,7 @@ const placeholder = computed(() => {
 })
 
 /** 切换项目：迭代从属于项目，清空已选迭代 */
-function handleProjectChange(item: Project | undefined) {
+function handleProjectChange(item: PmsProjectRespVO | undefined) {
   projectName.value = item?.name || ''
   formData.iterationId = undefined
   iterationName.value = ''

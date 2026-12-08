@@ -81,7 +81,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Iteration } from '@/api/pms/pm/iteration'
+import type { PmsIterationSaveReqVO } from '@/api/pms/pm/iteration'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createIteration, getIteration, updateIteration } from '@/api/pms/pm/iteration'
 import ProjectMemberFormPicker from '@/pages-pms/pm/project/components/project-member-form-picker.vue'
@@ -108,7 +108,7 @@ const startTime = ref<number | ''>('') // 开始时间选择器值，空字符�
 const endTime = ref<number | ''>('') // 结束时间选择器值，空字符串承接未选择
 const startTimeVisible = ref(false) // 开始时间选择器显示状态
 const endTimeVisible = ref(false) // 结束时间选择器显示状态
-const formData = ref<Iteration>({ // 表单数据
+const formData = ref<PmsIterationSaveReqVO>({ // 表单数据
   id: undefined,
   projectId: parseId(props.projectId) as number,
   name: '',

@@ -14,7 +14,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeLibrary } from '@/api/pms/kb/library'
+import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
 import { getKnowledgeLibraryPage } from '@/api/pms/kb/library'
 import { getAllPageItems } from '@/utils/page'
 
@@ -35,10 +35,10 @@ withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: KnowledgeLibrary | undefined]
+  'change': [item: PmsKnowledgeLibraryRespVO | undefined]
 }>()
 
-const libraries = ref<KnowledgeLibrary[]>([]) // 可访问的知识库列表
+const libraries = ref<PmsKnowledgeLibraryRespVO[]>([]) // 可访问的知识库列表
 
 const columns = computed(() => libraries.value.map(item => ({ label: item.name, value: item.id }))) // 知识库选项
 

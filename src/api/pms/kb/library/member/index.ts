@@ -1,7 +1,7 @@
 import { http } from '@/http/http'
 
-/** PMS 知识库成员 */
-export interface KnowledgeLibraryMember {
+/** 知识库成员 Response VO */
+export interface PmsKnowledgeLibraryMemberRespVO {
   id: number // 成员编号
   userId?: number // 用户编号
   nickname?: string // 用户姓名
@@ -13,19 +13,26 @@ export interface KnowledgeLibraryMember {
   level: number // 成员等级
 }
 
-/** PMS 知识库成员列表修改请求 */
-export interface KnowledgeLibraryMemberUpdateReq {
+/** 知识库成员更新项 Request VO */
+export interface PmsKnowledgeLibraryUpdateMemberListMemberReqVO {
+  userId?: number // 用户编号
+  deptId?: number // 部门编号
+  level: number // 成员等级，参见 PmsKnowledgeLibraryMemberLevelEnum 枚举
+}
+
+/** 更新知识库成员列表 Request VO */
+export interface PmsKnowledgeLibraryUpdateMemberListReqVO {
   libraryId: number // 知识库编号
-  members: Array<{ userId?: number, deptId?: number, level: number }> // 成员列表
+  members: PmsKnowledgeLibraryUpdateMemberListMemberReqVO[] // 成员列表
 }
 
 /** 查询知识库成员列表 */
 export function getKnowledgeLibraryMemberList(libraryId: number) {
-  return http.get<KnowledgeLibraryMember[]>('/pms/kb/library-member/list', { libraryId })
+  return http.get<PmsKnowledgeLibraryMemberRespVO[]>('/pms/kb/library-member/list', { libraryId })
 }
 
 /** 修改知识库成员列表 */
-export function updateKnowledgeLibraryMemberList(data: KnowledgeLibraryMemberUpdateReq) {
+export function updateKnowledgeLibraryMemberList(data: PmsKnowledgeLibraryUpdateMemberListReqVO) {
   return http.put<boolean>('/pms/kb/library-member/update-list', data)
 }
 

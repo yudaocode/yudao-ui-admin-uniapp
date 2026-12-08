@@ -141,9 +141,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { Iteration } from '@/api/pms/pm/iteration'
-import type { Project, ProjectOverview } from '@/api/pms/pm/project'
-import type { ProjectAnnouncement } from '@/api/pms/pm/project/announcement'
+import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
+import type { PmsProjectOverviewRespVO, PmsProjectRespVO } from '@/api/pms/pm/project'
+import type { PmsProjectAnnouncementRespVO } from '@/api/pms/pm/project/announcement'
 import { computed, ref } from 'vue'
 import { getIterationPage } from '@/api/pms/pm/iteration'
 import { getProjectOverview } from '@/api/pms/pm/project'
@@ -160,16 +160,16 @@ import { useUserStore } from '@/store/user'
 import { getAllPageItems } from '@/utils/page'
 
 const props = defineProps<{
-  project: Project
+  project: PmsProjectRespVO
   editable: boolean
 }>()
 const emit = defineEmits<{
   'open-tab': [tab: string, assigneeUserId?: number] // 请求父级切换详情页签（可带负责人预选）
 }>()
 
-const announcements = ref<ProjectAnnouncement[]>([]) // 项目公告
-const iterations = ref<Iteration[]>([]) // 敏捷项目未完成迭代
-const overview = ref<ProjectOverview>({
+const announcements = ref<PmsProjectAnnouncementRespVO[]>([]) // 项目公告
+const iterations = ref<PmsIterationRespVO[]>([]) // 敏捷项目未完成迭代
+const overview = ref<PmsProjectOverviewRespVO>({
   totalCount: 0,
   pendingCount: 0,
   processingCount: 0,
@@ -202,7 +202,7 @@ async function getOverview() {
   const iterationPromise = isAgileProject.value
     ? getAllPageItems((pageNo, pageSize) =>
         getIterationPage({ pageNo, pageSize, projectId: props.project.id }))
-    : Promise.resolve([] as Iteration[])
+    : Promise.resolve([] as PmsIterationRespVO[])
   const [currentOverview, currentAnnouncements, currentIterations] = await Promise.all([
     getProjectOverview(props.project.id),
     getProjectAnnouncementList(props.project.id),
@@ -224,7 +224,7 @@ function handleOpenAnnouncement() {
 }
 
 /** 查看迭代详情 */
-function handleIterationDetail(item: Iteration) {
+function handleIterationDetail(item: PmsIterationRespVO) {
   uni.navigateTo({ url: `/pages-pms/pm/iteration/detail/index?id=${item.id}` })
 }
 

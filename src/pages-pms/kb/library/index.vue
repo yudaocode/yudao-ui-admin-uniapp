@@ -141,8 +141,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeLibrary } from '@/api/pms/kb/library'
-import type { KnowledgeGroup } from '@/api/pms/kb/library/group'
+import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
+import type { PmsKnowledgeGroupRespVO } from '@/api/pms/kb/library/group'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -167,14 +167,14 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const tabIndex = ref(0) // 当前分组页签下标
-const list = ref<KnowledgeLibrary[]>([]) // 列表数据
-const groupList = ref<KnowledgeGroup[]>([]) // 知识库分组列表
+const list = ref<PmsKnowledgeLibraryRespVO[]>([]) // 列表数据
+const groupList = ref<PmsKnowledgeGroupRespVO[]>([]) // 知识库分组列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryName = ref<string>() // 搜索关键字
 const searchVisible = ref(false) // 搜索弹窗显示状态
 const actionVisible = ref(false) // 更多操作弹窗显示状态
 const groupVisible = ref(false) // 移动分组弹窗显示状态
-const currentItem = ref<KnowledgeLibrary>() // 当前操作的知识库
+const currentItem = ref<PmsKnowledgeLibraryRespVO>() // 当前操作的知识库
 
 const currentUserId = computed(() => useUserStore().userInfo.userId) // 当前登录用户编号
 const searchPlaceholder = computed(() => queryName.value ? `知识库名称:${queryName.value}` : '搜索知识库名称') // 搜索条件 placeholder
@@ -247,7 +247,7 @@ function handleReset() {
 }
 
 /** 查看知识库详情 */
-function handleDetail(item: KnowledgeLibrary) {
+function handleDetail(item: PmsKnowledgeLibraryRespVO) {
   uni.navigateTo({ url: `/pages-pms/kb/library/home/index?libraryId=${item.id}` })
 }
 
@@ -262,7 +262,7 @@ function handleGroupManage() {
 }
 
 /** 关注或取消关注知识库 */
-async function handleFavorite(item: KnowledgeLibrary) {
+async function handleFavorite(item: PmsKnowledgeLibraryRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确认${item.favoriteStatus ? '取消关注' : '关注'}知识库“${item.name}”吗？` })
   } catch {
@@ -278,7 +278,7 @@ async function handleFavorite(item: KnowledgeLibrary) {
 }
 
 /** 打开更多操作 */
-function handleMore(item: KnowledgeLibrary) {
+function handleMore(item: PmsKnowledgeLibraryRespVO) {
   currentItem.value = item
   actionVisible.value = true
 }

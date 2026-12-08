@@ -115,8 +115,8 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type {
-  KnowledgeLibraryTemplateDocument,
-  KnowledgeLibraryTemplateSaveReq,
+  PmsKnowledgeLibraryTemplateDocumentSaveReqVO,
+  PmsKnowledgeLibraryTemplateSaveReqVO,
 } from '@/api/pms/kb/library/template'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -147,8 +147,8 @@ const getTitle = computed(() => props.id ? '修改知识库模板' : '新增知�
 const formLoading = ref(false) // 表单提交状态
 const documentVisible = ref(false) // 文档编辑弹窗显示状态
 const editingDocumentIndex = ref(-1) // 当前编辑文档下标
-const documentForm = ref<KnowledgeLibraryTemplateDocument>({ title: '', content: '' }) // 文档编辑表单
-const formData = ref<KnowledgeLibraryTemplateSaveReq>({ // 表单数据
+const documentForm = ref<PmsKnowledgeLibraryTemplateDocumentSaveReqVO>({ title: '', content: '' }) // 文档编辑表单
+const formData = ref<PmsKnowledgeLibraryTemplateSaveReqVO>({ // 表单数据
   id: undefined,
   name: '',
   description: '',

@@ -95,7 +95,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeDocumentComment } from '@/api/pms/kb/interaction/comment'
+import type { PmsKnowledgeDocumentCommentRespVO } from '@/api/pms/kb/interaction/comment'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -115,7 +115,7 @@ const dialog = useDialog()
 const loginUserId = computed(() => useUserStore().userInfo.userId) // 当前登录用户编号
 const submitting = ref(false) // 评论提交中
 const composing = ref(false) // 是否展开评论输入区
-const comments = ref<KnowledgeDocumentComment[]>([]) // 评论列表
+const comments = ref<PmsKnowledgeDocumentCommentRespVO[]>([]) // 评论列表
 const newContent = ref('') // 新评论内容
 const replyMainId = ref<number>() // 当前回复的主评论编号
 const replyUserId = ref<number>() // 当前回复对象用户编号
@@ -146,7 +146,7 @@ async function submitRootComment() {
 }
 
 /** 开始回复评论 */
-function startReply(mainComment: KnowledgeDocumentComment, targetComment: KnowledgeDocumentComment) {
+function startReply(mainComment: PmsKnowledgeDocumentCommentRespVO, targetComment: PmsKnowledgeDocumentCommentRespVO) {
   replyMainId.value = mainComment.id
   replyUserId.value = targetComment.userId
   replyUserName.value = targetComment.userName || ''
@@ -184,7 +184,7 @@ async function submitReply() {
 }
 
 /** 删除评论 */
-async function handleDelete(comment: KnowledgeDocumentComment) {
+async function handleDelete(comment: PmsKnowledgeDocumentCommentRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: '确认删除这条评论吗？' })
   } catch {

@@ -123,8 +123,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeContentPermission, KnowledgeContentPermissionMember } from '@/api/pms/kb/content/permission'
-import type { KnowledgeLibraryMember } from '@/api/pms/kb/library/member'
+import type {
+  PmsKnowledgeContentPermissionMemberRespVO,
+  PmsKnowledgeContentPermissionUpdateReqVO,
+} from '@/api/pms/kb/content/permission'
+import type { PmsKnowledgeLibraryMemberRespVO } from '@/api/pms/kb/library/member'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getKnowledgeContentPermission, updateKnowledgeContentPermission } from '@/api/pms/kb/content/permission'
 import { getKnowledgeLibrary } from '@/api/pms/kb/library'
@@ -138,7 +141,7 @@ import {
 import { DICT_TYPE } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
 
-interface EditableMember extends KnowledgeContentPermissionMember {
+interface EditableMember extends Partial<PmsKnowledgeContentPermissionMemberRespVO> {
   identityType: 'user' | 'dept' // 协作者身份类型
   ownerStatus?: boolean // 是否权限拥有者
 }
@@ -158,9 +161,10 @@ const toast = useToast()
 const formLoading = ref(false) // 表单提交状态
 const creatorUserId = ref(0) // 权限拥有者用户编号
 const libraryOpenStatus = ref(true) // 知识库是否公开
-const libraryMembers = ref<KnowledgeLibraryMember[]>([]) // 私有知识库可选成员
+const libraryMembers = ref<PmsKnowledgeLibraryMemberRespVO[]>([]) // 私有知识库可选成员
 const memberList = ref<EditableMember[]>([]) // 协作者列表
-const formData = ref<Partial<KnowledgeContentPermission>>({
+const formData = ref<Omit<PmsKnowledgeContentPermissionUpdateReqVO, 'members'>>({
+  id: undefined,
   openStatus: true,
   openLevel: PmsKnowledgeContentLevel.PREVIEW,
 }) // 表单数据

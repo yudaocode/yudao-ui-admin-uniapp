@@ -48,7 +48,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeInteractionItem, KnowledgeRecentList } from '@/api/pms/kb/interaction/view-record'
+import type { PmsKnowledgeInteractionItemRespVO } from '@/api/pms/kb/interaction/types'
+import type { PmsKnowledgeRecentListRespVO } from '@/api/pms/kb/interaction/view-record'
 import { computed, reactive, ref } from 'vue'
 import { getKnowledgeRecentViewRecordList } from '@/api/pms/kb/interaction/view-record'
 import { PmsKnowledgeObjectType } from '@/pages-pms/kb/utils/constants'
@@ -69,13 +70,13 @@ const tabs = [ // 时间分组页签
   { key: 'yesterdayItems', title: '昨天' },
   { key: 'recent30DayItems', title: '最近 30 天' },
 ] as const
-const recent = reactive<KnowledgeRecentList>({
+const recent = reactive<PmsKnowledgeRecentListRespVO>({
   todayItems: [],
   yesterdayItems: [],
   recent30DayItems: [],
 }) // 最近浏览数据
 
-const activeItems = computed<KnowledgeInteractionItem[]>(() => recent[tabs[tabIndex.value].key]) // 当前时间分组的访问记录
+const activeItems = computed<PmsKnowledgeInteractionItemRespVO[]>(() => recent[tabs[tabIndex.value].key]) // 当前时间分组的访问记录
 
 /** 返回上一页 */
 function handleBack() {
@@ -88,7 +89,7 @@ async function getList() {
 }
 
 /** 打开内容详情 */
-function handleDetail(item: KnowledgeInteractionItem) {
+function handleDetail(item: PmsKnowledgeInteractionItemRespVO) {
   if (item.documentId) {
     uni.navigateTo({ url: `/pages-pms/kb/library/document/index?id=${item.documentId}` })
     return

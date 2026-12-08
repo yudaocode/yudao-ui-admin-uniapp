@@ -374,9 +374,9 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type {
-  ProjectTemplate,
-  ProjectTemplateBoard,
-  ProjectTemplateStatus,
+  PmsProjectTemplateSaveBoardTemplateReqVO,
+  PmsProjectTemplateSaveReqVO,
+  PmsProjectTemplateSaveStatusTemplateReqVO,
 } from '@/api/pms/pm/project/template'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -420,7 +420,7 @@ const statusVisible = ref(false) // 状态编辑弹窗显示状态
 const boardVisible = ref(false) // 看板列编辑弹窗显示状态
 const editingBoardIndex = ref(-1) // 当前编辑的看板列下标
 const editingStatusIndex = ref(-1) // 当前编辑的状态下标，-1 表示新增
-const statusForm = ref<ProjectTemplateStatus>({
+const statusForm = ref<PmsProjectTemplateSaveStatusTemplateReqVO>({
   code: '',
   name: '',
   workItemType: PmsWorkItemType.TASK,
@@ -429,14 +429,14 @@ const statusForm = ref<ProjectTemplateStatus>({
   sort: 0,
   boardCode: '',
 }) // 状态编辑表单
-const boardForm = ref<ProjectTemplateBoard>({
+const boardForm = ref<PmsProjectTemplateSaveBoardTemplateReqVO>({
   code: '',
   name: '',
   workItemType: PmsWorkItemType.TASK,
   sort: 0,
   statusCodes: [],
 }) // 看板列编辑表单
-const formData = ref<ProjectTemplate>(getDefaultFormData()) // 表单数据
+const formData = ref<PmsProjectTemplateSaveReqVO>(getDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   name: [{ required: true, message: '请输入模板名称' }],
   projectType: [{ required: true, message: '请选择项目类型' }],
@@ -556,7 +556,7 @@ function handleAddStatus() {
 }
 
 /** 编辑状态 */
-function handleEditStatus(status: ProjectTemplateStatus) {
+function handleEditStatus(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
   editingStatusIndex.value = formData.value.statuses.indexOf(status)
   statusForm.value = { ...status }
   statusVisible.value = true
@@ -588,7 +588,7 @@ function handleConfirmStatus() {
 }
 
 /** 设置事项类型的初始状态 */
-function handleSetDefaultStatus(status: ProjectTemplateStatus) {
+function handleSetDefaultStatus(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
   formData.value.statuses.forEach((item) => {
     if (item.workItemType === status.workItemType) {
       item.defaultStatus = item === status
@@ -661,14 +661,14 @@ async function initTplSortable() {
 }
 
 /** 获得同事项类型分组内的状态列表 */
-function getStatusGroup(status: ProjectTemplateStatus) {
+function getStatusGroup(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
   return formData.value.statuses.filter(
     item => item.workItemType === status.workItemType,
   )
 }
 
 /** 状态上移/下移：限制在同事项类型分组内交换（对齐 PC 按分组拖拽） */
-function handleMoveStatus(status: ProjectTemplateStatus, offset: number) {
+function handleMoveStatus(status: PmsProjectTemplateSaveStatusTemplateReqVO, offset: number) {
   const group = getStatusGroup(status)
   const target = group[group.indexOf(status) + offset]
   if (!target) {
@@ -682,18 +682,18 @@ function handleMoveStatus(status: ProjectTemplateStatus, offset: number) {
 }
 
 /** 是否分组内第一个状态 */
-function isFirstStatus(status: ProjectTemplateStatus) {
+function isFirstStatus(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
   return getStatusGroup(status).indexOf(status) === 0
 }
 
 /** 是否分组内最后一个状态 */
-function isLastStatus(status: ProjectTemplateStatus) {
+function isLastStatus(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
   const group = getStatusGroup(status)
   return group.indexOf(status) === group.length - 1
 }
 
 /** 删除状态 */
-function handleRemoveStatus(status: ProjectTemplateStatus) {
+function handleRemoveStatus(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
   const index = formData.value.statuses.indexOf(status)
   if (index < 0) {
     return
@@ -749,7 +749,7 @@ function getBoardStatusOptions() {
 }
 
 /** 看板列关联状态名称拼接 */
-function getBoardStatusNames(board: ProjectTemplateBoard) {
+function getBoardStatusNames(board: PmsProjectTemplateSaveBoardTemplateReqVO) {
   return board.statusCodes
     .map(
       code =>
@@ -886,7 +886,7 @@ function validateCollaborationConfig() {
 
 /** 构建提交数据，并同步状态所属的看板列编码 */
 function buildSubmitData() {
-  const data = JSON.parse(JSON.stringify(formData.value)) as ProjectTemplate
+  const data = JSON.parse(JSON.stringify(formData.value)) as PmsProjectTemplateSaveReqVO
   const statusBoardMap = new Map<string, string>()
   data.boards.forEach((board) => {
     board.statusCodes.forEach(statusCode =>
@@ -927,7 +927,7 @@ async function handleSubmit() {
 }
 
 /** 获得默认表单数据 */
-function getDefaultFormData(): ProjectTemplate {
+function getDefaultFormData(): PmsProjectTemplateSaveReqVO {
   const projectType = PmsProjectType.GENERAL
   return {
     id: undefined,
@@ -1012,7 +1012,7 @@ function createStatus(
   statusType: number,
   defaultStatus: boolean,
   sort: number,
-): ProjectTemplateStatus {
+): PmsProjectTemplateSaveStatusTemplateReqVO {
   return {
     code,
     name,
@@ -1031,7 +1031,7 @@ function createBoard(
   workItemType: number,
   sort: number,
   statusCodes: string[],
-): ProjectTemplateBoard {
+): PmsProjectTemplateSaveBoardTemplateReqVO {
   return { code, name, workItemType, sort, statusCodes }
 }
 

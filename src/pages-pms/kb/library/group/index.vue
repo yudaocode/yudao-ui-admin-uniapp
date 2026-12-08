@@ -112,7 +112,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeGroup } from '@/api/pms/kb/library/group'
+import type { PmsKnowledgeGroupRespVO, PmsKnowledgeGroupSaveReqVO } from '@/api/pms/kb/library/group'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -126,6 +126,12 @@ import { useAccess } from '@/hooks/useAccess'
 import { PmsKnowledgeGroupType } from '@/pages-pms/kb/utils/constants'
 import { navigateBackPlus } from '@/utils'
 
+/** 分组表单数据（编辑时携带原 sort/type） */
+type GroupFormData = PmsKnowledgeGroupSaveReqVO & {
+  sort?: number // 显示顺序
+  type?: number // 分组类型
+}
+
 definePage({
   style: {
     navigationBarTitleText: '',
@@ -138,12 +144,12 @@ let groupSortable: { destroy: () => void } | undefined // 分组拖拽实例
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<KnowledgeGroup[]>([]) // 分组列表
+const list = ref<PmsKnowledgeGroupRespVO[]>([]) // 分组列表
 const sortChanged = ref(false) // 分组排序是否发生变化
 const sortLoading = ref(false) // 保存排序的加载中
 const formVisible = ref(false) // 分组表单弹窗显示状态
 const formLoading = ref(false) // 表单提交中
-const formData = ref<Partial<KnowledgeGroup>>({ name: '' }) // 分组表单数据
+const formData = ref<GroupFormData>({ name: '' }) // 分组表单数据
 
 /** 返回上一页 */
 function handleBack() {
@@ -196,7 +202,7 @@ function handleMove(index: number, offset: number) {
 async function handleSaveSort() {
   sortLoading.value = true
   try {
-    await updateKnowledgeGroupSort(list.value.map((item, index) => ({ id: item.id!, sort: index })))
+    await updateKnowledgeGroupSort(list.value.map((item, index) => ({ id: item.id, sort: index })))
     toast.success('排序保存成功')
     sortChanged.value = false
     uni.$emit('pms:kb:library:reload')
@@ -212,7 +218,7 @@ function handleAdd() {
 }
 
 /** 编辑分组（携带原 sort/type，避免后端全量更新时被置空） */
-function handleEdit(item: KnowledgeGroup) {
+function handleEdit(item: PmsKnowledgeGroupRespVO) {
   formData.value = { id: item.id, name: item.name, sort: item.sort, type: item.type }
   formVisible.value = true
 }
@@ -242,7 +248,7 @@ async function handleSubmit() {
 }
 
 /** 删除分组 */
-async function handleDelete(item: KnowledgeGroup) {
+async function handleDelete(item: PmsKnowledgeGroupRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确认删除分组“${item.name}”吗？知识库会回到未分组。` })
   } catch {

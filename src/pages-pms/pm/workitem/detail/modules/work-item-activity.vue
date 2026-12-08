@@ -32,7 +32,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WorkItemActivity } from '@/api/pms/pm/workitem/activity'
+import type { PmsWorkItemActivityRespVO } from '@/api/pms/pm/workitem/activity'
 import { getWorkItemActivityList } from '@/api/pms/pm/workitem/activity'
 import { formatDateTime } from '@/utils/date'
 
@@ -40,7 +40,7 @@ const props = defineProps<{
   workItemId: number
 }>()
 
-const activityList = ref<WorkItemActivity[]>([]) // 动态列表
+const activityList = ref<PmsWorkItemActivityRespVO[]>([]) // 动态列表
 
 /** 查询工作项动态列表 */
 async function getList() {

@@ -43,21 +43,22 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProjectGroup } from '@/api/pms/pm/project/group'
+import type { PmsProjectPageReqVO } from '@/api/pms/pm/project'
+import type { PmsProjectGroupRespVO } from '@/api/pms/pm/project/group'
 import { computed, reactive, ref, watch } from 'vue'
 import { PmsProjectGroupType, PmsProjectSortType } from '@/pages-pms/pm/utils/constants'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const props = withDefaults(defineProps<{
   isParticipatedScene?: boolean // 是否「我参与的」场景，决定是否展示个人分组筛选
-  groups?: ProjectGroup[] // 个人分组选项
+  groups?: PmsProjectGroupRespVO[] // 个人分组选项
 }>(), {
   isParticipatedScene: false,
   groups: () => [],
 })
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: PmsProjectPageReqVO]
   reset: []
 }>()
 

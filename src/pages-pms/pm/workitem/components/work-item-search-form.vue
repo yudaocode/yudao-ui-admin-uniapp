@@ -105,7 +105,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { Iteration } from '@/api/pms/pm/iteration'
+import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
+import type { PmsWorkItemPageReqVO } from '@/api/pms/pm/workitem'
 import { computed, reactive, ref, watch } from 'vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { getIterationPage } from '@/api/pms/pm/iteration'
@@ -134,12 +135,12 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: Omit<PmsWorkItemPageReqVO, 'projectId'>]
   reset: []
 }>()
 
 const visible = ref(false) // 搜索弹窗显示状态
-const iterations = ref<Iteration[]>([]) // 迭代选项来源
+const iterations = ref<PmsIterationRespVO[]>([]) // 迭代选项来源
 const formData = reactive({
   name: undefined as string | undefined,
   lifecycleStatus: PmsWorkItemLifecycleStatus.ACTIVE as number,

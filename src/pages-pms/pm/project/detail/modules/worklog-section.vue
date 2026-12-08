@@ -70,7 +70,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProjectWorkLogReport } from '@/api/pms/pm/workitem/worklog'
+import type { PmsProjectWorkLogReportRespVO } from '@/api/pms/pm/workitem/worklog'
 import { reactive, ref } from 'vue'
 import { getProjectWorkItemWorkLogReport } from '@/api/pms/pm/workitem/worklog'
 import { formatDateWithWeekday } from '@/pages-pms/pm/utils/format'
@@ -90,7 +90,7 @@ const dateRange = ref<[number | undefined, number | undefined]>([
 const queryParams = reactive({
   iterationName: '',
 }) // 查询参数
-const report = ref<ProjectWorkLogReport>({ dates: [], totalHours: 0, groups: [] }) // 工时统计报表
+const report = ref<PmsProjectWorkLogReportRespVO>({ dates: [], totalHours: 0, groups: [] }) // 工时统计报表
 const expandedIds = ref<Set<number>>(new Set()) // 展开每日明细的工作项编号
 
 /** 查询工时统计报表 */

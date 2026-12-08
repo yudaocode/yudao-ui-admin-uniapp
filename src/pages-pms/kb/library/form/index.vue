@@ -137,7 +137,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { KnowledgeLibrary, KnowledgeLibraryTemplateOption } from '@/api/pms/kb/library'
+import type { PmsKnowledgeLibrarySaveReqVO } from '@/api/pms/kb/library'
+import type { PmsKnowledgeLibraryTemplateRespVO } from '@/api/pms/kb/library/template'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
   createKnowledgeLibrary,
@@ -149,6 +150,11 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 import { useUserStore } from '@/store/user'
+
+/** 知识库表单数据（编辑时带出创建人，用于限制可见范围调整） */
+type LibraryFormData = PmsKnowledgeLibrarySaveReqVO & {
+  creatorUserId?: number // 创建人用户编号
+}
 
 const props = defineProps<{
   id?: number | any
@@ -165,12 +171,12 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑知识库' : '新建知识库')
 const currentUserId = computed(() => useUserStore().userInfo.userId) // 当前登录用户编号
 const templateSelecting = ref(false) // 是否正在选择知识库模板
-const templateList = ref<KnowledgeLibraryTemplateOption[]>([]) // 知识库模板列表
+const templateList = ref<PmsKnowledgeLibraryTemplateRespVO[]>([]) // 知识库模板列表
 const selectedTemplateId = ref(0) // 0 表示空白知识库
 const formLoading = ref(false) // 表单提交状态
 const initialAdminUserIds = ref<number[]>([]) // 创建时的初始管理员
 const initialMemberUserIds = ref<number[]>([]) // 创建时的普通成员
-const formData = ref<Partial<KnowledgeLibrary>>({ // 表单数据
+const formData = ref<LibraryFormData>({ // 表单数据
   name: '',
   description: '',
   openStatus: false,

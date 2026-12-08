@@ -60,7 +60,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeDocumentShare } from '@/api/pms/kb/interaction/share'
+import type { PmsKnowledgeDocumentShareRespVO } from '@/api/pms/kb/interaction/share'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -76,7 +76,7 @@ const dialog = useDialog()
 const visible = ref(false) // 弹窗显示状态
 const loading = ref(false) // 提交中
 const documentId = ref<number>() // 文档编号
-const share = ref<KnowledgeDocumentShare>() // 文档分享信息
+const share = ref<PmsKnowledgeDocumentShareRespVO>() // 文档分享信息
 const shareUserIds = ref<number[]>([]) // 分享成员用户编号
 
 const qrCodeDataUrl = ref('') // 分享二维码图片数据

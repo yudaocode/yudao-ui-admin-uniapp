@@ -1,7 +1,7 @@
 import { http } from '@/http/http'
 
-/** PMS 知识库文档分享 */
-export interface KnowledgeDocumentShare {
+/** 知识库文档分享 Response VO */
+export interface PmsKnowledgeDocumentShareRespVO {
   id: number // 分享编号
   documentId: number // 文档编号
   shareUserIds: number[] // 内部分享成员用户编号列表
@@ -12,32 +12,45 @@ export interface KnowledgeDocumentShare {
   closeTime?: number // 关闭时间
 }
 
-/** PMS 知识库文档公开分享 */
-export interface KnowledgeDocumentSharePublic {
+/** 知识库文档公开分享 Response VO */
+export interface PmsKnowledgeDocumentSharePublicRespVO {
   id: number // 文档编号
   title: string // 文档标题
-  content?: string // 富文本文档内容
+  content?: string // 文档内容或文件地址
   previewUrl?: string // 文件临时预览地址
   type: number // 文档类型
   fileType?: string // 文件类型
   updateTime: number // 更新时间
 }
 
+/** 知识库文档分享保存 Request VO */
+export interface PmsKnowledgeDocumentShareSaveReqVO {
+  documentId: number // 文档编号
+  shareUserIds?: number[] // 内部分享成员用户编号列表
+}
+
+/** 知识库文档分享成员列表更新 Request VO */
+export interface PmsKnowledgeDocumentShareUpdateMemberListReqVO {
+  documentId: number // 文档编号
+  shareUserIds?: number[] // 内部分享成员用户编号列表
+}
+
 /** 查询文档分享信息 */
 export function getKnowledgeDocumentShare(documentId: number) {
-  return http.get<KnowledgeDocumentShare | undefined>('/pms/kb/document-share/get', { documentId })
+  return http.get<PmsKnowledgeDocumentShareRespVO | undefined>('/pms/kb/document-share/get', {
+    documentId,
+  })
 }
 
 /** 开启文档分享 */
-export function openKnowledgeDocumentShare(data: { documentId: number, shareUserIds: number[] }) {
-  return http.post<KnowledgeDocumentShare>('/pms/kb/document-share/open', data)
+export function openKnowledgeDocumentShare(data: PmsKnowledgeDocumentShareSaveReqVO) {
+  return http.post<PmsKnowledgeDocumentShareRespVO>('/pms/kb/document-share/open', data)
 }
 
 /** 修改文档分享成员列表 */
-export function updateKnowledgeDocumentShareMemberList(data: {
-  documentId: number
-  shareUserIds: number[]
-}) {
+export function updateKnowledgeDocumentShareMemberList(
+  data: PmsKnowledgeDocumentShareUpdateMemberListReqVO,
+) {
   return http.put<boolean>('/pms/kb/document-share/update-member-list', data)
 }
 
@@ -46,9 +59,9 @@ export function closeKnowledgeDocumentShare(documentId: number) {
   return http.put<boolean>('/pms/kb/document-share/close', undefined, { documentId })
 }
 
-/** 查询公开分享的文档内容 */
+/** 查询公开分享的文档内容（免登录） */
 export function getPublicKnowledgeDocument(token: string) {
-  return http.get<KnowledgeDocumentSharePublic>(
+  return http.get<PmsKnowledgeDocumentSharePublicRespVO>(
     '/pms/kb/document-share/get-by-token',
     { token },
     { isToken: false },

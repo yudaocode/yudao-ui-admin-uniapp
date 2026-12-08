@@ -126,8 +126,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { Iteration } from '@/api/pms/pm/iteration'
-import type { WorkItem } from '@/api/pms/pm/workitem'
+import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
+import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
 import { computed, reactive, ref } from 'vue'
 import { getIterationPage } from '@/api/pms/pm/iteration'
 import { getWorkItemPage } from '@/api/pms/pm/workitem'
@@ -145,7 +145,7 @@ interface GanttRow {
   depth: number
   group: boolean
   parentKey?: string
-  item?: WorkItem
+  item?: PmsWorkItemRespVO
 }
 
 const props = defineProps<{
@@ -156,8 +156,8 @@ const props = defineProps<{
 
 type ViewMode = 'Day' | 'Week' | 'Month' | 'Year'
 
-const items = ref<WorkItem[]>([]) // 工作项列表
-const iterationList = ref<Iteration[]>([]) // 项目迭代列表
+const items = ref<PmsWorkItemRespVO[]>([]) // 工作项列表
+const iterationList = ref<PmsIterationRespVO[]>([]) // 项目迭代列表
 const keyword = ref('') // 搜索关键词
 const dateRange = ref<[number | undefined, number | undefined]>([undefined, undefined]) // 时间轴日期范围
 const viewMode = ref<ViewMode>('Day') // 时间轴视图模式
@@ -246,7 +246,7 @@ async function getGanttData() {
     props.projectType === PmsProjectType.AGILE
       ? getAllPageItems((pageNo, pageSize) =>
           getIterationPage({ pageNo, pageSize, projectId: props.projectId }))
-      : Promise.resolve([] as Iteration[]),
+      : Promise.resolve([] as PmsIterationRespVO[]),
   ])
   items.value = workItems
   iterationList.value = projectIterations
@@ -314,7 +314,7 @@ function buildRows() {
 }
 
 /** 递归构建工作项层级行 */
-function buildItemRows(source: WorkItem[], baseDepth: number, parentGroupKey?: string) {
+function buildItemRows(source: PmsWorkItemRespVO[], baseDepth: number, parentGroupKey?: string) {
   const result: GanttRow[] = []
   const idSet = new Set(source.map(item => item.id))
   const appendChildren = (parentId: number | undefined, depth: number, parentKey?: string) => {
@@ -377,7 +377,7 @@ function handleViewModeSelect({ index }: { index: number }) {
 }
 
 /** 打开工作项详情 */
-function openWorkItem(item: WorkItem) {
+function openWorkItem(item: PmsWorkItemRespVO) {
   uni.navigateTo({ url: `/pages-pms/pm/workitem/detail/index?id=${item.id}` })
 }
 

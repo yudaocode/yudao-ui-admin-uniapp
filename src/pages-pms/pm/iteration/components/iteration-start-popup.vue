@@ -26,7 +26,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Iteration } from '@/api/pms/pm/iteration'
+import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
 import { ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { startIteration } from '@/api/pms/pm/iteration'
@@ -42,7 +42,7 @@ const startTime = ref<number | ''>('') // 开始时间选择器值，空字符�
 const endTime = ref<number | ''>('') // 结束时间选择器值，空字符串承接未选择
 
 /** 打开弹窗（回显迭代已有周期） */
-function open(iteration: Iteration) {
+function open(iteration: PmsIterationRespVO) {
   if (!iteration.id) {
     return
   }

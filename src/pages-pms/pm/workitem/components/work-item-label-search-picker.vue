@@ -11,7 +11,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WorkItemLabel } from '@/api/pms/pm/workitem/label'
+import type { PmsWorkItemLabelRespVO } from '@/api/pms/pm/workitem/label'
 import { getWorkItemLabelList } from '@/api/pms/pm/workitem/label'
 
 defineProps<{
@@ -22,7 +22,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number[]]
 }>()
 
-const labels = ref<WorkItemLabel[]>([]) // 标签选项来源
+const labels = ref<PmsWorkItemLabelRespVO[]>([]) // 标签选项来源
 
 const columns = computed(() => labels.value.map(item => ({ label: item.name, value: item.id }))) // 标签选项
 

@@ -15,7 +15,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Iteration } from '@/api/pms/pm/iteration'
+import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
 import { getIterationPage } from '@/api/pms/pm/iteration'
 import { getAllPageItems } from '@/utils/page'
 
@@ -40,10 +40,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Iteration | undefined]
+  'change': [item: PmsIterationRespVO | undefined]
 }>()
 
-const iterations = ref<Iteration[]>([]) // 迭代选项来源
+const iterations = ref<PmsIterationRespVO[]>([]) // 迭代选项来源
 
 const columns = computed(() => iterations.value.map(item => ({ label: item.name, value: item.id }))) // 迭代选项
 

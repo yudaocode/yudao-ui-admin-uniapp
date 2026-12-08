@@ -83,7 +83,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Project } from '@/api/pms/pm/project'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -94,10 +94,10 @@ import IterationSection from '@/pages-pms/pm/iteration/components/iteration-sect
 import WorkItemSection from '@/pages-pms/pm/workitem/components/work-item-section.vue'
 import { PmsProjectStatus, PmsProjectType, PmsWorkItemType } from '@/pages-pms/pm/utils/constants'
 import { navigateBackPlus } from '@/utils'
-import GanttSection from './components/gantt-section.vue'
-import OverviewSection from './components/overview-section.vue'
-import PlanningSection from './components/planning-section.vue'
-import WorklogSection from './components/worklog-section.vue'
+import GanttSection from './modules/gantt-section.vue'
+import OverviewSection from './modules/overview-section.vue'
+import PlanningSection from './modules/planning-section.vue'
+import WorklogSection from './modules/worklog-section.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -113,7 +113,7 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const project = ref<Project>() // 项目详情
+const project = ref<PmsProjectRespVO>() // 项目详情
 const tabIndex = ref(0) // 当前页签下标
 const moreVisible = ref(false) // 更多操作弹窗显示状态
 
