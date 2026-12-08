@@ -57,7 +57,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Customer } from '@/api/crm/customer'
+import type { CrmCustomerRespVO, CrmCustomerSaveReqVO } from '@/api/crm/customer'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createCustomer, getCustomer, updateCustomer } from '@/api/crm/customer'
@@ -81,7 +81,7 @@ const toast = useToast()
 const userStore = useUserStore()
 const getTitle = computed(() => props.id ? '编辑客户' : '新增客户')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Customer>({
+const formData = ref<CrmCustomerSaveReqVO & Partial<Pick<CrmCustomerRespVO, 'lockStatus' | 'dealStatus'>>>({
   id: undefined,
   name: '',
   source: undefined,
@@ -125,7 +125,7 @@ async function getDetail() {
     }
     return
   }
-  formData.value = await getCustomer(props.id)
+  formData.value = await getCustomer(props.id) as typeof formData.value
 }
 
 /** 提交表单 */

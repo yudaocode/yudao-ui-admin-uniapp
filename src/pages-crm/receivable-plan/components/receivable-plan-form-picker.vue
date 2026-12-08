@@ -18,11 +18,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { ReceivablePlan } from '@/api/crm/receivable/plan'
+import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 import { computed, ref, watch } from 'vue'
 import { getReceivablePlanSimpleList } from '@/api/crm/receivable/plan'
 
-interface ReceivablePlanOption extends ReceivablePlan {
+interface ReceivablePlanOption extends CrmReceivablePlanRespVO {
   displayName: string
 }
 
@@ -36,7 +36,7 @@ const props = withDefaults(defineProps<{
   prop?: string
   disabled?: boolean
   clearable?: boolean
-  optionFilter?: (item: ReceivablePlan) => boolean
+  optionFilter?: (item: CrmReceivablePlanRespVO) => boolean
 }>(), {
   label: '回款期数',
   labelWidth: '200rpx',
@@ -48,10 +48,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ReceivablePlan | undefined]
+  'change': [item: CrmReceivablePlanRespVO | undefined]
 }>()
 
-const options = ref<ReceivablePlan[]>([]) // 回款计划选项
+const options = ref<CrmReceivablePlanRespVO[]>([]) // 回款计划选项
 const pickerOptions = computed<ReceivablePlanOption[]>(() => { // 过滤后的回款计划选项
   const plans = props.optionFilter ? options.value.filter(props.optionFilter) : options.value
   return plans.map(item => ({

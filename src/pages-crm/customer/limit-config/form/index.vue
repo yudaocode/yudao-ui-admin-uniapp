@@ -68,7 +68,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { CustomerLimitConfig } from '@/api/crm/customer/limitConfig'
+import type { CrmCustomerLimitConfigSaveReqVO } from '@/api/crm/customer/limitConfig'
 import {
   createCustomerLimitConfig,
   getCustomerLimitConfig,
@@ -101,7 +101,7 @@ const getTitle = computed(() => props.id ? '编辑配置' : '新增配置')
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const deptTree = ref<DeptSimpleRespVO[]>([]) // 部门树
-const formData = ref<CustomerLimitConfig>({
+const formData = ref<CrmCustomerLimitConfigSaveReqVO>({
   // 新增时按 type 入参区分限额类型；编辑时由详情覆盖
   type: Number(props.type) || LimitConfType.CUSTOMER_QUANTITY_LIMIT,
   userIds: [],

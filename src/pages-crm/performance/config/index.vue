@@ -59,7 +59,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { PerformanceConfig } from '@/api/crm/performance/config'
+import type { CrmPerformanceConfigRespVO } from '@/api/crm/performance/config'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import {
@@ -70,7 +70,7 @@ import { BizTypeEnum } from '@/api/crm/permission'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatMoney } from '@/utils/format'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -81,7 +81,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const now = new Date()
-const list = ref<PerformanceConfig[]>([]) // 列表数据
+const list = ref<CrmPerformanceConfigRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>(getDefaultQueryParams()) // 查询参数
 
@@ -141,7 +141,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PerformanceConfig) {
+function handleDetail(item: CrmPerformanceConfigRespVO) {
   if (!item.id) {
     return
   }

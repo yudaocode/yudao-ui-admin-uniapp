@@ -18,11 +18,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductCategory } from '@/api/crm/product/category'
+import type { CrmProductCategoryRespVO } from '@/api/crm/product/category'
 import { ref, watch } from 'vue'
 import { getProductCategoryList } from '@/api/crm/product/category'
 
-interface CategoryOption extends ProductCategory {
+interface CategoryOption extends CrmProductCategoryRespVO {
   displayName: string
 }
 
@@ -47,7 +47,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProductCategory | undefined]
+  'change': [item: CrmProductCategoryRespVO | undefined]
 }>()
 
 const options = ref<CategoryOption[]>([]) // 产品分类选项
@@ -62,12 +62,12 @@ async function loadOptions(includeRoot: boolean) {
   }
   const categoryOptions = flattenOptions(list)
   options.value = includeRoot
-    ? [{ id: 0, name: '顶级分类', displayName: '顶级分类' }, ...categoryOptions]
+    ? [{ id: 0, name: '顶级分类', displayName: '顶级分类' } as CategoryOption, ...categoryOptions]
     : categoryOptions
 }
 
 /** 展平产品分类 */
-function flattenOptions(list: ProductCategory[], level = 0): CategoryOption[] {
+function flattenOptions(list: CrmProductCategoryRespVO[], level = 0): CategoryOption[] {
   const options: CategoryOption[] = []
   list.forEach((item) => {
     if (item.id != null) {

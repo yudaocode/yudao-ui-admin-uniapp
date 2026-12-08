@@ -66,7 +66,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Business } from '@/api/crm/business'
+import type { CrmBusinessSaveReqVO } from '@/api/crm/business'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createBusiness, getBusiness, updateBusiness } from '@/api/crm/business'
@@ -74,7 +74,7 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import CrmProductLines from '@/pages-crm/components/crm-product-lines.vue'
 import CustomerFormPicker from '@/pages-crm/customer/components/customer-form-picker.vue'
 import BusinessStatusFormPicker from '@/pages-crm/business/status/components/business-status-form-picker.vue'
-import BusinessStatusTypeFormPicker from '@/pages-crm/business/status/components/business-status-type-form-picker.vue'
+import BusinessStatusTypeFormPicker from '@/components/crm-select/business-status-type-form-picker.vue'
 import { useUserStore } from '@/store/user'
 import { currRoute, delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
@@ -93,7 +93,7 @@ const userStore = useUserStore()
 const getTitle = computed(() => props.id ? '编辑商机' : '新增商机')
 const formLoading = ref(false) // 表单提交状态
 const customerLocked = ref(false) // 客户是否锁定（从客户/联系人详情带入时不可改，避免改客户产生跨客户关联）
-const formData = ref<Business & Record<string, any>>({
+const formData = ref<CrmBusinessSaveReqVO & Record<string, any>>({
   id: undefined,
   name: '',
   customerId: undefined,
@@ -156,7 +156,7 @@ async function getDetail() {
     return
   }
   const data = await getBusiness(props.id)
-  formData.value = { ...data, products: Array.isArray(data.products) ? data.products : [] }
+  formData.value = { ...data, products: Array.isArray(data.products) ? data.products : [] } as typeof formData.value
 }
 
 /** 提交表单 */

@@ -66,7 +66,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { createContactBusinessList2, deleteContactBusinessList2, getContactPageByBusiness, getContactPageByCustomer } from '@/api/crm/contact'
 import { useAccess } from '@/hooks/useAccess'
 import ContactPicker from '@/pages-crm/contact/components/contact-picker.vue'
-import type { Contact } from '@/api/crm/contact'
+import type { CrmContactRespVO } from '@/api/crm/contact'
 
 const props = defineProps<{ customerId?: number, businessId?: number }>()
 const { hasAccessByCodes } = useAccess()
@@ -123,7 +123,7 @@ function openAdd() {
 }
 
 /** 关联既有联系人 */
-async function handleAddBusinessContact(contact?: Contact) {
+async function handleAddBusinessContact(contact?: CrmContactRespVO) {
   const businessId = props.businessId
   const contactId = parseId(contact?.id)
   if (!businessId || !contactId) {

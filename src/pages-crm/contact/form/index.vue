@@ -65,7 +65,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Contact } from '@/api/crm/contact'
+import type { CrmContactSaveReqVO } from '@/api/crm/contact'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createContact, getContact, updateContact } from '@/api/crm/contact'
@@ -92,7 +92,7 @@ const userStore = useUserStore()
 const getTitle = computed(() => props.id ? '编辑联系人' : '新增联系人')
 const formLoading = ref(false) // 表单提交状态
 const customerLocked = computed(() => !props.id && !!props.customerId) // 预填客户不可改
-const formData = ref<Contact>({
+const formData = ref<CrmContactSaveReqVO>({
   id: undefined,
   name: '',
   customerId: undefined,
@@ -101,7 +101,7 @@ const formData = ref<Contact>({
   telephone: '',
   email: '',
   wechat: '',
-  qq: '',
+  qq: undefined,
   post: '',
   master: false,
   sex: undefined,
@@ -156,7 +156,7 @@ async function getDetail() {
     }
     return
   }
-  formData.value = await getContact(props.id)
+  formData.value = await getContact(props.id) as typeof formData.value
 }
 
 /** 直属上级候选排除自身（编辑态不能把自己设为上级） */

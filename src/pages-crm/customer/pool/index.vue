@@ -47,7 +47,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Customer } from '@/api/crm/customer'
+import type { CrmCustomerRespVO } from '@/api/crm/customer'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getCustomerPage } from '@/api/crm/customer'
@@ -62,7 +62,7 @@ definePage({
   },
 })
 
-const list = ref<Customer[]>([]) // 列表数据
+const list = ref<CrmCustomerRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -98,7 +98,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Customer) {
+function handleDetail(item: CrmCustomerRespVO) {
   uni.navigateTo({ url: `/pages-crm/customer/detail/index?id=${item.id}` })
 }
 

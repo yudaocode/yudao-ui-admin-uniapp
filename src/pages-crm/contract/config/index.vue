@@ -42,7 +42,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ContractConfig } from '@/api/crm/contract/config'
+import type { CrmContractConfigSaveReqVO } from '@/api/crm/contract/config'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getContractConfig, saveContractConfig } from '@/api/crm/contract/config'
@@ -61,7 +61,7 @@ const toast = useToast()
 const { hasAccessByCodes } = useAccess()
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<ContractConfig>({
+const formData = ref<CrmContractConfigSaveReqVO>({
   notifyEnabled: false,
 }) // 表单数据
 const formSchema = createFormSchema({

@@ -53,7 +53,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Product } from '@/api/crm/product'
+import type { CrmProductRespVO } from '@/api/crm/product'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getProductPage } from '@/api/crm/product'
@@ -61,7 +61,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatMoney } from '@/utils/format'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -71,7 +71,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Product[]>([]) // 列表数据
+const list = ref<CrmProductRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -112,7 +112,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Product) {
+function handleDetail(item: CrmProductRespVO) {
   uni.navigateTo({ url: `/pages-crm/product/detail/index?id=${item.id}` })
 }
 

@@ -71,7 +71,7 @@ import {
 } from '@/api/crm/statistics/funnel'
 import { DeptFormPicker } from '@/components/system-select'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import BusinessStatusTypeFormPicker from '@/pages-crm/business/status/components/business-status-type-form-picker.vue'
+import BusinessStatusTypeFormPicker from '@/components/crm-select/business-status-type-form-picker.vue'
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'

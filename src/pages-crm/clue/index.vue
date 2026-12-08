@@ -60,7 +60,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Clue } from '@/api/crm/clue'
+import type { CrmClueRespVO } from '@/api/crm/clue'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getCluePage } from '@/api/crm/clue'
@@ -69,7 +69,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -81,7 +81,7 @@ definePage({
 const sceneTabs = CRM_SCENE_TYPES
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Clue[]>([]) // 列表数据
+const list = ref<CrmClueRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ transformStatus: false }) // 查询参数
 const sceneTabIndex = ref(0) // 当前归属场景下标
@@ -130,7 +130,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Clue) {
+function handleDetail(item: CrmClueRespVO) {
   uni.navigateTo({ url: `/pages-crm/clue/detail/index?id=${item.id}` })
 }
 

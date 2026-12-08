@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { CustomerLimitConfig } from '@/api/crm/customer/limitConfig'
+import type { CrmCustomerLimitConfigRespVO } from '@/api/crm/customer/limitConfig'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -102,7 +102,7 @@ const dialog = useDialog()
 const toast = useToast()
 const { hasAccessByCodes } = useAccess()
 const tabIndex = ref(0) // 当前配置类型
-const list = ref<CustomerLimitConfig[]>([]) // 列表数据
+const list = ref<CrmCustomerLimitConfigRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const deletingId = ref<number>() // 删除状态
 const activeType = computed(() => {
@@ -146,7 +146,7 @@ function handleAdd() {
 }
 
 /** 编辑配置 */
-function handleEdit(item: CustomerLimitConfig) {
+function handleEdit(item: CrmCustomerLimitConfigRespVO) {
   if (!item.id) {
     return
   }
@@ -154,7 +154,7 @@ function handleEdit(item: CustomerLimitConfig) {
 }
 
 /** 删除配置 */
-async function handleDelete(item: CustomerLimitConfig) {
+async function handleDelete(item: CrmCustomerLimitConfigRespVO) {
   if (!item.id) {
     return
   }
@@ -177,18 +177,18 @@ async function handleDelete(item: CustomerLimitConfig) {
 }
 
 /** 格式化配置标题 */
-function formatConfigTitle(item: CustomerLimitConfig) {
+function formatConfigTitle(item: CrmCustomerLimitConfigRespVO) {
   return item.type === LimitConfType.CUSTOMER_QUANTITY_LIMIT ? '拥有客户数限制' : '锁定客户数限制'
 }
 
 /** 格式化适用人群（昵称，回退「全部」） */
-function formatUserNames(item: CustomerLimitConfig) {
+function formatUserNames(item: CrmCustomerLimitConfigRespVO) {
   const names = (item.users || []).map(user => user.nickname).filter(Boolean)
   return names.length > 0 ? names.join('、') : '全部'
 }
 
 /** 格式化适用部门（名称，回退「全部」） */
-function formatDeptNames(item: CustomerLimitConfig) {
+function formatDeptNames(item: CrmCustomerLimitConfigRespVO) {
   const names = (item.depts || []).map(dept => dept.name).filter(Boolean)
   return names.length > 0 ? names.join('、') : '全部'
 }

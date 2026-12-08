@@ -58,7 +58,7 @@ import {
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { formatDate, formatDateRange } from '@/utils/date'
-import SearchForm from '../components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import {
   getDefaultDeptId,
   normalizeRows,

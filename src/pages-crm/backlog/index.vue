@@ -34,14 +34,14 @@ import { getFollowCustomerCount, getPutPoolRemindCustomerCount, getTodayContactC
 import { getAuditReceivableCount } from '@/api/crm/receivable'
 import { getReceivablePlanRemindCount } from '@/api/crm/receivable/plan'
 import { navigateBackPlus } from '@/utils'
-import ClueFollowList from './components/clue-follow-list.vue'
-import ContractAuditList from './components/contract-audit-list.vue'
-import ContractRemindList from './components/contract-remind-list.vue'
-import CustomerFollowList from './components/customer-follow-list.vue'
-import CustomerPutPoolRemindList from './components/customer-put-pool-remind-list.vue'
-import CustomerTodayContactList from './components/customer-today-contact-list.vue'
-import ReceivableAuditList from './components/receivable-audit-list.vue'
-import ReceivablePlanRemindList from './components/receivable-plan-remind-list.vue'
+import ClueFollowList from './modules/clue-follow-list.vue'
+import ContractAuditList from './modules/contract-audit-list.vue'
+import ContractRemindList from './modules/contract-remind-list.vue'
+import CustomerFollowList from './modules/customer-follow-list.vue'
+import CustomerPutPoolRemindList from './modules/customer-put-pool-remind-list.vue'
+import CustomerTodayContactList from './modules/customer-today-contact-list.vue'
+import ReceivableAuditList from './modules/receivable-audit-list.vue'
+import ReceivablePlanRemindList from './modules/receivable-plan-remind-list.vue'
 
 definePage({
   style: {

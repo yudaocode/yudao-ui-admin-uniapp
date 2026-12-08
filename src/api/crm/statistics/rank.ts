@@ -1,47 +1,56 @@
 import { http } from '@/http/http'
 
-export interface StatisticsRankResp {
-  count: number
-  nickname: string
-  deptName: string
+/** CRM 排行榜统计 Request VO */
+export interface CrmStatisticsRankReqVO {
+  deptId?: number // 部门 id
+  userIds?: number[] // 负责人用户 id 集合
+  times?: string[] // 时间范围
+}
+
+/** CRM 排行榜统计 Response VO */
+export interface CrmStatisticsRankRespVO {
+  ownerUserId: number // 负责人编号
+  nickname: string // 姓名
+  deptName: string // 部门名称
+  count: number // 数量
 }
 
 /** 获得合同排行榜 */
-export function getContractPriceRank(params: Record<string, any>) {
-  return http.get<StatisticsRankResp[]>('/crm/statistics-rank/get-contract-price-rank', params)
+export function getContractPriceRank(params: CrmStatisticsRankReqVO) {
+  return http.get<CrmStatisticsRankRespVO[]>('/crm/statistics-rank/get-contract-price-rank', params)
 }
 
 /** 获得回款排行榜 */
-export function getReceivablePriceRank(params: Record<string, any>) {
-  return http.get<StatisticsRankResp[]>('/crm/statistics-rank/get-receivable-price-rank', params)
+export function getReceivablePriceRank(params: CrmStatisticsRankReqVO) {
+  return http.get<CrmStatisticsRankRespVO[]>('/crm/statistics-rank/get-receivable-price-rank', params)
 }
 
-/** 获得签约合同排行 */
-export function getContractCountRank(params: Record<string, any>) {
-  return http.get<StatisticsRankResp[]>('/crm/statistics-rank/get-contract-count-rank', params)
+/** 签约合同排行 */
+export function getContractCountRank(params: CrmStatisticsRankReqVO) {
+  return http.get<CrmStatisticsRankRespVO[]>('/crm/statistics-rank/get-contract-count-rank', params)
 }
 
-/** 获得产品销量排行 */
-export function getProductSalesRank(params: Record<string, any>) {
-  return http.get<StatisticsRankResp[]>('/crm/statistics-rank/get-product-sales-rank', params)
+/** 产品销量排行 */
+export function getProductSalesRank(params: CrmStatisticsRankReqVO) {
+  return http.get<CrmStatisticsRankRespVO[]>('/crm/statistics-rank/get-product-sales-rank', params)
 }
 
-/** 获得新增客户数排行 */
-export function getCustomerCountRank(params: Record<string, any>) {
-  return http.get<StatisticsRankResp[]>('/crm/statistics-rank/get-customer-count-rank', params)
+/** 新增客户数排行 */
+export function getCustomerCountRank(params: CrmStatisticsRankReqVO) {
+  return http.get<CrmStatisticsRankRespVO[]>('/crm/statistics-rank/get-customer-count-rank', params)
 }
 
-/** 获得新增联系人数排行 */
-export function getContactsCountRank(params: Record<string, any>) {
-  return http.get<StatisticsRankResp[]>('/crm/statistics-rank/get-contacts-count-rank', params)
+/** 新增联系人数排行 */
+export function getContactsCountRank(params: CrmStatisticsRankReqVO) {
+  return http.get<CrmStatisticsRankRespVO[]>('/crm/statistics-rank/get-contacts-count-rank', params)
 }
 
-/** 获得跟进次数排行 */
-export function getFollowCountRank(params: Record<string, any>) {
-  return http.get<StatisticsRankResp[]>('/crm/statistics-rank/get-follow-count-rank', params)
+/** 跟进次数排行 */
+export function getFollowCountRank(params: CrmStatisticsRankReqVO) {
+  return http.get<CrmStatisticsRankRespVO[]>('/crm/statistics-rank/get-follow-count-rank', params)
 }
 
-/** 获得跟进客户数排行 */
-export function getFollowCustomerCountRank(params: Record<string, any>) {
-  return http.get<StatisticsRankResp[]>('/crm/statistics-rank/get-follow-customer-count-rank', params)
+/** 跟进客户数排行 */
+export function getFollowCustomerCountRank(params: CrmStatisticsRankReqVO) {
+  return http.get<CrmStatisticsRankRespVO[]>('/crm/statistics-rank/get-follow-customer-count-rank', params)
 }

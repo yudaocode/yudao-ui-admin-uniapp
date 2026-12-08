@@ -104,7 +104,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { BusinessStatusType } from '@/api/crm/business/status'
+import type { CrmBusinessStatusSaveReqVO } from '@/api/crm/business/status'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -133,7 +133,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑商机状态组' : '新增商机状态组')
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<BusinessStatusType>({
+const formData = ref<CrmBusinessStatusSaveReqVO>({
   name: '',
   deptIds: [],
   statuses: [{ name: '', percent: undefined }],

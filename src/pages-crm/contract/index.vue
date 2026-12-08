@@ -59,7 +59,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Contract } from '@/api/crm/contract'
+import type { CrmContractRespVO } from '@/api/crm/contract'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getContractPage } from '@/api/crm/contract'
@@ -68,7 +68,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatMoney } from '@/utils/format'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -80,7 +80,7 @@ definePage({
 const sceneTabs = CRM_SCENE_TYPES
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Contract[]>([]) // 列表数据
+const list = ref<CrmContractRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const sceneTabIndex = ref(0) // 当前归属场景下标
@@ -129,7 +129,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Contract) {
+function handleDetail(item: CrmContractRespVO) {
   uni.navigateTo({ url: `/pages-crm/contract/detail/index?id=${item.id}` })
 }
 

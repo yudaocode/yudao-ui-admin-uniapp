@@ -18,7 +18,7 @@
 
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { Business } from '@/api/crm/business'
+import type { CrmBusinessRespVO } from '@/api/crm/business'
 import { computed, onMounted, ref, watch } from 'vue'
 import { getSimpleBusinessList } from '@/api/crm/business'
 
@@ -34,10 +34,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'confirm': [item: Business | undefined]
+  'confirm': [item: CrmBusinessRespVO | undefined]
 }>()
 
-const options = ref<Business[]>([]) // 商机选项
+const options = ref<CrmBusinessRespVO[]>([]) // 商机选项
 const selectedId = ref<number | string>(props.modelValue ?? '') // 当前商机编号
 const pickerRef = ref<SelectPickerInstance>() // 商机选择器
 const pickerOptions = computed(() => { // 当前客户下的商机

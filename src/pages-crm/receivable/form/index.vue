@@ -58,9 +58,9 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Contract } from '@/api/crm/contract'
-import type { Receivable } from '@/api/crm/receivable'
-import type { ReceivablePlan } from '@/api/crm/receivable/plan'
+import type { CrmContractRespVO } from '@/api/crm/contract'
+import type { CrmReceivableSaveReqVO } from '@/api/crm/receivable'
+import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { CrmAuditStatusEnum } from '@/api/crm/permission'
@@ -87,7 +87,7 @@ const toast = useToast()
 const userStore = useUserStore()
 const getTitle = computed(() => props.id ? '编辑回款' : '新增回款')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Receivable>({
+const formData = ref<CrmReceivableSaveReqVO>({
   id: undefined,
   customerId: undefined,
   contractId: undefined,
@@ -127,14 +127,14 @@ function handleCustomerChange() {
 }
 
 /** 合同变更后清空回款期数，并回填应回款金额（合同金额 - 已回款金额） */
-function handleContractChange(contract?: Contract) {
+function handleContractChange(contract?: CrmContractRespVO) {
   formData.value.planId = undefined
   const remaining = Number(contract?.totalPrice || 0) - Number(contract?.totalReceivablePrice || 0)
   formData.value.price = Math.round(remaining * 100) / 100
 }
 
 /** 回款计划变更后回填金额与回款方式 */
-function handlePlanChange(plan?: ReceivablePlan) {
+function handlePlanChange(plan?: CrmReceivablePlanRespVO) {
   if (plan?.price !== undefined) {
     formData.value.price = plan.price
   }
@@ -175,7 +175,7 @@ async function getDetail() {
     }
     return
   }
-  formData.value = await getReceivable(props.id)
+  formData.value = await getReceivable(props.id) as CrmReceivableSaveReqVO
 }
 
 /** 提交表单 */

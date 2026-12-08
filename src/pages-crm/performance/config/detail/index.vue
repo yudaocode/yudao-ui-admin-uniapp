@@ -53,7 +53,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { PerformanceConfig } from '@/api/crm/performance/config'
+import type { CrmPerformanceConfigRespVO } from '@/api/crm/performance/config'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -81,7 +81,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<PerformanceConfig>({}) // 详情数据
+const formData = ref<Partial<CrmPerformanceConfigRespVO>>({}) // 详情数据
 const deleting = ref(false) // 删除状态
 const configId = computed(() => props.id)
 const hasFooter = computed(() => {

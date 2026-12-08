@@ -68,7 +68,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PerformanceConfig } from '@/api/crm/performance/config'
+import type { CrmPerformanceConfigSaveReqVO } from '@/api/crm/performance/config'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -101,7 +101,7 @@ const getTitle = computed(() => props.id ? '编辑业绩目标' : '新增业绩�
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const yearVisible = ref(false) // 年份选择器显隐
-const formData = ref<PerformanceConfig>({
+const formData = ref<CrmPerformanceConfigSaveReqVO>({
   year: now.getFullYear(),
   bizType: BizTypeEnum.CRM_CONTRACT,
   objectType: PerformanceConfigObjectTypeEnum.DEPT,

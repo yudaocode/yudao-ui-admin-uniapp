@@ -126,7 +126,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Permission } from '@/api/crm/permission'
+import type { CrmPermissionRespVO, CrmPermissionSaveReqVO, CrmPermissionUpdateReqVO } from '@/api/crm/permission'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -165,13 +165,13 @@ const dialog = useDialog()
 const toast = useToast()
 const userStore = useUserStore()
 const loading = ref(false) // 成员加载状态
-const list = ref<Permission[]>([]) // 团队成员
+const list = ref<CrmPermissionRespVO[]>([]) // 团队成员
 const deletingId = ref<number>() // 删除状态
 const formVisible = ref(false) // 表单弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const formMode = ref<'create' | 'update'>('create') // 表单模式
-const formData = ref<Permission>({
+const formData = ref<CrmPermissionSaveReqVO & Partial<Pick<CrmPermissionUpdateReqVO, 'ids'>>>({
   bizId: props.bizId,
   bizType: props.bizType,
   userId: undefined as unknown as number,
@@ -235,7 +235,7 @@ function handleAdd() {
 }
 
 /** 编辑团队成员 */
-function handleEdit(item: Permission) {
+function handleEdit(item: CrmPermissionRespVO) {
   if (!validateOwnerUser.value) {
     toast.show('暂无操作权限')
     return
@@ -249,7 +249,7 @@ function handleEdit(item: Permission) {
 }
 
 /** 移除团队成员 */
-async function handleDelete(item: Permission) {
+async function handleDelete(item: CrmPermissionRespVO) {
   if (!validateOwnerUser.value) {
     toast.show('暂无操作权限')
     return

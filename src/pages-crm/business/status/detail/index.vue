@@ -44,7 +44,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { BusinessStatusType } from '@/api/crm/business/status'
+import type { CrmBusinessStatusRespVO } from '@/api/crm/business/status'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -64,7 +64,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<BusinessStatusType>({ name: '', statuses: [] }) // 详情数据
+const formData = ref<Partial<CrmBusinessStatusRespVO>>({ name: '', statuses: [] }) // 详情数据
 const deleting = ref(false) // 删除状态
 const statusId = computed(() => props.id)
 

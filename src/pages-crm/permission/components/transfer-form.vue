@@ -84,7 +84,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { TransferReq } from '@/api/crm/permission'
+import type { CrmCustomerTransferReqVO } from '@/api/crm/customer'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import { transferBusiness } from '@/api/crm/business'
@@ -111,7 +111,7 @@ const visible = ref(false) // 弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const oldOwnerJoinTeam = ref(false) // 老负责人是否加入团队
-const formData = ref<TransferReq>({
+const formData = ref<CrmCustomerTransferReqVO>({
   id: 0,
   newOwnerUserId: undefined as unknown as number,
   toBizTypes: [],
@@ -171,7 +171,7 @@ async function handleSubmit() {
 }
 
 /** 调用转移接口 */
-function transfer(data: TransferReq) {
+function transfer(data: CrmCustomerTransferReqVO) {
   switch (props.bizType) {
     case BizTypeEnum.CRM_BUSINESS:
       return transferBusiness(data)

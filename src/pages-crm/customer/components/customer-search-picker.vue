@@ -14,7 +14,7 @@
 
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { Customer } from '@/api/crm/customer'
+import type { CrmCustomerRespVO } from '@/api/crm/customer'
 import { onMounted, ref } from 'vue'
 import { getCustomerSimpleList } from '@/api/crm/customer'
 
@@ -29,11 +29,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Customer | undefined]
+  'change': [item: CrmCustomerRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<Customer[]>([]) // 客户选项
+const options = ref<CrmCustomerRespVO[]>([]) // 客户选项
 
 /** 加载客户选项 */
 async function loadOptions() {

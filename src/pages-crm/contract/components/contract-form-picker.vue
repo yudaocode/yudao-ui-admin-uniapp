@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Contract } from '@/api/crm/contract'
+import type { CrmContractRespVO } from '@/api/crm/contract'
 import { computed, ref, watch } from 'vue'
 import { getContractSimpleList } from '@/api/crm/contract'
 
@@ -31,7 +31,7 @@ const props = withDefaults(defineProps<{
   prop?: string
   disabled?: boolean
   clearable?: boolean
-  optionFilter?: (item: Contract) => boolean
+  optionFilter?: (item: CrmContractRespVO) => boolean
 }>(), {
   label: '合同名称',
   labelWidth: '200rpx',
@@ -43,10 +43,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Contract | undefined]
+  'change': [item: CrmContractRespVO | undefined]
 }>()
 
-const options = ref<Contract[]>([]) // 合同选项
+const options = ref<CrmContractRespVO[]>([]) // 合同选项
 const pickerOptions = computed(() => { // 过滤后的合同选项
   return props.optionFilter ? options.value.filter(props.optionFilter) : options.value
 })

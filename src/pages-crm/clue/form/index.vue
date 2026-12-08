@@ -58,7 +58,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Clue } from '@/api/crm/clue'
+import type { CrmClueRespVO, CrmClueSaveReqVO } from '@/api/crm/clue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createClue, getClue, updateClue } from '@/api/crm/clue'
@@ -82,7 +82,7 @@ const toast = useToast()
 const userStore = useUserStore()
 const getTitle = computed(() => props.id ? '编辑线索' : '新增线索')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Clue>({
+const formData = ref<CrmClueSaveReqVO & Partial<Pick<CrmClueRespVO, 'transformStatus'>>>({
   id: undefined,
   name: '',
   source: undefined,
@@ -140,7 +140,7 @@ async function getDetail() {
     }
     return
   }
-  formData.value = await getClue(props.id)
+  formData.value = await getClue(props.id) as typeof formData.value
 }
 
 /** 提交表单 */

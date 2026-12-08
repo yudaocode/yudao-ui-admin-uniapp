@@ -37,7 +37,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OperateLog } from '@/api/crm/operateLog'
+import type { CrmOperateLogRespVO } from '@/api/crm/operateLog'
 import { ref, watch } from 'vue'
 import { getOperateLogPage } from '@/api/crm/operateLog'
 import { DICT_TYPE } from '@/utils/constants'
@@ -48,7 +48,7 @@ const props = defineProps<{
   bizType: number
 }>()
 
-const list = ref<OperateLog[]>([]) // 操作日志
+const list = ref<CrmOperateLogRespVO[]>([]) // 操作日志
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 查询操作日志 */

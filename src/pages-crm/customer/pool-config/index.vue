@@ -53,7 +53,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { CustomerPoolConfig } from '@/api/crm/customer/poolConfig'
+import type { CrmCustomerPoolConfigSaveReqVO } from '@/api/crm/customer/poolConfig'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getCustomerPoolConfig, saveCustomerPoolConfig } from '@/api/crm/customer/poolConfig'
@@ -72,7 +72,7 @@ const toast = useToast()
 const { hasAccessByCodes } = useAccess()
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<CustomerPoolConfig>({
+const formData = ref<CrmCustomerPoolConfigSaveReqVO>({
   enabled: false,
   notifyEnabled: false,
 }) // 表单数据

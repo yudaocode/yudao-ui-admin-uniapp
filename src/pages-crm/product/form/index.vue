@@ -43,7 +43,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Product } from '@/api/crm/product'
+import type { CrmProductSaveReqVO } from '@/api/crm/product'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createProduct, getProduct, updateProduct } from '@/api/crm/product'
@@ -66,7 +66,7 @@ const toast = useToast()
 const userStore = useUserStore()
 const getTitle = computed(() => props.id ? '编辑产品' : '新增产品')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Product>({
+const formData = ref<CrmProductSaveReqVO>({
   id: undefined,
   name: '',
   no: '',

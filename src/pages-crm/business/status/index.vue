@@ -43,13 +43,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { BusinessStatusType } from '@/api/crm/business/status'
+import type { CrmBusinessStatusRespVO } from '@/api/crm/business/status'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getBusinessStatusPage } from '@/api/crm/business/status'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -59,7 +59,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<BusinessStatusType[]>([]) // 列表数据
+const list = ref<CrmBusinessStatusRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -100,7 +100,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: BusinessStatusType) {
+function handleDetail(item: CrmBusinessStatusRespVO) {
   uni.navigateTo({ url: `/pages-crm/business/status/detail/index?id=${item.id}` })
 }
 

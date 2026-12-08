@@ -54,7 +54,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ReceivablePlan } from '@/api/crm/receivable/plan'
+import type { CrmReceivablePlanSaveReqVO } from '@/api/crm/receivable/plan'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createReceivablePlan, getReceivablePlan, updateReceivablePlan } from '@/api/crm/receivable/plan'
@@ -79,7 +79,7 @@ const toast = useToast()
 const userStore = useUserStore()
 const getTitle = computed(() => props.id ? '编辑回款计划' : '新增回款计划')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<ReceivablePlan>({
+const formData = ref<CrmReceivablePlanSaveReqVO & { period?: number }>({
   id: undefined,
   customerId: undefined,
   contractId: undefined,

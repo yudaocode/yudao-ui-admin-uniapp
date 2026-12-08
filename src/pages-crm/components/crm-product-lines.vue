@@ -65,7 +65,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Product } from '@/api/crm/product'
+import type { CrmProductRespVO } from '@/api/crm/product'
 import { computed, watch } from 'vue'
 import { getDictLabel } from '@/hooks/useDict'
 import ProductFormPicker from '@/pages-crm/product/components/product-form-picker.vue'
@@ -164,7 +164,7 @@ function handleDelete(index: number) {
 }
 
 /** 产品变更 */
-function handleProductChange(row: ProductLine, product?: Product) {
+function handleProductChange(row: ProductLine, product?: CrmProductRespVO) {
   if (!product?.id) {
     return
   }

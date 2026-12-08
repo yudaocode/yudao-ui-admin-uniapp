@@ -60,7 +60,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Receivable } from '@/api/crm/receivable'
+import type { CrmReceivableRespVO } from '@/api/crm/receivable'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getReceivablePage } from '@/api/crm/receivable'
@@ -70,7 +70,7 @@ import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { formatMoney } from '@/utils/format'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -82,7 +82,7 @@ definePage({
 const sceneTabs = CRM_SCENE_TYPES
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Receivable[]>([]) // 列表数据
+const list = ref<CrmReceivableRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const sceneTabIndex = ref(0) // 当前归属场景下标
@@ -131,7 +131,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Receivable) {
+function handleDetail(item: CrmReceivableRespVO) {
   uni.navigateTo({ url: `/pages-crm/receivable/detail/index?id=${item.id}` })
 }
 

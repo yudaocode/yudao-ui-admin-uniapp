@@ -1,26 +1,33 @@
 import { http } from '@/http/http'
 
-/** CRM 数据权限 */
-export interface Permission {
-  id?: number
-  userId: number
-  bizType: number
-  bizId: number
-  level: number
-  toBizTypes?: number[]
-  deptName?: string
-  nickname?: string
-  postNames?: string[]
-  createTime?: Date | string
-  ids?: number[]
+/** CRM 数据权限 Response VO */
+export interface CrmPermissionRespVO {
+  id: number // 数据权限编号
+  userId: number // 用户编号
+  bizType: number // CRM 类型
+  bizId: number // CRM 类型数据编号
+  level: number // 权限级别
+  nickname: string // 用户昵称
+  deptName: string // 部门名称
+  postNames: string[] // 岗位名称数组
+  createTime: Date | string // 创建时间
 }
 
-/** CRM 转移请求 */
-export interface TransferReq {
-  id: number
-  newOwnerUserId: number
-  oldOwnerPermissionLevel?: number
-  toBizTypes?: number[]
+/** CRM 数据权限创建 Request VO */
+export interface CrmPermissionSaveReqVO {
+  userId: number // 用户编号
+  bizType: number // CRM 类型，参见 CrmBizTypeEnum 枚举
+  bizId: number // CRM 类型数据编号
+  level: number // 权限级别，参见 CrmPermissionLevelEnum 枚举
+  toBizTypes?: number[] // 同时添加
+}
+
+/** CRM 数据权限更新 Request VO */
+export interface CrmPermissionUpdateReqVO {
+  ids: number[] // 数据权限编号列表
+  bizType: number // CRM 类型，参见 CrmBizTypeEnum 枚举
+  bizId: number // CRM 类型数据编号
+  level: number // 权限级别，参见 CrmPermissionLevelEnum 枚举
 }
 
 /** CRM 业务类型枚举 */
@@ -66,17 +73,17 @@ export const CRM_SCENE_TYPES: { label: string, value: number }[] = [
 ]
 
 /** 获得数据权限列表 */
-export function getPermissionList(params: Record<string, any>) {
-  return http.get<Permission[]>('/crm/permission/list', params)
+export function getPermissionList(params: { bizType: number, bizId: number }) {
+  return http.get<CrmPermissionRespVO[]>('/crm/permission/list', params)
 }
 
 /** 创建数据权限 */
-export function createPermission(data: Permission) {
-  return http.post<number>('/crm/permission/create', data)
+export function createPermission(data: CrmPermissionSaveReqVO) {
+  return http.post<boolean>('/crm/permission/create', data)
 }
 
 /** 编辑数据权限 */
-export function updatePermission(data: Partial<Permission>) {
+export function updatePermission(data: CrmPermissionUpdateReqVO) {
   return http.put<boolean>('/crm/permission/update', data)
 }
 

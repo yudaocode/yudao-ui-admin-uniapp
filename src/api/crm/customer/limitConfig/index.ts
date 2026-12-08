@@ -1,16 +1,34 @@
+import type { DeptSimpleRespVO } from '@/api/system/dept'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 客户限制配置 */
-export interface CustomerLimitConfig {
-  id?: number
-  type?: number
-  userIds?: number[]
-  deptIds?: number[]
-  users?: { id?: number, nickname?: string }[]
-  depts?: { id?: number, name?: string }[]
-  maxCount?: number
-  dealCountEnabled?: boolean
+/** 客户限制配置分页 Request VO */
+export interface CrmCustomerLimitConfigPageReqVO extends PageParam {
+  type?: number // 规则类型
+}
+
+/** 客户限制配置 Response VO */
+export interface CrmCustomerLimitConfigRespVO {
+  id: number // 编号
+  type: number // 规则类型
+  userIds?: number[] // 规则适用人群
+  deptIds?: number[] // 规则适用部门
+  maxCount: number // 数量上限
+  dealCountEnabled?: boolean // 成交客户是否占有拥有客户数
+  users?: UserSimpleRespVO[] // 规则适用人群名称
+  depts?: DeptSimpleRespVO[] // 规则适用部门名称
+  createTime: number // 创建时间
+}
+
+/** 客户限制配置创建/更新 Request VO */
+export interface CrmCustomerLimitConfigSaveReqVO {
+  id?: number // 编号
+  type: number // 规则类型
+  userIds?: number[] // 规则适用人群
+  deptIds?: number[] // 规则适用部门
+  maxCount: number // 数量上限
+  dealCountEnabled?: boolean // 成交客户是否占有拥有客户数（当 type = 1 时）
 }
 
 /** 客户限制配置类型 */
@@ -20,22 +38,22 @@ export enum LimitConfType {
 }
 
 /** 查询客户限制配置分页列表 */
-export function getCustomerLimitConfigPage(params: PageParam) {
-  return http.get<PageResult<CustomerLimitConfig>>('/crm/customer-limit-config/page', params)
+export function getCustomerLimitConfigPage(params: CrmCustomerLimitConfigPageReqVO) {
+  return http.get<PageResult<CrmCustomerLimitConfigRespVO>>('/crm/customer-limit-config/page', params)
 }
 
 /** 查询客户限制配置详情 */
 export function getCustomerLimitConfig(id: number) {
-  return http.get<CustomerLimitConfig>(`/crm/customer-limit-config/get?id=${id}`)
+  return http.get<CrmCustomerLimitConfigRespVO>(`/crm/customer-limit-config/get?id=${id}`)
 }
 
 /** 新增客户限制配置 */
-export function createCustomerLimitConfig(data: CustomerLimitConfig) {
+export function createCustomerLimitConfig(data: CrmCustomerLimitConfigSaveReqVO) {
   return http.post<number>('/crm/customer-limit-config/create', data)
 }
 
 /** 修改客户限制配置 */
-export function updateCustomerLimitConfig(data: CustomerLimitConfig) {
+export function updateCustomerLimitConfig(data: CrmCustomerLimitConfigSaveReqVO) {
   return http.put<boolean>('/crm/customer-limit-config/update', data)
 }
 

@@ -88,7 +88,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { FollowUpRecord } from '@/api/crm/followup'
+import type { CrmFollowUpRecordRespVO } from '@/api/crm/followup'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
@@ -107,7 +107,7 @@ const props = withDefaults(defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<FollowUpRecord[]>([]) // 跟进记录
+const list = ref<CrmFollowUpRecordRespVO[]>([]) // 跟进记录
 const pagingRef = ref<any>() // 分页组件引用
 const deletingId = ref<number>() // 删除状态
 

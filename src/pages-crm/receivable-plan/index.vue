@@ -62,7 +62,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ReceivablePlan } from '@/api/crm/receivable/plan'
+import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getReceivablePlanPage } from '@/api/crm/receivable/plan'
@@ -72,7 +72,7 @@ import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { formatMoney } from '@/utils/format'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -84,7 +84,7 @@ definePage({
 const sceneTabs = CRM_SCENE_TYPES.filter(item => item.value !== CrmSceneTypeEnum.INVOLVED)
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ReceivablePlan[]>([]) // 列表数据
+const list = ref<CrmReceivablePlanRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const sceneTabIndex = ref(0) // 当前归属场景下标
@@ -133,7 +133,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ReceivablePlan) {
+function handleDetail(item: CrmReceivablePlanRespVO) {
   uni.navigateTo({ url: `/pages-crm/receivable-plan/detail/index?id=${item.id}` })
 }
 

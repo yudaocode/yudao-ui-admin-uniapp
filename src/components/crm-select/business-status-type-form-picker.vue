@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { BusinessStatusType } from '@/api/crm/business/status'
+import type { CrmBusinessStatusRespVO } from '@/api/crm/business/status'
 import { onMounted, ref } from 'vue'
 import { getBusinessStatusTypeSimpleList } from '@/api/crm/business/status'
 
@@ -41,10 +41,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: BusinessStatusType | undefined]
+  'change': [item: CrmBusinessStatusRespVO | undefined]
 }>()
 
-const options = ref<BusinessStatusType[]>([]) // 商机状态组选项
+const options = ref<CrmBusinessStatusRespVO[]>([]) // 商机状态组选项
 
 /** 加载商机状态组选项 */
 async function loadOptions() {

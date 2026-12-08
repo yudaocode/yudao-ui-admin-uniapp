@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Contact } from '@/api/crm/contact'
+import type { CrmContactRespVO } from '@/api/crm/contact'
 import { computed, onMounted, ref } from 'vue'
 import { getSimpleContactList } from '@/api/crm/contact'
 
@@ -31,7 +31,7 @@ const props = withDefaults(defineProps<{
   prop?: string
   disabled?: boolean
   clearable?: boolean
-  optionFilter?: (item: Contact) => boolean
+  optionFilter?: (item: CrmContactRespVO) => boolean
 }>(), {
   label: '联系人',
   labelWidth: '200rpx',
@@ -43,10 +43,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Contact | undefined]
+  'change': [item: CrmContactRespVO | undefined]
 }>()
 
-const options = ref<Contact[]>([]) // 联系人选项
+const options = ref<CrmContactRespVO[]>([]) // 联系人选项
 const pickerOptions = computed(() => { // 当前客户下的可选联系人
   return options.value.filter((item) => {
     if (props.customerId && item.customerId !== props.customerId) {

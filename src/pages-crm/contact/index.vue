@@ -61,14 +61,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Contact } from '@/api/crm/contact'
+import type { CrmContactRespVO } from '@/api/crm/contact'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getContactPage } from '@/api/crm/contact'
 import { CRM_SCENE_TYPES } from '@/api/crm/permission'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -80,7 +80,7 @@ definePage({
 const sceneTabs = CRM_SCENE_TYPES
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Contact[]>([]) // 列表数据
+const list = ref<CrmContactRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const sceneTabIndex = ref(0) // 当前归属场景下标
@@ -129,7 +129,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Contact) {
+function handleDetail(item: CrmContactRespVO) {
   uni.navigateTo({ url: `/pages-crm/contact/detail/index?id=${item.id}` })
 }
 

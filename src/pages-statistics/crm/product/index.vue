@@ -77,8 +77,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { Product } from '@/api/crm/product'
-import type { ProductCategory } from '@/api/crm/product/category'
+import type { CrmProductRespVO } from '@/api/crm/product'
+import type { CrmProductCategoryRespVO } from '@/api/crm/product/category'
 import type { StatisticsSection } from '@/pages-statistics/utils/statistics'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { getProductCategoryList } from '@/api/crm/product/category'
@@ -118,8 +118,8 @@ const filters = reactive({
 }) // 筛选条件
 const loadingMap = ref<Record<string, boolean>>({}) // 各分类加载状态
 const deptPickerRef = ref<InstanceType<typeof DeptFormPicker>>() // 部门选择器引用
-const categoryTree = ref<ProductCategory[]>([]) // 产品分类树
-const productList = ref<Product[]>([]) // 产品列表
+const categoryTree = ref<CrmProductCategoryRespVO[]>([]) // 产品分类树
+const productList = ref<CrmProductRespVO[]>([]) // 产品列表
 const sectionData = ref<Record<string, any[]>>({}) // 各分类数据缓存
 const tabIndex = ref(0) // 当前分类下标
 const startVisible = ref(false) // 开始日期选择器显隐

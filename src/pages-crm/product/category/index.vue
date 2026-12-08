@@ -77,14 +77,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductCategory } from '@/api/crm/product/category'
+import type { CrmProductCategoryRespVO } from '@/api/crm/product/category'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getProductCategoryList } from '@/api/crm/product/category'
 import { useAccess } from '@/hooks/useAccess'
 import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
 import { findChildren, handleTree } from '@/utils/tree'
-import Breadcrumb from './components/breadcrumb.vue'
+import Breadcrumb from './modules/breadcrumb.vue'
 
 definePage({
   style: {
@@ -95,8 +95,8 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const loading = ref(false) // 列表加载状态
-const flatList = ref<ProductCategory[]>([]) // 完整扁平分类列表
-const list = ref<ProductCategory[]>([]) // 树形分类列表
+const flatList = ref<CrmProductCategoryRespVO[]>([]) // 完整扁平分类列表
+const list = ref<CrmProductCategoryRespVO[]>([]) // 树形分类列表
 const currentParentId = ref(0) // 当前层级的父节点编号
 const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>() // 面包屑引用
 const searchVisible = ref(false) // 搜索弹窗显示状态
@@ -123,7 +123,7 @@ function handleBack() {
 }
 
 /** 进入子分类层级 */
-function handleEnterChildren(item: ProductCategory) {
+function handleEnterChildren(item: CrmProductCategoryRespVO) {
   breadcrumbRef.value?.enter({ id: item.id!, name: item.name })
 }
 
@@ -161,7 +161,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ProductCategory) {
+function handleDetail(item: CrmProductCategoryRespVO) {
   uni.navigateTo({ url: `/pages-crm/product/category/detail/index?id=${item.id}` })
 }
 

@@ -32,7 +32,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductCategory } from '@/api/crm/product/category'
+import type { CrmProductCategoryCreateReqVO } from '@/api/crm/product/category'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createProductCategory, getProductCategory, updateProductCategory } from '@/api/crm/product/category'
@@ -51,7 +51,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑产品分类' : '新增产品分类')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<ProductCategory>({ name: '', parentId: 0 }) // 表单数据
+const formData = ref<CrmProductCategoryCreateReqVO>({ name: '', parentId: 0 }) // 表单数据
 const formRef = ref<FormInstance>() // 表单组件引用
 const formSchema = createFormSchema({
   name: [{ required: true, message: '分类名称不能为空' }],

@@ -56,7 +56,7 @@ import { parseId } from '@/utils/id'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import type { Business } from '@/api/crm/business'
+import type { CrmBusinessRespVO } from '@/api/crm/business'
 import { getBusinessListByContact } from '@/api/crm/business'
 import { createContactBusinessList, deleteContactBusinessList } from '@/api/crm/contact'
 import { useAccess } from '@/hooks/useAccess'
@@ -91,7 +91,7 @@ async function loadList() {
 }
 
 /** 关联商机 */
-async function handleAdd(business?: Business) {
+async function handleAdd(business?: CrmBusinessRespVO) {
   const businessId = parseId(business?.id)
   if (!businessId) {
     return

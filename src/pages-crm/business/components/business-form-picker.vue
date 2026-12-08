@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Business } from '@/api/crm/business'
+import type { CrmBusinessRespVO } from '@/api/crm/business'
 import { computed, onMounted, ref } from 'vue'
 import { getSimpleBusinessList } from '@/api/crm/business'
 
@@ -42,10 +42,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Business | undefined]
+  'change': [item: CrmBusinessRespVO | undefined]
 }>()
 
-const options = ref<Business[]>([]) // 商机选项
+const options = ref<CrmBusinessRespVO[]>([]) // 商机选项
 const pickerOptions = computed(() => { // 当前客户下的可选商机
   return props.customerId
     ? options.value.filter(item => item.customerId === props.customerId)

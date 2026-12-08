@@ -18,7 +18,7 @@
 
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { Contact } from '@/api/crm/contact'
+import type { CrmContactRespVO } from '@/api/crm/contact'
 import { computed, onMounted, ref, watch } from 'vue'
 import { getSimpleContactList } from '@/api/crm/contact'
 
@@ -34,10 +34,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'confirm': [item: Contact | undefined]
+  'confirm': [item: CrmContactRespVO | undefined]
 }>()
 
-const options = ref<Contact[]>([]) // 联系人选项
+const options = ref<CrmContactRespVO[]>([]) // 联系人选项
 const selectedId = ref<number | string>(props.modelValue ?? '') // 当前联系人编号
 const pickerRef = ref<SelectPickerInstance>() // 联系人选择器
 const pickerOptions = computed(() => { // 当前客户下的联系人

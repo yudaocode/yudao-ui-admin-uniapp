@@ -50,8 +50,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Business } from '@/api/crm/business'
-import type { BusinessStatus } from '@/api/crm/business/status'
+import type { CrmBusinessRespVO } from '@/api/crm/business'
+import type { CrmBusinessStatusStatusRespVO } from '@/api/crm/business/status'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import { updateBusinessStatus } from '@/api/crm/business'
@@ -66,7 +66,7 @@ const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
-const statusList = ref<BusinessStatus[]>([]) // 商机阶段
+const statusList = ref<CrmBusinessStatusStatusRespVO[]>([]) // 商机阶段
 const formData = ref({
   id: undefined as number | undefined,
   status: undefined as number | undefined,
@@ -76,7 +76,7 @@ const formSchema = createFormSchema({
 })
 
 /** 打开弹窗 */
-async function open(business: Business) {
+async function open(business: CrmBusinessRespVO) {
   formData.value = {
     id: business.id,
     status: business.endStatus != null ? -business.endStatus : business.statusId,
@@ -100,7 +100,6 @@ async function handleSubmit() {
   try {
     await updateBusinessStatus({
       id: formData.value.id,
-      name: '',
       statusId: formData.value.status > 0 ? formData.value.status : undefined,
       endStatus: formData.value.status < 0 ? -formData.value.status : undefined,
     })

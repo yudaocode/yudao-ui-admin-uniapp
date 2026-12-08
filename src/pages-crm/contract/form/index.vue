@@ -74,8 +74,8 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Business } from '@/api/crm/business'
-import type { Contract } from '@/api/crm/contract'
+import type { CrmBusinessRespVO } from '@/api/crm/business'
+import type { CrmContractRespVO, CrmContractSaveReqVO } from '@/api/crm/contract'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { getBusiness } from '@/api/crm/business'
@@ -103,7 +103,7 @@ const toast = useToast()
 const userStore = useUserStore()
 const getTitle = computed(() => props.id ? '编辑合同' : '新增合同')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Contract>({
+const formData = ref<CrmContractSaveReqVO & Partial<Pick<CrmContractRespVO, 'no' | 'businessName' | 'totalProductPrice'>>>({
   id: undefined,
   name: '',
   no: '',
@@ -147,7 +147,7 @@ function handleCustomerChange() {
 }
 
 /** 商机变更后回填产品清单（商机产品的「商机价」即合同的「合同价」） */
-async function handleBusinessChange(business?: Business) {
+async function handleBusinessChange(business?: CrmBusinessRespVO) {
   if (!business?.id) {
     formData.value.businessName = undefined
     formData.value.products = []
@@ -157,7 +157,7 @@ async function handleBusinessChange(business?: Business) {
   const detail = await getBusiness(business.id)
   formData.value.businessName = detail.name
   const products = Array.isArray(detail.products) ? detail.products : []
-  formData.value.products = products.map((item: Record<string, any>) => ({ ...item, id: undefined, contractPrice: item.businessPrice }))
+  formData.value.products = products.map((item: Record<string, any>) => ({ ...item, id: undefined, contractPrice: item.businessPrice })) as unknown as CrmContractSaveReqVO['products']
 }
 
 /** 产品清单金额变化 */

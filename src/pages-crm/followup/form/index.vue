@@ -50,9 +50,9 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Business } from '@/api/crm/business'
-import type { Contact } from '@/api/crm/contact'
-import type { FollowUpRecord } from '@/api/crm/followup'
+import type { CrmBusinessRespVO } from '@/api/crm/business'
+import type { CrmContactRespVO } from '@/api/crm/contact'
+import type { CrmFollowUpRecordSaveReqVO } from '@/api/crm/followup'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { getBusinessListByCustomer } from '@/api/crm/business'
@@ -79,9 +79,9 @@ const bizType = computed(() => Number(props.bizType))
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const nextTimeVisible = ref(false) // 时间选择器显示状态
-const contactOptions = ref<Contact[]>([]) // 关联联系人选项
-const businessOptions = ref<Business[]>([]) // 关联商机选项
-const formData = ref<FollowUpRecord>({
+const contactOptions = ref<CrmContactRespVO[]>([]) // 关联联系人选项
+const businessOptions = ref<CrmBusinessRespVO[]>([]) // 关联商机选项
+const formData = ref<CrmFollowUpRecordSaveReqVO>({
   bizId: bizId.value,
   bizType: bizType.value,
   type: undefined,
