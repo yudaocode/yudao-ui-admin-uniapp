@@ -52,7 +52,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AlertRecord } from '@/api/iot/alert/record'
+import type { IotAlertRecordRespVO } from '@/api/iot/alert/record'
 import { onShow } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
@@ -74,7 +74,7 @@ definePage({
 })
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const formData = ref<AlertRecord>() // 详情数据
+const formData = ref<IotAlertRecordRespVO>() // 详情数据
 const processVisible = ref(false) // 处理弹窗
 const processing = ref(false) // 处理状态
 const processRemark = ref('') // 处理结果
@@ -92,13 +92,13 @@ async function getDetail() {
     return
   }
   formData.value = await getAlertRecord(props.id)
-  productName.value = formData.value.productName || ''
-  deviceName.value = formData.value.deviceName || ''
+  productName.value = ''
+  deviceName.value = ''
   // 记录仅返回产品/设备 ID，单独解析名称
-  if (!productName.value && formData.value.productId) {
+  if (formData.value.productId) {
     productName.value = (await getProduct(formData.value.productId))?.name || ''
   }
-  if (!deviceName.value && formData.value.deviceId) {
+  if (formData.value.deviceId) {
     deviceName.value = (await getDevice(formData.value.deviceId))?.deviceName || ''
   }
 }

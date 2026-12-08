@@ -27,9 +27,6 @@
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">设备类型：</text><dict-tag :type="DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE" :value="item.deviceType" />
           </view>
-          <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">固件版本：</text>{{ item.firmwareVersion || '-' }}
-          </view>
           <view class="text-24rpx text-[#999]">
             创建时间：{{ formatDateTime(item.createTime) || '-' }}
           </view>
@@ -45,7 +42,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { Device } from '@/api/iot/device/device'
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getDevicePage } from '@/api/iot/device/device'
@@ -54,7 +51,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 const props = defineProps<{ productId?: number | any }>()
 
@@ -66,7 +63,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Device[]>([]) // 列表数据
+const list = ref<IotDeviceRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ productId: props.productId ? parseId(props.productId) : undefined }) // 查询参数
 const productMap = ref<Record<string, string>>({}) // 产品 ID→名称
@@ -108,12 +105,12 @@ function handleAdd() {
 }
 
 /** 产品名称（列表接口不返回 productName，本地解析） */
-function productLabel(item: Device) {
+function productLabel(item: IotDeviceRespVO) {
   return item.productId != null ? productMap.value[String(item.productId)] || String(item.productId) : '-'
 }
 
 /** 查看详情 */
-function handleDetail(item: Device) {
+function handleDetail(item: IotDeviceRespVO) {
   uni.navigateTo({ url: `/pages-iot/device/device/detail/index?id=${item.id}` })
 }
 

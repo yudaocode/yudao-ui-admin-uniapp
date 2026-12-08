@@ -32,7 +32,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductCategory } from '@/api/iot/product/category'
+import type { IotProductCategoryRespVO } from '@/api/iot/product/category'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -55,7 +55,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<ProductCategory>() // 详情数据
+const formData = ref<IotProductCategoryRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

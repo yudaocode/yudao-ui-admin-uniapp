@@ -44,13 +44,16 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OtaFirmware } from '@/api/iot/ota/firmware'
+import type { IotOtaFirmwareCreateReqVO, IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createOtaFirmware, getOtaFirmware, updateOtaFirmware } from '@/api/iot/ota/firmware'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
+
+/** 固件表单模型：新增时尚未选择产品，编辑时回显产品名称 */
+type OtaFirmwareFormData = Omit<IotOtaFirmwareCreateReqVO, 'productId'> & Partial<Pick<IotOtaFirmwareRespVO, 'id' | 'productId' | 'productName'>>
 
 const props = defineProps<{ id?: number | any }>()
 
@@ -65,7 +68,7 @@ const toast = useToast()
 const editId = computed(() => props.id || undefined)
 const getTitle = computed(() => editId.value ? '编辑固件' : '新增固件')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<OtaFirmware>({
+const formData = ref<OtaFirmwareFormData>({
   id: undefined,
   name: '',
   description: '',
@@ -114,7 +117,7 @@ async function handleSubmit() {
       await createOtaFirmware({
         name: formData.value.name,
         description: formData.value.description,
-        productId: formData.value.productId,
+        productId: formData.value.productId as number, // 表单校验已保证新增时所属产品必选
         version: formData.value.version,
         fileUrl: formData.value.fileUrl,
       })

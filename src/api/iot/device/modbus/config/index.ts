@@ -1,27 +1,40 @@
 import { http } from '@/http/http'
 
-/** Modbus 连接配置 */
-export interface DeviceModbusConfig {
-  id?: number
-  deviceId: number
-  deviceName?: string
-  ip: string
-  port: number
-  slaveId: number
-  timeout: number
-  retryInterval: number
-  mode: number
-  frameFormat: number
-  status: number
-  createTime?: Date
+/** IoT 设备 Modbus 连接配置保存 Request VO */
+export interface IotDeviceModbusConfigSaveReqVO {
+  deviceId: number // 设备编号
+  ip?: string // Modbus 服务器 IP 地址
+  port?: number // Modbus 端口
+  slaveId: number // 从站地址
+  timeout?: number // 连接超时时间（毫秒）
+  retryInterval?: number // 重试间隔（毫秒）
+  mode?: number // 工作模式，参见 IotModbusModeEnum 枚举
+  frameFormat?: number // 数据帧格式，参见 IotModbusFrameFormatEnum 枚举
+  status: number // 状态
 }
 
-/** 获取设备的 Modbus 连接配置 */
-export function getModbusConfig(deviceId: number) {
-  return http.get<DeviceModbusConfig>('/iot/device-modbus-config/get', { deviceId })
+/** IoT 设备 Modbus 连接配置 Response VO */
+export interface IotDeviceModbusConfigRespVO {
+  id?: number // 主键
+  deviceId: number // 设备编号
+  deviceName?: string // 设备名称
+  ip: string // Modbus 服务器 IP 地址
+  port: number // Modbus 端口
+  slaveId: number // 从站地址
+  timeout: number // 连接超时时间（毫秒）
+  retryInterval: number // 重试间隔（毫秒）
+  mode: number // 工作模式
+  frameFormat: number // 数据帧格式
+  status: number // 状态
+  createTime?: Date // 创建时间
 }
 
-/** 保存 Modbus 连接配置 */
-export function saveModbusConfig(data: DeviceModbusConfig) {
+/** 获得设备 Modbus 连接配置 */
+export function getDeviceModbusConfig(deviceId: number) {
+  return http.get<IotDeviceModbusConfigRespVO>('/iot/device-modbus-config/get', { deviceId })
+}
+
+/** 保存设备 Modbus 连接配置 */
+export function saveDeviceModbusConfig(data: IotDeviceModbusConfigSaveReqVO) {
   return http.post<boolean>('/iot/device-modbus-config/save', data)
 }

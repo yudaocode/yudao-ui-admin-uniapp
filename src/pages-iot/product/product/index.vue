@@ -53,7 +53,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Product } from '@/api/iot/product/product'
+import type { IotProductRespVO } from '@/api/iot/product/product'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getProductPage } from '@/api/iot/product/product'
@@ -61,7 +61,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -71,7 +71,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Product[]>([]) // 列表数据
+const list = ref<IotProductRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -112,7 +112,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Product) {
+function handleDetail(item: IotProductRespVO) {
   uni.navigateTo({ url: `/pages-iot/product/product/detail/index?id=${item.id}` })
 }
 

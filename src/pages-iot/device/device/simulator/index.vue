@@ -185,9 +185,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { Device } from '@/api/iot/device/device'
-import type { Product } from '@/api/iot/product/product'
-import type { ThingModelData } from '@/api/iot/thingmodel'
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import type { IotThingModelRespVO } from '@/api/iot/thingmodel'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -227,13 +227,13 @@ const downstreamMethod = ref<string>(IotDeviceMessageMethodEnum.PROPERTY_SET.met
 const loading = ref(false) // 页面加载状态
 const sending = ref(false) // 批量发送状态
 const sendingKey = ref<string>() // 单项发送标识符
-const deviceData = ref<Device>() // 设备详情
-const productData = ref<Product>() // 产品详情，raw 下发按协议校验
+const deviceData = ref<IotDeviceRespVO>() // 设备详情
+const productData = ref<IotProductRespVO>() // 产品详情，raw 下发按协议校验
 const rawHex = ref('') // raw 下发载荷 HEX
 const canRawSend = computed(() => { // 是否有 raw 下发权限：需要同时拥有消息发送、透传下发权限（hasAccessByCodes 为任一匹配，需分别判断）
   return hasAccessByCodes(['iot:device:message-send']) && hasAccessByCodes(['iot:device:message-raw-send'])
 })
-const thingModelList = ref<ThingModelData[]>([]) // 物模型列表
+const thingModelList = ref<IotThingModelRespVO[]>([]) // 物模型列表
 const formData = ref<Record<string, string>>({}) // 调试参数
 const propertyList = computed(() => getFilteredThingModelList(IoTThingModelTypeEnum.PROPERTY))
 const eventList = computed(() => getFilteredThingModelList(IoTThingModelTypeEnum.EVENT))
@@ -296,8 +296,8 @@ function setFormValue(identifier: string | number | undefined, value: string) {
 }
 
 /** 获取物模型数据类型 */
-function getThingModelDataType(item: ThingModelData) {
-  return item.property?.dataType || item.dataType || ''
+function getThingModelDataType(item: IotThingModelRespVO) {
+  return item.property?.dataType || ''
 }
 
 /** 解析 JSON 参数 */
@@ -348,7 +348,7 @@ async function handlePropertySend() {
 }
 
 /** 上报事件 */
-async function handleEventPost(item: ThingModelData) {
+async function handleEventPost(item: IotThingModelRespVO) {
   if (!item.identifier) {
     return
   }
@@ -381,7 +381,7 @@ async function handleDeviceState(state: DeviceStateEnum) {
 }
 
 /** 服务调用 */
-async function handleServiceInvoke(item: ThingModelData) {
+async function handleServiceInvoke(item: IotThingModelRespVO) {
   if (!item.identifier) {
     return
   }

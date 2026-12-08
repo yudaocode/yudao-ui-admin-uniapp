@@ -78,7 +78,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { ThingModelData } from '@/api/iot/thingmodel'
+import type { IotThingModelRespVO } from '@/api/iot/thingmodel'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getThingModelPage, getThingModelTSLByProductId } from '@/api/iot/thingmodel'
@@ -86,7 +86,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, getDataTypeOptionsLabel } from '@/utils/constants'
 import { formatJson } from '@/utils/format'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 const props = defineProps<{ productId?: number | any }>()
 definePage({
@@ -97,7 +97,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ThingModelData[]>([]) // 列表数据
+const list = ref<IotThingModelRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const defaultProductId = props.productId ? parseId(props.productId) : undefined // 入口预置产品
 const queryParams = ref<Record<string, any>>({ productId: defaultProductId || -1 }) // 查询参数
@@ -114,7 +114,7 @@ function handleBack() {
 /** 查询物模型列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getThingModelPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getThingModelPage({ ...queryParams.value, productId: queryParams.value.productId, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -146,13 +146,13 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ThingModelData) {
+function handleDetail(item: IotThingModelRespVO) {
   uni.navigateTo({ url: `/pages-iot/thingmodel/detail/index?id=${item.id}` })
 }
 
 /** 获取数据类型展示 */
-function getThingModelDataTypeLabel(item: ThingModelData) {
-  return getDataTypeOptionsLabel(item.property?.dataType || item.dataType) || '-'
+function getThingModelDataTypeLabel(item: IotThingModelRespVO) {
+  return getDataTypeOptionsLabel(item.property?.dataType) || '-'
 }
 
 /** 查看物模型 TSL */

@@ -26,7 +26,7 @@
 
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { DeviceGroup } from '@/api/iot/device/group'
+import type { IotDeviceGroupRespVO } from '@/api/iot/device/group'
 import { computed, ref, watch } from 'vue'
 import { getSimpleDeviceGroupList } from '@/api/iot/device/group'
 
@@ -53,7 +53,7 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: number | number[] | string | undefined): void
 }>()
 
-const groupOptions = ref<DeviceGroup[]>([]) // 设备分组选项
+const groupOptions = ref<Pick<IotDeviceGroupRespVO, 'id' | 'name'>[]>([]) // 设备分组选项
 const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '') // 当前选中值
 const pickerRef = ref<SelectPickerInstance>() // 设备分组选择器
 const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? groupOptions.value)

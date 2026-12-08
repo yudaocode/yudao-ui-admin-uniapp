@@ -40,7 +40,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DeviceGroup } from '@/api/iot/device/group'
+import type { IotDeviceGroupRespVO } from '@/api/iot/device/group'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createDeviceGroup, getDeviceGroup, updateDeviceGroup } from '@/api/iot/device/group'
@@ -61,7 +61,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑设备分组' : '新增设备分组')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<DeviceGroup>({ id: undefined, name: '', status: CommonStatusEnum.ENABLE, description: '' }) // 表单数据
+const formData = ref<IotDeviceGroupRespVO>({ id: undefined, name: '', status: CommonStatusEnum.ENABLE, description: '' }) // 表单数据
 const formSchema = createFormSchema({
   name: [{ required: true, message: '分组名字不能为空' }],
   status: [{ required: true, message: '分组状态不能为空' }],

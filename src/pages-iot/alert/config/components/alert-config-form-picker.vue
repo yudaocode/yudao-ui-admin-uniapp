@@ -26,7 +26,7 @@
 
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { AlertConfig } from '@/api/iot/alert/config'
+import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
 import { computed, ref, watch } from 'vue'
 import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
 
@@ -53,7 +53,7 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: number | number[] | string | undefined): void
 }>()
 
-const configOptions = ref<AlertConfig[]>([]) // 告警配置选项
+const configOptions = ref<Pick<IotAlertConfigRespVO, 'id' | 'name'>[]>([]) // 告警配置选项
 const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '') // 当前选中值
 const pickerRef = ref<SelectPickerInstance>() // 告警配置选择器
 const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? configOptions.value)

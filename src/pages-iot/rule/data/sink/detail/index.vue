@@ -146,7 +146,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DataSink, DataSinkConfig } from '@/api/iot/rule/data/sink'
+import type { DataSinkConfig, IotDataSinkRespVO } from '@/api/iot/rule/data/sink'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -169,7 +169,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<DataSink>() // 详情数据
+const formData = ref<IotDataSinkRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const config = computed<DataSinkConfig>(() => formData.value?.config || {}) // 目的配置
 const sinkType = computed(() => formData.value?.type) // 目的类型

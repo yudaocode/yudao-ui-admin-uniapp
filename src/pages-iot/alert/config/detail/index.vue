@@ -58,7 +58,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AlertConfig } from '@/api/iot/alert/config'
+import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -79,7 +79,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AlertConfig>() // 详情数据
+const formData = ref<IotAlertConfigRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

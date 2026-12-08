@@ -192,8 +192,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { DeviceShadow, DeviceShadowProperty } from '@/api/iot/device/shadow'
-import type { DataSpecsEnumOrBoolData, ThingModelData } from '@/api/iot/thingmodel'
+import type { IotDeviceShadowPropertyRespVO, IotDeviceShadowRespVO } from '@/api/iot/device/shadow'
+import type { DataSpecsEnumOrBoolData, IotThingModelRespVO } from '@/api/iot/thingmodel'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -205,7 +205,7 @@ import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, IoTDataSpecsDataTypeEnum, IoTThingModelAccessModeEnum, IoTThingModelTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
-type WritableProperty = ThingModelData & { identifier: string } // 可写属性，标识符必填
+type WritableProperty = IotThingModelRespVO & { identifier: string } // 可写属性，标识符必填
 
 const props = defineProps<{ deviceId?: number | any }>()
 
@@ -226,7 +226,7 @@ const loaded = ref(false) // 影子是否已加载
 const updating = ref(false) // 下发期望状态
 const resetting = ref(false) // 重置状态
 const statusUpdating = ref(false) // 开关更新状态
-const shadow = ref<DeviceShadow>({ // 设备影子
+const shadow = ref<IotDeviceShadowRespVO>({ // 设备影子
   version: 0,
   shadowTime: 0,
   status: CommonStatusEnum.ENABLE,
@@ -235,7 +235,7 @@ const shadow = ref<DeviceShadow>({ // 设备影子
   reported: {},
   metadata: {},
 })
-const thingModelList = ref<ThingModelData[]>([]) // 物模型列表
+const thingModelList = ref<IotThingModelRespVO[]>([]) // 物模型列表
 const desiredForm = ref<Record<string, any>>({}) // 期望值表单，只保存用户填写的属性
 const activeNames = ref<string[]>([]) // 展开的折叠面板
 const dateVisible = ref(false) // 时间选择器显示状态
@@ -310,7 +310,7 @@ async function handleBeforeStatusChange(value: number | string | boolean) {
 }
 
 /** 期望值的输入方式，按物模型数据类型区分 */
-function getDesiredInputType(item: ThingModelData) {
+function getDesiredInputType(item: IotThingModelRespVO) {
   switch (item.property?.dataType) {
     case IoTDataSpecsDataTypeEnum.ARRAY:
     case IoTDataSpecsDataTypeEnum.STRUCT:
@@ -331,7 +331,7 @@ function getDesiredInputType(item: ThingModelData) {
 }
 
 /** 布尔、枚举的可选值：保留物模型定义的原始值 */
-function getSelectOptions(item: ThingModelData) {
+function getSelectOptions(item: IotThingModelRespVO) {
   return ((item.property?.dataSpecsList || []) as DataSpecsEnumOrBoolData[]).map(spec => ({
     label: `${spec.name}（${spec.value}）`,
     value: spec.value,
@@ -486,7 +486,7 @@ function isDeepEqual(a: any, b: any): boolean {
 }
 
 /** 期望值与上报值不一致（结构体、数组按内容深比较） */
-function isDelta(item: DeviceShadowProperty) {
+function isDelta(item: IotDeviceShadowPropertyRespVO) {
   if (item.desiredValue === undefined || item.desiredValue === null) {
     return false
   }

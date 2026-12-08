@@ -242,11 +242,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { Device } from '@/api/iot/device/device'
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import type { ComponentPublicInstance } from 'vue'
 import type {
-  IotStatisticsDeviceMessageSummaryByDateResp,
-  IotStatisticsSummaryResp,
+  IotStatisticsDeviceMessageSummaryByDateRespVO,
+  IotStatisticsSummaryRespVO,
 } from '@/api/iot/statistics'
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { getDeviceLocationList } from '@/api/iot/device/device'
@@ -311,7 +311,7 @@ const filters = reactive({
   endTime: now - day,
   interval: 1,
 }) // 消息趋势筛选条件
-const emptySummary: IotStatisticsSummaryResp = {
+const emptySummary: IotStatisticsSummaryRespVO = {
   productCategoryCount: 0,
   productCount: 0,
   deviceCount: 0,
@@ -326,8 +326,8 @@ const emptySummary: IotStatisticsSummaryResp = {
   productCategoryDeviceCounts: {},
 }
 
-const summary = ref<IotStatisticsSummaryResp>({ ...emptySummary }) // 全局统计
-const messageRows = ref<IotStatisticsDeviceMessageSummaryByDateResp[]>([]) // 设备消息趋势
+const summary = ref<IotStatisticsSummaryRespVO>({ ...emptySummary }) // 全局统计
+const messageRows = ref<IotStatisticsDeviceMessageSummaryByDateRespVO[]>([]) // 设备消息趋势
 const deviceLocationList = ref<DeviceLocationItem[]>([]) // 设备位置列表
 const summaryLoading = ref(false) // 全局统计加载状态
 const trendLoading = ref(false) // 消息趋势加载状态
@@ -501,7 +501,7 @@ function escapeHtml(value?: number | string) {
 // #endif
 
 /** 标准化设备位置 */
-function normalizeDeviceLocation(item: Device, index: number): DeviceLocationItem | undefined {
+function normalizeDeviceLocation(item: IotDeviceRespVO, index: number): DeviceLocationItem | undefined {
   const longitude = toFiniteNumber(item.longitude)
   const latitude = toFiniteNumber(item.latitude)
   if (longitude === undefined || latitude === undefined) {

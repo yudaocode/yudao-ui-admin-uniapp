@@ -70,9 +70,9 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Device } from '@/api/iot/device/device'
-import type { OtaFirmware } from '@/api/iot/ota/firmware'
-import type { OtaTask } from '@/api/iot/ota/task'
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
+import type { IotOtaTaskCreateReqVO } from '@/api/iot/ota/task'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getDeviceListByProductId } from '@/api/iot/device/device'
@@ -101,9 +101,9 @@ const toast = useToast()
 const firmwareId = props.firmwareId ? parseId(props.firmwareId) : undefined // 入口预置固件
 const productId = props.productId ? parseId(props.productId) : undefined // 入口预置产品
 const formLoading = ref(false) // 表单提交状态
-const selectedFirmware = ref<OtaFirmware>() // 当前选中的固件
-const deviceOptions = ref<Device[]>([]) // 设备选项
-const formData = ref<OtaTask>({
+const selectedFirmware = ref<IotOtaFirmwareRespVO>() // 当前选中的固件
+const deviceOptions = ref<IotDeviceRespVO[]>([]) // 设备选项
+const formData = ref<IotOtaTaskCreateReqVO>({
   name: '',
   description: '',
   firmwareId,
@@ -144,7 +144,7 @@ function handleBack() {
 }
 
 /** 选择固件并刷新可选设备 */
-async function handleFirmwareChange(item?: OtaFirmware) {
+async function handleFirmwareChange(item?: IotOtaFirmwareRespVO) {
   selectedFirmware.value = item
   formData.value.deviceIds = []
   await loadDeviceOptions(item?.id)

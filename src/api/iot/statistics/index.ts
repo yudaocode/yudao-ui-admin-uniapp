@@ -1,40 +1,40 @@
 import { http } from '@/http/http'
 
-/** IoT 统计数据 */
-export interface IotStatisticsSummaryResp {
-  productCategoryCount: number
-  productCount: number
-  deviceCount: number
-  deviceMessageCount: number
-  productCategoryTodayCount: number
-  productTodayCount: number
-  deviceTodayCount: number
-  deviceMessageTodayCount: number
-  deviceOnlineCount: number
-  deviceOfflineCount: number
-  deviceInactiveCount: number
-  productCategoryDeviceCounts: Record<string, number>
+/** IoT 统计 - 统计摘要 Response VO */
+export interface IotStatisticsSummaryRespVO {
+  productCategoryCount: number // 品类数量
+  productCount: number // 产品数量
+  deviceCount: number // 设备数量
+  deviceMessageCount: number // 上报数量
+  productCategoryTodayCount: number // 今日新增品类数量
+  productTodayCount: number // 今日新增产品数量
+  deviceTodayCount: number // 今日新增设备数量
+  deviceMessageTodayCount: number // 今日新增上报数量
+  deviceOnlineCount: number // 在线数量
+  deviceOfflineCount: number // 离线数量
+  deviceInactiveCount: number // 待激活设备数量
+  productCategoryDeviceCounts: Record<string, number> // 按品类统计的设备数量
 }
 
-/** IoT 设备消息按时间统计 */
-export interface IotStatisticsDeviceMessageSummaryByDateResp {
-  time: string
-  upstreamCount: number
-  downstreamCount: number
+/** IoT 统计 - 设备消息数量统计（按日期）Response VO */
+export interface IotStatisticsDeviceMessageSummaryByDateRespVO {
+  time: string // 时间轴
+  upstreamCount: number // 上行消息数量
+  downstreamCount: number // 下行消息数量
 }
 
-/** IoT 设备消息统计请求参数 */
-export interface IotStatisticsDeviceMessageReq {
-  interval: number
-  times?: Array<string | Date>
+/** IoT 统计 - 设备消息统计 Request VO */
+export interface IotStatisticsDeviceMessageReqVO {
+  interval: number // 时间间隔类型
+  times?: string[] // 时间范围
 }
 
-/** 查询全局统计 */
+/** 获取 IoT 统计摘要数据 */
 export function getStatisticsSummary() {
-  return http.get<IotStatisticsSummaryResp>('/iot/statistics/get-summary')
+  return http.get<IotStatisticsSummaryRespVO>('/iot/statistics/get-summary')
 }
 
-/** 获取设备消息统计 */
-export function getDeviceMessageSummaryByDate(params: IotStatisticsDeviceMessageReq) {
-  return http.get<IotStatisticsDeviceMessageSummaryByDateResp[]>('/iot/statistics/get-device-message-summary-by-date', params)
+/** 获取设备消息的数据统计（按日期） */
+export function getDeviceMessageSummaryByDate(params: IotStatisticsDeviceMessageReqVO) {
+  return http.get<IotStatisticsDeviceMessageSummaryByDateRespVO[]>('/iot/statistics/get-device-message-summary-by-date', params)
 }

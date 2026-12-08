@@ -85,7 +85,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductScriptDebugReq, ProductScriptDebugResp } from '@/api/iot/product/product'
+import type { IotProductScriptDebugReqVO, IotProductScriptDebugRespVO } from '@/api/iot/product/product'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
 import { debugProductScript } from '@/api/iot/product/product'
@@ -101,7 +101,7 @@ const direction = ref<'decode' | 'encode'>('decode') // 调试方向
 const inputHex = ref('') // 上行解码输入 HEX
 const inputJson = ref('') // 下行编码输入 JSON 消息
 const debugging = ref(false) // 调试执行状态
-const result = ref<ProductScriptDebugResp>() // 调试结果
+const result = ref<IotProductScriptDebugRespVO>() // 调试结果
 let debugSeq = 0 // 调试请求序号：切换方向或重新调试时递增，用于丢弃迟到的旧结果
 const errorTypeLabels: Record<string, string> = { // 调试错误类型
   ERROR: '执行错误',
@@ -124,8 +124,8 @@ function getErrorTypeLabel(type?: string) {
 }
 
 /** 构建调试请求；输入不合法时提示并返回 undefined */
-function buildDebugReq(): ProductScriptDebugReq | undefined {
-  const data: ProductScriptDebugReq = {
+function buildDebugReq(): IotProductScriptDebugReqVO | undefined {
+  const data: IotProductScriptDebugReqVO = {
     id: props.productId as number,
     scriptContent: props.content,
     direction: direction.value,

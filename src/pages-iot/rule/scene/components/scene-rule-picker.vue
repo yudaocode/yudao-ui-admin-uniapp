@@ -26,9 +26,9 @@
 
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { IotSceneRule } from '@/api/iot/rule/scene'
+import type { IotSceneRuleRespVO } from '@/api/iot/rule/scene'
 import { computed, ref, watch } from 'vue'
-import { getSimpleRuleSceneList } from '@/api/iot/rule/scene'
+import { getSimpleSceneRuleList } from '@/api/iot/rule/scene'
 
 type PickerValue = number | string | number[]
 
@@ -53,7 +53,7 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: number | number[] | string | undefined): void
 }>()
 
-const ruleOptions = ref<IotSceneRule[]>([]) // 场景规则选项
+const ruleOptions = ref<Pick<IotSceneRuleRespVO, 'id' | 'name'>[]>([]) // 场景规则选项
 const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '') // 当前选中值
 const pickerRef = ref<SelectPickerInstance>() // 场景规则选择器
 const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? ruleOptions.value)
@@ -79,7 +79,7 @@ async function loadOptions() {
   if (props.columns !== undefined) {
     return
   }
-  ruleOptions.value = await getSimpleRuleSceneList()
+  ruleOptions.value = await getSimpleSceneRuleList()
 }
 
 /** 查找选项文本 */

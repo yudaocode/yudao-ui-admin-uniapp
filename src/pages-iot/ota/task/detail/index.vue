@@ -47,7 +47,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OtaTask } from '@/api/iot/ota/task'
+import type { IotOtaTaskRespVO } from '@/api/iot/ota/task'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -72,7 +72,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<OtaTask>() // 详情数据
+const formData = ref<IotOtaTaskRespVO>() // 详情数据
 const canceling = ref(false) // 取消状态
 const canCancelTask = computed(() => { // 仅进行中任务可取消
   return formData.value?.status === IoTOtaTaskStatusEnum.IN_PROGRESS.value && hasAccessByCodes(['iot:ota-task:cancel'])

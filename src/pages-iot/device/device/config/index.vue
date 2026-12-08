@@ -77,7 +77,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Device } from '@/api/iot/device/device'
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -102,7 +102,7 @@ const { hasAccessByCodes } = useAccess()
 const loading = ref(false) // 页面加载状态
 const saving = ref(false) // 保存状态
 const pushing = ref(false) // 推送状态
-const deviceData = ref<Device>() // 设备详情
+const deviceData = ref<IotDeviceRespVO>() // 设备详情
 const configText = ref('{}') // 配置 JSON 文本
 const originalConfigText = ref('{}') // 原始配置文本
 const isEditing = ref(false) // 编辑状态
@@ -208,7 +208,7 @@ async function handleSave() {
   }
   saving.value = true
   try {
-    await updateDevice({ id: props.deviceId, config: JSON.stringify(config) } as Device)
+    await updateDevice({ id: props.deviceId, config: JSON.stringify(config) } as IotDeviceRespVO)
     toast.success('保存成功')
     await getDetail()
   } finally {

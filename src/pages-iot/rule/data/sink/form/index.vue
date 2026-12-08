@@ -351,7 +351,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DataSink, DataSinkConfig } from '@/api/iot/rule/data/sink'
+import type { DataSinkConfig, IotDataSinkRespVO, IotDataSinkSaveReqVO } from '@/api/iot/rule/data/sink'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createDataSink, getDataSink, IotDataSinkTypeEnum, updateDataSink } from '@/api/iot/rule/data/sink'
@@ -377,7 +377,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑数据目的' : '新增数据目的')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<DataSink>({
+const formData = ref<Omit<IotDataSinkSaveReqVO, 'config'> & Pick<IotDataSinkRespVO, 'config'>>({
   id: undefined,
   name: '',
   description: '',

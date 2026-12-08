@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OtaFirmware } from '@/api/iot/ota/firmware'
+import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
 import { computed, ref, watch } from 'vue'
 import { getOtaFirmware } from '@/api/iot/ota/firmware'
 import FirmwarePicker from './firmware-picker.vue'
@@ -42,13 +42,13 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: OtaFirmware | undefined]
-  'confirm': [item: OtaFirmware]
+  'change': [item: IotOtaFirmwareRespVO | undefined]
+  'confirm': [item: IotOtaFirmwareRespVO]
   'clear': []
 }>()
 
 const pickerRef = ref<InstanceType<typeof FirmwarePicker>>() // 固件选择器
-const selectedFirmware = ref<OtaFirmware>() // 当前固件
+const selectedFirmware = ref<IotOtaFirmwareRespVO>() // 当前固件
 const displayValue = computed(() => {
   if (selectedFirmware.value) {
     return [selectedFirmware.value.version, selectedFirmware.value.name].filter(Boolean).join(' / ')
@@ -68,7 +68,7 @@ async function handleOpen() {
 }
 
 /** 选择固件 */
-function handleConfirm(item: OtaFirmware) {
+function handleConfirm(item: IotOtaFirmwareRespVO) {
   if (item.id == null) {
     return
   }

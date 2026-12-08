@@ -55,7 +55,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AlertRecord } from '@/api/iot/alert/record'
+import type { IotAlertRecordRespVO } from '@/api/iot/alert/record'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getAlertRecordPage } from '@/api/iot/alert/record'
@@ -64,7 +64,7 @@ import { getSimpleProductList } from '@/api/iot/product/product'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -72,7 +72,7 @@ definePage({
     navigationStyle: 'custom',
   },
 })
-const list = ref<AlertRecord[]>([]) // 列表数据
+const list = ref<IotAlertRecordRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const productMap = ref<Record<string, string>>({}) // 产品 ID→名称
@@ -84,13 +84,13 @@ function handleBack() {
 }
 
 /** 产品名称（记录仅返回 ID，本地解析） */
-function productLabel(record: AlertRecord) {
-  return record.productName || (record.productId != null ? productMap.value[String(record.productId)] || String(record.productId) : '-')
+function productLabel(record: IotAlertRecordRespVO) {
+  return record.productId != null ? productMap.value[String(record.productId)] || String(record.productId) : '-'
 }
 
 /** 设备名称（记录仅返回 ID，本地解析） */
-function deviceLabel(record: AlertRecord) {
-  return record.deviceName || (record.deviceId != null ? deviceMap.value[String(record.deviceId)] || String(record.deviceId) : '-')
+function deviceLabel(record: IotAlertRecordRespVO) {
+  return record.deviceId != null ? deviceMap.value[String(record.deviceId)] || String(record.deviceId) : '-'
 }
 
 /** 查询告警记录列表 */
@@ -120,7 +120,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: AlertRecord) {
+function handleDetail(item: IotAlertRecordRespVO) {
   uni.navigateTo({ url: `/pages-iot/alert/record/detail/index?id=${item.id}` })
 }
 

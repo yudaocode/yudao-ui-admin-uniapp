@@ -104,11 +104,11 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DataRule } from '@/api/iot/rule/data/rule'
-import type { DataSink } from '@/api/iot/rule/data/sink'
-import type { Device } from '@/api/iot/device/device'
-import type { Product } from '@/api/iot/product/product'
-import type { ThingModelData } from '@/api/iot/thingmodel'
+import type { IotDataRuleSaveReqVO } from '@/api/iot/rule/data/rule'
+import type { IotDataSinkRespVO } from '@/api/iot/rule/data/sink'
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import type { IotThingModelRespVO } from '@/api/iot/thingmodel'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
 import { getSimpleDeviceList } from '@/api/iot/device/device'
@@ -137,12 +137,12 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑数据规则' : '新增数据规则')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<DataRule>({ id: undefined, name: '', description: '', status: CommonStatusEnum.ENABLE, sourceConfigs: [], sinkIds: [] }) // 表单数据
+const formData = ref<IotDataRuleSaveReqVO>({ id: undefined, name: '', description: '', status: CommonStatusEnum.ENABLE, sourceConfigs: [], sinkIds: [] }) // 表单数据
 const sourceConfigs = ref<any[]>([]) // 数据源配置
-const sinkOptions = ref<DataSink[]>([]) // 数据目的选项
-const productOptions = ref<Product[]>([]) // 产品选项
-const deviceOptions = ref<Device[]>([]) // 设备选项
-const thingModelCache = ref<Record<string, ThingModelData[]>>({}) // 物模型缓存
+const sinkOptions = ref<Pick<IotDataSinkRespVO, 'id' | 'name'>[]>([]) // 数据目的选项
+const productOptions = ref<IotProductRespVO[]>([]) // 产品选项
+const deviceOptions = ref<IotDeviceRespVO[]>([]) // 设备选项
+const thingModelCache = ref<Record<string, IotThingModelRespVO[]>>({}) // 物模型缓存
 const formSchema = createFormSchema({
   name: [{ required: true, message: '规则名称不能为空' }],
   status: [{ required: true, message: '规则状态不能为空' }],

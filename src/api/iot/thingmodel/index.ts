@@ -1,28 +1,49 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** IoT 产品物模型 */
-export interface ThingModelData {
-  id?: number
-  identifier?: string
-  name?: string
-  description?: string
-  productId?: number
-  productKey?: string
-  dataType?: string
-  type?: number
-  property?: ThingModelProperty
-  event?: ThingModelEvent
-  service?: ThingModelService
-  createTime?: Date
+/** IoT 产品物模型分页 Request VO */
+export interface IotThingModelPageReqVO extends PageParam {
+  productId: number // 产品编号
+  identifier?: string // 功能标识
+  name?: string // 功能名称
+  type?: number // 功能类型
 }
 
-/** 物模型列表请求参数 */
-export interface ThingModelListReq {
-  productId: number
-  identifier?: string
-  name?: string
-  type?: number
+/** IoT 产品物模型列表 Request VO */
+export interface IotThingModelListReqVO {
+  productId: number // 产品编号
+  identifier?: string // 功能标识
+  name?: string // 功能名称
+  type?: number // 功能类型
+}
+
+/** IoT 产品物模型新增/修改 Request VO */
+export interface IotThingModelSaveReqVO {
+  id?: number // 编号
+  productId: number // 产品ID
+  productKey: string // 产品标识
+  identifier: string // 功能标识
+  name: string // 功能名称
+  description?: string // 功能描述
+  type: number // 功能类型
+  property?: ThingModelProperty // 属性
+  service?: ThingModelService // 服务
+  event?: ThingModelEvent // 事件
+}
+
+/** IoT 产品物模型 Response VO */
+export interface IotThingModelRespVO {
+  id?: number // 编号
+  productId?: number // 产品编号
+  productKey?: string // 产品标识
+  identifier?: string // 功能标识
+  name?: string // 功能名称
+  description?: string // 功能描述
+  type?: number // 功能类型
+  property?: ThingModelProperty // 属性
+  event?: ThingModelEvent // 事件
+  service?: ThingModelService // 服务
+  createTime?: Date // 创建时间
 }
 
 /** dataSpecs 数值型数据结构 */
@@ -127,42 +148,42 @@ export interface ThingModelParam {
   dataSpecsList?: ThingModelDataSpecs[]
 }
 
-/** 物模型 TSL 响应 */
-export interface IotThingModelTSLResp {
-  productId: number
-  productKey: string
-  properties: ThingModelProperty[]
-  events: ThingModelEvent[]
-  services: ThingModelService[]
+/** IoT 产品物模型 TSL Response VO */
+export interface IotThingModelTSLRespVO {
+  productId: number // 产品编号
+  productKey: string // 产品标识
+  properties: ThingModelProperty[] // 属性列表
+  events: ThingModelEvent[] // 事件列表
+  services: ThingModelService[] // 服务列表
 }
 
-/** 获取产品物模型分页列表 */
-export function getThingModelPage(params: PageParam) {
-  return http.get<PageResult<ThingModelData>>('/iot/thing-model/page', params)
+/** 获取产品物模型分页 */
+export function getThingModelPage(params: IotThingModelPageReqVO) {
+  return http.get<PageResult<IotThingModelRespVO>>('/iot/thing-model/page', params)
 }
 
 /** 获取产品物模型列表 */
-export function getThingModelList(params: ThingModelListReq) {
-  return http.get<ThingModelData[]>('/iot/thing-model/list', params)
+export function getThingModelList(params: IotThingModelListReqVO) {
+  return http.get<IotThingModelRespVO[]>('/iot/thing-model/list', params)
 }
 
 /** 获取产品物模型 TSL */
 export function getThingModelTSLByProductId(productId: number) {
-  return http.get<IotThingModelTSLResp>(`/iot/thing-model/get-tsl?productId=${productId}`)
+  return http.get<IotThingModelTSLRespVO>(`/iot/thing-model/get-tsl?productId=${productId}`)
 }
 
 /** 获取产品物模型详情 */
 export function getThingModel(id: number) {
-  return http.get<ThingModelData>(`/iot/thing-model/get?id=${id}`)
+  return http.get<IotThingModelRespVO>(`/iot/thing-model/get?id=${id}`)
 }
 
 /** 创建产品物模型 */
-export function createThingModel(data: ThingModelData) {
+export function createThingModel(data: IotThingModelSaveReqVO) {
   return http.post<number>('/iot/thing-model/create', data)
 }
 
 /** 更新产品物模型 */
-export function updateThingModel(data: ThingModelData) {
+export function updateThingModel(data: IotThingModelSaveReqVO) {
   return http.put<boolean>('/iot/thing-model/update', data)
 }
 

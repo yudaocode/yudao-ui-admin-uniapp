@@ -67,7 +67,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DataSink } from '@/api/iot/rule/data/sink'
+import type { IotDataSinkRespVO } from '@/api/iot/rule/data/sink'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getDataSinkPage } from '@/api/iot/rule/data/sink'
@@ -75,7 +75,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -86,7 +86,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const tabIndex = ref(0) // 当前 tab
-const list = ref<DataSink[]>([]) // 列表数据
+const list = ref<IotDataSinkRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const hasDataSinkAccess = computed(() => hasAccessByCodes(['iot:data-sink:query'])) // 是否可查看数据目的
@@ -151,7 +151,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: DataSink) {
+function handleDetail(item: IotDataSinkRespVO) {
   uni.navigateTo({ url: `/pages-iot/rule/data/sink/detail/index?id=${item.id}` })
 }
 

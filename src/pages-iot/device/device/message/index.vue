@@ -121,7 +121,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { IotDeviceMessage } from '@/api/iot/device/device'
+import type { IotDeviceMessageRespVO } from '@/api/iot/device/device'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { getDeviceMessagePage } from '@/api/iot/device/device'
@@ -142,7 +142,7 @@ definePage({
 const RAW_PREVIEW_MAX_BYTES = 64 // 列表中原始帧最多展示的字节数
 
 const toast = useToast()
-const list = ref<IotDeviceMessage[]>([]) // 消息列表
+const list = ref<IotDeviceMessageRespVO[]>([]) // 消息列表
 const pagingRef = ref<any>() // 分页组件引用
 const visible = ref(false) // 搜索弹窗显示状态
 const queryParams = ref<Record<string, any>>({}) // 查询参数
@@ -217,7 +217,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 格式化消息数据 */
-function formatPayload(item: IotDeviceMessage) {
+function formatPayload(item: IotDeviceMessageRespVO) {
   if (item.reply) {
     return JSON.stringify({ code: item.code, msg: item.msg, data: item.data })
   }

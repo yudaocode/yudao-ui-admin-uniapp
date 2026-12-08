@@ -94,7 +94,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Product } from '@/api/iot/product/product'
+import type { IotProductRespVO } from '@/api/iot/product/product'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -123,7 +123,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑产品' : '新增产品')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Product>({
+const formData = ref<IotProductRespVO>({
   id: undefined,
   name: '',
   productKey: '',

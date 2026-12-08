@@ -234,8 +234,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { IotDeviceMessagePair, IotDevicePropertyDetailResp, IotDevicePropertyResp } from '@/api/iot/device/device'
-import type { ThingModelData } from '@/api/iot/thingmodel'
+import type { IotDeviceMessageRespPairVO, IotDevicePropertyDetailRespVO, IotDevicePropertyRespVO } from '@/api/iot/device/device'
+import type { IotThingModelRespVO } from '@/api/iot/thingmodel'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { getDevice, getDeviceMessagePairPage, getHistoryDevicePropertyList, getLatestDeviceProperties } from '@/api/iot/device/device'
 import { getThingModelList } from '@/api/iot/thingmodel'
@@ -258,21 +258,21 @@ definePage({
 
 const activeTab = ref(0) // 当前 tab：0 属性 / 1 事件 / 2 服务
 const loading = ref(false) // 属性列表加载状态
-const allList = ref<IotDevicePropertyDetailResp[]>([]) // 完整属性列表
-const list = ref<IotDevicePropertyDetailResp[]>([]) // 展示属性列表
+const allList = ref<IotDevicePropertyDetailRespVO[]>([]) // 完整属性列表
+const list = ref<IotDevicePropertyDetailRespVO[]>([]) // 展示属性列表
 const visible = ref(false) // 搜索弹窗显示状态
 const formData = reactive({ keyword: '' }) // 搜索表单数据
 const autoRefresh = ref(false) // 属性定时刷新开关
 let autoRefreshTimer: ReturnType<typeof setInterval> | null = null // 属性定时刷新定时器
 const historyVisible = ref(false) // 历史弹窗显示状态
 const historyLoading = ref(false) // 历史加载状态
-const historyList = ref<IotDevicePropertyResp[]>([]) // 历史数据
-const currentProperty = ref<IotDevicePropertyDetailResp>() // 当前属性
+const historyList = ref<IotDevicePropertyRespVO[]>([]) // 历史数据
+const currentProperty = ref<IotDevicePropertyDetailRespVO>() // 当前属性
 const placeholder = computed(() => formData.keyword ? `关键字:${formData.keyword}` : '搜索物模型属性')
 
-const thingModelList = ref<ThingModelData[]>([]) // 物模型列表（用于反查事件/服务名称与类型）
-const eventList = ref<IotDeviceMessagePair[]>([]) // 事件上报列表
-const serviceList = ref<IotDeviceMessagePair[]>([]) // 服务调用列表
+const thingModelList = ref<IotThingModelRespVO[]>([]) // 物模型列表（用于反查事件/服务名称与类型）
+const eventList = ref<IotDeviceMessageRespPairVO[]>([]) // 事件上报列表
+const serviceList = ref<IotDeviceMessageRespPairVO[]>([]) // 服务调用列表
 const eventPagingRef = ref<any>() // 事件分页组件引用
 const servicePagingRef = ref<any>() // 服务分页组件引用
 const messageSearchVisible = ref(false) // 事件/服务搜索弹窗显示状态
@@ -335,7 +335,7 @@ function handleFilter() {
 }
 
 /** 格式化属性值 */
-function formatValueWithUnit(item: IotDevicePropertyDetailResp) {
+function formatValueWithUnit(item: IotDevicePropertyDetailRespVO) {
   if (isEmptyValue(item.value)) {
     return '-'
   }
@@ -354,7 +354,7 @@ function getDefaultTimes() {
 }
 
 /** 查看历史数据 */
-async function handleHistory(item: IotDevicePropertyDetailResp) {
+async function handleHistory(item: IotDevicePropertyDetailRespVO) {
   if (!props.deviceId || !item.identifier) {
     return
   }
@@ -408,7 +408,7 @@ async function queryEventList(pageNo: number, pageSize: number) {
     const data = await getDeviceMessagePairPage({
       ...eventQueryParams.value,
       times: formatDateRange(eventQueryParams.value.times),
-      deviceId: props.deviceId,
+      deviceId: props.deviceId as number,
       method: IotDeviceMessageMethodEnum.EVENT_POST.method,
       pageNo,
       pageSize,
@@ -430,7 +430,7 @@ async function queryServiceList(pageNo: number, pageSize: number) {
     const data = await getDeviceMessagePairPage({
       ...serviceQueryParams.value,
       times: formatDateRange(serviceQueryParams.value.times),
-      deviceId: props.deviceId,
+      deviceId: props.deviceId as number,
       method: IotDeviceMessageMethodEnum.SERVICE_INVOKE.method,
       pageNo,
       pageSize,
@@ -510,7 +510,7 @@ function parseParams(params?: unknown) {
 }
 
 /** 格式化服务输出参数（reply：code/msg/data） */
-function formatReply(reply?: IotDeviceMessagePair['reply']) {
+function formatReply(reply?: IotDeviceMessageRespPairVO['reply']) {
   if (!reply) {
     return '-'
   }

@@ -52,10 +52,10 @@
             <dict-tag :type="DICT_TYPE.IOT_OTA_TASK_RECORD_STATUS" :value="item.status" />
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">当前版本：</text>{{ item.currentVersion || item.fromFirmwareVersion || '-' }}
+            <text class="mr-8rpx text-[#999]">当前版本：</text>{{ item.fromFirmwareVersion || '-' }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">目标版本：</text>{{ item.firmwareVersion || '-' }}
+            <text class="mr-8rpx text-[#999]">目标固件：</text>{{ item.firmwareId || '-' }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">升级进度：</text>{{ item.progress || 0 }}%
@@ -84,7 +84,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OtaTaskRecord } from '@/api/iot/ota/task/record'
+import type { IotOtaTaskRecordRespVO } from '@/api/iot/ota/task/record'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -106,7 +106,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<OtaTaskRecord[]>([]) // 列表数据
+const list = ref<IotOtaTaskRecordRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const statistics = ref<Record<string, number>>({}) // 状态统计
 const statusTabIndex = ref(0) // 当前状态 tab
@@ -154,7 +154,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 是否允许取消记录 */
-function canCancel(item: OtaTaskRecord) {
+function canCancel(item: IotOtaTaskRecordRespVO) {
   return !!item.id && hasAccessByCodes(['iot:ota-task-record:cancel']) && inProcessStatuses.includes(Number(item.status))
 }
 
@@ -172,7 +172,7 @@ function handleStatusChange({ index }: { index: number }) {
 }
 
 /** 取消升级记录 */
-async function handleCancel(item: OtaTaskRecord) {
+async function handleCancel(item: IotOtaTaskRecordRespVO) {
   if (!item.id || cancelingId.value) {
     return
   }

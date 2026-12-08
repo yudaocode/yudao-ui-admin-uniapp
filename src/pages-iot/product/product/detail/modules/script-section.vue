@@ -70,7 +70,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Product } from '@/api/iot/product/product'
+import type { IotProductRespVO } from '@/api/iot/product/product'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
@@ -79,7 +79,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { getScriptShortHash } from '@/pages-iot/utils/raw'
 import ScriptDebugPopup from './script-debug-popup.vue'
 
-const props = defineProps<{ product: Product }>()
+const props = defineProps<{ product: IotProductRespVO }>()
 const emit = defineEmits<{ refresh: [] }>()
 
 const { hasAccessByCodes } = useAccess()

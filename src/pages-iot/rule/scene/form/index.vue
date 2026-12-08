@@ -79,21 +79,21 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AlertConfig } from '@/api/iot/alert/config'
-import type { Product } from '@/api/iot/product/product'
-import type { Action, IotSceneRule, Trigger } from '@/api/iot/rule/scene'
+import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import type { IotSceneRuleAction, IotSceneRuleSaveReqVO, IotSceneRuleTrigger } from '@/api/iot/rule/scene'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
 import { getSimpleProductList } from '@/api/iot/product/product'
-import { createRuleScene, getRuleScene, updateRuleScene } from '@/api/iot/rule/scene'
+import { createSceneRule, getSceneRule, updateSceneRule } from '@/api/iot/rule/scene'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { validateActionItem, validateTriggerItem } from '@/pages-iot/utils/sceneRule'
+import { validateActionItem, validateTriggerItem } from '@/pages-iot/rule/scene/utils/scene-rule'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, IotRuleSceneActionTypeEnum, IotRuleSceneTriggerTypeEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import ActionItem from '../components/action-item.vue'
-import TriggerItem from '../components/trigger-item.vue'
+import ActionItem from './modules/action-item.vue'
+import TriggerItem from './modules/trigger-item.vue'
 
 const props = defineProps<{ id?: number | string }>()
 definePage({
@@ -106,9 +106,9 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑场景联动' : '新增场景联动')
 const formLoading = ref(false) // 表单提交状态
-const productOptions = ref<Product[]>([]) // 产品选项
-const alertConfigOptions = ref<AlertConfig[]>([]) // 告警配置选项
-const formData = ref<IotSceneRule>({
+const productOptions = ref<IotProductRespVO[]>([]) // 产品选项
+const alertConfigOptions = ref<Pick<IotAlertConfigRespVO, 'id' | 'name'>[]>([]) // 告警配置选项
+const formData = ref<IotSceneRuleSaveReqVO>({
   id: undefined,
   name: '',
   description: '',
@@ -123,7 +123,7 @@ const formSchema = createFormSchema({
 const formRef = ref<FormInstance>() // 表单组件引用
 
 /** 创建默认触发器 */
-function createTrigger(): Trigger {
+function createTrigger(): IotSceneRuleTrigger {
   return {
     type: IotRuleSceneTriggerTypeEnum.DEVICE_PROPERTY_POST,
     productId: undefined,
@@ -137,7 +137,7 @@ function createTrigger(): Trigger {
 }
 
 /** 创建默认执行器 */
-function createAction(): Action {
+function createAction(): IotSceneRuleAction {
   return {
     type: IotRuleSceneActionTypeEnum.DEVICE_PROPERTY_SET,
     productId: undefined,
@@ -164,7 +164,7 @@ function removeTrigger(index: number) {
 }
 
 /** 更新触发器 */
-function updateTrigger(index: number, trigger: Trigger) {
+function updateTrigger(index: number, trigger: IotSceneRuleTrigger) {
   if (formData.value.triggers) {
     formData.value.triggers[index] = trigger
   }
@@ -181,7 +181,7 @@ function removeAction(index: number) {
 }
 
 /** 更新执行器 */
-function updateAction(index: number, action: Action) {
+function updateAction(index: number, action: IotSceneRuleAction) {
   if (formData.value.actions) {
     formData.value.actions[index] = action
   }
@@ -192,7 +192,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const data = await getRuleScene(props.id as number)
+  const data = await getSceneRule(props.id as number)
   formData.value = {
     ...data,
     triggers: data.triggers?.length ? data.triggers : [createTrigger()],
@@ -236,10 +236,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateRuleScene(formData.value)
+      await updateSceneRule(formData.value)
       toast.success('修改成功')
     } else {
-      await createRuleScene(formData.value)
+      await createSceneRule(formData.value)
       toast.success('新增成功')
     }
     uni.$emit('iot:scene-rule:reload')

@@ -1,4 +1,4 @@
-import type { Action, Trigger, TriggerCondition } from '@/api/iot/rule/scene'
+import type { IotSceneRuleAction, IotSceneRuleTrigger, IotSceneRuleTriggerCondition } from '@/api/iot/rule/scene'
 import { isEmptyValue } from '@/utils/is'
 import { IotRuleSceneActionTypeEnum, IotRuleSceneTriggerConditionParameterOperatorEnum, IotRuleSceneTriggerConditionTypeEnum, IotRuleSceneTriggerTimeOperatorEnum, IotRuleSceneTriggerTypeEnum, isDeviceTrigger } from '@/utils/constants'
 
@@ -142,7 +142,7 @@ function isValidCronNumber(value: string, config: Pick<CronFieldConfig, 'min' | 
 }
 
 /** 校验单个触发器（与触发器 UI 必填项保持一致） */
-export function validateTriggerItem(trigger: Trigger, index: number): string | null {
+export function validateTriggerItem(trigger: IotSceneRuleTrigger, index: number): string | null {
   if (!trigger.type) {
     return `触发器 ${index + 1}：触发方式不能为空`
   }
@@ -195,7 +195,7 @@ export function validateTriggerItem(trigger: Trigger, index: number): string | n
 }
 
 /** 校验单个附加条件 */
-export function validateTriggerCondition(condition: TriggerCondition, path: string): string | null {
+export function validateTriggerCondition(condition: IotSceneRuleTriggerCondition, path: string): string | null {
   if (!condition.type) {
     return `${path}：条件类型不能为空`
   }
@@ -252,7 +252,7 @@ export function validateTriggerCondition(condition: TriggerCondition, path: stri
 }
 
 /** 校验触发器附加条件组 */
-export function validateTriggerConditionGroups(groups: TriggerCondition[][] | undefined, triggerIndex: number): string | null {
+export function validateTriggerConditionGroups(groups: IotSceneRuleTriggerCondition[][] | undefined, triggerIndex: number): string | null {
   if (!groups?.length) {
     return null
   }
@@ -275,7 +275,7 @@ export function validateTriggerConditionGroups(groups: TriggerCondition[][] | un
 }
 
 /** 校验单个执行器（与执行器 UI 必填项保持一致） */
-export function validateActionItem(action: Action, index: number): string | null {
+export function validateActionItem(action: IotSceneRuleAction, index: number): string | null {
   const prefix = `执行器 ${index + 1}`
   if (!action.type) {
     return `${prefix}：执行动作不能为空`

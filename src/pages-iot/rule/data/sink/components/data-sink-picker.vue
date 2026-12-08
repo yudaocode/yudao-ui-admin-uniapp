@@ -26,7 +26,7 @@
 
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { DataSink } from '@/api/iot/rule/data/sink'
+import type { IotDataSinkRespVO } from '@/api/iot/rule/data/sink'
 import { computed, ref, watch } from 'vue'
 import { getSimpleDataSinkList } from '@/api/iot/rule/data/sink'
 
@@ -53,7 +53,7 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: number | number[] | string | undefined): void
 }>()
 
-const sinkOptions = ref<DataSink[]>([]) // 数据目的选项
+const sinkOptions = ref<Pick<IotDataSinkRespVO, 'id' | 'name'>[]>([]) // 数据目的选项
 const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '') // 当前选中值
 const pickerRef = ref<SelectPickerInstance>() // 数据目的选择器
 const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? sinkOptions.value)

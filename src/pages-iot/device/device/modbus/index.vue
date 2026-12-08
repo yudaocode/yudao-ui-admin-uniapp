@@ -269,18 +269,18 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Device } from '@/api/iot/device/device'
-import type { DeviceModbusConfig } from '@/api/iot/device/modbus/config'
-import type { DeviceModbusPoint } from '@/api/iot/device/modbus/point'
-import type { Product } from '@/api/iot/product/product'
-import type { ThingModelData } from '@/api/iot/thingmodel'
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotDeviceModbusConfigRespVO } from '@/api/iot/device/modbus/config'
+import type { IotDeviceModbusPointRespVO } from '@/api/iot/device/modbus/point'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import type { IotThingModelRespVO } from '@/api/iot/thingmodel'
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { getDevice } from '@/api/iot/device/device'
-import { getModbusConfig, saveModbusConfig } from '@/api/iot/device/modbus/config'
-import { createModbusPoint, deleteModbusPoint, getModbusPoint, getModbusPointPage, updateModbusPoint } from '@/api/iot/device/modbus/point'
+import { getDeviceModbusConfig, saveDeviceModbusConfig } from '@/api/iot/device/modbus/config'
+import { createDeviceModbusPoint, deleteDeviceModbusPoint, getDeviceModbusPoint, getDeviceModbusPointPage, updateDeviceModbusPoint } from '@/api/iot/device/modbus/point'
 import { getProduct, ProtocolTypeEnum } from '@/api/iot/product/product'
 import { getThingModelList } from '@/api/iot/thingmodel'
 import { useAccess } from '@/hooks/useAccess'
@@ -302,11 +302,11 @@ const toast = useToast()
 const dialog = useDialog()
 const { hasAccessByCodes } = useAccess()
 
-const deviceData = ref<Device>() // 设备数据
-const productData = ref<Product>() // 产品数据
-const modbusConfig = ref<DeviceModbusConfig>() // 连接配置
-const thingModelList = ref<ThingModelData[]>([]) // 物模型列表
-const pointList = ref<DeviceModbusPoint[]>([]) // 点位列表
+const deviceData = ref<IotDeviceRespVO>() // 设备数据
+const productData = ref<IotProductRespVO>() // 产品数据
+const modbusConfig = ref<IotDeviceModbusConfigRespVO>() // 连接配置
+const thingModelList = ref<IotThingModelRespVO[]>([]) // 物模型列表
+const pointList = ref<IotDeviceModbusPointRespVO[]>([]) // 点位列表
 const pagingRef = ref<any>() // 分页组件引用
 const visible = ref(false) // 搜索弹窗显示状态
 const functionCodeSearchPickerRef = ref<YdSearchPickerExpose>() // 功能码搜索选择器
@@ -341,7 +341,7 @@ const placeholder = computed(() => {
 const configVisible = ref(false) // 连接配置弹窗显示状态
 const configLoading = ref(false) // 连接配置提交状态
 const configFormRef = ref<FormInstance>() // 连接配置表单引用
-const configFormData = ref<DeviceModbusConfig>(buildDefaultConfig()) // 连接配置表单数据
+const configFormData = ref<IotDeviceModbusConfigRespVO>(buildDefaultConfig()) // 连接配置表单数据
 const configFormSchema = createFormSchema(() => { // 连接配置校验：Client/Server 字段差异
   const rules: Record<string, any[]> = {
     slaveId: [{ required: true, message: '请输入从站地址' }],
@@ -365,7 +365,7 @@ const pointVisible = ref(false) // 点位弹窗显示状态
 const pointLoading = ref(false) // 点位提交状态
 const pointTitle = ref('') // 点位弹窗标题
 const pointFormRef = ref<FormInstance>() // 点位表单引用
-const pointFormData = ref<DeviceModbusPoint>(buildDefaultPoint()) // 点位表单数据
+const pointFormData = ref<IotDeviceModbusPointRespVO>(buildDefaultPoint()) // 点位表单数据
 const pointFormSchema = createFormSchema({
   thingModelId: [{ required: true, message: '请选择物模型属性' }],
   functionCode: [{ required: true, message: '请选择功能码' }],
@@ -399,7 +399,7 @@ const showBitIndex = computed(() => { // 是否显示位索引：仅 FC03/FC04�
 })
 
 /** 构造连接配置默认值 */
-function buildDefaultConfig(): DeviceModbusConfig {
+function buildDefaultConfig(): IotDeviceModbusConfigRespVO {
   return {
     deviceId: parseId(props.deviceId) as number,
     ip: '',
@@ -414,7 +414,7 @@ function buildDefaultConfig(): DeviceModbusConfig {
 }
 
 /** 构造点位默认值 */
-function buildDefaultPoint(): DeviceModbusPoint {
+function buildDefaultPoint(): IotDeviceModbusPointRespVO {
   return {
     deviceId: parseId(props.deviceId) as number,
     thingModelId: undefined,
@@ -447,7 +447,7 @@ async function getDetail() {
     productData.value = await getProduct(parseId(deviceData.value.productId) as number)
     thingModelList.value = await getThingModelList({ productId: deviceData.value.productId })
   }
-  modbusConfig.value = await getModbusConfig(props.deviceId)
+  modbusConfig.value = await getDeviceModbusConfig(props.deviceId)
 }
 
 /** 查询点位列表 */
@@ -457,7 +457,7 @@ async function queryPointList(pageNo: number, pageSize: number) {
     return
   }
   try {
-    const data = await getModbusPointPage({
+    const data = await getDeviceModbusPointPage({
       ...queryParams.value,
       deviceId: props.deviceId,
       pageNo,
@@ -519,10 +519,10 @@ async function handleConfigSubmit() {
   configLoading.value = true
   try {
     const data = { ...configFormData.value, deviceId: parseId(props.deviceId) as number }
-    await saveModbusConfig(data)
+    await saveDeviceModbusConfig(data)
     toast.success('保存成功')
     configVisible.value = false
-    modbusConfig.value = await getModbusConfig(props.deviceId)
+    modbusConfig.value = await getDeviceModbusConfig(props.deviceId)
   } finally {
     configLoading.value = false
   }
@@ -536,25 +536,25 @@ function handleCreatePoint() {
 }
 
 /** 编辑点位 */
-async function handleEditPoint(item: DeviceModbusPoint) {
+async function handleEditPoint(item: IotDeviceModbusPointRespVO) {
   pointTitle.value = '编辑点位'
   pointVisible.value = true
   pointLoading.value = true
   try {
-    pointFormData.value = await getModbusPoint(item.id!)
+    pointFormData.value = await getDeviceModbusPoint(item.id!)
   } finally {
     pointLoading.value = false
   }
 }
 
 /** 删除点位 */
-async function handleDeletePoint(item: DeviceModbusPoint) {
+async function handleDeletePoint(item: IotDeviceModbusPointRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该点位吗？' })
   } catch {
     return
   }
-  await deleteModbusPoint(item.id!)
+  await deleteDeviceModbusPoint(item.id!)
   toast.success('删除成功')
   pagingRef.value?.reload()
 }
@@ -576,10 +576,10 @@ async function handlePointSubmit() {
       bitIndex: showBitIndex.value && Number.isInteger(bitIndex) ? bitIndex : undefined,
     }
     if (data.id) {
-      await updateModbusPoint(data)
+      await updateDeviceModbusPoint(data)
       toast.success('更新成功')
     } else {
-      await createModbusPoint(data)
+      await createDeviceModbusPoint(data)
       toast.success('创建成功')
     }
     pointVisible.value = false

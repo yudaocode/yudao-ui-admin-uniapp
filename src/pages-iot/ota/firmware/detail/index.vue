@@ -114,7 +114,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OtaFirmware } from '@/api/iot/ota/firmware'
+import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -139,7 +139,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<OtaFirmware>() // 详情数据
+const formData = ref<IotOtaFirmwareRespVO>() // 详情数据
 const statistics = ref<Record<string, number>>({}) // 升级统计
 const deleting = ref(false) // 删除状态
 const moreActionVisible = ref(false) // 更多操作菜单

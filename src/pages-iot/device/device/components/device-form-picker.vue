@@ -26,7 +26,7 @@
 
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { Device } from '@/api/iot/device/device'
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import { computed, ref, watch } from 'vue'
 import { getSimpleDeviceList } from '@/api/iot/device/device'
 
@@ -55,7 +55,7 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: number | number[] | string | undefined): void
 }>()
 
-const deviceOptions = ref<Device[]>([]) // 设备选项
+const deviceOptions = ref<IotDeviceRespVO[]>([]) // 设备选项
 const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '') // 当前选中值
 const pickerRef = ref<SelectPickerInstance>() // 设备选择器
 const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? deviceOptions.value)

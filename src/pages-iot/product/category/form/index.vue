@@ -46,7 +46,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductCategory } from '@/api/iot/product/category'
+import type { IotProductCategoryRespVO } from '@/api/iot/product/category'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createProductCategory, getProductCategory, updateProductCategory } from '@/api/iot/product/category'
@@ -67,7 +67,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑产品分类' : '新增产品分类')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<ProductCategory>({
+const formData = ref<IotProductCategoryRespVO>({
   id: undefined,
   name: '',
   sort: 0,

@@ -90,7 +90,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DataSpecsEnumOrBoolData, DataSpecsNumberData, ThingModelArrayDataSpecs, ThingModelData, ThingModelDataSpecs, ThingModelDateOrTextDataSpecs, ThingModelParam, ThingModelStructDataSpecs } from '@/api/iot/thingmodel'
+import type { DataSpecsEnumOrBoolData, DataSpecsNumberData, IotThingModelRespVO, ThingModelArrayDataSpecs, ThingModelDataSpecs, ThingModelDateOrTextDataSpecs, ThingModelParam, ThingModelStructDataSpecs } from '@/api/iot/thingmodel'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -111,7 +111,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<ThingModelData>() // 详情数据
+const formData = ref<IotThingModelRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 const accessModeOptions = Object.values(IoTThingModelAccessModeEnum) // 读写类型选项

@@ -80,8 +80,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { Product } from '@/api/iot/product/product'
-import type { Trigger } from '@/api/iot/rule/scene'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import type { IotSceneRuleTrigger } from '@/api/iot/rule/scene'
 import { computed, ref, watch } from 'vue'
 import { getDeviceListByProductId } from '@/api/iot/device/device'
 import { getThingModelList } from '@/api/iot/thingmodel'
@@ -92,15 +92,15 @@ import { deviceStatusOptions, IOT_ALL_DEVICE_OPTION, IotRuleSceneTriggerTypeEnum
 import ConditionGroupEditor from './condition-group-editor.vue'
 import ValueInput from './value-input.vue'
 
-const props = defineProps<{ trigger: Trigger, productOptions: Product[], index: number }>()
+const props = defineProps<{ trigger: IotSceneRuleTrigger, productOptions: IotProductRespVO[], index: number }>()
 const emit = defineEmits<{
   (e: 'remove'): void
-  (e: 'update:trigger', value: Trigger): void
+  (e: 'update:trigger', value: IotSceneRuleTrigger): void
 }>()
 
 const deviceOptions = ref<any[]>([]) // 设备选项
 const thingModelList = ref<any[]>([]) // 产品物模型列表
-const triggerData = ref<Trigger>(cloneTrigger(props.trigger)) // 本地触发器数据
+const triggerData = ref<IotSceneRuleTrigger>(cloneTrigger(props.trigger)) // 本地触发器数据
 
 const isDevice = computed(() => isDeviceTrigger(triggerData.value.type))
 const isStateUpdate = computed(() => triggerData.value.type === IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE)
@@ -117,7 +117,7 @@ const identifierOptions = computed(() => {
 })
 
 /** 克隆触发器，避免直接修改 props */
-function cloneTrigger(trigger: Trigger): Trigger {
+function cloneTrigger(trigger: IotSceneRuleTrigger): IotSceneRuleTrigger {
   return {
     ...trigger,
     conditionGroups: trigger.conditionGroups?.map(group => group.map(condition => ({ ...condition }))),
@@ -125,7 +125,7 @@ function cloneTrigger(trigger: Trigger): Trigger {
 }
 
 /** 判断触发器是否一致 */
-function isSameTrigger(left?: Trigger, right?: Trigger) {
+function isSameTrigger(left?: IotSceneRuleTrigger, right?: IotSceneRuleTrigger) {
   return JSON.stringify(left || {}) === JSON.stringify(right || {})
 }
 

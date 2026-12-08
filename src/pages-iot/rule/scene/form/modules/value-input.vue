@@ -13,7 +13,7 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
-import { isRangeOperator } from '@/pages-iot/utils/sceneRule'
+import { isRangeOperator } from '@/pages-iot/rule/scene/utils/scene-rule'
 
 const props = defineProps<{ modelValue?: string, operator?: string }>()
 const emit = defineEmits<{

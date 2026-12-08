@@ -101,9 +101,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { AlertConfig } from '@/api/iot/alert/config'
-import type { Product } from '@/api/iot/product/product'
-import type { Action } from '@/api/iot/rule/scene'
+import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import type { IotSceneRuleAction } from '@/api/iot/rule/scene'
 import type { ThingModelParam, ThingModelProperty, ThingModelService } from '@/api/iot/thingmodel'
 import { computed, ref, watch } from 'vue'
 import { getDeviceListByProductId } from '@/api/iot/device/device'
@@ -116,20 +116,20 @@ import { actionTypeOptions, IOT_ALL_DEVICE_OPTION, IoTDataSpecsDataTypeEnum, Iot
 import { formatJson } from '@/utils/format'
 
 const props = defineProps<{
-  action: Action
-  productOptions: Product[]
-  alertConfigOptions: AlertConfig[]
+  action: IotSceneRuleAction
+  productOptions: IotProductRespVO[]
+  alertConfigOptions: Pick<IotAlertConfigRespVO, 'id' | 'name'>[]
   index: number
 }>()
 const emit = defineEmits<{
   (e: 'remove'): void
-  (e: 'update:action', value: Action): void
+  (e: 'update:action', value: IotSceneRuleAction): void
 }>()
 
 const deviceOptions = ref<any[]>([]) // 设备选项
 const propertyList = ref<ThingModelProperty[]>([]) // 产品属性列表
 const serviceList = ref<ThingModelService[]>([]) // 产品服务列表
-const actionData = ref<Action>(cloneAction(props.action)) // 本地执行器数据
+const actionData = ref<IotSceneRuleAction>(cloneAction(props.action)) // 本地执行器数据
 
 const isServiceInvoke = computed(() => actionData.value.type === IotRuleSceneActionTypeEnum.DEVICE_SERVICE_INVOKE)
 const isDeviceControl = computed(() => actionData.value.type === IotRuleSceneActionTypeEnum.DEVICE_PROPERTY_SET || isServiceInvoke.value)
@@ -177,12 +177,12 @@ const paramsJsonMessage = computed(() => {
 })
 
 /** 克隆执行器，避免直接修改 props */
-function cloneAction(action: Action): Action {
+function cloneAction(action: IotSceneRuleAction): IotSceneRuleAction {
   return { ...action }
 }
 
 /** 判断执行器是否一致 */
-function isSameAction(left?: Action, right?: Action) {
+function isSameAction(left?: IotSceneRuleAction, right?: IotSceneRuleAction) {
   return JSON.stringify(left || {}) === JSON.stringify(right || {})
 }
 

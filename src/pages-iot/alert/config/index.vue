@@ -77,7 +77,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AlertConfig } from '@/api/iot/alert/config'
+import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getAlertConfigPage } from '@/api/iot/alert/config'
@@ -85,7 +85,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -95,7 +95,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<AlertConfig[]>([]) // 列表数据
+const list = ref<IotAlertConfigRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -136,7 +136,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: AlertConfig) {
+function handleDetail(item: IotAlertConfigRespVO) {
   uni.navigateTo({ url: `/pages-iot/alert/config/detail/index?id=${item.id}` })
 }
 

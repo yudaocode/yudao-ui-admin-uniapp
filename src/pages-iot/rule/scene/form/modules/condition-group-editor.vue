@@ -56,8 +56,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { Product } from '@/api/iot/product/product'
-import type { TriggerCondition } from '@/api/iot/rule/scene'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import type { IotSceneRuleTriggerCondition } from '@/api/iot/rule/scene'
 import { ref, watch } from 'vue'
 import {
   IotRuleSceneTriggerConditionParameterOperatorEnum,
@@ -65,15 +65,15 @@ import {
 } from '@/utils/constants'
 import ConditionItem from './condition-item.vue'
 
-const props = defineProps<{ modelValue?: TriggerCondition[][], productOptions: Product[] }>()
-const emit = defineEmits<{ (e: 'update:modelValue', value: TriggerCondition[][]): void }>()
+const props = defineProps<{ modelValue?: IotSceneRuleTriggerCondition[][], productOptions: IotProductRespVO[] }>()
+const emit = defineEmits<{ (e: 'update:modelValue', value: IotSceneRuleTriggerCondition[][]): void }>()
 
 const MAX_GROUPS = 3 // 最大条件组数
 const MAX_CONDITIONS = 3 // 每组最大条件数
-const groups = ref<TriggerCondition[][]>(cloneGroups(props.modelValue || [])) // 本地条件组
+const groups = ref<IotSceneRuleTriggerCondition[][]>(cloneGroups(props.modelValue || [])) // 本地条件组
 
 /** 创建默认条件 */
-function createCondition(): TriggerCondition {
+function createCondition(): IotSceneRuleTriggerCondition {
   return {
     type: IotRuleSceneTriggerConditionTypeEnum.DEVICE_PROPERTY,
     productId: undefined,
@@ -85,12 +85,12 @@ function createCondition(): TriggerCondition {
 }
 
 /** 克隆条件组 */
-function cloneGroups(value: TriggerCondition[][]) {
+function cloneGroups(value: IotSceneRuleTriggerCondition[][]) {
   return value.map(group => group.map(condition => ({ ...condition })))
 }
 
 /** 判断条件组是否一致 */
-function isSameGroups(left?: TriggerCondition[][], right?: TriggerCondition[][]) {
+function isSameGroups(left?: IotSceneRuleTriggerCondition[][], right?: IotSceneRuleTriggerCondition[][]) {
   return JSON.stringify(left || []) === JSON.stringify(right || [])
 }
 
@@ -144,7 +144,7 @@ function removeCondition(groupIndex: number, conditionIndex: number) {
 }
 
 /** 更新条件 */
-function updateCondition(groupIndex: number, conditionIndex: number, condition: TriggerCondition) {
+function updateCondition(groupIndex: number, conditionIndex: number, condition: IotSceneRuleTriggerCondition) {
   groups.value[groupIndex][conditionIndex] = condition
 }
 </script>

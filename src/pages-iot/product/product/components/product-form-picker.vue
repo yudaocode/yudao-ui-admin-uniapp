@@ -26,7 +26,7 @@
 
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { Product } from '@/api/iot/product/product'
+import type { IotProductRespVO } from '@/api/iot/product/product'
 import { computed, ref, watch } from 'vue'
 import { getSimpleProductList } from '@/api/iot/product/product'
 
@@ -52,10 +52,10 @@ const props = withDefaults(defineProps<{
 })
 const emit = defineEmits<{
   (e: 'update:modelValue', value: number | number[] | string | undefined): void
-  (e: 'change', items: Product[]): void
+  (e: 'change', items: IotProductRespVO[]): void
 }>()
 
-const productOptions = ref<Product[]>([]) // 产品选项
+const productOptions = ref<IotProductRespVO[]>([]) // 产品选项
 const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '') // 当前选中值
 const pickerRef = ref<SelectPickerInstance>() // 产品选择器
 const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? productOptions.value)
@@ -105,7 +105,7 @@ function handleConfirm({ value }: { value: PickerValue }) {
   const nextValue = value === '' ? undefined : value
   emit('update:modelValue', nextValue)
   const ids = Array.isArray(nextValue) ? nextValue : nextValue == null ? [] : [nextValue]
-  emit('change', resolvedColumns.value.filter(item => item.id != null && ids.some(id => String(id) === String(item.id))) as Product[])
+  emit('change', resolvedColumns.value.filter(item => item.id != null && ids.some(id => String(id) === String(item.id))) as IotProductRespVO[])
 }
 
 watch(() => props.deviceType, loadOptions, { immediate: true })

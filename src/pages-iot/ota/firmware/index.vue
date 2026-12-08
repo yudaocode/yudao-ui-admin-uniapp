@@ -70,7 +70,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OtaFirmware } from '@/api/iot/ota/firmware'
+import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getOtaFirmwarePage } from '@/api/iot/ota/firmware'
@@ -78,7 +78,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { formatFileSize, openAttachment } from '@/utils/download'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -88,7 +88,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<OtaFirmware[]>([]) // 列表数据
+const list = ref<IotOtaFirmwareRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -129,12 +129,12 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: OtaFirmware) {
+function handleDetail(item: IotOtaFirmwareRespVO) {
   uni.navigateTo({ url: `/pages-iot/ota/firmware/detail/index?id=${item.id}` })
 }
 
 /** 打开固件文件 */
-function handleDownload(item: OtaFirmware) {
+function handleDownload(item: IotOtaFirmwareRespVO) {
   openAttachment(item.fileUrl)
 }
 

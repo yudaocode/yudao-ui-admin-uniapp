@@ -13,7 +13,7 @@
 
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { AlertConfig } from '@/api/iot/alert/config'
+import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
 import { onMounted, ref } from 'vue'
 import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
 
@@ -28,11 +28,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: AlertConfig | undefined]
+  'change': [item: Pick<IotAlertConfigRespVO, 'id' | 'name'> | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<AlertConfig[]>([]) // 告警配置选项
+const options = ref<Pick<IotAlertConfigRespVO, 'id' | 'name'>[]>([]) // 告警配置选项
 
 /** 更新告警配置 */
 function handleUpdate(value?: number) {

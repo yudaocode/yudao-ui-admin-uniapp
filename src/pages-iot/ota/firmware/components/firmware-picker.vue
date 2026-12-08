@@ -79,7 +79,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OtaFirmware } from '@/api/iot/ota/firmware'
+import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
 import { computed, ref } from 'vue'
 import { getOtaFirmwarePage } from '@/api/iot/ota/firmware'
 
@@ -92,15 +92,15 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  confirm: [item: OtaFirmware]
+  confirm: [item: IotOtaFirmwareRespVO]
   clear: []
 }>()
 
 const visible = ref(false) // 弹窗显示状态
-const list = ref<OtaFirmware[]>([]) // 固件列表
-const selected = ref<OtaFirmware>() // 当前选择固件
+const list = ref<IotOtaFirmwareRespVO[]>([]) // 固件列表
+const selected = ref<IotOtaFirmwareRespVO>() // 当前选择固件
 const currentId = ref<number>() // 当前固件编号
-const pagingRef = ref<ZPagingRef<OtaFirmware>>() // 分页组件引用
+const pagingRef = ref<ZPagingRef<IotOtaFirmwareRespVO>>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ // 查询参数
   name: '',
 })
@@ -121,7 +121,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 打开选择器 */
-function open(current?: OtaFirmware, selectedId?: number) {
+function open(current?: IotOtaFirmwareRespVO, selectedId?: number) {
   visible.value = true
   selected.value = current
   currentId.value = selectedId
@@ -132,7 +132,7 @@ function open(current?: OtaFirmware, selectedId?: number) {
 }
 
 /** 选择固件 */
-function handleSelect(item: OtaFirmware) {
+function handleSelect(item: IotOtaFirmwareRespVO) {
   selected.value = item
 }
 

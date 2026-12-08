@@ -137,7 +137,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Device } from '@/api/iot/device/device'
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { nextTick, onMounted, ref } from 'vue'
@@ -162,7 +162,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const loading = ref(false) // 列表加载状态
-const list = ref<Device[]>([]) // 子设备列表
+const list = ref<IotDeviceRespVO[]>([]) // 子设备列表
 const selectedIds = ref<number[]>([]) // 选中的子设备编号
 const unbindingId = ref<number>() // 解绑中的设备编号
 const unbindingBatch = ref(false) // 批量解绑状态
@@ -172,7 +172,7 @@ const bindQueryParams = ref<Record<string, any>>({ // 绑定查询参数
   deviceName: '',
 })
 const bindPagingRef = ref<any>() // 绑定分页组件引用
-const bindList = ref<Device[]>([]) // 可绑定子设备
+const bindList = ref<IotDeviceRespVO[]>([]) // 可绑定子设备
 const bindSelectedIds = ref<number[]>([]) // 绑定选中的设备编号
 const bindTotal = ref(0) // 可绑定总数
 const bindingId = ref<number>() // 绑定中的设备编号
@@ -198,7 +198,7 @@ async function getList() {
 }
 
 /** 查看子设备详情 */
-function handleDetail(item: Device) {
+function handleDetail(item: IotDeviceRespVO) {
   if (!item.id) {
     return
   }
@@ -248,7 +248,7 @@ function handleReset() {
 }
 
 /** 绑定子设备 */
-async function handleBind(item: Device) {
+async function handleBind(item: IotDeviceRespVO) {
   if (!props.gatewayId || !item.id) {
     return
   }
@@ -283,7 +283,7 @@ async function handleBindBatch() {
 }
 
 /** 解绑子设备 */
-async function handleUnbind(item: Device) {
+async function handleUnbind(item: IotDeviceRespVO) {
   if (!props.gatewayId || !item.id) {
     return
   }

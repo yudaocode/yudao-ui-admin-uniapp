@@ -105,14 +105,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { AlertConfig } from '@/api/iot/alert/config'
-import type { IotSceneRule } from '@/api/iot/rule/scene'
+import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
+import type { IotSceneRuleRespVO } from '@/api/iot/rule/scene'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
-import { deleteRuleScene, getRuleScene, updateRuleSceneStatus } from '@/api/iot/rule/scene'
+import { deleteSceneRule, getSceneRule, updateSceneRuleStatus } from '@/api/iot/rule/scene'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, getActionTypeLabel, getTriggerTypeLabel, IotRuleSceneTriggerTypeEnum, operatorOptions } from '@/utils/constants'
@@ -130,10 +130,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<IotSceneRule>() // 详情数据
+const formData = ref<IotSceneRuleRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const statusLoading = ref(false) // 状态变更状态
-const alertConfigOptions = ref<AlertConfig[]>([]) // 告警配置选项
+const alertConfigOptions = ref<Pick<IotAlertConfigRespVO, 'id' | 'name'>[]>([]) // 告警配置选项
 const statusButtonText = computed(() => formData.value?.status === CommonStatusEnum.ENABLE ? '停用' : '启用')
 
 /** 操作符标签 */
@@ -156,7 +156,7 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  formData.value = await getRuleScene(props.id as number)
+  formData.value = await getSceneRule(props.id as number)
 }
 
 /** 加载告警配置选项 */
@@ -183,7 +183,7 @@ async function handleToggleStatus() {
   }
   statusLoading.value = true
   try {
-    await updateRuleSceneStatus(props.id as number, nextStatus)
+    await updateSceneRuleStatus(props.id as number, nextStatus)
     toast.success(`${actionName}成功`)
     uni.$emit('iot:scene-rule:reload')
     await getDetail()
@@ -204,7 +204,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteRuleScene(props.id as number)
+    await deleteSceneRule(props.id as number)
     toast.success('删除成功')
     uni.$emit('iot:scene-rule:reload')
     delay(handleBack)

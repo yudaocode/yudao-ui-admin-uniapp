@@ -16,7 +16,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ProductCategory } from '@/api/iot/product/category'
+import type { IotProductCategoryRespVO } from '@/api/iot/product/category'
 import { onMounted, ref } from 'vue'
 import { getSimpleProductCategoryList } from '@/api/iot/product/category'
 
@@ -39,7 +39,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const options = ref<ProductCategory[]>([]) // 产品分类选项
+const options = ref<Pick<IotProductCategoryRespVO, 'id' | 'name'>[]>([]) // 产品分类选项
 
 /** 加载产品分类选项 */
 async function loadOptions() {

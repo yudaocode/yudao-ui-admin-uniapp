@@ -109,8 +109,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { Product } from '@/api/iot/product/product'
-import type { TriggerCondition } from '@/api/iot/rule/scene'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import type { IotSceneRuleTriggerCondition } from '@/api/iot/rule/scene'
 import { computed, ref, watch } from 'vue'
 import { getDeviceListByProductId } from '@/api/iot/device/device'
 import { getThingModelList } from '@/api/iot/thingmodel'
@@ -131,15 +131,15 @@ import {
 } from '@/utils/constants'
 import ValueInput from './value-input.vue'
 
-const props = defineProps<{ condition: TriggerCondition, productOptions: Product[], index: number }>()
+const props = defineProps<{ condition: IotSceneRuleTriggerCondition, productOptions: IotProductRespVO[], index: number }>()
 const emit = defineEmits<{
   (e: 'remove'): void
-  (e: 'update:condition', value: TriggerCondition): void
+  (e: 'update:condition', value: IotSceneRuleTriggerCondition): void
 }>()
 
 const deviceOptions = ref<any[]>([]) // 设备选项
 const thingModelList = ref<any[]>([]) // 物模型选项
-const conditionData = ref<TriggerCondition>(cloneCondition(props.condition)) // 本地条件数据
+const conditionData = ref<IotSceneRuleTriggerCondition>(cloneCondition(props.condition)) // 本地条件数据
 
 const isDeviceStatus = computed(() => conditionData.value.type === IotRuleSceneTriggerConditionTypeEnum.DEVICE_STATUS)
 const isDeviceProperty = computed(() => conditionData.value.type === IotRuleSceneTriggerConditionTypeEnum.DEVICE_PROPERTY)
@@ -158,12 +158,12 @@ const timeValue2 = computed({
 })
 
 /** 克隆条件 */
-function cloneCondition(condition: TriggerCondition): TriggerCondition {
+function cloneCondition(condition: IotSceneRuleTriggerCondition): IotSceneRuleTriggerCondition {
   return { ...condition }
 }
 
 /** 判断条件是否一致 */
-function isSameCondition(left?: TriggerCondition, right?: TriggerCondition) {
+function isSameCondition(left?: IotSceneRuleTriggerCondition, right?: IotSceneRuleTriggerCondition) {
   return JSON.stringify(left || {}) === JSON.stringify(right || {})
 }
 

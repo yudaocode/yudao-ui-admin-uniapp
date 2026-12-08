@@ -156,7 +156,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { Product } from '@/api/iot/product/product'
+import type { IotProductRespVO } from '@/api/iot/product/product'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -167,7 +167,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, ProductStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import ScriptSection from '../components/script-section.vue'
+import ScriptSection from './modules/script-section.vue'
 
 const props = defineProps<{ id?: number | string }>()
 
@@ -181,7 +181,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Product>() // 详情数据
+const formData = ref<IotProductRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const statusLoading = ref(false) // 状态变更状态
 const secretVisible = ref(false) // 产品密钥显示状态

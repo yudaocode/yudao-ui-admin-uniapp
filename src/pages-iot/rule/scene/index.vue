@@ -54,15 +54,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { IotSceneRule } from '@/api/iot/rule/scene'
+import type { IotSceneRuleRespVO } from '@/api/iot/rule/scene'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getRuleScenePage } from '@/api/iot/rule/scene'
+import { getSceneRulePage } from '@/api/iot/rule/scene'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -72,7 +72,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<IotSceneRule[]>([]) // 列表数据
+const list = ref<IotSceneRuleRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -84,7 +84,7 @@ function handleBack() {
 /** 查询场景联动列表 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getRuleScenePage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getSceneRulePage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -113,7 +113,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: IotSceneRule) {
+function handleDetail(item: IotSceneRuleRespVO) {
   uni.navigateTo({ url: `/pages-iot/rule/scene/detail/index?id=${item.id}` })
 }
 

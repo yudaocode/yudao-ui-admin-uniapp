@@ -61,8 +61,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Device } from '@/api/iot/device/device'
-import type { Product } from '@/api/iot/product/product'
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotProductRespVO } from '@/api/iot/product/product'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createDevice, getDevice, updateDevice } from '@/api/iot/device/device'
@@ -84,7 +84,7 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑设备' : '新增设备')
-type DeviceFormData = Omit<Device, 'longitude' | 'latitude'> & {
+type DeviceFormData = Omit<IotDeviceRespVO, 'longitude' | 'latitude'> & {
   longitude?: number | string
   latitude?: number | string
 }
@@ -123,7 +123,7 @@ const latitudeModel = computed({
 }) // 纬度输入模型
 
 /** 选择产品 */
-function handleProductChange(products: Product[]) {
+function handleProductChange(products: IotProductRespVO[]) {
   const product = products[0]
   if (product?.deviceType !== undefined) {
     formData.value.deviceType = product.deviceType
@@ -164,7 +164,7 @@ function validateLatitude(value: unknown, model: Record<string, any>) {
 }
 
 /** 表单详情数据 */
-function normalizeFormData(data: Device): DeviceFormData {
+function normalizeFormData(data: IotDeviceRespVO): DeviceFormData {
   return {
     ...data,
     picUrl: data.picUrl || '',
@@ -191,7 +191,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data: Device = {
+    const data: IotDeviceRespVO = {
       ...formData.value,
       longitude: toFiniteNumber(formData.value.longitude),
       latitude: toFiniteNumber(formData.value.latitude),

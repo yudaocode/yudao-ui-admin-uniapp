@@ -44,7 +44,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DataRule } from '@/api/iot/rule/data/rule'
+import type { IotDataRuleRespVO } from '@/api/iot/rule/data/rule'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -67,7 +67,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<DataRule>() // 详情数据
+const formData = ref<IotDataRuleRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

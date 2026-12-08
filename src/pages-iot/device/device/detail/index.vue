@@ -29,8 +29,6 @@
         <wd-cell title="设备状态">
           <dict-tag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="formData?.state" />
         </wd-cell>
-        <wd-cell title="设备 IP" :value="formData?.ip || '-'" />
-        <wd-cell title="固件版本" :value="formData?.firmwareVersion || '-'" />
         <wd-cell title="设备序列号" :value="formData?.serialNumber || '-'" />
         <wd-cell title="设备位置" :value="locationText" />
         <wd-cell title="激活时间" :value="formatDateTime(formData?.activeTime) || '-'" />
@@ -128,8 +126,8 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { Device, IotDeviceAuthInfo } from '@/api/iot/device/device'
-import type { Product } from '@/api/iot/product/product'
+import type { IotDeviceAuthInfoRespVO, IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotProductRespVO } from '@/api/iot/product/product'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -153,12 +151,12 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Device>() // 详情数据
-const productData = ref<Product>() // 产品数据
+const formData = ref<IotDeviceRespVO>() // 详情数据
+const productData = ref<IotProductRespVO>() // 产品数据
 const deleting = ref(false) // 删除状态
 const authVisible = ref(false) // 认证信息弹窗
 const authLoading = ref(false) // 认证信息加载状态
-const authInfo = ref<IotDeviceAuthInfo>() // 认证信息
+const authInfo = ref<IotDeviceAuthInfoRespVO>() // 认证信息
 const authPasswordVisible = ref(false) // 认证密码显示状态
 const moreActionVisible = ref(false) // 更多操作菜单
 const isGateway = computed(() => formData.value?.deviceType === DeviceTypeEnum.GATEWAY) // 是否网关设备

@@ -117,8 +117,8 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Product } from '@/api/iot/product/product'
-import type { ThingModelData, ThingModelParam } from '@/api/iot/thingmodel'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import type { IotThingModelSaveReqVO, ThingModelParam } from '@/api/iot/thingmodel'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { getProduct } from '@/api/iot/product/product'
@@ -128,8 +128,8 @@ import ProductFormPicker from '@/pages-iot/product/product/components/product-fo
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, getDataTypeOptions, IoTDataSpecsDataTypeEnum, IoTThingModelAccessModeEnum, IoTThingModelEventTypeEnum, IoTThingModelServiceCallTypeEnum, IoTThingModelTypeEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import DataSpecsForm from '../components/data-specs-form.vue'
-import ParamList from '../components/param-list.vue'
+import DataSpecsForm from './modules/data-specs-form.vue'
+import ParamList from './modules/param-list.vue'
 import { seedDataSpecs, validateThingModelDataSpecs, validateThingModelParamList } from '@/pages-iot/thingmodel/utils/thing-model'
 
 const props = defineProps<{ id?: number | string, productId?: number | string }>()
@@ -145,7 +145,7 @@ const RESERVED_IDENTIFIERS = ['set', 'get', 'post', 'property', 'event', 'time',
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑物模型' : '新增物模型')
 const formLoading = ref(false) // 表单提交状态
-const selectedProduct = ref<Product>() // 当前产品
+const selectedProduct = ref<IotProductRespVO>() // 当前产品
 const dataTypeOptions = getDataTypeOptions() // 数据类型选项
 const accessModeOptions = Object.values(IoTThingModelAccessModeEnum) // 读写类型选项
 const callTypeOptions = Object.values(IoTThingModelServiceCallTypeEnum) // 调用方式选项
@@ -161,14 +161,14 @@ const property = reactive<Record<string, any>>({
   dataSpecsList: [],
   accessMode: IoTThingModelAccessModeEnum.READ_WRITE.value,
 }) // 属性配置
-const formData = ref<ThingModelData>({
+const formData = ref<Partial<IotThingModelSaveReqVO>>({
   id: undefined,
   productId: props.productId ? parseId(props.productId) : undefined,
   type: IoTThingModelTypeEnum.PROPERTY,
   name: '',
   identifier: '',
   description: '',
-}) // 表单数据
+}) // 表单数据，新增时所属产品、产品标识尚未选择
 const formSchema = createFormSchema({
   productId: [{ required: true, message: '所属产品不能为空' }],
   type: [{ required: true, message: '功能类型不能为空' }],
@@ -210,7 +210,7 @@ async function getDetail() {
   formData.value = await getThingModel(props.id as number)
   const data = formData.value
   if (data.type === IoTThingModelTypeEnum.PROPERTY && data.property) {
-    property.dataType = data.property.dataType || data.dataType || IoTDataSpecsDataTypeEnum.INT
+    property.dataType = data.property.dataType || IoTDataSpecsDataTypeEnum.INT
     property.dataSpecs = data.property.dataSpecs || { dataType: property.dataType }
     property.dataSpecsList = data.property.dataSpecsList || []
     property.accessMode = data.property.accessMode || IoTThingModelAccessModeEnum.READ_WRITE.value
@@ -239,7 +239,7 @@ async function loadSelectedProduct(productId?: number) {
 }
 
 /** 构建提交数据 */
-function buildSubmitData() {
+function buildSubmitData(): IotThingModelSaveReqVO {
   const base: any = {
     ...formData.value,
     productKey: formData.value.productKey,
@@ -285,7 +285,7 @@ function buildSubmitData() {
 }
 
 /** 选择产品 */
-function handleProductChange(products: Product[]) {
+function handleProductChange(products: IotProductRespVO[]) {
   selectedProduct.value = products[0]
   formData.value.productKey = selectedProduct.value?.productKey
 }

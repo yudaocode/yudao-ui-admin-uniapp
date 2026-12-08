@@ -79,18 +79,15 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AlertConfig } from '@/api/iot/alert/config'
-import type { IotSceneRule } from '@/api/iot/rule/scene'
+import type { IotAlertConfigSaveReqVO } from '@/api/iot/alert/config'
+import type { IotSceneRuleRespVO } from '@/api/iot/rule/scene'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
 import { createAlertConfig, getAlertConfig, updateAlertConfig } from '@/api/iot/alert/config'
-import { getSimpleRuleSceneList } from '@/api/iot/rule/scene'
+import { getSimpleSceneRuleList } from '@/api/iot/rule/scene'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { UserFormPicker } from '@/components/system-select'
+import { MailTemplateFormPicker, NotifyTemplateFormPicker, SmsTemplateFormPicker, UserFormPicker } from '@/components/system-select'
 import SceneRulePicker from '@/pages-iot/rule/scene/components/scene-rule-picker.vue'
-import MailTemplateFormPicker from '@/pages-system/mail/template/components/form-picker.vue'
-import NotifyTemplateFormPicker from '@/pages-system/notify/template/components/form-picker.vue'
-import SmsTemplateFormPicker from '@/pages-system/sms/template/components/form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, IotAlertReceiveTypeEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
@@ -107,8 +104,8 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑告警配置' : '新增告警配置')
 const formLoading = ref(false) // 表单提交状态
-const sceneRuleOptions = ref<IotSceneRule[]>([]) // 场景规则选项
-const formData = ref<AlertConfig>({
+const sceneRuleOptions = ref<Pick<IotSceneRuleRespVO, 'id' | 'name'>[]>([]) // 场景规则选项
+const formData = ref<Omit<IotAlertConfigSaveReqVO, 'level'> & { level?: number }>({
   id: undefined,
   name: '',
   description: '',
@@ -117,7 +114,7 @@ const formData = ref<AlertConfig>({
   sceneRuleIds: [],
   receiveUserIds: [],
   receiveTypes: [],
-}) // 表单数据
+}) // 表单数据，告警级别初始未选择
 const formSchema = createFormSchema(() => ({
   name: [{ required: true, message: '配置名称不能为空' }],
   level: [{ required: true, message: '告警级别不能为空' }],
@@ -156,7 +153,7 @@ async function getDetail() {
 
 /** 加载表单选项 */
 async function loadOptions() {
-  sceneRuleOptions.value = await getSimpleRuleSceneList()
+  sceneRuleOptions.value = await getSimpleSceneRuleList()
 }
 
 /** 提交表单 */
@@ -168,11 +165,12 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
+    const data = formData.value as IotAlertConfigSaveReqVO // 表单校验已保证告警级别必填
     if (props.id) {
-      await updateAlertConfig(formData.value)
+      await updateAlertConfig(data)
       toast.success('修改成功')
     } else {
-      await createAlertConfig(formData.value)
+      await createAlertConfig(data)
       toast.success('新增成功')
     }
     uni.$emit('iot:alert-config:reload')

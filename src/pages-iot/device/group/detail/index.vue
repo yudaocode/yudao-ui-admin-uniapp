@@ -43,7 +43,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DeviceGroup } from '@/api/iot/device/group'
+import type { IotDeviceGroupRespVO } from '@/api/iot/device/group'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -66,7 +66,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<DeviceGroup>() // 详情数据
+const formData = ref<IotDeviceGroupRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */
