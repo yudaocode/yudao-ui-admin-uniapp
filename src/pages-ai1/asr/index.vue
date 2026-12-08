@@ -32,14 +32,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Asr } from '@/api/ai1/asr'
+import type { AiAsrRespVO } from '@/api/ai1/asr'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import { deleteAsrMy } from '@/api/ai1/asr'
 import { navigateBackPlus } from '@/utils'
-import AsrList from './components/asr-list.vue'
-import AsrRecognizePanel from './components/asr-recognize-panel.vue'
+import AsrList from './modules/asr-list.vue'
+import AsrRecognizePanel from './modules/asr-recognize-panel.vue'
 
 definePage({
   style: {
@@ -60,13 +60,13 @@ function handleBack() {
 }
 
 /** 打开记录：恢复到识别页 */
-function handleOpen(item: Asr) {
+function handleOpen(item: AiAsrRespVO) {
   panelRef.value?.openRecord(item)
   tabIndex.value = 0
 }
 
 /** 删除：音频文件不随记录删除 */
-async function handleDelete(item: Asr) {
+async function handleDelete(item: AiAsrRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

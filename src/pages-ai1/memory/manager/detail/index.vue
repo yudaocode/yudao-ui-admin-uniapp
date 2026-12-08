@@ -41,7 +41,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Memory } from '@/api/ai1/memory'
+import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -64,7 +64,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Memory>() // 详情数据
+const formData = ref<AiAgentMemoryRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

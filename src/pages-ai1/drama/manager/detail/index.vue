@@ -218,11 +218,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { DramaProjectDetail } from '@/api/ai1/drama/project'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { getDramaProjectDetail, updateDramaProjectPublic } from '@/api/ai1/drama/project'
+import { getDramaProjectDetail, updateDramaProjectPublicStatus } from '@/api/ai1/drama/project'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDramaDuration } from '@/pages-ai1/utils/format'
 import { navigateBackPlus } from '@/utils'
@@ -243,7 +243,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<DramaProjectDetail>() // 详情数据
+const formData = ref<AiDramaProjectDetailRespVO>() // 详情数据
 const updating = ref(false) // 公开状态修改中
 const tabIndex = ref(0) // 当前 Tab：0 剧本、1 角色、2 场景与道具、3 镜头
 const propList = computed(() => // 当前的道具：不含关键帧、历史版本
@@ -293,7 +293,7 @@ async function handlePublicStatus() {
   }
   updating.value = true
   try {
-    await updateDramaProjectPublic({ id: project.id, publicStatus })
+    await updateDramaProjectPublicStatus({ id: project.id, publicStatus })
     project.publicStatus = publicStatus
     toast.success('更新成功')
     uni.$emit('ai1:drama:reload')

@@ -68,9 +68,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { Agent } from '@/api/ai1/agent'
+import type { AiAgentRespVO } from '@/api/ai1/agent'
 import { computed, onMounted, ref } from 'vue'
-import { getAgentSimpleList } from '@/api/ai1/agent'
+import { getSimpleAgentList } from '@/api/ai1/agent'
 import AgentAvatar from '@/pages-ai1/session/components/agent-avatar.vue'
 import MemoryPopup from '@/pages-ai1/session/components/memory-popup.vue'
 import { navigateBackPlus } from '@/utils'
@@ -85,7 +85,7 @@ definePage({
 const loading = ref(false) // 加载中
 const loadError = ref(false) // 是否加载失败
 const keyword = ref('') // Agent 筛选关键词
-const agents = ref<Agent[]>([]) // 已开启记忆的可用 Agent
+const agents = ref<AiAgentRespVO[]>([]) // 已开启记忆的可用 Agent
 const selectedAgentId = ref<number>() // 当前编辑记忆的 Agent 编号
 const memoryRef = ref<InstanceType<typeof MemoryPopup>>() // 记忆编辑弹窗引用
 
@@ -110,7 +110,7 @@ async function loadAgents() {
   loading.value = true
   loadError.value = false
   try {
-    agents.value = (await getAgentSimpleList()).filter(agent => agent.memoryEnabled)
+    agents.value = (await getSimpleAgentList()).filter(agent => agent.memoryEnabled)
   } catch {
     agents.value = []
     loadError.value = true
@@ -120,7 +120,7 @@ async function loadAgents() {
 }
 
 /** 打开个人记忆编辑弹窗 */
-async function openMemory(agent: Agent) {
+async function openMemory(agent: AiAgentRespVO) {
   selectedAgentId.value = agent.id
   await memoryRef.value?.open(agent.id)
 }

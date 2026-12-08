@@ -177,15 +177,15 @@
 
 <script lang="ts" setup>
 import type { DramaCanvasData, DramaCanvasDocument, DramaCanvasKind, DramaCanvasNode, DramaDirectorSavedEvent } from './canvas'
-import type { DramaProjectDetail } from '@/api/ai1/drama/project'
-import type { AiModel } from '@/api/ai1/model/model'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
 import { onBackPress, onShow, onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
 import { getDramaCanvas, saveDramaCanvas } from '@/api/ai1/drama/canvas'
 import { getDramaProjectDetailMy } from '@/api/ai1/drama/project'
-import { getModelSimpleList } from '@/api/ai1/model/model'
+import { getSimpleModelList } from '@/api/ai1/model/model'
 import { navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, AiPlatformEnum, AiVideoTypeEnum, DICT_TYPE, isAiDramaRunning, isVideoModelOfType } from '@/utils/constants'
 import ComposeCard from '../components/storyboard/compose-card.vue'
@@ -203,8 +203,8 @@ import {
   newDramaCanvasNode,
   removeDramaCanvasNodes,
 } from './canvas'
-import NodePopup from './components/node-popup.vue'
-import ResourceList from './components/resource-list.vue'
+import NodePopup from './modules/node-popup.vue'
+import ResourceList from './modules/resource-list.vue'
 import { useDramaAutoSave } from './use-auto-save'
 import { useCanvasExecution } from './use-canvas-execution'
 
@@ -224,7 +224,7 @@ const POLL_INTERVAL = 5000 // 生成中的轮询间隔（毫秒）
 const toast = useToast()
 const dialog = useDialog()
 const projectId = Number(props.id)
-const detail = ref<DramaProjectDetail>() // 项目详情
+const detail = ref<AiDramaProjectDetailRespVO>() // 项目详情
 const doc = ref<DramaCanvasDocument>(emptyDramaCanvas()) // 画布文档
 const revision = ref(0) // 修订号：0 表示还没有保存过
 const savedJson = ref('') // 上次保存（或加载）的文档，用于判断是否有未保存的修改
@@ -239,9 +239,9 @@ const editingId = ref('') // 编辑中的节点
 const addVisible = ref(false)
 const moreVisible = ref(false)
 const composeRef = ref<InstanceType<typeof ComposeCard>>()
-const imageModels = ref<AiModel[]>([])
-const videoModels = ref<AiModel[]>([])
-const voiceModels = ref<AiModel[]>([])
+const imageModels = ref<AiModelRespVO[]>([])
+const videoModels = ref<AiModelRespVO[]>([])
+const voiceModels = ref<AiModelRespVO[]>([])
 
 const docJson = computed(() => JSON.stringify(doc.value))
 const dirty = computed(() => loaded.value && docJson.value !== savedJson.value)
@@ -709,9 +709,9 @@ function handleMore({ item }: { item: { value: string } }) {
 /** 加载模型：与 PC 端一致，绘画模型不含 Midjourney，视频只含生成类模型 */
 async function loadModels() {
   const [image, video, voice] = await Promise.all([
-    getModelSimpleList(AiModelTypeEnum.IMAGE),
-    getModelSimpleList(AiModelTypeEnum.VIDEO),
-    getModelSimpleList(AiModelTypeEnum.VOICE),
+    getSimpleModelList(AiModelTypeEnum.IMAGE),
+    getSimpleModelList(AiModelTypeEnum.VIDEO),
+    getSimpleModelList(AiModelTypeEnum.VOICE),
   ])
   imageModels.value = image.filter(item => item.platform !== AiPlatformEnum.MIDJOURNEY)
   videoModels.value = video.filter(item => isVideoModelOfType(AiVideoTypeEnum.GENERATE, item.platform, item.model))

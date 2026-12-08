@@ -92,7 +92,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Music } from '@/api/ai1/music'
+import type { AiMusicRespVO } from '@/api/ai1/music'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -118,7 +118,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Music | null>() // 详情数据
+const formData = ref<AiMusicRespVO | null>() // 详情数据
 const updating = ref(false) // 公开状态修改中
 const playing = ref(false) // 是否播放中
 const canPlay = computed(() => formData.value?.status === AiMusicStatusEnum.SUCCESS && !!formData.value?.audioUrl) // 是否可播放

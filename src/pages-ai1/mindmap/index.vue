@@ -44,7 +44,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiMindMapGenerateReq, AiMindMapGenerateResp } from '@/api/ai1/mindmap'
+import type { AiMindMapGenerateReqVO, AiMindMapGenerateRespVO } from '@/api/ai1/mindmap'
 import type { MindMapStatus } from './constants'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnmounted, ref } from 'vue'
@@ -52,9 +52,9 @@ import { generateMindMap } from '@/api/ai1/mindmap'
 import { createSseController } from '@/http/sse'
 import { navigateBackPlus } from '@/utils'
 import { MindMapContentExample } from '@/utils/constants'
-import MindmapHistoryList from './components/mindmap-history-list.vue'
-import MindmapInputPanel from './components/mindmap-input-panel.vue'
-import MindmapResult from './components/mindmap-result.vue'
+import MindmapHistoryList from './modules/mindmap-history-list.vue'
+import MindmapInputPanel from './modules/mindmap-input-panel.vue'
+import MindmapResult from './modules/mindmap-result.vue'
 
 definePage({
   style: {
@@ -71,7 +71,7 @@ const canvasContent = ref(MindMapContentExample) // 画布渲染的 Markdown；�
 const streamContent = ref('') // 本次生成的流式内容
 const isGenerating = ref(false) // 是否正在生成
 const status = ref<MindMapStatus>('') // 状态标签
-const usage = ref<Pick<AiMindMapGenerateResp, 'inputTokens' | 'outputTokens' | 'totalTokens'>>() // 本次请求的 Token 快照，不归属画布上的旧导图
+const usage = ref<Pick<AiMindMapGenerateRespVO, 'inputTokens' | 'outputTokens' | 'totalTokens'>>() // 本次请求的 Token 快照，不归属画布上的旧导图
 const showUsage = ref(false) // 只有 AI 生成的请求展示 Token
 const streamController = ref<AbortController>() // 流式请求控制器
 
@@ -120,7 +120,7 @@ function finishClose() {
 }
 
 /** 提交 AI 生成：不自动重试 */
-function handleSubmit(data: AiMindMapGenerateReq) {
+function handleSubmit(data: AiMindMapGenerateReqVO) {
   if (isGenerating.value) {
     return
   }

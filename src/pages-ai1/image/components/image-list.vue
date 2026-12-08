@@ -129,7 +129,7 @@
 
 <script lang="ts" setup>
 import type { Action } from '@wot-ui/ui/components/wd-action-sheet/types'
-import type { AiImage, AiImageMidjourneyButton } from '@/api/ai1/image'
+import type { AiImageMidjourneyButton, AiImageRespVO } from '@/api/ai1/image'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -145,19 +145,19 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  detail: [item: AiImage]
-  regenerate: [item: AiImage]
-  inpaint: [item: AiImage] // Midjourney 局部重绘：打开蒙版涂抹
+  detail: [item: AiImageRespVO]
+  regenerate: [item: AiImageRespVO]
+  inpaint: [item: AiImageRespVO] // Midjourney 局部重绘：打开蒙版涂抹
 }>()
 
 const toast = useToast()
 const dialog = useDialog()
 const pollInterval = 3000 // 有生成中任务时的刷新间隔
-const list = ref<AiImage[]>([]) // 列表数据
+const list = ref<AiImageRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const actingId = ref('') // 执行中的 Midjourney 按钮：作品编号-按钮标识
 const moreVisible = ref(false) // 更多操作显示状态
-const moreTarget = ref<AiImage>() // 更多操作的作品
+const moreTarget = ref<AiImageRespVO>() // 更多操作的作品
 const moreActions = ref<Action[]>([]) // 更多操作的选项
 const runningList = computed(() => props.scope === 'mine' ? list.value.filter(item => item.status === AiImageStatusEnum.IN_PROGRESS) : []) // 生成中的作品：只在我的作品轮询
 let pollTimer: ReturnType<typeof setInterval> | undefined // 轮询定时器
@@ -181,7 +181,7 @@ function reload() {
 }
 
 /** Midjourney 按钮：只在成功后展示；CustomZoom 本期隐藏 */
-function getButtons(item: AiImage) {
+function getButtons(item: AiImageRespVO) {
   if (item.status !== AiImageStatusEnum.SUCCESS) {
     return []
   }
@@ -189,7 +189,7 @@ function getButtons(item: AiImage) {
 }
 
 /** Midjourney U / V 宫格按钮：换脸结果没有 U / V */
-function getGridButtonGroups(item: AiImage) {
+function getGridButtonGroups(item: AiImageRespVO) {
   if (item.mode === AiImageModeEnum.MIDJOURNEY_SWAP_FACE) {
     return []
   }
@@ -206,14 +206,14 @@ function getButtonText(button: AiImageMidjourneyButton) {
 }
 
 /** 重新生成：按钮动作、局部重绘是派生任务，不回填 */
-function canRegenerate(item: AiImage) {
+function canRegenerate(item: AiImageRespVO) {
   return item.mode !== AiImageModeEnum.MIDJOURNEY_ACTION
     && item.mode !== AiImageModeEnum.MIDJOURNEY_MODAL
     && item.status !== AiImageStatusEnum.IN_PROGRESS
 }
 
 /** 更多操作：Midjourney 其它按钮、删除；局部重绘先涂抹蒙版再提交 */
-function getMoreActions(item: AiImage): Action[] {
+function getMoreActions(item: AiImageRespVO): Action[] {
   const actions: Action[] = getButtons(item)
     .filter(button => !isMjGridButton(button.customId))
     .map(button => isMjInpaintButton(button.customId)
@@ -226,7 +226,7 @@ function getMoreActions(item: AiImage): Action[] {
 }
 
 /** 打开更多操作 */
-function openMore(item: AiImage) {
+function openMore(item: AiImageRespVO) {
   moreTarget.value = item
   moreActions.value = getMoreActions(item)
   moreVisible.value = true
@@ -248,7 +248,7 @@ function handleMoreSelect({ item }: { item: Action }) {
 }
 
 /** 执行 Midjourney 按钮：生成一条新的作品，回到第 1 页 */
-async function handleAction(item: AiImage, button: AiImageMidjourneyButton) {
+async function handleAction(item: AiImageRespVO, button: AiImageMidjourneyButton) {
   try {
     await dialog.confirm({ title: '提示', msg: `确认执行「${getButtonText(button)}」？将生成一条新的作品` })
   } catch {
@@ -265,12 +265,12 @@ async function handleAction(item: AiImage, button: AiImageMidjourneyButton) {
 }
 
 /** 保存图片 */
-async function handleSave(item: AiImage) {
+async function handleSave(item: AiImageRespVO) {
   await saveImageToAlbum(item.picUrl!, `ai-image-${item.id}.png`)
 }
 
 /** 删除 */
-async function handleDelete(item: AiImage) {
+async function handleDelete(item: AiImageRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: '确定删除该作品吗？派生作品与图片文件不随之删除。' })
   } catch {

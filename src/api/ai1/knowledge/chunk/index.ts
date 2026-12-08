@@ -1,53 +1,80 @@
-import type { KnowledgeDocumentChunkRule } from '../document'
-import type { KnowledgeSearchConfig } from '../knowledge'
+import type { AiKnowledgeChunkRuleReqVO } from '../document'
+import type { AiKnowledgeSearchConfig } from '../knowledge'
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** AI 知识库分段 */
-export interface KnowledgeChunk {
-  id: number // 编号
-  knowledgeId: number // 知识库编号
+/** AI 知识库分段分页 Request VO */
+export interface AiKnowledgeChunkPageReqVO extends PageParam {
+  id?: number // 分段编号：精确定位某个分段，仍限定在该文档内
   documentId: number // 文档编号
+  content?: string // 分段内容关键字
+  status?: number // 分段状态
+}
+
+/** AI 知识库分段 Response VO */
+export interface AiKnowledgeChunkRespVO {
+  id?: number // 编号
+  knowledgeId?: number // 知识库编号
+  documentId?: number // 文档编号
   documentName?: string // 文档名称
   content: string // 分段内容
   contentLength: number // 分段内容长度
   tokens: number // token 数量
   vectorId?: string // 向量库编号
-  retrievalCount: number // 召回次数
-  status: number // 状态：0 启用；1 禁用
-  sort?: number // 序号
-  paragraphIndex?: number // 段落序号
+  retrievalCount?: number // 召回次数
+  status?: number // 状态：0 启用；1 禁用
+  sort?: number // 文档内排序，从 1 开始
+  paragraphIndex?: number // 原文段落序号，从 0 开始
   source?: number // 来源：10 TEXT 文档正文；20 IMAGE 图片（图注、OCR）
-  createTime: string // 创建时间
+  contentHash?: string // 内容哈希（SHA-256）
+  createTime?: string // 创建时间
 }
 
-/** 新增 / 修改分段请求 */
-export interface KnowledgeChunkSaveReq {
-  id?: number // 编号
-  documentId: number // 文档编号
+/** AI 知识库分段新增/修改 Request VO */
+export interface AiKnowledgeChunkSaveReqVO {
+  id?: number // 编号（修改必填）
+  documentId?: number // 知识库文档编号（新增必填）
   content: string // 分段内容
 }
 
-/** 召回测试：本次参数（searchConfig 全部可空，逐字段回落到库配置） */
-export interface KnowledgeChunkSearchReq {
-  knowledgeId: number // 知识库编号
-  content: string // 测试问题
-  searchConfig?: KnowledgeSearchConfig // 本次检索配置
-  rerankModelId?: number // 空=用库配置
-  retrievalMode?: string // 本次检索模式（只作用于本次请求，不保存）；空=用库配置
+/** AI 知识库分段状态修改 Request VO */
+export interface AiKnowledgeChunkUpdateStatusReqVO {
+  id: number // 编号
+  status: number // 状态
 }
 
-/** 召回测试：邻近分段 */
-export interface KnowledgeChunkNeighbor {
+/** AI 知识库分段预览 Request VO */
+export interface AiKnowledgeChunkSplitReqVO extends AiKnowledgeChunkRuleReqVO {
+  knowledgeId: number // 知识库编号（按该库的解析配置解析）
+  url: string // 文档 URL
+  fileType?: string // 文件格式
+}
+
+/** AI 知识库智能分段调用预估 Response VO */
+export interface AiKnowledgeChunkSplitEstimateRespVO {
+  estimatedModelCalls: number // 预计调用分段模型的次数；非智能分段为 0
+}
+
+/** AI 知识库召回测试 Request VO：searchConfig 全部可空，逐字段回落到库配置 */
+export interface AiKnowledgeChunkSearchReqVO {
+  knowledgeId: number // 知识库编号
+  content: string // 内容
+  searchConfig?: AiKnowledgeSearchConfig // 本次检索参数
+  rerankModelId?: number // 本次使用的重排模型编号，空值使用库配置
+  retrievalMode?: string // 本次使用的检索模式（不保存到库配置），空值使用库配置
+}
+
+/** AI 知识库召回测试的邻近分段 */
+export interface AiKnowledgeChunkSearchNeighbor {
   chunkId: number // 分段编号
-  sort?: number // 序号
+  sort?: number // 文档内排序
   content: string // 内容
 }
 
-/** 召回测试：图片证据 */
-export interface KnowledgeChunkSearchImage {
-  id: number // 编号
-  url: string // 原图地址
+/** AI 知识库召回测试的图片证据 */
+export interface AiKnowledgeChunkSearchImage {
+  id: number // 图片编号
+  url: string // 临时访问地址
   pageNo?: number // 页码
   caption?: string // 图注
   figureNo?: string // 图号
@@ -56,76 +83,79 @@ export interface KnowledgeChunkSearchImage {
   ocrText?: string // OCR 文本
 }
 
-/** 召回测试：命中结果 */
-export interface KnowledgeChunkSearchItem {
+/** AI 知识库召回测试的命中结果 */
+export interface AiKnowledgeChunkSearchItem {
   chunkId: number // 分段编号
   documentId: number // 文档编号
   documentName?: string // 文档名称
   knowledgeId: number // 知识库编号
-  sort?: number // 序号
-  paragraphIndex?: number // 段落序号
-  source?: number // 10 TEXT；20 IMAGE
-  content: string // 内容
-  contentLength?: number // 字符数
+  sort?: number // 文档内排序
+  paragraphIndex?: number // 原文段落序号
+  source?: number // 来源：10 TEXT；20 IMAGE
+  content: string // 分段内容
+  contentLength?: number // 内容长度
   tokens?: number // Token 数
-  score?: number // 最终排序分
-  vectorScore?: number // 向量分
-  vectorRank?: number // 向量排名
-  keywordScore?: number // 关键词分
-  keywordRank?: number // 关键词排名
+  score?: number // 最终排序分：重排分 > 融合分 > 向量/全文分
+  vectorScore?: number // 向量相似度
+  vectorRank?: number // 向量路名次
+  keywordScore?: number // 全文（BM25）分
+  keywordRank?: number // 全文路名次
   fusedScore?: number // 融合分
   rerankScore?: number // 重排分
-  route?: string // VECTOR / KEYWORD / BOTH
-  neighborBefore?: KnowledgeChunkNeighbor[] // 前置相邻分段
-  neighborAfter?: KnowledgeChunkNeighbor[] // 后置相邻分段
-  images?: KnowledgeChunkSearchImage[] // 图片证据
+  route?: string // 命中路由：VECTOR / KEYWORD / BOTH
+  neighborBefore?: AiKnowledgeChunkSearchNeighbor[] // 前置邻近分段
+  neighborAfter?: AiKnowledgeChunkSearchNeighbor[] // 后置邻近分段
+  images?: AiKnowledgeChunkSearchImage[] // 图片证据（命中图片分段时）
 }
 
-/** 召回测试：整体响应 */
-export interface KnowledgeChunkSearchResp {
-  mode: string // 本次实际执行的路由：混合模式单路失败时为成功的那一路
-  degraded: boolean // 是否降级
+/** AI 知识库召回测试实际生效的参数 */
+export interface AiKnowledgeChunkSearchEffective {
+  retrievalMode?: string // 请求的检索模式：本次覆盖值或库配置
+  searchConfig: AiKnowledgeSearchConfig // 检索配置（补全后）
+  rerankModelId?: number // 重排模型编号
+}
+
+/** AI 知识库召回测试的诊断信息 */
+export interface AiKnowledgeChunkSearchDiagnostics {
+  vectorCount?: number // 向量路命中数
+  keywordCount?: number // 全文路命中数
+  fusedCount?: number // 融合后条数
+  rerankCount?: number // 重排条数
+  costMs?: {
+    embeddingAndVector?: number
+    keyword?: number
+    fusion?: number
+    rerank?: number
+    neighbor?: number
+    total?: number
+  } // 阶段耗时，单位毫秒
+}
+
+/** AI 知识库召回测试 Response VO */
+export interface AiKnowledgeChunkSearchRespVO {
+  mode: string // 本次实际执行的检索模式：混合模式单路失败时为成功的那一路
+  degraded: boolean // 是否发生降级
   degradeReasons?: string[] // 降级原因
-  effective?: {
-    retrievalMode?: string // 请求的检索模式：本次覆盖值或库配置
-    searchConfig: KnowledgeSearchConfig
-    rerankModelId?: number
-  }
-  diagnostics?: {
-    vectorCount?: number
-    keywordCount?: number
-    fusedCount?: number
-    rerankCount?: number
-    costMs?: {
-      embeddingAndVector?: number
-      keyword?: number
-      fusion?: number
-      rerank?: number
-      neighbor?: number
-      total?: number
-    }
-  }
-  list: KnowledgeChunkSearchItem[] // 命中结果
+  effective?: AiKnowledgeChunkSearchEffective // 实际生效的参数
+  diagnostics?: AiKnowledgeChunkSearchDiagnostics // 诊断信息
+  list: AiKnowledgeChunkSearchItem[] // 命中结果
 }
 
-/** 召回对比：失败结果 */
-export interface KnowledgeChunkSearchFailure {
+/** AI 知识库召回对比的失败结果（前端转换，非后端 VO） */
+export interface AiKnowledgeChunkSearchFailure {
   failed: true
   code: number
   msg: string
 }
 
-/** 分段预览 / 预估请求 */
-export type KnowledgeChunkSplitReq = { knowledgeId: number, url: string, fileType?: string } & KnowledgeDocumentChunkRule
-
-/** 查询知识库分段分页 */
-export function getKnowledgeChunkPage(params: PageParam) {
-  return http.get<PageResult<KnowledgeChunk>>('/ai1/knowledge/chunk/page', params)
+/** 获得知识库分段分页 */
+export function getKnowledgeChunkPage(params: AiKnowledgeChunkPageReqVO) {
+  return http.get<PageResult<AiKnowledgeChunkRespVO>>('/ai1/knowledge/chunk/page', params)
 }
 
-/** 查询知识库分段详情 */
+/** 获得知识库分段 */
 export function getKnowledgeChunk(id: number) {
-  return http.get<KnowledgeChunk>(`/ai1/knowledge/chunk/get?id=${id}`)
+  return http.get<AiKnowledgeChunkRespVO>(`/ai1/knowledge/chunk/get?id=${id}`)
 }
 
 /** 删除知识库分段 */
@@ -133,40 +163,40 @@ export function deleteKnowledgeChunk(id: number) {
   return http.delete<boolean>(`/ai1/knowledge/chunk/delete?id=${id}`)
 }
 
-/** 新增知识库分段 */
-export function createKnowledgeChunk(data: KnowledgeChunkSaveReq) {
+/** 创建知识库分段 */
+export function createKnowledgeChunk(data: AiKnowledgeChunkSaveReqVO) {
   return http.post<number>('/ai1/knowledge/chunk/create', data)
 }
 
-/** 修改知识库分段 */
-export function updateKnowledgeChunk(data: KnowledgeChunkSaveReq) {
+/** 更新知识库分段 */
+export function updateKnowledgeChunk(data: AiKnowledgeChunkSaveReqVO) {
   return http.put<boolean>('/ai1/knowledge/chunk/update', data)
 }
 
-/** 修改知识库分段状态 */
-export function updateKnowledgeChunkStatus(data: { id: number, status: number }) {
+/** 更新知识库分段状态 */
+export function updateKnowledgeChunkStatus(data: AiKnowledgeChunkUpdateStatusReqVO) {
   return http.put<boolean>('/ai1/knowledge/chunk/update-status', data)
 }
 
-/** 导入第二步：分段预览（智能分段会调用模型） */
-export function splitContent(data: KnowledgeChunkSplitReq) {
-  return http.post<KnowledgeChunk[]>('/ai1/knowledge/chunk/split', data)
+/** 分段预览：导入第二步，智能分段会调用模型 */
+export function splitContent(data: AiKnowledgeChunkSplitReqVO) {
+  return http.post<AiKnowledgeChunkRespVO[]>('/ai1/knowledge/chunk/split', data)
 }
 
-/** 智能分段预计调用模型次数（只解析，不调用模型；非智能分段为 0） */
-export function estimateSplitCalls(data: KnowledgeChunkSplitReq) {
-  return http.post<{ estimatedModelCalls: number }>('/ai1/knowledge/chunk/split-estimate', data)
+/** 智能分段预计调用模型次数：只解析，不调用模型；非智能分段为 0 */
+export function estimateSplitCalls(data: AiKnowledgeChunkSplitReqVO) {
+  return http.post<AiKnowledgeChunkSplitEstimateRespVO>('/ai1/knowledge/chunk/split-estimate', data)
 }
 
 /** 召回测试 */
-export function searchKnowledgeChunk(data: KnowledgeChunkSearchReq) {
-  return http.post<KnowledgeChunkSearchResp>('/ai1/knowledge/chunk/search', data)
+export function searchKnowledgeChunk(data: AiKnowledgeChunkSearchReqVO) {
+  return http.post<AiKnowledgeChunkSearchRespVO>('/ai1/knowledge/chunk/search', data)
 }
 
 /** 召回对比：同一问题按指定检索模式检索；业务失败不弹全局提示，返回 { failed, msg } 供页面就地展示 */
-export async function searchKnowledgeChunkForCompare(data: KnowledgeChunkSearchReq): Promise<KnowledgeChunkSearchResp | KnowledgeChunkSearchFailure> {
+export async function searchKnowledgeChunkForCompare(data: AiKnowledgeChunkSearchReqVO): Promise<AiKnowledgeChunkSearchRespVO | AiKnowledgeChunkSearchFailure> {
   try {
-    return await http.post<KnowledgeChunkSearchResp>('/ai1/knowledge/chunk/search', data, undefined, undefined, { hideErrorToast: true })
+    return await http.post<AiKnowledgeChunkSearchRespVO>('/ai1/knowledge/chunk/search', data, undefined, undefined, { hideErrorToast: true })
   } catch (error: any) {
     // 业务错误（code 非 0，且不是 401）转成失败结果，避免并行请求各自弹出全局错误
     if (error && typeof error.code === 'number' && error.code !== 0 && error.code !== 401) {

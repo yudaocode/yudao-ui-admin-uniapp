@@ -87,7 +87,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Video } from '@/api/ai1/video'
+import type { AiVideoRespVO } from '@/api/ai1/video'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -97,7 +97,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AiVideoStatusEnum, DICT_TYPE, isAiVideoRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -110,7 +110,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<Video[]>([]) // 视频列表
+const list = ref<AiVideoRespVO[]>([]) // 视频列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -151,14 +151,14 @@ function reload() {
 }
 
 /** 查看视频详情 */
-function handleDetail(item: Video) {
+function handleDetail(item: AiVideoRespVO) {
   uni.navigateTo({
     url: `/pages-ai1/video/manager/detail/index?id=${item.id}`,
   })
 }
 
 /** 公开 / 不公开：已公开的作品不论当前状态都可撤回，未公开的作品需生成成功才能公开 */
-async function handlePublicStatus(item: Video) {
+async function handlePublicStatus(item: AiVideoRespVO) {
   const publicStatus = !item.publicStatus
   try {
     await dialog.confirm({ title: '提示', msg: `确认要将该视频设为【${publicStatus ? '公开' : '不公开'}】吗？` })

@@ -32,14 +32,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Ocr } from '@/api/ai1/ocr'
+import type { AiOcrRespVO } from '@/api/ai1/ocr'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import { deleteOcrMy } from '@/api/ai1/ocr'
 import { navigateBackPlus } from '@/utils'
-import OcrList from './components/ocr-list.vue'
-import OcrRecognizePanel from './components/ocr-recognize-panel.vue'
+import OcrList from './modules/ocr-list.vue'
+import OcrRecognizePanel from './modules/ocr-recognize-panel.vue'
 
 definePage({
   style: {
@@ -60,13 +60,13 @@ function handleBack() {
 }
 
 /** 打开记录：恢复到识别页 */
-function handleOpen(item: Ocr) {
+function handleOpen(item: AiOcrRespVO) {
   panelRef.value?.openRecord(item)
   tabIndex.value = 0
 }
 
 /** 删除：图片文件不随记录删除 */
-async function handleDelete(item: Ocr) {
+async function handleDelete(item: AiOcrRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

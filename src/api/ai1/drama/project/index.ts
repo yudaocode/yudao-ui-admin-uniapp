@@ -1,162 +1,188 @@
-import type { DramaAudio, DramaCharacter, DramaLocation, DramaMotionReference, DramaVisualAsset } from '@/api/ai1/drama/asset'
-import type { DramaScript } from '@/api/ai1/drama/script'
-import type { DramaStoryboard } from '@/api/ai1/drama/storyboard'
+import type { AiDramaAudioRespVO, AiDramaCharacterRespVO, AiDramaLocationRespVO, AiDramaMotionReferenceRespVO, AiDramaVisualAssetRespVO } from '@/api/ai1/drama/asset'
+import type { AiDramaScriptRespVO } from '@/api/ai1/drama/script'
+import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** AI 短剧项目 */
-export interface DramaProject {
+/** AI 短剧项目分页 Request VO */
+export interface AiDramaProjectPageReqVO extends PageParam {
+  userId?: number // 用户编号
+  name?: string // 项目名称，模糊匹配
+  status?: number // 状态
+  composeStatus?: number // 成片状态
+  publicStatus?: boolean // 是否公开
+  aspectRatio?: string // 画幅
+  createTime?: string[] // 创建时间
+}
+
+/** AI 短剧【我的】项目分页 Request VO */
+export interface AiDramaProjectMyPageReqVO extends PageParam {
+  name?: string // 项目名称，模糊匹配
+  status?: number // 状态
+  composeStatus?: number // 成片状态
+  publicStatus?: boolean // 是否公开
+}
+
+/** AI 短剧公开作品分页 Request VO */
+export interface AiDramaProjectPublicPageReqVO extends PageParam {
+  keyword?: string // 关键字：作品名称或画风
+  aspectRatio?: string // 画幅：按成片实际使用的画幅筛选
+  durationType?: number // 时长，参见 AiDramaDurationTypeEnum 枚举
+}
+
+/** AI 短剧项目创建 / 修改 Request VO */
+export interface AiDramaProjectSaveReqVO {
+  id?: number // 编号（修改时必填）
+  name: string // 项目名称
+  description?: string // 项目简介
+  idea?: string // 故事想法
+  style?: number // 画风，参见 AiDramaStyleEnum 枚举
+  aestheticSkillId?: number // 美学技能编号：资产出图使用
+  directorSkillId?: number // 导演技能编号：拆分分镜使用
+  storyboardSkillIds?: number[] // 分镜技能编号：拆分分镜时按顺序追加
+  composeAspectRatio?: string // 画幅
+}
+
+/** AI 短剧项目公开状态修改 Request VO */
+export interface AiDramaProjectUpdatePublicReqVO {
+  id: number // 编号
+  publicStatus: boolean // 是否公开
+}
+
+/** AI 短剧成片合成 Request VO */
+export interface AiDramaComposeReqVO {
+  projectId: number // 项目编号
+  storyboardIds: number[] // 镜头编号：按顺序拼接，至少 2 个已完成的镜头
+  aspectRatio: string // 画幅
+  transitionType: number // 转场类型，参见 AiDramaTransitionTypeEnum 枚举
+  transitionDuration?: number // 转场时长（秒）
+  narrationAudioId?: number // 旁白音频编号（可选）
+  watermarkText?: string // 水印文字（可选）
+}
+
+/** AI 短剧项目 Response VO */
+export interface AiDramaProjectRespVO {
   id: number // 编号
   userId: number // 用户编号
   userNickname?: string // 用户昵称
   name: string // 项目名称
   description?: string // 项目简介
   idea?: string // 故事想法
-  style?: number // 画风，参见 AiDramaStyleEnum
+  style?: number // 画风，参见 AiDramaStyleEnum 枚举
   aestheticSkillId?: number // 美学技能编号
   directorSkillId?: number // 导演技能编号
-  storyboardSkillIds?: number[] // 分镜技能编号，按顺序生效
-  status: number // 项目状态，参见 AiDramaProjectStatusEnum
+  storyboardSkillIds?: number[] // 分镜技能编号：有序
+  status: number // 状态，参见 AiDramaProjectStatusEnum 枚举
   publicStatus: boolean // 是否公开
-  composeAspectRatio?: string // 画幅：生成镜头视频、成片使用
-  composeTransitionType?: number // 转场类型：0 无、1 溶解、2 黑场淡入淡出、3 滑动
+  composeAspectRatio?: string // 画幅：项目的设置，成片使用
+  composeTransitionType?: number // 转场类型，参见 AiDramaTransitionTypeEnum 枚举
   composeTransitionDurationSeconds?: number // 转场时长（秒）
-  composeStatus?: number // 成片状态，参见 AiDramaStatusEnum；为空表示未合成
-  composeProgress?: number // 合成进度（0-100）
+  composeStatus?: number // 成片状态，参见 AiDramaStatusEnum 枚举；为空表示未合成
+  composeProgress?: number // 合成进度（百分比）
   composeFileUrl?: string // 成片地址
   composeDuration?: number // 成片时长（秒）
   composeStoryboardCount?: number // 成片镜头数：成片实际拼接的
   composeErrorMessage?: string // 合成失败原因
-  composeFinishTime?: string // 成片完成时间
-  composeStale?: boolean // 成片是否待重新合成：只在项目详情返回
-  composeStaleReason?: string // 待重新合成的原因
+  composeFinishTime?: string // 合成完成时间
+  composeStale?: boolean // 成片是否需要重新合成：成片使用的镜头视频被替换、镜头被删除，或之后新增了已完成视频的镜头；只在项目详情返回
+  composeStaleReason?: string // 需要重新合成的原因：只在项目详情返回
   storyboardCount?: number // 镜头数
-  storyboardSuccessCount?: number // 视频已完成的镜头数
-  createTime?: string // 创建时间
-  updateTime?: string // 更新时间
+  storyboardSuccessCount?: number // 已完成视频的镜头数
+  createTime: string // 创建时间
+  updateTime: string // 更新时间
 }
 
-/** AI 短剧项目创建 / 修改请求 */
-export interface DramaProjectSaveReq {
-  id?: number // 编号：修改时必填
-  name: string // 项目名称
-  description?: string // 项目简介
-  idea?: string // 故事想法
-  style?: number // 画风，参见 AiDramaStyleEnum
-  aestheticSkillId?: number // 美学技能编号
-  directorSkillId?: number // 导演技能编号
-  storyboardSkillIds?: number[] // 分镜技能编号
-  composeAspectRatio?: string // 画幅：9:16、16:9、4:3、3:4、1:1、21:9
+/** AI 短剧项目详情 Response VO：工作台、管理端只读详情共用 */
+export interface AiDramaProjectDetailRespVO {
+  project: AiDramaProjectRespVO // 项目
+  script?: AiDramaScriptRespVO // 当前剧本（最新一条）
+  characters: AiDramaCharacterRespVO[] // 角色：含形象版本与样音
+  locations: AiDramaLocationRespVO[] // 场景
+  visualAssets: AiDramaVisualAssetRespVO[] // 视觉资产：道具、关键帧，以及它们的历史版本
+  audios: AiDramaAudioRespVO[] // 项目音频：旁白、配乐、参考音频等不属于角色的音频
+  motionReferences: AiDramaMotionReferenceRespVO[] // 动作参考视频
+  storyboards: AiDramaStoryboardRespVO[] // 分镜
 }
 
-/** AI 短剧公开项目：短剧市场的列表与详情 */
-export interface DramaPublic {
+/** AI 短剧公开作品的出场角色 */
+export interface AiDramaPublicCast {
+  name: string // 角色名称
+  imageUrl?: string // 选用的形象图
+}
+
+/** AI 短剧公开作品 Response VO：只包含白名单字段，不返回剧本正文、提示词与资产配置 */
+export interface AiDramaPublicRespVO {
   id: number // 编号
-  name: string // 项目名称
-  style?: number // 画风，参见 AiDramaStyleEnum
-  aspectRatio?: string // 画幅：成片实际使用的
-  composeFileUrl: string // 成片地址
+  name: string // 作品名称
+  style?: number // 画风，参见 AiDramaStyleEnum 枚举
+  aspectRatio?: string // 画幅：成片实际使用的画幅
+  composeFileUrl?: string // 成片地址：用于播放
   composeDuration?: number // 成片时长（秒）
-  storyboardCount?: number // 镜头数：成片实际拼接的
-  userId: number // 用户编号
-  userNickname?: string // 用户昵称
-  owner: boolean // 是否本人的项目
+  storyboardCount?: number // 镜头数：成片实际拼接的镜头数
+  userId?: number // 作者编号
+  userNickname?: string // 作者昵称
+  owner?: boolean // 是否本人的作品
   updateTime?: string // 更新时间
-  outline?: string // 剧情大纲，仅详情返回
-  characters?: { name: string, imageUrl?: string }[] // 角色，仅详情返回
+  outline?: string // 剧情简介：取剧本大纲；只在详情返回
+  characters?: AiDramaPublicCast[] // 出场角色；只在详情返回
 }
-
-/** AI 短剧合成成片请求 */
-export interface DramaComposeReq {
-  projectId: number // 项目编号
-  storyboardIds: number[] // 镜头编号，按播放顺序
-  aspectRatio: string // 画幅
-  transitionType: number // 转场类型：0 无、1 溶解、2 黑场淡入淡出、3 滑动
-  transitionDuration?: number // 转场时长（秒），0.1-2
-  narrationAudioId?: number // 旁白音频编号
-  watermarkText?: string // 水印文字
-}
-
-/** AI 短剧项目公开状态修改请求（管理端） */
-export interface DramaProjectUpdatePublicReq {
-  id: number // 编号
-  publicStatus: boolean // 是否公开
-}
-
-/** AI 短剧项目详情：工作台、管理端只读查看 */
-export interface DramaProjectDetail {
-  project: DramaProject // 项目
-  script?: DramaScript // 当前剧本
-  characters: DramaCharacter[] // 角色
-  locations: DramaLocation[] // 场景
-  visualAssets: DramaVisualAsset[] // 道具、关键帧，以及它们的历史版本
-  audios: DramaAudio[] // 不属于角色的音频：旁白、配乐、参考音频等
-  motionReferences: DramaMotionReference[] // 动作参考视频
-  storyboards: DramaStoryboard[] // 当前剧本的镜头
-}
-
-// ========== 我的项目 ==========
 
 /** 创建项目 */
-export function createDramaProject(data: DramaProjectSaveReq) {
+export function createDramaProject(data: AiDramaProjectSaveReqVO) {
   return http.post<number>('/ai1/drama/project/create', data)
 }
 
-/** 修改我的项目 */
-export function updateDramaProjectMy(data: DramaProjectSaveReq) {
+/** 修改【我的】项目 */
+export function updateDramaProjectMy(data: AiDramaProjectSaveReqVO) {
   return http.put<boolean>('/ai1/drama/project/update-my', data)
 }
 
-/** 删除我的项目 */
+/** 删除【我的】项目 */
 export function deleteDramaProjectMy(id: number) {
   return http.delete<boolean>(`/ai1/drama/project/delete-my?id=${id}`)
 }
 
-/** 获得我的项目分页 */
-export function getDramaProjectMyPage(params: PageParam) {
-  return http.get<PageResult<DramaProject>>('/ai1/drama/project/my-page', params)
+/** 获得【我的】项目分页 */
+export function getDramaProjectMyPage(params: AiDramaProjectMyPageReqVO) {
+  return http.get<PageResult<AiDramaProjectRespVO>>('/ai1/drama/project/my-page', params)
 }
 
-/** 获得我的项目详情 */
+/** 获得【我的】项目详情：包含剧本、资产、分镜，用于工作台 */
 export function getDramaProjectDetailMy(id: number) {
-  return http.get<DramaProjectDetail>(`/ai1/drama/project/get-detail-my?id=${id}`)
+  return http.get<AiDramaProjectDetailRespVO>(`/ai1/drama/project/get-detail-my?id=${id}`)
 }
 
-/** 合成成片 */
-export function composeDramaProject(data: DramaComposeReq) {
+/** 合成成片：异步合成，前端轮询项目详情的成片状态 */
+export function composeDramaProject(data: AiDramaComposeReqVO) {
   return http.post<boolean>('/ai1/drama/project/compose', data)
 }
 
-// ========== 短剧市场 ==========
-
-/** 获得短剧市场分页 */
-export function getDramaProjectMarketPage(params: PageParam) {
-  return http.get<PageResult<DramaPublic>>('/ai1/drama/project/market-page', params)
+/** 获得短剧市场分页：同租户已公开、成片已完成的项目 */
+export function getDramaProjectMarketPage(params: AiDramaProjectPublicPageReqVO) {
+  return http.get<PageResult<AiDramaPublicRespVO>>('/ai1/drama/project/market-page', params)
 }
 
-/** 获得短剧市场详情 */
+/** 获得短剧市场详情：只返回成片、梗概、角色等展示信息 */
 export function getDramaProjectMarketDetail(id: number) {
-  return http.get<DramaPublic>(`/ai1/drama/project/market-detail?id=${id}`)
+  return http.get<AiDramaPublicRespVO>(`/ai1/drama/project/market-detail?id=${id}`)
 }
 
-// ========== 项目管理 ==========
-
-/** 获得项目分页 */
-export function getDramaProjectPage(params: PageParam) {
-  return http.get<PageResult<DramaProject>>('/ai1/drama/project/page', params)
+/** 获得项目分页：用于【短剧制作管理】 */
+export function getDramaProjectPage(params: AiDramaProjectPageReqVO) {
+  return http.get<PageResult<AiDramaProjectRespVO>>('/ai1/drama/project/page', params)
 }
 
-/** 获得项目详情 */
+/** 获得项目详情：用于【短剧制作管理】只读查看 */
 export function getDramaProjectDetail(id: number) {
-  return http.get<DramaProjectDetail>(`/ai1/drama/project/get-detail?id=${id}`)
+  return http.get<AiDramaProjectDetailRespVO>(`/ai1/drama/project/get-detail?id=${id}`)
 }
 
-/** 修改项目是否公开：只有成片已完成的项目可以公开 */
-export function updateDramaProjectPublic(data: DramaProjectUpdatePublicReq) {
+/** 修改项目的公开状态：用于【短剧制作管理】 */
+export function updateDramaProjectPublicStatus(data: AiDramaProjectUpdatePublicReqVO) {
   return http.put<boolean>('/ai1/drama/project/update-public', data)
 }
 
-/** 删除项目 */
+/** 删除项目：用于【短剧制作管理】 */
 export function deleteDramaProject(id: number) {
   return http.delete<boolean>(`/ai1/drama/project/delete?id=${id}`)
 }

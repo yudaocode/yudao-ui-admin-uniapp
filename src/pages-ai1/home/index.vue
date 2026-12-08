@@ -40,18 +40,18 @@
 </template>
 
 <script lang="ts" setup>
-import type { Agent } from '@/api/ai1/agent'
-import type { Session } from '@/api/ai1/session'
+import type { AiAgentRespVO } from '@/api/ai1/agent'
+import type { AiSessionRespVO } from '@/api/ai1/session'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
-import { getAgentSimpleList } from '@/api/ai1/agent'
+import { getSimpleAgentList } from '@/api/ai1/agent'
 import { getSessionMyList } from '@/api/ai1/session'
 import { navigateBackPlus } from '@/utils'
 import { toTimestamp } from '@/utils/date'
-import AgentList from './components/agent-list.vue'
-import HomeUsage from './components/home-usage.vue'
-import QuickEntryList from './components/quick-entry-list.vue'
-import RecentList from './components/recent-list.vue'
+import AgentList from './modules/agent-list.vue'
+import HomeUsage from './modules/home-usage.vue'
+import QuickEntryList from './modules/quick-entry-list.vue'
+import RecentList from './modules/recent-list.vue'
 
 definePage({
   style: {
@@ -67,9 +67,9 @@ const quickEntryListRef = ref<InstanceType<typeof QuickEntryList>>() // 快捷�
 const usageRef = ref<InstanceType<typeof HomeUsage>>() // 使用概览组件引用
 
 const sessionLoading = ref(true) // 会话加载中
-const sessionList = ref<Session[]>([]) // 我的全部会话
+const sessionList = ref<AiSessionRespVO[]>([]) // 我的全部会话
 const agentLoading = ref(true) // Agent 加载中
-const agentList = ref<Agent[]>([]) // 当前可用的 Agent
+const agentList = ref<AiAgentRespVO[]>([]) // 当前可用的 Agent
 
 let initialized = false // 是否已完成首次加载
 
@@ -78,11 +78,11 @@ const sortedSessions = computed(() => { // 按最近活跃时间倒序排列的�
 })
 
 const recentSessions = computed(() => sortedSessions.value.slice(0, RECENT_SESSION_SIZE)) // 最近会话
-const lastSession = computed<Session | undefined>(() => recentSessions.value[0]) // 最后一条会话
+const lastSession = computed<AiSessionRespVO | undefined>(() => recentSessions.value[0]) // 最后一条会话
 
 const commonAgents = computed(() => { // 常用 Agent：先按最近会话用过的顺序，不足时用可用列表补齐
-  const result: Agent[] = []
-  const add = (agent?: Agent) => {
+  const result: AiAgentRespVO[] = []
+  const add = (agent?: AiAgentRespVO) => {
     if (agent && result.length < COMMON_AGENT_SIZE && !result.includes(agent)) {
       result.push(agent)
     }
@@ -111,7 +111,7 @@ async function getSessionList() {
 /** 加载当前可用的 Agent */
 async function getAgentList() {
   try {
-    agentList.value = await getAgentSimpleList()
+    agentList.value = await getSimpleAgentList()
   } catch {
     agentList.value = []
   } finally {
@@ -130,7 +130,7 @@ function openSessionList() {
 }
 
 /** 继续指定会话 */
-function openSession(session: Session) {
+function openSession(session: AiSessionRespVO) {
   uni.navigateTo({ url: `/pages-ai1/session/index?id=${session.id}` })
 }
 

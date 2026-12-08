@@ -101,7 +101,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ModelProvider } from '@/api/ai1/model/provider'
+import type { AiModelProviderSaveReqVO } from '@/api/ai1/model/provider'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createModelProvider, getModelProvider, updateModelProvider } from '@/api/ai1/model/provider'
@@ -124,7 +124,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑模型供应商' : '新增模型供应商')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<ModelProvider>({
+const formData = ref<AiModelProviderSaveReqVO>({
   name: '',
   platform: '',
   url: '',
@@ -182,7 +182,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 传空对象，确保能清空 Header；密钥留空时不提交
-    const data: ModelProvider = {
+    const data: AiModelProviderSaveReqVO = {
       ...formData.value,
       apiKey: formData.value.apiKey || undefined,
       headers: Object.fromEntries(headers.map(({ key, value }) => [key, value])),

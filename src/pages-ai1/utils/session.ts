@@ -1,5 +1,5 @@
-import type { Session } from '@/api/ai1/session'
-import type { SessionMessage, SessionMessageWebPage } from '@/api/ai1/session/message'
+import type { AiSessionRespVO } from '@/api/ai1/session'
+import type { AiSessionMessageRespVO, SessionMessageWebPage } from '@/api/ai1/session/message'
 import type { AiSessionSourceTypeEnum } from '@/utils/constants'
 import { AiSessionMessagePartTypeEnum } from '@/utils/constants'
 
@@ -7,15 +7,15 @@ import { AiSessionMessagePartTypeEnum } from '@/utils/constants'
 export type SessionSourceType = (typeof AiSessionSourceTypeEnum)[keyof typeof AiSessionSourceTypeEnum]
 
 /** AI 会话页的消息：在接口返回的消息上，补充页面接收流时的临时状态 */
-export interface AiSessionMessageItem extends SessionMessage {
+export interface AiSessionMessageItem extends AiSessionMessageRespVO {
   errorMessage?: string // 错误提示：来自 SSE 的 error 事件，不落库
   interrupted?: boolean // 是否已中断接收：切换会话、断线时标记，服务端可能仍在生成
 }
 
-let currentManagerSession: Session | undefined // 会话管理页打开明细时的当前会话快照（管理端无单条 /get 接口）
+let currentManagerSession: AiSessionRespVO | undefined // 会话管理页打开明细时的当前会话快照（管理端无单条 /get 接口）
 
 /** 记录管理端当前查看的会话摘要 */
-export function setCurrentManagerSession(session?: Session) {
+export function setCurrentManagerSession(session?: AiSessionRespVO) {
   currentManagerSession = session
 }
 
@@ -27,7 +27,7 @@ export function getCurrentManagerSession(id?: number) {
 }
 
 /** 获得会话消息的正文：只拼接正文片段，不含思考、工具 */
-export function getSessionMessageText(message: Pick<SessionMessage, 'parts'>) {
+export function getSessionMessageText(message: Pick<AiSessionMessageRespVO, 'parts'>) {
   return (message.parts || [])
     .filter(part => part.type === AiSessionMessagePartTypeEnum.TEXT)
     .map(part => part.text)

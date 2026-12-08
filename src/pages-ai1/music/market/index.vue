@@ -25,7 +25,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Music } from '@/api/ai1/music'
+import type { AiMusicRespVO } from '@/api/ai1/music'
 import { onMounted, ref } from 'vue'
 import { navigateBackPlus } from '@/utils'
 import MusicDetailPopup from '../components/music-detail-popup.vue'
@@ -53,17 +53,17 @@ function handleBack() {
 }
 
 /** 播放 */
-function handlePlay(item: Music, list: Music[]) {
+function handlePlay(item: AiMusicRespVO, list: AiMusicRespVO[]) {
   playerRef.value?.play(item, list)
 }
 
 /** 详情内播放 */
-function handleDetailPlay(item: Music) {
+function handleDetailPlay(item: AiMusicRespVO) {
   playerRef.value?.play(item, [item])
 }
 
 /** 详情 */
-function openDetail(item: Music) {
+function openDetail(item: AiMusicRespVO) {
   detailRef.value?.open(item.id)
 }
 

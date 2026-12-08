@@ -95,7 +95,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeChunk } from '@/api/ai1/knowledge/chunk'
+import type { AiKnowledgeChunkRespVO } from '@/api/ai1/knowledge/chunk'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -106,7 +106,7 @@ import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { KnowledgeChunkSourceEnum } from '../constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 const props = defineProps<{
@@ -125,7 +125,7 @@ const toast = useToast()
 const dialog = useDialog()
 const documentId = props.documentId ? parseId(props.documentId) : undefined // 所属文档编号
 const initialChunkId = props.chunkId ? parseId(props.chunkId) : undefined // 初始定位的分段编号
-const list = ref<KnowledgeChunk[]>([]) // 列表数据
+const list = ref<AiKnowledgeChunkRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({ id: initialChunkId }) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 const documentName = ref('') // 所属文档名称
@@ -163,7 +163,7 @@ function reload() {
 }
 
 /** 查看分段 */
-function handleView(item: KnowledgeChunk) {
+function handleView(item: AiKnowledgeChunkRespVO) {
   uni.navigateTo({ url: `/pages-ai1/knowledge/chunk/detail/index?id=${item.id}` })
 }
 
@@ -173,12 +173,12 @@ function handleCreate() {
 }
 
 /** 编辑分段 */
-function handleEdit(item: KnowledgeChunk) {
+function handleEdit(item: AiKnowledgeChunkRespVO) {
   uni.navigateTo({ url: `/pages-ai1/knowledge/chunk/form/index?id=${item.id}&documentId=${item.documentId}` })
 }
 
 /** 删除分段 */
-async function handleDelete(item: KnowledgeChunk) {
+async function handleDelete(item: AiKnowledgeChunkRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: '是否确认删除该分段？' })
   } catch {
@@ -190,7 +190,7 @@ async function handleDelete(item: KnowledgeChunk) {
 }
 
 /** 修改状态：开关受控于列表数据，确认并保存成功后刷新列表；取消或失败时开关保持原状 */
-async function handleStatusChange(item: KnowledgeChunk, { value }: { value: number | string | boolean }) {
+async function handleStatusChange(item: AiKnowledgeChunkRespVO, { value }: { value: number | string | boolean }) {
   const status = value as number
   // 状态未变化，或原状态非法（开关初始化时会回落为停用并触发 change）时忽略
   if (status === item.status || (item.status !== CommonStatusEnum.ENABLE && item.status !== CommonStatusEnum.DISABLE)) {

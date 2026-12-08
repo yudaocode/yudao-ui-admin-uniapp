@@ -160,11 +160,11 @@
 <script lang="ts" setup>
 import type { WorkflowGraph, WorkflowGraphEdge, WorkflowGraphEditorContext, WorkflowGraphNode } from '../utils/graph'
 import type { TagType } from '@wot-ui/ui/components/wd-tag/types'
-import type { AiModel } from '@/api/ai1/model/model'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, provide, reactive, ref, watch } from 'vue'
-import { getModelSimpleList } from '@/api/ai1/model/model'
+import { getSimpleModelList } from '@/api/ai1/model/model'
 import { AiModelTypeEnum } from '@/utils/constants'
 import {
   addGraphEdge,
@@ -203,7 +203,7 @@ const toast = useToast()
 const dialog = useDialog()
 const graph = ref<WorkflowGraph>() // 解析后的编排，结构编辑就地修改
 const parseError = ref('') // 解析失败原因
-const models = ref<AiModel[]>([]) // 对话模型，同 PC 端 llm provider
+const models = ref<AiModelRespVO[]>([]) // 对话模型，同 PC 端 llm provider
 const edgeListVisible = ref(false) // 是否展开连线列表
 const addVisible = ref(false) // 节点类型选择
 const addAnchorId = ref<string>() // 接在该节点之后
@@ -427,6 +427,6 @@ watch(graph, (value) => {
 
 /** 加载对话模型 */
 onMounted(async () => {
-  models.value = await getModelSimpleList(AiModelTypeEnum.CHAT)
+  models.value = await getSimpleModelList(AiModelTypeEnum.CHAT)
 })
 </script>

@@ -199,7 +199,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Knowledge } from '@/api/ai1/knowledge/knowledge'
+import type { AiKnowledgeSaveReqVO } from '@/api/ai1/knowledge/knowledge'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createKnowledgeMy, getKnowledge, updateKnowledgeMy } from '@/api/ai1/knowledge/knowledge'
@@ -233,7 +233,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑知识库' : '新增知识库')
 const activeTab = ref('basic') // 当前页签
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Knowledge>({
+const formData = ref<Partial<AiKnowledgeSaveReqVO>>({
   id: undefined,
   avatar: undefined,
   name: '',
@@ -304,10 +304,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateKnowledgeMy(formData.value)
+      await updateKnowledgeMy(formData.value as AiKnowledgeSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createKnowledgeMy(formData.value)
+      await createKnowledgeMy(formData.value as AiKnowledgeSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('ai1:knowledge:reload')

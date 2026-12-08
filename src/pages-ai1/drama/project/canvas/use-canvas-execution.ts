@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
 import type { DramaCanvasData, DramaCanvasDocument, DramaCanvasNode } from './canvas'
-import type { DramaProjectDetail } from '@/api/ai1/drama/project'
-import type { DramaStoryboard } from '@/api/ai1/drama/storyboard'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
+import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
@@ -32,7 +32,7 @@ import { getDramaCanvasInputs, newUuid } from './canvas'
  */
 export function useCanvasExecution(options: {
   projectId: number
-  detail: Ref<DramaProjectDetail | undefined>
+  detail: Ref<AiDramaProjectDetailRespVO | undefined>
   doc: Ref<DramaCanvasDocument>
   patch: (id: string, data: Partial<DramaCanvasData>) => void
   persist: () => Promise<boolean>
@@ -250,7 +250,7 @@ export function useCanvasExecution(options: {
     }
 
     // 3. 保存
-    const data: DramaStoryboard = {
+    const data: AiDramaStoryboardRespVO = {
       ...storyboard,
       title: node.data.title,
       sceneText: node.data.content || storyboard.sceneText,

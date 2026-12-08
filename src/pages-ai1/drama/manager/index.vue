@@ -24,8 +24,8 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 import { navigateBackPlus } from '@/utils'
-import ProjectList from './components/project-list.vue'
-import TaskList from './components/task-list.vue'
+import ProjectList from './modules/project-list.vue'
+import TaskList from './modules/task-list.vue'
 
 definePage({
   style: {

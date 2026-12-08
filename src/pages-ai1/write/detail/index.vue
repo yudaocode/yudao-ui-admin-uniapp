@@ -74,7 +74,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiWrite } from '@/api/ai1/write'
+import type { AiWriteRespVO } from '@/api/ai1/write'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { deleteWrite, getWrite } from '@/api/ai1/write'
@@ -97,7 +97,7 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AiWrite>() // 详情数据
+const formData = ref<AiWriteRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回写作页面 */

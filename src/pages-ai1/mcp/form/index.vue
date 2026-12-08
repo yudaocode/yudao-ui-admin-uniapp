@@ -197,7 +197,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Mcp, McpConnect, McpTool } from '@/api/ai1/mcp'
+import type { AiMcpConnectRespVO, AiMcpSaveReqVO, AiMcpTool } from '@/api/ai1/mcp'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createMcpMy, getMcpMy, testMcp, updateMcpMy } from '@/api/ai1/mcp'
@@ -253,8 +253,8 @@ const transportOptions = computed(() => AI_MCP_TRANSPORT_OPTIONS.filter( // 没�
   item => item.value !== AiMcpTransportEnum.STDIO || hasAccessByCodes(['ai1:mcp:stdio']),
 ))
 const testing = ref(false) // 测试连接中
-const testResult = ref<McpConnect>() // 本次打开后最近一次测试结果
-const tools = ref<McpTool[]>([]) // 可勾选的工具：编辑时回显已保存的快照，测试成功后替换为本轮结果
+const testResult = ref<AiMcpConnectRespVO>() // 本次打开后最近一次测试结果
+const tools = ref<AiMcpTool[]>([]) // 可勾选的工具：编辑时回显已保存的快照，测试成功后替换为本轮结果
 const toolsConfig = ref<string>() // 工具列表对应的连接配置（MCP 配置预览）；新增未测试时为空
 const selectedTools = ref<string[]>([]) // 勾选的工具
 
@@ -331,7 +331,7 @@ function buildConfig(): Record<string, any> | undefined {
 }
 
 /** 校验并组装请求：保存、测试连接共用；connectOnly 为 true 时只校验连接字段 */
-async function buildSubmitData(connectOnly = false): Promise<Mcp | undefined> {
+async function buildSubmitData(connectOnly = false): Promise<AiMcpSaveReqVO | undefined> {
   const { valid } = await formRef.value!.validate(connectOnly
     ? ['transport', 'url', 'headersText', 'command', 'envText', 'requestTimeoutMs']
     : undefined)

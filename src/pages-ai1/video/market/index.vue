@@ -16,7 +16,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Video } from '@/api/ai1/video'
+import type { AiVideoRespVO } from '@/api/ai1/video'
 import { ref } from 'vue'
 import { navigateBackPlus } from '@/utils'
 import VideoDetailPopup from '../components/video-detail-popup.vue'
@@ -37,12 +37,12 @@ function handleBack() {
 }
 
 /** 详情 */
-function openDetail(item: Video) {
+function openDetail(item: AiVideoRespVO) {
   detailRef.value?.open(item.id)
 }
 
 /** 做同款：回到视频创作页，由创作页查询详情后带入表单 */
-function handleSame(item: Video) {
+function handleSame(item: AiVideoRespVO) {
   const pages = getCurrentPages()
   if (pages[pages.length - 2]?.route === 'pages-ai1/video/index') {
     uni.$emit('ai1:video:same', item.id)

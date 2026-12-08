@@ -115,7 +115,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Video } from '@/api/ai1/video'
+import type { AiVideoRespVO } from '@/api/ai1/video'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { getVideoDetail, getVideoMarketPage, getVideoMyPage } from '@/api/ai1/video'
 import { getIntDictOptions } from '@/hooks/useDict'
@@ -130,13 +130,13 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  detail: [item: Video]
-  same: [item: Video]
-  delete: [item: Video]
+  detail: [item: AiVideoRespVO]
+  same: [item: AiVideoRespVO]
+  delete: [item: AiVideoRespVO]
 }>()
 
 const pollInterval = 5000 // 有未结束作品时的刷新间隔
-const list = ref<Video[]>([]) // 作品列表
+const list = ref<AiVideoRespVO[]>([]) // 作品列表
 const pagingRef = ref<any>() // 分页组件引用
 const type = ref<number>() // 创作类型筛选
 const prompt = ref('') // 公开作品的提示词搜索

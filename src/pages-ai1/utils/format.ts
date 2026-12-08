@@ -1,7 +1,7 @@
-import type { Mcp } from '@/api/ai1/mcp'
-import type { SessionMessage, SessionMessageChunk } from '@/api/ai1/session/message'
-import type { Speech } from '@/api/ai1/speech'
-import type { Video } from '@/api/ai1/video'
+import type { AiMcpRespVO } from '@/api/ai1/mcp'
+import type { AiSessionMessageRespVO, SessionMessageChunk } from '@/api/ai1/session/message'
+import type { AiSpeechRespVO } from '@/api/ai1/speech'
+import type { AiVideoRespVO } from '@/api/ai1/video'
 import dayjs from 'dayjs'
 import { getDictLabel } from '@/hooks/useDict'
 import {
@@ -161,7 +161,7 @@ export function formatSessionMessageTokens(value?: number | null) {
 }
 
 /** 格式化会话消息的附加信息：思考、工具、引用只给数量，附件只给文件名 */
-export function formatSessionMessageExtraText(message: SessionMessage) {
+export function formatSessionMessageExtraText(message: AiSessionMessageRespVO) {
   const countPart = (type: string) =>
     (message.parts || []).filter(part => part.type === type).length
   const partLabel = (type: string) =>
@@ -224,7 +224,7 @@ export function getMcpTransportLabel(transport?: string) {
 }
 
 /** 获得 MCP 服务地址：本地进程没有地址（启动命令在编辑表单回显）；地址由接口去除查询参数后返回 */
-export function formatMcpDisplayUrl(mcp: Partial<Pick<Mcp, 'transport' | 'url'>>) {
+export function formatMcpDisplayUrl(mcp: Partial<Pick<AiMcpRespVO, 'transport' | 'url'>>) {
   return mcp.transport === AiMcpTransportEnum.STDIO ? '本地进程' : mcp.url || '-'
 }
 
@@ -255,7 +255,7 @@ export function formatDramaDuration(seconds?: number) {
 // ========== 【视频】相关 ==========
 
 /** 格式化视频生成参数：分辨率、比例、时长与其它参数一起展示，只展示有值的 */
-export function formatVideoOptions(video: Pick<Video, 'resolution' | 'ratio' | 'duration' | 'options'>) {
+export function formatVideoOptions(video: Pick<AiVideoRespVO, 'resolution' | 'ratio' | 'duration' | 'options'>) {
   const params: Record<string, unknown> = {
     resolution: video.resolution,
     ratio: video.ratio,
@@ -299,7 +299,7 @@ export function formatSpeechSpeed(speed?: number) {
 }
 
 /** 音色名字：推荐音色显示名字，其它显示音色本身 */
-export function getSpeechVoiceLabel(speech: Partial<Speech>) {
+export function getSpeechVoiceLabel(speech: Partial<AiSpeechRespVO>) {
   const voices = SPEECH_PLATFORM_CONFIGS[speech.platform || '']?.voices || []
   const voice = voices.find(item => item.value === speech.voice)
   return voice ? `${voice.name}（${voice.value}）` : speech.voice || '-'

@@ -78,7 +78,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Workflow } from '@/api/ai1/workflow'
+import type { AiWorkflowSaveReqVO } from '@/api/ai1/workflow'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createWorkflow, getWorkflow, updateWorkflow } from '@/api/ai1/workflow'
@@ -106,7 +106,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const testVisible = ref(false) // 测试弹窗显示状态
 const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<Workflow>(createDefaultForm()) // 表单数据
+const formData = ref<AiWorkflowSaveReqVO>(createDefaultForm()) // 表单数据
 const formLoading = ref(false) // 表单提交状态
 const GRAPH_MODES = ['结构化', 'JSON'] // 编排编辑方式：结构化编辑、JSON 编辑
 const graphMode = ref(GRAPH_MODES[0]) // 编排编辑方式
@@ -201,7 +201,7 @@ async function handleSubmit() {
 }
 
 /** 创建默认表单 */
-function createDefaultForm(): Workflow {
+function createDefaultForm(): AiWorkflowSaveReqVO {
   return {
     code: '',
     name: '',

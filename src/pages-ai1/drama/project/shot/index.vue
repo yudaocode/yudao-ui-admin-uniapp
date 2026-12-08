@@ -150,25 +150,25 @@
 </template>
 
 <script lang="ts" setup>
-import type { DramaProjectDetail } from '@/api/ai1/drama/project'
-import type { DramaStoryboard } from '@/api/ai1/drama/storyboard'
-import type { ShotForm } from './components/shot-form'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
+import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
+import type { ShotForm } from './modules/shot-form'
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
 import { undoDramaVisualAssetImage } from '@/api/ai1/drama/asset'
 import { getDramaProjectDetailMy } from '@/api/ai1/drama/project'
-import { applyDramaPreviousLastFrame, createDramaStoryboard, deleteDramaStoryboard, generateDramaStoryboardFrame, generateDramaStoryboardVideo, renderDramaStoryboardMaterial, updateDramaStoryboard } from '@/api/ai1/drama/storyboard'
+import { createDramaStoryboard, deleteDramaStoryboard, generateDramaStoryboardFrame, generateDramaStoryboardVideo, renderDramaStoryboardMaterial, updateDramaStoryboard, useDramaPreviousLastFrame } from '@/api/ai1/drama/storyboard'
 import { navigateBackPlus } from '@/utils'
 import { AiDramaProjectStatusEnum, AiDramaStatusEnum, AiDramaVisualAssetKindEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
 import { openFile } from '@/utils/download'
-import VideoSubmissionPopup from '../components/storyboard/video-submission-popup.vue'
+import VideoSubmissionPopup from './modules/video-submission-popup.vue'
 import { useDramaModels } from '../components/storyboard/use-drama-models'
-import ShotFields from './components/shot-fields.vue'
-import ShotImportVideoPopup from './components/shot-import-video-popup.vue'
-import ShotVoicePopup from './components/shot-voice-popup.vue'
-import { buildShotSaveReq, createShotForm } from './components/shot-form'
+import ShotFields from './modules/shot-fields.vue'
+import ShotImportVideoPopup from './modules/shot-import-video-popup.vue'
+import ShotVoicePopup from './modules/shot-voice-popup.vue'
+import { buildShotSaveReq, createShotForm } from './modules/shot-form'
 
 const props = defineProps<{
   id?: number | any // 镜头编号；为空时为新增镜头
@@ -186,7 +186,7 @@ const POLL_INTERVAL = 5000 // 生成中的轮询间隔（毫秒）
 const toast = useToast()
 const dialog = useDialog()
 const { videoModels, imageModelId, videoModelId, resolution, summary, loadModels } = useDramaModels(Number(props.projectId))
-const detail = ref<DramaProjectDetail>() // 项目详情
+const detail = ref<AiDramaProjectDetailRespVO>() // 项目详情
 const shotId = ref(Number(props.id)) // 当前编辑的镜头编号
 const formData = ref<ShotForm>(createShotForm()) // 编辑表单
 const loadedSnapshot = ref('') // 加载时的表单快照：用于判断是否有未保存的修改
@@ -235,7 +235,7 @@ function handleBack() {
 }
 
 /** 加载镜头到表单：复制字段，修改不影响详情；为空时为新增 */
-function loadForm(item?: DramaStoryboard) {
+function loadForm(item?: AiDramaStoryboardRespVO) {
   formData.value = createShotForm(item, defaultSceneNo.value)
   loadedSnapshot.value = JSON.stringify(formData.value)
   loadedShotId.value = item?.id
@@ -461,7 +461,7 @@ async function handleUsePreviousLastFrame() {
     toast.warning('请先保存本镜的修改，再承接上一镜')
     return
   }
-  await applyDramaPreviousLastFrame(shotId.value)
+  await useDramaPreviousLastFrame(shotId.value)
   toast.success('已使用上一镜的尾帧作为起始帧')
   await loadDetail()
 }

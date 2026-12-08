@@ -66,17 +66,17 @@
 </template>
 
 <script lang="ts" setup>
-import type { DramaProjectDetail } from '@/api/ai1/drama/project'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { computed, onMounted, ref, watch } from 'vue'
 import { createDramaProject, getDramaProjectDetailMy } from '@/api/ai1/drama/project'
 import { navigateBackPlus } from '@/utils'
 import { AiDramaProjectStatusEnum, AiDramaStepEnum, isAiDramaRunning } from '@/utils/constants'
-import AssetStep from './components/asset-step.vue'
-import IdeaStep from './components/idea-step.vue'
-import ScriptStep from './components/script-step.vue'
-import StoryboardStep from './components/storyboard-step.vue'
+import AssetStep from './modules/asset-step.vue'
+import IdeaStep from './modules/idea-step.vue'
+import ScriptStep from './modules/script-step.vue'
+import StoryboardStep from './modules/storyboard-step.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -99,7 +99,7 @@ const POLL_INTERVAL = 5000 // 生成中的轮询间隔（毫秒）
 
 const dialog = useDialog()
 const isCreate = computed(() => !props.id) // 是否新建
-const detail = ref<DramaProjectDetail>() // 项目详情
+const detail = ref<AiDramaProjectDetailRespVO>() // 项目详情
 const stepIndex = ref(0) // 当前步骤下标
 const step = computed(() => STEPS[stepIndex.value].value) // 当前步骤
 const getTitle = computed(() => isCreate.value ? '新建短剧' : detail.value?.project.name || '加载中') // 标题
@@ -113,7 +113,7 @@ function handleBack() {
 }
 
 /** 进入项目时的步骤：按项目进度推断 */
-function getDramaStep(data: DramaProjectDetail) {
+function getDramaStep(data: AiDramaProjectDetailRespVO) {
   if (!data.script?.content) {
     return AiDramaStepEnum.IDEA
   }
@@ -127,7 +127,7 @@ function getDramaStep(data: DramaProjectDetail) {
 }
 
 /** 项目详情中是否有生成中的任务：出图、镜头视频、成片 */
-function hasDramaRunning(data?: DramaProjectDetail) {
+function hasDramaRunning(data?: AiDramaProjectDetailRespVO) {
   if (!data) {
     return false
   }

@@ -30,17 +30,17 @@
 </template>
 
 <script lang="ts" setup>
-import type { DocumentImportForm } from './components/types'
-import type { Knowledge } from '@/api/ai1/knowledge/knowledge'
+import type { DocumentImportForm } from './modules/types'
+import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge/knowledge'
 import { computed, onMounted, ref } from 'vue'
 import { getKnowledgeDocument } from '@/api/ai1/knowledge/document'
 import { getKnowledge } from '@/api/ai1/knowledge/knowledge'
 import { navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 import { KnowledgeChunkStrategyEnum } from '../../constants'
-import ProcessStep from './components/process-step.vue'
-import SplitStep from './components/split-step.vue'
-import UploadStep from './components/upload-step.vue'
+import ProcessStep from './modules/process-step.vue'
+import SplitStep from './modules/split-step.vue'
+import UploadStep from './modules/upload-step.vue'
 
 const props = defineProps<{
   id?: number | any // 修改的文档编号：只改分段规则
@@ -56,7 +56,7 @@ definePage({
 
 const steps = [{ title: '导入来源' }, { title: '导入规则' }, { title: '提交导入' }] // 步骤
 const currentStep = ref(0) // 当前步骤
-const knowledge = ref<Knowledge>() // 知识库，用于只读展示解析设置
+const knowledge = ref<AiKnowledgeRespVO>() // 知识库，用于只读展示解析设置
 const formData = ref<DocumentImportForm>({
   knowledgeId: props.knowledgeId ? parseId(props.knowledgeId) : undefined, // 知识库编号
   id: undefined, // 修改的文档编号

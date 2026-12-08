@@ -52,7 +52,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MindMap } from '@/api/ai1/mindmap'
+import type { AiMindMapRespVO } from '@/api/ai1/mindmap'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
@@ -60,7 +60,7 @@ import { getMindMapPage } from '@/api/ai1/mindmap'
 import { getSimpleUserList } from '@/api/system/user'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -70,7 +70,7 @@ definePage({
   },
 })
 
-const list = ref<MindMap[]>([]) // 导图列表
+const list = ref<AiMindMapRespVO[]>([]) // 导图列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const userList = ref<UserSimpleRespVO[]>([]) // 用户精简列表
@@ -112,7 +112,7 @@ function reload() {
 }
 
 /** 查看导图详情 */
-function handleDetail(item: MindMap) {
+function handleDetail(item: AiMindMapRespVO) {
   uni.navigateTo({
     url: `/pages-ai1/mindmap/manager/detail/index?id=${item.id}`,
   })

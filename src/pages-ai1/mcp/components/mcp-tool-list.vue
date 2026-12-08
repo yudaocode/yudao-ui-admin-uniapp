@@ -24,10 +24,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { McpTool } from '@/api/ai1/mcp'
+import type { AiMcpTool } from '@/api/ai1/mcp'
 
 withDefaults(defineProps<{
-  tools?: McpTool[] // 工具列表
+  tools?: AiMcpTool[] // 工具列表
   allowedTools?: string[] // 允许使用的工具名
   showAllowed?: boolean // 是否展示「允许使用」
   emptyText?: string // 无数据时的提示

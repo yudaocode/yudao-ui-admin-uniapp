@@ -26,7 +26,7 @@
 import { onShow } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import { navigateBackPlus } from '@/utils'
-import MyList from './components/my-list.vue'
+import MyList from './modules/my-list.vue'
 
 definePage({
   style: {

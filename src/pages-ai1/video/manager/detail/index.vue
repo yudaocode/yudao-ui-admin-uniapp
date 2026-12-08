@@ -31,7 +31,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Video } from '@/api/ai1/video'
+import type { AiVideoRespVO } from '@/api/ai1/video'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
@@ -55,7 +55,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Video | null>() // 详情数据
+const formData = ref<AiVideoRespVO | null>() // 详情数据
 const updating = ref(false) // 公开状态修改中
 
 /** 返回上一页 */

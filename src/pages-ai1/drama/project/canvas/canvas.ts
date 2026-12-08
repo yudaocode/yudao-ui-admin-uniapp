@@ -4,9 +4,9 @@
  * 与 PC 端画布读写同一份文档（/ai1/drama/canvas），规则逐条对齐 PC 端；
  * 移动端没有自由画布，节点位置只在新建、复制、成组时按 PC 端规则写入，其余保持原值
  */
-import type { DramaVisualAsset } from '@/api/ai1/drama/asset'
-import type { DramaProjectDetail } from '@/api/ai1/drama/project'
-import type { DramaStoryboard } from '@/api/ai1/drama/storyboard'
+import type { AiDramaVisualAssetRespVO } from '@/api/ai1/drama/asset'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
+import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
 import { AiDramaVisualAssetKindEnum } from '@/utils/constants'
 
 export type DramaCanvasKind = 'text' | 'script' | 'image' | 'video' | 'audio' | 'group' | 'previs'
@@ -296,12 +296,12 @@ export function getSelectedImageUrl(imageUrls?: string[], selectedIndex?: number
 }
 
 /** 当前的道具：不含历史版本 */
-export function getDramaProps(visualAssets?: DramaVisualAsset[]) {
+export function getDramaProps(visualAssets?: AiDramaVisualAssetRespVO[]) {
   return (visualAssets || []).filter(item => item.kind === AiDramaVisualAssetKindEnum.PROP && !item.parentId)
 }
 
 /** 镜头的当前关键帧 */
-export function getDramaStoryboardFrame(visualAssets: DramaVisualAsset[], storyboardId: number) {
+export function getDramaStoryboardFrame(visualAssets: AiDramaVisualAssetRespVO[], storyboardId: number) {
   return visualAssets.find(item => item.kind === AiDramaVisualAssetKindEnum.SHOT_FRAME
     && !item.parentId && item.storyboardId === storyboardId)
 }
@@ -317,7 +317,7 @@ export interface DramaResource {
   title: string
   subtitle: string
   imageUrl?: string
-  storyboard?: DramaStoryboard
+  storyboard?: AiDramaStoryboardRespVO
 }
 
 export interface DramaResourceLink {
@@ -336,7 +336,7 @@ export const DRAMA_RESOURCE_LABELS: Record<DramaResourceKind, string> = {
 }
 
 /** 构建资源关系图：角色形象、场景、道具、角色声音指向引用它们的镜头 */
-export function buildDramaResourceGraph(detail: DramaProjectDetail) {
+export function buildDramaResourceGraph(detail: AiDramaProjectDetailRespVO) {
   const resources: DramaResource[] = []
   detail.characters.forEach((character) => {
     character.appearances.forEach(appearance => resources.push({
@@ -408,12 +408,12 @@ export function buildDramaResourceGraph(detail: DramaProjectDetail) {
 
 /** 资源连到镜头（或断开）后，镜头需要保存的引用；只改业务引用，不改图片、视频 */
 export function bindDramaResource(
-  detail: DramaProjectDetail,
-  storyboard: DramaStoryboard,
+  detail: AiDramaProjectDetailRespVO,
+  storyboard: AiDramaStoryboardRespVO,
   resource: DramaResource,
   remove = false,
-): DramaStoryboard {
-  const result: DramaStoryboard = JSON.parse(JSON.stringify(storyboard))
+): AiDramaStoryboardRespVO {
+  const result: AiDramaStoryboardRespVO = JSON.parse(JSON.stringify(storyboard))
   if (resource.kind === 'character') {
     // 同一角色只保留一个形象
     const character = detail.characters.find(item =>

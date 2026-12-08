@@ -69,7 +69,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Workflow } from '@/api/ai1/workflow'
+import type { AiWorkflowRespVO } from '@/api/ai1/workflow'
 import { ref } from 'vue'
 import { getWorkflowPage } from '@/api/ai1/workflow'
 import { useAccess } from '@/hooks/useAccess'
@@ -86,11 +86,11 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Workflow[]>([]) // 启用的工作流列表
+const list = ref<AiWorkflowRespVO[]>([]) // 启用的工作流列表
 const pagingRef = ref<any>() // 分页组件引用
 const keyword = ref('') // 流程名称
 const runVisible = ref(false) // 运行弹窗显示状态
-const selectedWorkflow = ref<Workflow>() // 运行的工作流
+const selectedWorkflow = ref<AiWorkflowRespVO>() // 运行的工作流
 
 /** 返回上一页 */
 function handleBack() {
@@ -118,7 +118,7 @@ function handleQuery() {
 }
 
 /** 打开运行弹窗：按保存的工作流定义运行 */
-function handleRun(item: Workflow) {
+function handleRun(item: AiWorkflowRespVO) {
   selectedWorkflow.value = item
   runVisible.value = true
 }

@@ -71,7 +71,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Skill } from '@/api/ai1/skill'
+import type { AiSkillSaveReqVO } from '@/api/ai1/skill'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createSkillMy, getSkill, updateSkillMy } from '@/api/ai1/skill'
@@ -94,7 +94,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑技能' : '新增技能')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Skill>({
+const formData = ref<AiSkillSaveReqVO>({
   name: '',
   description: '',
   version: '1.0.0',

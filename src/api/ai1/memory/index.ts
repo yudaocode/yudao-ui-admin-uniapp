@@ -1,8 +1,14 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** AI 长期记忆信息 */
-export interface Memory {
+/** AI 长期记忆分页 Request VO */
+export interface AiAgentMemoryPageReqVO extends PageParam {
+  agentId?: number // Agent 编号
+  userId?: number // 用户编号
+}
+
+/** AI 长期记忆 Response VO */
+export interface AiAgentMemoryRespVO {
   id: number // 编号
   agentId: number // Agent 编号
   agentName?: string // Agent 名称
@@ -14,13 +20,25 @@ export interface Memory {
   updateTime: string // 更新时间
 }
 
-/** 获得【我的】长期记忆，不存在时返回空 */
-export function getMemoryMy(agentId: number) {
-  return http.get<Memory | undefined>(`/ai1/agent/memory/get-my?agentId=${agentId}`)
+/** AI 长期记忆【我的】修改 Request VO */
+export interface AiAgentMemoryUpdateMyReqVO {
+  agentId: number // Agent 编号
+  content: string // 记忆正文
 }
 
-/** 修改【我的】长期记忆 */
-export function updateMemoryMy(data: { agentId: number, content: string }) {
+/** AI 长期记忆修改 Request VO */
+export interface AiAgentMemoryUpdateReqVO {
+  id: number // 编号
+  content: string // 记忆正文
+}
+
+/** 获得【我的】长期记忆，不存在时返回空 */
+export function getMemoryMy(agentId: number) {
+  return http.get<AiAgentMemoryRespVO | undefined>(`/ai1/agent/memory/get-my?agentId=${agentId}`)
+}
+
+/** 更新【我的】长期记忆 */
+export function updateMemoryMy(data: AiAgentMemoryUpdateMyReqVO) {
   return http.put<boolean>('/ai1/agent/memory/update-my', data)
 }
 
@@ -29,18 +47,18 @@ export function clearMemoryMy(agentId: number) {
   return http.delete<boolean>(`/ai1/agent/memory/clear-my?agentId=${agentId}`)
 }
 
-/** 查询长期记忆分页 */
-export function getMemoryPage(params: PageParam) {
-  return http.get<PageResult<Memory>>('/ai1/agent/memory/page', params)
+/** 获得长期记忆分页 */
+export function getMemoryPage(params: AiAgentMemoryPageReqVO) {
+  return http.get<PageResult<AiAgentMemoryRespVO>>('/ai1/agent/memory/page', params)
 }
 
-/** 查询长期记忆详情 */
+/** 获得长期记忆 */
 export function getMemory(id: number) {
-  return http.get<Memory>(`/ai1/agent/memory/get?id=${id}`)
+  return http.get<AiAgentMemoryRespVO>(`/ai1/agent/memory/get?id=${id}`)
 }
 
-/** 修改长期记忆正文 */
-export function updateMemory(data: Pick<Memory, 'id' | 'content'>) {
+/** 更新长期记忆正文 */
+export function updateMemory(data: AiAgentMemoryUpdateReqVO) {
   return http.put<boolean>('/ai1/agent/memory/update', data)
 }
 

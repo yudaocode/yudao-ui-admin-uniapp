@@ -144,7 +144,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { UsageDetail, UsageQuery } from '@/api/ai1/usage'
+import type { AiUsageDetailRespVO, AiUsageReqVO } from '@/api/ai1/usage'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { getUsagePage } from '@/api/ai1/usage'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
@@ -159,9 +159,9 @@ import { navigateBackPlus } from '@/utils'
 import { AiUsageDimensionEnum } from '@/utils/constants'
 import { formatDateRange, formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
-import SearchForm from './components/search-form.vue'
-import UsageSummaryCard from './components/usage-summary-card.vue'
-import UsageTrendCard from './components/usage-trend-card.vue'
+import SearchForm from './modules/search-form.vue'
+import UsageSummaryCard from './modules/usage-summary-card.vue'
+import UsageTrendCard from './modules/usage-trend-card.vue'
 
 const props = defineProps<{
   agentId?: string // 支持 ?agentId= 预选 Agent
@@ -193,7 +193,7 @@ function createDefaultBeginTime(): [number, number] {
 const initialAgentId = parseId(props.agentId) || undefined // 路由预选的 Agent 编号
 const defaultBeginTime = createDefaultBeginTime() // 默认近 7 天范围
 
-const list = ref<UsageDetail[]>([]) // 明细列表
+const list = ref<AiUsageDetailRespVO[]>([]) // 明细列表
 const pagingRef = ref<any>() // 分页组件引用
 const summaryRef = ref<InstanceType<typeof UsageSummaryCard>>() // 汇总组件引用
 const trendRef = ref<InstanceType<typeof UsageTrendCard>>() // 趋势组件引用
@@ -201,7 +201,7 @@ const dimension = ref<string>(AiUsageDimensionEnum.USER) // 当前选中的明�
 const loadedDimension = ref<string>(AiUsageDimensionEnum.USER) // 当前列表数据对应的明细维度
 const detailLoading = ref(false) // 明细加载状态
 const detailError = ref(false) // 明细加载失败状态
-const queryParams = ref<UsageQuery>({
+const queryParams = ref<AiUsageReqVO>({
   beginTime: formatDateRange(defaultBeginTime),
   agentId: initialAgentId,
 }) // 当前生效的查询条件
@@ -215,7 +215,7 @@ function handleBack() {
 }
 
 /** 获取明细卡片唯一键 */
-function getDetailKey(item: UsageDetail, index: number) {
+function getDetailKey(item: AiUsageDetailRespVO, index: number) {
   if (loadedDimension.value === AiUsageDimensionEnum.USER) {
     return `user-${item.userId ?? index}`
   }
@@ -229,7 +229,7 @@ function getDetailKey(item: UsageDetail, index: number) {
 }
 
 /** 获取当前维度主标题 */
-function getDimensionTitle(item: UsageDetail) {
+function getDimensionTitle(item: AiUsageDetailRespVO) {
   if (loadedDimension.value === AiUsageDimensionEnum.USER) {
     return item.userNickname || `用户#${item.userId}`
   }

@@ -85,7 +85,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeDocument } from '@/api/ai1/knowledge/document'
+import type { AiKnowledgeDocumentRespVO } from '@/api/ai1/knowledge/document'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -123,7 +123,7 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<KnowledgeDocument>() // 详情数据
+const formData = ref<AiKnowledgeDocumentRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const actionVisible = ref(false) // 更多操作显示状态
 const previewRef = ref<InstanceType<typeof DocumentPreviewPopup>>() // 预览弹窗
@@ -216,7 +216,7 @@ async function handleAction({ item }: { item: { value: string } }) {
 }
 
 /** 删除文档 */
-async function handleDelete(row: KnowledgeDocument) {
+async function handleDelete(row: AiKnowledgeDocumentRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `删除文档【${row.name}】会一并移除其分段、索引和已提取图片，是否确认？` })
   } catch {

@@ -51,7 +51,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MindMap } from '@/api/ai1/mindmap'
+import type { AiMindMapRespVO } from '@/api/ai1/mindmap'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -79,7 +79,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<MindMap>() // 详情数据
+const formData = ref<AiMindMapRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const userList = ref<UserSimpleRespVO[]>([]) // 用户精简列表
 

@@ -65,14 +65,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Ppt } from '@/api/ai1/ppt'
+import type { AiPptRespVO } from '@/api/ai1/ppt'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getPptPage } from '@/api/ai1/ppt'
 import { navigateBackPlus } from '@/utils'
 import { AiPptStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -82,7 +82,7 @@ definePage({
   },
 })
 
-const list = ref<Ppt[]>([]) // 列表数据
+const list = ref<AiPptRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -123,7 +123,7 @@ function reload() {
 }
 
 /** 查看 PPT 详情 */
-function handleDetail(item: Ppt) {
+function handleDetail(item: AiPptRespVO) {
   uni.navigateTo({
     url: `/pages-ai1/ppt/manager/detail/index?id=${item.id}`,
   })

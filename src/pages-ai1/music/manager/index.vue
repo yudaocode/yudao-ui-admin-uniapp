@@ -87,7 +87,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Music } from '@/api/ai1/music'
+import type { AiMusicRespVO } from '@/api/ai1/music'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -98,7 +98,7 @@ import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { AiMusicStatusEnum, DICT_TYPE, isAiMusicRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -111,7 +111,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<Music[]>([]) // 音乐列表
+const list = ref<AiMusicRespVO[]>([]) // 音乐列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -152,14 +152,14 @@ function reload() {
 }
 
 /** 查看音乐详情 */
-function handleDetail(item: Music) {
+function handleDetail(item: AiMusicRespVO) {
   uni.navigateTo({
     url: `/pages-ai1/music/manager/detail/index?id=${item.id}`,
   })
 }
 
 /** 公开 / 不公开：已公开的作品不论当前状态都可撤回，未公开的作品需生成成功才能公开 */
-async function handlePublicStatus(item: Music) {
+async function handlePublicStatus(item: AiMusicRespVO) {
   const publicStatus = !item.publicStatus
   try {
     await dialog.confirm({ title: '提示', msg: `确认要将该音乐设为【${publicStatus ? '公开' : '不公开'}】吗？` })

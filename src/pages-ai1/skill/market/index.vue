@@ -62,7 +62,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Skill } from '@/api/ai1/skill'
+import type { AiSkillRespVO } from '@/api/ai1/skill'
 import { ref } from 'vue'
 import { getSkillMarketPage } from '@/api/ai1/skill'
 import MarketCard from '@/pages-ai1/components/market-card.vue'
@@ -76,7 +76,7 @@ definePage({
   },
 })
 
-const list = ref<Skill[]>([]) // 列表数据
+const list = ref<AiSkillRespVO[]>([]) // 列表数据
 const keyword = ref('') // 技能名称关键字
 const pagingRef = ref<any>() // 分页组件引用
 
@@ -105,7 +105,7 @@ function handleQuery() {
 }
 
 /** 只读查看技能文件 */
-function handleView(item: Skill) {
+function handleView(item: AiSkillRespVO) {
   uni.navigateTo({ url: `/pages-ai1/skill/file/index?skillId=${item.id}&from=market&readonly=true` })
 }
 </script>

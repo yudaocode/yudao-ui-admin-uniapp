@@ -1,8 +1,23 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** AI 语音识别记录 */
-export interface Asr {
+/** AI 语音识别分页 Request VO */
+export interface AiAsrPageReqVO extends PageParam {
+  userId?: number // 用户编号
+  platform?: string // 平台
+  status?: number // 识别状态，参见 AiAsrStatusEnum 枚举
+  fileName?: string // 音频文件名，模糊匹配
+  createTime?: string[] // 创建时间
+}
+
+/** AI 语音识别 Request VO */
+export interface AiAsrRecognizeReqVO {
+  modelId: number // 模型编号
+  fileUrl: string // 音频文件地址，先上传到文件服务
+}
+
+/** AI 语音识别 Response VO */
+export interface AiAsrRespVO {
   id: number // 编号
   userId: number // 用户编号
   userNickname?: string // 用户昵称（仅管理端）
@@ -20,27 +35,21 @@ export interface Asr {
   updateTime: string // 更新时间
 }
 
-/** AI 语音识别请求 */
-export interface AsrRecognizeReq {
-  modelId: number // 模型编号
-  fileUrl: string // 16k 单声道 WAV 音频地址，先上传到文件服务
-}
-
 const RECOGNIZE_TIMEOUT = 2 * 60 * 1000 // 同步识别，超时时间放宽到 2 分钟
 
 /** 识别音频中的语音：音频先上传到文件服务，同步返回识别记录，成功、失败都会新增一条记录 */
-export function recognizeAsr(data: AsrRecognizeReq) {
-  return http.post<Asr>('/ai1/asr/recognize', data, undefined, undefined, { timeout: RECOGNIZE_TIMEOUT })
+export function recognizeAsr(data: AiAsrRecognizeReqVO) {
+  return http.post<AiAsrRespVO>('/ai1/asr/recognize', data, undefined, undefined, { timeout: RECOGNIZE_TIMEOUT })
 }
 
 /** 获得【我的】识别记录分页 */
 export function getAsrMyPage(params: PageParam) {
-  return http.get<PageResult<Asr>>('/ai1/asr/my-page', params)
+  return http.get<PageResult<AiAsrRespVO>>('/ai1/asr/my-page', params)
 }
 
 /** 获得【我的】识别记录 */
 export function getAsrMy(id: number) {
-  return http.get<Asr>(`/ai1/asr/get-my?id=${id}`)
+  return http.get<AiAsrRespVO>(`/ai1/asr/get-my?id=${id}`)
 }
 
 /** 删除【我的】识别记录 */
@@ -48,16 +57,14 @@ export function deleteAsrMy(id: number) {
   return http.delete<boolean>(`/ai1/asr/delete-my?id=${id}`)
 }
 
-// ================ 语音识别管理 ================
-
 /** 获得识别记录分页 */
-export function getAsrPage(params: PageParam) {
-  return http.get<PageResult<Asr>>('/ai1/asr/page', params)
+export function getAsrPage(params: AiAsrPageReqVO) {
+  return http.get<PageResult<AiAsrRespVO>>('/ai1/asr/page', params)
 }
 
 /** 获得识别记录：不存在时返回空 */
 export function getAsr(id: number) {
-  return http.get<Asr | null>(`/ai1/asr/get?id=${id}`)
+  return http.get<AiAsrRespVO | null>(`/ai1/asr/get?id=${id}`)
 }
 
 /** 删除识别记录 */

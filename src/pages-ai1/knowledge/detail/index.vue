@@ -120,14 +120,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Knowledge } from '@/api/ai1/knowledge/knowledge'
-import type { AiModel } from '@/api/ai1/model/model'
+import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge/knowledge'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { deleteKnowledgeMy, getKnowledge, updateKnowledgePublicStatus } from '@/api/ai1/knowledge/knowledge'
-import { getModelSimpleList } from '@/api/ai1/model/model'
+import { getSimpleModelList } from '@/api/ai1/model/model'
 import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel } from '@/hooks/useDict'
 import { useUserStore } from '@/store/user'
@@ -159,10 +159,10 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const userStore = useUserStore()
-const formData = ref<Knowledge>() // 详情数据
+const formData = ref<AiKnowledgeRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
-const rerankModelList = ref<AiModel[]>([]) // 重排模型
-const ocrModelList = ref<AiModel[]>([]) // OCR 模型
+const rerankModelList = ref<AiModelRespVO[]>([]) // 重排模型
+const ocrModelList = ref<AiModelRespVO[]>([]) // OCR 模型
 
 const hasFooter = computed(() => { // 底部操作：管理需公开权限，市场仅本人可跳转
   if (props.scene === 'manager') {
@@ -180,7 +180,7 @@ function handleBack() {
 }
 
 /** 模型名称 */
-function getModelName(list: AiModel[], id?: number) {
+function getModelName(list: AiModelRespVO[], id?: number) {
   return id ? list.find(item => item.id === id)?.name : undefined
 }
 
@@ -270,8 +270,8 @@ onMounted(async () => {
   uni.$on('ai1:knowledge:detail-reload', getDetail)
   getDetail()
   const [rerankList, ocrList] = await Promise.all([
-    getModelSimpleList(AiModelTypeEnum.RERANK),
-    getModelSimpleList(AiModelTypeEnum.OCR),
+    getSimpleModelList(AiModelTypeEnum.RERANK),
+    getSimpleModelList(AiModelTypeEnum.OCR),
   ])
   rerankModelList.value = rerankList
   ocrModelList.value = ocrList

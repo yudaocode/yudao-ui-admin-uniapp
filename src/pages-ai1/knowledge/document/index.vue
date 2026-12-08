@@ -126,7 +126,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeDocument } from '@/api/ai1/knowledge/document'
+import type { AiKnowledgeDocumentRespVO } from '@/api/ai1/knowledge/document'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -152,7 +152,7 @@ import {
 } from '../constants'
 import DocumentImagesPopup from './components/document-images-popup.vue'
 import DocumentPreviewPopup from './components/document-preview-popup.vue'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 const props = defineProps<{
@@ -168,13 +168,13 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<KnowledgeDocument[]>([]) // 列表数据
+const list = ref<AiKnowledgeDocumentRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 const selecting = ref(false) // 是否多选模式
 const selectedIds = ref<number[]>([]) // 选中的文档编号
 const actionVisible = ref(false) // 更多操作显示状态
-const selectedItem = ref<KnowledgeDocument>() // 当前操作的文档
+const selectedItem = ref<AiKnowledgeDocumentRespVO>() // 当前操作的文档
 const previewRef = ref<InstanceType<typeof DocumentPreviewPopup>>() // 预览弹窗
 const imagesRef = ref<InstanceType<typeof DocumentImagesPopup>>() // 图片弹窗
 let pollingTimer: ReturnType<typeof setTimeout> | undefined // 处理状态轮询
@@ -239,7 +239,7 @@ function toggleSelecting() {
 }
 
 /** 点击文档：多选模式下切换选中，否则查看详情 */
-function handleClickItem(item: KnowledgeDocument) {
+function handleClickItem(item: AiKnowledgeDocumentRespVO) {
   if (!selecting.value) {
     uni.navigateTo({ url: `/pages-ai1/knowledge/document/detail/index?id=${item.id}` })
     return
@@ -258,12 +258,12 @@ function handleCreate() {
 }
 
 /** 查看分段 */
-function handleChunk(item: KnowledgeDocument) {
+function handleChunk(item: AiKnowledgeDocumentRespVO) {
   uni.navigateTo({ url: `/pages-ai1/knowledge/chunk/index?documentId=${item.id}` })
 }
 
 /** 打开更多操作 */
-function handleMore(item: KnowledgeDocument) {
+function handleMore(item: AiKnowledgeDocumentRespVO) {
   selectedItem.value = item
   actionVisible.value = true
 }
@@ -303,7 +303,7 @@ function handleAction({ item }: { item: { value: string } }) {
 }
 
 /** 重新解析 */
-async function handleReparse(row: KnowledgeDocument) {
+async function handleReparse(row: AiKnowledgeDocumentRespVO) {
   const tip = row.processErrorMessage ? `上次失败原因：${row.processErrorMessage}。` : ''
   try {
     await dialog.confirm({
@@ -319,7 +319,7 @@ async function handleReparse(row: KnowledgeDocument) {
 }
 
 /** 重新分段 */
-async function handleRechunk(row: KnowledgeDocument) {
+async function handleRechunk(row: AiKnowledgeDocumentRespVO) {
   const smartTip = row.chunkStrategy === KnowledgeChunkStrategyEnum.SMART ? '智能分段会重新调用分段模型（会产生模型费用）。' : ''
   try {
     await dialog.confirm({
@@ -348,7 +348,7 @@ async function handleBatchReprocess() {
 }
 
 /** 删除文档 */
-async function handleDelete(row: KnowledgeDocument) {
+async function handleDelete(row: AiKnowledgeDocumentRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `删除文档【${row.name}】会一并移除其分段、索引和已提取图片，是否确认？` })
   } catch {

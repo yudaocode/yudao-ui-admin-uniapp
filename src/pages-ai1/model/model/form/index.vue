@@ -67,8 +67,11 @@
             <wd-form-item title="温度参数" title-width="220rpx" prop="temperature">
               <wd-input-number :model-value="formData.temperature ?? ''" allow-null :min="0" :max="2" :step="0.1" :precision="2" @update:model-value="value => formData.temperature = toFiniteNumber(value)" />
             </wd-form-item>
-            <wd-form-item title="回复 Token 数" title-width="220rpx" prop="maxTokens">
-              <wd-input-number :model-value="formData.maxTokens ?? ''" allow-null :min="0" :max="8192" @update:model-value="value => formData.maxTokens = toFiniteNumber(value)" />
+            <wd-form-item title="上下文窗口" title-width="220rpx" prop="contextTokens">
+              <wd-input-number :model-value="formData.contextTokens ?? ''" allow-null :min="1" :precision="0" placeholder="请输入上下文窗口" @update:model-value="value => formData.contextTokens = toFiniteNumber(value)" />
+            </wd-form-item>
+            <wd-form-item title="输出 Token 上限" title-width="220rpx" prop="maxOutputTokens">
+              <wd-input-number :model-value="formData.maxOutputTokens ?? ''" allow-null :min="1" :precision="0" placeholder="请输入输出 Token 上限" @update:model-value="value => formData.maxOutputTokens = toFiniteNumber(value)" />
             </wd-form-item>
             <wd-form-item title="输入能力" title-width="220rpx" prop="inputModalities">
               <wd-checkbox-group v-model="formData.inputModalities" inline>
@@ -152,7 +155,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AiModel, AiModelReasoningLevel } from '@/api/ai1/model/model'
+import type { AiModelReasoningLevelSaveReqVO, AiModelRespVO, AiModelSaveReqVO } from '@/api/ai1/model/model'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createModel, getModel, updateModel } from '@/api/ai1/model/model'
@@ -161,7 +164,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { toFiniteNumber } from '@/utils/format'
 import { AI_MODEL_INPUT_MODALITY_OPTIONS, AI_REASONING_PRESETS, AiModelInputModalityEnum, AiModelTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import ModelProviderFormPicker from '../components/model-provider-form-picker.vue'
+import ModelProviderFormPicker from '../../provider/components/model-provider-form-picker.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -186,7 +189,7 @@ interface ReasoningRow {
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑模型' : '新增模型')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<AiModel>({
+const formData = ref<Partial<AiModelSaveReqVO>>({
   providerId: props.providerId ? Number(props.providerId) : undefined,
   name: '',
   description: '',
@@ -197,7 +200,8 @@ const formData = ref<AiModel>({
   sort: undefined,
   status: CommonStatusEnum.ENABLE,
   temperature: undefined,
-  maxTokens: undefined,
+  contextTokens: undefined,
+  maxOutputTokens: undefined,
   inputModalities: [AiModelInputModalityEnum.TEXT],
 }) // 表单数据
 const formSchema = createFormSchema({
@@ -209,7 +213,8 @@ const formSchema = createFormSchema({
   sort: [{ required: true, message: '排序不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
   temperature: [{ required: () => formData.value.type === AiModelTypeEnum.CHAT, message: '温度参数不能为空' }],
-  maxTokens: [{ required: () => formData.value.type === AiModelTypeEnum.CHAT, message: '回复数 Token 数不能为空' }],
+  contextTokens: [{ required: () => formData.value.type === AiModelTypeEnum.CHAT, message: '上下文窗口不能为空' }],
+  maxOutputTokens: [{ required: () => formData.value.type === AiModelTypeEnum.CHAT, message: '输出 Token 上限不能为空' }],
 })
 const formRef = ref<FormInstance>() // 表单组件引用
 
@@ -239,7 +244,7 @@ function createReasoningRow(level = '', options: Record<string, unknown> = {}): 
 }
 
 /** 设置思考配置的表单值 */
-function setReasoningForm(data?: AiModel) {
+function setReasoningForm(data?: AiModelRespVO) {
   const levels = data?.reasoningConfig?.levels || []
   reasoningEnabled.value = levels.length > 0
   reasoningRows.value = levels.map(item => createReasoningRow(item.level, item.options))
@@ -289,14 +294,14 @@ function handleReasoningRowDelete(index: number) {
 }
 
 /** 校验并构建思考配置的提交数据：关闭时提交空配置表示清空；校验失败时抛出带提示的异常 */
-function buildReasoningData(): Pick<AiModel, 'reasoningConfig'> {
+function buildReasoningData(): Pick<AiModelSaveReqVO, 'reasoningConfig'> {
   if (!reasoningEnabled.value) {
     return { reasoningConfig: { levels: [] } }
   }
   if (reasoningRows.value.length === 0) {
     throw new Error('请至少配置一个思考档位')
   }
-  const levels: AiModelReasoningLevel[] = []
+  const levels: AiModelReasoningLevelSaveReqVO[] = []
   for (const row of reasoningRows.value) {
     const level = row.level.trim()
     if (!level) {
@@ -347,7 +352,7 @@ async function handleSubmit() {
     return
   }
   // 校验思考配置，仅聊天模型
-  let reasoningData: Pick<AiModel, 'reasoningConfig'> | undefined
+  let reasoningData: Pick<AiModelSaveReqVO, 'reasoningConfig'> | undefined
   if (formData.value.type === AiModelTypeEnum.CHAT) {
     try {
       reasoningData = buildReasoningData()
@@ -360,10 +365,11 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 复制一份再删除字段，避免提交失败后表单丢失聊天参数
-    const data: AiModel = { ...formData.value, ...reasoningData }
+    const data = { ...formData.value, ...reasoningData } as AiModelSaveReqVO
     if (data.type !== AiModelTypeEnum.CHAT) {
       delete data.temperature
-      delete data.maxTokens
+      delete data.contextTokens
+      delete data.maxOutputTokens
       delete data.inputModalities
       delete data.reasoningConfig
     }

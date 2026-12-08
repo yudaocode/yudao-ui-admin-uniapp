@@ -66,7 +66,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiRequestLog } from '@/api/ai1/requestlog'
+import type { AiRequestLogRespVO } from '@/api/ai1/requestlog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { getRequestLog } from '@/api/ai1/requestlog'
@@ -88,7 +88,7 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<AiRequestLog>() // 详情数据
+const formData = ref<AiRequestLogRespVO>() // 详情数据
 const activeNames = ref<string[]>([]) // 展开的折叠面板
 const metadataText = computed(() => formatJson(formData.value?.responseMetadata)) // 响应元数据文本
 

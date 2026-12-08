@@ -88,18 +88,18 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeDocument, KnowledgeDocumentImage } from '@/api/ai1/knowledge/document'
+import type { AiKnowledgeDocumentImageRespVO, AiKnowledgeDocumentRespVO } from '@/api/ai1/knowledge/document'
 import { computed, ref } from 'vue'
 import { getKnowledgeDocumentImageList } from '@/api/ai1/knowledge/document'
 
 const visible = ref(false) // 弹窗显示状态
 const loading = ref(false) // 加载状态
-const knowledgeDocument = ref<KnowledgeDocument>() // 当前文档
-const images = ref<KnowledgeDocumentImage[]>([]) // 图片列表
-const current = ref<KnowledgeDocumentImage>() // 当前选中图片
+const knowledgeDocument = ref<AiKnowledgeDocumentRespVO>() // 当前文档
+const images = ref<AiKnowledgeDocumentImageRespVO[]>([]) // 图片列表
+const current = ref<AiKnowledgeDocumentImageRespVO>() // 当前选中图片
 
 const groups = computed(() => { // 按页码分组，页内按顺序
-  const map = new Map<number, KnowledgeDocumentImage[]>()
+  const map = new Map<number, AiKnowledgeDocumentImageRespVO[]>()
   images.value.forEach((item) => {
     const key = item.pageNo ?? 0
     map.set(key, [...(map.get(key) || []), item])
@@ -119,12 +119,12 @@ const stats = computed(() => [ // 统计：「涉及页」只是有图片的页�
 ])
 
 /** 图片标题：图号 + 图题，都没有时用图片编号兜底 */
-function getTitle(item: KnowledgeDocumentImage) {
+function getTitle(item: AiKnowledgeDocumentImageRespVO) {
   return [item.figureNo, item.figureTitle].filter(Boolean).join(' ') || `图片 #${item.id}`
 }
 
 /** 打开弹窗 */
-async function open(row: KnowledgeDocument) {
+async function open(row: AiKnowledgeDocumentRespVO) {
   visible.value = true
   knowledgeDocument.value = row
   images.value = []

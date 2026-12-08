@@ -99,7 +99,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Knowledge } from '@/api/ai1/knowledge/knowledge'
+import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge/knowledge'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -108,7 +108,7 @@ import { deleteKnowledgeMy, getKnowledgeMyPage, rebuildKnowledgeIndex } from '@/
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { KnowledgeRetrievalModeEnum, KnowledgeSearchIndexStatusEnum } from './constants'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
@@ -121,11 +121,11 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<Knowledge[]>([]) // 列表数据
+const list = ref<AiKnowledgeRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 const actionVisible = ref(false) // 更多操作显示状态
-const selectedItem = ref<Knowledge>() // 当前操作的知识库
+const selectedItem = ref<AiKnowledgeRespVO>() // 当前操作的知识库
 let indexPollingTimer: ReturnType<typeof setTimeout> | undefined // 全文索引重建状态轮询
 
 const actions = computed(() => { // 更多操作；向量模式、构建中不可重建全文索引
@@ -162,7 +162,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 有全文索引重建中的库时，每 3 秒静默刷新一次状态，直到全部结束 */
-function scheduleIndexPolling(rows: Knowledge[]) {
+function scheduleIndexPolling(rows: AiKnowledgeRespVO[]) {
   clearTimeout(indexPollingTimer)
   indexPollingTimer = undefined
   if (rows.some(row => row.searchIndexStatus === KnowledgeSearchIndexStatusEnum.BUILDING)) {
@@ -197,22 +197,22 @@ function handleAdd() {
 }
 
 /** 查看知识库 */
-function handleDetail(item: Knowledge) {
+function handleDetail(item: AiKnowledgeRespVO) {
   uni.navigateTo({ url: `/pages-ai1/knowledge/detail/index?id=${item.id}&scene=my` })
 }
 
 /** 文档管理：本人始终可新增、编辑、删除文档与分段 */
-function handleDocument(item: Knowledge) {
+function handleDocument(item: AiKnowledgeRespVO) {
   uni.navigateTo({ url: `/pages-ai1/knowledge/document/index?knowledgeId=${item.id}` })
 }
 
 /** 召回测试 */
-function handleRetrieval(item: Knowledge) {
+function handleRetrieval(item: AiKnowledgeRespVO) {
   uni.navigateTo({ url: `/pages-ai1/knowledge/retrieval/index?knowledgeId=${item.id}` })
 }
 
 /** 打开更多操作 */
-function handleMore(item: Knowledge) {
+function handleMore(item: AiKnowledgeRespVO) {
   selectedItem.value = item
   actionVisible.value = true
 }
@@ -233,7 +233,7 @@ function handleAction({ item }: { item: { value: string } }) {
 }
 
 /** 重建全文索引 */
-async function handleRebuildIndex(row: Knowledge) {
+async function handleRebuildIndex(row: AiKnowledgeRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确认重建知识库【${row.name}】的全文索引吗？后台重建期间原有索引继续可检索。` })
   } catch {
@@ -245,7 +245,7 @@ async function handleRebuildIndex(row: Knowledge) {
 }
 
 /** 删除知识库 */
-async function handleDelete(row: Knowledge) {
+async function handleDelete(row: AiKnowledgeRespVO) {
   const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : ''
   try {
     await dialog.confirm({ title: '提示', msg: `${agentTip}是否确认删除该知识库？` })

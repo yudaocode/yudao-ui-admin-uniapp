@@ -79,7 +79,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Knowledge } from '@/api/ai1/knowledge/knowledge'
+import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge/knowledge'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -89,7 +89,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -102,7 +102,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<Knowledge[]>([]) // 列表数据
+const list = ref<AiKnowledgeRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 
@@ -138,12 +138,12 @@ function reload() {
 }
 
 /** 查看：只读展示知识库配置 */
-function handleDetail(item: Knowledge) {
+function handleDetail(item: AiKnowledgeRespVO) {
   uni.navigateTo({ url: `/pages-ai1/knowledge/detail/index?id=${item.id}&scene=manager` })
 }
 
 /** 公开 / 不公开 */
-async function handlePublicStatus(item: Knowledge) {
+async function handlePublicStatus(item: AiKnowledgeRespVO) {
   const publicStatus = !item.publicStatus
   try {
     await dialog.confirm({ title: '提示', msg: `确认要将知识库【${item.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？` })

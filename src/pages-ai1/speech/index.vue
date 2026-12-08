@@ -36,16 +36,16 @@
 </template>
 
 <script lang="ts" setup>
-import type { Speech } from '@/api/ai1/speech'
+import type { AiSpeechRespVO } from '@/api/ai1/speech'
 import type { SpeechModel } from '@/pages-ai1/utils/speech'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getModelSimpleList } from '@/api/ai1/model/model'
+import { getSimpleModelList } from '@/api/ai1/model/model'
 import { buildSpeechModels } from '@/pages-ai1/utils/speech'
 import { navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum } from '@/utils/constants'
-import SpeechCreatePanel from './components/speech-create-panel.vue'
-import SpeechList from './components/speech-list.vue'
+import SpeechCreatePanel from './modules/speech-create-panel.vue'
+import SpeechList from './modules/speech-list.vue'
 
 definePage({
   style: {
@@ -69,7 +69,7 @@ function handleBack() {
 async function getModels() {
   modelLoading.value = true
   try {
-    models.value = buildSpeechModels(await getModelSimpleList(AiModelTypeEnum.VOICE))
+    models.value = buildSpeechModels(await getSimpleModelList(AiModelTypeEnum.VOICE))
   } finally {
     modelLoading.value = false
   }
@@ -82,12 +82,12 @@ function handleSubmitted() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Speech) {
+function handleDetail(item: AiSpeechRespVO) {
   uni.navigateTo({ url: `/pages-ai1/speech/detail/index?id=${item.id}` })
 }
 
 /** 再次生成：带入合成面板 */
-function handleAgain(item: Speech) {
+function handleAgain(item: AiSpeechRespVO) {
   createPanelRef.value?.fill(item)
   tabIndex.value = 0
 }

@@ -65,7 +65,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Session } from '@/api/ai1/session'
+import type { AiSessionRespVO } from '@/api/ai1/session'
 import { nextTick, ref } from 'vue'
 import { getSessionPage } from '@/api/ai1/session'
 import { useAccess } from '@/hooks/useAccess'
@@ -74,7 +74,7 @@ import { setCurrentManagerSession } from '@/pages-ai1/utils/session'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 const props = defineProps<{
   agentId?: string // 从 Agent 管理跳转时预选
@@ -89,7 +89,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const initialAgentId = parseId(props.agentId) || undefined // 预选的 Agent 编号
-const list = ref<Session[]>([]) // 列表数据
+const list = ref<AiSessionRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ agentId: initialAgentId }) // 查询参数
 const querying = ref(false) // 查询中（防止筛选切换与分页并发）
@@ -135,7 +135,7 @@ function handleReset() {
 }
 
 /** 查看会话明细 */
-function handleDetail(item: Session) {
+function handleDetail(item: AiSessionRespVO) {
   setCurrentManagerSession(item)
   uni.navigateTo({
     url: `/pages-ai1/session/manager/detail/index?id=${item.id}&title=${encodeURIComponent(item.title || '')}`,

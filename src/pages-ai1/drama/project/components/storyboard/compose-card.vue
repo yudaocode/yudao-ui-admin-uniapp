@@ -142,7 +142,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DramaProjectDetail } from '@/api/ai1/drama/project'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref } from 'vue'
 import { composeDramaProject } from '@/api/ai1/drama/project'
@@ -154,7 +154,7 @@ import AudioPlayButton from './audio-play-button.vue'
 import NarrationForm from './narration-form.vue'
 
 const props = defineProps<{
-  detail: DramaProjectDetail // 项目详情
+  detail: AiDramaProjectDetailRespVO // 项目详情
   hideCard?: boolean // 不展示成片卡片，只通过 open 打开合成弹窗：画布使用
 }>()
 

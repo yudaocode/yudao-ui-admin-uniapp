@@ -58,7 +58,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Mcp } from '@/api/ai1/mcp'
+import type { AiMcpRespVO } from '@/api/ai1/mcp'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -87,7 +87,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const isManager = computed(() => props.scene === 'manager') // 是否控制台预览
-const formData = ref<Mcp>() // 详情数据
+const formData = ref<AiMcpRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

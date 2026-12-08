@@ -84,7 +84,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Mcp } from '@/api/ai1/mcp'
+import type { AiMcpRespVO } from '@/api/ai1/mcp'
 import { ref } from 'vue'
 import { getMcpMarketPage } from '@/api/ai1/mcp'
 import MarketCard from '@/pages-ai1/components/market-card.vue'
@@ -100,11 +100,11 @@ definePage({
   },
 })
 
-const list = ref<Mcp[]>([]) // 列表数据
+const list = ref<AiMcpRespVO[]>([]) // 列表数据
 const keyword = ref('') // MCP 名称关键字
 const pagingRef = ref<any>() // 分页组件引用
 const detailVisible = ref(false) // Tool 详情弹窗显示状态
-const detail = ref<Mcp>() // 查看 Tool 的 MCP
+const detail = ref<AiMcpRespVO>() // 查看 Tool 的 MCP
 
 /** 返回上一页 */
 function handleBack() {
@@ -131,7 +131,7 @@ function handleQuery() {
 }
 
 /** 查看 Tool */
-function handleDetail(item: Mcp) {
+function handleDetail(item: AiMcpRespVO) {
   detail.value = item
   detailVisible.value = true
 }

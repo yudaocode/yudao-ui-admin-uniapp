@@ -96,7 +96,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Agent } from '@/api/ai1/agent'
+import type { AiAgentRespVO } from '@/api/ai1/agent'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
@@ -118,7 +118,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<Agent[]>([]) // 列表数据
+const list = ref<AiAgentRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 
@@ -153,12 +153,12 @@ function handleReset() {
 }
 
 /** 是否启用了任一能力 */
-function hasAbility(item: Agent) {
+function hasAbility(item: AiAgentRespVO) {
   return item.skillEnabled || item.mcpEnabled || item.knowledgeEnabled || item.webSearchEnabled || item.memoryEnabled
 }
 
 /** 公开 / 不公开 */
-async function handlePublicStatus(item: Agent) {
+async function handlePublicStatus(item: AiAgentRespVO) {
   const publicStatus = !item.publicStatus
   try {
     await dialog.confirm({

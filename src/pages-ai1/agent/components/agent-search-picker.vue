@@ -15,7 +15,7 @@
 
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { Agent } from '@/api/ai1/agent'
+import type { AiAgentRespVO } from '@/api/ai1/agent'
 import { onMounted, ref } from 'vue'
 import { getAgentAdminSimpleList } from '@/api/ai1/agent'
 
@@ -34,7 +34,7 @@ const emit = defineEmits<{
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const list = ref<Pick<Agent, 'id' | 'name' | 'avatar'>[]>([]) // Agent 列表
+const list = ref<Pick<AiAgentRespVO, 'id' | 'name' | 'avatar'>[]>([]) // Agent 列表
 
 /** 更新 Agent 编号 */
 function handleUpdate(value?: any) {

@@ -85,7 +85,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Memory } from '@/api/ai1/memory'
+import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -94,7 +94,7 @@ import { deleteMemory, deleteMemoryList, getMemoryPage } from '@/api/ai1/memory'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -107,7 +107,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<Memory[]>([]) // 列表数据
+const list = ref<AiAgentMemoryRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 const selecting = ref(false) // 是否处于批量选择模式
@@ -170,7 +170,7 @@ function toggleChecked(id: number) {
 }
 
 /** 点击卡片：选择模式下勾选，否则查看详情 */
-function handleItemClick(item: Memory) {
+function handleItemClick(item: AiAgentMemoryRespVO) {
   if (selecting.value) {
     toggleChecked(item.id)
     return
@@ -181,17 +181,17 @@ function handleItemClick(item: Memory) {
 }
 
 /** 查看详情 */
-function handleDetail(item: Memory) {
+function handleDetail(item: AiAgentMemoryRespVO) {
   uni.navigateTo({ url: `/pages-ai1/memory/manager/detail/index?id=${item.id}` })
 }
 
 /** 编辑记忆 */
-function handleEdit(item: Memory) {
+function handleEdit(item: AiAgentMemoryRespVO) {
   uni.navigateTo({ url: `/pages-ai1/memory/manager/form/index?id=${item.id}` })
 }
 
 /** 删除记忆 */
-async function handleDelete(item: Memory) {
+async function handleDelete(item: AiAgentMemoryRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

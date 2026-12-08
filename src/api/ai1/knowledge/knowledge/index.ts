@@ -1,8 +1,17 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** AI 知识库：检索配置 */
-export interface KnowledgeSearchConfig {
+/** AI 知识库分页 Request VO */
+export interface AiKnowledgePageReqVO extends PageParam {
+  name?: string // 知识库名称，模糊匹配
+  status?: number // 状态
+  publicStatus?: boolean // 是否公开
+  userId?: number // 创建者编号；【我的】接口由后端填充，不传
+  createTime?: string[] // 创建时间
+}
+
+/** AI 知识库检索配置 */
+export interface AiKnowledgeSearchConfig {
   topK?: number // 返回数量
   similarityThreshold?: number // 相似度阈值，0 表示不过滤
   neighborChunkCount?: number // 相邻上下文段数，前后各 N 段
@@ -13,8 +22,8 @@ export interface KnowledgeSearchConfig {
   rerankCandidateCount?: number // 重排候选数
 }
 
-/** AI 知识库：解析配置 */
-export interface KnowledgeParseConfig {
+/** AI 知识库解析配置 */
+export interface AiKnowledgeParseConfig {
   engine?: number // 解析引擎：1 BUILTIN；2 DOCLING
   ocrEnabled?: boolean // 扫描页 OCR（仅 Docling）
   tableStructureEnabled?: boolean // 表格结构识别（仅 Docling）
@@ -22,103 +31,106 @@ export interface KnowledgeParseConfig {
   imageOcrEnabled?: boolean // 图片文字识别
 }
 
-/** AI 知识库：去重配置 */
-export interface KnowledgeDedupConfig {
+/** AI 知识库去重配置 */
+export interface AiKnowledgeDedupConfig {
   strategy?: number // 去重策略：0 不判重；1 按文件名；2 按内容；3 按文件名或内容
   action?: number // 冲突动作：0 拒绝；1 跳过；2 覆盖
 }
 
-/** AI 知识库 */
-export interface Knowledge {
+/** AI 知识库新增/修改 Request VO */
+export interface AiKnowledgeSaveReqVO {
   id?: number // 编号
   name: string // 知识库名称
   description?: string // 知识库描述
   avatar?: string // 头像
-  status?: number // 状态
+  embeddingModelId: number // 向量模型编号
+  rerankModelId?: number // 重排模型编号
+  ocrModelId?: number // 图片 OCR 模型编号
+  retrievalMode: string // 检索模式：VECTOR / KEYWORD / HYBRID
+  status: number // 状态
+  searchConfig: AiKnowledgeSearchConfig // 检索配置
+  parseConfig?: AiKnowledgeParseConfig // 解析配置
+  dedupConfig?: AiKnowledgeDedupConfig // 去重配置
+}
+
+/** AI 知识库 Response VO */
+export interface AiKnowledgeRespVO {
+  id: number // 编号
+  name: string // 知识库名称
+  description?: string // 知识库描述
+  avatar?: string // 头像
+  status: number // 状态
   userId?: number // 创建者编号
   ownerName?: string // 所有者昵称（控制台）
   publicStatus?: boolean // 是否公开到市场（仅控制台使用）
-  embeddingModelId?: number // 向量模型编号
+  embeddingModelId: number // 向量模型编号
   embeddingModel?: string // 向量模型标识
   embeddingModelName?: string // 向量模型名称
   rerankModel?: string // 重排模型标识快照
   rerankModelId?: number // 重排模型编号
   ocrModelId?: number // 图片 OCR 模型编号
-  retrievalMode?: string // 检索模式：VECTOR / KEYWORD / HYBRID
+  retrievalMode: string // 检索模式：VECTOR / KEYWORD / HYBRID
   searchIndexStatus?: number // 全文索引状态（只读）：0 未构建；10 构建中；20 就绪；30 失败
-  searchConfig?: KnowledgeSearchConfig // 检索配置
-  parseConfig?: KnowledgeParseConfig // 解析配置
-  dedupConfig?: KnowledgeDedupConfig // 去重配置
+  searchConfig?: AiKnowledgeSearchConfig // 检索配置
+  parseConfig?: AiKnowledgeParseConfig // 解析配置
+  dedupConfig?: AiKnowledgeDedupConfig // 去重配置
   documentCount?: number // 文档数
   chunkCount?: number // 分段数
   agentNames?: string[] // 引用的 Agent 名称（控制台展示）
   agentCount?: number // 引用的 Agent 数
-  createTime?: string // 创建时间
+  createTime: string // 创建时间
   updateTime?: string // 更新时间
 }
 
-/** AI 知识库市场摘要（只含摘要白名单） */
-export interface KnowledgeMarket {
+/** AI 知识库检索配置修改 Request VO */
+export interface AiKnowledgeUpdateSearchConfigReqVO {
   id: number // 编号
-  name: string // 名称
-  description?: string // 描述
-  avatar?: string // 头像
-  userId: number // 所有者编号
-  ownerName?: string // 所有者昵称
-  retrievalMode?: string // 检索模式
-  embeddingModelName?: string // 向量模型名称
-  documentCount?: number // 文档数
-  chunkCount?: number // 分段数
-  agentCount?: number // 引用的 Agent 数
-  updateTime?: string // 更新时间
+  searchConfig: AiKnowledgeSearchConfig // 检索配置，逐字段合并
+  rerankModelId?: number | null // 重排模型编号，为空表示关闭重排
 }
 
-/** 查询知识库分页（控制台） */
-export function getKnowledgePage(params: PageParam) {
-  return http.get<PageResult<Knowledge>>('/ai1/knowledge/page', params)
+/** 获得知识库分页（控制台） */
+export function getKnowledgePage(params: AiKnowledgePageReqVO) {
+  return http.get<PageResult<AiKnowledgeRespVO>>('/ai1/knowledge/page', params)
 }
 
-/** 查询我的知识库分页 */
-export function getKnowledgeMyPage(params: PageParam) {
-  return http.get<PageResult<Knowledge>>('/ai1/knowledge/my-page', params)
+/** 获得【我的】知识库分页 */
+export function getKnowledgeMyPage(params: AiKnowledgePageReqVO) {
+  return http.get<PageResult<AiKnowledgeRespVO>>('/ai1/knowledge/my-page', params)
 }
 
-/** 查询知识库市场分页 */
-export function getKnowledgeMarketPage(params: PageParam) {
-  return http.get<PageResult<KnowledgeMarket>>('/ai1/knowledge/market-page', params)
+/** 获得知识库市场分页：只返回摘要 */
+export function getKnowledgeMarketPage(params: AiKnowledgePageReqVO) {
+  return http.get<PageResult<AiKnowledgeRespVO>>('/ai1/knowledge/market-page', params)
 }
 
-/** 查询知识库详情 */
+/** 获得知识库 */
 export function getKnowledge(id: number) {
-  return http.get<Knowledge>(`/ai1/knowledge/get?id=${id}`)
+  return http.get<AiKnowledgeRespVO>(`/ai1/knowledge/get?id=${id}`)
 }
 
-/** 新增我的知识库 */
-export function createKnowledgeMy(data: Knowledge) {
+/** 创建【我的】知识库 */
+export function createKnowledgeMy(data: AiKnowledgeSaveReqVO) {
   return http.post<number>('/ai1/knowledge/create-my', data)
 }
 
-/** 修改我的知识库 */
-export function updateKnowledgeMy(data: Knowledge) {
+/** 更新【我的】知识库 */
+export function updateKnowledgeMy(data: AiKnowledgeSaveReqVO) {
   return http.put<boolean>('/ai1/knowledge/update-my', data)
 }
 
-/** 公开 / 下架知识库（控制台） */
+/** 更新知识库公开状态（控制台）：公开、下架 */
 export function updateKnowledgePublicStatus(id: number, publicStatus: boolean) {
   return http.put<boolean>('/ai1/knowledge/update-public-status', undefined, { id, publicStatus })
 }
 
-/** 删除我的知识库 */
+/** 删除【我的】知识库 */
 export function deleteKnowledgeMy(id: number) {
   return http.delete<boolean>(`/ai1/knowledge/delete-my?id=${id}`)
 }
 
 /** 召回测试：保存为库配置（searchConfig 逐字段合并；rerankModelId 为空表示关闭重排） */
-export function updateKnowledgeSearchConfig(data: {
-  id: number
-  searchConfig: KnowledgeSearchConfig
-  rerankModelId?: number | null
-}) {
+export function updateKnowledgeSearchConfig(data: AiKnowledgeUpdateSearchConfigReqVO) {
   return http.put<boolean>('/ai1/knowledge/update-search-config', data)
 }
 
@@ -127,9 +139,7 @@ export function rebuildKnowledgeIndex(id: number) {
   return http.post<boolean>(`/ai1/knowledge/rebuild-index?id=${id}`)
 }
 
-/** 获取当前用户可用的知识库简单列表 */
+/** 获得当前用户可用的知识库精简列表 */
 export function getSimpleKnowledgeList() {
-  return http.get<Knowledge[]>('/ai1/knowledge/simple-list')
+  return http.get<AiKnowledgeRespVO[]>('/ai1/knowledge/simple-list')
 }
-
-export { getSimpleKnowledgeList as getKnowledgeSimpleList }

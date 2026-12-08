@@ -70,7 +70,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Ppt } from '@/api/ai1/ppt'
+import type { AiPptRespVO } from '@/api/ai1/ppt'
 import { computed, ref } from 'vue'
 import { getPpt, getPptMy } from '@/api/ai1/ppt'
 import { formatPptLanguage } from '@/pages-ai1/utils/format'
@@ -84,7 +84,7 @@ const props = withDefaults(defineProps<{
 
 const visible = ref(false) // 弹窗显示状态
 const loading = ref(false) // 加载状态
-const ppt = ref<Ppt>() // 详情数据
+const ppt = ref<AiPptRespVO>() // 详情数据
 const slides = computed(() => ppt.value?.slides || []) // 分镜列表
 
 /** 打开弹窗 */

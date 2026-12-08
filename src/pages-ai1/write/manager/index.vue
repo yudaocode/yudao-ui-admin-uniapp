@@ -57,7 +57,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiWrite } from '@/api/ai1/write'
+import type { AiWriteRespVO } from '@/api/ai1/write'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
@@ -66,7 +66,7 @@ import { getSimpleUserList } from '@/api/system/user'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -76,7 +76,7 @@ definePage({
   },
 })
 
-const list = ref<AiWrite[]>([]) // 写作列表
+const list = ref<AiWriteRespVO[]>([]) // 写作列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const userList = ref<UserSimpleRespVO[]>([]) // 用户精简列表
@@ -118,7 +118,7 @@ function reload() {
 }
 
 /** 查看写作详情 */
-function handleDetail(item: AiWrite) {
+function handleDetail(item: AiWriteRespVO) {
   uni.navigateTo({
     url: `/pages-ai1/write/manager/detail/index?id=${item.id}`,
   })

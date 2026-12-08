@@ -46,16 +46,16 @@
 </template>
 
 <script lang="ts" setup>
-import type { Music } from '@/api/ai1/music'
+import type { AiMusicRespVO } from '@/api/ai1/music'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { concatMusic, deleteMusicMy } from '@/api/ai1/music'
 import { getMusicTitle } from '@/pages-ai1/utils/format'
 import { navigateBackPlus } from '@/utils'
-import MusicCreatePanel from './components/music-create-panel.vue'
+import MusicCreatePanel from './modules/music-create-panel.vue'
 import MusicDetailPopup from './components/music-detail-popup.vue'
-import MusicEditPopup from './components/music-edit-popup.vue'
+import MusicEditPopup from './modules/music-edit-popup.vue'
 import MusicList from './components/music-list.vue'
 import MusicPlayer from './components/music-player.vue'
 
@@ -101,28 +101,28 @@ function handleSubmitted() {
 }
 
 /** 播放 */
-function handlePlay(item: Music, list: Music[]) {
+function handlePlay(item: AiMusicRespVO, list: AiMusicRespVO[]) {
   playerRef.value?.play(item, list)
 }
 
 /** 详情内播放 */
-function handleDetailPlay(item: Music) {
+function handleDetailPlay(item: AiMusicRespVO) {
   playerRef.value?.play(item, [item])
 }
 
 /** 详情 */
-function openDetail(item: Music) {
+function openDetail(item: AiMusicRespVO) {
   detailRef.value?.open(item.id)
 }
 
 /** 续写：带入创作面板 */
-function handleExtend(item: Music) {
+function handleExtend(item: AiMusicRespVO) {
   createPanelRef.value?.setExtendSource(item)
   tabIndex.value = 0
 }
 
 /** 合并为完整歌曲 */
-async function handleConcat(item: Music) {
+async function handleConcat(item: AiMusicRespVO) {
   try {
     await dialog.confirm({
       title: '提示',
@@ -137,12 +137,12 @@ async function handleConcat(item: Music) {
 }
 
 /** 编辑名称与封面 */
-function openEdit(item: Music) {
+function openEdit(item: AiMusicRespVO) {
   editRef.value?.open(item)
 }
 
 /** 删除 */
-async function handleDelete(item: Music) {
+async function handleDelete(item: AiMusicRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

@@ -73,7 +73,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Asr } from '@/api/ai1/asr'
+import type { AiAsrRespVO } from '@/api/ai1/asr'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
@@ -99,7 +99,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Partial<Asr>>({}) // 详情数据
+const formData = ref<Partial<AiAsrRespVO>>({}) // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */
@@ -112,7 +112,7 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  let data: Asr | null
+  let data: AiAsrRespVO | null
   try {
     toast.loading('加载中...')
     data = await getAsr(Number(props.id))

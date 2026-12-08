@@ -76,19 +76,19 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiImage } from '@/api/ai1/image'
-import type { AiModel } from '@/api/ai1/model/model'
+import type { AiImageRespVO } from '@/api/ai1/image'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, ref } from 'vue'
-import { getModelSimpleList } from '@/api/ai1/model/model'
+import { getSimpleModelList } from '@/api/ai1/model/model'
 import { navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, AiPlatformEnum, getImageModelCapability, getImageModelDisabledReason, isImagePlatform } from '@/utils/constants'
 import ImageDetailPopup from './components/image-detail-popup.vue'
-import ImageDrawForm from './components/image-draw-form.vue'
+import ImageDrawForm from './modules/image-draw-form.vue'
 import ImageList from './components/image-list.vue'
-import ImageMaskPopup from './components/image-mask-popup.vue'
-import ImageMidjourneyForm from './components/image-midjourney-form.vue'
-import ImageModelFormPicker from './components/image-model-form-picker.vue'
+import ImageMaskPopup from './modules/image-mask-popup.vue'
+import ImageMidjourneyForm from './modules/image-midjourney-form.vue'
+import ImageModelFormPicker from './modules/image-model-form-picker.vue'
 
 definePage({
   style: {
@@ -99,7 +99,7 @@ definePage({
 
 const toast = useToast()
 const tabIndex = ref(0) // 当前 Tab：0 创作、1 我的作品
-const models = ref<AiModel[]>([]) // 绘图模型列表
+const models = ref<AiModelRespVO[]>([]) // 绘图模型列表
 const modelsLoaded = ref(false) // 模型列表是否已加载
 const modelsLoadFailed = ref(false) // 模型列表加载失败：提示重试
 const modelId = ref<number>() // 选中的模型编号
@@ -127,7 +127,7 @@ function handleMarket() {
 async function loadModels() {
   modelsLoadFailed.value = false
   try {
-    const list = await getModelSimpleList(AiModelTypeEnum.IMAGE)
+    const list = await getSimpleModelList(AiModelTypeEnum.IMAGE)
     models.value = list.filter(item => isImagePlatform(item.platform))
     if (!models.value.some(item => item.id === modelId.value)) {
       modelId.value = models.value.find(item => !getImageModelDisabledReason(item.platform, item.model))?.id
@@ -157,17 +157,17 @@ async function handleSubmit() {
 }
 
 /** 详情 */
-function handleDetail(item: AiImage) {
+function handleDetail(item: AiImageRespVO) {
   detailRef.value?.open(item.id, 'mine')
 }
 
 /** 局部重绘 */
-function handleInpaint(item: AiImage) {
+function handleInpaint(item: AiImageRespVO) {
   maskRef.value?.open(item)
 }
 
 /** 重新生成：切换到原模型，回填参数 */
-async function handleRegenerate(image: AiImage) {
+async function handleRegenerate(image: AiImageRespVO) {
   const model = models.value.find(item => item.id === image.modelId)
     || models.value.find(item => item.platform === image.platform && item.model === image.model)
   if (!model || getImageModelDisabledReason(model.platform, model.model)) {

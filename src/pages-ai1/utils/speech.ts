@@ -2,8 +2,8 @@
  * AI 语音：平台能力、状态、文本长度、下载用的工具方法
  */
 
-import type { AiModel } from '@/api/ai1/model/model'
-import type { Speech } from '@/api/ai1/speech'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+import type { AiSpeechRespVO } from '@/api/ai1/speech'
 import { downloadBlobH5 } from '@/utils/download'
 
 /** 朗读文本的计数单位：GBK 字节 */
@@ -106,7 +106,7 @@ export type SpeechModel = {
 } & SpeechPlatformConfig
 
 /** 构建语音模型：只保留支持语音合成的平台 */
-export function buildSpeechModels(models: AiModel[]): SpeechModel[] {
+export function buildSpeechModels(models: AiModelRespVO[]): SpeechModel[] {
   return models
     .filter(model => !!model.id && !!model.platform && !!SPEECH_PLATFORM_CONFIGS[model.platform])
     .map(model => ({
@@ -141,12 +141,12 @@ export function getSpeechStatusTagType(status?: number): 'primary' | 'success' |
 }
 
 /** 是否生成中 */
-export function isSpeechRunning(speech?: Partial<Speech>) {
+export function isSpeechRunning(speech?: Partial<AiSpeechRespVO>) {
   return speech?.status === AiSpeechStatusEnum.IN_PROGRESS
 }
 
 /** 是否可播放、下载 */
-export function canPlaySpeech(speech?: Partial<Speech>) {
+export function canPlaySpeech(speech?: Partial<AiSpeechRespVO>) {
   return speech?.status === AiSpeechStatusEnum.SUCCESS && !!speech.audioUrl
 }
 
@@ -168,7 +168,7 @@ export function getSpeechFileExtension(format?: string) {
 }
 
 /** 下载音频（仅 H5 生效）：优先按文件名下载；音频地址跨域不允许读取时，在新窗口打开 */
-export async function downloadSpeech(speech: Partial<Speech>) {
+export async function downloadSpeech(speech: Partial<AiSpeechRespVO>) {
   if (!speech.audioUrl) {
     return
   }

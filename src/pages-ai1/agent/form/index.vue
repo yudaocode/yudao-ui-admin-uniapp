@@ -173,20 +173,20 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Agent, AgentDraft } from '@/api/ai1/agent'
+import type { AiAgentDraftRespVO, AiAgentSaveReqVO } from '@/api/ai1/agent'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createAgentMy, getAgentMy, updateAgentMy } from '@/api/ai1/agent'
-import { getMcpSimpleList } from '@/api/ai1/mcp'
+import { getSimpleMcpList } from '@/api/ai1/mcp'
 import KnowledgeFormPicker from '@/pages-ai1/knowledge/components/knowledge-form-picker.vue'
 import ModelFormPicker from '@/pages-ai1/model/model/components/model-form-picker.vue'
-import ModelProviderFormPicker from '@/pages-ai1/model/model/components/model-provider-form-picker.vue'
+import ModelProviderFormPicker from '@/pages-ai1/model/provider/components/model-provider-form-picker.vue'
 import SkillFormPicker from '@/pages-ai1/skill/components/skill-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/format'
 import { createFormSchema } from '@/utils/wot'
-import AgentDraftPopup from '../components/agent-draft-popup.vue'
+import AgentDraftPopup from './modules/agent-draft-popup.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -208,7 +208,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑 Agent' : '新增 Agent')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<Agent>>({
+const formData = ref<Partial<AiAgentSaveReqVO>>({
   name: undefined,
   avatar: undefined,
   description: undefined,
@@ -268,7 +268,7 @@ function openDraft() {
 }
 
 /** 草稿生成成功：回填表单，保存前可继续修改 */
-function handleDraftSuccess(draft: AgentDraft) {
+function handleDraftSuccess(draft: AiAgentDraftRespVO) {
   formData.value = { ...formData.value, ...draft, presetQuestions: draft.presetQuestions ?? [] }
   toast.success('草稿已填入表单，请检查后点击「保存」')
 }
@@ -277,7 +277,7 @@ function handleDraftSuccess(draft: AgentDraft) {
 async function getDetail() {
   formLoading.value = true
   try {
-    mcpList.value = await getMcpSimpleList()
+    mcpList.value = await getSimpleMcpList()
     if (props.id) {
       const data = await getAgentMy(Number(props.id))
       // 预设问题可能为空，列表编辑需要数组
@@ -297,10 +297,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateAgentMy(formData.value as Agent)
+      await updateAgentMy(formData.value as AiAgentSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createAgentMy(formData.value as Agent)
+      await createAgentMy(formData.value as AiAgentSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('ai1:agent:reload')

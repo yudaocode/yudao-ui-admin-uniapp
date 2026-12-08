@@ -71,17 +71,17 @@
 </template>
 
 <script lang="ts" setup>
-import type { ModelProvider } from '@/api/ai1/model/provider'
+import type { AiModelProviderRespVO } from '@/api/ai1/model/provider'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { deleteModelProvider, getModelProviderSimpleList } from '@/api/ai1/model/provider'
+import { deleteModelProvider, getSimpleModelProviderList } from '@/api/ai1/model/provider'
 import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import ProviderTestPopup from './components/provider-test-popup.vue'
+import ProviderTestPopup from './modules/provider-test-popup.vue'
 
 definePage({
   style: {
@@ -94,10 +94,10 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const loading = ref(false) // 列表加载状态
-const list = ref<ModelProvider[]>([]) // 列表数据，包含禁用的供应商
+const list = ref<AiModelProviderRespVO[]>([]) // 列表数据，包含禁用的供应商
 const keyword = ref('') // 搜索关键词
 const testVisible = ref(false) // 连通测试弹窗显示状态
-const testProvider = ref<ModelProvider>() // 连通测试的供应商
+const testProvider = ref<AiModelProviderRespVO>() // 连通测试的供应商
 const filteredList = computed(() => { // 按名称、平台过滤后的列表
   const value = keyword.value.trim().toLowerCase()
   if (!value) {
@@ -119,7 +119,7 @@ function handleBack() {
 async function getList() {
   loading.value = true
   try {
-    list.value = await getModelProviderSimpleList()
+    list.value = await getSimpleModelProviderList()
   } finally {
     loading.value = false
   }
@@ -136,18 +136,18 @@ function handleAdd() {
 }
 
 /** 编辑供应商 */
-function handleEdit(item: ModelProvider) {
+function handleEdit(item: AiModelProviderRespVO) {
   uni.navigateTo({ url: `/pages-ai1/model/provider/form/index?id=${item.id}` })
 }
 
 /** 连通测试 */
-function handleTest(item: ModelProvider) {
+function handleTest(item: AiModelProviderRespVO) {
   testProvider.value = item
   testVisible.value = true
 }
 
 /** 删除供应商：其下有模型时由后端拒绝删除 */
-async function handleDelete(item: ModelProvider) {
+async function handleDelete(item: AiModelProviderRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确定要删除模型供应商【${item.name}】吗？` })
   } catch {

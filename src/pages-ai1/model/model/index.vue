@@ -106,7 +106,8 @@
             </view>
             <text>排序：{{ item.sort ?? '-' }}</text>
             <text v-if="item.type === AiModelTypeEnum.CHAT">温度：{{ item.temperature ?? '-' }}</text>
-            <text v-if="item.type === AiModelTypeEnum.CHAT">回复 Token：{{ item.maxTokens ?? '-' }}</text>
+            <text v-if="item.type === AiModelTypeEnum.CHAT">上下文窗口：{{ item.contextTokens ?? '-' }}</text>
+            <text v-if="item.type === AiModelTypeEnum.CHAT">输出 Token 上限：{{ item.maxOutputTokens ?? '-' }}</text>
           </view>
           <!-- 操作 -->
           <view class="mt-16rpx flex justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx" @click.stop>
@@ -154,19 +155,19 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiModel } from '@/api/ai1/model/model'
-import type { ModelProvider } from '@/api/ai1/model/provider'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+import type { AiModelProviderRespVO } from '@/api/ai1/model/provider'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { deleteModel, getModelPage, testModel } from '@/api/ai1/model/model'
-import { getModelProviderSimpleList } from '@/api/ai1/model/provider'
+import { getSimpleModelProviderList } from '@/api/ai1/model/provider'
 import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -180,10 +181,10 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const providerLoading = ref(true) // 供应商列表加载状态
-const providerList = ref<ModelProvider[]>([]) // 模型供应商列表，包含禁用的供应商
-const selectedProvider = ref<ModelProvider>() // 选中的供应商
+const providerList = ref<AiModelProviderRespVO[]>([]) // 模型供应商列表，包含禁用的供应商
+const selectedProvider = ref<AiModelProviderRespVO>() // 选中的供应商
 const isSelectedProviderEnabled = computed(() => selectedProvider.value?.status === CommonStatusEnum.ENABLE) // 选中的供应商是否启用
-const list = ref<AiModel[]>([]) // 列表数据
+const list = ref<AiModelRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 const testingId = ref<number>() // 验证中的模型编号
@@ -197,7 +198,7 @@ function handleBack() {
 async function loadProviders() {
   providerLoading.value = true
   try {
-    providerList.value = await getModelProviderSimpleList()
+    providerList.value = await getSimpleModelProviderList()
   } finally {
     providerLoading.value = false
   }
@@ -206,7 +207,7 @@ async function loadProviders() {
 }
 
 /** 切换供应商 */
-function handleProviderSelect(item: ModelProvider) {
+function handleProviderSelect(item: AiModelProviderRespVO) {
   if (item.id === selectedProvider.value?.id) {
     return
   }
@@ -277,12 +278,12 @@ function handleImport() {
 }
 
 /** 编辑模型 */
-function handleEdit(item: AiModel) {
+function handleEdit(item: AiModelRespVO) {
   uni.navigateTo({ url: `/pages-ai1/model/model/form/index?id=${item.id}` })
 }
 
 /** 验证模型：按类型实际调用一次，展示根因 */
-async function handleTest(item: AiModel) {
+async function handleTest(item: AiModelRespVO) {
   testingId.value = item.id
   try {
     const result = await testModel(item.id!)
@@ -298,7 +299,7 @@ async function handleTest(item: AiModel) {
 }
 
 /** 删除模型 */
-async function handleDelete(item: AiModel) {
+async function handleDelete(item: AiModelRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确定要删除模型【${item.name || '-'}】吗？` })
   } catch {
@@ -310,7 +311,7 @@ async function handleDelete(item: AiModel) {
 }
 
 /** 查看模型详情 */
-function handleDetail(item: AiModel) {
+function handleDetail(item: AiModelRespVO) {
   uni.navigateTo({
     url: `/pages-ai1/model/model/detail/index?id=${item.id}`,
   })

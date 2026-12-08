@@ -61,17 +61,17 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiModel } from '@/api/ai1/model/model'
-import type { DramaProjectDetail } from '@/api/ai1/drama/project'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { createDramaAudio, generateDramaAudio } from '@/api/ai1/drama/asset'
-import { getModelSimpleList } from '@/api/ai1/model/model'
+import { getSimpleModelList } from '@/api/ai1/model/model'
 import { AiDramaAudioTypeEnum, AiModelTypeEnum } from '@/utils/constants'
 import { toModelColumns } from './use-drama-models'
 
 const props = defineProps<{
-  detail: DramaProjectDetail // 项目详情
+  detail: AiDramaProjectDetailRespVO // 项目详情
 }>()
 
 const emit = defineEmits<{
@@ -83,7 +83,7 @@ const mode = ref('upload') // 方式：upload 上传、generate 语音生成
 const uploadUrl = ref('') // 待保存的上传旁白
 const saving = ref(false) // 保存上传状态
 const generating = ref(false) // 生成状态
-const models = ref<AiModel[]>([]) // 语音模型
+const models = ref<AiModelRespVO[]>([]) // 语音模型
 const formData = ref({ // 生成表单；文本默认取剧情大纲
   modelId: undefined as number | undefined,
   voice: '',
@@ -129,7 +129,7 @@ async function handleGenerate() {
 
 /** 初始化：加载语音模型，默认选第一个 */
 onMounted(async () => {
-  models.value = await getModelSimpleList(AiModelTypeEnum.VOICE)
+  models.value = await getSimpleModelList(AiModelTypeEnum.VOICE)
   formData.value.modelId = models.value[0]?.id
 })
 </script>

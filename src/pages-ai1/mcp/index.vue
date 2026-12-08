@@ -82,7 +82,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Mcp } from '@/api/ai1/mcp'
+import type { AiMcpRespVO } from '@/api/ai1/mcp'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getMcpMyPage } from '@/api/ai1/mcp'
@@ -91,7 +91,7 @@ import { formatMcpDisplayUrl, getMcpTransportLabel } from '@/pages-ai1/utils/for
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -102,7 +102,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Mcp[]>([]) // 列表数据
+const list = ref<AiMcpRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 
@@ -147,7 +147,7 @@ function handleAdd() {
 }
 
 /** 查看 MCP 详情 */
-function handleDetail(item: Mcp) {
+function handleDetail(item: AiMcpRespVO) {
   uni.navigateTo({ url: `/pages-ai1/mcp/detail/index?id=${item.id}` })
 }
 

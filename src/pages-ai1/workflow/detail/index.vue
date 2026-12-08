@@ -73,7 +73,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Workflow } from '@/api/ai1/workflow'
+import type { AiWorkflowRespVO } from '@/api/ai1/workflow'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -101,7 +101,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Workflow>() // 详情数据
+const formData = ref<AiWorkflowRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const testVisible = ref(false) // 测试弹窗显示状态
 

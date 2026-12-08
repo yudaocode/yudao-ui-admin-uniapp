@@ -154,7 +154,7 @@
 
 <script lang="ts" setup>
 import type { WorkflowGraphNode, WorkflowRefOption } from '../utils/graph'
-import type { AiModel } from '@/api/ai1/model/model'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
 import { computed, inject, ref, watch } from 'vue'
 import { toFiniteNumber } from '@/utils/format'
 import {
@@ -170,7 +170,7 @@ const props = withDefaults(defineProps<{
   modelValue: boolean
   node?: WorkflowGraphNode // 编辑中的节点
   refOptions?: WorkflowRefOption[] // 可引用的上游输出
-  models?: AiModel[] // 对话模型
+  models?: AiModelRespVO[] // 对话模型
 }>(), {
   refOptions: () => [],
   models: () => [],

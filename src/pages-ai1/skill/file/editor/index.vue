@@ -99,7 +99,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SkillFile } from '@/api/ai1/skill'
+import type { AiSkillFileRespVO } from '@/api/ai1/skill'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -107,7 +107,7 @@ import { getSkillFile, updateSkillFileContent } from '@/api/ai1/skill'
 import { useAccess } from '@/hooks/useAccess'
 import YdMarkdown from '@/pages-ai1/components/yd-markdown/yd-markdown.vue'
 import { navigateBackPlus } from '@/utils'
-import SkillDraftPopup from '../components/skill-draft-popup.vue'
+import SkillDraftPopup from './modules/skill-draft-popup.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -127,7 +127,7 @@ const toast = useToast()
 const dialog = useDialog()
 const isReadonly = computed(() => props.readonly === 'true') // 是否只读
 const canUpdate = computed(() => !isReadonly.value && hasAccessByCodes(['ai1:skill:update'])) // 是否可修改
-const file = ref<SkillFile>() // 文件信息
+const file = ref<AiSkillFileRespVO>() // 文件信息
 const content = ref('') // 编辑器内容
 const original = ref('') // 已加载或已保存的内容
 const tabIndex = ref(0) // 当前标签：0 - 编辑；1 - 预览

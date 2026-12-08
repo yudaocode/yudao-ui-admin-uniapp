@@ -21,7 +21,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Speech } from '@/api/ai1/speech'
+import type { AiSpeechRespVO } from '@/api/ai1/speech'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSpeechMy } from '@/api/ai1/speech'
@@ -42,7 +42,7 @@ definePage({
 
 const POLL_INTERVAL = 3000 // 生成中时的刷新间隔
 
-const formData = ref<Speech>({} as Speech) // 详情数据
+const formData = ref<AiSpeechRespVO>({} as AiSpeechRespVO) // 详情数据
 let pollTimer: ReturnType<typeof setTimeout> | undefined // 轮询定时器
 
 /** 返回上一页 */

@@ -73,7 +73,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Memory } from '@/api/ai1/memory'
+import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref } from 'vue'
@@ -88,7 +88,7 @@ interface MemoryEditSession {
   error: boolean // 读取失败
   saving: boolean // 保存中
   clearing: boolean // 清空中
-  memory?: Memory // 已加载的长期记忆
+  memory?: AiAgentMemoryRespVO // 已加载的长期记忆
   content: string // 编辑中的正文
 }
 

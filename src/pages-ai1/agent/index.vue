@@ -89,7 +89,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Agent } from '@/api/ai1/agent'
+import type { AiAgentRespVO } from '@/api/ai1/agent'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -110,7 +110,7 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<Agent[]>([]) // 列表数据
+const list = ref<AiAgentRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 const addVisible = ref(false) // 新增方式面板显示状态
@@ -165,17 +165,17 @@ function handleAddSelect({ item }: { item: { value: string } }) {
 }
 
 /** 编辑 Agent */
-function handleEdit(item: Agent) {
+function handleEdit(item: AiAgentRespVO) {
   uni.navigateTo({ url: `/pages-ai1/agent/form/index?id=${item.id}` })
 }
 
 /** 开始对话 */
-function handleChat(item: Agent) {
+function handleChat(item: AiAgentRespVO) {
   uni.navigateTo({ url: `/pages-ai1/session/index?agentId=${item.id}` })
 }
 
 /** 删除 Agent */
-async function handleDelete(item: Agent) {
+async function handleDelete(item: AiAgentRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

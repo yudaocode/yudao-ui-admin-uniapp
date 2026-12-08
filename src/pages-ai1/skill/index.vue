@@ -88,7 +88,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Skill } from '@/api/ai1/skill'
+import type { AiSkillRespVO } from '@/api/ai1/skill'
 import { onUnload } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
@@ -97,7 +97,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -109,7 +109,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const list = ref<Skill[]>([]) // 列表数据
+const list = ref<AiSkillRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 const importing = ref(false) // ZIP 导入中
@@ -155,7 +155,7 @@ function handleAdd() {
 }
 
 /** 查看技能详情 */
-function handleDetail(item: Skill) {
+function handleDetail(item: AiSkillRespVO) {
   uni.navigateTo({ url: `/pages-ai1/skill/detail/index?id=${item.id}` })
 }
 

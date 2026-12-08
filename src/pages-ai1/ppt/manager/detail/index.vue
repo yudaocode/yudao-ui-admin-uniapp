@@ -84,7 +84,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Ppt } from '@/api/ai1/ppt'
+import type { AiPptRespVO } from '@/api/ai1/ppt'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
@@ -111,7 +111,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Ppt>() // 详情数据
+const formData = ref<AiPptRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const exportVisible = ref(false) // 导出格式选择显示状态
 const previewRef = ref<InstanceType<typeof PptPreviewPopup>>() // 预览弹窗引用

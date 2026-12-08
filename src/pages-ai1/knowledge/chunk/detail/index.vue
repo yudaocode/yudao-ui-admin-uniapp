@@ -50,7 +50,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeChunk } from '@/api/ai1/knowledge/chunk'
+import type { AiKnowledgeChunkRespVO } from '@/api/ai1/knowledge/chunk'
 import { onShow } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import { getKnowledgeChunk } from '@/api/ai1/knowledge/chunk'
@@ -68,7 +68,7 @@ definePage({
   },
 })
 
-const formData = ref<Partial<KnowledgeChunk>>({}) // 详情数据
+const formData = ref<Partial<AiKnowledgeChunkRespVO>>({}) // 详情数据
 
 /** 返回上一页 */
 function handleBack() {

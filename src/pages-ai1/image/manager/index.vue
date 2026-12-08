@@ -86,7 +86,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiImage } from '@/api/ai1/image'
+import type { AiImageRespVO } from '@/api/ai1/image'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -98,7 +98,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AiImageStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -111,7 +111,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<AiImage[]>([]) // 绘图列表
+const list = ref<AiImageRespVO[]>([]) // 绘图列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const userList = ref<UserSimpleRespVO[]>([]) // 用户精简列表
@@ -153,14 +153,14 @@ function reload() {
 }
 
 /** 查看绘图详情 */
-function handleDetail(item: AiImage) {
+function handleDetail(item: AiImageRespVO) {
   uni.navigateTo({
     url: `/pages-ai1/image/manager/detail/index?id=${item.id}`,
   })
 }
 
 /** 公开 / 不公开 */
-async function handlePublicStatus(item: AiImage) {
+async function handlePublicStatus(item: AiImageRespVO) {
   const publicStatus = !item.publicStatus
   try {
     await dialog.confirm({ title: '提示', msg: `确认要将该图片设为【${publicStatus ? '公开' : '不公开'}】吗？` })

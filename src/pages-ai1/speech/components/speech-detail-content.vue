@@ -64,7 +64,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Speech } from '@/api/ai1/speech'
+import type { AiSpeechRespVO } from '@/api/ai1/speech'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
   formatSpeechSize,
@@ -85,7 +85,7 @@ import { formatDateTime } from '@/utils/date'
 import AsrAudioPlayer from '../../asr/components/asr-audio-player.vue'
 
 defineProps<{
-  detail: Speech // 语音详情：加载前为空对象
+  detail: AiSpeechRespVO // 语音详情：加载前为空对象
   showUser?: boolean // 是否展示用户（管理端）
 }>()
 

@@ -17,7 +17,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Knowledge } from '@/api/ai1/knowledge/knowledge'
+import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge/knowledge'
 import { onMounted, ref } from 'vue'
 import { getSimpleKnowledgeList } from '@/api/ai1/knowledge/knowledge'
 
@@ -44,10 +44,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
-  'change': [items: Knowledge[]]
+  'change': [items: AiKnowledgeRespVO[]]
 }>()
 
-const options = ref<Knowledge[]>([]) // 知识库选项
+const options = ref<AiKnowledgeRespVO[]>([]) // 知识库选项
 
 /** 更新知识库 */
 function handleUpdate(value?: number | number[]) {

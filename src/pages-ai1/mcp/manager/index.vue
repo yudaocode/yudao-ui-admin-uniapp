@@ -87,7 +87,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Mcp } from '@/api/ai1/mcp'
+import type { AiMcpRespVO } from '@/api/ai1/mcp'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -98,7 +98,7 @@ import { formatMcpDisplayUrl, getMcpTransportLabel } from '@/pages-ai1/utils/for
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -111,7 +111,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<Mcp[]>([]) // 列表数据
+const list = ref<AiMcpRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 
@@ -151,12 +151,12 @@ function reload() {
 }
 
 /** 预览：只读查看摘要与工具，不测试连接 */
-function handlePreview(item: Mcp) {
+function handlePreview(item: AiMcpRespVO) {
   uni.navigateTo({ url: `/pages-ai1/mcp/detail/index?id=${item.id}&scene=manager` })
 }
 
 /** 公开 / 不公开 */
-async function handlePublicStatus(item: Mcp) {
+async function handlePublicStatus(item: AiMcpRespVO) {
   const publicStatus = !item.publicStatus
   try {
     await dialog.confirm({

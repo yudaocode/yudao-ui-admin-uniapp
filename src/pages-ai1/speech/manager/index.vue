@@ -68,7 +68,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Speech } from '@/api/ai1/speech'
+import type { AiSpeechRespVO } from '@/api/ai1/speech'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -90,7 +90,7 @@ import {
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -102,7 +102,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<Speech[]>([]) // 列表数据
+const list = ref<AiSpeechRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -143,7 +143,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Speech) {
+function handleDetail(item: AiSpeechRespVO) {
   if (!hasAccessByCodes(['ai1:speech:query'])) {
     return
   }
@@ -151,7 +151,7 @@ function handleDetail(item: Speech) {
 }
 
 /** 删除语音 */
-async function handleDelete(item: Speech) {
+async function handleDelete(item: AiSpeechRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

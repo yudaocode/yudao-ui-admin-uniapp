@@ -113,7 +113,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Skill, SkillFile } from '@/api/ai1/skill'
+import type { AiSkillFileRespVO, AiSkillRespVO } from '@/api/ai1/skill'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -130,7 +130,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AiSkillFileTypeEnum } from '@/utils/constants'
 import { formatFileSize } from '@/utils/download'
-import DirectoryPicker from './components/directory-picker.vue'
+import DirectoryPicker from './modules/directory-picker.vue'
 
 const props = defineProps<{
   skillId?: number | any
@@ -148,11 +148,11 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const skill = ref<Skill>() // 技能信息
+const skill = ref<AiSkillRespVO>() // 技能信息
 const loading = ref(false) // 列表加载状态
-const list = ref<SkillFile[]>([]) // 技能的全部节点（扁平）
+const list = ref<AiSkillFileRespVO[]>([]) // 技能的全部节点（扁平）
 const currentParentId = ref(0) // 当前目录编号，根目录为 0
-const selectedNode = ref<SkillFile>() // 当前操作的节点
+const selectedNode = ref<AiSkillFileRespVO>() // 当前操作的节点
 const actionVisible = ref(false) // 节点操作面板显示状态
 const moveVisible = ref(false) // 移动目录弹窗显示状态
 const isReadonly = computed(() => props.readonly === 'true') // 是否只读
@@ -167,7 +167,7 @@ const currentList = computed(() => { // 当前目录的节点：目录在前，�
   ]
 })
 const breadcrumbList = computed(() => { // 根目录到当前目录的路径
-  const result: SkillFile[] = []
+  const result: AiSkillFileRespVO[] = []
   let node = nodeMap.value.get(currentParentId.value)
   while (node) {
     result.unshift(node)
@@ -184,12 +184,12 @@ watch(list, () => {
 })
 
 /** 是否为目录 */
-function isDirectory(item: SkillFile) {
+function isDirectory(item: AiSkillFileRespVO) {
   return item.type === AiSkillFileTypeEnum.DIRECTORY
 }
 
 /** 节点的辅助信息：目录显示子项数，文件显示大小 */
-function getNodeMeta(item: SkillFile) {
+function getNodeMeta(item: AiSkillFileRespVO) {
   if (isDirectory(item)) {
     const count = list.value.filter(child => child.parentId === item.id).length
     return `${count} 项`
@@ -198,7 +198,7 @@ function getNodeMeta(item: SkillFile) {
 }
 
 /** 节点的操作项：固定节点、只读时只能打开 */
-function getNodeActions(item: SkillFile) {
+function getNodeActions(item: AiSkillFileRespVO) {
   const actions = [{ name: isDirectory(item) ? '打开目录' : (isReadonly.value ? '查看' : '打开编辑'), value: 'open' }]
   if (item.locked || !canUpdate.value) {
     return actions
@@ -253,7 +253,7 @@ async function refresh() {
 }
 
 /** 打开节点：目录进入下一级，文件进入编辑 */
-function handleOpen(item: SkillFile) {
+function handleOpen(item: AiSkillFileRespVO) {
   if (isDirectory(item)) {
     currentParentId.value = item.id
     return
@@ -267,7 +267,7 @@ function handleOpen(item: SkillFile) {
 }
 
 /** 打开节点操作 */
-function handleMore(item: SkillFile) {
+function handleMore(item: AiSkillFileRespVO) {
   selectedNode.value = item
   actionVisible.value = true
 }
@@ -315,7 +315,7 @@ async function handleCreate(directory: boolean) {
 }
 
 /** 重命名 */
-async function handleRename(node: SkillFile) {
+async function handleRename(node: AiSkillFileRespVO) {
   let value: string | number | undefined
   try {
     const result = await dialog.prompt({
@@ -350,7 +350,7 @@ async function handleMove(parentId: number) {
 }
 
 /** 删除 */
-async function handleDelete(node: SkillFile) {
+async function handleDelete(node: AiSkillFileRespVO) {
   const directory = isDirectory(node)
   try {
     await dialog.confirm({

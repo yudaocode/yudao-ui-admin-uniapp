@@ -59,9 +59,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiModel } from '@/api/ai1/model/model'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
 import { computed, onMounted, ref } from 'vue'
-import { getModelSimpleList } from '@/api/ai1/model/model'
+import { getSimpleModelList } from '@/api/ai1/model/model'
 import { AiModelTypeEnum, AiPlatformEnum } from '@/utils/constants'
 
 const props = withDefaults(defineProps<{
@@ -82,18 +82,18 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(false) // 选择弹窗显示状态
-const list = ref<AiModel[]>([]) // 音乐模型列表
+const list = ref<AiModelRespVO[]>([]) // 音乐模型列表
 const selectedModel = computed(() => list.value.find(item => item.id === props.modelValue)) // 当前选中的模型
 
 /** 选择模型 */
-function handleSelect(item: AiModel) {
+function handleSelect(item: AiModelRespVO) {
   emit('update:modelValue', item.id)
   visible.value = false
 }
 
 /** 初始化：加载音乐模型，未选择时默认选中第一个 */
 onMounted(async () => {
-  list.value = await getModelSimpleList(AiModelTypeEnum.MUSIC, AiPlatformEnum.SUNO)
+  list.value = await getSimpleModelList(AiModelTypeEnum.MUSIC, AiPlatformEnum.SUNO)
   if (!props.modelValue && list.value.length > 0) {
     emit('update:modelValue', list.value[0].id)
   }

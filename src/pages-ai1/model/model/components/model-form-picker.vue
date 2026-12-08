@@ -18,15 +18,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiModel } from '@/api/ai1/model/model'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
 import { computed, ref, watch } from 'vue'
-import { getModelSimpleList } from '@/api/ai1/model/model'
+import { getSimpleModelList } from '@/api/ai1/model/model'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
   modelType?: number
   providerId?: number // 模型供应商编号，传入时只展示该供应商的模型
-  options?: AiModel[]
+  options?: AiModelRespVO[]
   excludePlatforms?: string[]
   label?: string
   labelWidth?: string
@@ -47,10 +47,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: AiModel | undefined]
+  'change': [item: AiModelRespVO | undefined]
 }>()
 
-const loadedOptions = ref<AiModel[]>([]) // 加载的模型选项
+const loadedOptions = ref<AiModelRespVO[]>([]) // 加载的模型选项
 const pickerOptions = computed(() => { // 过滤后的模型选项
   let options = props.options ?? loadedOptions.value
   if (props.providerId) {
@@ -67,7 +67,7 @@ async function loadOptions() {
   if (props.options) {
     return
   }
-  loadedOptions.value = await getModelSimpleList(props.modelType)
+  loadedOptions.value = await getSimpleModelList(props.modelType)
 }
 
 /** 更新模型 */

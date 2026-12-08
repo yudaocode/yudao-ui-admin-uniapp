@@ -100,7 +100,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SessionMessage } from '@/api/ai1/session/message'
+import type { AiSessionMessageRespVO } from '@/api/ai1/session/message'
 import { computed, ref } from 'vue'
 import { getSessionMessagePage } from '@/api/ai1/session/message'
 import { useAccess } from '@/hooks/useAccess'
@@ -127,7 +127,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const sessionId = computed(() => parseId(props.id)) // 会话编号：复用 parseId 保留大 Long 字符串语义
 const session = computed(() => getCurrentManagerSession(sessionId.value)) // 当前会话摘要
-const list = ref<SessionMessage[]>([]) // 消息列表
+const list = ref<AiSessionMessageRespVO[]>([]) // 消息列表
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */

@@ -1,9 +1,9 @@
-import type { AiWriteGenerateReq, AiWriteSceneParams } from '@/api/ai1/write'
+import type { AiWriteGenerateReqVO, AiWriteSceneParams } from '@/api/ai1/write'
 import { getDictLabel } from '@/hooks/useDict'
 import { AiWriteOptionEnum, AiWriteTypeEnum, DICT_TYPE } from '@/utils/constants'
 
 /** 写作示例：撰写 / 回复带预览正文，新场景只填表单 */
-export interface AiWriteExample extends Partial<Omit<AiWriteGenerateReq, 'type'>> {
+export interface AiWriteExample extends Partial<Omit<AiWriteGenerateReqVO, 'type'>> {
   data?: string // 预览区示例正文
 }
 

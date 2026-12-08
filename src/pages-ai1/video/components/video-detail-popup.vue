@@ -36,20 +36,20 @@
 </template>
 
 <script lang="ts" setup>
-import type { Video } from '@/api/ai1/video'
+import type { AiVideoRespVO } from '@/api/ai1/video'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import { getVideoDetail } from '@/api/ai1/video'
 import VideoDetail from './video-detail.vue'
 
 const emit = defineEmits<{
-  same: [item: Video]
+  same: [item: AiVideoRespVO]
 }>()
 
 const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
 const loading = ref(false) // 加载状态
-const detail = ref<Video>() // 详情数据
+const detail = ref<AiVideoRespVO>() // 详情数据
 
 /** 打开：本人或已公开的作品；无权查看时后端返回“视频不存在” */
 async function open(id: number) {

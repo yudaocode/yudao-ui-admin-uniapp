@@ -51,7 +51,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Agent } from '@/api/ai1/agent'
+import type { AiAgentRespVO } from '@/api/ai1/agent'
 import { ref } from 'vue'
 import { getAgentMarketPage } from '@/api/ai1/agent'
 import MarketCard from '@/pages-ai1/components/market-card.vue'
@@ -67,7 +67,7 @@ definePage({
   },
 })
 
-const list = ref<Agent[]>([]) // 列表数据
+const list = ref<AiAgentRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 
@@ -102,7 +102,7 @@ function handleReset() {
 }
 
 /** 开始对话 */
-function handleChat(item: Agent) {
+function handleChat(item: AiAgentRespVO) {
   uni.navigateTo({ url: `/pages-ai1/session/index?agentId=${item.id}` })
 }
 </script>

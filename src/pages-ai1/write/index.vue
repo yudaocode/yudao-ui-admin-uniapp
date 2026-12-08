@@ -53,16 +53,16 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiWriteGenerateResp } from '@/api/ai1/write'
+import type { AiWriteGenerateRespVO } from '@/api/ai1/write'
 import type { AiWriteTypeEnum } from '@/utils/constants'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { nextTick, onUnmounted, ref } from 'vue'
 import { writeStream } from '@/api/ai1/write'
 import { createSseController } from '@/http/sse'
 import { navigateBackPlus } from '@/utils'
-import WriteHistoryList from './components/write-history-list.vue'
-import WriteInputPanel from './components/write-input-panel.vue'
-import WriteResult from './components/write-result.vue'
+import WriteHistoryList from './modules/write-history-list.vue'
+import WriteInputPanel from './modules/write-input-panel.vue'
+import WriteResult from './modules/write-result.vue'
 import { WRITE_EXAMPLE } from './constants'
 
 definePage({
@@ -77,7 +77,7 @@ const tabIndex = ref(0) // 当前 Tab：0 生成、1 历史
 const inputRef = ref<InstanceType<typeof WriteInputPanel>>() // 写作参数组件引用
 const writeResult = ref('') // 写作结果
 const isWriting = ref(false) // 是否正在写作中
-const writeResp = ref<AiWriteGenerateResp>() // 最近一帧的生成结果，用于展示 Token 用量；示例、重置时为空
+const writeResp = ref<AiWriteGenerateRespVO>() // 最近一帧的生成结果，用于展示 Token 用量；示例、重置时为空
 const streamController = ref<AbortController>() // 流式请求控制器
 const scrollTop = ref(0) // 滚动位置：生成过程中滚到底部
 

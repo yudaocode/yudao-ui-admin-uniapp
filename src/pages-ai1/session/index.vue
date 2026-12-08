@@ -150,17 +150,17 @@
 </template>
 
 <script lang="ts" setup>
-import type { Agent } from '@/api/ai1/agent'
-import type { AiModel } from '@/api/ai1/model/model'
-import type { Session } from '@/api/ai1/session'
+import type { AiAgentRespVO } from '@/api/ai1/agent'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+import type { AiSessionRespVO } from '@/api/ai1/session'
 import type { SessionStreamHandlers } from '@/api/ai1/session/message'
 import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai1/utils/session'
 import { onShow, onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
-import { getAgentSimpleList } from '@/api/ai1/agent'
-import { getModelSimpleList } from '@/api/ai1/model/model'
+import { getSimpleAgentList } from '@/api/ai1/agent'
+import { getSimpleModelList } from '@/api/ai1/model/model'
 import {
   createSessionMy,
   deleteSessionMy,
@@ -189,12 +189,12 @@ import {
 import { getFileNameFromUrl } from '@/utils/download'
 import { parseId } from '@/utils/id'
 import AgentAvatar from './components/agent-avatar.vue'
-import AgentPickerPopup from './components/agent-picker-popup.vue'
+import AgentPickerPopup from './modules/agent-picker-popup.vue'
 import MemoryPopup from './components/memory-popup.vue'
-import MessageInput from './components/message-input.vue'
-import MessageItem from './components/message-item.vue'
-import MessageSourcesPopup from './components/message-sources-popup.vue'
-import SessionListPopup from './components/session-list-popup.vue'
+import MessageInput from './modules/message-input.vue'
+import MessageItem from './modules/message-item.vue'
+import MessageSourcesPopup from './modules/message-sources-popup.vue'
+import SessionListPopup from './modules/session-list-popup.vue'
 
 const props = defineProps<{
   agentId?: string // 以指定 Agent 开始新会话
@@ -236,7 +236,7 @@ function handleBack() {
 
 // ==================== Agent ====================
 
-const agentList = ref<Agent[]>([]) // Agent 列表
+const agentList = ref<AiAgentRespVO[]>([]) // Agent 列表
 const agentLoading = ref(false) // Agent 列表加载中
 const activeAgentId = ref<number>() // 当前选中的 Agent 编号
 const activeAgent = computed(() => agentList.value.find(item => item.id === activeAgentId.value)) // 当前 Agent
@@ -246,7 +246,7 @@ const agentPickerVisible = ref(false) // Agent 选择弹窗显示状态
 async function getAgentList() {
   agentLoading.value = true
   try {
-    agentList.value = await getAgentSimpleList()
+    agentList.value = await getSimpleAgentList()
   } finally {
     agentLoading.value = false
   }
@@ -298,13 +298,13 @@ function resolveInitialAgentId(): number | undefined {
 
 // ==================== 会话 ====================
 
-const sessionList = ref<Session[]>([]) // 会话列表
+const sessionList = ref<AiSessionRespVO[]>([]) // 会话列表
 const sessionLoading = ref(false) // 会话列表加载中
 const sessionListVisible = ref(false) // 会话列表弹窗显示状态
 const activeSession = computed(() => sessionList.value.find(item => item.id === activeSessionId.value)) // 当前会话
 const menuVisible = ref(false) // 右上角菜单显示状态
 const sessionActionVisible = ref(false) // 会话列表项操作显示状态
-const actionSession = ref<Session>() // 当前操作的会话
+const actionSession = ref<AiSessionRespVO>() // 当前操作的会话
 const menuActions = computed(() => { // 右上角菜单
   const actions: { name: string, value: string }[] = [{ name: '新会话', value: 'new' }]
   if (activeAgent.value?.memoryEnabled) {
@@ -355,7 +355,7 @@ function handleNewSession() {
 }
 
 /** 会话列表选中会话 */
-function handleSessionSelect(session: Session) {
+function handleSessionSelect(session: AiSessionRespVO) {
   sessionListVisible.value = false
   selectSession(session.id)
 }
@@ -382,7 +382,7 @@ function selectSession(sessionId: number) {
 }
 
 /** 打开会话列表项操作 */
-function handleSessionMore(session: Session) {
+function handleSessionMore(session: AiSessionRespVO) {
   actionSession.value = session
   sessionActionVisible.value = true
 }
@@ -403,7 +403,7 @@ function handleSessionAction({ item }: { item: { value: string } }) {
 }
 
 /** 修改会话标题 */
-async function handleSessionRename(session: Session) {
+async function handleSessionRename(session: AiSessionRespVO) {
   let result: { value?: string | number }
   try {
     result = await dialog.prompt({
@@ -425,7 +425,7 @@ async function handleSessionRename(session: Session) {
 }
 
 /** 置顶、取消置顶会话 */
-async function handleSessionPin(session: Session) {
+async function handleSessionPin(session: AiSessionRespVO) {
   const pinned = !session.pinned
   await updateSessionMy({ id: session.id, pinned })
   toast.success(pinned ? '已置顶' : '已取消置顶')
@@ -433,7 +433,7 @@ async function handleSessionPin(session: Session) {
 }
 
 /** 删除会话 */
-async function handleSessionDelete(session: Session) {
+async function handleSessionDelete(session: AiSessionRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确认删除会话「${session.title}」？` })
   } catch {
@@ -466,7 +466,7 @@ const prompt = ref('') // 输入框内容
 const attachmentUrls = ref<string[]>([]) // 本轮附件
 const webSearch = ref(false) // 是否联网搜索
 const currentModelId = computed(() => activeSessionId.value ? activeSession.value?.modelId : draftModelId.value) // 当前选中的会话模型
-const chatModelList = ref<AiModel[]>([]) // 对话模型列表，用于读取思考档位
+const chatModelList = ref<AiModelRespVO[]>([]) // 对话模型列表，用于读取思考档位
 const reasoningLevel = ref<string>() // 本轮思考档位
 const effectiveModel = computed(() => { // 生效模型：会话改选的模型优先，否则 Agent 默认模型
   const modelId = currentModelId.value || activeAgent.value?.modelId
@@ -652,7 +652,7 @@ async function sendMessage(override?: { content: string, attachments?: string[] 
     const seq = streamSeq // 切换 Agent、会话时序号会变化
     streaming.value = true // 防止重复发送
     try {
-      const sessionId = await createSessionMy(activeAgentId.value)
+      const sessionId = await createSessionMy({ agentId: activeAgentId.value })
       // 创建期间切换了 Agent 或会话，不再发送
       if (seq !== streamSeq) {
         return
@@ -1003,7 +1003,7 @@ onMounted(async () => {
   if (props.intent === 'sessions') {
     sessionListVisible.value = true
   }
-  getModelSimpleList(AiModelTypeEnum.CHAT).then(list => (chatModelList.value = list))
+  getSimpleModelList(AiModelTypeEnum.CHAT).then(list => (chatModelList.value = list))
   await Promise.all([getAgentList(), getSessionList()])
   const sessionId = parseId(props.id)
   if (sessionId) {

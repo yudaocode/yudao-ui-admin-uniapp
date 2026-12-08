@@ -16,11 +16,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { DramaPublic } from '@/api/ai1/drama/project'
+import type { AiDramaPublicRespVO } from '@/api/ai1/drama/project'
 import { ref } from 'vue'
 import { navigateBackPlus } from '@/utils'
-import PublicDetailPopup from '../components/public-detail-popup.vue'
-import PublicList from '../components/public-list.vue'
+import PublicDetailPopup from './modules/public-detail-popup.vue'
+import PublicList from './modules/public-list.vue'
 
 definePage({
   style: {
@@ -37,7 +37,7 @@ function handleBack() {
 }
 
 /** 查看公开成片详情 */
-function openDetail(item: DramaPublic) {
+function openDetail(item: AiDramaPublicRespVO) {
   detailRef.value?.open(item.id)
 }
 </script>

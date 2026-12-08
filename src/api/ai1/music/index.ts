@@ -1,158 +1,168 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** AI 音乐 */
-export interface Music {
-  id: number // 编号
-  userId: number // 用户编号
-  userNickname?: string // 用户昵称
-  generateMode: number // 生成模式，参见 AiMusicGenerateModeEnum
-  platform: string // 平台
-  modelId: number // 模型编号
-  model: string // 模型标识
-  providerId?: number // 模型供应商编号，仅管理端返回
-  providerName?: string // 模型供应商名称，仅管理端详情返回
-  title?: string // 音乐名称
-  prompt?: string // 歌曲描述（灵感模式）
-  lyric?: string // 歌词
-  tags?: string // 音乐风格，逗号分隔
-  makeInstrumental?: boolean // 是否纯音乐
-  refMusicId?: number // 来源音乐编号（续写、拼接）
-  extendSeconds?: number // 续写起点（秒）
-  coverUrl?: string // 封面地址
-  audioUrl?: string // 音频地址
-  videoUrl?: string // 视频地址
-  duration?: number // 时长（秒）
-  status: number // 状态，参见 AiMusicStatusEnum
-  progress?: number // 进度（0-100）
-  errorMessage?: string // 错误信息
-  publicStatus: boolean // 是否公开
-  playCount?: number // 播放次数
-  taskId?: string // 中转任务编号，仅管理端返回
-  clipId?: string // 中转歌曲编号，仅管理端返回
-  finishTime?: string // 完成时间
-  createTime: string // 创建时间
+/** AI 音乐分页 Request VO */
+export interface AiMusicPageReqVO extends PageParam {
+  userId?: number // 用户编号
+  title?: string // 音乐名称，模糊匹配
+  status?: number // 音乐状态，参见 AiMusicStatusEnum 枚举
+  generateMode?: number // 生成模式，参见 AiMusicGenerateModeEnum 枚举
+  publicStatus?: boolean // 是否公开
+  keyword?: string // 关键词，模糊匹配歌曲描述或歌词
+  createTime?: string[] // 创建时间
 }
 
-/** AI 音乐生成（灵感、自定义）请求 */
-export interface MusicGenerateReq {
-  generateMode: number // 生成模式：1 灵感、2 自定义
+/** AI 音乐市场分页 Request VO */
+export interface AiMusicPublicPageReqVO extends PageParam {
+  title?: string // 音乐名称，模糊匹配
+}
+
+/** AI 音乐创作（灵感 / 自定义） Request VO */
+export interface AiMusicGenerateReqVO {
+  generateMode: number // 生成模式：1 灵感模式 2 自定义模式
   modelId: number // 模型编号
   prompt?: string // 歌曲描述（灵感模式）
   lyric?: string // 歌词（自定义模式）
-  tags?: string // 音乐风格（自定义模式）
+  tags?: string // 音乐风格，多个用英文逗号分隔
   title?: string // 歌曲名称（自定义模式）
   makeInstrumental?: boolean // 是否纯音乐
 }
 
-/** AI 音乐续写请求 */
-export interface MusicExtendReq {
+/** AI 音乐续写 Request VO */
+export interface AiMusicExtendReqVO {
   id: number // 来源音乐编号
-  extendSeconds: number // 续写起点（秒）
-  lyric?: string // 歌词
+  extendSeconds: number // 续写起点（秒），不能超过原曲时长
+  lyric?: string // 续写的歌词
   tags?: string // 音乐风格
   title: string // 歌曲名称
 }
 
-/** AI 音乐上传请求 */
-export interface MusicUploadReq {
+/** AI 音乐上传 Request VO */
+export interface AiMusicUploadReqVO {
   modelId: number // 模型编号
   fileUrl: string // 音频文件地址，只支持 mp3、wav
   title?: string // 歌曲名称，默认取文件名
 }
 
-/** AI 音乐歌词响应 */
-export interface MusicLyricResp {
-  title?: string // 歌曲名称
-  lyric: string // 歌词
-}
-
-/** 修改我的音乐请求 */
-export interface MusicUpdateMyReq {
+/** AI 修改我的音乐 Request VO */
+export interface AiMusicUpdateMyReqVO {
   id: number // 编号
   title?: string // 音乐名称
-  coverUrl?: string // 封面地址
+  coverUrl?: string // 封面地址，来自文件上传
 }
 
-/** 修改音乐请求（管理端） */
-export interface MusicUpdateReq {
+/** AI 音乐修改 Request VO */
+export interface AiMusicUpdateReqVO {
   id: number // 编号
   publicStatus: boolean // 是否公开
 }
 
-// ========== 创作 ==========
+/** AI 音乐生成歌词 Response VO */
+export interface AiMusicLyricRespVO {
+  title?: string // 歌曲名称，取生成内容的第一行
+  lyric: string // 歌词
+}
 
-/** 生成音乐（灵感、自定义） */
-export function generateMusic(data: MusicGenerateReq) {
+/** AI 音乐 Response VO */
+export interface AiMusicRespVO {
+  id: number // 编号
+  userId: number // 用户编号
+  userNickname?: string // 用户昵称
+  generateMode: number // 生成模式，参见 AiMusicGenerateModeEnum 枚举
+  platform: string // 平台
+  modelId: number // 模型编号
+  model: string // 模型标识
+  providerId?: number // 模型供应商编号（仅管理端）
+  providerName?: string // 模型供应商名称（仅管理端）
+  title?: string // 音乐名称
+  prompt?: string // 歌曲描述（灵感模式）
+  lyric?: string // 歌词
+  tags?: string // 音乐风格
+  makeInstrumental?: boolean // 是否纯音乐
+  refMusicId?: number // 来源音乐编号（续写、拼接）
+  extendSeconds?: number // 续写起点（秒）
+  coverUrl?: string // 封面地址
+  audioUrl?: string // 音频地址
+  videoUrl?: string // 视频地址（中转返回，可能为空）
+  duration?: number // 时长（秒）
+  status: number // 状态，参见 AiMusicStatusEnum 枚举
+  progress?: number // 进度（0-100）
+  errorMessage?: string // 错误信息
+  publicStatus: boolean // 是否公开
+  playCount?: number // 播放次数
+  taskId?: string // 供应商任务编号（仅管理端）
+  clipId?: string // 供应商歌曲编号（仅管理端）
+  finishTime?: string // 完成时间
+  createTime: string // 创建时间
+}
+
+/** 生成音乐：灵感模式、自定义模式，返回音乐编号 */
+export function generateMusic(data: AiMusicGenerateReqVO) {
   return http.post<number>('/ai1/music/generate', data)
 }
 
 /** 续写音乐 */
-export function extendMusic(data: MusicExtendReq) {
+export function extendMusic(data: AiMusicExtendReqVO) {
   return http.post<number>('/ai1/music/extend', data)
 }
 
-/** 拼接音乐 */
+/** 拼接音乐：把续写作品与原曲拼接为完整歌曲 */
 export function concatMusic(id: number) {
   return http.post<number>('/ai1/music/concat', { id })
 }
 
-/** 上传音乐 */
-export function uploadMusic(data: MusicUploadReq) {
+/** 上传音乐：音频先上传到文件服务，再提交文件地址 */
+export function uploadMusic(data: AiMusicUploadReqVO) {
   return http.post<number>('/ai1/music/upload', data)
 }
 
 /** 生成歌词 */
 export function generateLyric(prompt: string) {
-  return http.post<MusicLyricResp>('/ai1/music/generate-lyric', { prompt })
+  return http.post<AiMusicLyricRespVO>('/ai1/music/generate-lyric', { prompt })
 }
 
-// ========== 我的作品、音乐市场 ==========
-
-/** 获得我的音乐分页 */
+/** 获得【我的】音乐分页 */
 export function getMusicMyPage(params: PageParam) {
-  return http.get<PageResult<Music>>('/ai1/music/my-page', params)
+  return http.get<PageResult<AiMusicRespVO>>('/ai1/music/my-page', params)
 }
 
-/** 获得音乐市场分页 */
-export function getMusicMarketPage(params: PageParam) {
-  return http.get<PageResult<Music>>('/ai1/music/market-page', params)
+/** 获得音乐市场分页：同租户已公开、已完成的音乐 */
+export function getMusicMarketPage(params: AiMusicPublicPageReqVO) {
+  return http.get<PageResult<AiMusicRespVO>>('/ai1/music/market-page', params)
 }
 
-/** 获得音乐详情（本人，或已公开） */
+/** 获得音乐详情：本人的音乐，或已公开、已完成的音乐 */
 export function getMusicDetail(id: number) {
-  return http.get<Music>(`/ai1/music/get-detail?id=${id}`)
+  return http.get<AiMusicRespVO>(`/ai1/music/get-detail?id=${id}`)
 }
 
-/** 修改我的音乐：名称、封面 */
-export function updateMyMusic(data: MusicUpdateMyReq) {
+/** 修改【我的】音乐：名称、封面 */
+export function updateMyMusic(data: AiMusicUpdateMyReqVO) {
   return http.put<boolean>('/ai1/music/update-my', data)
 }
 
-/** 删除我的音乐 */
+/** 删除【我的】音乐 */
 export function deleteMusicMy(id: number) {
   return http.delete<boolean>(`/ai1/music/delete-my?id=${id}`)
 }
 
-/** 记录播放 */
+/** 记录播放：播放次数 +1 */
 export function playMusic(id: number) {
   return http.post<boolean>(`/ai1/music/play?id=${id}`)
 }
 
-// ========== 音乐生成管理 ==========
-
 /** 获得音乐分页 */
-export function getMusicPage(params: PageParam) {
-  return http.get<PageResult<Music>>('/ai1/music/page', params)
+export function getMusicPage(params: AiMusicPageReqVO) {
+  return http.get<PageResult<AiMusicRespVO>>('/ai1/music/page', params)
 }
 
-/** 获得音乐详情；不存在（例如已删除）时返回 null */
+/** 获得音乐：不存在（例如已删除）时返回空 */
 export function getMusic(id: number) {
-  return http.get<Music | null>(`/ai1/music/get?id=${id}`)
+  return http.get<AiMusicRespVO | null>(`/ai1/music/get?id=${id}`)
 }
 
-/** 更新音乐 */
-export function updateMusic(data: MusicUpdateReq) {
+/** 更新音乐：目前只支持修改是否公开 */
+export function updateMusic(data: AiMusicUpdateReqVO) {
   return http.put<boolean>('/ai1/music/update', data)
 }
 

@@ -66,7 +66,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Ocr } from '@/api/ai1/ocr'
+import type { AiOcrRespVO } from '@/api/ai1/ocr'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getOcrPage } from '@/api/ai1/ocr'
@@ -74,7 +74,7 @@ import { navigateBackPlus } from '@/utils'
 import { AiOcrStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { formatOcrDuration } from '../constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -84,7 +84,7 @@ definePage({
   },
 })
 
-const list = ref<Ocr[]>([]) // 列表数据
+const list = ref<AiOcrRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -125,7 +125,7 @@ function reload() {
 }
 
 /** 查看识别详情 */
-function handleDetail(item: Ocr) {
+function handleDetail(item: AiOcrRespVO) {
   uni.navigateTo({ url: `/pages-ai1/ocr/manager/detail/index?id=${item.id}` })
 }
 

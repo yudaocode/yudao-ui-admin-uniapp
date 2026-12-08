@@ -69,7 +69,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Asr } from '@/api/ai1/asr'
+import type { AiAsrRespVO } from '@/api/ai1/asr'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getAsrPage } from '@/api/ai1/asr'
@@ -78,7 +78,7 @@ import { formatAsrDuration } from '@/pages-ai1/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { AiAsrStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -87,7 +87,7 @@ definePage({
   },
 })
 
-const list = ref<Asr[]>([]) // 列表数据
+const list = ref<AiAsrRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -128,7 +128,7 @@ function reload() {
 }
 
 /** 查看识别详情 */
-function handleDetail(item: Asr) {
+function handleDetail(item: AiAsrRespVO) {
   uni.navigateTo({ url: `/pages-ai1/asr/manager/detail/index?id=${item.id}` })
 }
 

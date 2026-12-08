@@ -179,8 +179,8 @@ import { getDramaDirector, saveDramaDirector } from '@/api/ai1/drama/canvas'
 import { decodeUrlText, navigateBackPlus } from '@/utils'
 import { newUuid } from '../canvas/canvas'
 import { useDramaAutoSave } from '../canvas/use-auto-save'
-import DirectorInspector from './components/director-inspector.vue'
-import DirectorPlan from './components/director-plan.vue'
+import DirectorInspector from './modules/director-inspector.vue'
+import DirectorPlan from './modules/director-plan.vue'
 import {
   battleDirector,
   cameraAt,

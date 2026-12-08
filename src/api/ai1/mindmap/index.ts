@@ -2,39 +2,47 @@ import type { PageParam, PageResult } from '@/http/types'
 import { sendSsePost } from '@/http/sse'
 import { http } from '@/http/http'
 
-/** AI 思维导图 */
-export interface MindMap {
-  id?: number
-  userId?: number
-  prompt?: string
-  generatedContent?: string
-  platform?: string
-  model?: string
-  errorMessage?: string
-  inputTokens?: number | null // 输入 Token，未知为空
-  outputTokens?: number | null // 输出 Token，未知为空
-  totalTokens?: number | null // 合计 Token，未知为空
-  createTime?: string
+/** AI 思维导图分页 Request VO */
+export interface AiMindMapPageReqVO extends PageParam {
+  userId?: number // 用户编号
+  prompt?: string // 生成内容提示
+  createTime?: string[] // 创建时间
 }
 
-/** AI 思维导图生成请求 */
-export interface AiMindMapGenerateReq {
-  prompt: string // 需求原文，不截断
+/** AI 思维导图生成 Request VO */
+export interface AiMindMapGenerateReqVO {
+  prompt: string // 思维导图内容提示
   modelId: number // 模型编号，必须为启用的对话模型
 }
 
-/** AI 思维导图流式生成响应（CommonResult.data） */
-export interface AiMindMapGenerateResp {
-  id: number // 业务编号
-  content: string // 本次增量内容；仅携带用量的尾帧为空串
-  inputTokens: number | null // 输入 Token 最新快照，未知为空
-  outputTokens: number | null // 输出 Token 最新快照，未知为空
-  totalTokens: number | null // 合计 Token 最新快照，未知为空
+/** AI 思维导图生成 Response VO：流式单帧的 CommonResult.data */
+export interface AiMindMapGenerateRespVO {
+  id: number // 思维导图编号
+  content: string // 本次生成的内容片段；仅携带用量的尾帧为空字符串
+  inputTokens: number | null // 输入 Token，未知为空
+  outputTokens: number | null // 输出 Token，未知为空
+  totalTokens: number | null // 合计 Token，未知为空
 }
 
-/** 流式生成思维导图 */
+/** AI 思维导图 Response VO */
+export interface AiMindMapRespVO {
+  id: number // 编号
+  userId: number // 用户编号
+  prompt: string // 生成内容提示
+  generatedContent?: string // 生成的思维导图内容
+  platform: string // 平台
+  model: string // 模型
+  errorMessage?: string // 错误信息
+  requestId?: string // 请求编号（本地 UUID）
+  inputTokens?: number | null // 输入 Token 数，未知为空
+  outputTokens?: number | null // 输出 Token 数，未知为空
+  totalTokens?: number | null // 合计 Token 数，未知为空
+  createTime: string // 创建时间
+}
+
+/** 导图生成（流式） */
 export function generateMindMap(options: {
-  data: AiMindMapGenerateReq
+  data: AiMindMapGenerateReqVO
   onMessage?: (res: { data: string }) => void | Promise<void>
   onError?: (...args: any[]) => void
   onClose?: (...args: any[]) => void
@@ -43,14 +51,14 @@ export function generateMindMap(options: {
   return sendSsePost('/ai1/mind-map/generate-stream', options)
 }
 
-/** 查询思维导图分页 */
-export function getMindMapPage(params: PageParam) {
-  return http.get<PageResult<MindMap>>('/ai1/mind-map/page', params)
+/** 获得思维导图分页 */
+export function getMindMapPage(params: AiMindMapPageReqVO) {
+  return http.get<PageResult<AiMindMapRespVO>>('/ai1/mind-map/page', params)
 }
 
-/** 查询思维导图详情 */
+/** 获得思维导图 */
 export function getMindMap(id: number) {
-  return http.get<MindMap>(`/ai1/mind-map/get?id=${id}`)
+  return http.get<AiMindMapRespVO>(`/ai1/mind-map/get?id=${id}`)
 }
 
 /** 删除思维导图 */

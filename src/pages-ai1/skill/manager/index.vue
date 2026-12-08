@@ -76,7 +76,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Skill } from '@/api/ai1/skill'
+import type { AiSkillRespVO } from '@/api/ai1/skill'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
@@ -85,7 +85,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -98,7 +98,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<Skill[]>([]) // 列表数据
+const list = ref<AiSkillRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 
@@ -133,12 +133,12 @@ function handleReset() {
 }
 
 /** 预览：只读查看技能文件，审核权限可查看他人私有技能 */
-function handlePreview(item: Skill) {
+function handlePreview(item: AiSkillRespVO) {
   uni.navigateTo({ url: `/pages-ai1/skill/file/index?skillId=${item.id}&from=manager&readonly=true` })
 }
 
 /** 公开 / 不公开 */
-async function handlePublicStatus(item: Skill) {
+async function handlePublicStatus(item: AiSkillRespVO) {
   const publicStatus = !item.publicStatus
   try {
     await dialog.confirm({

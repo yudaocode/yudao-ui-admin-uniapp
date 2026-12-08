@@ -15,12 +15,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { PptSlide } from '@/api/ai1/ppt'
+import type { AiPptSlide } from '@/api/ai1/ppt'
 import { computed } from 'vue'
 import { AiPptStatusEnum } from '@/utils/constants'
 
 const props = withDefaults(defineProps<{
-  slide: PptSlide
+  slide: AiPptSlide
   running?: boolean // 任务是否生成中
   preview?: boolean // 是否可点击放大
 }>(), {

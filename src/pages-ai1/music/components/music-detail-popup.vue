@@ -82,7 +82,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Music } from '@/api/ai1/music'
+import type { AiMusicRespVO } from '@/api/ai1/music'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import { getMusicDetail } from '@/api/ai1/music'
@@ -92,13 +92,13 @@ import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE } from '@/utils/c
 import { formatDateTime } from '@/utils/date'
 
 const emit = defineEmits<{
-  play: [item: Music]
+  play: [item: AiMusicRespVO]
 }>()
 
 const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
 const loading = ref(false) // 加载状态
-const detail = ref<Music>() // 详情数据
+const detail = ref<AiMusicRespVO>() // 详情数据
 const canPlay = computed(() => detail.value?.status === AiMusicStatusEnum.SUCCESS && !!detail.value?.audioUrl) // 是否可播放
 const sourceText = computed(() => { // 来源文案
   const item = detail.value

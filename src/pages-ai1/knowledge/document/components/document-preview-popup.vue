@@ -84,7 +84,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeDocumentPreview } from '@/api/ai1/knowledge/document'
+import type { AiKnowledgeDocumentPreviewRespVO } from '@/api/ai1/knowledge/document'
 import { computed, ref } from 'vue'
 import { previewKnowledgeDocument } from '@/api/ai1/knowledge/document'
 import YdMarkdown from '@/pages-ai1/components/yd-markdown/yd-markdown.vue'
@@ -97,10 +97,10 @@ const visible = ref(false) // 弹窗显示状态
 const loading = ref(false) // 加载状态
 const activeTab = ref<string>(AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL) // 当前页签
 const docId = ref<number>() // 文档编号
-const doc = ref<KnowledgeDocumentPreview>() // 文档基础信息
-const original = ref<KnowledgeDocumentPreview>() // 原文
-const markdown = ref<KnowledgeDocumentPreview>() // Markdown
-const summaryResp = ref<KnowledgeDocumentPreview>() // 解析摘要
+const doc = ref<AiKnowledgeDocumentPreviewRespVO>() // 文档基础信息
+const original = ref<AiKnowledgeDocumentPreviewRespVO>() // 原文
+const markdown = ref<AiKnowledgeDocumentPreviewRespVO>() // Markdown
+const summaryResp = ref<AiKnowledgeDocumentPreviewRespVO>() // 解析摘要
 const summary = computed(() => summaryResp.value?.summary) // 解析摘要内容
 
 const originType = computed(() => { // 原文展示方式

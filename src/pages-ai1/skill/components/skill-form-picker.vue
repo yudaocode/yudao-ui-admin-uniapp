@@ -17,7 +17,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Skill } from '@/api/ai1/skill'
+import type { AiSkillRespVO } from '@/api/ai1/skill'
 import { onMounted, ref } from 'vue'
 import { getSimpleSkillList } from '@/api/ai1/skill'
 
@@ -44,10 +44,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
-  'change': [items: Skill[]]
+  'change': [items: AiSkillRespVO[]]
 }>()
 
-const options = ref<Skill[]>([]) // 技能选项：只包含启用的技能
+const options = ref<AiSkillRespVO[]>([]) // 技能选项：只包含启用的技能
 
 /** 更新技能 */
 function handleUpdate(value?: number | number[]) {

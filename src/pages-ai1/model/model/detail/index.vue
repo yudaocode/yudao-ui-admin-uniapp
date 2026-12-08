@@ -28,7 +28,8 @@
         <wd-cell title="排序" :value="formData?.sort ?? '-'" />
         <template v-if="formData?.type === AiModelTypeEnum.CHAT">
           <wd-cell title="温度参数" :value="formData.temperature ?? '-'" />
-          <wd-cell title="回复 Token 数" :value="formData.maxTokens ?? '-'" />
+          <wd-cell title="上下文窗口" :value="formData.contextTokens ?? '-'" />
+          <wd-cell title="输出 Token 上限" :value="formData.maxOutputTokens ?? '-'" />
           <wd-cell title="输入能力" :value="formData.inputModalities?.join(', ') || '-'" />
           <wd-cell title="思考档位" :value="formatReasoningLevels(formData) || '未配置'" />
           <wd-cell v-if="formData.reasoningConfig?.defaultLevel" title="默认档位" :value="formData.reasoningConfig.defaultLevel" />
@@ -58,14 +59,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiModel } from '@/api/ai1/model/model'
-import type { ModelProvider } from '@/api/ai1/model/provider'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+import type { AiModelProviderRespVO } from '@/api/ai1/model/provider'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { deleteModel, getModel, testModel } from '@/api/ai1/model/model'
-import { getModelProviderSimpleList } from '@/api/ai1/model/provider'
+import { getSimpleModelProviderList } from '@/api/ai1/model/provider'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
@@ -83,10 +84,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AiModel>() // 详情数据
+const formData = ref<AiModelRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const testing = ref(false) // 验证状态
-const providerList = ref<ModelProvider[]>([]) // 模型供应商列表
+const providerList = ref<AiModelProviderRespVO[]>([]) // 模型供应商列表
 const providerName = computed(() => providerList.value.find(item => item.id === formData.value?.providerId)?.name) // 模型供应商名称
 
 /** 返回上一页 */
@@ -108,7 +109,7 @@ async function getDetail() {
 }
 
 /** 格式化思考档位 */
-function formatReasoningLevels(data?: AiModel) {
+function formatReasoningLevels(data?: AiModelRespVO) {
   return data?.reasoningConfig?.levels?.map(item => item.level).join(' / ')
 }
 
@@ -163,7 +164,7 @@ async function handleDelete() {
 onMounted(() => {
   uni.$on('ai1:model:reload', getDetail)
   getDetail()
-  getModelProviderSimpleList().then((data) => {
+  getSimpleModelProviderList().then((data) => {
     providerList.value = data
   })
 })

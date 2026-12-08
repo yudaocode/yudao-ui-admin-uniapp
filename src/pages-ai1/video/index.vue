@@ -46,14 +46,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Video } from '@/api/ai1/video'
+import type { AiVideoRespVO } from '@/api/ai1/video'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { deleteVideoMy, getVideoDetail } from '@/api/ai1/video'
 import { navigateBackPlus } from '@/utils'
-import VideoCreatePanel from './components/video-create-panel.vue'
+import VideoCreatePanel from './modules/video-create-panel.vue'
 import VideoDetailPopup from './components/video-detail-popup.vue'
 import VideoList from './components/video-list.vue'
 
@@ -104,12 +104,12 @@ async function handleSubmit() {
 }
 
 /** 详情 */
-function openDetail(item: Video) {
+function openDetail(item: AiVideoRespVO) {
   detailRef.value?.open(item.id)
 }
 
 /** 做同款：带回创作面板 */
-async function handleSame(item: Video) {
+async function handleSame(item: AiVideoRespVO) {
   tabIndex.value = 0
   if (await createPanelRef.value?.applySame(item)) {
     toast.success('已带入类型、模型与参数，请上传素材后生成')
@@ -122,7 +122,7 @@ async function applyMarketSame(id: number) {
 }
 
 /** 删除 */
-async function handleDelete(item: Video) {
+async function handleDelete(item: AiVideoRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

@@ -162,13 +162,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiImage, AiImageMidjourneyOptions } from '@/api/ai1/image'
+import type { AiImageMidjourneyOptions, AiImageRespVO } from '@/api/ai1/image'
 import { computed } from 'vue'
 import { AI_IMAGE_INPUT_ROLE_LABELS, AiImageModeEnum, AiImageStatusEnum, AiPlatformEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 const props = defineProps<{
-  image: AiImage // 作品详情
+  image: AiImageRespVO // 作品详情
   scope: string // 详情的来源：mine - 我的作品；public - 图片市场；admin - 作品管理
 }>()
 

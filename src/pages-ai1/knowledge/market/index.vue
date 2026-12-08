@@ -61,14 +61,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { KnowledgeMarket } from '@/api/ai1/knowledge/knowledge'
+import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge/knowledge'
 import { computed, ref } from 'vue'
 import { getKnowledgeMarketPage } from '@/api/ai1/knowledge/knowledge'
 import MarketCard from '@/pages-ai1/components/market-card.vue'
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -80,7 +80,7 @@ definePage({
 
 const userStore = useUserStore()
 const currentUserId = computed(() => userStore.userInfo.userId) // 当前用户编号：自己的库可跳回个人列表
-const list = ref<KnowledgeMarket[]>([]) // 列表数据
+const list = ref<AiKnowledgeRespVO[]>([]) // 列表数据
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 
@@ -111,7 +111,7 @@ function handleReset() {
 }
 
 /** 查看：只读展示知识库配置，不含文档、分段 */
-function handleDetail(item: KnowledgeMarket) {
+function handleDetail(item: AiKnowledgeRespVO) {
   uni.navigateTo({ url: `/pages-ai1/knowledge/detail/index?id=${item.id}&scene=market` })
 }
 

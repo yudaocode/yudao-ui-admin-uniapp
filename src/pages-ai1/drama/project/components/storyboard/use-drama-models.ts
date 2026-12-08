@@ -1,6 +1,6 @@
-import type { AiModel } from '@/api/ai1/model/model'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
 import { computed, ref, watch } from 'vue'
-import { getModelSimpleList } from '@/api/ai1/model/model'
+import { getSimpleModelList } from '@/api/ai1/model/model'
 import { AiModelTypeEnum, AiPlatformEnum, AiVideoTypeEnum, getVideoModelCapability, isVideoModelOfType } from '@/utils/constants'
 
 /** 默认模型的本地缓存：分镜列表与单镜页共用 */
@@ -11,7 +11,7 @@ interface StoredModels {
 }
 
 /** 模型转选择器选项 */
-export function toModelColumns(models: AiModel[]) {
+export function toModelColumns(models: AiModelRespVO[]) {
   return models.map(item => ({ label: item.name || String(item.id), value: item.id }))
 }
 
@@ -24,9 +24,9 @@ export function toModelColumns(models: AiModel[]) {
 export function useDramaModels(projectId: number) {
   const storageKey = `ai1-drama-models:${projectId}`
   const stored: StoredModels = uni.getStorageSync(storageKey) || {}
-  const chatModels = ref<AiModel[]>([]) // 对话模型
-  const imageModels = ref<AiModel[]>([]) // 绘画模型：不含 Midjourney
-  const videoModels = ref<AiModel[]>([]) // 视频生成模型
+  const chatModels = ref<AiModelRespVO[]>([]) // 对话模型
+  const imageModels = ref<AiModelRespVO[]>([]) // 绘画模型：不含 Midjourney
+  const videoModels = ref<AiModelRespVO[]>([]) // 视频生成模型
   const chatModelId = ref<number>() // 对话模型
   const imageModelId = ref(stored.imageModelId) // 默认绘画模型
   const videoModelId = ref(stored.videoModelId) // 默认视频模型
@@ -64,9 +64,9 @@ export function useDramaModels(projectId: number) {
   /** 加载模型：缓存的模型已不可用时选第一个 */
   async function loadModels() {
     const [chat, image, video] = await Promise.all([
-      getModelSimpleList(AiModelTypeEnum.CHAT),
-      getModelSimpleList(AiModelTypeEnum.IMAGE),
-      getModelSimpleList(AiModelTypeEnum.VIDEO),
+      getSimpleModelList(AiModelTypeEnum.CHAT),
+      getSimpleModelList(AiModelTypeEnum.IMAGE),
+      getSimpleModelList(AiModelTypeEnum.VIDEO),
     ])
     chatModels.value = chat
     imageModels.value = image.filter(item => item.platform !== AiPlatformEnum.MIDJOURNEY) // Midjourney 不支持

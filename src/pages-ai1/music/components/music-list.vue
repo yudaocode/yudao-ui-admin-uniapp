@@ -132,7 +132,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Music } from '@/api/ai1/music'
+import type { AiMusicRespVO } from '@/api/ai1/music'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { getMusicDetail, getMusicMarketPage, getMusicMyPage } from '@/api/ai1/music'
 import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils/format'
@@ -150,16 +150,16 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  play: [item: Music, list: Music[]]
-  detail: [item: Music]
-  extend: [item: Music]
-  concat: [item: Music]
-  edit: [item: Music]
-  delete: [item: Music]
+  play: [item: AiMusicRespVO, list: AiMusicRespVO[]]
+  detail: [item: AiMusicRespVO]
+  extend: [item: AiMusicRespVO]
+  concat: [item: AiMusicRespVO]
+  edit: [item: AiMusicRespVO]
+  delete: [item: AiMusicRespVO]
 }>()
 
 const pollInterval = 5000 // 有未结束作品时的刷新间隔
-const list = ref<Music[]>([]) // 作品列表
+const list = ref<AiMusicRespVO[]>([]) // 作品列表
 const pagingRef = ref<any>() // 分页组件引用
 const title = ref('') // 音乐市场的名称搜索
 const runningList = computed(() => list.value.filter(item => isAiMusicRunning(item.status))) // 未结束的作品
@@ -184,12 +184,12 @@ function reload() {
 }
 
 /** 是否可播放：已完成且有音频 */
-function canPlay(item: Music) {
+function canPlay(item: AiMusicRespVO) {
   return item.status === AiMusicStatusEnum.SUCCESS && !!item.audioUrl
 }
 
 /** 播放：播放列表为当前列表中可播放的作品 */
-function handlePlay(item: Music) {
+function handlePlay(item: AiMusicRespVO) {
   if (!canPlay(item)) {
     return
   }
@@ -197,7 +197,7 @@ function handlePlay(item: Music) {
 }
 
 /** 生成模式标签：续写、完整歌曲、用户上传 */
-function getModeTag(item: Music): { label: string, type: 'primary' | 'success' | 'warning' } | undefined {
+function getModeTag(item: AiMusicRespVO): { label: string, type: 'primary' | 'success' | 'warning' } | undefined {
   switch (item.generateMode) {
     case AiMusicGenerateModeEnum.EXTEND:
       return { label: '续写', type: 'primary' }
@@ -211,7 +211,7 @@ function getModeTag(item: Music): { label: string, type: 'primary' | 'success' |
 }
 
 /** 描述行：续写来源 / 风格 / 描述；市场附作者 */
-function getDescription(item: Music) {
+function getDescription(item: AiMusicRespVO) {
   let text: string
   if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
     text = `续写自 #${item.refMusicId}，${formatMusicDuration(item.extendSeconds)} 起`

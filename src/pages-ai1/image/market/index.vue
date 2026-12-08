@@ -16,7 +16,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiImage } from '@/api/ai1/image'
+import type { AiImageRespVO } from '@/api/ai1/image'
 import { ref } from 'vue'
 import { navigateBackPlus } from '@/utils'
 import ImageDetailPopup from '../components/image-detail-popup.vue'
@@ -37,7 +37,7 @@ function handleBack() {
 }
 
 /** 详情 */
-function handleDetail(item: AiImage) {
+function handleDetail(item: AiImageRespVO) {
   detailRef.value?.open(item.id, 'public')
 }
 </script>

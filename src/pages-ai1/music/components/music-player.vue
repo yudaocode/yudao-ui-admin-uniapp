@@ -46,7 +46,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Music } from '@/api/ai1/music'
+import type { AiMusicRespVO } from '@/api/ai1/music'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { playMusic } from '@/api/ai1/music'
@@ -57,8 +57,8 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const playlist = ref<Music[]>([]) // 播放列表：当前列表中可播放的作品
-const current = ref<Music>() // 当前歌曲
+const playlist = ref<AiMusicRespVO[]>([]) // 播放列表：当前列表中可播放的作品
+const current = ref<AiMusicRespVO>() // 当前歌曲
 const playing = ref(false) // 是否播放中
 const currentTime = ref(0) // 当前进度（秒）
 const duration = ref(0) // 总时长（秒）
@@ -115,7 +115,7 @@ audio.onError(() => {
  * @param music 歌曲
  * @param list 播放列表，用于上一首、下一首
  */
-function play(music: Music, list?: Music[]) {
+function play(music: AiMusicRespVO, list?: AiMusicRespVO[]) {
   if (list) {
     playlist.value = list.filter(item => !!item.audioUrl)
   }
@@ -127,7 +127,7 @@ function play(music: Music, list?: Music[]) {
 }
 
 /** 从头播放歌曲 */
-function start(music: Music) {
+function start(music: AiMusicRespVO) {
   if (!music.audioUrl) {
     return
   }

@@ -31,7 +31,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiImage } from '@/api/ai1/image'
+import type { AiImageRespVO } from '@/api/ai1/image'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -57,7 +57,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AiImage>() // 详情数据
+const formData = ref<AiImageRespVO>() // 详情数据
 const updating = ref(false) // 公开状态修改中
 const userList = ref<UserSimpleRespVO[]>([]) // 用户精简列表
 

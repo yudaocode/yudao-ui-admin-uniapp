@@ -48,15 +48,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { Ppt } from '@/api/ai1/ppt'
+import type { AiPptRespVO } from '@/api/ai1/ppt'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import { deletePptMy, exportPptMy, getPptMy, resumePptMy } from '@/api/ai1/ppt'
 import { navigateBackPlus } from '@/utils'
 import { AI_PPT_EXPORT_ACTIONS } from '@/utils/constants'
-import PptCreatePanel from './components/ppt-create-panel.vue'
-import PptList from './components/ppt-list.vue'
+import PptCreatePanel from './modules/ppt-create-panel.vue'
+import PptList from './modules/ppt-list.vue'
 import PptOutlinePopup from './components/ppt-outline-popup.vue'
 import PptPreviewPopup from './components/ppt-preview-popup.vue'
 
@@ -74,7 +74,7 @@ const listRef = ref<InstanceType<typeof PptList>>() // 列表引用
 const previewRef = ref<InstanceType<typeof PptPreviewPopup>>() // 预览弹窗引用
 const outlineRef = ref<InstanceType<typeof PptOutlinePopup>>() // 大纲弹窗引用
 const exportVisible = ref(false) // 导出格式选择显示状态
-const exportTarget = ref<Ppt>() // 待导出的 PPT
+const exportTarget = ref<AiPptRespVO>() // 待导出的 PPT
 
 /** 返回上一页 */
 function handleBack() {
@@ -87,22 +87,22 @@ function handleSubmitted() {
 }
 
 /** 预览 */
-function openPreview(item: Ppt) {
+function openPreview(item: AiPptRespVO) {
   previewRef.value?.open(item.id)
 }
 
 /** 预览中详情刷新：同步列表中的同一任务 */
-function handlePreviewChange(data: Ppt) {
+function handlePreviewChange(data: AiPptRespVO) {
   listRef.value?.updateItem(data)
 }
 
 /** 查看大纲 */
-function openOutline(item: Ppt) {
+function openOutline(item: AiPptRespVO) {
   outlineRef.value?.open(item.id)
 }
 
 /** 查看提示词 */
-function handlePrompt(item: Ppt) {
+function handlePrompt(item: AiPptRespVO) {
   dialog.alert({
     title: '风格与设计要求',
     msg: item.prompt || '（无补充提示）',
@@ -110,14 +110,14 @@ function handlePrompt(item: Ppt) {
 }
 
 /** 继续生成 */
-async function handleResume(item: Ppt) {
+async function handleResume(item: AiPptRespVO) {
   await resumePptMy(item.id)
   toast.success('已继续生成')
   Object.assign(item, await getPptMy(item.id))
 }
 
 /** 选择导出格式 */
-function openExport(item: Ppt) {
+function openExport(item: AiPptRespVO) {
   exportTarget.value = item
   exportVisible.value = true
 }
@@ -139,7 +139,7 @@ async function handleExport({ item }: { item: { value: string } }) {
 }
 
 /** 删除 */
-async function handleDelete(item: Ppt) {
+async function handleDelete(item: AiPptRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

@@ -22,14 +22,27 @@
         <view
           v-for="item in filteredList"
           :key="item.model"
-          class="mb-16rpx flex items-center justify-between gap-16rpx rounded-12rpx bg-white px-24rpx py-20rpx shadow-sm"
+          class="mb-16rpx rounded-12rpx bg-white px-24rpx py-20rpx shadow-sm"
         >
-          <wd-checkbox :name="item.model" :disabled="item.imported">
-            <text class="break-all text-28rpx text-[#333]">{{ item.model }}</text>
-          </wd-checkbox>
-          <wd-tag v-if="item.imported" type="default">
-            已导入
-          </wd-tag>
+          <view class="flex items-center justify-between gap-16rpx">
+            <wd-checkbox :name="item.model" :disabled="item.imported">
+              <text class="break-all text-28rpx text-[#333]">{{ item.model }}</text>
+            </wd-checkbox>
+            <wd-tag v-if="item.imported" type="default">
+              已导入
+            </wd-tag>
+          </view>
+          <!-- 勾选后可更正上下文窗口、输出上限：按供应商返回的元数据预填，导入时两项都必须填写 -->
+          <view v-if="checkedModels.includes(item.model)" class="mt-16rpx flex flex-col gap-12rpx text-24rpx text-[#666]">
+            <view class="flex items-center justify-between gap-16rpx">
+              <text>上下文窗口</text>
+              <wd-input-number :model-value="item.contextTokens ?? ''" allow-null :min="1" :precision="0" placeholder="必填" @update:model-value="value => item.contextTokens = toFiniteNumber(value)" />
+            </view>
+            <view class="flex items-center justify-between gap-16rpx">
+              <text>输出 Token 上限</text>
+              <wd-input-number :model-value="item.maxOutputTokens ?? ''" allow-null :min="1" :precision="0" placeholder="必填" @update:model-value="value => item.maxOutputTokens = toFiniteNumber(value)" />
+            </view>
+          </view>
         </view>
       </wd-checkbox-group>
     </view>
@@ -50,11 +63,13 @@
 </template>
 
 <script lang="ts" setup>
+import type { AiModelProviderImportModelsModel, AiModelProviderRemoteModelRespVO } from '@/api/ai1/model/provider'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { getModelSimpleList } from '@/api/ai1/model/model'
-import { getRemoteModelList, importModelList } from '@/api/ai1/model/provider'
+import { getImportedModelList, getRemoteModelList, importModelList } from '@/api/ai1/model/provider'
 import { delay, navigateBackPlus } from '@/utils'
+import { toFiniteNumber } from '@/utils/format'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   providerId?: number | any
@@ -68,12 +83,12 @@ definePage({
 })
 
 /** 远程模型 */
-interface RemoteModel {
-  model: string // 模型标识
+interface RemoteModel extends AiModelProviderRemoteModelRespVO {
   imported: boolean // 是否已导入
 }
 
 const toast = useToast()
+const providerId = parseId(props.providerId) // 模型供应商编号：超出安全整数时保留原字符串
 const loading = ref(false) // 列表加载状态
 const submitLoading = ref(false) // 导入提交状态
 const list = ref<RemoteModel[]>([]) // 远程模型列表
@@ -91,18 +106,18 @@ function handleBack() {
 
 /** 加载远程模型，并标记已导入的模型 */
 async function getList() {
-  if (!props.providerId) {
+  if (!providerId) {
     return
   }
-  const providerId = Number(props.providerId)
   loading.value = true
   try {
     const [models, imported] = await Promise.all([
       getRemoteModelList(providerId),
-      getModelSimpleList(), // 已启用的模型，用于标记已导入
+      getImportedModelList(providerId), // 该供应商已有的模型，含已停用的，用于标记已导入
     ])
-    const importedSet = new Set(imported.filter(item => item.providerId === providerId).map(item => item.model))
-    list.value = models.map(model => ({ model, imported: importedSet.has(model) }))
+    // 与后端导入时的判重一致：两边都去掉首尾空白再比较
+    const importedSet = new Set(imported.map(model => model.trim()))
+    list.value = models.map(item => ({ ...item, imported: importedSet.has(item.model.trim()) }))
   } finally {
     loading.value = false
   }
@@ -110,16 +125,25 @@ async function getList() {
 
 /** 提交导入 */
 async function handleSubmit() {
+  if (!providerId) {
+    return
+  }
   if (checkedModels.value.length === 0) {
     toast.warning('请选择要导入的模型')
     return
   }
+  // 后端要求每个模型都带上下文窗口、输出 Token 上限，只提交勾选的模型
+  const models: AiModelProviderImportModelsModel[] = []
+  for (const item of list.value.filter(row => checkedModels.value.includes(row.model))) {
+    if (!item.contextTokens || !item.maxOutputTokens) {
+      toast.warning(`请填写模型「${item.model}」的上下文窗口、输出 Token 上限`)
+      return
+    }
+    models.push({ model: item.model, contextTokens: item.contextTokens, maxOutputTokens: item.maxOutputTokens })
+  }
   submitLoading.value = true
   try {
-    const count = await importModelList({
-      providerId: Number(props.providerId),
-      models: checkedModels.value,
-    })
+    const count = await importModelList({ providerId, models })
     toast.success(`成功导入 ${count} 个模型`)
     uni.$emit('ai1:model:reload')
     delay(handleBack)

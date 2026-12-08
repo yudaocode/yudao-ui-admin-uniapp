@@ -72,7 +72,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AiRequestLog } from '@/api/ai1/requestlog'
+import type { AiRequestLogRespVO } from '@/api/ai1/requestlog'
 import { nextTick, ref } from 'vue'
 import { getRequestLogPage } from '@/api/ai1/requestlog'
 import { getDictLabel } from '@/hooks/useDict'
@@ -80,8 +80,8 @@ import { formatTokenCount } from '@/pages-ai1/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
-import Statistics from './components/statistics.vue'
+import SearchForm from './modules/search-form.vue'
+import Statistics from './modules/statistics.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -91,7 +91,7 @@ definePage({
   },
 })
 
-const list = ref<AiRequestLog[]>([]) // 请求日志列表
+const list = ref<AiRequestLogRespVO[]>([]) // 请求日志列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const querying = ref(false) // 查询中（防止筛选切换与分页并发）
@@ -140,14 +140,14 @@ function handleReset() {
 }
 
 /** 查看请求日志详情 */
-function handleDetail(item: AiRequestLog) {
+function handleDetail(item: AiRequestLogRespVO) {
   uni.navigateTo({
     url: `/pages-ai1/requestlog/detail/index?id=${item.id}`,
   })
 }
 
 /** 获取用户昵称：后端已拼接，用户不存在时显示编号 */
-function getUserName(item: AiRequestLog) {
+function getUserName(item: AiRequestLogRespVO) {
   return item.userNickname || (item.userId ? String(item.userId) : '')
 }
 </script>

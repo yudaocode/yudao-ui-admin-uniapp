@@ -64,14 +64,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Video } from '@/api/ai1/video'
+import type { AiVideoRespVO } from '@/api/ai1/video'
 import { formatVideoOptions } from '@/pages-ai1/utils/format'
 import { AI_VIDEO_MODE_LABELS, AI_VIDEO_ROLE_LABELS, AiVideoStatusEnum, DICT_TYPE, isAiVideoRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
 
 withDefaults(defineProps<{
-  video: Video // 视频详情
+  video: AiVideoRespVO // 视频详情
   admin?: boolean // 是否视频生成管理：额外展示编号、用户、密钥与服务商任务
 }>(), {
   admin: false,

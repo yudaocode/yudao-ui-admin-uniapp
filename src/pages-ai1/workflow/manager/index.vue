@@ -66,7 +66,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Workflow } from '@/api/ai1/workflow'
+import type { AiWorkflowRespVO } from '@/api/ai1/workflow'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getWorkflowPage } from '@/api/ai1/workflow'
@@ -74,7 +74,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from '../components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 definePage({
@@ -85,7 +85,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Workflow[]>([]) // 工作流列表
+const list = ref<AiWorkflowRespVO[]>([]) // 工作流列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -133,7 +133,7 @@ function handleAdd() {
 }
 
 /** 查看工作流详情 */
-function handleDetail(item: Workflow) {
+function handleDetail(item: AiWorkflowRespVO) {
   uni.navigateTo({
     url: `/pages-ai1/workflow/detail/index?id=${item.id}`,
   })
