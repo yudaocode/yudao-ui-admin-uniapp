@@ -71,7 +71,25 @@ export default defineConfig({
     },
   ],
   // 动态图标需要在这里配置，或者写在vue页面中注释掉
-  safelist: ['i-carbon-code', 'i-carbon-home', 'i-carbon-user', 'i-carbon-document', 'i-carbon-chat', 'i-carbon-user-avatar'],
+  safelist: [
+    'i-carbon-code',
+    'i-carbon-home',
+    'i-carbon-user',
+    'i-carbon-document',
+    'i-carbon-chat',
+    'i-carbon-user-avatar',
+    // 物业员工端岗位与底栏动态图标（见 pages-property/config/roles.ts）
+    'i-lucide-clipboard-list',
+    'i-lucide-wrench',
+    'i-lucide-scan-line',
+    'i-lucide-wallet',
+    'i-lucide-megaphone',
+    'i-lucide-calendar-days',
+    'i-lucide-layout-grid',
+    'i-lucide-message-square',
+    'i-lucide-user',
+    'i-lucide-receipt-text',
+  ],
   rules: [
     [
       'p-safe',
