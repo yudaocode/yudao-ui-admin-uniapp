@@ -40,12 +40,12 @@ export function getSimpleDictTypeList() {
   return http.get<DictTypeSimpleRespVO[]>('/system/dict-type/list-all-simple')
 }
 
-/** 查询字典类型分页列表 */
+/** 查询字典类型分页 */
 export function getDictTypePage(params: DictTypePageReqVO) {
   return http.get<PageResult<DictTypeRespVO>>('/system/dict-type/page', params)
 }
 
-/** 查询字典类型详情 */
+/** 查询字典类型 */
 export function getDictType(id: number) {
   return http.get<DictTypeRespVO>(`/system/dict-type/get?id=${id}`)
 }
@@ -55,7 +55,7 @@ export function createDictType(data: DictTypeSaveReqVO) {
   return http.post<number>('/system/dict-type/create', data)
 }
 
-/** 修改字典类型 */
+/** 更新字典类型 */
 export function updateDictType(data: DictTypeSaveReqVO) {
   return http.put<boolean>('/system/dict-type/update', data)
 }

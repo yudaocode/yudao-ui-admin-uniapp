@@ -1,27 +1,10 @@
-<template>
-  <view class="bg-white px-24rpx py-16rpx">
-    <scroll-view scroll-x class="whitespace-nowrap">
-      <view class="inline-flex items-center text-28rpx">
-        <template v-for="(item, index) in breadcrumbItems" :key="item.id">
-          <text v-if="index > 0" class="mx-8rpx text-[#999]">/</text>
-          <text
-            :class="index === breadcrumbItems.length - 1 ? 'text-[#333]' : 'text-[#1890ff]'"
-            @click="handleClick(index)"
-          >
-            {{ item.name }}
-          </text>
-        </template>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
 
+/** 面包屑项 */
 export interface BreadcrumbNode {
-  id: number
-  name: string
+  id: number // 菜单编号
+  name: string // 菜单名称
   [key: string]: any
 }
 
@@ -50,10 +33,10 @@ const currentParentId = computed({
   set: val => emit('update:modelValue', val),
 }) // 当前父节点编号
 
-/** 面包屑点击 */
+/** 点击面包屑 */
 function handleClick(index: number) {
-  if (index === breadcrumbItems.value.length - 1)
-    return // 点击当前层级不处理
+  // 点击当前层级不处理
+  if (index === breadcrumbItems.value.length - 1) return
   if (index === 0) {
     breadcrumbs.value = []
     currentParentId.value = 0
@@ -87,9 +70,9 @@ function reset() {
   currentParentId.value = 0
 }
 
-/** 监听外部 modelValue 变化，重置面包屑（用于外部重置场景） */
-watch(() => props.modelValue, (val) => {
-  if (val === 0 && breadcrumbs.value.length > 0) {
+/** 外部回到顶层时清空路径 */
+watch(() => props.modelValue, (value) => {
+  if (value === 0 && breadcrumbs.value.length > 0) {
     breadcrumbs.value = []
   }
 })
@@ -101,3 +84,21 @@ defineExpose({
   breadcrumbs,
 })
 </script>
+
+<template>
+  <view class="bg-white px-24rpx py-16rpx">
+    <scroll-view scroll-x class="whitespace-nowrap">
+      <view class="inline-flex items-center text-28rpx">
+        <template v-for="(item, index) in breadcrumbItems" :key="item.id">
+          <text v-if="index > 0" class="mx-8rpx text-[#999]">/</text>
+          <text
+            :class="index === breadcrumbItems.length - 1 ? 'text-[#333]' : 'text-[#1890ff]'"
+            @click="handleClick(index)"
+          >
+            {{ item.name }}
+          </text>
+        </template>
+      </view>
+    </scroll-view>
+  </view>
+</template>

@@ -1,3 +1,66 @@
+<script lang="ts" setup>
+import type { SocialUserPageReqVO } from '@/api/system/social/user'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: SocialUserPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false) // 搜索弹窗显示状态
+const formData = reactive({
+  type: -1,
+  nickname: undefined as string | undefined,
+  openid: undefined as string | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+}) // 搜索表单数据
+
+/** 生成搜索提示 */
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.type !== -1) {
+    conditions.push(`平台:${getDictLabel(DICT_TYPE.SYSTEM_SOCIAL_TYPE, formData.type)}`)
+  }
+  if (formData.nickname) {
+    conditions.push(`昵称:${formData.nickname}`)
+  }
+  if (formData.openid) {
+    conditions.push(`openid:${formData.openid}`)
+  }
+  if (formData.createTime?.[0] && formData.createTime?.[1]) {
+    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索三方用户'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    type: formData.type === -1 ? undefined : formData.type,
+    nickname: formData.nickname || undefined,
+    openid: formData.openid || undefined,
+    createTime: formatDateRange(formData.createTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.type = -1
+  formData.nickname = undefined
+  formData.openid = undefined
+  formData.createTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -62,64 +125,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { SocialUserPageReqVO } from '@/api/system/social/user'
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
-
-const emit = defineEmits<{
-  search: [data: SocialUserPageReqVO]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  type: -1,
-  nickname: undefined as string | undefined,
-  openid: undefined as string | undefined,
-  createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.type !== -1) {
-    conditions.push(`平台:${getDictLabel(DICT_TYPE.SYSTEM_SOCIAL_TYPE, formData.type)}`)
-  }
-  if (formData.nickname) {
-    conditions.push(`昵称:${formData.nickname}`)
-  }
-  if (formData.openid) {
-    conditions.push(`openid:${formData.openid}`)
-  }
-  if (formData.createTime?.[0] && formData.createTime?.[1]) {
-    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索三方用户'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    type: formData.type === -1 ? undefined : formData.type,
-    nickname: formData.nickname || undefined,
-    openid: formData.openid || undefined,
-    createTime: formatDateRange(formData.createTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.type = -1
-  formData.nickname = undefined
-  formData.openid = undefined
-  formData.createTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

@@ -53,22 +53,22 @@ export interface MenuSimpleRespVO {
   children?: MenuSimpleRespVO[] // 子菜单，前端构树使用
 }
 
-/** 获取菜单列表 */
+/** 查询菜单列表 */
 export function getMenuList(params?: MenuListReqVO) {
   return http.get<MenuRespVO[]>('/system/menu/list', params)
 }
 
-/** 获取菜单精简信息列表 */
+/** 查询菜单精简列表 */
 export function getSimpleMenuList() {
   return http.get<MenuSimpleRespVO[]>('/system/menu/simple-list')
 }
 
-/** 获取菜单详情 */
+/** 查询菜单 */
 export function getMenu(id: number) {
   return http.get<MenuRespVO>(`/system/menu/get?id=${id}`)
 }
 
-/** 创建菜单 */
+/** 新增菜单 */
 export function createMenu(data: MenuSaveVO) {
   return http.post<number>('/system/menu/create', data)
 }

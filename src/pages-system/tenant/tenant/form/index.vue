@@ -1,13 +1,122 @@
+<!-- 租户新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { TenantSaveReqVO } from '@/api/system/tenant'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { createTenant, getTenant, updateTenant } from '@/api/system/tenant'
+import { getIntDictOptions } from '@/hooks/useDict'
+import TenantPackageFormPicker from '@/pages-system/tenant/package/components/tenant-package-form-picker.vue'
+import { arrayToLines, delay, linesToArray, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}租户`)
+const formData = ref<TenantSaveReqVO>({
+  id: undefined,
+  name: '',
+  packageId: undefined,
+  contactName: '',
+  contactMobile: '',
+  accountCount: undefined,
+  expireTime: undefined,
+  websites: [],
+  status: CommonStatusEnum.ENABLE,
+  username: '',
+  password: '',
+}) // 表单数据
+const formLoading = ref(false) // 表单加载或提交中
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '租户名称不能为空' }],
+  packageId: [{ required: true, message: '租户套餐不能为空' }],
+  contactName: [{ required: true, message: '联系人不能为空' }],
+  accountCount: [{ required: true, message: '账号额度不能为空' }],
+  expireTime: [{ required: true, message: '过期时间不能为空' }],
+  username: [{ required: () => !formData.value.id, message: '用户名称不能为空' }],
+  password: [{ required: () => !formData.value.id, message: '用户密码不能为空' }],
+})
+const formRef = ref<FormInstance>() // 表单组件引用
+const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
+const websitesText = ref('') // 绑定域名文本（换行分隔）
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-system/tenant/index')
+}
+
+/** 加载租户详情 */
+async function getDetail() {
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value.id = id
+  formLoading.value = true
+  try {
+    formData.value = await getTenant(id)
+    websitesText.value = arrayToLines(formData.value.websites)
+  } catch (error) {
+    handleBack()
+    throw error
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 绑定域名按换行拆成数组
+  formData.value.websites = linesToArray(websitesText.value)
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (formData.value.id) {
+      await updateTenant(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createTenant(formData.value)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('system:tenant:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -34,14 +143,14 @@
             />
           </wd-form-item>
           <!-- 新增时显示用户名和密码 -->
-          <wd-form-item v-if="!props.id" title="用户名称" title-width="200rpx" prop="username">
+          <wd-form-item v-if="!formData.id" title="用户名称" title-width="200rpx" prop="username">
             <wd-input
               v-model="formData.username"
               clearable
               placeholder="请输入用户名称"
             />
           </wd-form-item>
-          <wd-form-item v-if="!props.id" title="用户密码" title-width="200rpx" prop="password">
+          <wd-form-item v-if="!formData.id" title="用户密码" title-width="200rpx" prop="password">
             <wd-input
               v-model="formData.password"
               show-password
@@ -94,7 +203,7 @@
       </wd-form>
     </view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button
         type="primary"
@@ -107,100 +216,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { TenantSaveReqVO } from '@/api/system/tenant'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createTenant, getTenant, updateTenant } from '@/api/system/tenant'
-import TenantPackageFormPicker from '@/pages-system/tenant/package/components/tenant-package-form-picker.vue'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { arrayToLines, delay, linesToArray, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑租户' : '新增租户')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<TenantSaveReqVO>({
-  id: undefined,
-  name: '',
-  packageId: undefined,
-  contactName: '',
-  contactMobile: '',
-  accountCount: undefined,
-  expireTime: undefined,
-  websites: [],
-  status: CommonStatusEnum.ENABLE,
-  username: '',
-  password: '',
-}) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '租户名称不能为空' }],
-  packageId: [{ required: true, message: '租户套餐不能为空' }],
-  contactName: [{ required: true, message: '联系人不能为空' }],
-  accountCount: [{ required: true, message: '账号额度不能为空' }],
-  expireTime: [{ required: true, message: '过期时间不能为空' }],
-  username: [{ required: () => !props.id, message: '用户名称不能为空' }],
-  password: [{ required: () => !props.id, message: '用户密码不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({})
-const websitesText = ref('') // 绑定域名文本（换行分隔）
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-system/tenant/index')
-}
-
-/** 加载租户详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getTenant(props.id)
-  websitesText.value = arrayToLines(formData.value.websites)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  formData.value.websites = linesToArray(websitesText.value)
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateTenant(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createTenant(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('system:tenant:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await getDetail()
-})
-</script>

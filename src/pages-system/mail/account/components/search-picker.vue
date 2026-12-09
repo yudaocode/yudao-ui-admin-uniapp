@@ -1,20 +1,9 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="mail"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { MailAccountSimpleRespVO } from '@/api/system/mail/account'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleMailAccountList } from '@/api/system/mail/account'
 
 const props = withDefaults(defineProps<{
@@ -52,3 +41,16 @@ onMounted(async () => {
   options.value = await getSimpleMailAccountList()
 })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="mail"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+  />
+</template>

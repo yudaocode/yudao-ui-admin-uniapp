@@ -38,19 +38,19 @@ export interface SocialUserUnbindReqVO {
   openid: string // 社交用户的 openid
 }
 
-/** 获取社交用户分页列表 */
+/** 查询社交用户分页 */
 export function getSocialUserPage(params: SocialUserPageReqVO) {
   return http.get<PageResult<SocialUserRespVO>>('/system/social-user/page', params)
 }
 
-/** 获取社交用户详情 */
+/** 查询社交用户 */
 export function getSocialUser(id: number) {
   return http.get<SocialUserRespVO>(`/system/social-user/get?id=${id}`)
 }
 
-/** 获取当前用户绑定的社交用户列表 */
+/** 查询当前用户绑定的社交用户列表 */
 export function getBindSocialUserList() {
-  return http.get<Pick<SocialUserRespVO, 'avatar' | 'id' | 'nickname' | 'openid' | 'type'>[]>('/system/social-user/get-bind-list')
+  return http.get<SocialUserRespVO[]>('/system/social-user/get-bind-list')
 }
 
 /** 绑定当前用户的社交账号 */

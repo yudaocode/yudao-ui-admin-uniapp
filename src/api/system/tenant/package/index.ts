@@ -34,22 +34,22 @@ export interface TenantPackageSimpleRespVO {
   name: string // 套餐名
 }
 
-/** 获取租户套餐分页列表 */
+/** 查询租户套餐分页 */
 export function getTenantPackagePage(params: TenantPackagePageReqVO) {
   return http.get<PageResult<TenantPackageRespVO>>('/system/tenant-package/page', params)
 }
 
-/** 获取租户套餐精简信息列表 */
+/** 查询租户套餐精简列表 */
 export function getSimpleTenantPackageList() {
   return http.get<TenantPackageSimpleRespVO[]>('/system/tenant-package/get-simple-list')
 }
 
-/** 获取租户套餐详情 */
+/** 查询租户套餐 */
 export function getTenantPackage(id: number) {
   return http.get<TenantPackageRespVO>(`/system/tenant-package/get?id=${id}`)
 }
 
-/** 创建租户套餐 */
+/** 新增租户套餐 */
 export function createTenantPackage(data: TenantPackageSaveReqVO) {
   return http.post<number>('/system/tenant-package/create', data)
 }

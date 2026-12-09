@@ -1,9 +1,77 @@
+<script lang="ts" setup>
+import type { SocialClientPageReqVO, SocialClientRespVO } from '@/api/system/social/client'
+
+import { onMounted, onUnmounted, ref } from 'vue'
+
+import { getSocialClientPage } from '@/api/system/social/client'
+import { useAccess } from '@/hooks/useAccess'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import ClientSearchForm from './client-search-form.vue'
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<SocialClientRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<SocialClientRespVO>>() // 分页组件引用
+const queryParams = ref<SocialClientPageReqVO>({}) // 查询参数
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getSocialClientPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: SocialClientPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增三方应用 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-system/social/client/form/index',
+  })
+}
+
+/** 查看三方应用详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-system/social/client/detail/index?id=${id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('system:social-client:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('system:social-client:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="h-full min-h-0 flex flex-col">
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <ClientSearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 三方应用列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -21,7 +89,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
@@ -57,77 +125,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { SocialClientPageReqVO, SocialClientRespVO } from '@/api/system/social/client'
-import { onMounted, onUnmounted, ref } from 'vue'
-import { getSocialClientPage } from '@/api/system/social/client'
-import { useAccess } from '@/hooks/useAccess'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import ClientSearchForm from './client-search-form.vue'
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<SocialClientRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<SocialClientPageReqVO>({}) // 查询参数
-
-/** 查询三方应用列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getSocialClientPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: SocialClientPageReqVO) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增三方应用 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-system/social/client/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: SocialClientRespVO) {
-  uni.navigateTo({
-    url: `/pages-system/social/client/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('system:social-client:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('system:social-client:reload', reload)
-})
-</script>

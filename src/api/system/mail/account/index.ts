@@ -40,22 +40,22 @@ export interface MailAccountSimpleRespVO {
   mail: string // 邮箱
 }
 
-/** 获取邮箱账号分页列表 */
+/** 查询邮箱账号分页 */
 export function getMailAccountPage(params: MailAccountPageReqVO) {
   return http.get<PageResult<MailAccountRespVO>>('/system/mail-account/page', params)
 }
 
-/** 获取邮箱账号（精简）列表 */
+/** 查询邮箱账号精简列表 */
 export function getSimpleMailAccountList() {
   return http.get<MailAccountSimpleRespVO[]>('/system/mail-account/simple-list')
 }
 
-/** 获取邮箱账号详情 */
+/** 查询邮箱账号 */
 export function getMailAccount(id: number) {
   return http.get<MailAccountRespVO>(`/system/mail-account/get?id=${id}`)
 }
 
-/** 创建邮箱账号 */
+/** 新增邮箱账号 */
 export function createMailAccount(data: MailAccountSaveReqVO) {
   return http.post<number>('/system/mail-account/create', data)
 }

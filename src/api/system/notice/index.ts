@@ -28,17 +28,17 @@ export interface NoticeRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获取通知公告分页列表 */
+/** 查询通知公告分页 */
 export function getNoticePage(params: NoticePageReqVO) {
   return http.get<PageResult<NoticeRespVO>>(`${baseUrl}/page`, params)
 }
 
-/** 获取通知公告详情 */
+/** 查询通知公告 */
 export function getNotice(id: number) {
   return http.get<NoticeRespVO>(`${baseUrl}/get?id=${id}`)
 }
 
-/** 创建通知公告 */
+/** 新增通知公告 */
 export function createNotice(data: NoticeSaveReqVO) {
   return http.post<number>(`${baseUrl}/create`, data)
 }

@@ -1,3 +1,58 @@
+<script lang="ts" setup>
+import type { LoginLogPageReqVO } from '@/api/system/login-log'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: LoginLogPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false) // 搜索弹窗显示状态
+const formData = reactive({
+  username: undefined as string | undefined,
+  userIp: undefined as string | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+}) // 搜索表单数据
+
+/** 生成搜索提示 */
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.username) {
+    conditions.push(`用户名称:${formData.username}`)
+  }
+  if (formData.userIp) {
+    conditions.push(`登录地址:${formData.userIp}`)
+  }
+  if (formData.createTime?.[0] && formData.createTime?.[1]) {
+    conditions.push(`${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索登录日志'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    username: formData.username,
+    userIp: formData.userIp,
+    createTime: formatDateRange(formData.createTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.username = undefined
+  formData.userIp = undefined
+  formData.createTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -45,56 +100,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { LoginLogPageReqVO } from '@/api/system/login-log'
-import { computed, reactive, ref } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { formatDate, formatDateRange } from '@/utils/date'
-
-const emit = defineEmits<{
-  search: [data: LoginLogPageReqVO]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  username: undefined as string | undefined,
-  userIp: undefined as string | undefined,
-  createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.username) {
-    conditions.push(`用户名称:${formData.username}`)
-  }
-  if (formData.userIp) {
-    conditions.push(`登录地址:${formData.userIp}`)
-  }
-  if (formData.createTime?.[0] && formData.createTime?.[1]) {
-    conditions.push(`${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索登录日志'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    username: formData.username,
-    userIp: formData.userIp,
-    createTime: formatDateRange(formData.createTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.username = undefined
-  formData.userIp = undefined
-  formData.createTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

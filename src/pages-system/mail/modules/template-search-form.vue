@@ -1,3 +1,75 @@
+<script lang="ts" setup>
+import type { MailTemplatePageReqVO } from '@/api/system/mail/template'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+import MailAccountSearchPicker from '../account/components/search-picker.vue'
+
+const emit = defineEmits<{
+  search: [data: MailTemplatePageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false) // 搜索弹窗显示状态
+const formData = reactive({
+  status: undefined as number | undefined,
+  code: undefined as string | undefined,
+  name: undefined as string | undefined,
+  accountId: undefined as number | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+}) // 搜索表单数据
+const accountPickerRef = ref<InstanceType<typeof MailAccountSearchPicker>>() // 邮箱账号选择器
+
+/** 生成搜索提示 */
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
+  }
+  if (formData.code) {
+    conditions.push(`编码:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.accountId) {
+    conditions.push(`账号:${accountPickerRef.value?.format(formData.accountId) || formData.accountId}`)
+  }
+  if (formData.createTime?.[0] && formData.createTime?.[1]) {
+    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索邮件模板'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    status: formData.status,
+    code: formData.code || undefined,
+    name: formData.name || undefined,
+    accountId: formData.accountId || undefined,
+    createTime: formatDateRange(formData.createTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.status = undefined
+  formData.code = undefined
+  formData.name = undefined
+  formData.accountId = undefined
+  formData.createTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -47,73 +119,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MailTemplatePageReqVO } from '@/api/system/mail/template'
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
-import MailAccountSearchPicker from '../account/components/search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: MailTemplatePageReqVO]
-  reset: []
-}>()
-
-const formData = reactive({
-  status: undefined as number | undefined,
-  code: undefined as string | undefined,
-  name: undefined as string | undefined,
-  accountId: undefined as number | undefined,
-  createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-const visible = ref(false) // 搜索弹窗显示状态
-
-const accountPickerRef = ref<InstanceType<typeof MailAccountSearchPicker>>() // 邮箱账号选择器
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
-  }
-  if (formData.code) {
-    conditions.push(`编码:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.accountId) {
-    conditions.push(`账号:${accountPickerRef.value?.format(formData.accountId) || formData.accountId}`)
-  }
-  if (formData.createTime?.[0] && formData.createTime?.[1]) {
-    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索邮件模板'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    status: formData.status,
-    code: formData.code || undefined,
-    name: formData.name || undefined,
-    accountId: formData.accountId || undefined,
-    createTime: formatDateRange(formData.createTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.status = undefined
-  formData.code = undefined
-  formData.name = undefined
-  formData.accountId = undefined
-  formData.createTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

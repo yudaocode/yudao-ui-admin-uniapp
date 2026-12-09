@@ -1,9 +1,64 @@
+<script lang="ts" setup>
+import type { MailLogPageReqVO, MailLogRespVO } from '@/api/system/mail/log'
+
+import { ref } from 'vue'
+
+import { getMailLogPage } from '@/api/system/mail/log'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './log-search-form.vue'
+
+const list = ref<MailLogRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<MailLogRespVO>>() // 分页组件引用
+const queryParams = ref<MailLogPageReqVO>({}) // 查询参数
+
+/** 拼接收件邮箱 */
+function formatMails(mails?: string[]) {
+  if (!mails || mails.length === 0) return '-'
+  return mails.join('、')
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getMailLogPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: MailLogPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 查看邮件日志详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-system/mail/log/detail/index?id=${id}`,
+  })
+}
+</script>
+
 <template>
   <view class="h-full min-h-0 flex flex-col">
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 日志列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -21,7 +76,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
@@ -48,62 +103,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MailLogPageReqVO, MailLogRespVO } from '@/api/system/mail/log'
-import { ref } from 'vue'
-import { getMailLogPage } from '@/api/system/mail/log'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './log-search-form.vue'
-
-const list = ref<MailLogRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<MailLogPageReqVO>({}) // 查询参数
-
-/** 格式化邮件列表 */
-function formatMails(mails?: string[]) {
-  if (!mails || mails.length === 0) {
-    return '-'
-  }
-  return mails.join('、')
-}
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getMailLogPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: MailLogPageReqVO) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看详情 */
-function handleDetail(item: MailLogRespVO) {
-  uni.navigateTo({
-    url: `/pages-system/mail/log/detail/index?id=${item.id}`,
-  })
-}
-</script>

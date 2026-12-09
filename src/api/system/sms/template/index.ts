@@ -55,22 +55,22 @@ export interface SmsTemplateSendReqVO {
   templateParams?: Record<string, any> // 模板参数
 }
 
-/** 获取短信模板分页列表 */
+/** 查询短信模板分页 */
 export function getSmsTemplatePage(params: SmsTemplatePageReqVO) {
   return http.get<PageResult<SmsTemplateRespVO>>('/system/sms-template/page', params)
 }
 
-/** 获取短信模板精简列表 */
+/** 查询短信模板精简列表 */
 export function getSimpleSmsTemplateList() {
   return http.get<SmsTemplateSimpleRespVO[]>('/system/sms-template/simple-list')
 }
 
-/** 获取短信模板详情 */
+/** 查询短信模板 */
 export function getSmsTemplate(id: number) {
   return http.get<SmsTemplateRespVO>(`/system/sms-template/get?id=${id}`)
 }
 
-/** 创建短信模板 */
+/** 新增短信模板 */
 export function createSmsTemplate(data: SmsTemplateSaveReqVO) {
   return http.post<number>('/system/sms-template/create', data)
 }

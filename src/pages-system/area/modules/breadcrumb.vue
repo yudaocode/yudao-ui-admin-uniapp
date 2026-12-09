@@ -1,35 +1,10 @@
-<template>
-  <view class="bg-white px-24rpx py-16rpx">
-    <scroll-view scroll-x class="whitespace-nowrap">
-      <view class="inline-flex items-center">
-        <view
-          class="flex items-center text-28rpx"
-          :class="breadcrumbList.length > 0 ? 'text-[#1890ff]' : 'text-[#333]'"
-          @click="handleClick(-1)"
-        >
-          <text>全部地区</text>
-        </view>
-        <template v-for="(item, index) in breadcrumbList" :key="item.id">
-          <wd-icon name="arrow-right" size="12px" color="#999" custom-class="mx-8rpx" />
-          <view
-            class="flex items-center text-28rpx"
-            :class="index < breadcrumbList.length - 1 ? 'text-[#1890ff]' : 'text-[#333]'"
-            @click="handleClick(index)"
-          >
-            <text>{{ item.name }}</text>
-          </view>
-        </template>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
 
+/** 面包屑项 */
 interface BreadcrumbItem {
-  id: number
-  name: string
+  id: number // 地区编号
+  name: string // 地区名称
 }
 
 const props = defineProps<{
@@ -42,9 +17,9 @@ const emit = defineEmits<{
 
 const breadcrumbList = ref<BreadcrumbItem[]>([])
 
-/** 监听外部值变化 */
-watch(() => props.modelValue, (val) => {
-  if (val === 0) {
+/** 外部回到顶层时清空路径 */
+watch(() => props.modelValue, (value) => {
+  if (value === 0) {
     breadcrumbList.value = []
   }
 })
@@ -52,10 +27,11 @@ watch(() => props.modelValue, (val) => {
 /** 点击面包屑 */
 function handleClick(index: number) {
   if (index === -1) {
-    // 点击"全部地区"
-    breadcrumbList.value = []
-    emit('update:modelValue', 0)
-  } else if (index < breadcrumbList.value.length - 1) {
+    // 点击“全部地区”
+    reset()
+    return
+  }
+  if (index < breadcrumbList.value.length - 1) {
     // 点击中间层级
     const item = breadcrumbList.value[index]
     breadcrumbList.value = breadcrumbList.value.slice(0, index + 1)
@@ -88,3 +64,29 @@ function reset() {
 
 defineExpose({ enter, back, reset })
 </script>
+
+<template>
+  <view class="bg-white px-24rpx py-16rpx">
+    <scroll-view scroll-x class="whitespace-nowrap">
+      <view class="inline-flex items-center">
+        <view
+          class="flex items-center text-28rpx"
+          :class="breadcrumbList.length > 0 ? 'text-[#1890ff]' : 'text-[#333]'"
+          @click="handleClick(-1)"
+        >
+          <text>全部地区</text>
+        </view>
+        <template v-for="(item, index) in breadcrumbList" :key="item.id">
+          <wd-icon name="arrow-right" size="12px" color="#999" custom-class="mx-8rpx" />
+          <view
+            class="flex items-center text-28rpx"
+            :class="index < breadcrumbList.length - 1 ? 'text-[#1890ff]' : 'text-[#333]'"
+            @click="handleClick(index)"
+          >
+            <text>{{ item.name }}</text>
+          </view>
+        </template>
+      </view>
+    </scroll-view>
+  </view>
+</template>

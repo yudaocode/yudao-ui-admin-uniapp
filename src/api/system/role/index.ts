@@ -33,17 +33,17 @@ export interface RoleRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获取角色分页列表 */
+/** 查询角色分页 */
 export function getRolePage(params: RolePageReqVO) {
   return http.get<PageResult<RoleRespVO>>('/system/role/page', params)
 }
 
-/** 获取角色详情 */
+/** 查询角色 */
 export function getRole(id: number) {
   return http.get<RoleRespVO>(`/system/role/get?id=${id}`)
 }
 
-/** 创建角色 */
+/** 新增角色 */
 export function createRole(data: RoleSaveReqVO) {
   return http.post<number>('/system/role/create', data)
 }
@@ -58,7 +58,7 @@ export function deleteRole(id: number) {
   return http.delete<boolean>(`/system/role/delete?id=${id}`)
 }
 
-/** 获取角色精简列表 */
+/** 查询角色精简列表 */
 export function getSimpleRoleList() {
   return http.get<RoleRespVO[]>('/system/role/simple-list')
 }

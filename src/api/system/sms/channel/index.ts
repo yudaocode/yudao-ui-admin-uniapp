@@ -40,22 +40,22 @@ export interface SmsChannelSimpleRespVO {
   code: string // 渠道编码，参见 SmsChannelEnum 枚举类
 }
 
-/** 获取短信渠道分页列表 */
+/** 查询短信渠道分页 */
 export function getSmsChannelPage(params: SmsChannelPageReqVO) {
   return http.get<PageResult<SmsChannelRespVO>>('/system/sms-channel/page', params)
 }
 
-/** 获取短信渠道精简列表 */
+/** 查询短信渠道精简列表 */
 export function getSimpleSmsChannelList() {
   return http.get<SmsChannelSimpleRespVO[]>('/system/sms-channel/simple-list')
 }
 
-/** 获取短信渠道详情 */
+/** 查询短信渠道 */
 export function getSmsChannel(id: number) {
   return http.get<SmsChannelRespVO>(`/system/sms-channel/get?id=${id}`)
 }
 
-/** 创建短信渠道 */
+/** 新增短信渠道 */
 export function createSmsChannel(data: SmsChannelSaveReqVO) {
   return http.post<number>('/system/sms-channel/create', data)
 }

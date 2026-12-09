@@ -48,27 +48,27 @@ export interface OAuth2ClientRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获取 OAuth2.0 客户端分页列表 */
+/** 查询 OAuth2 客户端分页 */
 export function getOAuth2ClientPage(params: OAuth2ClientPageReqVO) {
   return http.get<PageResult<OAuth2ClientRespVO>>('/system/oauth2-client/page', params)
 }
 
-/** 获取 OAuth2.0 客户端详情 */
+/** 查询 OAuth2 客户端 */
 export function getOAuth2Client(id: number) {
   return http.get<OAuth2ClientRespVO>(`/system/oauth2-client/get?id=${id}`)
 }
 
-/** 创建 OAuth2.0 客户端 */
+/** 新增 OAuth2 客户端 */
 export function createOAuth2Client(data: OAuth2ClientSaveReqVO) {
   return http.post<number>('/system/oauth2-client/create', data)
 }
 
-/** 更新 OAuth2.0 客户端 */
+/** 更新 OAuth2 客户端 */
 export function updateOAuth2Client(data: OAuth2ClientSaveReqVO) {
   return http.put<boolean>('/system/oauth2-client/update', data)
 }
 
-/** 删除 OAuth2.0 客户端 */
+/** 删除 OAuth2 客户端 */
 export function deleteOAuth2Client(id: number) {
   return http.delete<boolean>(`/system/oauth2-client/delete?id=${id}`)
 }

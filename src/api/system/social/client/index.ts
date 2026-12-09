@@ -37,17 +37,17 @@ export interface SocialClientRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获取社交客户端分页列表 */
+/** 查询社交客户端分页 */
 export function getSocialClientPage(params: SocialClientPageReqVO) {
   return http.get<PageResult<SocialClientRespVO>>('/system/social-client/page', params)
 }
 
-/** 获取社交客户端详情 */
+/** 查询社交客户端 */
 export function getSocialClient(id: number) {
   return http.get<SocialClientRespVO>(`/system/social-client/get?id=${id}`)
 }
 
-/** 创建社交客户端 */
+/** 新增社交客户端 */
 export function createSocialClient(data: SocialClientSaveReqVO) {
   return http.post<number>('/system/social-client/create', data)
 }

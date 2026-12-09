@@ -32,22 +32,22 @@ export interface NotifyMessageRespVO {
   createTime: Date // 创建时间
 }
 
-/** 查询站内信消息列表 */
+/** 查询站内信分页 */
 export function getNotifyMessagePage(params: NotifyMessagePageReqVO) {
   return http.get<PageResult<NotifyMessageRespVO>>('/system/notify-message/page', params)
 }
 
-/** 查询站内信消息详情 */
+/** 查询站内信 */
 export function getNotifyMessage(id: number) {
   return http.get<NotifyMessageRespVO>(`/system/notify-message/get`, { id })
 }
 
-/** 获取我的站内信分页 */
+/** 查询我的站内信分页 */
 export function getMyNotifyMessagePage(params: NotifyMessageMyPageReqVO) {
   return http.get<PageResult<NotifyMessageRespVO>>('/system/notify-message/my-page', params)
 }
 
-/** 批量标记站内信已读 */
+/** 标记站内信为已读 */
 export function updateNotifyMessageRead(ids: number | number[]) {
   const idsArray = Array.isArray(ids) ? ids : [ids]
   return http.put<boolean>('/system/notify-message/update-read', undefined, { ids: idsArray })
@@ -58,12 +58,12 @@ export function updateAllNotifyMessageRead() {
   return http.put<boolean>('/system/notify-message/update-all-read')
 }
 
-/** 获取当前用户的未读站内信数量 */
+/** 查询当前用户的未读站内信数量 */
 export function getUnreadNotifyMessageCount() {
   return http.get<number>('/system/notify-message/get-unread-count')
 }
 
-/** 获取当前用户的最新站内信列表 */
+/** 查询当前用户的最新站内信列表 */
 export function getUnreadNotifyMessageList() {
   return http.get<NotifyMessageRespVO[]>('/system/notify-message/get-unread-list')
 }

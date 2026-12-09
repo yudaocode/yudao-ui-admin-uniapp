@@ -1,22 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :columns="options"
-    label-key="name"
-    value-key="type"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { DictTypeSimpleRespVO } from '@/api/system/dict/type'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleDictTypeList } from '@/api/system/dict/type'
 
 const props = withDefaults(defineProps<{
@@ -43,9 +29,7 @@ const options = ref<DictTypeSimpleRespVO[]>([]) // 字典类型选项
 
 /** 加载字典类型选项 */
 async function loadOptions() {
-  if (options.value.length > 0) {
-    return
-  }
+  if (options.value.length > 0) return
   options.value = await getSimpleDictTypeList()
 }
 
@@ -60,7 +44,21 @@ function handleConfirm(value?: string) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :columns="options"
+    label-key="name"
+    value-key="type"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+  />
+</template>

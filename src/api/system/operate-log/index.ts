@@ -5,9 +5,9 @@ import { http } from '@/http/http'
 export interface OperateLogPageReqVO extends PageParam {
   userId?: number // 用户编号
   bizId?: number // 操作模块业务编号
-  type?: string // 操作模块，模拟匹配
-  subType?: string // 操作名，模拟匹配
-  action?: string // 操作明细，模拟匹配
+  type?: string // 操作模块，模糊匹配
+  subType?: string // 操作名，模糊匹配
+  action?: string // 操作明细，模糊匹配
   createTime?: string[] // 开始时间
 }
 
@@ -30,12 +30,12 @@ export interface OperateLogRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获取操作日志分页列表 */
+/** 查询操作日志分页 */
 export function getOperateLogPage(params: OperateLogPageReqVO) {
   return http.get<PageResult<OperateLogRespVO>>('/system/operate-log/page', params)
 }
 
-/** 获取操作日志详情 */
+/** 查询操作日志 */
 export function getOperateLog(id: number) {
   return http.get<OperateLogRespVO>(`/system/operate-log/get?id=${id}`)
 }

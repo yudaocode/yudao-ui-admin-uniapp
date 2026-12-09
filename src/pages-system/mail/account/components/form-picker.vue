@@ -1,24 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="mail"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { MailAccountSimpleRespVO } from '@/api/system/mail/account'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleMailAccountList } from '@/api/system/mail/account'
 
 const props = withDefaults(defineProps<{
@@ -47,9 +31,7 @@ const options = ref<MailAccountSimpleRespVO[]>([]) // 邮箱账号选项
 
 /** 加载邮箱账号选项 */
 async function loadOptions() {
-  if (options.value.length > 0) {
-    return
-  }
+  if (options.value.length > 0) return
   options.value = await getSimpleMailAccountList()
 }
 
@@ -69,7 +51,23 @@ function handleClear() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="mail"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

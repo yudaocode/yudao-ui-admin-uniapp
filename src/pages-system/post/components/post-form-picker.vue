@@ -1,23 +1,25 @@
 <script lang="ts" setup>
-import { isIdType, parseId } from '@/utils/id'
-
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { PostSimpleRespVO } from '@/api/system/post'
+
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { getSimplePostList } from '@/api/system/post'
+import { isIdType, parseId } from '@/utils/id'
 
 const props = defineProps<{
   modelValue?: number[]
 }>()
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: number[]): void
+  'update:modelValue': [value: number[]]
 }>()
 
-const postList = ref<PostSimpleRespVO[]>([])
-const selectedIds = ref<number[]>([])
+const postList = ref<PostSimpleRespVO[]>([]) // 岗位精简列表
+const selectedIds = ref<number[]>([]) // 已选岗位编号
 const pickerRef = ref<SelectPickerInstance>() // 岗位选择器
 
+/** 已选岗位的展示文本 */
 const selectedLabel = computed(() => {
   if (selectedIds.value.length === 0) {
     return ''
@@ -28,6 +30,7 @@ const selectedLabel = computed(() => {
     .join('、')
 })
 
+/** 同步外部绑定的岗位编号 */
 watch(
   () => props.modelValue,
   (val) => {
@@ -36,6 +39,7 @@ watch(
   { immediate: true },
 )
 
+/** 加载岗位精简列表 */
 async function loadPostList() {
   postList.value = await getSimplePostList()
 }
@@ -45,6 +49,7 @@ function handleOpen() {
   pickerRef.value?.open()
 }
 
+/** 回填选中的岗位编号 */
 function handleChange(value: Array<boolean | number | string>) {
   emit('update:modelValue', value.map(parseId).filter(isIdType))
 }

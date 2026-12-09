@@ -67,17 +67,17 @@ export interface UserUpdateStatusReqVO {
   status: number // 状态，见 CommonStatusEnum 枚举
 }
 
-/** 获取用户分页列表 */
+/** 查询用户分页 */
 export function getUserPage(params: UserPageReqVO) {
   return http.get<PageResult<UserRespVO>>('/system/user/page', params)
 }
 
-/** 获取用户详情 */
+/** 查询用户 */
 export function getUser(id: number) {
   return http.get<UserRespVO>(`/system/user/get?id=${id}`)
 }
 
-/** 创建用户 */
+/** 新增用户 */
 export function createUser(data: UserSaveReqVO) {
   return http.post<number>('/system/user/create', data)
 }
@@ -98,18 +98,18 @@ export function resetUserPassword(id: number, password: string) {
   return http.put<boolean>('/system/user/update-password', data)
 }
 
-/** 修改用户状态 */
+/** 更新用户状态 */
 export function updateUserStatus(id: number, status: number) {
   const data: UserUpdateStatusReqVO = { id, status }
   return http.put<boolean>('/system/user/update-status', data)
 }
 
-/** 获取用户精简列表 */
+/** 查询用户精简列表 */
 export function getSimpleUserList() {
   return http.get<UserSimpleRespVO[]>('/system/user/simple-list')
 }
 
-/** 获取用户精简信息 */
+/** 查询用户精简信息 */
 export function getSimpleUser(id: number | string) {
   return http.get<UserSimpleRespVO>(`/system/user/get-simple?id=${id}`)
 }

@@ -1,3 +1,75 @@
+<script lang="ts" setup>
+import type { DictDataPageReqVO } from '@/api/system/dict/data'
+
+import { computed, reactive, ref, watch } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+import DictTypeSearchPicker from '../type/components/dict-type-search-picker.vue'
+
+const props = defineProps<{
+  dictType?: string
+}>()
+
+const emit = defineEmits<{
+  search: [data: DictDataPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false) // 搜索弹窗显示状态
+const formData = reactive<DictDataPageReqVO>({
+  dictType: undefined,
+  label: undefined,
+  status: undefined,
+}) // 搜索表单数据
+const dictTypePickerRef = ref<InstanceType<typeof DictTypeSearchPicker>>() // 字典类型选择器
+
+/** 生成搜索提示 */
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.dictType) {
+    conditions.push(`类型:${dictTypePickerRef.value?.format(formData.dictType) || formData.dictType}`)
+  }
+  if (formData.label) {
+    conditions.push(`标签:${formData.label}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索字典数据'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    dictType: formData.dictType || undefined,
+    label: formData.label || undefined,
+    status: formData.status,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.dictType = undefined
+  formData.label = undefined
+  formData.status = undefined
+  visible.value = false
+  emit('reset')
+}
+
+/** 选中的字典类型同步到搜索条件 */
+watch(
+  () => props.dictType,
+  (value) => {
+    formData.dictType = value
+  },
+  { immediate: true },
+)
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -36,73 +108,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { DictDataPageReqVO } from '@/api/system/dict/data'
-import { computed, reactive, ref, watch } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import DictTypeSearchPicker from '../type/components/dict-type-search-picker.vue'
-
-const props = defineProps<{
-  dictType?: string
-}>()
-
-const emit = defineEmits<{
-  search: [data: DictDataPageReqVO]
-  reset: []
-}>()
-
-const formData = reactive({
-  dictType: undefined as string | undefined,
-  label: undefined as string | undefined,
-  status: undefined as number | undefined,
-}) // 搜索表单数据
-const visible = ref(false) // 搜索弹窗显示状态
-
-const dictTypePickerRef = ref<InstanceType<typeof DictTypeSearchPicker>>() // 字典类型选择器
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.dictType) {
-    conditions.push(`类型:${dictTypePickerRef.value?.format(formData.dictType) || formData.dictType}`)
-  }
-  if (formData.label) {
-    conditions.push(`标签:${formData.label}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索字典数据'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    dictType: formData.dictType || undefined,
-    label: formData.label || undefined,
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.dictType = undefined
-  formData.label = undefined
-  formData.status = undefined
-  visible.value = false
-  emit('reset')
-}
-
-/** 监听外部 dictType 变化 */
-watch(
-  () => props.dictType,
-  (val) => {
-    formData.dictType = val
-  },
-  { immediate: true },
-)
-</script>

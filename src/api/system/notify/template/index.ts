@@ -50,17 +50,17 @@ export interface NotifyTemplateSendReqVO {
   templateParams?: Record<string, any> // 模板参数
 }
 
-/** 查询站内信模板列表 */
+/** 查询站内信模板分页 */
 export function getNotifyTemplatePage(params: NotifyTemplatePageReqVO) {
   return http.get<PageResult<NotifyTemplateRespVO>>('/system/notify-template/page', params)
 }
 
-/** 获取站内信模板精简列表 */
+/** 查询站内信模板精简列表 */
 export function getSimpleNotifyTemplateList() {
   return http.get<NotifyTemplateSimpleRespVO[]>('/system/notify-template/simple-list')
 }
 
-/** 查询站内信模板详情 */
+/** 查询站内信模板 */
 export function getNotifyTemplate(id: number) {
   return http.get<NotifyTemplateRespVO>(`/system/notify-template/get`, { id })
 }
@@ -70,7 +70,7 @@ export function createNotifyTemplate(data: NotifyTemplateSaveReqVO) {
   return http.post<number>('/system/notify-template/create', data)
 }
 
-/** 修改站内信模板 */
+/** 更新站内信模板 */
 export function updateNotifyTemplate(data: NotifyTemplateSaveReqVO) {
   return http.put<boolean>('/system/notify-template/update', data)
 }

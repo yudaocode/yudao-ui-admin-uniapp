@@ -23,12 +23,12 @@ export interface LoginLogRespVO {
   createTime: Date // 登录时间
 }
 
-/** 获取登录日志分页列表 */
+/** 查询登录日志分页 */
 export function getLoginLogPage(params: LoginLogPageReqVO) {
   return http.get<PageResult<LoginLogRespVO>>('/system/login-log/page', params)
 }
 
-/** 获取登录日志详情 */
+/** 查询登录日志 */
 export function getLoginLog(id: number) {
   return http.get<LoginLogRespVO>(`/system/login-log/get?id=${id}`)
 }

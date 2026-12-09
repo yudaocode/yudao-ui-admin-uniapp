@@ -1,3 +1,51 @@
+<script lang="ts" setup>
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { ref, watch } from 'vue'
+
+import { getAreaByIp } from '@/api/system/area'
+import { isIp } from '@/utils/validator'
+
+const props = defineProps<{
+  modelValue: boolean
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+}>()
+
+const toast = useToast()
+const visible = ref(false) // 弹窗显示状态
+const ipAddress = ref('') // IP 地址
+const ipResult = ref('') // 查询结果
+
+/** 打开弹窗时清空上次的输入和结果 */
+watch(() => props.modelValue, (value) => {
+  visible.value = value
+  if (value) {
+    ipAddress.value = ''
+    ipResult.value = ''
+  }
+})
+
+watch(visible, (value) => {
+  emit('update:modelValue', value)
+})
+
+/** 查询 IP */
+async function handleQueryIp() {
+  if (!ipAddress.value) {
+    toast.show('请输入 IP 地址')
+    return
+  }
+  if (!isIp(ipAddress.value)) {
+    toast.show('请输入正确的 IP 地址')
+    return
+  }
+  ipResult.value = await getAreaByIp(ipAddress.value)
+  toast.success('查询成功')
+}
+</script>
+
 <template>
   <wd-popup v-model="visible" position="bottom" closable safe-area-inset-bottom>
     <view class="p-32rpx">
@@ -26,49 +74,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref, watch } from 'vue'
-import { getAreaByIp } from '@/api/system/area'
-import { isIp } from '@/utils/validator'
-
-const props = defineProps<{
-  modelValue: boolean
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [value: boolean]
-}>()
-
-const visible = ref(false) // IP 查询弹窗显示状态
-const ipAddress = ref('') // IP 地址
-const ipResult = ref('') // 查询结果
-const toast = useToast()
-
-watch(() => props.modelValue, (val) => {
-  visible.value = val
-  if (val) {
-    ipAddress.value = ''
-    ipResult.value = ''
-  }
-})
-
-watch(visible, (val) => {
-  emit('update:modelValue', val)
-})
-
-/** 查询 IP */
-async function handleQueryIp() {
-  if (!ipAddress.value) {
-    toast.show('请输入 IP 地址')
-    return
-  }
-  if (!isIp(ipAddress.value)) {
-    toast.show('请输入正确的 IP 地址')
-    return
-  }
-  ipResult.value = await getAreaByIp(ipAddress.value)
-  toast.success('查询成功')
-}
-</script>

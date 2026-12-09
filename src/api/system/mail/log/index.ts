@@ -35,12 +35,12 @@ export interface MailLogRespVO {
   createTime: string // 创建时间
 }
 
-/** 获取邮件日志分页列表 */
+/** 查询邮件日志分页 */
 export function getMailLogPage(params: MailLogPageReqVO) {
   return http.get<PageResult<MailLogRespVO>>('/system/mail-log/page', params)
 }
 
-/** 获取邮件日志详情 */
+/** 查询邮件日志 */
 export function getMailLog(id: number) {
   return http.get<MailLogRespVO>(`/system/mail-log/get?id=${id}`)
 }

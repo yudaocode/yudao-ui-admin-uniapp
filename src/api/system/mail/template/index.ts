@@ -54,22 +54,22 @@ export interface MailTemplateSendReqVO {
   templateParams?: Record<string, any> // 模板参数
 }
 
-/** 获取邮件模板分页列表 */
+/** 查询邮件模板分页 */
 export function getMailTemplatePage(params: MailTemplatePageReqVO) {
   return http.get<PageResult<MailTemplateRespVO>>('/system/mail-template/page', params)
 }
 
-/** 获取邮件模板精简列表 */
+/** 查询邮件模板精简列表 */
 export function getSimpleMailTemplateList() {
   return http.get<MailTemplateSimpleRespVO[]>('/system/mail-template/simple-list')
 }
 
-/** 获取邮件模板详情 */
+/** 查询邮件模板 */
 export function getMailTemplate(id: number) {
   return http.get<MailTemplateRespVO>(`/system/mail-template/get?id=${id}`)
 }
 
-/** 创建邮件模板 */
+/** 新增邮件模板 */
 export function createMailTemplate(data: MailTemplateSaveReqVO) {
   return http.post<number>('/system/mail-template/create', data)
 }

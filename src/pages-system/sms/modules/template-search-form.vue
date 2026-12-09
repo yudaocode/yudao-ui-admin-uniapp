@@ -1,3 +1,87 @@
+<script lang="ts" setup>
+import type { SmsTemplatePageReqVO } from '@/api/system/sms/template'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+import SmsChannelSearchPicker from '../channel/components/search-picker.vue'
+
+const emit = defineEmits<{
+  search: [data: SmsTemplatePageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false) // 搜索弹窗显示状态
+const channelPickerRef = ref<InstanceType<typeof SmsChannelSearchPicker>>() // 短信渠道选择器
+const formData = reactive({
+  code: undefined as string | undefined,
+  content: undefined as string | undefined,
+  type: -1,
+  status: undefined as number | undefined,
+  apiTemplateId: undefined as string | undefined,
+  channelId: undefined as number | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+}) // 搜索表单数据
+
+/** 生成搜索提示 */
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编码:${formData.code}`)
+  }
+  if (formData.content) {
+    conditions.push(`内容:${formData.content}`)
+  }
+  if (formData.type !== -1) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE, formData.type)}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
+  }
+  if (formData.apiTemplateId) {
+    conditions.push(`API:${formData.apiTemplateId}`)
+  }
+  if (formData.channelId) {
+    conditions.push(`渠道:${channelPickerRef.value?.format(formData.channelId) || formData.channelId}`)
+  }
+  if (formData.createTime?.[0] && formData.createTime?.[1]) {
+    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索短信模板'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    content: formData.content || undefined,
+    type: formData.type === -1 ? undefined : formData.type,
+    status: formData.status,
+    apiTemplateId: formData.apiTemplateId || undefined,
+    channelId: formData.channelId,
+    createTime: formatDateRange(formData.createTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = undefined
+  formData.content = undefined
+  formData.type = -1
+  formData.status = undefined
+  formData.apiTemplateId = undefined
+  formData.channelId = undefined
+  formData.createTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -70,84 +154,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { SmsTemplatePageReqVO } from '@/api/system/sms/template'
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
-import SmsChannelSearchPicker from '../channel/components/search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: SmsTemplatePageReqVO]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const channelPickerRef = ref<InstanceType<typeof SmsChannelSearchPicker>>() // 短信渠道选择器
-const formData = reactive({
-  code: undefined as string | undefined,
-  content: undefined as string | undefined,
-  type: -1,
-  status: undefined as number | undefined,
-  apiTemplateId: undefined as string | undefined,
-  channelId: undefined as number | undefined,
-  createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编码:${formData.code}`)
-  }
-  if (formData.content) {
-    conditions.push(`内容:${formData.content}`)
-  }
-  if (formData.type !== -1) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE, formData.type)}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
-  }
-  if (formData.apiTemplateId) {
-    conditions.push(`API:${formData.apiTemplateId}`)
-  }
-  if (formData.channelId) {
-    conditions.push(`渠道:${channelPickerRef.value?.format(formData.channelId) || formData.channelId}`)
-  }
-  if (formData.createTime?.[0] && formData.createTime?.[1]) {
-    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索短信模板'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    content: formData.content || undefined,
-    type: formData.type === -1 ? undefined : formData.type,
-    status: formData.status,
-    apiTemplateId: formData.apiTemplateId || undefined,
-    channelId: formData.channelId,
-    createTime: formatDateRange(formData.createTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = undefined
-  formData.content = undefined
-  formData.type = -1
-  formData.status = undefined
-  formData.apiTemplateId = undefined
-  formData.channelId = undefined
-  formData.createTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

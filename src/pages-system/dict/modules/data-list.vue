@@ -1,9 +1,112 @@
+<script lang="ts" setup>
+import type { TagType } from '@wot-ui/ui/components/wd-tag/types'
+import type { DictDataPageReqVO, DictDataRespVO } from '@/api/system/dict/data'
+
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { getDictDataPage } from '@/api/system/dict/data'
+import { useAccess } from '@/hooks/useAccess'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import DataSearchForm from './data-search-form.vue'
+
+const props = defineProps<{
+  dictType?: string
+}>()
+
+/** 颜色类型 => wd-tag 的 type 映射，和 src/components/dict-tag/dict-tag.vue 是一致的 */
+const COLOR_TYPE_MAP: Record<string, TagType> = {
+  default: 'default',
+  primary: 'primary',
+  success: 'success',
+  info: 'default', // wd-tag 无 info，映射为 default
+  warning: 'warning',
+  danger: 'danger',
+}
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<DictDataRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<DictDataRespVO>>() // 分页组件引用
+const queryParams = ref<DictDataPageReqVO>({}) // 查询参数
+
+/** 获取标签类型 */
+function getTagType(colorType: string): TagType {
+  return COLOR_TYPE_MAP[colorType] || 'default'
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getDictDataPage({
+      ...queryParams.value,
+      dictType: queryParams.value.dictType || props.dictType,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: DictDataPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增字典数据 */
+function handleForm() {
+  uni.navigateTo({
+    url: `/pages-system/dict/data/form/index?dictType=${props.dictType}`,
+  })
+}
+
+/** 查看字典数据详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-system/dict/data/detail/index?id=${id}`,
+  })
+}
+
+/** 选中的字典类型变化时刷新列表 */
+watch(
+  () => props.dictType,
+  () => {
+    if (props.dictType) {
+      handleRefresh()
+    }
+  },
+)
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('system:dict-data:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('system:dict-data:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="h-full min-h-0 flex flex-col">
     <!-- 搜索组件 -->
     <DataSearchForm :dict-type="dictType" @search="handleQuery" @reset="handleReset" />
 
-    <!-- 字典数据列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -21,7 +124,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
@@ -67,108 +170,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { TagType } from '@wot-ui/ui/components/wd-tag/types'
-import type { DictDataPageReqVO, DictDataRespVO } from '@/api/system/dict/data'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { getDictDataPage } from '@/api/system/dict/data'
-import { useAccess } from '@/hooks/useAccess'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import DataSearchForm from './data-search-form.vue'
-
-const props = defineProps<{
-  dictType?: string
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<DictDataRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<DictDataPageReqVO>({}) // 查询参数
-
-/** 颜色类型 => wd-tag 的 type 映射，和 src/components/dict-tag/dict-tag.vue 是一致的 */
-const COLOR_TYPE_MAP: Record<string, TagType> = {
-  default: 'default',
-  primary: 'primary',
-  success: 'success',
-  info: 'default', // wd-tag 无 info，映射为 default
-  warning: 'warning',
-  danger: 'danger',
-}
-
-/** 获取标签类型 */
-function getTagType(colorType: string): TagType {
-  return COLOR_TYPE_MAP[colorType] || 'default'
-}
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      dictType: queryParams.value.dictType || props.dictType,
-      pageNo,
-      pageSize,
-    }
-    const data = await getDictDataPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: DictDataPageReqVO) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增 */
-function handleAdd() {
-  uni.navigateTo({
-    url: `/pages-system/dict/data/form/index?dictType=${props.dictType}`,
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: DictDataRespVO) {
-  uni.navigateTo({
-    url: `/pages-system/dict/data/detail/index?id=${item.id}`,
-  })
-}
-
-/** 监听 dictType 变化，重新查询 */
-watch(
-  () => props.dictType,
-  () => {
-    if (props.dictType) {
-      reload()
-    }
-  },
-)
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('system:dict-data:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('system:dict-data:reload', reload)
-})
-</script>

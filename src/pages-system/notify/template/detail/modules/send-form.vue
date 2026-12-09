@@ -1,3 +1,112 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { NotifyTemplateRespVO } from '@/api/system/notify/template'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref, watch } from 'vue'
+
+import { sendNotify } from '@/api/system/notify/template'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { DICT_TYPE, UserTypeEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  modelValue: boolean
+  template?: NotifyTemplateRespVO
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+  'success': []
+}>()
+
+const toast = useToast()
+
+const visible = computed({
+  get() {
+    return props.modelValue
+  },
+  set(value: boolean) {
+    emit('update:modelValue', value)
+  },
+}) // 发送弹窗显示状态
+const sendLoading = ref(false) // 发送中
+const sendFormData = ref({
+  content: '',
+  userType: UserTypeEnum.MEMBER,
+  userId: undefined as number | string | undefined,
+  templateParams: {} as Record<string, string>,
+}) // 发送表单数据
+const sendFormSchema = createFormSchema(() => {
+  return {
+    userType: [{ required: true, message: '用户类型不能为空' }],
+    userId: [{ required: true, message: '接收人不能为空' }],
+    ...Object.fromEntries(
+      (props.template?.params || []).map(param => [
+        `templateParams.${param}`,
+        [{ required: true, message: `参数 ${param} 不能为空` }],
+      ]),
+    ),
+  }
+})
+const sendFormRef = ref<FormInstance>() // 发送表单组件引用
+const adminUserId = computed<number | undefined>({
+  get: () => parseId(sendFormData.value.userId) as number,
+  set: (value) => {
+    sendFormData.value.userId = value
+  },
+}) // 管理员接收人编号，供用户选择器双向绑定
+
+/** 重置发送表单 */
+function initSendForm() {
+  sendFormData.value = {
+    content: props.template?.content || '',
+    userType: UserTypeEnum.MEMBER,
+    userId: undefined,
+    templateParams: {},
+  }
+  if (props.template?.params) {
+    props.template.params.forEach((param) => {
+      sendFormData.value.templateParams[param] = ''
+    })
+  }
+}
+
+/** 发送站内信 */
+async function handleSendSubmit() {
+  // 校验表单
+  const { valid } = await sendFormRef.value.validate()
+  if (!valid) return
+  sendLoading.value = true
+  try {
+    // 提交请求
+    await sendNotify({
+      userId: parseId(sendFormData.value.userId) as number,
+      userType: sendFormData.value.userType,
+      templateCode: props.template?.code || '',
+      templateParams: sendFormData.value.templateParams,
+    })
+    toast.success('站内信发送成功')
+    emit('success')
+    visible.value = false
+  } finally {
+    sendLoading.value = false
+  }
+}
+
+/** 打开弹窗时重置发送表单 */
+watch(
+  () => props.modelValue,
+  (val) => {
+    if (val) {
+      initSendForm()
+    }
+  },
+)
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -75,111 +184,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { NotifyTemplateRespVO } from '@/api/system/notify/template'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref, watch } from 'vue'
-import { sendNotify } from '@/api/system/notify/template'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { DICT_TYPE, UserTypeEnum } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  modelValue: boolean
-  template?: NotifyTemplateRespVO
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [value: boolean]
-  'success': []
-}>()
-
-const toast = useToast()
-
-const visible = computed({
-  get() {
-    return props.modelValue
-  },
-  set(value: boolean) {
-    emit('update:modelValue', value)
-  },
-}) // 发送弹窗显示状态
-
-const sendLoading = ref(false)
-const sendFormData = ref({
-  content: '',
-  userType: UserTypeEnum.MEMBER,
-  userId: undefined as number | string | undefined,
-  templateParams: {} as Record<string, string>,
-})
-const sendFormSchema = createFormSchema(() => {
-  return {
-    userType: [{ required: true, message: '用户类型不能为空' }],
-    userId: [{ required: true, message: '接收人不能为空' }],
-    ...Object.fromEntries(
-      (props.template?.params || []).map(param => [
-        `templateParams.${param}`,
-        [{ required: true, message: `参数 ${param} 不能为空` }],
-      ]),
-    ),
-  }
-})
-const sendFormRef = ref<any>()
-const adminUserId = computed<number | undefined>({
-  get: () => parseId(sendFormData.value.userId) as number,
-  set: (value) => {
-    sendFormData.value.userId = value
-  },
-})
-
-/** 初始化 */
-function initSendForm() {
-  sendFormData.value = {
-    content: props.template?.content || '',
-    userType: UserTypeEnum.MEMBER,
-    userId: undefined,
-    templateParams: {},
-  }
-  if (props.template?.params) {
-    props.template.params.forEach((param) => {
-      sendFormData.value.templateParams[param] = ''
-    })
-  }
-}
-
-watch(
-  () => props.modelValue,
-  (val) => {
-    if (val) {
-      initSendForm()
-    }
-  },
-)
-
-/** 提交表单 */
-async function handleSendSubmit() {
-  const { valid } = await sendFormRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  sendLoading.value = true
-  try {
-    await sendNotify({
-      userId: parseId(sendFormData.value.userId) as number,
-      userType: sendFormData.value.userType,
-      templateCode: props.template?.code || '',
-      templateParams: sendFormData.value.templateParams,
-    })
-    toast.success('站内信发送成功')
-    emit('success')
-    visible.value = false
-  } finally {
-    sendLoading.value = false
-  }
-}
-</script>

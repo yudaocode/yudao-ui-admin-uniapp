@@ -39,22 +39,22 @@ export interface TenantRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获取租户分页列表 */
+/** 查询租户分页 */
 export function getTenantPage(params: TenantPageReqVO) {
   return http.get<PageResult<TenantRespVO>>('/system/tenant/page', params)
 }
 
-/** 获取租户精简信息列表 */
+/** 查询租户精简列表 */
 export function getSimpleTenantList() {
-  return http.get<Pick<TenantRespVO, 'id' | 'name'>[]>('/system/tenant/simple-list')
+  return http.get<TenantRespVO[]>('/system/tenant/simple-list')
 }
 
-/** 获取租户详情 */
+/** 查询租户 */
 export function getTenant(id: number) {
   return http.get<TenantRespVO>(`/system/tenant/get?id=${id}`)
 }
 
-/** 创建租户 */
+/** 新增租户 */
 export function createTenant(data: TenantSaveReqVO) {
   return http.post<number>('/system/tenant/create', data)
 }

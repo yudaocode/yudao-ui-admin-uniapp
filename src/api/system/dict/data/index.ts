@@ -49,12 +49,12 @@ export function getSimpleDictDataList() {
   return http.get<DictDataSimpleRespVO[]>('/system/dict-data/simple-list')
 }
 
-/** 查询字典数据分页列表 */
+/** 查询字典数据分页 */
 export function getDictDataPage(params: DictDataPageReqVO) {
   return http.get<PageResult<DictDataRespVO>>('/system/dict-data/page', params)
 }
 
-/** 查询字典数据详情 */
+/** 查询字典数据 */
 export function getDictData(id: number) {
   return http.get<DictDataRespVO>(`/system/dict-data/get?id=${id}`)
 }
@@ -64,7 +64,7 @@ export function createDictData(data: DictDataSaveReqVO) {
   return http.post<number>('/system/dict-data/create', data)
 }
 
-/** 修改字典数据 */
+/** 更新字典数据 */
 export function updateDictData(data: DictDataSaveReqVO) {
   return http.put<boolean>('/system/dict-data/update', data)
 }

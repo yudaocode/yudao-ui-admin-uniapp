@@ -1,9 +1,62 @@
+<script lang="ts" setup>
+import type { SmsLogPageReqVO, SmsLogRespVO } from '@/api/system/sms/log'
+
+import { ref } from 'vue'
+
+import { getSmsLogPage } from '@/api/system/sms/log'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './log-search-form.vue'
+
+const props = defineProps<{
+  active?: boolean
+}>()
+
+const list = ref<SmsLogRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<SmsLogRespVO>>() // 分页组件引用
+const queryParams = ref<SmsLogPageReqVO>({}) // 查询参数
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getSmsLogPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: SmsLogPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 查看短信日志详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-system/sms/log/detail/index?id=${id}`,
+  })
+}
+</script>
+
 <template>
   <view class="h-full min-h-0 flex flex-col">
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 日志列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -21,7 +74,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
@@ -65,58 +118,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { SmsLogPageReqVO, SmsLogRespVO } from '@/api/system/sms/log'
-import { ref } from 'vue'
-import { getSmsLogPage } from '@/api/system/sms/log'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './log-search-form.vue'
-
-const props = defineProps<{
-  active?: boolean
-}>()
-
-const list = ref<SmsLogRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<SmsLogPageReqVO>({}) // 查询参数
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getSmsLogPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: SmsLogPageReqVO) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看详情 */
-function handleDetail(item: SmsLogRespVO) {
-  uni.navigateTo({
-    url: `/pages-system/sms/log/detail/index?id=${item.id}`,
-  })
-}
-</script>

@@ -1,19 +1,157 @@
+<!-- 菜单树表页 -->
+<script lang="ts" setup>
+import type { MenuListReqVO, MenuRespVO } from '@/api/system/menu'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
+import { getMenuList } from '@/api/system/menu'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE, SystemMenuTypeEnum } from '@/utils/constants'
+import { findChildren, handleTree } from '@/utils/tree'
+
+import Breadcrumb from './modules/breadcrumb.vue'
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const loading = ref(false) // 列表加载中
+const list = ref<MenuRespVO[]>([]) // 菜单树
+const queryParams = ref<MenuListReqVO>({}) // 查询参数
+const currentParentId = ref(0) // 当前层级的父菜单编号
+const currentList = computed(() => {
+  if (currentParentId.value === 0) return list.value
+  return findChildren(list.value, currentParentId.value)
+}) // 当前层级的菜单列表
+const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
+
+/** 返回上一层级或上一页 */
+function handleBack() {
+  if (!breadcrumbRef.value?.back()) {
+    navigateBackPlus()
+  }
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getMenuList(queryParams.value)
+    list.value = handleTree(data)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery(data?: MenuListReqVO) {
+  queryParams.value = { ...data }
+  breadcrumbRef.value?.reset()
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增菜单 */
+function handleForm() {
+  const parentId = currentParentId.value
+  uni.navigateTo({
+    url: parentId === 0 ? '/pages-system/menu/form/index' : `/pages-system/menu/form/index?parentId=${parentId}`,
+  })
+}
+
+/** 查看菜单详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-system/menu/detail/index?id=${id}`,
+  })
+}
+
+/** 进入子菜单层级 */
+function handleEnterChildren(item: MenuRespVO) {
+  breadcrumbRef.value?.enter({ id: item.id, name: item.name })
+}
+
+/** 获取菜单类型图标 */
+function getTypeIcon(type: number): string {
+  switch (type) {
+    case SystemMenuTypeEnum.DIR:
+      return 'folder'
+    case SystemMenuTypeEnum.MENU:
+      return 'read'
+    case SystemMenuTypeEnum.BUTTON:
+      return 'tips'
+    default:
+      return 'folder'
+  }
+}
+
+/** 获取菜单类型图标背景色 */
+function getTypeIconBg(type: number): string {
+  switch (type) {
+    case SystemMenuTypeEnum.DIR:
+      return 'bg-[#1890ff]'
+    case SystemMenuTypeEnum.MENU:
+      return 'bg-[#52c41a]'
+    case SystemMenuTypeEnum.BUTTON:
+      return 'bg-[#faad14]'
+    default:
+      return 'bg-[#1890ff]'
+  }
+}
+
+/** 获取菜单类型描述：目录、菜单展示路由，按钮展示权限标识 */
+function getTypeDesc(item: MenuRespVO): string {
+  switch (item.type) {
+    case SystemMenuTypeEnum.DIR:
+      return `路由：${item.path}`
+    case SystemMenuTypeEnum.MENU:
+      return `路由：${item.path}`
+    case SystemMenuTypeEnum.BUTTON:
+      return `权限：${item.permission}`
+    default:
+      return ''
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('system:menu:reload', handleRefresh)
+  handleRefresh()
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('system:menu:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="菜单管理"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 面包屑导航 -->
     <Breadcrumb ref="breadcrumbRef" v-model="currentParentId" />
 
-    <!-- 菜单列表 -->
+    <!-- 列表 -->
     <view class="p-24rpx">
       <view
         v-for="item in currentList"
@@ -21,7 +159,7 @@
         class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
       >
         <!-- 主内容区域：点击进入详情 -->
-        <view class="p-24rpx" @click="handleDetail(item)">
+        <view class="p-24rpx" @click="handleDetail(item.id)">
           <!-- 第一行：图标、名称、状态标签 -->
           <view class="flex items-center justify-between">
             <view class="flex items-center">
@@ -63,146 +201,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MenuListReqVO, MenuRespVO } from '@/api/system/menu'
-import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
-import { getMenuList } from '@/api/system/menu'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE, SystemMenuTypeEnum } from '@/utils/constants'
-import { findChildren, handleTree } from '@/utils/tree'
-import Breadcrumb from './modules/breadcrumb.vue'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const loading = ref(false) // 列表加载状态
-const list = ref<MenuRespVO[]>([]) // 完整菜单列表（树形结构）
-
-const currentParentId = ref(0) // 当前层级的父节点编号
-const currentList = computed(() => {
-  if (currentParentId.value === 0) {
-    return list.value.filter(item => item.parentId === 0)
-  }
-  return findChildren(list.value, currentParentId.value)
-}) // 当前层级的菜单列表
-const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
-
-const queryParams = ref<MenuListReqVO>({}) // 查询参数
-
-/** 返回上一页或上一层级 */
-function handleBack() {
-  if (!breadcrumbRef.value?.back()) {
-    navigateBackPlus()
-  }
-}
-
-/** 获取菜单类型图标 */
-function getTypeIcon(type: number): string {
-  switch (type) {
-    case SystemMenuTypeEnum.DIR:
-      return 'folder'
-    case SystemMenuTypeEnum.MENU:
-      return 'read'
-    case SystemMenuTypeEnum.BUTTON:
-      return 'tips'
-    default:
-      return 'folder'
-  }
-}
-
-/** 获取菜单类型图标背景色 */
-function getTypeIconBg(type: number): string {
-  switch (type) {
-    case SystemMenuTypeEnum.DIR:
-      return 'bg-[#1890ff]'
-    case SystemMenuTypeEnum.MENU:
-      return 'bg-[#52c41a]'
-    case SystemMenuTypeEnum.BUTTON:
-      return 'bg-[#faad14]'
-    default:
-      return 'bg-[#1890ff]'
-  }
-}
-
-/** 获取菜单类型描述（根据类型展示不同信息） */
-function getTypeDesc(item: MenuRespVO): string {
-  switch (item.type) {
-    case SystemMenuTypeEnum.DIR:
-      return `路由：${item.path}`
-    case SystemMenuTypeEnum.MENU:
-      return `路由：${item.path}`
-    case SystemMenuTypeEnum.BUTTON:
-      return `权限：${item.permission}`
-    default:
-      return ''
-  }
-}
-
-/** 进入子菜单层级 */
-function handleEnterChildren(item: MenuRespVO) {
-  breadcrumbRef.value?.enter({ id: item.id!, name: item.name })
-}
-
-/** 查询菜单列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getMenuList(queryParams.value)
-    list.value = handleTree(data)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: MenuListReqVO) {
-  queryParams.value = { ...data }
-  // 重置面包屑
-  currentParentId.value = 0
-  breadcrumbRef.value?.reset()
-  getList()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 新增菜单 */
-function handleAdd() {
-  uni.navigateTo({
-    url: `/pages-system/menu/form/index?parentId=${currentParentId.value}`,
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: MenuRespVO) {
-  uni.navigateTo({
-    url: `/pages-system/menu/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-  uni.$on('system:menu:reload', getList)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('system:menu:reload', getList)
-})
-</script>

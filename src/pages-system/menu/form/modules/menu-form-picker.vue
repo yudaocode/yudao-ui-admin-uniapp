@@ -1,24 +1,11 @@
-<template>
-  <yd-tree-select
-    v-model="selectedValue"
-    :data="menuOptions"
-    :props="treeProps"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop || undefined"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    check-strictly
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { MenuSimpleRespVO } from '@/api/system/menu'
+
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { getSimpleMenuList } from '@/api/system/menu'
 import { SystemMenuTypeEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { handleTree } from '@/utils/tree'
 
 const props = withDefaults(defineProps<{
@@ -48,18 +35,18 @@ const treeProps = {
   value: 'id',
 } // 树字段映射
 
-const menuOptions = computed(() => { // 菜单树形选项
+const menuOptions = computed(() => {
   return [
     { id: 0, name: '主类目' },
     ...handleTree(menuList.value),
   ]
-})
+}) // 菜单树形选项
 
 /** 监听外部值变化，回显选中值 */
 watch(
   () => props.modelValue,
-  (val) => {
-    selectedValue.value = val ?? 0
+  (value) => {
+    selectedValue.value = value ?? 0
   },
   { immediate: true },
 )
@@ -72,12 +59,24 @@ watch(selectedValue, (value) => {
 /** 加载菜单列表 */
 async function loadMenuList() {
   const list = await getSimpleMenuList()
-  // 只保留目录和菜单
+  // 按钮不能作为上级菜单，只保留目录和菜单
   menuList.value = list.filter(item => item.type !== SystemMenuTypeEnum.BUTTON)
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadMenuList()
-})
+onMounted(loadMenuList)
 </script>
+
+<template>
+  <yd-tree-select
+    v-model="selectedValue"
+    :data="menuOptions"
+    :props="treeProps"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop || undefined"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    check-strictly
+  />
+</template>

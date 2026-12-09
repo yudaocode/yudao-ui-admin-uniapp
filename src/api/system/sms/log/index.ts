@@ -39,12 +39,12 @@ export interface SmsLogRespVO {
   createTime: string // 创建时间
 }
 
-/** 获取短信日志分页列表 */
+/** 查询短信日志分页 */
 export function getSmsLogPage(params: SmsLogPageReqVO) {
   return http.get<PageResult<SmsLogRespVO>>('/system/sms-log/page', params)
 }
 
-/** 获取短信日志详情 */
+/** 查询短信日志 */
 export function getSmsLog(id: number) {
   return http.get<SmsLogRespVO>(`/system/sms-log/get?id=${id}`)
 }

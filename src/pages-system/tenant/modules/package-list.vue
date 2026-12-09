@@ -1,9 +1,77 @@
+<script lang="ts" setup>
+import type { TenantPackagePageReqVO, TenantPackageRespVO } from '@/api/system/tenant/package'
+
+import { onMounted, onUnmounted, ref } from 'vue'
+
+import { getTenantPackagePage } from '@/api/system/tenant/package'
+import { useAccess } from '@/hooks/useAccess'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import PackageSearchForm from './package-search-form.vue'
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<TenantPackageRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<TenantPackageRespVO>>() // 分页组件引用
+const queryParams = ref<TenantPackagePageReqVO>({}) // 查询参数
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getTenantPackagePage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: TenantPackagePageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增租户套餐 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-system/tenant/package/form/index',
+  })
+}
+
+/** 查看租户套餐详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-system/tenant/package/detail/index?id=${id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('system:tenant-package:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('system:tenant-package:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="h-full min-h-0 flex flex-col">
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <PackageSearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 租户套餐列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -21,7 +89,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
@@ -53,77 +121,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { TenantPackagePageReqVO, TenantPackageRespVO } from '@/api/system/tenant/package'
-import { onMounted, onUnmounted, ref } from 'vue'
-import { getTenantPackagePage } from '@/api/system/tenant/package'
-import { useAccess } from '@/hooks/useAccess'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import PackageSearchForm from './package-search-form.vue'
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<TenantPackageRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<TenantPackagePageReqVO>({}) // 查询参数
-
-/** 查询租户套餐列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getTenantPackagePage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: TenantPackagePageReqVO) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增租户套餐 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-system/tenant/package/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: TenantPackageRespVO) {
-  uni.navigateTo({
-    url: `/pages-system/tenant/package/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('system:tenant-package:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('system:tenant-package:reload', reload)
-})
-</script>
