@@ -1,22 +1,10 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    label="支付应用"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    all-option
-    placeholder="请选择支付应用"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { PayAppRespVO } from '@/api/pay/app'
-import { getAppList } from '@/api/pay/app'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
+
 import { onMounted, ref } from 'vue'
+
+import { getAppList } from '@/api/pay/app'
 
 const props = defineProps<{
   modelValue?: number
@@ -45,10 +33,24 @@ function format(value?: number) {
   return pickerRef.value?.format(appId) || String(appId)
 }
 
-defineExpose({ format })
-
 /** 初始化 */
 onMounted(async () => {
   options.value = await getAppList().catch(() => [])
 })
+
+defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    label="支付应用"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    all-option
+    placeholder="请选择支付应用"
+    @update:model-value="handleUpdate"
+  />
+</template>

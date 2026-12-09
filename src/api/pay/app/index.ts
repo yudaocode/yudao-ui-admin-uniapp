@@ -5,7 +5,7 @@ import { http } from '@/http/http'
 export interface PayAppPageReqVO extends PageParam {
   name?: string // 应用名
   appKey?: string // 应用标识
-  status?: number // 开启状态
+  status?: number // 开启状态，参见 CommonStatusEnum 枚举
   createTime?: string[] // 创建时间
 }
 
@@ -65,22 +65,22 @@ export interface PayAppPageItemRespVO {
   channelCodes: string[] // 已配置的支付渠道编码
 }
 
-/** 获得支付应用信息分页 */
+/** 查询支付应用分页 */
 export function getAppPage(params: PayAppPageReqVO) {
   return http.get<PageResult<PayAppPageItemRespVO>>('/pay/app/page', params)
 }
 
-/** 获得支付应用信息 */
+/** 查询支付应用 */
 export function getApp(id: number) {
   return http.get<PayAppRespVO>(`/pay/app/get?id=${id}`)
 }
 
-/** 创建支付应用信息 */
+/** 新增支付应用 */
 export function createApp(data: PayAppCreateReqVO) {
   return http.post<number>('/pay/app/create', data)
 }
 
-/** 更新支付应用信息 */
+/** 更新支付应用 */
 export function updateApp(data: PayAppUpdateReqVO) {
   return http.put<boolean>('/pay/app/update', data)
 }
@@ -90,12 +90,12 @@ export function updateAppStatus(data: PayAppUpdateStatusReqVO) {
   return http.put<boolean>('/pay/app/update-status', data)
 }
 
-/** 删除支付应用信息 */
+/** 删除支付应用 */
 export function deleteApp(id: number) {
   return http.delete<boolean>(`/pay/app/delete?id=${id}`)
 }
 
-/** 获得应用信息列表 */
+/** 查询支付应用列表 */
 export function getAppList() {
   return http.get<PayAppRespVO[]>('/pay/app/list')
 }

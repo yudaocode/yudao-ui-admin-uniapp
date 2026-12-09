@@ -1,6 +1,52 @@
+<!-- 回调通知详情页 -->
+<script lang="ts" setup>
+import type { PayNotifyTaskDetailRespVO } from '@/api/pay/notify'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+
+import { getNotifyTaskDetail } from '@/api/pay/notify'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const detailData = ref<PayNotifyTaskDetailRespVO>({} as PayNotifyTaskDetailRespVO) // 详情数据
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-pay/notify/index')
+}
+
+/** 加载回调通知详情 */
+async function getDetail() {
+  if (!props.id) return
+  try {
+    toast.loading('加载中...')
+    detailData.value = await getNotifyTaskDetail(props.id)
+  } finally {
+    toast.close()
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="支付通知详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -9,35 +55,35 @@
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="任务编号" :value="formData.id != null ? String(formData.id) : '-'" />
-      <wd-cell title="支付应用" :value="formData.appName || '-'" />
+      <wd-cell title="任务编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
+      <wd-cell title="支付应用" :value="detailData.appName || '-'" />
       <wd-cell title="通知类型">
-        <dict-tag v-if="formData.type != null" :type="DICT_TYPE.PAY_NOTIFY_TYPE" :value="formData.type" />
+        <dict-tag v-if="detailData.type != null" :type="DICT_TYPE.PAY_NOTIFY_TYPE" :value="detailData.type" />
         <text v-else>-</text>
       </wd-cell>
-      <wd-cell title="关联编号" :value="formData.dataId != null ? String(formData.dataId) : '-'" />
+      <wd-cell title="关联编号" :value="detailData.dataId != null ? String(detailData.dataId) : '-'" />
       <wd-cell title="通知状态">
-        <dict-tag v-if="formData.status != null" :type="DICT_TYPE.PAY_NOTIFY_STATUS" :value="formData.status" />
+        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.PAY_NOTIFY_STATUS" :value="detailData.status" />
         <text v-else>-</text>
       </wd-cell>
-      <wd-cell title="商户订单" :value="formData.merchantOrderId || '-'" />
-      <wd-cell title="商户退款" :value="formData.merchantRefundId || '-'" />
-      <wd-cell title="商户转账" :value="formData.merchantTransferId || '-'" />
-      <wd-cell title="通知次数" :value="formData.notifyTimes != null ? String(formData.notifyTimes) : '-'" />
-      <wd-cell title="最大通知次数" :value="formData.maxNotifyTimes != null ? String(formData.maxNotifyTimes) : '-'" />
-      <wd-cell title="最后通知时间" :value="formatDateTime(formData.lastExecuteTime) || '-'" />
-      <wd-cell title="下次通知时间" :value="formatDateTime(formData.nextNotifyTime) || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
-      <wd-cell title="更新时间" :value="formatDateTime(formData.updateTime) || '-'" />
+      <wd-cell title="商户订单" :value="detailData.merchantOrderId || '-'" />
+      <wd-cell title="商户退款" :value="detailData.merchantRefundId || '-'" />
+      <wd-cell title="商户转账" :value="detailData.merchantTransferId || '-'" />
+      <wd-cell title="通知次数" :value="detailData.notifyTimes != null ? String(detailData.notifyTimes) : '-'" />
+      <wd-cell title="最大通知次数" :value="detailData.maxNotifyTimes != null ? String(detailData.maxNotifyTimes) : '-'" />
+      <wd-cell title="最后通知时间" :value="formatDateTime(detailData.lastExecuteTime) || '-'" />
+      <wd-cell title="下次通知时间" :value="formatDateTime(detailData.nextNotifyTime) || '-'" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime) || '-'" />
     </wd-cell-group>
 
     <!-- 回调日志 -->
-    <view v-if="formData.logs?.length" class="mt-24rpx">
+    <view v-if="detailData.logs?.length" class="mt-24rpx">
       <view class="px-24rpx pb-16rpx text-30rpx text-[#333] font-semibold">
         回调日志
       </view>
       <view
-        v-for="log in formData.logs"
+        v-for="log in detailData.logs"
         :key="log.id"
         class="mx-24rpx mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
       >
@@ -58,48 +104,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { PayNotifyTaskDetailRespVO } from '@/api/pay/notify'
-import { getNotifyTaskDetail } from '@/api/pay/notify'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{ id?: number | any }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const formData = ref<PayNotifyTaskDetailRespVO>({} as PayNotifyTaskDetailRespVO) // 详情数据
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-pay/notify/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  try {
-    toast.loading('加载中...')
-    formData.value = await getNotifyTaskDetail(props.id)
-  } finally {
-    toast.close()
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

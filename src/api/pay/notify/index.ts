@@ -4,9 +4,9 @@ import { http } from '@/http/http'
 /** 回调通知分页 Request VO */
 export interface PayNotifyTaskPageReqVO extends PageParam {
   appId?: number // 应用编号
-  type?: number // 通知类型
+  type?: number // 通知类型，参见 PayNotifyTypeEnum 枚举
   dataId?: number // 数据编号
-  status?: number // 通知状态
+  status?: number // 通知状态，参见 PayNotifyStatusEnum 枚举
   merchantOrderId?: string // 商户订单编号
   merchantRefundId?: string // 商户退款编号
   merchantTransferId?: string // 商户转账编号
@@ -18,12 +18,12 @@ export interface PayNotifyTaskRespVO {
   id: number // 任务编号
   appId: number // 应用编号
   appName?: string // 应用名称
-  type: number // 通知类型
+  type: number // 通知类型，参见 PayNotifyTypeEnum 枚举
   dataId: number // 数据编号
   merchantOrderId?: string // 商户订单编号
   merchantRefundId?: string // 商户退款编号
   merchantTransferId?: string // 商户转账编号
-  status: number // 通知状态
+  status: number // 通知状态，参见 PayNotifyStatusEnum 枚举
   nextNotifyTime: string // 下一次通知时间
   lastExecuteTime: string // 最后一次执行时间
   notifyTimes: number // 当前通知次数
@@ -32,26 +32,23 @@ export interface PayNotifyTaskRespVO {
   updateTime: string // 更新时间
 }
 
-/** 回调日志 */
-export interface PayNotifyTaskLogRespVO {
-  id: number // 日志编号
-  status: number // 通知状态
-  notifyTimes: number // 当前通知次数
-  response: string // HTTP 响应结果
-  createTime: string // 创建时间
-}
-
 /** 回调通知的明细 Response VO */
 export interface PayNotifyTaskDetailRespVO extends PayNotifyTaskRespVO {
-  logs?: PayNotifyTaskLogRespVO[] // 回调日志列表
+  logs?: {
+    id: number // 日志编号
+    status: number // 通知状态，参见 PayNotifyStatusEnum 枚举
+    notifyTimes: number // 当前通知次数
+    response: string // HTTP 响应结果
+    createTime: string // 创建时间
+  }[] // 回调日志列表
 }
 
-/** 获得回调通知的明细 */
+/** 查询回调通知详情 */
 export function getNotifyTaskDetail(id: number) {
   return http.get<PayNotifyTaskDetailRespVO>(`/pay/notify/get-detail?id=${id}`)
 }
 
-/** 获得回调通知分页 */
+/** 查询回调通知分页 */
 export function getNotifyTaskPage(params: PayNotifyTaskPageReqVO) {
   return http.get<PageResult<PayNotifyTaskRespVO>>('/pay/notify/page', params)
 }

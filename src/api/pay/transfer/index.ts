@@ -5,9 +5,9 @@ import { http } from '@/http/http'
 export interface PayTransferPageReqVO extends PageParam {
   no?: string // 转账单号
   appId?: number // 应用编号
-  channelCode?: string // 渠道编码
+  channelCode?: string // 渠道编码，参见 PayChannelEnum 枚举
   merchantOrderId?: string // 商户转账单编号
-  status?: number // 转账状态
+  status?: number // 转账状态，参见 PayTransferStatusEnum 枚举
   userName?: string // 收款人姓名
   userAccount?: string // 收款人账号
   channelTransferNo?: string // 渠道转账单号
@@ -21,9 +21,9 @@ export interface PayTransferRespVO {
   appId: number // 应用编号
   appName: string // 应用名称
   channelId: number // 转账渠道编号
-  channelCode: string // 转账渠道编码
+  channelCode: string // 转账渠道编码，参见 PayChannelEnum 枚举
   merchantTransferId: string // 商户转账单编号
-  status: number // 转账状态
+  status: number // 转账状态，参见 PayTransferStatusEnum 枚举
   successTime?: string // 转账成功时间
   price: number // 转账金额
   subject: string // 转账标题
@@ -39,12 +39,12 @@ export interface PayTransferRespVO {
   createTime: string // 创建时间
 }
 
-/** 获得转账单分页 */
+/** 查询转账单分页 */
 export function getTransferPage(params: PayTransferPageReqVO) {
   return http.get<PageResult<PayTransferRespVO>>('/pay/transfer/page', params)
 }
 
-/** 获得转账单 */
+/** 查询转账单 */
 export function getTransfer(id: number) {
   return http.get<PayTransferRespVO>(`/pay/transfer/get?id=${id}`)
 }

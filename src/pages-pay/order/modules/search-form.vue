@@ -1,3 +1,88 @@
+<script lang="ts" setup>
+import type { PayOrderPageReqVO } from '@/api/pay/order'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
+
+import { computed, reactive, ref } from 'vue'
+
+import AppSearchPicker from '@/pages-pay/app/components/app-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: PayOrderPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false) // 搜索弹窗显示状态
+const appPickerRef = ref<InstanceType<typeof AppSearchPicker>>() // 支付应用选择器引用
+const channelPickerRef = ref<YdSearchPickerExpose>() // 支付渠道选择器引用
+const statusPickerRef = ref<YdSearchPickerExpose>() // 支付状态选择器引用
+const formData = reactive({
+  appId: undefined as number | undefined,
+  channelCode: undefined as string | undefined,
+  merchantOrderId: undefined as string | undefined,
+  no: undefined as string | undefined,
+  channelOrderNo: undefined as string | undefined,
+  status: undefined as number | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+}) // 搜索表单数据
+
+/** 生成搜索提示 */
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.appId !== undefined) {
+    conditions.push(`应用:${appPickerRef.value?.format(formData.appId) || formData.appId}`)
+  }
+  if (formData.channelCode !== undefined) {
+    conditions.push(`渠道:${channelPickerRef.value?.format(formData.channelCode) || formData.channelCode}`)
+  }
+  if (formData.merchantOrderId) {
+    conditions.push(`商户单号:${formData.merchantOrderId}`)
+  }
+  if (formData.no) {
+    conditions.push(`支付单号:${formData.no}`)
+  }
+  if (formData.channelOrderNo) {
+    conditions.push(`渠道单号:${formData.channelOrderNo}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${statusPickerRef.value?.format(formData.status) || formData.status}`)
+  }
+  if (formData.createTime?.[0] && formData.createTime?.[1]) {
+    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索支付订单'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    appId: formData.appId,
+    channelCode: formData.channelCode,
+    merchantOrderId: formData.merchantOrderId || undefined,
+    no: formData.no || undefined,
+    channelOrderNo: formData.channelOrderNo || undefined,
+    status: formData.status,
+    createTime: formatDateRange(formData.createTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.appId = undefined
+  formData.channelCode = undefined
+  formData.merchantOrderId = undefined
+  formData.no = undefined
+  formData.channelOrderNo = undefined
+  formData.status = undefined
+  formData.createTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -46,85 +131,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import { computed, reactive, ref } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
-import AppSearchPicker from '@/pages-pay/app/components/app-search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const appPickerRef = ref<InstanceType<typeof AppSearchPicker>>()
-const channelPickerRef = ref<YdSearchPickerExpose>()
-const statusPickerRef = ref<YdSearchPickerExpose>()
-const formData = reactive({
-  appId: undefined as number | undefined,
-  channelCode: undefined as string | undefined,
-  merchantOrderId: undefined as string | undefined,
-  no: undefined as string | undefined,
-  channelOrderNo: undefined as string | undefined,
-  status: undefined as number | undefined,
-  createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.appId !== undefined) {
-    conditions.push(`应用:${appPickerRef.value?.format(formData.appId) || formData.appId}`)
-  }
-  if (formData.channelCode !== undefined) {
-    conditions.push(`渠道:${channelPickerRef.value?.format(formData.channelCode) || formData.channelCode}`)
-  }
-  if (formData.merchantOrderId) {
-    conditions.push(`商户单号:${formData.merchantOrderId}`)
-  }
-  if (formData.no) {
-    conditions.push(`支付单号:${formData.no}`)
-  }
-  if (formData.channelOrderNo) {
-    conditions.push(`渠道单号:${formData.channelOrderNo}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${statusPickerRef.value?.format(formData.status) || formData.status}`)
-  }
-  if (formData.createTime?.[0] && formData.createTime?.[1]) {
-    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索支付订单'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    appId: formData.appId,
-    channelCode: formData.channelCode,
-    merchantOrderId: formData.merchantOrderId || undefined,
-    no: formData.no || undefined,
-    channelOrderNo: formData.channelOrderNo || undefined,
-    status: formData.status,
-    createTime: formatDateRange(formData.createTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.appId = undefined
-  formData.channelCode = undefined
-  formData.merchantOrderId = undefined
-  formData.no = undefined
-  formData.channelOrderNo = undefined
-  formData.status = undefined
-  formData.createTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>
