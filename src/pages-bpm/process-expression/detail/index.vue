@@ -1,54 +1,11 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="流程表达式详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="编号" :value="formData?.id" />
-        <wd-cell title="表达式名字" :value="formData?.name" />
-        <wd-cell title="表达式状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData?.status" />
-        </wd-cell>
-        <wd-cell title="表达式">
-          <view class="break-all">
-            {{ formData?.expression }}
-          </view>
-        </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime)" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['bpm:process-expression:update'])"
-          class="flex-1" type="warning" @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['bpm:process-expression:delete'])"
-          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 流程表达式详情页 -->
 <script lang="ts" setup>
 import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
 import { deleteProcessExpression, getProcessExpression } from '@/api/bpm/process-expression'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
@@ -69,8 +26,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<BpmProcessExpressionRespVO>() // 详情数据
-const deleting = ref(false) // 删除状态
+const detailData = ref<BpmProcessExpressionRespVO>() // 详情数据
+const deleting = ref(false) // 删除中
 
 /** 返回上一页 */
 function handleBack() {
@@ -79,12 +36,10 @@ function handleBack() {
 
 /** 加载流程表达式详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   try {
     toast.loading('加载中...')
-    formData.value = await getProcessExpression(props.id)
+    detailData.value = await getProcessExpression(props.id)
   } finally {
     toast.close()
   }
@@ -99,9 +54,7 @@ function handleEdit() {
 
 /** 删除流程表达式 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -110,11 +63,12 @@ async function handleDelete() {
   } catch {
     return
   }
-  // 执行删除
   deleting.value = true
   try {
+    // 发起删除
     await deleteProcessExpression(props.id)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('bpm:process-expression:reload')
     delay(handleBack)
   } finally {
@@ -123,7 +77,51 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="流程表达式详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="编号" :value="detailData?.id" />
+        <wd-cell title="表达式名字" :value="detailData?.name" />
+        <wd-cell title="表达式状态">
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
+        </wd-cell>
+        <wd-cell title="表达式">
+          <view class="break-all">
+            {{ detailData?.expression }}
+          </view>
+        </wd-cell>
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['bpm:process-expression:update'])"
+          class="flex-1" type="warning" @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['bpm:process-expression:delete'])"
+          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

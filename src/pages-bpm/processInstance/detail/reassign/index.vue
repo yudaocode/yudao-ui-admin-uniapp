@@ -1,55 +1,10 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="isDelegate ? '委派任务' : '转办任务'"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 操作表单 -->
-    <view class="p-24rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <!-- 用户选择 -->
-          <UserFormPicker
-            v-model="formData.userId"
-            :label="`${isDelegate ? '接收人' : '新审批人'}：`"
-            prop="userId"
-            :placeholder="`请选择${isDelegate ? '接收人' : '新审批人'}`"
-          />
-          <!-- 审批意见 -->
-          <wd-form-item prop="reason" title="审批意见：" title-width="180rpx">
-            <wd-textarea
-              v-model="formData.reason"
-              placeholder="请输入审批意见"
-              :maxlength="500"
-              show-word-limit
-              clearable
-            />
-          </wd-form-item>
-        </wd-cell-group>
-        <!-- 提交按钮 -->
-        <view class="mt-48rpx">
-          <wd-button
-            type="primary"
-            block
-            :loading="formLoading"
-            :disabled="formLoading"
-            @click="handleSubmit"
-          >
-            {{ isDelegate ? '委派' : '转办' }}
-          </wd-button>
-        </view>
-      </wd-form>
-    </view>
-  </view>
-</template>
-
+<!-- 流程转办和委派页 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
+
 import { delegateTask, transferTask } from '@/api/bpm/task'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
@@ -94,6 +49,7 @@ async function handleSubmit() {
   if (formLoading.value) {
     return
   }
+  // 校验表单
   const { valid } = await formRef.value!.validate()
   if (!valid) {
     return
@@ -101,6 +57,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
+    // 提交请求
     const data = {
       id: taskId.value as string,
       reason: formData.reason,
@@ -132,3 +89,49 @@ onMounted(() => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="isDelegate ? '委派任务' : '转办任务'"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单 -->
+    <view class="p-24rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <UserFormPicker
+            v-model="formData.userId"
+            :label="`${isDelegate ? '接收人' : '新审批人'}：`"
+            prop="userId"
+            :placeholder="`请选择${isDelegate ? '接收人' : '新审批人'}`"
+          />
+          <wd-form-item prop="reason" title="审批意见：" title-width="180rpx">
+            <wd-textarea
+              v-model="formData.reason"
+              placeholder="请输入审批意见"
+              :maxlength="500"
+              show-word-limit
+              clearable
+            />
+          </wd-form-item>
+        </wd-cell-group>
+        <!-- 底部操作 -->
+        <view class="mt-48rpx">
+          <wd-button
+            type="primary"
+            block
+            :loading="formLoading"
+            :disabled="formLoading"
+            @click="handleSubmit"
+          >
+            {{ isDelegate ? '委派' : '转办' }}
+          </wd-button>
+        </view>
+      </wd-form>
+    </view>
+  </view>
+</template>

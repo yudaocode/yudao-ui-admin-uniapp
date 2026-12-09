@@ -1,142 +1,24 @@
-<template>
-  <view class="yd-page-container pb-[80rpx]">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="审批详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 区域：流程信息（基本信息） -->
-    <view class="relative mx-24rpx mt-24rpx overflow-hidden rounded-16rpx bg-white">
-      <!-- 审批状态图标（盖章效果） -->
-      <wd-img
-        v-if="processInstance?.status !== undefined"
-        :src="getStatusIcon(processInstance?.status)"
-        width="144rpx"
-        height="144rpx"
-        mode="aspectFit"
-        class="absolute right-20rpx top-20rpx z-10"
-      />
-      <view class="p-24rpx">
-        <!-- 标题 -->
-        <view class="mb-16rpx pr-160rpx">
-          <text class="text-32rpx text-[#333] font-bold">{{ processInstance?.name }}</text>
-        </view>
-        <!-- 发起人信息 -->
-        <view class="flex items-center">
-          <view class="mr-12rpx h-64rpx w-64rpx flex items-center justify-center rounded-full bg-[#1890ff] text-white">
-            {{ processInstance?.startUser?.nickname?.[0] || '?' }}
-          </view>
-          <view>
-            <text class="text-28rpx text-[#333]">{{ processInstance?.startUser?.nickname }}</text>
-            <text v-if="processInstance?.startUser?.deptName" class="ml-8rpx text-24rpx text-[#999]">
-              {{ processInstance?.startUser?.deptName }}
-            </text>
-          </view>
-        </view>
-        <!-- 提交时间 -->
-        <view class="mt-16rpx text-24rpx text-[#999]">
-          提交于 {{ formatDateTime(processInstance?.startTime) }}
-        </view>
-      </view>
-    </view>
-
-    <!-- Tabs 区域：详情内容 -->
-    <view class="mx-24rpx mt-24rpx overflow-hidden rounded-16rpx bg-white">
-      <wd-tabs v-model="tabIndex" shrink>
-        <wd-tab title="详情" />
-        <wd-tab title="进度" />
-        <wd-tab title="评论" />
-        <wd-tab title="流程图" />
-      </wd-tabs>
-    </view>
-
-    <!-- 区域：审批详情（表单） -->
-    <FormDetail
-      v-show="tabType === 'detail'"
-      ref="formDetailRef"
-      :process-definition="processDefinition"
-      :process-instance="processInstance"
-      :form-fields-permission="formFieldsPermission"
-    />
-
-    <!-- 区域：审批进度 -->
-    <view v-show="tabType === 'progress'" class="mx-24rpx mt-24rpx rounded-16rpx bg-white">
-      <view class="p-24rpx">
-        <view class="mb-16rpx flex">
-          <text class="text-28rpx text-[#333] font-bold">审批进度</text>
-        </view>
-        <!-- 流程时间线 -->
-        <ProcessInstanceTimeline :activity-nodes="activityNodes" />
-      </view>
-    </view>
-
-    <!-- 区域：流程评论 -->
-    <ProcessInstanceCommentList v-show="tabType === 'comment'" :id="props.id" ref="commentListRef" />
-
-    <!-- 区域：流程图（仅 PC 预览，移动端不支持） -->
-    <view v-show="tabType === 'diagram'" class="mx-24rpx mt-24rpx rounded-16rpx bg-white">
-      <view class="p-24rpx">
-        <view class="flex items-center justify-between">
-          <view class="flex items-center">
-            <text class="text-28rpx text-[#333] font-bold">流程图</text>
-            <text class="ml-12rpx rounded-6rpx bg-[#fff7e6] px-10rpx py-2rpx text-20rpx text-[#fa8c16]">PC</text>
-          </view>
-          <wd-button
-            icon="printer"
-            size="small"
-            type="primary"
-            variant="plain"
-            :round="false"
-            @click="handlePrintTip"
-          >
-            打印
-          </wd-button>
-        </view>
-        <text class="mt-16rpx block text-24rpx text-[#999] leading-36rpx">仅 PC 支持预览，请前往 PC 端查看 BPMN 或简易流程图。</text>
-      </view>
-    </view>
-
-    <!-- 区域：底部操作栏 -->
-    <ProcessInstanceOperationButton
-      v-if="!revisionTaskId"
-      ref="operationButtonRef"
-      :validate-normal-form="validateNormalForm"
-      :get-normal-form-variables="getNormalFormVariables"
-    />
-    <!-- 退回修改：当前用户是修改人时，修改表单后重新提交。按钮权限和后端 /bpm/task/resubmit 一致 -->
-    <view v-if="revisionTaskId && hasAccessByCodes(['bpm:task:update', 'bpm:process-instance:query'])" class="yd-detail-footer">
-      <wd-button
-        type="primary"
-        :round="false"
-        block
-        :loading="resubmitting"
-        @click="handleResubmit"
-      >
-        重新提交
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 流程实例详情页 -->
 <script lang="ts" setup>
 import type { BpmProcessDefinitionRespVO } from '@/api/bpm/definition'
 import type { BpmApprovalDetailActivityNode, BpmProcessInstanceRespVO } from '@/api/bpm/process-instance'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { onUnload } from '@dcloudio/uni-app'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, ref } from 'vue'
+
 import { getApprovalDetail } from '@/api/bpm/process-instance'
 import { resubmitTask } from '@/api/bpm/task'
 import { useAccess } from '@/hooks/useAccess'
+import ProcessInstanceTimeline from '@/pages-bpm/processInstance/components/time-line.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { BpmProcessInstanceStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { setTabParams } from '@/utils/url'
+
 import ProcessInstanceCommentList from './modules/comment-list.vue'
 import FormDetail from './modules/form-detail.vue'
 import ProcessInstanceOperationButton from './modules/operation-button.vue'
-import ProcessInstanceTimeline from '@/pages-bpm/processInstance/components/time-line.vue'
 
 const props = defineProps<{
   id: string // 流程实例的编号
@@ -156,13 +38,13 @@ const { hasAccessByCodes } = useAccess()
 const revisionTaskId = ref<string>() // 退回修改中的任务编号：当前用户是修改人时，由后端返回
 const revisionId = ref<string>() // 退回修改的批次编号：重新提交时传递，避免过期的页面提交
 const resubmitting = ref(false) // 重新提交状态
-const processInstance = ref<BpmProcessInstanceRespVO>()
-const processDefinition = ref<BpmProcessDefinitionRespVO>()
-const formFieldsPermission = ref<Record<string, string>>({})
+const processInstance = ref<BpmProcessInstanceRespVO>() // 流程实例
+const processDefinition = ref<BpmProcessDefinitionRespVO>() // 流程定义
+const formFieldsPermission = ref<Record<string, string>>({}) // 表单字段权限
 
 const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]) // 审批节点信息
 const tabIndex = ref(0) // 当前选中的详情页签下标
-const tabTypes = ['detail', 'progress', 'comment', 'diagram'] as const
+const tabTypes = ['detail', 'progress', 'comment', 'diagram'] as const // 详情页签类型
 const tabType = computed(() => tabTypes[tabIndex.value] || 'detail') // 当前选中的详情页签类型
 
 const operationButtonRef = ref() // 操作按钮组件 ref
@@ -278,8 +160,130 @@ onMounted(() => {
   loadProcessInstance()
 })
 
-/** 页面卸载时注销刷新监听 */
+/** 卸载 */
 onUnload(() => {
   uni.$off('bpm:processInstance:reload', loadProcessInstance)
 })
 </script>
+
+<template>
+  <view class="yd-page-container pb-[80rpx]">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="审批详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 流程信息（基本信息） -->
+    <view class="relative mx-24rpx mt-24rpx overflow-hidden rounded-16rpx bg-white">
+      <!-- 审批状态图标（盖章效果） -->
+      <wd-img
+        v-if="processInstance?.status !== undefined"
+        :src="getStatusIcon(processInstance?.status)"
+        width="144rpx"
+        height="144rpx"
+        mode="aspectFit"
+        class="absolute right-20rpx top-20rpx z-10"
+      />
+      <view class="p-24rpx">
+        <!-- 标题 -->
+        <view class="mb-16rpx pr-160rpx">
+          <text class="text-32rpx text-[#333] font-bold">{{ processInstance?.name }}</text>
+        </view>
+        <!-- 发起人信息 -->
+        <view class="flex items-center">
+          <view class="mr-12rpx h-64rpx w-64rpx flex items-center justify-center rounded-full bg-[#1890ff] text-white">
+            {{ processInstance?.startUser?.nickname?.[0] || '?' }}
+          </view>
+          <view>
+            <text class="text-28rpx text-[#333]">{{ processInstance?.startUser?.nickname }}</text>
+            <text v-if="processInstance?.startUser?.deptName" class="ml-8rpx text-24rpx text-[#999]">
+              {{ processInstance?.startUser?.deptName }}
+            </text>
+          </view>
+        </view>
+        <!-- 提交时间 -->
+        <view class="mt-16rpx text-24rpx text-[#999]">
+          提交于 {{ formatDateTime(processInstance?.startTime) }}
+        </view>
+      </view>
+    </view>
+
+    <!-- 详情 Tabs -->
+    <view class="mx-24rpx mt-24rpx overflow-hidden rounded-16rpx bg-white">
+      <wd-tabs v-model="tabIndex" shrink>
+        <wd-tab title="详情" />
+        <wd-tab title="进度" />
+        <wd-tab title="评论" />
+        <wd-tab title="流程图" />
+      </wd-tabs>
+    </view>
+
+    <!-- 审批详情（表单） -->
+    <FormDetail
+      v-show="tabType === 'detail'"
+      ref="formDetailRef"
+      :process-definition="processDefinition"
+      :process-instance="processInstance"
+      :form-fields-permission="formFieldsPermission"
+    />
+
+    <!-- 审批进度 -->
+    <view v-show="tabType === 'progress'" class="mx-24rpx mt-24rpx rounded-16rpx bg-white">
+      <view class="p-24rpx">
+        <view class="mb-16rpx flex">
+          <text class="text-28rpx text-[#333] font-bold">审批进度</text>
+        </view>
+        <!-- 流程时间线 -->
+        <ProcessInstanceTimeline :activity-nodes="activityNodes" />
+      </view>
+    </view>
+
+    <!-- 流程评论 -->
+    <ProcessInstanceCommentList v-show="tabType === 'comment'" :id="props.id" ref="commentListRef" />
+
+    <!-- 流程图（仅 PC 预览，移动端不支持） -->
+    <view v-show="tabType === 'diagram'" class="mx-24rpx mt-24rpx rounded-16rpx bg-white">
+      <view class="p-24rpx">
+        <view class="flex items-center justify-between">
+          <view class="flex items-center">
+            <text class="text-28rpx text-[#333] font-bold">流程图</text>
+            <text class="ml-12rpx rounded-6rpx bg-[#fff7e6] px-10rpx py-2rpx text-20rpx text-[#fa8c16]">PC</text>
+          </view>
+          <wd-button
+            icon="printer"
+            size="small"
+            type="primary"
+            variant="plain"
+            :round="false"
+            @click="handlePrintTip"
+          >
+            打印
+          </wd-button>
+        </view>
+        <text class="mt-16rpx block text-24rpx text-[#999] leading-36rpx">仅 PC 支持预览，请前往 PC 端查看 BPMN 或简易流程图。</text>
+      </view>
+    </view>
+
+    <!-- 底部操作 -->
+    <ProcessInstanceOperationButton
+      v-if="!revisionTaskId"
+      ref="operationButtonRef"
+      :validate-normal-form="validateNormalForm"
+      :get-normal-form-variables="getNormalFormVariables"
+    />
+    <!-- 退回修改：当前用户是修改人时，修改表单后重新提交。按钮权限和后端 /bpm/task/resubmit 一致 -->
+    <view v-if="revisionTaskId && hasAccessByCodes(['bpm:task:update', 'bpm:process-instance:query'])" class="yd-detail-footer">
+      <wd-button
+        type="primary"
+        :round="false"
+        block
+        :loading="resubmitting"
+        @click="handleResubmit"
+      >
+        重新提交
+      </wd-button>
+    </view>
+  </view>
+</template>

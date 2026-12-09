@@ -1,3 +1,274 @@
+<script lang="ts" setup>
+import type { BpmApprovalDetailActivityNode, BpmApprovalDetailActivityNodeTask, UserSimpleBaseVO } from '@/api/bpm/process-instance'
+import type { UserSimpleRespVO as SystemUser } from '@/api/system/user'
+
+import { nextTick, ref } from 'vue'
+
+import UserPicker from '@/components/system-select/user-picker.vue'
+import { BpmCandidateStrategyEnum, BpmNodeTypeEnum, BpmTaskStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { getFileNameFromUrl, isImageFile, openAttachment } from '@/utils/download'
+import { isEmptyValue } from '@/utils/is'
+
+const props = withDefaults(
+  defineProps<{
+    activityNodes: BpmApprovalDetailActivityNode[]
+    enableApproveUserSelect?: boolean
+    showStatusIcon?: boolean
+  }>(),
+  {
+    showStatusIcon: true,
+    enableApproveUserSelect: false,
+  },
+)
+
+const emit = defineEmits<{
+  selectUserConfirm: [activityId: string, userList: any[]]
+}>()
+
+const statusIconMap: Record<string, { color: string, icon: string }> = { // 状态图标映射
+  '-2': { color: '#909398', icon: 'skip-next' }, // 跳过
+  '-1': { color: '#909398', icon: 'clock-circle' }, // 审批未开始
+  '0': { color: '#f59e0b', icon: 'clock-circle' }, // 待审批
+  '1': { color: '#f59e0b', icon: 'sync' }, // 审批中
+  '2': { color: '#00b32a', icon: 'check' }, // 审批通过
+  '3': { color: '#f46b6c', icon: 'close' }, // 审批不通过
+  '4': { color: '#cccccc', icon: 'delete' }, // 已取消
+  '5': { color: '#f46b6c', icon: 'arrow-left' }, // 退回
+  '6': { color: '#448ef7', icon: 'clock-circle' }, // 委派中
+  '7': { color: '#00b32a', icon: 'check' }, // 审批通过中
+  '8': { color: '#f46b6c', icon: 'arrow-left' }, // 已退回，等待退回目标处理人修改
+}
+
+const nodeTypeSvgMap: Record<number, { color: string, icon: string }> = { // 节点类型图标映射
+  [BpmNodeTypeEnum.END_EVENT_NODE]: { color: '#909398', icon: 'poweroff' },
+  [BpmNodeTypeEnum.START_USER_NODE]: { color: '#909398', icon: 'user' },
+  [BpmNodeTypeEnum.USER_TASK_NODE]: { color: '#ff943e', icon: 'user' },
+  [BpmNodeTypeEnum.TRANSACTOR_NODE]: { color: '#ff943e', icon: 'edit' },
+  [BpmNodeTypeEnum.COPY_TASK_NODE]: { color: '#3296fb', icon: 'copy' },
+  [BpmNodeTypeEnum.DELAY_TIMER_NODE]: { color: '#448ef7', icon: 'clock-circle' },
+  [BpmNodeTypeEnum.TRIGGER_NODE]: { color: '#9b7feb', icon: 'thunderbolt' },
+  [BpmNodeTypeEnum.CONDITION_NODE]: { color: '#14bb83', icon: 'filter' },
+  [BpmNodeTypeEnum.CONDITION_BRANCH_NODE]: { color: '#14bb83', icon: 'branch' },
+  [BpmNodeTypeEnum.PARALLEL_BRANCH_NODE]: { color: '#14bb83', icon: 'branch' },
+  [BpmNodeTypeEnum.INCLUSIVE_BRANCH_NODE]: { color: '#14bb83', icon: 'branch' },
+  [BpmNodeTypeEnum.ROUTER_BRANCH_NODE]: { color: '#14bb83', icon: 'share-alt' },
+  [BpmNodeTypeEnum.CHILD_PROCESS_NODE]: { color: '#14bb83', icon: 'organization' },
+}
+
+const onlyStatusIconShow = [BpmTaskStatusEnum.NOT_START, BpmTaskStatusEnum.RUNNING, BpmTaskStatusEnum.WAIT, BpmTaskStatusEnum.WAIT_REVISION] // 只有状态是 -1、0、1、8 才展示头像右小角状态小 icon
+const statusIconNodeTypes = [
+  BpmNodeTypeEnum.START_USER_NODE,
+  BpmNodeTypeEnum.USER_TASK_NODE,
+  BpmNodeTypeEnum.TRANSACTOR_NODE,
+  BpmNodeTypeEnum.CHILD_PROCESS_NODE,
+  BpmNodeTypeEnum.END_EVENT_NODE,
+] // 仅这些节点类型展示状态 icon，分支/条件等节点不展示
+
+const customApproveUsers = ref<Record<string, any[]>>({}) // 各节点的自定义审批人
+const failedAvatarKeys = ref<Set<string>>(new Set()) // 加载失败的头像缓存键
+const userPickerRef = ref<InstanceType<typeof UserPicker>>() // 用户选择器
+const selectedUserIds = ref<number[]>([]) // 当前选择的用户编号
+const currentActivityId = ref<string>() // 当前审批节点编号
+
+/** 获取审批节点类型图标 */
+function getApprovalNodeTypeIcon(nodeType: number) {
+  return nodeTypeSvgMap[nodeType]?.icon || 'clock-circle'
+}
+
+/** 获取审批节点图标 */
+function getApprovalNodeIcon(taskStatus: number, nodeType: number) {
+  if (taskStatus === BpmTaskStatusEnum.NOT_START) {
+    return statusIconMap[taskStatus]?.icon || 'clock-circle'
+  }
+  // 仅任务类节点（发起人/审批人/办理人/子流程/结束）展示状态图标，分支/条件等节点不展示
+  if (statusIconNodeTypes.includes(nodeType)) {
+    return statusIconMap[taskStatus]?.icon || 'clock-circle'
+  }
+  return ''
+}
+
+/** 获取审批节点颜色 */
+function getApprovalNodeColor(taskStatus: number) {
+  return statusIconMap[taskStatus]?.color || '#909398'
+}
+
+/** 获取审批节点时间 */
+function getApprovalNodeTime(node: BpmApprovalDetailActivityNode) {
+  if (node.nodeType === BpmNodeTypeEnum.START_USER_NODE && node.startTime) {
+    return formatDateTime(node.startTime)
+  }
+  if (node.endTime) {
+    return formatDateTime(node.endTime)
+  }
+  if (node.startTime) {
+    return formatDateTime(node.startTime)
+  }
+  return ''
+}
+
+/** 获取任务处理人 */
+function getTaskUser(task: BpmApprovalDetailActivityNodeTask) {
+  return task.assigneeUser || task.ownerUser
+}
+
+/** 获取用户头像兜底文字 */
+function getUserInitial(user?: Partial<UserSimpleBaseVO>) {
+  return user?.nickname?.[0] || '?'
+}
+
+/** 是否显示用户头像 */
+function shouldShowAvatar(user?: Partial<UserSimpleBaseVO>) {
+  return !!user?.avatar && !failedAvatarKeys.value.has(getUserAvatarKey(user))
+}
+
+/** 标记头像加载失败 */
+function handleAvatarError(user?: Partial<UserSimpleBaseVO>) {
+  if (!user?.avatar) {
+    return
+  }
+  const nextKeys = new Set(failedAvatarKeys.value)
+  nextKeys.add(getUserAvatarKey(user))
+  failedAvatarKeys.value = nextKeys
+}
+
+/** 获取用户头像缓存键 */
+function getUserAvatarKey(user?: Partial<UserSimpleBaseVO>) {
+  return `${user?.id || ''}:${user?.avatar || ''}`
+}
+
+/** 是否显示任务状态图标 */
+function shouldShowTaskStatusIcon(status: number) {
+  return onlyStatusIconShow.includes(status)
+}
+
+/** 判断是否需要显示自定义选择审批人 */
+function shouldShowCustomUserSelect(activity: BpmApprovalDetailActivityNode) {
+  // 已有任务时不再显示候选人选择
+  return (
+    isEmptyValue(activity.tasks)
+    && ((BpmCandidateStrategyEnum.START_USER_SELECT === activity.candidateStrategy
+      && isEmptyValue(activity.candidateUsers))
+    || (props.enableApproveUserSelect
+      && BpmCandidateStrategyEnum.APPROVE_USER_SELECT === activity.candidateStrategy
+      && isEmptyValue(activity.candidateUsers)))
+  )
+}
+
+/** 判断是否需要显示审批意见、附件和签名 */
+function shouldShowTaskEvidence(task: BpmApprovalDetailActivityNodeTask, nodeType: number, nodeIndex: number) {
+  // 第一个发起人节点是系统自动通过的，不展示审批意见
+  if (nodeType === BpmNodeTypeEnum.START_USER_NODE && nodeIndex === 0) {
+    return false
+  }
+  return (
+    Boolean(task.status === BpmTaskStatusEnum.WAIT_REVISION || task.reason || task.attachments?.length || task.signPicUrl)
+    && [
+      BpmNodeTypeEnum.START_USER_NODE,
+      BpmNodeTypeEnum.USER_TASK_NODE,
+      BpmNodeTypeEnum.TRANSACTOR_NODE,
+    ].includes(nodeType)
+  )
+}
+
+/** 判断是否需要显示任务签名 */
+function shouldShowTaskSignature(task: BpmApprovalDetailActivityNodeTask, nodeType: number) {
+  return !!task.signPicUrl
+    && [BpmNodeTypeEnum.USER_TASK_NODE, BpmNodeTypeEnum.TRANSACTOR_NODE].includes(nodeType)
+}
+
+/** 获取任务留痕意见标题 */
+function getTaskEvidenceReasonLabel(nodeType: number) {
+  return nodeType === BpmNodeTypeEnum.TRANSACTOR_NODE ? '办理意见' : '审批意见'
+}
+
+/** 获取状态文本样式类 */
+function getStatusTextClass(status: number) {
+  const colorMap: Record<number, string> = {
+    [BpmTaskStatusEnum.RUNNING]: 'text-[#ff943e]',
+    [BpmTaskStatusEnum.APPROVE]: 'text-[#00b32a]',
+    [BpmTaskStatusEnum.REJECT]: 'text-[#f46b6c]',
+    [BpmTaskStatusEnum.CANCEL]: 'text-[#cccccc]',
+    [BpmTaskStatusEnum.RETURN]: 'text-[#f46b6c]',
+    [BpmTaskStatusEnum.WAIT_REVISION]: 'text-[#fa8c16]',
+  }
+  return colorMap[status] || 'text-[#666]'
+}
+
+/** 获取状态文本 */
+function getStatusText(status: number) {
+  const textMap: Record<number, string> = {
+    [BpmTaskStatusEnum.NOT_START]: '未开始',
+    [BpmTaskStatusEnum.RUNNING]: '待审批',
+    [BpmTaskStatusEnum.APPROVE]: '已通过',
+    [BpmTaskStatusEnum.REJECT]: '已拒绝',
+    [BpmTaskStatusEnum.CANCEL]: '已取消',
+    [BpmTaskStatusEnum.RETURN]: '已退回',
+    [BpmTaskStatusEnum.SKIP]: '已跳过',
+    [BpmTaskStatusEnum.WAIT_REVISION]: '待修改',
+  }
+  return textMap[status] || '未知'
+}
+
+/** 打开自定义审批人选择 */
+async function openCustomUserPicker(activityId: string) {
+  currentActivityId.value = activityId
+  selectedUserIds.value = getSelectedUserIds(activityId)
+  await nextTick()
+  userPickerRef.value?.open()
+}
+
+/** 确认自定义审批人 */
+function handleCustomUserConfirm(users: SystemUser[]) {
+  if (!currentActivityId.value) {
+    return
+  }
+  handleCustomUserSelectConfirm(currentActivityId.value, users)
+}
+
+/** 同步自定义审批人 */
+function handleCustomUserSelectConfirm(activityId: string, users: SystemUser[]) {
+  // 同步本地展示，并通知审批页提交下一节点审批人
+  customApproveUsers.value[activityId] = users || []
+  emit('selectUserConfirm', activityId, users)
+}
+
+/** 获取选中的用户ID数组 */
+function getSelectedUserIds(activityId: string): number[] {
+  const users = customApproveUsers.value[activityId] || []
+  return users.map(user => user.id).filter(id => id !== undefined)
+}
+
+/** 跳转子流程 */
+function handleChildProcess(activity: BpmApprovalDetailActivityNode) {
+  if (!activity.processInstanceId) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-bpm/processInstance/detail/index?id=${activity.processInstanceId}`,
+  })
+}
+
+/** 设置自定义审批人 */
+function setCustomApproveUsers(activityId: string, users: any[]) {
+  customApproveUsers.value[activityId] = users || []
+}
+
+/** 批量设置多个节点的自定义审批人 */
+function batchSetCustomApproveUsers(data: Record<string, any[]>) {
+  // 审批表单变量变化后，父组件会重新下发下一节点审批人
+  Object.keys(data).forEach((activityId) => {
+    customApproveUsers.value[activityId] = data[activityId] || []
+  })
+}
+
+// 暴露给父组件同步下一节点审批人
+defineExpose({
+  setCustomApproveUsers,
+  batchSetCustomApproveUsers,
+})
+</script>
+
 <template>
   <!-- 遍历每个审批节点 -->
   <view
@@ -271,275 +542,3 @@
     @confirm="handleCustomUserConfirm"
   />
 </template>
-
-<script lang="ts" setup>
-import type { BpmApprovalDetailActivityNode, BpmApprovalDetailActivityNodeTask, UserSimpleBaseVO } from '@/api/bpm/process-instance'
-import type { UserSimpleRespVO as SystemUser } from '@/api/system/user'
-import { nextTick, ref } from 'vue'
-import UserPicker from '@/components/system-select/user-picker.vue'
-import { BpmCandidateStrategyEnum, BpmNodeTypeEnum, BpmTaskStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { getFileNameFromUrl, isImageFile, openAttachment } from '@/utils/download'
-import { isEmptyValue } from '@/utils/is'
-
-const props = withDefaults(
-  defineProps<{
-    activityNodes: BpmApprovalDetailActivityNode[]
-    enableApproveUserSelect?: boolean
-    showStatusIcon?: boolean
-  }>(),
-  {
-    showStatusIcon: true,
-    enableApproveUserSelect: false,
-  },
-)
-
-const emit = defineEmits<{
-  selectUserConfirm: [activityId: string, userList: any[]]
-}>()
-
-// 状态图标映射
-const statusIconMap: Record<string, { color: string, icon: string }> = {
-  '-2': { color: '#909398', icon: 'skip-next' }, // 跳过
-  '-1': { color: '#909398', icon: 'clock-circle' }, // 审批未开始
-  '0': { color: '#f59e0b', icon: 'clock-circle' }, // 待审批
-  '1': { color: '#f59e0b', icon: 'sync' }, // 审批中
-  '2': { color: '#00b32a', icon: 'check' }, // 审批通过
-  '3': { color: '#f46b6c', icon: 'close' }, // 审批不通过
-  '4': { color: '#cccccc', icon: 'delete' }, // 已取消
-  '5': { color: '#f46b6c', icon: 'arrow-left' }, // 退回
-  '6': { color: '#448ef7', icon: 'clock-circle' }, // 委派中
-  '7': { color: '#00b32a', icon: 'check' }, // 审批通过中
-  '8': { color: '#f46b6c', icon: 'arrow-left' }, // 已退回，等待退回目标处理人修改
-}
-
-// 节点类型图标映射
-const nodeTypeSvgMap: Record<number, { color: string, icon: string }> = {
-  [BpmNodeTypeEnum.END_EVENT_NODE]: { color: '#909398', icon: 'poweroff' },
-  [BpmNodeTypeEnum.START_USER_NODE]: { color: '#909398', icon: 'user' },
-  [BpmNodeTypeEnum.USER_TASK_NODE]: { color: '#ff943e', icon: 'user' },
-  [BpmNodeTypeEnum.TRANSACTOR_NODE]: { color: '#ff943e', icon: 'edit' },
-  [BpmNodeTypeEnum.COPY_TASK_NODE]: { color: '#3296fb', icon: 'copy' },
-  [BpmNodeTypeEnum.DELAY_TIMER_NODE]: { color: '#448ef7', icon: 'clock-circle' },
-  [BpmNodeTypeEnum.TRIGGER_NODE]: { color: '#9b7feb', icon: 'thunderbolt' },
-  [BpmNodeTypeEnum.CONDITION_NODE]: { color: '#14bb83', icon: 'filter' },
-  [BpmNodeTypeEnum.CONDITION_BRANCH_NODE]: { color: '#14bb83', icon: 'branch' },
-  [BpmNodeTypeEnum.PARALLEL_BRANCH_NODE]: { color: '#14bb83', icon: 'branch' },
-  [BpmNodeTypeEnum.INCLUSIVE_BRANCH_NODE]: { color: '#14bb83', icon: 'branch' },
-  [BpmNodeTypeEnum.ROUTER_BRANCH_NODE]: { color: '#14bb83', icon: 'share-alt' },
-  [BpmNodeTypeEnum.CHILD_PROCESS_NODE]: { color: '#14bb83', icon: 'organization' },
-}
-
-const onlyStatusIconShow = [BpmTaskStatusEnum.NOT_START, BpmTaskStatusEnum.RUNNING, BpmTaskStatusEnum.WAIT, BpmTaskStatusEnum.WAIT_REVISION] // 只有状态是 -1、0、1、8 才展示头像右小角状态小 icon
-const statusIconNodeTypes = [
-  BpmNodeTypeEnum.START_USER_NODE,
-  BpmNodeTypeEnum.USER_TASK_NODE,
-  BpmNodeTypeEnum.TRANSACTOR_NODE,
-  BpmNodeTypeEnum.CHILD_PROCESS_NODE,
-  BpmNodeTypeEnum.END_EVENT_NODE,
-] // 仅这些节点类型展示状态 icon，分支/条件等节点不展示
-
-// 响应式数据
-const customApproveUsers = ref<Record<string, any[]>>({})
-const failedAvatarKeys = ref<Set<string>>(new Set())
-const userPickerRef = ref<InstanceType<typeof UserPicker>>() // 用户选择器
-const selectedUserIds = ref<number[]>([]) // 当前选择的用户编号
-const currentActivityId = ref<string>() // 当前审批节点编号
-
-/** 获取审批节点类型图标 */
-function getApprovalNodeTypeIcon(nodeType: number) {
-  return nodeTypeSvgMap[nodeType]?.icon || 'clock-circle'
-}
-
-/** 获取审批节点图标 */
-function getApprovalNodeIcon(taskStatus: number, nodeType: number) {
-  if (taskStatus === BpmTaskStatusEnum.NOT_START) {
-    return statusIconMap[taskStatus]?.icon || 'clock-circle'
-  }
-  // 仅任务类节点（发起人/审批人/办理人/子流程/结束）展示状态图标，分支/条件等节点不展示
-  if (statusIconNodeTypes.includes(nodeType)) {
-    return statusIconMap[taskStatus]?.icon || 'clock-circle'
-  }
-  return ''
-}
-
-/** 获取审批节点颜色 */
-function getApprovalNodeColor(taskStatus: number) {
-  return statusIconMap[taskStatus]?.color || '#909398'
-}
-
-/** 获取审批节点时间 */
-function getApprovalNodeTime(node: BpmApprovalDetailActivityNode) {
-  if (node.nodeType === BpmNodeTypeEnum.START_USER_NODE && node.startTime) {
-    return formatDateTime(node.startTime)
-  }
-  if (node.endTime) {
-    return formatDateTime(node.endTime)
-  }
-  if (node.startTime) {
-    return formatDateTime(node.startTime)
-  }
-  return ''
-}
-
-/** 获取任务处理人 */
-function getTaskUser(task: BpmApprovalDetailActivityNodeTask) {
-  return task.assigneeUser || task.ownerUser
-}
-
-/** 获取用户头像兜底文字 */
-function getUserInitial(user?: Partial<UserSimpleBaseVO>) {
-  return user?.nickname?.[0] || '?'
-}
-
-/** 是否显示用户头像 */
-function shouldShowAvatar(user?: Partial<UserSimpleBaseVO>) {
-  return !!user?.avatar && !failedAvatarKeys.value.has(getUserAvatarKey(user))
-}
-
-/** 标记头像加载失败 */
-function handleAvatarError(user?: Partial<UserSimpleBaseVO>) {
-  if (!user?.avatar) {
-    return
-  }
-  const nextKeys = new Set(failedAvatarKeys.value)
-  nextKeys.add(getUserAvatarKey(user))
-  failedAvatarKeys.value = nextKeys
-}
-
-/** 获取用户头像缓存键 */
-function getUserAvatarKey(user?: Partial<UserSimpleBaseVO>) {
-  return `${user?.id || ''}:${user?.avatar || ''}`
-}
-
-/** 是否显示任务状态图标 */
-function shouldShowTaskStatusIcon(status: number) {
-  return onlyStatusIconShow.includes(status)
-}
-
-/** 判断是否需要显示自定义选择审批人 */
-function shouldShowCustomUserSelect(activity: BpmApprovalDetailActivityNode) {
-  // 已有任务时不再显示候选人选择
-  return (
-    isEmptyValue(activity.tasks)
-    && ((BpmCandidateStrategyEnum.START_USER_SELECT === activity.candidateStrategy
-      && isEmptyValue(activity.candidateUsers))
-    || (props.enableApproveUserSelect
-      && BpmCandidateStrategyEnum.APPROVE_USER_SELECT === activity.candidateStrategy
-      && isEmptyValue(activity.candidateUsers)))
-  )
-}
-
-/** 判断是否需要显示审批意见、附件和签名 */
-function shouldShowTaskEvidence(task: BpmApprovalDetailActivityNodeTask, nodeType: number, nodeIndex: number) {
-  // 第一个发起人节点是系统自动通过的，不展示审批意见
-  if (nodeType === BpmNodeTypeEnum.START_USER_NODE && nodeIndex === 0) {
-    return false
-  }
-  return (
-    Boolean(task.status === BpmTaskStatusEnum.WAIT_REVISION || task.reason || task.attachments?.length || task.signPicUrl)
-    && [
-      BpmNodeTypeEnum.START_USER_NODE,
-      BpmNodeTypeEnum.USER_TASK_NODE,
-      BpmNodeTypeEnum.TRANSACTOR_NODE,
-    ].includes(nodeType)
-  )
-}
-
-/** 判断是否需要显示任务签名 */
-function shouldShowTaskSignature(task: BpmApprovalDetailActivityNodeTask, nodeType: number) {
-  return !!task.signPicUrl
-    && [BpmNodeTypeEnum.USER_TASK_NODE, BpmNodeTypeEnum.TRANSACTOR_NODE].includes(nodeType)
-}
-
-/** 获取任务留痕意见标题 */
-function getTaskEvidenceReasonLabel(nodeType: number) {
-  return nodeType === BpmNodeTypeEnum.TRANSACTOR_NODE ? '办理意见' : '审批意见'
-}
-
-/** 获取状态文本样式类 */
-function getStatusTextClass(status: number) {
-  const colorMap: Record<number, string> = {
-    [BpmTaskStatusEnum.RUNNING]: 'text-[#ff943e]',
-    [BpmTaskStatusEnum.APPROVE]: 'text-[#00b32a]',
-    [BpmTaskStatusEnum.REJECT]: 'text-[#f46b6c]',
-    [BpmTaskStatusEnum.CANCEL]: 'text-[#cccccc]',
-    [BpmTaskStatusEnum.RETURN]: 'text-[#f46b6c]',
-    [BpmTaskStatusEnum.WAIT_REVISION]: 'text-[#fa8c16]',
-  }
-  return colorMap[status] || 'text-[#666]'
-}
-
-/** 获取状态文本 */
-function getStatusText(status: number) {
-  const textMap: Record<number, string> = {
-    [BpmTaskStatusEnum.NOT_START]: '未开始',
-    [BpmTaskStatusEnum.RUNNING]: '待审批',
-    [BpmTaskStatusEnum.APPROVE]: '已通过',
-    [BpmTaskStatusEnum.REJECT]: '已拒绝',
-    [BpmTaskStatusEnum.CANCEL]: '已取消',
-    [BpmTaskStatusEnum.RETURN]: '已退回',
-    [BpmTaskStatusEnum.SKIP]: '已跳过',
-    [BpmTaskStatusEnum.WAIT_REVISION]: '待修改',
-  }
-  return textMap[status] || '未知'
-}
-
-/** 打开自定义审批人选择 */
-async function openCustomUserPicker(activityId: string) {
-  currentActivityId.value = activityId
-  selectedUserIds.value = getSelectedUserIds(activityId)
-  await nextTick()
-  userPickerRef.value?.open()
-}
-
-/** 确认自定义审批人 */
-function handleCustomUserConfirm(users: SystemUser[]) {
-  if (!currentActivityId.value) {
-    return
-  }
-  handleCustomUserSelectConfirm(currentActivityId.value, users)
-}
-
-/** 同步自定义审批人 */
-function handleCustomUserSelectConfirm(activityId: string, users: SystemUser[]) {
-  // 同步本地展示，并通知审批页提交下一节点审批人
-  customApproveUsers.value[activityId] = users || []
-  emit('selectUserConfirm', activityId, users)
-}
-
-/** 获取选中的用户ID数组 */
-function getSelectedUserIds(activityId: string): number[] {
-  const users = customApproveUsers.value[activityId] || []
-  return users.map(user => user.id).filter(id => id !== undefined)
-}
-
-/** 跳转子流程 */
-function handleChildProcess(activity: BpmApprovalDetailActivityNode) {
-  if (!activity.processInstanceId) {
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-bpm/processInstance/detail/index?id=${activity.processInstanceId}`,
-  })
-}
-
-/** 设置自定义审批人 */
-function setCustomApproveUsers(activityId: string, users: any[]) {
-  customApproveUsers.value[activityId] = users || []
-}
-
-/** 批量设置多个节点的自定义审批人 */
-function batchSetCustomApproveUsers(data: Record<string, any[]>) {
-  // 审批表单变量变化后，父组件会重新下发下一节点审批人
-  Object.keys(data).forEach((activityId) => {
-    customApproveUsers.value[activityId] = data[activityId] || []
-  })
-}
-
-// 暴露给父组件同步下一节点审批人
-defineExpose({
-  setCustomApproveUsers,
-  batchSetCustomApproveUsers,
-})
-</script>

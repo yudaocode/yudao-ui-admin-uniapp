@@ -1,74 +1,13 @@
-<template>
-  <view class="yd-page-container pb-[120rpx]">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="processName"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单加载状态 -->
-    <view v-if="loading" class="py-100rpx text-center">
-      <wd-loading size="40rpx" />
-      <view class="mt-24rpx text-26rpx text-[#999]">
-        加载表单中...
-      </view>
-    </view>
-
-    <template v-else>
-      <!-- 流程表单 -->
-      <view class="mx-24rpx mt-24rpx overflow-hidden rounded-16rpx bg-white">
-        <FormCreate
-          v-model="detailForm.value"
-          v-model:api="fApi"
-          :option="detailForm.option"
-          :rule="detailForm.rule"
-          style=""
-          @change="handleFormChange"
-        />
-      </view>
-
-      <!-- 流程预览 -->
-      <view class="mx-24rpx mt-24rpx rounded-16rpx bg-white">
-        <view class="p-24rpx">
-          <view class="mb-16rpx flex items-center justify-between">
-            <text class="text-28rpx text-[#333] font-bold">流程预览</text>
-            <wd-loading v-if="processTimeLineLoading" size="32rpx" />
-          </view>
-
-          <ProcessInstanceTimeline
-            v-if="activityNodes.length > 0"
-            :activity-nodes="activityNodes"
-            :show-status-icon="false"
-            @select-user-confirm="selectUserConfirm"
-          />
-
-          <!-- 无流程预览数据 -->
-          <view v-else-if="!processTimeLineLoading" class="py-40rpx text-center">
-            <text class="text-24rpx text-[#999]">暂无流程预览数据</text>
-          </view>
-        </view>
-      </view>
-    </template>
-
-    <!-- 底部提交按钮 -->
-    <view v-if="!loading" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button type="primary" class="flex-1" :loading="submitting" @click="handleSubmit">
-          提交
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 发起流程的表单 -->
 <script lang="ts" setup>
 import type { BpmApprovalDetailActivityNode } from '@/api/bpm/process-instance'
 import type { FormCreateApi } from '@/pages-bpm/components/form-create/packages/wot-ui/types'
 import type { FormCreatePreview } from '@/pages-bpm/utils'
+
 import { onLoad } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { nextTick, ref, watch } from 'vue'
+
 import { getProcessDefinition } from '@/api/bpm/definition'
 import { createProcessInstance, getApprovalDetail, getProcessInstance } from '@/api/bpm/process-instance'
 import FormCreate from '@/pages-bpm/components/form-create/packages/wot-ui/src/index.vue'
@@ -258,6 +197,16 @@ async function handleSubmit() {
   }
 }
 
+/** 获取重新发起时可回填的流程表单变量 */
+async function getRestartFormVariables(formFields?: string[]) {
+  const processInstance = await getProcessInstance(processInstanceId.value)
+  if (!processInstance) {
+    toast.show('重新发起流程失败，原因：流程实例不存在')
+    return {}
+  }
+  return filterFormVariablesByFields(formFields, processInstance.formVariables || {})
+}
+
 /** 表单变化后防抖刷新流程预览 */
 watch(
   () => detailForm.value.value,
@@ -322,14 +271,68 @@ onLoad(async (options) => {
     loading.value = false
   }
 })
-
-/** 获取重新发起时可回填的流程表单变量 */
-async function getRestartFormVariables(formFields?: string[]) {
-  const processInstance = await getProcessInstance(processInstanceId.value)
-  if (!processInstance) {
-    toast.show('重新发起流程失败，原因：流程实例不存在')
-    return {}
-  }
-  return filterFormVariablesByFields(formFields, processInstance.formVariables || {})
-}
 </script>
+
+<template>
+  <view class="yd-page-container pb-[120rpx]">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="processName"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单加载状态 -->
+    <view v-if="loading" class="py-100rpx text-center">
+      <wd-loading size="40rpx" />
+      <view class="mt-24rpx text-26rpx text-[#999]">
+        加载表单中...
+      </view>
+    </view>
+
+    <template v-else>
+      <!-- 流程表单 -->
+      <view class="mx-24rpx mt-24rpx overflow-hidden rounded-16rpx bg-white">
+        <FormCreate
+          v-model="detailForm.value"
+          v-model:api="fApi"
+          :option="detailForm.option"
+          :rule="detailForm.rule"
+          style=""
+          @change="handleFormChange"
+        />
+      </view>
+
+      <!-- 流程预览 -->
+      <view class="mx-24rpx mt-24rpx rounded-16rpx bg-white">
+        <view class="p-24rpx">
+          <view class="mb-16rpx flex items-center justify-between">
+            <text class="text-28rpx text-[#333] font-bold">流程预览</text>
+            <wd-loading v-if="processTimeLineLoading" size="32rpx" />
+          </view>
+
+          <ProcessInstanceTimeline
+            v-if="activityNodes.length > 0"
+            :activity-nodes="activityNodes"
+            :show-status-icon="false"
+            @select-user-confirm="selectUserConfirm"
+          />
+
+          <!-- 无流程预览数据 -->
+          <view v-else-if="!processTimeLineLoading" class="py-40rpx text-center">
+            <text class="text-24rpx text-[#999]">暂无流程预览数据</text>
+          </view>
+        </view>
+      </view>
+    </template>
+
+    <!-- 底部操作 -->
+    <view v-if="!loading" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button type="primary" class="flex-1" :loading="submitting" @click="handleSubmit">
+          提交
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

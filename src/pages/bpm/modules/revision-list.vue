@@ -1,5 +1,51 @@
+<script lang="ts" setup>
+import type { BpmTaskRespVO } from '@/api/bpm/task'
+
+import { onMounted, onUnmounted, ref } from 'vue'
+
+import { getTaskRevisionPage } from '@/api/bpm/task'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import '../styles/index.scss'
+
+const list = ref<BpmTaskRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<BpmTaskRespVO>>() // 分页组件引用
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getTaskRevisionPage({ pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 查看待修改任务详情，修改表单后重新提交 */
+function handleDetail(item: BpmTaskRespVO) {
+  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.processInstanceId}&taskId=${item.id}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('bpm:task:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('bpm:task:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="h-full min-h-0 flex flex-col">
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -13,7 +59,6 @@
       @query="queryList"
     >
       <view class="bpm-list">
-        <!-- 待我修改列表 -->
         <view
           v-for="item in list"
           :key="item.id"
@@ -57,45 +102,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { BpmTaskRespVO } from '@/api/bpm/task'
-import { onMounted, onUnmounted, ref } from 'vue'
-import { getTaskRevisionPage } from '@/api/bpm/task'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import '../styles/index.scss'
-
-const list = ref<BpmTaskRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 查询待我修改的任务列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getTaskRevisionPage({ pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 进入详情页，修改表单后重新提交 */
-function handleDetail(item: BpmTaskRespVO) {
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.processInstanceId}&taskId=${item.id}` })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('bpm:task:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('bpm:task:reload', reload)
-})
-</script>

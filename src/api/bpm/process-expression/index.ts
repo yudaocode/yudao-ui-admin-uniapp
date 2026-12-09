@@ -27,17 +27,17 @@ export interface BpmProcessExpressionRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获取流程表达式分页列表 */
+/** 查询流程表达式分页 */
 export function getProcessExpressionPage(params: BpmProcessExpressionPageReqVO) {
   return http.get<PageResult<BpmProcessExpressionRespVO>>(`${baseUrl}/page`, params)
 }
 
-/** 获取流程表达式详情 */
+/** 查询流程表达式 */
 export function getProcessExpression(id: number) {
   return http.get<BpmProcessExpressionRespVO>(`${baseUrl}/get?id=${id}`)
 }
 
-/** 创建流程表达式 */
+/** 新增流程表达式 */
 export function createProcessExpression(data: BpmProcessExpressionSaveReqVO) {
   return http.post<number>(`${baseUrl}/create`, data)
 }

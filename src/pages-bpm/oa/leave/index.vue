@@ -1,14 +1,130 @@
+<!-- 请假申请列表页 -->
+<script lang="ts" setup>
+import type { BpmOALeavePageReqVO, BpmOALeaveRespVO } from '@/api/bpm/oa/leave'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { getLeavePage } from '@/api/bpm/oa/leave'
+import { cancelProcessInstanceByStartUser } from '@/api/bpm/process-instance'
+import { useAccess } from '@/hooks/useAccess'
+import { useUserStore } from '@/store'
+import { navigateBackPlus } from '@/utils'
+import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import LeaveSearchForm from './modules/search-form.vue'
+import '@/pages/bpm/styles/index.scss'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const userStore = useUserStore()
+const toast = useToast()
+const userNickname = computed(() => userStore.userInfo?.nickname || '')
+const list = ref<BpmOALeaveRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<BpmOALeaveRespVO>>() // 分页组件引用
+const queryParams = ref<BpmOALeavePageReqVO>({}) // 查询参数
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getLeavePage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: BpmOALeavePageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 发起请假 */
+function handleCreate() {
+  uni.navigateTo({ url: '/pages-bpm/oa/leave/create/index' })
+}
+
+/** 查看请假详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({ url: `/pages-bpm/oa/leave/detail/index?id=${id}` })
+}
+
+/** 查看审批进度 */
+function handleProgress(item: BpmOALeaveRespVO) {
+  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.processInstanceId}` })
+}
+
+/** 取消请假 */
+function handleCancel(item: BpmOALeaveRespVO) {
+  uni.showModal({
+    title: '取消流程',
+    editable: true,
+    placeholderText: '请输入取消原因',
+    success: async (res) => {
+      if (!res.confirm) return
+      const reason = res.content?.trim()
+      if (!reason) {
+        toast.show('请输入取消原因')
+        return
+      }
+      await cancelProcessInstanceByStartUser(String(item.processInstanceId), reason)
+      toast.success('取消成功')
+      handleRefresh()
+    },
+  })
+}
+
+/** 重新发起请假 */
+function handleReCreate(item: BpmOALeaveRespVO) {
+  uni.navigateTo({ url: `/pages-bpm/oa/leave/create/index?id=${item.id}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('bpm:oa-leave:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('bpm:oa-leave:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="请假列表"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
-    <LeaveSearchForm @search="handleSearch" @reset="handleReset" />
+    <!-- 搜索 -->
+    <LeaveSearchForm @search="handleQuery" @reset="handleReset" />
 
     <z-paging
       ref="pagingRef"
@@ -28,7 +144,7 @@
           v-for="item in list"
           :key="item.id"
           class="bpm-card"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="bpm-card-content">
             <view class="bpm-card-header">
@@ -66,7 +182,7 @@
             </view>
           </view>
           <view class="bpm-actions">
-            <view v-if="hasAccessByCodes(['bpm:oa-leave:query'])" class="bpm-action-btn" @click.stop="handleDetail(item)">
+            <view v-if="hasAccessByCodes(['bpm:oa-leave:query'])" class="bpm-action-btn" @click.stop="handleDetail(item.id)">
               <wd-icon name="eye" size="32rpx" />
               <text class="ml-8rpx">详情</text>
             </view>
@@ -105,123 +221,3 @@
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { BpmOALeavePageReqVO, BpmOALeaveRespVO } from '@/api/bpm/oa/leave'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
-import { getLeavePage } from '@/api/bpm/oa/leave'
-import { cancelProcessInstanceByStartUser } from '@/api/bpm/process-instance'
-import { useAccess } from '@/hooks/useAccess'
-import { useUserStore } from '@/store'
-import { navigateBackPlus } from '@/utils'
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import LeaveSearchForm from './modules/search-form.vue'
-import '@/pages/bpm/styles/index.scss'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const userStore = useUserStore()
-const toast = useToast()
-const userNickname = computed(() => userStore.userInfo?.nickname || '')
-
-const list = ref<BpmOALeaveRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<BpmOALeavePageReqVO>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询请假记录列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getLeavePage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 搜索按钮操作 */
-function handleSearch(data?: BpmOALeavePageReqVO) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleSearch()
-}
-
-/** 查看详情 */
-function handleDetail(item: BpmOALeaveRespVO) {
-  uni.navigateTo({ url: `/pages-bpm/oa/leave/detail/index?id=${item.id}` })
-}
-
-/** 审批进度 */
-function handleProgress(item: BpmOALeaveRespVO) {
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.processInstanceId}` })
-}
-
-/** 取消请假 */
-function handleCancel(item: BpmOALeaveRespVO) {
-  uni.showModal({
-    title: '取消流程',
-    editable: true,
-    placeholderText: '请输入取消原因',
-    success: async (res) => {
-      if (!res.confirm) {
-        return
-      }
-      const reason = res.content?.trim()
-      if (!reason) {
-        toast.show('请输入取消原因')
-        return
-      }
-      await cancelProcessInstanceByStartUser(String(item.processInstanceId), reason)
-      toast.success('取消成功')
-      reload()
-    },
-  })
-}
-
-/** 发起请假 */
-function handleCreate() {
-  uni.navigateTo({ url: '/pages-bpm/oa/leave/create/index' })
-}
-
-/** 重新发起请假 */
-function handleReCreate(item: BpmOALeaveRespVO) {
-  uni.navigateTo({ url: `/pages-bpm/oa/leave/create/index?id=${item.id}` })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('bpm:oa-leave:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('bpm:oa-leave:reload', reload)
-})
-</script>

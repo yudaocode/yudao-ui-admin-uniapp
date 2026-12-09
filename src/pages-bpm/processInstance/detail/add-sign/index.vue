@@ -1,67 +1,10 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="加签任务"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 操作表单 -->
-    <view class="p-24rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <!-- 加签处理人 -->
-          <UserFormPicker
-            v-model="formData.userIds"
-            label="加签处理人："
-            label-width="200rpx"
-            prop="userIds"
-            placeholder="请选择加签处理人"
-            type="checkbox"
-          />
-          <!-- 审批意见 -->
-          <wd-form-item prop="reason" title="审批意见：" title-width="200rpx">
-            <wd-textarea
-              v-model="formData.reason"
-              placeholder="请输入审批意见"
-              :maxlength="500"
-              show-word-limit
-              clearable
-            />
-          </wd-form-item>
-        </wd-cell-group>
-        <!-- 提交按钮 -->
-        <view class="mt-48rpx flex gap-16rpx">
-          <wd-button
-            type="primary"
-            class="flex-1"
-            variant="plain"
-            :loading="formLoading"
-            :disabled="formLoading"
-            @click="handleSubmit('before')"
-          >
-            向前加签
-          </wd-button>
-          <wd-button
-            type="primary"
-            class="flex-1"
-            :loading="formLoading"
-            :disabled="formLoading"
-            @click="handleSubmit('after')"
-          >
-            向后加签
-          </wd-button>
-        </view>
-      </wd-form>
-    </view>
-  </view>
-</template>
-
+<!-- 流程加签页 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
+
 import { createSignTask } from '@/api/bpm/task'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
@@ -103,12 +46,14 @@ async function handleSubmit(type: 'before' | 'after') {
   if (formLoading.value) {
     return
   }
+  // 校验表单
   const { valid } = await formRef.value!.validate()
   if (!valid) {
     return
   }
   formLoading.value = true
   try {
+    // 提交请求
     await createSignTask({
       id: taskId.value as string,
       type,
@@ -132,3 +77,61 @@ onMounted(() => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="加签任务"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单 -->
+    <view class="p-24rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <UserFormPicker
+            v-model="formData.userIds"
+            label="加签处理人："
+            label-width="200rpx"
+            prop="userIds"
+            placeholder="请选择加签处理人"
+            type="checkbox"
+          />
+          <wd-form-item prop="reason" title="审批意见：" title-width="200rpx">
+            <wd-textarea
+              v-model="formData.reason"
+              placeholder="请输入审批意见"
+              :maxlength="500"
+              show-word-limit
+              clearable
+            />
+          </wd-form-item>
+        </wd-cell-group>
+        <!-- 底部操作 -->
+        <view class="mt-48rpx flex gap-16rpx">
+          <wd-button
+            type="primary"
+            class="flex-1"
+            variant="plain"
+            :loading="formLoading"
+            :disabled="formLoading"
+            @click="handleSubmit('before')"
+          >
+            向前加签
+          </wd-button>
+          <wd-button
+            type="primary"
+            class="flex-1"
+            :loading="formLoading"
+            :disabled="formLoading"
+            @click="handleSubmit('after')"
+          >
+            向后加签
+          </wd-button>
+        </view>
+      </wd-form>
+    </view>
+  </view>
+</template>

@@ -1,58 +1,10 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="减签任务"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 操作表单 -->
-    <view class="p-24rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <!-- 减签人员选择 -->
-          <yd-form-picker
-            v-model="formData.deleteSignTaskId"
-            label="减签人员："
-            label-width="180rpx"
-            prop="deleteSignTaskId"
-            :columns="taskOptions"
-            value-key="id"
-            placeholder="请选择减签人员"
-          />
-          <!-- 审批意见 -->
-          <wd-form-item prop="reason" title="审批意见：" title-width="180rpx">
-            <wd-textarea
-              v-model="formData.reason"
-              placeholder="请输入审批意见"
-              :maxlength="500"
-              show-word-limit
-              clearable
-            />
-          </wd-form-item>
-        </wd-cell-group>
-        <!-- 提交按钮 -->
-        <view class="mt-48rpx">
-          <wd-button
-            type="primary"
-            block
-            :loading="formLoading"
-            :disabled="formLoading"
-            @click="handleSubmit"
-          >
-            减签
-          </wd-button>
-        </view>
-      </wd-form>
-    </view>
-  </view>
-</template>
-
+<!-- 流程减签页 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
+
 import { deleteSignTask } from '@/api/bpm/task'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
@@ -83,7 +35,7 @@ const formSchema = createFormSchema({
   reason: [{ required: true, message: '审批意见不能为空' }],
 })
 const formRef = ref<FormInstance>() // 表单组件引用
-const taskOptions = ref<any[]>([])
+const taskOptions = ref<any[]>([]) // 可减签的任务选项
 
 /** 返回上一页 */
 function handleBack() {
@@ -125,6 +77,7 @@ async function handleSubmit() {
   if (formLoading.value) {
     return
   }
+  // 校验表单
   const { valid } = await formRef.value!.validate()
   if (!valid) {
     return
@@ -132,6 +85,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
+    // 提交请求
     await deleteSignTask({
       id: formData.deleteSignTaskId,
       reason: formData.reason,
@@ -154,3 +108,52 @@ onMounted(() => {
   loadDeleteSignTaskList()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="减签任务"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单 -->
+    <view class="p-24rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <yd-form-picker
+            v-model="formData.deleteSignTaskId"
+            label="减签人员："
+            label-width="180rpx"
+            prop="deleteSignTaskId"
+            :columns="taskOptions"
+            value-key="id"
+            placeholder="请选择减签人员"
+          />
+          <wd-form-item prop="reason" title="审批意见：" title-width="180rpx">
+            <wd-textarea
+              v-model="formData.reason"
+              placeholder="请输入审批意见"
+              :maxlength="500"
+              show-word-limit
+              clearable
+            />
+          </wd-form-item>
+        </wd-cell-group>
+        <!-- 底部操作 -->
+        <view class="mt-48rpx">
+          <wd-button
+            type="primary"
+            block
+            :loading="formLoading"
+            :disabled="formLoading"
+            @click="handleSubmit"
+          >
+            减签
+          </wd-button>
+        </view>
+      </wd-form>
+    </view>
+  </view>
+</template>

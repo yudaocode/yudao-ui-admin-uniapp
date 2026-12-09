@@ -1,122 +1,4 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="isApprove ? '审批同意' : '审批拒绝'"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 审批表单 -->
-    <view class="p-24rpx">
-      <!-- 节点表单 -->
-      <view v-if="isApprove && approveForm.rule.length > 0" class="mb-24rpx overflow-hidden rounded-16rpx bg-white">
-        <FormCreate
-          v-model="approveForm.value"
-          v-model:api="approveFormApi"
-          :option="approveForm.option"
-          :rule="approveForm.rule"
-          @change="handleApproveFormChange"
-        />
-      </view>
-
-      <!-- 审批操作表单 -->
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <!-- 下一个节点的审批人 -->
-          <view v-if="isApprove && nextAssigneesActivityNode.length > 0" class="p-24rpx">
-            <view class="mb-16rpx flex items-center">
-              <text class="mr-8rpx text-[#f56c6c]">*</text>
-              <text class="text-28rpx text-[#333]">下一个节点的审批人</text>
-            </view>
-            <ProcessInstanceTimeline
-              :activity-nodes="nextAssigneesActivityNode"
-              :show-status-icon="false"
-              :enable-approve-user-select="true"
-              @select-user-confirm="selectNextAssigneesConfirm"
-            />
-          </view>
-          <!-- 签名 -->
-          <view v-if="isApprove && taskInfo?.signEnable" class="border-b border-[#eee] p-24rpx">
-            <view class="mb-16rpx flex items-center">
-              <text class="mr-8rpx text-[#f56c6c]">*</text>
-              <text class="text-28rpx text-[#333]">签名</text>
-            </view>
-            <view class="flex items-center gap-16rpx">
-              <wd-button type="primary" size="small" @click="openSignatureModal">
-                {{ formData.signPicUrl ? '重新签名' : '点击签名' }}
-              </wd-button>
-              <wd-img
-                v-if="formData.signPicUrl"
-                :src="formData.signPicUrl"
-                width="192rpx"
-                height="80rpx"
-                mode="aspectFit"
-                radius="8rpx"
-                enable-preview
-              />
-            </view>
-          </view>
-          <!-- 审批意见 -->
-          <wd-form-item prop="reason" title="审批意见：" title-width="180rpx">
-            <wd-textarea
-              v-model="formData.reason"
-              placeholder="请输入审批意见"
-              :maxlength="500"
-              show-word-limit
-              clearable
-            />
-          </wd-form-item>
-          <wd-cell title="附件/图片" title-width="180rpx" />
-          <view class="px-24rpx pb-24rpx">
-            <wd-upload
-              v-model:file-list="attachmentFiles"
-              :accept="attachmentAccept"
-              :extension="APPROVAL_ATTACHMENT_EXTENSIONS"
-              :max-size="APPROVAL_ATTACHMENT_MAX_SIZE"
-              multiple
-              :limit="10"
-              :upload-method="attachmentUploadMethod"
-            />
-          </view>
-        </wd-cell-group>
-      </wd-form>
-
-      <!-- 提交按钮 -->
-      <view class="mt-48rpx">
-        <wd-button
-          :type="isApprove ? 'primary' : 'danger'"
-          block
-          :loading="formLoading"
-          :disabled="formLoading"
-          @click="handleSubmit"
-        >
-          {{ isApprove ? '同意' : '拒绝' }}
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 签名弹窗 -->
-    <wd-popup v-model="showSignatureModal" position="bottom" custom-style="height: 60vh;">
-      <view class="h-full flex flex-col">
-        <view class="flex items-center justify-between border-b border-[#eee] p-24rpx">
-          <text class="text-32rpx text-[#333] font-bold">手写签名</text>
-          <wd-icon name="close" size="40rpx" @click="showSignatureModal = false" />
-        </view>
-        <view class="flex-1 p-24rpx">
-          <wd-signature
-            :height="300"
-            :export-scale="2"
-            background-color="#ffffff"
-            @confirm="handleSignatureConfirm"
-            @clear="handleSignatureClear"
-          />
-        </view>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
+<!-- 流程审批页 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { UploadFileItem, UploadMethod } from '@wot-ui/ui/components/wd-upload/types'
@@ -124,8 +6,10 @@ import type { BpmApprovalDetailActivityNode } from '@/api/bpm/process-instance'
 import type { BpmTaskRespVO } from '@/api/bpm/task'
 import type { FormCreateApi } from '@/pages-bpm/components/form-create/packages/wot-ui/types'
 import type { FormCreatePreview } from '@/pages-bpm/utils'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+
 import { getApprovalDetail, getNextApprovalNodes } from '@/api/bpm/process-instance'
 import { approveTask, rejectTask } from '@/api/bpm/task'
 import { uploadFile as uploadFileToServer } from '@/api/infra/file'
@@ -134,8 +18,8 @@ import ProcessInstanceTimeline from '@/pages-bpm/processInstance/components/time
 import { setConfAndFields2 } from '@/pages-bpm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { BpmCandidateStrategyEnum } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
 import { isEmptyValue } from '@/utils/is'
+import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
   processInstanceId?: string
@@ -152,6 +36,7 @@ definePage({
     navigationStyle: 'custom',
   },
 })
+
 const taskId = computed(() => props.taskId || '')
 const processInstanceId = computed(() => props.processInstanceId)
 const isApprove = computed(() => props.pass !== 'false') // true: 同意, false: 拒绝
@@ -160,7 +45,7 @@ const formLoading = ref(false) // 审批提交状态
 const taskInfo = ref<BpmTaskRespVO | null>(null) // 任务信息
 const revisionId = computed(() => props.fromDetail === 'true' ? props.revisionId : taskInfo.value?.revisionId) // 退回修改的批次：从详情进入沿用详情快照（可能为空），从待办列表进入用本页加载的批次
 const attachmentFiles = ref<UploadFileItem[]>([]) // 审批附件
-const APPROVAL_ATTACHMENT_EXTENSIONS = [
+const APPROVAL_ATTACHMENT_EXTENSIONS = [ // 审批附件允许的扩展名
   '.doc',
   '.docx',
   '.xls',
@@ -176,8 +61,8 @@ const APPROVAL_ATTACHMENT_EXTENSIONS = [
   '.bmp',
   '.webp',
 ]
-const APPROVAL_ATTACHMENT_MAX_SIZE = 5 * 1024 * 1024
-const attachmentAccept = computed(() => {
+const APPROVAL_ATTACHMENT_MAX_SIZE = 5 * 1024 * 1024 // 审批附件大小上限：5MB
+const attachmentAccept = computed(() => { // 审批附件可选类型
   // #ifdef H5 || MP-WEIXIN
   return 'all'
   // #endif
@@ -199,7 +84,7 @@ const approveForm = ref<FormCreatePreview>({
 let nextAssigneeTimer: ReturnType<typeof setTimeout> | undefined // 下一节点审批人刷新防抖定时器
 let nextAssigneePromise: Promise<void> | undefined // 进行中的下一节点审批人重算
 
-const showSignatureModal = ref(false) // 签名相关
+const showSignatureModal = ref(false) // 签名弹窗显示状态
 
 const formData = reactive({
   reason: '',
@@ -439,6 +324,7 @@ function validateAttachmentFiles() {
   return true
 }
 
+/** 从上传结果中提取文件 URL */
 function extractUploadedUrl(data: any) {
   if (typeof data === 'string') {
     return data
@@ -448,6 +334,7 @@ function extractUploadedUrl(data: any) {
   }
 }
 
+/** 解析上传响应 */
 function parseUploadResponse(response?: string | Record<string, any>) {
   if (!response) {
     return undefined
@@ -468,6 +355,7 @@ async function handleSubmit() {
     return
   }
 
+  // 校验表单
   const { valid } = await formRef.value!.validate()
   if (!valid) {
     return
@@ -508,6 +396,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
+    // 提交请求
     const attachments = getSubmitAttachments()
     if (isApprove.value) {
       const variables = getApprovalVariables()
@@ -558,11 +447,6 @@ watch(
   { deep: true },
 )
 
-/** 页面卸载时清理定时器 */
-onBeforeUnmount(() => {
-  clearNextAssigneeTimer()
-})
-
 /** 初始化 */
 onMounted(async () => {
   // 参数校验
@@ -580,4 +464,128 @@ onMounted(async () => {
     toast.close()
   }
 })
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  clearNextAssigneeTimer()
+})
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="isApprove ? '审批同意' : '审批拒绝'"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 审批表单 -->
+    <view class="p-24rpx">
+      <!-- 节点表单 -->
+      <view v-if="isApprove && approveForm.rule.length > 0" class="mb-24rpx overflow-hidden rounded-16rpx bg-white">
+        <FormCreate
+          v-model="approveForm.value"
+          v-model:api="approveFormApi"
+          :option="approveForm.option"
+          :rule="approveForm.rule"
+          @change="handleApproveFormChange"
+        />
+      </view>
+
+      <!-- 审批操作表单 -->
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <!-- 下一个节点的审批人 -->
+          <view v-if="isApprove && nextAssigneesActivityNode.length > 0" class="p-24rpx">
+            <view class="mb-16rpx flex items-center">
+              <text class="mr-8rpx text-[#f56c6c]">*</text>
+              <text class="text-28rpx text-[#333]">下一个节点的审批人</text>
+            </view>
+            <ProcessInstanceTimeline
+              :activity-nodes="nextAssigneesActivityNode"
+              :show-status-icon="false"
+              :enable-approve-user-select="true"
+              @select-user-confirm="selectNextAssigneesConfirm"
+            />
+          </view>
+          <!-- 签名 -->
+          <view v-if="isApprove && taskInfo?.signEnable" class="border-b border-[#eee] p-24rpx">
+            <view class="mb-16rpx flex items-center">
+              <text class="mr-8rpx text-[#f56c6c]">*</text>
+              <text class="text-28rpx text-[#333]">签名</text>
+            </view>
+            <view class="flex items-center gap-16rpx">
+              <wd-button type="primary" size="small" @click="openSignatureModal">
+                {{ formData.signPicUrl ? '重新签名' : '点击签名' }}
+              </wd-button>
+              <wd-img
+                v-if="formData.signPicUrl"
+                :src="formData.signPicUrl"
+                width="192rpx"
+                height="80rpx"
+                mode="aspectFit"
+                radius="8rpx"
+                enable-preview
+              />
+            </view>
+          </view>
+          <!-- 审批意见 -->
+          <wd-form-item prop="reason" title="审批意见：" title-width="180rpx">
+            <wd-textarea
+              v-model="formData.reason"
+              placeholder="请输入审批意见"
+              :maxlength="500"
+              show-word-limit
+              clearable
+            />
+          </wd-form-item>
+          <wd-cell title="附件/图片" title-width="180rpx" />
+          <view class="px-24rpx pb-24rpx">
+            <wd-upload
+              v-model:file-list="attachmentFiles"
+              :accept="attachmentAccept"
+              :extension="APPROVAL_ATTACHMENT_EXTENSIONS"
+              :max-size="APPROVAL_ATTACHMENT_MAX_SIZE"
+              multiple
+              :limit="10"
+              :upload-method="attachmentUploadMethod"
+            />
+          </view>
+        </wd-cell-group>
+      </wd-form>
+
+      <!-- 底部操作 -->
+      <view class="mt-48rpx">
+        <wd-button
+          :type="isApprove ? 'primary' : 'danger'"
+          block
+          :loading="formLoading"
+          :disabled="formLoading"
+          @click="handleSubmit"
+        >
+          {{ isApprove ? '同意' : '拒绝' }}
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 签名弹窗 -->
+    <wd-popup v-model="showSignatureModal" position="bottom" custom-style="height: 60vh;">
+      <view class="h-full flex flex-col">
+        <view class="flex items-center justify-between border-b border-[#eee] p-24rpx">
+          <text class="text-32rpx text-[#333] font-bold">手写签名</text>
+          <wd-icon name="close" size="40rpx" @click="showSignatureModal = false" />
+        </view>
+        <view class="flex-1 p-24rpx">
+          <wd-signature
+            :height="300"
+            :export-scale="2"
+            background-color="#ffffff"
+            @confirm="handleSignatureConfirm"
+            @clear="handleSignatureClear"
+          />
+        </view>
+      </view>
+    </wd-popup>
+  </view>
+</template>

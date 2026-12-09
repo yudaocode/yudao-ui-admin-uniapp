@@ -1,94 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="发起申请"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 搜索框 -->
-    <wd-search
-      v-model="searchName"
-      placeholder="请输入流程名称"
-      placeholder-left
-      hide-cancel
-      @search="handleSearch"
-      @clear="handleSearch"
-    />
-
-    <!-- 分类标签 -->
-    <wd-tabs
-      v-model="activeCategory"
-      slidable="always"
-      sticky
-      @click="handleTabClick"
-    >
-      <wd-tab v-for="item in availableCategories" :key="item.code" :title="item.name" :name="item.code" />
-    </wd-tabs>
-
-    <!-- 流程定义列表 -->
-    <scroll-view
-      scroll-y
-      class="h-[calc(100vh-320rpx)]"
-      :scroll-into-view="scrollIntoView"
-      scroll-with-animation
-      @scroll="handleScroll"
-    >
-      <view
-        v-for="item in availableCategories"
-        :id="`category-${item.code}`"
-        :key="item.code"
-        class="category-section mx-24rpx mt-24rpx"
-        :data-category="item.code"
-      >
-        <!-- 分类标题 -->
-        <view class="mb-16rpx flex items-center">
-          <text class="text-28rpx text-[#333] font-bold">{{ item.name }}</text>
-        </view>
-        <!-- 流程列表 -->
-        <view class="overflow-hidden rounded-16rpx bg-white">
-          <view
-            v-for="definition in groupedDefinitions[item.code]"
-            :key="definition.id"
-            class="flex items-center border-b border-[#f5f5f5] p-24rpx last:border-b-0"
-            @click="handleSelect(definition)"
-          >
-            <wd-img
-              v-if="definition.icon"
-              :src="definition.icon"
-              width="64rpx"
-              height="64rpx"
-              mode="aspectFit"
-              radius="24rpx"
-              class="mr-16rpx"
-            />
-            <view
-              v-else
-              class="mr-16rpx h-64rpx w-64rpx flex items-center justify-center rounded-12rpx"
-              :style="{ backgroundColor: getIconColor(definition.name) }"
-            >
-              <text class="text-24rpx text-white font-bold">{{ getIconText(definition.name) }}</text>
-            </view>
-            <text class="text-28rpx text-[#333]">{{ definition.name }}</text>
-          </view>
-        </view>
-      </view>
-
-      <!-- 空状态 -->
-      <view v-if="availableCategories.length === 0" class="py-100rpx">
-        <wd-empty icon="content" tip="暂无可发起的流程" />
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
+<!-- 发起流程页 -->
 <script lang="ts" setup>
 import type { BpmCategoryRespVO } from '@/api/bpm/category'
 import type { BpmProcessDefinitionRespVO } from '@/api/bpm/definition'
+
 import { onLoad } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, ref } from 'vue'
+
 import { getSimpleCategoryList } from '@/api/bpm/category'
 import { getProcessDefinitionList } from '@/api/bpm/definition'
 import { getProcessInstance } from '@/api/bpm/process-instance'
@@ -105,14 +23,14 @@ definePage({
 
 const toast = useToast()
 
-const searchName = ref('')
-const activeCategory = ref('')
-const categoryList = ref<BpmCategoryRespVO[]>([])
+const searchName = ref('') // 流程名称搜索关键字
+const activeCategory = ref('') // 当前选中的分类编码
+const categoryList = ref<BpmCategoryRespVO[]>([]) // 分类列表
 const categoryPositions = ref<{ code: string, top: number }[]>([]) // 分类区域位置信息（用于滚动时自动切换 tab）
-const scrollIntoView = ref('')
+const scrollIntoView = ref('') // 滚动定位的分类区域
 const isTabClicking = ref(false) // 是否正在通过点击 tab 触发滚动（避免滚动事件反向更新 tab）
 
-const definitionList = ref<BpmProcessDefinitionRespVO[]>([])
+const definitionList = ref<BpmProcessDefinitionRespVO[]>([]) // 流程定义列表
 
 /** 根据流程名称获取图标背景色 */
 function getIconColor(name: string): string {
@@ -254,6 +172,25 @@ async function loadDefinitionList() {
   definitionList.value = await getProcessDefinitionList({ suspensionState: 1 })
 }
 
+/** 重新发起流程 */
+async function restartProcessInstance(processInstanceId: string) {
+  const processInstance = await getProcessInstance(processInstanceId)
+  if (!processInstance) {
+    toast.show('重新发起流程失败，原因：流程实例不存在')
+    return
+  }
+  const processDefinition = definitionList.value.find(item =>
+    item.id === processInstance.processDefinition?.id
+    || item.key === processInstance.processDefinition?.key,
+  )
+  if (!processDefinition) {
+    toast.show('重新发起流程失败，原因：流程定义不存在')
+    return
+  }
+  // 复用普通发起入口，带上流程实例编号让表单页回填历史变量
+  handleSelect(processDefinition, processInstanceId)
+}
+
 /** 初始化 */
 onLoad(async (options) => {
   // 分类和流程定义互不依赖，并行加载减少首屏等待时间
@@ -274,23 +211,89 @@ onLoad(async (options) => {
     updateCategoryPositions()
   }, 100)
 })
-
-/** 重新发起流程 */
-async function restartProcessInstance(processInstanceId: string) {
-  const processInstance = await getProcessInstance(processInstanceId)
-  if (!processInstance) {
-    toast.show('重新发起流程失败，原因：流程实例不存在')
-    return
-  }
-  const processDefinition = definitionList.value.find(item =>
-    item.id === processInstance.processDefinition?.id
-    || item.key === processInstance.processDefinition?.key,
-  )
-  if (!processDefinition) {
-    toast.show('重新发起流程失败，原因：流程定义不存在')
-    return
-  }
-  // 复用普通发起入口，带上流程实例编号让表单页回填历史变量
-  handleSelect(processDefinition, processInstanceId)
-}
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="发起申请"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 搜索 -->
+    <wd-search
+      v-model="searchName"
+      placeholder="请输入流程名称"
+      placeholder-left
+      hide-cancel
+      @search="handleSearch"
+      @clear="handleSearch"
+    />
+
+    <!-- 分类标签 -->
+    <wd-tabs
+      v-model="activeCategory"
+      slidable="always"
+      sticky
+      @click="handleTabClick"
+    >
+      <wd-tab v-for="item in availableCategories" :key="item.code" :title="item.name" :name="item.code" />
+    </wd-tabs>
+
+    <!-- 流程定义列表 -->
+    <scroll-view
+      scroll-y
+      class="h-[calc(100vh-320rpx)]"
+      :scroll-into-view="scrollIntoView"
+      scroll-with-animation
+      @scroll="handleScroll"
+    >
+      <view
+        v-for="item in availableCategories"
+        :id="`category-${item.code}`"
+        :key="item.code"
+        class="category-section mx-24rpx mt-24rpx"
+        :data-category="item.code"
+      >
+        <!-- 分类标题 -->
+        <view class="mb-16rpx flex items-center">
+          <text class="text-28rpx text-[#333] font-bold">{{ item.name }}</text>
+        </view>
+        <!-- 流程列表 -->
+        <view class="overflow-hidden rounded-16rpx bg-white">
+          <view
+            v-for="definition in groupedDefinitions[item.code]"
+            :key="definition.id"
+            class="flex items-center border-b border-[#f5f5f5] p-24rpx last:border-b-0"
+            @click="handleSelect(definition)"
+          >
+            <wd-img
+              v-if="definition.icon"
+              :src="definition.icon"
+              width="64rpx"
+              height="64rpx"
+              mode="aspectFit"
+              radius="24rpx"
+              class="mr-16rpx"
+            />
+            <view
+              v-else
+              class="mr-16rpx h-64rpx w-64rpx flex items-center justify-center rounded-12rpx"
+              :style="{ backgroundColor: getIconColor(definition.name) }"
+            >
+              <text class="text-24rpx text-white font-bold">{{ getIconText(definition.name) }}</text>
+            </view>
+            <text class="text-28rpx text-[#333]">{{ definition.name }}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view v-if="availableCategories.length === 0" class="py-100rpx">
+        <wd-empty icon="content" tip="暂无可发起的流程" />
+      </view>
+    </scroll-view>
+  </view>
+</template>

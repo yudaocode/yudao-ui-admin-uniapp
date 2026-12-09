@@ -1,13 +1,292 @@
+<!-- 请假申请发起和编辑页 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { BpmOALeaveCreateReqVO, BpmOALeaveUpdateReqVO } from '@/api/bpm/oa/leave'
+import type { BpmApprovalDetailActivityNode } from '@/api/bpm/process-instance'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref, watch } from 'vue'
+
+import { getProcessDefinition } from '@/api/bpm/definition'
+import { createLeave, getLeave, updateLeave } from '@/api/bpm/oa/leave'
+import { getApprovalDetail } from '@/api/bpm/process-instance'
+import ProcessInstanceTimeline from '@/pages-bpm/processInstance/components/time-line.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { BpmCandidateStrategyEnum, BpmNodeIdEnum, DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | string
+  type?: string
+}>()
+
+const isUpdate = computed(() => props.type === 'update' && !!props.id)
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const dialog = useDialog()
+const title = computed(() => (isUpdate.value ? '编辑请假' : '发起请假'))
+const formLoading = ref(false) // 表单提交状态
+const originalData = ref<Record<string, unknown>>({})
+const processTimeLineLoading = ref(false) // 流程预览加载状态
+
+// 流程相关数据
+const processDefineKey = 'oa_leave' // 流程定义 Key
+const processDefinitionId = ref('')
+const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]) // 审批节点信息
+const startUserSelectTasks = ref<any[]>([]) // 发起人需要选择审批人的用户任务列表
+const startUserSelectAssignees = ref<any>({}) // 发起人选择审批人的数据
+const tempStartUserSelectAssignees = ref<any>({}) // 临时保存的审批人数据
+let previewPromise: Promise<void> | undefined // 进行中的流程预览重算
+
+const formData = ref<Partial<BpmOALeaveCreateReqVO>>({
+  type: undefined,
+  startTime: undefined,
+  endTime: undefined,
+  reason: undefined,
+}) // 表单数据
+const formSchema = createFormSchema({
+  type: [{ required: true, message: '请选择请假类型' }],
+  startTime: [{ required: true, message: '请选择开始时间' }],
+  endTime: [{ required: true, message: '请选择结束时间' }],
+  reason: [{ required: true, message: '请输入请假原因' }],
+})
+const formRef = ref<FormInstance>() // 表单组件引用
+const pickerVisible = ref<Record<string, boolean>>({})
+
+/** 请假天数 */
+const leaveDays = computed(() => {
+  if (!formData.value.startTime || !formData.value.endTime) {
+    return 0
+  }
+  const start = new Date(formData.value.startTime)
+  const end = new Date(formData.value.endTime)
+  return Math.floor((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24))
+})
+
+/** 编辑模式只提交业务编号和发生变化的业务字段 */
+async function handleUpdate() {
+  const data: BpmOALeaveUpdateReqVO = {
+    id: Number(props.id),
+  }
+  // 仅提交发生变化的业务字段，避免覆盖未编辑的数据
+  for (const field of ['type', 'reason', 'startTime', 'endTime'] as const) {
+    if (formData.value[field] !== originalData.value[field]) {
+      Object.assign(data, { [field]: formData.value[field] })
+    }
+  }
+  formLoading.value = true
+  try {
+    await updateLeave(data)
+    toast.success('保存成功')
+    uni.redirectTo({ url: `/pages-bpm/oa/leave/detail/index?id=${props.id}` })
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 返回上一页 */
+async function handleBack() {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要返回吗？请先保存您填写的信息！',
+    })
+  } catch {
+    return
+  }
+  navigateBackPlus('/pages-bpm/oa/leave/index')
+}
+
+/** 加载流程审批详情 */
+async function getProcessApprovalDetail() {
+  if (!processDefinitionId.value) return
+
+  processTimeLineLoading.value = true
+  try {
+    const data = await getApprovalDetail({
+      processDefinitionId: processDefinitionId.value,
+      activityId: BpmNodeIdEnum.START_USER_NODE_ID,
+      processVariablesStr: JSON.stringify({
+        day: leaveDays.value,
+      }),
+    })
+
+    if (!data) {
+      toast.show('查询不到审批详情信息！')
+      return
+    }
+
+    // 获取审批节点，显示 Timeline 的数据
+    activityNodes.value = data.activityNodes || []
+
+    // 获取发起人自选的任务
+    startUserSelectTasks.value = data.activityNodes?.filter(
+      (node: BpmApprovalDetailActivityNode) =>
+        BpmCandidateStrategyEnum.START_USER_SELECT === node.candidateStrategy,
+    ) || []
+
+    // 恢复之前的选择审批人
+    if (startUserSelectTasks.value.length > 0) {
+      for (const node of startUserSelectTasks.value) {
+        startUserSelectAssignees.value[node.id]
+          = tempStartUserSelectAssignees.value[node.id]
+            && tempStartUserSelectAssignees.value[node.id].length > 0
+            ? tempStartUserSelectAssignees.value[node.id]
+            : []
+      }
+    }
+  } finally {
+    processTimeLineLoading.value = false
+  }
+}
+
+/** 选择审批人确认 */
+function selectUserConfirm(id: string, userList: any[]) {
+  startUserSelectAssignees.value[id] = userList?.map((item: any) => item.id) || []
+}
+
+/** 刷新流程预览 */
+function refreshPreview() {
+  tempStartUserSelectAssignees.value = { ...startUserSelectAssignees.value }
+  startUserSelectAssignees.value = {}
+  previewPromise = getProcessApprovalDetail()
+  return previewPromise
+}
+
+/** 提交前等待流程预览，失败返回 false */
+async function flushPreview(): Promise<boolean> {
+  if (!previewPromise) {
+    refreshPreview()
+  }
+  try {
+    await previewPromise
+    return true
+  } catch {
+    previewPromise = undefined
+    return false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value!.validate()
+  if (!valid) return
+  if (formData.value.startTime! >= formData.value.endTime!) {
+    toast.show('结束时间必须大于开始时间')
+    return
+  }
+
+  if (isUpdate.value) {
+    await handleUpdate()
+    return
+  }
+
+  // 提交前等待流程预览
+  const previewOk = await flushPreview()
+  if (!previewOk) {
+    toast.show('流程预览加载失败，请重试')
+    return
+  }
+
+  // 校验指定审批人
+  if (startUserSelectTasks.value.length > 0) {
+    for (const userTask of startUserSelectTasks.value) {
+      if (
+        Array.isArray(startUserSelectAssignees.value[userTask.id])
+        && startUserSelectAssignees.value[userTask.id].length === 0
+      ) {
+        toast.show(`请选择${userTask.name}的审批人`)
+        return
+      }
+    }
+  }
+
+  formLoading.value = true
+  try {
+    const submitData = { ...formData.value } as BpmOALeaveCreateReqVO
+    // 设置指定审批人
+    if (startUserSelectTasks.value.length > 0) {
+      submitData.startUserSelectAssignees = startUserSelectAssignees.value
+    }
+
+    await createLeave(submitData)
+    toast.success('提交成功')
+    uni.$emit('bpm:oa-leave:reload')
+    uni.$emit('bpm:task:reload')
+    delay(() => navigateBackPlus('/pages-bpm/oa/leave/index'))
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 表单数据变化时重新预测流程节点 */
+watch(
+  () => [formData.value.startTime, formData.value.endTime, formData.value.type],
+  (newValue, oldValue) => {
+    if (!oldValue || !oldValue.some(v => v !== undefined)) return
+    if (newValue && newValue.some(v => v !== undefined)) {
+      refreshPreview()
+    }
+  },
+  { deep: true },
+)
+
+/** 重新发起时回填请假信息 */
+async function getDetail() {
+  if (!props.id) return
+  const data = await getLeave(props.id as number)
+  formData.value.type = data.type
+  formData.value.reason = data.reason
+  formData.value.startTime = data.startTime
+  formData.value.endTime = data.endTime
+  originalData.value = {
+    type: data.type,
+    reason: data.reason,
+    startTime: data.startTime,
+    endTime: data.endTime,
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  // 编辑模式只加载业务数据，不需要流程预览
+  await getDetail()
+  if (isUpdate.value) return
+
+  // 获取流程定义详情
+  const processDefinitionDetail = await getProcessDefinition(undefined, processDefineKey)
+  if (!processDefinitionDetail) {
+    toast.show('OA 请假的流程模型未配置，请检查！')
+    return
+  }
+  processDefinitionId.value = processDefinitionDetail.id
+
+  // 获取流程审批详情
+  previewPromise = getProcessApprovalDetail()
+  await previewPromise
+})
+</script>
+
 <template>
   <view class="yd-page-container pb-[76rpx]">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="isUpdate ? '编辑请假' : '发起请假'"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
     <view class="mx-24rpx mt-24rpx overflow-hidden rounded-16rpx bg-white">
-      <!-- 表单内容 -->
+      <!-- 表单 -->
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border title="请假信息">
           <yd-form-picker
@@ -79,7 +358,7 @@
       </view>
     </view>
 
-    <!-- 底部提交按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button type="primary" class="flex-1" :loading="formLoading" @click="handleSubmit">
@@ -89,287 +368,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { BpmOALeaveCreateReqVO, BpmOALeaveUpdateReqVO } from '@/api/bpm/oa/leave'
-import type { BpmApprovalDetailActivityNode } from '@/api/bpm/process-instance'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref, watch } from 'vue'
-import { getProcessDefinition } from '@/api/bpm/definition'
-import { createLeave, getLeave, updateLeave } from '@/api/bpm/oa/leave'
-import { getApprovalDetail } from '@/api/bpm/process-instance'
-import ProcessInstanceTimeline from '@/pages-bpm/processInstance/components/time-line.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { BpmCandidateStrategyEnum, BpmNodeIdEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | string
-  type?: string
-}>()
-
-const isUpdate = computed(() => props.type === 'update' && !!props.id)
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const dialog = useDialog()
-const formLoading = ref(false) // 表单提交状态
-const originalData = ref<Record<string, unknown>>({})
-const processTimeLineLoading = ref(false) // 流程预览加载状态
-
-// 流程相关数据
-const processDefineKey = 'oa_leave' // 流程定义 Key
-const processDefinitionId = ref('')
-const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]) // 审批节点信息
-const startUserSelectTasks = ref<any[]>([]) // 发起人需要选择审批人的用户任务列表
-const startUserSelectAssignees = ref<any>({}) // 发起人选择审批人的数据
-const tempStartUserSelectAssignees = ref<any>({}) // 临时保存的审批人数据
-let previewPromise: Promise<void> | undefined // 进行中的流程预览重算
-
-const formData = ref<Partial<BpmOALeaveCreateReqVO>>({
-  type: undefined,
-  startTime: undefined,
-  endTime: undefined,
-  reason: undefined,
-}) // 表单数据
-const formSchema = createFormSchema({
-  type: [{ required: true, message: '请选择请假类型' }],
-  startTime: [{ required: true, message: '请选择开始时间' }],
-  endTime: [{ required: true, message: '请选择结束时间' }],
-  reason: [{ required: true, message: '请输入请假原因' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({})
-
-// 计算请假天数
-const leaveDays = computed(() => {
-  if (!formData.value.startTime || !formData.value.endTime) {
-    return 0
-  }
-  const start = new Date(formData.value.startTime)
-  const end = new Date(formData.value.endTime)
-  return Math.floor((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24))
-})
-
-/** 编辑模式只提交业务编号和发生变化的业务字段 */
-async function handleUpdate() {
-  const data: BpmOALeaveUpdateReqVO = {
-    id: Number(props.id),
-  }
-  // 仅提交发生变化的业务字段，避免覆盖未编辑的数据
-  for (const field of ['type', 'reason', 'startTime', 'endTime'] as const) {
-    if (formData.value[field] !== originalData.value[field]) {
-      Object.assign(data, { [field]: formData.value[field] })
-    }
-  }
-  formLoading.value = true
-  try {
-    await updateLeave(data)
-    toast.success('保存成功')
-    uni.redirectTo({ url: `/pages-bpm/oa/leave/detail/index?id=${props.id}` })
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 返回上一页 */
-async function handleBack() {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要返回吗？请先保存您填写的信息！',
-    })
-  } catch {
-    return
-  }
-  navigateBackPlus('/pages-bpm/oa/leave/index')
-}
-
-/** 获取流程审批详情 */
-async function getProcessApprovalDetail() {
-  if (!processDefinitionId.value) {
-    return
-  }
-
-  processTimeLineLoading.value = true
-  try {
-    const data = await getApprovalDetail({
-      processDefinitionId: processDefinitionId.value,
-      activityId: BpmNodeIdEnum.START_USER_NODE_ID,
-      processVariablesStr: JSON.stringify({
-        day: leaveDays.value,
-      }),
-    })
-
-    if (!data) {
-      toast.show('查询不到审批详情信息！')
-      return
-    }
-
-    // 获取审批节点，显示 Timeline 的数据
-    activityNodes.value = data.activityNodes || []
-
-    // 获取发起人自选的任务
-    startUserSelectTasks.value = data.activityNodes?.filter(
-      (node: BpmApprovalDetailActivityNode) =>
-        BpmCandidateStrategyEnum.START_USER_SELECT === node.candidateStrategy,
-    ) || []
-
-    // 恢复之前的选择审批人
-    if (startUserSelectTasks.value.length > 0) {
-      for (const node of startUserSelectTasks.value) {
-        startUserSelectAssignees.value[node.id]
-          = tempStartUserSelectAssignees.value[node.id]
-            && tempStartUserSelectAssignees.value[node.id].length > 0
-            ? tempStartUserSelectAssignees.value[node.id]
-            : []
-      }
-    }
-  } finally {
-    processTimeLineLoading.value = false
-  }
-}
-
-/** 选择审批人确认 */
-function selectUserConfirm(id: string, userList: any[]) {
-  startUserSelectAssignees.value[id] = userList?.map((item: any) => item.id) || []
-}
-
-/** 刷新流程预览 */
-function refreshPreview() {
-  tempStartUserSelectAssignees.value = { ...startUserSelectAssignees.value }
-  startUserSelectAssignees.value = {}
-  previewPromise = getProcessApprovalDetail()
-  return previewPromise
-}
-
-/** 提交前等待流程预览，失败返回 false */
-async function flushPreview(): Promise<boolean> {
-  if (!previewPromise) {
-    refreshPreview()
-  }
-  try {
-    await previewPromise
-    return true
-  } catch {
-    previewPromise = undefined
-    return false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
-  if (formData.value.startTime! >= formData.value.endTime!) {
-    toast.show('结束时间必须大于开始时间')
-    return
-  }
-
-  if (isUpdate.value) {
-    await handleUpdate()
-    return
-  }
-
-  // 提交前等待流程预览
-  const previewOk = await flushPreview()
-  if (!previewOk) {
-    toast.show('流程预览加载失败，请重试')
-    return
-  }
-
-  // 校验指定审批人
-  if (startUserSelectTasks.value.length > 0) {
-    for (const userTask of startUserSelectTasks.value) {
-      if (
-        Array.isArray(startUserSelectAssignees.value[userTask.id])
-        && startUserSelectAssignees.value[userTask.id].length === 0
-      ) {
-        toast.show(`请选择${userTask.name}的审批人`)
-        return
-      }
-    }
-  }
-
-  formLoading.value = true
-  try {
-    const submitData = { ...formData.value } as BpmOALeaveCreateReqVO
-    // 设置指定审批人
-    if (startUserSelectTasks.value.length > 0) {
-      submitData.startUserSelectAssignees = startUserSelectAssignees.value
-    }
-
-    await createLeave(submitData)
-    toast.success('提交成功')
-    uni.$emit('bpm:oa-leave:reload')
-    uni.$emit('bpm:task:reload')
-    delay(() => navigateBackPlus('/pages-bpm/oa/leave/index'))
-  } finally {
-    formLoading.value = false
-  }
-}
-
-// 监听表单数据变化，重新预测流程节点
-watch(
-  () => [formData.value.startTime, formData.value.endTime, formData.value.type],
-  (newValue, oldValue) => {
-    if (!oldValue || !oldValue.some(v => v !== undefined)) {
-      return
-    }
-    if (newValue && newValue.some(v => v !== undefined)) {
-      refreshPreview()
-    }
-  },
-  { deep: true },
-)
-
-/** 重新发起时回填请假信息 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getLeave(props.id as number)
-  formData.value.type = data.type
-  formData.value.reason = data.reason
-  formData.value.startTime = data.startTime
-  formData.value.endTime = data.endTime
-  originalData.value = {
-    type: data.type,
-    reason: data.reason,
-    startTime: data.startTime,
-    endTime: data.endTime,
-  }
-}
-
-// 组件初始化
-onMounted(async () => {
-  // 编辑模式只加载业务数据，不需要流程预览
-  await getDetail()
-  if (isUpdate.value) {
-    return
-  }
-
-  // 获取流程定义详情
-  const processDefinitionDetail = await getProcessDefinition(undefined, processDefineKey)
-  if (!processDefinitionDetail) {
-    toast.show('OA 请假的流程模型未配置，请检查！')
-    return
-  }
-  processDefinitionId.value = processDefinitionDetail.id
-
-  // 获取流程审批详情
-  previewPromise = getProcessApprovalDetail()
-  await previewPromise
-})
-</script>

@@ -1,8 +1,66 @@
+<script lang="ts" setup>
+import type { BpmProcessInstanceCopyPageReqVO, BpmProcessInstanceCopyRespVO } from '@/api/bpm/process-instance'
+
+import { onMounted, onUnmounted, ref } from 'vue'
+
+import { getProcessInstanceCopyPage } from '@/api/bpm/process-instance'
+import { formatDateTime } from '@/utils/date'
+
+import CopySearchForm from './copy-search-form.vue'
+import '../styles/index.scss'
+
+const list = ref<BpmProcessInstanceCopyRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<BpmProcessInstanceCopyRespVO>>() // 分页组件引用
+const queryParams = ref<BpmProcessInstanceCopyPageReqVO>({}) // 查询参数
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getProcessInstanceCopyPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: BpmProcessInstanceCopyPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 查看抄送流程详情 */
+function handleDetail(item: BpmProcessInstanceCopyRespVO) {
+  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.processInstanceId}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('bpm:task:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('bpm:task:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="h-full min-h-0 flex flex-col">
-    <!-- 搜索组件 -->
-    <CopySearchForm @search="handleSearch" @reset="handleReset" />
+    <!-- 搜索 -->
+    <CopySearchForm @search="handleQuery" @reset="handleReset" />
 
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -16,7 +74,6 @@
       @query="queryList"
     >
       <view class="bpm-list">
-        <!-- 抄送列表 -->
         <view
           v-for="item in list"
           :key="item.id"
@@ -53,62 +110,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { BpmProcessInstanceCopyPageReqVO, BpmProcessInstanceCopyRespVO } from '@/api/bpm/process-instance'
-import { onMounted, onUnmounted, ref } from 'vue'
-import { getProcessInstanceCopyPage } from '@/api/bpm/process-instance'
-import { formatDateTime } from '@/utils/date'
-import CopySearchForm from './copy-search-form.vue'
-import '../styles/index.scss'
-
-const list = ref<BpmProcessInstanceCopyRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<BpmProcessInstanceCopyPageReqVO>({}) // 查询参数
-
-/** 查询抄送任务列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getProcessInstanceCopyPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 搜索按钮操作 */
-function handleSearch(data?: BpmProcessInstanceCopyPageReqVO) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleSearch()
-}
-
-/** 查看详情 */
-function handleDetail(item: BpmProcessInstanceCopyRespVO) {
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.processInstanceId}` })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('bpm:task:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('bpm:task:reload', reload)
-})
-</script>

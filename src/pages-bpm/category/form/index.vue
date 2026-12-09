@@ -1,13 +1,95 @@
+<!-- 流程分类新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { BpmCategorySaveReqVO } from '@/api/bpm/category'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { createCategory, getCategory, updateCategory } from '@/api/bpm/category'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { delay, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}流程分类`)
+const formData = ref<BpmCategorySaveReqVO>({
+  id: undefined,
+  name: '',
+  code: '',
+  status: CommonStatusEnum.ENABLE,
+  description: '',
+  sort: 0,
+}) // 表单数据
+const formLoading = ref(false) // 表单提交中
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '分类名不能为空' }],
+  code: [{ required: true, message: '分类标志不能为空' }],
+  status: [{ required: true, message: '分类状态不能为空' }],
+  sort: [{ required: true, message: '分类排序不能为空' }],
+})
+const formRef = ref<FormInstance>() // 表单组件引用
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-bpm/category/index')
+}
+
+/** 加载流程分类详情 */
+async function getDetail() {
+  if (!props.id) return
+  formData.value = await getCategory(props.id)
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateCategory(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createCategory(formData.value)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('bpm:category:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -55,7 +137,7 @@
       </wd-form>
     </view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button
         type="primary"
@@ -68,86 +150,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { BpmCategorySaveReqVO } from '@/api/bpm/category'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createCategory, getCategory, updateCategory } from '@/api/bpm/category'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑流程分类' : '新增流程分类')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<BpmCategorySaveReqVO>({
-  id: undefined,
-  name: '',
-  code: '',
-  status: CommonStatusEnum.ENABLE,
-  description: '',
-  sort: 0,
-}) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '分类名不能为空' }],
-  code: [{ required: true, message: '分类标志不能为空' }],
-  status: [{ required: true, message: '分类状态不能为空' }],
-  sort: [{ required: true, message: '分类排序不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-bpm/category/index')
-}
-
-/** 加载流程分类详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getCategory(props.id)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateCategory(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createCategory(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('bpm:category:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

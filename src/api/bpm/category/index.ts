@@ -32,17 +32,17 @@ export interface BpmCategoryRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获取流程分类分页列表 */
+/** 查询流程分类分页 */
 export function getCategoryPage(params: BpmCategoryPageReqVO) {
   return http.get<PageResult<BpmCategoryRespVO>>(`${baseUrl}/page`, params)
 }
 
-/** 获取流程分类详情 */
+/** 查询流程分类 */
 export function getCategory(id: number) {
   return http.get<BpmCategoryRespVO>(`${baseUrl}/get?id=${id}`)
 }
 
-/** 创建流程分类 */
+/** 新增流程分类 */
 export function createCategory(data: BpmCategorySaveReqVO) {
   return http.post<number>(`${baseUrl}/create`, data)
 }
@@ -57,12 +57,12 @@ export function deleteCategory(id: number) {
   return http.delete<boolean>(`${baseUrl}/delete?id=${id}`)
 }
 
-/** 获取流程分类精简列表 */
+/** 查询流程分类精简列表 */
 export function getSimpleCategoryList() {
   return http.get<BpmCategoryRespVO[]>(`${baseUrl}/simple-list`)
 }
 
-/** 批量修改流程分类的排序 */
+/** 批量更新流程分类排序 */
 export function updateCategorySortBatch(ids: number[]) {
   const params = ids.join(',')
   return http.put<boolean>(`${baseUrl}/update-sort-batch?ids=${params}`)

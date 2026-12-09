@@ -1,8 +1,78 @@
+<script lang="ts" setup>
+import type { BpmProcessInstancePageReqVO, BpmProcessInstanceRespVO } from '@/api/bpm/process-instance'
+
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+
+import { getProcessInstanceMyPage } from '@/api/bpm/process-instance'
+import { useAccess } from '@/hooks/useAccess'
+import { useUserStore } from '@/store'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import MySearchForm from './my-search-form.vue'
+import '../styles/index.scss'
+
+const { hasAccessByCodes } = useAccess()
+const userStore = useUserStore()
+const userNickname = computed(() => userStore.userInfo?.nickname || '')
+
+const list = ref<BpmProcessInstanceRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<BpmProcessInstanceRespVO>>() // 分页组件引用
+const queryParams = ref<BpmProcessInstancePageReqVO>({}) // 查询参数
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getProcessInstanceMyPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: BpmProcessInstancePageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 查看流程详情 */
+function handleDetail(item: BpmProcessInstanceRespVO) {
+  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.id}` })
+}
+
+/** 发起流程 */
+function handleCreate() {
+  uni.navigateTo({ url: '/pages-bpm/processInstance/create/index' })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('bpm:task:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('bpm:task:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="h-full min-h-0 flex flex-col">
-    <!-- 搜索组件 -->
-    <MySearchForm @search="handleSearch" @reset="handleReset" />
+    <!-- 搜索 -->
+    <MySearchForm @search="handleQuery" @reset="handleReset" />
 
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -16,7 +86,6 @@
       @query="queryList"
     >
       <view class="bpm-list">
-        <!-- 我的列表 -->
         <view
           v-for="item in list"
           :key="item.id"
@@ -61,74 +130,3 @@
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { BpmProcessInstancePageReqVO, BpmProcessInstanceRespVO } from '@/api/bpm/process-instance'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { getProcessInstanceMyPage } from '@/api/bpm/process-instance'
-import { useAccess } from '@/hooks/useAccess'
-import { useUserStore } from '@/store'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import MySearchForm from './my-search-form.vue'
-import '../styles/index.scss'
-
-const { hasAccessByCodes } = useAccess()
-const userStore = useUserStore()
-const userNickname = computed(() => userStore.userInfo?.nickname || '')
-
-const list = ref<BpmProcessInstanceRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<BpmProcessInstancePageReqVO>({}) // 查询参数
-
-/** 查询我的流程列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getProcessInstanceMyPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 搜索按钮操作 */
-function handleSearch(data?: BpmProcessInstancePageReqVO) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleSearch()
-}
-
-/** 查看详情 */
-function handleDetail(item: BpmProcessInstanceRespVO) {
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.id}` })
-}
-
-/** 发起流程 */
-function handleCreate() {
-  uni.navigateTo({ url: '/pages-bpm/processInstance/create/index' })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('bpm:task:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('bpm:task:reload', reload)
-})
-</script>

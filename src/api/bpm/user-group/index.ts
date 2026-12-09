@@ -30,17 +30,17 @@ export interface BpmUserGroupRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获取用户组分页列表 */
+/** 查询用户组分页 */
 export function getUserGroupPage(params: BpmUserGroupPageReqVO) {
   return http.get<PageResult<BpmUserGroupRespVO>>(`${baseUrl}/page`, params)
 }
 
-/** 获取用户组详情 */
+/** 查询用户组 */
 export function getUserGroup(id: number) {
   return http.get<BpmUserGroupRespVO>(`${baseUrl}/get?id=${id}`)
 }
 
-/** 创建用户组 */
+/** 新增用户组 */
 export function createUserGroup(data: BpmUserGroupSaveReqVO) {
   return http.post<number>(`${baseUrl}/create`, data)
 }
@@ -55,7 +55,7 @@ export function deleteUserGroup(id: number) {
   return http.delete<boolean>(`${baseUrl}/delete?id=${id}`)
 }
 
-/** 获取用户组精简列表 */
+/** 查询用户组精简列表 */
 export function getSimpleUserGroupList() {
   return http.get<BpmUserGroupRespVO[]>(`${baseUrl}/simple-list`)
 }

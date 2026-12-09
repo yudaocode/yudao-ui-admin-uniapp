@@ -110,42 +110,42 @@ export interface BpmTaskCopyReqVO {
   reason: string // 抄送意见
 }
 
-/** 查询待办任务分页列表 */
+/** 查询待办任务分页 */
 export function getTaskTodoPage(params: BpmTaskPageReqVO) {
   return http.get<PageResult<BpmTaskRespVO>>('/bpm/task/todo-page', params)
 }
 
-/** 查询待我修改的任务分页列表 */
+/** 查询退回修改中的任务分页（待我修改） */
 export function getTaskRevisionPage(params: BpmTaskPageReqVO) {
   return http.get<PageResult<BpmTaskRespVO>>('/bpm/task/revision-page', params)
 }
 
-/** 退回修改后，重新提交 */
+/** 退回修改后重新提交 */
 export function resubmitTask(data: BpmTaskResubmitReqVO) {
   return http.put<boolean>('/bpm/task/resubmit', data)
 }
 
-/** 查询已办任务分页列表 */
+/** 查询已办任务分页 */
 export function getTaskDonePage(params: BpmTaskPageReqVO) {
   return http.get<PageResult<BpmTaskRespVO>>('/bpm/task/done-page', params)
 }
 
-/** 审批通过 */
+/** 通过任务 */
 export function approveTask(data: BpmTaskApproveReqVO) {
   return http.put<boolean>('/bpm/task/approve', data)
 }
 
-/** 审批拒绝 */
+/** 不通过任务 */
 export function rejectTask(data: BpmTaskRejectReqVO) {
   return http.put<boolean>('/bpm/task/reject', data)
 }
 
-/** 根据流程实例 ID 查询任务列表 */
+/** 查询指定流程实例的任务列表 */
 export function getTaskListByProcessInstanceId(processInstanceId: string) {
   return http.get<BpmTaskRespVO[]>(`/bpm/task/list-by-process-instance-id?processInstanceId=${processInstanceId}`)
 }
 
-/** 查询任务管理分页 */
+/** 查询全部任务分页 */
 export function getTaskManagerPage(params: BpmTaskPageReqVO) {
   return http.get<PageResult<BpmTaskRespVO>>('/bpm/task/manager-page', params)
 }
@@ -155,7 +155,7 @@ export function delegateTask(data: BpmTaskDelegateReqVO) {
   return http.put<boolean>('/bpm/task/delegate', data)
 }
 
-/** 转办任务 */
+/** 转派任务 */
 export function transferTask(data: BpmTaskTransferReqVO) {
   return http.put<boolean>('/bpm/task/transfer', data)
 }
@@ -165,9 +165,9 @@ export function returnTask(data: BpmTaskReturnReqVO) {
   return http.put<boolean>('/bpm/task/return', data)
 }
 
-/** 获取可退回的节点列表（后端只返回 name、taskDefinitionKey） */
+/** 查询所有可退回的节点（后端只返回 name、taskDefinitionKey） */
 export function getTaskListByReturn(id: string) {
-  return http.get<Pick<BpmTaskRespVO, 'name' | 'taskDefinitionKey'>[]>(`/bpm/task/list-by-return?id=${id}`)
+  return http.get<BpmTaskRespVO[]>(`/bpm/task/list-by-return?id=${id}`)
 }
 
 /** 加签任务 */

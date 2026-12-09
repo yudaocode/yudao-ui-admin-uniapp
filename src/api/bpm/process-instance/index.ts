@@ -136,38 +136,38 @@ export interface BpmProcessInstanceCancelReqVO {
   reason: string // 取消原因
 }
 
-/** 查询我发起的流程分页列表 */
+/** 查询我的流程实例分页 */
 export function getProcessInstanceMyPage(params: BpmProcessInstancePageReqVO) {
   return http.get<PageResult<BpmProcessInstanceRespVO>>('/bpm/process-instance/my-page', params)
 }
 
-/** 查询抄送我的流程分页列表 */
+/** 查询抄送流程分页 */
 export function getProcessInstanceCopyPage(params: BpmProcessInstanceCopyPageReqVO) {
   return http.get<PageResult<BpmProcessInstanceCopyRespVO>>('/bpm/process-instance/copy/page', params)
 }
 
-/** 查询流程实例详情 */
+/** 查询流程实例 */
 export function getProcessInstance(id: string) {
   return http.get<BpmProcessInstanceRespVO>(`/bpm/process-instance/get?id=${id}`)
 }
 
-/** 获取审批详情 */
+/** 查询审批详情 */
 export function getApprovalDetail(params: BpmApprovalDetailReqVO) {
   return http.get<BpmApprovalDetailRespVO>('/bpm/process-instance/get-approval-detail', params)
 }
 
-/** 新增流程实例 */
+/** 发起流程实例 */
 export function createProcessInstance(data: BpmProcessInstanceCreateReqVO) {
   return http.post<string>('/bpm/process-instance/create', data)
 }
 
-/** 申请人取消流程实例 */
+/** 发起人取消流程实例 */
 export function cancelProcessInstanceByStartUser(id: string, reason: string) {
   const data: BpmProcessInstanceCancelReqVO = { id, reason }
   return http.delete<boolean>('/bpm/process-instance/cancel-by-start-user', data)
 }
 
-/** 查询管理员流程实例分页 */
+/** 查询管理流程实例分页 */
 export function getProcessInstanceManagerPage(params: BpmProcessInstancePageReqVO) {
   return http.get<PageResult<BpmProcessInstanceRespVO>>('/bpm/process-instance/manager-page', params)
 }
@@ -178,7 +178,7 @@ export function cancelProcessInstanceByAdmin(id: string, reason: string) {
   return http.delete<boolean>('/bpm/process-instance/cancel-by-admin', data)
 }
 
-/** 获取下一个节点审批人 */
+/** 查询下一个执行的流程节点 */
 export function getNextApprovalNodes(params: BpmApprovalDetailReqVO) {
   return http.get<BpmApprovalDetailActivityNode[]>('/bpm/process-instance/get-next-approval-nodes', params)
 }

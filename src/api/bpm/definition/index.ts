@@ -21,12 +21,12 @@ export interface BpmProcessDefinitionRespVO {
   suspensionState: number // 中断状态
 }
 
-/** 获取流程定义列表 */
+/** 查询流程定义列表 */
 export function getProcessDefinitionList(params: { suspensionState: number }) {
   return http.get<BpmProcessDefinitionRespVO[]>('/bpm/process-definition/list', params)
 }
 
-/** 获取流程定义详情 */
+/** 查询流程定义 */
 export function getProcessDefinition(id?: string, key?: string) {
   return http.get<BpmProcessDefinitionRespVO>('/bpm/process-definition/get', { id, key })
 }

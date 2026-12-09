@@ -1,82 +1,12 @@
 <!-- 操作按钮 -->
-<template>
-  <!-- 有待审批的任务 -->
-  <view v-if="runningTask" class="yd-detail-footer">
-    <view class="w-full flex items-center">
-      <!-- 左侧操作按钮 -->
-      <view v-for="(action, idx) in leftOperations" :key="idx" class="mr-32rpx w-60rpx flex flex-col items-center" @click="handleOperation(action.operationType)">
-        <wd-icon :name="action.iconName" size="40rpx" color="#1890ff" />
-        <text class="mt-4rpx text-22rpx text-[#333]">{{ action.displayName }}</text>
-      </view>
-      <!-- 更多操作按钮 -->
-      <view v-if="moreOperations.length > 0" class="mr-32rpx w-60rpx flex flex-col items-center" @click="handleShowMore">
-        <wd-icon name="more" size="40rpx" color="#1890ff" />
-        <text class="mt-4rpx text-22rpx text-[#333]">更多</text>
-      </view>
-      <!-- 更多操作 ActionSheet -->
-      <wd-action-sheet v-if="moreOperations.length > 0" v-model="showMoreActions" :actions="moreOperations" title="请选择操作" @select="handleMoreAction" />
-
-      <!-- 右侧操作按钮 -->
-      <view class="flex flex-1 gap-16rpx">
-        <wd-button
-          v-for="(action, idx) in rightOperations"
-          :key="idx"
-          :variant="action.variant"
-          :type="action.btnType"
-          :round="false"
-          class="flex-1"
-          custom-style="min-width: 200rpx; width: 200rpx;"
-          @click="handleOperation(action.operationType)"
-        >
-          {{ action.displayName }}
-        </wd-button>
-      </view>
-    </view>
-  </view>
-  <!-- 无待审批任务，仅流程发起人可取消 -->
-  <view v-if="!runningTask && isShowProcessStartCancel()" class="yd-detail-footer">
-    <wd-button
-      variant="plain"
-      type="primary"
-      :round="false"
-      block
-      @click="handleOperation(BpmTaskOperationButtonTypeEnum.PROCESS_START_CANCEL)"
-    >
-      取消
-    </wd-button>
-  </view>
-
-  <!-- 评论弹窗 -->
-  <wd-popup v-model="commentVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0;">
-    <view class="p-24rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        评论
-      </view>
-      <wd-textarea
-        v-model="commentForm.message"
-        placeholder="请输入评论内容"
-        :maxlength="500"
-        show-word-limit
-        clearable
-      />
-      <view class="mt-24rpx flex gap-16rpx">
-        <wd-button class="flex-1" variant="plain" @click="closeComment">
-          取消
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :loading="commentSubmitting" @click="handleCommentSubmit">
-          确定
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { Action } from '@wot-ui/ui/components/wd-action-sheet/types'
 import type { ButtonType, ButtonVariant } from '@wot-ui/ui/components/wd-button/types'
 import type { BpmProcessInstanceRespVO } from '@/api/bpm/process-instance'
 import type { BpmTaskRespVO } from '@/api/bpm/task'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { createComment } from '@/api/bpm/comment'
 import { useUserStore } from '@/store'
 import {
@@ -86,30 +16,32 @@ import {
   OPERATION_BUTTON_NAME,
 } from '@/utils/constants'
 
-const props = defineProps<{
-  validateNormalForm?: () => Promise<boolean>
-  getNormalFormVariables?: () => Record<string, any>
-}>()
-
-const showMoreActions = ref(false)
-
+/** 更多操作项 */
 type MoreOperationType = Action & {
   operationType: number
 }
 
+/** 左侧操作按钮 */
 interface LeftOperationType {
   operationType: number
   iconName: string
   displayName: string
 }
 
+/** 右侧操作按钮 */
 interface RightOperationType {
   operationType: number
   btnType: ButtonType
   displayName: string
   variant: ButtonVariant
 }
-const operationIconsMap: Record<number, string> = {
+
+const props = defineProps<{
+  validateNormalForm?: () => Promise<boolean> // 校验流程表单
+  getNormalFormVariables?: () => Record<string, any> // 获取流程表单可编辑变量
+}>()
+
+const operationIconsMap: Record<number, string> = { // 操作按钮图标映射
   [BpmTaskOperationButtonTypeEnum.COMMENT]: 'message',
   [BpmTaskOperationButtonTypeEnum.TRANSFER]: 'swap',
   [BpmTaskOperationButtonTypeEnum.ADD_SIGN]: 'user-add',
@@ -130,17 +62,18 @@ const optionalOperationTypes = [
 
 const toast = useToast()
 const userStore = useUserStore()
+const showMoreActions = ref(false) // 更多操作面板是否显示
 const leftOperations = ref<LeftOperationType[]>([]) // 左侧操作按钮
 const rightOperations = ref<RightOperationType[]>([]) // 右侧操作按钮
 const moreOperations = ref<MoreOperationType[]>([]) // 更多操作
-const runningTask = ref<BpmTaskRespVO>()
-const processInstance = ref<BpmProcessInstanceRespVO>()
-const reasonRequire = ref<boolean>(false)
+const runningTask = ref<BpmTaskRespVO>() // 当前处理中的任务
+const processInstance = ref<BpmProcessInstanceRespVO>() // 流程实例
+const reasonRequire = ref<boolean>(false) // 审批意见是否必填
 const commentVisible = ref(false) // 评论弹窗是否显示
 const commentSubmitting = ref(false) // 评论提交中
 const commentForm = reactive({ message: '' }) // 评论表单
 
-/** 初始化 */
+/** 初始化操作按钮 */
 function init(theProcessInstance: BpmProcessInstanceRespVO, task: BpmTaskRespVO) {
   resetOperations()
   processInstance.value = theProcessInstance
@@ -431,6 +364,77 @@ async function handleCommentSubmit() {
   }
 }
 
-/** 暴露方法 */
 defineExpose({ init })
 </script>
+
+<template>
+  <!-- 有待审批的任务 -->
+  <view v-if="runningTask" class="yd-detail-footer">
+    <view class="w-full flex items-center">
+      <!-- 左侧操作按钮 -->
+      <view v-for="(action, idx) in leftOperations" :key="idx" class="mr-32rpx w-60rpx flex flex-col items-center" @click="handleOperation(action.operationType)">
+        <wd-icon :name="action.iconName" size="40rpx" color="#1890ff" />
+        <text class="mt-4rpx text-22rpx text-[#333]">{{ action.displayName }}</text>
+      </view>
+      <!-- 更多操作按钮 -->
+      <view v-if="moreOperations.length > 0" class="mr-32rpx w-60rpx flex flex-col items-center" @click="handleShowMore">
+        <wd-icon name="more" size="40rpx" color="#1890ff" />
+        <text class="mt-4rpx text-22rpx text-[#333]">更多</text>
+      </view>
+      <!-- 更多操作 ActionSheet -->
+      <wd-action-sheet v-if="moreOperations.length > 0" v-model="showMoreActions" :actions="moreOperations" title="请选择操作" @select="handleMoreAction" />
+
+      <!-- 右侧操作按钮 -->
+      <view class="flex flex-1 gap-16rpx">
+        <wd-button
+          v-for="(action, idx) in rightOperations"
+          :key="idx"
+          :variant="action.variant"
+          :type="action.btnType"
+          :round="false"
+          class="flex-1"
+          custom-style="min-width: 200rpx; width: 200rpx;"
+          @click="handleOperation(action.operationType)"
+        >
+          {{ action.displayName }}
+        </wd-button>
+      </view>
+    </view>
+  </view>
+  <!-- 无待审批任务，仅流程发起人可取消 -->
+  <view v-if="!runningTask && isShowProcessStartCancel()" class="yd-detail-footer">
+    <wd-button
+      variant="plain"
+      type="primary"
+      :round="false"
+      block
+      @click="handleOperation(BpmTaskOperationButtonTypeEnum.PROCESS_START_CANCEL)"
+    >
+      取消
+    </wd-button>
+  </view>
+
+  <!-- 评论弹窗 -->
+  <wd-popup v-model="commentVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0;">
+    <view class="p-24rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        评论
+      </view>
+      <wd-textarea
+        v-model="commentForm.message"
+        placeholder="请输入评论内容"
+        :maxlength="500"
+        show-word-limit
+        clearable
+      />
+      <view class="mt-24rpx flex gap-16rpx">
+        <wd-button class="flex-1" variant="plain" @click="closeComment">
+          取消
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :loading="commentSubmitting" @click="handleCommentSubmit">
+          确定
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

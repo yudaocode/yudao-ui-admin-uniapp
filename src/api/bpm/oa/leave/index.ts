@@ -39,7 +39,7 @@ export interface BpmOALeaveRespVO {
   status: number // 审批结果
 }
 
-/** 创建请假申请 */
+/** 新增请假申请 */
 export function createLeave(data: BpmOALeaveCreateReqVO) {
   return http.post<number>('/bpm/oa/leave/create', data)
 }
@@ -49,12 +49,12 @@ export function updateLeave(data: BpmOALeaveUpdateReqVO) {
   return http.put('/bpm/oa/leave/update', data)
 }
 
-/** 获得请假申请 */
+/** 查询请假申请 */
 export function getLeave(id: number) {
   return http.get<BpmOALeaveRespVO>(`/bpm/oa/leave/get?id=${id}`)
 }
 
-/** 获得请假申请分页 */
+/** 查询请假申请分页 */
 export function getLeavePage(params: BpmOALeavePageReqVO) {
   return http.get<PageResult<BpmOALeaveRespVO>>('/bpm/oa/leave/page', params)
 }

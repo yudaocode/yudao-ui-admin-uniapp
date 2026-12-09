@@ -1,58 +1,10 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="退回任务"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 操作表单 -->
-    <view class="p-24rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <!-- 退回节点选择 -->
-          <yd-form-picker
-            v-model="formData.targetActivityId"
-            label="退回节点："
-            prop="targetActivityId"
-            :columns="activityOptions"
-            label-key="name"
-            value-key="taskDefinitionKey"
-            placeholder="请选择退回节点"
-          />
-          <!-- 退回原因 -->
-          <wd-form-item prop="reason" title="退回原因：" title-width="180rpx">
-            <wd-textarea
-              v-model="formData.reason"
-              placeholder="请输入退回原因"
-              :maxlength="500"
-              show-word-limit
-              clearable
-            />
-          </wd-form-item>
-        </wd-cell-group>
-        <!-- 提交按钮 -->
-        <view class="mt-48rpx">
-          <wd-button
-            type="primary"
-            block
-            :loading="formLoading"
-            :disabled="formLoading"
-            @click="handleSubmit"
-          >
-            退回
-          </wd-button>
-        </view>
-      </wd-form>
-    </view>
-  </view>
-</template>
-
+<!-- 流程退回页 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
+
 import { getTaskListByReturn, returnTask } from '@/api/bpm/task'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
@@ -82,7 +34,7 @@ const formSchema = createFormSchema({
   reason: [{ required: true, message: '退回原因不能为空' }],
 })
 const formRef = ref<FormInstance>() // 表单组件引用
-const activityOptions = ref<any[]>([])
+const activityOptions = ref<any[]>([]) // 可退回的节点选项
 
 /** 返回上一页 */
 function handleBack() {
@@ -103,18 +55,19 @@ async function handleSubmit() {
   if (formLoading.value) {
     return
   }
+  // 校验表单
   const { valid } = await formRef.value!.validate()
   if (!valid) {
     return
   }
   formLoading.value = true
   try {
+    // 提交请求
     await returnTask({
       id: taskId.value as string,
       targetTaskDefinitionKey: formData.targetActivityId,
       reason: formData.reason,
     })
-
     toast.success('退回成功')
     uni.$emit('bpm:processInstance:reload')
     uni.$emit('bpm:task:reload')
@@ -133,3 +86,52 @@ onMounted(() => {
   loadReturnTaskList()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="退回任务"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单 -->
+    <view class="p-24rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <yd-form-picker
+            v-model="formData.targetActivityId"
+            label="退回节点："
+            prop="targetActivityId"
+            :columns="activityOptions"
+            label-key="name"
+            value-key="taskDefinitionKey"
+            placeholder="请选择退回节点"
+          />
+          <wd-form-item prop="reason" title="退回原因：" title-width="180rpx">
+            <wd-textarea
+              v-model="formData.reason"
+              placeholder="请输入退回原因"
+              :maxlength="500"
+              show-word-limit
+              clearable
+            />
+          </wd-form-item>
+        </wd-cell-group>
+        <!-- 底部操作 -->
+        <view class="mt-48rpx">
+          <wd-button
+            type="primary"
+            block
+            :loading="formLoading"
+            :disabled="formLoading"
+            @click="handleSubmit"
+          >
+            退回
+          </wd-button>
+        </view>
+      </wd-form>
+    </view>
+  </view>
+</template>

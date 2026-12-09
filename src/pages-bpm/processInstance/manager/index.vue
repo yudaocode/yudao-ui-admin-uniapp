@@ -1,16 +1,122 @@
+<!-- 流程实例管理列表页 -->
+<script lang="ts" setup>
+import type { BpmProcessInstancePageReqVO, BpmProcessInstanceRespVO } from '@/api/bpm/process-instance'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+
+import {
+  cancelProcessInstanceByAdmin,
+  getProcessInstanceManagerPage,
+} from '@/api/bpm/process-instance'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const list = ref<BpmProcessInstanceRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<BpmProcessInstanceRespVO>>() // 分页组件引用
+const queryParams = ref<BpmProcessInstancePageReqVO>({}) // 查询参数
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getProcessInstanceManagerPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: BpmProcessInstancePageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 查看流程实例详情 */
+function handleDetail(item: BpmProcessInstanceRespVO) {
+  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.id}` })
+}
+
+/** 查看任务详情 */
+function handleTaskDetail(row: BpmProcessInstanceRespVO, task: { id: string, name: string }) {
+  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${row.id}&taskId=${task.id}` })
+}
+
+/** 取消流程实例 */
+function handleCancel(item: BpmProcessInstanceRespVO) {
+  uni.showModal({
+    title: '取消流程',
+    editable: true,
+    placeholderText: '请输入取消原因',
+    success: async (res) => {
+      if (!res.confirm) return
+      const reason = res.content?.trim()
+      if (!reason) {
+        toast.error('请输入取消原因')
+        return
+      }
+      await cancelProcessInstanceByAdmin(item.id, reason)
+      toast.success('取消成功')
+      // 刷新流程列表，并通知任务列表（待办/已办可能随之变化）
+      handleRefresh()
+      uni.$emit('bpm:task:reload')
+    },
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('bpm:processInstance:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('bpm:processInstance:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="流程管理"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 流程实例列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -99,112 +205,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { BpmProcessInstancePageReqVO, BpmProcessInstanceRespVO } from '@/api/bpm/process-instance'
-import { onUnload } from '@dcloudio/uni-app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import {
-  cancelProcessInstanceByAdmin,
-  getProcessInstanceManagerPage,
-} from '@/api/bpm/process-instance'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const list = ref<BpmProcessInstanceRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<BpmProcessInstancePageReqVO>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询流程实例列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getProcessInstanceManagerPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: BpmProcessInstancePageReqVO) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看详情 */
-function handleDetail(item: BpmProcessInstanceRespVO) {
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.id}` })
-}
-
-/** 查看任务详情 */
-function handleTaskDetail(row: BpmProcessInstanceRespVO, task: { id: string, name: string }) {
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${row.id}&taskId=${task.id}` })
-}
-
-/** 取消流程实例 */
-function handleCancel(item: BpmProcessInstanceRespVO) {
-  uni.showModal({
-    title: '取消流程',
-    editable: true,
-    placeholderText: '请输入取消原因',
-    success: async (res) => {
-      if (!res.confirm) {
-        return
-      }
-      const reason = res.content?.trim()
-      if (!reason) {
-        toast.error('请输入取消原因')
-        return
-      }
-      await cancelProcessInstanceByAdmin(item.id, reason)
-      toast.success('取消成功')
-      // 刷新流程列表，并通知任务列表（待办/已办可能随之变化）
-      reload()
-      uni.$emit('bpm:task:reload')
-    },
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('bpm:processInstance:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('bpm:processInstance:reload', reload)
-})
-</script>

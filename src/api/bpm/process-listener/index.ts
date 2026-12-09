@@ -34,17 +34,17 @@ export interface BpmProcessListenerRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获取流程监听器分页列表 */
+/** 查询流程监听器分页 */
 export function getProcessListenerPage(params: BpmProcessListenerPageReqVO) {
   return http.get<PageResult<BpmProcessListenerRespVO>>(`${baseUrl}/page`, params)
 }
 
-/** 获取流程监听器详情 */
+/** 查询流程监听器 */
 export function getProcessListener(id: number) {
   return http.get<BpmProcessListenerRespVO>(`${baseUrl}/get?id=${id}`)
 }
 
-/** 创建流程监听器 */
+/** 新增流程监听器 */
 export function createProcessListener(data: BpmProcessListenerSaveReqVO) {
   return http.post<number>(`${baseUrl}/create`, data)
 }
