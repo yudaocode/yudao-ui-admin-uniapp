@@ -1,26 +1,9 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { CrmBusinessStatusStatusRespVO } from '@/api/crm/business/status'
+
 import { ref, watch } from 'vue'
-import { getBusinessStatusSimpleList } from '@/api/crm/business/status'
+
+import { getSimpleBusinessStatusList } from '@/api/crm/business/status'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | null
@@ -45,8 +28,8 @@ const emit = defineEmits<{
   'change': [item: CrmBusinessStatusStatusRespVO | undefined]
 }>()
 
-const options = ref<CrmBusinessStatusStatusRespVO[]>([]) // 商机阶段选项
-let requestId = 0
+const options = ref<CrmBusinessStatusStatusRespVO[]>([])
+let requestId = 0 // 请求序号：切换状态组后只采用最后一次请求的结果
 
 /** 加载商机阶段选项 */
 async function loadOptions(statusTypeId?: number | null) {
@@ -55,7 +38,7 @@ async function loadOptions(statusTypeId?: number | null) {
   if (!statusTypeId) {
     return
   }
-  const list = await getBusinessStatusSimpleList(statusTypeId)
+  const list = await getSimpleBusinessStatusList(statusTypeId)
   if (currentRequestId === requestId) {
     options.value = list.filter(item => item.id != null)
   }
@@ -83,3 +66,22 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

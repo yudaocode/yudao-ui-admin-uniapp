@@ -1,26 +1,9 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="pickerOptions"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { CrmContractRespVO } from '@/api/crm/contract'
+
 import { computed, ref, watch } from 'vue'
-import { getContractSimpleList } from '@/api/crm/contract'
+
+import { getSimpleContractList } from '@/api/crm/contract'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | null
@@ -46,11 +29,12 @@ const emit = defineEmits<{
   'change': [item: CrmContractRespVO | undefined]
 }>()
 
-const options = ref<CrmContractRespVO[]>([]) // 合同选项
-const pickerOptions = computed(() => { // 过滤后的合同选项
+const options = ref<CrmContractRespVO[]>([])
+let requestId = 0 // 请求序号：切换客户后只采用最后一次请求的结果
+
+const pickerOptions = computed(() => {
   return props.optionFilter ? options.value.filter(props.optionFilter) : options.value
-})
-let requestId = 0
+}) // 过滤后的合同选项
 
 /** 加载客户下的合同选项 */
 async function loadOptions(customerId?: number | null) {
@@ -59,7 +43,7 @@ async function loadOptions(customerId?: number | null) {
   if (!customerId) {
     return
   }
-  const list = await getContractSimpleList(customerId)
+  const list = await getSimpleContractList(customerId)
   if (currentRequestId === requestId) {
     options.value = list.filter(item => item.id != null)
   }
@@ -87,3 +71,22 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="pickerOptions"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

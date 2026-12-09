@@ -1,25 +1,9 @@
-<template>
-  <view @click="handleOpen">
-    <slot />
-  </view>
-
-  <wd-select-picker
-    ref="pickerRef"
-    v-model="selectedId"
-    :title="title"
-    :columns="pickerOptions"
-    value-key="id"
-    label-key="name"
-    type="radio"
-    filterable
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { CrmBusinessRespVO } from '@/api/crm/business'
+
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { getSimpleBusinessList } from '@/api/crm/business'
 
 const props = withDefaults(defineProps<{
@@ -39,12 +23,13 @@ const emit = defineEmits<{
 
 const options = ref<CrmBusinessRespVO[]>([])
 const selectedId = ref<number | string>(props.modelValue ?? '') // 当前商机编号
-const pickerRef = ref<SelectPickerInstance>() // 商机选择器
-const pickerOptions = computed(() => { // 当前客户下的商机
+const pickerRef = ref<SelectPickerInstance>()
+
+const pickerOptions = computed(() => {
   return props.customerId
     ? options.value.filter(item => item.customerId === props.customerId)
     : options.value
-})
+}) // 当前客户下的商机
 
 /** 加载商机选项 */
 async function loadOptions() {
@@ -77,3 +62,21 @@ onMounted(() => {
   loadOptions()
 })
 </script>
+
+<template>
+  <view @click="handleOpen">
+    <slot />
+  </view>
+
+  <wd-select-picker
+    ref="pickerRef"
+    v-model="selectedId"
+    :title="title"
+    :columns="pickerOptions"
+    value-key="id"
+    label-key="name"
+    type="radio"
+    filterable
+    @confirm="handleConfirm"
+  />
+</template>

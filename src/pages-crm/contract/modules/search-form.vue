@@ -1,3 +1,63 @@
+<script lang="ts" setup>
+import { computed, reactive, ref } from 'vue'
+
+import CustomerSearchPicker from '@/pages-crm/customer/components/customer-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: Record<string, any>]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive<Record<string, any>>({
+  no: undefined,
+  name: undefined,
+  customerId: undefined,
+  orderDate: ['', ''],
+})
+const customerPickerRef = ref<InstanceType<typeof CustomerSearchPicker>>()
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.no) {
+    conditions.push(`编号:${formData.no}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.customerId) {
+    conditions.push(`客户:${customerPickerRef.value?.format(formData.customerId) || formData.customerId}`)
+  }
+  if (formData.orderDate[0] && formData.orderDate[1]) {
+    conditions.push(`下单:${formatDate(formData.orderDate[0])}~${formatDate(formData.orderDate[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索合同'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    no: formData.no,
+    name: formData.name,
+    customerId: formData.customerId,
+    orderDate: formatDateRange([formData.orderDate[0], formData.orderDate[1]]),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.no = undefined
+  formData.name = undefined
+  formData.customerId = undefined
+  formData.orderDate = ['', '']
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -32,58 +92,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { formatDate, formatDateRange } from '@/utils/date'
-import CustomerSearchPicker from '@/pages-crm/customer/components/customer-search-picker.vue'
-
-const emit = defineEmits<{ search: [data: Record<string, any>], reset: [] }>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive<Record<string, any>>({
-  no: undefined,
-  name: undefined,
-  customerId: undefined,
-  orderDate: ['', ''],
-}) // 搜索表单数据
-const customerPickerRef = ref<InstanceType<typeof CustomerSearchPicker>>() // 客户选择器
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.no) {
-    conditions.push(`编号:${formData.no}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.customerId) {
-    conditions.push(`客户:${customerPickerRef.value?.format(formData.customerId) || formData.customerId}`)
-  }
-  if (formData.orderDate[0] && formData.orderDate[1]) {
-    conditions.push(`下单:${formatDate(formData.orderDate[0])}~${formatDate(formData.orderDate[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索合同'
-}) // 搜索框占位：回显已选条件
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    no: formData.no,
-    name: formData.name,
-    customerId: formData.customerId,
-    orderDate: formatDateRange([formData.orderDate[0], formData.orderDate[1]]),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.no = undefined
-  formData.name = undefined
-  formData.customerId = undefined
-  formData.orderDate = ['', '']
-  visible.value = false
-  emit('reset')
-}
-</script>

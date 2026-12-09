@@ -1,25 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="pickerOptions"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { CrmContactRespVO } from '@/api/crm/contact'
+
 import { computed, onMounted, ref } from 'vue'
+
 import { getSimpleContactList } from '@/api/crm/contact'
 
 const props = withDefaults(defineProps<{
@@ -81,3 +64,22 @@ onMounted(() => {
   loadOptions()
 })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="pickerOptions"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

@@ -1,3 +1,69 @@
+<script lang="ts" setup>
+import type { CrmContactPageReqVO } from '@/api/crm/contact'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import CustomerSearchPicker from '@/pages-crm/customer/components/customer-search-picker.vue'
+
+const emit = defineEmits<{
+  search: [data: CrmContactPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive<CrmContactPageReqVO>({
+  name: undefined,
+  mobile: undefined,
+  customerId: undefined,
+  telephone: undefined,
+  email: undefined,
+  wechat: undefined,
+})
+const customerPickerRef = ref<InstanceType<typeof CustomerSearchPicker>>()
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.name) {
+    conditions.push(`姓名:${formData.name}`)
+  }
+  if (formData.mobile) {
+    conditions.push(`手机:${formData.mobile}`)
+  }
+  if (formData.customerId) {
+    conditions.push(`客户:${customerPickerRef.value?.format(formData.customerId) || formData.customerId}`)
+  }
+  if (formData.telephone) {
+    conditions.push(`电话:${formData.telephone}`)
+  }
+  if (formData.email) {
+    conditions.push(`邮箱:${formData.email}`)
+  }
+  if (formData.wechat) {
+    conditions.push(`微信:${formData.wechat}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索联系人'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', { ...formData })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.name = undefined
+  formData.mobile = undefined
+  formData.customerId = undefined
+  formData.telephone = undefined
+  formData.email = undefined
+  formData.wechat = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -49,69 +115,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import CustomerSearchPicker from '@/pages-crm/customer/components/customer-search-picker.vue'
-
-const emit = defineEmits<{ search: [data: Record<string, any>], reset: [] }>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive<Record<string, any>>({
-  name: undefined,
-  mobile: undefined,
-  customerId: undefined,
-  telephone: undefined,
-  email: undefined,
-  wechat: undefined,
-}) // 搜索表单数据
-const customerPickerRef = ref<InstanceType<typeof CustomerSearchPicker>>() // 客户选择器
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.name) {
-    conditions.push(`姓名:${formData.name}`)
-  }
-  if (formData.mobile) {
-    conditions.push(`手机:${formData.mobile}`)
-  }
-  if (formData.customerId) {
-    conditions.push(`客户:${customerPickerRef.value?.format(formData.customerId) || formData.customerId}`)
-  }
-  if (formData.telephone) {
-    conditions.push(`电话:${formData.telephone}`)
-  }
-  if (formData.email) {
-    conditions.push(`邮箱:${formData.email}`)
-  }
-  if (formData.wechat) {
-    conditions.push(`微信:${formData.wechat}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索联系人'
-}) // 搜索框占位：回显已选条件
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    name: formData.name,
-    mobile: formData.mobile,
-    customerId: formData.customerId,
-    telephone: formData.telephone,
-    email: formData.email,
-    wechat: formData.wechat,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.name = undefined
-  formData.mobile = undefined
-  formData.customerId = undefined
-  formData.telephone = undefined
-  formData.email = undefined
-  formData.wechat = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

@@ -82,7 +82,7 @@ import type { CrmProductCategoryRespVO } from '@/api/crm/product/category'
 import type { StatisticsSection } from '@/pages-statistics/utils/statistics'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { getProductCategoryList } from '@/api/crm/product/category'
-import { getProductSimpleList } from '@/api/crm/product'
+import { getSimpleProductList } from '@/api/crm/product'
 import {
   getProductCategorySummary,
   getProductSalesList,
@@ -210,7 +210,7 @@ function handleDeptChange() {
 onMounted(async () => {
   const [productCategoryList, products] = await Promise.all([
     getProductCategoryList({}),
-    getProductSimpleList(),
+    getSimpleProductList(),
   ])
   categoryTree.value = handleTree(productCategoryList)
   productList.value = products

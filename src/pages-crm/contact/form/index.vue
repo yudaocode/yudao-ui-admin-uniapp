@@ -1,73 +1,11 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="联系人姓名" title-width="200rpx" prop="name">
-            <wd-input v-model="formData.name" placeholder="请输入联系人姓名" clearable />
-          </wd-form-item>
-          <CustomerFormPicker v-model="formData.customerId" prop="customerId" :disabled="customerLocked" @change="handleCustomerChange" />
-          <UserFormPicker v-model="formData.ownerUserId" label="负责人" prop="ownerUserId" placeholder="请选择负责人" :disabled="!!props.id" />
-          <wd-form-item title="手机" title-width="200rpx" prop="mobile">
-            <wd-input v-model="formData.mobile" placeholder="请输入手机" clearable />
-          </wd-form-item>
-          <wd-form-item title="电话" title-width="200rpx" prop="telephone">
-            <wd-input v-model="formData.telephone" placeholder="请输入电话" clearable />
-          </wd-form-item>
-          <wd-form-item title="邮箱" title-width="200rpx" prop="email">
-            <wd-input v-model="formData.email" placeholder="请输入邮箱" clearable />
-          </wd-form-item>
-          <wd-form-item title="微信" title-width="200rpx" prop="wechat">
-            <wd-input v-model="formData.wechat" placeholder="请输入微信" clearable />
-          </wd-form-item>
-          <wd-form-item title="QQ" title-width="200rpx" prop="qq">
-            <wd-input v-model="formData.qq" placeholder="请输入 QQ" clearable />
-          </wd-form-item>
-          <wd-form-item title="职位" title-width="200rpx" prop="post">
-            <wd-input v-model="formData.post" placeholder="请输入职位" clearable />
-          </wd-form-item>
-          <wd-form-item title="关键决策人" title-width="200rpx" prop="master">
-            <wd-switch v-model="formData.master" />
-          </wd-form-item>
-          <yd-form-picker v-model="formData.sex" label="性别" prop="sex" :dict-type="DICT_TYPE.SYSTEM_USER_SEX" placeholder="请选择性别" />
-          <ContactFormPicker v-model="formData.parentId" label="直属上级" prop="parentId" placeholder="请选择直属上级" :option-filter="parentFilter" :customer-id="formData.customerId" :disabled="!formData.customerId" />
-          <yd-tree-select v-model="formData.areaId" :data="areaTree" label="地区" prop="areaId" label-width="200rpx" placeholder="请选择地区" />
-          <wd-form-item title="详细地址" title-width="200rpx" prop="detailAddress">
-            <wd-input v-model="formData.detailAddress" placeholder="请输入详细地址" clearable />
-          </wd-form-item>
-          <wd-form-item title="下次联系时间" title-width="200rpx" prop="contactNextTime" is-link placeholder="请选择下次联系时间" :value="formatDateTime(formData.contactNextTime)" @click="pickerVisible.contactNextTime = true" />
-          <wd-datetime-picker v-model="formData.contactNextTime" v-model:visible="pickerVisible.contactNextTime" title="请选择下次联系时间" type="datetime" />
-          <wd-form-item title="备注" title-width="200rpx" prop="remark">
-            <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 联系人新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { CrmContactSaveReqVO } from '@/api/crm/contact'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { createContact, getContact, updateContact } from '@/api/crm/contact'
 import { getAreaTree } from '@/api/system/area'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
@@ -75,11 +13,13 @@ import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import ContactFormPicker from '@/pages-crm/contact/components/contact-form-picker.vue'
 import CustomerFormPicker from '@/pages-crm/customer/components/customer-form-picker.vue'
 
 const props = defineProps<{ id?: number | any, customerId?: number | any, ownerUserId?: number | any, parentId?: number | any, businessId?: number | any }>()
+
 definePage({
   style: {
     navigationBarTitleText: '',
@@ -89,9 +29,9 @@ definePage({
 
 const toast = useToast()
 const userStore = useUserStore()
-const getTitle = computed(() => props.id ? '编辑联系人' : '新增联系人')
+const title = computed(() => `${props.id ? '编辑' : '新增'}联系人`)
 const formLoading = ref(false)
-const customerLocked = computed(() => !props.id && !!props.customerId) // 预填客户不可改
+const customerLocked = computed(() => !props.id && !!props.customerId) // 带客户编号新增时，锁定客户选择
 const formData = ref<CrmContactSaveReqVO>({
   id: undefined,
   name: '',
@@ -166,12 +106,12 @@ function parentFilter(raw: Record<string, any>) {
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   formLoading.value = true
   try {
+    // 提交请求
     if (props.id) {
       await updateContact(formData.value)
       toast.success('修改成功')
@@ -179,6 +119,7 @@ async function handleSubmit() {
       await createContact(formData.value)
       toast.success('新增成功')
     }
+    // 通知列表刷新并返回
     uni.$emit('crm:contact:reload')
     delay(handleBack)
   } finally {
@@ -192,3 +133,66 @@ onMounted(async () => {
   await getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="联系人姓名" title-width="200rpx" prop="name">
+            <wd-input v-model="formData.name" placeholder="请输入联系人姓名" clearable />
+          </wd-form-item>
+          <CustomerFormPicker v-model="formData.customerId" prop="customerId" :disabled="customerLocked" @change="handleCustomerChange" />
+          <UserFormPicker v-model="formData.ownerUserId" label="负责人" prop="ownerUserId" placeholder="请选择负责人" :disabled="!!props.id" />
+          <wd-form-item title="手机" title-width="200rpx" prop="mobile">
+            <wd-input v-model="formData.mobile" placeholder="请输入手机" clearable />
+          </wd-form-item>
+          <wd-form-item title="电话" title-width="200rpx" prop="telephone">
+            <wd-input v-model="formData.telephone" placeholder="请输入电话" clearable />
+          </wd-form-item>
+          <wd-form-item title="邮箱" title-width="200rpx" prop="email">
+            <wd-input v-model="formData.email" placeholder="请输入邮箱" clearable />
+          </wd-form-item>
+          <wd-form-item title="微信" title-width="200rpx" prop="wechat">
+            <wd-input v-model="formData.wechat" placeholder="请输入微信" clearable />
+          </wd-form-item>
+          <wd-form-item title="QQ" title-width="200rpx" prop="qq">
+            <wd-input v-model="formData.qq" placeholder="请输入 QQ" clearable />
+          </wd-form-item>
+          <wd-form-item title="职位" title-width="200rpx" prop="post">
+            <wd-input v-model="formData.post" placeholder="请输入职位" clearable />
+          </wd-form-item>
+          <wd-form-item title="关键决策人" title-width="200rpx" prop="master">
+            <wd-switch v-model="formData.master" />
+          </wd-form-item>
+          <yd-form-picker v-model="formData.sex" label="性别" prop="sex" :dict-type="DICT_TYPE.SYSTEM_USER_SEX" placeholder="请选择性别" />
+          <ContactFormPicker v-model="formData.parentId" label="直属上级" prop="parentId" placeholder="请选择直属上级" :option-filter="parentFilter" :customer-id="formData.customerId" :disabled="!formData.customerId" />
+          <yd-tree-select v-model="formData.areaId" :data="areaTree" label="地区" prop="areaId" label-width="200rpx" placeholder="请选择地区" />
+          <wd-form-item title="详细地址" title-width="200rpx" prop="detailAddress">
+            <wd-input v-model="formData.detailAddress" placeholder="请输入详细地址" clearable />
+          </wd-form-item>
+          <wd-form-item title="下次联系时间" title-width="200rpx" prop="contactNextTime" is-link placeholder="请选择下次联系时间" :value="formatDateTime(formData.contactNextTime)" @click="pickerVisible.contactNextTime = true" />
+          <wd-datetime-picker v-model="formData.contactNextTime" v-model:visible="pickerVisible.contactNextTime" title="请选择下次联系时间" type="datetime" />
+          <wd-form-item title="备注" title-width="200rpx" prop="remark">
+            <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

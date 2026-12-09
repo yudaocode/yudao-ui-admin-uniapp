@@ -1,8 +1,133 @@
+<!-- 商机状态组新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { CrmBusinessStatusSaveReqVO } from '@/api/crm/business/status'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import {
+  createBusinessStatus,
+  DEFAULT_STATUSES,
+  getBusinessStatus,
+  updateBusinessStatus,
+} from '@/api/crm/business/status'
+import { getSimpleDeptList } from '@/api/system/dept'
+import { delay, navigateBackPlus } from '@/utils'
+import { handleTree } from '@/utils/tree'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}商机状态组`)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<CrmBusinessStatusSaveReqVO>({
+  name: '',
+  deptIds: [],
+  statuses: [{ name: '', percent: undefined }],
+})
+const deptTree = ref<any[]>([])
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '状态组名不能为空' }],
+})
+
+/** 加载部门树 */
+async function loadDeptTree() {
+  deptTree.value = handleTree(await getSimpleDeptList())
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-crm/business/status/index')
+}
+
+/** 添加阶段 */
+function handleStatusAdd() {
+  formData.value.statuses = [
+    ...(formData.value.statuses || []),
+    { name: '', percent: undefined },
+  ]
+}
+
+/** 移除阶段，至少保留一行 */
+function handleStatusRemove(index: number) {
+  if ((formData.value.statuses || []).length <= 1) return
+  formData.value.statuses?.splice(index, 1)
+}
+
+/** 校验阶段 */
+function validateStatuses() {
+  const statuses = formData.value.statuses || []
+  if (statuses.length === 0) {
+    toast.show('请至少添加一个阶段')
+    return false
+  }
+  const invalid = statuses.some((item) => {
+    return !item.name || Number.isNaN(Number(item.percent))
+  })
+  if (invalid) {
+    toast.show('请完整填写阶段名称和赢单率')
+    return false
+  }
+  return true
+}
+
+/** 加载商机状态组详情 */
+async function getDetail() {
+  if (!props.id) return
+  const data = await getBusinessStatus(props.id)
+  formData.value = {
+    ...data,
+    statuses: data.statuses?.length ? data.statuses : [{ name: '', percent: undefined }],
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid || !validateStatuses()) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateBusinessStatus(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createBusinessStatus(formData.value)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('crm:businessStatus:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  loadDeptTree()
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -33,7 +158,7 @@
       <view class="mt-24rpx bg-white">
         <view class="flex items-center justify-between px-24rpx py-20rpx">
           <text class="text-30rpx text-[#333] font-semibold">阶段设置</text>
-          <wd-button size="small" type="primary" @click="handleAddStatus">
+          <wd-button size="small" type="primary" @click="handleStatusAdd">
             添加
           </wd-button>
         </view>
@@ -49,7 +174,7 @@
               type="danger"
               variant="plain"
               :disabled="formData.statuses.length <= 1"
-              @click="handleDeleteStatus(index)"
+              @click="handleStatusRemove(index)"
             >
               删除
             </wd-button>
@@ -101,128 +226,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { CrmBusinessStatusSaveReqVO } from '@/api/crm/business/status'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import {
-  createBusinessStatus,
-  DEFAULT_STATUSES,
-  getBusinessStatus,
-  updateBusinessStatus,
-} from '@/api/crm/business/status'
-import { getSimpleDeptList } from '@/api/system/dept'
-import { delay, navigateBackPlus } from '@/utils'
-import { handleTree } from '@/utils/tree'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑商机状态组' : '新增商机状态组')
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<CrmBusinessStatusSaveReqVO>({
-  name: '',
-  deptIds: [],
-  statuses: [{ name: '', percent: undefined }],
-}) // 表单数据
-const deptTree = ref<any[]>([]) // 部门树数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '状态组名不能为空' }],
-})
-
-/** 加载部门树 */
-async function loadDeptTree() {
-  deptTree.value = handleTree(await getSimpleDeptList())
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-crm/business/status/index')
-}
-
-/** 添加阶段 */
-function handleAddStatus() {
-  formData.value.statuses = [
-    ...(formData.value.statuses || []),
-    { name: '', percent: undefined },
-  ]
-}
-
-/** 删除阶段 */
-function handleDeleteStatus(index: number) {
-  if ((formData.value.statuses || []).length <= 1) {
-    return
-  }
-  formData.value.statuses?.splice(index, 1)
-}
-
-/** 校验阶段 */
-function validateStatuses() {
-  const statuses = formData.value.statuses || []
-  if (statuses.length === 0) {
-    toast.show('请至少添加一个阶段')
-    return false
-  }
-  const invalid = statuses.some((item) => {
-    return !item.name || Number.isNaN(Number(item.percent))
-  })
-  if (invalid) {
-    toast.show('请完整填写阶段名称和赢单率')
-    return false
-  }
-  return true
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getBusinessStatus(props.id)
-  formData.value = {
-    ...data,
-    statuses: data.statuses?.length ? data.statuses : [{ name: '', percent: undefined }],
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid || !validateStatuses()) {
-    return
-  }
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateBusinessStatus(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createBusinessStatus(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('crm:businessStatus:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  loadDeptTree()
-  getDetail()
-})
-</script>

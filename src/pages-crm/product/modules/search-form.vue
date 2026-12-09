@@ -1,3 +1,58 @@
+<script lang="ts" setup>
+import type { CrmProductPageReqVO } from '@/api/crm/product'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  search: [data: CrmProductPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive<Record<string, any>>({
+  name: undefined,
+  no: undefined,
+  status: undefined as number | undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.no) {
+    conditions.push(`编码:${formData.no}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.CRM_PRODUCT_STATUS, formData.status)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索产品'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    name: formData.name,
+    no: formData.no,
+    status: formData.status,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.name = undefined
+  formData.no = undefined
+  formData.status = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -31,52 +86,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{ search: [data: Record<string, any>], reset: [] }>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive<Record<string, any>>({
-  name: undefined,
-  no: undefined,
-  status: undefined as number | undefined,
-}) // 搜索表单数据
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.no) {
-    conditions.push(`编码:${formData.no}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.CRM_PRODUCT_STATUS, formData.status)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索产品'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    name: formData.name,
-    no: formData.no,
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.name = undefined
-  formData.no = undefined
-  formData.status = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

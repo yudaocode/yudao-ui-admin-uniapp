@@ -25,15 +25,12 @@ export interface CrmBusinessStatusSaveReqVO {
   id?: number // 主键
   name: string // 状态类型名
   deptIds?: number[] // 使用的部门编号
-  statuses: CrmBusinessStatusStatusSaveReqVO[] // 商机状态集合
-}
-
-/** 商机状态新增/修改 Request VO */
-export interface CrmBusinessStatusStatusSaveReqVO {
-  id?: number // 状态编号
-  name: string // 状态名
-  percent: number // 赢单率
-  sort?: number // 排序
+  statuses: {
+    id?: number // 状态编号
+    name: string // 状态名
+    percent: number // 赢单率
+    sort?: number // 排序
+  }[] // 商机状态集合
 }
 
 /** 商机结束阶段选项（前端展示用） */
@@ -52,37 +49,37 @@ export const DEFAULT_STATUSES: BusinessStatusOption[] = [
   { endStatus: 3, key: '结束', name: '无效', percent: 0 },
 ]
 
-/** 查询商机状态组分页列表 */
+/** 查询商机状态分页 */
 export function getBusinessStatusPage(params: PageParam) {
   return http.get<PageResult<CrmBusinessStatusRespVO>>('/crm/business-status/page', params)
 }
 
-/** 新增商机状态组 */
+/** 新增商机状态 */
 export function createBusinessStatus(data: CrmBusinessStatusSaveReqVO) {
   return http.post<number>('/crm/business-status/create', data)
 }
 
-/** 修改商机状态组 */
+/** 更新商机状态 */
 export function updateBusinessStatus(data: CrmBusinessStatusSaveReqVO) {
   return http.put<boolean>('/crm/business-status/update', data)
 }
 
-/** 查询商机状态组详情 */
+/** 查询商机状态 */
 export function getBusinessStatus(id: number) {
   return http.get<CrmBusinessStatusRespVO>(`/crm/business-status/get?id=${id}`)
 }
 
-/** 删除商机状态组 */
+/** 删除商机状态 */
 export function deleteBusinessStatus(id: number) {
   return http.delete<boolean>(`/crm/business-status/delete?id=${id}`)
 }
 
-/** 获得商机状态组精简列表 */
-export function getBusinessStatusTypeSimpleList() {
+/** 查询商机状态组精简列表 */
+export function getSimpleBusinessStatusTypeList() {
   return http.get<CrmBusinessStatusRespVO[]>('/crm/business-status/type-simple-list')
 }
 
-/** 获得商机阶段精简列表 */
-export function getBusinessStatusSimpleList(typeId: number) {
+/** 查询指定商机状态组的状态列表 */
+export function getSimpleBusinessStatusList(typeId: number) {
   return http.get<CrmBusinessStatusStatusRespVO[]>('/crm/business-status/status-simple-list', { typeId })
 }

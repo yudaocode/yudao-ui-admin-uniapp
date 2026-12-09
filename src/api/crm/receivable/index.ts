@@ -3,7 +3,7 @@ import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 import { downloadApiFile } from '@/utils/download'
 
-/** CRM 回款分页 Request VO */
+/** 回款分页 Request VO */
 export interface CrmReceivablePageReqVO extends PageParam {
   no?: string // 回款编号
   planId?: number // 回款计划编号
@@ -13,7 +13,7 @@ export interface CrmReceivablePageReqVO extends PageParam {
   auditStatus?: number // 审批状态，参见 CrmAuditStatusEnum 枚举
 }
 
-/** CRM 回款新增/修改 Request VO */
+/** 回款新增/修改 Request VO */
 export interface CrmReceivableSaveReqVO {
   id?: number // 编号
   ownerUserId: number // 负责人编号
@@ -26,7 +26,7 @@ export interface CrmReceivableSaveReqVO {
   remark?: string // 备注
 }
 
-/** CRM 回款 Response VO */
+/** 回款 Response VO */
 export interface CrmReceivableRespVO {
   id: number // 编号
   no?: string // 回款编号
@@ -50,17 +50,17 @@ export interface CrmReceivableRespVO {
   creatorName?: string // 创建人名字
 }
 
-/** 查询回款分页列表 */
+/** 查询回款分页 */
 export function getReceivablePage(params: CrmReceivablePageReqVO) {
   return http.get<PageResult<CrmReceivableRespVO>>('/crm/receivable/page', params)
 }
 
-/** 查询指定客户下的回款分页列表 */
+/** 查询指定客户的回款分页 */
 export function getReceivablePageByCustomer(params: CrmReceivablePageReqVO) {
   return http.get<PageResult<CrmReceivableRespVO>>('/crm/receivable/page-by-customer', params)
 }
 
-/** 查询回款详情 */
+/** 查询回款 */
 export function getReceivable(id: number) {
   return http.get<CrmReceivableRespVO>(`/crm/receivable/get?id=${id}`)
 }
@@ -70,7 +70,7 @@ export function createReceivable(data: CrmReceivableSaveReqVO) {
   return http.post<number>('/crm/receivable/create', data)
 }
 
-/** 修改回款 */
+/** 更新回款 */
 export function updateReceivable(data: CrmReceivableSaveReqVO) {
   return http.put<boolean>('/crm/receivable/update', data)
 }
@@ -85,12 +85,12 @@ export function exportReceivable(params: CrmReceivablePageReqVO) {
   return downloadApiFile('/crm/receivable/export-excel', params, '回款.xls')
 }
 
-/** 提交回款审核 */
+/** 提交回款审批 */
 export function submitReceivable(id: number) {
   return http.put<boolean>(`/crm/receivable/submit?id=${id}`)
 }
 
-/** 获得待审核回款数量 */
+/** 查询待审核回款数量 */
 export function getAuditReceivableCount() {
   return http.get<number>('/crm/receivable/audit-count')
 }

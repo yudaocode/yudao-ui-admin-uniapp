@@ -1,3 +1,64 @@
+<script lang="ts" setup>
+import type { CrmCustomerPageReqVO } from '@/api/crm/customer'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  search: [data: CrmCustomerPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive<CrmCustomerPageReqVO>({
+  name: undefined,
+  mobile: undefined,
+  source: undefined,
+  industryId: undefined,
+  level: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.mobile) {
+    conditions.push(`手机:${formData.mobile}`)
+  }
+  if (formData.source !== undefined) {
+    conditions.push(`来源:${getDictLabel(DICT_TYPE.CRM_CUSTOMER_SOURCE, formData.source)}`)
+  }
+  if (formData.industryId !== undefined) {
+    conditions.push(`行业:${getDictLabel(DICT_TYPE.CRM_CUSTOMER_INDUSTRY, formData.industryId)}`)
+  }
+  if (formData.level !== undefined) {
+    conditions.push(`级别:${getDictLabel(DICT_TYPE.CRM_CUSTOMER_LEVEL, formData.level)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索客户'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', { ...formData })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.name = undefined
+  formData.mobile = undefined
+  formData.source = undefined
+  formData.industryId = undefined
+  formData.level = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -33,64 +94,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{ search: [data: Record<string, any>], reset: [] }>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive<Record<string, any>>({
-  name: undefined,
-  mobile: undefined,
-  source: undefined as number | undefined,
-  industryId: undefined as number | undefined,
-  level: undefined as number | undefined,
-}) // 搜索表单数据
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.mobile) {
-    conditions.push(`手机:${formData.mobile}`)
-  }
-  if (formData.source !== undefined) {
-    conditions.push(`来源:${getDictLabel(DICT_TYPE.CRM_CUSTOMER_SOURCE, formData.source)}`)
-  }
-  if (formData.industryId !== undefined) {
-    conditions.push(`行业:${getDictLabel(DICT_TYPE.CRM_CUSTOMER_INDUSTRY, formData.industryId)}`)
-  }
-  if (formData.level !== undefined) {
-    conditions.push(`级别:${getDictLabel(DICT_TYPE.CRM_CUSTOMER_LEVEL, formData.level)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索客户'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    name: formData.name,
-    mobile: formData.mobile,
-    source: formData.source,
-    industryId: formData.industryId,
-    level: formData.level,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.name = undefined
-  formData.mobile = undefined
-  formData.source = undefined
-  formData.industryId = undefined
-  formData.level = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

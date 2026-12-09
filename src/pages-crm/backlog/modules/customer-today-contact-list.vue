@@ -1,6 +1,45 @@
+<script lang="ts" setup>
+import { ref } from 'vue'
+
+import { getCustomerPage } from '@/api/crm/customer'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import BacklogFilter from './backlog-filter.vue'
+import { buildDefaultFilters, CONTACT_STATUS, SCENE_TYPES } from './common'
+
+const filters = [
+  { prop: 'contactStatus', label: '状态', options: CONTACT_STATUS },
+  { prop: 'sceneType', label: '归属', options: SCENE_TYPES },
+]
+const list = ref<Record<string, any>[]>([])
+const pagingRef = ref<ZPagingRef<Record<string, any>>>()
+const filterValues = ref<Record<string, any>>(buildDefaultFilters(filters))
+
+/** 加载今日需联系客户分页 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getCustomerPage({ pageNo, pageSize, pool: null, ...filterValues.value })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 查看客户详情 */
+function handleDetail(item: Record<string, any>) {
+  uni.navigateTo({ url: `/pages-crm/customer/detail/index?id=${item.id}` })
+}
+</script>
+
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
-    <BacklogFilter v-model="filterValues" :filters="filters" @change="reload" />
+    <BacklogFilter v-model="filterValues" :filters="filters" @change="handleRefresh" />
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -38,40 +77,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { ref } from 'vue'
-import { getCustomerPage } from '@/api/crm/customer'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import BacklogFilter from './backlog-filter.vue'
-import { buildDefaultFilters, CONTACT_STATUS, SCENE_TYPES } from './common'
-
-const filters = [
-  { prop: 'contactStatus', label: '状态', options: CONTACT_STATUS },
-  { prop: 'sceneType', label: '归属', options: SCENE_TYPES },
-]
-const list = ref<Record<string, any>[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const filterValues = ref<Record<string, any>>(buildDefaultFilters(filters)) // 筛选值
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getCustomerPage({ pageNo, pageSize, pool: null, ...filterValues.value })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看详情 */
-function handleDetail(item: Record<string, any>) {
-  uni.navigateTo({ url: `/pages-crm/customer/detail/index?id=${item.id}` })
-}
-</script>

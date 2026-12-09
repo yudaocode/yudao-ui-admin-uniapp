@@ -1,58 +1,19 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="产品名称" title-width="200rpx" prop="name">
-            <wd-input v-model="formData.name" placeholder="请输入产品名称" clearable />
-          </wd-form-item>
-          <wd-form-item title="产品编码" title-width="200rpx" prop="no">
-            <wd-input v-model="formData.no" placeholder="请输入产品编码" clearable />
-          </wd-form-item>
-          <UserFormPicker v-model="formData.ownerUserId" label="负责人" prop="ownerUserId" placeholder="请选择负责人" :disabled="!!props.id" />
-          <ProductCategoryFormPicker v-model="formData.categoryId" prop="categoryId" />
-          <yd-form-picker v-model="formData.unit" label="产品单位" prop="unit" :dict-type="DICT_TYPE.CRM_PRODUCT_UNIT" dict-kind="int" placeholder="请选择产品单位" />
-          <wd-form-item title="价格" title-width="200rpx" prop="price">
-            <wd-input-number v-model="formData.price" :min="0" :precision="2" input-type="number" allow-null placeholder="请输入价格" />
-          </wd-form-item>
-          <yd-form-picker v-model="formData.status" label="上架状态" prop="status" :dict-type="DICT_TYPE.CRM_PRODUCT_STATUS" placeholder="请选择上架状态" />
-          <wd-form-item title="产品描述" title-width="200rpx" prop="description">
-            <wd-textarea v-model="formData.description" placeholder="请输入产品描述" :maxlength="200" show-word-limit clearable />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 产品新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { CrmProductSaveReqVO } from '@/api/crm/product'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { createProduct, getProduct, updateProduct } from '@/api/crm/product'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import ProductCategoryFormPicker from '@/pages-crm/product/category/components/product-category-form-picker.vue'
 import { useUserStore } from '@/store/user'
 import { currRoute, delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
-import ProductCategoryFormPicker from '@/pages-crm/product/category/components/product-category-form-picker.vue'
 
 const props = defineProps<{ id?: number | any }>()
 definePage({
@@ -64,8 +25,8 @@ definePage({
 
 const toast = useToast()
 const userStore = useUserStore()
-const getTitle = computed(() => props.id ? '编辑产品' : '新增产品')
-const formLoading = ref(false) // 表单提交状态
+const title = computed(() => `${props.id ? '编辑' : '新增'}产品`)
+const formLoading = ref(false)
 const formData = ref<CrmProductSaveReqVO>({
   id: undefined,
   name: '',
@@ -122,12 +83,12 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   formLoading.value = true
   try {
+    // 提交请求
     if (props.id) {
       await updateProduct(formData.value)
       toast.success('修改成功')
@@ -135,6 +96,7 @@ async function handleSubmit() {
       await createProduct(formData.value)
       toast.success('新增成功')
     }
+    // 通知列表刷新并返回
     uni.$emit('crm:product:reload')
     delay(handleBack)
   } finally {
@@ -148,3 +110,45 @@ onMounted(async () => {
   await getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="产品名称" title-width="200rpx" prop="name">
+            <wd-input v-model="formData.name" placeholder="请输入产品名称" clearable />
+          </wd-form-item>
+          <wd-form-item title="产品编码" title-width="200rpx" prop="no">
+            <wd-input v-model="formData.no" placeholder="请输入产品编码" clearable />
+          </wd-form-item>
+          <UserFormPicker v-model="formData.ownerUserId" label="负责人" prop="ownerUserId" placeholder="请选择负责人" :disabled="!!props.id" />
+          <ProductCategoryFormPicker v-model="formData.categoryId" prop="categoryId" />
+          <yd-form-picker v-model="formData.unit" label="产品单位" prop="unit" :dict-type="DICT_TYPE.CRM_PRODUCT_UNIT" dict-kind="int" placeholder="请选择产品单位" />
+          <wd-form-item title="价格" title-width="200rpx" prop="price">
+            <wd-input-number v-model="formData.price" :min="0" :precision="2" input-type="number" allow-null placeholder="请输入价格" />
+          </wd-form-item>
+          <yd-form-picker v-model="formData.status" label="上架状态" prop="status" :dict-type="DICT_TYPE.CRM_PRODUCT_STATUS" placeholder="请选择上架状态" />
+          <wd-form-item title="产品描述" title-width="200rpx" prop="description">
+            <wd-textarea v-model="formData.description" placeholder="请输入产品描述" :maxlength="200" show-word-limit clearable />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

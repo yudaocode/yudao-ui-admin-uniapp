@@ -20,7 +20,7 @@
 <script lang="ts" setup>
 import type { CrmBusinessStatusRespVO } from '@/api/crm/business/status'
 import { onMounted, ref } from 'vue'
-import { getBusinessStatusTypeSimpleList } from '@/api/crm/business/status'
+import { getSimpleBusinessStatusTypeList } from '@/api/crm/business/status'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | null
@@ -48,7 +48,7 @@ const options = ref<CrmBusinessStatusRespVO[]>([])
 
 /** 加载商机状态组选项 */
 async function loadOptions() {
-  options.value = (await getBusinessStatusTypeSimpleList()).filter(item => item.id != null)
+  options.value = (await getSimpleBusinessStatusTypeList()).filter(item => item.id != null)
 }
 
 /** 获取首个商机状态组编号 */

@@ -1,25 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="displayName"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { CrmProductCategoryRespVO } from '@/api/crm/product/category'
+
 import { ref, watch } from 'vue'
+
 import { getProductCategoryList } from '@/api/crm/product/category'
 
 interface CategoryOption extends CrmProductCategoryRespVO {
@@ -50,8 +33,8 @@ const emit = defineEmits<{
   'change': [item: CrmProductCategoryRespVO | undefined]
 }>()
 
-const options = ref<CategoryOption[]>([]) // 产品分类选项
-let requestId = 0
+const options = ref<CategoryOption[]>([])
+let requestId = 0 // 请求序号：切换是否包含顶级分类后只采用最后一次请求的结果
 
 /** 加载产品分类选项 */
 async function loadOptions(includeRoot: boolean) {
@@ -102,3 +85,22 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="displayName"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

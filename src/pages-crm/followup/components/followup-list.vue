@@ -1,3 +1,95 @@
+<script lang="ts" setup>
+import type { CrmFollowUpRecordRespVO } from '@/api/crm/followup'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { deleteFollowUpRecord, getFollowUpRecordPage } from '@/api/crm/followup'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+
+const props = withDefaults(defineProps<{
+  bizId: number
+  bizType: number
+  embedded?: boolean // 嵌入模式：隐藏头部，由外层底部操作触发新增
+}>(), {
+  embedded: false,
+})
+
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<CrmFollowUpRecordRespVO[]>([])
+const pagingRef = ref<ZPagingRef<CrmFollowUpRecordRespVO>>()
+const deletingId = ref<number>()
+
+/** 加载跟进记录分页 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.bizId || !props.bizType) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = await getFollowUpRecordPage({
+      pageNo,
+      pageSize,
+      bizId: props.bizId,
+      bizType: props.bizType,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 新增跟进记录 */
+function openAdd() {
+  uni.navigateTo({ url: `/pages-crm/followup/form/index?bizId=${props.bizId}&bizType=${props.bizType}` })
+}
+
+/** 删除跟进记录 */
+async function handleDelete(id: number) {
+  try {
+    await dialog.confirm({ title: '提示', msg: '确定要删除该跟进记录吗？' })
+  } catch {
+    return
+  }
+  deletingId.value = id
+  try {
+    // 发起删除
+    await deleteFollowUpRecord(id)
+    toast.success('删除成功')
+    reload()
+  } finally {
+    deletingId.value = undefined
+  }
+}
+
+watch(() => [props.bizType, props.bizId], () => reload())
+
+defineExpose({
+  openAdd,
+  reload,
+  getList: reload,
+})
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('crm:followup:reload', reload)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('crm:followup:reload', reload)
+})
+</script>
+
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
     <!-- 跟进记录（独立模块内由底部操作触发新增时隐藏头部） -->
@@ -86,92 +178,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { CrmFollowUpRecordRespVO } from '@/api/crm/followup'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { deleteFollowUpRecord, getFollowUpRecordPage } from '@/api/crm/followup'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-
-const props = withDefaults(defineProps<{
-  bizId: number
-  bizType: number
-  embedded?: boolean // 嵌入模式：隐藏头部，由外层底部操作触发新增
-}>(), {
-  embedded: false,
-})
-
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<CrmFollowUpRecordRespVO[]>([]) // 跟进记录
-const pagingRef = ref<any>() // 分页组件引用
-const deletingId = ref<number>() // 删除状态
-
-/** 查询跟进记录 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.bizId || !props.bizType) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = await getFollowUpRecordPage({
-      pageNo,
-      pageSize,
-      bizId: props.bizId,
-      bizType: props.bizType,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 写跟进（独立界面） */
-function openAdd() {
-  uni.navigateTo({ url: `/pages-crm/followup/form/index?bizId=${props.bizId}&bizType=${props.bizType}` })
-}
-
-/** 删除跟进记录 */
-async function handleDelete(id: number) {
-  try {
-    await dialog.confirm({ title: '提示', msg: '确定要删除该跟进记录吗？' })
-  } catch {
-    return
-  }
-  deletingId.value = id
-  try {
-    await deleteFollowUpRecord(id)
-    toast.success('删除成功')
-    reload()
-  } finally {
-    deletingId.value = undefined
-  }
-}
-
-watch(() => [props.bizType, props.bizId], () => reload())
-
-defineExpose({
-  openAdd,
-  reload,
-  getList: reload,
-})
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('crm:followup:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('crm:followup:reload', reload)
-})
-</script>

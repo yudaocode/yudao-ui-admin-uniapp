@@ -1,25 +1,9 @@
-<template>
-  <view @click="handleOpen">
-    <slot />
-  </view>
-
-  <wd-select-picker
-    ref="pickerRef"
-    v-model="selectedId"
-    :title="title"
-    :columns="pickerOptions"
-    value-key="id"
-    label-key="name"
-    type="radio"
-    filterable
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { CrmContactRespVO } from '@/api/crm/contact'
+
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { getSimpleContactList } from '@/api/crm/contact'
 
 const props = withDefaults(defineProps<{
@@ -77,3 +61,21 @@ onMounted(() => {
   loadOptions()
 })
 </script>
+
+<template>
+  <view @click="handleOpen">
+    <slot />
+  </view>
+
+  <wd-select-picker
+    ref="pickerRef"
+    v-model="selectedId"
+    :title="title"
+    :columns="pickerOptions"
+    value-key="id"
+    label-key="name"
+    type="radio"
+    filterable
+    @confirm="handleConfirm"
+  />
+</template>

@@ -21,7 +21,7 @@ export interface CrmCustomerLimitConfigRespVO {
   createTime: number // 创建时间
 }
 
-/** 客户限制配置创建/更新 Request VO */
+/** 客户限制配置新增/修改 Request VO */
 export interface CrmCustomerLimitConfigSaveReqVO {
   id?: number // 编号
   type: number // 规则类型
@@ -37,12 +37,12 @@ export enum LimitConfType {
   CUSTOMER_LOCK_LIMIT = 2,
 }
 
-/** 查询客户限制配置分页列表 */
+/** 查询客户限制配置分页 */
 export function getCustomerLimitConfigPage(params: CrmCustomerLimitConfigPageReqVO) {
   return http.get<PageResult<CrmCustomerLimitConfigRespVO>>('/crm/customer-limit-config/page', params)
 }
 
-/** 查询客户限制配置详情 */
+/** 查询客户限制配置 */
 export function getCustomerLimitConfig(id: number) {
   return http.get<CrmCustomerLimitConfigRespVO>(`/crm/customer-limit-config/get?id=${id}`)
 }
@@ -52,7 +52,7 @@ export function createCustomerLimitConfig(data: CrmCustomerLimitConfigSaveReqVO)
   return http.post<number>('/crm/customer-limit-config/create', data)
 }
 
-/** 修改客户限制配置 */
+/** 更新客户限制配置 */
 export function updateCustomerLimitConfig(data: CrmCustomerLimitConfigSaveReqVO) {
   return http.put<boolean>('/crm/customer-limit-config/update', data)
 }

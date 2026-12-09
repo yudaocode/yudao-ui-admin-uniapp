@@ -1,43 +1,16 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="分类名称" title-width="200rpx" prop="name">
-            <wd-input v-model="formData.name" placeholder="请输入分类名称" clearable />
-          </wd-form-item>
-          <ProductCategoryFormPicker v-model="formData.parentId" label="父级分类" prop="parentId" placeholder="请选择父级分类" include-root />
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 产品分类新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { CrmProductCategoryCreateReqVO } from '@/api/crm/product/category'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { createProductCategory, getProductCategory, updateProductCategory } from '@/api/crm/product/category'
 import { currRoute, delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
+
 import ProductCategoryFormPicker from '../components/product-category-form-picker.vue'
 
 const props = defineProps<{ id?: number | any }>()
@@ -49,8 +22,8 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑产品分类' : '新增产品分类')
-const formLoading = ref(false) // 表单提交状态
+const title = computed(() => `${props.id ? '编辑' : '新增'}产品分类`)
+const formLoading = ref(false)
 const formData = ref<CrmProductCategoryCreateReqVO>({ name: '', parentId: 0 })
 const formRef = ref<FormInstance>()
 const formSchema = createFormSchema({
@@ -84,12 +57,12 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   formLoading.value = true
   try {
+    // 提交请求
     if (props.id) {
       await updateProductCategory(formData.value)
       toast.success('修改成功')
@@ -97,6 +70,7 @@ async function handleSubmit() {
       await createProductCategory(formData.value)
       toast.success('新增成功')
     }
+    // 通知列表刷新并返回
     uni.$emit('crm:productCategory:reload')
     delay(handleBack)
   } finally {
@@ -110,3 +84,33 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="分类名称" title-width="200rpx" prop="name">
+            <wd-input v-model="formData.name" placeholder="请输入分类名称" clearable />
+          </wd-form-item>
+          <ProductCategoryFormPicker v-model="formData.parentId" label="父级分类" prop="parentId" placeholder="请选择父级分类" include-root />
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

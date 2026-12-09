@@ -1,22 +1,10 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { CrmCustomerRespVO } from '@/api/crm/customer'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
+
 import { onMounted, ref } from 'vue'
-import { getCustomerSimpleList } from '@/api/crm/customer'
+
+import { getSimpleCustomerList } from '@/api/crm/customer'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -37,7 +25,7 @@ const options = ref<CrmCustomerRespVO[]>([])
 
 /** 加载客户选项 */
 async function loadOptions() {
-  options.value = (await getCustomerSimpleList()).filter(item => item.id != null)
+  options.value = (await getSimpleCustomerList()).filter(item => item.id != null)
 }
 
 /** 更新客户编号 */
@@ -58,3 +46,17 @@ onMounted(() => {
   loadOptions()
 })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    @update:model-value="handleUpdate"
+  />
+</template>

@@ -1,3 +1,80 @@
+<script lang="ts" setup>
+import type { CrmPerformanceConfigPageReqVO } from '@/api/crm/performance/config'
+
+import { computed, reactive, ref } from 'vue'
+
+import { PerformanceConfigObjectTypeEnum } from '@/api/crm/performance/config'
+import { BizTypeEnum } from '@/api/crm/permission'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { formatDate } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: CrmPerformanceConfigPageReqVO]
+  reset: []
+}>()
+
+const now = new Date() // 当前时间，用于默认年份
+const visible = ref(false)
+const yearVisible = ref(false)
+const formData = reactive({
+  yearTime: new Date(now.getFullYear(), 0, 1).getTime(),
+  bizType: undefined as number | undefined,
+  objectType: undefined as number | undefined,
+})
+
+const bizTypeColumns = [
+  { label: '销售目标', value: BizTypeEnum.CRM_CONTRACT },
+  { label: '回款目标', value: BizTypeEnum.CRM_RECEIVABLE },
+] // 目标类型选项
+const objectTypeColumns = [
+  { label: '部门', value: PerformanceConfigObjectTypeEnum.DEPT },
+  { label: '员工', value: PerformanceConfigObjectTypeEnum.USER },
+]
+
+const selectedYear = computed(() => new Date(formData.yearTime).getFullYear())
+const selectedYearText = computed(() => formatDate(formData.yearTime, 'YYYY'))
+
+const placeholder = computed(() => {
+  const conditions = [`年份:${selectedYearText.value}`]
+  if (formData.bizType !== undefined) {
+    conditions.push(`类型:${getBizTypeLabel(formData.bizType)}`)
+  }
+  if (formData.objectType !== undefined) {
+    conditions.push(`对象:${getObjectTypeLabel(formData.objectType)}`)
+  }
+  return conditions.join(' | ')
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    year: selectedYear.value,
+    bizType: formData.bizType,
+    objectType: formData.objectType,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.yearTime = new Date(now.getFullYear(), 0, 1).getTime()
+  formData.bizType = undefined
+  formData.objectType = undefined
+  visible.value = false
+  emit('reset')
+}
+
+/** 获取目标类型名称 */
+function getBizTypeLabel(value?: number) {
+  return bizTypeColumns.find(item => item.value === value)?.label || ''
+}
+
+/** 获取对象类型名称 */
+function getObjectTypeLabel(value?: number) {
+  return objectTypeColumns.find(item => item.value === value)?.label || ''
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -32,74 +109,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { PerformanceConfigObjectTypeEnum } from '@/api/crm/performance/config'
-import { BizTypeEnum } from '@/api/crm/permission'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { formatDate } from '@/utils/date'
-
-const emit = defineEmits<{ search: [data: Record<string, any>], reset: [] }>()
-
-const now = new Date()
-const visible = ref(false) // 搜索弹窗显示状态
-const yearVisible = ref(false) // 年份选择器显隐
-const formData = reactive({
-  yearTime: new Date(now.getFullYear(), 0, 1).getTime(),
-  bizType: undefined as number | undefined,
-  objectType: undefined as number | undefined,
-}) // 搜索表单数据
-
-const bizTypeColumns = [
-  { label: '销售目标', value: BizTypeEnum.CRM_CONTRACT },
-  { label: '回款目标', value: BizTypeEnum.CRM_RECEIVABLE },
-] // 目标类型选项
-const objectTypeColumns = [
-  { label: '部门', value: PerformanceConfigObjectTypeEnum.DEPT },
-  { label: '员工', value: PerformanceConfigObjectTypeEnum.USER },
-] // 对象类型选项
-
-const selectedYear = computed(() => new Date(formData.yearTime).getFullYear())
-const selectedYearText = computed(() => formatDate(formData.yearTime, 'YYYY'))
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions = [`年份:${selectedYearText.value}`]
-  if (formData.bizType !== undefined) {
-    conditions.push(`类型:${getBizTypeLabel(formData.bizType)}`)
-  }
-  if (formData.objectType !== undefined) {
-    conditions.push(`对象:${getObjectTypeLabel(formData.objectType)}`)
-  }
-  return conditions.join(' | ')
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    year: selectedYear.value,
-    bizType: formData.bizType,
-    objectType: formData.objectType,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.yearTime = new Date(now.getFullYear(), 0, 1).getTime()
-  formData.bizType = undefined
-  formData.objectType = undefined
-  visible.value = false
-  emit('reset')
-}
-
-/** 获取目标类型名称 */
-function getBizTypeLabel(value?: number) {
-  return bizTypeColumns.find(item => item.value === value)?.label || ''
-}
-
-/** 获取对象类型名称 */
-function getObjectTypeLabel(value?: number) {
-  return objectTypeColumns.find(item => item.value === value)?.label || ''
-}
-</script>

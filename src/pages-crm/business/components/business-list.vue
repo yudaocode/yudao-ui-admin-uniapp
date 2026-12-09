@@ -1,3 +1,63 @@
+<script lang="ts" setup>
+import type { CrmBusinessRespVO } from '@/api/crm/business'
+
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { getBusinessPageByCustomer } from '@/api/crm/business'
+import { formatMoney } from '@/utils/format'
+
+const props = defineProps<{ customerId: number }>()
+const list = ref<CrmBusinessRespVO[]>([])
+const pagingRef = ref<ZPagingRef<CrmBusinessRespVO>>()
+
+/** 加载客户的商机分页 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.customerId) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = await getBusinessPageByCustomer({
+      pageNo,
+      pageSize,
+      customerId: props.customerId,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 查看商机详情 */
+function handleDetail(item: CrmBusinessRespVO) {
+  uni.navigateTo({ url: `/pages-crm/business/detail/index?id=${item.id}` })
+}
+
+/** 新增商机 */
+function openAdd() {
+  uni.navigateTo({ url: `/pages-crm/business/form/index?customerId=${props.customerId}` })
+}
+
+watch(() => props.customerId, () => reload())
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('crm:business:reload', reload)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('crm:business:reload', reload)
+})
+
+defineExpose({ reload, getList: reload, openAdd })
+</script>
+
 <template>
   <!-- 客户下的商机列表（卡片样式对齐商机列表页） -->
   <view class="min-h-0 flex flex-1 flex-col">
@@ -34,60 +94,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { getBusinessPageByCustomer } from '@/api/crm/business'
-import { formatMoney } from '@/utils/format'
-
-const props = defineProps<{ customerId: number }>()
-const list = ref<Record<string, any>[]>([]) // 商机列表
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.customerId) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = await getBusinessPageByCustomer({
-      pageNo,
-      pageSize,
-      customerId: props.customerId,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看详情 */
-function handleDetail(item: Record<string, any>) {
-  uni.navigateTo({ url: `/pages-crm/business/detail/index?id=${item.id}` })
-}
-
-/** 新增商机 */
-function openAdd() {
-  uni.navigateTo({ url: `/pages-crm/business/form/index?customerId=${props.customerId}` })
-}
-
-watch(() => props.customerId, () => reload())
-
-defineExpose({ reload, getList: reload, openAdd })
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('crm:business:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('crm:business:reload', reload)
-})
-</script>

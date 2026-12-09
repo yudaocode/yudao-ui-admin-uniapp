@@ -1,3 +1,74 @@
+<script lang="ts" setup>
+import type { CrmContractRespVO } from '@/api/crm/contract'
+
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { getContractPageByBusiness, getContractPageByCustomer } from '@/api/crm/contract'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatMoney } from '@/utils/format'
+
+const props = defineProps<{ customerId?: number, businessId?: number }>()
+const list = ref<CrmContractRespVO[]>([])
+const pagingRef = ref<ZPagingRef<CrmContractRespVO>>()
+
+/** 加载客户或商机的合同分页 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.customerId && !props.businessId) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = props.businessId
+      ? await getContractPageByBusiness({
+          pageNo,
+          pageSize,
+          businessId: props.businessId,
+        })
+      : await getContractPageByCustomer({
+          pageNo,
+          pageSize,
+          customerId: props.customerId!,
+        })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 查看合同详情 */
+function handleDetail(item: CrmContractRespVO) {
+  uni.navigateTo({ url: `/pages-crm/contract/detail/index?id=${item.id}` })
+}
+
+/** 新增合同 */
+function openAdd() {
+  const params = [
+    props.customerId ? `customerId=${props.customerId}` : '',
+    props.businessId ? `businessId=${props.businessId}` : '',
+  ].filter(Boolean).join('&')
+  uni.navigateTo({ url: `/pages-crm/contract/form/index${params ? `?${params}` : ''}` })
+}
+
+watch(() => [props.customerId, props.businessId], () => reload())
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('crm:contract:reload', reload)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('crm:contract:reload', reload)
+})
+
+defineExpose({ reload, getList: reload, openAdd })
+</script>
+
 <template>
   <!-- 合同列表（按客户/商机加载，卡片样式对齐合同列表页） -->
   <view class="min-h-0 flex flex-1 flex-col">
@@ -32,71 +103,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { getContractPageByBusiness, getContractPageByCustomer } from '@/api/crm/contract'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatMoney } from '@/utils/format'
-
-const props = defineProps<{ customerId?: number, businessId?: number }>()
-const list = ref<Record<string, any>[]>([]) // 合同列表
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.customerId && !props.businessId) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = props.businessId
-      ? await getContractPageByBusiness({
-          pageNo,
-          pageSize,
-          businessId: props.businessId,
-        })
-      : await getContractPageByCustomer({
-          pageNo,
-          pageSize,
-          customerId: props.customerId!,
-        })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看详情 */
-function handleDetail(item: Record<string, any>) {
-  uni.navigateTo({ url: `/pages-crm/contract/detail/index?id=${item.id}` })
-}
-
-/** 新增合同 */
-function openAdd() {
-  const params = [
-    props.customerId ? `customerId=${props.customerId}` : '',
-    props.businessId ? `businessId=${props.businessId}` : '',
-  ].filter(Boolean).join('&')
-  uni.navigateTo({ url: `/pages-crm/contract/form/index${params ? `?${params}` : ''}` })
-}
-
-watch(() => [props.customerId, props.businessId], () => reload())
-
-defineExpose({ reload, getList: reload, openAdd })
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('crm:contract:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('crm:contract:reload', reload)
-})
-</script>

@@ -1,26 +1,9 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { CrmCustomerRespVO } from '@/api/crm/customer'
+
 import { onMounted, ref } from 'vue'
-import { getCustomerSimpleList } from '@/api/crm/customer'
+
+import { getSimpleCustomerList } from '@/api/crm/customer'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | null
@@ -48,7 +31,7 @@ const options = ref<CrmCustomerRespVO[]>([])
 
 /** 加载客户选项 */
 async function loadOptions() {
-  options.value = (await getCustomerSimpleList()).filter(item => item.id != null)
+  options.value = (await getSimpleCustomerList()).filter(item => item.id != null)
 }
 
 /** 更新客户编号 */
@@ -71,3 +54,22 @@ onMounted(() => {
   loadOptions()
 })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

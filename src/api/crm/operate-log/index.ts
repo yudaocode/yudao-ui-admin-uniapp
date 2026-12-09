@@ -1,13 +1,13 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** CRM 操作日志分页 Request VO */
+/** 操作日志分页 Request VO */
 export interface CrmOperateLogPageReqVO extends PageParam {
   bizType: number // 数据类型，参见 CrmBizTypeEnum 枚举
   bizId: number // 数据编号
 }
 
-/** CRM 操作日志 Response VO */
+/** 操作日志 Response VO */
 export interface CrmOperateLogRespVO {
   id: number // 编号
   userId: number // 用户编号
@@ -21,7 +21,7 @@ export interface CrmOperateLogRespVO {
   createTime: Date | string // 创建时间
 }
 
-/** 获得操作日志分页 */
+/** 查询操作日志分页 */
 export function getOperateLogPage(params: CrmOperateLogPageReqVO) {
   return http.get<PageResult<CrmOperateLogRespVO>>('/crm/operate-log/page', params)
 }

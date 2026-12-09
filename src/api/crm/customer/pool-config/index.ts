@@ -1,6 +1,6 @@
 import { http } from '@/http/http'
 
-/** CRM 客户公海规则 Response VO */
+/** 客户公海规则 Response VO */
 export interface CrmCustomerPoolConfigRespVO {
   enabled: boolean // 是否启用客户公海
   contactExpireDays?: number // 未跟进放入公海天数
@@ -9,7 +9,7 @@ export interface CrmCustomerPoolConfigRespVO {
   notifyDays?: number // 提前提醒天数
 }
 
-/** CRM 客户公海配置的创建/更新 Request VO */
+/** 客户公海配置新增/修改 Request VO */
 export interface CrmCustomerPoolConfigSaveReqVO {
   enabled: boolean // 是否启用客户公海
   contactExpireDays?: number // 未跟进放入公海天数
@@ -18,12 +18,12 @@ export interface CrmCustomerPoolConfigSaveReqVO {
   notifyDays?: number // 提前提醒天数
 }
 
-/** 获取客户公海规则配置 */
+/** 查询客户公海规则设置 */
 export function getCustomerPoolConfig() {
   return http.get<CrmCustomerPoolConfigRespVO>('/crm/customer-pool-config/get')
 }
 
-/** 更新客户公海规则配置 */
+/** 更新客户公海规则设置 */
 export function saveCustomerPoolConfig(data: CrmCustomerPoolConfigSaveReqVO) {
   return http.put<boolean>('/crm/customer-pool-config/save', data)
 }

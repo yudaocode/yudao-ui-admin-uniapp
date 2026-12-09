@@ -1,8 +1,117 @@
+<!-- 客户新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { CrmCustomerRespVO, CrmCustomerSaveReqVO } from '@/api/crm/customer'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { createCustomer, getCustomer, updateCustomer } from '@/api/crm/customer'
+import { getAreaTree } from '@/api/system/area'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { useUserStore } from '@/store/user'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const userStore = useUserStore()
+const title = computed(() => `${props.id ? '编辑' : '新增'}客户`)
+const formLoading = ref(false)
+const formData = ref<CrmCustomerSaveReqVO & Partial<Pick<CrmCustomerRespVO, 'lockStatus' | 'dealStatus'>>>({
+  id: undefined,
+  name: '',
+  source: undefined,
+  mobile: '',
+  ownerUserId: undefined,
+  telephone: '',
+  email: '',
+  wechat: '',
+  qq: '',
+  industryId: undefined,
+  level: undefined,
+  areaId: undefined,
+  detailAddress: '',
+  contactNextTime: undefined,
+  remark: '',
+  lockStatus: false,
+  dealStatus: false,
+})
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
+const areaTree = ref<any[]>([])
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '客户名称不能为空' }],
+  ownerUserId: [{ required: true, message: '负责人不能为空' }],
+  mobile: [{ type: 'mobile', message: '请输入正确的手机' }],
+  email: [{ type: 'email', message: '请输入正确的邮箱' }],
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-crm/customer/index')
+}
+
+/** 加载客户详情 */
+async function getDetail() {
+  if (!props.id) {
+    // 新增时默认负责人为当前登录用户
+    const userId = userStore.userInfo?.userId
+    if (userId && userId !== -1) {
+      formData.value.ownerUserId = userId
+    }
+    return
+  }
+  formData.value = await getCustomer(props.id) as typeof formData.value
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateCustomer(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createCustomer(formData.value)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('crm:customer:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  areaTree.value = await getAreaTree()
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -54,105 +163,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { CrmCustomerRespVO, CrmCustomerSaveReqVO } from '@/api/crm/customer'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createCustomer, getCustomer, updateCustomer } from '@/api/crm/customer'
-import { getAreaTree } from '@/api/system/area'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { useUserStore } from '@/store/user'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{ id?: number | any }>()
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const userStore = useUserStore()
-const getTitle = computed(() => props.id ? '编辑客户' : '新增客户')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<CrmCustomerSaveReqVO & Partial<Pick<CrmCustomerRespVO, 'lockStatus' | 'dealStatus'>>>({
-  id: undefined,
-  name: '',
-  source: undefined,
-  mobile: '',
-  ownerUserId: undefined,
-  telephone: '',
-  email: '',
-  wechat: '',
-  qq: '',
-  industryId: undefined,
-  level: undefined,
-  areaId: undefined,
-  detailAddress: '',
-  contactNextTime: undefined,
-  remark: '',
-  lockStatus: false,
-  dealStatus: false,
-}) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 选择器显示状态
-const areaTree = ref<any[]>([]) // 地区树数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '客户名称不能为空' }],
-  ownerUserId: [{ required: true, message: '负责人不能为空' }],
-  mobile: [{ type: 'mobile', message: '请输入正确的手机' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱' }],
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-crm/customer/index')
-}
-
-/** 加载客户详情 */
-async function getDetail() {
-  if (!props.id) {
-    // 新增时默认负责人为当前登录用户
-    const userId = userStore.userInfo?.userId
-    if (userId && userId !== -1) {
-      formData.value.ownerUserId = userId
-    }
-    return
-  }
-  formData.value = await getCustomer(props.id) as typeof formData.value
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateCustomer(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createCustomer(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('crm:customer:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  areaTree.value = await getAreaTree()
-  await getDetail()
-})
-</script>

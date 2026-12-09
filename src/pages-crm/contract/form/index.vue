@@ -1,95 +1,25 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item v-if="props.id" title="合同编号" title-width="200rpx" prop="no" :value="formData.no || '-'" />
-          <wd-form-item title="合同名称" title-width="200rpx" prop="name">
-            <wd-input v-model="formData.name" placeholder="请输入合同名称" clearable />
-          </wd-form-item>
-          <CustomerFormPicker
-            v-model="formData.customerId"
-            prop="customerId"
-            @change="handleCustomerChange"
-          />
-          <BusinessFormPicker
-            v-model="formData.businessId"
-            prop="businessId"
-            :customer-id="formData.customerId"
-            @change="handleBusinessChange"
-          />
-          <UserFormPicker v-model="formData.ownerUserId" label="负责人" prop="ownerUserId" placeholder="请选择负责人" :disabled="!!props.id" />
-          <wd-form-item title="下单日期" title-width="200rpx" prop="orderDate" is-link placeholder="请选择下单日期" :value="formatDate(formData.orderDate)" @click="pickerVisible.orderDate = true" />
-          <wd-datetime-picker v-model="formData.orderDate" v-model:visible="pickerVisible.orderDate" title="请选择下单日期" type="date" />
-          <wd-form-item title="开始时间" title-width="200rpx" prop="startTime" is-link placeholder="请选择开始时间" :value="formatDate(formData.startTime)" @click="pickerVisible.startTime = true" />
-          <wd-datetime-picker v-model="formData.startTime" v-model:visible="pickerVisible.startTime" title="请选择开始时间" type="date" />
-          <wd-form-item title="结束时间" title-width="200rpx" prop="endTime" is-link placeholder="请选择结束时间" :value="formatDate(formData.endTime)" @click="pickerVisible.endTime = true" />
-          <wd-datetime-picker v-model="formData.endTime" v-model:visible="pickerVisible.endTime" title="请选择结束时间" type="date" />
-          <UserFormPicker v-model="formData.signUserId" label="公司签约人" prop="signUserId" placeholder="请选择公司签约人" />
-          <ContactFormPicker
-            v-model="formData.signContactId"
-            label="客户签约人"
-            prop="signContactId"
-            placeholder="请选择客户签约人"
-            :customer-id="formData.customerId"
-          />
-          <wd-form-item title="整单折扣(%)" title-width="200rpx" prop="discountPercent">
-            <wd-input-number v-model="formData.discountPercent" :min="0" :max="100" :precision="2" input-type="number" placeholder="请输入整单折扣(%)" />
-          </wd-form-item>
-          <wd-form-item title="折扣后金额" title-width="200rpx" prop="totalPrice" :value="formatMoney(formData.totalPrice)" />
-          <wd-form-item title="备注" title-width="200rpx" prop="remark">
-            <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-
-      <!-- 产品清单 -->
-      <CrmProductLines
-        ref="productLinesRef"
-        v-model="formData.products"
-        price-prop="contractPrice"
-        :discount-percent="Number(formData.discountPercent || 0)"
-        @totals-change="handleProductTotalsChange"
-      />
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 合同新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { CrmBusinessRespVO } from '@/api/crm/business'
 import type { CrmContractRespVO, CrmContractSaveReqVO } from '@/api/crm/contract'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { getBusiness } from '@/api/crm/business'
 import { createContract, getContract, updateContract } from '@/api/crm/contract'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { useUserStore } from '@/store/user'
-import { currRoute, delay, navigateBackPlus } from '@/utils'
-import { formatDate } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
-import { createFormSchema } from '@/utils/wot'
 import BusinessFormPicker from '@/pages-crm/business/components/business-form-picker.vue'
 import CrmProductLines from '@/pages-crm/components/crm-product-lines.vue'
 import ContactFormPicker from '@/pages-crm/contact/components/contact-form-picker.vue'
 import CustomerFormPicker from '@/pages-crm/customer/components/customer-form-picker.vue'
+import { useUserStore } from '@/store/user'
+import { currRoute, delay, navigateBackPlus } from '@/utils'
+import { formatDate } from '@/utils/date'
+import { formatMoney } from '@/utils/format'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number | any }>()
 definePage({
@@ -101,8 +31,8 @@ definePage({
 
 const toast = useToast()
 const userStore = useUserStore()
-const getTitle = computed(() => props.id ? '编辑合同' : '新增合同')
-const formLoading = ref(false) // 表单提交状态
+const title = computed(() => `${props.id ? '编辑' : '新增'}合同`)
+const formLoading = ref(false)
 const formData = ref<CrmContractSaveReqVO & Partial<Pick<CrmContractRespVO, 'no' | 'businessName' | 'totalProductPrice'>>>({
   id: undefined,
   name: '',
@@ -199,10 +129,10 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
+  // 校验产品清单
   const productError = productLinesRef.value?.validate()
   if (productError) {
     toast.show(productError)
@@ -212,6 +142,7 @@ async function handleSubmit() {
   formData.value.discountPercent = Number(formData.value.discountPercent) || 0
   formLoading.value = true
   try {
+    // 提交请求
     if (props.id) {
       await updateContract(formData.value)
       toast.success('修改成功')
@@ -219,6 +150,7 @@ async function handleSubmit() {
       await createContract(formData.value)
       toast.success('新增成功')
     }
+    // 通知列表刷新并返回
     uni.$emit('crm:contract:reload')
     delay(handleBack)
   } finally {
@@ -232,3 +164,75 @@ onMounted(async () => {
   await getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item v-if="props.id" title="合同编号" title-width="200rpx" prop="no" :value="formData.no || '-'" />
+          <wd-form-item title="合同名称" title-width="200rpx" prop="name">
+            <wd-input v-model="formData.name" placeholder="请输入合同名称" clearable />
+          </wd-form-item>
+          <CustomerFormPicker
+            v-model="formData.customerId"
+            prop="customerId"
+            @change="handleCustomerChange"
+          />
+          <BusinessFormPicker
+            v-model="formData.businessId"
+            prop="businessId"
+            :customer-id="formData.customerId"
+            @change="handleBusinessChange"
+          />
+          <UserFormPicker v-model="formData.ownerUserId" label="负责人" prop="ownerUserId" placeholder="请选择负责人" :disabled="!!props.id" />
+          <wd-form-item title="下单日期" title-width="200rpx" prop="orderDate" is-link placeholder="请选择下单日期" :value="formatDate(formData.orderDate)" @click="pickerVisible.orderDate = true" />
+          <wd-datetime-picker v-model="formData.orderDate" v-model:visible="pickerVisible.orderDate" title="请选择下单日期" type="date" />
+          <wd-form-item title="开始时间" title-width="200rpx" prop="startTime" is-link placeholder="请选择开始时间" :value="formatDate(formData.startTime)" @click="pickerVisible.startTime = true" />
+          <wd-datetime-picker v-model="formData.startTime" v-model:visible="pickerVisible.startTime" title="请选择开始时间" type="date" />
+          <wd-form-item title="结束时间" title-width="200rpx" prop="endTime" is-link placeholder="请选择结束时间" :value="formatDate(formData.endTime)" @click="pickerVisible.endTime = true" />
+          <wd-datetime-picker v-model="formData.endTime" v-model:visible="pickerVisible.endTime" title="请选择结束时间" type="date" />
+          <UserFormPicker v-model="formData.signUserId" label="公司签约人" prop="signUserId" placeholder="请选择公司签约人" />
+          <ContactFormPicker
+            v-model="formData.signContactId"
+            label="客户签约人"
+            prop="signContactId"
+            placeholder="请选择客户签约人"
+            :customer-id="formData.customerId"
+          />
+          <wd-form-item title="整单折扣(%)" title-width="200rpx" prop="discountPercent">
+            <wd-input-number v-model="formData.discountPercent" :min="0" :max="100" :precision="2" input-type="number" placeholder="请输入整单折扣(%)" />
+          </wd-form-item>
+          <wd-form-item title="折扣后金额" title-width="200rpx" prop="totalPrice" :value="formatMoney(formData.totalPrice)" />
+          <wd-form-item title="备注" title-width="200rpx" prop="remark">
+            <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+
+      <!-- 产品清单 -->
+      <CrmProductLines
+        ref="productLinesRef"
+        v-model="formData.products"
+        price-prop="contractPrice"
+        :discount-percent="Number(formData.discountPercent || 0)"
+        @totals-change="handleProductTotalsChange"
+      />
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

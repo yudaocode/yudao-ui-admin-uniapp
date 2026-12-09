@@ -1,6 +1,44 @@
+<script lang="ts" setup>
+import { ref } from 'vue'
+
+import { getContractPage } from '@/api/crm/contract'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+
+import BacklogFilter from './backlog-filter.vue'
+import { buildDefaultFilters, CONTRACT_EXPIRY_TYPE } from './common'
+
+const list = ref<Record<string, any>[]>([])
+const pagingRef = ref<ZPagingRef<Record<string, any>>>()
+const filters = [
+  { prop: 'expiryType', label: '到期状态', options: CONTRACT_EXPIRY_TYPE },
+]
+const filterValues = ref<Record<string, any>>(buildDefaultFilters(filters))
+
+/** 加载即将到期合同分页 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getContractPage({ pageNo, pageSize, sceneType: 1, ...filterValues.value })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 查看合同详情 */
+function handleDetail(item: Record<string, any>) {
+  uni.navigateTo({ url: `/pages-crm/contract/detail/index?id=${item.id}` })
+}
+</script>
+
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
-    <BacklogFilter v-model="filterValues" :filters="filters" @change="reload" />
+    <BacklogFilter v-model="filterValues" :filters="filters" @change="handleRefresh" />
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -35,39 +73,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { ref } from 'vue'
-import { getContractPage } from '@/api/crm/contract'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import BacklogFilter from './backlog-filter.vue'
-import { buildDefaultFilters, CONTRACT_EXPIRY_TYPE } from './common'
-
-const list = ref<Record<string, any>[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const filters = [
-  { prop: 'expiryType', label: '到期状态', options: CONTRACT_EXPIRY_TYPE },
-]
-const filterValues = ref<Record<string, any>>(buildDefaultFilters(filters)) // 筛选值
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getContractPage({ pageNo, pageSize, sceneType: 1, ...filterValues.value })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看详情 */
-function handleDetail(item: Record<string, any>) {
-  uni.navigateTo({ url: `/pages-crm/contract/detail/index?id=${item.id}` })
-}
-</script>

@@ -1,79 +1,25 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <CustomerFormPicker
-            v-model="formData.customerId"
-            prop="customerId"
-            @change="handleCustomerChange"
-          />
-          <ContractFormPicker
-            v-model="formData.contractId"
-            prop="contractId"
-            :customer-id="formData.customerId"
-            :option-filter="contractFilter"
-            @change="handleContractChange"
-          />
-          <ReceivablePlanFormPicker
-            v-model="formData.planId"
-            prop="planId"
-            :customer-id="formData.customerId"
-            :contract-id="formData.contractId"
-            :option-filter="planFilter"
-            @change="handlePlanChange"
-          />
-          <yd-form-picker v-model="formData.returnType" label="回款方式" prop="returnType" :dict-type="DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE" placeholder="请选择回款方式" />
-          <wd-form-item title="回款金额" title-width="200rpx" prop="price">
-            <wd-input-number v-model="formData.price" :min="0.01" :precision="2" input-type="number" allow-null placeholder="请输入回款金额" />
-          </wd-form-item>
-          <wd-form-item title="回款日期" title-width="200rpx" prop="returnTime" is-link placeholder="请选择回款日期" :value="formatDate(formData.returnTime)" @click="pickerVisible.returnTime = true" />
-          <wd-datetime-picker v-model="formData.returnTime" v-model:visible="pickerVisible.returnTime" title="请选择回款日期" type="date" />
-          <UserFormPicker v-model="formData.ownerUserId" label="负责人" prop="ownerUserId" placeholder="请选择负责人" :disabled="!!props.id" />
-          <wd-form-item title="备注" title-width="200rpx" prop="remark">
-            <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 回款新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { CrmContractRespVO } from '@/api/crm/contract'
 import type { CrmReceivableSaveReqVO } from '@/api/crm/receivable'
 import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { CrmAuditStatusEnum } from '@/api/crm/permission'
 import { createReceivable, getReceivable, updateReceivable } from '@/api/crm/receivable'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import ContractFormPicker from '@/pages-crm/contract/components/contract-form-picker.vue'
+import CustomerFormPicker from '@/pages-crm/customer/components/customer-form-picker.vue'
+import ReceivablePlanFormPicker from '@/pages-crm/receivable-plan/components/receivable-plan-form-picker.vue'
 import { useUserStore } from '@/store/user'
 import { currRoute, delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
-import ContractFormPicker from '@/pages-crm/contract/components/contract-form-picker.vue'
-import CustomerFormPicker from '@/pages-crm/customer/components/customer-form-picker.vue'
-import ReceivablePlanFormPicker from '@/pages-crm/receivable-plan/components/receivable-plan-form-picker.vue'
 
 const props = defineProps<{ id?: number | any }>()
 definePage({
@@ -85,8 +31,8 @@ definePage({
 
 const toast = useToast()
 const userStore = useUserStore()
-const getTitle = computed(() => props.id ? '编辑回款' : '新增回款')
-const formLoading = ref(false) // 表单提交状态
+const title = computed(() => `${props.id ? '编辑' : '新增'}回款`)
+const formLoading = ref(false)
 const formData = ref<CrmReceivableSaveReqVO>({
   id: undefined,
   customerId: undefined,
@@ -180,12 +126,12 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   formLoading.value = true
   try {
+    // 提交请求
     if (props.id) {
       await updateReceivable(formData.value)
       toast.success('修改成功')
@@ -193,6 +139,7 @@ async function handleSubmit() {
       await createReceivable(formData.value)
       toast.success('新增成功')
     }
+    // 通知列表刷新并返回
     uni.$emit('crm:receivable:reload')
     delay(handleBack)
   } finally {
@@ -206,3 +153,59 @@ onMounted(async () => {
   await getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <CustomerFormPicker
+            v-model="formData.customerId"
+            prop="customerId"
+            @change="handleCustomerChange"
+          />
+          <ContractFormPicker
+            v-model="formData.contractId"
+            prop="contractId"
+            :customer-id="formData.customerId"
+            :option-filter="contractFilter"
+            @change="handleContractChange"
+          />
+          <ReceivablePlanFormPicker
+            v-model="formData.planId"
+            prop="planId"
+            :customer-id="formData.customerId"
+            :contract-id="formData.contractId"
+            :option-filter="planFilter"
+            @change="handlePlanChange"
+          />
+          <yd-form-picker v-model="formData.returnType" label="回款方式" prop="returnType" :dict-type="DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE" placeholder="请选择回款方式" />
+          <wd-form-item title="回款金额" title-width="200rpx" prop="price">
+            <wd-input-number v-model="formData.price" :min="0.01" :precision="2" input-type="number" allow-null placeholder="请输入回款金额" />
+          </wd-form-item>
+          <wd-form-item title="回款日期" title-width="200rpx" prop="returnTime" is-link placeholder="请选择回款日期" :value="formatDate(formData.returnTime)" @click="pickerVisible.returnTime = true" />
+          <wd-datetime-picker v-model="formData.returnTime" v-model:visible="pickerVisible.returnTime" title="请选择回款日期" type="date" />
+          <UserFormPicker v-model="formData.ownerUserId" label="负责人" prop="ownerUserId" placeholder="请选择负责人" :disabled="!!props.id" />
+          <wd-form-item title="备注" title-width="200rpx" prop="remark">
+            <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

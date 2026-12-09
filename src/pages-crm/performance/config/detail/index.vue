@@ -1,63 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="业绩目标详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 基本信息 -->
-    <wd-cell-group border>
-      <wd-cell title="目标对象" :value="formData.objectName || '-'" />
-      <wd-cell title="年份" :value="formData.year ? `${formData.year} 年` : '-'" />
-      <wd-cell title="目标类型" :value="getBizTypeLabel(formData.bizType)" />
-      <wd-cell title="对象类型" :value="getObjectTypeLabel(formData.objectType)" />
-      <wd-cell title="年度目标" :value="formatMoney(formData.yearTargetPrice)" />
-      <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
-    </wd-cell-group>
-
-    <!-- 月度目标 -->
-    <view class="mt-24rpx bg-white">
-      <view class="px-24rpx py-20rpx">
-        <text class="text-30rpx text-[#333] font-semibold">月度目标</text>
-      </view>
-      <view class="grid grid-cols-3 gap-12rpx px-24rpx pb-24rpx">
-        <view
-          v-for="month in monthFields"
-          :key="month.prop"
-          class="rounded-8rpx bg-[#f8f8f8] px-12rpx py-14rpx"
-        >
-          <view class="text-22rpx text-[#999]">
-            {{ month.label }}
-          </view>
-          <view class="mt-6rpx text-24rpx text-[#333]">
-            {{ formatMoney(formData[month.prop]) }}
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <!-- 底部操作 -->
-    <view v-if="hasFooter" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button v-if="hasAccessByCodes(['crm:performance-config:update'])" class="flex-1" type="warning" @click="handleEdit">
-          编辑
-        </wd-button>
-        <wd-button v-if="hasAccessByCodes(['crm:performance-config:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 业绩目标详情页 -->
 <script lang="ts" setup>
 import type { CrmPerformanceConfigRespVO } from '@/api/crm/performance/config'
+
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import {
   deletePerformanceConfig,
   getPerformanceConfig,
@@ -81,9 +30,9 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Partial<CrmPerformanceConfigRespVO>>({}) // 详情数据
+const detailData = ref<Partial<CrmPerformanceConfigRespVO>>({})
 const deleting = ref(false)
-const configId = computed(() => props.id)
+const configId = computed(() => props.id) // 业绩目标编号
 const hasFooter = computed(() => {
   return hasAccessByCodes(['crm:performance-config:update']) || hasAccessByCodes(['crm:performance-config:delete'])
 })
@@ -116,29 +65,25 @@ function handleBack() {
   navigateBackPlus('/pages-crm/performance/config/index')
 }
 
-/** 加载详情 */
+/** 加载业绩目标详情 */
 async function getDetail() {
-  if (!configId.value) {
-    return
-  }
+  if (!configId.value) return
   try {
     toast.loading('加载中...')
-    formData.value = await getPerformanceConfig(configId.value)
+    detailData.value = await getPerformanceConfig(configId.value)
   } finally {
     toast.close()
   }
 }
 
-/** 编辑 */
+/** 编辑业绩目标 */
 function handleEdit() {
   uni.navigateTo({ url: `/pages-crm/performance/config/form/index?id=${configId.value}` })
 }
 
-/** 删除 */
+/** 删除业绩目标 */
 async function handleDelete() {
-  if (!configId.value) {
-    return
-  }
+  if (!configId.value) return
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该业绩目标吗？' })
   } catch {
@@ -146,8 +91,10 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
+    // 发起删除
     await deletePerformanceConfig(configId.value)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('crm:performance-config:reload')
     delay(handleBack)
   } finally {
@@ -176,3 +123,57 @@ onUnload(() => {
   uni.$off('crm:performance-config:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="业绩目标详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 基本信息 -->
+    <wd-cell-group border>
+      <wd-cell title="目标对象" :value="detailData.objectName || '-'" />
+      <wd-cell title="年份" :value="detailData.year ? `${detailData.year} 年` : '-'" />
+      <wd-cell title="目标类型" :value="getBizTypeLabel(detailData.bizType)" />
+      <wd-cell title="对象类型" :value="getObjectTypeLabel(detailData.objectType)" />
+      <wd-cell title="年度目标" :value="formatMoney(detailData.yearTargetPrice)" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+    </wd-cell-group>
+
+    <!-- 月度目标 -->
+    <view class="mt-24rpx bg-white">
+      <view class="px-24rpx py-20rpx">
+        <text class="text-30rpx text-[#333] font-semibold">月度目标</text>
+      </view>
+      <view class="grid grid-cols-3 gap-12rpx px-24rpx pb-24rpx">
+        <view
+          v-for="month in monthFields"
+          :key="month.prop"
+          class="rounded-8rpx bg-[#f8f8f8] px-12rpx py-14rpx"
+        >
+          <view class="text-22rpx text-[#999]">
+            {{ month.label }}
+          </view>
+          <view class="mt-6rpx text-24rpx text-[#333]">
+            {{ formatMoney(detailData[month.prop]) }}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部操作 -->
+    <view v-if="hasFooter" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button v-if="hasAccessByCodes(['crm:performance-config:update'])" class="flex-1" type="warning" @click="handleEdit">
+          编辑
+        </wd-button>
+        <wd-button v-if="hasAccessByCodes(['crm:performance-config:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

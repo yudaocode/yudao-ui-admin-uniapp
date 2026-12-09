@@ -2,7 +2,7 @@ import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 import { downloadApiFile } from '@/utils/download'
 
-/** CRM 联系人分页 Request VO */
+/** 联系人分页 Request VO */
 export interface CrmContactPageReqVO extends PageParam {
   name?: string // 姓名
   customerId?: number // 客户编号
@@ -15,7 +15,7 @@ export interface CrmContactPageReqVO extends PageParam {
   businessId?: number // 商机编号
 }
 
-/** CRM 联系人 Response VO */
+/** 联系人 Response VO */
 export interface CrmContactRespVO {
   id: number // 主键
   name?: string // 联系人姓名
@@ -47,7 +47,7 @@ export interface CrmContactRespVO {
   updateTime: Date | string // 更新时间
 }
 
-/** CRM 联系人创建/更新 Request VO */
+/** 联系人新增/修改 Request VO */
 export interface CrmContactSaveReqVO {
   id?: number // 主键
   name: string // 姓名
@@ -69,46 +69,46 @@ export interface CrmContactSaveReqVO {
   businessId?: number // 关联商机 ID
 }
 
-/** CRM 联系人商机 Request VO */
+/** 联系人商机关联 Request VO（基于联系人） */
 export interface CrmContactBusinessReqVO {
   contactId: number // 联系人编号
   businessIds: number[] // 商机编号数组
 }
 
-/** CRM 联系人商机 Request VO */
+/** 联系人商机关联 Request VO（基于商机） */
 export interface CrmContactBusiness2ReqVO {
   businessId: number // 商机编号
   contactIds: number[] // 联系人编号数组
 }
 
-/** CRM 联系人转移 Request VO */
+/** 联系人转移 Request VO */
 export interface CrmContactTransferReqVO {
   id: number // 联系人编号
   newOwnerUserId: number // 新负责人的用户编号
   oldOwnerPermissionLevel?: number // 老负责人加入团队后的权限级别
 }
 
-/** 查询联系人分页列表 */
+/** 查询联系人分页 */
 export function getContactPage(params: CrmContactPageReqVO) {
   return http.get<PageResult<CrmContactRespVO>>('/crm/contact/page', params)
 }
 
-/** 查询指定客户下的联系人分页列表 */
+/** 查询指定客户的联系人分页 */
 export function getContactPageByCustomer(params: CrmContactPageReqVO) {
   return http.get<PageResult<CrmContactRespVO>>('/crm/contact/page-by-customer', params)
 }
 
-/** 查询指定客户下的联系人列表（不分页） */
+/** 查询指定客户的联系人列表 */
 export function getContactListByCustomer(customerId: number) {
   return http.get<CrmContactRespVO[]>(`/crm/contact/list-by-customer?customerId=${customerId}`)
 }
 
-/** 查询指定商机下的联系人分页列表 */
+/** 查询指定商机的联系人分页 */
 export function getContactPageByBusiness(params: CrmContactPageReqVO) {
   return http.get<PageResult<CrmContactRespVO>>('/crm/contact/page-by-business', params)
 }
 
-/** 查询联系人详情 */
+/** 查询联系人 */
 export function getContact(id: number) {
   return http.get<CrmContactRespVO>(`/crm/contact/get?id=${id}`)
 }
@@ -118,7 +118,7 @@ export function createContact(data: CrmContactSaveReqVO) {
   return http.post<number>('/crm/contact/create', data)
 }
 
-/** 修改联系人 */
+/** 更新联系人 */
 export function updateContact(data: CrmContactSaveReqVO) {
   return http.put<boolean>('/crm/contact/update', data)
 }
@@ -133,32 +133,32 @@ export function exportContact(params: CrmContactPageReqVO) {
   return downloadApiFile('/crm/contact/export-excel', params, '联系人.xls')
 }
 
-/** 获得联系人精简列表 */
+/** 查询联系人精简列表 */
 export function getSimpleContactList() {
   return http.get<CrmContactRespVO[]>('/crm/contact/simple-all-list')
 }
 
-/** 批量新增联系人商机关联 */
+/** 新增联系人与商机的关联【通过联系人，关联商机】 */
 export function createContactBusinessList(data: CrmContactBusinessReqVO) {
   return http.post<boolean>('/crm/contact/create-business-list', data)
 }
 
-/** 批量新增商机联系人关联 */
+/** 新增联系人与商机的关联【通过商机，关联联系人】 */
 export function createContactBusinessList2(data: CrmContactBusiness2ReqVO) {
   return http.post<boolean>('/crm/contact/create-business-list2', data)
 }
 
-/** 解除联系人商机关联 */
+/** 删除联系人与商机的关联【通过联系人，取关商机】 */
 export function deleteContactBusinessList(data: CrmContactBusinessReqVO) {
   return http.delete<boolean>('/crm/contact/delete-business-list', data)
 }
 
-/** 解除商机联系人关联 */
+/** 删除联系人与商机的关联【通过商机，取关联系人】 */
 export function deleteContactBusinessList2(data: CrmContactBusiness2ReqVO) {
   return http.delete<boolean>('/crm/contact/delete-business-list2', data)
 }
 
-/** 联系人转移 */
+/** 转移联系人 */
 export function transferContact(data: CrmContactTransferReqVO) {
   return http.put<boolean>('/crm/contact/transfer', data)
 }
