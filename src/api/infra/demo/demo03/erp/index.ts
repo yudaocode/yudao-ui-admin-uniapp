@@ -46,17 +46,17 @@ export interface Demo03Grade {
 
 const BASE = '/infra/demo03-student-erp'
 
-/** 获得学生分页 */
+/** 查询学生分页 */
 export function getDemo03StudentPage(params: Demo03StudentErpPageReqVO) {
   return http.get<PageResult<Demo03StudentErpRespVO>>(`${BASE}/page`, params)
 }
 
-/** 获得学生 */
+/** 查询学生 */
 export function getDemo03Student(id: number) {
   return http.get<Demo03StudentErpRespVO>(`${BASE}/get?id=${id}`)
 }
 
-/** 创建学生 */
+/** 新增学生 */
 export function createDemo03Student(data: Demo03StudentErpSaveReqVO) {
   return http.post<number>(`${BASE}/create`, data)
 }
@@ -71,17 +71,17 @@ export function deleteDemo03Student(id: number) {
   return http.delete<boolean>(`${BASE}/delete?id=${id}`)
 }
 
-/** 获取学生课程分页 */
+/** 查询学生课程分页 */
 export function getDemo03CoursePage(params: PageParam & { studentId: number }) {
   return http.get<PageResult<Demo03Course>>(`${BASE}/demo03-course/page`, params)
 }
 
-/** 获取学生课程详情 */
+/** 查询学生课程 */
 export function getDemo03Course(id: number) {
   return http.get<Demo03Course>(`${BASE}/demo03-course/get?id=${id}`)
 }
 
-/** 创建学生课程 */
+/** 新增学生课程 */
 export function createDemo03Course(data: Demo03Course) {
   return http.post<number>(`${BASE}/demo03-course/create`, data)
 }
@@ -96,17 +96,17 @@ export function deleteDemo03Course(id: number) {
   return http.delete<boolean>(`${BASE}/demo03-course/delete?id=${id}`)
 }
 
-/** 获取学生班级分页 */
+/** 查询学生班级分页 */
 export function getDemo03GradePage(params: PageParam & { studentId: number }) {
   return http.get<PageResult<Demo03Grade>>(`${BASE}/demo03-grade/page`, params)
 }
 
-/** 获取学生班级详情 */
+/** 查询学生班级 */
 export function getDemo03Grade(id: number) {
   return http.get<Demo03Grade>(`${BASE}/demo03-grade/get?id=${id}`)
 }
 
-/** 创建学生班级 */
+/** 新增学生班级 */
 export function createDemo03Grade(data: Demo03Grade) {
   return http.post<number>(`${BASE}/demo03-grade/create`, data)
 }

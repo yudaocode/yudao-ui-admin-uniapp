@@ -49,7 +49,7 @@ export function getSimpleDeptList() {
   return http.get<DeptSimpleRespVO[]>('/system/dept/simple-list')
 }
 
-/** 查询部门详情 */
+/** 查询部门 */
 export function getDept(id: number) {
   return http.get<DeptRespVO>(`/system/dept/get?id=${id}`)
 }
@@ -59,7 +59,7 @@ export function createDept(data: DeptSaveReqVO) {
   return http.post<number>('/system/dept/create', data)
 }
 
-/** 修改部门 */
+/** 更新部门 */
 export function updateDept(data: DeptSaveReqVO) {
   return http.put<boolean>('/system/dept/update', data)
 }

@@ -35,7 +35,7 @@ const dialog = useDialog()
 const toast = useToast()
 const detailData = ref<Demo03StudentNormalRespVO>() // 详情数据
 const courses = ref<Demo03Course[]>([]) // 学生课程
-const grade = ref<Demo03Grade>() // 学生班级
+const grade = ref<Demo03Grade | null>(null) // 学生班级
 const deleting = ref(false) // 删除中
 
 /** 返回上一页 */

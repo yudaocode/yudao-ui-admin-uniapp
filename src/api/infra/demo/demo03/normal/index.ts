@@ -48,22 +48,22 @@ export interface Demo03Grade {
 
 const BASE = '/infra/demo03-student-normal'
 
-/** 获得学生分页 */
+/** 查询学生分页 */
 export function getDemo03StudentPage(params: Demo03StudentNormalPageReqVO) {
   return http.get<PageResult<Demo03StudentNormalRespVO>>(`${BASE}/page`, params)
 }
 
-/** 获得学生 */
+/** 查询学生 */
 export function getDemo03Student(id: number) {
   return http.get<Demo03StudentNormalRespVO>(`${BASE}/get?id=${id}`)
 }
 
-/** 创建学生（含子表） */
+/** 新增学生 */
 export function createDemo03Student(data: Demo03StudentNormalSaveReqVO) {
   return http.post<number>(`${BASE}/create`, data)
 }
 
-/** 更新学生（含子表） */
+/** 更新学生 */
 export function updateDemo03Student(data: Demo03StudentNormalSaveReqVO) {
   return http.put<boolean>(`${BASE}/update`, data)
 }
@@ -73,12 +73,12 @@ export function deleteDemo03Student(id: number) {
   return http.delete<boolean>(`${BASE}/delete?id=${id}`)
 }
 
-/** 获取某学生的课程列表 */
+/** 查询学生课程列表 */
 export function getDemo03CourseListByStudentId(studentId: number) {
   return http.get<Demo03Course[]>(`${BASE}/demo03-course/list-by-student-id?studentId=${studentId}`)
 }
 
-/** 获取某学生的班级 */
+/** 查询学生班级 */
 export function getDemo03GradeByStudentId(studentId: number) {
-  return http.get<Demo03Grade>(`${BASE}/demo03-grade/get-by-student-id?studentId=${studentId}`)
+  return http.get<Demo03Grade | null>(`${BASE}/demo03-grade/get-by-student-id?studentId=${studentId}`)
 }

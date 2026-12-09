@@ -45,7 +45,7 @@ export function getSimplePostList() {
   return http.get<PostSimpleRespVO[]>('/system/post/simple-list')
 }
 
-/** 查询岗位详情 */
+/** 查询岗位 */
 export function getPost(id: number) {
   return http.get<PostRespVO>(`/system/post/get?id=${id}`)
 }
@@ -55,7 +55,7 @@ export function createPost(data: PostSaveReqVO) {
   return http.post<number>('/system/post/create', data)
 }
 
-/** 修改岗位 */
+/** 更新岗位 */
 export function updatePost(data: PostSaveReqVO) {
   return http.put<boolean>('/system/post/update', data)
 }
