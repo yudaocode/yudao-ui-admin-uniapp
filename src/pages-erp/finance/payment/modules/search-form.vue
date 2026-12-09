@@ -1,7 +1,95 @@
+<script lang="ts" setup>
+import type { ErpFinancePaymentPageReqVO } from '@/api/erp/finance/payment'
+
+import { computed, reactive, ref } from 'vue'
+
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
+import { getDictLabel } from '@/hooks/useDict'
+import AccountSearchPicker from '@/pages-erp/finance/account/components/account-search-picker.vue'
+import SupplierSearchPicker from '@/pages-erp/purchase/supplier/components/supplier-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: ErpFinancePaymentPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const supplierPickerRef = ref<InstanceType<typeof SupplierSearchPicker>>()
+const accountPickerRef = ref<InstanceType<typeof AccountSearchPicker>>()
+const formData = reactive({
+  no: undefined as string | undefined,
+  paymentTime: [undefined, undefined] as [any, any],
+  supplierId: undefined as number | undefined,
+  creator: undefined as number | undefined,
+  financeUserId: undefined as number | undefined,
+  accountId: undefined as number | undefined,
+  status: undefined as number | undefined,
+  remark: undefined as string | undefined,
+  bizNo: undefined as string | undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.no) {
+    conditions.push(`单号:${formData.no}`)
+  }
+  if (formData.paymentTime[0] && formData.paymentTime[1]) {
+    conditions.push(`付款时间:${formatDate(formData.paymentTime[0])}~${formatDate(formData.paymentTime[1])}`)
+  }
+  if (formData.supplierId) {
+    conditions.push(`供应商:${supplierPickerRef.value?.format(formData.supplierId) || formData.supplierId}`)
+  }
+  if (formData.accountId) {
+    conditions.push(`账户:${accountPickerRef.value?.format(formData.accountId) || formData.accountId}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.ERP_AUDIT_STATUS, formData.status)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索付款单'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    no: formData.no || undefined,
+    paymentTime: formatDateRange(formData.paymentTime),
+    supplierId: formData.supplierId,
+    creator: formData.creator != null ? String(formData.creator) : undefined,
+    financeUserId: formData.financeUserId != null ? String(formData.financeUserId) : undefined,
+    accountId: formData.accountId,
+    status: formData.status,
+    remark: formData.remark || undefined,
+    bizNo: formData.bizNo || undefined,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.no = undefined
+  formData.paymentTime = [undefined, undefined]
+  formData.supplierId = undefined
+  formData.creator = undefined
+  formData.financeUserId = undefined
+  formData.accountId = undefined
+  formData.status = undefined
+  formData.remark = undefined
+  formData.bizNo = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
+  <!-- 搜索框入口 -->
   <view @click="visible = true">
     <wd-search :placeholder="placeholder" hide-cancel disabled />
   </view>
+
+  <!-- 搜索弹窗 -->
   <wd-popup
     v-model="visible"
     position="top"
@@ -45,85 +133,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
-import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
-import AccountSearchPicker from '@/pages-erp/finance/account/components/account-search-picker.vue'
-import SupplierSearchPicker from '@/pages-erp/purchase/supplier/components/supplier-search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-const visible = ref(false)
-const supplierPickerRef = ref<InstanceType<typeof SupplierSearchPicker>>() // 供应商选择器
-const accountPickerRef = ref<InstanceType<typeof AccountSearchPicker>>() // 结算账户选择器
-const formData = reactive({
-  no: undefined as string | undefined,
-  paymentTime: [undefined, undefined] as [any, any],
-  supplierId: undefined as number | undefined,
-  creator: undefined as number | undefined,
-  financeUserId: undefined as number | undefined,
-  accountId: undefined as number | undefined,
-  status: undefined as number | undefined,
-  remark: undefined as string | undefined,
-  bizNo: undefined as string | undefined,
-})
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.no) {
-    conditions.push(`单号:${formData.no}`)
-  }
-  if (formData.paymentTime[0] && formData.paymentTime[1]) {
-    conditions.push(`付款时间:${formatDate(formData.paymentTime[0])}~${formatDate(formData.paymentTime[1])}`)
-  }
-  if (formData.supplierId) {
-    conditions.push(`供应商:${supplierPickerRef.value?.format(formData.supplierId) || formData.supplierId}`)
-  }
-  if (formData.accountId) {
-    conditions.push(`账户:${accountPickerRef.value?.format(formData.accountId) || formData.accountId}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.ERP_AUDIT_STATUS, formData.status)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索付款单'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    no: formData.no || undefined,
-    paymentTime: formatDateRange(formData.paymentTime),
-    supplierId: formData.supplierId,
-    creator: formData.creator != null ? String(formData.creator) : undefined,
-    financeUserId: formData.financeUserId != null ? String(formData.financeUserId) : undefined,
-    accountId: formData.accountId,
-    status: formData.status,
-    remark: formData.remark || undefined,
-    bizNo: formData.bizNo || undefined,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.no = undefined
-  formData.paymentTime = [undefined, undefined]
-  formData.supplierId = undefined
-  formData.creator = undefined
-  formData.financeUserId = undefined
-  formData.accountId = undefined
-  formData.status = undefined
-  formData.remark = undefined
-  formData.bizNo = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

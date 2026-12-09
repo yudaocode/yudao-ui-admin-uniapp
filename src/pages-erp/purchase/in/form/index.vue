@@ -1,9 +1,177 @@
+<!-- 采购入库新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { ErpPurchaseInSaveReqVO } from '@/api/erp/purchase/in'
+import type { ErpPurchaseOrderRespVO } from '@/api/erp/purchase/order'
+import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+
+import { createPurchaseIn, getPurchaseIn, updatePurchaseIn } from '@/api/erp/purchase/in'
+import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
+import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
+import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
+import { roundPrice } from '@/pages-erp/utils/format'
+import { delay, navigateBackPlus } from '@/utils'
+import { formatDate } from '@/utils/date'
+import { formatMoney, toNumber } from '@/utils/format'
+import { createFormSchema } from '@/utils/wot'
+
+import InItemForm from './modules/in-item-form.vue'
+import PurchaseOrderInPicker from './modules/purchase-order-in-picker.vue'
+
+/** 表单数据：提交字段 + 页面展示/汇总字段，明细含前端计算字段，提交时按 ErpPurchaseInSaveReqVO 发送 */
+type PurchaseInFormData = Omit<ErpPurchaseInSaveReqVO, 'items'> & Record<string, any> & { items: Record<string, any>[] }
+
+const props = defineProps<{ id?: number }>()
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}采购入库`)
+const formLoading = ref(false)
+const formData = ref<PurchaseInFormData>({
+  id: undefined,
+  no: undefined,
+  supplierId: undefined,
+  orderId: undefined,
+  accountId: undefined,
+  inTime: Date.now(),
+  orderNo: undefined,
+  remark: undefined,
+  fileUrl: '',
+  discountPercent: 0,
+  discountPrice: 0,
+  totalPrice: 0,
+  otherPrice: 0,
+  items: [],
+})
+const formRef = ref<FormInstance>()
+const itemEditorRef = ref<InstanceType<typeof InItemForm>>()
+const orderSelectorRef = ref<InstanceType<typeof PurchaseOrderInPicker>>()
+const warehouseOptions = ref<ErpWarehouseRespVO[]>([])
+const dateVisible = reactive({
+  inTime: false,
+})
+const formSchema = createFormSchema({
+  supplierId: [{ required: true, message: '供应商不能为空，请先选择采购订单' }],
+  inTime: [{ required: true, message: '入库时间不能为空' }],
+})
+const preOtherPrice = computed(() => Number(formData.value.totalPrice || 0) - Number(formData.value.otherPrice || 0))
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-erp/purchase/in/index')
+}
+
+/** 刷新入库金额 */
+function refreshAmount() {
+  const items = Array.isArray(formData.value.items) ? formData.value.items : []
+  const totalCount = items.reduce((sum, item) => sum + toNumber(item.count), 0)
+  const totalPrice = items.reduce((sum, item) => sum + toNumber(item.totalPrice), 0)
+  const discountPrice = roundPrice(totalPrice * toNumber(formData.value.discountPercent) / 100)
+  formData.value.totalCount = Number(totalCount.toFixed(3))
+  formData.value.discountPrice = discountPrice
+  formData.value.totalPrice = roundPrice(totalPrice - discountPrice + toNumber(formData.value.otherPrice))
+}
+
+/** 加载基础选项 */
+async function loadOptions() {
+  const warehouses = await getWarehouseSimpleList()
+  warehouseOptions.value = warehouses || []
+}
+
+/** 加载采购入库详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    formData.value = await getPurchaseIn(props.id)
+  } finally {
+    toast.close()
+  }
+  refreshAmount()
+}
+
+/** 打开采购订单选择器 */
+function openOrderSelector() {
+  orderSelectorRef.value?.open()
+}
+
+/** 选择采购订单后回填 */
+function handlePurchaseOrderChange(order: ErpPurchaseOrderRespVO) {
+  formData.value.orderId = order.id
+  formData.value.orderNo = order.no
+  formData.value.supplierId = order.supplierId
+  formData.value.accountId = order.accountId || formData.value.accountId
+  formData.value.discountPercent = order.discountPercent || 0
+  formData.value.remark = order.remark
+  formData.value.fileUrl = order.fileUrl
+  formData.value.items = (order.items || []).map((item) => {
+    const totalCount = toNumber(item.count)
+    const inCount = toNumber(item.inCount)
+    return {
+      ...item,
+      id: undefined,
+      orderItemId: item.id,
+      totalCount,
+      inCount,
+      count: Number((totalCount - inCount).toFixed(3)),
+    }
+  }).filter(item => toNumber(item.count) > 0)
+  refreshAmount()
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid || !itemEditorRef.value?.validate()) {
+    return
+  }
+
+  refreshAmount()
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updatePurchaseIn(formData.value as ErpPurchaseInSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createPurchaseIn(formData.value as ErpPurchaseInSaveReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('erp:purchase-in:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 明细变更后刷新金额 */
+watch(() => [formData.value.items, formData.value.discountPercent, formData.value.otherPrice], refreshAmount, { deep: true })
+
+/** 初始化 */
+onMounted(async () => {
+  await loadOptions()
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+    <!-- 导航栏 -->
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -50,7 +218,7 @@
       <view class="h-160rpx" />
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
         保存
@@ -59,164 +227,3 @@
     <PurchaseOrderInPicker ref="orderSelectorRef" @success="handlePurchaseOrderChange" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ErpPurchaseInSaveReqVO } from '@/api/erp/purchase/in'
-import type { ErpPurchaseOrderRespVO } from '@/api/erp/purchase/order'
-import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { createPurchaseIn, getPurchaseIn, updatePurchaseIn } from '@/api/erp/purchase/in'
-import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
-import { delay, navigateBackPlus } from '@/utils'
-import { formatDate } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
-import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
-import InItemForm from './modules/in-item-form.vue'
-import PurchaseOrderInPicker from './modules/purchase-order-in-picker.vue'
-import { roundPrice } from '@/pages-erp/utils/format'
-import { formatMoney, toNumber } from '@/utils/format'
-
-/** 表单数据：提交字段 + 页面展示/汇总字段，明细含前端计算字段，提交时按 ErpPurchaseInSaveReqVO 发送 */
-type PurchaseInFormData = Omit<ErpPurchaseInSaveReqVO, 'items'> & Record<string, any> & { items: Record<string, any>[] }
-
-const props = defineProps<{ id?: number }>()
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑采购入库' : '新增采购入库')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<PurchaseInFormData>({
-  id: undefined,
-  no: undefined,
-  supplierId: undefined,
-  orderId: undefined,
-  accountId: undefined,
-  inTime: Date.now(),
-  orderNo: undefined,
-  remark: undefined,
-  fileUrl: '',
-  discountPercent: 0,
-  discountPrice: 0,
-  totalPrice: 0,
-  otherPrice: 0,
-  items: [],
-}) // 表单数据
-const formRef = ref<FormInstance>()
-const itemEditorRef = ref<InstanceType<typeof InItemForm>>()
-const orderSelectorRef = ref<InstanceType<typeof PurchaseOrderInPicker>>()
-const warehouseOptions = ref<ErpWarehouseRespVO[]>([])
-const dateVisible = reactive({
-  inTime: false,
-})
-const formSchema = createFormSchema({
-  supplierId: [{ required: true, message: '供应商不能为空，请先选择采购订单' }],
-  inTime: [{ required: true, message: '入库时间不能为空' }],
-})
-const preOtherPrice = computed(() => Number(formData.value.totalPrice || 0) - Number(formData.value.otherPrice || 0))
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-erp/purchase/in/index')
-}
-
-/** 刷新入库金额 */
-function refreshAmount() {
-  const items = Array.isArray(formData.value.items) ? formData.value.items : []
-  const totalCount = items.reduce((sum, item) => sum + toNumber(item.count), 0)
-  const totalPrice = items.reduce((sum, item) => sum + toNumber(item.totalPrice), 0)
-  const discountPrice = roundPrice(totalPrice * toNumber(formData.value.discountPercent) / 100)
-  formData.value.totalCount = Number(totalCount.toFixed(3))
-  formData.value.discountPrice = discountPrice
-  formData.value.totalPrice = roundPrice(totalPrice - discountPrice + toNumber(formData.value.otherPrice))
-}
-
-/** 加载基础选项 */
-async function loadOptions() {
-  const warehouses = await getWarehouseSimpleList()
-  warehouseOptions.value = warehouses || []
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  try {
-    toast.loading('加载中...')
-    formData.value = await getPurchaseIn(props.id)
-  } finally {
-    toast.close()
-  }
-  refreshAmount()
-}
-
-/** 打开采购订单选择器 */
-function openOrderSelector() {
-  orderSelectorRef.value?.open()
-}
-
-/** 选择采购订单后回填 */
-function handlePurchaseOrderChange(order: ErpPurchaseOrderRespVO) {
-  formData.value.orderId = order.id
-  formData.value.orderNo = order.no
-  formData.value.supplierId = order.supplierId
-  formData.value.accountId = order.accountId || formData.value.accountId
-  formData.value.discountPercent = order.discountPercent || 0
-  formData.value.remark = order.remark
-  formData.value.fileUrl = order.fileUrl
-  formData.value.items = (order.items || []).map((item) => {
-    const totalCount = toNumber(item.count)
-    const inCount = toNumber(item.inCount)
-    return {
-      ...item,
-      id: undefined,
-      orderItemId: item.id,
-      totalCount,
-      inCount,
-      count: Number((totalCount - inCount).toFixed(3)),
-    }
-  }).filter(item => toNumber(item.count) > 0)
-  refreshAmount()
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid || !itemEditorRef.value?.validate()) {
-    return
-  }
-
-  refreshAmount()
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updatePurchaseIn(formData.value as ErpPurchaseInSaveReqVO)
-      toast.success('修改成功')
-    } else {
-      await createPurchaseIn(formData.value as ErpPurchaseInSaveReqVO)
-      toast.success('新增成功')
-    }
-    uni.$emit('erp:purchase-in:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 明细变更后刷新金额 */
-watch(() => [formData.value.items, formData.value.discountPercent, formData.value.otherPrice], refreshAmount, { deep: true })
-
-/** 初始化 */
-onMounted(async () => {
-  await loadOptions()
-  await getDetail()
-})
-</script>

@@ -1,29 +1,161 @@
+<!-- 采购订单详情页 -->
+<script lang="ts" setup>
+import type { ErpPurchaseOrderRespVO } from '@/api/erp/purchase/order'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { deletePurchaseOrder, getPurchaseOrder, updatePurchaseOrderStatus } from '@/api/erp/purchase/order'
+import { useAccess } from '@/hooks/useAccess'
+import { buildErpDocumentDetail } from '@/pages-erp/utils/erp'
+import { formatCount } from '@/pages-erp/utils/format'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, ErpAuditStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { openAttachment } from '@/utils/download'
+import { formatMoney, formatPercent } from '@/utils/format'
+
+const props = defineProps<{ id?: number }>()
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const detailData = ref<ErpPurchaseOrderRespVO & Record<string, any>>() // 详情数据（含 buildErpDocumentDetail 补全的展示名）
+const deleting = ref(false)
+const statusLoading = ref(false) // 审批状态修改中
+const items = computed<Record<string, any>[]>(() => Array.isArray(detailData.value?.items) ? detailData.value.items : [])
+const canUpdate = computed(() => detailData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:purchase-order:update']))
+const canDelete = computed(() => detailData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:purchase-order:delete']))
+const canUpdateStatus = computed(() => hasAccessByCodes(['erp:purchase-order:update-status']) && (detailData.value?.status === ErpAuditStatusEnum.UNAUDITED || detailData.value?.status === ErpAuditStatusEnum.AUDITED))
+const nextStatus = computed(() => detailData.value?.status === ErpAuditStatusEnum.UNAUDITED ? ErpAuditStatusEnum.AUDITED : ErpAuditStatusEnum.UNAUDITED)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-erp/purchase/order/index')
+}
+
+/** 加载采购订单详情 */
+async function getDetail() {
+  if (!props.id || deleting.value) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    detailData.value = await buildErpDocumentDetail(await getPurchaseOrder(props.id), 'purchase-order')
+  } finally {
+    toast.close()
+  }
+}
+
+/** 编辑采购订单 */
+function handleEdit() {
+  uni.navigateTo({ url: `/pages-erp/purchase/order/form/index?id=${props.id}` })
+}
+
+/** 打开附件 */
+function handleOpenFile() {
+  if (detailData.value?.fileUrl) {
+    openAttachment(detailData.value.fileUrl)
+  }
+}
+
+/** 删除采购订单 */
+async function handleDelete() {
+  if (!props.id || deleting.value || statusLoading.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要删除该采购订单吗？',
+    })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    // 发起删除
+    await deletePurchaseOrder([props.id])
+    toast.success('删除成功')
+    // 通知列表刷新并返回
+    uni.$emit('erp:purchase-order:reload')
+    delay(handleBack)
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 审批或反审批采购订单 */
+async function handleUpdateStatus(status: number) {
+  if (!props.id || statusLoading.value || deleting.value) {
+    return
+  }
+  const actionName = status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确定要${actionName}该采购订单吗？`,
+    })
+  } catch {
+    return
+  }
+  statusLoading.value = true
+  try {
+    await updatePurchaseOrderStatus(props.id, status)
+    toast.success(`${actionName}成功`)
+    uni.$emit('erp:purchase-order:reload')
+    await getDetail()
+  } finally {
+    statusLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+  uni.$on('erp:purchase-order:reload', getDetail)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('erp:purchase-order:reload', getDetail)
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="采购订单详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="订单单号" :value="formData?.no || '-'" />
-        <wd-cell title="供应商" :value="formData?.supplierName || '-'" />
-        <wd-cell title="订单时间" :value="formatDateTime(formData?.orderTime) || '-'" />
-        <wd-cell title="创建人" :value="formData?.creatorName || '-'" />
+        <wd-cell title="订单单号" :value="detailData?.no || '-'" />
+        <wd-cell title="供应商" :value="detailData?.supplierName || '-'" />
+        <wd-cell title="订单时间" :value="formatDateTime(detailData?.orderTime) || '-'" />
+        <wd-cell title="创建人" :value="detailData?.creatorName || '-'" />
         <wd-cell title="状态">
-          <dict-tag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="formData?.status" />
+          <dict-tag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="总数量" :value="formatCount(formData?.totalCount)" />
-        <wd-cell title="入库数量" :value="formatCount(formData?.inCount)" />
-        <wd-cell title="退货数量" :value="formatCount(formData?.returnCount)" />
-        <wd-cell title="金额合计" :value="formatMoney(formData?.totalProductPrice)" />
-        <wd-cell title="优惠率(%)" :value="formatPercent(formData?.discountPercent)" />
-        <wd-cell title="付款优惠" :value="formatMoney(formData?.discountPrice)" />
-        <wd-cell title="含税金额" :value="formatMoney(formData?.totalPrice)" />
-        <wd-cell title="支付订金" :value="formatMoney(formData?.depositPrice)" />
-        <wd-cell title="结算账户" :value="formData?.accountName || '-'" />
-        <wd-cell title="附件" :value="formData?.fileUrl ? '查看附件' : '-'" :is-link="!!formData?.fileUrl" @click="handleOpenFile" />
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
+        <wd-cell title="总数量" :value="formatCount(detailData?.totalCount)" />
+        <wd-cell title="入库数量" :value="formatCount(detailData?.inCount)" />
+        <wd-cell title="退货数量" :value="formatCount(detailData?.returnCount)" />
+        <wd-cell title="金额合计" :value="formatMoney(detailData?.totalProductPrice)" />
+        <wd-cell title="优惠率(%)" :value="formatPercent(detailData?.discountPercent)" />
+        <wd-cell title="付款优惠" :value="formatMoney(detailData?.discountPrice)" />
+        <wd-cell title="含税金额" :value="formatMoney(detailData?.totalPrice)" />
+        <wd-cell title="支付订金" :value="formatMoney(detailData?.depositPrice)" />
+        <wd-cell title="结算账户" :value="detailData?.accountName || '-'" />
+        <wd-cell title="附件" :value="detailData?.fileUrl ? '查看附件' : '-'" :is-link="!!detailData?.fileUrl" @click="handleOpenFile" />
+        <wd-cell title="备注" :value="detailData?.remark || '-'" />
       </wd-cell-group>
 
       <!-- 产品明细 -->
@@ -90,7 +222,7 @@
       <view class="h-160rpx" />
     </scroll-view>
 
-    <!-- 底部操作按钮 -->
+    <!-- 底部操作 -->
     <view v-if="canUpdate || canUpdateStatus || canDelete" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
@@ -115,130 +247,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ErpPurchaseOrderRespVO } from '@/api/erp/purchase/order'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { deletePurchaseOrder, getPurchaseOrder, updatePurchaseOrderStatus } from '@/api/erp/purchase/order'
-import { useAccess } from '@/hooks/useAccess'
-import { openAttachment } from '@/utils/download'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, ErpAuditStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { buildErpDocumentDetail } from '@/pages-erp/utils/erp'
-import { formatCount } from '@/pages-erp/utils/format'
-import { formatMoney, formatPercent } from '@/utils/format'
-
-const props = defineProps<{ id?: number }>()
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const formData = ref<ErpPurchaseOrderRespVO & Record<string, any>>() // 详情数据（含 buildErpDocumentDetail 补全的展示名）
-const deleting = ref(false) // 删除状态
-const statusLoading = ref(false) // 审批提交状态
-const items = computed<Record<string, any>[]>(() => Array.isArray(formData.value?.items) ? formData.value.items : [])
-const canUpdate = computed(() => formData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:purchase-order:update']))
-const canDelete = computed(() => formData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:purchase-order:delete']))
-const canUpdateStatus = computed(() => hasAccessByCodes(['erp:purchase-order:update-status']) && (formData.value?.status === ErpAuditStatusEnum.UNAUDITED || formData.value?.status === ErpAuditStatusEnum.AUDITED))
-const nextStatus = computed(() => formData.value?.status === ErpAuditStatusEnum.UNAUDITED ? ErpAuditStatusEnum.AUDITED : ErpAuditStatusEnum.UNAUDITED)
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-erp/purchase/order/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
-  try {
-    toast.loading('加载中...')
-    formData.value = await buildErpDocumentDetail(await getPurchaseOrder(props.id), 'purchase-order')
-  } finally {
-    toast.close()
-  }
-}
-
-/** 编辑 */
-function handleEdit() {
-  uni.navigateTo({ url: `/pages-erp/purchase/order/form/index?id=${props.id}` })
-}
-
-/** 查看附件 */
-function handleOpenFile() {
-  if (formData.value?.fileUrl) {
-    openAttachment(formData.value.fileUrl)
-  }
-}
-
-/** 删除 */
-async function handleDelete() {
-  if (!props.id || deleting.value || statusLoading.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要删除该采购订单吗？',
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deletePurchaseOrder([props.id])
-    toast.success('删除成功')
-    uni.$emit('erp:purchase-order:reload')
-    delay(handleBack)
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 审批或反审批 */
-async function handleUpdateStatus(status: number) {
-  if (!props.id || statusLoading.value || deleting.value) {
-    return
-  }
-  const actionName = status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确定要${actionName}该采购订单吗？`,
-    })
-  } catch {
-    return
-  }
-  statusLoading.value = true
-  try {
-    await updatePurchaseOrderStatus(props.id, status)
-    toast.success(`${actionName}成功`)
-    uni.$emit('erp:purchase-order:reload')
-    await getDetail()
-  } finally {
-    statusLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-  uni.$on('erp:purchase-order:reload', getDetail)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('erp:purchase-order:reload', getDetail)
-})
-</script>

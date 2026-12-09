@@ -18,7 +18,7 @@ export interface ErpCustomerSaveReqVO {
   email?: string // 电子邮箱
   fax?: string // 传真
   remark?: string // 备注
-  status: number // 开启状态
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
   sort: number // 排序
   taxNo?: string // 纳税人识别号
   taxPercent?: number // 税率
@@ -37,7 +37,7 @@ export interface ErpCustomerRespVO {
   email?: string // 电子邮箱
   fax?: string // 传真
   remark?: string // 备注
-  status: number // 开启状态
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
   sort: number // 排序
   taxNo?: string // 纳税人识别号
   taxPercent?: number // 税率
@@ -47,22 +47,22 @@ export interface ErpCustomerRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获取客户分页列表 */
+/** 查询客户分页 */
 export function getCustomerPage(params: ErpCustomerPageReqVO) {
   return http.get<PageResult<ErpCustomerRespVO>>('/erp/customer/page', params)
 }
 
-/** 获取客户精简列表 */
+/** 查询客户精简列表 */
 export function getCustomerSimpleList() {
   return http.get<ErpCustomerRespVO[]>('/erp/customer/simple-list')
 }
 
-/** 获取客户详情 */
+/** 查询客户 */
 export function getCustomer(id: number) {
   return http.get<ErpCustomerRespVO>(`/erp/customer/get?id=${id}`)
 }
 
-/** 创建客户 */
+/** 新增客户 */
 export function createCustomer(data: ErpCustomerSaveReqVO) {
   return http.post<number>('/erp/customer/create', data)
 }

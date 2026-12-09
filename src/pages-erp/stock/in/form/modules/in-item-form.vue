@@ -1,78 +1,10 @@
-<template>
-  <view class="w-full">
-    <view v-for="(item, index) in items" :key="index" class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-      <view class="mb-16rpx flex items-center justify-between">
-        <text class="text-28rpx text-[#333] font-semibold">入库明细 {{ index + 1 }}</text>
-        <wd-button v-if="!disabled && items.length > 1" size="small" type="danger" variant="plain" @click="handleRemove(index)">
-          删除
-        </wd-button>
-      </view>
-
-      <yd-form-picker
-        v-model="item.warehouseId"
-        label="仓库"
-        label-width="180rpx"
-        :columns="warehouseOptions" label-key="name" value-key="id"
-        placeholder="请选择仓库"
-        :disabled="disabled"
-        @confirm="value => handleWarehouseConfirm(index, value)"
-      />
-
-      <yd-form-picker
-        v-model="item.productId"
-        label="产品"
-        label-width="180rpx"
-        :columns="productOptions" label-key="name" value-key="id"
-        placeholder="请选择产品"
-        :disabled="disabled"
-        @confirm="value => handleProductConfirm(index, value)"
-      />
-
-      <view class="grid grid-cols-2 mb-20rpx gap-16rpx">
-        <view class="rounded-8rpx bg-[#f8f8f8] p-16rpx">
-          <text class="block text-24rpx text-[#999]">库存</text>
-          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
-            {{ formatCount(item.stockCount) }}
-          </text>
-        </view>
-        <view class="rounded-8rpx bg-[#f8f8f8] p-16rpx">
-          <text class="block text-24rpx text-[#999]">单位</text>
-          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
-            {{ item.productUnitName || '-' }}
-          </text>
-        </view>
-        <view class="col-span-2 rounded-8rpx bg-[#f8f8f8] p-16rpx">
-          <text class="block text-24rpx text-[#999]">条码</text>
-          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
-            {{ item.productBarCode || '-' }}
-          </text>
-        </view>
-      </view>
-
-      <wd-form-item title="数量" title-width="180rpx" center>
-        <wd-input-number v-model="item.count" :min="0.001" :precision="3" :disabled="disabled" />
-      </wd-form-item>
-      <wd-form-item title="产品单价" title-width="180rpx" center>
-        <wd-input-number v-model="item.productPrice" :min="0" :precision="2" :disabled="disabled" />
-      </wd-form-item>
-      <view class="mb-20rpx rounded-8rpx bg-[#f8f8f8] p-16rpx">
-        <text class="block text-24rpx text-[#999]">合计金额</text>
-        <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
-          {{ formatMoney(item.totalPrice) }}
-        </text>
-      </view>
-      <wd-form-item title="备注" title-width="180rpx">
-        <wd-input v-model="item.remark" placeholder="请输入备注" clearable :disabled="disabled" />
-      </wd-form-item>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { ErpProductRespVO } from '@/api/erp/product/product'
 import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref, watch } from 'vue'
+
 import { loadErpItemStockCount, refreshErpItemAmount } from '@/pages-erp/utils/erp'
 import { formatCount } from '@/pages-erp/utils/format'
 import { formatMoney } from '@/utils/format'
@@ -122,12 +54,12 @@ function applyDefaultWarehouse() {
   })
 }
 
-/** 新增明细 */
+/** 添加其它入库项 */
 function handleAdd() {
   items.value.push(createDefaultItem())
 }
 
-/** 删除明细 */
+/** 移除其它入库项 */
 function handleRemove(index: number) {
   items.value.splice(index, 1)
 }
@@ -197,3 +129,73 @@ onMounted(() => {
 
 defineExpose({ handleAdd, validate })
 </script>
+
+<template>
+  <view class="w-full">
+    <view v-for="(item, index) in items" :key="index" class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+      <view class="mb-16rpx flex items-center justify-between">
+        <text class="text-28rpx text-[#333] font-semibold">入库明细 {{ index + 1 }}</text>
+        <wd-button v-if="!disabled && items.length > 1" size="small" type="danger" variant="plain" @click="handleRemove(index)">
+          删除
+        </wd-button>
+      </view>
+
+      <yd-form-picker
+        v-model="item.warehouseId"
+        label="仓库"
+        label-width="180rpx"
+        :columns="warehouseOptions" label-key="name" value-key="id"
+        placeholder="请选择仓库"
+        :disabled="disabled"
+        @confirm="value => handleWarehouseConfirm(index, value)"
+      />
+
+      <yd-form-picker
+        v-model="item.productId"
+        label="产品"
+        label-width="180rpx"
+        :columns="productOptions" label-key="name" value-key="id"
+        placeholder="请选择产品"
+        :disabled="disabled"
+        @confirm="value => handleProductConfirm(index, value)"
+      />
+
+      <view class="grid grid-cols-2 mb-20rpx gap-16rpx">
+        <view class="rounded-8rpx bg-[#f8f8f8] p-16rpx">
+          <text class="block text-24rpx text-[#999]">库存</text>
+          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
+            {{ formatCount(item.stockCount) }}
+          </text>
+        </view>
+        <view class="rounded-8rpx bg-[#f8f8f8] p-16rpx">
+          <text class="block text-24rpx text-[#999]">单位</text>
+          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
+            {{ item.productUnitName || '-' }}
+          </text>
+        </view>
+        <view class="col-span-2 rounded-8rpx bg-[#f8f8f8] p-16rpx">
+          <text class="block text-24rpx text-[#999]">条码</text>
+          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
+            {{ item.productBarCode || '-' }}
+          </text>
+        </view>
+      </view>
+
+      <wd-form-item title="数量" title-width="180rpx" center>
+        <wd-input-number v-model="item.count" :min="0.001" :precision="3" :disabled="disabled" />
+      </wd-form-item>
+      <wd-form-item title="产品单价" title-width="180rpx" center>
+        <wd-input-number v-model="item.productPrice" :min="0" :precision="2" :disabled="disabled" />
+      </wd-form-item>
+      <view class="mb-20rpx rounded-8rpx bg-[#f8f8f8] p-16rpx">
+        <text class="block text-24rpx text-[#999]">合计金额</text>
+        <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
+          {{ formatMoney(item.totalPrice) }}
+        </text>
+      </view>
+      <wd-form-item title="备注" title-width="180rpx">
+        <wd-input v-model="item.remark" placeholder="请输入备注" clearable :disabled="disabled" />
+      </wd-form-item>
+    </view>
+  </view>
+</template>

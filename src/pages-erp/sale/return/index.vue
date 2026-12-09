@@ -1,18 +1,103 @@
+<!-- 销售退货列表页 -->
+<script lang="ts" setup>
+import type { ErpSaleReturnPageReqVO, ErpSaleReturnRespVO } from '@/api/erp/sale/return'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getSaleReturnPage } from '@/api/erp/sale/return'
+import { useAccess } from '@/hooks/useAccess'
+import { formatCount } from '@/pages-erp/utils/format'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { formatMoney } from '@/utils/format'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<ErpSaleReturnRespVO[]>([])
+const pagingRef = ref<ZPagingRef<ErpSaleReturnRespVO>>()
+const queryParams = ref<ErpSaleReturnPageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 获取未退金额 */
+function getUnrefundedPrice(item: ErpSaleReturnRespVO) {
+  return Number(item.totalPrice || 0) - Number(item.refundPrice || 0)
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getSaleReturnPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: ErpSaleReturnPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+/** 新增销售退货 */
+function handleForm() {
+  uni.navigateTo({ url: '/pages-erp/sale/return/form/index' })
+}
+
+/** 查看销售退货详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({ url: `/pages-erp/sale/return/detail/index?id=${id}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('erp:sale-return:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('erp:sale-return:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="销售退货" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 销售退货列表 -->
+    <!-- 列表 -->
     <z-paging ref="pagingRef" v-model="list" :fixed="false" class="min-h-0 flex-1" :default-page-size="10" :refresher-enabled="true" :inside-more="true" :loading-more-default-as-loading="true" empty-view-text="暂无销售退货数据" @query="queryList">
       <view class="p-24rpx">
         <view
           v-for="item in list" :key="item.id"
           class="erp-list-card relative mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view>
             <view class="p-24rpx">
@@ -58,88 +143,6 @@
     </z-paging>
 
     <!-- 新增按钮 -->
-    <wd-fab v-if="hasAccessByCodes(['erp:sale-return:create'])" position="right-bottom" type="primary" :expandable="false" @click="handleAdd" />
+    <wd-fab v-if="hasAccessByCodes(['erp:sale-return:create'])" position="right-bottom" type="primary" :expandable="false" @click="handleForm" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ErpSaleReturnRespVO } from '@/api/erp/sale/return'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getSaleReturnPage } from '@/api/erp/sale/return'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-import { formatCount } from '@/pages-erp/utils/format'
-import { formatMoney } from '@/utils/format'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<ErpSaleReturnRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 获取未退金额 */
-function getUnrefundedPrice(item: ErpSaleReturnRespVO) {
-  return Number(item.totalPrice || 0) - Number(item.refundPrice || 0)
-}
-
-/** 查询销售退货列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getSaleReturnPage({ ...queryParams.value, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增销售退货 */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-erp/sale/return/form/index' })
-}
-
-/** 查看详情 */
-function handleDetail(item: ErpSaleReturnRespVO) {
-  uni.navigateTo({ url: `/pages-erp/sale/return/detail/index?id=${item.id}` })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('erp:sale-return:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('erp:sale-return:reload', reload)
-})
-</script>

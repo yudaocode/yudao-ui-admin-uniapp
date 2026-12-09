@@ -1,26 +1,130 @@
+<!-- 产品分类树表页 -->
+<script lang="ts" setup>
+import type { ErpProductCategoryListReqVO, ErpProductCategoryRespVO } from '@/api/erp/product/category'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
+import { getProductCategoryList } from '@/api/erp/product/category'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { findChildren, handleTree } from '@/utils/tree'
+
+import Breadcrumb from './modules/breadcrumb.vue'
+import SearchForm from './modules/search-form.vue'
+
+/** 产品分类树节点（前端构造的 children） */
+type ProductCategoryNode = ErpProductCategoryRespVO & { children?: ProductCategoryNode[] }
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const loading = ref(false)
+const list = ref<ProductCategoryNode[]>([])
+const currentParentId = ref(0)
+const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
+const queryParams = ref<ErpProductCategoryListReqVO>({}) // 已生效搜索条件
+const currentList = computed(() => {
+  if (currentParentId.value === 0) {
+    return list.value.filter(item => (item.parentId ?? 0) === 0)
+  }
+  return findChildren(list.value, currentParentId.value)
+}) // 当前层级展示的分类列表
+
+/** 返回上一页或上一层级 */
+function handleBack() {
+  if (!breadcrumbRef.value?.back()) {
+    navigateBackPlus()
+  }
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getProductCategoryList(queryParams.value)
+    list.value = handleTree(data || [])
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery(data?: ErpProductCategoryListReqVO) {
+  queryParams.value = { ...data }
+  currentParentId.value = 0
+  breadcrumbRef.value?.reset()
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增产品分类 */
+function handleForm() {
+  uni.navigateTo({
+    url: `/pages-erp/product/category/form/index?parentId=${currentParentId.value}`,
+  })
+}
+
+/** 查看产品分类详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-erp/product/category/detail/index?id=${id}`,
+  })
+}
+
+/** 进入子分类层级 */
+function handleEnterChildren(item: ProductCategoryNode) {
+  if (!item.id) {
+    return
+  }
+  breadcrumbRef.value?.enter({ id: item.id, name: item.name })
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+  uni.$on('erp:product-category:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('erp:product-category:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="产品分类"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 面包屑导航 -->
     <Breadcrumb ref="breadcrumbRef" v-model="currentParentId" />
 
-    <!-- 分类列表 -->
+    <!-- 列表 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <view class="p-24rpx">
         <view
           v-for="item in currentList"
           :key="item.id"
           class="erp-list-card relative mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="p-24rpx">
             <view class="flex items-start justify-between gap-16rpx">
@@ -67,112 +171,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ErpProductCategoryRespVO } from '@/api/erp/product/category'
-import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
-import { getProductCategoryList } from '@/api/erp/product/category'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { findChildren, handleTree } from '@/utils/tree'
-import Breadcrumb from './modules/breadcrumb.vue'
-import SearchForm from './modules/search-form.vue'
-
-/** 产品分类树节点（前端构造的 children） */
-type ProductCategoryNode = ErpProductCategoryRespVO & { children?: ProductCategoryNode[] }
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const loading = ref(false) // 列表加载状态
-const list = ref<ProductCategoryNode[]>([]) // 树形分类列表
-const currentParentId = ref(0) // 当前层级的父节点编号
-const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>() // 面包屑引用
-const queryParams = ref<Record<string, any>>({}) // 已生效搜索条件
-const currentList = computed(() => {
-  if (currentParentId.value === 0) {
-    return list.value.filter(item => (item.parentId ?? 0) === 0)
-  }
-  return findChildren(list.value, currentParentId.value)
-}) // 当前层级展示的分类列表
-
-/** 返回上一页或上一层级 */
-function handleBack() {
-  if (!breadcrumbRef.value?.back()) {
-    navigateBackPlus()
-  }
-}
-
-/** 进入子分类层级 */
-function handleEnterChildren(item: ProductCategoryNode) {
-  if (!item.id) {
-    return
-  }
-  breadcrumbRef.value?.enter({ id: item.id, name: item.name })
-}
-
-/** 查询产品分类列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getProductCategoryList(queryParams.value)
-    list.value = handleTree(data || [])
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  currentParentId.value = 0
-  breadcrumbRef.value?.reset()
-  getList()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 新增产品分类 */
-function handleAdd() {
-  uni.navigateTo({
-    url: `/pages-erp/product/category/form/index?parentId=${currentParentId.value}`,
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: ProductCategoryNode) {
-  uni.navigateTo({
-    url: `/pages-erp/product/category/detail/index?id=${item.id}`,
-  })
-}
-
-/** 重新加载 */
-function reload() {
-  getList()
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-  uni.$on('erp:product-category:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('erp:product-category:reload', reload)
-})
-</script>

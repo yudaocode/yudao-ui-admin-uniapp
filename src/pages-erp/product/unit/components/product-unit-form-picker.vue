@@ -1,23 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    :before-open="ensureOptions"
-    filterable
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { ErpProductUnitRespVO } from '@/api/erp/product/unit'
+
 import { onMounted, ref } from 'vue'
+
 import { getProductUnitSimpleList } from '@/api/erp/product/unit'
 
 withDefaults(defineProps<{
@@ -67,3 +52,20 @@ onMounted(() => {
   loadOptions()
 })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    :before-open="ensureOptions"
+    filterable
+    @update:model-value="handleUpdate"
+  />
+</template>

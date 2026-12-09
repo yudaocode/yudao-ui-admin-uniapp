@@ -1,13 +1,127 @@
+<!-- 产品新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { ErpProductCategoryRespVO } from '@/api/erp/product/category'
+import type { ProductSaveReqVO } from '@/api/erp/product/product'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { getProductCategorySimpleList } from '@/api/erp/product/category'
+import { createProduct, getProduct, updateProduct } from '@/api/erp/product/product'
+import ProductUnitFormPicker from '@/pages-erp/product/unit/components/product-unit-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum } from '@/utils/constants'
+import { toOptionalNumber } from '@/utils/format'
+import { handleTree } from '@/utils/tree'
+import { createFormSchema } from '@/utils/wot'
+
+/** 产品分类树节点（前端构造的 children） */
+type ProductCategoryNode = ErpProductCategoryRespVO & { children?: ProductCategoryNode[] }
+
+const props = defineProps<{ id?: number }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}产品`)
+const formLoading = ref(false)
+const formData = ref<ProductSaveReqVO>({
+  id: undefined,
+  name: '',
+  barCode: '',
+  categoryId: undefined,
+  unitId: undefined,
+  status: CommonStatusEnum.ENABLE,
+  standard: '',
+  remark: '',
+  expiryDay: undefined,
+  weight: undefined,
+  purchasePrice: undefined,
+  salePrice: undefined,
+  minPrice: undefined,
+})
+const formRef = ref<FormInstance>()
+const categoryTree = ref<ProductCategoryNode[]>([])
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '产品名称不能为空' }],
+  barCode: [{ required: true, message: '产品条码不能为空' }],
+  categoryId: [{ required: true, message: '产品分类不能为空' }],
+  unitId: [{ required: true, message: '单位不能为空' }],
+  status: [{ required: true, message: '产品状态不能为空' }],
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-erp/product/product/index')
+}
+
+/** 加载基础选项 */
+async function loadOptions() {
+  categoryTree.value = handleTree(await getProductCategorySimpleList())
+}
+
+/** 加载产品详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    formData.value = await getProduct(props.id)
+  } finally {
+    toast.close()
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateProduct(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createProduct(formData.value)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('erp:product:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await loadOptions()
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -100,7 +214,7 @@
       <view class="h-160rpx" />
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button
         type="primary"
@@ -113,111 +227,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ErpProductCategoryRespVO } from '@/api/erp/product/category'
-import type { ProductSaveReqVO } from '@/api/erp/product/product'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { getProductCategorySimpleList } from '@/api/erp/product/category'
-import { createProduct, getProduct, updateProduct } from '@/api/erp/product/product'
-import ProductUnitFormPicker from '@/pages-erp/product/unit/components/product-unit-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum } from '@/utils/constants'
-import { toOptionalNumber } from '@/utils/format'
-import { handleTree } from '@/utils/tree'
-import { createFormSchema } from '@/utils/wot'
-
-/** 产品分类树节点（前端构造的 children） */
-type ProductCategoryNode = ErpProductCategoryRespVO & { children?: ProductCategoryNode[] }
-
-const props = defineProps<{ id?: number }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑产品' : '新增产品')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<ProductSaveReqVO>({
-  id: undefined,
-  name: '',
-  barCode: '',
-  categoryId: undefined,
-  unitId: undefined,
-  status: CommonStatusEnum.ENABLE,
-  standard: '',
-  remark: '',
-  expiryDay: undefined,
-  weight: undefined,
-  purchasePrice: undefined,
-  salePrice: undefined,
-  minPrice: undefined,
-}) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
-const categoryTree = ref<ProductCategoryNode[]>([]) // 产品分类树
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '产品名称不能为空' }],
-  barCode: [{ required: true, message: '产品条码不能为空' }],
-  categoryId: [{ required: true, message: '产品分类不能为空' }],
-  unitId: [{ required: true, message: '单位不能为空' }],
-  status: [{ required: true, message: '产品状态不能为空' }],
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-erp/product/product/index')
-}
-
-/** 加载基础选项 */
-async function loadOptions() {
-  categoryTree.value = handleTree(await getProductCategorySimpleList())
-}
-
-/** 加载产品详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  try {
-    toast.loading('加载中...')
-    formData.value = await getProduct(props.id)
-  } finally {
-    toast.close()
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateProduct(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createProduct(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('erp:product:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await loadOptions()
-  await getDetail()
-})
-</script>

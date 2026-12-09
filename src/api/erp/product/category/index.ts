@@ -3,7 +3,7 @@ import { http } from '@/http/http'
 /** ERP 产品分类列表 Request VO */
 export interface ErpProductCategoryListReqVO {
   name?: string // 分类名称
-  status?: number // 开启状态
+  status?: number // 开启状态，参见 CommonStatusEnum 枚举
 }
 
 /** ERP 产品分类新增/修改 Request VO */
@@ -13,7 +13,7 @@ export interface ErpProductCategorySaveReqVO {
   name: string // 分类名称
   code: string // 分类编码
   sort: number // 分类排序
-  status: number // 开启状态
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
 }
 
 /** ERP 产品分类 Response VO */
@@ -23,26 +23,26 @@ export interface ErpProductCategoryRespVO {
   name: string // 分类名称
   code: string // 分类编码
   sort?: number // 分类排序
-  status: number // 开启状态
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
   createTime: Date // 创建时间
 }
 
-/** 获取产品分类列表 */
+/** 查询产品分类列表 */
 export function getProductCategoryList(params?: ErpProductCategoryListReqVO) {
   return http.get<ErpProductCategoryRespVO[]>('/erp/product-category/list', params)
 }
 
-/** 获取产品分类精简列表 */
+/** 查询产品分类精简列表 */
 export function getProductCategorySimpleList() {
   return http.get<ErpProductCategoryRespVO[]>('/erp/product-category/simple-list')
 }
 
-/** 获取产品分类详情 */
+/** 查询产品分类 */
 export function getProductCategory(id: number) {
   return http.get<ErpProductCategoryRespVO>(`/erp/product-category/get?id=${id}`)
 }
 
-/** 创建产品分类 */
+/** 新增产品分类 */
 export function createProductCategory(data: ErpProductCategorySaveReqVO) {
   return http.post<number>('/erp/product-category/create', data)
 }

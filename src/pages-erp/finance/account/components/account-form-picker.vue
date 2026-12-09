@@ -1,35 +1,11 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :disabled="disabled"
-    is-link
-    :value="selectedLabel"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <wd-select-picker
-    ref="pickerRef"
-    v-model="selectedId"
-    :title="label"
-    :columns="accountList"
-    value-key="id"
-    label-key="name"
-    type="radio"
-    filterable
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { ErpAccountRespVO } from '@/api/erp/finance/account'
+
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { getAccountSimpleList } from '@/api/erp/finance/account'
+import { parseId } from '@/utils/id'
 
 const props = withDefaults(defineProps<{
   autoDefault?: boolean
@@ -122,3 +98,28 @@ onMounted(() => {
   loadAccountList()
 })
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :disabled="disabled"
+    is-link
+    :value="selectedLabel"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <wd-select-picker
+    ref="pickerRef"
+    v-model="selectedId"
+    :title="label"
+    :columns="accountList"
+    value-key="id"
+    label-key="name"
+    type="radio"
+    filterable
+    @confirm="handleConfirm"
+  />
+</template>

@@ -1,9 +1,142 @@
+<!-- 其它入库新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { ErpProductRespVO } from '@/api/erp/product/product'
+import type { ErpStockInSaveReqVO } from '@/api/erp/stock/in'
+import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+
+import { getProductSimpleList } from '@/api/erp/product/product'
+import { createStockIn, getStockIn, updateStockIn } from '@/api/erp/stock/in'
+import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
+import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
+import { formatCount, roundPrice } from '@/pages-erp/utils/format'
+import { delay, navigateBackPlus } from '@/utils'
+import { formatDate } from '@/utils/date'
+import { formatMoney, toNumber } from '@/utils/format'
+import { createFormSchema } from '@/utils/wot'
+
+import InItemForm from './modules/in-item-form.vue'
+
+/** 表单数据：提交字段 + 页面展示/汇总字段，明细含前端计算字段，提交时按 ErpStockInSaveReqVO 发送 */
+type StockInFormData = Omit<ErpStockInSaveReqVO, 'items'> & Record<string, any> & { items: Record<string, any>[] }
+
+const props = defineProps<{ id?: number }>()
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}其它入库`)
+const formLoading = ref(false)
+const formData = ref<StockInFormData>({
+  id: undefined,
+  no: undefined,
+  supplierId: undefined,
+  inTime: Date.now(),
+  remark: undefined,
+  fileUrl: '',
+  totalCount: 0,
+  totalPrice: 0,
+  items: [],
+})
+const formRef = ref<FormInstance>()
+const itemEditorRef = ref<InstanceType<typeof InItemForm>>()
+const productOptions = ref<ErpProductRespVO[]>([])
+const warehouseOptions = ref<ErpWarehouseRespVO[]>([])
+const dateVisible = reactive({
+  inTime: false,
+})
+const formSchema = createFormSchema({
+  inTime: [{ required: true, message: '入库时间不能为空' }],
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-erp/stock/in/index')
+}
+
+/** 刷新入库金额 */
+function refreshAmount() {
+  const items = Array.isArray(formData.value.items) ? formData.value.items : []
+  const totalCount = items.reduce((sum, item) => sum + toNumber(item.count), 0)
+  const totalPrice = items.reduce((sum, item) => sum + toNumber(item.totalPrice), 0)
+  formData.value.totalCount = Number(totalCount.toFixed(3))
+  formData.value.totalPrice = roundPrice(totalPrice)
+}
+
+/** 加载产品和仓库选项 */
+async function loadOptions() {
+  const [products, warehouses] = await Promise.all([
+    getProductSimpleList(),
+    getWarehouseSimpleList(),
+  ])
+  productOptions.value = products || []
+  warehouseOptions.value = warehouses || []
+}
+
+/** 加载其它入库详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    formData.value = await getStockIn(props.id)
+  } finally {
+    toast.close()
+  }
+  refreshAmount()
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid || !itemEditorRef.value?.validate()) {
+    return
+  }
+
+  refreshAmount()
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateStockIn(formData.value as ErpStockInSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createStockIn(formData.value as ErpStockInSaveReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('erp:stock-in:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 明细变更后刷新金额 */
+watch(() => formData.value.items, refreshAmount, { deep: true })
+
+/** 初始化 */
+onMounted(async () => {
+  await loadOptions()
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+    <!-- 导航栏 -->
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -44,7 +177,7 @@
       <view class="h-160rpx" />
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
         保存
@@ -52,129 +185,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ErpProductRespVO } from '@/api/erp/product/product'
-import type { ErpStockInSaveReqVO } from '@/api/erp/stock/in'
-import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { getProductSimpleList } from '@/api/erp/product/product'
-import { createStockIn, getStockIn, updateStockIn } from '@/api/erp/stock/in'
-import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
-import { delay, navigateBackPlus } from '@/utils'
-import { formatDate } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
-import InItemForm from './modules/in-item-form.vue'
-import { formatCount, roundPrice } from '@/pages-erp/utils/format'
-import { formatMoney, toNumber } from '@/utils/format'
-
-/** 表单数据：提交字段 + 页面展示/汇总字段，明细含前端计算字段，提交时按 ErpStockInSaveReqVO 发送 */
-type StockInFormData = Omit<ErpStockInSaveReqVO, 'items'> & Record<string, any> & { items: Record<string, any>[] }
-
-const props = defineProps<{ id?: number }>()
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑其它入库' : '新增其它入库')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<StockInFormData>({
-  id: undefined,
-  no: undefined,
-  supplierId: undefined,
-  inTime: Date.now(),
-  remark: undefined,
-  fileUrl: '',
-  totalCount: 0,
-  totalPrice: 0,
-  items: [],
-}) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
-const itemEditorRef = ref<InstanceType<typeof InItemForm>>() // 明细组件引用
-const productOptions = ref<ErpProductRespVO[]>([]) // 产品选项
-const warehouseOptions = ref<ErpWarehouseRespVO[]>([]) // 仓库选项
-const dateVisible = reactive({
-  inTime: false,
-}) // 日期选择器状态
-const formSchema = createFormSchema({
-  inTime: [{ required: true, message: '入库时间不能为空' }],
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-erp/stock/in/index')
-}
-
-/** 刷新入库金额 */
-function refreshAmount() {
-  const items = Array.isArray(formData.value.items) ? formData.value.items : []
-  const totalCount = items.reduce((sum, item) => sum + toNumber(item.count), 0)
-  const totalPrice = items.reduce((sum, item) => sum + toNumber(item.totalPrice), 0)
-  formData.value.totalCount = Number(totalCount.toFixed(3))
-  formData.value.totalPrice = roundPrice(totalPrice)
-}
-
-/** 加载基础选项 */
-async function loadOptions() {
-  const [products, warehouses] = await Promise.all([
-    getProductSimpleList(),
-    getWarehouseSimpleList(),
-  ])
-  productOptions.value = products || []
-  warehouseOptions.value = warehouses || []
-}
-
-/** 加载其它入库详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  try {
-    toast.loading('加载中...')
-    formData.value = await getStockIn(props.id)
-  } finally {
-    toast.close()
-  }
-  refreshAmount()
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid || !itemEditorRef.value?.validate()) {
-    return
-  }
-
-  refreshAmount()
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateStockIn(formData.value as ErpStockInSaveReqVO)
-      toast.success('修改成功')
-    } else {
-      await createStockIn(formData.value as ErpStockInSaveReqVO)
-      toast.success('新增成功')
-    }
-    uni.$emit('erp:stock-in:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 明细变更后刷新金额 */
-watch(() => formData.value.items, refreshAmount, { deep: true })
-
-/** 初始化 */
-onMounted(async () => {
-  await loadOptions()
-  await getDetail()
-})
-</script>

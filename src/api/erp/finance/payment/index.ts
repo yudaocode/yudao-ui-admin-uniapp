@@ -9,7 +9,7 @@ export interface ErpFinancePaymentPageReqVO extends PageParam {
   creator?: string // 创建者
   financeUserId?: string // 财务人员编号
   accountId?: number // 结算账户编号
-  status?: number // 付款状态
+  status?: number // 付款状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
   bizNo?: string // 业务编号
 }
@@ -29,7 +29,7 @@ export interface ErpFinancePaymentSaveReqVO {
 /** ERP 付款项新增/修改 Request VO */
 export interface ErpFinancePaymentItemSaveReqVO {
   id?: number // 付款项编号
-  bizType: number // 业务类型
+  bizType: number // 业务类型，参见 ErpBizTypeEnum 枚举
   bizId: number // 业务编号
   paidPrice: number // 已付金额，单位：分
   paymentPrice: number // 本次付款，单位：分
@@ -40,7 +40,7 @@ export interface ErpFinancePaymentItemSaveReqVO {
 export interface ErpFinancePaymentRespVO {
   id: number // 编号
   no: string // 付款单号
-  status: number // 付款状态
+  status: number // 付款状态，参见 ErpAuditStatus 枚举
   paymentTime: Date | string | number // 付款时间
   financeUserId?: number // 财务人员编号
   financeUserName?: string // 财务人员名称
@@ -61,7 +61,7 @@ export interface ErpFinancePaymentRespVO {
 /** ERP 付款项 Response VO */
 export interface ErpFinancePaymentItemRespVO {
   id: number // 付款项编号
-  bizType: number // 业务类型
+  bizType: number // 业务类型，参见 ErpBizTypeEnum 枚举
   bizId: number // 业务编号
   bizNo: string // 业务单号
   totalPrice: number // 应付金额，单位：分
@@ -70,17 +70,17 @@ export interface ErpFinancePaymentItemRespVO {
   remark?: string // 备注
 }
 
-/** 获取付款单分页列表 */
+/** 查询付款单分页 */
 export function getFinancePaymentPage(params: ErpFinancePaymentPageReqVO) {
   return http.get<PageResult<ErpFinancePaymentRespVO>>('/erp/finance-payment/page', params)
 }
 
-/** 获取付款单详情 */
+/** 查询付款单 */
 export function getFinancePayment(id: number) {
   return http.get<ErpFinancePaymentRespVO>(`/erp/finance-payment/get?id=${id}`)
 }
 
-/** 创建付款单 */
+/** 新增付款单 */
 export function createFinancePayment(data: ErpFinancePaymentSaveReqVO) {
   return http.post<number>('/erp/finance-payment/create', data)
 }
@@ -90,7 +90,7 @@ export function updateFinancePayment(data: ErpFinancePaymentSaveReqVO) {
   return http.put<boolean>('/erp/finance-payment/update', data)
 }
 
-/** 更新付款单状态 */
+/** 更新付款单的状态 */
 export function updateFinancePaymentStatus(id: number, status: number) {
   return http.put<boolean>('/erp/finance-payment/update-status', undefined, { id, status })
 }

@@ -40,7 +40,7 @@ export interface ErpStockMoveRespVO {
   moveTime: Date | string | number // 调拨时间
   totalCount: number // 合计数量
   totalPrice: number // 合计金额，单位：元
-  status: number // 状态
+  status: number // 状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
   fileUrl?: string // 附件 URL
   creator?: string // 创建人
@@ -65,32 +65,32 @@ export interface ErpStockMoveItemRespVO {
   stockCount: number // 库存数量
 }
 
-/** 获取库存调拨分页列表 */
+/** 查询库存调拨单分页 */
 export function getStockMovePage(params: ErpStockMovePageReqVO) {
   return http.get<PageResult<ErpStockMoveRespVO>>('/erp/stock-move/page', params)
 }
 
-/** 获取库存调拨详情 */
+/** 查询库存调拨单 */
 export function getStockMove(id: number) {
   return http.get<ErpStockMoveRespVO>(`/erp/stock-move/get?id=${id}`)
 }
 
-/** 创建库存调拨 */
+/** 新增库存调拨单 */
 export function createStockMove(data: ErpStockMoveSaveReqVO) {
   return http.post<number>('/erp/stock-move/create', data)
 }
 
-/** 更新库存调拨 */
+/** 更新库存调拨单 */
 export function updateStockMove(data: ErpStockMoveSaveReqVO) {
   return http.put<boolean>('/erp/stock-move/update', data)
 }
 
-/** 更新库存调拨状态 */
+/** 更新库存调拨单的状态 */
 export function updateStockMoveStatus(id: number, status: number) {
   return http.put<boolean>('/erp/stock-move/update-status', undefined, { id, status })
 }
 
-/** 删除库存调拨 */
+/** 删除库存调拨单 */
 export function deleteStockMove(ids: number[]) {
   return http.delete<boolean>('/erp/stock-move/delete', undefined, { ids: ids.join(',') })
 }

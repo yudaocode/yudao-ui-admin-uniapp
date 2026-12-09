@@ -1,12 +1,92 @@
+<!-- 收款单列表页 -->
+<script lang="ts" setup>
+import type { ErpFinanceReceiptPageReqVO, ErpFinanceReceiptRespVO } from '@/api/erp/finance/receipt'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getFinanceReceiptPage } from '@/api/erp/finance/receipt'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { formatMoney } from '@/utils/format'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<ErpFinanceReceiptRespVO[]>([])
+const pagingRef = ref<ZPagingRef<ErpFinanceReceiptRespVO>>()
+const queryParams = ref<ErpFinanceReceiptPageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getFinanceReceiptPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: ErpFinanceReceiptPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增收款单 */
+function handleForm() {
+  uni.navigateTo({ url: '/pages-erp/finance/receipt/form/index' })
+}
+
+/** 查看收款单详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({ url: `/pages-erp/finance/receipt/detail/index?id=${id}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('erp:finance-receipt:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('erp:finance-receipt:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="收款单" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 收款单列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -23,7 +103,7 @@
         <view
           v-for="item in list" :key="item.id"
           class="erp-list-card relative mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view>
             <view class="p-24rpx">
@@ -67,83 +147,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ErpFinanceReceiptRespVO } from '@/api/erp/finance/receipt'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getFinanceReceiptPage } from '@/api/erp/finance/receipt'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-import { formatMoney } from '@/utils/format'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<ErpFinanceReceiptRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getFinanceReceiptPage({ ...queryParams.value, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增 */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-erp/finance/receipt/form/index' })
-}
-
-/** 查看详情 */
-function handleDetail(item: ErpFinanceReceiptRespVO) {
-  uni.navigateTo({ url: `/pages-erp/finance/receipt/detail/index?id=${item.id}` })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('erp:finance-receipt:reload', reload)
-})
-
-/** 解绑页面事件 */
-onUnload(() => {
-  uni.$off('erp:finance-receipt:reload', reload)
-})
-</script>

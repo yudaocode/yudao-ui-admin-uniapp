@@ -15,7 +15,7 @@ export interface ProductSaveReqVO {
   barCode: string // 产品条码
   categoryId: number // 产品分类编号
   unitId: number // 单位编号
-  status: number // 产品状态
+  status: number // 产品状态，参见 CommonStatusEnum 枚举
   standard?: string // 产品规格
   remark?: string // 产品备注
   expiryDay?: number // 保质期天数
@@ -34,7 +34,7 @@ export interface ErpProductRespVO {
   categoryName: string // 产品分类
   unitId: number // 单位编号
   unitName: string // 单位
-  status: number // 产品状态
+  status: number // 产品状态，参见 CommonStatusEnum 枚举
   standard?: string // 产品规格
   remark?: string // 产品备注
   expiryDay?: number // 保质期天数
@@ -45,22 +45,22 @@ export interface ErpProductRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获取产品分页列表 */
+/** 查询产品分页 */
 export function getProductPage(params: ErpProductPageReqVO) {
   return http.get<PageResult<ErpProductRespVO>>('/erp/product/page', params)
 }
 
-/** 获取产品精简列表 */
+/** 查询产品精简列表 */
 export function getProductSimpleList() {
   return http.get<ErpProductRespVO[]>('/erp/product/simple-list')
 }
 
-/** 获取产品详情 */
+/** 查询产品 */
 export function getProduct(id: number) {
   return http.get<ErpProductRespVO>(`/erp/product/get?id=${id}`)
 }
 
-/** 创建产品 */
+/** 新增产品 */
 export function createProduct(data: ProductSaveReqVO) {
   return http.post<number>('/erp/product/create', data)
 }

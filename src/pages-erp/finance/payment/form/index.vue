@@ -1,9 +1,132 @@
+<!-- 付款单新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { ErpFinancePaymentSaveReqVO } from '@/api/erp/finance/payment'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+
+import { createFinancePayment, getFinancePayment, updateFinancePayment } from '@/api/erp/finance/payment'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
+import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
+import { roundPrice } from '@/pages-erp/utils/format'
+import { delay, navigateBackPlus } from '@/utils'
+import { formatDate } from '@/utils/date'
+import { formatMoney, toNumber } from '@/utils/format'
+import { createFormSchema } from '@/utils/wot'
+
+import PaymentItemForm from './modules/payment-item-form.vue'
+
+/** 表单数据：提交字段 + 页面展示/汇总字段，明细含前端计算字段，提交时按 ErpFinancePaymentSaveReqVO 发送 */
+type FinancePaymentFormData = Omit<ErpFinancePaymentSaveReqVO, 'items'> & Record<string, any> & { items: Record<string, any>[] }
+
+const props = defineProps<{ id?: number }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}付款单`)
+const formLoading = ref(false)
+const formData = ref<FinancePaymentFormData>({
+  id: undefined,
+  no: undefined,
+  supplierId: undefined,
+  accountId: undefined,
+  financeUserId: undefined,
+  paymentTime: Date.now(),
+  remark: undefined,
+  fileUrl: '',
+  totalPrice: 0,
+  discountPrice: 0,
+  paymentPrice: 0,
+  items: [],
+})
+const formRef = ref<FormInstance>()
+const itemEditorRef = ref<InstanceType<typeof PaymentItemForm>>()
+const dateVisible = reactive({
+  paymentTime: false,
+})
+const formSchema = createFormSchema({
+  supplierId: [{ required: true, message: '供应商不能为空' }],
+  accountId: [{ required: true, message: '付款账户不能为空' }],
+  paymentTime: [{ required: true, message: '付款时间不能为空' }],
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-erp/finance/payment/index')
+}
+
+/** 刷新付款金额 */
+function refreshAmount() {
+  const items = Array.isArray(formData.value.items) ? formData.value.items : []
+  const totalPrice = items.reduce((sum, item) => sum + toNumber(item.paymentPrice), 0)
+  formData.value.totalPrice = roundPrice(totalPrice)
+  formData.value.paymentPrice = roundPrice(totalPrice - toNumber(formData.value.discountPrice))
+}
+
+/** 加载付款单详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    formData.value = await getFinancePayment(props.id)
+  } finally {
+    toast.close()
+  }
+  refreshAmount()
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid || !itemEditorRef.value?.validate()) {
+    return
+  }
+
+  refreshAmount()
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateFinancePayment(formData.value as ErpFinancePaymentSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createFinancePayment(formData.value as ErpFinancePaymentSaveReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('erp:finance-payment:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 明细变更后刷新金额 */
+watch(() => [formData.value.items, formData.value.discountPrice], refreshAmount, { deep: true })
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+    <!-- 导航栏 -->
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -54,7 +177,7 @@
       <view class="h-160rpx" />
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
         保存
@@ -62,119 +185,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ErpFinancePaymentSaveReqVO } from '@/api/erp/finance/payment'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { createFinancePayment, getFinancePayment, updateFinancePayment } from '@/api/erp/finance/payment'
-import { delay, navigateBackPlus } from '@/utils'
-import { formatDate } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
-import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
-import PaymentItemForm from './modules/payment-item-form.vue'
-import { roundPrice } from '@/pages-erp/utils/format'
-import { formatMoney, toNumber } from '@/utils/format'
-
-/** 表单数据：提交字段 + 页面展示/汇总字段，明细含前端计算字段，提交时按 ErpFinancePaymentSaveReqVO 发送 */
-type FinancePaymentFormData = Omit<ErpFinancePaymentSaveReqVO, 'items'> & Record<string, any> & { items: Record<string, any>[] }
-
-const props = defineProps<{ id?: number }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑付款单' : '新增付款单')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<FinancePaymentFormData>({
-  id: undefined,
-  no: undefined,
-  supplierId: undefined,
-  accountId: undefined,
-  financeUserId: undefined,
-  paymentTime: Date.now(),
-  remark: undefined,
-  fileUrl: '',
-  totalPrice: 0,
-  discountPrice: 0,
-  paymentPrice: 0,
-  items: [],
-}) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
-const itemEditorRef = ref<InstanceType<typeof PaymentItemForm>>() // 明细组件引用
-const dateVisible = reactive({
-  paymentTime: false,
-}) // 日期选择器状态
-const formSchema = createFormSchema({
-  supplierId: [{ required: true, message: '供应商不能为空' }],
-  accountId: [{ required: true, message: '付款账户不能为空' }],
-  paymentTime: [{ required: true, message: '付款时间不能为空' }],
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-erp/finance/payment/index')
-}
-
-/** 刷新付款金额 */
-function refreshAmount() {
-  const items = Array.isArray(formData.value.items) ? formData.value.items : []
-  const totalPrice = items.reduce((sum, item) => sum + toNumber(item.paymentPrice), 0)
-  formData.value.totalPrice = roundPrice(totalPrice)
-  formData.value.paymentPrice = roundPrice(totalPrice - toNumber(formData.value.discountPrice))
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  try {
-    toast.loading('加载中...')
-    formData.value = await getFinancePayment(props.id)
-  } finally {
-    toast.close()
-  }
-  refreshAmount()
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid || !itemEditorRef.value?.validate()) {
-    return
-  }
-
-  refreshAmount()
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateFinancePayment(formData.value as ErpFinancePaymentSaveReqVO)
-      toast.success('修改成功')
-    } else {
-      await createFinancePayment(formData.value as ErpFinancePaymentSaveReqVO)
-      toast.success('新增成功')
-    }
-    uni.$emit('erp:finance-payment:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 明细变更后刷新金额 */
-watch(() => [formData.value.items, formData.value.discountPrice], refreshAmount, { deep: true })
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

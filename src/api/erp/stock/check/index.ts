@@ -40,7 +40,7 @@ export interface ErpStockCheckRespVO {
   checkTime: Date | string | number // 盘点时间
   totalCount: number // 合计数量
   totalPrice: number // 合计金额，单位：元
-  status: number // 状态
+  status: number // 状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
   fileUrl?: string // 附件 URL
   creator?: string // 创建人
@@ -65,32 +65,32 @@ export interface ErpStockCheckItemRespVO {
   productUnitName: string // 产品单位名称
 }
 
-/** 获取库存盘点分页列表 */
+/** 查询库存盘点单分页 */
 export function getStockCheckPage(params: ErpStockCheckPageReqVO) {
   return http.get<PageResult<ErpStockCheckRespVO>>('/erp/stock-check/page', params)
 }
 
-/** 获取库存盘点详情 */
+/** 查询库存盘点单 */
 export function getStockCheck(id: number) {
   return http.get<ErpStockCheckRespVO>(`/erp/stock-check/get?id=${id}`)
 }
 
-/** 创建库存盘点 */
+/** 新增库存盘点单 */
 export function createStockCheck(data: ErpStockCheckSaveReqVO) {
   return http.post<number>('/erp/stock-check/create', data)
 }
 
-/** 更新库存盘点 */
+/** 更新库存盘点单 */
 export function updateStockCheck(data: ErpStockCheckSaveReqVO) {
   return http.put<boolean>('/erp/stock-check/update', data)
 }
 
-/** 更新库存盘点状态 */
+/** 更新库存盘点单的状态 */
 export function updateStockCheckStatus(id: number, status: number) {
   return http.put<boolean>('/erp/stock-check/update-status', undefined, { id, status })
 }
 
-/** 删除库存盘点 */
+/** 删除库存盘点单 */
 export function deleteStockCheck(ids: number[]) {
   return http.delete<boolean>('/erp/stock-check/delete', undefined, { ids: ids.join(',') })
 }

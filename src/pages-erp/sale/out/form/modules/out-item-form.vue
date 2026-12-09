@@ -1,3 +1,86 @@
+<script lang="ts" setup>
+import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { ref, watch } from 'vue'
+
+import { loadErpItemStockCount, refreshErpItemAmount } from '@/pages-erp/utils/erp'
+import { formatCount } from '@/pages-erp/utils/format'
+import { formatMoney } from '@/utils/format'
+
+const props = defineProps<{
+  disabled?: boolean
+  modelValue?: Record<string, any>[]
+  warehouseOptions: ErpWarehouseRespVO[]
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: Record<string, any>[]]
+}>()
+
+const toast = useToast()
+const items = ref<Record<string, any>[]>([])
+
+/** 补充默认仓库 */
+function applyDefaultWarehouse() {
+  const defaultWarehouse = props.warehouseOptions.find(item => item.defaultStatus)
+  if (!defaultWarehouse?.id) {
+    return
+  }
+  items.value.forEach((item) => {
+    if (!item.warehouseId) {
+      item.warehouseId = defaultWarehouse.id
+    }
+  })
+}
+
+/** 移除销售出库项 */
+function handleRemove(index: number) {
+  items.value.splice(index, 1)
+}
+
+/** 选择仓库 */
+async function handleWarehouseConfirm(index: number, warehouseId?: number | string) {
+  const item = items.value[index]
+  if (!item) {
+    return
+  }
+  item.warehouseId = warehouseId
+  await loadErpItemStockCount(item)
+}
+
+/** 校验明细 */
+function validate() {
+  if (items.value.length === 0) {
+    toast.warning('请选择可出库订单生成出库明细')
+    return false
+  }
+  const invalidIndex = items.value.findIndex(item => !item.orderItemId || !item.warehouseId || !item.productId || !item.count)
+  if (invalidIndex >= 0) {
+    toast.warning(`请完善出库明细 ${invalidIndex + 1}`)
+    return false
+  }
+  return true
+}
+
+/** 同步外部明细 */
+watch(() => props.modelValue, (value) => {
+  items.value = Array.isArray(value) ? value : []
+  applyDefaultWarehouse()
+}, { immediate: true })
+
+/** 仓库选项变化后回填默认仓库 */
+watch(() => props.warehouseOptions, applyDefaultWarehouse, { deep: true })
+
+/** 明细变更后回写表单 */
+watch(items, (value) => {
+  value.forEach(item => refreshErpItemAmount(item, true))
+  emit('update:modelValue', value)
+}, { deep: true })
+
+defineExpose({ validate })
+</script>
+
 <template>
   <view class="w-full">
     <view
@@ -96,84 +179,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref, watch } from 'vue'
-import { loadErpItemStockCount, refreshErpItemAmount } from '@/pages-erp/utils/erp'
-import { formatCount } from '@/pages-erp/utils/format'
-import { formatMoney } from '@/utils/format'
-
-const props = defineProps<{
-  disabled?: boolean
-  modelValue?: Record<string, any>[]
-  warehouseOptions: ErpWarehouseRespVO[]
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [value: Record<string, any>[]]
-}>()
-
-const toast = useToast()
-const items = ref<Record<string, any>[]>([]) // 明细数据
-
-/** 补充默认仓库 */
-function applyDefaultWarehouse() {
-  const defaultWarehouse = props.warehouseOptions.find(item => item.defaultStatus)
-  if (!defaultWarehouse?.id) {
-    return
-  }
-  items.value.forEach((item) => {
-    if (!item.warehouseId) {
-      item.warehouseId = defaultWarehouse.id
-    }
-  })
-}
-
-/** 删除明细 */
-function handleRemove(index: number) {
-  items.value.splice(index, 1)
-}
-
-/** 选择仓库 */
-async function handleWarehouseConfirm(index: number, warehouseId?: number | string) {
-  const item = items.value[index]
-  if (!item) {
-    return
-  }
-  item.warehouseId = warehouseId
-  await loadErpItemStockCount(item)
-}
-
-/** 校验明细 */
-function validate() {
-  if (items.value.length === 0) {
-    toast.warning('请选择可出库订单生成出库明细')
-    return false
-  }
-  const invalidIndex = items.value.findIndex(item => !item.orderItemId || !item.warehouseId || !item.productId || !item.count)
-  if (invalidIndex >= 0) {
-    toast.warning(`请完善出库明细 ${invalidIndex + 1}`)
-    return false
-  }
-  return true
-}
-
-/** 同步外部明细 */
-watch(() => props.modelValue, (value) => {
-  items.value = Array.isArray(value) ? value : []
-  applyDefaultWarehouse()
-}, { immediate: true })
-
-/** 仓库选项变化后回填默认仓库 */
-watch(() => props.warehouseOptions, applyDefaultWarehouse, { deep: true })
-
-/** 明细变更后回写表单 */
-watch(items, (value) => {
-  value.forEach(item => refreshErpItemAmount(item, true))
-  emit('update:modelValue', value)
-}, { deep: true })
-
-defineExpose({ validate })
-</script>

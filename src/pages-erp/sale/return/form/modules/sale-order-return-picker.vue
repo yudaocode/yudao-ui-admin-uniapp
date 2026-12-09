@@ -1,3 +1,90 @@
+<script lang="ts" setup>
+import type { ErpSaleOrderRespVO } from '@/api/erp/sale/order'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { reactive, ref } from 'vue'
+
+import { getSaleOrder, getSaleOrderPage } from '@/api/erp/sale/order'
+import ProductFormPicker from '@/pages-erp/product/product/components/product-form-picker.vue'
+import { formatCount } from '@/pages-erp/utils/format'
+import { formatDateRange, formatDateTime } from '@/utils/date'
+
+const emit = defineEmits<{
+  success: [order: ErpSaleOrderRespVO]
+}>()
+
+const toast = useToast()
+const visible = ref(false)
+const list = ref<ErpSaleOrderRespVO[]>([])
+const currentOrder = ref<ErpSaleOrderRespVO>()
+const pagingRef = ref<ZPagingRef<ErpSaleOrderRespVO>>()
+const queryParams = reactive({
+  no: undefined as string | undefined,
+  productId: undefined as number | undefined,
+  orderTime: [undefined, undefined] as [number | undefined, number | undefined],
+})
+
+/** 查询可退货订单 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getSaleOrderPage({
+      pageNo,
+      pageSize,
+      no: queryParams.no || undefined,
+      productId: queryParams.productId,
+      orderTime: formatDateRange(queryParams.orderTime),
+      returnEnable: true,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 打开选择器 */
+function open() {
+  visible.value = true
+  handleReset()
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  currentOrder.value = undefined
+  pagingRef.value?.reload()
+}
+
+/** 选择订单 */
+function handleSelect(item: ErpSaleOrderRespVO) {
+  currentOrder.value = item
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.no = undefined
+  queryParams.productId = undefined
+  queryParams.orderTime = [undefined, undefined]
+  handleRefresh()
+}
+
+/** 确认选择 */
+async function handleConfirm() {
+  if (!currentOrder.value?.id) {
+    toast.warning('请选择销售订单')
+    return
+  }
+  const detail = await getSaleOrder(currentOrder.value.id)
+  emit('success', detail)
+  visible.value = false
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -19,7 +106,7 @@
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.no" placeholder="请输入订单单号" clearable />
         <ProductFormPicker v-model="queryParams.productId" label="" placeholder="请选择产品" class="mt-12rpx" />
@@ -34,7 +121,7 @@
         </view>
       </view>
 
-      <!-- 销售订单列表 -->
+      <!-- 列表 -->
       <z-paging
         ref="pagingRef"
         v-model="list"
@@ -85,88 +172,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { ErpSaleOrderRespVO } from '@/api/erp/sale/order'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { reactive, ref } from 'vue'
-import { getSaleOrder, getSaleOrderPage } from '@/api/erp/sale/order'
-import { formatCount } from '@/pages-erp/utils/format'
-import { formatDateRange, formatDateTime } from '@/utils/date'
-import ProductFormPicker from '@/pages-erp/product/product/components/product-form-picker.vue'
-
-const emit = defineEmits<{
-  success: [order: ErpSaleOrderRespVO]
-}>()
-
-const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const list = ref<ErpSaleOrderRespVO[]>([]) // 可退货订单列表
-const currentOrder = ref<ErpSaleOrderRespVO>() // 当前选中订单
-const pagingRef = ref<ZPagingRef<ErpSaleOrderRespVO>>() // 分页组件引用
-const queryParams = reactive({ // 查询参数
-  no: undefined as string | undefined,
-  productId: undefined as number | undefined,
-  orderTime: [undefined, undefined] as [number | undefined, number | undefined],
-})
-
-/** 查询可退货订单 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getSaleOrderPage({
-      pageNo,
-      pageSize,
-      no: queryParams.no || undefined,
-      productId: queryParams.productId,
-      orderTime: formatDateRange(queryParams.orderTime),
-      returnEnable: true,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 打开选择器 */
-function open() {
-  visible.value = true
-  handleReset()
-}
-
-/** 重新加载 */
-function reload() {
-  currentOrder.value = undefined
-  pagingRef.value?.reload()
-}
-
-/** 选择订单 */
-function handleSelect(item: ErpSaleOrderRespVO) {
-  currentOrder.value = item
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.no = undefined
-  queryParams.productId = undefined
-  queryParams.orderTime = [undefined, undefined]
-  reload()
-}
-
-/** 确认选择 */
-async function handleConfirm() {
-  if (!currentOrder.value?.id) {
-    toast.warning('请选择销售订单')
-    return
-  }
-  const detail = await getSaleOrder(currentOrder.value.id)
-  emit('success', detail)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

@@ -42,7 +42,7 @@ export interface ErpStockOutRespVO {
   outTime: Date | string | number // 出库时间
   totalCount: number // 合计数量
   totalPrice: number // 合计金额，单位：元
-  status: number // 状态
+  status: number // 状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
   fileUrl?: string // 附件 URL
   creator?: string // 创建人
@@ -66,32 +66,32 @@ export interface ErpStockOutItemRespVO {
   stockCount: number // 库存数量
 }
 
-/** 获取其它出库分页列表 */
+/** 查询其它出库单分页 */
 export function getStockOutPage(params: ErpStockOutPageReqVO) {
   return http.get<PageResult<ErpStockOutRespVO>>('/erp/stock-out/page', params)
 }
 
-/** 获取其它出库详情 */
+/** 查询其它出库单 */
 export function getStockOut(id: number) {
   return http.get<ErpStockOutRespVO>(`/erp/stock-out/get?id=${id}`)
 }
 
-/** 创建其它出库 */
+/** 新增其它出库单 */
 export function createStockOut(data: ErpStockOutSaveReqVO) {
   return http.post<number>('/erp/stock-out/create', data)
 }
 
-/** 更新其它出库 */
+/** 更新其它出库单 */
 export function updateStockOut(data: ErpStockOutSaveReqVO) {
   return http.put<boolean>('/erp/stock-out/update', data)
 }
 
-/** 更新其它出库状态 */
+/** 更新其它出库单的状态 */
 export function updateStockOutStatus(id: number, status: number) {
   return http.put<boolean>('/erp/stock-out/update-status', undefined, { id, status })
 }
 
-/** 删除其它出库 */
+/** 删除其它出库单 */
 export function deleteStockOut(ids: number[]) {
   return http.delete<boolean>('/erp/stock-out/delete', undefined, { ids: ids.join(',') })
 }

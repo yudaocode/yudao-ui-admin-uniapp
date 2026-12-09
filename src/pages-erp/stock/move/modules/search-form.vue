@@ -1,3 +1,82 @@
+<script lang="ts" setup>
+import type { ErpStockMovePageReqVO } from '@/api/erp/stock/move'
+
+import { computed, reactive, ref } from 'vue'
+
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
+import { getDictLabel } from '@/hooks/useDict'
+import ProductSearchPicker from '@/pages-erp/product/product/components/product-search-picker.vue'
+import WarehouseSearchPicker from '@/pages-erp/stock/warehouse/components/warehouse-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: ErpStockMovePageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const productPickerRef = ref<InstanceType<typeof ProductSearchPicker>>()
+const warehousePickerRef = ref<InstanceType<typeof WarehouseSearchPicker>>()
+const formData = reactive({
+  no: undefined as string | undefined,
+  productId: undefined as number | undefined,
+  moveTime: [undefined, undefined] as [any, any],
+  fromWarehouseId: undefined as number | undefined,
+  creator: undefined as number | undefined,
+  status: undefined as number | undefined,
+  remark: undefined as string | undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.no) {
+    conditions.push(`单号:${formData.no}`)
+  }
+  if (formData.productId) {
+    conditions.push(`产品:${productPickerRef.value?.format(formData.productId) || formData.productId}`)
+  }
+  if (formData.moveTime[0] && formData.moveTime[1]) {
+    conditions.push(`调拨时间:${formatDate(formData.moveTime[0])}~${formatDate(formData.moveTime[1])}`)
+  }
+  if (formData.fromWarehouseId) {
+    conditions.push(`仓库:${warehousePickerRef.value?.format(formData.fromWarehouseId) || formData.fromWarehouseId}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.ERP_AUDIT_STATUS, formData.status)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索库存调拨'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    no: formData.no || undefined,
+    productId: formData.productId,
+    moveTime: formatDateRange(formData.moveTime),
+    fromWarehouseId: formData.fromWarehouseId,
+    creator: formData.creator != null ? String(formData.creator) : undefined,
+    status: formData.status,
+    remark: formData.remark || undefined,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.no = undefined
+  formData.productId = undefined
+  formData.moveTime = [undefined, undefined]
+  formData.fromWarehouseId = undefined
+  formData.creator = undefined
+  formData.status = undefined
+  formData.remark = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -41,79 +120,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
-import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
-import ProductSearchPicker from '@/pages-erp/product/product/components/product-search-picker.vue'
-import WarehouseSearchPicker from '@/pages-erp/stock/warehouse/components/warehouse-search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-const visible = ref(false) // 搜索弹窗显示状态
-const productPickerRef = ref<InstanceType<typeof ProductSearchPicker>>() // 产品选择器
-const warehousePickerRef = ref<InstanceType<typeof WarehouseSearchPicker>>() // 仓库选择器
-const formData = reactive({
-  no: undefined as string | undefined,
-  productId: undefined as number | undefined,
-  moveTime: [undefined, undefined] as [any, any],
-  fromWarehouseId: undefined as number | undefined,
-  creator: undefined as number | undefined,
-  status: undefined as number | undefined,
-  remark: undefined as string | undefined,
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.no) {
-    conditions.push(`单号:${formData.no}`)
-  }
-  if (formData.productId) {
-    conditions.push(`产品:${productPickerRef.value?.format(formData.productId) || formData.productId}`)
-  }
-  if (formData.moveTime[0] && formData.moveTime[1]) {
-    conditions.push(`调拨时间:${formatDate(formData.moveTime[0])}~${formatDate(formData.moveTime[1])}`)
-  }
-  if (formData.fromWarehouseId) {
-    conditions.push(`仓库:${warehousePickerRef.value?.format(formData.fromWarehouseId) || formData.fromWarehouseId}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.ERP_AUDIT_STATUS, formData.status)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索库存调拨'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    no: formData.no || undefined,
-    productId: formData.productId,
-    moveTime: formatDateRange(formData.moveTime),
-    fromWarehouseId: formData.fromWarehouseId,
-    creator: formData.creator != null ? String(formData.creator) : undefined,
-    status: formData.status,
-    remark: formData.remark || undefined,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.no = undefined
-  formData.productId = undefined
-  formData.moveTime = [undefined, undefined]
-  formData.fromWarehouseId = undefined
-  formData.creator = undefined
-  formData.status = undefined
-  formData.remark = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

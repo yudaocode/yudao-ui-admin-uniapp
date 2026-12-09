@@ -7,7 +7,7 @@ export interface ErpSaleOutPageReqVO extends PageParam {
   customerId?: number // 客户编号
   outTime?: string[] // 出库时间
   remark?: string // 备注
-  status?: number // 出库状态
+  status?: number // 出库状态，参见 ErpAuditStatus 枚举
   creator?: string // 创建者
   productId?: number // 产品编号
   warehouseId?: number // 仓库编号
@@ -48,7 +48,7 @@ export interface ErpSaleOutItemSaveReqVO {
 export interface ErpSaleOutRespVO {
   id: number // 编号
   no: string // 出库单编号
-  status: number // 出库状态
+  status: number // 出库状态，参见 ErpAuditStatus 枚举
   customerId: number // 客户编号
   customerName?: string // 客户名称
   accountId: number // 结算账户编号
@@ -91,17 +91,17 @@ export interface ErpSaleOutItemRespVO {
   stockCount: number // 库存数量
 }
 
-/** 获取销售出库分页列表 */
+/** 查询销售出库分页 */
 export function getSaleOutPage(params: ErpSaleOutPageReqVO) {
   return http.get<PageResult<ErpSaleOutRespVO>>('/erp/sale-out/page', params)
 }
 
-/** 获取销售出库详情 */
+/** 查询销售出库 */
 export function getSaleOut(id: number) {
   return http.get<ErpSaleOutRespVO>(`/erp/sale-out/get?id=${id}`)
 }
 
-/** 创建销售出库 */
+/** 新增销售出库 */
 export function createSaleOut(data: ErpSaleOutSaveReqVO) {
   return http.post<number>('/erp/sale-out/create', data)
 }
@@ -111,7 +111,7 @@ export function updateSaleOut(data: ErpSaleOutSaveReqVO) {
   return http.put<boolean>('/erp/sale-out/update', data)
 }
 
-/** 更新销售出库状态 */
+/** 更新销售出库的状态 */
 export function updateSaleOutStatus(id: number, status: number) {
   return http.put<boolean>('/erp/sale-out/update-status', undefined, { id, status })
 }

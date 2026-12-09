@@ -1,57 +1,11 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 表单区域 -->
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="仓库名称" title-width="220rpx" prop="name">
-            <wd-input v-model="formData.name" placeholder="请输入仓库名称" clearable />
-          </wd-form-item>
-          <wd-form-item title="仓库地址" title-width="220rpx" prop="address">
-            <wd-input v-model="formData.address" placeholder="请输入仓库地址" clearable />
-          </wd-form-item>
-          <wd-form-item title="仓库状态" title-width="220rpx" prop="status" center>
-            <wd-switch v-model="formData.status" :active-value="CommonStatusEnum.ENABLE" :inactive-value="CommonStatusEnum.DISABLE" />
-          </wd-form-item>
-          <wd-form-item title="仓储费" title-width="220rpx" prop="warehousePrice" center>
-            <wd-input-number v-model="formData.warehousePrice" :min="0" :precision="2" />
-          </wd-form-item>
-          <wd-form-item title="搬运费" title-width="220rpx" prop="truckagePrice" center>
-            <wd-input-number v-model="formData.truckagePrice" :min="0" :precision="2" />
-          </wd-form-item>
-          <wd-form-item title="负责人" title-width="220rpx" prop="principal">
-            <wd-input v-model="formData.principal" placeholder="请输入负责人" clearable />
-          </wd-form-item>
-          <wd-form-item title="排序" title-width="220rpx" prop="sort" center>
-            <wd-input-number v-model="formData.sort" :min="0" />
-          </wd-form-item>
-          <wd-form-item title="备注" title-width="220rpx" prop="remark">
-            <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="500" show-word-limit clearable />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-
-      <!-- 底部安全区域 -->
-      <view class="h-160rpx" />
-    </scroll-view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 仓库新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ErpWarehouseSaveReqVO } from '@/api/erp/stock/warehouse'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { createWarehouse, getWarehouse, updateWarehouse } from '@/api/erp/stock/warehouse'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
@@ -66,8 +20,8 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑仓库' : '新增仓库')
-const formLoading = ref(false) // 表单提交状态
+const title = computed(() => `${props.id ? '编辑' : '新增'}仓库`)
+const formLoading = ref(false)
 const formData = ref<ErpWarehouseSaveReqVO>({
   id: undefined,
   name: '',
@@ -106,6 +60,7 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -113,6 +68,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
+    // 提交请求
     if (props.id) {
       await updateWarehouse(formData.value)
       toast.success('修改成功')
@@ -120,6 +76,7 @@ async function handleSubmit() {
       await createWarehouse(formData.value)
       toast.success('新增成功')
     }
+    // 通知列表刷新并返回
     uni.$emit('erp:warehouse:reload')
     delay(handleBack)
   } finally {
@@ -132,3 +89,52 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 表单 -->
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="仓库名称" title-width="220rpx" prop="name">
+            <wd-input v-model="formData.name" placeholder="请输入仓库名称" clearable />
+          </wd-form-item>
+          <wd-form-item title="仓库地址" title-width="220rpx" prop="address">
+            <wd-input v-model="formData.address" placeholder="请输入仓库地址" clearable />
+          </wd-form-item>
+          <wd-form-item title="仓库状态" title-width="220rpx" prop="status" center>
+            <wd-switch v-model="formData.status" :active-value="CommonStatusEnum.ENABLE" :inactive-value="CommonStatusEnum.DISABLE" />
+          </wd-form-item>
+          <wd-form-item title="仓储费" title-width="220rpx" prop="warehousePrice" center>
+            <wd-input-number v-model="formData.warehousePrice" :min="0" :precision="2" />
+          </wd-form-item>
+          <wd-form-item title="搬运费" title-width="220rpx" prop="truckagePrice" center>
+            <wd-input-number v-model="formData.truckagePrice" :min="0" :precision="2" />
+          </wd-form-item>
+          <wd-form-item title="负责人" title-width="220rpx" prop="principal">
+            <wd-input v-model="formData.principal" placeholder="请输入负责人" clearable />
+          </wd-form-item>
+          <wd-form-item title="排序" title-width="220rpx" prop="sort" center>
+            <wd-input-number v-model="formData.sort" :min="0" />
+          </wd-form-item>
+          <wd-form-item title="备注" title-width="220rpx" prop="remark">
+            <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="500" show-word-limit clearable />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+
+      <!-- 底部安全区域 -->
+      <view class="h-160rpx" />
+    </scroll-view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

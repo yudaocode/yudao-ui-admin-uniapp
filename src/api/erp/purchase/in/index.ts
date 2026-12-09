@@ -7,7 +7,7 @@ export interface ErpPurchaseInPageReqVO extends PageParam {
   supplierId?: number // 供应商编号
   inTime?: string[] // 入库时间
   remark?: string // 备注
-  status?: number // 入库状态
+  status?: number // 入库状态，参见 ErpAuditStatus 枚举
   creator?: string // 创建者
   productId?: number // 产品编号
   warehouseId?: number // 仓库编号
@@ -47,7 +47,7 @@ export interface ErpPurchaseInItemSaveReqVO {
 export interface ErpPurchaseInRespVO {
   id: number // 编号
   no: string // 入库单编号
-  status: number // 入库状态
+  status: number // 入库状态，参见 ErpAuditStatus 枚举
   supplierId: number // 供应商编号
   supplierName?: string // 供应商名称
   accountId: number // 结算账户编号
@@ -89,17 +89,17 @@ export interface ErpPurchaseInItemRespVO {
   stockCount: number // 库存数量
 }
 
-/** 获取采购入库分页列表 */
+/** 查询采购入库分页 */
 export function getPurchaseInPage(params: ErpPurchaseInPageReqVO) {
   return http.get<PageResult<ErpPurchaseInRespVO>>('/erp/purchase-in/page', params)
 }
 
-/** 获取采购入库详情 */
+/** 查询采购入库 */
 export function getPurchaseIn(id: number) {
   return http.get<ErpPurchaseInRespVO>(`/erp/purchase-in/get?id=${id}`)
 }
 
-/** 创建采购入库 */
+/** 新增采购入库 */
 export function createPurchaseIn(data: ErpPurchaseInSaveReqVO) {
   return http.post<number>('/erp/purchase-in/create', data)
 }
@@ -109,7 +109,7 @@ export function updatePurchaseIn(data: ErpPurchaseInSaveReqVO) {
   return http.put<boolean>('/erp/purchase-in/update', data)
 }
 
-/** 更新采购入库状态 */
+/** 更新采购入库的状态 */
 export function updatePurchaseInStatus(id: number, status: number) {
   return http.put<boolean>('/erp/purchase-in/update-status', undefined, { id, status })
 }

@@ -1,22 +1,148 @@
+<!-- 其它出库详情页 -->
+<script lang="ts" setup>
+import type { ErpStockOutRespVO } from '@/api/erp/stock/out'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { deleteStockOut, getStockOut, updateStockOutStatus } from '@/api/erp/stock/out'
+import { useAccess } from '@/hooks/useAccess'
+import { buildErpDocumentDetail } from '@/pages-erp/utils/erp'
+import { formatCount } from '@/pages-erp/utils/format'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, ErpAuditStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { openAttachment } from '@/utils/download'
+import { formatMoney } from '@/utils/format'
+
+const props = defineProps<{ id?: number }>()
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const detailData = ref<ErpStockOutRespVO & Record<string, any>>() // 详情数据（含 buildErpDocumentDetail 补全的展示名）
+const deleting = ref(false)
+const statusLoading = ref(false) // 审批状态修改中
+const items = computed<Record<string, any>[]>(() => Array.isArray(detailData.value?.items) ? detailData.value.items : [])
+const canUpdate = computed(() => detailData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:stock-out:update']))
+const canDelete = computed(() => detailData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:stock-out:delete']))
+const canUpdateStatus = computed(() => hasAccessByCodes(['erp:stock-out:update-status']) && (detailData.value?.status === ErpAuditStatusEnum.UNAUDITED || detailData.value?.status === ErpAuditStatusEnum.AUDITED))
+const nextStatus = computed(() => detailData.value?.status === ErpAuditStatusEnum.UNAUDITED ? ErpAuditStatusEnum.AUDITED : ErpAuditStatusEnum.UNAUDITED)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-erp/stock/out/index')
+}
+
+/** 加载其它出库详情 */
+async function getDetail() {
+  if (!props.id || deleting.value) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    detailData.value = await buildErpDocumentDetail(await getStockOut(props.id), 'stock-out')
+  } finally {
+    toast.close()
+  }
+}
+
+/** 编辑其它出库 */
+function handleEdit() {
+  uni.navigateTo({ url: `/pages-erp/stock/out/form/index?id=${props.id}` })
+}
+
+/** 打开附件 */
+function handleOpenFile() {
+  if (detailData.value?.fileUrl) {
+    openAttachment(detailData.value.fileUrl)
+  }
+}
+
+/** 删除其它出库 */
+async function handleDelete() {
+  if (!props.id || deleting.value || statusLoading.value) {
+    return
+  }
+  try {
+    await dialog.confirm({ title: '提示', msg: '确定要删除该其它出库吗？' })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    // 发起删除
+    await deleteStockOut([props.id])
+    toast.success('删除成功')
+    // 通知列表刷新并返回
+    uni.$emit('erp:stock-out:reload')
+    delay(handleBack)
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 审批或反审批其它出库 */
+async function handleUpdateStatus(status: number) {
+  if (!props.id || statusLoading.value || deleting.value) {
+    return
+  }
+  const actionName = status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'
+  try {
+    await dialog.confirm({ title: '提示', msg: `确定要${actionName}该其它出库吗？` })
+  } catch {
+    return
+  }
+  statusLoading.value = true
+  try {
+    await updateStockOutStatus(props.id, status)
+    toast.success(`${actionName}成功`)
+    uni.$emit('erp:stock-out:reload')
+    await getDetail()
+  } finally {
+    statusLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+  uni.$on('erp:stock-out:reload', getDetail)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('erp:stock-out:reload', getDetail)
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="其它出库详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="出库单号" :value="formData?.no || '-'" />
-        <wd-cell title="客户" :value="formData?.customerName || '-'" />
-        <wd-cell title="出库时间" :value="formatDateTime(formData?.outTime) || '-'" />
-        <wd-cell title="创建人" :value="formData?.creatorName || '-'" />
+        <wd-cell title="出库单号" :value="detailData?.no || '-'" />
+        <wd-cell title="客户" :value="detailData?.customerName || '-'" />
+        <wd-cell title="出库时间" :value="formatDateTime(detailData?.outTime) || '-'" />
+        <wd-cell title="创建人" :value="detailData?.creatorName || '-'" />
         <wd-cell title="审核状态">
-          <dict-tag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="formData?.status" />
+          <dict-tag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="合计数量" :value="formatCount(formData?.totalCount)" />
-        <wd-cell title="合计金额" :value="formatMoney(formData?.totalPrice)" />
-        <wd-cell title="附件" :value="formData?.fileUrl ? '查看附件' : '-'" :is-link="!!formData?.fileUrl" @click="handleOpenFile" />
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
+        <wd-cell title="合计数量" :value="formatCount(detailData?.totalCount)" />
+        <wd-cell title="合计金额" :value="formatMoney(detailData?.totalPrice)" />
+        <wd-cell title="附件" :value="detailData?.fileUrl ? '查看附件' : '-'" :is-link="!!detailData?.fileUrl" @click="handleOpenFile" />
+        <wd-cell title="备注" :value="detailData?.remark || '-'" />
       </wd-cell-group>
 
       <!-- 出库明细 -->
@@ -73,7 +199,7 @@
       <view class="h-160rpx" />
     </scroll-view>
 
-    <!-- 底部操作按钮 -->
+    <!-- 底部操作 -->
     <view v-if="canUpdate || canUpdateStatus || canDelete" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
@@ -98,124 +224,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ErpStockOutRespVO } from '@/api/erp/stock/out'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { deleteStockOut, getStockOut, updateStockOutStatus } from '@/api/erp/stock/out'
-import { useAccess } from '@/hooks/useAccess'
-import { openAttachment } from '@/utils/download'
-import { buildErpDocumentDetail } from '@/pages-erp/utils/erp'
-import { formatCount } from '@/pages-erp/utils/format'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, ErpAuditStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
-
-const props = defineProps<{ id?: number }>()
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const formData = ref<ErpStockOutRespVO & Record<string, any>>() // 详情数据（含 buildErpDocumentDetail 补全的展示名）
-const deleting = ref(false) // 删除状态
-const statusLoading = ref(false) // 审批状态
-const items = computed<Record<string, any>[]>(() => Array.isArray(formData.value?.items) ? formData.value.items : [])
-const canUpdate = computed(() => formData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:stock-out:update']))
-const canDelete = computed(() => formData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:stock-out:delete']))
-const canUpdateStatus = computed(() => hasAccessByCodes(['erp:stock-out:update-status']) && (formData.value?.status === ErpAuditStatusEnum.UNAUDITED || formData.value?.status === ErpAuditStatusEnum.AUDITED))
-const nextStatus = computed(() => formData.value?.status === ErpAuditStatusEnum.UNAUDITED ? ErpAuditStatusEnum.AUDITED : ErpAuditStatusEnum.UNAUDITED)
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-erp/stock/out/index')
-}
-
-/** 加载其它出库详情 */
-async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
-  try {
-    toast.loading('加载中...')
-    formData.value = await buildErpDocumentDetail(await getStockOut(props.id), 'stock-out')
-  } finally {
-    toast.close()
-  }
-}
-
-/** 编辑其它出库 */
-function handleEdit() {
-  uni.navigateTo({ url: `/pages-erp/stock/out/form/index?id=${props.id}` })
-}
-
-/** 打开附件 */
-function handleOpenFile() {
-  if (formData.value?.fileUrl) {
-    openAttachment(formData.value.fileUrl)
-  }
-}
-
-/** 删除其它出库 */
-async function handleDelete() {
-  if (!props.id || deleting.value || statusLoading.value) {
-    return
-  }
-  try {
-    await dialog.confirm({ title: '提示', msg: '确定要删除该其它出库吗？' })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteStockOut([props.id])
-    toast.success('删除成功')
-    uni.$emit('erp:stock-out:reload')
-    delay(handleBack)
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 审批或反审批 */
-async function handleUpdateStatus(status: number) {
-  if (!props.id || statusLoading.value || deleting.value) {
-    return
-  }
-  const actionName = status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'
-  try {
-    await dialog.confirm({ title: '提示', msg: `确定要${actionName}该其它出库吗？` })
-  } catch {
-    return
-  }
-  statusLoading.value = true
-  try {
-    await updateStockOutStatus(props.id, status)
-    toast.success(`${actionName}成功`)
-    uni.$emit('erp:stock-out:reload')
-    await getDetail()
-  } finally {
-    statusLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-  uni.$on('erp:stock-out:reload', getDetail)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('erp:stock-out:reload', getDetail)
-})
-</script>

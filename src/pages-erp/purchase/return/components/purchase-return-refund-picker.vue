@@ -1,3 +1,96 @@
+<script lang="ts" setup>
+import type { ErpPurchaseReturnRespVO } from '@/api/erp/purchase/return'
+
+import { reactive, ref } from 'vue'
+
+import { getPurchaseReturnPage } from '@/api/erp/purchase/return'
+import ProductFormPicker from '@/pages-erp/product/product/components/product-form-picker.vue'
+import { formatDateRange, formatDateTime } from '@/utils/date'
+import { formatMoney } from '@/utils/format'
+
+const emit = defineEmits<{
+  success: [rows: ErpPurchaseReturnRespVO[]]
+}>()
+
+const visible = ref(false)
+const supplierId = ref<number>()
+const list = ref<ErpPurchaseReturnRespVO[]>([])
+const selectedRows = ref<ErpPurchaseReturnRespVO[]>([]) // 已选采购退货
+const pagingRef = ref<ZPagingRef<ErpPurchaseReturnRespVO>>()
+const queryParams = reactive({
+  no: undefined as string | undefined,
+  productId: undefined as number | undefined,
+  time: [undefined, undefined] as [number | undefined, number | undefined],
+})
+
+/** 判断是否已选择 */
+function isSelected(item: ErpPurchaseReturnRespVO) {
+  return selectedRows.value.some(row => String(row.id) === String(item.id))
+}
+
+/** 切换选择状态 */
+function toggleSelect(item: ErpPurchaseReturnRespVO) {
+  if (isSelected(item)) {
+    selectedRows.value = selectedRows.value.filter(row => String(row.id) !== String(item.id))
+  } else {
+    selectedRows.value.push(item)
+  }
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const params = {
+      pageNo,
+      pageSize,
+      no: queryParams.no || undefined,
+      productId: queryParams.productId,
+      supplierId: supplierId.value,
+      returnTime: formatDateRange(queryParams.time),
+      refundEnable: true,
+    }
+    const data = await getPurchaseReturnPage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 打开选择弹窗 */
+function open(nextSupplierId: number) {
+  supplierId.value = nextSupplierId
+  visible.value = true
+  handleReset()
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  selectedRows.value = []
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.no = undefined
+  queryParams.productId = undefined
+  queryParams.time = [undefined, undefined]
+  handleRefresh()
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  emit('success', selectedRows.value)
+  visible.value = false
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -85,94 +178,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { reactive, ref } from 'vue'
-import ProductFormPicker from '@/pages-erp/product/product/components/product-form-picker.vue'
-import type { ErpPurchaseReturnRespVO } from '@/api/erp/purchase/return'
-import { getPurchaseReturnPage } from '@/api/erp/purchase/return'
-import { formatDateRange, formatDateTime } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
-
-const emit = defineEmits<{
-  success: [rows: ErpPurchaseReturnRespVO[]]
-}>()
-
-const visible = ref(false) // 弹窗显示状态
-const supplierId = ref<number>() // 供应商编号
-const list = ref<ErpPurchaseReturnRespVO[]>([]) // 可退款采购退货列表
-const selectedRows = ref<ErpPurchaseReturnRespVO[]>([]) // 已选采购退货
-const pagingRef = ref<ZPagingRef<ErpPurchaseReturnRespVO>>() // 分页组件引用
-const queryParams = reactive({ // 查询参数
-  no: undefined as string | undefined,
-  productId: undefined as number | undefined,
-  time: [undefined, undefined] as [number | undefined, number | undefined],
-})
-
-/** 判断是否已选择 */
-function isSelected(item: ErpPurchaseReturnRespVO) {
-  return selectedRows.value.some(row => String(row.id) === String(item.id))
-}
-
-/** 切换选择状态 */
-function toggleSelect(item: ErpPurchaseReturnRespVO) {
-  if (isSelected(item)) {
-    selectedRows.value = selectedRows.value.filter(row => String(row.id) !== String(item.id))
-  } else {
-    selectedRows.value.push(item)
-  }
-}
-
-/** 查询可选单据列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      pageNo,
-      pageSize,
-      no: queryParams.no || undefined,
-      productId: queryParams.productId,
-      supplierId: supplierId.value,
-      returnTime: formatDateRange(queryParams.time),
-      refundEnable: true,
-    }
-    const data = await getPurchaseReturnPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 打开选择弹窗 */
-function open(nextSupplierId: number) {
-  supplierId.value = nextSupplierId
-  visible.value = true
-  handleReset()
-}
-
-/** 重新加载 */
-function reload() {
-  selectedRows.value = []
-  pagingRef.value?.reload()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.no = undefined
-  queryParams.productId = undefined
-  queryParams.time = [undefined, undefined]
-  reload()
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  emit('success', selectedRows.value)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

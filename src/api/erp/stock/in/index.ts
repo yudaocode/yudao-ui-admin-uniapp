@@ -42,7 +42,7 @@ export interface ErpStockInRespVO {
   inTime: Date | string | number // 入库时间
   totalCount: number // 合计数量
   totalPrice: number // 合计金额，单位：元
-  status: number // 状态
+  status: number // 状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
   fileUrl?: string // 附件 URL
   creator?: string // 创建人
@@ -66,32 +66,32 @@ export interface ErpStockInItemRespVO {
   stockCount: number // 库存数量
 }
 
-/** 获取其它入库分页列表 */
+/** 查询其它入库单分页 */
 export function getStockInPage(params: ErpStockInPageReqVO) {
   return http.get<PageResult<ErpStockInRespVO>>('/erp/stock-in/page', params)
 }
 
-/** 获取其它入库详情 */
+/** 查询其它入库单 */
 export function getStockIn(id: number) {
   return http.get<ErpStockInRespVO>(`/erp/stock-in/get?id=${id}`)
 }
 
-/** 创建其它入库 */
+/** 新增其它入库单 */
 export function createStockIn(data: ErpStockInSaveReqVO) {
   return http.post<number>('/erp/stock-in/create', data)
 }
 
-/** 更新其它入库 */
+/** 更新其它入库单 */
 export function updateStockIn(data: ErpStockInSaveReqVO) {
   return http.put<boolean>('/erp/stock-in/update', data)
 }
 
-/** 更新其它入库状态 */
+/** 更新其它入库单的状态 */
 export function updateStockInStatus(id: number, status: number) {
   return http.put<boolean>('/erp/stock-in/update-status', undefined, { id, status })
 }
 
-/** 删除其它入库 */
+/** 删除其它入库单 */
 export function deleteStockIn(ids: number[]) {
   return http.delete<boolean>('/erp/stock-in/delete', undefined, { ids: ids.join(',') })
 }

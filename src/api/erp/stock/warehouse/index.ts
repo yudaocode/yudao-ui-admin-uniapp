@@ -30,27 +30,27 @@ export interface ErpWarehouseRespVO {
   principal?: string // 负责人
   warehousePrice?: number // 仓储费，单位：元
   truckagePrice?: number // 搬运费，单位：元
-  status: number // 开启状态
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
   defaultStatus?: boolean // 是否默认
   createTime: Date // 创建时间
 }
 
-/** 获取仓库分页列表 */
+/** 查询仓库分页 */
 export function getWarehousePage(params: ErpWarehousePageReqVO) {
   return http.get<PageResult<ErpWarehouseRespVO>>('/erp/warehouse/page', params)
 }
 
-/** 获取仓库精简列表 */
+/** 查询仓库精简列表 */
 export function getWarehouseSimpleList() {
   return http.get<ErpWarehouseRespVO[]>('/erp/warehouse/simple-list')
 }
 
-/** 获取仓库详情 */
+/** 查询仓库 */
 export function getWarehouse(id: number) {
   return http.get<ErpWarehouseRespVO>(`/erp/warehouse/get?id=${id}`)
 }
 
-/** 创建仓库 */
+/** 新增仓库 */
 export function createWarehouse(data: ErpWarehouseSaveReqVO) {
   return http.post<number>('/erp/warehouse/create', data)
 }
@@ -60,7 +60,7 @@ export function updateWarehouse(data: ErpWarehouseSaveReqVO) {
   return http.put<boolean>('/erp/warehouse/update', data)
 }
 
-/** 修改仓库默认状态 */
+/** 更新仓库默认状态 */
 export function updateWarehouseDefaultStatus(id: number, defaultStatus: boolean) {
   return http.put<boolean>('/erp/warehouse/update-default-status', undefined, { id, defaultStatus })
 }

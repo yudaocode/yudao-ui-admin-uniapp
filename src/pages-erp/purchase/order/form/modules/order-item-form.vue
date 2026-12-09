@@ -1,3 +1,124 @@
+<script lang="ts" setup>
+import type { ErpProductRespVO } from '@/api/erp/product/product'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref, watch } from 'vue'
+
+import { getStockCount } from '@/api/erp/stock/stock'
+import { formatCount, roundPrice } from '@/pages-erp/utils/format'
+import { formatMoney, toNumber } from '@/utils/format'
+
+const props = defineProps<{
+  disabled?: boolean
+  modelValue?: Record<string, any>[]
+  productOptions: ErpProductRespVO[]
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: Record<string, any>[]]
+}>()
+
+const toast = useToast()
+const items = ref<Record<string, any>[]>([])
+
+/** 创建默认采购明细 */
+function createDefaultItem() {
+  return {
+    id: undefined,
+    productId: undefined,
+    productName: undefined,
+    productUnitName: undefined,
+    productBarCode: undefined,
+    productPrice: undefined,
+    stockCount: undefined,
+    count: 1,
+    totalProductPrice: undefined,
+    taxPercent: 0,
+    taxPrice: undefined,
+    totalPrice: undefined,
+    remark: undefined,
+  }
+}
+
+/** 添加采购订单项 */
+function handleAdd() {
+  items.value.push(createDefaultItem())
+}
+
+/** 移除采购订单项 */
+function handleRemove(index: number) {
+  items.value.splice(index, 1)
+}
+
+/** 选择产品后回填产品基础信息与库存 */
+async function handleProductConfirm(index: number, productId?: number | string) {
+  const item = items.value[index]
+  if (!item) {
+    return
+  }
+  item.productId = productId
+  const product = props.productOptions.find(option => String(option.id) === String(productId))
+  if (product) {
+    item.productName = product.name
+    item.productUnitName = product.unitName
+    item.productBarCode = product.barCode
+    item.productPrice = product.purchasePrice
+  }
+  if (productId) {
+    item.stockCount = await getStockCount(productId as number)
+  }
+}
+
+/** 刷新单条明细金额 */
+function refreshItemAmount(item: Record<string, any>) {
+  const count = toNumber(item.count)
+  const price = toNumber(item.productPrice)
+  if (item.count != null && item.count !== '' && item.productPrice != null && item.productPrice !== '') {
+    item.totalProductPrice = roundPrice(count * price)
+    item.taxPrice = roundPrice(item.totalProductPrice * toNumber(item.taxPercent) / 100)
+    item.totalPrice = roundPrice(item.totalProductPrice + item.taxPrice)
+  } else {
+    item.totalProductPrice = undefined
+    item.taxPrice = undefined
+    item.totalPrice = undefined
+  }
+}
+
+/** 校验明细 */
+function validate() {
+  if (items.value.length === 0) {
+    toast.warning('请至少添加一个采购产品')
+    return false
+  }
+  const invalidIndex = items.value.findIndex(item => !item.productId || !item.count || !item.productPrice)
+  if (invalidIndex >= 0) {
+    toast.warning(`请完善采购明细 ${invalidIndex + 1}`)
+    return false
+  }
+  return true
+}
+
+/** 同步外部明细 */
+watch(() => props.modelValue, (value) => {
+  items.value = Array.isArray(value) ? value : []
+}, { immediate: true })
+
+/** 明细变更后刷新金额并回写表单 */
+watch(items, (value) => {
+  value.forEach(item => refreshItemAmount(item))
+  emit('update:modelValue', value)
+}, { deep: true })
+
+/** 初始化 */
+onMounted(() => {
+  if (items.value.length === 0 && !props.disabled) {
+    handleAdd()
+  }
+})
+
+defineExpose({ handleAdd, validate })
+</script>
+
 <template>
   <view class="w-full">
     <view v-for="(item, index) in items" :key="index" class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm">
@@ -74,122 +195,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ErpProductRespVO } from '@/api/erp/product/product'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref, watch } from 'vue'
-import { getStockCount } from '@/api/erp/stock/stock'
-import { formatCount, roundPrice } from '@/pages-erp/utils/format'
-import { formatMoney, toNumber } from '@/utils/format'
-
-const props = defineProps<{
-  disabled?: boolean
-  modelValue?: Record<string, any>[]
-  productOptions: ErpProductRespVO[]
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [value: Record<string, any>[]]
-}>()
-
-const toast = useToast()
-const items = ref<Record<string, any>[]>([])
-
-/** 创建默认采购明细 */
-function createDefaultItem() {
-  return {
-    id: undefined,
-    productId: undefined,
-    productName: undefined,
-    productUnitName: undefined,
-    productBarCode: undefined,
-    productPrice: undefined,
-    stockCount: undefined,
-    count: 1,
-    totalProductPrice: undefined,
-    taxPercent: 0,
-    taxPrice: undefined,
-    totalPrice: undefined,
-    remark: undefined,
-  }
-}
-
-/** 新增明细 */
-function handleAdd() {
-  items.value.push(createDefaultItem())
-}
-
-/** 删除明细 */
-function handleRemove(index: number) {
-  items.value.splice(index, 1)
-}
-
-/** 选择产品后回填产品基础信息与库存 */
-async function handleProductConfirm(index: number, productId?: number | string) {
-  const item = items.value[index]
-  if (!item) {
-    return
-  }
-  item.productId = productId
-  const product = props.productOptions.find(option => String(option.id) === String(productId))
-  if (product) {
-    item.productName = product.name
-    item.productUnitName = product.unitName
-    item.productBarCode = product.barCode
-    item.productPrice = product.purchasePrice
-  }
-  if (productId) {
-    item.stockCount = await getStockCount(productId as number)
-  }
-}
-
-/** 刷新单条明细金额 */
-function refreshItemAmount(item: Record<string, any>) {
-  const count = toNumber(item.count)
-  const price = toNumber(item.productPrice)
-  if (item.count != null && item.count !== '' && item.productPrice != null && item.productPrice !== '') {
-    item.totalProductPrice = roundPrice(count * price)
-    item.taxPrice = roundPrice(item.totalProductPrice * toNumber(item.taxPercent) / 100)
-    item.totalPrice = roundPrice(item.totalProductPrice + item.taxPrice)
-  } else {
-    item.totalProductPrice = undefined
-    item.taxPrice = undefined
-    item.totalPrice = undefined
-  }
-}
-
-/** 校验明细 */
-function validate() {
-  if (items.value.length === 0) {
-    toast.warning('请至少添加一个采购产品')
-    return false
-  }
-  const invalidIndex = items.value.findIndex(item => !item.productId || !item.count || !item.productPrice)
-  if (invalidIndex >= 0) {
-    toast.warning(`请完善采购明细 ${invalidIndex + 1}`)
-    return false
-  }
-  return true
-}
-
-/** 同步外部明细 */
-watch(() => props.modelValue, (value) => {
-  items.value = Array.isArray(value) ? value : []
-}, { immediate: true })
-
-/** 明细变更后刷新金额并回写表单 */
-watch(items, (value) => {
-  value.forEach(item => refreshItemAmount(item))
-  emit('update:modelValue', value)
-}, { deep: true })
-
-/** 初始化默认明细 */
-onMounted(() => {
-  if (items.value.length === 0 && !props.disabled) {
-    handleAdd()
-  }
-})
-
-defineExpose({ handleAdd, validate })
-</script>

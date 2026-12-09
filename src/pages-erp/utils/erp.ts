@@ -1,12 +1,13 @@
-import { getSimpleUserList } from '@/api/system/user'
 import { getAccountSimpleList } from '@/api/erp/finance/account'
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
 import { getCustomerSimpleList } from '@/api/erp/sale/customer'
 import { getStockByProductAndWarehouse, getStockCount } from '@/api/erp/stock/stock'
 import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
+import { getSimpleUserList } from '@/api/system/user'
 import { isFiniteNumberValue, toNumber } from '@/utils/format'
 import { isEmptyValue } from '@/utils/is'
+
 import {
   calculatePercentPrice,
   calculateTaxPrice,

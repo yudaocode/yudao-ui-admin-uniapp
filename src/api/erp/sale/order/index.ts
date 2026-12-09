@@ -7,7 +7,7 @@ export interface ErpSaleOrderPageReqVO extends PageParam {
   customerId?: number // 客户编号
   orderTime?: string[] // 下单时间
   remark?: string // 备注
-  status?: number // 销售状态
+  status?: number // 销售状态，参见 ErpAuditStatus 枚举
   creator?: string // 创建者
   productId?: number // 产品编号
   outStatus?: number // 出库状态
@@ -45,7 +45,7 @@ export interface ErpSaleOrderItemSaveReqVO {
 export interface ErpSaleOrderRespVO {
   id: number // 编号
   no: string // 销售单编号
-  status: number // 销售状态
+  status: number // 销售状态，参见 ErpAuditStatus 枚举
   customerId: number // 客户编号
   customerName?: string // 客户名称
   accountId: number // 结算账户编号
@@ -87,17 +87,17 @@ export interface ErpSaleOrderItemRespVO {
   stockCount: number // 库存数量
 }
 
-/** 获取销售订单分页列表 */
+/** 查询销售订单分页 */
 export function getSaleOrderPage(params: ErpSaleOrderPageReqVO) {
   return http.get<PageResult<ErpSaleOrderRespVO>>('/erp/sale-order/page', params)
 }
 
-/** 获取销售订单详情 */
+/** 查询销售订单 */
 export function getSaleOrder(id: number) {
   return http.get<ErpSaleOrderRespVO>(`/erp/sale-order/get?id=${id}`)
 }
 
-/** 创建销售订单 */
+/** 新增销售订单 */
 export function createSaleOrder(data: ErpSaleOrderSaveReqVO) {
   return http.post<number>('/erp/sale-order/create', data)
 }
@@ -107,7 +107,7 @@ export function updateSaleOrder(data: ErpSaleOrderSaveReqVO) {
   return http.put<boolean>('/erp/sale-order/update', data)
 }
 
-/** 更新销售订单状态 */
+/** 更新销售订单的状态 */
 export function updateSaleOrderStatus(id: number, status: number) {
   return http.put<boolean>('/erp/sale-order/update-status', undefined, { id, status })
 }
