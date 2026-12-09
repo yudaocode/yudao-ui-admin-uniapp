@@ -1,116 +1,4 @@
-<template>
-  <view class="yd-page-container pb-120rpx">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border title="单据信息">
-          <wd-form-item title="盘库单号" title-width="180rpx" prop="no">
-            <wd-input v-model="formData.no" :maxlength="64" clearable placeholder="请输入盘库单号" />
-          </wd-form-item>
-          <WarehouseFormPicker
-            v-model="formData.warehouseId"
-            prop="warehouseId"
-            :disabled="!!props.id"
-            @change="handleWarehouseChange"
-          />
-          <wd-form-item
-            title="单据日期"
-            title-width="180rpx"
-            prop="orderTime"
-            is-link
-            :value="formatDate(formData.orderTime)"
-            placeholder="请选择单据日期"
-            @click="pickerVisible.orderTime = true"
-          />
-          <wd-datetime-picker
-            v-model="formData.orderTime"
-            v-model:visible="pickerVisible.orderTime"
-            title="请选择单据日期"
-            type="date"
-          />
-          <wd-cell title="实际金额" :value="formatPrice(actualPrice) || '0.00'" />
-          <wd-form-item title="备注" title-width="180rpx">
-            <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="255" clearable />
-          </wd-form-item>
-        </wd-cell-group>
-
-        <view class="mx-24rpx mb-16rpx mt-24rpx flex items-center justify-between">
-          <text class="text-30rpx text-[#333] font-semibold">盘库明细</text>
-          <view class="flex gap-12rpx">
-            <wd-button size="small" variant="plain" @click="handleImportAllInventory">
-              导入库存
-            </wd-button>
-            <wd-button size="small" type="primary" @click="handleAddDetail">
-              添加商品
-            </wd-button>
-          </view>
-        </view>
-        <view
-          v-for="(detail, index) in formData.details"
-          :key="detail.skuId || index"
-          class="mx-24rpx mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-        >
-          <view class="flex items-center justify-between border-b border-b-[#f5f5f5] px-24rpx py-20rpx">
-            <view>
-              <view class="text-28rpx text-[#333] font-semibold">
-                {{ detail.itemName || '-' }}
-              </view>
-              <view class="mt-4rpx text-24rpx text-[#999]">
-                {{ detail.skuName || '-' }}
-              </view>
-            </view>
-            <wd-button size="small" type="danger" @click="handleDeleteDetail(index)">
-              删除
-            </wd-button>
-          </view>
-          <wd-cell-group border>
-            <wd-cell title="账面库存" :value="formatQuantity(detail.quantity) || '0.00'" />
-            <wd-form-item title="实盘数量" title-width="160rpx">
-              <wd-input-number v-model="detail.checkQuantity" :min="0" :precision="QUANTITY_PRECISION" allow-null @change="handleDetailCheckQuantityChange(detail)" />
-            </wd-form-item>
-            <wd-form-item title="单价" title-width="160rpx">
-              <wd-input-number v-model="detail.price" :min="0" :precision="PRICE_PRECISION" allow-null @change="handleDetailPriceChange(detail)" />
-            </wd-form-item>
-            <wd-form-item title="实际金额" title-width="160rpx">
-              <wd-input-number v-model="detail.actualPrice" :min="0" :precision="PRICE_PRECISION" allow-null @change="handleDetailActualPriceChange(detail)" />
-            </wd-form-item>
-            <wd-cell title="盈亏数量">
-              <text :class="getLossClass(getDifferenceQuantity(detail))">
-                {{ formatQuantity(getDifferenceQuantity(detail)) || '0.00' }}
-              </text>
-            </wd-cell>
-            <wd-cell title="盈亏金额">
-              <text :class="getLossClass(getDifferencePrice(detail))">
-                {{ formatPrice(getDifferencePrice(detail)) || '0.00' }}
-              </text>
-            </wd-cell>
-          </wd-cell-group>
-        </view>
-        <view v-if="!formData.details?.length" class="mx-24rpx rounded-12rpx bg-white py-48rpx text-center text-26rpx text-[#999]">
-          暂无盘库明细
-        </view>
-      </wd-form>
-    </view>
-
-    <!-- 商品选择器 -->
-    <ItemSkuPicker ref="skuPickerRef" @change="handleSelectSku" />
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button v-if="canSave" type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 盘库单新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { WmsInventoryRespVO } from '@/api/wms/inventory'
@@ -119,13 +7,15 @@ import type { WmsWarehouseRespVO } from '@/api/wms/md/warehouse'
 import type { WmsCheckOrderRespVO, WmsCheckOrderSaveReqVO } from '@/api/wms/order/check'
 import type { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
 import type { InputNumberValue } from '@/pages-wms/utils/format'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
+
 import { getInventoryList } from '@/api/wms/inventory'
 import { createCheckOrder, getCheckOrder, updateCheckOrder } from '@/api/wms/order/check'
-import ItemSkuPicker from '@/pages-wms/md/item/components/item-sku-picker.vue'
 import WarehouseFormPicker from '@/components/wms-select/warehouse-form-picker.vue'
+import ItemSkuPicker from '@/pages-wms/md/item/components/item-sku-picker.vue'
 import {
   dividePrice,
   formatPrice,
@@ -165,7 +55,7 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const getTitle = computed(() => props.id ? '编辑盘库单' : '新增盘库单')
+const title = computed(() => `${props.id ? '编辑' : '新增'}盘库单`)
 const formLoading = ref(false) // 表单提交状态
 const pickerVisible = reactive({
   orderTime: false,
@@ -288,8 +178,8 @@ async function handleImportAllInventory() {
   }
 }
 
-/** 添加盘库商品 */
-function handleAddDetail() {
+/** 添加盘库单明细 */
+function handleDetailAdd() {
   if (!formData.value.warehouseId) {
     toast.error('请先选择仓库')
     return
@@ -346,8 +236,8 @@ async function getWarehouseInventoryMap() {
   )
 }
 
-/** 删除明细 */
-function handleDeleteDetail(index: number) {
+/** 移除盘库单明细 */
+function handleDetailRemove(index: number) {
   formData.value.details?.splice(index, 1)
 }
 
@@ -431,6 +321,7 @@ async function handleSubmit() {
     toast.error('当前单据状态不可编辑')
     return
   }
+  // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid || !validateDetails()) {
     return
@@ -438,6 +329,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
+    // 提交请求
     if (props.id) {
       await updateCheckOrder(buildSubmitData())
       toast.success('修改成功')
@@ -445,6 +337,7 @@ async function handleSubmit() {
       await createCheckOrder(buildSubmitData())
       toast.success('新增成功')
     }
+    // 通知列表刷新并返回
     uni.$emit('wms:check-order:reload')
     delay(handleBack)
   } finally {
@@ -453,7 +346,118 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container pb-120rpx">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border title="单据信息">
+          <wd-form-item title="盘库单号" title-width="180rpx" prop="no">
+            <wd-input v-model="formData.no" :maxlength="64" clearable placeholder="请输入盘库单号" />
+          </wd-form-item>
+          <WarehouseFormPicker
+            v-model="formData.warehouseId"
+            prop="warehouseId"
+            :disabled="!!props.id"
+            @change="handleWarehouseChange"
+          />
+          <wd-form-item
+            title="单据日期"
+            title-width="180rpx"
+            prop="orderTime"
+            is-link
+            :value="formatDate(formData.orderTime)"
+            placeholder="请选择单据日期"
+            @click="pickerVisible.orderTime = true"
+          />
+          <wd-datetime-picker
+            v-model="formData.orderTime"
+            v-model:visible="pickerVisible.orderTime"
+            title="请选择单据日期"
+            type="date"
+          />
+          <wd-cell title="实际金额" :value="formatPrice(actualPrice) || '0.00'" />
+          <wd-form-item title="备注" title-width="180rpx">
+            <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="255" clearable />
+          </wd-form-item>
+        </wd-cell-group>
+
+        <view class="mx-24rpx mb-16rpx mt-24rpx flex items-center justify-between">
+          <text class="text-30rpx text-[#333] font-semibold">盘库明细</text>
+          <view class="flex gap-12rpx">
+            <wd-button size="small" variant="plain" @click="handleImportAllInventory">
+              导入库存
+            </wd-button>
+            <wd-button size="small" type="primary" @click="handleDetailAdd">
+              添加商品
+            </wd-button>
+          </view>
+        </view>
+        <view
+          v-for="(detail, index) in formData.details"
+          :key="detail.skuId || index"
+          class="mx-24rpx mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
+        >
+          <view class="flex items-center justify-between border-b border-b-[#f5f5f5] px-24rpx py-20rpx">
+            <view>
+              <view class="text-28rpx text-[#333] font-semibold">
+                {{ detail.itemName || '-' }}
+              </view>
+              <view class="mt-4rpx text-24rpx text-[#999]">
+                {{ detail.skuName || '-' }}
+              </view>
+            </view>
+            <wd-button size="small" type="danger" @click="handleDetailRemove(index)">
+              删除
+            </wd-button>
+          </view>
+          <wd-cell-group border>
+            <wd-cell title="账面库存" :value="formatQuantity(detail.quantity) || '0.00'" />
+            <wd-form-item title="实盘数量" title-width="160rpx">
+              <wd-input-number v-model="detail.checkQuantity" :min="0" :precision="QUANTITY_PRECISION" allow-null @change="handleDetailCheckQuantityChange(detail)" />
+            </wd-form-item>
+            <wd-form-item title="单价" title-width="160rpx">
+              <wd-input-number v-model="detail.price" :min="0" :precision="PRICE_PRECISION" allow-null @change="handleDetailPriceChange(detail)" />
+            </wd-form-item>
+            <wd-form-item title="实际金额" title-width="160rpx">
+              <wd-input-number v-model="detail.actualPrice" :min="0" :precision="PRICE_PRECISION" allow-null @change="handleDetailActualPriceChange(detail)" />
+            </wd-form-item>
+            <wd-cell title="盈亏数量">
+              <text :class="getLossClass(getDifferenceQuantity(detail))">
+                {{ formatQuantity(getDifferenceQuantity(detail)) || '0.00' }}
+              </text>
+            </wd-cell>
+            <wd-cell title="盈亏金额">
+              <text :class="getLossClass(getDifferencePrice(detail))">
+                {{ formatPrice(getDifferencePrice(detail)) || '0.00' }}
+              </text>
+            </wd-cell>
+          </wd-cell-group>
+        </view>
+        <view v-if="!formData.details?.length" class="mx-24rpx rounded-12rpx bg-white py-48rpx text-center text-26rpx text-[#999]">
+          暂无盘库明细
+        </view>
+      </wd-form>
+    </view>
+
+    <!-- 商品选择器 -->
+    <ItemSkuPicker ref="skuPickerRef" @change="handleSelectSku" />
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <wd-button v-if="canSave" type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

@@ -32,7 +32,7 @@ export function getSimpleItemBrandList() {
   return http.get<WmsItemBrandRespVO[]>('/wms/item-brand/simple-list')
 }
 
-/** 查询商品品牌详情 */
+/** 查询商品品牌 */
 export function getItemBrand(id: number) {
   return http.get<WmsItemBrandRespVO>(`/wms/item-brand/get?id=${id}`)
 }
@@ -42,7 +42,7 @@ export function createItemBrand(data: WmsItemBrandSaveReqVO) {
   return http.post<number>('/wms/item-brand/create', data)
 }
 
-/** 修改商品品牌 */
+/** 更新商品品牌 */
 export function updateItemBrand(data: WmsItemBrandSaveReqVO) {
   return http.put<boolean>('/wms/item-brand/update', data)
 }

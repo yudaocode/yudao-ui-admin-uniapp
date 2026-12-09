@@ -1,16 +1,104 @@
+<!-- 入库单列表页 -->
+<script lang="ts" setup>
+import type { WmsReceiptOrderPageReqVO, WmsReceiptOrderRespVO } from '@/api/wms/order/receipt'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getReceiptOrderPage } from '@/api/wms/order/receipt'
+import { useAccess } from '@/hooks/useAccess'
+import { formatPrice, formatQuantity } from '@/pages-wms/utils/format'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<WmsReceiptOrderRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<WmsReceiptOrderRespVO>>() // 分页组件引用
+const queryParams = ref<WmsReceiptOrderPageReqVO>({}) // 查询参数
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getReceiptOrderPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: WmsReceiptOrderPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增入库单 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-wms/order/receipt/form/index',
+  })
+}
+
+/** 查看入库单详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-wms/order/receipt/detail/index?id=${id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('wms:receipt-order:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('wms:receipt-order:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="入库单"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 入库单列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -28,7 +116,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
@@ -68,91 +156,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { WmsReceiptOrderRespVO } from '@/api/wms/order/receipt'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getReceiptOrderPage } from '@/api/wms/order/receipt'
-import { useAccess } from '@/hooks/useAccess'
-import { formatPrice, formatQuantity } from '@/pages-wms/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<WmsReceiptOrderRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询入库单列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getReceiptOrderPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增入库单 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-wms/order/receipt/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: WmsReceiptOrderRespVO) {
-  uni.navigateTo({
-    url: `/pages-wms/order/receipt/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('wms:receipt-order:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('wms:receipt-order:reload', reload)
-})
-</script>

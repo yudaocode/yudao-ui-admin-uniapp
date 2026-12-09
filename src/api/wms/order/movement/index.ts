@@ -44,7 +44,7 @@ export interface WmsMovementOrderRespVO {
   id: number // 编号
   no: string // 移库单号
   orderTime: string | number | Date // 单据日期
-  status: number // 移库状态
+  status: number // 移库状态，参见 WmsOrderStatusEnum 枚举
   remark?: string // 备注
   sourceWarehouseId: number // 来源仓库编号
   sourceWarehouseName?: string // 来源仓库名称
@@ -66,14 +66,9 @@ export function getMovementOrderPage(params: WmsMovementOrderPageReqVO) {
   return http.get<PageResult<WmsMovementOrderRespVO>>('/wms/movement-order/page', params)
 }
 
-/** 查询移库单详情 */
+/** 查询移库单 */
 export function getMovementOrder(id: number) {
   return http.get<WmsMovementOrderRespVO>(`/wms/movement-order/get?id=${id}`)
-}
-
-/** 查询移库单明细 */
-export function getMovementOrderDetailListByOrderId(orderId: number) {
-  return http.get<WmsMovementOrderDetailRespVO[]>(`/wms/movement-order-detail/list-by-order-id?orderId=${orderId}`)
 }
 
 /** 新增移库单 */
@@ -81,12 +76,12 @@ export function createMovementOrder(data: WmsMovementOrderSaveReqVO) {
   return http.post<number>('/wms/movement-order/create', data)
 }
 
-/** 修改移库单 */
+/** 更新移库单 */
 export function updateMovementOrder(data: WmsMovementOrderSaveReqVO) {
   return http.put<boolean>('/wms/movement-order/update', data)
 }
 
-/** 完成移库 */
+/** 完成移库单 */
 export function completeMovementOrder(id: number) {
   return http.put<boolean>(`/wms/movement-order/complete?id=${id}`)
 }

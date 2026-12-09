@@ -1,20 +1,9 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { WmsItemBrandRespVO } from '@/api/wms/md/item/brand'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleItemBrandList } from '@/api/wms/md/item/brand'
 
 const props = withDefaults(defineProps<{
@@ -52,3 +41,16 @@ onMounted(async () => {
   options.value = await getSimpleItemBrandList()
 })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+  />
+</template>

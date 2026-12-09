@@ -1,46 +1,11 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="商品品牌详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="品牌编号" :value="formData?.code || '-'" />
-        <wd-cell title="品牌名称" :value="formData?.name || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['wms:item-brand:update'])"
-          class="flex-1" type="warning" @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['wms:item-brand:delete'])"
-          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 商品品牌详情页 -->
 <script lang="ts" setup>
 import type { WmsItemBrandRespVO } from '@/api/wms/md/item/brand'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
 import { deleteItemBrand, getItemBrand } from '@/api/wms/md/item/brand'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
@@ -60,8 +25,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<WmsItemBrandRespVO>() // 详情数据
-const deleting = ref(false) // 删除状态
+const detailData = ref<WmsItemBrandRespVO>() // 详情数据
+const deleting = ref(false) // 删除中
 
 /** 返回上一页 */
 function handleBack() {
@@ -70,10 +35,8 @@ function handleBack() {
 
 /** 加载商品品牌详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getItemBrand(props.id)
+  if (!props.id) return
+  detailData.value = await getItemBrand(props.id)
 }
 
 /** 编辑商品品牌 */
@@ -85,9 +48,7 @@ function handleEdit() {
 
 /** 删除商品品牌 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -96,11 +57,12 @@ async function handleDelete() {
   } catch {
     return
   }
-  // 执行删除
   deleting.value = true
   try {
+    // 发起删除
     await deleteItemBrand(props.id)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('wms:item-brand:reload')
     delay(handleBack)
   } finally {
@@ -109,7 +71,43 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="商品品牌详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="品牌编号" :value="detailData?.code || '-'" />
+        <wd-cell title="品牌名称" :value="detailData?.name || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['wms:item-brand:update'])"
+          class="flex-1" type="warning" @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['wms:item-brand:delete'])"
+          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

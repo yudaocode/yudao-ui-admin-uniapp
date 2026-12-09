@@ -1,3 +1,159 @@
+<script lang="ts" setup>
+import type { WmsInventoryRespVO } from '@/api/wms/inventory'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, nextTick, ref } from 'vue'
+
+import { getInventoryPage } from '@/api/wms/inventory'
+
+export interface InventoryPickerRow extends WmsInventoryRespVO {
+  availableQuantity?: number
+  pickerKey: string
+}
+
+const props = defineProps<{
+  warehouseId?: number
+}>()
+
+const emit = defineEmits<{
+  change: [list: InventoryPickerRow[]]
+}>()
+
+const toast = useToast()
+const visible = ref(false) // 选择器显示状态
+const list = ref<InventoryPickerRow[]>([]) // 当前页库存列表
+const selectedMap = ref<Map<string, InventoryPickerRow>>(new Map()) // 跨页已选库存
+const disabledInventoryKeys = ref<Set<string>>(new Set()) // 已在业务明细中使用的库存
+const pagingRef = ref<ZPagingRef<InventoryPickerRow>>() // 分页组件引用
+const queryParams = ref({
+  itemName: undefined as string | undefined,
+  itemCode: undefined as string | undefined,
+  skuName: undefined as string | undefined,
+  skuCode: undefined as string | undefined,
+}) // 查询参数
+
+const selectedCount = computed(() => selectedMap.value.size)
+
+/** 获得业务库存标识 */
+function getInventoryKey(row: Pick<WmsInventoryRespVO, 'skuId' | 'warehouseId'>) {
+  return row.skuId && row.warehouseId ? `${row.skuId}-${row.warehouseId}` : ''
+}
+
+/** 打开选择器 */
+async function open(selectedInventoryKeys: string[] = []) {
+  if (!props.warehouseId) {
+    toast.error('请先选择仓库')
+    return
+  }
+  disabledInventoryKeys.value = new Set(selectedInventoryKeys)
+  selectedMap.value = new Map()
+  handleResetQuery()
+  visible.value = true
+  await nextTick()
+  handleQuery()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getInventoryPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+      type: 'warehouse',
+      warehouseId: props.warehouseId,
+      onlyPositiveQuantity: true,
+    })
+    const rows = data.list.map((item) => {
+      const pickerKey = getInventoryKey(item) || `inventory-${item.id}`
+      return {
+        ...item,
+        availableQuantity: item.quantity,
+        pickerKey,
+      }
+    })
+    pagingRef.value?.completeByTotal(rows, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  pagingRef.value?.reload()
+}
+
+/** 重置查询参数 */
+function handleResetQuery() {
+  queryParams.value = {
+    itemName: undefined,
+    itemCode: undefined,
+    skuName: undefined,
+    skuCode: undefined,
+  }
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleResetQuery()
+  handleQuery()
+}
+
+/** 是否已禁用 */
+function isDisabled(item: InventoryPickerRow) {
+  const key = getInventoryKey(item)
+  return !!key && disabledInventoryKeys.value.has(key)
+}
+
+/** 是否已选择 */
+function isSelected(item: InventoryPickerRow) {
+  return selectedMap.value.has(item.pickerKey)
+}
+
+/** 选择标签文案 */
+function getSelectTagText(item: InventoryPickerRow) {
+  if (isDisabled(item)) {
+    return '已添加'
+  }
+  return isSelected(item) ? '已选' : '选择'
+}
+
+/** 选择标签样式 */
+function getSelectTagClass(item: InventoryPickerRow) {
+  if (isDisabled(item)) {
+    return 'bg-[#f5f5f5] text-[#bbb]'
+  }
+  return isSelected(item) ? 'bg-[#e6f4ff] text-[#1677ff]' : 'bg-[#f5f5f5] text-[#999]'
+}
+
+/** 切换选择 */
+function toggleSelected(item: InventoryPickerRow) {
+  if (isDisabled(item)) {
+    return
+  }
+  const next = new Map(selectedMap.value)
+  if (next.has(item.pickerKey)) {
+    next.delete(item.pickerKey)
+  } else {
+    next.set(item.pickerKey, item)
+  }
+  selectedMap.value = next
+}
+
+/** 取消选择 */
+function handleCancel() {
+  visible.value = false
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  emit('change', Array.from(selectedMap.value.values()))
+  visible.value = false
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -29,7 +185,7 @@
           <wd-button class="flex-1" variant="plain" @click="handleReset">
             重置
           </wd-button>
-          <wd-button class="flex-1" type="primary" @click="reload">
+          <wd-button class="flex-1" type="primary" @click="handleQuery">
             搜索
           </wd-button>
         </view>
@@ -94,157 +250,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { WmsInventoryRespVO } from '@/api/wms/inventory'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, nextTick, ref } from 'vue'
-import { getInventoryPage } from '@/api/wms/inventory'
-
-export interface InventoryPickerRow extends WmsInventoryRespVO {
-  availableQuantity?: number
-  pickerKey: string
-}
-
-const props = defineProps<{
-  warehouseId?: number
-}>()
-
-const emit = defineEmits<{
-  change: [list: InventoryPickerRow[]]
-}>()
-
-const toast = useToast()
-const visible = ref(false) // 选择器显示状态
-const list = ref<InventoryPickerRow[]>([]) // 当前页库存列表
-const selectedMap = ref<Map<string, InventoryPickerRow>>(new Map()) // 跨页已选库存
-const disabledInventoryKeys = ref<Set<string>>(new Set()) // 已在业务明细中使用的库存
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref({
-  itemName: undefined as string | undefined,
-  itemCode: undefined as string | undefined,
-  skuName: undefined as string | undefined,
-  skuCode: undefined as string | undefined,
-}) // 查询参数
-
-const selectedCount = computed(() => selectedMap.value.size)
-
-/** 获得业务库存标识 */
-function getInventoryKey(row: Pick<WmsInventoryRespVO, 'skuId' | 'warehouseId'>) {
-  return row.skuId && row.warehouseId ? `${row.skuId}-${row.warehouseId}` : ''
-}
-
-/** 打开选择器 */
-async function open(selectedInventoryKeys: string[] = []) {
-  if (!props.warehouseId) {
-    toast.error('请先选择仓库')
-    return
-  }
-  disabledInventoryKeys.value = new Set(selectedInventoryKeys)
-  selectedMap.value = new Map()
-  handleResetQuery()
-  visible.value = true
-  await nextTick()
-  reload()
-}
-
-/** 查询库存列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getInventoryPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-      type: 'warehouse',
-      warehouseId: props.warehouseId,
-      onlyPositiveQuantity: true,
-    })
-    const rows = data.list.map((item) => {
-      const pickerKey = getInventoryKey(item) || `inventory-${item.id}`
-      return {
-        ...item,
-        availableQuantity: item.quantity,
-        pickerKey,
-      }
-    })
-    pagingRef.value?.completeByTotal(rows, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 重置查询参数 */
-function handleResetQuery() {
-  queryParams.value = {
-    itemName: undefined,
-    itemCode: undefined,
-    skuName: undefined,
-    skuCode: undefined,
-  }
-}
-
-/** 重置搜索 */
-function handleReset() {
-  handleResetQuery()
-  reload()
-}
-
-/** 是否已禁用 */
-function isDisabled(item: InventoryPickerRow) {
-  const key = getInventoryKey(item)
-  return !!key && disabledInventoryKeys.value.has(key)
-}
-
-/** 是否已选择 */
-function isSelected(item: InventoryPickerRow) {
-  return selectedMap.value.has(item.pickerKey)
-}
-
-/** 选择标签文案 */
-function getSelectTagText(item: InventoryPickerRow) {
-  if (isDisabled(item)) {
-    return '已添加'
-  }
-  return isSelected(item) ? '已选' : '选择'
-}
-
-/** 选择标签样式 */
-function getSelectTagClass(item: InventoryPickerRow) {
-  if (isDisabled(item)) {
-    return 'bg-[#f5f5f5] text-[#bbb]'
-  }
-  return isSelected(item) ? 'bg-[#e6f4ff] text-[#1677ff]' : 'bg-[#f5f5f5] text-[#999]'
-}
-
-/** 切换选择 */
-function toggleSelected(item: InventoryPickerRow) {
-  if (isDisabled(item)) {
-    return
-  }
-  const next = new Map(selectedMap.value)
-  if (next.has(item.pickerKey)) {
-    next.delete(item.pickerKey)
-  } else {
-    next.set(item.pickerKey, item)
-  }
-  selectedMap.value = next
-}
-
-/** 取消选择 */
-function handleCancel() {
-  visible.value = false
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  emit('change', Array.from(selectedMap.value.values()))
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

@@ -1,3 +1,55 @@
+<script lang="ts" setup>
+import type { WmsMerchantPageReqVO } from '@/api/wms/md/merchant'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  search: [data: WmsMerchantPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false) // 搜索弹窗显示状态
+const formData = reactive<WmsMerchantPageReqVO>({
+  name: undefined,
+  code: undefined,
+  type: undefined,
+}) // 搜索表单数据
+
+/** 生成搜索提示 */
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.code) {
+    conditions.push(`编号:${formData.code}`)
+  }
+  if (formData.type !== undefined) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.WMS_MERCHANT_TYPE, formData.type)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索往来企业'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', { ...formData })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.name = undefined
+  formData.code = undefined
+  formData.type = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -37,55 +89,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  name: undefined as string | undefined,
-  code: undefined as string | undefined,
-  type: undefined as number | undefined,
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.code) {
-    conditions.push(`编号:${formData.code}`)
-  }
-  if (formData.type !== undefined) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.WMS_MERCHANT_TYPE, formData.type)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索往来企业'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    ...formData,
-    type: formData.type,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.name = undefined
-  formData.code = undefined
-  formData.type = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

@@ -46,7 +46,7 @@ export interface WmsCheckOrderRespVO {
   id: number // 编号
   no: string // 盘库单号
   orderTime: string | number | Date // 单据日期
-  status: number // 盘库状态
+  status: number // 盘库状态，参见 WmsOrderStatusEnum 枚举
   remark?: string // 备注
   warehouseId: number // 仓库编号
   warehouseName?: string // 仓库名称
@@ -67,14 +67,9 @@ export function getCheckOrderPage(params: WmsCheckOrderPageReqVO) {
   return http.get<PageResult<WmsCheckOrderRespVO>>('/wms/check-order/page', params)
 }
 
-/** 查询盘库单详情 */
+/** 查询盘库单 */
 export function getCheckOrder(id: number) {
   return http.get<WmsCheckOrderRespVO>(`/wms/check-order/get?id=${id}`)
-}
-
-/** 查询盘库单明细 */
-export function getCheckOrderDetailListByOrderId(orderId: number) {
-  return http.get<WmsCheckOrderDetailRespVO[]>(`/wms/check-order-detail/list-by-order-id?orderId=${orderId}`)
 }
 
 /** 新增盘库单 */
@@ -82,12 +77,12 @@ export function createCheckOrder(data: WmsCheckOrderSaveReqVO) {
   return http.post<number>('/wms/check-order/create', data)
 }
 
-/** 修改盘库单 */
+/** 更新盘库单 */
 export function updateCheckOrder(data: WmsCheckOrderSaveReqVO) {
   return http.put<boolean>('/wms/check-order/update', data)
 }
 
-/** 完成盘库 */
+/** 完成盘库单 */
 export function completeCheckOrder(id: number) {
   return http.put<boolean>(`/wms/check-order/complete?id=${id}`)
 }

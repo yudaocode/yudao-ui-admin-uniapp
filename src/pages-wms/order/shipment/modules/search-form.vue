@@ -1,3 +1,83 @@
+<script lang="ts" setup>
+import type { WmsShipmentOrderPageReqVO } from '@/api/wms/order/shipment'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import MerchantSearchPicker from '@/pages-wms/md/merchant/components/merchant-search-picker.vue'
+import WarehouseSearchPicker from '@/pages-wms/md/warehouse/components/warehouse-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: WmsShipmentOrderPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false) // 搜索弹窗显示状态
+const warehousePickerRef = ref<InstanceType<typeof WarehouseSearchPicker>>()
+const merchantPickerRef = ref<InstanceType<typeof MerchantSearchPicker>>()
+const formData = reactive({
+  no: undefined as string | undefined,
+  bizOrderNo: undefined as string | undefined,
+  status: undefined as number | undefined,
+  warehouseId: undefined as number | undefined,
+  merchantId: undefined as number | undefined,
+  orderTime: [undefined, undefined] as [number | undefined, number | undefined],
+  type: undefined as number | undefined,
+}) // 搜索表单数据
+
+/** 生成搜索提示 */
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.no) {
+    conditions.push(`单号:${formData.no}`)
+  }
+  if (formData.bizOrderNo) {
+    conditions.push(`业务:${formData.bizOrderNo}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.WMS_ORDER_STATUS, formData.status)}`)
+  }
+  if (formData.warehouseId) {
+    conditions.push(`仓库:${warehousePickerRef.value?.format(formData.warehouseId) || formData.warehouseId}`)
+  }
+  if (formData.merchantId) {
+    conditions.push(`客户:${merchantPickerRef.value?.format(formData.merchantId) || formData.merchantId}`)
+  }
+  if (formData.orderTime?.[0] && formData.orderTime?.[1]) {
+    conditions.push(`日期:${formatDate(formData.orderTime[0])}~${formatDate(formData.orderTime[1])}`)
+  }
+  if (formData.type !== undefined) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE, formData.type)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索出库单'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    ...formData,
+    orderTime: formatDateRange(formData.orderTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.no = undefined
+  formData.bizOrderNo = undefined
+  formData.status = undefined
+  formData.warehouseId = undefined
+  formData.merchantId = undefined
+  formData.orderTime = [undefined, undefined]
+  formData.type = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -47,80 +127,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import MerchantSearchPicker from '@/pages-wms/md/merchant/components/merchant-search-picker.vue'
-import WarehouseSearchPicker from '@/pages-wms/md/warehouse/components/warehouse-search-picker.vue'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const warehousePickerRef = ref<InstanceType<typeof WarehouseSearchPicker>>()
-const merchantPickerRef = ref<InstanceType<typeof MerchantSearchPicker>>()
-const formData = reactive({
-  no: undefined as string | undefined,
-  bizOrderNo: undefined as string | undefined,
-  status: undefined as number | undefined,
-  warehouseId: undefined as number | undefined,
-  merchantId: undefined as number | undefined,
-  orderTime: [undefined, undefined] as [number | undefined, number | undefined],
-  type: undefined as number | undefined,
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.no) {
-    conditions.push(`单号:${formData.no}`)
-  }
-  if (formData.bizOrderNo) {
-    conditions.push(`业务:${formData.bizOrderNo}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.WMS_ORDER_STATUS, formData.status)}`)
-  }
-  if (formData.warehouseId) {
-    conditions.push(`仓库:${warehousePickerRef.value?.format(formData.warehouseId) || formData.warehouseId}`)
-  }
-  if (formData.merchantId) {
-    conditions.push(`客户:${merchantPickerRef.value?.format(formData.merchantId) || formData.merchantId}`)
-  }
-  if (formData.orderTime?.[0] && formData.orderTime?.[1]) {
-    conditions.push(`日期:${formatDate(formData.orderTime[0])}~${formatDate(formData.orderTime[1])}`)
-  }
-  if (formData.type !== undefined) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE, formData.type)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索出库单'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    ...formData,
-    orderTime: formatDateRange(formData.orderTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.no = undefined
-  formData.bizOrderNo = undefined
-  formData.status = undefined
-  formData.warehouseId = undefined
-  formData.merchantId = undefined
-  formData.orderTime = [undefined, undefined]
-  formData.type = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

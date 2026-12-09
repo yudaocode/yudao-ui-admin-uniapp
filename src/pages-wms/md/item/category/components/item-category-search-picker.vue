@@ -1,23 +1,10 @@
-<template>
-  <yd-tree-select
-    :model-value="modelValue"
-    :data="options"
-    :props="treeProps"
-    :label="label"
-    :label-width="labelWidth"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    check-strictly
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { WmsItemCategoryRespVO } from '@/api/wms/md/item/category'
+
 import { computed, onMounted, ref } from 'vue'
+
 import { getSimpleItemCategoryList } from '@/api/wms/md/item/category'
+import { parseId } from '@/utils/id'
 import { handleTree } from '@/utils/tree'
 
 type ItemCategoryTreeItem = WmsItemCategoryRespVO & { children?: ItemCategoryTreeItem[] }
@@ -64,3 +51,17 @@ onMounted(async () => {
   list.value = await getSimpleItemCategoryList()
 })
 </script>
+
+<template>
+  <yd-tree-select
+    :model-value="modelValue"
+    :data="options"
+    :props="treeProps"
+    :label="label"
+    :label-width="labelWidth"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    check-strictly
+    @update:model-value="handleUpdate"
+  />
+</template>

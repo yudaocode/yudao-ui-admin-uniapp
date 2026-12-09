@@ -1,3 +1,62 @@
+<script lang="ts" setup>
+import type { WmsItemPageReqVO } from '@/api/wms/md/item'
+
+import { computed, reactive, ref } from 'vue'
+
+import ItemBrandSearchPicker from '@/pages-wms/md/item/brand/components/item-brand-search-picker.vue'
+import ItemCategorySearchPicker from '@/pages-wms/md/item/category/components/item-category-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+
+const emit = defineEmits<{
+  search: [data: WmsItemPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false) // 搜索弹窗显示状态
+const categoryPickerRef = ref<InstanceType<typeof ItemCategorySearchPicker>>()
+const brandPickerRef = ref<InstanceType<typeof ItemBrandSearchPicker>>()
+const formData = reactive<WmsItemPageReqVO>({
+  name: undefined,
+  code: undefined,
+  categoryId: undefined,
+  brandId: undefined,
+}) // 搜索表单数据
+
+/** 生成搜索提示 */
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.code) {
+    conditions.push(`编号:${formData.code}`)
+  }
+  if (formData.categoryId) {
+    conditions.push(`分类:${categoryPickerRef.value?.format(formData.categoryId) || formData.categoryId}`)
+  }
+  if (formData.brandId) {
+    conditions.push(`品牌:${brandPickerRef.value?.format(formData.brandId) || formData.brandId}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索商品'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', { ...formData })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.name = undefined
+  formData.code = undefined
+  formData.categoryId = undefined
+  formData.brandId = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -38,59 +97,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import ItemBrandSearchPicker from '@/pages-wms/md/item/brand/components/item-brand-search-picker.vue'
-import ItemCategorySearchPicker from '@/pages-wms/md/item/category/components/item-category-search-picker.vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const categoryPickerRef = ref<InstanceType<typeof ItemCategorySearchPicker>>()
-const brandPickerRef = ref<InstanceType<typeof ItemBrandSearchPicker>>()
-const formData = reactive({
-  name: undefined as string | undefined,
-  code: undefined as string | undefined,
-  categoryId: undefined as number | undefined,
-  brandId: undefined as number | undefined,
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.code) {
-    conditions.push(`编号:${formData.code}`)
-  }
-  if (formData.categoryId) {
-    conditions.push(`分类:${categoryPickerRef.value?.format(formData.categoryId) || formData.categoryId}`)
-  }
-  if (formData.brandId) {
-    conditions.push(`品牌:${brandPickerRef.value?.format(formData.brandId) || formData.brandId}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索商品'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', { ...formData })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.name = undefined
-  formData.code = undefined
-  formData.categoryId = undefined
-  formData.brandId = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

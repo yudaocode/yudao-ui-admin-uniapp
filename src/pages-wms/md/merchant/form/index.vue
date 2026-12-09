@@ -1,13 +1,103 @@
+<!-- 往来企业新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { WmsMerchantSaveReqVO } from '@/api/wms/md/merchant'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { createMerchant, getMerchant, updateMerchant } from '@/api/wms/md/merchant'
+import { generateWmsCode } from '@/pages-wms/utils/order'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}往来企业`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<WmsMerchantSaveReqVO>({
+  id: undefined,
+  code: undefined,
+  name: undefined,
+  type: undefined,
+  level: undefined,
+  bankName: undefined,
+  bankAccount: undefined,
+  address: undefined,
+  mobile: undefined,
+  telephone: undefined,
+  contact: undefined,
+  email: undefined,
+  remark: undefined,
+}) // 表单数据
+const formSchema = createFormSchema({
+  code: [{ required: true, message: '企业编号不能为空' }],
+  name: [{ required: true, message: '企业名称不能为空' }],
+  type: [{ required: true, message: '企业类型不能为空' }],
+  mobile: [{ type: 'mobile', message: '请输入正确的手机号码' }],
+  email: [{ type: 'email', message: '请输入正确的邮箱地址' }],
+})
+const formRef = ref<FormInstance>() // 表单组件引用
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-wms/md/merchant/index')
+}
+
+/** 加载往来企业详情 */
+async function getDetail() {
+  if (!props.id) return
+  formData.value = await getMerchant(props.id) as typeof formData.value
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateMerchant(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createMerchant(formData.value)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('wms:merchant:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -67,7 +157,7 @@
       </wd-form>
     </view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
         保存
@@ -75,94 +165,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WmsMerchantSaveReqVO } from '@/api/wms/md/merchant'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createMerchant, getMerchant, updateMerchant } from '@/api/wms/md/merchant'
-import { generateWmsCode } from '@/pages-wms/utils/order'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑往来企业' : '新增往来企业')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<WmsMerchantSaveReqVO>({
-  id: undefined,
-  code: undefined,
-  name: undefined,
-  type: undefined,
-  level: undefined,
-  bankName: undefined,
-  bankAccount: undefined,
-  address: undefined,
-  mobile: undefined,
-  telephone: undefined,
-  contact: undefined,
-  email: undefined,
-  remark: undefined,
-}) // 表单数据
-const formSchema = createFormSchema({
-  code: [{ required: true, message: '企业编号不能为空' }],
-  name: [{ required: true, message: '企业名称不能为空' }],
-  type: [{ required: true, message: '企业类型不能为空' }],
-  mobile: [{ type: 'mobile', message: '请输入正确的手机号码' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-wms/md/merchant/index')
-}
-
-/** 加载往来企业详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getMerchant(props.id) as typeof formData.value
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateMerchant(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createMerchant(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('wms:merchant:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

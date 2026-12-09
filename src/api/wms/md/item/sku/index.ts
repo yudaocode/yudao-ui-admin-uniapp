@@ -3,7 +3,7 @@ import { http } from '@/http/http'
 
 /** WMS 商品 SKU 分页 Request VO */
 export interface WmsItemSkuPageReqVO extends PageParam {
-  itemCode?: string // 商品编号
+  itemCode?: string // 商品编码
   itemName?: string // 商品名称
   categoryId?: number // 商品分类编号
   brandId?: number // 商品品牌编号
@@ -36,7 +36,7 @@ export interface WmsItemSkuRespVO {
   createTime: Date // 创建时间
 }
 
-/** 按 SKU 维度分页 */
+/** 查询商品 SKU 分页 */
 export function getItemSkuPage(params: WmsItemSkuPageReqVO) {
   return http.get<PageResult<WmsItemSkuRespVO>>('/wms/item-sku/page', params)
 }

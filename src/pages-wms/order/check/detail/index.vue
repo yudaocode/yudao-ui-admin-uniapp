@@ -1,111 +1,12 @@
-<template>
-  <view class="yd-page-container pb-120rpx">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="盘库单详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border title="单据信息">
-        <wd-cell title="盘库单号" :value="formData?.no || '-'" />
-        <wd-cell title="单据状态">
-          <dict-tag :type="DICT_TYPE.WMS_ORDER_STATUS" :value="formData?.status" />
-        </wd-cell>
-        <wd-cell title="仓库" :value="formData?.warehouseName || '-'" />
-        <wd-cell title="单据日期" :value="formatDate(formData?.orderTime) || '-'" />
-        <wd-cell title="盈亏数量">
-          <text :class="getLossClass(formData?.totalQuantity)">
-            {{ formatQuantity(formData?.totalQuantity) || '-' }}
-          </text>
-        </wd-cell>
-        <wd-cell title="总金额" :value="formatPrice(formData?.totalPrice) || '-'" />
-        <wd-cell title="实际金额" :value="formatPrice(formData?.actualPrice) || '-'" />
-        <wd-cell title="盈亏金额">
-          <text :class="getLossClass(getOrderDifferencePrice(formData))">
-            {{ formatPrice(getOrderDifferencePrice(formData)) || '-' }}
-          </text>
-        </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-        <wd-cell title="创建人" :value="formData?.creatorName || formData?.creator || '-'" />
-        <wd-cell title="更新时间" :value="formatDateTime(formData?.updateTime) || '-'" />
-        <wd-cell title="更新人" :value="formData?.updaterName || formData?.updater || '-'" />
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-      </wd-cell-group>
-
-      <!-- 商品明细 -->
-      <view class="mx-24rpx mb-16rpx mt-24rpx text-30rpx text-[#333] font-semibold">
-        商品明细
-      </view>
-      <view
-        v-for="detail in formData?.details || []"
-        :key="detail.id || detail.skuId"
-        class="mx-24rpx mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-      >
-        <view class="border-b border-b-[#f5f5f5] px-24rpx py-20rpx">
-          <view class="text-28rpx text-[#333] font-semibold">
-            {{ detail.itemName || '-' }}
-          </view>
-          <view class="mt-4rpx text-24rpx text-[#999]">
-            {{ detail.skuName || '-' }}
-          </view>
-        </view>
-        <wd-cell-group border>
-          <wd-cell title="账面数量" :value="formatQuantity(detail.quantity) || '-'" />
-          <wd-cell title="实盘数量" :value="formatQuantity(detail.checkQuantity) || '-'" />
-          <wd-cell title="单价" :value="formatPrice(detail.price) || '-'" />
-          <wd-cell title="实际金额" :value="formatPrice(getActualPrice(detail)) || '-'" />
-          <wd-cell title="盈亏数量">
-            <text :class="getLossClass(getDifferenceQuantity(detail))">
-              {{ formatQuantity(getDifferenceQuantity(detail)) || '-' }}
-            </text>
-          </wd-cell>
-          <wd-cell title="盈亏金额">
-            <text :class="getLossClass(getDifferencePrice(detail))">
-              {{ formatPrice(getDifferencePrice(detail)) || '-' }}
-            </text>
-          </wd-cell>
-        </wd-cell-group>
-      </view>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="canUpdate && hasAccessByCodes(['wms:check-order:update'])"
-          class="flex-1" type="warning" @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="canUpdate && hasAccessByCodes(['wms:check-order:complete'])"
-          class="flex-1" type="primary" :loading="actionLoading" :disabled="deleting" @click="handleComplete"
-        >
-          完成
-        </wd-button>
-        <wd-button
-          v-if="moreActions.length > 0"
-          class="flex-1" type="info" :disabled="actionLoading || deleting" @click="moreActionVisible = true"
-        >
-          更多
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 更多操作菜单 -->
-    <wd-action-sheet v-model="moreActionVisible" :actions="moreActions" @select="handleMoreAction" />
-  </view>
-</template>
-
+<!-- 盘库单详情页 -->
 <script lang="ts" setup>
 import type { WmsCheckOrderRespVO } from '@/api/wms/order/check'
 import type { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import {
   cancelCheckOrder,
   completeCheckOrder,
@@ -132,13 +33,13 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<WmsCheckOrderRespVO>() // 详情数据
-const deleting = ref(false) // 删除状态
+const detailData = ref<WmsCheckOrderRespVO>() // 详情数据
+const deleting = ref(false) // 删除中
 const actionLoading = ref(false) // 单据动作状态
 const moreActionVisible = ref(false) // 更多操作菜单
 
-const canUpdate = computed(() => formData.value?.status !== undefined && WmsOrderUpdateStatusList.includes(formData.value.status))
-const canDelete = computed(() => formData.value?.status !== undefined && WmsOrderDeleteStatusList.includes(formData.value.status))
+const canUpdate = computed(() => detailData.value?.status !== undefined && WmsOrderUpdateStatusList.includes(detailData.value.status))
+const canDelete = computed(() => detailData.value?.status !== undefined && WmsOrderDeleteStatusList.includes(detailData.value.status))
 const moreActions = computed(() => {
   const actions = []
   if (canDelete.value && hasAccessByCodes(['wms:check-order:delete'])) {
@@ -160,7 +61,7 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  formData.value = await getCheckOrder(props.id)
+  detailData.value = await getCheckOrder(props.id)
 }
 
 /** 获取单据盈亏金额 */
@@ -206,11 +107,12 @@ async function handleDelete() {
   } catch {
     return
   }
-  // 执行删除
   deleting.value = true
   try {
+    // 发起删除
     await deleteCheckOrder(props.id)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('wms:check-order:reload')
     delay(handleBack)
   } finally {
@@ -279,7 +181,107 @@ async function handleCancel() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container pb-120rpx">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="盘库单详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border title="单据信息">
+        <wd-cell title="盘库单号" :value="detailData?.no || '-'" />
+        <wd-cell title="单据状态">
+          <dict-tag :type="DICT_TYPE.WMS_ORDER_STATUS" :value="detailData?.status" />
+        </wd-cell>
+        <wd-cell title="仓库" :value="detailData?.warehouseName || '-'" />
+        <wd-cell title="单据日期" :value="formatDate(detailData?.orderTime) || '-'" />
+        <wd-cell title="盈亏数量">
+          <text :class="getLossClass(detailData?.totalQuantity)">
+            {{ formatQuantity(detailData?.totalQuantity) || '-' }}
+          </text>
+        </wd-cell>
+        <wd-cell title="总金额" :value="formatPrice(detailData?.totalPrice) || '-'" />
+        <wd-cell title="实际金额" :value="formatPrice(detailData?.actualPrice) || '-'" />
+        <wd-cell title="盈亏金额">
+          <text :class="getLossClass(getOrderDifferencePrice(detailData))">
+            {{ formatPrice(getOrderDifferencePrice(detailData)) || '-' }}
+          </text>
+        </wd-cell>
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="创建人" :value="detailData?.creatorName || detailData?.creator || '-'" />
+        <wd-cell title="更新时间" :value="formatDateTime(detailData?.updateTime) || '-'" />
+        <wd-cell title="更新人" :value="detailData?.updaterName || detailData?.updater || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+      </wd-cell-group>
+
+      <!-- 商品明细 -->
+      <view class="mx-24rpx mb-16rpx mt-24rpx text-30rpx text-[#333] font-semibold">
+        商品明细
+      </view>
+      <view
+        v-for="detail in detailData?.details || []"
+        :key="detail.id || detail.skuId"
+        class="mx-24rpx mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
+      >
+        <view class="border-b border-b-[#f5f5f5] px-24rpx py-20rpx">
+          <view class="text-28rpx text-[#333] font-semibold">
+            {{ detail.itemName || '-' }}
+          </view>
+          <view class="mt-4rpx text-24rpx text-[#999]">
+            {{ detail.skuName || '-' }}
+          </view>
+        </view>
+        <wd-cell-group border>
+          <wd-cell title="账面数量" :value="formatQuantity(detail.quantity) || '-'" />
+          <wd-cell title="实盘数量" :value="formatQuantity(detail.checkQuantity) || '-'" />
+          <wd-cell title="单价" :value="formatPrice(detail.price) || '-'" />
+          <wd-cell title="实际金额" :value="formatPrice(getActualPrice(detail)) || '-'" />
+          <wd-cell title="盈亏数量">
+            <text :class="getLossClass(getDifferenceQuantity(detail))">
+              {{ formatQuantity(getDifferenceQuantity(detail)) || '-' }}
+            </text>
+          </wd-cell>
+          <wd-cell title="盈亏金额">
+            <text :class="getLossClass(getDifferencePrice(detail))">
+              {{ formatPrice(getDifferencePrice(detail)) || '-' }}
+            </text>
+          </wd-cell>
+        </wd-cell-group>
+      </view>
+    </view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="canUpdate && hasAccessByCodes(['wms:check-order:update'])"
+          class="flex-1" type="warning" @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="canUpdate && hasAccessByCodes(['wms:check-order:complete'])"
+          class="flex-1" type="primary" :loading="actionLoading" :disabled="deleting" @click="handleComplete"
+        >
+          完成
+        </wd-button>
+        <wd-button
+          v-if="moreActions.length > 0"
+          class="flex-1" type="info" :disabled="actionLoading || deleting" @click="moreActionVisible = true"
+        >
+          更多
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 更多操作菜单 -->
+    <wd-action-sheet v-model="moreActionVisible" :actions="moreActions" @select="handleMoreAction" />
+  </view>
+</template>

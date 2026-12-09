@@ -36,7 +36,7 @@ export function getSimpleWarehouseList() {
   return http.get<WmsWarehouseRespVO[]>('/wms/warehouse/simple-list')
 }
 
-/** 查询仓库详情 */
+/** 查询仓库 */
 export function getWarehouse(id: number) {
   return http.get<WmsWarehouseRespVO>(`/wms/warehouse/get?id=${id}`)
 }
@@ -46,7 +46,7 @@ export function createWarehouse(data: WmsWarehouseSaveReqVO) {
   return http.post<number>('/wms/warehouse/create', data)
 }
 
-/** 修改仓库 */
+/** 更新仓库 */
 export function updateWarehouse(data: WmsWarehouseSaveReqVO) {
   return http.put<boolean>('/wms/warehouse/update', data)
 }

@@ -47,9 +47,9 @@ export interface WmsReceiptOrderSaveReqVO {
 export interface WmsReceiptOrderRespVO {
   id: number // 编号
   no: string // 入库单号
-  type: number // 入库类型
+  type: number // 入库类型，参见 WmsReceiptOrderTypeEnum 枚举
   orderTime: string | number | Date // 单据日期
-  status: number // 入库状态
+  status: number // 入库状态，参见 WmsOrderStatusEnum 枚举
   bizOrderNo?: string // 业务单号
   merchantId?: number // 供应商编号
   merchantName?: string // 供应商名称
@@ -72,14 +72,9 @@ export function getReceiptOrderPage(params: WmsReceiptOrderPageReqVO) {
   return http.get<PageResult<WmsReceiptOrderRespVO>>('/wms/receipt-order/page', params)
 }
 
-/** 查询入库单详情 */
+/** 查询入库单 */
 export function getReceiptOrder(id: number) {
   return http.get<WmsReceiptOrderRespVO>(`/wms/receipt-order/get?id=${id}`)
-}
-
-/** 查询入库单明细 */
-export function getReceiptOrderDetailListByOrderId(orderId: number) {
-  return http.get<WmsReceiptOrderDetailRespVO[]>(`/wms/receipt-order-detail/list-by-order-id?orderId=${orderId}`)
 }
 
 /** 新增入库单 */
@@ -87,12 +82,12 @@ export function createReceiptOrder(data: WmsReceiptOrderSaveReqVO) {
   return http.post<number>('/wms/receipt-order/create', data)
 }
 
-/** 修改入库单 */
+/** 更新入库单 */
 export function updateReceiptOrder(data: WmsReceiptOrderSaveReqVO) {
   return http.put<boolean>('/wms/receipt-order/update', data)
 }
 
-/** 完成入库 */
+/** 完成入库单 */
 export function completeReceiptOrder(id: number) {
   return http.put<boolean>(`/wms/receipt-order/complete?id=${id}`)
 }
