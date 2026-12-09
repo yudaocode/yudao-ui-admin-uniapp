@@ -1,192 +1,16 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="WebSocket 测试"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 连接状态卡片 -->
-    <view class="mx-24rpx mt-24rpx overflow-hidden rounded-16rpx bg-white shadow-sm">
-      <view class="p-32rpx">
-        <!-- 状态指示器 -->
-        <view class="mb-24rpx flex items-center">
-          <view
-            class="mr-16rpx h-20rpx w-20rpx rounded-full"
-            :class="isConnected ? 'bg-[#07c160]' : 'bg-[#fa5151]'"
-          />
-          <text class="text-32rpx text-[#333] font-semibold">连接管理</text>
-        </view>
-        <!-- 连接状态 -->
-        <view class="mb-24rpx flex items-center rounded-12rpx bg-[#f7f8fa] p-24rpx">
-          <text class="mr-16rpx text-28rpx text-[#666]">连接状态:</text>
-          <wd-tag :type="isConnected ? 'success' : 'danger'">
-            {{ statusText }}
-          </wd-tag>
-        </view>
-        <!-- 服务地址 -->
-        <view class="mb-24rpx">
-          <text class="mb-12rpx block text-26rpx text-[#999]">服务地址</text>
-          <view class="rounded-12rpx bg-[#f7f8fa] p-24rpx">
-            <text class="break-all text-26rpx text-[#666]">{{ serverUrl }}</text>
-          </view>
-        </view>
-        <!-- 连接操作：左侧状态说明，右侧操作按钮 -->
-        <view class="flex items-center justify-between gap-16rpx rounded-12rpx bg-[#f7f8fa] px-24rpx py-16rpx">
-          <text class="text-24rpx text-[#999]">{{ statusHint }}</text>
-          <view class="flex shrink-0 gap-16rpx">
-            <wd-button size="small" type="primary" :disabled="isConnected" @click="connect">
-              开启连接
-            </wd-button>
-            <wd-button size="small" type="danger" variant="plain" :disabled="!isConnected" @click="disconnect">
-              关闭连接
-            </wd-button>
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <!-- 发送消息卡片 -->
-    <view class="mx-24rpx mt-24rpx overflow-hidden rounded-16rpx bg-white shadow-sm">
-      <view class="p-32rpx">
-        <view class="mb-24rpx flex items-center">
-          <wd-icon name="message" size="36rpx" color="#1989fa" class="mr-12rpx" />
-          <text class="text-32rpx text-[#333] font-semibold">发送消息</text>
-        </view>
-        <!-- 接收人选择 -->
-        <view class="mb-24rpx">
-          <text class="mb-12rpx block text-26rpx text-[#999]">接收人</text>
-          <view
-            class="flex items-center justify-between rounded-12rpx bg-[#f7f8fa] p-24rpx"
-            @click="isConnected && (pickerVisible.sendUserId = true)"
-          >
-            <text class="text-28rpx" :class="isConnected ? 'text-[#333]' : 'text-[#c8c9cc]'">
-              {{ selectedUserLabel }}
-            </text>
-            <wd-icon name="arrow-down" size="32rpx" :color="isConnected ? '#666' : '#c8c9cc'" />
-          </view>
-          <wd-picker
-            v-model:visible="pickerVisible.sendUserId"
-            :model-value="sendUserId"
-            :columns="userColumns"
-            @confirm="({ value }) => sendUserId = value[0] !== undefined ? String(value[0]) : 'all'"
-          />
-        </view>
-        <!-- 消息内容 -->
-        <view class="mb-24rpx">
-          <text class="mb-12rpx block text-26rpx text-[#999]">消息内容</text>
-          <wd-textarea
-            v-model="sendText"
-            placeholder="请输入要发送的消息..."
-            :disabled="!isConnected"
-            :maxlength="500"
-            show-word-limit
-            auto-height
-            :min-height="120"
-          />
-        </view>
-
-        <!-- 发送按钮 -->
-        <wd-button
-          block
-          type="primary"
-          :disabled="!isConnected || !sendText.trim()"
-          @click="handleSend"
-        >
-          <wd-icon name="send" size="32rpx" class="mr-8rpx" />
-          发送消息
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 消息记录卡片 -->
-    <view class="mx-24rpx mb-24rpx mt-24rpx overflow-hidden rounded-16rpx bg-white shadow-sm">
-      <view class="p-32rpx">
-        <view class="mb-24rpx flex items-center justify-between">
-          <view class="flex items-center">
-            <wd-icon name="list" size="36rpx" color="#1989fa" class="mr-12rpx" />
-            <text class="text-32rpx text-[#333] font-semibold">消息记录</text>
-            <wd-tag v-if="messageList.length > 0" type="primary" variant="plain" class="ml-16rpx">
-              {{ messageList.length }} 条
-            </wd-tag>
-          </view>
-          <wd-button
-            v-if="messageList.length > 0"
-            size="small"
-            type="danger"
-            variant="plain"
-            @click="clearMessages"
-          >
-            清空
-          </wd-button>
-        </view>
-        <!-- 消息筛选：全部、业务、系统 -->
-        <wd-segmented v-model:value="filter" :options="FILTER_OPTIONS" />
-        <text class="mb-16rpx mt-16rpx block text-24rpx text-[#999]">
-          业务 {{ businessCount }} · 系统 {{ messageList.length - businessCount }}
-        </text>
-
-        <!-- 消息列表 -->
-        <scroll-view
-          scroll-y
-          class="message-list rounded-12rpx bg-[#f7f8fa]"
-          :style="{ height: '600rpx' }"
-        >
-          <view v-if="messageReverseList.length === 0" class="h-full flex flex-col items-center justify-center">
-            <wd-icon name="message" size="80rpx" color="#c8c9cc" />
-            <text class="mt-16rpx text-26rpx text-[#c8c9cc]">
-              {{ messageList.length === 0 ? '暂无消息记录' : `暂无${filter}消息` }}
-            </text>
-          </view>
-          <view v-else class="p-20rpx">
-            <view
-              v-for="(msg, index) in messageReverseList"
-              :key="index"
-              class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-            >
-              <view class="mb-12rpx flex items-center justify-between">
-                <view class="flex items-center">
-                  <view
-                    class="mr-12rpx h-16rpx w-16rpx rounded-full"
-                    :style="{ backgroundColor: getMessageBadgeColor(msg.type) }"
-                  />
-                  <text class="text-26rpx text-[#666] font-medium">
-                    {{ getMessageTypeText(msg.type) }}
-                  </text>
-                  <text v-if="msg.userId" class="ml-16rpx text-24rpx text-[#999]">
-                    用户 ID: {{ msg.userId }}
-                  </text>
-                </view>
-                <text class="text-22rpx text-[#c8c9cc]">
-                  {{ formatDateTime(msg.time) }}
-                </text>
-              </view>
-              <view class="break-words text-28rpx text-[#333]">
-                {{ msg.text }}
-              </view>
-            </view>
-          </view>
-        </scroll-view>
-      </view>
-    </view>
-
-    <!-- 底部安全区域 -->
-    <view class="h-[env(safe-area-inset-bottom)]" />
-  </view>
-</template>
-
+<!-- WebSocket 测试页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { UserSimpleRespVO } from '@/api/system/user'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+
 import { getSimpleUserList } from '@/api/system/user'
 import { isDoubleTokenRes } from '@/api/types/login'
 import { useTokenStore } from '@/store/token'
 import { getEnvBaseUrlRoot, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 definePage({
   style: {
@@ -530,6 +354,184 @@ onUnmounted(() => {
   disconnect()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="WebSocket 测试"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 连接状态卡片 -->
+    <view class="mx-24rpx mt-24rpx overflow-hidden rounded-16rpx bg-white shadow-sm">
+      <view class="p-32rpx">
+        <!-- 状态指示器 -->
+        <view class="mb-24rpx flex items-center">
+          <view
+            class="mr-16rpx h-20rpx w-20rpx rounded-full"
+            :class="isConnected ? 'bg-[#07c160]' : 'bg-[#fa5151]'"
+          />
+          <text class="text-32rpx text-[#333] font-semibold">连接管理</text>
+        </view>
+        <!-- 连接状态 -->
+        <view class="mb-24rpx flex items-center rounded-12rpx bg-[#f7f8fa] p-24rpx">
+          <text class="mr-16rpx text-28rpx text-[#666]">连接状态:</text>
+          <wd-tag :type="isConnected ? 'success' : 'danger'">
+            {{ statusText }}
+          </wd-tag>
+        </view>
+        <!-- 服务地址 -->
+        <view class="mb-24rpx">
+          <text class="mb-12rpx block text-26rpx text-[#999]">服务地址</text>
+          <view class="rounded-12rpx bg-[#f7f8fa] p-24rpx">
+            <text class="break-all text-26rpx text-[#666]">{{ serverUrl }}</text>
+          </view>
+        </view>
+        <!-- 连接操作：左侧状态说明，右侧操作按钮 -->
+        <view class="flex items-center justify-between gap-16rpx rounded-12rpx bg-[#f7f8fa] px-24rpx py-16rpx">
+          <text class="text-24rpx text-[#999]">{{ statusHint }}</text>
+          <view class="flex shrink-0 gap-16rpx">
+            <wd-button size="small" type="primary" :disabled="isConnected" @click="connect">
+              开启连接
+            </wd-button>
+            <wd-button size="small" type="danger" variant="plain" :disabled="!isConnected" @click="disconnect">
+              关闭连接
+            </wd-button>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 发送消息卡片 -->
+    <view class="mx-24rpx mt-24rpx overflow-hidden rounded-16rpx bg-white shadow-sm">
+      <view class="p-32rpx">
+        <view class="mb-24rpx flex items-center">
+          <wd-icon name="message" size="36rpx" color="#1989fa" class="mr-12rpx" />
+          <text class="text-32rpx text-[#333] font-semibold">发送消息</text>
+        </view>
+        <!-- 接收人选择 -->
+        <view class="mb-24rpx">
+          <text class="mb-12rpx block text-26rpx text-[#999]">接收人</text>
+          <view
+            class="flex items-center justify-between rounded-12rpx bg-[#f7f8fa] p-24rpx"
+            @click="isConnected && (pickerVisible.sendUserId = true)"
+          >
+            <text class="text-28rpx" :class="isConnected ? 'text-[#333]' : 'text-[#c8c9cc]'">
+              {{ selectedUserLabel }}
+            </text>
+            <wd-icon name="arrow-down" size="32rpx" :color="isConnected ? '#666' : '#c8c9cc'" />
+          </view>
+          <wd-picker
+            v-model:visible="pickerVisible.sendUserId"
+            :model-value="sendUserId"
+            :columns="userColumns"
+            @confirm="({ value }) => sendUserId = value[0] !== undefined ? String(value[0]) : 'all'"
+          />
+        </view>
+        <!-- 消息内容 -->
+        <view class="mb-24rpx">
+          <text class="mb-12rpx block text-26rpx text-[#999]">消息内容</text>
+          <wd-textarea
+            v-model="sendText"
+            placeholder="请输入要发送的消息..."
+            :disabled="!isConnected"
+            :maxlength="500"
+            show-word-limit
+            auto-height
+            :min-height="120"
+          />
+        </view>
+
+        <!-- 发送按钮 -->
+        <wd-button
+          block
+          type="primary"
+          :disabled="!isConnected || !sendText.trim()"
+          @click="handleSend"
+        >
+          <wd-icon name="send" size="32rpx" class="mr-8rpx" />
+          发送消息
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 消息记录卡片 -->
+    <view class="mx-24rpx mb-24rpx mt-24rpx overflow-hidden rounded-16rpx bg-white shadow-sm">
+      <view class="p-32rpx">
+        <view class="mb-24rpx flex items-center justify-between">
+          <view class="flex items-center">
+            <wd-icon name="list" size="36rpx" color="#1989fa" class="mr-12rpx" />
+            <text class="text-32rpx text-[#333] font-semibold">消息记录</text>
+            <wd-tag v-if="messageList.length > 0" type="primary" variant="plain" class="ml-16rpx">
+              {{ messageList.length }} 条
+            </wd-tag>
+          </view>
+          <wd-button
+            v-if="messageList.length > 0"
+            size="small"
+            type="danger"
+            variant="plain"
+            @click="clearMessages"
+          >
+            清空
+          </wd-button>
+        </view>
+        <!-- 消息筛选：全部、业务、系统 -->
+        <wd-segmented v-model:value="filter" :options="FILTER_OPTIONS" />
+        <text class="mb-16rpx mt-16rpx block text-24rpx text-[#999]">
+          业务 {{ businessCount }} · 系统 {{ messageList.length - businessCount }}
+        </text>
+
+        <!-- 消息列表 -->
+        <scroll-view
+          scroll-y
+          class="message-list rounded-12rpx bg-[#f7f8fa]"
+          :style="{ height: '600rpx' }"
+        >
+          <view v-if="messageReverseList.length === 0" class="h-full flex flex-col items-center justify-center">
+            <wd-icon name="message" size="80rpx" color="#c8c9cc" />
+            <text class="mt-16rpx text-26rpx text-[#c8c9cc]">
+              {{ messageList.length === 0 ? '暂无消息记录' : `暂无${filter}消息` }}
+            </text>
+          </view>
+          <view v-else class="p-20rpx">
+            <view
+              v-for="(msg, index) in messageReverseList"
+              :key="index"
+              class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+            >
+              <view class="mb-12rpx flex items-center justify-between">
+                <view class="flex items-center">
+                  <view
+                    class="mr-12rpx h-16rpx w-16rpx rounded-full"
+                    :style="{ backgroundColor: getMessageBadgeColor(msg.type) }"
+                  />
+                  <text class="text-26rpx text-[#666] font-medium">
+                    {{ getMessageTypeText(msg.type) }}
+                  </text>
+                  <text v-if="msg.userId" class="ml-16rpx text-24rpx text-[#999]">
+                    用户 ID: {{ msg.userId }}
+                  </text>
+                </view>
+                <text class="text-22rpx text-[#c8c9cc]">
+                  {{ formatDateTime(msg.time) }}
+                </text>
+              </view>
+              <view class="break-words text-28rpx text-[#333]">
+                {{ msg.text }}
+              </view>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+
+    <!-- 底部安全区域 -->
+    <view class="h-[env(safe-area-inset-bottom)]" />
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .message-list {

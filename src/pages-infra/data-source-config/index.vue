@@ -1,19 +1,87 @@
+<!-- 数据源配置列表页 -->
+<script lang="ts" setup>
+import type { DataSourceConfigRespVO } from '@/api/infra/data-source-config'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+
+import { getDataSourceConfigList } from '@/api/infra/data-source-config'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const list = ref<DataSourceConfigRespVO[]>([]) // 列表数据
+const loading = ref(false) // 列表加载中
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    toast.loading('加载中...')
+    list.value = await getDataSourceConfigList()
+  } finally {
+    loading.value = false
+    toast.close()
+  }
+}
+
+/** 新增数据源配置 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-infra/data-source-config/form/index',
+  })
+}
+
+/** 查看数据源配置详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-infra/data-source-config/detail/index?id=${id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+  uni.$on('infra:data-source-config:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('infra:data-source-config:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="数据源配置管理"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 数据源配置列表 -->
+    <!-- 列表 -->
     <view class="p-24rpx">
       <view
         v-for="item in list"
         :key="item.id"
         class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-        @click="handleDetail(item)"
+        @click="handleDetail(item.id)"
       >
         <view class="p-24rpx">
           <view class="mb-16rpx flex items-center justify-between">
@@ -55,71 +123,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { DataSourceConfigRespVO } from '@/api/infra/data-source-config'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, onUnmounted, ref } from 'vue'
-import { getDataSourceConfigList } from '@/api/infra/data-source-config'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const list = ref<DataSourceConfigRespVO[]>([]) // 列表数据
-const loading = ref(false) // 列表加载状态
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询数据源配置列表 */
-async function getList() {
-  loading.value = true
-  try {
-    toast.loading('加载中...')
-    list.value = await getDataSourceConfigList()
-  } finally {
-    loading.value = false
-    toast.close()
-  }
-}
-
-/** 新增数据源配置 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-infra/data-source-config/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: DataSourceConfigRespVO) {
-  uni.navigateTo({
-    url: `/pages-infra/data-source-config/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-  uni.$on('infra:data-source-config:reload', getList)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('infra:data-source-config:reload', getList)
-})
-</script>

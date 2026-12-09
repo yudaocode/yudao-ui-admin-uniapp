@@ -33,12 +33,12 @@ export interface ConfigRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获得参数配置分页 */
+/** 查询参数配置分页 */
 export function getConfigPage(params: ConfigPageReqVO) {
   return http.get<PageResult<ConfigRespVO>>('/infra/config/page', params)
 }
 
-/** 获得参数配置 */
+/** 查询参数配置 */
 export function getConfig(id: number) {
   return http.get<ConfigRespVO>(`/infra/config/get?id=${id}`)
 }
@@ -48,7 +48,7 @@ export function getConfigValueByKey(key: string) {
   return http.get<string>(`/infra/config/get-value-by-key?key=${key}`)
 }
 
-/** 创建参数配置 */
+/** 新增参数配置 */
 export function createConfig(data: ConfigSaveReqVO) {
   return http.post<number>('/infra/config/create', data)
 }

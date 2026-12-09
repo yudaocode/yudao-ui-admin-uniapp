@@ -1,71 +1,18 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="访问日志详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="日志编号" :value="formData?.id || '-'" />
-        <wd-cell title="链路追踪" :value="formData?.traceId || '-'" />
-        <wd-cell title="应用名" :value="formData?.applicationName || '-'" />
-        <wd-cell title="用户编号" :value="formData?.userId ?? '-'" />
-        <wd-cell title="用户类型">
-          <dict-tag :type="DICT_TYPE.USER_TYPE" :value="formData?.userType" />
-        </wd-cell>
-        <wd-cell title="用户 IP" :value="formData?.userIp || '-'" />
-        <wd-cell title="用户 UA" :value="formData?.userAgent || '-'" />
-        <wd-cell title="请求信息" :value="getRequestInfo()" />
-        <wd-cell title="请求参数" is-link @click="handleCopyText(formData?.requestParams, '请求参数')">
-          <view class="max-w-400rpx truncate text-right">
-            {{ formData?.requestParams || '-' }}
-          </view>
-        </wd-cell>
-        <wd-cell title="请求结果" is-link @click="handleCopyText(formData?.responseBody, '请求结果')">
-          <view class="max-w-400rpx truncate text-right">
-            {{ formData?.responseBody || '-' }}
-          </view>
-        </wd-cell>
-        <wd-cell title="请求时间" :value="getRequestTimeRange()" />
-        <wd-cell title="请求耗时" :value="formData?.duration !== undefined ? `${formData.duration} ms` : '-'" />
-        <wd-cell title="操作结果">
-          <template v-if="formData?.resultCode === 0">
-            <wd-tag type="success" variant="plain">
-              正常
-            </wd-tag>
-          </template>
-          <template v-else-if="formData?.resultCode">
-            <text>失败 | {{ formData.resultCode }} | {{ formData.resultMsg }}</text>
-          </template>
-          <template v-else>
-            <text>-</text>
-          </template>
-        </wd-cell>
-        <wd-cell title="操作模块" :value="formData?.operateModule || '-'" />
-        <wd-cell title="操作名" :value="formData?.operateName || '-'" />
-        <wd-cell title="操作类型">
-          <dict-tag :type="DICT_TYPE.INFRA_OPERATE_TYPE" :value="formData?.operateType" />
-        </wd-cell>
-      </wd-cell-group>
-    </view>
-  </view>
-</template>
-
+<!-- API 访问日志详情页 -->
 <script lang="ts" setup>
 import type { ApiAccessLogRespVO } from '@/api/infra/api-access-log'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
 import { getApiAccessLog } from '@/api/infra/api-access-log'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
-  id: number | any
+  id?: string
 }>()
 
 definePage({
@@ -75,8 +22,8 @@ definePage({
   },
 })
 
-const formData = ref<ApiAccessLogRespVO>() // 详情数据
 const toast = useToast()
+const detailData = ref<ApiAccessLogRespVO>() // 详情数据
 
 /** 返回上一页 */
 function handleBack() {
@@ -97,14 +44,16 @@ function handleCopyText(text?: string, title?: string) {
   })
 }
 
-/** 加载详情 */
+/** 加载 API 访问日志详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  toast.loading('加载中...')
+  const id = parseId(props.id)
+  if (!id) return
   try {
-    formData.value = await getApiAccessLog(props.id)
+    toast.loading('加载中...')
+    detailData.value = await getApiAccessLog(id)
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     toast.close()
   }
@@ -112,22 +61,77 @@ async function getDetail() {
 
 /** 获取请求信息 */
 function getRequestInfo() {
-  if (formData.value?.requestMethod && formData.value?.requestUrl) {
-    return `${formData.value.requestMethod} ${formData.value.requestUrl}`
+  if (detailData.value?.requestMethod && detailData.value?.requestUrl) {
+    return `${detailData.value.requestMethod} ${detailData.value.requestUrl}`
   }
   return '-'
 }
 
 /** 获取请求时间范围 */
 function getRequestTimeRange() {
-  if (formData.value?.beginTime && formData.value?.endTime) {
-    return `${formatDateTime(formData.value.beginTime)} ~ ${formatDateTime(formData.value.endTime)}`
+  if (detailData.value?.beginTime && detailData.value?.endTime) {
+    return `${formatDateTime(detailData.value.beginTime)} ~ ${formatDateTime(detailData.value.endTime)}`
   }
   return '-'
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="访问日志详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="日志编号" :value="detailData?.id" />
+        <wd-cell title="链路追踪" :value="detailData?.traceId" />
+        <wd-cell title="应用名" :value="detailData?.applicationName" />
+        <wd-cell title="用户编号" :value="detailData?.userId" />
+        <wd-cell title="用户类型">
+          <dict-tag :type="DICT_TYPE.USER_TYPE" :value="detailData?.userType" />
+        </wd-cell>
+        <wd-cell title="用户 IP" :value="detailData?.userIp" />
+        <wd-cell title="用户 UA" :value="detailData?.userAgent" />
+        <wd-cell title="请求信息" :value="getRequestInfo()" />
+        <wd-cell title="请求参数" is-link @click="handleCopyText(detailData?.requestParams, '请求参数')">
+          <view class="max-w-400rpx truncate text-right">
+            {{ detailData?.requestParams }}
+          </view>
+        </wd-cell>
+        <wd-cell title="请求结果" is-link @click="handleCopyText(detailData?.responseBody, '请求结果')">
+          <view class="max-w-400rpx truncate text-right">
+            {{ detailData?.responseBody }}
+          </view>
+        </wd-cell>
+        <wd-cell title="请求时间" :value="getRequestTimeRange()" />
+        <wd-cell title="请求耗时" :value="detailData?.duration !== undefined ? `${detailData.duration} ms` : '-'" />
+        <wd-cell title="操作结果">
+          <template v-if="detailData?.resultCode === 0">
+            <wd-tag type="success" variant="plain">
+              正常
+            </wd-tag>
+          </template>
+          <template v-else-if="detailData?.resultCode">
+            <text>失败 | {{ detailData.resultCode }} | {{ detailData.resultMsg }}</text>
+          </template>
+          <template v-else>
+            <text>-</text>
+          </template>
+        </wd-cell>
+        <wd-cell title="操作模块" :value="detailData?.operateModule" />
+        <wd-cell title="操作名" :value="detailData?.operateName" />
+        <wd-cell title="操作类型">
+          <dict-tag :type="DICT_TYPE.INFRA_OPERATE_TYPE" :value="detailData?.operateType" />
+        </wd-cell>
+      </wd-cell-group>
+    </view>
+  </view>
+</template>

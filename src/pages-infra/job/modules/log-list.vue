@@ -1,9 +1,78 @@
+<script lang="ts" setup>
+import type { JobLogPageReqVO, JobLogRespVO } from '@/api/infra/job-log'
+
+import { ref, watch } from 'vue'
+
+import { getJobLogPage } from '@/api/infra/job-log'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './log-search-form.vue'
+
+const props = defineProps<{
+  jobId?: number
+}>()
+
+const list = ref<JobLogRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<JobLogRespVO>>() // 分页组件引用
+const queryParams = ref<JobLogPageReqVO>({}) // 查询参数
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getJobLogPage({
+      ...queryParams.value,
+      jobId: queryParams.value.jobId || props.jobId,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: JobLogPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 查看调度日志详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-infra/job/log/detail/index?id=${id}`,
+  })
+}
+
+/** 监听外部 jobId 变化，同步到搜索态并重新查询 */
+watch(
+  () => props.jobId,
+  () => {
+    queryParams.value.jobId = props.jobId
+    if (props.jobId) {
+      handleRefresh()
+    }
+  },
+)
+</script>
+
 <template>
   <view class="h-full min-h-0 flex flex-col">
-    <!-- 搜索组件 -->
-    <LogSearchForm :job-id="jobId" @search="handleQuery" @reset="handleReset" />
+    <!-- 搜索 -->
+    <SearchForm :job-id="jobId" @search="handleQuery" @reset="handleReset" />
 
-    <!-- 日志列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -21,7 +90,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
@@ -36,7 +105,7 @@
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">处理器参数：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.handlerParam || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.handlerParam }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">执行时长：</text>
@@ -52,70 +121,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { JobLogPageReqVO, JobLogRespVO } from '@/api/infra/job-log'
-import { ref, watch } from 'vue'
-import { getJobLogPage } from '@/api/infra/job-log'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import LogSearchForm from './log-search-form.vue'
-
-const props = defineProps<{
-  jobId?: number
-}>()
-
-const list = ref<JobLogRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<JobLogPageReqVO>({}) // 查询参数
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      jobId: queryParams.value.jobId || props.jobId,
-      pageNo,
-      pageSize,
-    }
-    const data = await getJobLogPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: JobLogPageReqVO) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看详情 */
-function handleDetail(item: JobLogRespVO) {
-  uni.navigateTo({
-    url: `/pages-infra/job/log/detail/index?id=${item.id}`,
-  })
-}
-
-/** 监听外部 jobId 变化，同步到搜索态并重新查询 */
-watch(
-  () => props.jobId,
-  () => {
-    queryParams.value.jobId = props.jobId
-    if (props.jobId) {
-      reload()
-    }
-  },
-)
-</script>

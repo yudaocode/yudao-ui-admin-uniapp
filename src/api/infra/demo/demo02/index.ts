@@ -23,17 +23,17 @@ export interface Demo02CategoryRespVO {
   children?: Demo02CategoryRespVO[] // 子分类，前端构树使用
 }
 
-/** 获取示例分类列表（无分页，前端建树） */
+/** 查询示例分类列表 */
 export function getDemo02CategoryList(params?: Demo02CategoryListReqVO) {
   return http.get<Demo02CategoryRespVO[]>('/infra/demo02-category/list', params)
 }
 
-/** 获得示例分类 */
+/** 查询示例分类 */
 export function getDemo02Category(id: number) {
   return http.get<Demo02CategoryRespVO>(`/infra/demo02-category/get?id=${id}`)
 }
 
-/** 创建示例分类 */
+/** 新增示例分类 */
 export function createDemo02Category(data: Demo02CategorySaveReqVO) {
   return http.post<number>('/infra/demo02-category/create', data)
 }

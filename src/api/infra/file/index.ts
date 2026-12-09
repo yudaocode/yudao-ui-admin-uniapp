@@ -41,22 +41,22 @@ export interface FilePresignedUrlRespVO {
   path: string // 文件路径
 }
 
-/** 获取文件预签名地址 */
+/** 查询文件预签名地址 */
 export function getFilePresignedUrl(name: string, directory?: string) {
   return http.get<FilePresignedUrlRespVO>('/infra/file/presigned-url', { name, directory })
 }
 
-/** 创建文件 */
+/** 新增文件 */
 export function createFile(data: FileCreateReqVO) {
   return http.post<number>('/infra/file/create', data)
 }
 
-/** 获得文件分页 */
+/** 查询文件分页 */
 export function getFilePage(params: FilePageReqVO) {
   return http.get<PageResult<FileRespVO>>('/infra/file/page', params)
 }
 
-/** 获得文件 */
+/** 查询文件 */
 export function getFile(id: number) {
   return http.get<FileRespVO>(`/infra/file/get?id=${id}`)
 }

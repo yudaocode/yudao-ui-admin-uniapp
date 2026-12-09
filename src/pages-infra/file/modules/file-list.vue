@@ -1,9 +1,129 @@
+<script lang="ts" setup>
+import type { FilePageReqVO, FileRespVO } from '@/api/infra/file'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, onUnmounted, ref } from 'vue'
+
+import { deleteFile, getFilePage, uploadFile } from '@/api/infra/file'
+import { useAccess } from '@/hooks/useAccess'
+import { formatDateTime } from '@/utils/date'
+import { formatFileSize, openFile } from '@/utils/download'
+
+import SearchForm from './file-search-form.vue'
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<FileRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<FileRespVO>>() // 分页组件引用
+const queryParams = ref<FilePageReqVO>({}) // 查询参数
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getFilePage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: FilePageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 上传文件 */
+function handleUpload() {
+  uni.chooseImage({
+    count: 1,
+    success: async (res) => {
+      const filePath = res.tempFilePaths[0]
+      try {
+        toast.loading('上传中...')
+        await uploadFile(filePath)
+        toast.success('上传成功')
+        // 刷新列表
+        handleRefresh()
+      } catch {
+        toast.show('上传失败')
+      }
+    },
+  })
+}
+
+/** 复制链接 */
+function handleCopyUrl(item: FileRespVO) {
+  if (!item.url) {
+    toast.show('文件 URL 为空')
+    return
+  }
+  uni.setClipboardData({
+    data: item.url,
+    success: () => {
+      toast.success('复制成功')
+    },
+  })
+}
+
+/** 查看文件详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-infra/file/detail/index?id=${id}`,
+  })
+}
+
+/** 删除文件 */
+async function handleDelete(item: FileRespVO) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确定要删除文件"${item.name || item.path}"吗？`,
+    })
+  } catch {
+    return
+  }
+  // 执行删除
+  try {
+    toast.loading('删除中...')
+    await deleteFile(item.id!)
+    toast.success('删除成功')
+    // 刷新列表
+    handleRefresh()
+  } catch {
+    toast.show('删除失败')
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('infra:file:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('infra:file:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="h-full min-h-0 flex flex-col">
-    <!-- 搜索组件 -->
-    <FileSearchForm @search="handleQuery" @reset="handleReset" />
+    <!-- 搜索 -->
+    <SearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 文件列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -21,7 +141,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
@@ -84,125 +204,3 @@
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FilePageReqVO, FileRespVO } from '@/api/infra/file'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, onUnmounted, ref } from 'vue'
-import { deleteFile, getFilePage, uploadFile } from '@/api/infra/file'
-import { useAccess } from '@/hooks/useAccess'
-import { formatDateTime } from '@/utils/date'
-import { formatFileSize, openFile } from '@/utils/download'
-import FileSearchForm from './file-search-form.vue'
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<FileRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<FilePageReqVO>({}) // 查询参数
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getFilePage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: FilePageReqVO) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 上传文件 */
-function handleUpload() {
-  uni.chooseImage({
-    count: 1,
-    success: async (res) => {
-      const filePath = res.tempFilePaths[0]
-      try {
-        toast.loading('上传中...')
-        await uploadFile(filePath)
-        toast.success('上传成功')
-        // 刷新列表
-        reload()
-      } catch {
-        toast.show('上传失败')
-      }
-    },
-  })
-}
-
-/** 复制链接 */
-function handleCopyUrl(item: FileRespVO) {
-  if (!item.url) {
-    toast.show('文件 URL 为空')
-    return
-  }
-  uni.setClipboardData({
-    data: item.url,
-    success: () => {
-      toast.success('复制成功')
-    },
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: FileRespVO) {
-  uni.navigateTo({
-    url: `/pages-infra/file/detail/index?id=${item.id}`,
-  })
-}
-
-/** 删除文件 */
-async function handleDelete(item: FileRespVO) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确定要删除文件"${item.name || item.path}"吗？`,
-    })
-  } catch {
-    return
-  }
-  // 执行删除
-  try {
-    toast.loading('删除中...')
-    await deleteFile(item.id!)
-    toast.success('删除成功')
-    // 刷新列表
-    reload()
-  } catch {
-    toast.show('删除失败')
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('infra:file:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('infra:file:reload', reload)
-})
-</script>

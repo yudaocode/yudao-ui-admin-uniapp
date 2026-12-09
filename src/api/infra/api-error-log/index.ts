@@ -38,12 +38,12 @@ export interface ApiErrorLogRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获得 API 错误日志分页 */
+/** 查询 API 错误日志分页 */
 export function getApiErrorLogPage(params: ApiErrorLogPageReqVO) {
   return http.get<PageResult<ApiErrorLogRespVO>>('/infra/api-error-log/page', params)
 }
 
-/** 获得 API 错误日志 */
+/** 查询 API 错误日志 */
 export function getApiErrorLog(id: number) {
   return http.get<ApiErrorLogRespVO>(`/infra/api-error-log/get?id=${id}`)
 }

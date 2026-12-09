@@ -131,12 +131,12 @@ export interface DatabaseTableRespVO {
   comment: string // 表描述
 }
 
-/** 获得代码生成表定义分页 */
+/** 查询代码生成表定义分页 */
 export function getCodegenTablePage(params: CodegenTablePageReqVO) {
   return http.get<PageResult<CodegenTableRespVO>>('/infra/codegen/table/page', params)
 }
 
-/** 获得代码生成表和字段的明细 */
+/** 查询代码生成表和字段定义详情 */
 export function getCodegenDetail(tableId: number) {
   return http.get<CodegenDetailRespVO>(`/infra/codegen/detail?tableId=${tableId}`)
 }
@@ -151,7 +151,7 @@ export function previewCodegen(tableId: number) {
   return http.get<CodegenPreviewRespVO[]>(`/infra/codegen/preview?tableId=${tableId}`)
 }
 
-/** 删除代码生成表定义 */
+/** 删除代码生成表和字段定义 */
 export function deleteCodegenTable(tableId: number) {
   return http.delete<boolean>(`/infra/codegen/delete?tableId=${tableId}`)
 }
@@ -161,12 +161,12 @@ export function updateCodegenTable(data: CodegenUpdateReqVO) {
   return http.put<boolean>('/infra/codegen/update', data)
 }
 
-/** 获得数据库自带的表定义列表（已导入的会被后端过滤） */
+/** 查询数据库自带的表定义列表 */
 export function getDatabaseTableList(params: { dataSourceConfigId: number, name?: string, comment?: string }) {
   return http.get<DatabaseTableRespVO[]>('/infra/codegen/db/table/list', params)
 }
 
-/** 基于数据库的表结构，创建代码生成器的表和字段定义 */
+/** 基于数据库的表结构，新增代码生成器的表和字段定义 */
 export function createCodegenList(data: CodegenCreateListReqVO) {
   return http.post<number[]>('/infra/codegen/create-list', data)
 }

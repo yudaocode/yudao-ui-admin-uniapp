@@ -16,7 +16,7 @@ export interface SseDemoSendReqVO {
   text: string // 消息内容
 }
 
-/** 获得 SSE 配置 */
+/** 查询 SSE 配置 */
 export function getSseConfig() {
   return http.get<SseConfigRespVO>('/infra/sse/get-config')
 }

@@ -36,12 +36,12 @@ export interface ApiAccessLogRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获得 API 访问日志分页 */
+/** 查询 API 访问日志分页 */
 export function getApiAccessLogPage(params: ApiAccessLogPageReqVO) {
   return http.get<PageResult<ApiAccessLogRespVO>>('/infra/api-access-log/page', params)
 }
 
-/** 获得 API 访问日志 */
+/** 查询 API 访问日志 */
 export function getApiAccessLog(id: number) {
   return http.get<ApiAccessLogRespVO>(`/infra/api-access-log/get?id=${id}`)
 }

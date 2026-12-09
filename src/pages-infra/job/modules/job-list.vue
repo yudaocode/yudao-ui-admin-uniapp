@@ -1,7 +1,99 @@
+<script lang="ts" setup>
+import type { JobPageReqVO, JobRespVO } from '@/api/infra/job'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, onUnmounted, ref } from 'vue'
+
+import { getJobPage, syncJob } from '@/api/infra/job'
+import { useAccess } from '@/hooks/useAccess'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './job-search-form.vue'
+
+const emit = defineEmits<{
+  viewLog: [jobId: number]
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const list = ref<JobRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<JobRespVO>>() // 分页组件引用
+const queryParams = ref<JobPageReqVO>({}) // 查询参数
+const syncing = ref(false) // 同步中
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getJobPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: JobPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增定时任务 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-infra/job/job/form/index',
+  })
+}
+
+/** 查看定时任务详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-infra/job/job/detail/index?id=${id}`,
+  })
+}
+
+/** 查看调度日志 */
+function handleViewLog(item: JobRespVO) {
+  emit('viewLog', item.id)
+}
+
+/** 同步任务 */
+async function handleSync() {
+  syncing.value = true
+  try {
+    await syncJob()
+    toast.success('同步成功')
+    handleRefresh()
+  } finally {
+    syncing.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('infra:job:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('infra:job:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="h-full min-h-0 flex flex-col">
-    <!-- 搜索组件 -->
-    <JobSearchForm @search="handleQuery" @reset="handleReset" />
+    <!-- 搜索 -->
+    <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 同步任务 -->
     <view v-if="hasAccessByCodes(['infra:job:create'])" class="flex justify-end bg-white px-24rpx py-16rpx">
@@ -10,7 +102,7 @@
       </wd-button>
     </view>
 
-    <!-- 任务列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -28,7 +120,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
@@ -43,7 +135,7 @@
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">处理器参数：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.handlerParam || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.handlerParam }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">CRON 表达式：</text>
@@ -70,101 +162,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { JobPageReqVO, JobRespVO } from '@/api/infra/job'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, onUnmounted, ref } from 'vue'
-import { getJobPage, syncJob } from '@/api/infra/job'
-import { useAccess } from '@/hooks/useAccess'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import JobSearchForm from './job-search-form.vue'
-
-const emit = defineEmits<{
-  viewLog: [jobId: number]
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const list = ref<JobRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<JobPageReqVO>({}) // 查询参数
-const syncing = ref(false) // 同步任务状态
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getJobPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: JobPageReqVO) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-infra/job/job/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: JobRespVO) {
-  uni.navigateTo({
-    url: `/pages-infra/job/job/detail/index?id=${item.id}`,
-  })
-}
-
-/** 查看调度日志 */
-function handleViewLog(item: JobRespVO) {
-  emit('viewLog', item.id)
-}
-
-/** 同步任务 */
-async function handleSync() {
-  syncing.value = true
-  try {
-    await syncJob()
-    toast.success('同步成功')
-    reload()
-  } finally {
-    syncing.value = false
-  }
-}
-
-/** 初始化：监听增删改后刷新 */
-onMounted(() => {
-  uni.$on('infra:job:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('infra:job:reload', reload)
-})
-</script>

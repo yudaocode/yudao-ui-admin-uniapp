@@ -46,17 +46,17 @@ export interface FileConfigRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获得文件配置分页 */
+/** 查询文件配置分页 */
 export function getFileConfigPage(params: FileConfigPageReqVO) {
   return http.get<PageResult<FileConfigRespVO>>('/infra/file-config/page', params)
 }
 
-/** 获得文件配置 */
+/** 查询文件配置 */
 export function getFileConfig(id: number) {
   return http.get<FileConfigRespVO>(`/infra/file-config/get?id=${id}`)
 }
 
-/** 创建文件配置 */
+/** 新增文件配置 */
 export function createFileConfig(data: FileConfigSaveReqVO) {
   return http.post<number>('/infra/file-config/create', data)
 }

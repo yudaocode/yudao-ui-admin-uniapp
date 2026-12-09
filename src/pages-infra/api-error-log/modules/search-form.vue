@@ -1,3 +1,76 @@
+<script lang="ts" setup>
+import type { ApiErrorLogPageReqVO } from '@/api/infra/api-error-log'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: ApiErrorLogPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false) // 搜索弹窗显示状态
+const formData = reactive({
+  userId: undefined as number | undefined,
+  applicationName: undefined as string | undefined,
+  requestUrl: undefined as string | undefined,
+  userType: undefined as number | undefined,
+  processStatus: -1, // -1 表示全部
+  exceptionTime: [undefined, undefined] as [number | undefined, number | undefined],
+}) // 搜索表单数据
+
+/** 生成搜索提示 */
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.userId) {
+    conditions.push(`用户编号:${formData.userId}`)
+  }
+  if (formData.applicationName) {
+    conditions.push(`应用名:${formData.applicationName}`)
+  }
+  if (formData.requestUrl) {
+    conditions.push(`地址:${formData.requestUrl}`)
+  }
+  if (formData.userType !== undefined) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.USER_TYPE, formData.userType)}`)
+  }
+  if (formData.processStatus !== -1) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.INFRA_API_ERROR_LOG_PROCESS_STATUS, formData.processStatus)}`)
+  }
+  if (formData.exceptionTime?.[0] && formData.exceptionTime?.[1]) {
+    conditions.push(`时间:${formatDate(formData.exceptionTime[0])}~${formatDate(formData.exceptionTime[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索日志'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    ...formData,
+    userType: formData.userType,
+    processStatus: formData.processStatus === -1 ? undefined : formData.processStatus,
+    exceptionTime: formatDateRange(formData.exceptionTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.userId = undefined
+  formData.applicationName = undefined
+  formData.requestUrl = undefined
+  formData.userType = undefined
+  formData.processStatus = -1
+  formData.exceptionTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -77,74 +150,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { ApiErrorLogPageReqVO } from '@/api/infra/api-error-log'
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
-
-const emit = defineEmits<{
-  search: [data: ApiErrorLogPageReqVO]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  userId: undefined as number | undefined,
-  applicationName: undefined as string | undefined,
-  requestUrl: undefined as string | undefined,
-  userType: undefined as number | undefined,
-  processStatus: -1, // -1 表示全部
-  exceptionTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.userId) {
-    conditions.push(`用户编号:${formData.userId}`)
-  }
-  if (formData.applicationName) {
-    conditions.push(`应用名:${formData.applicationName}`)
-  }
-  if (formData.requestUrl) {
-    conditions.push(`地址:${formData.requestUrl}`)
-  }
-  if (formData.userType !== undefined) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.USER_TYPE, formData.userType)}`)
-  }
-  if (formData.processStatus !== -1) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.INFRA_API_ERROR_LOG_PROCESS_STATUS, formData.processStatus)}`)
-  }
-  if (formData.exceptionTime?.[0] && formData.exceptionTime?.[1]) {
-    conditions.push(`时间:${formatDate(formData.exceptionTime[0])}~${formatDate(formData.exceptionTime[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索日志'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    ...formData,
-    userType: formData.userType,
-    processStatus: formData.processStatus === -1 ? undefined : formData.processStatus,
-    exceptionTime: formatDateRange(formData.exceptionTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.userId = undefined
-  formData.applicationName = undefined
-  formData.requestUrl = undefined
-  formData.userType = undefined
-  formData.processStatus = -1
-  formData.exceptionTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

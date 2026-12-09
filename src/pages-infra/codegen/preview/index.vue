@@ -1,6 +1,79 @@
+<!-- 代码生成预览页 -->
+<script lang="ts" setup>
+import type { CodegenPreviewRespVO } from '@/api/infra/codegen'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { previewCodegen } from '@/api/infra/codegen'
+import { navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const loading = ref(false) // 加载状态
+const files = ref<CodegenPreviewRespVO[]>([]) // 预览文件列表
+const activeIndex = ref(0) // 当前文件下标
+const filePickerVisible = ref(false) // 文件选择弹窗
+
+const current = computed(() => files.value[activeIndex.value]) // 当前文件
+const currentFileName = computed(() => current.value ? baseName(current.value.filePath) : '') // 当前文件名
+
+/** 取文件路径末段作为文件名 */
+function baseName(filePath: string) {
+  const segments = filePath.split('/')
+  return segments[segments.length - 1] || filePath
+}
+
+/** 选择文件 */
+function selectFile(index: number) {
+  activeIndex.value = index
+  filePickerVisible.value = false
+}
+
+/** 复制当前文件代码 */
+function handleCopy() {
+  if (!current.value) return
+  uni.setClipboardData({
+    data: current.value.code,
+    success: () => toast.success('已复制到剪贴板'),
+  })
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-infra/codegen/index')
+}
+
+/** 加载预览代码 */
+async function getPreview() {
+  const id = parseId(props.id)
+  if (!id) return
+  loading.value = true
+  try {
+    files.value = await previewCodegen(id)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getPreview)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="代码预览"
       left-arrow placeholder safe-area-inset-top fixed
@@ -63,80 +136,6 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { CodegenPreviewRespVO } from '@/api/infra/codegen'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { previewCodegen } from '@/api/infra/codegen'
-import { navigateBackPlus } from '@/utils'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const loading = ref(false) // 加载状态
-const files = ref<CodegenPreviewRespVO[]>([]) // 预览文件列表
-const activeIndex = ref(0) // 当前文件下标
-const filePickerVisible = ref(false) // 文件选择弹窗
-
-const current = computed(() => files.value[activeIndex.value]) // 当前文件
-const currentFileName = computed(() => current.value ? baseName(current.value.filePath) : '') // 当前文件名
-
-/** 取文件路径末段作为文件名 */
-function baseName(filePath: string) {
-  const segments = filePath.split('/')
-  return segments[segments.length - 1] || filePath
-}
-
-/** 选择文件 */
-function selectFile(index: number) {
-  activeIndex.value = index
-  filePickerVisible.value = false
-}
-
-/** 复制当前文件代码 */
-function handleCopy() {
-  if (!current.value) {
-    return
-  }
-  uni.setClipboardData({
-    data: current.value.code,
-    success: () => toast.success('已复制到剪贴板'),
-  })
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-infra/codegen/index')
-}
-
-/** 加载预览代码 */
-async function getPreview() {
-  if (!props.id) {
-    return
-  }
-  loading.value = true
-  try {
-    files.value = await previewCodegen(props.id)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getPreview()
-})
-</script>
 
 <style lang="scss" scoped>
 .code-text {

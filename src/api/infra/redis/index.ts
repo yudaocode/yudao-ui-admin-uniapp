@@ -14,7 +14,7 @@ export interface RedisMonitorRespVO {
   commandStats: RedisCommandStat[] // CommandStat 数组
 }
 
-/** 获得 Redis 监控信息 */
+/** 查询 Redis 监控信息 */
 export function getRedisMonitorInfo() {
   return http.get<RedisMonitorRespVO>('/infra/redis/get-monitor-info')
 }

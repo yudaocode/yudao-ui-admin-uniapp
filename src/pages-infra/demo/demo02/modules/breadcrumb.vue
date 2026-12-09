@@ -1,3 +1,68 @@
+<script lang="ts" setup>
+import { ref, watch } from 'vue'
+
+/** 面包屑项 */
+interface BreadcrumbItem {
+  id: number // 分类编号
+  name: string // 分类名称
+}
+
+const props = defineProps<{
+  modelValue: number
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: number]
+}>()
+
+const breadcrumbList = ref<BreadcrumbItem[]>([])
+
+/** 外部回到顶层时清空路径 */
+watch(() => props.modelValue, (value) => {
+  if (value === 0) {
+    breadcrumbList.value = []
+  }
+})
+
+/** 点击面包屑 */
+function handleClick(index: number) {
+  if (index === -1) {
+    // 点击“全部分类”
+    reset()
+    return
+  }
+  if (index < breadcrumbList.value.length - 1) {
+    // 点击中间层级
+    const item = breadcrumbList.value[index]
+    breadcrumbList.value = breadcrumbList.value.slice(0, index + 1)
+    emit('update:modelValue', item.id)
+  }
+}
+
+/** 进入子层级 */
+function enter(item: BreadcrumbItem) {
+  breadcrumbList.value.push(item)
+  emit('update:modelValue', item.id)
+}
+
+/** 返回上一层级 */
+function back(): boolean {
+  if (breadcrumbList.value.length === 0) return false
+  breadcrumbList.value.pop()
+  const lastItem = breadcrumbList.value[breadcrumbList.value.length - 1]
+  emit('update:modelValue', lastItem?.id ?? 0)
+  return true
+}
+
+/** 重置面包屑 */
+function reset() {
+  breadcrumbList.value = []
+  emit('update:modelValue', 0)
+}
+
+defineExpose({ enter, back, reset })
+</script>
+
 <template>
   <view class="bg-white px-24rpx py-16rpx">
     <scroll-view scroll-x class="whitespace-nowrap">
@@ -23,66 +88,3 @@
     </scroll-view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { ref, watch } from 'vue'
-
-interface BreadcrumbItem {
-  id: number
-  name: string
-}
-
-const props = defineProps<{
-  modelValue: number
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [value: number]
-}>()
-
-const breadcrumbList = ref<BreadcrumbItem[]>([])
-
-/** 监听外部值变化 */
-watch(() => props.modelValue, (val) => {
-  if (val === 0) {
-    breadcrumbList.value = []
-  }
-})
-
-/** 点击面包屑 */
-function handleClick(index: number) {
-  if (index === -1) {
-    breadcrumbList.value = []
-    emit('update:modelValue', 0)
-  } else if (index < breadcrumbList.value.length - 1) {
-    const item = breadcrumbList.value[index]
-    breadcrumbList.value = breadcrumbList.value.slice(0, index + 1)
-    emit('update:modelValue', item.id)
-  }
-}
-
-/** 进入子层级 */
-function enter(item: BreadcrumbItem) {
-  breadcrumbList.value.push(item)
-  emit('update:modelValue', item.id)
-}
-
-/** 返回上一层级 */
-function back(): boolean {
-  if (breadcrumbList.value.length === 0) {
-    return false
-  }
-  breadcrumbList.value.pop()
-  const lastItem = breadcrumbList.value[breadcrumbList.value.length - 1]
-  emit('update:modelValue', lastItem?.id ?? 0)
-  return true
-}
-
-/** 重置面包屑 */
-function reset() {
-  breadcrumbList.value = []
-  emit('update:modelValue', 0)
-}
-
-defineExpose({ enter, back, reset })
-</script>

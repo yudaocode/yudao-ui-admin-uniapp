@@ -34,17 +34,17 @@ export interface JobRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获得定时任务分页 */
+/** 查询定时任务分页 */
 export function getJobPage(params: JobPageReqVO) {
   return http.get<PageResult<JobRespVO>>('/infra/job/page', params)
 }
 
-/** 获得定时任务 */
+/** 查询定时任务 */
 export function getJob(id: number) {
   return http.get<JobRespVO>(`/infra/job/get?id=${id}`)
 }
 
-/** 创建定时任务 */
+/** 新增定时任务 */
 export function createJob(data: JobSaveReqVO) {
   return http.post<number>('/infra/job/create', data)
 }
@@ -74,7 +74,7 @@ export function triggerJob(id: number) {
   return http.put<boolean>(`/infra/job/trigger?id=${id}`)
 }
 
-/** 获得定时任务的下 n 次执行时间 */
+/** 查询定时任务的下 n 次执行时间 */
 export function getJobNextTimes(id: number) {
   return http.get<Date[]>(`/infra/job/get_next_times?id=${id}`)
 }

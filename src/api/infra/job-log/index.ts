@@ -25,12 +25,12 @@ export interface JobLogRespVO {
   createTime: string // 创建时间
 }
 
-/** 获得定时任务日志分页 */
+/** 查询定时任务日志分页 */
 export function getJobLogPage(params: JobLogPageReqVO) {
   return http.get<PageResult<JobLogRespVO>>('/infra/job-log/page', params)
 }
 
-/** 获得定时任务日志 */
+/** 查询定时任务日志 */
 export function getJobLog(id: number) {
   return http.get<JobLogRespVO>(`/infra/job-log/get?id=${id}`)
 }

@@ -1,6 +1,114 @@
+<!-- 代码生成字段配置页 -->
+<script lang="ts" setup>
+import type { CodegenColumnRespVO, CodegenTableRespVO, CodegenTableSaveReqVO } from '@/api/infra/codegen'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, reactive, ref } from 'vue'
+
+import { getCodegenDetail, updateCodegenTable } from '@/api/infra/codegen'
+import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const HTML_TYPE_OPTIONS = [ // 显示类型
+  { label: '文本框', value: 'input' },
+  { label: '文本域', value: 'textarea' },
+  { label: '下拉框', value: 'select' },
+  { label: '单选框', value: 'radio' },
+  { label: '复选框', value: 'checkbox' },
+  { label: '日期控件', value: 'datetime' },
+  { label: '图片上传', value: 'imageUpload' },
+  { label: '文件上传', value: 'fileUpload' },
+  { label: '富文本控件', value: 'editor' },
+]
+const CONDITION_OPTIONS = ['=', '!=', '>', '>=', '<', '<=', 'LIKE', 'BETWEEN'].map(v => ({ label: v, value: v })) // 查询方式
+
+const toast = useToast()
+const tableForm = ref<Partial<CodegenTableRespVO>>({}) // 表定义（原样回传）
+const columns = ref<CodegenColumnRespVO[]>([]) // 字段定义
+const saving = ref(false) // 保存状态
+const popup = reactive({ visible: false, index: -1, form: {} as CodegenColumnRespVO }) // 字段编辑弹层
+
+/** 字段是否启用任意操作 */
+function hasOperation(col: CodegenColumnRespVO) {
+  return col.createOperation || col.updateOperation || col.listOperationResult || col.listOperation
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 打开字段编辑弹层 */
+function openColumn(index: number) {
+  popup.index = index
+  popup.form = { ...columns.value[index] }
+  popup.visible = true
+}
+
+/** 确定字段编辑（写回内存，整体保存时提交；后端这些字段 @NotNull） */
+function saveColumn() {
+  const f = popup.form
+  if (!f.columnComment || !f.javaField || !f.javaType || !f.htmlType) {
+    toast.warning('字段描述 / Java 属性 / Java 类型 / 显示类型不能为空')
+    return
+  }
+  if (f.listOperation && !f.listOperationCondition) {
+    toast.warning('请选择查询方式')
+    return
+  }
+  if (popup.index >= 0) {
+    columns.value[popup.index] = { ...popup.form }
+  }
+  popup.visible = false
+}
+
+/** 加载代码生成详情 */
+async function getDetail() {
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  try {
+    const data = await getCodegenDetail(id)
+    tableForm.value = data.table
+    columns.value = data.columns
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 保存全部字段 */
+async function handleSubmit() {
+  saving.value = true
+  try {
+    // 提交请求
+    await updateCodegenTable({ table: tableForm.value as CodegenTableSaveReqVO, columns: columns.value })
+    toast.success('保存成功')
+    // 通知列表刷新并返回
+    uni.$emit('infra:codegen:reload')
+    delay(handleBack)
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="字段配置"
       left-arrow placeholder safe-area-inset-top fixed
@@ -44,7 +152,7 @@
       </view>
     </scroll-view>
 
-    <!-- 底部保存 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button type="primary" block :loading="saving" @click="handleSubmit">
         保存
@@ -112,103 +220,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { CodegenColumnRespVO, CodegenTableRespVO, CodegenTableSaveReqVO } from '@/api/infra/codegen'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, reactive, ref } from 'vue'
-import { getCodegenDetail, updateCodegenTable } from '@/api/infra/codegen'
-import { delay, navigateBackPlus } from '@/utils'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const HTML_TYPE_OPTIONS = [ // 显示类型
-  { label: '文本框', value: 'input' },
-  { label: '文本域', value: 'textarea' },
-  { label: '下拉框', value: 'select' },
-  { label: '单选框', value: 'radio' },
-  { label: '复选框', value: 'checkbox' },
-  { label: '日期控件', value: 'datetime' },
-  { label: '图片上传', value: 'imageUpload' },
-  { label: '文件上传', value: 'fileUpload' },
-  { label: '富文本控件', value: 'editor' },
-]
-const CONDITION_OPTIONS = ['=', '!=', '>', '>=', '<', '<=', 'LIKE', 'BETWEEN'].map(v => ({ label: v, value: v })) // 查询方式
-
-const toast = useToast()
-const tableForm = ref<Partial<CodegenTableRespVO>>({}) // 表定义（原样回传）
-const columns = ref<CodegenColumnRespVO[]>([]) // 字段定义
-const saving = ref(false) // 保存状态
-const popup = reactive({ visible: false, index: -1, form: {} as CodegenColumnRespVO }) // 字段编辑弹层
-
-/** 字段是否启用任意操作 */
-function hasOperation(col: CodegenColumnRespVO) {
-  return col.createOperation || col.updateOperation || col.listOperationResult || col.listOperation
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 打开字段编辑弹层 */
-function openColumn(index: number) {
-  popup.index = index
-  popup.form = { ...columns.value[index] }
-  popup.visible = true
-}
-
-/** 确定字段编辑（写回内存，整体保存时提交；后端这些字段 @NotNull） */
-function saveColumn() {
-  const f = popup.form
-  if (!f.columnComment || !f.javaField || !f.javaType || !f.htmlType) {
-    toast.warning('字段描述 / Java 属性 / Java 类型 / 显示类型不能为空')
-    return
-  }
-  if (f.listOperation && !f.listOperationCondition) {
-    toast.warning('请选择查询方式')
-    return
-  }
-  if (popup.index >= 0) {
-    columns.value[popup.index] = { ...popup.form }
-  }
-  popup.visible = false
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getCodegenDetail(props.id)
-  tableForm.value = data.table
-  columns.value = data.columns || []
-}
-
-/** 保存全部字段 */
-async function handleSubmit() {
-  saving.value = true
-  try {
-    await updateCodegenTable({ table: tableForm.value as CodegenTableSaveReqVO, columns: columns.value })
-    toast.success('保存成功')
-    uni.$emit('infra:codegen:reload')
-    delay(handleBack)
-  } finally {
-    saving.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

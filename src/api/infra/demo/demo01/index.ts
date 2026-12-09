@@ -29,17 +29,17 @@ export interface Demo01ContactRespVO {
   createTime: number // 创建时间
 }
 
-/** 获得示例联系人分页 */
+/** 查询示例联系人分页 */
 export function getDemo01ContactPage(params: Demo01ContactPageReqVO) {
   return http.get<PageResult<Demo01ContactRespVO>>('/infra/demo01-contact/page', params)
 }
 
-/** 获得示例联系人 */
+/** 查询示例联系人 */
 export function getDemo01Contact(id: number) {
   return http.get<Demo01ContactRespVO>(`/infra/demo01-contact/get?id=${id}`)
 }
 
-/** 创建示例联系人 */
+/** 新增示例联系人 */
 export function createDemo01Contact(data: Demo01ContactSaveReqVO) {
   return http.post<number>('/infra/demo01-contact/create', data)
 }
