@@ -25,15 +25,15 @@ definePage({
 const taskId = computed(() => props.taskId)
 const processInstanceId = computed(() => props.processInstanceId)
 const toast = useToast()
-const formLoading = ref(false) // 抄送提交状态
+const formLoading = ref(false)
 const formData = reactive({
   copyUserIds: [] as number[],
   reason: '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   copyUserIds: [{ required: true, message: '抄送人不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

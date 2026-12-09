@@ -113,12 +113,12 @@ const formData = ref<SaleReturnFormData>({
   totalPrice: 0,
   otherPrice: 0,
   items: [],
-}) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
+})
+const formRef = ref<FormInstance>()
 const itemEditorRef = ref<InstanceType<typeof ReturnItemForm>>() // 明细组件引用
 const orderSelectorRef = ref<InstanceType<typeof SaleOrderReturnPicker>>() // 可退货订单选择器引用
-const warehouseOptions = ref<ErpWarehouseRespVO[]>([]) // 仓库选项
-const dateVisible = reactive({ returnTime: false }) // 日期选择器状态
+const warehouseOptions = ref<ErpWarehouseRespVO[]>([])
+const dateVisible = reactive({ returnTime: false })
 const formSchema = createFormSchema({
   orderId: [{ required: true, message: '销售订单不能为空' }],
   customerId: [{ required: true, message: '客户不能为空' }],

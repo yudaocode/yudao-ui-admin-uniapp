@@ -30,18 +30,18 @@ const emit = defineEmits<{
   confirm: [payload: { typeId: number, item: FmsAuxiliaryItemRespVO }]
 }>()
 
-const loading = ref(false) // 选项加载状态
+const loading = ref(false)
 const selectedId = ref<number | string>('') // 当前选中项目编号
-const currentTypeId = ref<number>() // 当前辅助核算类别编号
-const currentTypeName = ref('') // 当前辅助核算类别名称
+const currentTypeId = ref<number>()
+const currentTypeName = ref('')
 const optionsCache = reactive(new Map<number, FmsAuxiliaryItemRespVO[]>()) // 各类别辅助核算项目缓存
-const pickerRef = ref<SelectPickerInstance>() // 辅助核算项目选择器
-const options = computed(() => // 当前类别的辅助核算项目选项
+const pickerRef = ref<SelectPickerInstance>()
+const options = computed(() =>
   (currentTypeId.value ? optionsCache.get(currentTypeId.value) || [] : []).map(item => ({
     ...item,
     pickerLabel: `${item.code} ${item.name}`,
   })),
-)
+) // 当前类别的辅助核算项目选项
 
 /** 加载辅助核算项目选项 */
 async function loadOptions(typeId: number) {

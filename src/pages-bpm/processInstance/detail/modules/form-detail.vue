@@ -24,7 +24,7 @@ const props = defineProps<{
 }>()
 
 const toast = useToast()
-const normalFormApi = ref<FormCreateApi>() // 流程表单 API
+const normalFormApi = ref<FormCreateApi>()
 const writableFields = ref<string[]>([]) // 当前节点可编辑的字段
 const normalForm = ref<FormCreatePreview>({
   option: {},
@@ -32,10 +32,9 @@ const normalForm = ref<FormCreatePreview>({
   value: {},
 }) // 流程表单配置和数据
 
-/** 业务表单对应的移动端详情页路径（无映射则为 undefined） */
 const businessDetailPath = computed(() =>
   getMobileFormCustomPath(props.processDefinition?.formCustomViewPath),
-)
+) // 业务表单对应的移动端详情页路径（无映射则为 undefined）
 /**
  * 业务表单详情是否与当前审批页同分包（纯由路由第一层计算，当前页分包动态取，不写死）。
  * 同分包 → 内嵌组件（如 OA 请假）；跨分包（如 pages-crm）→ 仅路由跳转。

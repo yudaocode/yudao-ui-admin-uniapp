@@ -49,7 +49,7 @@ const emit = defineEmits<{
   'clear': []
 }>()
 
-const pickerRef = ref<InstanceType<typeof VendorPicker>>() // 供应商选择器
+const pickerRef = ref<InstanceType<typeof VendorPicker>>()
 const selectedItem = ref<MesMdVendorRespVO>() // 当前供应商
 const displayValue = computed(() => {
   return format(props.modelValue)

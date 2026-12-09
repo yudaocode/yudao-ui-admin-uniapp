@@ -81,13 +81,13 @@ const VOICE_MAX_DURATION_MS = 60 * 1000 // 单条语音最长时长
 const toast = useToast()
 const { validateFileSize, uploadLocalFile, uploadBlob } = useMediaUploader()
 const sending = ref(false) // 语音发送中
-const recording = ref(false) // 语音录制中
+const recording = ref(false)
 const pressing = ref(false) // 是否仍按住录音按钮
 const starting = ref(false) // 等待录音权限或底层启动
 const cancelPending = ref(false) // 松手后是否取消本次录音
 const cancelEnterDistance = Math.min(72, Math.max(48, uni.getSystemInfoSync().windowWidth * 0.16)) // 进入取消态的上滑距离（px）
 const cancelExitDistance = cancelEnterDistance * 0.7 // 滑回发送态的距离（px）
-const voiceWaveHeights = [ // 录音反馈波形高度
+const voiceWaveHeights = [
   'h-18rpx',
   'h-30rpx',
   'h-42rpx',
@@ -110,7 +110,7 @@ let pressStartY: number | undefined
 let recordingSessionId = 0
 let disposed = false
 
-const buttonText = computed(() => { // 录音按钮文案
+const buttonText = computed(() => {
   if (sending.value) {
     return '发送中'
   }
@@ -121,7 +121,7 @@ const buttonText = computed(() => { // 录音按钮文案
 })
 
 // #ifndef H5
-const nativeRecorderClient = createNativeRecorderClient({ // 原生录音 client；由单例适配器路由全局事件
+const nativeRecorderClient = createNativeRecorderClient({
   /** 原生录音真正开始 */
   onStart: () => {
     starting.value = false
@@ -170,7 +170,7 @@ const nativeRecorderClient = createNativeRecorderClient({ // 原生录音 client
       toast.error('录音失败')
     }
   },
-})
+}) // 原生录音 client；由单例适配器路由全局事件
 // #endif
 
 /** 开始录音 */

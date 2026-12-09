@@ -82,10 +82,10 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
-const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 用户选择器引用
-const agentPickerRef = ref<InstanceType<typeof AgentSearchPicker>>() // Agent 选择器引用
-const modelPickerRef = ref<InstanceType<typeof ModelSearchPicker>>() // 模型选择器引用
+const visible = ref(false)
+const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
+const agentPickerRef = ref<InstanceType<typeof AgentSearchPicker>>()
+const modelPickerRef = ref<InstanceType<typeof ModelSearchPicker>>()
 const formData = reactive({
   requestId: undefined as string | undefined,
   userId: undefined as number | undefined,
@@ -97,7 +97,7 @@ const formData = reactive({
   model: undefined as string | undefined,
   status: undefined as number | undefined,
   beginTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
+})
 
 const placeholder = computed(() => {
   const conditions: string[] = []

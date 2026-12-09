@@ -26,12 +26,12 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const list = ref<ItemCategoryTreeItem[]>([]) // 商品分类列表
+const list = ref<ItemCategoryTreeItem[]>([])
 const treeProps = {
   children: 'children',
   label: 'name',
   value: 'id',
-} // 树字段映射
+}
 const options = computed(() => handleTree<ItemCategoryTreeItem>(list.value)) // 商品分类树形选项
 
 /** 更新商品分类编号 */

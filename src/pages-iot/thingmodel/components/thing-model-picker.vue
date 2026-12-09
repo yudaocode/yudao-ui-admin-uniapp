@@ -59,9 +59,9 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: number | number[] | string | undefined): void
 }>()
 
-const thingModelOptions = ref<IotThingModelRespVO[]>([]) // 物模型选项
-const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '') // 当前选中值
-const pickerRef = ref<SelectPickerInstance>() // 物模型选择器
+const thingModelOptions = ref<IotThingModelRespVO[]>([])
+const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '')
+const pickerRef = ref<SelectPickerInstance>()
 const resolvedColumns = computed<Record<string, any>[]>(() => {
   const columns = props.columns ?? thingModelOptions.value
   if (!props.thingModelType) {
@@ -69,7 +69,7 @@ const resolvedColumns = computed<Record<string, any>[]>(() => {
   }
   return columns.filter(item => item.type === props.thingModelType)
 })
-const selectedLabel = computed(() => { // 当前选中展示文本
+const selectedLabel = computed(() => {
   if (Array.isArray(selectedValue.value)) {
     return selectedValue.value.map(value => findLabel(value)).filter(Boolean).join('、')
   }

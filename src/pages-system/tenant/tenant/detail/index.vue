@@ -30,8 +30,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<TenantRespVO>() // 详情数据
-const deleting = ref(false) // 删除中
+const detailData = ref<TenantRespVO>()
+const deleting = ref(false)
 const packageList = ref<TenantPackageSimpleRespVO[]>([]) // 租户套餐精简列表，用于显示套餐名
 
 /** 返回上一页 */

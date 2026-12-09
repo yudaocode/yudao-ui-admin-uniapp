@@ -63,15 +63,15 @@ const toast = useToast()
 const visible = computed({
   get: () => props.modelValue,
   set: val => emit('update:modelValue', val),
-}) // 弹窗显示状态
-const loading = ref(false) // 表单提交状态
+})
+const loading = ref(false)
 const formData = ref({
   id: undefined as number | undefined,
   nickname: undefined as string | undefined,
   balance: 0,
   changeBalance: 0,
   changeType: 1,
-}) // 表单数据
+})
 const balanceResult = computed(() => {
   return formData.value.balance + yuanToFen(formData.value.changeBalance) * formData.value.changeType
 }) // 变动后余额
@@ -82,7 +82,7 @@ const formSchema = createFormSchema({
     { validator: () => balanceResult.value >= 0 || '变动后的余额不能小于 0' },
   ],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 金额元转分 */
 function yuanToFen(value?: number | string) {

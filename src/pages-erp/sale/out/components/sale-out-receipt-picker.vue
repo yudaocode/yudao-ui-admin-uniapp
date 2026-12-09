@@ -98,12 +98,12 @@ const emit = defineEmits<{
   success: [rows: ErpSaleOutRespVO[]]
 }>()
 
-const visible = ref(false) // 弹窗显示状态
-const customerId = ref<number>() // 客户编号
-const list = ref<ErpSaleOutRespVO[]>([]) // 可收款销售出库列表
+const visible = ref(false)
+const customerId = ref<number>()
+const list = ref<ErpSaleOutRespVO[]>([])
 const selectedRows = ref<ErpSaleOutRespVO[]>([]) // 已选销售出库
-const pagingRef = ref<ZPagingRef<ErpSaleOutRespVO>>() // 分页组件引用
-const queryParams = reactive({ // 查询参数
+const pagingRef = ref<ZPagingRef<ErpSaleOutRespVO>>()
+const queryParams = reactive({
   no: undefined as string | undefined,
   productId: undefined as number | undefined,
   time: [undefined, undefined] as [number | undefined, number | undefined],

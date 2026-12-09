@@ -31,7 +31,7 @@ const IMAGE_LIMIT: UploadLimit = {
   maxSize: 2 * 1024 * 1024,
   types: ['image/jpeg', 'image/png', 'image/gif', 'image/bmp', 'image/jpg'],
   extensions: ['jpg', 'jpeg', 'png', 'gif', 'bmp'],
-}
+} // 图片素材上传限制，缩略图共用
 
 /** 各素材类型上传限制 */
 export const UPLOAD_LIMITS: Record<MaterialUploadType, UploadLimit> = {

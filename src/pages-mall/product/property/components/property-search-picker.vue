@@ -31,8 +31,8 @@ const emit = defineEmits<{
   'change': [item: ProductPropertyRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<ProductPropertyRespVO[]>([]) // 属性选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<ProductPropertyRespVO[]>([])
 
 /** 更新属性 */
 function handleUpdate(value?: number) {

@@ -79,7 +79,7 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const formData = ref<AiMindMapRespVO>() // 详情数据
-const deleting = ref(false) // 删除状态
+const deleting = ref(false)
 
 /** 返回思维导图页面 */
 function handleBack() {

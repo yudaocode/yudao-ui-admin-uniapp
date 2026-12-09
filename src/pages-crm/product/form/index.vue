@@ -76,8 +76,8 @@ const formData = ref<CrmProductSaveReqVO>({
   price: undefined,
   status: undefined,
   description: '',
-}) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
+})
+const formRef = ref<FormInstance>()
 const formSchema = createFormSchema({
   name: [{ required: true, message: '产品名称不能为空' }],
   no: [{ required: true, message: '产品编码不能为空' }],

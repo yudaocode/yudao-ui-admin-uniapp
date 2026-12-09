@@ -39,10 +39,10 @@ definePage({
 
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}出库单`)
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const pickerVisible = reactive({
   orderTime: false,
-}) // 选择器显示状态
+})
 const formData = ref<ShipmentOrderFormData>({
   id: undefined,
   no: generateOrderNo('CK'),
@@ -54,7 +54,7 @@ const formData = ref<ShipmentOrderFormData>({
   warehouseId: undefined,
   remark: '',
   details: [],
-}) // 表单数据
+})
 const canSave = computed(() => !props.id || (
   formData.value.status !== undefined && WmsOrderUpdateStatusList.includes(formData.value.status)
 )) // 仅草稿单据可保存
@@ -64,8 +64,8 @@ const formSchema = createFormSchema({
   orderTime: [{ required: true, message: '单据日期不能为空' }],
   warehouseId: [{ required: true, message: '仓库不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
-const inventoryPickerRef = ref<InstanceType<typeof InventoryPicker>>() // 库存选择器引用
+const formRef = ref<FormInstance>()
+const inventoryPickerRef = ref<InstanceType<typeof InventoryPicker>>()
 
 /** 返回上一页 */
 function handleBack() {

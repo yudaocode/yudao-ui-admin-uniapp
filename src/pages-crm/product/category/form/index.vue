@@ -51,8 +51,8 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑产品分类' : '新增产品分类')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<CrmProductCategoryCreateReqVO>({ name: '', parentId: 0 }) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
+const formData = ref<CrmProductCategoryCreateReqVO>({ name: '', parentId: 0 })
+const formRef = ref<FormInstance>()
 const formSchema = createFormSchema({
   name: [{ required: true, message: '分类名称不能为空' }],
   parentId: [{ required: true, message: '父级分类不能为空' }],

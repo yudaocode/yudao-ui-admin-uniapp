@@ -48,8 +48,8 @@ const props = defineProps<{
   direction: 'forward' | 'backward'
 }>()
 
-const loading = ref(false) // 加载状态
-const list = ref<MesWmBatchRespVO[]>([]) // 追溯列表
+const loading = ref(false)
+const list = ref<MesWmBatchRespVO[]>([])
 
 /** 加载追溯列表 */
 async function loadList() {

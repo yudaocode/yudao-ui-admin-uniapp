@@ -20,8 +20,8 @@ const emit = defineEmits<{
   'change': [item: MailAccountSimpleRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<MailAccountSimpleRespVO[]>([]) // 邮箱账号选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<MailAccountSimpleRespVO[]>([])
 
 /** 更新邮箱账号 */
 function handleUpdate(value?: number) {

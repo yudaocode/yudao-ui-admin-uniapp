@@ -37,7 +37,7 @@ const emit = defineEmits<{
   'confirm': [item: CrmBusinessRespVO | undefined]
 }>()
 
-const options = ref<CrmBusinessRespVO[]>([]) // 商机选项
+const options = ref<CrmBusinessRespVO[]>([])
 const selectedId = ref<number | string>(props.modelValue ?? '') // 当前商机编号
 const pickerRef = ref<SelectPickerInstance>() // 商机选择器
 const pickerOptions = computed(() => { // 当前客户下的商机

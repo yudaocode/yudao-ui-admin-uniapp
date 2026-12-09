@@ -20,17 +20,17 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const visible = ref(false) // 选择器显示状态
+const visible = ref(false)
 const list = ref<InventoryPickerRow[]>([]) // 当前页库存列表
 const selectedMap = ref<Map<string, InventoryPickerRow>>(new Map()) // 跨页已选库存
 const disabledInventoryKeys = ref<Set<string>>(new Set()) // 已在业务明细中使用的库存
-const pagingRef = ref<ZPagingRef<InventoryPickerRow>>() // 分页组件引用
+const pagingRef = ref<ZPagingRef<InventoryPickerRow>>()
 const queryParams = ref({
   itemName: undefined as string | undefined,
   itemCode: undefined as string | undefined,
   skuName: undefined as string | undefined,
   skuCode: undefined as string | undefined,
-}) // 查询参数
+})
 
 const selectedCount = computed(() => selectedMap.value.size)
 

@@ -25,16 +25,16 @@ definePage({
 const taskId = computed(() => props.taskId)
 const processInstanceId = computed(() => props.processInstanceId)
 const toast = useToast()
-const formLoading = ref(false) // 减签提交状态
+const formLoading = ref(false)
 const formData = reactive({
   deleteSignTaskId: '',
   reason: '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   deleteSignTaskId: [{ required: true, message: '减签人员不能为空' }],
   reason: [{ required: true, message: '审批意见不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 const taskOptions = ref<any[]>([]) // 可减签的任务选项
 
 /** 返回上一页 */

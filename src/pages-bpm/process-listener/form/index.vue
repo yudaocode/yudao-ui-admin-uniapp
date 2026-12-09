@@ -33,8 +33,8 @@ const formData = ref<BpmProcessListenerSaveReqVO>({
   event: '',
   valueType: '',
   value: '',
-}) // 表单数据
-const formLoading = ref(false) // 表单提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   name: [{ required: true, message: '监听器名字不能为空' }],
   type: [{ required: true, message: '监听器类型不能为空' }],
@@ -43,19 +43,16 @@ const formSchema = createFormSchema({
   valueType: [{ required: true, message: '值类型不能为空' }],
   value: [{ required: true, message: '值不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
-/** 根据类型获取事件选项 */
 const eventOptions = computed(() => {
   return formData.value.type === 'execution' ? BPM_PROCESS_LISTENER_EXECUTION_EVENT_OPTIONS : BPM_PROCESS_LISTENER_TASK_EVENT_OPTIONS
 })
 
-/** 值标签 */
 const valueLabel = computed(() => {
   return formData.value.valueType === 'class' ? '类路径' : '表达式'
 })
 
-/** 值占位符 */
 const valuePlaceholder = computed(() => {
   return formData.value.valueType === 'class' ? '请输入类路径' : '请输入表达式'
 })

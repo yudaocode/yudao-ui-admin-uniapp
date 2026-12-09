@@ -28,16 +28,16 @@ const processInstanceId = computed(() => props.processInstanceId)
 const operationType = computed(() => props.type || 'transfer') // 默认转办
 const isDelegate = computed(() => operationType.value === 'delegate')
 const toast = useToast()
-const formLoading = ref(false) // 转办提交状态
+const formLoading = ref(false)
 const formData = reactive({
   userId: undefined as number | undefined,
   reason: '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   userId: [{ required: true, message: () => `请选择${isDelegate.value ? '接收人' : '新审批人'}` }],
   reason: [{ required: true, message: '审批意见不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

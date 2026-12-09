@@ -98,11 +98,11 @@ definePage({
 
 const toast = useToast()
 const fmsStore = useFmsStore()
-const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>() // 当前辅助核算类别
-const isInventory = computed(() => auxiliaryType.value?.type === FmsAuxiliaryType.INVENTORY) // 是否存货类别
+const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>()
+const isInventory = computed(() => auxiliaryType.value?.type === FmsAuxiliaryType.INVENTORY)
 const getTitle = computed(() => props.id ? '编辑项目' : `新增${auxiliaryType.value?.name || '项目'}`)
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<FmsAuxiliaryItemSaveReqVO>({ // 表单数据
+const formLoading = ref(false)
+const formData = ref<FmsAuxiliaryItemSaveReqVO>({
   id: undefined,
   accountSetId: 0,
   auxiliaryTypeId: 0,
@@ -113,7 +113,7 @@ const formSchema = createFormSchema({
   code: [{ required: true, message: '编码不能为空' }],
   name: [{ required: true, message: '名称不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

@@ -48,16 +48,16 @@ definePage({
 })
 
 const toast = useToast()
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<{ userId?: number | string, bindUserId?: number | string }>({
   userId: undefined,
   bindUserId: undefined,
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   userId: [{ required: true, message: '用户编号不能为空' }],
   bindUserId: [{ required: true, message: '推广员编号不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

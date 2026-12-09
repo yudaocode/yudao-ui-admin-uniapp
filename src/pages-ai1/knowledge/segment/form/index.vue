@@ -73,15 +73,15 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑分段' : '新增分段')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<KnowledgeSegment>({
   documentId: undefined,
   content: '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   content: [{ required: true, message: '分段内容不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

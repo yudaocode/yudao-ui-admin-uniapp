@@ -28,10 +28,10 @@ import { ref } from 'vue'
 import { getImageMarketDetail, getImageMy } from '@/api/ai1/image'
 import ImageDetail from './image-detail.vue'
 
-const visible = ref(false) // 弹窗显示状态
-const loading = ref(false) // 加载状态
+const visible = ref(false)
+const loading = ref(false)
 const scope = ref('mine') // 详情的来源：mine - 我的作品；public - 图片市场
-const detail = ref<AiImageRespVO>() // 详情数据
+const detail = ref<AiImageRespVO>()
 
 /** 打开详情 */
 async function open(id: number, detailScope: string) {

@@ -110,13 +110,13 @@ const POLL_INTERVAL = 3000 // 有生成中的语音时的刷新间隔
 
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<AiSpeechRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
+const list = ref<AiSpeechRespVO[]>([])
+const pagingRef = ref<any>()
 const currentId = ref<number>() // 当前播放的语音编号
-const playing = ref(false) // 是否播放中
-const hasRunning = computed(() => list.value.some(item => isSpeechRunning(item))) // 是否有生成中的语音
-let audio: UniApp.InnerAudioContext | undefined // 音频播放器
-let pollTimer: ReturnType<typeof setInterval> | undefined // 轮询定时器
+const playing = ref(false)
+const hasRunning = computed(() => list.value.some(item => isSpeechRunning(item)))
+let audio: UniApp.InnerAudioContext | undefined
+let pollTimer: ReturnType<typeof setInterval> | undefined
 let polling = false // 上一轮未结束时不再发起
 
 /** 查询我的语音 */

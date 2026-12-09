@@ -68,12 +68,12 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const showPasswordPopup = ref(false) // 密码弹窗相关
+const showPasswordPopup = ref(false)
 const socialUserList = ref<BindSocialUser[]>([]) // 当前用户的三方绑定列表
 const socialLoading = ref(false) // 三方绑定列表加载状态
-const bindingType = ref<number>() // 正在绑定的三方类型
-const unbindingType = ref<number>() // 正在解绑的三方类型
-const isWechatBrowser = isH5 && typeof navigator !== 'undefined' && /MicroMessenger/i.test(navigator.userAgent) // 微信内置浏览器
+const bindingType = ref<number>()
+const unbindingType = ref<number>()
+const isWechatBrowser = isH5 && typeof navigator !== 'undefined' && /MicroMessenger/i.test(navigator.userAgent)
 
 interface SocialPlatform {
   type: number
@@ -82,7 +82,7 @@ interface SocialPlatform {
   color: string
 }
 
-const socialPlatforms: SocialPlatform[] = [ // 三方绑定渠道
+const socialPlatforms: SocialPlatform[] = [
   {
     type: SystemUserSocialTypeEnum.DINGTALK.type,
     title: '钉钉',

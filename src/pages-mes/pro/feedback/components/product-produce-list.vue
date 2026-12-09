@@ -51,8 +51,8 @@ const props = withDefaults(defineProps<{
   showTitle: true,
 })
 
-const list = ref<MesWmProductProduceLineRespVO[]>([]) // 产出行列表
-const pagingRef = ref<ZPagingRef<MesWmProductProduceLineRespVO>>() // 分页组件引用
+const list = ref<MesWmProductProduceLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmProductProduceLineRespVO>>()
 
 /** 查询产出行列表 */
 async function queryList(pageNo: number, pageSize: number) {

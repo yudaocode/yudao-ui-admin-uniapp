@@ -27,7 +27,7 @@ const emit = defineEmits<{
   'change': [item: MailAccountSimpleRespVO | undefined]
 }>()
 
-const options = ref<MailAccountSimpleRespVO[]>([]) // 邮箱账号选项
+const options = ref<MailAccountSimpleRespVO[]>([])
 
 /** 加载邮箱账号选项 */
 async function loadOptions() {

@@ -126,12 +126,12 @@ const emit = defineEmits<{
   confirm: [rows: MesWmMaterialStockRespVO[]]
 }>()
 
-const visible = ref(false) // 弹窗显示状态
-const list = ref<MesWmMaterialStockRespVO[]>([]) // 库存列表
+const visible = ref(false)
+const list = ref<MesWmMaterialStockRespVO[]>([])
 const selectedList = ref<MesWmMaterialStockRespVO[]>([]) // 已选库存
 const presetSelectedIds = ref<number[]>([]) // 打开时预选库存编号
-const pagingRef = ref<ZPagingRef<MesWmMaterialStockRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const pagingRef = ref<ZPagingRef<MesWmMaterialStockRespVO>>()
+const queryParams = ref<Record<string, any>>({})
 const openFilters = ref<Record<string, any>>({}) // 本次打开透传过滤条件
 const canLoadNextPage = ref(false) // 当前过滤模式仍有后续页
 

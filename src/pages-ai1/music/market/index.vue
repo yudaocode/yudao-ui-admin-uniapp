@@ -43,9 +43,9 @@ definePage({
   },
 })
 
-const playerRef = ref<InstanceType<typeof MusicPlayer>>() // 播放器引用
-const detailRef = ref<InstanceType<typeof MusicDetailPopup>>() // 详情弹窗引用
-const playerState = ref<{ id?: number, playing: boolean }>({ playing: false }) // 播放器状态
+const playerRef = ref<InstanceType<typeof MusicPlayer>>()
+const detailRef = ref<InstanceType<typeof MusicDetailPopup>>()
+const playerState = ref<{ id?: number, playing: boolean }>({ playing: false })
 
 /** 返回上一页 */
 function handleBack() {

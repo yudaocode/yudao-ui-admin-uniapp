@@ -127,9 +127,9 @@ type FmsVoucherQueryParams = Omit<FmsVoucherPageReqVO, 'accountSetId' | 'pageNo'
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const list = ref<FmsVoucherRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<FmsVoucherQueryParams>({}) // 查询参数
+const list = ref<FmsVoucherRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<FmsVoucherQueryParams>({})
 
 const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:voucher:create'])) // 当前账套可写且有新增权限时才允许新增
 const canTidy = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:voucher:tidy'])) // 可写且有整理权限时显示整理凭证

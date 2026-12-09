@@ -26,7 +26,7 @@ const props = withDefaults(defineProps<{
 })
 
 const letter = computed(() => getAvatarText(props.name))
-const fallbackStyle = computed(() => { // 无头像时按 PC 规则稳定分配底色
+const fallbackStyle = computed(() => {
   if (props.src) {
     return {}
   }
@@ -34,7 +34,7 @@ const fallbackStyle = computed(() => { // 无头像时按 PC 规则稳定分配�
     backgroundColor: getAvatarBgColor(props.name),
     color: '#fff',
   }
-})
+}) // 无头像时按 PC 规则稳定分配底色
 const fontSize = computed(() => {
   const value = Number.parseInt(props.size)
   return Number.isNaN(value) ? '32rpx' : `${Math.max(22, Math.floor(value * 0.42))}rpx`

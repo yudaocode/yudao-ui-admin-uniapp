@@ -24,17 +24,17 @@ definePage({
 
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}商品品牌`)
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<WmsItemBrandSaveReqVO>({
   id: undefined,
   code: undefined,
   name: undefined,
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   code: [{ required: true, message: '品牌编号不能为空' }],
   name: [{ required: true, message: '品牌名称不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

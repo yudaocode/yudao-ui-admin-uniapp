@@ -44,7 +44,7 @@ const emit = defineEmits<{
   'change': [item: ErpProductRespVO | undefined]
 }>()
 
-const options = ref<ErpProductRespVO[]>([]) // 产品选项
+const options = ref<ErpProductRespVO[]>([])
 let loadingPromise: Promise<void> | undefined // 加载中的产品请求
 
 /** 加载产品选项 */

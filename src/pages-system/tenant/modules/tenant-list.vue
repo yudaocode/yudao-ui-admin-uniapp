@@ -13,9 +13,9 @@ import { formatDateTime } from '@/utils/date'
 import TenantSearchForm from './tenant-search-form.vue'
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<TenantRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<TenantRespVO>>() // 分页组件引用
-const queryParams = ref<TenantPageReqVO>({}) // 查询参数
+const list = ref<TenantRespVO[]>([])
+const pagingRef = ref<ZPagingRef<TenantRespVO>>()
+const queryParams = ref<TenantPageReqVO>({})
 const packageList = ref<TenantPackageSimpleRespVO[]>([]) // 租户套餐精简列表，用于显示套餐名
 
 /** 加载租户套餐精简列表 */

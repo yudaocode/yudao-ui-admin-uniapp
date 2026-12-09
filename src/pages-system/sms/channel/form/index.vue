@@ -35,15 +35,15 @@ const formData = ref<SmsChannelSaveReqVO>({
   apiSecret: '',
   callbackUrl: '',
   remark: '',
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   signature: [{ required: true, message: '短信签名不能为空' }],
   code: [{ required: true, message: '渠道编码不能为空' }],
   status: [{ required: true, message: '启用状态不能为空' }],
   apiKey: [{ required: true, message: 'API 账号不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

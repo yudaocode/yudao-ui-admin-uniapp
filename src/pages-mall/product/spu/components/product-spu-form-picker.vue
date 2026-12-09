@@ -41,7 +41,7 @@ const emit = defineEmits<{
   'change': [item: ProductSpuSimpleRespVO | undefined]
 }>()
 
-const options = ref<ProductSpuSimpleRespVO[]>([]) // 商品选项
+const options = ref<ProductSpuSimpleRespVO[]>([])
 
 /** 加载商品选项 */
 async function loadOptions() {

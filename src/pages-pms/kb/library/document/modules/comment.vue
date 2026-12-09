@@ -112,15 +112,15 @@ const props = defineProps<{
 
 const toast = useToast()
 const dialog = useDialog()
-const loginUserId = computed(() => useUserStore().userInfo.userId) // 当前登录用户编号
-const submitting = ref(false) // 评论提交中
+const loginUserId = computed(() => useUserStore().userInfo.userId)
+const submitting = ref(false)
 const composing = ref(false) // 是否展开评论输入区
-const comments = ref<PmsKnowledgeDocumentCommentRespVO[]>([]) // 评论列表
-const newContent = ref('') // 新评论内容
+const comments = ref<PmsKnowledgeDocumentCommentRespVO[]>([])
+const newContent = ref('')
 const replyMainId = ref<number>() // 当前回复的主评论编号
-const replyUserId = ref<number>() // 当前回复对象用户编号
-const replyUserName = ref('') // 当前回复对象姓名
-const replyContent = ref('') // 回复内容
+const replyUserId = ref<number>()
+const replyUserName = ref('')
+const replyContent = ref('')
 
 /** 查询评论列表 */
 async function getList() {

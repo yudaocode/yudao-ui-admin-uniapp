@@ -54,8 +54,8 @@ definePage({
   },
 })
 
-const steps = [{ title: '导入来源' }, { title: '导入规则' }, { title: '提交导入' }] // 步骤
-const currentStep = ref(0) // 当前步骤
+const steps = [{ title: '导入来源' }, { title: '导入规则' }, { title: '提交导入' }]
+const currentStep = ref(0)
 const knowledge = ref<AiKnowledgeRespVO>() // 知识库，用于只读展示解析设置
 const formData = ref<DocumentImportForm>({
   knowledgeId: props.knowledgeId ? parseId(props.knowledgeId) : undefined, // 知识库编号
@@ -69,7 +69,7 @@ const formData = ref<DocumentImportForm>({
   documentIds: [], // 提交后实际导入的文档编号
   importItems: [], // 提交后每个文件的导入结果
   list: [], // 待导入的文件列表
-}) // 表单数据
+})
 const getTitle = computed(() => formData.value.id ? '修改文档分段规则' : '导入知识库文档')
 
 /** 切换到下一步 */

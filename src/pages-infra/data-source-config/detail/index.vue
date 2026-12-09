@@ -27,8 +27,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<DataSourceConfigRespVO>() // 详情数据
-const deleting = ref(false) // 删除中
+const detailData = ref<DataSourceConfigRespVO>()
+const deleting = ref(false)
 
 /** 返回上一页 */
 function handleBack() {

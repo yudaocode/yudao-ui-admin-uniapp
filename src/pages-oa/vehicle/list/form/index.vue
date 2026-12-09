@@ -173,7 +173,7 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑车辆' : '新增车辆')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<Partial<Vehicle>>({
   id: undefined,
   no: '',
@@ -188,7 +188,7 @@ const formData = ref<Partial<Vehicle>>({
   sort: 0,
   status: 0,
   remark: '',
-}) // 表单数据
+})
 const compulsoryTime = ref<number | ''>('') // 交强险到期时间选择器值，空字符串承接未选择
 const commercialTime = ref<number | ''>('') // 商业险到期时间选择器值，空字符串承接未选择
 const inspectionTime = ref<number | ''>('') // 年检到期时间选择器值，空字符串承接未选择
@@ -205,8 +205,8 @@ const formSchema = createFormSchema({
   sort: [{ required: true, message: '显示顺序不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
   remark: [{ max: 500 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
+})
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

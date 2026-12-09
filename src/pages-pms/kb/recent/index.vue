@@ -65,16 +65,16 @@ definePage({
 })
 
 const tabIndex = ref(0) // 当前时间分组页签下标
-const tabs = [ // 时间分组页签
+const tabs = [
   { key: 'todayItems', title: '今天' },
   { key: 'yesterdayItems', title: '昨天' },
   { key: 'recent30DayItems', title: '最近 30 天' },
-] as const
+] as const // 时间分组页签
 const recent = reactive<PmsKnowledgeRecentListRespVO>({
   todayItems: [],
   yesterdayItems: [],
   recent30DayItems: [],
-}) // 最近浏览数据
+})
 
 const activeItems = computed<PmsKnowledgeInteractionItemRespVO[]>(() => recent[tabs[tabIndex.value].key]) // 当前时间分组的访问记录
 

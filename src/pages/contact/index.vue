@@ -99,18 +99,17 @@ definePage({
   },
 })
 
-const loading = ref(false) // 列表加载状态
+const loading = ref(false)
 const deptList = ref<DeptTreeNode[]>([]) // 完整部门列表（树形结构）
-const userList = ref<UserSimpleRespVO[]>([]) // 用户列表
+const userList = ref<UserSimpleRespVO[]>([])
 const toast = useToast()
 
-const currentDeptId = ref(0) // 当前层级的部门编号
+const currentDeptId = ref(0)
 const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
-const contactActionVisible = ref(false) // 联系方式菜单显示状态
+const contactActionVisible = ref(false)
 const contactUser = ref<UserRespVO>() // 当前查看的用户
-const contactActions = ref<Array<{ name: string, value: 'mobile' | 'email' }>>([]) // 联系方式菜单项
+const contactActions = ref<Array<{ name: string, value: 'mobile' | 'email' }>>([])
 
-/** 当前层级的部门列表 */
 const currentDeptList = computed(() => {
   if (currentDeptId.value === 0) {
     return deptList.value.filter(item => item.parentId === 0)
@@ -118,7 +117,6 @@ const currentDeptList = computed(() => {
   return findChildren(deptList.value, currentDeptId.value)
 })
 
-/** 当前层级的用户列表 */
 const currentUserList = computed(() => {
   if (currentDeptId.value === 0) {
     // 根层级不显示用户，只显示部门

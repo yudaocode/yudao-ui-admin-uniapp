@@ -22,7 +22,7 @@ definePage({
 })
 
 const toast = useToast()
-const detailData = ref<PayNotifyTaskDetailRespVO>({} as PayNotifyTaskDetailRespVO) // 详情数据
+const detailData = ref<PayNotifyTaskDetailRespVO>({} as PayNotifyTaskDetailRespVO)
 
 /** 返回上一页 */
 function handleBack() {

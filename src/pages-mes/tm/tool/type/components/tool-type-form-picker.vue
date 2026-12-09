@@ -43,7 +43,7 @@ const emit = defineEmits<{
   'change': [item: MesTmToolTypeRespVO | undefined]
 }>()
 
-const options = ref<MesTmToolTypeRespVO[]>([]) // 工具类型选项
+const options = ref<MesTmToolTypeRespVO[]>([])
 
 /** 加载工具类型选项 */
 async function loadOptions() {

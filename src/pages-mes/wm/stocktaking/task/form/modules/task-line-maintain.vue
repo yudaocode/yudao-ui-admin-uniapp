@@ -95,10 +95,10 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesWmStockTakingTaskLineRespVO[]>([]) // 清单数据
-const pagingRef = ref<ZPagingRef<MesWmStockTakingTaskLineRespVO>>() // 分页组件引用
-const submitting = ref(false) // 提交状态
-const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>() // 库存选择器
+const list = ref<MesWmStockTakingTaskLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmStockTakingTaskLineRespVO>>()
+const submitting = ref(false)
+const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>()
 
 /** 加载盘点清单 */
 async function queryList(pageNo: number, pageSize: number) {

@@ -31,8 +31,8 @@ const emit = defineEmits<{
   'change': [item: ErpAccountRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<ErpAccountRespVO[]>([]) // 结算账户选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<ErpAccountRespVO[]>([])
 
 /** 更新结算账户 */
 function handleUpdate(value?: number) {

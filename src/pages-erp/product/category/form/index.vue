@@ -95,9 +95,9 @@ function createDefaultFormData(): ErpProductCategorySaveReqVO {
   }
 }
 
-const formData = ref<ErpProductCategorySaveReqVO>(createDefaultFormData()) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
-const categoryTree = ref<ProductCategoryNode[]>([]) // 产品分类树
+const formData = ref<ErpProductCategorySaveReqVO>(createDefaultFormData())
+const formRef = ref<FormInstance>()
+const categoryTree = ref<ProductCategoryNode[]>([])
 const formSchema = createFormSchema({
   parentId: [{ required: true, message: '父级分类不能为空' }],
   name: [{ required: true, message: '分类名称不能为空' }],

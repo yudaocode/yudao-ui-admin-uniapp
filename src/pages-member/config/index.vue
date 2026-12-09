@@ -64,14 +64,14 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<MemberConfigRespVO>({
   id: undefined,
   pointTradeDeductEnable: true,
   pointTradeDeductUnitPrice: 0,
   pointTradeDeductMaxPrice: 0,
   pointTradeGivePoint: 0,
-}) // 表单数据
+})
 const deductUnitPriceYuan = computed({
   get: () => Number((formData.value.pointTradeDeductUnitPrice / 100).toFixed(2)),
   set: (value: number) => {
@@ -84,7 +84,7 @@ const formSchema = createFormSchema({
   pointTradeDeductMaxPrice: [{ required: true, message: '积分抵扣上限不能为空' }],
   pointTradeGivePoint: [{ required: true, message: '赠送积分不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

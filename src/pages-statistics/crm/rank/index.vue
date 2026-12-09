@@ -74,14 +74,14 @@ definePage({
 
 const userStore = useUserStore()
 const now = new Date()
-const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30 // 默认开始日期
-const defaultEndTime = now.getTime() // 默认结束日期
+const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30
+const defaultEndTime = now.getTime()
 const defaultDeptId = ref(getDefaultDeptId(userStore.userInfo)) // 默认归属部门
 const filters = reactive({
   startTime: defaultStartTime,
   endTime: defaultEndTime,
   deptId: defaultDeptId.value,
-}) // 筛选条件
+})
 const loadingMap = ref<Record<string, boolean>>({}) // 各分类加载状态（每个 tab 自己的 loading）
 const sectionData = ref<Record<string, any[]>>({}) // 各分类数据缓存（每个 tab 自己的 rows）
 const tabIndex = ref(0) // 当前排行分类下标
@@ -106,11 +106,11 @@ const sections = [
   { title: '跟进次数排行', columns: rankColumns, load: getFollowCountRank, chart: rankChart() },
   { title: '跟进客户数排行', columns: rankColumns, load: getFollowCustomerCountRank, chart: rankChart() },
 ] // 排行分类配置
-const activeSection = computed(() => sections[tabIndex.value] || sections[0]) // 当前排行分类
+const activeSection = computed(() => sections[tabIndex.value] || sections[0])
 const queryParams = computed(() => ({
   deptId: filters.deptId,
   times: formatDateRange([filters.startTime, filters.endTime]),
-})) // 查询参数
+}))
 const periodText = computed(() => {
   const times = queryParams.value.times || []
   return times.length === 2 ? `${formatDate(times[0])} 至 ${formatDate(times[1])}` : '默认统计周期'

@@ -58,7 +58,7 @@ const emit = defineEmits<{
   'change': [item: MesProWorkOrderRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof WorkOrderPicker>>() // 工单选择器
+const pickerRef = ref<InstanceType<typeof WorkOrderPicker>>()
 const selectedItem = ref<MesProWorkOrderRespVO>() // 当前工单
 const displayValue = computed(() => {
   if (selectedItem.value) {

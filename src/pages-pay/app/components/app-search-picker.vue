@@ -15,8 +15,8 @@ const emit = defineEmits<{
   'change': [name: string]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<PayAppRespVO[]>([]) // 支付应用选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<PayAppRespVO[]>([])
 
 /** 更新支付应用编号 */
 function handleUpdate(value?: number) {

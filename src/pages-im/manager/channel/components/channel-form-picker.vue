@@ -45,7 +45,7 @@ const emit = defineEmits<{
   'change': [item: ImChannelRespVO | undefined]
 }>()
 
-const options = ref<ImChannelRespVO[]>([]) // 频道选项
+const options = ref<ImChannelRespVO[]>([])
 
 /** 加载频道选项 */
 async function loadOptions() {

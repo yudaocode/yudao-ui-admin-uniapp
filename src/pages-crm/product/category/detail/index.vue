@@ -63,9 +63,9 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const formData = ref<Record<string, any>>({}) // 详情数据
-const parentName = ref('') // 父级分类名称
-const tabIndex = ref(0) // 当前详情分类下标
-const deleting = ref(false) // 删除状态
+const parentName = ref('')
+const tabIndex = ref(0)
+const deleting = ref(false)
 const categoryId = computed(() => props.id)
 const activeTab = computed(() => tabs[tabIndex.value].key)
 const formatParentId = computed(() => {

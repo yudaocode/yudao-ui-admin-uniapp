@@ -103,7 +103,7 @@ const MARGIN = 1.5 // 四周留白（米）
 
 const instance = getCurrentInstance()
 const planWidth = ref(0) // 俯视图宽度（px），用于拖动换算与网格
-const drag = ref<{ id: string, start: Vec3, x: number, y: number, dx: number, dz: number }>() // 拖动中
+const drag = ref<{ id: string, start: Vec3, x: number, y: number, dx: number, dz: number }>()
 
 const camera = computed(() => cameraAt(props.document, props.frame))
 
@@ -151,13 +151,11 @@ const planStyle = computed(() => {
 
 const selectedObject = computed(() => props.document.objects.find(item => item.id === props.selected))
 
-/** 视野的一半（度）：PC 端视角为垂直视角，按画幅换算为水平视角 */
 const halfFov = computed(() => {
   const aspect = props.document.aspect === '16:9' ? 16 / 9 : 9 / 16
   return Math.atan(Math.tan((camera.value.fov * Math.PI) / 360) * aspect) * 180 / Math.PI
-})
+}) // 视野的一半（度）：PC 端视角为垂直视角，按画幅换算为水平视角
 
-/** 拖动中的位置 */
 const dragPosition = computed<Vec3 | undefined>(() => drag.value
   ? [drag.value.start[0] + drag.value.dx, drag.value.start[1], drag.value.start[2] + drag.value.dz]
   : undefined)

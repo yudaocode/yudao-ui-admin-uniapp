@@ -163,7 +163,7 @@ const TABS = [
 ] as const
 
 const DAY_OPTIONS = [7, 15, 30] // 趋势可选天数
-const CHART_COLORS = ['#1677ff', '#52c41a', '#fa8c16', '#eb2f96', '#722ed1', '#13c2c2', '#faad14', '#f5222d', '#2f54eb'] // 图表配色
+const CHART_COLORS = ['#1677ff', '#52c41a', '#fa8c16', '#eb2f96', '#722ed1', '#13c2c2', '#faad14', '#f5222d', '#2f54eb']
 
 definePage({
   style: {
@@ -173,21 +173,21 @@ definePage({
 })
 
 const tabIndex = ref(0) // 当前维度下标
-const messageDays = ref(7) // 消息趋势天数
-const userDays = ref(7) // 用户趋势天数
-const overview = ref<ImStatisticsManagerOverviewRespVO>() // 统计概览
-const messageTrend = ref<ImStatisticsManagerTrendRespVO>({ dates: [], series: {} }) // 消息趋势
-const userTrend = ref<ImStatisticsManagerTrendRespVO>({ dates: [], series: {} }) // 用户趋势
+const messageDays = ref(7)
+const userDays = ref(7)
+const overview = ref<ImStatisticsManagerOverviewRespVO>()
+const messageTrend = ref<ImStatisticsManagerTrendRespVO>({ dates: [], series: {} })
+const userTrend = ref<ImStatisticsManagerTrendRespVO>({ dates: [], series: {} })
 const messageTypes = ref<ImStatisticsManagerMessageTypeRespVO[]>([]) // 内容类型分布
-const groupSizes = ref<ImStatisticsManagerGroupSizeRespVO[]>([]) // 群规模分布
-const topSenders = ref<ImStatisticsManagerTopSenderRespVO[]>([]) // 消息 TOP 发送者
-const loading = reactive({ // 各图表加载状态
+const groupSizes = ref<ImStatisticsManagerGroupSizeRespVO[]>([])
+const topSenders = ref<ImStatisticsManagerTopSenderRespVO[]>([])
+const loading = reactive({
   messageTrend: false,
   userTrend: false,
   messageType: false,
   topSender: false,
   groupSize: false,
-})
+}) // 各图表加载状态
 
 const activeTab = computed(() => TABS[tabIndex.value].key)
 
@@ -203,7 +203,7 @@ function calcRatio(today: number, yesterday: number) {
   }
 }
 
-const overviewCards = computed(() => { // 概览卡片（对标 vue3 + ep：图标 + 数值 + 子指标）
+const overviewCards = computed(() => {
   const o = overview.value
   const msgToday = (o?.privateMessageToday ?? 0) + (o?.groupMessageToday ?? 0)
   const msgYesterday = (o?.privateMessageYesterday ?? 0) + (o?.groupMessageYesterday ?? 0)
@@ -246,7 +246,7 @@ const overviewCards = computed(() => { // 概览卡片（对标 vue3 + ep：图�
       metaClass: ratio.cls,
     },
   ]
-})
+}) // 概览卡片（对标 vue3 + ep：图标 + 数值 + 子指标）
 
 /** 构建趋势双线图配置，将日期格式化为 MM-DD */
 function buildTrendOption(trend: ImStatisticsManagerTrendRespVO, series: { name: string, key: string, color: string }[]) {
@@ -284,7 +284,7 @@ const messageTrendOption = computed(() => buildTrendOption(messageTrend.value, [
   { name: '群聊消息', key: 'group', color: '#52c41a' },
 ]))
 
-const userTrendOption = computed(() => { // 用户趋势：新增注册（柱）+ 日活（线）双 Y 轴
+const userTrendOption = computed(() => {
   const trend = userTrend.value
   const dates = (trend.dates || []).map(date => formatDate(date, 'MM-DD'))
   return {
@@ -316,9 +316,9 @@ const userTrendOption = computed(() => { // 用户趋势：新增注册（柱）
       },
     ],
   }
-})
+}) // 用户趋势：新增注册（柱）+ 日活（线）双 Y 轴
 
-const messageTypeOption = computed(() => ({ // 内容类型分布（type 按字典翻译为名称）
+const messageTypeOption = computed(() => ({
   color: CHART_COLORS,
   tooltip: { trigger: 'item', confine: true, formatter: '{b}: {c} ({d}%)' },
   legend: { bottom: 0, type: 'scroll', textStyle: { color: '#666', fontSize: 11 } },
@@ -335,9 +335,9 @@ const messageTypeOption = computed(() => ({ // 内容类型分布（type 按字�
       })),
     },
   ],
-}))
+})) // 内容类型分布（type 按字典翻译为名称）
 
-const groupSizeOption = computed(() => ({ // 群规模分布
+const groupSizeOption = computed(() => ({
   color: ['#52c41a'],
   tooltip: { trigger: 'axis', confine: true },
   grid: { left: 12, right: 16, top: 24, bottom: 12, containLabel: true },
@@ -354,7 +354,7 @@ const groupSizeOption = computed(() => ({ // 群规模分布
   ],
 }))
 
-const topSenderOption = computed(() => { // 消息发送 TOP（横向条形，从下到上排名）
+const topSenderOption = computed(() => {
   const sorted = [...topSenders.value].sort((a, b) => a.messageCount - b.messageCount)
   return {
     color: ['#1677ff'],
@@ -377,7 +377,7 @@ const topSenderOption = computed(() => { // 消息发送 TOP（横向条形，�
       },
     ],
   }
-})
+}) // 消息发送 TOP（横向条形，从下到上排名）
 
 /** 返回上一页 */
 function handleBack() {

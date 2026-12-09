@@ -54,14 +54,14 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const formData = reactive({
   name: undefined as string | undefined,
   code: undefined as string | undefined,
 }) // 搜索表单数据：弹窗内的草稿
 const appliedData = ref({ ...formData }) // 已生效的筛选：搜索或重置后才更新
 
-const placeholder = computed(() => { // 按已生效的筛选展示，未提交的草稿不展示
+const placeholder = computed(() => {
   const { name, code } = appliedData.value
   const conditions: string[] = []
   if (name) {
@@ -71,7 +71,7 @@ const placeholder = computed(() => { // 按已生效的筛选展示，未提交�
     conditions.push(`编码:${code}`)
   }
   return conditions.length > 0 ? conditions.join(' | ') : '搜索数据源'
-})
+}) // 按已生效的筛选展示，未提交的草稿不展示
 
 /** 关闭弹窗：未提交的草稿恢复为已生效的筛选 */
 function handleClose() {

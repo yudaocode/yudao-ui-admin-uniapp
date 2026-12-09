@@ -33,10 +33,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<Demo03StudentNormalRespVO>() // 详情数据
-const courses = ref<Demo03Course[]>([]) // 学生课程
-const grade = ref<Demo03Grade | null>(null) // 学生班级
-const deleting = ref(false) // 删除中
+const detailData = ref<Demo03StudentNormalRespVO>()
+const courses = ref<Demo03Course[]>([])
+const grade = ref<Demo03Grade | null>(null)
+const deleting = ref(false)
 
 /** 返回上一页 */
 function handleBack() {

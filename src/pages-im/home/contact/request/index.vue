@@ -53,10 +53,10 @@ const activeTab = ref(props.tab === 'group' ? 1 : 0) // 当前申请类型
 const singleGroupId = computed(() => parseId(props.groupId) || 0) // 指定群聊编号
 const navbarTitle = computed(() => singleGroupId.value
   ? '进群申请'
-  : activeTab.value === 0 ? '新的朋友' : '加群申请') // 当前页面标题
-const showAddFriend = computed(() => !singleGroupId.value && activeTab.value === 0) // 是否显示添加朋友入口
-const friendRequestListRef = ref<InstanceType<typeof FriendRequestList>>() // 好友申请列表引用
-const groupRequestListRef = ref<InstanceType<typeof GroupRequestList>>() // 加群申请列表引用
+  : activeTab.value === 0 ? '新的朋友' : '加群申请')
+const showAddFriend = computed(() => !singleGroupId.value && activeTab.value === 0)
+const friendRequestListRef = ref<InstanceType<typeof FriendRequestList>>()
+const groupRequestListRef = ref<InstanceType<typeof GroupRequestList>>()
 
 /** 返回上一页 */
 function handleBack() {

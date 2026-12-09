@@ -193,15 +193,15 @@ const props = withDefaults(defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesWmPackageLineRespVO[]>([]) // 装箱明细列表
-const pagingRef = ref<ZPagingRef<MesWmPackageLineRespVO>>() // 分页组件引用
-const lineFormVisible = ref(false) // 明细表单显示
-const lineFormLoading = ref(false) // 明细提交状态
-const lineFormRef = ref<FormInstance>() // 明细表单引用
-const lineFormData = ref<Partial<MesWmPackageLineRespVO>>(getDefaultLineFormData()) // 明细表单数据
-const expirePickerVisible = ref(false) // 有效期选择器
-const workOrderPickerRef = ref<InstanceType<typeof WorkOrderPicker>>() // 工单选择器
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器
+const list = ref<MesWmPackageLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmPackageLineRespVO>>()
+const lineFormVisible = ref(false)
+const lineFormLoading = ref(false)
+const lineFormRef = ref<FormInstance>()
+const lineFormData = ref<Partial<MesWmPackageLineRespVO>>(getDefaultLineFormData())
+const expirePickerVisible = ref(false)
+const workOrderPickerRef = ref<InstanceType<typeof WorkOrderPicker>>()
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const lineFormTitle = computed(() => lineFormData.value.id ? '编辑装箱明细' : '添加装箱明细')
 const workOrderDisplayValue = computed(() => {
   return lineFormData.value.workOrderCode || ''

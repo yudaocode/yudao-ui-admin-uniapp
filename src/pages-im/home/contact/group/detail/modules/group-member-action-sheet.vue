@@ -43,10 +43,10 @@ const emit = defineEmits<{
 
 const dialog = useDialog()
 const toast = useToast()
-const visible = ref(false) // 成员操作菜单显示状态
+const visible = ref(false)
 const member = ref<GroupMember>() // 当前操作成员
-const actions = ref<MemberAction[]>([]) // 当前成员操作项
-const mutePickerRef = ref<InstanceType<typeof GroupMemberMutePicker>>() // 禁言时长选择器引用
+const actions = ref<MemberAction[]>([])
+const mutePickerRef = ref<InstanceType<typeof GroupMemberMutePicker>>()
 
 /** 打开成员管理菜单 */
 function open(item: GroupMember) {

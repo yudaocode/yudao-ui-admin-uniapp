@@ -111,8 +111,8 @@ const emit = defineEmits<{
 const visible = defineModel<boolean>({ default: false }) // 弹窗显示状态；打开时立即开始规划
 const toast = useToast()
 const dialog = useDialog()
-const planning = ref(false) // 规划中
-const importing = ref(false) // 导入中
+const planning = ref(false)
+const importing = ref(false)
 const candidates = ref<AiDramaStoryboardRespVO[][]>([]) // 规划出的方案
 const candidateIndex = ref(0) // 当前方案
 const scriptId = ref<number>() // 发起规划时的剧本编号：规划与导入都以它为准
@@ -120,10 +120,10 @@ let openToken = 0 // 本次打开的标识：关闭、重新打开后，迟到�
 
 const current = computed(() => candidates.value[candidateIndex.value] || []) // 当前方案的镜头
 const totalDuration = computed(() => current.value.reduce((sum, item) => sum + (item.duration || 0), 0)) // 当前方案的总时长
-const planWarnings = computed(() => // 规划提示：带上第几个镜头
+const planWarnings = computed(() =>
   current.value.flatMap((item, index) => (item.planWarnings || []).map(warning => `第 ${index + 1} 镜「${item.title || ''}」：${warning}`)),
-)
-const groups = computed(() => { // 按原文场次分组：取规划返回的场次，没有时按镜头序号
+) // 规划提示：带上第几个镜头
+const groups = computed(() => {
   const map = new Map<number, { sceneNumber: number, items: AiDramaStoryboardRespVO[], duration: number }>()
   current.value.forEach((item) => {
     const sceneNumber = item.continuity?.sceneNumber ?? item.sceneNo ?? 0
@@ -133,7 +133,7 @@ const groups = computed(() => { // 按原文场次分组：取规划返回的场
     map.set(sceneNumber, group)
   })
   return Array.from(map.values()).sort((a, b) => a.sceneNumber - b.sceneNumber)
-})
+}) // 按原文场次分组：取规划返回的场次，没有时按镜头序号
 
 /** 获得发言人名称：旁白没有角色 */
 function getCharacterName(characterId?: number) {

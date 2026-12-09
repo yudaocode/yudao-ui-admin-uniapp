@@ -30,15 +30,15 @@ const formData = ref<Partial<DataSourceConfigSaveReqVO>>({
   url: '',
   username: '',
   password: '',
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   name: [{ required: true, message: '数据源名称不能为空' }],
   url: [{ required: true, message: '数据源连接不能为空' }],
   username: [{ required: true, message: '用户名不能为空' }],
   password: [{ required: true, message: '密码不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

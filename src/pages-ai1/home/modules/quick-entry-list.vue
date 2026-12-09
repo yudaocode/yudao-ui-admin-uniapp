@@ -68,7 +68,7 @@ interface QuickEntry {
   description?: string // 固定描述；为空时展示「我的 x 个」
 }
 
-const CREATION_ORDER = [ // 创作工具优先级，与 Vue3 CREATION_ORDER 对齐
+const CREATION_ORDER = [
   'write',
   'image',
   'music',
@@ -79,9 +79,9 @@ const CREATION_ORDER = [ // 创作工具优先级，与 Vue3 CREATION_ORDER 对�
   'asr',
   'ocr',
   'drama',
-]
+] // 创作工具优先级，与 Vue3 CREATION_ORDER 对齐
 
-const MARKET_ENTRIES = [ // 公开资源市场入口
+const MARKET_ENTRIES = [
   { title: 'Agent 市场', url: '/pages-ai1/agent/market/index' },
   { title: '技能市场', url: '/pages-ai1/skill/market/index' },
   { title: 'MCP 市场', url: '/pages-ai1/mcp/market/index' },
@@ -90,11 +90,11 @@ const MARKET_ENTRIES = [ // 公开资源市场入口
 
 const resourceCounts = reactive<Record<string, number | undefined>>({}) // 我的资源数量，取自个人分页的 total
 
-const accessibleUrls = computed(() => { // 当前登录用户有权限访问的本地菜单路径集合
+const accessibleUrls = computed(() => {
   return new Set(getAllMenuItems().map(item => item.url).filter((url): url is string => !!url))
-})
+}) // 当前登录用户有权限访问的本地菜单路径集合
 
-const creationUrl = computed(() => { // AI 创作坊目录落地到第一个可访问的创作页
+const creationUrl = computed(() => {
   for (const name of CREATION_ORDER) {
     const url = `/pages-ai1/${name}/index`
     if (accessibleUrls.value.has(url)) {
@@ -102,9 +102,9 @@ const creationUrl = computed(() => { // AI 创作坊目录落地到第一个可�
     }
   }
   return ''
-})
+}) // AI 创作坊目录落地到第一个可访问的创作页
 
-const quickEntries = computed<QuickEntry[]>(() => { // 快捷入口：按本地菜单与权限过滤可访问项
+const quickEntries = computed<QuickEntry[]>(() => {
   const candidates: QuickEntry[] = [
     { key: 'agent', title: 'Agent 配置', icon: 'apps', url: '/pages-ai1/agent/index' },
     { key: 'skill', title: '技能配置', icon: 'code', url: '/pages-ai1/skill/index' },
@@ -114,7 +114,7 @@ const quickEntries = computed<QuickEntry[]>(() => { // 快捷入口：按本地�
     { key: 'workflow', title: 'AI 工作流', icon: 'tool', url: '/pages-ai1/workflow/index', description: '运行已启用的流程' },
   ]
   return candidates.filter(entry => entry.url && accessibleUrls.value.has(entry.url))
-})
+}) // 快捷入口：按本地菜单与权限过滤可访问项
 
 /** 入口描述：固定描述，或我的资源数量 */
 function getEntryDescription(entry: QuickEntry) {

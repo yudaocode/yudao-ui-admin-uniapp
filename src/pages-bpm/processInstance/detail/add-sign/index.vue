@@ -25,16 +25,16 @@ definePage({
 const taskId = computed(() => props.taskId)
 const processInstanceId = computed(() => props.processInstanceId)
 const toast = useToast()
-const formLoading = ref(false) // 加签提交状态
+const formLoading = ref(false)
 const formData = reactive({
   userIds: [] as number[],
   reason: '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   userIds: [{ required: true, message: '加签处理人不能为空' }],
   reason: [{ required: true, message: '审批意见不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

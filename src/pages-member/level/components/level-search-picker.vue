@@ -31,8 +31,8 @@ const emit = defineEmits<{
   'change': [item: MemberLevelSimpleRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<MemberLevelSimpleRespVO[]>([]) // 用户等级选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<MemberLevelSimpleRespVO[]>([])
 
 /** 更新用户等级编号 */
 function handleUpdate(value?: number) {

@@ -65,7 +65,7 @@ const formData = ref<{
   itemId: undefined,
   batchCode: '',
   count: 100,
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   itemId: [{ required: true, message: '物料不能为空' }],
   count: [

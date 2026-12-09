@@ -85,15 +85,15 @@ definePage({
 })
 
 const toast = useToast()
-const formRef = ref<FormInstance>() // 表单组件引用
-const workstationPickerRef = ref<InstanceType<typeof WorkstationPicker>>() // 工作站选择器
-const formLoading = ref(false) // 表单提交状态
+const formRef = ref<FormInstance>()
+const workstationPickerRef = ref<InstanceType<typeof WorkstationPicker>>()
+const formLoading = ref(false)
 const taskDetail = ref<MesProTaskRespVO>() // 编辑详情
-const selectedWorkstation = ref<MesMdWorkstationRespVO>() // 当前工作站
-const dateVisible = reactive({ startTime: false }) // 日期选择器显示状态
+const selectedWorkstation = ref<MesMdWorkstationRespVO>()
+const dateVisible = reactive({ startTime: false })
 const readonly = computed(() => String(props.readonly) === 'true')
 const getTitle = computed(() => readonly.value ? '生产任务详情' : props.id ? '编辑生产任务' : '新增生产任务')
-const formData = ref<Partial<MesProTaskRespVO>>(getDefaultFormData()) // 表单数据
+const formData = ref<Partial<MesProTaskRespVO>>(getDefaultFormData())
 const formSchema = createFormSchema({
   workstationId: [{ required: true, message: '工作站不能为空' }],
   quantity: [{ required: true, message: '排产数量不能为空' }],

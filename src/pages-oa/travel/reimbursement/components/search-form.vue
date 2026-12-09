@@ -80,22 +80,22 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const statusOptions = [ // 审批状态选项：补「未提交」承接草稿（status=-1），字典仅含审批中及以后
+const statusOptions = [
   { label: '未提交', value: OA_APPLY_STATUS.NOT_START },
   ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(item => item.value !== OA_APPLY_STATUS.NOT_START),
-]
-const visible = ref(false) // 搜索弹窗显示状态
-const payStatusOptions = [ // 支付状态选项：true 已支付 false 未支付
+] // 审批状态选项：补「未提交」承接草稿（status=-1），字典仅含审批中及以后
+const visible = ref(false)
+const payStatusOptions = [
   { label: '已支付', value: true },
   { label: '未支付', value: false },
-]
+] // 支付状态选项：true 已支付 false 未支付
 const formData = reactive({
   no: undefined as string | undefined,
   status: undefined as number | undefined,
   payStatus: undefined as boolean | undefined,
   deptId: undefined as number | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
+})
 
 /** 搜索按钮操作 */
 function handleSearch() {

@@ -142,7 +142,7 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑印章' : '新增印章')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<Partial<Seal>>({
   id: undefined,
   deptId: undefined,
@@ -155,7 +155,7 @@ const formData = ref<Partial<Seal>>({
   picUrl: '',
   sort: 0,
   remark: '',
-}) // 表单数据
+})
 const purchaseTime = ref<number | ''>('') // 购买时间选择器值，空字符串承接未选择
 const enableTime = ref<number | ''>('') // 启用时间选择器值，空字符串承接未选择
 const disableTime = ref<number | ''>('') // 停用时间选择器值，空字符串承接未选择
@@ -171,8 +171,8 @@ const formSchema = createFormSchema({
   status: [{ required: true, message: '印章状态不能为空' }],
   sort: [{ required: true, message: '显示顺序不能为空' }],
   remark: [{ max: 500 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
+})
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

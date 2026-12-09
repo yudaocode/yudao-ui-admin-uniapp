@@ -151,14 +151,14 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesProCardProcessRespVO[]>([]) // 工序记录列表
-const total = ref(0) // 工序记录总数
-const pagingRef = ref<ZPagingRef<MesProCardProcessRespVO>>() // 分页组件引用
-const formVisible = ref(false) // 表单弹层
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const dateVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const formData = ref<Partial<MesProCardProcessRespVO>>(createDefaultFormData(1)) // 表单数据
+const list = ref<MesProCardProcessRespVO[]>([])
+const total = ref(0)
+const pagingRef = ref<ZPagingRef<MesProCardProcessRespVO>>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const dateVisible = ref<Record<string, boolean>>({})
+const formData = ref<Partial<MesProCardProcessRespVO>>(createDefaultFormData(1))
 const formTitle = computed(() => formData.value.id ? '编辑工序记录' : '新增工序记录')
 const formSchema = createFormSchema({
   sort: [{ required: true, message: '序号不能为空' }],

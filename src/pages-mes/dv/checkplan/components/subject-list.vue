@@ -127,16 +127,16 @@ const props = withDefaults(defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const loading = ref(false) // 列表加载状态
-const list = ref<MesDvCheckPlanSubjectRespVO[]>([]) // 项目清单
-const formVisible = ref(false) // 添加弹窗显示状态
-const formLoading = ref(false) // 添加提交状态
-const deletingId = ref<number>() // 删除中编号
-const formRef = ref<FormInstance>() // 表单引用
+const loading = ref(false)
+const list = ref<MesDvCheckPlanSubjectRespVO[]>([])
+const formVisible = ref(false)
+const formLoading = ref(false)
+const deletingId = ref<number>()
+const formRef = ref<FormInstance>()
 const formData = ref({
   subjectId: undefined,
   remark: '',
-}) // 添加表单数据
+})
 const selectedSubject = ref<MesDvSubjectRespVO>() // 当前选择项目
 const subjectPickerRef = ref<InstanceType<typeof SubjectPicker>>() // 项目选择器引用
 const formSchema = createFormSchema({

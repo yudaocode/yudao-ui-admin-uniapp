@@ -30,14 +30,14 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const list = ref<ItemCategoryTreeItem[]>([]) // 商品分类列表
+const list = ref<ItemCategoryTreeItem[]>([])
 const treeProps = {
   children: 'children',
   label: 'name',
   value: 'id',
-} // 树字段映射
+}
 const selectedValue = computed(() => props.modelValue ?? (props.showRoot ? 0 : undefined))
-const options = computed<ItemCategoryTreeItem[]>(() => { // 商品分类树形选项
+const options = computed<ItemCategoryTreeItem[]>(() => {
   const topCategories = handleTree<ItemCategoryTreeItem>(list.value)
   return props.showRoot
     ? [{ id: 0, name: '顶级分类' } as ItemCategoryTreeItem, ...topCategories]

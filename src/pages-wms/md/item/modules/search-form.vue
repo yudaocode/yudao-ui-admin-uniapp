@@ -12,7 +12,7 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const categoryPickerRef = ref<InstanceType<typeof ItemCategorySearchPicker>>()
 const brandPickerRef = ref<InstanceType<typeof ItemBrandSearchPicker>>()
 const formData = reactive<WmsItemPageReqVO>({
@@ -20,9 +20,8 @@ const formData = reactive<WmsItemPageReqVO>({
   code: undefined,
   categoryId: undefined,
   brandId: undefined,
-}) // 搜索表单数据
+})
 
-/** 生成搜索提示 */
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.name) {

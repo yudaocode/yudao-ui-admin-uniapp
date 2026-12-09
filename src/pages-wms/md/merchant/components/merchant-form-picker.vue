@@ -33,7 +33,7 @@ const emit = defineEmits<{
   'change': [item: WmsMerchantRespVO | undefined]
 }>()
 
-const options = ref<WmsMerchantRespVO[]>([]) // 往来企业选项
+const options = ref<WmsMerchantRespVO[]>([])
 
 /** 加载往来企业选项 */
 async function loadOptions() {

@@ -18,9 +18,9 @@ definePage({
   },
 })
 
-const list = ref<LoginLogRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<LoginLogRespVO>>() // 分页组件引用
-const queryParams = ref<LoginLogPageReqVO>({}) // 查询参数
+const list = ref<LoginLogRespVO[]>([])
+const pagingRef = ref<ZPagingRef<LoginLogRespVO>>()
+const queryParams = ref<LoginLogPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

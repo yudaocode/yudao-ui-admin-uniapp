@@ -201,7 +201,7 @@ const emit = defineEmits<{
 }>()
 
 const fmsStore = useFmsStore()
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const initializing = ref(true) // 是否正在初始化，期间不响应辅助类别联动
 const subjects = ref<FmsSubjectRespVO[]>([]) // 自行加载的科目列表（未传入 subjectOptions 时用于起止科目与可选科目）
 const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([]) // 辅助核算类别选项来源
@@ -218,32 +218,32 @@ const formData = reactive({
   maxLevel: 1,
   auxiliaryTypeId: undefined as number | undefined,
   auxiliaryItemId: undefined as number | undefined,
-}) // 搜索表单数据
+})
 
-const accountSetId = computed(() => fmsStore.accountSet?.id) // 当前账套编号
-const minMonth = computed(() => { // 账套启用月份，可选期间的最早月份
+const accountSetId = computed(() => fmsStore.accountSet?.id)
+const minMonth = computed(() => {
   const accountSet = fmsStore.accountSetList.find(item => item.id === accountSetId.value)
   return formatFmsStartTime(accountSet?.startTime)
-})
+}) // 账套启用月份，可选期间的最早月份
 const maxMonth = computed(() => fmsStore.currentMonth || '') // 账套当前月份，可选期间的最晚月份
 const minDate = computed(() => parseFmsMonth(minMonth.value) || undefined) // 期间选择器最早日期
 const maxDate = computed(() => parseFmsMonth(maxMonth.value) || undefined) // 期间选择器最晚日期
 
-const subjectColumns = computed(() => { // 单科目选项：优先外部候选，否则取自行加载的全部科目（辅助核算账簿支持选父级汇总）
+const subjectColumns = computed(() => {
   if (props.subjectOptions) {
     return props.subjectOptions
   }
   return buildFmsSubjectOptions(subjects.value, true)
-})
-const rangeSubjectColumns = computed(() => // 起止科目选项：不限级次，按编码排序
+}) // 单科目选项：优先外部候选，否则取自行加载的全部科目（辅助核算账簿支持选父级汇总）
+const rangeSubjectColumns = computed(() =>
   buildFmsSubjectOptions(subjects.value, true),
-)
+) // 起止科目选项：不限级次，按编码排序
 const auxiliaryTypeColumns = computed(() =>
   auxiliaryTypes.value.map(item => ({ label: item.name, value: item.id! })),
-) // 辅助类别选项
+)
 const auxiliaryItemColumns = computed(() =>
   auxiliaryItems.value.map(item => ({ label: `${item.code} ${item.name}`, value: item.id! })),
-) // 辅助项目选项
+)
 
 const placeholder = computed(() => {
   const conditions: string[] = []

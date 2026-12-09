@@ -75,13 +75,13 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const saving = ref(false) // 保存状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<AiDramaVisualAssetSaveReqVO>({ // 表单数据：道具即类型为道具的视觉资产
+const visible = ref(false)
+const saving = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<AiDramaVisualAssetSaveReqVO>({
   projectId: props.projectId,
   title: '',
-})
+}) // 表单数据：道具即类型为道具的视觉资产
 const formSchema = createFormSchema({
   title: [{ required: true, message: '道具名称不能为空' }],
 })

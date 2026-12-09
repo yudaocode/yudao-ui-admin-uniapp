@@ -47,7 +47,7 @@ const emit = defineEmits<{
   'change': [item: MesProProcessRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof ProcessPicker>>() // 工序选择器
+const pickerRef = ref<InstanceType<typeof ProcessPicker>>()
 const selectedItem = ref<MesProProcessRespVO>() // 当前工序
 const displayValue = computed(() => {
   if (selectedItem.value) {

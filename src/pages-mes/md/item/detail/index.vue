@@ -120,9 +120,9 @@ const dialog = useDialog()
 const toast = useToast()
 const formData = ref<MesMdItemRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
-const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码弹窗
-const tabIndex = ref(0) // 当前 tab 索引
-const tabs = computed(() => { // 详情 tab 配置
+const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>()
+const tabIndex = ref(0)
+const tabs = computed(() => {
   const result = [
     { key: 'basic', title: '基本信息' },
     { key: 'bom', title: 'BOM' },
@@ -137,7 +137,7 @@ const tabs = computed(() => { // 详情 tab 配置
   )
   return result
 })
-const tabType = computed(() => tabs.value[tabIndex.value]?.key || 'basic') // 当前 tab 类型
+const tabType = computed(() => tabs.value[tabIndex.value]?.key || 'basic')
 
 /** 返回上一页 */
 function handleBack() {

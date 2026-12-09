@@ -145,19 +145,19 @@ definePage({
 const dialog = useDialog()
 const toast = useToast()
 const { hasAccessByCodes } = useAccess()
-const isEdit = computed(() => props.mode === 'edit') // 是否编辑模式
-const canCreate = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:create'])) // 是否可以新增
-const canUpdate = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:update'])) // 是否可以编辑
-const canDelete = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:delete'])) // 是否可以删除
-const list = ref<MesMdProductSopRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MesMdProductSopRespVO>>() // 分页组件引用
-const deletingId = ref<number>() // 正在删除的 SOP 编号
+const isEdit = computed(() => props.mode === 'edit')
+const canCreate = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:create']))
+const canUpdate = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:update']))
+const canDelete = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:delete']))
+const list = ref<MesMdProductSopRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesMdProductSopRespVO>>()
+const deletingId = ref<number>()
 
-const formVisible = ref(false) // 表单弹层状态
-const formType = ref<'create' | 'update'>('create') // 表单类型
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<Partial<MesMdProductSopRespVO>>({ // 表单数据
+const formVisible = ref(false)
+const formType = ref<'create' | 'update'>('create')
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<Partial<MesMdProductSopRespVO>>({
   itemId: 0,
   sort: 0,
   title: '',
@@ -166,7 +166,7 @@ const formData = ref<Partial<MesMdProductSopRespVO>>({ // 表单数据
   url: '',
   remark: '',
 })
-const formSchema = createFormSchema({ // 表单校验规则
+const formSchema = createFormSchema({
   title: [{ required: true, message: '标题不能为空' }],
   sort: [{ required: true, message: '展示顺序不能为空' }],
 })

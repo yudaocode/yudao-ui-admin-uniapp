@@ -19,9 +19,9 @@ definePage({
   },
 })
 
-const list = ref<PayWalletRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<PayWalletRespVO>>() // 分页组件引用
-const queryParams = ref<PayWalletPageReqVO>({}) // 查询参数
+const list = ref<PayWalletRespVO[]>([])
+const pagingRef = ref<ZPagingRef<PayWalletRespVO>>()
+const queryParams = ref<PayWalletPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

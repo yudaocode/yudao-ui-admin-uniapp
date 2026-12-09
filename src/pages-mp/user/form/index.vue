@@ -52,14 +52,14 @@ definePage({
 })
 
 const toast = useToast()
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<Partial<MpUserUpdateReqVO>>({
   id: undefined,
   nickname: '',
   remark: '',
   tagIds: [],
-}) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
+})
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

@@ -17,8 +17,7 @@ definePage({
 
 /** 需要订阅的业务事件：服务端使用 messageType 作为 SSE 的 event 名，必须按名称订阅，onmessage 收不到 */
 const BUSINESS_EVENTS = ['demo-sse-test', 'notice-push']
-/** 系统事件：连接、关闭、异常，其它均为业务事件 */
-const SYSTEM_EVENTS = ['connected', 'close', 'error']
+const SYSTEM_EVENTS = ['connected', 'close', 'error'] // 系统事件：连接、关闭、异常，其它均为业务事件
 const FILTER_OPTIONS = ['全部', '业务', '系统'] // 事件筛选，与 Vue3、Vben 的事件流语义一致
 const CLIENT_ID_KEY = 'yudao.sse.client-id'
 
@@ -43,14 +42,13 @@ function getClientId() {
 const clientId = getClientId()
 const ssePath = ref('/infra/sse') // SSE 接口路径前缀
 const serverUrl = computed(() => `${getEnvBaseUrlRoot()}${ssePath.value}/connect?clientId=${clientId}&token=${encodeURIComponent(token)}`)
-/** 展示用的服务地址：令牌只保留首尾 4 位 */
 const maskedServerUrl = computed(() => {
   const masked = token && token.length > 8 ? `${token.slice(0, 4)}****${token.slice(-4)}` : '****'
   return serverUrl.value.replace(encodeURIComponent(token || ''), masked)
-})
-const connected = ref(false) // 是否已连接
+}) // 展示用的服务地址：令牌只保留首尾 4 位
+const connected = ref(false)
 const status = ref('CLOSED') // 连接状态
-const statusHint = computed(() => { // 连接操作区的状态说明
+const statusHint = computed(() => {
   switch (status.value) {
     case 'OPEN':
       return '连接已建立，可以发送测试事件'
@@ -63,15 +61,15 @@ const statusHint = computed(() => { // 连接操作区的状态说明
   }
 })
 const events = ref<{ id: string, kind: string, time: string, text: string }[]>([]) // 事件列表，最新的在前
-const filter = ref('全部') // 当前筛选
+const filter = ref('全部')
 const businessCount = computed(() => events.value.filter(item => !SYSTEM_EVENTS.includes(item.kind)).length) // 业务事件数量
 const filteredEvents = computed(() => {
   if (filter.value === '全部') {
     return events.value
   }
   return events.value.filter(item => SYSTEM_EVENTS.includes(item.kind) === (filter.value === '系统'))
-}) // 筛选后的事件
-const sendText = ref('hello sse') // 发送内容
+})
+const sendText = ref('hello sse')
 const source = shallowRef<EventSource>() // EventSource 实例
 let connectionId = '' // 服务端分配的连接编号，用于主动关闭
 const receivedEventIds: string[] = [] // 最近收到的 eventId，前端兜底去重

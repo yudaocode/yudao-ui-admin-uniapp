@@ -44,10 +44,10 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref({ id: 0, title: '', coverUrl: '' }) // 表单数据
+const visible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref({ id: 0, title: '', coverUrl: '' })
 const formSchema = createFormSchema({
   title: [{ required: true, message: '请输入歌曲名称' }],
   coverUrl: [{ required: true, message: '请上传封面图片' }],

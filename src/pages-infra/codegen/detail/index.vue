@@ -29,7 +29,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const detailData = ref<CodegenDetailRespVO>() // 详情数据：表定义和字段定义
-const deleting = ref(false) // 删除中
+const deleting = ref(false)
 
 /** 返回上一页 */
 function handleBack() {

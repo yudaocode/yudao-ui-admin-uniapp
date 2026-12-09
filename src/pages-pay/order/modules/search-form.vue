@@ -14,9 +14,9 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
-const appPickerRef = ref<InstanceType<typeof AppSearchPicker>>() // 支付应用选择器引用
-const channelPickerRef = ref<YdSearchPickerExpose>() // 支付渠道选择器引用
+const visible = ref(false)
+const appPickerRef = ref<InstanceType<typeof AppSearchPicker>>()
+const channelPickerRef = ref<YdSearchPickerExpose>()
 const statusPickerRef = ref<YdSearchPickerExpose>() // 支付状态选择器引用
 const formData = reactive({
   appId: undefined as number | undefined,
@@ -26,9 +26,8 @@ const formData = reactive({
   channelOrderNo: undefined as string | undefined,
   status: undefined as number | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
+})
 
-/** 生成搜索提示 */
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.appId !== undefined) {

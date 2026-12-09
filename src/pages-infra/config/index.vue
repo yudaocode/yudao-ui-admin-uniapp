@@ -21,9 +21,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ConfigRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<ConfigRespVO>>() // 分页组件引用
-const queryParams = ref<ConfigPageReqVO>({}) // 查询参数
+const list = ref<ConfigRespVO[]>([])
+const pagingRef = ref<ZPagingRef<ConfigRespVO>>()
+const queryParams = ref<ConfigPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

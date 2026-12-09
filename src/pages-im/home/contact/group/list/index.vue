@@ -46,11 +46,10 @@ definePage({
   },
 })
 
-const keyword = ref('') // 搜索关键词
+const keyword = ref('')
 const groupStore = useGroupStore()
 const { groups, loading } = storeToRefs(groupStore)
 
-/** 群聊过滤列表（排除已退群） */
 const filteredGroups = computed(() => {
   const word = keyword.value.trim().toLowerCase()
   return groups.value
@@ -61,7 +60,7 @@ const filteredGroups = computed(() => {
       }
       return getGroupName(item).toLowerCase().includes(word)
     })
-})
+}) // 群聊过滤列表（排除已退群）
 
 /** 返回 */
 function handleBack() {

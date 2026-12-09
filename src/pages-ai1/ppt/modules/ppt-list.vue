@@ -111,10 +111,10 @@ const emit = defineEmits<{
 }>()
 
 const pollInterval = 3000 // 有生成中任务时的刷新间隔
-const list = ref<AiPptRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
+const list = ref<AiPptRespVO[]>([])
+const pagingRef = ref<any>()
 const runningList = computed(() => list.value.filter(item => item.status === AiPptStatusEnum.IN_PROGRESS)) // 生成中的任务
-let pollTimer: ReturnType<typeof setInterval> | undefined // 轮询定时器
+let pollTimer: ReturnType<typeof setInterval> | undefined
 let polling = false // 上一次轮询未返回时不再发起
 
 /** 查询 PPT 列表 */

@@ -29,8 +29,8 @@ const props = defineProps<{
   format?: string
 }>()
 
-const playing = ref(false) // 语音播放状态
-let audioContext: any // 语音播放上下文
+const playing = ref(false)
+let audioContext: any
 
 const isVideo = computed(() => props.type === 'video' || props.type === 'shortvideo')
 // amr 等格式 InnerAudioContext 多端不支持解码，降级为复制链接

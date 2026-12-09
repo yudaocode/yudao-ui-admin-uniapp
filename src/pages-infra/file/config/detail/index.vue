@@ -28,11 +28,11 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<FileConfigRespVO>() // 详情数据
-const deleting = ref(false) // 删除中
+const detailData = ref<FileConfigRespVO>()
+const deleting = ref(false)
 const isLocalLike = computed(() => [InfraFileStorageEnum.LOCAL, InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(detailData.value?.storage as number)) // 本地/FTP/SFTP
 const isFtpLike = computed(() => [InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(detailData.value?.storage as number)) // FTP/SFTP
-const isFtp = computed(() => detailData.value?.storage === InfraFileStorageEnum.FTP) // FTP
+const isFtp = computed(() => detailData.value?.storage === InfraFileStorageEnum.FTP)
 const isS3 = computed(() => detailData.value?.storage === InfraFileStorageEnum.S3) // S3
 
 /** 返回上一页 */

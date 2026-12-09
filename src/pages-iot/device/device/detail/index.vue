@@ -152,15 +152,15 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const formData = ref<IotDeviceRespVO>() // 详情数据
-const productData = ref<IotProductRespVO>() // 产品数据
-const deleting = ref(false) // 删除状态
-const authVisible = ref(false) // 认证信息弹窗
-const authLoading = ref(false) // 认证信息加载状态
-const authInfo = ref<IotDeviceAuthInfoRespVO>() // 认证信息
-const authPasswordVisible = ref(false) // 认证密码显示状态
-const moreActionVisible = ref(false) // 更多操作菜单
+const productData = ref<IotProductRespVO>()
+const deleting = ref(false)
+const authVisible = ref(false)
+const authLoading = ref(false)
+const authInfo = ref<IotDeviceAuthInfoRespVO>()
+const authPasswordVisible = ref(false)
+const moreActionVisible = ref(false)
 const isGateway = computed(() => formData.value?.deviceType === DeviceTypeEnum.GATEWAY) // 是否网关设备
-const isModbusProduct = computed(() => { // 是否 Modbus 产品
+const isModbusProduct = computed(() => {
   return [ProtocolTypeEnum.MODBUS_TCP_CLIENT, ProtocolTypeEnum.MODBUS_TCP_SERVER].includes(productData.value?.protocolType as ProtocolTypeEnum)
 })
 const locationText = computed(() => {
@@ -168,7 +168,7 @@ const locationText = computed(() => {
     return '-'
   }
   return `${formData.value.longitude}, ${formData.value.latitude}`
-}) // 设备位置
+})
 const productLabel = computed(() => productData.value?.name || formData.value?.productName || String(formData.value?.productId || '-')) // 产品名称
 const productKeyLabel = computed(() => productData.value?.productKey || formData.value?.productKey || '-') // 产品标识
 const authPasswordText = computed(() => {
@@ -176,8 +176,8 @@ const authPasswordText = computed(() => {
     return '-'
   }
   return authPasswordVisible.value ? authInfo.value.password : '******'
-}) // 认证密码展示文案
-const moreActions = computed(() => { // 更多操作
+})
+const moreActions = computed(() => {
   const actions: Array<{ name: string, value: string }> = [
     { name: '认证信息', value: 'auth' },
     { name: '物模型数据', value: 'thing-model' },

@@ -161,10 +161,10 @@ definePage({
 const dialog = useDialog()
 const toast = useToast()
 const { hasAccessByCodes } = useAccess()
-const routeId = computed(() => props.id ? parseId(props.id) : undefined) // 路由编号
-const routeMode = computed(() => String(props.mode || '')) // 路由模式
+const routeId = computed(() => props.id ? parseId(props.id) : undefined)
+const routeMode = computed(() => String(props.mode || ''))
 const currentId = ref<number>() // 当前编辑编号
-const currentMode = ref('') // 当前页面模式
+const currentMode = ref('')
 const isExecuteMode = computed(() => currentMode.value === 'execute')
 const getTitle = computed(() => {
   if (isExecuteMode.value) {
@@ -172,16 +172,16 @@ const getTitle = computed(() => {
   }
   return currentId.value ? '编辑盘点任务' : '新增盘点任务'
 })
-const formLoading = ref(false) // 表单提交状态
-const codeLoading = ref(false) // 编码生成状态
-const formData = ref<Partial<MesWmStockTakingTaskRespVO>>(getDefaultFormData()) // 表单数据
-const canExecuteTask = computed(() => { // 审批中任务可执行盘点
+const formLoading = ref(false)
+const codeLoading = ref(false)
+const formData = ref<Partial<MesWmStockTakingTaskRespVO>>(getDefaultFormData())
+const canExecuteTask = computed(() => {
   return isExecuteMode.value
     && formData.value.status === MesWmStockTakingTaskStatusEnum.APPROVING
     && hasAccessByCodes(['mes:wm-stock-taking-task:finish'])
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
+}) // 审批中任务可执行盘点
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
 const canMaintainLines = computed(() => {
   return currentId.value !== undefined
     && !isExecuteMode.value

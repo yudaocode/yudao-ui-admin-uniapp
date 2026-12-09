@@ -177,17 +177,17 @@ definePage({
 const PAGE_SIZE = 10 // 单页消息数，与后端 LIMIT 对齐
 const TIME_GAP = 5 * 60 * 1000 // 时间分隔阈值：相邻消息间隔超 5 分钟时展示时间
 
-const conversationId = computed(() => props.id != null && props.id !== '' ? parseId(props.id) : undefined) // 会话编号
-const nickname = computed(() => props.nickname ? decodeURIComponent(String(props.nickname)) : '') // 会员昵称
+const conversationId = computed(() => props.id != null && props.id !== '' ? parseId(props.id) : undefined)
+const nickname = computed(() => props.nickname ? decodeURIComponent(String(props.nickname)) : '')
 const receiverId = computed(() => props.userId != null && props.userId !== '' ? parseId(props.userId) : undefined) // 接收者（会员）编号
 
-const pagingRef = ref<any>() // z-paging 引用
+const pagingRef = ref<any>()
 const messages = ref<KeFuMessageRespVO[]>([]) // 消息列表（最新在前）
 const cellStyle = ref<Record<string, string>>({ transform: 'scaleY(-1)' }) // 聊天记录模式单元格倒置样式
-const messageContent = ref('') // 输入内容
-const sending = ref(false) // 发送状态
+const messageContent = ref('')
+const sending = ref(false)
 const historyCursor = ref<string>() // 历史游标（已加载最早一条 createTime）
-const emojiVisible = ref(false) // 表情面板是否展开
+const emojiVisible = ref(false)
 const firstPageLoading = ref(true) // 首屏消息加载状态
 const pendingLatestMessages = ref<KeFuMessageRespVO[]>([]) // 首屏加载期间待追加消息
 

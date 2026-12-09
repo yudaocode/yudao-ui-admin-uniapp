@@ -24,11 +24,11 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const loading = ref(false) // 列表加载中
-const list = ref<DeptRespVO[]>([]) // 部门树
-const queryParams = ref<DeptListReqVO>({}) // 查询参数
+const loading = ref(false)
+const list = ref<DeptRespVO[]>([])
+const queryParams = ref<DeptListReqVO>({})
 const userList = ref<UserSimpleRespVO[]>([]) // 负责人名称映射
-const currentParentId = ref(0) // 当前层级的父部门编号
+const currentParentId = ref(0)
 const currentList = computed(() => {
   if (currentParentId.value === 0) return list.value
   return findChildren(list.value, currentParentId.value)

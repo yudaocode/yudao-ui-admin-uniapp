@@ -61,11 +61,11 @@ export function useReportManage(domain: AjDomain, dialog: ReturnType<typeof useD
   const { hasAccessByCodes } = useAccess()
   const toast = useToast()
 
-  const actionVisible = ref(false) // 操作菜单
-  const actionItem = ref<AjReportRespVO>() // 当前操作的卡片
-  const copyVisible = ref(false) // 复制弹窗
-  const shareVisible = ref(false) // 分享弹窗
-  let deleting = false // 删除处理中
+  const actionVisible = ref(false)
+  const actionItem = ref<AjReportRespVO>()
+  const copyVisible = ref(false)
+  const shareVisible = ref(false)
+  let deleting = false
 
   /** 新增入口 */
   const canCreate = () => hasAccessByCodes([config.permissions.create])

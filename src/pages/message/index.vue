@@ -99,10 +99,10 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<NotifyMessageRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const detailPopupRef = ref<InstanceType<typeof DetailPopup>>() // 详情弹窗
+const list = ref<NotifyMessageRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<Record<string, any>>({})
+const detailPopupRef = ref<InstanceType<typeof DetailPopup>>()
 
 /** 查询消息列表 */
 async function queryList(pageNo: number, pageSize: number) {

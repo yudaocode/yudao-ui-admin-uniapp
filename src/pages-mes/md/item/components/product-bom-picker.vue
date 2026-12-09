@@ -78,10 +78,10 @@ const emit = defineEmits<{
   confirm: [bom: MesMdProductBomRespVO]
 }>()
 
-const visible = ref(false) // 弹窗显示状态
-const loading = ref(false) // 列表加载状态
-const list = ref<MesMdProductBomRespVO[]>([]) // 可选 BOM 物料
-const selectedBom = ref<MesMdProductBomRespVO>() // 当前选择 BOM
+const visible = ref(false)
+const loading = ref(false)
+const list = ref<MesMdProductBomRespVO[]>([])
+const selectedBom = ref<MesMdProductBomRespVO>()
 
 /** 打开选择器 */
 async function open(selectedBomItemId?: number) {

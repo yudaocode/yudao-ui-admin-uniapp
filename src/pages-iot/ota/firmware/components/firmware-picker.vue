@@ -96,15 +96,15 @@ const emit = defineEmits<{
   clear: []
 }>()
 
-const visible = ref(false) // 弹窗显示状态
-const list = ref<IotOtaFirmwareRespVO[]>([]) // 固件列表
+const visible = ref(false)
+const list = ref<IotOtaFirmwareRespVO[]>([])
 const selected = ref<IotOtaFirmwareRespVO>() // 当前选择固件
 const currentId = ref<number>() // 当前固件编号
-const pagingRef = ref<ZPagingRef<IotOtaFirmwareRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
+const pagingRef = ref<ZPagingRef<IotOtaFirmwareRespVO>>()
+const queryParams = ref<Record<string, any>>({
   name: '',
 })
-const canClear = computed(() => selected.value != null || currentId.value != null) // 是否可清空
+const canClear = computed(() => selected.value != null || currentId.value != null)
 
 /** 查询固件列表 */
 async function queryList(pageNo: number, pageSize: number) {

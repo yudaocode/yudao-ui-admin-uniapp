@@ -9,9 +9,9 @@ import { formatDateTime } from '@/utils/date'
 
 import UserSearchForm from './user-search-form.vue'
 
-const list = ref<SocialUserRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<SocialUserRespVO>>() // 分页组件引用
-const queryParams = ref<SocialUserPageReqVO>({}) // 查询参数
+const list = ref<SocialUserRespVO[]>([])
+const pagingRef = ref<ZPagingRef<SocialUserRespVO>>()
+const queryParams = ref<SocialUserPageReqVO>({})
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {

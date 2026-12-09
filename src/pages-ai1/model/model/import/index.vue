@@ -89,15 +89,15 @@ interface RemoteModel extends AiModelProviderRemoteModelRespVO {
 
 const toast = useToast()
 const providerId = parseId(props.providerId) // 模型供应商编号：超出安全整数时保留原字符串
-const loading = ref(false) // 列表加载状态
-const submitLoading = ref(false) // 导入提交状态
-const list = ref<RemoteModel[]>([]) // 远程模型列表
-const keyword = ref('') // 搜索关键词
-const checkedModels = ref<string[]>([]) // 已勾选的模型标识
-const filteredList = computed(() => { // 按模型标识过滤后的列表
+const loading = ref(false)
+const submitLoading = ref(false)
+const list = ref<RemoteModel[]>([])
+const keyword = ref('')
+const checkedModels = ref<string[]>([])
+const filteredList = computed(() => {
   const value = keyword.value.trim().toLowerCase()
   return value ? list.value.filter(item => item.model.toLowerCase().includes(value)) : list.value
-})
+}) // 按模型标识过滤后的列表
 
 /** 返回上一页 */
 function handleBack() {

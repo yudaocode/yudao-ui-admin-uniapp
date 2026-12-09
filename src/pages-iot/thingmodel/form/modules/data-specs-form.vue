@@ -47,7 +47,7 @@ const targetData = ref<Record<string, any>>(cloneTarget(props.target)) // 本地
 const isArray = computed(() => targetData.value.dataType === IoTDataSpecsDataTypeEnum.ARRAY)
 const isStruct = computed(() => targetData.value.dataType === IoTDataSpecsDataTypeEnum.STRUCT)
 const isSimple = computed(() => !isArray.value && !isStruct.value)
-const arrayChildDataTypeOptions = computed(() => { // 数组元素类型：对齐后端当前允许值
+const arrayChildDataTypeOptions = computed(() => {
   const allowed = [
     IoTDataSpecsDataTypeEnum.STRUCT,
     IoTDataSpecsDataTypeEnum.INT,
@@ -56,7 +56,7 @@ const arrayChildDataTypeOptions = computed(() => { // 数组元素类型：对�
     IoTDataSpecsDataTypeEnum.TEXT,
   ]
   return getDataTypeOptions().filter(item => allowed.includes(item.value as any))
-})
+}) // 数组元素类型：对齐后端当前允许值
 
 /** 克隆数据定义 */
 function cloneTarget(target: Record<string, any>) {

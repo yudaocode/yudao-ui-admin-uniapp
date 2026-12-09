@@ -76,9 +76,9 @@ definePage({
 })
 
 const toast = useToast()
-const formLoading = ref(false) // 表单提交状态
-const materialOptions = ref<{ label: string, value: number }[]>([]) // 素材选项
-const receiverTypeOptions = [ // 接收范围选项
+const formLoading = ref(false)
+const materialOptions = ref<{ label: string, value: number }[]>([])
+const receiverTypeOptions = [
   { label: '全员', value: ImChannelMessageReceiverType.ALL },
   { label: '指定用户', value: ImChannelMessageReceiverType.USERS },
 ]
@@ -87,7 +87,7 @@ const formData = ref({
   materialId: undefined as number | undefined,
   receiverUserType: ImChannelMessageReceiverType.ALL as ImChannelMessageReceiverTypeValue,
   receiverUserIds: [] as number[],
-}) // 表单数据
+})
 const formSchema = createFormSchema(() => ({
   channelId: [{ required: true, message: '所属频道不能为空' }],
   materialId: [{ required: true, message: '素材不能为空' }],
@@ -96,7 +96,7 @@ const formSchema = createFormSchema(() => ({
     message: '接收用户不能为空',
   }],
 }))
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

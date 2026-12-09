@@ -99,19 +99,19 @@ definePage({
 
 const toast = useToast()
 const tabIndex = ref(0) // 当前 Tab：0 创作、1 我的作品
-const models = ref<AiModelRespVO[]>([]) // 绘图模型列表
-const modelsLoaded = ref(false) // 模型列表是否已加载
+const models = ref<AiModelRespVO[]>([])
+const modelsLoaded = ref(false)
 const modelsLoadFailed = ref(false) // 模型列表加载失败：提示重试
-const modelId = ref<number>() // 选中的模型编号
-const submitting = ref(false) // 提交状态
+const modelId = ref<number>()
+const submitting = ref(false)
 const drawFormRef = ref<InstanceType<typeof ImageDrawForm>>() // 通用模型、Seedream 表单引用
-const midjourneyFormRef = ref<InstanceType<typeof ImageMidjourneyForm>>() // Midjourney 表单引用
-const detailRef = ref<InstanceType<typeof ImageDetailPopup>>() // 详情弹窗引用
-const listRef = ref<InstanceType<typeof ImageList>>() // 我的作品列表引用
+const midjourneyFormRef = ref<InstanceType<typeof ImageMidjourneyForm>>()
+const detailRef = ref<InstanceType<typeof ImageDetailPopup>>()
+const listRef = ref<InstanceType<typeof ImageList>>()
 const maskRef = ref<InstanceType<typeof ImageMaskPopup>>() // 局部重绘弹窗引用
-const selectedModel = computed(() => models.value.find(item => item.id === modelId.value)) // 选中的模型
-const isMidjourney = computed(() => selectedModel.value?.platform === AiPlatformEnum.MIDJOURNEY) // 是否 Midjourney
-const selectedCapability = computed(() => getImageModelCapability(selectedModel.value?.platform, selectedModel.value?.model)) // 选中模型的能力
+const selectedModel = computed(() => models.value.find(item => item.id === modelId.value))
+const isMidjourney = computed(() => selectedModel.value?.platform === AiPlatformEnum.MIDJOURNEY)
+const selectedCapability = computed(() => getImageModelCapability(selectedModel.value?.platform, selectedModel.value?.model))
 
 /** 返回上一页 */
 function handleBack() {

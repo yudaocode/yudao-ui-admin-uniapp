@@ -92,16 +92,16 @@ const { openAdminWeb } = useAdminWeb()
 const visible = computed({
   get: () => props.modelValue,
   set: val => emit('update:modelValue', val),
-}) // 弹窗显示状态
+})
 const typeName = computed(() => props.report?.type === AJ_REPORT_TYPE.PRINT ? '打印模板' : '报表')
 const adminWebReady = !!getAdminWebBaseUrl() // 是否配置了管理后台地址
-const loading = ref(false) // 提交状态
+const loading = ref(false)
 const formData = ref({ validDays: undefined as number | undefined, passwordEnabled: false, password: '' })
 const formSchema = createFormSchema({
   validDays: [{ required: true, message: '有效期不能为空' }],
   password: [{ pattern: /^[0-9a-z]{4,10}$/i, message: '4~10 位字母或数字' }], // 同后端 AjShareCreateReqVO.password
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 const result = ref<{ url: string, password: string, expireTime?: Date }>() // 创建结果
 
 /** 打开时重置：有效期默认字典第一项 */

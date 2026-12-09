@@ -37,7 +37,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number]
 }>()
 
-const options = ref<{ label: string, value: number }[]>([]) // 文章分类选项
+const options = ref<{ label: string, value: number }[]>([])
 
 /** 加载文章分类列表（回显需要据此解析分类名称） */
 onMounted(async () => {

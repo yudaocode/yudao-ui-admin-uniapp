@@ -97,12 +97,12 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const list = ref<FmsAuxiliaryItemRespVO[]>([]) // 列表数据
-const queryParams = ref<Pick<FmsAuxiliaryItemPageReqVO, 'search'>>({}) // 查询参数
-const pagingRef = ref<any>() // 分页组件引用
-const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>() // 当前辅助核算类别
+const list = ref<FmsAuxiliaryItemRespVO[]>([])
+const queryParams = ref<Pick<FmsAuxiliaryItemPageReqVO, 'search'>>({})
+const pagingRef = ref<any>()
+const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>()
 
-const isInventory = computed(() => auxiliaryType.value?.type === FmsAuxiliaryType.INVENTORY) // 是否存货类别
+const isInventory = computed(() => auxiliaryType.value?.type === FmsAuxiliaryType.INVENTORY)
 const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:auxiliary:create'])) // 当前账套可写且有新增权限时才允许新增
 
 /** 返回上一页 */

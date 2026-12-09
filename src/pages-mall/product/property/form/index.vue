@@ -57,16 +57,16 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑属性' : '新增属性')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<Partial<ProductPropertySaveReqVO>>({
   id: undefined,
   name: '',
   remark: '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   name: [{ required: true, message: '属性名称不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

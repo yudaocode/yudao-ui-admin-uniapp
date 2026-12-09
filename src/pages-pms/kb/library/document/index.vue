@@ -188,18 +188,18 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const document = ref<PmsKnowledgeDocumentRespVO>() // 文档详情
-const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([]) // 文档标签列表
-const moreVisible = ref(false) // 更多操作弹窗显示状态
-const sharePopupRef = ref<InstanceType<typeof DocumentSharePopup>>() // 分享弹窗引用
+const document = ref<PmsKnowledgeDocumentRespVO>()
+const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([])
+const moreVisible = ref(false)
+const sharePopupRef = ref<InstanceType<typeof DocumentSharePopup>>()
 
-const labels = computed(() => { // 当前文档标签
+const labels = computed(() => {
   const labelIds = new Set(document.value?.labelIds ?? [])
   return labelList.value.filter(item => labelIds.has(item.id))
-})
-const canEdit = computed(() => canEditKnowledgeContent(document.value?.currentUserLevel)) // 是否可编辑文档
+}) // 当前文档标签
+const canEdit = computed(() => canEditKnowledgeContent(document.value?.currentUserLevel))
 const canManage = computed(() => document.value?.currentUserLevel === PmsKnowledgeContentLevel.MANAGE) // 是否可管理协作权限
-const moreActions = computed(() => { // 更多操作项
+const moreActions = computed(() => {
   if (!document.value) {
     return []
   }
@@ -216,7 +216,7 @@ const moreActions = computed(() => { // 更多操作项
   }
   return actions
 })
-const likeSummary = computed(() => { // 点赞摘要文案
+const likeSummary = computed(() => {
   if (!document.value) {
     return ''
   }

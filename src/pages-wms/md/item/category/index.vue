@@ -25,10 +25,10 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ItemCategoryListItem[]>([]) // 列表数据
+const list = ref<ItemCategoryListItem[]>([])
 const categoryList = ref<WmsItemCategoryRespVO[]>([]) // 原始分类列表
-const pagingRef = ref<ZPagingRef<ItemCategoryListItem>>() // 分页组件引用
-const queryParams = ref<WmsItemCategoryListReqVO>({}) // 查询参数
+const pagingRef = ref<ZPagingRef<ItemCategoryListItem>>()
+const queryParams = ref<WmsItemCategoryListReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

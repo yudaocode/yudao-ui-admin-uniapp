@@ -23,19 +23,19 @@ const props = defineProps<{
 const groupStore = useGroupStore()
 const rtcStore = useRtcStore()
 const { join } = useImRtc()
-const activeCall = computed(() => rtcStore.getGroupCall(props.groupId)) // 当前群活跃通话
-const members = computed(() => groupStore.getGroup(props.groupId)?.members || []) // 当前群成员
+const activeCall = computed(() => rtcStore.getGroupCall(props.groupId))
+const members = computed(() => groupStore.getGroup(props.groupId)?.members || [])
 const callMembers = useGroupCallMembers(
   computed(() => props.groupId),
   computed(() => activeCall.value?.inviterId || 0),
   members,
 )
-const bannerText = computed(() => { // 群通话媒体类型与参与人数
+const bannerText = computed(() => {
   const mediaLabel = activeCall.value?.mediaType === ImRtcCallMediaType.VIDEO ? '视频' : '语音'
   return callMembers.value.length > 0
     ? `正在${mediaLabel}通话（${callMembers.value.length} 人）`
     : `正在${mediaLabel}通话`
-})
+}) // 群通话媒体类型与参与人数
 
 /** 加入当前群通话 */
 async function handleJoin() {

@@ -111,17 +111,17 @@ const emit = defineEmits<{
   'clear': []
 }>()
 
-const visible = ref(false) // 弹层显示状态
-const list = ref<MesProTaskRespVO[]>([]) // 任务列表
+const visible = ref(false)
+const list = ref<MesProTaskRespVO[]>([])
 const selectedItem = ref<MesProTaskRespVO>() // 当前选中任务
-const selected = ref<MesProTaskRespVO>() // 当前选中
-const pagingRef = ref<ZPagingRef<MesProTaskRespVO>>() // 分页组件引用
+const selected = ref<MesProTaskRespVO>()
+const pagingRef = ref<ZPagingRef<MesProTaskRespVO>>()
 const pendingSelectedId = ref<number>() // 待回显编号
-const queryParams = reactive<Record<string, any>>({ // 查询参数
+const queryParams = reactive<Record<string, any>>({
   code: undefined,
   name: undefined,
 })
-const canClear = computed(() => Boolean(selected.value || selectedItem.value || props.modelValue != null)) // 是否可清空
+const canClear = computed(() => Boolean(selected.value || selectedItem.value || props.modelValue != null))
 
 /** 查询任务列表 */
 async function queryList(pageNo: number, pageSize: number) {

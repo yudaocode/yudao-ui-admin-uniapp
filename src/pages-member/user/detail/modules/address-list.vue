@@ -38,8 +38,8 @@ const props = defineProps<{
   userId?: number | any
 }>()
 
-const list = ref<AddressRespVO[]>([]) // 列表数据
-const loading = ref(false) // 加载状态
+const list = ref<AddressRespVO[]>([])
+const loading = ref(false)
 
 /** 查询收货地址 */
 async function getList() {

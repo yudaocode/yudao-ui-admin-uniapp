@@ -17,10 +17,10 @@ const emit = defineEmits<{
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const list = ref<JobRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<JobRespVO>>() // 分页组件引用
-const queryParams = ref<JobPageReqVO>({}) // 查询参数
-const syncing = ref(false) // 同步中
+const list = ref<JobRespVO[]>([])
+const pagingRef = ref<ZPagingRef<JobRespVO>>()
+const queryParams = ref<JobPageReqVO>({})
+const syncing = ref(false)
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {

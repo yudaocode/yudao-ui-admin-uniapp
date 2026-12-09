@@ -202,15 +202,15 @@ const emit = defineEmits<{
 const toast = useToast()
 const dialog = useDialog()
 const graph = ref<WorkflowGraph>() // 解析后的编排，结构编辑就地修改
-const parseError = ref('') // 解析失败原因
+const parseError = ref('')
 const models = ref<AiModelRespVO[]>([]) // 对话模型，同 PC 端 llm provider
-const edgeListVisible = ref(false) // 是否展开连线列表
+const edgeListVisible = ref(false)
 const addVisible = ref(false) // 节点类型选择
 const addAnchorId = ref<string>() // 接在该节点之后
 const connectVisible = ref(false) // 新增连线弹层
 const connectForm = reactive<{ source?: string, target?: string }>({})
-const nodeVisible = ref(false) // 节点编辑弹层
-const editingNodeId = ref<string>() // 编辑中的节点
+const nodeVisible = ref(false)
+const editingNodeId = ref<string>()
 let baseline = '' // 当前编排的序列化结果，用于判断是否真的修改
 let lastEmitted: string | undefined // 最近一次回传的编排
 

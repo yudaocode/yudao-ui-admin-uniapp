@@ -294,11 +294,11 @@ const IOT_HOME_TAB = {
   MAP: 2,
 } as const
 type IotHomeTab = typeof IOT_HOME_TAB[keyof typeof IOT_HOME_TAB]
-const tabs = [ // 分组配置
+const tabs = [
   { key: IOT_HOME_TAB.OVERVIEW, title: '概览' },
   { key: IOT_HOME_TAB.MESSAGE, title: '消息' },
   { key: IOT_HOME_TAB.MAP, title: '地图' },
-]
+] // 分组配置
 const initialTabState: Record<IotHomeTab, boolean> = {
   [IOT_HOME_TAB.OVERVIEW]: false,
   [IOT_HOME_TAB.MESSAGE]: false,
@@ -328,31 +328,31 @@ const emptySummary: IotStatisticsSummaryRespVO = {
 
 const summary = ref<IotStatisticsSummaryRespVO>({ ...emptySummary }) // 全局统计
 const messageRows = ref<IotStatisticsDeviceMessageSummaryByDateRespVO[]>([]) // 设备消息趋势
-const deviceLocationList = ref<DeviceLocationItem[]>([]) // 设备位置列表
+const deviceLocationList = ref<DeviceLocationItem[]>([])
 const summaryLoading = ref(false) // 全局统计加载状态
-const trendLoading = ref(false) // 消息趋势加载状态
+const trendLoading = ref(false)
 const deviceLoading = ref(false) // 设备位置加载状态
-const mapLoading = ref(false) // 地图加载状态
-const mapLoadError = ref('') // 地图加载异常
-const startVisible = ref(false) // 开始日期选择器显隐
-const endVisible = ref(false) // 结束日期选择器显隐
+const mapLoading = ref(false)
+const mapLoadError = ref('')
+const startVisible = ref(false)
+const endVisible = ref(false)
 const activeTab = ref<IotHomeTab>(IOT_HOME_TAB.OVERVIEW) // 当前分组
-const loadedTabs = reactive<Record<IotHomeTab, boolean>>({ ...initialTabState }) // 已加载分组
-const loadingTabs = reactive<Record<IotHomeTab, boolean>>({ ...initialTabState }) // 加载中分组
-const loadErrors = reactive<Record<IotHomeTab, boolean>>({ ...initialTabState }) // 加载失败分组
+const loadedTabs = reactive<Record<IotHomeTab, boolean>>({ ...initialTabState })
+const loadingTabs = reactive<Record<IotHomeTab, boolean>>({ ...initialTabState })
+const loadErrors = reactive<Record<IotHomeTab, boolean>>({ ...initialTabState })
 
 const stateColorMap: Record<number, string> = {
   [DeviceStateEnum.INACTIVE]: '#faad14',
   [DeviceStateEnum.ONLINE]: '#52c41a',
   [DeviceStateEnum.OFFLINE]: '#8c8c8c',
-} // 设备状态颜色
+}
 const summaryCards = computed(() => [
   { key: 'productCategory', label: '产品分类', value: summary.value.productCategoryCount, todayCount: summary.value.productCategoryTodayCount },
   { key: 'product', label: '产品数量', value: summary.value.productCount, todayCount: summary.value.productTodayCount },
   { key: 'device', label: '设备数量', value: summary.value.deviceCount, todayCount: summary.value.deviceTodayCount },
   { key: 'message', label: '消息数量', value: summary.value.deviceMessageCount, todayCount: summary.value.deviceMessageTodayCount },
-]) // 核心统计卡片
-const statusItems = computed(() => { // 设备状态占比
+])
+const statusItems = computed(() => {
   const total = summary.value.deviceCount || 0
   return [
     { state: DeviceStateEnum.ONLINE, label: '在线设备', count: summary.value.deviceOnlineCount, color: stateColorMap[DeviceStateEnum.ONLINE] },
@@ -366,7 +366,7 @@ const statusItems = computed(() => { // 设备状态占比
 const categoryRows = computed(() => Object.entries(summary.value.productCategoryDeviceCounts || {})
   .map(([name, count]) => ({ name, count: Number(count || 0) }))
   .sort((a, b) => b.count - a.count)) // 产品分类设备数
-const categoryOption = computed(() => { // 产品分类设备数饼图
+const categoryOption = computed(() => {
   if (categoryRows.value.length === 0) {
     return undefined
   }
@@ -385,20 +385,20 @@ const categoryOption = computed(() => { // 产品分类设备数饼图
       },
     ],
   }
-})
+}) // 产品分类设备数饼图
 const messageQuery = computed(() => ({
   interval: filters.interval,
   times: formatDateRange([filters.startTime, filters.endTime]),
-})) // 消息趋势查询参数
+}))
 const periodText = computed(() => {
   const times = messageQuery.value.times || []
   return times.length === 2 ? `${formatDate(times[0])} 至 ${formatDate(times[1])}` : '默认统计周期'
-}) // 统计周期文案
+})
 const messageTotal = computed(() => messageRows.value.reduce((total, item) => ({
   upstream: total.upstream + Number(item.upstreamCount || 0),
   downstream: total.downstream + Number(item.downstreamCount || 0),
 }), { upstream: 0, downstream: 0 })) // 消息上下行汇总
-const messageTrendOption = computed(() => { // 消息趋势折线图
+const messageTrendOption = computed(() => {
   if (messageRows.value.length === 0) {
     return undefined
   }
@@ -425,7 +425,7 @@ const messageTrendOption = computed(() => { // 消息趋势折线图
   }
 })
 const stateOptions = computed(() => getIntDictOptions(DICT_TYPE.IOT_DEVICE_STATE)) // 设备状态图例
-const visibleDeviceLocations = computed(() => deviceLocationList.value.slice(0, 6)) // 可见设备位置
+const visibleDeviceLocations = computed(() => deviceLocationList.value.slice(0, 6))
 const isActiveTabLoading = computed(() => !!loadingTabs[activeTab.value]) // 当前分组是否加载中
 const activeLoadError = computed(() => !!loadErrors[activeTab.value]) // 当前分组是否加载失败
 // #ifndef H5
@@ -450,7 +450,7 @@ const nativeMarkers = computed<any[]>(() => deviceLocationList.value.map((device
 const nativeIncludePoints = computed(() => nativeMarkers.value.length > 1
   ? nativeMarkers.value.map(({ latitude, longitude }) => ({ latitude, longitude }))
   : []) // 多设备时自动缩放到全部标记
-const nativeMapCenter = computed(() => nativeMarkers.value[0] || { latitude: 37.5, longitude: 106 }) // 原生地图中心点
+const nativeMapCenter = computed(() => nativeMarkers.value[0] || { latitude: 37.5, longitude: 106 })
 // #endif
 
 /** 返回上一页 */

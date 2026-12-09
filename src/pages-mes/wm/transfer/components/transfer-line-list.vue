@@ -263,21 +263,21 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const loading = ref(false) // 列表加载状态
-const list = ref<MesWmTransferLineRespVO[]>([]) // 调拨物料列表
-const detailMap = ref<Record<number, MesWmTransferDetailRespVO[]>>({}) // 上架明细映射
-const lineFormVisible = ref(false) // 调拨物料表单显示
-const lineFormLoading = ref(false) // 调拨物料提交状态
-const lineFormRef = ref<FormInstance>() // 调拨物料表单引用
-const lineFormData = ref<Partial<MesWmTransferLineRespVO>>(getDefaultLineFormData()) // 调拨物料表单数据
-const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>() // 库存选择器引用
-const selectedStock = ref<MesWmMaterialStockRespVO>() // 当前选择库存
+const loading = ref(false)
+const list = ref<MesWmTransferLineRespVO[]>([])
+const detailMap = ref<Record<number, MesWmTransferDetailRespVO[]>>({})
+const lineFormVisible = ref(false)
+const lineFormLoading = ref(false)
+const lineFormRef = ref<FormInstance>()
+const lineFormData = ref<Partial<MesWmTransferLineRespVO>>(getDefaultLineFormData())
+const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>()
+const selectedStock = ref<MesWmMaterialStockRespVO>()
 const lineQuantityMax = ref<number>() // 当前可用库存
-const detailFormVisible = ref(false) // 上架明细表单显示
-const detailFormLoading = ref(false) // 上架明细提交状态
-const detailFormRef = ref<FormInstance>() // 上架明细表单引用
+const detailFormVisible = ref(false)
+const detailFormLoading = ref(false)
+const detailFormRef = ref<FormInstance>()
 const currentLine = ref<MesWmTransferLineRespVO>() // 当前上架行
-const detailFormData = ref<Partial<MesWmTransferDetailRespVO>>(getDefaultDetailFormData()) // 上架明细表单数据
+const detailFormData = ref<Partial<MesWmTransferDetailRespVO>>(getDefaultDetailFormData())
 const lineQuantityInputMax = computed(() => lineQuantityMax.value ?? 999999999)
 const detailQuantityMax = computed(() => getDetailRemainingQuantity(currentLine.value, detailFormData.value.id))
 const detailQuantityInputMax = computed(() => detailQuantityMax.value ?? 999999999)

@@ -168,14 +168,14 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesWmMiscIssueLineRespVO[]>([]) // 出库物料列表
-const pagingRef = ref<ZPagingRef<MesWmMiscIssueLineRespVO>>() // 分页组件引用
-const formVisible = ref(false) // 行表单显示状态
-const formLoading = ref(false) // 行表单提交状态
-const formRef = ref<FormInstance>() // 行表单引用
-const formData = ref<Partial<MesWmMiscIssueLineRespVO>>(getDefaultFormData()) // 行表单数据
-const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>() // 库存选择器引用
-const selectedStock = ref<MesWmMaterialStockRespVO>() // 当前选择库存
+const list = ref<MesWmMiscIssueLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmMiscIssueLineRespVO>>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<Partial<MesWmMiscIssueLineRespVO>>(getDefaultFormData())
+const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>()
+const selectedStock = ref<MesWmMaterialStockRespVO>()
 const quantityMax = ref<number>() // 当前可用库存
 const quantityInputMax = computed(() => quantityMax.value ?? 999999999)
 const formTitle = computed(() => formData.value.id ? '编辑出库物料' : '添加出库物料')

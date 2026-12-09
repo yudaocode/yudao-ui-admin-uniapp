@@ -98,7 +98,7 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const formData = ref<AiWriteRespVO>() // 详情数据
-const deleting = ref(false) // 删除状态
+const deleting = ref(false)
 
 /** 返回写作页面 */
 function handleBack() {

@@ -106,7 +106,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑场景联动' : '新增场景联动')
 const formLoading = ref(false) // 表单提交状态
-const productOptions = ref<IotProductRespVO[]>([]) // 产品选项
+const productOptions = ref<IotProductRespVO[]>([])
 const alertConfigOptions = ref<Pick<IotAlertConfigRespVO, 'id' | 'name'>[]>([]) // 告警配置选项
 const formData = ref<IotSceneRuleSaveReqVO>({
   id: undefined,

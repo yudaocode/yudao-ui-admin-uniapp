@@ -70,17 +70,17 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑工具' : '新增工具')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<Tool>({
   name: '',
   description: '',
   status: CommonStatusEnum.ENABLE,
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   name: [{ required: true, message: '工具名称不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

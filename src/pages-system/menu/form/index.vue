@@ -44,8 +44,8 @@ const formData = ref<MenuSaveVO>({
   visible: true,
   keepAlive: true,
   alwaysShow: true,
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   name: [{ required: true, message: '菜单名称不能为空' }],
   type: [{ required: true, message: '菜单类型不能为空' }],
@@ -53,7 +53,7 @@ const formSchema = createFormSchema({
   sort: [{ required: true, message: '显示排序不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

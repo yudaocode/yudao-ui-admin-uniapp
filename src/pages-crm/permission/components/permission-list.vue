@@ -164,20 +164,20 @@ const emit = defineEmits<{
 const dialog = useDialog()
 const toast = useToast()
 const userStore = useUserStore()
-const loading = ref(false) // 成员加载状态
-const list = ref<CrmPermissionRespVO[]>([]) // 团队成员
-const deletingId = ref<number>() // 删除状态
-const formVisible = ref(false) // 表单弹窗显示状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const formMode = ref<'create' | 'update'>('create') // 表单模式
+const loading = ref(false)
+const list = ref<CrmPermissionRespVO[]>([])
+const deletingId = ref<number>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formMode = ref<'create' | 'update'>('create')
 const formData = ref<CrmPermissionSaveReqVO & Partial<Pick<CrmPermissionUpdateReqVO, 'ids'>>>({
   bizId: props.bizId,
   bizType: props.bizType,
   userId: undefined as unknown as number,
   level: PermissionLevelEnum.READ,
   toBizTypes: [],
-}) // 表单数据
+})
 const permissionLevelOptions = computed(() => {
   return getIntDictOptions(DICT_TYPE.CRM_PERMISSION_LEVEL).filter(item => item.value !== PermissionLevelEnum.OWNER)
 })
@@ -185,7 +185,7 @@ const canQuitTeam = computed(() => {
   const currentUserId = userStore.userInfo.userId
   return list.value.some(item => item.userId === currentUserId && item.level !== PermissionLevelEnum.OWNER)
 })
-const isPool = computed(() => !list.value.some(item => item.level === PermissionLevelEnum.OWNER)) // 是否公海数据
+const isPool = computed(() => !list.value.some(item => item.level === PermissionLevelEnum.OWNER))
 const validateOwnerUser = computed(() => {
   const currentUserId = userStore.userInfo.userId
   return list.value.some(item => item.userId === currentUserId && item.level === PermissionLevelEnum.OWNER)

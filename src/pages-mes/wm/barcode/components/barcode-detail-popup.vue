@@ -72,11 +72,11 @@ import BarcodePreview from './barcode-preview.vue'
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const loading = ref(false) // 条码加载状态
+const visible = ref(false)
+const loading = ref(false)
 const creating = ref(false) // 条码生成状态
 const loadError = ref(false) // 条码加载失败状态
-const barcodeData = ref<Partial<MesWmBarcodeRespVO>>({}) // 条码数据
+const barcodeData = ref<Partial<MesWmBarcodeRespVO>>({})
 const canGenerate = computed(() => {
   return visible.value
     && !loading.value

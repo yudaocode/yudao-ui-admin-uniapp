@@ -39,17 +39,17 @@ const formData = ref({
   feeRate: 0,
   remark: '',
   config: {} as Record<string, any>,
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   feeRate: [{ required: true, message: '渠道费率不能为空' }],
   status: [{ required: true, message: '渠道状态不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
-const alipayConfigRef = ref<InstanceType<typeof AlipayConfig>>() // 支付宝配置子组件引用
-const weixinConfigRef = ref<InstanceType<typeof WeixinConfig>>() // 微信配置子组件引用
-const isAlipayChannel = computed(() => (props.code || '').startsWith('alipay_')) // 是否支付宝渠道
-const isWeixinChannel = computed(() => (props.code || '').startsWith('wx_')) // 是否微信渠道
+const formRef = ref<FormInstance>()
+const alipayConfigRef = ref<InstanceType<typeof AlipayConfig>>()
+const weixinConfigRef = ref<InstanceType<typeof WeixinConfig>>()
+const isAlipayChannel = computed(() => (props.code || '').startsWith('alipay_'))
+const isWeixinChannel = computed(() => (props.code || '').startsWith('wx_'))
 
 /** 返回上一页 */
 function handleBack() {

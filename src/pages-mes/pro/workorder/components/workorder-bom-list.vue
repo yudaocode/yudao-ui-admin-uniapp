@@ -177,19 +177,19 @@ const emit = defineEmits<{
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const canEditBom = computed(() => { // 草稿工单可维护 BOM
+const canEditBom = computed(() => {
   return !props.readonly
     && props.workOrder?.status === MesProWorkOrderStatusEnum.PREPARE
-})
-const list = ref<MesProWorkOrderBomRespVO[]>([]) // 明细数据
-const total = ref(0) // 明细总数
-const pagingRef = ref<ZPagingRef<MesProWorkOrderBomRespVO>>() // 分页组件引用
-const existingBomItemIds = ref<number[]>([]) // 已有 BOM 物料编号
-const formVisible = ref(false) // 表单弹层状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const productBomPickerRef = ref<InstanceType<typeof ProductBomPicker>>() // 产品 BOM 选择器引用
-const formData = ref<Partial<MesProWorkOrderBomRespVO>>(getDefaultFormData()) // 表单数据
+}) // 草稿工单可维护 BOM
+const list = ref<MesProWorkOrderBomRespVO[]>([])
+const total = ref(0)
+const pagingRef = ref<ZPagingRef<MesProWorkOrderBomRespVO>>()
+const existingBomItemIds = ref<number[]>([])
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const productBomPickerRef = ref<InstanceType<typeof ProductBomPicker>>()
+const formData = ref<Partial<MesProWorkOrderBomRespVO>>(getDefaultFormData())
 const formSchema = createFormSchema({
   quantity: [{ required: true, message: '预计使用量不能为空' }],
 })

@@ -276,21 +276,21 @@ const {
   convertGroupMessage,
   convertPrivateMessage,
 } = useMessagePuller()
-const pagingRef = ref<any>() // 分页组件引用
-const messageActionRef = ref<InstanceType<typeof MessageActionSheet>>() // 消息操作菜单引用
-const forwardDialogRef = ref<InstanceType<typeof MessageForwardDialog>>() // 消息转发弹窗引用
-const groupCardPreviewRef = ref<InstanceType<typeof GroupCardPreview>>() // 群名片资料引用
-const mergeDetailDialogRef = ref<InstanceType<typeof MessageMergeDetailDialog>>() // 合并消息详情引用
+const pagingRef = ref<any>()
+const messageActionRef = ref<InstanceType<typeof MessageActionSheet>>()
+const forwardDialogRef = ref<InstanceType<typeof MessageForwardDialog>>()
+const groupCardPreviewRef = ref<InstanceType<typeof GroupCardPreview>>()
+const mergeDetailDialogRef = ref<InstanceType<typeof MessageMergeDetailDialog>>()
 const cellStyle = ref<Record<string, string>>({ transform: 'scaleY(-1)' }) // 聊天记录模式单元格倒置样式
-const callActionVisible = ref(false) // 通话方式菜单显示状态
-const callMemberPickerRef = ref<InstanceType<typeof GroupMemberPicker>>() // 群通话成员选择器引用
-const callInviteUserIds = ref<number[]>([]) // 群通话邀请成员编号
+const callActionVisible = ref(false)
+const callMemberPickerRef = ref<InstanceType<typeof GroupMemberPicker>>()
+const callInviteUserIds = ref<number[]>([])
 const callMediaType = ref<number>() // 待发起的群通话媒体类型
-const callActions = [ // 通话方式菜单项
+const callActions = [
   { name: '语音通话', value: ImRtcCallMediaType.VOICE },
   { name: '视频通话', value: ImRtcCallMediaType.VIDEO },
 ]
-const replyTarget = ref<QuoteMessage>() // 回复目标
+const replyTarget = ref<QuoteMessage>()
 const conversationStore = useConversationStore()
 const {
   setConversationDraft,
@@ -309,11 +309,11 @@ const {
 const selectMode = computed(() => messageMultiSelectState.active) // 消息多选模式
 const chatVisible = computed(() => props.active) // 当前聊天页是否可见
 const conversationClearPending = ref(false) // 隐藏期间是否收到清空记录事件
-const draftContent = ref('') // 当前输入草稿
+const draftContent = ref('')
 let draftTimer: ReturnType<typeof setTimeout> | undefined
 const { start: startRtcCall } = useImRtc()
 
-const conversationType = computed(() => props.conversationType) // 当前会话类型
+const conversationType = computed(() => props.conversationType)
 const targetId = computed(() => props.targetId) // 当前会话目标
 const {
   privateFriend,
@@ -350,10 +350,10 @@ const {
   targetId,
   openGroupCardPreview,
 })
-const privateMaxReadMessageId = computed(() => // 私聊对方已读位置
+const privateMaxReadMessageId = computed(() =>
   conversationType.value === ImConversationType.PRIVATE
     ? messageStore.getPrivateReadMaxId(targetId.value) || undefined
-    : undefined)
+    : undefined) // 私聊对方已读位置
 const currentCcid = computed(() => getClientConversationId(conversationType.value, targetId.value)) // 当前会话主键
 
 /** 获取消息唯一标识 */
@@ -398,9 +398,9 @@ const {
 const messageMap = computed(() => new Map(messageList.value
   .filter(message => !!message.id)
   .map(message => [message.id!, message]))) // 当前已加载消息索引
-const replySenderName = computed(() => replyTarget.value ? getQuoteSenderName(replyTarget.value) : '') // 回复发送人名称
+const replySenderName = computed(() => replyTarget.value ? getQuoteSenderName(replyTarget.value) : '')
 const replyRecalled = computed(() => !!replyTarget.value?.messageId
-  && messageMap.value.get(replyTarget.value.messageId)?.type === ImMessageType.RECALL) // 回复目标是否已撤回
+  && messageMap.value.get(replyTarget.value.messageId)?.type === ImMessageType.RECALL)
 
 /** 打开消息转发弹窗 */
 function openForward(messages: Message[], merge = false) {

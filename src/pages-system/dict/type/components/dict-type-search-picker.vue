@@ -20,8 +20,8 @@ const emit = defineEmits<{
   'change': [item: DictTypeSimpleRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<DictTypeSimpleRespVO[]>([]) // 字典类型选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<DictTypeSimpleRespVO[]>([])
 
 /** 更新字典类型 */
 function handleUpdate(value?: string) {

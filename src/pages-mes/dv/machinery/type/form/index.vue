@@ -95,7 +95,7 @@ const formData = ref<Partial<MesDvMachineryTypeRespVO>>({
   sort: 0,
   status: CommonStatusEnum.ENABLE,
   remark: '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   parentId: [{ required: true, message: '上级类型不能为空' }],
   code: [{ required: true, message: '类型编码不能为空' }],
@@ -103,9 +103,9 @@ const formSchema = createFormSchema({
   sort: [{ required: true, message: '显示排序不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
-const machineryTypeList = ref<MesDvMachineryTypeRespVO[]>([]) // 类型列表
-const machineryTypeTree = computed(() => { // 类型树形选项
+const formRef = ref<FormInstance>()
+const machineryTypeList = ref<MesDvMachineryTypeRespVO[]>([])
+const machineryTypeTree = computed(() => {
   const tree = buildTreeNodes(handleTree(machineryTypeList.value) as MachineryTypeTreeNode[])
   return [{ id: 0, name: '顶级类型' }, ...tree]
 })

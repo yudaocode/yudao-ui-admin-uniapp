@@ -144,19 +144,19 @@ definePage({
   },
 })
 
-const tabs = [ // 汇报类型页签
+const tabs = [
   { title: '日报', type: OA_WORK_REPORT_TYPE.DAILY },
   { title: '周报', type: OA_WORK_REPORT_TYPE.WEEKLY },
   { title: '月报', type: OA_WORK_REPORT_TYPE.MONTHLY },
-]
+] // 汇报类型页签
 const tabIndex = ref(0) // 当前类型页签下标
 const rangeStart = ref<number>(dayjs().startOf('month').valueOf()) // 统计开始日期
 const rangeEnd = ref<number>(Date.now()) // 统计结束日期
-const startDateVisible = ref(false) // 开始日期选择器显示状态
-const endDateVisible = ref(false) // 结束日期选择器显示状态
-const statistics = ref<WorkReportStatistics>() // 统计结果
+const startDateVisible = ref(false)
+const endDateVisible = ref(false)
+const statistics = ref<WorkReportStatistics>()
 const queryDeptId = ref<number>() // 部门筛选，空为默认管理范围
-const loading = ref(false) // 加载状态
+const loading = ref(false)
 const detailRef = ref<InstanceType<typeof StatisticsDetail>>() // 成员汇报明细弹窗引用
 const lastQueryParams = ref<{ type: number, startTime: string, endTime: string }>() // 最近一次统计条件，明细弹窗展示使用
 const fillRate = computed(() => calculateFillRate(statistics.value?.submittedCount ?? 0, statistics.value?.expectedCount ?? 0)) // 整体填写率

@@ -41,7 +41,7 @@ const props = defineProps<{
   getNormalFormVariables?: () => Record<string, any> // 获取流程表单可编辑变量
 }>()
 
-const operationIconsMap: Record<number, string> = { // 操作按钮图标映射
+const operationIconsMap: Record<number, string> = {
   [BpmTaskOperationButtonTypeEnum.COMMENT]: 'message',
   [BpmTaskOperationButtonTypeEnum.TRANSFER]: 'swap',
   [BpmTaskOperationButtonTypeEnum.ADD_SIGN]: 'user-add',
@@ -62,16 +62,16 @@ const optionalOperationTypes = [
 
 const toast = useToast()
 const userStore = useUserStore()
-const showMoreActions = ref(false) // 更多操作面板是否显示
-const leftOperations = ref<LeftOperationType[]>([]) // 左侧操作按钮
-const rightOperations = ref<RightOperationType[]>([]) // 右侧操作按钮
-const moreOperations = ref<MoreOperationType[]>([]) // 更多操作
-const runningTask = ref<BpmTaskRespVO>() // 当前处理中的任务
-const processInstance = ref<BpmProcessInstanceRespVO>() // 流程实例
-const reasonRequire = ref<boolean>(false) // 审批意见是否必填
-const commentVisible = ref(false) // 评论弹窗是否显示
-const commentSubmitting = ref(false) // 评论提交中
-const commentForm = reactive({ message: '' }) // 评论表单
+const showMoreActions = ref(false)
+const leftOperations = ref<LeftOperationType[]>([])
+const rightOperations = ref<RightOperationType[]>([])
+const moreOperations = ref<MoreOperationType[]>([])
+const runningTask = ref<BpmTaskRespVO>()
+const processInstance = ref<BpmProcessInstanceRespVO>()
+const reasonRequire = ref<boolean>(false)
+const commentVisible = ref(false)
+const commentSubmitting = ref(false)
+const commentForm = reactive({ message: '' })
 
 /** 初始化操作按钮 */
 function init(theProcessInstance: BpmProcessInstanceRespVO, task: BpmTaskRespVO) {

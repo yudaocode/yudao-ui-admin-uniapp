@@ -420,23 +420,23 @@ const backlogComposing = ref(false) // Backlog 快速创建输入区展开状态
 const iterationComposing = reactive<Record<number, boolean>>({}) // 各迭代快速创建输入区展开状态
 const iterationComposingKey = ref(false) // 快速创建迭代输入区展开状态
 const searchKeyword = ref('') // 事项搜索关键字
-const workItemActionVisible = ref(false) // 工作项更多操作弹窗显示状态
-const iterationActionVisible = ref(false) // 迭代更多操作弹窗显示状态
+const workItemActionVisible = ref(false)
+const iterationActionVisible = ref(false)
 const moveVisible = ref(false) // 规划到迭代弹窗显示状态
-const backlogTypeVisible = ref(false) // Backlog 事项类型弹窗显示状态
-const iterationTypeVisible = ref(false) // 迭代事项类型弹窗显示状态
-const startPopupRef = ref<InstanceType<typeof IterationStartPopup>>() // 开始迭代弹窗引用
+const backlogTypeVisible = ref(false)
+const iterationTypeVisible = ref(false)
+const startPopupRef = ref<InstanceType<typeof IterationStartPopup>>()
 const typeDraftIterationId = ref(0) // 正在选择事项类型的迭代编号
-const currentWorkItem = ref<PmsWorkItemRespVO>() // 当前操作的工作项
-const currentIteration = ref<PlanningIteration>() // 当前操作的迭代
+const currentWorkItem = ref<PmsWorkItemRespVO>()
+const currentIteration = ref<PlanningIteration>()
 const iterationList = ref<PlanningIteration[]>([]) // 规划中的迭代列表
-const unplannedWorkItems = ref<PmsWorkItemRespVO[]>([]) // 待规划工作项列表
+const unplannedWorkItems = ref<PmsWorkItemRespVO[]>([])
 const backlogDraft = reactive<QuickWorkItemDraft>({
   name: '',
   type: PmsWorkItemType.TASK,
-}) // Backlog 快速创建草稿
+})
 const iterationDrafts = reactive<Record<number, QuickWorkItemDraft>>({}) // 各迭代快速创建草稿
-const quickIterationName = ref('') // 快速创建迭代名称
+const quickIterationName = ref('')
 
 const planningSaving = ref(false) // 拖拽规划保存中
 let planningSortables: Array<{ destroy: () => void }> = [] // 规划拖拽实例

@@ -27,7 +27,6 @@ definePage({
   },
 })
 
-/** 颜色类型 => wd-tag 的 type 映射 */
 const COLOR_TYPE_MAP: Record<string, TagType> = {
   default: 'default',
   primary: 'primary',
@@ -35,14 +34,14 @@ const COLOR_TYPE_MAP: Record<string, TagType> = {
   info: 'default',
   warning: 'warning',
   danger: 'danger',
-}
+} // 颜色类型 => wd-tag 的 type 映射
 
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const dictStore = useDictStore()
-const detailData = ref<DictDataRespVO>() // 详情数据
-const deleting = ref(false) // 删除中
+const detailData = ref<DictDataRespVO>()
+const deleting = ref(false)
 
 /** 返回上一页 */
 function handleBack() {

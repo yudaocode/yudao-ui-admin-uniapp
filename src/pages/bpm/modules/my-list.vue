@@ -16,9 +16,9 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore()
 const userNickname = computed(() => userStore.userInfo?.nickname || '')
 
-const list = ref<BpmProcessInstanceRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<BpmProcessInstanceRespVO>>() // 分页组件引用
-const queryParams = ref<BpmProcessInstancePageReqVO>({}) // 查询参数
+const list = ref<BpmProcessInstanceRespVO[]>([])
+const pagingRef = ref<ZPagingRef<BpmProcessInstanceRespVO>>()
+const queryParams = ref<BpmProcessInstancePageReqVO>({})
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {

@@ -31,12 +31,12 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<UserRespVO>() // 详情数据
-const deleting = ref(false) // 删除中
-const moreActionVisible = ref(false) // 更多操作菜单显示状态
-const passwordFormVisible = ref(false) // 重置密码弹窗显示状态
-const roleAssignFormVisible = ref(false) // 分配角色弹窗显示状态
-const moreActions = computed(() => { // 更多操作菜单项，按权限显示
+const detailData = ref<UserRespVO>()
+const deleting = ref(false)
+const moreActionVisible = ref(false)
+const passwordFormVisible = ref(false)
+const roleAssignFormVisible = ref(false)
+const moreActions = computed(() => {
   const actions = []
   if (hasAccessByCodes(['system:user:update'])) {
     actions.push({
@@ -51,7 +51,7 @@ const moreActions = computed(() => { // 更多操作菜单项，按权限显示
     actions.push({ name: '分配角色', value: 'assignRole' })
   }
   return actions
-})
+}) // 更多操作菜单项，按权限显示
 const hasMoreActions = computed(() => moreActions.value.length > 0) // 是否显示「更多」按钮
 
 /** 返回上一页 */

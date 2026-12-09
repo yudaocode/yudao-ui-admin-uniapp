@@ -32,13 +32,13 @@ const visible = computed({
     emit('update:modelValue', value)
   },
 }) // 发送弹窗显示状态
-const sendLoading = ref(false) // 发送中
+const sendLoading = ref(false)
 const sendFormData = ref({
   content: '',
   userType: UserTypeEnum.MEMBER,
   userId: undefined as number | string | undefined,
   templateParams: {} as Record<string, string>,
-}) // 发送表单数据
+})
 const sendFormSchema = createFormSchema(() => {
   return {
     userType: [{ required: true, message: '用户类型不能为空' }],
@@ -51,7 +51,7 @@ const sendFormSchema = createFormSchema(() => {
     ),
   }
 })
-const sendFormRef = ref<FormInstance>() // 发送表单组件引用
+const sendFormRef = ref<FormInstance>()
 const adminUserId = computed<number | undefined>({
   get: () => parseId(sendFormData.value.userId) as number,
   set: (value) => {

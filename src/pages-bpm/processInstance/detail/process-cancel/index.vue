@@ -24,14 +24,14 @@ definePage({
 const processInstanceId = computed(() => props.processInstanceId)
 const taskId = computed(() => props.taskId)
 const toast = useToast()
-const formLoading = ref(false) // 取消流程提交状态
+const formLoading = ref(false)
 const formData = reactive({
   cancelReason: '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   cancelReason: [{ required: true, message: '取消理由不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

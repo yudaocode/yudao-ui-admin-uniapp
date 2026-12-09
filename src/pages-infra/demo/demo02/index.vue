@@ -20,10 +20,10 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const loading = ref(false) // 列表加载中
-const searchName = ref('') // 名称搜索
-const list = ref<Demo02CategoryRespVO[]>([]) // 分类树
-const currentParentId = ref(0) // 当前层级的父分类编号
+const loading = ref(false)
+const searchName = ref('')
+const list = ref<Demo02CategoryRespVO[]>([])
+const currentParentId = ref(0)
 const currentList = computed(() => {
   if (currentParentId.value === 0) return list.value
   return findChildren(list.value, currentParentId.value)

@@ -101,17 +101,17 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑薪资组' : '新增薪资组')
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const deptList = ref<DeptSimpleRespVO[]>([]) // 部门列表
-const taxRuleColumns = ref<{ label: string, value: number }[]>([]) // 计税规则选项
-const formData = ref<SalaryGroup>(createDefaultFormData()) // 表单数据
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const deptList = ref<DeptSimpleRespVO[]>([])
+const taxRuleColumns = ref<{ label: string, value: number }[]>([])
+const formData = ref<SalaryGroup>(createDefaultFormData())
 const treeProps = {
   children: 'children',
   label: 'name',
   value: 'id',
-} // 树字段映射
-const deptOptions = computed(() => handleTree(deptList.value)) // 部门树形选项
+}
+const deptOptions = computed(() => handleTree(deptList.value))
 const formSchema = createFormSchema({
   name: [{ required: true, message: '薪资组名称不能为空' }],
   taxRuleId: [{ required: true, message: '计税规则不能为空' }],

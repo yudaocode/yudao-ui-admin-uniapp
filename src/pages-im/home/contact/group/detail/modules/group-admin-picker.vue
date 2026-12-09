@@ -32,13 +32,13 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const pickerRef = ref<InstanceType<typeof GroupMemberPicker>>() // 群成员选择器引用
+const pickerRef = ref<InstanceType<typeof GroupMemberPicker>>()
 const selectedIds = ref<number[]>([]) // 当前选中管理员编号
 const previousIds = ref<number[]>([]) // 打开时的管理员编号
-const submitting = ref(false) // 管理员提交状态
+const submitting = ref(false)
 const ownerUserIds = computed(() => props.members
   .filter(item => item.role === ImGroupMemberRole.OWNER)
-  .map(item => item.userId)) // 群主编号
+  .map(item => item.userId))
 
 /** 打开管理员设置 */
 function open() {

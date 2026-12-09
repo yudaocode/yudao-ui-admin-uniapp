@@ -88,7 +88,7 @@ type DeviceFormData = Omit<IotDeviceRespVO, 'longitude' | 'latitude'> & {
   longitude?: number | string
   latitude?: number | string
 }
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<DeviceFormData>({
   id: undefined,
   productId: undefined,
@@ -101,7 +101,7 @@ const formData = ref<DeviceFormData>({
   latitude: '',
   config: '',
   groupIds: [],
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   productId: [{ required: true, message: '所属产品不能为空' }],
   deviceName: [
@@ -112,15 +112,15 @@ const formSchema = createFormSchema({
   longitude: [{ validator: validateLongitude, message: '经度需在 -180 ~ 180 之间' }],
   latitude: [{ validator: validateLatitude, message: '纬度需在 -90 ~ 90 之间' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 const longitudeModel = computed({
   get: () => formData.value.longitude ?? '',
   set: value => formData.value.longitude = value ?? '',
-}) // 经度输入模型
+})
 const latitudeModel = computed({
   get: () => formData.value.latitude ?? '',
   set: value => formData.value.latitude = value ?? '',
-}) // 纬度输入模型
+})
 
 /** 选择产品 */
 function handleProductChange(products: IotProductRespVO[]) {

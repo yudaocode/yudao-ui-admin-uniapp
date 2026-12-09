@@ -49,8 +49,8 @@ const emit = defineEmits<{
   'update:modelValue': [value: boolean]
 }>()
 
-const visible = ref(false) // 弹窗显示状态
-const loading = ref(false) // 测试加载状态
+const visible = ref(false)
+const loading = ref(false)
 const result = ref<AiModelProviderConnectRespVO>() // 测试结果
 
 /** 执行连通测试 */

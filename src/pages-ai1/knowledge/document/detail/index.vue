@@ -123,13 +123,13 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AiKnowledgeDocumentRespVO>() // 详情数据
-const deleting = ref(false) // 删除状态
-const actionVisible = ref(false) // 更多操作显示状态
-const previewRef = ref<InstanceType<typeof DocumentPreviewPopup>>() // 预览弹窗
-const imagesRef = ref<InstanceType<typeof DocumentImagesPopup>>() // 图片弹窗
+const formData = ref<AiKnowledgeDocumentRespVO>()
+const deleting = ref(false)
+const actionVisible = ref(false)
+const previewRef = ref<InstanceType<typeof DocumentPreviewPopup>>()
+const imagesRef = ref<InstanceType<typeof DocumentImagesPopup>>()
 
-const actions = computed(() => { // 更多操作；处理中的文档不能重新解析、重新分段、删除
+const actions = computed(() => {
   const processing = !!formData.value && isKnowledgeDocumentProcessing(formData.value)
   return [
     { name: '下载文档', value: 'download' },
@@ -137,7 +137,7 @@ const actions = computed(() => { // 更多操作；处理中的文档不能重�
     { name: '重新分段', value: 'rechunk', disabled: processing },
     { name: '删除', value: 'delete', color: '#f5222d', disabled: processing },
   ]
-})
+}) // 更多操作；处理中的文档不能重新解析、重新分段、删除
 
 /** 返回上一页 */
 function handleBack() {

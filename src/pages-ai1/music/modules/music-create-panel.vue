@@ -153,7 +153,7 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const maxUploadMb = 50 // 上传音频大小上限（MB）
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 const formData = ref({
   generateMode: AiMusicGenerateModeEnum.INSPIRATION as number,
   modelId: undefined as number | undefined,
@@ -163,16 +163,16 @@ const formData = ref({
   tags: '',
   title: '',
   extendSeconds: 0,
-}) // 表单数据
+})
 const extendSource = ref<AiMusicRespVO>() // 续写来源；为空表示普通创作
-const submitting = ref(false) // 提交状态
-const lyricLoading = ref(false) // 歌词生成状态
+const submitting = ref(false)
+const lyricLoading = ref(false)
 const uploading = ref(false) // 音频上传状态
-const isInspiration = computed(() => !extendSource.value && formData.value.generateMode === AiMusicGenerateModeEnum.INSPIRATION) // 是否灵感模式
-const extendMaxSeconds = computed(() => { // 续写起点上限：不超过原曲时长
+const isInspiration = computed(() => !extendSource.value && formData.value.generateMode === AiMusicGenerateModeEnum.INSPIRATION)
+const extendMaxSeconds = computed(() => {
   const duration = extendSource.value?.duration
   return duration !== undefined && duration !== null ? Math.floor(duration) : Number.MAX_SAFE_INTEGER
-})
+}) // 续写起点上限：不超过原曲时长
 const formSchema = createFormSchema(() => {
   if (extendSource.value) {
     return {

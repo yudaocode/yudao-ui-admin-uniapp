@@ -221,12 +221,12 @@ const NUMBER_MIN = Number.MIN_SAFE_INTEGER // 整数输入下限，允许 0 和�
 const toast = useToast()
 const dialog = useDialog()
 const { hasAccessByCodes } = useAccess()
-const loading = ref(false) // 页面加载状态
-const loaded = ref(false) // 影子是否已加载
+const loading = ref(false)
+const loaded = ref(false)
 const updating = ref(false) // 下发期望状态
-const resetting = ref(false) // 重置状态
+const resetting = ref(false)
 const statusUpdating = ref(false) // 开关更新状态
-const shadow = ref<IotDeviceShadowRespVO>({ // 设备影子
+const shadow = ref<IotDeviceShadowRespVO>({
   version: 0,
   shadowTime: 0,
   status: CommonStatusEnum.ENABLE,
@@ -235,14 +235,14 @@ const shadow = ref<IotDeviceShadowRespVO>({ // 设备影子
   reported: {},
   metadata: {},
 })
-const thingModelList = ref<IotThingModelRespVO[]>([]) // 物模型列表
+const thingModelList = ref<IotThingModelRespVO[]>([])
 const desiredForm = ref<Record<string, any>>({}) // 期望值表单，只保存用户填写的属性
 const activeNames = ref<string[]>([]) // 展开的折叠面板
-const dateVisible = ref(false) // 时间选择器显示状态
-const dateValue = ref<number | ''>('') // 时间选择器当前值
+const dateVisible = ref(false)
+const dateValue = ref<number | ''>('')
 const dateIdentifier = ref('') // 正在选择时间的属性标识符
 const isDisabled = computed(() => shadow.value.status === CommonStatusEnum.DISABLE) // 影子是否已关闭
-const writableProperties = computed(() => { // 可写属性列表，引导填写 desired
+const writableProperties = computed(() => {
   return thingModelList.value.filter((item): item is WritableProperty => {
     if (item.type !== IoTThingModelTypeEnum.PROPERTY || !item.identifier) {
       return false
@@ -251,13 +251,13 @@ const writableProperties = computed(() => { // 可写属性列表，引导填写
     return accessMode === IoTThingModelAccessModeEnum.READ_WRITE.value
       || accessMode === IoTThingModelAccessModeEnum.WRITE_ONLY.value
   })
-})
-const rawJson = computed(() => JSON.stringify({ // 原始影子文档
+}) // 可写属性列表，引导填写 desired
+const rawJson = computed(() => JSON.stringify({
   state: { desired: shadow.value.desired, reported: shadow.value.reported },
   metadata: shadow.value.metadata,
   version: shadow.value.version,
   timestamp: shadow.value.shadowTime,
-}, null, 2))
+}, null, 2)) // 原始影子文档
 
 /** 返回上一页 */
 function handleBack() {

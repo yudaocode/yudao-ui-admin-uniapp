@@ -66,7 +66,7 @@ const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
 const formData = ref<FmsFinanceIndicatorRespVO>({} as FmsFinanceIndicatorRespVO) // 详情数据
-const deleting = ref(false) // 删除状态
+const deleting = ref(false)
 
 const canEdit = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:finance-indicator:update'])) // 仅账套可写且有权限时可编辑
 const canDelete = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:finance-indicator:delete'])) // 仅账套可写且有权限时可删除

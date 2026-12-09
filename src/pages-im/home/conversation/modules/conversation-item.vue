@@ -75,9 +75,9 @@ const groupStore = useGroupStore()
 const groupRequestStore = useGroupRequestStore()
 const userStore = useUserStore()
 const hasDraft = computed(() => !!props.conversation.draft
-  && (!!props.conversation.draft.plain.trim() || !!props.conversation.draft.reply)) // 是否存在会话草稿
-const isGroup = computed(() => props.conversation.type === ImConversationType.GROUP) // 是否群聊
-const mutedUnreadText = computed(() => { // 免打扰会话未读条数
+  && (!!props.conversation.draft.plain.trim() || !!props.conversation.draft.reply))
+const isGroup = computed(() => props.conversation.type === ImConversationType.GROUP)
+const mutedUnreadText = computed(() => {
   if (!props.conversation.silent || props.conversation.unreadCount <= 0) {
     return ''
   }
@@ -105,14 +105,14 @@ function getSenderName() {
     : props.conversation.lastSenderDisplayName || `用户 ${senderId}`
 }
 
-const groupRequestText = computed(() => { // 群聊未处理申请提示
+const groupRequestText = computed(() => {
   if (props.conversation.type !== ImConversationType.GROUP) {
     return ''
   }
   const count = groupRequestStore.getUnhandledGroupRequestCount(props.conversation.targetId)
   return count > 0 ? `[${count}条进群申请]` : ''
-})
-const lastSenderText = computed(() => { // 群聊最后发送人前缀
+}) // 群聊未处理申请提示
+const lastSenderText = computed(() => {
   if (props.conversation.type !== ImConversationType.GROUP
     || !props.conversation.lastSenderId
     || props.conversation.lastMessageType == null
@@ -120,8 +120,8 @@ const lastSenderText = computed(() => { // 群聊最后发送人前缀
     return ''
   }
   return getSenderName()
-})
-const contentText = computed(() => { // 会话摘要文案
+}) // 群聊最后发送人前缀
+const contentText = computed(() => {
   if (hasDraft.value) {
     return props.conversation.draft?.plain
   }
@@ -131,7 +131,7 @@ const contentText = computed(() => { // 会话摘要文案
       : `${getSenderName() || '对方'} 撤回了一条消息`
   }
   return props.conversation.lastContent
-})
+}) // 会话摘要文案
 
 /** 打开会话 */
 function openChat() {

@@ -92,13 +92,13 @@ const dialog = useDialog()
 const toast = useToast()
 // 详情 VO 不含 createTime，沿用原页面展示（后端未返回时显示 -）
 const formData = ref<DeliveryExpressTemplateDetailRespVO & { createTime?: string }>({} as DeliveryExpressTemplateDetailRespVO) // 详情数据
-const deleting = ref(false) // 删除状态
+const deleting = ref(false)
 
 const regionPopupVisible = ref(false) // 区域明细弹窗
 const regionPopupType = ref<'charge' | 'free'>('charge') // 当前查看的区域类型
 const areaNameMap = ref(new Map<number, string>()) // 地区 id→名称
 
-const regionPopupTitle = computed(() => regionPopupType.value === 'charge' ? '计费区域' : '包邮区域') // 弹窗标题
+const regionPopupTitle = computed(() => regionPopupType.value === 'charge' ? '计费区域' : '包邮区域')
 const regionPopupItems = computed(() => { // 弹窗区域明细（地区名 + 规则，金额分→元）
   const list = (regionPopupType.value === 'charge' ? formData.value.charges : formData.value.frees) || []
   return (list as any[]).map((item) => {

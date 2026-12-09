@@ -100,11 +100,11 @@ const emit = defineEmits<{
   confirm: [notice: MesWmArrivalNoticeRespVO]
 }>()
 
-const visible = ref(false) // 弹层显示状态
-const noticeList = ref<MesWmArrivalNoticeRespVO[]>([]) // 到货通知列表
-const selectedNotice = ref<MesWmArrivalNoticeRespVO>() // 当前选中通知
-const pagingRef = ref<ZPagingRef<MesWmArrivalNoticeRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
+const visible = ref(false)
+const noticeList = ref<MesWmArrivalNoticeRespVO[]>([])
+const selectedNotice = ref<MesWmArrivalNoticeRespVO>()
+const pagingRef = ref<ZPagingRef<MesWmArrivalNoticeRespVO>>()
+const queryParams = ref<Record<string, any>>({
   code: '',
   name: '',
   purchaseOrderCode: '',

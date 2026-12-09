@@ -12,7 +12,7 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 操作人选择器引用，用于回显昵称
 const formData = reactive({
   userId: undefined as number | undefined,
@@ -21,9 +21,8 @@ const formData = reactive({
   action: undefined as string | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
   bizId: undefined as number | undefined,
-}) // 搜索表单数据
+})
 
-/** 生成搜索提示 */
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.userId !== undefined) {

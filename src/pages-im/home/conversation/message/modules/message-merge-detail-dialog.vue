@@ -63,8 +63,8 @@ const props = defineProps<{
   openGroupCardPreview: (options: GroupCardPreviewOptions) => void // 打开群名片资料
 }>()
 
-const visible = ref(false) // 是否显示
-const selfUserId = computed(() => useUserStore().userInfo.userId) // 当前用户编号
+const visible = ref(false)
+const selfUserId = computed(() => useUserStore().userInfo.userId)
 const stack = ref<MergeMessage[]>([]) // 嵌套合并消息栈
 const currentPayload = computed(() => stack.value[stack.value.length - 1]) // 当前展示的合并消息
 const messages = computed(() => currentPayload.value?.messages || []) // 当前层消息列表

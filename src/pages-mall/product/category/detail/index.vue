@@ -62,7 +62,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const formData = ref<ProductCategoryRespVO>({} as ProductCategoryRespVO) // 详情数据
-const deleting = ref(false) // 删除状态
+const deleting = ref(false)
 const categoryNameMap = ref<Record<number, string>>({}) // 分类编号到名称映射，用于回显上级分类名
 
 /** 上级分类名称：0 或空为顶级分类，否则从映射取名 */

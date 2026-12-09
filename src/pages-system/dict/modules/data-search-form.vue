@@ -18,15 +18,14 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const formData = reactive<DictDataPageReqVO>({
   dictType: undefined,
   label: undefined,
   status: undefined,
-}) // 搜索表单数据
-const dictTypePickerRef = ref<InstanceType<typeof DictTypeSearchPicker>>() // 字典类型选择器
+})
+const dictTypePickerRef = ref<InstanceType<typeof DictTypeSearchPicker>>()
 
-/** 生成搜索提示 */
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.dictType) {

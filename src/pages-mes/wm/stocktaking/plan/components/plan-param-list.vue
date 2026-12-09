@@ -244,20 +244,20 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesWmStockTakingPlanParamRespVO[]>([]) // 盘点参数列表
-const pagingRef = ref<ZPagingRef<MesWmStockTakingPlanParamRespVO>>() // 分页组件引用
-const total = ref(0) // 参数总数
-const formVisible = ref(false) // 表单显示状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单引用
-const formMode = ref<'create' | 'update'>('create') // 表单模式
-const formData = ref<Partial<MesWmStockTakingPlanParamRespVO>>(getDefaultFormData()) // 表单数据
+const list = ref<MesWmStockTakingPlanParamRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmStockTakingPlanParamRespVO>>()
+const total = ref(0)
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formMode = ref<'create' | 'update'>('create')
+const formData = ref<Partial<MesWmStockTakingPlanParamRespVO>>(getDefaultFormData())
 const loadingDetail = ref(false) // 编辑回显状态
 const locationWarehouseId = ref<number>() // 库区条件所属仓库
 const areaWarehouseId = ref<number>() // 库位条件所属仓库
 const areaLocationId = ref<number>() // 库位条件所属库区
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
-const batchPickerRef = ref<InstanceType<typeof BatchPicker>>() // 批次选择器引用
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
+const batchPickerRef = ref<InstanceType<typeof BatchPicker>>()
 
 const formTitle = computed(() => formMode.value === 'create' ? '添加盘点条件' : '编辑盘点条件')
 const qualityStatusValue = ref<number>() // 质量状态临时值

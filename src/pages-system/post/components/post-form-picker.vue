@@ -15,11 +15,10 @@ const emit = defineEmits<{
   'update:modelValue': [value: number[]]
 }>()
 
-const postList = ref<PostSimpleRespVO[]>([]) // 岗位精简列表
+const postList = ref<PostSimpleRespVO[]>([])
 const selectedIds = ref<number[]>([]) // 已选岗位编号
-const pickerRef = ref<SelectPickerInstance>() // 岗位选择器
+const pickerRef = ref<SelectPickerInstance>()
 
-/** 已选岗位的展示文本 */
 const selectedLabel = computed(() => {
   if (selectedIds.value.length === 0) {
     return ''

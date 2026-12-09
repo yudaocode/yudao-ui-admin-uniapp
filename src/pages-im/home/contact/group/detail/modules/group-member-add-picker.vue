@@ -26,9 +26,9 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const pickerRef = ref<InstanceType<typeof FriendPicker>>() // 好友选择器引用
+const pickerRef = ref<InstanceType<typeof FriendPicker>>()
 const selectedUserIds = ref<number[]>([]) // 已选好友编号
-const submitting = ref(false) // 邀请提交状态
+const submitting = ref(false)
 
 /** 打开好友选择器 */
 function open() {

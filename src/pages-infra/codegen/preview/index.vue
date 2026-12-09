@@ -21,13 +21,13 @@ definePage({
 })
 
 const toast = useToast()
-const loading = ref(false) // 加载状态
-const files = ref<CodegenPreviewRespVO[]>([]) // 预览文件列表
+const loading = ref(false)
+const files = ref<CodegenPreviewRespVO[]>([])
 const activeIndex = ref(0) // 当前文件下标
-const filePickerVisible = ref(false) // 文件选择弹窗
+const filePickerVisible = ref(false)
 
 const current = computed(() => files.value[activeIndex.value]) // 当前文件
-const currentFileName = computed(() => current.value ? baseName(current.value.filePath) : '') // 当前文件名
+const currentFileName = computed(() => current.value ? baseName(current.value.filePath) : '')
 
 /** 取文件路径末段作为文件名 */
 function baseName(filePath: string) {

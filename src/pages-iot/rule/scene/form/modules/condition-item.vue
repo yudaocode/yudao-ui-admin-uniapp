@@ -137,7 +137,7 @@ const emit = defineEmits<{
   (e: 'update:condition', value: IotSceneRuleTriggerCondition): void
 }>()
 
-const deviceOptions = ref<any[]>([]) // 设备选项
+const deviceOptions = ref<any[]>([])
 const thingModelList = ref<any[]>([]) // 物模型选项
 const conditionData = ref<IotSceneRuleTriggerCondition>(cloneCondition(props.condition)) // 本地条件数据
 

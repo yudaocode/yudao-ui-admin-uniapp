@@ -224,7 +224,7 @@ const POLL_INTERVAL = 5000 // 生成中的轮询间隔（毫秒）
 const toast = useToast()
 const dialog = useDialog()
 const projectId = Number(props.id)
-const detail = ref<AiDramaProjectDetailRespVO>() // 项目详情
+const detail = ref<AiDramaProjectDetailRespVO>()
 const doc = ref<DramaCanvasDocument>(emptyDramaCanvas()) // 画布文档
 const revision = ref(0) // 修订号：0 表示还没有保存过
 const savedJson = ref('') // 上次保存（或加载）的文档，用于判断是否有未保存的修改
@@ -232,10 +232,10 @@ const loading = ref(false)
 const loaded = ref(false)
 const saving = ref(false)
 const modeIndex = ref(0) // 0 工作流、1 资源关系
-const kindFilter = ref<DramaCanvasKind | 'all'>('all') // 种类筛选
+const kindFilter = ref<DramaCanvasKind | 'all'>('all')
 const selectMode = ref(false) // 多选
 const selectedIds = ref<string[]>([]) // 多选的节点
-const editingId = ref('') // 编辑中的节点
+const editingId = ref('')
 const addVisible = ref(false)
 const moreVisible = ref(false)
 const composeRef = ref<InstanceType<typeof ComposeCard>>()
@@ -718,8 +718,7 @@ async function loadModels() {
   voiceModels.value = voice
 }
 
-/** 从镜头页、3D 导演返回时刷新项目详情 */
-let shown = false
+let shown = false // 从镜头页、3D 导演返回时刷新项目详情
 onShow(() => {
   if (shown && loaded.value) {
     refreshDetail().catch(() => undefined)

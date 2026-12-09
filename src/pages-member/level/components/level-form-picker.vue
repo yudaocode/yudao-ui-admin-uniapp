@@ -41,7 +41,7 @@ const emit = defineEmits<{
   'change': [item: MemberLevelSimpleRespVO | undefined]
 }>()
 
-const options = ref<MemberLevelSimpleRespVO[]>([]) // 用户等级选项
+const options = ref<MemberLevelSimpleRespVO[]>([])
 
 /** 加载用户等级选项 */
 async function loadOptions() {

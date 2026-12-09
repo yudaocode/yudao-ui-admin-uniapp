@@ -74,7 +74,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const formData = ref<MpUserRespVO>() // 详情数据
-const tagList = ref<MpTagSimpleRespVO[]>([]) // 标签列表
+const tagList = ref<MpTagSimpleRespVO[]>([])
 
 /** 返回上一页 */
 function handleBack() {

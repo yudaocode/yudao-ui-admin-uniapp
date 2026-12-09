@@ -65,9 +65,9 @@ interface StartNodeParameter {
 }
 
 const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
+const visible = ref(false)
 const testing = ref(false) // 运行状态
-const input = ref('{}') // 输入参数
+const input = ref('{}')
 const result = ref('') // 执行结果
 const error = ref('') // 执行失败原因
 

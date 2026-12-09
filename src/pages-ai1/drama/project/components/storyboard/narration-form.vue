@@ -81,15 +81,15 @@ const emit = defineEmits<{
 const toast = useToast()
 const mode = ref('upload') // 方式：upload 上传、generate 语音生成
 const uploadUrl = ref('') // 待保存的上传旁白
-const saving = ref(false) // 保存上传状态
-const generating = ref(false) // 生成状态
+const saving = ref(false)
+const generating = ref(false)
 const models = ref<AiModelRespVO[]>([]) // 语音模型
-const formData = ref({ // 生成表单；文本默认取剧情大纲
+const formData = ref({
   modelId: undefined as number | undefined,
   voice: '',
   speed: 1,
   text: props.detail.script?.outline?.slice(0, 2000) || '',
-})
+}) // 生成表单；文本默认取剧情大纲
 const canGenerate = computed(() => !!formData.value.modelId && !!formData.value.voice.trim() && !!formData.value.text.trim()) // 模型、音色、文本都已填写
 
 /** 保存上传的旁白 */

@@ -47,9 +47,9 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const loading = ref(false) // 加载状态
-const detail = ref<AiVideoRespVO>() // 详情数据
+const visible = ref(false)
+const loading = ref(false)
+const detail = ref<AiVideoRespVO>()
 
 /** 打开：本人或已公开的作品；无权查看时后端返回“视频不存在” */
 async function open(id: number) {

@@ -85,21 +85,21 @@ const emit = defineEmits<{
 }>()
 const dialog = useDialog()
 const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const loading = ref(false) // 列表加载中
+const visible = ref(false)
+const loading = ref(false)
 const nodeId = ref(0) // 文件节点编号
-const list = ref<FilePermission[]>([]) // 共享权限列表
-const userList = ref<UserSimpleRespVO[]>([]) // 用户列表
-const deptList = ref<DeptSimpleRespVO[]>([]) // 部门列表
-const formVisible = ref(false) // 共享表单显示状态
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<FilePermission>>({}) // 共享表单数据
+const list = ref<FilePermission[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+const deptList = ref<DeptSimpleRespVO[]>([])
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref<Partial<FilePermission>>({})
 const expireTime = ref<number | ''>('') // 到期时间选择器值，空字符串承接长期有效
 const formSchema = createFormSchema({
   subjectType: [{ required: true, message: '共享类型不能为空' }],
   subjectId: [{ required: true, message: '共享对象不能为空' }],
   level: [{ required: true, message: '权限不能为空' }],
-}) // 表单校验规则
+})
 const permissionFormRef = ref<InstanceType<typeof PermissionForm>>() // 共享表单引用
 
 /** 打开弹窗 */

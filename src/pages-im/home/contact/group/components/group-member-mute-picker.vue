@@ -58,10 +58,10 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const visible = ref(false) // 禁言时长弹窗显示状态
-const submitting = ref(false) // 禁言提交状态
+const submitting = ref(false)
 const member = ref<GroupMember>() // 当前禁言成员
-const selectedSeconds = ref(600) // 当前禁言时长
-const mutePresets = [ // 禁言时长选项，与 PC 保持一致
+const selectedSeconds = ref(600)
+const mutePresets = [
   { label: '10 分钟', value: 600 },
   { label: '1 小时', value: 3600 },
   { label: '12 小时', value: 43200 },
@@ -69,8 +69,8 @@ const mutePresets = [ // 禁言时长选项，与 PC 保持一致
   { label: '7 天', value: 604800 },
   { label: '30 天', value: 2592000 },
   { label: '永久', value: 0 },
-]
-const memberName = computed(() => member.value ? getMemberDisplayName(member.value) : '') // 当前成员显示名
+] // 禁言时长选项，与 PC 保持一致
+const memberName = computed(() => member.value ? getMemberDisplayName(member.value) : '')
 
 /** 打开禁言时长选择 */
 function open(item: GroupMember) {

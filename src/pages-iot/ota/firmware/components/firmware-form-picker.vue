@@ -47,8 +47,8 @@ const emit = defineEmits<{
   'clear': []
 }>()
 
-const pickerRef = ref<InstanceType<typeof FirmwarePicker>>() // 固件选择器
-const selectedFirmware = ref<IotOtaFirmwareRespVO>() // 当前固件
+const pickerRef = ref<InstanceType<typeof FirmwarePicker>>()
+const selectedFirmware = ref<IotOtaFirmwareRespVO>()
 const displayValue = computed(() => {
   if (selectedFirmware.value) {
     return [selectedFirmware.value.version, selectedFirmware.value.name].filter(Boolean).join(' / ')

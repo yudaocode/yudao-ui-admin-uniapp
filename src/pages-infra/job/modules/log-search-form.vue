@@ -17,15 +17,14 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const formData = reactive({
   jobId: undefined as number | undefined,
   handlerName: undefined as string | undefined,
   status: undefined as number | undefined,
   beginTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
+})
 
-/** 生成搜索提示 */
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.jobId) {

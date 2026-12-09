@@ -93,12 +93,12 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const loading = ref(false) // 列表加载状态
+const loading = ref(false)
 const list = ref<AiModelProviderRespVO[]>([]) // 列表数据，包含禁用的供应商
-const keyword = ref('') // 搜索关键词
-const testVisible = ref(false) // 连通测试弹窗显示状态
+const keyword = ref('')
+const testVisible = ref(false)
 const testProvider = ref<AiModelProviderRespVO>() // 连通测试的供应商
-const filteredList = computed(() => { // 按名称、平台过滤后的列表
+const filteredList = computed(() => {
   const value = keyword.value.trim().toLowerCase()
   if (!value) {
     return list.value
@@ -108,7 +108,7 @@ const filteredList = computed(() => { // 按名称、平台过滤后的列表
       text?.toLowerCase().includes(value),
     ),
   )
-})
+}) // 按名称、平台过滤后的列表
 
 /** 返回上一页 */
 function handleBack() {

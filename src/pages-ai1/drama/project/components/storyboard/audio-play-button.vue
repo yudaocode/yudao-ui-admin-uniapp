@@ -15,7 +15,7 @@ const props = defineProps<{
 }>()
 
 const toast = useToast()
-const playing = ref(false) // 是否播放中
+const playing = ref(false)
 
 const audio = uni.createInnerAudioContext() // 音频播放上下文
 audio.onPlay(() => {

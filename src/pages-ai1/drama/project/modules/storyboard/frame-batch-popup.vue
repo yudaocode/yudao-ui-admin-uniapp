@@ -50,10 +50,10 @@ const emit = defineEmits<{
   success: [] // 已提交，需要刷新详情
 }>()
 
-const visible = defineModel<boolean>({ default: false }) // 弹窗显示状态
+const visible = defineModel<boolean>({ default: false })
 const toast = useToast()
-const submitting = ref(false) // 提交状态
-const formData = reactive({ startSceneNo: 1, endSceneNo: 10 }) // 镜头序号范围
+const submitting = ref(false)
+const formData = reactive({ startSceneNo: 1, endSceneNo: 10 })
 
 /** 开场 10 镜 */
 function setOpening() {

@@ -19,9 +19,9 @@ definePage({
   },
 })
 
-const list = ref<ApiErrorLogRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<ApiErrorLogRespVO>>() // 分页组件引用
-const queryParams = ref<ApiErrorLogPageReqVO>({}) // 查询参数
+const list = ref<ApiErrorLogRespVO[]>([])
+const pagingRef = ref<ZPagingRef<ApiErrorLogRespVO>>()
+const queryParams = ref<ApiErrorLogPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

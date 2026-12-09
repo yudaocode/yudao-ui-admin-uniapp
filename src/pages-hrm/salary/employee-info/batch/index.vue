@@ -157,18 +157,18 @@ definePage({
 })
 
 const toast = useToast()
-const formRef = ref<FormInstance>() // 表单引用
-const formLoading = ref(false) // 表单提交状态
+const formRef = ref<FormInstance>()
+const formLoading = ref(false)
 const minEffectDate = ref<string>() // 最早调薪生效日期
-const deptList = ref<DeptSimpleRespVO[]>([]) // 部门列表
-const effectTimeVisible = ref(false) // 生效日期选择器显隐
-const formData = ref<SalaryEmployeeInfoUpdateListReq>(createDefaultFormData()) // 表单数据
+const deptList = ref<DeptSimpleRespVO[]>([])
+const effectTimeVisible = ref(false)
+const formData = ref<SalaryEmployeeInfoUpdateListReq>(createDefaultFormData())
 const treeProps = {
   children: 'children',
   label: 'name',
   value: 'id',
-} // 树字段映射
-const adjustTypeColumns = [ // 调薪方式选项
+}
+const adjustTypeColumns = [
   { value: HrmSalaryBatchAdjustType.PERCENT, label: '按比例调薪' },
   { value: HrmSalaryBatchAdjustType.AMOUNT, label: '按金额调薪' },
 ]
@@ -179,8 +179,8 @@ const formSchema = createFormSchema({
   effectTime: [{ required: true, message: '生效日期不能为空' }],
 })
 
-const deptOptions = computed(() => handleTree(deptList.value)) // 部门树形选项
-const isPendingChange = computed(() => // 是否为待生效调薪
+const deptOptions = computed(() => handleTree(deptList.value))
+const isPendingChange = computed(() =>
   !!formData.value.effectTime && dayjs(formData.value.effectTime).isAfter(dayjs(), 'day'),
 )
 

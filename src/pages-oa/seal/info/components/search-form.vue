@@ -110,7 +110,7 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const formData = reactive({
   deptId: undefined as number | undefined,
   keeperUserId: undefined as number | undefined,
@@ -122,7 +122,7 @@ const formData = reactive({
   type: undefined as number | undefined,
   category: undefined as number | undefined,
   status: undefined as number | undefined,
-}) // 搜索表单数据
+})
 
 /** 搜索按钮操作 */
 function handleSearch() {

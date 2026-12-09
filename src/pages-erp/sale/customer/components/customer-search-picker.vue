@@ -31,8 +31,8 @@ const emit = defineEmits<{
   'change': [item: ErpCustomerRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<ErpCustomerRespVO[]>([]) // 客户选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<ErpCustomerRespVO[]>([])
 
 /** 更新客户编号 */
 function handleUpdate(value?: number) {

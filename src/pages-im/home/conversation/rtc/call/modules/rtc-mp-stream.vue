@@ -45,11 +45,11 @@ const PLAYER_PLAYING_CODE = 2004 // live-player 视频播放开始
 const PLAYER_DISCONNECTED_CODE = -2301 // live-player 网络断连且内部多次重连无效，需要业务自行重启播放
 
 const stream = inject(RTC_MP_STREAM_KEY, undefined) // 小程序网关房间提供的媒体状态
-const pushUrl = computed(() => stream?.pushUrl.value || '') // 推流地址
+const pushUrl = computed(() => stream?.pushUrl.value || '')
 const playUrl = computed(() => stream?.playUrls.value.get(props.userId) || '') // 拉流地址
-const micEnabled = computed(() => !!stream?.micEnabled.value) // 麦克风状态
-const cameraEnabled = computed(() => !!stream?.cameraEnabled.value) // 摄像头状态
-const speakerEnabled = computed(() => !!stream?.speakerEnabled.value) // 扬声器状态
+const micEnabled = computed(() => !!stream?.micEnabled.value)
+const cameraEnabled = computed(() => !!stream?.cameraEnabled.value)
+const speakerEnabled = computed(() => !!stream?.speakerEnabled.value)
 const playerId = computed(() => `rtc-mp-player-${props.userId}`) // 原生播放器编号，用于获取播放上下文
 const instance = getCurrentInstance() // 当前组件实例，小程序按组件作用域查找播放器
 let restartedUrl = '' // 已对该拉流地址尝试过一次原生重启；地址变化后允许再次尝试

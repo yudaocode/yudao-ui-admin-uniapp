@@ -97,7 +97,7 @@ export function formatFmsStartTime(value?: number | string | null): string {
   return date.isValid() ? date.format('YYYY-MM') : ''
 }
 
-const UPPERCASE_DIGITS = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'] // 大写数字
+const UPPERCASE_DIGITS = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖']
 const INTEGER_UNITS = ['', '拾', '佰', '仟'] // 四位内单位
 const GROUP_UNITS = ['', '万', '亿', '兆'] // 分组单位
 

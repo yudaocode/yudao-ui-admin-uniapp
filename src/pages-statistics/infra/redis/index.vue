@@ -118,7 +118,7 @@ import { navigateBackPlus } from '@/utils'
 import Card from '../../components/card/card.vue'
 import YdChart from '../../components/yd-chart/yd-chart.vue'
 
-const CHART_COLORS = ['#1677ff', '#52c41a', '#fa8c16', '#eb2f96', '#722ed1', '#13c2c2', '#faad14', '#f5222d', '#2f54eb', '#a0d911', '#bfbfbf'] // 图表配色
+const CHART_COLORS = ['#1677ff', '#52c41a', '#fa8c16', '#eb2f96', '#722ed1', '#13c2c2', '#faad14', '#f5222d', '#2f54eb', '#a0d911', '#bfbfbf']
 const TABS = [
   { key: 'memory', title: '内存' },
   { key: 'command', title: '命令统计' },
@@ -132,15 +132,15 @@ definePage({
   },
 })
 
-const loading = ref(false) // 加载状态
-const monitor = ref<RedisMonitorRespVO>() // 监控信息
-const tabIndex = ref(0) // 当前 tab 下标
+const loading = ref(false)
+const monitor = ref<RedisMonitorRespVO>()
+const tabIndex = ref(0)
 
-const activeTab = computed(() => TABS[tabIndex.value].key) // 当前 tab
+const activeTab = computed(() => TABS[tabIndex.value].key)
 const info = computed(() => monitor.value?.info ?? {} as Record<string, string>) // Redis info 指标
-const commandStats = computed(() => monitor.value?.commandStats ?? []) // 命令统计
+const commandStats = computed(() => monitor.value?.commandStats ?? [])
 
-const overviewCards = computed(() => [ // 概览卡片（淡色底 + 同色图标）
+const overviewCards = computed(() => [
   {
     label: '客户端数',
     value: info.value.connected_clients ?? '-',
@@ -169,18 +169,18 @@ const overviewCards = computed(() => [ // 概览卡片（淡色底 + 同色图�
     color: '#722ed1',
     bg: '#f3ecfd',
   },
-])
+]) // 概览卡片（淡色底 + 同色图标）
 
-const memoryStats = computed(() => { // 内存三项明细
+const memoryStats = computed(() => {
   const i = info.value
   return [
     { label: '已用', value: i.used_memory_human ?? '-' },
     { label: '峰值', value: i.used_memory_peak_human ?? '-' },
     { label: '上限', value: !i.maxmemory || i.maxmemory === '0' ? '不限制' : i.maxmemory_human },
   ]
-})
+}) // 内存三项明细
 
-const infoItems = computed(() => { // 基本信息明细
+const infoItems = computed(() => {
   const i = info.value
   return [
     { label: 'Redis 版本', value: i.redis_version ?? '-' },
@@ -193,7 +193,7 @@ const infoItems = computed(() => { // 基本信息明细
   ]
 })
 
-const memoryOption = computed(() => { // 内存使用率仪表盘（占配置内存；无上限则占系统内存）
+const memoryOption = computed(() => {
   const i = info.value
   const used = Number(i.used_memory || 0)
   const max = Number(i.maxmemory || 0)
@@ -228,9 +228,9 @@ const memoryOption = computed(() => { // 内存使用率仪表盘（占配置内
       },
     ],
   }
-})
+}) // 内存使用率仪表盘（占配置内存；无上限则占系统内存）
 
-const commandOption = computed(() => { // 命令统计饼图（TOP 10 + 其他）
+const commandOption = computed(() => {
   const stats = [...commandStats.value].sort((a, b) => b.calls - a.calls)
   const TOP = 10
   const data = stats.slice(0, TOP).map(item => ({ name: item.command, value: item.calls }))
@@ -253,9 +253,9 @@ const commandOption = computed(() => { // 命令统计饼图（TOP 10 + 其他�
       },
     ],
   }
-})
+}) // 命令统计饼图（TOP 10 + 其他）
 
-const topCommands = computed(() => { // 命令调用 TOP 10（带占比条）
+const topCommands = computed(() => {
   const stats = [...commandStats.value].sort((a, b) => b.calls - a.calls).slice(0, 10)
   const maxCalls = stats[0]?.calls || 1
   return stats.map(item => ({
@@ -263,7 +263,7 @@ const topCommands = computed(() => { // 命令调用 TOP 10（带占比条）
     calls: item.calls,
     percent: Math.max(2, Math.round((item.calls / maxCalls) * 100)),
   }))
-})
+}) // 命令调用 TOP 10（带占比条）
 
 /** 返回上一页 */
 function handleBack() {

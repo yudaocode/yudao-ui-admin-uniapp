@@ -32,8 +32,8 @@ const emit = defineEmits<{
   'change': [item: DeliveryExpressSimpleRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<DeliveryExpressSimpleRespVO[]>([]) // 快递公司选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<DeliveryExpressSimpleRespVO[]>([])
 
 /** 更新快递公司 */
 function handleUpdate(value?: number) {

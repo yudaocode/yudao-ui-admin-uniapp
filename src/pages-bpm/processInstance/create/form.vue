@@ -26,12 +26,12 @@ definePage({
 
 const toast = useToast()
 
-const loading = ref(true) // 页面加载状态
-const submitting = ref(false) // 表单提交状态
+const loading = ref(true)
+const submitting = ref(false)
 const processTimeLineLoading = ref(false) // 流程预览加载状态
 const initialized = ref(false) // 表单初始化完成后才响应字段变更
-const processName = ref('流程表单') // 流程名称
-const processDefinitionId = ref('') // 流程定义编号
+const processName = ref('流程表单')
+const processDefinitionId = ref('')
 const processInstanceId = ref('') // 重新发起时的流程实例编号
 const fApi = ref<FormCreateApi>() // 流程表单 API
 const detailForm = ref<FormCreatePreview>({
@@ -41,7 +41,7 @@ const detailForm = ref<FormCreatePreview>({
 }) // 流程表单配置和数据
 const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]) // 流程预览节点
 const startUserSelectTasks = ref<BpmApprovalDetailActivityNode[]>([]) // 发起人需要选择审批人的节点
-const startUserSelectAssignees = ref<Record<string, number[]>>({}) // 发起人选择的审批人
+const startUserSelectAssignees = ref<Record<string, number[]>>({})
 const tempStartUserSelectAssignees = ref<Record<string, number[]>>({}) // 刷新预览前临时保留的审批人
 let previewTimer: ReturnType<typeof setTimeout> | undefined // 流程预览刷新防抖定时器
 let previewPromise: Promise<void> | undefined // 进行中的流程预览重算

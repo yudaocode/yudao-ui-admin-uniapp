@@ -171,15 +171,15 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const userStore = useUserStore()
-const formLoading = ref(false) // 表单提交状态
-const codeLoading = ref(false) // 编码生成状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const dateVisible = reactive({ feedbackTime: false }) // 日期选择器显示状态
+const formLoading = ref(false)
+const codeLoading = ref(false)
+const formRef = ref<FormInstance>()
+const dateVisible = reactive({ feedbackTime: false })
 const routeMode = computed<FormMode>(() => props.mode || (props.id ? 'update' : 'create'))
 const formMode = ref<FormMode>(routeMode.value)
 const checkFlag = ref(true) // 是否需要质检
-const originalFormData = ref('') // 原始表单数据快照
-const formData = ref<Partial<MesProFeedbackRespVO>>(getDefaultFormData()) // 表单数据
+const originalFormData = ref('')
+const formData = ref<Partial<MesProFeedbackRespVO>>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '报工单号不能为空' }],
   type: [{ required: true, message: '报工类型不能为空' }],

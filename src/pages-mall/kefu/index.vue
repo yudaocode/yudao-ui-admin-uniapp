@@ -83,10 +83,10 @@ definePage({
 })
 
 const toast = useToast()
-const conversations = ref<KeFuConversationRespVO[]>([]) // 会话列表
-const actionVisible = ref(false) // 会话操作菜单显示状态
-const actionConversation = ref<KeFuConversationRespVO>() // 当前操作的会话
-const conversationActions = ref<Array<{ name: string, value: 'pin' | 'delete', color?: string }>>([]) // 会话操作菜单项
+const conversations = ref<KeFuConversationRespVO[]>([])
+const actionVisible = ref(false)
+const actionConversation = ref<KeFuConversationRespVO>()
+const conversationActions = ref<Array<{ name: string, value: 'pin' | 'delete', color?: string }>>([])
 const sortedConversations = computed(() => [...conversations.value].sort((a, b) => {
   if (!!a.adminPinned !== !!b.adminPinned) {
     return a.adminPinned ? -1 : 1

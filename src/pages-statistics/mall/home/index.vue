@@ -124,13 +124,13 @@ definePage({
 })
 
 const now = new Date()
-const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30 // 默认开始日期
-const defaultEndTime = now.getTime() // 默认结束日期
+const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30
+const defaultEndTime = now.getTime()
 const filters = reactive({
   startTime: defaultStartTime,
   endTime: defaultEndTime,
-}) // 筛选条件
-const loading = ref(false) // 统计加载状态
+})
+const loading = ref(false)
 const activeTab = ref(0) // 当前分组：0 会员概览 / 1 会员终端 / 2 交易趋势 / 3 用户统计
 const orderComparison = ref<Record<string, any>>({ value: {}, reference: {} }) // 交易对照（今日 vs 昨日）
 const userComparison = ref<Record<string, any>>({ value: {}, reference: {} }) // 会员对照（今日 vs 昨日）
@@ -229,7 +229,7 @@ const funnelOption = computed(() => {
     { name: '下单', value: value.orderUserCount || 0 },
     { name: '成交', value: value.payUserCount || 0 },
   ], '会员漏斗')
-}) // 会员漏斗图配置
+})
 
 /** 返回上一页 */
 function handleBack() {

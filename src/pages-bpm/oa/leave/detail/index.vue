@@ -25,7 +25,7 @@ definePage({
 
 const toast = useToast()
 const { hasAccessByCodes } = useAccess()
-const detailData = ref<Partial<BpmOALeaveRespVO>>({}) // 详情数据
+const detailData = ref<Partial<BpmOALeaveRespVO>>({})
 
 /** 编辑业务表单，保存后返回当前详情 */
 function handleEdit() {

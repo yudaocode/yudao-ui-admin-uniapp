@@ -157,12 +157,12 @@ const props = defineProps<{
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const loading = ref(false) // 加载状态
-const saving = ref(false) // 保存状态
+const loading = ref(false)
+const saving = ref(false)
 const itemType = computed(() => String(props.itemOrProduct || '').toUpperCase())
 const isItem = computed(() => itemType.value === 'ITEM')
 const isProduct = computed(() => itemType.value === 'PRODUCT')
-const formData = ref<MesMdItemBatchConfigSaveReqVO>(defaultForm()) // 批次属性配置
+const formData = ref<MesMdItemBatchConfigSaveReqVO>(defaultForm())
 
 /** 获取物料编号 */
 function getItemId() {

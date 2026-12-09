@@ -64,19 +64,19 @@ const emit = defineEmits<{
   success: [draft: AiAgentDraftRespVO]
 }>()
 
-const visible = ref(false) // 弹窗显示状态
-const formLoading = ref(false) // 生成草稿状态
+const visible = ref(false)
+const formLoading = ref(false)
 const formData = ref({
   description: '',
   modelId: undefined as number | undefined, // 生成模型：重新打开时保留上次的选择
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   description: [
     { required: true, message: '描述不能为空' },
     { validator: value => !!String(value || '').trim() || '描述不能为空' },
   ],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 const modelList = ref<AiModelRespVO[]>([]) // 对话模型列表
 let requestSeq = 0 // 请求序号：关闭或重新打开后丢弃旧结果
 

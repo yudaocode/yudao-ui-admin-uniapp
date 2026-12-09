@@ -172,8 +172,8 @@ definePage({
 })
 
 const toast = useToast()
-const formRef = ref<FormInstance>() // 表单组件引用
-const formLoading = ref(false) // 表单提交状态
+const formRef = ref<FormInstance>()
+const formLoading = ref(false)
 const activeTab = ref(0) // 当前分组 tab 下标
 const formData = ref<TradeConfigForm>({
   afterSaleRefundReasons: [],
@@ -191,7 +191,7 @@ const formData = ref<TradeConfigForm>({
   brokerageWithdrawFeePercent: 0,
   brokerageWithdrawTypes: [],
   brokeragePosterUrls: [],
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   deliveryExpressFreePrice: [{ required: true, message: '满额包邮不能为空' }],
   brokerageEnabledCondition: [{ required: true, message: '分佣模式不能为空' }],
@@ -204,7 +204,6 @@ const formSchema = createFormSchema({
   brokerageWithdrawTypes: [{ required: true, message: '提现方式不能为空' }],
 })
 
-/** 字段 → tab 映射（校验失败时切到对应 tab） */
 const PROP_TAB: Record<string, number> = {
   deliveryExpressFreePrice: 1,
   brokerageEnabledCondition: 2,
@@ -215,7 +214,7 @@ const PROP_TAB: Record<string, number> = {
   brokerageWithdrawMinPrice: 2,
   brokerageWithdrawFeePercent: 2,
   brokerageWithdrawTypes: 2,
-}
+} // 字段 → tab 映射（校验失败时切到对应 tab）
 
 /** 返回上一页 */
 function handleBack() {

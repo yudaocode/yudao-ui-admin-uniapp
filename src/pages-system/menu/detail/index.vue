@@ -28,8 +28,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<MenuRespVO>() // 详情数据
-const deleting = ref(false) // 删除中
+const detailData = ref<MenuRespVO>()
+const deleting = ref(false)
 const parentMenuName = ref<string>() // 上级菜单名称链
 
 /** 返回上一页 */

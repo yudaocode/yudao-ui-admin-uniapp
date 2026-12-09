@@ -31,23 +31,23 @@ const props = defineProps<{
   active: ImHomeTab
 }>()
 
-const activeColor = '#1677ff' // 选中色
-const tabs: Array<{ key: ImHomeTab, title: string, icon: string }> = [ // 底部导航配置
+const activeColor = '#1677ff'
+const tabs: Array<{ key: ImHomeTab, title: string, icon: string }> = [
   { key: 'conversation', title: '消息', icon: 'message' },
   { key: 'contact', title: '通讯录', icon: 'user' },
-]
+] // 底部导航配置
 const currentTab = ref<ImHomeTab>(props.active) // 当前导航项
 const { getTotalUnreadCount } = storeToRefs(useConversationStore())
 const { contactUnread } = storeToRefs(useImRuntimeStore())
 const uiStore = useImUiStore()
 
-const messageBadge = computed<number | string | undefined>(() => { // 消息徽标
+const messageBadge = computed<number | string | undefined>(() => {
   if (getTotalUnreadCount.value <= 0) {
     return undefined
   }
   return getTotalUnreadCount.value > 99 ? '99+' : getTotalUnreadCount.value
 })
-const contactBadge = computed<number | string | undefined>(() => { // 通讯录徽标
+const contactBadge = computed<number | string | undefined>(() => {
   if (contactUnread.value <= 0) {
     return undefined
   }

@@ -44,10 +44,9 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{ (e: 'update:modelValue', value: number[]): void }>()
 
-const pickerRef = ref<SelectPickerInstance>() // 标签选择器
-const tagList = ref<MpTagSimpleRespVO[]>([]) // 标签列表
+const pickerRef = ref<SelectPickerInstance>()
+const tagList = ref<MpTagSimpleRespVO[]>([])
 
-/** 选中标签名拼接展示 */
 const selectedLabel = computed(() =>
   (props.modelValue || [])
     .map(id => tagList.value.find(tag => tag.tagId === id)?.name)

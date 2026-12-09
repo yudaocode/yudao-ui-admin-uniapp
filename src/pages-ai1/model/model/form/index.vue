@@ -188,7 +188,7 @@ interface ReasoningRow {
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑模型' : '新增模型')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<Partial<AiModelSaveReqVO>>({
   providerId: props.providerId ? Number(props.providerId) : undefined,
   name: '',
@@ -203,7 +203,7 @@ const formData = ref<Partial<AiModelSaveReqVO>>({
   contextTokens: undefined,
   maxOutputTokens: undefined,
   inputModalities: [AiModelInputModalityEnum.TEXT],
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   providerId: [{ required: true, message: '模型供应商不能为空' }],
   name: [{ required: true, message: '模型名字不能为空' }],
@@ -216,22 +216,22 @@ const formSchema = createFormSchema({
   contextTokens: [{ required: () => formData.value.type === AiModelTypeEnum.CHAT, message: '上下文窗口不能为空' }],
   maxOutputTokens: [{ required: () => formData.value.type === AiModelTypeEnum.CHAT, message: '输出 Token 上限不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
-const reasoningEnabled = ref(false) // 是否启用思考配置
+const reasoningEnabled = ref(false)
 const reasoningRows = ref<ReasoningRow[]>([]) // 档位行，从低到高
-const reasoningDefault = ref('') // 默认档位
+const reasoningDefault = ref('')
 const reasoningPresetKey = ref<string>() // 选中的预设
 let reasoningRowKey = 0 // 档位行标识的自增值
-const reasoningTip = computed(() => { // 思考配置提示：选中预设的说明 + 通用说明
+const reasoningTip = computed(() => {
   const tip = '档位从低到高排列，off 表示发送关闭思考的参数；思考参数需按厂商文档核对。思考 Token 也计入回复 Token 数，档位越高越可能截断。'
   const note = AI_REASONING_PRESETS.find(preset => preset.key === reasoningPresetKey.value)?.note
   return note ? `${note}；${tip}` : tip
-})
-const reasoningLevelOptions = computed(() => { // 默认档位的可选项
+}) // 思考配置提示：选中预设的说明 + 通用说明
+const reasoningLevelOptions = computed(() => {
   const levels = reasoningRows.value.map(row => row.level.trim()).filter(level => level)
   return Array.from(new Set(levels)).map(level => ({ label: level, value: level }))
-})
+}) // 默认档位的可选项
 
 /** 返回上一页 */
 function handleBack() {

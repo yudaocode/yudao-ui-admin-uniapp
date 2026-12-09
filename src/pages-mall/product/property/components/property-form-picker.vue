@@ -43,7 +43,7 @@ const emit = defineEmits<{
   'change': [item: ProductPropertyRespVO | undefined]
 }>()
 
-const options = ref<ProductPropertyRespVO[]>([]) // 属性选项
+const options = ref<ProductPropertyRespVO[]>([])
 
 /** 加载属性选项 */
 async function loadOptions() {

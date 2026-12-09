@@ -49,17 +49,17 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const statusColumns = Object.entries(AiSpeechStatusLabels).map(([value, label]) => ({ label, value: Number(value) })) // 状态选项
+const statusColumns = Object.entries(AiSpeechStatusLabels).map(([value, label]) => ({ label, value: Number(value) }))
 
-const visible = ref(false) // 搜索弹窗显示状态
-const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 用户选择器引用
+const visible = ref(false)
+const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
 const formData = reactive({
   userId: undefined as number | undefined,
   platform: undefined as string | undefined,
   status: undefined as number | undefined,
   inputText: undefined as string | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
+})
 
 const placeholder = computed(() => {
   const conditions: string[] = []

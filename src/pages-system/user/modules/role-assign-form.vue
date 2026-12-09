@@ -21,9 +21,9 @@ const toast = useToast()
 const visible = computed({
   get: () => props.modelValue,
   set: val => emit('update:modelValue', val),
-}) // 弹窗显示状态
-const loading = ref(false) // 表单提交中
-const roleList = ref<RoleRespVO[]>([]) // 角色精简列表
+})
+const loading = ref(false)
+const roleList = ref<RoleRespVO[]>([])
 const selectedIds = ref<number[]>([]) // 选中的角色编号
 
 /** 关闭弹窗 */

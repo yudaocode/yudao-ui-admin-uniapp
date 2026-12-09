@@ -37,7 +37,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number]
 }>()
 
-const options = ref<{ label: string, value: number }[]>([]) // 运费模板选项
+const options = ref<{ label: string, value: number }[]>([])
 
 /** 加载运费模板列表（回显需要据此解析名称） */
 onMounted(async () => {

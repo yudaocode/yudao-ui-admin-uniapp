@@ -58,16 +58,16 @@ const emit = defineEmits<{
   search: [data: Record<string, any>]
   reset: []
 }>()
-const visible = ref(false) // 搜索弹窗显示状态
-const productPickerRef = ref<InstanceType<typeof ProductSearchPicker>>() // 产品选择器
+const visible = ref(false)
+const productPickerRef = ref<InstanceType<typeof ProductSearchPicker>>()
 const defaultProductId = props.defaultProductId ? parseId(props.defaultProductId) : undefined // 入口预置产品
 const formData = reactive({
   productId: defaultProductId,
   identifier: undefined as string | undefined,
   name: undefined as string | undefined,
   type: undefined as number | undefined,
-}) // 搜索表单数据
-const placeholder = computed(() => { // 搜索条件文案
+})
+const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.productId) {
     conditions.push(`产品:${productPickerRef.value?.format(formData.productId) || formData.productId}`)

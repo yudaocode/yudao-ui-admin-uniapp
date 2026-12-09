@@ -25,7 +25,7 @@ definePage({
 
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}往来企业`)
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<WmsMerchantSaveReqVO>({
   id: undefined,
   code: undefined,
@@ -40,7 +40,7 @@ const formData = ref<WmsMerchantSaveReqVO>({
   contact: undefined,
   email: undefined,
   remark: undefined,
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   code: [{ required: true, message: '企业编号不能为空' }],
   name: [{ required: true, message: '企业名称不能为空' }],
@@ -48,7 +48,7 @@ const formSchema = createFormSchema({
   mobile: [{ type: 'mobile', message: '请输入正确的手机号码' }],
   email: [{ type: 'email', message: '请输入正确的邮箱地址' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

@@ -263,7 +263,6 @@ type AssistRowSource = Omit<FmsInitialBalanceAssistBalanceRespVO, 'assistCombina
   assistCombinationId?: number // 辅助核算组合编号
 }
 
-/** 金额和数量字段，父级行由子级行汇总 */
 const AMOUNT_FIELDS: (keyof FmsInitialBalanceAmountsSaveReqVO)[] = [
   'openingAmount',
   'openingQuantity',
@@ -275,14 +274,13 @@ const AMOUNT_FIELDS: (keyof FmsInitialBalanceAmountsSaveReqVO)[] = [
   'yearOpeningQuantity',
   'profitLossAmount',
   'profitLossQuantity',
-]
-/** 汇总时不区分余额方向、直接累加的字段 */
+] // 金额和数量字段，父级行由子级行汇总
 const DIRECT_SUM_FIELDS: Set<keyof FmsInitialBalanceAmountsSaveReqVO> = new Set<keyof FmsInitialBalanceAmountsSaveReqVO>([
   'yearDebitAmount',
   'yearDebitQuantity',
   'yearCreditAmount',
   'yearCreditQuantity',
-])
+]) // 汇总时不区分余额方向、直接累加的字段
 
 definePage({
   style: {
@@ -295,10 +293,10 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const loading = ref(false) // 列表加载状态
-const saving = ref(false) // 保存提交状态
-const edited = ref(false) // 是否存在未保存修改
-const subjectType = ref<number>(FmsSubjectType.ASSET) // 当前科目类别
+const loading = ref(false)
+const saving = ref(false)
+const edited = ref(false)
+const subjectType = ref<number>(FmsSubjectType.ASSET)
 const loadedSubjectType = ref<number>(subjectType.value) // 当前列表对应的科目类别
 const tableData = ref<ViewRow[]>([]) // 平铺行数据
 const accountStartMonth = ref('') // 账套启用期间，格式为 YYYY-MM
@@ -307,12 +305,12 @@ const assistFormRef = ref<InstanceType<typeof AssistForm>>()
 const trialBalanceRef = ref<InstanceType<typeof TrialBalanceDialog>>()
 
 const isJanuary = computed(() => accountStartMonth.value.endsWith('-01')) // 账套是否从一月启用
-const editable = computed(() => // 是否可编辑：结账后初始余额不可修改
+const editable = computed(() =>
   !!accountStartMonth.value
   && !!fmsStore.currentMonth
   && fmsStore.currentMonth === accountStartMonth.value,
-)
-const showProfitLoss = computed(() => !isJanuary.value && subjectType.value === FmsSubjectType.PROFIT_LOSS) // 是否展示实际损益发生额
+) // 是否可编辑：结账后初始余额不可修改
+const showProfitLoss = computed(() => !isJanuary.value && subjectType.value === FmsSubjectType.PROFIT_LOSS)
 
 const canSave = computed(() => editable.value && fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:initial-balance:update'])) // 启用期间可编辑、账套可写且有修改权限时才允许保存
 

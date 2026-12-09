@@ -114,24 +114,24 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const loading = ref(false) // 科目加载状态
-const keyword = ref('') // 搜索关键词
+const visible = ref(false)
+const loading = ref(false)
+const keyword = ref('')
 const type = ref<number>(FmsSubjectType.ASSET) // 当前科目类型
-const currentParentId = ref(FMS_SUBJECT_PARENT_ID_ROOT) // 当前层级的父节点编号
+const currentParentId = ref(FMS_SUBJECT_PARENT_ID_ROOT)
 const parentStack = ref<{ id: number, name: string }[]>([]) // 下钻层级栈
 const typeTreeCache = reactive(new Map<number, FmsSubjectRespVO[]>()) // 各类型科目树缓存（未传入 subjects 时使用）
 
-const isSearching = computed(() => Boolean(keyword.value.trim())) // 是否处于搜索态
-const currentTree = computed(() => { // 当前类型的科目树
+const isSearching = computed(() => Boolean(keyword.value.trim()))
+const currentTree = computed(() => {
   if (props.subjects) {
     return handleTree(props.subjects.filter(item => item.type === type.value))
   }
   return typeTreeCache.get(type.value) || []
-})
+}) // 当前类型的科目树
 const searchSource = computed(() => props.subjects || flattenTree(currentTree.value)) // 搜索范围：外部传入全量科目时跨类型搜索，否则在当前类型树内搜索
 const parentIdSet = computed(() => new Set(searchSource.value.map(item => item.parentId))) // 存在子级的科目编号集合
-const displayList = computed(() => { // 当前展示的科目列表
+const displayList = computed(() => {
   if (isSearching.value) {
     const searchKeyword = keyword.value.trim().toLowerCase()
     return searchSource.value.filter(item =>
@@ -191,11 +191,11 @@ function handleTypeChange() {
   loadTypeTree()
 }
 
-const backTargetName = computed(() => // 返回目标层级名称（上一层级的节点名，根层为全部科目）
+const backTargetName = computed(() =>
   parentStack.value.length > 1
     ? parentStack.value[parentStack.value.length - 2].name
     : '全部科目',
-)
+) // 返回目标层级名称（上一层级的节点名，根层为全部科目）
 
 /** 进入子科目层级（栈内保存当前节点路径） */
 function handleEnterChildren(item: FmsSubjectRespVO) {

@@ -43,9 +43,9 @@ const emit = defineEmits<{
 
 const friendStore = useFriendStore()
 const { getActiveFriendLiteList } = storeToRefs(friendStore)
-const pickerRef = ref<InstanceType<typeof FriendPicker>>() // 好友选择器引用
+const pickerRef = ref<InstanceType<typeof FriendPicker>>()
 const friendById = computed(() => new Map(getActiveFriendLiteList.value
-  .map(friend => [friend.id, friend]))) // 好友编号索引
+  .map(friend => [friend.id, friend])))
 const { selectedCount } = useSelectedItems(
   () => props.modelValue,
   () => props.lockedIds,

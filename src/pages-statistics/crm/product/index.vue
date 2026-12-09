@@ -115,15 +115,15 @@ const filters = reactive({
   userId: undefined as number | undefined,
   categoryId: undefined as number | undefined,
   productId: undefined as number | undefined,
-}) // 筛选条件
-const loadingMap = ref<Record<string, boolean>>({}) // 各分类加载状态
-const deptPickerRef = ref<InstanceType<typeof DeptFormPicker>>() // 部门选择器引用
-const categoryTree = ref<CrmProductCategoryRespVO[]>([]) // 产品分类树
-const productList = ref<CrmProductRespVO[]>([]) // 产品列表
+})
+const loadingMap = ref<Record<string, boolean>>({})
+const deptPickerRef = ref<InstanceType<typeof DeptFormPicker>>()
+const categoryTree = ref<CrmProductCategoryRespVO[]>([])
+const productList = ref<CrmProductRespVO[]>([])
 const sectionData = ref<Record<string, any[]>>({}) // 各分类数据缓存
 const tabIndex = ref(0) // 当前分类下标
-const startVisible = ref(false) // 开始日期选择器显隐
-const endVisible = ref(false) // 结束日期选择器显隐
+const startVisible = ref(false)
+const endVisible = ref(false)
 const userPickerRef = ref<InstanceType<typeof UserFormPicker>>() // 员工选择器引用
 
 const queryParams = computed(() => ({
@@ -132,7 +132,7 @@ const queryParams = computed(() => ({
   categoryId: filters.categoryId,
   productId: filters.productId,
   times: formatDateRange([filters.startTime, filters.endTime]),
-})) // 查询参数
+}))
 const periodText = computed(() => {
   const times = queryParams.value.times || []
   return times.length === 2 ? `${formatDate(times[0])} 至 ${formatDate(times[1])}` : '默认统计周期'
@@ -166,7 +166,7 @@ const sections = [
     chart: { type: 'pie', categoryProp: 'categoryName', valueProp: 'productCount' },
   },
 ] as StatisticsSection[] // 统计分组配置
-const activeSection = computed(() => sections[tabIndex.value] || sections[0]) // 当前分类
+const activeSection = computed(() => sections[tabIndex.value] || sections[0])
 
 /** 返回上一页 */
 function handleBack() {

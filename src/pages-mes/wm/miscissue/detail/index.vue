@@ -85,8 +85,8 @@ const dialog = useDialog()
 const toast = useToast()
 const formData = ref<MesWmMiscIssueRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
-const submitting = ref(false) // 提交状态
-const canceling = ref(false) // 取消状态
+const submitting = ref(false)
+const canceling = ref(false)
 const canUpdatePrepare = computed(() => (
   hasAccessByCodes(['mes:wm-misc-issue:update'])
   && formData.value?.status === MesWmMiscIssueStatusEnum.PREPARE

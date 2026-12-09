@@ -83,7 +83,6 @@ definePage({
 const toast = useToast()
 const formData = ref<ImGroupMessageManagerRespVO>() // 详情数据
 
-/** @用户展示文案 */
 const atUserText = computed(() => {
   const ids = formData.value?.atUserIds
   if (!ids?.length) {

@@ -43,12 +43,12 @@ const props = defineProps<{
   loading: boolean
 }>()
 
-const currentMonthText = computed(() => { // 当前会计期间的月份文案
+const currentMonthText = computed(() => {
   const month = Number(props.home?.currentMonth?.slice(5, 7))
   return month ? `${month}月` : ''
-})
+}) // 当前会计期间的月份文案
 
-const trendChartOptions = computed(() => { // 趋势图配置
+const trendChartOptions = computed(() => {
   const commonOptions = {
     color: FMS_HOME_METRIC_COLORS,
     grid: { left: 8, right: 16, top: 40, bottom: 8, containLabel: true },
@@ -97,15 +97,15 @@ const trendChartOptions = computed(() => { // 趋势图配置
   }
 })
 
-const hasTrendData = computed(() => { // 是否存在趋势数据
+const hasTrendData = computed(() => {
   if (props.metricDetail) {
     return props.metricDetail.trends.length > 0
   }
   return (props.home?.trends.length || 0) > 0
 })
 
-const structureChartData = computed(() => buildStructureChartData()) // 结构图数据
-const structureChartOptions = computed(() => ({ // 结构图配置
+const structureChartData = computed(() => buildStructureChartData())
+const structureChartOptions = computed(() => ({
   color: FMS_HOME_METRIC_COLORS,
   tooltip: { trigger: 'item', confine: true, formatter: '{b}<br/>{c} 元（{d}%）' },
   legend: { bottom: 0, type: 'scroll' },

@@ -161,8 +161,8 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '修改会议室' : '新增会议室')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<MeetingRoom>>(createDefaultFormData()) // 表单数据
+const formLoading = ref(false)
+const formData = ref<Partial<MeetingRoom>>(createDefaultFormData())
 const formSchema = createFormSchema({
   name: [{ required: true, message: '名称不能为空' }, { max: 100 }],
   type: [{ required: true, message: '类型不能为空' }],
@@ -172,8 +172,8 @@ const formSchema = createFormSchema({
   bookingScope: [{ required: true, message: '预定范围不能为空' }],
   bookingUserIds: [{ required: () => formData.value.bookingScope === OA_MEETING_ROOM_BOOKING_SCOPE.SPECIFIED, message: '请选择可预定成员' }],
   sort: [{ required: true, message: '排序不能为空' }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
+})
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

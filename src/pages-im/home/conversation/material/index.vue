@@ -72,7 +72,7 @@ definePage({
   },
 })
 
-const loading = ref(false) // 详情加载状态
+const loading = ref(false)
 const detail = ref<ImChannelMaterialRespVO>() // 频道素材详情
 
 /** 返回聊天页 */

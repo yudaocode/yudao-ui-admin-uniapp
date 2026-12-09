@@ -60,27 +60,27 @@ definePage({
   },
 })
 
-const RECENT_SESSION_SIZE = 5 // 最近会话的展示条数
-const COMMON_AGENT_SIZE = 6 // 常用 Agent 的展示个数
+const RECENT_SESSION_SIZE = 5
+const COMMON_AGENT_SIZE = 6
 
-const quickEntryListRef = ref<InstanceType<typeof QuickEntryList>>() // 快捷入口组件引用
-const usageRef = ref<InstanceType<typeof HomeUsage>>() // 使用概览组件引用
+const quickEntryListRef = ref<InstanceType<typeof QuickEntryList>>()
+const usageRef = ref<InstanceType<typeof HomeUsage>>()
 
-const sessionLoading = ref(true) // 会话加载中
+const sessionLoading = ref(true)
 const sessionList = ref<AiSessionRespVO[]>([]) // 我的全部会话
-const agentLoading = ref(true) // Agent 加载中
+const agentLoading = ref(true)
 const agentList = ref<AiAgentRespVO[]>([]) // 当前可用的 Agent
 
 let initialized = false // 是否已完成首次加载
 
-const sortedSessions = computed(() => { // 按最近活跃时间倒序排列的全部会话
+const sortedSessions = computed(() => {
   return [...sessionList.value].sort((a, b) => toTimestamp(b.updateTime) - toTimestamp(a.updateTime))
-})
+}) // 按最近活跃时间倒序排列的全部会话
 
-const recentSessions = computed(() => sortedSessions.value.slice(0, RECENT_SESSION_SIZE)) // 最近会话
-const lastSession = computed<AiSessionRespVO | undefined>(() => recentSessions.value[0]) // 最后一条会话
+const recentSessions = computed(() => sortedSessions.value.slice(0, RECENT_SESSION_SIZE))
+const lastSession = computed<AiSessionRespVO | undefined>(() => recentSessions.value[0])
 
-const commonAgents = computed(() => { // 常用 Agent：先按最近会话用过的顺序，不足时用可用列表补齐
+const commonAgents = computed(() => {
   const result: AiAgentRespVO[] = []
   const add = (agent?: AiAgentRespVO) => {
     if (agent && result.length < COMMON_AGENT_SIZE && !result.includes(agent)) {
@@ -90,7 +90,7 @@ const commonAgents = computed(() => { // 常用 Agent：先按最近会话用过
   sortedSessions.value.forEach(session => add(agentList.value.find(item => item.id === session.agentId)))
   agentList.value.forEach(add)
   return result
-})
+}) // 常用 Agent：先按最近会话用过的顺序，不足时用可用列表补齐
 
 /** 返回上一页 */
 function handleBack() {

@@ -25,7 +25,7 @@ const emit = defineEmits<{
   'change': [item: TenantPackageSimpleRespVO | undefined]
 }>()
 
-const options = ref<TenantPackageSimpleRespVO[]>([]) // 租户套餐选项
+const options = ref<TenantPackageSimpleRespVO[]>([])
 let loadingPromise: Promise<void> | undefined // 加载中的套餐请求
 
 /** 加载租户套餐选项 */

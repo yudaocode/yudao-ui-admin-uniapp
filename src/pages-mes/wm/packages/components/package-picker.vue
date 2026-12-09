@@ -105,12 +105,12 @@ const emit = defineEmits<{
   confirm: [item: MesWmPackageRespVO]
 }>()
 
-const visible = ref(false) // 选择器显示状态
-const list = ref<MesWmPackageRespVO[]>([]) // 装箱单列表
+const visible = ref(false)
+const list = ref<MesWmPackageRespVO[]>([])
 const tempSelected = ref<MesWmPackageRespVO>() // 临时选择装箱单
-const pagingRef = ref<ZPagingRef<MesWmPackageRespVO>>() // 分页组件引用
+const pagingRef = ref<ZPagingRef<MesWmPackageRespVO>>()
 const pendingSelectedId = ref<number>() // 待回显编号
-const queryParams = ref<Record<string, any>>({ // 查询参数
+const queryParams = ref<Record<string, any>>({
   code: '',
   salesOrderCode: '',
 })

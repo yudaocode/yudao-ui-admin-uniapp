@@ -36,7 +36,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number]
 }>()
 
-const breadcrumbList = ref<BreadcrumbItem[]>([]) // 面包屑层级
+const breadcrumbList = ref<BreadcrumbItem[]>([])
 
 /** 监听外部值变化 */
 watch(() => props.modelValue, (value) => {

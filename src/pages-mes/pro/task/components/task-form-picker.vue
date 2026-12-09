@@ -57,7 +57,7 @@ const emit = defineEmits<{
   'change': [item: MesProTaskRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof TaskPicker>>() // 任务选择器
+const pickerRef = ref<InstanceType<typeof TaskPicker>>()
 const selectedItem = ref<MesProTaskRespVO>() // 当前任务
 const displayValue = computed(() => {
   if (selectedItem.value) {

@@ -104,11 +104,11 @@ const props = withDefaults(defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const loading = ref(false) // 班次加载状态
-const list = ref<MesCalPlanShiftRespVO[]>([]) // 班次列表
-const formVisible = ref(false) // 表单弹层显示状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单引用
+const loading = ref(false)
+const list = ref<MesCalPlanShiftRespVO[]>([])
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
 const formData = reactive<Partial<MesCalPlanShiftRespVO>>({
   id: undefined,
   planId: 0,

@@ -19,9 +19,9 @@ definePage({
   },
 })
 
-const list = ref<BpmTaskRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<BpmTaskRespVO>>() // 分页组件引用
-const queryParams = ref<BpmTaskPageReqVO>({}) // 查询参数
+const list = ref<BpmTaskRespVO[]>([])
+const pagingRef = ref<ZPagingRef<BpmTaskRespVO>>()
+const queryParams = ref<BpmTaskPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

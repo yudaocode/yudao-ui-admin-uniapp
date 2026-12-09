@@ -96,13 +96,13 @@ definePage({
 })
 
 const now = new Date()
-const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30 // 默认开始日期
-const defaultEndTime = now.getTime() // 默认结束日期
+const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30
+const defaultEndTime = now.getTime()
 const filters = reactive({
   startTime: defaultStartTime,
   endTime: defaultEndTime,
-}) // 筛选条件
-const loading = ref(false) // 统计加载状态
+})
+const loading = ref(false)
 const activeTab = ref(0) // 当前分组：0 概览 / 1 终端性别 / 2 地域
 const summary = ref<Record<string, any>>({}) // 会员累计概览（累计值）
 const cache = reactive<Record<string, any>>({}) // 分组数据缓存：key=`分组@时间区间`
@@ -132,7 +132,7 @@ const summaryItems = computed<SummaryItem[]>(() => [
   { label: '累计充值人数', value: summary.value.rechargeUserCount || 0 },
   { label: '累计充值金额', value: fenToYuan(summary.value.rechargePrice), prefix: '￥' },
   { label: '累计消费金额', value: fenToYuan(summary.value.expensePrice), prefix: '￥' },
-]) // 会员概览卡片
+])
 
 const funnelOption = computed(() => {
   const value = analyse.value
@@ -145,7 +145,7 @@ const funnelOption = computed(() => {
     { name: '下单', value: value.orderUserCount || 0 },
     { name: '成交', value: value.payUserCount || 0 },
   ], '会员漏斗')
-}) // 会员漏斗图配置
+})
 
 const terminalSection: StatisticsSection = {
   title: '终端分布',

@@ -151,18 +151,18 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const library = ref<PmsKnowledgeLibraryRespVO>() // 知识库详情
+const library = ref<PmsKnowledgeLibraryRespVO>()
 const tree = ref<PmsKnowledgeTreeRespVO>() // 目录树
 const tabIndex = ref(0) // 当前内容页签下标
-const expandedKeys = ref<Set<string>>(new Set()) // 已展开节点标识
+const expandedKeys = ref<Set<string>>(new Set())
 const favoriteItems = ref<PmsKnowledgeInteractionItemRespVO[]>([]) // 当前知识库关注内容
 const moreVisible = ref(false) // 知识库更多操作弹窗显示状态
 const createVisible = ref(false) // 新建命令弹窗显示状态
 const nodeActionVisible = ref(false) // 目录节点更多操作弹窗显示状态
 const currentNode = ref<KnowledgeTreeNode>() // 当前操作的目录节点
-const folderFormRef = ref<InstanceType<typeof FolderFormPopup>>() // 文件夹表单引用
+const folderFormRef = ref<InstanceType<typeof FolderFormPopup>>()
 
-const libraryId = computed(() => parseId(props.libraryId) as number) // 知识库编号
+const libraryId = computed(() => parseId(props.libraryId) as number)
 const treeData = computed<KnowledgeTreeNode[]>(() => {
   if (!tree.value) {
     return []
@@ -171,7 +171,7 @@ const treeData = computed<KnowledgeTreeNode[]>(() => {
     ...tree.value.folders.map(buildFolderNode),
     ...tree.value.documents.map(buildDocumentNode),
   ]
-}) // 目录树节点
+})
 const favoriteNodes = computed<KnowledgeTreeNode[]>(() =>
   favoriteItems.value
     .filter(item => item.type !== PmsKnowledgeObjectType.LIBRARY)
@@ -183,8 +183,8 @@ const favoriteNodes = computed<KnowledgeTreeNode[]>(() =>
       type: item.type,
       children: [],
     })),
-) // 关注内容节点
-const moreActions = computed(() => { // 知识库更多操作项
+)
+const moreActions = computed(() => {
   if (!library.value) {
     return []
   }
@@ -200,12 +200,12 @@ const moreActions = computed(() => { // 知识库更多操作项
   }
   return actions
 })
-const createActions = [ // 新建命令
+const createActions = [
   { name: '新建文档' },
   { name: '新建文件夹' },
   { name: '上传文件' },
 ]
-const nodeActions = computed(() => { // 目录节点更多操作项
+const nodeActions = computed(() => {
   const node = currentNode.value
   if (!node) {
     return []

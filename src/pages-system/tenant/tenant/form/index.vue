@@ -40,8 +40,8 @@ const formData = ref<TenantSaveReqVO>({
   status: CommonStatusEnum.ENABLE,
   username: '',
   password: '',
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   name: [{ required: true, message: '租户名称不能为空' }],
   packageId: [{ required: true, message: '租户套餐不能为空' }],
@@ -51,8 +51,8 @@ const formSchema = createFormSchema({
   username: [{ required: () => !formData.value.id, message: '用户名称不能为空' }],
   password: [{ required: () => !formData.value.id, message: '用户密码不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
 const websitesText = ref('') // 绑定域名文本（换行分隔）
 
 /** 返回上一页 */

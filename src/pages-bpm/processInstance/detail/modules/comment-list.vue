@@ -11,8 +11,8 @@ const props = defineProps<{
   id?: string
 }>()
 
-const commentLoading = ref(false) // 评论列表的加载中
-const comments = ref<BpmCommentRespVO[]>([]) // 评论列表
+const commentLoading = ref(false)
+const comments = ref<BpmCommentRespVO[]>([])
 const commentColorMap: Record<string, string> = {
   primary: '#409eff',
   success: '#67c23a',
@@ -21,7 +21,7 @@ const commentColorMap: Record<string, string> = {
   error: '#f56c6c',
   info: '#909399',
   default: '#909399',
-} // 评论类型颜色映射
+}
 
 /** 加载评论列表 */
 async function getList() {

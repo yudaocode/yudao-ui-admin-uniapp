@@ -48,7 +48,7 @@ const visible = defineModel<boolean>({ default: false })
 const formData = defineModel<Partial<FilePermission>>('formData', { default: () => ({}) })
 const expireTime = defineModel<number | ''>('expireTime', { default: '' })
 const expireTimeVisible = ref(false) // 到期时间选择器显示状态
-const formRef = ref<FormInstance>() // 表单引用
+const formRef = ref<FormInstance>()
 
 /** 校验共享表单 */
 async function validate() {

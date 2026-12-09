@@ -34,8 +34,8 @@ const formData = ref<PayAppUpdateReqVO>({
   orderNotifyUrl: '',
   refundNotifyUrl: '',
   transferNotifyUrl: '',
-}) // 表单数据
-const formLoading = ref(false) // 表单提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   name: [{ required: true, message: '应用名不能为空' }],
   appKey: [{ required: true, message: '应用标识不能为空' }],
@@ -43,7 +43,7 @@ const formSchema = createFormSchema({
   orderNotifyUrl: [{ required: true, message: '支付结果回调地址不能为空' }],
   refundNotifyUrl: [{ required: true, message: '退款结果回调地址不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

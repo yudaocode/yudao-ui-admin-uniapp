@@ -67,13 +67,13 @@ definePage({
 })
 
 const now = new Date()
-const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30 // 默认开始日期
-const defaultEndTime = now.getTime() // 默认结束日期
+const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30
+const defaultEndTime = now.getTime()
 const filters = reactive({
   startTime: defaultStartTime,
   endTime: defaultEndTime,
-}) // 筛选条件
-const loading = ref(false) // 统计加载状态
+})
+const loading = ref(false)
 const activeTab = ref(0) // 当前分组：0 交易状况 / 1 交易趋势
 const summary = ref<Record<string, any>>({ value: {}, reference: {} }) // 交易概览（昨日/本月）
 const cache = reactive<Record<string, any>>({}) // 分组数据缓存：key=`分组@时间区间`
@@ -90,7 +90,7 @@ const summaryItems = computed<SummaryItem[]>(() => [
   { label: '本月订单数', value: summary.value.value?.monthOrderCount || 0, reference: summary.value.reference?.monthOrderCount },
   { label: '昨日支付金额', value: fenToYuan(summary.value.value?.yesterdayPayPrice), reference: fenToYuan(summary.value.reference?.yesterdayPayPrice), prefix: '￥' },
   { label: '本月支付金额', value: fenToYuan(summary.value.value?.monthPayPrice), reference: fenToYuan(summary.value.reference?.monthPayPrice), prefix: '￥' },
-]) // 交易概览卡片
+])
 const trendItems = computed<SummaryItem[]>(() => {
   const value = trend.value.value || {}
   const reference = trend.value.reference || {}
@@ -103,7 +103,7 @@ const trendItems = computed<SummaryItem[]>(() => {
     reference: fenToYuan(reference[prop]),
     prefix: '￥',
   }))
-}) // 交易状况卡片
+})
 
 const trendSection: StatisticsSection = {
   title: '交易趋势',

@@ -55,11 +55,11 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: number | number[] | string | undefined): void
 }>()
 
-const deviceOptions = ref<IotDeviceRespVO[]>([]) // 设备选项
-const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '') // 当前选中值
-const pickerRef = ref<SelectPickerInstance>() // 设备选择器
+const deviceOptions = ref<IotDeviceRespVO[]>([])
+const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '')
+const pickerRef = ref<SelectPickerInstance>()
 const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? deviceOptions.value)
-const selectedLabel = computed(() => { // 当前选中展示文本
+const selectedLabel = computed(() => {
   if (Array.isArray(selectedValue.value)) {
     return selectedValue.value.map(value => findLabel(value)).filter(Boolean).join('、')
   }

@@ -27,10 +27,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<Demo02CategoryRespVO>() // 详情数据
+const detailData = ref<Demo02CategoryRespVO>()
 const categoryList = ref<Demo02CategoryRespVO[]>([]) // 全部分类，用于解析父级名称
-const deleting = ref(false) // 删除中
-const parentName = computed(() => { // 父级名称
+const deleting = ref(false)
+const parentName = computed(() => {
   if (!detailData.value?.parentId) return '顶级分类'
   return categoryList.value.find(item => item.id === detailData.value?.parentId)?.name
 })

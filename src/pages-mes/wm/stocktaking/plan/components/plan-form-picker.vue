@@ -59,7 +59,7 @@ const emit = defineEmits<{
   'clear': []
 }>()
 
-const pickerRef = ref<InstanceType<typeof PlanPicker>>() // 盘点方案选择器
+const pickerRef = ref<InstanceType<typeof PlanPicker>>()
 const selectedPlan = ref<MesWmStockTakingPlanRespVO>() // 当前盘点方案
 const displayValue = computed(() => {
   if (selectedPlan.value) {

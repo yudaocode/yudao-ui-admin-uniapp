@@ -74,9 +74,9 @@ const emit = defineEmits<{
   more: [session: AiSessionRespVO] // 会话操作：置顶、重命名、删除
 }>()
 
-const visible = defineModel<boolean>({ default: false }) // 弹窗显示状态
+const visible = defineModel<boolean>({ default: false })
 
-const groups = computed<SessionGroup[]>(() => { // 按置顶、创建时间分组；组内按最近活跃倒序
+const groups = computed<SessionGroup[]>(() => {
   const today = dayjs().startOf('day')
   const pinned: AiSessionRespVO[] = []
   const todayList: AiSessionRespVO[] = []
@@ -115,5 +115,5 @@ const groups = computed<SessionGroup[]>(() => { // 按置顶、创建时间分�
     ...Array.from(monthMap.entries()).map(([label, list]) => ({ key: label, label, list })),
   ]
   return result.filter(group => group.list.length > 0)
-})
+}) // 按置顶、创建时间分组；组内按最近活跃倒序
 </script>

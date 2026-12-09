@@ -53,10 +53,9 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const formData = ref<ProductPropertyValueRespVO>({} as ProductPropertyValueRespVO) // 详情数据
-const deleting = ref(false) // 删除状态
+const deleting = ref(false)
 const propertyNameMap = ref<Record<number, string>>({}) // 属性编号到名称映射，用于回显所属属性名
 
-/** 所属属性名称 */
 const propertyName = computed(() => {
   const propertyId = formData.value.propertyId
   if (propertyId == null) {

@@ -119,9 +119,9 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const items = ref<EntryFormItem[]>([]) // 分录列表
-const auxiliaryPickerRef = ref<InstanceType<typeof AuxiliaryPicker>>() // 辅助核算选择器
-const currentAuxiliary = ref<{ entryIndex: number, typeId: number }>() // 当前编辑的辅助核算
-const subjectMap = computed(() => new Map((props.subjects || []).map(item => [item.id!, item]))) // 科目 Map
+const auxiliaryPickerRef = ref<InstanceType<typeof AuxiliaryPicker>>()
+const currentAuxiliary = ref<{ entryIndex: number, typeId: number }>()
+const subjectMap = computed(() => new Map((props.subjects || []).map(item => [item.id!, item])))
 const parentIdSet = computed(() => new Set((props.subjects || []).map(item => item.parentId))) // 存在子级的科目编号集合
 
 /** 创建空白分录 */

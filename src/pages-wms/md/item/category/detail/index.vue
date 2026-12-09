@@ -26,9 +26,9 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<WmsItemCategoryRespVO>() // 详情数据
-const categoryList = ref<WmsItemCategoryRespVO[]>([]) // 分类列表
-const deleting = ref(false) // 删除中
+const detailData = ref<WmsItemCategoryRespVO>()
+const categoryList = ref<WmsItemCategoryRespVO[]>([])
+const deleting = ref(false)
 
 const parentName = computed(() => {
   if (!detailData.value?.parentId) {

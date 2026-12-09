@@ -175,11 +175,11 @@ interface CalendarDay {
 }
 
 type CalendarTab = 'type' | 'team' | 'user'
-const tabs: Array<{ key: CalendarTab, title: string }> = [ // 视图切换
+const tabs: Array<{ key: CalendarTab, title: string }> = [
   { key: 'type', title: '按分类' },
   { key: 'team', title: '按班组' },
   { key: 'user', title: '按个人' },
-]
+] // 视图切换
 
 definePage({
   style: {
@@ -190,16 +190,16 @@ definePage({
 
 const toast = useToast()
 const activeTab = ref<CalendarTab>('type') // 当前视图
-const currentMonth = ref(dayjs().startOf('month')) // 当前查看月份
+const currentMonth = ref(dayjs().startOf('month'))
 const calendarDayMap = ref<Record<string, MesCalCalendarRespVO>>({}) // 日期维度排班
 const holidayMap = ref<Record<string, MesCalHolidayRespVO>>({}) // 日期维度假期
-const loading = ref(false) // 排班加载状态
+const loading = ref(false)
 const selectedCalendarType = ref<number>() // 当前班组类型
-const selectedTeamId = ref<number>() // 当前班组
-const selectedUserId = ref<number>() // 当前人员
-const teamPickerRef = ref<InstanceType<typeof TeamFormPicker>>() // 班组选择器
+const selectedTeamId = ref<number>()
+const selectedUserId = ref<number>()
+const teamPickerRef = ref<InstanceType<typeof TeamFormPicker>>()
 
-const weekLabels = ['一', '二', '三', '四', '五', '六', '日'] // 周标题
+const weekLabels = ['一', '二', '三', '四', '五', '六', '日']
 const currentMonthText = computed(() => currentMonth.value.format('YYYY年MM月'))
 const calendarTypeOptions = computed(() => getIntDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE))
 const calendarDays = computed<CalendarDay[]>(() => {

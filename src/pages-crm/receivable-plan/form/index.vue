@@ -90,9 +90,9 @@ const formData = ref<CrmReceivablePlanSaveReqVO & { period?: number }>({
   returnType: undefined,
   ownerUserId: undefined,
   remark: '',
-}) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 选择器显示状态
+})
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
 const formSchema = createFormSchema({
   customerId: [{ required: true, message: '客户名称不能为空' }],
   contractId: [{ required: true, message: '合同名称不能为空' }],

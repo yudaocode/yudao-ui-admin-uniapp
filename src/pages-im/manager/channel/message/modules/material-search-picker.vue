@@ -34,8 +34,8 @@ const emit = defineEmits<{
   'change': [item: ImChannelMaterialRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<ImChannelMaterialRespVO[]>([]) // 素材选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<ImChannelMaterialRespVO[]>([])
 
 /** 更新素材 */
 function handleUpdate(value?: number) {

@@ -169,19 +169,19 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024 // 选择音频的最大字节数：在�
 // ========== 识别模型 ==========
 
 const models = ref<AiModelRespVO[]>([]) // 可用的语音识别模型
-const modelLoaded = ref(false) // 模型是否已加载
-const modelId = ref<number>() // 当前模型编号
-const modelPickerVisible = ref(false) // 模型选择显示状态
-const recognizing = ref(false) // 识别中
-const recording = ref(false) // 是否正在录音
-const selectedModel = computed(() => models.value.find(item => item.id === modelId.value)) // 当前模型
+const modelLoaded = ref(false)
+const modelId = ref<number>()
+const modelPickerVisible = ref(false)
+const recognizing = ref(false)
+const recording = ref(false)
+const selectedModel = computed(() => models.value.find(item => item.id === modelId.value))
 const maxSeconds = computed(() => getAsrMaxSeconds(selectedModel.value?.platform)) // 当前模型的最长音频时长
 const modelActions = computed(() => models.value.map(item => ({
   name: item.name,
   description: getDictLabel(DICT_TYPE.AI_PLATFORM, item.platform) || item.platform,
   color: item.id === modelId.value ? '#1677ff' : undefined,
   value: item.id,
-}))) // 模型选项
+})))
 
 /** 加载语音识别模型：默认选中第一个 */
 async function getModelList() {
@@ -212,11 +212,11 @@ const audio = ref<AsrAudio>() // 当前音频；打开记录后为空，重新�
 const audioName = ref('') // 音频名称，用于展示、下载的文件名
 const localSrc = ref<string>() // 本地试听地址：H5 为 blob 地址，小程序为临时路径
 const fileUrl = ref<string>() // 当前音频转 WAV、上传到文件服务后的地址
-const record = ref<AiAsrRespVO>() // 当前识别记录
+const record = ref<AiAsrRespVO>()
 const requestError = ref<string>() // 请求失败（未生成识别记录）的提示
 
 const audioSrc = computed(() => localSrc.value || record.value?.audioUrl) // 试听：本地音频优先，否则使用记录的音频地址
-const phase = computed(() => { // 当前阶段
+const phase = computed(() => {
   if (recognizing.value) {
     return 'recognizing'
   }
@@ -230,7 +230,6 @@ const phase = computed(() => { // 当前阶段
 })
 const text = computed(() => record.value?.originalText ?? '') // 识别出的原文
 const currentId = computed(() => record.value?.id) // 当前记录编号
-/** 结果说明：识别模型、耗时 */
 const resultMeta = computed(() => {
   const current = record.value
   if (!current) {
@@ -238,7 +237,7 @@ const resultMeta = computed(() => {
   }
   const duration = current.duration ? ` · ${(current.duration / 1000).toFixed(1)} 秒` : ''
   return `${current.modelName || ''}${duration}`
-})
+}) // 结果说明：识别模型、耗时
 
 /** 释放 H5 本地试听地址 */
 function revokeLocalSrc() {
@@ -309,10 +308,10 @@ function chooseAudio() {
 
 // ========== 录音 ==========
 
-const recordSeconds = ref(0) // 已录音的秒数
+const recordSeconds = ref(0)
 let recordTimer: ReturnType<typeof setInterval> | undefined // 计时，达到最长时长后自动停止
 // #ifdef H5
-let h5Recorder: WavRecorder | undefined // H5 录音器
+let h5Recorder: WavRecorder | undefined
 // #endif
 // #ifndef H5
 let mpRecorder: UniApp.RecorderManager | undefined // 小程序录音管理器

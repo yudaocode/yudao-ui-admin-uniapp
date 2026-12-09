@@ -35,9 +35,9 @@ import { toTimestamp } from '@/utils/date'
 const emit = defineEmits<{ success: [] }>() // 开始成功事件，供父级刷新
 
 const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const submitting = ref(false) // 提交中
-const iterationId = ref(0) // 迭代编号
+const visible = ref(false)
+const submitting = ref(false)
+const iterationId = ref(0)
 const startTime = ref<number | ''>('') // 开始时间选择器值，空字符串承接未选择
 const endTime = ref<number | ''>('') // 结束时间选择器值，空字符串承接未选择
 

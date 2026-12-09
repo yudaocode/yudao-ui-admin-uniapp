@@ -31,7 +31,7 @@ const emit = defineEmits<{
   'change': [item: Pick<IotAlertConfigRespVO, 'id' | 'name'> | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
+const pickerRef = ref<YdSearchPickerExpose>()
 const options = ref<Pick<IotAlertConfigRespVO, 'id' | 'name'>[]>([]) // 告警配置选项
 
 /** 更新告警配置 */

@@ -47,8 +47,8 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const options = ref<MesWmWarehouseLocationRespVO[]>([]) // 库区选项
-const loading = ref(false) // 库区选项加载状态
+const options = ref<MesWmWarehouseLocationRespVO[]>([])
+const loading = ref(false)
 
 /** 加载库区选项 */
 async function loadOptions() {

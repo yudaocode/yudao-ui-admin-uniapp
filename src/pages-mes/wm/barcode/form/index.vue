@@ -202,24 +202,24 @@ interface BarcodeFormData {
 
 const toast = useToast()
 const currentId = computed(() => props.id ? parseId(props.id) : undefined) // 当前条码编号
-const formLoading = ref(false) // 表单提交状态
-const loadingDetail = ref(false) // 详情加载状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器
-const vendorPickerRef = ref<InstanceType<typeof VendorPicker>>() // 供应商选择器
-const clientPickerRef = ref<InstanceType<typeof ClientPicker>>() // 客户选择器
-const workOrderPickerRef = ref<InstanceType<typeof WorkOrderPicker>>() // 工单选择器
-const packagePickerRef = ref<InstanceType<typeof PackagePicker>>() // 装箱单选择器
-const materialStockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>() // 库存选择器
-const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>() // 设备选择器
-const workstationPickerRef = ref<InstanceType<typeof WorkstationPicker>>() // 工作站选择器
-const batchPickerRef = ref<InstanceType<typeof BatchPicker>>() // 批次选择器
-const toolPickerRef = ref<InstanceType<typeof ToolPicker>>() // 工具选择器
-const cardPickerRef = ref<InstanceType<typeof CardPicker>>() // 流转卡选择器
-const taskPickerRef = ref<InstanceType<typeof TaskPicker>>() // 生产任务选择器
-const workshopPickerRef = ref<InstanceType<typeof WorkshopPicker>>() // 车间选择器
-const warehouseId = ref<number>() // 仓库编号
-const locationId = ref<number>() // 库区编号
+const formLoading = ref(false)
+const loadingDetail = ref(false)
+const formRef = ref<FormInstance>()
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
+const vendorPickerRef = ref<InstanceType<typeof VendorPicker>>()
+const clientPickerRef = ref<InstanceType<typeof ClientPicker>>()
+const workOrderPickerRef = ref<InstanceType<typeof WorkOrderPicker>>()
+const packagePickerRef = ref<InstanceType<typeof PackagePicker>>()
+const materialStockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>()
+const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>()
+const workstationPickerRef = ref<InstanceType<typeof WorkstationPicker>>()
+const batchPickerRef = ref<InstanceType<typeof BatchPicker>>()
+const toolPickerRef = ref<InstanceType<typeof ToolPicker>>()
+const cardPickerRef = ref<InstanceType<typeof CardPicker>>()
+const taskPickerRef = ref<InstanceType<typeof TaskPicker>>()
+const workshopPickerRef = ref<InstanceType<typeof WorkshopPicker>>()
+const warehouseId = ref<number>()
+const locationId = ref<number>()
 const taskPickerStatuses = [0, 1, 2, 3, 4, 5, 10] // 条码选择任务时不过滤状态
 const formData = ref<BarcodeFormData>({
   bizType: undefined,
@@ -229,7 +229,7 @@ const formData = ref<BarcodeFormData>({
   content: '',
   status: CommonStatusEnum.ENABLE,
   remark: '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   bizType: [{ required: true, message: '业务类型不能为空' }],
   bizId: [{ required: true, message: '业务对象不能为空' }],

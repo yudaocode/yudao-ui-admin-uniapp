@@ -31,8 +31,8 @@ const emit = defineEmits<{
   'change': [item: BpmProcessDefinitionRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<BpmProcessDefinitionRespVO[]>([]) // 流程定义选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<BpmProcessDefinitionRespVO[]>([])
 
 /** 更新流程定义标识 */
 function handleUpdate(value?: string) {

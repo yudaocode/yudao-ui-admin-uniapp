@@ -98,8 +98,8 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑文档' : '新建文档')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<DocumentFormData>({ // 表单数据
+const formLoading = ref(false)
+const formData = ref<DocumentFormData>({
   id: undefined,
   libraryId: parseId(props.libraryId) || 0,
   folderId: parseId(props.folderId) || PmsKnowledgeRootId,
@@ -111,13 +111,13 @@ const formData = ref<DocumentFormData>({ // 表单数据
   fileType: undefined,
   fileSize: undefined,
 })
-const isFileDocument = computed(() => formData.value.type === PmsKnowledgeDocumentType.FILE) // 是否文件类型文档
+const isFileDocument = computed(() => formData.value.type === PmsKnowledgeDocumentType.FILE)
 const formSchema = computed(() => createFormSchema({
   title: [{ required: true, message: '请输入文档标题' }],
   // 富文本文档正文必填，文件文档以文件为内容
   content: [{ required: () => !isFileDocument.value, message: '请输入文档内容' }],
 }))
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

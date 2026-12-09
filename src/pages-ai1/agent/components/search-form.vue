@@ -53,17 +53,17 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const publicStatusOptions = [ // 是否公开选项
+const publicStatusOptions = [
   { label: '已公开', value: true },
   { label: '未公开', value: false },
 ]
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const formData = reactive({
   name: undefined as string | undefined,
   category: undefined as number | undefined,
   status: undefined as number | undefined,
   publicStatus: undefined as boolean | undefined,
-}) // 搜索表单数据
+})
 
 const placeholder = computed(() => {
   const conditions: string[] = []

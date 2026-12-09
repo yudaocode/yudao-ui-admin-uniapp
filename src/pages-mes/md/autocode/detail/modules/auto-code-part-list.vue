@@ -217,15 +217,15 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesMdAutoCodePartRespVO[]>([]) // 分段数据
-const loading = ref(false) // 加载状态
-const formVisible = ref(false) // 表单弹窗显示状态
-const formLoading = ref(false) // 表单提交状态
-const formType = ref<'create' | 'update'>('create') // 表单类型
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<PartFormData>(getDefaultFormData()) // 表单数据
-const dateFormatOptions = ['yyyy', 'yyyyMM', 'yyyyMMdd', 'yyyyMMddHH', 'yyyyMMddHHmm'].map(value => ({ label: value, value })) // 日期格式选项
-const cycleFlagOptions = getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING) // 是否循环选项
+const list = ref<MesMdAutoCodePartRespVO[]>([])
+const loading = ref(false)
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formType = ref<'create' | 'update'>('create')
+const formRef = ref<FormInstance>()
+const formData = ref<PartFormData>(getDefaultFormData())
+const dateFormatOptions = ['yyyy', 'yyyyMM', 'yyyyMMdd', 'yyyyMMddHH', 'yyyyMMddHHmm'].map(value => ({ label: value, value }))
+const cycleFlagOptions = getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)
 const formTitle = computed(() => formType.value === 'create' ? '新增分段' : '编辑分段')
 const formSchema = createFormSchema({
   sort: [

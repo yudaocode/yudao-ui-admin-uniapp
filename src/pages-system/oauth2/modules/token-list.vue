@@ -15,9 +15,9 @@ import TokenSearchForm from './token-search-form.vue'
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<OAuth2AccessTokenRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<OAuth2AccessTokenRespVO>>() // 分页组件引用
-const queryParams = ref<OAuth2AccessTokenPageReqVO>({}) // 查询参数
+const list = ref<OAuth2AccessTokenRespVO[]>([])
+const pagingRef = ref<ZPagingRef<OAuth2AccessTokenRespVO>>()
+const queryParams = ref<OAuth2AccessTokenPageReqVO>({})
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {

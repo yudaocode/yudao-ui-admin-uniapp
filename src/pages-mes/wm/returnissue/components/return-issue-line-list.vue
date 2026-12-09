@@ -274,26 +274,26 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesWmReturnIssueLineRespVO[]>([]) // 退料物料列表
-const pagingRef = ref<ZPagingRef<MesWmReturnIssueLineRespVO>>() // 分页组件引用
-const formVisible = ref(false) // 行表单显示状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<Partial<MesWmReturnIssueLineRespVO>>(getDefaultFormData()) // 表单数据
+const list = ref<MesWmReturnIssueLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmReturnIssueLineRespVO>>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<Partial<MesWmReturnIssueLineRespVO>>(getDefaultFormData())
 const selectedLineStock = ref<MesWmMaterialStockRespVO>() // 行表单库存记录
-const lineQuantityMax = ref<number>() // 行表单数量上限
-const detailFormVisible = ref(false) // 上架明细表单显示状态
-const detailFormLoading = ref(false) // 上架明细提交状态
-const detailFormRef = ref<FormInstance>() // 上架明细表单引用
-const detailFormData = ref<Partial<MesWmReturnIssueDetailRespVO>>(getDefaultDetailFormData()) // 上架明细数据
+const lineQuantityMax = ref<number>()
+const detailFormVisible = ref(false)
+const detailFormLoading = ref(false)
+const detailFormRef = ref<FormInstance>()
+const detailFormData = ref<Partial<MesWmReturnIssueDetailRespVO>>(getDefaultDetailFormData())
 const currentDetailLine = ref<MesWmReturnIssueLineRespVO>() // 当前上架明细所属行
-const detailListMap = ref<Record<number, MesWmReturnIssueDetailRespVO[]>>({}) // 上架明细列表
-const detailLoadingMap = ref<Record<number, boolean>>({}) // 上架明细加载状态
-const stockPickerTarget = ref<'line' | 'detail'>('line') // 当前库存选择目标
-const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>() // 库存选择器引用
-const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码弹窗
+const detailListMap = ref<Record<number, MesWmReturnIssueDetailRespVO[]>>({})
+const detailLoadingMap = ref<Record<number, boolean>>({})
+const stockPickerTarget = ref<'line' | 'detail'>('line')
+const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>()
+const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>()
 const selectedDetailStock = ref<MesWmMaterialStockRespVO>() // 上架明细库存记录
-const detailQuantityMax = ref<number>() // 上架明细数量上限
+const detailQuantityMax = ref<number>()
 const formTitle = computed(() => formData.value.id ? '编辑退料物料' : '添加退料物料')
 const detailFormTitle = computed(() => detailFormData.value.id ? '编辑上架明细' : '添加上架明细')
 const selectedLineItemText = computed(() => {

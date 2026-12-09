@@ -101,7 +101,7 @@ const emit = defineEmits<{
 }>()
 
 const fmsStore = useFmsStore()
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const voucherWordName = ref('') // 已选凭证字名称，用于 placeholder 展示
 const subjectName = ref('') // 已选科目名称，用于 placeholder 展示
 const creatorUserName = ref('') // 已选制单人名称，用于 placeholder 展示
@@ -115,9 +115,9 @@ const formData = reactive({
   maxAmount: undefined as number | undefined,
   creatorUserId: undefined as number | undefined,
   status: undefined as number | undefined,
-}) // 搜索表单数据
+})
 
-const placeholder = computed(() => { // 搜索条件 placeholder 拼接
+const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.voucherTime[0] || formData.voucherTime[1]) {
     conditions.push(`凭证日期:${formatDate(formData.voucherTime[0]) || '?'}~${formatDate(formData.voucherTime[1]) || '?'}`)

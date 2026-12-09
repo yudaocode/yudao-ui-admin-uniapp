@@ -257,47 +257,45 @@ definePage({
 })
 
 const activeTab = ref(0) // 当前 tab：0 属性 / 1 事件 / 2 服务
-const loading = ref(false) // 属性列表加载状态
+const loading = ref(false)
 const allList = ref<IotDevicePropertyDetailRespVO[]>([]) // 完整属性列表
-const list = ref<IotDevicePropertyDetailRespVO[]>([]) // 展示属性列表
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({ keyword: '' }) // 搜索表单数据
+const list = ref<IotDevicePropertyDetailRespVO[]>([])
+const visible = ref(false)
+const formData = reactive({ keyword: '' })
 const autoRefresh = ref(false) // 属性定时刷新开关
 let autoRefreshTimer: ReturnType<typeof setInterval> | null = null // 属性定时刷新定时器
-const historyVisible = ref(false) // 历史弹窗显示状态
-const historyLoading = ref(false) // 历史加载状态
-const historyList = ref<IotDevicePropertyRespVO[]>([]) // 历史数据
-const currentProperty = ref<IotDevicePropertyDetailRespVO>() // 当前属性
+const historyVisible = ref(false)
+const historyLoading = ref(false)
+const historyList = ref<IotDevicePropertyRespVO[]>([])
+const currentProperty = ref<IotDevicePropertyDetailRespVO>()
 const placeholder = computed(() => formData.keyword ? `关键字:${formData.keyword}` : '搜索物模型属性')
 
 const thingModelList = ref<IotThingModelRespVO[]>([]) // 物模型列表（用于反查事件/服务名称与类型）
 const eventList = ref<IotDeviceMessageRespPairVO[]>([]) // 事件上报列表
 const serviceList = ref<IotDeviceMessageRespPairVO[]>([]) // 服务调用列表
-const eventPagingRef = ref<any>() // 事件分页组件引用
-const servicePagingRef = ref<any>() // 服务分页组件引用
+const eventPagingRef = ref<any>()
+const servicePagingRef = ref<any>()
 const messageSearchVisible = ref(false) // 事件/服务搜索弹窗显示状态
 const messageSearchData = reactive({
   identifier: undefined as string | undefined,
   times: [undefined, undefined] as MessageSearchTimes,
 }) // 事件/服务搜索表单数据
-const eventQueryParams = ref<Record<string, any>>({}) // 事件查询参数
-const serviceQueryParams = ref<Record<string, any>>({}) // 服务查询参数
+const eventQueryParams = ref<Record<string, any>>({})
+const serviceQueryParams = ref<Record<string, any>>({})
 
-/** 事件类型的物模型数据 */
 const eventThingModels = computed(() => {
   return thingModelList.value.filter(item => item.type === IoTThingModelTypeEnum.EVENT)
 })
 
-/** 服务类型的物模型数据 */
 const serviceThingModels = computed(() => {
   return thingModelList.value.filter(item => item.type === IoTThingModelTypeEnum.SERVICE)
 })
-const currentMessageIdentifierOptions = computed(() => { // 当前事件/服务标识符选项
+const currentMessageIdentifierOptions = computed(() => {
   const options = activeTab.value === 1 ? eventThingModels.value : serviceThingModels.value
   return options
     .filter(item => item.identifier)
     .map(item => ({ label: `${item.name}(${item.identifier})`, value: item.identifier }))
-})
+}) // 当前事件/服务标识符选项
 const eventPlaceholder = computed(() => buildMessagePlaceholder(eventQueryParams.value, '搜索事件上报'))
 const servicePlaceholder = computed(() => buildMessagePlaceholder(serviceQueryParams.value, '搜索服务调用'))
 

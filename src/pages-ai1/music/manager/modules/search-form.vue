@@ -63,8 +63,8 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
-const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 用户选择器引用
+const visible = ref(false)
+const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
 const formData = reactive({
   userId: undefined as number | undefined,
   title: undefined as string | undefined,
@@ -73,9 +73,9 @@ const formData = reactive({
   publicStatus: undefined as boolean | undefined,
   keyword: undefined as string | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
+})
 // DONE @AI：字段？！（是否公开选项改用 INFRA_BOOLEAN_STRING 字典，对齐 vue3、vben 音乐管理；协议字段 publicStatus 不变）
-const publicStatusOptions = getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING) // 是否公开选项
+const publicStatusOptions = getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.userId) {

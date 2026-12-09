@@ -93,13 +93,13 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑技能' : '新增技能')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<AiSkillSaveReqVO>({
   name: '',
   description: '',
   version: '1.0.0',
   status: CommonStatusEnum.ENABLE,
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   name: [
     { required: true, message: '技能名称不能为空' },
@@ -110,7 +110,7 @@ const formSchema = createFormSchema({
   version: [{ required: true, message: '版本不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

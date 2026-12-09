@@ -21,8 +21,8 @@ const dataSourceConfigId = ref<number>() // 选中数据源
 const searchName = ref('') // 表名搜索
 const tables = ref<DatabaseTableRespVO[]>([]) // 可导入的表
 const selected = ref<string[]>([]) // 已选表名
-const loading = ref(false) // 列表加载状态
-const importing = ref(false) // 导入中状态
+const loading = ref(false)
+const importing = ref(false)
 
 /** 返回上一页 */
 function handleBack() {

@@ -128,19 +128,19 @@ const props = withDefaults(defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const loading = ref(false) // 计划班组加载状态
-const list = ref<MesCalPlanTeamRespVO[]>([]) // 计划班组列表
+const loading = ref(false)
+const list = ref<MesCalPlanTeamRespVO[]>([])
 const selectedTeamId = ref<number>() // 当前预览班组
 const selectedTeamName = ref('') // 当前预览班组名称
-const memberLoading = ref(false) // 成员加载状态
-const memberList = ref<MesCalTeamMemberRespVO[]>([]) // 成员列表
-const formVisible = ref(false) // 表单弹层显示状态
-const formLoading = ref(false) // 表单提交状态
+const memberLoading = ref(false)
+const memberList = ref<MesCalTeamMemberRespVO[]>([])
+const formVisible = ref(false)
+const formLoading = ref(false)
 const teamLoading = ref(false) // 班组选项加载状态
-const teamKeyword = ref('') // 班组搜索关键字
+const teamKeyword = ref('')
 const teamList = ref<MesCalTeamRespVO[]>([]) // 班组选项
-const selectedTeamIds = ref<number[]>([]) // 已选班组编号
-const teamOptions = computed(() => { // 可选班组
+const selectedTeamIds = ref<number[]>([])
+const teamOptions = computed(() => {
   const existingTeamIds = new Set(list.value.map(item => item.teamId))
   const keyword = teamKeyword.value.trim().toLowerCase()
   return teamList.value.filter((team) => {

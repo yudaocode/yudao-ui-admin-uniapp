@@ -70,12 +70,12 @@ definePage({
 
 const toast = useToast()
 const { hasAccessByCodes } = useAccess()
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
 const formData = ref<CrmCustomerPoolConfigSaveReqVO>({
   enabled: false,
   notifyEnabled: false,
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   enabled: [{ required: true, message: '请选择是否启用公海规则' }],
   contactExpireDays: [{ required: model => !!model?.enabled, message: '不跟进天数不能为空' }, { validator: value => value === undefined || value === null || value === '' || (Number.isInteger(Number(value)) && Number(value) >= 0), message: '天数必须为非负整数' }],

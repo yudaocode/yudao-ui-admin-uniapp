@@ -302,22 +302,22 @@ const toast = useToast()
 const dialog = useDialog()
 const { hasAccessByCodes } = useAccess()
 
-const deviceData = ref<IotDeviceRespVO>() // 设备数据
-const productData = ref<IotProductRespVO>() // 产品数据
+const deviceData = ref<IotDeviceRespVO>()
+const productData = ref<IotProductRespVO>()
 const modbusConfig = ref<IotDeviceModbusConfigRespVO>() // 连接配置
-const thingModelList = ref<IotThingModelRespVO[]>([]) // 物模型列表
-const pointList = ref<IotDeviceModbusPointRespVO[]>([]) // 点位列表
-const pagingRef = ref<any>() // 分页组件引用
-const visible = ref(false) // 搜索弹窗显示状态
-const functionCodeSearchPickerRef = ref<YdSearchPickerExpose>() // 功能码搜索选择器
-const statusSearchPickerRef = ref<YdSearchPickerExpose>() // 状态搜索选择器
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const thingModelList = ref<IotThingModelRespVO[]>([])
+const pointList = ref<IotDeviceModbusPointRespVO[]>([])
+const pagingRef = ref<any>()
+const visible = ref(false)
+const functionCodeSearchPickerRef = ref<YdSearchPickerExpose>()
+const statusSearchPickerRef = ref<YdSearchPickerExpose>()
+const queryParams = ref<Record<string, any>>({})
 const formData = reactive({
   name: undefined as string | undefined,
   identifier: undefined as string | undefined,
   functionCode: undefined as number | undefined,
   status: undefined as number | undefined,
-}) // 搜索表单数据
+})
 const isClient = computed(() => productData.value?.protocolType === ProtocolTypeEnum.MODBUS_TCP_CLIENT) // Client 模式
 const isServer = computed(() => productData.value?.protocolType === ProtocolTypeEnum.MODBUS_TCP_SERVER) // Server 模式
 const placeholder = computed(() => {
@@ -342,7 +342,7 @@ const configVisible = ref(false) // 连接配置弹窗显示状态
 const configLoading = ref(false) // 连接配置提交状态
 const configFormRef = ref<FormInstance>() // 连接配置表单引用
 const configFormData = ref<IotDeviceModbusConfigRespVO>(buildDefaultConfig()) // 连接配置表单数据
-const configFormSchema = createFormSchema(() => { // 连接配置校验：Client/Server 字段差异
+const configFormSchema = createFormSchema(() => {
   const rules: Record<string, any[]> = {
     slaveId: [{ required: true, message: '请输入从站地址' }],
     status: [{ required: true, message: '请选择状态' }],
@@ -358,14 +358,14 @@ const configFormSchema = createFormSchema(() => { // 连接配置校验：Client
     rules.frameFormat = [{ required: true, message: '请选择帧格式' }]
   }
   return rules
-})
+}) // 连接配置校验：Client/Server 字段差异
 
 // ========== 点位表单 ==========
-const pointVisible = ref(false) // 点位弹窗显示状态
-const pointLoading = ref(false) // 点位提交状态
-const pointTitle = ref('') // 点位弹窗标题
-const pointFormRef = ref<FormInstance>() // 点位表单引用
-const pointFormData = ref<IotDeviceModbusPointRespVO>(buildDefaultPoint()) // 点位表单数据
+const pointVisible = ref(false)
+const pointLoading = ref(false)
+const pointTitle = ref('')
+const pointFormRef = ref<FormInstance>()
+const pointFormData = ref<IotDeviceModbusPointRespVO>(buildDefaultPoint())
 const pointFormSchema = createFormSchema({
   thingModelId: [{ required: true, message: '请选择物模型属性' }],
   functionCode: [{ required: true, message: '请选择功能码' }],
@@ -377,26 +377,26 @@ const pointFormSchema = createFormSchema({
   status: [{ required: true, message: '请选择状态' }],
 })
 
-const propertyOptions = computed(() => { // 属性类型物模型选项（下拉用）
+const propertyOptions = computed(() => {
   return thingModelList.value
     .filter(item => item.type === IoTThingModelTypeEnum.PROPERTY)
     .map(item => ({ id: item.id!, label: `${item.name} (${item.identifier})` }))
-})
+}) // 属性类型物模型选项（下拉用）
 const rawDataTypeColumns = computed(() => ModbusRawDataTypeOptions.map(item => ({ value: item.value, label: `${item.label} - ${item.description}` }))) // 数据类型下拉项
 const byteOrderColumns = computed(() => getByteOrderOptions(pointFormData.value.rawDataType).map(item => ({ value: item.value, label: `${item.label} - ${item.description}` }))) // 字节序下拉项（随数据类型变化）
-const registerAddressHex = computed(() => { // 寄存器地址十六进制显示
+const registerAddressHex = computed(() => {
   const address = pointFormData.value.registerAddress
   if (address === undefined || address === null) {
     return ''
   }
   return `0x${address.toString(16).toUpperCase().padStart(4, '0')}`
 })
-const showBitIndex = computed(() => { // 是否显示位索引：仅 FC03/FC04、BOOLEAN、1 个寄存器的点位，可以取寄存器中的某一位（需求来源：https://t.zsxq.com/Qg5LP）
+const showBitIndex = computed(() => {
   const functionCode = pointFormData.value.functionCode
   return (functionCode === ModbusFunctionCodeEnum.READ_HOLDING_REGISTERS || functionCode === ModbusFunctionCodeEnum.READ_INPUT_REGISTERS)
     && pointFormData.value.rawDataType === ModbusRawDataTypeEnum.BOOLEAN
     && pointFormData.value.registerCount === 1
-})
+}) // 是否显示位索引：仅 FC03/FC04、BOOLEAN、1 个寄存器的点位，可以取寄存器中的某一位（需求来源：https://t.zsxq.com/Qg5LP）
 
 /** 构造连接配置默认值 */
 function buildDefaultConfig(): IotDeviceModbusConfigRespVO {

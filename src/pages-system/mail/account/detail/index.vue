@@ -28,8 +28,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<MailAccountRespVO>() // 详情数据
-const deleting = ref(false) // 删除中
+const detailData = ref<MailAccountRespVO>()
+const deleting = ref(false)
 
 /** 返回上一页 */
 function handleBack() {

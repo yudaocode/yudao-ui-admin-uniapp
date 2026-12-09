@@ -53,8 +53,8 @@ const props = withDefaults(defineProps<{
   showTitle: true,
 })
 
-const loading = ref(false) // 列表加载状态
-const list = ref<WorkOrderItemRow[]>([]) // 物料需求数据
+const loading = ref(false)
+const list = ref<WorkOrderItemRow[]>([])
 
 /** 查询物料需求列表 */
 async function getList() {

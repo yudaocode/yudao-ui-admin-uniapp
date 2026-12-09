@@ -207,35 +207,33 @@ const {
   getLocalImageInfo,
   getLocalVideoInfo,
 } = useMediaUploader()
-const inputContent = defineModel<string>({ default: '' }) // 输入内容
+const inputContent = defineModel<string>({ default: '' })
 const mentionUserIds = ref<number[]>([]) // 本次文本 @ 的用户
-const faceVisible = ref(false) // 表情面板
-const mentionVisible = ref(false) // @ 成员面板
+const faceVisible = ref(false)
+const mentionVisible = ref(false)
 const moreVisible = ref(false) // 更多发送方式
-const imageSending = ref(false) // 图片发送中
-const fileSending = ref(false) // 文件发送中
-const videoSending = ref(false) // 视频发送中
-const voiceMode = ref(false) // 是否语音输入模式
+const imageSending = ref(false)
+const fileSending = ref(false)
+const videoSending = ref(false)
+const voiceMode = ref(false)
 const receiptMode = ref(false) // 是否为下一条文本消息开启回执
-const inputFocused = ref(false) // 是否聚焦文本输入框
-const inputCursor = ref(-1) // 文本输入框光标位置
+const inputFocused = ref(false)
+const inputCursor = ref(-1)
 const mentionTriggerIndex = ref<number>() // 输入框内触发 @ 的位置
 let previousInputContent = inputContent.value // 上一次输入内容，用于识别新输入的 @
 
-const isGroup = computed(() => props.conversationType === ImConversationType.GROUP) // 是否群聊
+const isGroup = computed(() => props.conversationType === ImConversationType.GROUP)
 
-/** 可 @ 成员（排除自己与退群成员） */
 const mentionMembers = computed(() =>
   props.groupMembers.filter(member =>
     member.userId !== props.selfUserId
     && member.status !== CommonStatusEnum.DISABLE),
-)
+) // 可 @ 成员（排除自己与退群成员）
 
-/** 是否可 @ 所有人（群主/管理员） */
 const canMentionAll = computed(() => {
   const member = props.groupMembers.find(member => member.userId === props.selfUserId)
   return member?.role === ImGroupMemberRole.OWNER || member?.role === ImGroupMemberRole.ADMIN
-})
+}) // 是否可 @ 所有人（群主/管理员）
 
 /** 发送文本消息 */
 function handleSendText() {

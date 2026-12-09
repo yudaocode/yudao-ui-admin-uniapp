@@ -9,9 +9,9 @@ import { formatDateTime } from '@/utils/date'
 
 import SearchForm from './log-search-form.vue'
 
-const list = ref<MailLogRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MailLogRespVO>>() // 分页组件引用
-const queryParams = ref<MailLogPageReqVO>({}) // 查询参数
+const list = ref<MailLogRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MailLogRespVO>>()
+const queryParams = ref<MailLogPageReqVO>({})
 
 /** 拼接收件邮箱 */
 function formatMails(mails?: string[]) {

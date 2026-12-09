@@ -35,12 +35,12 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<Demo03StudentErpRespVO>() // 详情数据
-const courses = ref<Demo03Course[]>([]) // 学生课程
-const courseTotal = ref(0) // 课程总数
-const coursePagingRef = ref<ZPagingRef<Demo03Course>>() // 课程分页组件引用
-const grades = ref<Demo03Grade[]>([]) // 学生班级
-const deleting = ref(false) // 删除中
+const detailData = ref<Demo03StudentErpRespVO>()
+const courses = ref<Demo03Course[]>([])
+const courseTotal = ref(0)
+const coursePagingRef = ref<ZPagingRef<Demo03Course>>()
+const grades = ref<Demo03Grade[]>([])
+const deleting = ref(false)
 
 /** 返回上一页 */
 function handleBack() {

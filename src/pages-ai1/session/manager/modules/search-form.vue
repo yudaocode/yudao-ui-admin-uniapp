@@ -50,16 +50,16 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
-const agentPickerRef = ref<InstanceType<typeof AgentSearchPicker>>() // Agent 选择器引用
-const userPickerRef = ref<any>() // 用户选择器引用
+const visible = ref(false)
+const agentPickerRef = ref<InstanceType<typeof AgentSearchPicker>>()
+const userPickerRef = ref<any>()
 const formData = reactive({
   agentId: props.agentId as number | undefined,
   title: undefined as string | undefined,
   userId: undefined as number | undefined,
-}) // 搜索表单数据
+})
 
-const placeholder = computed(() => { // 搜索条件 placeholder 拼接
+const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.agentId) {
     conditions.push(`Agent:${agentPickerRef.value?.format(formData.agentId) || formData.agentId}`)

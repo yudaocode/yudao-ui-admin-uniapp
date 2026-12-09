@@ -65,7 +65,7 @@ const props = withDefaults(defineProps<{
   showActions: true,
 })
 
-const BARCODE_FORMAT_QR_CODE = 1 // 二维码格式
+const BARCODE_FORMAT_QR_CODE = 1
 
 const toast = useToast()
 const showActions = computed(() => props.showActions)

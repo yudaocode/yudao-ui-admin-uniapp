@@ -22,9 +22,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WalletRechargePackageRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WalletRechargePackageRespVO>>() // 分页组件引用
-const queryParams = ref<WalletRechargePackagePageReqVO>({}) // 查询参数
+const list = ref<WalletRechargePackageRespVO[]>([])
+const pagingRef = ref<ZPagingRef<WalletRechargePackageRespVO>>()
+const queryParams = ref<WalletRechargePackagePageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

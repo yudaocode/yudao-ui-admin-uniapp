@@ -21,9 +21,9 @@ definePage({
 })
 
 const tabTypes: string[] = ['job', 'log'] // 标签页顺序
-const tabIndex = ref(0) // 当前标签页下标
-const tabType = computed<string>(() => tabTypes[tabIndex.value]) // 当前标签页类型
-const selectedJobId = ref<number>() // 选中的任务编号
+const tabIndex = ref(0)
+const tabType = computed<string>(() => tabTypes[tabIndex.value])
+const selectedJobId = ref<number>()
 
 /** 返回上一页 */
 function handleBack() {

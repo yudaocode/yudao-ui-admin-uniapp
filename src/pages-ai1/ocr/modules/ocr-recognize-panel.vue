@@ -170,9 +170,9 @@ async function getModelList() {
 
 const image = ref<{ path: string, name: string }>() // 当前本地图片：只有本次选择的图片可以直接识别；切换图片、打开记录后，旧的识别结果不再覆盖
 const fileUrl = ref<string>() // 当前图片上传到文件服务后的地址
-const fileName = ref<string>() // 文件名
-const record = ref<AiOcrRespVO>() // 当前识别记录
-const recognizing = ref(false) // 识别中
+const fileName = ref<string>()
+const record = ref<AiOcrRespVO>()
+const recognizing = ref(false)
 const requestError = ref<string>() // 请求失败（未生成识别记录）的提示
 
 /** 打开识别服务选择：识别中不允许切换 */
@@ -188,10 +188,8 @@ function handleModelSelect({ item }: { item: { value: number } }) {
   modelId.value = item.value
 }
 
-/** 预览图：本地图片优先，否则使用记录的图片地址 */
-const imageSrc = computed(() => image.value?.path || record.value?.imageUrl)
+const imageSrc = computed(() => image.value?.path || record.value?.imageUrl) // 预览图：本地图片优先，否则使用记录的图片地址
 
-/** 当前阶段 */
 const phase = computed(() => {
   if (recognizing.value) {
     return 'recognizing'
@@ -206,7 +204,6 @@ const phase = computed(() => {
 })
 
 const originalText = computed(() => record.value?.originalText ?? '') // 识别出的原文
-/** 结果说明：识别服务、耗时 */
 const resultMeta = computed(() => {
   const current = record.value
   if (!current) {
@@ -214,8 +211,7 @@ const resultMeta = computed(() => {
   }
   const duration = current.duration ? ` · ${(current.duration / 1000).toFixed(1)} 秒` : ''
   return `${current.modelName || ''}${duration}`
-})
-/** 当前记录编号 */
+}) // 结果说明：识别服务、耗时
 const currentId = computed(() => record.value?.id)
 
 /** 重置结果区 */

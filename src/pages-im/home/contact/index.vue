@@ -35,8 +35,8 @@ definePage({
   },
 })
 
-const addActionVisible = ref(false) // 新增操作菜单显示状态
-const addActions = [ // 新增操作菜单项
+const addActionVisible = ref(false)
+const addActions = [
   { name: '添加好友', value: 'friend' },
   { name: '创建群聊', value: 'group' },
 ]

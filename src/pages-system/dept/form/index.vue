@@ -37,8 +37,8 @@ const formData = ref<DeptSaveReqVO>({
   leaderUserId: undefined,
   phone: '',
   email: '',
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   parentId: [{ required: true, message: '上级部门不能为空' }],
   name: [{ required: true, message: '部门名称不能为空' }],
@@ -47,7 +47,7 @@ const formSchema = createFormSchema({
   phone: [{ type: 'mobile', message: '请输入正确的手机号码' }],
   email: [{ type: 'email', message: '请输入正确的邮箱地址' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

@@ -99,13 +99,13 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const { hasAccessByCodes } = useAccess()
-const loading = ref(false) // 页面加载状态
-const saving = ref(false) // 保存状态
-const pushing = ref(false) // 推送状态
-const deviceData = ref<IotDeviceRespVO>() // 设备详情
+const loading = ref(false)
+const saving = ref(false)
+const pushing = ref(false)
+const deviceData = ref<IotDeviceRespVO>()
 const configText = ref('{}') // 配置 JSON 文本
-const originalConfigText = ref('{}') // 原始配置文本
-const isEditing = ref(false) // 编辑状态
+const originalConfigText = ref('{}')
+const isEditing = ref(false)
 const jsonError = computed(() => getJsonError(configText.value))
 const jsonMessage = computed(() => jsonError.value || 'JSON 格式正确')
 const previewText = computed(() => {

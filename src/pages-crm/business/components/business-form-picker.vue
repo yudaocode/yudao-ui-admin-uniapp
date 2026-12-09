@@ -45,7 +45,7 @@ const emit = defineEmits<{
   'change': [item: CrmBusinessRespVO | undefined]
 }>()
 
-const options = ref<CrmBusinessRespVO[]>([]) // 商机选项
+const options = ref<CrmBusinessRespVO[]>([])
 const pickerOptions = computed(() => { // 当前客户下的可选商机
   return props.customerId
     ? options.value.filter(item => item.customerId === props.customerId)

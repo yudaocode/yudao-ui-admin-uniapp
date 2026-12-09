@@ -116,25 +116,25 @@ const emit = defineEmits<{
 
 const POLL_INTERVAL = 5000 // 音乐生成中的轮询间隔（毫秒）
 const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const loading = ref(false) // 列表加载状态
-const generating = ref(false) // 生成提交状态
-const usingId = ref<number>() // 选用中的音乐编号
-const formRef = ref<FormInstance>() // 表单组件引用
-const list = ref<AiMusicRespVO[]>([]) // 我的 AI 音乐
+const visible = ref(false)
+const loading = ref(false)
+const generating = ref(false)
+const usingId = ref<number>()
+const formRef = ref<FormInstance>()
+const list = ref<AiMusicRespVO[]>([])
 const storyboardIds = ref<number[]>([]) // 选用时使用的镜头
-const formData = ref({ // 生成表单
+const formData = ref({
   modelId: undefined as number | undefined,
   prompt: '',
   makeInstrumental: true,
-})
+}) // 生成表单
 const formSchema = createFormSchema({
   modelId: [{ required: true, message: '请选择音乐模型' }],
   prompt: [{ required: true, message: '请输入音乐描述' }],
 })
-const storyboardColumns = computed(() => // 可使用的镜头
+const storyboardColumns = computed(() =>
   props.detail.storyboards.map(item => ({ label: `#${item.sceneNo} ${item.title || '未命名镜头'}`, value: item.id })),
-)
+) // 可使用的镜头
 let timer: ReturnType<typeof setInterval> | undefined // 轮询定时器
 
 /** 加载我的 AI 音乐：轮询刷新时不显示加载状态 */

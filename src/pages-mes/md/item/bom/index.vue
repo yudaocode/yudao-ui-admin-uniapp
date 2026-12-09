@@ -125,19 +125,19 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const isEdit = computed(() => props.mode === 'edit') // 是否编辑模式
+const isEdit = computed(() => props.mode === 'edit')
 const canCreate = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:create']))
 const canUpdate = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:update']))
 const canDelete = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:delete']))
-const itemId = computed(() => parseId(props.itemId) || 0) // 当前物料编号
-const bomList = ref<MesMdProductBomRespVO[]>([]) // BOM 列表
-const loading = ref(false) // 列表加载状态
+const itemId = computed(() => parseId(props.itemId) || 0)
+const bomList = ref<MesMdProductBomRespVO[]>([])
+const loading = ref(false)
 const deletingId = ref<number>() // 正在删除的 BOM 编号
-const creating = ref(false) // 添加状态
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择组件引用
-const existingBomItemIds = computed(() => bomList.value.map(b => b.bomItemId)) // 已有 BOM 物料编号
-const editVisible = ref(false) // 编辑弹层显示状态
-const editLoading = ref(false) // 编辑提交状态
+const creating = ref(false)
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
+const existingBomItemIds = computed(() => bomList.value.map(b => b.bomItemId))
+const editVisible = ref(false)
+const editLoading = ref(false)
 const editForm = ref({
   id: 0,
   itemId: 0,
@@ -149,7 +149,7 @@ const editForm = ref({
   bomItemName: '',
   bomItemSpecification: '',
   unitMeasureName: '',
-}) // 编辑表单数据
+})
 
 /** 返回上一页 */
 function handleBack() {

@@ -62,11 +62,11 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const fmsStore = useFmsStore()
-const visible = ref(false) // 弹窗显隐
-const formLoading = ref(false) // 表单提交状态
-const monthVisible = ref(false) // 月份选择器显隐
+const visible = ref(false)
+const formLoading = ref(false)
+const monthVisible = ref(false)
 const monthPicker = ref<number | string>('') // 月份本地值
-const formData = ref<FmsVoucherMoveReqVO>({ // 表单数据
+const formData = ref<FmsVoucherMoveReqVO>({
   accountSetId: 0,
   month: '',
   voucherWordId: 0,

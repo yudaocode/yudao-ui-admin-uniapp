@@ -27,20 +27,20 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: number): void
 }>()
 
-const menuList = ref<MenuSimpleRespVO[]>([]) // 菜单列表
+const menuList = ref<MenuSimpleRespVO[]>([])
 const selectedValue = ref<number | undefined>(0) // 当前选中菜单编号
 const treeProps = {
   children: 'children',
   label: 'name',
   value: 'id',
-} // 树字段映射
+}
 
 const menuOptions = computed(() => {
   return [
     { id: 0, name: '主类目' },
     ...handleTree(menuList.value),
   ]
-}) // 菜单树形选项
+})
 
 /** 监听外部值变化，回显选中值 */
 watch(

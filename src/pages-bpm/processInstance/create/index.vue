@@ -24,13 +24,13 @@ definePage({
 const toast = useToast()
 
 const searchName = ref('') // 流程名称搜索关键字
-const activeCategory = ref('') // 当前选中的分类编码
-const categoryList = ref<BpmCategoryRespVO[]>([]) // 分类列表
+const activeCategory = ref('')
+const categoryList = ref<BpmCategoryRespVO[]>([])
 const categoryPositions = ref<{ code: string, top: number }[]>([]) // 分类区域位置信息（用于滚动时自动切换 tab）
 const scrollIntoView = ref('') // 滚动定位的分类区域
 const isTabClicking = ref(false) // 是否正在通过点击 tab 触发滚动（避免滚动事件反向更新 tab）
 
-const definitionList = ref<BpmProcessDefinitionRespVO[]>([]) // 流程定义列表
+const definitionList = ref<BpmProcessDefinitionRespVO[]>([])
 
 /** 根据流程名称获取图标背景色 */
 function getIconColor(name: string): string {
@@ -48,7 +48,6 @@ function getIconText(name: string): string {
   return name?.slice(0, 2) || ''
 }
 
-/** 过滤后的流程定义 */
 const filteredDefinitions = computed(() => {
   if (!searchName.value.trim()) {
     return definitionList.value
@@ -58,7 +57,6 @@ const filteredDefinitions = computed(() => {
   )
 })
 
-/** 按分类分组的流程定义 */
 const groupedDefinitions = computed<Record<string, BpmProcessDefinitionRespVO[]>>(() => {
   const grouped: Record<string, BpmProcessDefinitionRespVO[]> = {}
   filteredDefinitions.value.forEach((item) => {
@@ -71,10 +69,9 @@ const groupedDefinitions = computed<Record<string, BpmProcessDefinitionRespVO[]>
   return grouped
 })
 
-/** 仅保留含流程定义的分类（空分类不展示 tab 与卡片） */
 const availableCategories = computed<BpmCategoryRespVO[]>(() =>
   categoryList.value.filter(item => groupedDefinitions.value[item.code]?.length),
-)
+) // 仅保留含流程定义的分类（空分类不展示 tab 与卡片）
 
 /** 返回上一页 */
 function handleBack() {

@@ -63,7 +63,7 @@ const emit = defineEmits<{
 const visible = defineModel<boolean>({ default: false })
 const selectedId = ref<number>() // 选中的目标目录编号
 
-const options = computed(() => { // 目标目录：根目录 + 全部目录，排除节点自身及其子孙
+const options = computed(() => {
   const result = [{ id: 0, name: '根目录', depth: 0 }]
   const directories = props.files.filter(item => item.type === AiSkillFileTypeEnum.DIRECTORY)
   const walk = (parentId: number, depth: number) => {
@@ -78,7 +78,7 @@ const options = computed(() => { // 目标目录：根目录 + 全部目录，�
   }
   walk(0, 1)
   return result
-})
+}) // 目标目录：根目录 + 全部目录，排除节点自身及其子孙
 
 /** 每次打开时，重置选中的目录 */
 watch(visible, (value) => {

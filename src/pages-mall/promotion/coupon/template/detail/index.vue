@@ -91,8 +91,8 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const formData = ref<CouponTemplateRespVO>({} as CouponTemplateRespVO) // 详情数据
-const deleting = ref(false) // 删除状态
-const submitting = ref(false) // 状态切换提交状态
+const deleting = ref(false)
+const submitting = ref(false)
 
 /** 返回上一页 */
 function handleBack() {

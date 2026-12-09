@@ -34,16 +34,16 @@ const formData = ref<Partial<Demo01ContactSaveReqVO>>({
   birthday: undefined,
   description: '',
   avatar: '',
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
-const pickerVisible = reactive({ birthday: false }) // 日期选择器显示状态
+})
+const formLoading = ref(false)
+const pickerVisible = reactive({ birthday: false })
 const formSchema = createFormSchema({
   name: [{ required: true, message: '名字不能为空' }],
   sex: [{ required: true, message: '性别不能为空' }],
   birthday: [{ required: true, message: '出生年不能为空' }],
   description: [{ required: true, message: '简介不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

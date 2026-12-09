@@ -194,17 +194,17 @@ const list = ref<PmsProjectRespVO[]>([]) // 列表数据
 const favoriteList = ref<FavoriteProject[]>([]) // 星标项目列表
 const groupList = ref<PmsProjectGroupRespVO[]>([]) // 个人项目分组列表
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<PmsProjectPageReqVO>({ sortType: PmsProjectSortType.ACCESS_TIME }) // 查询参数
-const actionVisible = ref(false) // 更多操作弹窗显示状态
-const groupVisible = ref(false) // 移动分组弹窗显示状态
-const currentProject = ref<PmsProjectRespVO>() // 当前操作的项目
+const queryParams = ref<PmsProjectPageReqVO>({ sortType: PmsProjectSortType.ACCESS_TIME })
+const actionVisible = ref(false)
+const groupVisible = ref(false)
+const currentProject = ref<PmsProjectRespVO>()
 
 const sceneType = computed(() => sceneTabs[tabIndex.value].value) // 当前项目范围
 const isParticipatedScene = computed(() => sceneType.value === PmsProjectSceneType.PARTICIPATED) // 是否「我参与的」场景
 const movableGroupList = computed(() =>
   groupList.value.filter(item => item.type !== PmsProjectGroupType.ALL),
-) // 可以移动到的个人分组
-const actionList = computed(() => { // 当前项目的更多操作项
+)
+const actionList = computed(() => {
   const project = currentProject.value
   if (!project) {
     return []

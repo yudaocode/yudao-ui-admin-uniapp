@@ -96,7 +96,7 @@ const toast = useToast()
 const formData = ref<MesWmSalesNoticeRespVO>() // 详情数据
 const currentId = computed(() => props.id ? props.id as number : undefined) // 当前详情编号
 const deleting = ref(false) // 删除状态
-const submitting = ref(false) // 提交状态
+const submitting = ref(false)
 const canUpdatePrepare = computed(() => (
   hasAccessByCodes(['mes:wm-sales-notice:update'])
   && formData.value?.status === MesWmSalesNoticeStatusEnum.PREPARE

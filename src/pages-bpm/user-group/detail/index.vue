@@ -28,8 +28,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<BpmUserGroupRespVO>() // 详情数据
-const deleting = ref(false) // 删除中
+const detailData = ref<BpmUserGroupRespVO>()
+const deleting = ref(false)
 const userList = ref<UserSimpleRespVO[]>([]) // 用户昵称回显数据源
 
 /** 返回上一页 */

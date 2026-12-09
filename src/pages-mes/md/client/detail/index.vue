@@ -86,9 +86,9 @@ const dialog = useDialog()
 const toast = useToast()
 const formData = ref<MesMdClientRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
-const tabTypes = ['basic', 'products', 'sales'] // tab 配置
-const tabIndex = ref(0) // 当前 tab 索引
-const tabType = computed(() => tabTypes[tabIndex.value]) // 当前 tab 类型
+const tabTypes = ['basic', 'products', 'sales']
+const tabIndex = ref(0)
+const tabType = computed(() => tabTypes[tabIndex.value])
 
 /** 返回上一页 */
 function handleBack() {

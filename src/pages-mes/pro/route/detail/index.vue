@@ -94,9 +94,9 @@ const dialog = useDialog()
 const toast = useToast()
 const formData = ref<MesProRouteRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
-const tabTypes = ['basic', 'process', 'products'] // tab 配置
-const tabIndex = ref(0) // 当前 tab 索引
-const tabType = computed(() => tabTypes[tabIndex.value]) // 当前 tab 类型
+const tabTypes = ['basic', 'process', 'products']
+const tabIndex = ref(0)
+const tabType = computed(() => tabTypes[tabIndex.value])
 const isDisabled = computed(() => formData.value?.status === CommonStatusEnum.DISABLE)
 const canEditRouteChildren = computed(() => isDisabled.value && hasAccessByCodes(['mes:pro-route:update']))
 

@@ -22,10 +22,10 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const loading = ref(false) // 列表加载中
-const list = ref<MenuRespVO[]>([]) // 菜单树
-const queryParams = ref<MenuListReqVO>({}) // 查询参数
-const currentParentId = ref(0) // 当前层级的父菜单编号
+const loading = ref(false)
+const list = ref<MenuRespVO[]>([])
+const queryParams = ref<MenuListReqVO>({})
+const currentParentId = ref(0)
 const currentList = computed(() => {
   if (currentParentId.value === 0) return list.value
   return findChildren(list.value, currentParentId.value)

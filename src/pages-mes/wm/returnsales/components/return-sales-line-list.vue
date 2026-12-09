@@ -344,25 +344,25 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesWmReturnSalesLineRespVO[]>([]) // 退货行列表
-const pagingRef = ref<ZPagingRef<MesWmReturnSalesLineRespVO>>() // 分页组件引用
-const formVisible = ref(false) // 行表单显示状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<Partial<MesWmReturnSalesLineRespVO>>(getDefaultFormData()) // 表单数据
-const detailFormVisible = ref(false) // 上架明细表单显示状态
-const detailFormLoading = ref(false) // 上架明细表单提交状态
-const detailFormRef = ref<FormInstance>() // 上架明细表单引用
-const detailFormData = ref<Partial<MesWmReturnSalesDetailRespVO>>(getDefaultDetailFormData()) // 上架明细表单数据
+const list = ref<MesWmReturnSalesLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmReturnSalesLineRespVO>>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<Partial<MesWmReturnSalesLineRespVO>>(getDefaultFormData())
+const detailFormVisible = ref(false)
+const detailFormLoading = ref(false)
+const detailFormRef = ref<FormInstance>()
+const detailFormData = ref<Partial<MesWmReturnSalesDetailRespVO>>(getDefaultDetailFormData())
 const currentDetailLine = ref<MesWmReturnSalesLineRespVO>() // 当前上架明细所属行
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
-const batchPickerVisible = ref(false) // 批次选择器显示状态
-const batchList = ref<MesWmBatchRespVO[]>([]) // 批次列表
-const batchPagingRef = ref<ZPagingRef<MesWmBatchRespVO>>() // 批次分页组件引用
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
+const batchPickerVisible = ref(false)
+const batchList = ref<MesWmBatchRespVO[]>([])
+const batchPagingRef = ref<ZPagingRef<MesWmBatchRespVO>>()
 const selectedBatch = ref<MesWmBatchRespVO>() // 当前临时选择批次
-const batchQueryParams = ref<Record<string, any>>({ code: '' }) // 批次查询参数
-const detailListMap = ref<Record<number, MesWmReturnSalesDetailRespVO[]>>({}) // 上架明细列表
-const detailLoadingMap = ref<Record<number, boolean>>({}) // 上架明细加载状态
+const batchQueryParams = ref<Record<string, any>>({ code: '' })
+const detailListMap = ref<Record<number, MesWmReturnSalesDetailRespVO[]>>({})
+const detailLoadingMap = ref<Record<number, boolean>>({})
 const formSchema = createFormSchema({
   itemId: [{ required: true, message: '物料不能为空' }],
   quantity: [
@@ -380,12 +380,12 @@ const detailFormSchema = createFormSchema({
     { validator: value => Number(value) > 0 || '上架数量必须大于 0' },
   ],
 })
-const formTitle = computed(() => formData.value.id ? '修改销售退货单行' : '添加销售退货单行') // 表单标题
-const detailFormTitle = computed(() => detailFormData.value.id ? '编辑上架明细' : '添加上架明细') // 上架明细表单标题
-const selectedItemText = computed(() => { // 物料回显文本
+const formTitle = computed(() => formData.value.id ? '修改销售退货单行' : '添加销售退货单行')
+const detailFormTitle = computed(() => detailFormData.value.id ? '编辑上架明细' : '添加上架明细')
+const selectedItemText = computed(() => {
   return formData.value.itemId ? `${formData.value.itemCode || '-'} ${formData.value.itemName || ''}`.trim() : ''
 })
-const detailSelectedItemText = computed(() => { // 上架物料回显文本
+const detailSelectedItemText = computed(() => {
   if (currentDetailLine.value) {
     return `${currentDetailLine.value.itemCode || '-'} ${currentDetailLine.value.itemName || ''}`.trim()
   }
@@ -394,7 +394,7 @@ const detailSelectedItemText = computed(() => { // 上架物料回显文本
   }
   return detailFormData.value.itemId ? `物料 #${detailFormData.value.itemId}` : ''
 })
-const selectedBatchText = computed(() => { // 批次回显文本
+const selectedBatchText = computed(() => {
   return formData.value.batchCode || selectedBatch.value?.code || ''
 })
 /** 默认表单数据 */

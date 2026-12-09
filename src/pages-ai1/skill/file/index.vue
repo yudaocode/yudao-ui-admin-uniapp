@@ -148,25 +148,25 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const skill = ref<AiSkillRespVO>() // 技能信息
-const loading = ref(false) // 列表加载状态
+const skill = ref<AiSkillRespVO>()
+const loading = ref(false)
 const list = ref<AiSkillFileRespVO[]>([]) // 技能的全部节点（扁平）
 const currentParentId = ref(0) // 当前目录编号，根目录为 0
-const selectedNode = ref<AiSkillFileRespVO>() // 当前操作的节点
-const actionVisible = ref(false) // 节点操作面板显示状态
+const selectedNode = ref<AiSkillFileRespVO>()
+const actionVisible = ref(false)
 const moveVisible = ref(false) // 移动目录弹窗显示状态
-const isReadonly = computed(() => props.readonly === 'true') // 是否只读
+const isReadonly = computed(() => props.readonly === 'true')
 const canUpdate = computed(() => !isReadonly.value && hasAccessByCodes(['ai1:skill:update'])) // 可新建、重命名、移动、删除
 
 const nodeMap = computed(() => new Map(list.value.map(item => [item.id, item]))) // 节点编号 -> 节点
-const currentList = computed(() => { // 当前目录的节点：目录在前，文件在后
+const currentList = computed(() => {
   const children = list.value.filter(item => item.parentId === currentParentId.value)
   return [
     ...children.filter(item => isDirectory(item)),
     ...children.filter(item => !isDirectory(item)),
   ]
-})
-const breadcrumbList = computed(() => { // 根目录到当前目录的路径
+}) // 当前目录的节点：目录在前，文件在后
+const breadcrumbList = computed(() => {
   const result: AiSkillFileRespVO[] = []
   let node = nodeMap.value.get(currentParentId.value)
   while (node) {
@@ -174,7 +174,7 @@ const breadcrumbList = computed(() => { // 根目录到当前目录的路径
     node = nodeMap.value.get(node.parentId)
   }
   return result
-})
+}) // 根目录到当前目录的路径
 
 /** 当前目录被删除或移走后，回到根目录 */
 watch(list, () => {

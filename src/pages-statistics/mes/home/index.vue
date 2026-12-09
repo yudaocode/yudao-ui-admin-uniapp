@@ -205,28 +205,28 @@ const summary = ref<MesHomeSummaryRespVO>({
   machineryMaintenance: 0,
   andonActiveCount: 0,
   repairActiveCount: 0,
-}) // 汇总数据
+})
 const MES_HOME_TAB = {
   TREND: 0,
   ALERT: 1,
   SHORTCUT: 2,
 } as const
-const tabs = [ // 分组配置
+const tabs = [
   { key: MES_HOME_TAB.TREND, title: '趋势分析' },
   { key: MES_HOME_TAB.ALERT, title: '待办异常' },
   { key: MES_HOME_TAB.SHORTCUT, title: '快捷入口' },
-]
+] // 分组配置
 const activeTab = ref<number>(MES_HOME_TAB.TREND) // 当前分组
-const loading = ref(false) // 汇总加载状态
+const loading = ref(false)
 const loaded = ref(false) // 是否已完成首次加载
 const loadError = ref(false) // 汇总加载失败状态
-const productionTrend = ref<MesHomeProductionTrendRespVO[]>([]) // 生产趋势
-const workOrderStatus = ref<MesHomeWorkOrderStatusRespVO[]>([]) // 工单状态分布
-const trendDayOptions = [ // 趋势统计周期
+const productionTrend = ref<MesHomeProductionTrendRespVO[]>([])
+const workOrderStatus = ref<MesHomeWorkOrderStatusRespVO[]>([])
+const trendDayOptions = [
   { value: 7, label: '近 7 天' },
   { value: 30, label: '近 30 天' },
 ]
-const trendDays = ref(7) // 当前趋势周期
+const trendDays = ref(7)
 const { hasAccessByCodes } = useAccess()
 
 interface MesHomeKpiCard {
@@ -252,17 +252,17 @@ interface MesHomeShortcut {
   permission: string
 }
 
-const hasQualityData = computed(() => { // 是否有质量数据
+const hasQualityData = computed(() => {
   return summary.value.todayQualifiedQuantity + summary.value.todayUnqualifiedQuantity > 0
 })
-const qualityRateText = computed(() => { // 质量合格率
+const qualityRateText = computed(() => {
   const total = summary.value.todayQualifiedQuantity + summary.value.todayUnqualifiedQuantity
   if (total <= 0) {
     return '0.0'
   }
   return ((summary.value.todayQualifiedQuantity / total) * 100).toFixed(1)
 })
-const kpiCards = computed<MesHomeKpiCard[]>(() => [ // 生产总览指标
+const kpiCards = computed<MesHomeKpiCard[]>(() => [
   {
     key: 'workOrder',
     label: '生产工单',
@@ -316,8 +316,8 @@ const kpiCards = computed<MesHomeKpiCard[]>(() => [ // 生产总览指标
       { label: `维护 ${summary.value.machineryMaintenance}`, color: '#e6a23c' },
     ],
   },
-])
-const alertItems = computed(() => [ // 待办与异常
+]) // 生产总览指标
+const alertItems = computed(() => [
   {
     key: 'andon',
     label: '安灯报警',
@@ -351,8 +351,8 @@ const alertItems = computed(() => [ // 待办与异常
     color: '#409eff',
     bgColor: '#ecf5ff',
   },
-].filter(item => hasAccessByCodes([item.permission])))
-const trendChartOption = computed(() => ({ // 生产趋势图表
+].filter(item => hasAccessByCodes([item.permission]))) // 待办与异常
+const trendChartOption = computed(() => ({
   tooltip: {
     trigger: 'axis',
     axisPointer: { type: 'cross' },
@@ -401,7 +401,7 @@ const trendChartOption = computed(() => ({ // 生产趋势图表
     },
   ],
 }))
-const workOrderChartOption = computed(() => ({ // 工单状态分布图表
+const workOrderChartOption = computed(() => ({
   tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
   legend: { bottom: 0 },
   series: [
@@ -423,7 +423,7 @@ const workOrderChartOption = computed(() => ({ // 工单状态分布图表
     },
   ],
 }))
-const shortcuts: MesHomeShortcut[] = [ // 快捷入口
+const shortcuts: MesHomeShortcut[] = [
   {
     key: 'workOrder',
     title: '生产工单',

@@ -41,8 +41,8 @@ const emit = defineEmits<{
   'update:modelValue': [value: string | undefined]
 }>()
 
-const pickerRef = ref<YdFormPickerExpose>() // 通用表单选择器
-const options = ref<SmsTemplateSimpleRespVO[]>([]) // 短信模板选项
+const pickerRef = ref<YdFormPickerExpose>()
+const options = ref<SmsTemplateSimpleRespVO[]>([])
 
 /** 加载短信模板选项 */
 async function loadOptions() {

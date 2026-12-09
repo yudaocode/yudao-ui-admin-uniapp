@@ -44,7 +44,7 @@ const emit = defineEmits<{
   'change': [item: CrmCustomerRespVO | undefined]
 }>()
 
-const options = ref<CrmCustomerRespVO[]>([]) // 客户选项
+const options = ref<CrmCustomerRespVO[]>([])
 
 /** 加载客户选项 */
 async function loadOptions() {

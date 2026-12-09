@@ -31,8 +31,8 @@ const emit = defineEmits<{
   'change': [item: ArticleCategorySimpleRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<ArticleCategorySimpleRespVO[]>([]) // 文章分类选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<ArticleCategorySimpleRespVO[]>([])
 
 /** 更新文章分类 */
 function handleUpdate(value?: number) {

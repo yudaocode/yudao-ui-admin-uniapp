@@ -25,7 +25,7 @@ const emit = defineEmits<{
   'change': [item: DictTypeSimpleRespVO | undefined]
 }>()
 
-const options = ref<DictTypeSimpleRespVO[]>([]) // 字典类型选项
+const options = ref<DictTypeSimpleRespVO[]>([])
 
 /** 加载字典类型选项 */
 async function loadOptions() {

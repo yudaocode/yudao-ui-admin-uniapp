@@ -43,8 +43,8 @@ const formData = ref<OAuth2ClientSaveReqVO>({
   authorities: [],
   resourceIds: [],
   additionalInformation: '',
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   clientId: [{ required: true, message: '客户端编号不能为空' }],
   secret: [{ required: true, message: '客户端密钥不能为空' }],
@@ -68,11 +68,11 @@ const formSchema = createFormSchema({
     },
   }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 const ARRAY_FIELDS = ['redirectUris', 'scopes', 'autoApproveScopes', 'authorities', 'resourceIds'] as const
-const arrayText = ref( // 多值字段文本（换行分隔），键派生自 ARRAY_FIELDS
+const arrayText = ref(
   Object.fromEntries(ARRAY_FIELDS.map(key => [key, ''])) as Record<typeof ARRAY_FIELDS[number], string>,
-)
+) // 多值字段文本（换行分隔），键派生自 ARRAY_FIELDS
 
 /** 返回上一页 */
 function handleBack() {

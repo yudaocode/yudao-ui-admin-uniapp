@@ -154,7 +154,7 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑办公用品' : '新增办公用品')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<Partial<SupplyItem>>({
   id: undefined,
   deptId: undefined,
@@ -171,7 +171,7 @@ const formData = ref<Partial<SupplyItem>>({
   status: 0,
   sort: 0,
   remark: '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   deptId: [{ required: true, message: '所属部门不能为空' }],
   name: [{ required: true, message: '物品名称不能为空' }, { max: 128 }],
@@ -183,8 +183,8 @@ const formSchema = createFormSchema({
   status: [{ required: true, message: '状态不能为空' }],
   sort: [{ required: true, message: '排序不能为空' }],
   remark: [{ max: 500 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
+})
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

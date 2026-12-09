@@ -50,19 +50,19 @@ const guideVisible = computed(() => fmsStore.accountSetListLoaded && !fmsStore.a
 const guideReason = computed<'empty' | 'uninitialized'>(() => (fmsStore.accountSetList.length === 0 ? 'empty' : 'uninitialized')) // 引导原因：无账套 / 账套未初始化
 
 const sheetVisible = ref(false) // 账套选择弹窗是否可见
-const switching = ref(false) // 是否正在切换账套
+const switching = ref(false)
 
-const currentMonthText = computed(() => { // 当前会计期间展示文案
+const currentMonthText = computed(() => {
   const match = fmsStore.currentMonth?.match(/^(\d{4})-(\d{2})$/)
   return match ? `${match[1]} 年第 ${match[2]} 期` : fmsStore.currentMonth || ''
-})
-const sheetActions = computed(() => // 账套选项（未初始化账套不可选）
+}) // 当前会计期间展示文案
+const sheetActions = computed(() =>
   fmsStore.accountSetList.map(item => ({
     name: `${item.companyName}${item.defaultStatus ? '（默认）' : ''}${item.initialized ? '' : '（未初始化）'}`,
     id: item.id,
     disabled: !item.initialized,
   })),
-)
+) // 账套选项（未初始化账套不可选）
 
 /** 打开账套选择弹窗，并刷新账套列表 */
 async function openSheet() {

@@ -30,8 +30,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<NotifyTemplateRespVO>() // 详情数据
-const deleting = ref(false) // 删除中
+const detailData = ref<NotifyTemplateRespVO>()
+const deleting = ref(false)
 const sendVisible = ref(false) // 发送测试站内信弹窗
 
 /** 返回上一页 */

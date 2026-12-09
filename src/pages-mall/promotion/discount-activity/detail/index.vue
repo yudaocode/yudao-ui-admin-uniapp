@@ -82,8 +82,8 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const formData = ref<DiscountActivityRespVO>({} as DiscountActivityRespVO) // 详情数据
-const deleting = ref(false) // 删除状态
-const closing = ref(false) // 关闭状态
+const deleting = ref(false)
+const closing = ref(false)
 
 const productFields: SpuSkuViewField[] = [
   { label: '优惠类型', formatter: product => getDictLabel(DICT_TYPE.PROMOTION_DISCOUNT_TYPE, product.discountType) || '-' },

@@ -31,12 +31,12 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createKnowledgeFolder, getKnowledgeFolder, updateKnowledgeFolder } from '@/api/pms/kb/content/folder'
 import { PmsKnowledgeRootId } from '@/pages-pms/kb/utils/constants'
 
-const emit = defineEmits<{ success: [] }>() // 文件夹变化事件
+const emit = defineEmits<{ success: [] }>()
 
 const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const loading = ref(false) // 提交中
-const formData = ref<PmsKnowledgeFolderSaveReqVO>({ libraryId: 0, parentId: PmsKnowledgeRootId, title: '' }) // 表单数据
+const visible = ref(false)
+const loading = ref(false)
+const formData = ref<PmsKnowledgeFolderSaveReqVO>({ libraryId: 0, parentId: PmsKnowledgeRootId, title: '' })
 
 /** 打开弹窗：create 传入 parentId；update 额外传入 id */
 async function open(mode: 'create' | 'update', libraryId: number, parentId = PmsKnowledgeRootId, id?: number) {

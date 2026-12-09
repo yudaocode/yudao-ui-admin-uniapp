@@ -142,7 +142,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const report = ref<AjReportRespVO>() // 报表基本信息
+const report = ref<AjReportRespVO>()
 const previewFile = ref<AjDocumentFile>() // 预览 PDF
 const loadError = ref('') // 加载或生成失败的提示
 const loading = ref(false) // 加载报表、生成预览中：防止重复请求
@@ -156,7 +156,7 @@ const showGroupName = computed(() => paramGroups.value.filter(group => group.chi
 const formDirty = computed(() => submittedSetParam.value != null
   && buildSetParamText(paramGroups.value) !== submittedSetParam.value)
 
-const exportOption = computed(() => { // 原格式导出：Excel 导出 xlsx，Word 导出 docx；PDF 报表的预览即原格式
+const exportOption = computed(() => {
   if (report.value?.type === AJ_REPORT_TYPE.EXCEL) {
     return { label: '导出 Excel', ext: 'xlsx', exportType: AJ_EXCEL_EXPORT_TYPE.EXCEL }
   }
@@ -164,7 +164,7 @@ const exportOption = computed(() => { // 原格式导出：Excel 导出 xlsx，W
     return { label: '导出 Word', ext: 'docx', exportType: undefined }
   }
   return undefined
-})
+}) // 原格式导出：Excel 导出 xlsx，Word 导出 docx；PDF 报表的预览即原格式
 
 /** 返回上一页 */
 function handleBack() {

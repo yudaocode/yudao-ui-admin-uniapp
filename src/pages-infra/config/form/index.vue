@@ -34,8 +34,8 @@ const formData = ref<ConfigSaveReqVO>({
   value: '',
   visible: true,
   remark: '',
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   category: [{ required: true, message: '参数分类不能为空' }],
   name: [{ required: true, message: '参数名称不能为空' }],
@@ -43,7 +43,7 @@ const formSchema = createFormSchema({
   value: [{ required: true, message: '参数键值不能为空' }],
   visible: [{ required: true, message: '是否可见不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

@@ -89,12 +89,12 @@ const filters = reactive({
   year: new Date(now.getFullYear(), 0, 1).getTime(),
   deptId: getDefaultDeptId(userStore.userInfo),
   userId: undefined as number | undefined,
-}) // 筛选条件
+})
 const loadingMap = ref<Record<string, boolean>>({}) // 各分类加载状态（每个 tab 自己的 loading）
-const deptPickerRef = ref<InstanceType<typeof DeptFormPicker>>() // 部门选择器引用
+const deptPickerRef = ref<InstanceType<typeof DeptFormPicker>>()
 const sectionData = ref<Record<string, any[]>>({}) // 各分类数据缓存（每个 tab 自己的 rows）
 const tabIndex = ref(0) // 当前分类下标
-const yearVisible = ref(false) // 年份选择器显隐
+const yearVisible = ref(false)
 const userPickerRef = ref<InstanceType<typeof UserFormPicker>>() // 员工选择器引用
 
 const queryParams = computed(() => {
@@ -107,7 +107,7 @@ const queryParams = computed(() => {
       formatDate(new Date(year, 11, 31, 23, 59, 59), 'YYYY-MM-DD HH:mm:ss'),
     ],
   }
-}) // 查询参数
+})
 const periodText = computed(() => {
   const times = queryParams.value.times || []
   return times.length === 2 ? `${formatDate(times[0])} 至 ${formatDate(times[1])}` : '默认统计周期'
@@ -156,7 +156,7 @@ const sections = [
     },
   },
 ] as StatisticsSection[] // 统计分组配置
-const activeSection = computed(() => sections[tabIndex.value] || sections[0]) // 当前分类
+const activeSection = computed(() => sections[tabIndex.value] || sections[0])
 
 /** 返回上一页 */
 function handleBack() {

@@ -36,7 +36,7 @@ definePage({
 })
 
 const active = ref(true) // 页面是否显示
-const title = ref('聊天信息') // 导航栏标题
+const title = ref('聊天信息')
 
 /** 返回上一页 */
 function handleBack() {

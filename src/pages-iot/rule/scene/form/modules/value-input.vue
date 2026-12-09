@@ -20,11 +20,11 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void
 }>()
 
-const rangeStart = computed({ // 范围起点
+const rangeStart = computed({
   get: () => (props.modelValue ?? '').split(',')[0] ?? '',
   set: value => updateRange(0, value),
 })
-const rangeEnd = computed({ // 范围终点
+const rangeEnd = computed({
   get: () => (props.modelValue ?? '').split(',')[1] ?? '',
   set: value => updateRange(1, value),
 })

@@ -46,13 +46,13 @@ const props = defineProps<{
   disabled?: boolean // 外层查询期间禁用独立重试
 }>()
 
-const loading = ref(false) // 加载状态
+const loading = ref(false)
 const error = ref(false) // 是否加载失败
 const summary = ref<AiUsageSummaryRespVO>() // 汇总数据
-let lastParams: AiUsageReqVO = {} // 最近一次查询条件
+let lastParams: AiUsageReqVO = {}
 let inflight: Promise<void> | undefined // 当前进行中的汇总请求，用于串行等待避免并发
 
-const cards = computed(() => { // 指标卡：使用规模、请求、Token 各 4 张
+const cards = computed(() => {
   const s = summary.value
   return [
     // 使用规模
@@ -119,7 +119,7 @@ const cards = computed(() => { // 指标卡：使用规模、请求、Token 各 
       tip: formatUsageCacheCoverage(s) || '暂无覆盖样本',
     },
   ]
-})
+}) // 指标卡：使用规模、请求、Token 各 4 张
 
 /** 加载汇总：串行单次执行，刷新期间保留旧值并展示更新提示 */
 async function loadData(params: AiUsageReqVO) {

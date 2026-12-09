@@ -74,7 +74,7 @@ const dialog = useDialog()
 const toast = useToast()
 const formData = ref<MesTmToolRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
-const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码弹窗
+const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>()
 
 /** 返回上一页 */
 function handleBack() {

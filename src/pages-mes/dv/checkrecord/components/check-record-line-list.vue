@@ -162,12 +162,12 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesDvCheckRecordLineRespVO[]>([]) // 明细列表
-const pagingRef = ref<ZPagingRef<MesDvCheckRecordLineRespVO>>() // 分页组件引用
-const formVisible = ref(false) // 明细表单显示状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<Partial<MesDvCheckRecordLineRespVO>>(getDefaultFormData()) // 表单数据
+const list = ref<MesDvCheckRecordLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesDvCheckRecordLineRespVO>>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<Partial<MesDvCheckRecordLineRespVO>>(getDefaultFormData())
 const subjectPickerRef = ref<InstanceType<typeof SubjectPicker>>() // 项目选择器引用
 const existingSubjectIds = ref<number[]>([]) // 已关联项目编号
 const formTitle = computed(() => formData.value.id ? '编辑明细' : '添加明细')

@@ -53,7 +53,7 @@ const emit = defineEmits<{
   'clear': []
 }>()
 
-const pickerRef = ref<InstanceType<typeof WorkstationPicker>>() // 工作站选择器
+const pickerRef = ref<InstanceType<typeof WorkstationPicker>>()
 const selectedItem = ref<MesMdWorkstationRespVO>() // 当前工作站
 const displayValue = computed(() => {
   return format(props.modelValue)

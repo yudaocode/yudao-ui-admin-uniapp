@@ -162,7 +162,7 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const modeOptions = [ // 格式选项
+const modeOptions = [
   {
     label: '详细演示文稿',
     value: AiPptModeEnum.DETAILED,
@@ -173,11 +173,11 @@ const modeOptions = [ // 格式选项
     value: AiPptModeEnum.SLIDES,
     description: '简洁直观的幻灯片，附带要点，为演讲提供支持。',
   },
-]
+] // 格式选项
 const durationPageCounts = { short: 6, default: 10 } // 时长对应的页数
 const contentMaxLength = 25000 // 大纲最大长度，与后端一致
 const fileMaxSizeMb = 10 // 材料最大大小（MB）
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 const formData = ref({
   mode: AiPptModeEnum.DETAILED as number,
   language: AiPptLanguageEnum.ZH_CN as string,
@@ -187,13 +187,13 @@ const formData = ref({
   content: '',
   fileUrl: '',
   prompt: '',
-}) // 表单数据
+})
 const uploadFile = ref<{ name: string, size: number, uploading: boolean }>() // 已选的材料
-const submitting = ref(false) // 提交状态
-const duration = computed(() => { // 页数对应的时长；不是 6 / 10 页时不选中
+const submitting = ref(false)
+const duration = computed(() => {
   const keys = Object.keys(durationPageCounts) as Array<keyof typeof durationPageCounts>
   return keys.find(key => durationPageCounts[key] === formData.value.pageCount)
-})
+}) // 页数对应的时长；不是 6 / 10 页时不选中
 const formSchema = createFormSchema({
   mode: [{ required: true, message: '请选择格式' }],
   language: [{ required: true, message: '请选择语言' }],

@@ -39,8 +39,8 @@ const formData = ref<UserSaveReqVO>({
   deptId: undefined,
   postIds: [],
   remark: '',
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   username: [{ required: true, message: '用户名称不能为空' }],
   nickname: [{ required: true, message: '用户昵称不能为空' }],
@@ -49,7 +49,7 @@ const formSchema = createFormSchema({
   mobile: [{ type: 'mobile', message: '请输入正确的手机号码' }],
   sex: [{ required: true, message: '性别不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

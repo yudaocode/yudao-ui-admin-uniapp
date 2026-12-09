@@ -87,8 +87,8 @@ definePage({
 const toast = useToast()
 const fmsStore = useFmsStore()
 const getTitle = computed(() => props.id ? '编辑币别' : '新增币别')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<FmsCurrencyFormData>({ // 表单数据
+const formLoading = ref(false)
+const formData = ref<FmsCurrencyFormData>({
   id: undefined,
   accountSetId: 0,
   code: '',
@@ -104,7 +104,7 @@ const formSchema = createFormSchema({
   name: [{ required: true, message: '币别名称不能为空' }],
   exchangeRate: [{ required: true, message: '汇率不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

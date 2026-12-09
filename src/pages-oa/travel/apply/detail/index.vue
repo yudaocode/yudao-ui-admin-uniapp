@@ -152,19 +152,18 @@ definePage({
   },
 })
 
-/** BPM 流程实例状态：与字典 bpm_process_instance_status 一致 */
-const BPM_STATUS = { RUNNING: 1 } as const
+const BPM_STATUS = { RUNNING: 1 } as const // BPM 流程实例状态：与字典 bpm_process_instance_status 一致
 
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<TravelApply>() // 详情数据
+const formData = ref<TravelApply>()
 const areaTree = ref<AreaNodeRespVO[]>([]) // 地区树数据，用于行程城市回显
-const submitting = ref(false) // 提交审批状态
-const deleting = ref(false) // 删除状态
+const submitting = ref(false)
+const deleting = ref(false)
 const cancelling = ref(false) // 撤回申请状态
-const canRework = computed(() => // 草稿、审批不通过、已取消可返工
-  ([OA_APPLY_STATUS.NOT_START, OA_APPLY_STATUS.REJECT, OA_APPLY_STATUS.CANCEL] as number[]).includes(formData.value?.status ?? 0))
+const canRework = computed(() =>
+  ([OA_APPLY_STATUS.NOT_START, OA_APPLY_STATUS.REJECT, OA_APPLY_STATUS.CANCEL] as number[]).includes(formData.value?.status ?? 0)) // 草稿、审批不通过、已取消可返工
 const showActions = computed(() =>
   canRework.value || formData.value?.status === BPM_STATUS.RUNNING)
 

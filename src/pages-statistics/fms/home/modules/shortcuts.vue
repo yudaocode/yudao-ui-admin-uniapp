@@ -39,7 +39,7 @@ import { FMS_HOME_METRIC_COLORS } from '@/utils/fms'
 import { useAccess } from '@/hooks/useAccess'
 import { useFmsStore } from '@/store/fms'
 
-const SHORTCUTS = [ // 常用功能；writeRequired 要求账套可写，对齐 PC FmsHomeShortcuts
+const SHORTCUTS = [
   {
     name: '录凭证',
     description: '新增会计凭证',
@@ -72,7 +72,7 @@ const SHORTCUTS = [ // 常用功能；writeRequired 要求账套可写，对齐 
     permission: 'fms:ledger:detail:query',
     writeRequired: false,
   },
-]
+] // 常用功能；writeRequired 要求账套可写，对齐 PC FmsHomeShortcuts
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
@@ -83,7 +83,7 @@ const visibleShortcuts = computed(() =>
       hasAccessByCodes([shortcut.permission])
       && (!shortcut.writeRequired || fmsStore.isAccountSetWritable),
   ),
-) // 可见的常用功能
+)
 
 /** 跳转常用功能 */
 function goTo(path: string) {

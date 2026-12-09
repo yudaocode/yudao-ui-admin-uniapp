@@ -52,7 +52,7 @@ const toast = useToast()
 const dialog = useDialog()
 const tabIndex = ref(0) // 当前 Tab：0 识别、1 识别记录
 const panelRef = ref<InstanceType<typeof AsrRecognizePanel>>() // 识别面板引用
-const listRef = ref<InstanceType<typeof AsrList>>() // 列表引用
+const listRef = ref<InstanceType<typeof AsrList>>()
 
 /** 返回上一页 */
 function handleBack() {

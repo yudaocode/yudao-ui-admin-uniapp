@@ -116,11 +116,11 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const loading = ref(false) // 列表加载状态
+const loading = ref(false)
 const list = ref<FmsSubjectRespVO[]>([]) // 完整科目列表（树形结构）
 const type = ref<number>(FmsSubjectType.ASSET) // 当前科目类型
 
-const currentParentId = ref(FMS_SUBJECT_PARENT_ID_ROOT) // 当前层级的父节点编号
+const currentParentId = ref(FMS_SUBJECT_PARENT_ID_ROOT)
 const currentList = computed(() => {
   if (currentParentId.value === FMS_SUBJECT_PARENT_ID_ROOT) {
     return list.value.filter(item => item.parentId === FMS_SUBJECT_PARENT_ID_ROOT)

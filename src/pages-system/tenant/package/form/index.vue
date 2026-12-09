@@ -36,21 +36,21 @@ const formData = ref<TenantPackageSaveReqVO>({
   status: CommonStatusEnum.ENABLE,
   remark: '',
   menuIds: [],
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   name: [{ required: true, message: '套餐名称不能为空' }],
   menuIds: [{ required: true, message: '菜单权限不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
-const menuTreeRef = ref<InstanceType<typeof YdTreeSelect>>() // 菜单树组件引用
-const menuOptions = ref<MenuSimpleRespVO[]>([]) // 菜单树形结构
+const formRef = ref<FormInstance>()
+const menuTreeRef = ref<InstanceType<typeof YdTreeSelect>>()
+const menuOptions = ref<MenuSimpleRespVO[]>([])
 const menuTreeProps = {
   children: 'children',
   label: 'name',
   value: 'id',
-} // 菜单树字段映射
+}
 
 /** 返回上一页 */
 function handleBack() {

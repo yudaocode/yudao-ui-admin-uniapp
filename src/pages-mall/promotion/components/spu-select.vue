@@ -82,11 +82,11 @@ const emit = defineEmits<{
 /** 精简 VO 不含 picUrl，沿用原模板的图片展示（后端未返回时不显示） */
 type SpuOption = ProductSpuSimpleRespVO & Partial<Pick<ProductSpuRespVO, 'picUrl'>>
 
-const pickerVisible = ref(false) // 弹窗显示状态
-const keyword = ref('') // 搜索关键字
-const spuList = ref<SpuOption[]>([]) // 商品精简列表
+const pickerVisible = ref(false)
+const keyword = ref('')
+const spuList = ref<SpuOption[]>([])
 
-const selectedName = computed(() => spuList.value.find(item => item.id === props.modelValue)?.name || (props.modelValue ? `商品 #${props.modelValue}` : '')) // 已选商品名
+const selectedName = computed(() => spuList.value.find(item => item.id === props.modelValue)?.name || (props.modelValue ? `商品 #${props.modelValue}` : ''))
 
 const filteredSpuList = computed(() => {
   const word = keyword.value.trim()

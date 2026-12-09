@@ -94,13 +94,13 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const loading = ref(false) // 列表加载状态
+const loading = ref(false)
 const flatList = ref<CrmProductCategoryRespVO[]>([]) // 完整扁平分类列表
-const list = ref<CrmProductCategoryRespVO[]>([]) // 树形分类列表
-const currentParentId = ref(0) // 当前层级的父节点编号
-const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>() // 面包屑引用
-const searchVisible = ref(false) // 搜索弹窗显示状态
-const searchName = ref('') // 搜索输入
+const list = ref<CrmProductCategoryRespVO[]>([])
+const currentParentId = ref(0)
+const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
+const searchVisible = ref(false)
+const searchName = ref('')
 const queryName = ref('') // 已生效的搜索条件
 
 const currentList = computed(() => {

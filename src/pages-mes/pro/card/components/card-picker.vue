@@ -105,17 +105,17 @@ const emit = defineEmits<{
   'clear': []
 }>()
 
-const visible = ref(false) // 弹层显示状态
-const list = ref<MesProCardRespVO[]>([]) // 流转卡列表
+const visible = ref(false)
+const list = ref<MesProCardRespVO[]>([])
 const selectedItem = ref<MesProCardRespVO>() // 当前选中流转卡
 const selected = ref<MesProCardRespVO>() // 当前选择流转卡
-const pagingRef = ref<ZPagingRef<MesProCardRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
+const pagingRef = ref<ZPagingRef<MesProCardRespVO>>()
+const queryParams = ref<Record<string, any>>({
   code: '',
   batchCode: '',
 })
 const pendingSelectedId = ref<number>() // 待回显编号
-const canClear = computed(() => Boolean(selected.value || selectedItem.value || props.modelValue != null)) // 是否可清空
+const canClear = computed(() => Boolean(selected.value || selectedItem.value || props.modelValue != null))
 
 /** 打开选择器 */
 async function open(currentId?: number) {

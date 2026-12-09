@@ -39,9 +39,9 @@ const formData = ref<Partial<Demo03StudentInnerSaveReqVO>>({
   sex: undefined,
   birthday: undefined,
   description: '',
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
-const pickerVisible = reactive({ birthday: false }) // 日期选择器显示状态
+})
+const formLoading = ref(false)
+const pickerVisible = reactive({ birthday: false })
 const courses = ref<Demo03Course[]>([]) // 学生课程（一对多）
 const grade = ref<Demo03Grade>({ name: '', teacher: '' }) // 学生班级（一对一）
 const formSchema = createFormSchema({
@@ -50,7 +50,7 @@ const formSchema = createFormSchema({
   birthday: [{ required: true, message: '出生日期不能为空' }],
   description: [{ required: true, message: '简介不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 添加课程 */
 function handleCourseAdd() {

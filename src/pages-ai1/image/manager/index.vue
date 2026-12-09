@@ -111,10 +111,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<AiImageRespVO[]>([]) // 绘图列表
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const userList = ref<UserSimpleRespVO[]>([]) // 用户精简列表
+const list = ref<AiImageRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<Record<string, any>>({})
+const userList = ref<UserSimpleRespVO[]>([])
 
 /** 返回上一页 */
 function handleBack() {

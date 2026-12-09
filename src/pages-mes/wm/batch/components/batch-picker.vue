@@ -88,11 +88,11 @@ const emit = defineEmits<{
   confirm: [item: MesWmBatchRespVO]
 }>()
 
-const visible = ref(false) // 弹层显示状态
-const list = ref<MesWmBatchRespVO[]>([]) // 批次列表
+const visible = ref(false)
+const list = ref<MesWmBatchRespVO[]>([])
 const selected = ref<MesWmBatchRespVO>() // 当前选择批次
-const pagingRef = ref<ZPagingRef<MesWmBatchRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
+const pagingRef = ref<ZPagingRef<MesWmBatchRespVO>>()
+const queryParams = ref<Record<string, any>>({
   code: '',
   lotNumber: '',
 })

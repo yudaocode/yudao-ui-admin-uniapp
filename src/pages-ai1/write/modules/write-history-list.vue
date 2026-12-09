@@ -44,8 +44,8 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
-const list = ref<AiWriteRespVO[]>([]) // 写作记录
-const pagingRef = ref<any>() // 分页组件引用
+const list = ref<AiWriteRespVO[]>([])
+const pagingRef = ref<any>()
 
 /** 查询写作记录 */
 async function queryList(pageNo: number, pageSize: number) {

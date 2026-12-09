@@ -76,11 +76,11 @@ definePage({
 const toast = useToast()
 const bizId = computed(() => parseId(props.bizId) as number)
 const bizType = computed(() => Number(props.bizType))
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const nextTimeVisible = ref(false) // 时间选择器显示状态
-const contactOptions = ref<CrmContactRespVO[]>([]) // 关联联系人选项
-const businessOptions = ref<CrmBusinessRespVO[]>([]) // 关联商机选项
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const nextTimeVisible = ref(false)
+const contactOptions = ref<CrmContactRespVO[]>([])
+const businessOptions = ref<CrmBusinessRespVO[]>([])
 const formData = ref<CrmFollowUpRecordSaveReqVO>({
   bizId: bizId.value,
   bizType: bizType.value,
@@ -91,7 +91,7 @@ const formData = ref<CrmFollowUpRecordSaveReqVO>({
   fileUrls: [],
   contactIds: [],
   businessIds: [],
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   type: [{ required: true, message: '跟进类型不能为空' }],
   content: [{ required: true, message: '跟进内容不能为空' }],

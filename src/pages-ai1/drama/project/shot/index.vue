@@ -186,24 +186,24 @@ const POLL_INTERVAL = 5000 // 生成中的轮询间隔（毫秒）
 const toast = useToast()
 const dialog = useDialog()
 const { videoModels, imageModelId, videoModelId, resolution, summary, loadModels } = useDramaModels(Number(props.projectId))
-const detail = ref<AiDramaProjectDetailRespVO>() // 项目详情
-const shotId = ref(Number(props.id)) // 当前编辑的镜头编号
-const formData = ref<ShotForm>(createShotForm()) // 编辑表单
+const detail = ref<AiDramaProjectDetailRespVO>()
+const shotId = ref(Number(props.id))
+const formData = ref<ShotForm>(createShotForm())
 const loadedSnapshot = ref('') // 加载时的表单快照：用于判断是否有未保存的修改
 const loadedShotId = ref<number>() // 表单对应的镜头编号
-const submissionVisible = ref(false) // 提交记录弹窗
+const submissionVisible = ref(false)
 const voicePopupRef = ref<InstanceType<typeof ShotVoicePopup>>() // 镜头声音弹窗引用
 const importPopupRef = ref<InstanceType<typeof ShotImportVideoPopup>>() // 导入视频弹窗引用
-const saving = ref(false) // 保存状态
-const deleting = ref(false) // 删除状态
+const saving = ref(false)
+const deleting = ref(false)
 const generating = ref(false) // 生成视频提交状态
-let pollTimer: ReturnType<typeof setTimeout> | undefined // 轮询定时器
+let pollTimer: ReturnType<typeof setTimeout> | undefined
 
 const isCreate = !props.id // 新增镜头：没有镜头编号
-const shotIndex = computed(() => detail.value?.storyboards.findIndex(item => item.id === shotId.value) ?? -1) // 镜头在列表中的位置
+const shotIndex = computed(() => detail.value?.storyboards.findIndex(item => item.id === shotId.value) ?? -1)
 const storyboard = computed(() => detail.value?.storyboards[shotIndex.value]) // 当前镜头
 const ready = computed(() => !!detail.value && (isCreate || !!storyboard.value)) // 可以展示：详情已加载，镜头存在或为新增
-const navTitle = computed(() => { // 导航栏标题
+const navTitle = computed(() => {
   if (storyboard.value) {
     return `镜 ${storyboard.value.sceneNo}`
   }
@@ -211,23 +211,23 @@ const navTitle = computed(() => { // 导航栏标题
 })
 const defaultSceneNo = computed(() => Math.max(0, ...(detail.value?.storyboards || []).map(item => item.sceneNo || 0)) + 1) // 新增镜头的默认序号：排在最后
 const scriptChanged = computed(() => detail.value?.project.status === AiDramaProjectStatusEnum.SCRIPT_CHANGED) // 剧本已修改：不能生成关键帧、视频
-const frame = computed(() => // 镜头的当前关键帧：不含历史版本
+const frame = computed(() =>
   detail.value?.visualAssets.find(item => item.kind === AiDramaVisualAssetKindEnum.SHOT_FRAME && !item.parentId && item.storyboardId === shotId.value),
-)
+) // 镜头的当前关键帧：不含历史版本
 const hasArchive = computed(() => !!frame.value && !!detail.value?.visualAssets.some(item => item.parentId === frame.value!.id)) // 关键帧有历史版本：可撤销
 const running = computed(() => isAiDramaRunning(storyboard.value?.videoStatus)) // 视频生成中
 const polling = computed(() => running.value || isAiDramaRunning(frame.value?.status)) // 有生成中的任务：需要轮询
 const frameDisabled = computed(() => !imageModelId.value || scriptChanged.value || isAiDramaRunning(frame.value?.status)) // 不能生成关键帧
 const dirty = computed(() => !!loadedSnapshot.value && JSON.stringify(formData.value) !== loadedSnapshot.value) // 有未保存的修改
 const effectiveVideoModelId = computed(() => formData.value.videoModelId ?? videoModelId.value) // 生成视频使用的模型：镜头指定的，否则默认
-const modelText = computed(() => { // 本镜固定使用的视频模型：名称取模型列表，已删除时取快照
+const modelText = computed(() => {
   const item = storyboard.value
   if (!item?.videoModelId) {
     return ''
   }
   const name = videoModels.value.find(model => model.id === item.videoModelId)?.name || item.videoModel || `#${item.videoModelId}`
   return item.videoResolution ? `${name} · ${item.videoResolution}` : name
-})
+}) // 本镜固定使用的视频模型：名称取模型列表，已删除时取快照
 
 /** 返回上一页 */
 function handleBack() {

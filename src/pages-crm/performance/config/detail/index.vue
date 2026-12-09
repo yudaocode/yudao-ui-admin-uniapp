@@ -82,7 +82,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const formData = ref<Partial<CrmPerformanceConfigRespVO>>({}) // 详情数据
-const deleting = ref(false) // 删除状态
+const deleting = ref(false)
 const configId = computed(() => props.id)
 const hasFooter = computed(() => {
   return hasAccessByCodes(['crm:performance-config:update']) || hasAccessByCodes(['crm:performance-config:delete'])
@@ -95,7 +95,7 @@ const bizTypeColumns = [
 const objectTypeColumns = [
   { label: '部门', value: PerformanceConfigObjectTypeEnum.DEPT },
   { label: '员工', value: PerformanceConfigObjectTypeEnum.USER },
-] // 对象类型选项
+]
 const monthFields = [
   { label: '一月', prop: 'januaryTargetPrice' },
   { label: '二月', prop: 'februaryTargetPrice' },
@@ -109,7 +109,7 @@ const monthFields = [
   { label: '十月', prop: 'octoberTargetPrice' },
   { label: '十一月', prop: 'novemberTargetPrice' },
   { label: '十二月', prop: 'decemberTargetPrice' },
-] as const // 月目标字段
+] as const
 
 /** 返回上一页 */
 function handleBack() {

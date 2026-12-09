@@ -103,17 +103,17 @@ definePage({
 })
 
 const toast = useToast()
-const loading = ref(false) // 提交中
-const contentTitle = ref('') // 内容标题
-const sourceLibraryId = ref(0) // 源知识库编号
+const loading = ref(false)
+const contentTitle = ref('')
+const sourceLibraryId = ref(0)
 const sourceParentId = ref(0) // 源父文件夹或父文档编号
-const sourceFolderId = ref(0) // 源文档所属文件夹编号
+const sourceFolderId = ref(0)
 const targetTree = ref<PmsKnowledgeTreeRespVO>() // 目标知识库目录树
-const targetVisible = ref(false) // 目标位置弹窗显示状态
+const targetVisible = ref(false)
 const formData = reactive({
   targetLibraryId: undefined as number | undefined,
   targetKey: '',
-}) // 表单数据
+})
 
 const isFolder = computed(() => props.kind === 'folder') // 是否移动文件夹
 const targetOptions = computed<TargetOption[]>(() => {
@@ -134,10 +134,10 @@ const targetOptions = computed<TargetOption[]>(() => {
     ...flattenFolderOptions(targetTree.value.folders, 1),
     ...(isFolder.value ? [] : flattenDocumentOptions(targetTree.value.documents, PmsKnowledgeRootId, 1)),
   ]
-}) // 目标位置选项
+})
 const targetLabel = computed(() =>
   targetOptions.value.find(item => item.value === formData.targetKey)?.label || '',
-) // 目标位置文案
+)
 
 /** 返回上一页 */
 function handleBack() {

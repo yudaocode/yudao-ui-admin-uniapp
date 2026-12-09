@@ -25,8 +25,8 @@ const emit = defineEmits<{
   'change': [item: WmsMerchantRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<WmsMerchantRespVO[]>([]) // 往来企业选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<WmsMerchantRespVO[]>([])
 
 /** 更新往来企业编号 */
 function handleUpdate(value?: number) {

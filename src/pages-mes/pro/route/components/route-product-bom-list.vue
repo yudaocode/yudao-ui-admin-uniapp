@@ -129,15 +129,15 @@ const props = defineProps<{
 const dialog = useDialog()
 const toast = useToast()
 const processList = ref<MesProRouteProcessRespVO[]>([]) // 路线工序列表
-const activeProcessId = ref<number>() // 当前工序编号
-const bomList = ref<MesProRouteProductBomRespVO[]>([]) // BOM 列表
-const loading = ref(false) // 列表加载状态
-const formVisible = ref(false) // 表单弹窗显示状态
-const formLoading = ref(false) // 表单提交状态
-const formType = ref<'create' | 'update'>('create') // 表单类型
-const formData = ref<Partial<MesProRouteProductBomRespVO>>(createDefaultFormData()) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
-const productBomPickerRef = ref<InstanceType<typeof ProductBomPicker>>() // 产品 BOM 选择器引用
+const activeProcessId = ref<number>()
+const bomList = ref<MesProRouteProductBomRespVO[]>([])
+const loading = ref(false)
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formType = ref<'create' | 'update'>('create')
+const formData = ref<Partial<MesProRouteProductBomRespVO>>(createDefaultFormData())
+const formRef = ref<FormInstance>()
+const productBomPickerRef = ref<InstanceType<typeof ProductBomPicker>>()
 const formTitle = computed(() => formType.value === 'create' ? '添加 BOM 物料' : '编辑 BOM 物料')
 const activeProcessName = computed(() => {
   const process = processList.value.find(item => item.processId === activeProcessId.value)

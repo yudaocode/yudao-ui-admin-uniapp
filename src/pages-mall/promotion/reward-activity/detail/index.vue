@@ -92,8 +92,8 @@ const dialog = useDialog()
 const toast = useToast()
 const formData = ref<RewardActivityRespVO>({} as RewardActivityRespVO) // 详情数据
 const couponTemplates = ref<CouponTemplateRespVO[]>([]) // 优惠券模板列表（用于赠券名称回显）
-const deleting = ref(false) // 删除状态
-const closing = ref(false) // 关闭状态
+const deleting = ref(false)
+const closing = ref(false)
 const conditionTypeLabel = computed(() => formData.value.conditionType === PromotionConditionTypeEnum.COUNT ? '满件数' : '满金额') // 条件类型文案
 const productScopeLabel = computed(() => ({ [PromotionProductScopeEnum.ALL]: '全部商品', [PromotionProductScopeEnum.SPU]: '指定商品', [PromotionProductScopeEnum.CATEGORY]: '指定分类' } as Record<number, string>)[formData.value.productScope ?? PromotionProductScopeEnum.ALL] || '-') // 商品范围文案
 

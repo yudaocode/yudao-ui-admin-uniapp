@@ -11,9 +11,9 @@ import { formatDateTime } from '@/utils/date'
 import SearchForm from './template-search-form.vue'
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<SmsTemplateRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<SmsTemplateRespVO>>() // 分页组件引用
-const queryParams = ref<SmsTemplatePageReqVO>({}) // 查询参数
+const list = ref<SmsTemplateRespVO[]>([])
+const pagingRef = ref<ZPagingRef<SmsTemplateRespVO>>()
+const queryParams = ref<SmsTemplatePageReqVO>({})
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {

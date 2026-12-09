@@ -73,13 +73,13 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 
 const toast = useToast()
 const dialog = useDialog()
-const visible = ref(false) // 弹窗显示状态
-const loading = ref(false) // 提交中
-const documentId = ref<number>() // 文档编号
-const share = ref<PmsKnowledgeDocumentShareRespVO>() // 文档分享信息
-const shareUserIds = ref<number[]>([]) // 分享成员用户编号
+const visible = ref(false)
+const loading = ref(false)
+const documentId = ref<number>()
+const share = ref<PmsKnowledgeDocumentShareRespVO>()
+const shareUserIds = ref<number[]>([])
 
-const qrCodeDataUrl = ref('') // 分享二维码图片数据
+const qrCodeDataUrl = ref('')
 
 const shareUrl = computed(() => {
   if (!share.value) {
@@ -87,7 +87,7 @@ const shareUrl = computed(() => {
   }
   // 分享链接指向 PC 管理端公开查看页（路由 /pms/kb/document/share/:token 注册在 vue3 端）
   return `${getPcAdminOrigin()}/pms/kb/document/share/${share.value.token}`
-}) // 文档分享地址
+})
 
 /** 获得 PC 管理端地址：优先读 VITE_PC_ADMIN_ORIGIN 配置，H5 开发环境回退当前 origin */
 function getPcAdminOrigin() {

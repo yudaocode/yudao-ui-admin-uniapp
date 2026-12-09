@@ -30,14 +30,14 @@ const formData = ref<BpmProcessExpressionSaveReqVO>({
   name: '',
   status: CommonStatusEnum.ENABLE,
   expression: '',
-}) // 表单数据
-const formLoading = ref(false) // 表单提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   name: [{ required: true, message: '表达式名字不能为空' }],
   status: [{ required: true, message: '表达式状态不能为空' }],
   expression: [{ required: true, message: '表达式不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

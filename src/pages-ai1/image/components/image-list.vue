@@ -153,14 +153,14 @@ const emit = defineEmits<{
 const toast = useToast()
 const dialog = useDialog()
 const pollInterval = 3000 // 有生成中任务时的刷新间隔
-const list = ref<AiImageRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
+const list = ref<AiImageRespVO[]>([])
+const pagingRef = ref<any>()
 const actingId = ref('') // 执行中的 Midjourney 按钮：作品编号-按钮标识
-const moreVisible = ref(false) // 更多操作显示状态
+const moreVisible = ref(false)
 const moreTarget = ref<AiImageRespVO>() // 更多操作的作品
-const moreActions = ref<Action[]>([]) // 更多操作的选项
+const moreActions = ref<Action[]>([])
 const runningList = computed(() => props.scope === 'mine' ? list.value.filter(item => item.status === AiImageStatusEnum.IN_PROGRESS) : []) // 生成中的作品：只在我的作品轮询
-let pollTimer: ReturnType<typeof setInterval> | undefined // 轮询定时器
+let pollTimer: ReturnType<typeof setInterval> | undefined
 let polling = false // 上一次轮询未返回时不再发起
 
 /** 查询作品列表 */

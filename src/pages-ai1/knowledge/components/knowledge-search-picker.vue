@@ -31,8 +31,8 @@ const emit = defineEmits<{
   'change': [item: AiKnowledgeRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<AiKnowledgeRespVO[]>([]) // 知识库选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<AiKnowledgeRespVO[]>([])
 
 /** 更新知识库 */
 function handleUpdate(value?: number) {

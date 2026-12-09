@@ -12,14 +12,13 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const formData = reactive({
   userId: undefined as number | undefined,
   userType: -1,
   clientId: undefined as string | undefined,
 }) // 搜索表单数据；单选组用 -1 表示「全部」，提交时转成 undefined
 
-/** 生成搜索提示 */
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.userId) {

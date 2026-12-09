@@ -118,8 +118,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PendingInspect[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<PendingInspect>>() // 分页组件引用
+const list = ref<PendingInspect[]>([])
+const pagingRef = ref<ZPagingRef<PendingInspect>>()
 const queryParams = ref<Record<string, any>>(getInitialQuery()) // 查询参数
 
 interface CreateAction {

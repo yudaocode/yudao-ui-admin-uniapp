@@ -90,11 +90,11 @@ const emit = defineEmits<{
   'change': [group: ImGroupManagerRespVO | undefined]
 }>()
 
-const visible = ref(false) // 选择弹窗显示状态
+const visible = ref(false)
 const keyword = ref('') // 群名称关键字
-const list = ref<ImGroupManagerRespVO[]>([]) // 群聊候选列表
+const list = ref<ImGroupManagerRespVO[]>([])
 const pagingRef = ref<any>() // 分页组件引用
-const selected = ref<ImGroupManagerRespVO>() // 当前选择
+const selected = ref<ImGroupManagerRespVO>()
 const displayValue = ref('') // 已选群名称
 
 /** 打开群聊选择器 */

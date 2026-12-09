@@ -188,7 +188,7 @@ const emit = defineEmits<{
 
 const canMultiSelect = computed(() => !!props.message.id
   && isNormalMessage(props.message.type)
-  && props.message.status !== ImMessageStatus.RECALL) // 是否允许加入消息多选
+  && props.message.status !== ImMessageStatus.RECALL)
 
 /** 点击发送状态：群聊自己消息查看已读成员 */
 function onStatusClick() {
@@ -238,25 +238,23 @@ function onBubbleLongpress() {
   }
 }
 
-const isGroup = computed(() => props.conversationType === ImConversationType.GROUP) // 是否群聊
-const isSelf = computed(() => props.message.senderId === props.selfUserId) // 是否自己发送
+const isGroup = computed(() => props.conversationType === ImConversationType.GROUP)
+const isSelf = computed(() => props.message.senderId === props.selfUserId)
 const isAtMe = computed(() => isGroup.value
   && !isSelf.value
   && !!props.selfUserId
-  && !!props.message.atUserIds?.includes(props.selfUserId)) // 是否为 @我的群消息
+  && !!props.message.atUserIds?.includes(props.selfUserId))
 const isChannelMaterial = computed(() => props.conversationType === ImConversationType.CHANNEL
-  && props.message.type === ImMessageType.MATERIAL) // 是否为频道内素材消息
+  && props.message.type === ImMessageType.MATERIAL)
 
-/** 是否系统提示消息（撤回 / 群通知 / 好友提示 / 通话提示） */
 const isSystemTip = computed(() => {
   const type = props.message.type ?? -1
   return type === ImMessageType.RECALL
     || isFriendChatTip(type)
     || isGroupNotification(type)
     || isRtcCallTip(type)
-})
+}) // 是否系统提示消息（撤回 / 群通知 / 好友提示 / 通话提示）
 
-/** 私聊通话结束消息内容 */
 const privateRtcCallPayload = computed(() => {
   if (props.message.type !== ImMessageType.RTC_CALL_END) {
     return null
@@ -280,8 +278,7 @@ function getGroupUserName(userId: number) {
   return getSenderDisplayName(userId, props.conversationType, props.targetId)
 }
 
-/** 是否展示发送人昵称（群聊对方） */
-const showSenderName = computed(() => isGroup.value && !isSelf.value)
+const showSenderName = computed(() => isGroup.value && !isSelf.value) // 是否展示发送人昵称（群聊对方）
 const mentionCandidates = computed(() => getMentionCandidates(
   props.message.atUserIds,
   isGroup.value
@@ -289,7 +286,6 @@ const mentionCandidates = computed(() => getMentionCandidates(
     : undefined,
 )) // 文本中的 @ 候选
 
-/** 发送人名称 */
 const senderName = computed(() => {
   if (isSelf.value) {
     return props.selfName || '我'
@@ -305,7 +301,6 @@ const senderName = computed(() => {
   return props.peerName || `用户 ${props.message.senderId}`
 })
 
-/** 发送人真实昵称（头像兜底使用） */
 const senderRealNickname = computed(() => {
   if (isSelf.value) {
     return props.selfName || '我'
@@ -315,9 +310,8 @@ const senderRealNickname = computed(() => {
     props.conversationType,
     props.targetId,
   )
-})
+}) // 发送人真实昵称（头像兜底使用）
 
-/** 系统提示结构化分段 */
 const systemTipSegments = computed(() => {
   if (props.message.type === ImMessageType.RECALL) {
     return buildRecallTipSegments(
@@ -343,10 +337,8 @@ const systemTipSegments = computed(() => {
   return []
 })
 
-/** 私聊通话记录文案 */
 const privateRtcCallText = computed(() => resolveRtcCallPrivateBubbleText(privateRtcCallPayload.value))
 
-/** 系统提示文案 */
 const systemTipText = computed(() => {
   if (props.message.type === ImMessageType.RECALL) {
     return isSelf.value ? '你撤回了一条消息' : `${senderName.value} 撤回了一条消息`
@@ -354,7 +346,6 @@ const systemTipText = computed(() => {
   return getMessageSummary(props.message.type, props.message.content, getGroupUserName)
 })
 
-/** 发送人头像 */
 const senderAvatar = computed(() => {
   if (isSelf.value) {
     return props.selfAvatar
@@ -377,18 +368,16 @@ function getQuoteSenderName(quote: QuoteMessage) {
 }
 
 const quote = computed(() => getQuoteFromMessage(props.message.content) || undefined) // 引用消息快照
-const quoteSenderName = computed(() => quote.value ? getQuoteSenderName(quote.value) : '') // 引用发送人名称
+const quoteSenderName = computed(() => quote.value ? getQuoteSenderName(quote.value) : '')
 const quoteRecalled = computed(() => !!quote.value?.messageId
-  && props.messageMap?.get(quote.value.messageId)?.type === ImMessageType.RECALL) // 原消息是否已撤回
+  && props.messageMap?.get(quote.value.messageId)?.type === ImMessageType.RECALL)
 
-/** 是否展示群消息已读状态 */
 const showGroupReadStatus = computed(() => isSelf.value
   && isGroup.value
   && MESSAGE_GROUP_READ_ENABLED
   && props.message.receiptStatus !== undefined
   && props.message.receiptStatus !== ImMessageReceiptStatus.NO_RECEIPT)
 
-/** 发送状态文案 */
 const statusText = computed(() => {
   const message = props.message
   if (message.type === ImMessageType.RECALL || !isSelf.value) {

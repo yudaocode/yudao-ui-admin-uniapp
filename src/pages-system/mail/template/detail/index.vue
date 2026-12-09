@@ -32,8 +32,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<MailTemplateRespVO>() // 详情数据
-const deleting = ref(false) // 删除中
+const detailData = ref<MailTemplateRespVO>()
+const deleting = ref(false)
 const sendVisible = ref(false) // 发送测试邮件弹窗显示状态
 const accountList = ref<MailAccountSimpleRespVO[]>([]) // 邮箱账号名称映射
 

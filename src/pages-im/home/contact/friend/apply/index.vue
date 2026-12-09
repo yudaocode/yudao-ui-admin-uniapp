@@ -87,18 +87,18 @@ const toast = useToast()
 const userStore = useUserStore()
 const friendStore = useFriendStore()
 const { getActiveFriendList } = storeToRefs(friendStore)
-const formRef = ref<FormInstance>() // 表单组件引用
-const formLoading = ref(false) // 表单提交状态
+const formRef = ref<FormInstance>()
+const formLoading = ref(false)
 const hiddenUserIds = computed(() => userStore.userInfo.userId ? [userStore.userInfo.userId] : []) // 隐藏当前用户
 const existingFriendUserIds = computed(() => getActiveFriendList.value
-  .map(friend => friend.friendUserId)) // 已添加好友编号
+  .map(friend => friend.friendUserId))
 const formData = ref({
   toUserId: props.toUserId ? parseId(props.toUserId) : undefined,
   displayName: '',
   applyContent: props.sourceExtra && userStore.userInfo.nickname
     ? `我是"${decodeURIComponent(props.sourceExtra)}"的${userStore.userInfo.nickname}`
     : userStore.userInfo.nickname ? `我是${userStore.userInfo.nickname}` : '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   toUserId: [{ required: true, message: '目标用户不能为空' }],
 })

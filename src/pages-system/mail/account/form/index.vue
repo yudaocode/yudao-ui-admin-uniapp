@@ -36,8 +36,8 @@ const formData = ref<MailAccountSaveReqVO>({
   sslEnable: true,
   starttlsEnable: false,
   timeout: 0,
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   mail: [{ required: true, message: '邮箱不能为空' }, { type: 'email', message: '请输入正确的邮箱地址' }],
   username: [{ required: true, message: '用户名不能为空' }],
@@ -47,7 +47,7 @@ const formSchema = createFormSchema({
   sslEnable: [{ required: true, message: '是否开启 SSL 不能为空' }],
   starttlsEnable: [{ required: true, message: '是否开启 STARTTLS 不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

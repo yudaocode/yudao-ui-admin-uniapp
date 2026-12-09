@@ -158,27 +158,27 @@ definePage({
 })
 
 const toast = useToast()
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const creatorUserId = ref(0) // 权限拥有者用户编号
-const libraryOpenStatus = ref(true) // 知识库是否公开
+const libraryOpenStatus = ref(true)
 const libraryMembers = ref<PmsKnowledgeLibraryMemberRespVO[]>([]) // 私有知识库可选成员
 const memberList = ref<EditableMember[]>([]) // 协作者列表
 const formData = ref<Omit<PmsKnowledgeContentPermissionUpdateReqVO, 'members'>>({
   id: undefined,
   openStatus: true,
   openLevel: PmsKnowledgeContentLevel.PREVIEW,
-}) // 表单数据
+})
 
-const userMemberColumns = computed(() => // 私有知识库可选用户成员
+const userMemberColumns = computed(() =>
   libraryMembers.value
     .filter(item => item.userId !== undefined && item.userId !== creatorUserId.value)
     .map(item => ({ label: item.nickname || `用户 ${item.userId}`, value: item.userId! })),
-)
-const deptMemberColumns = computed(() => // 私有知识库可选部门成员
+) // 私有知识库可选用户成员
+const deptMemberColumns = computed(() =>
   libraryMembers.value
     .filter(item => item.deptId !== undefined)
     .map(item => ({ label: item.deptName || `部门 ${item.deptId}`, value: item.deptId! })),
-)
+) // 私有知识库可选部门成员
 
 /** 返回上一页 */
 function handleBack() {

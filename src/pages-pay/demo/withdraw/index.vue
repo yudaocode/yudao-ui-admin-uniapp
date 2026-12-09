@@ -23,19 +23,19 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<PayDemoWithdrawRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<PayDemoWithdrawRespVO>>() // 分页组件引用
-const formRef = ref<FormInstance>() // 表单组件引用
-const createVisible = ref(false) // 创建弹窗状态
-const formLoading = ref(false) // 表单提交状态
-const transferringId = ref<number>() // 转账中的提现单编号
+const list = ref<PayDemoWithdrawRespVO[]>([])
+const pagingRef = ref<ZPagingRef<PayDemoWithdrawRespVO>>()
+const formRef = ref<FormInstance>()
+const createVisible = ref(false)
+const formLoading = ref(false)
+const transferringId = ref<number>()
 const formData = ref({
   subject: '',
   price: 0.01,
   type: 1,
   userName: '',
   userAccount: '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   subject: [{ required: true, message: '提现标题不能为空' }],
   price: [
@@ -45,7 +45,7 @@ const formSchema = createFormSchema({
   type: [{ required: true, message: '提现类型不能为空' }],
   userAccount: [{ required: true, message: '收款账号不能为空' }],
 })
-const accountPlaceholder = computed(() => { // 收款账号的输入提示，随提现类型变化
+const accountPlaceholder = computed(() => {
   if (formData.value.type === 1) {
     return '请输入支付宝账号'
   }
@@ -56,7 +56,7 @@ const accountPlaceholder = computed(() => { // 收款账号的输入提示，随
     return '请输入钱包编号'
   }
   return '请输入收款人账号'
-})
+}) // 收款账号的输入提示，随提现类型变化
 
 /** 返回上一页 */
 function handleBack() {

@@ -117,8 +117,8 @@ const {
 } = useImRtc()
 const groupMembers = ref<GroupMember[]>([]) // 群通话成员
 const elapsed = ref(0) // 通话时长
-const accepting = ref(false) // 接听进行状态
-const rejecting = ref(false) // 拒绝进行状态
+const accepting = ref(false)
+const rejecting = ref(false)
 let durationTimer: ReturnType<typeof setInterval> | undefined
 let noAnswerTimer: ReturnType<typeof setInterval> | undefined
 let pageLeaving = false
@@ -128,10 +128,9 @@ let finishTask: Promise<void> | undefined
 let localEndContext: ReturnType<typeof snapshotEndContext> | undefined
 let endedEmitted = false
 
-/** 是否视频通话 */
 const isVideo = computed(() =>
   (call.value?.mediaType || incomingPayload.value?.mediaType) === ImRtcCallMediaType.VIDEO)
-const isGroup = computed(() => // 是否群通话
+const isGroup = computed(() =>
   (call.value?.conversationType ?? incomingPayload.value?.conversationType) === ImConversationType.GROUP)
 const initialCameraEnabled = computed(() => isVideo.value && !isGroup.value) // 私聊视频默认开启摄像头
 const {
@@ -151,12 +150,12 @@ const {
   onConnectFailed: handleConnectFailed,
   onRoomDisconnected: handleHangup,
 })
-const currentUserId = computed(() => userStore.userInfo.userId) // 当前用户编号
-const groupId = computed(() => call.value?.groupId ?? incomingPayload.value?.groupId) // 当前群编号
-const inviterId = computed(() => call.value?.inviterId ?? incomingPayload.value?.inviterUserId) // 当前通话发起人
+const currentUserId = computed(() => userStore.userInfo.userId)
+const groupId = computed(() => call.value?.groupId ?? incomingPayload.value?.groupId)
+const inviterId = computed(() => call.value?.inviterId ?? incomingPayload.value?.inviterUserId)
 const participantMembers = useGroupCallMembers(groupId, inviterId, groupMembers)
 const participantUserIds = computed(() => participantMembers.value.map(item => item.userId)) // 已加入或邀请中的成员
-const mediaParticipants = computed(() => { // 参与者资料与 LiveKit 轨道映射
+const mediaParticipants = computed(() => {
   const trackByUserId = new Map(participantTracks.value.map(item => [item.userId, item]))
   const memberByUserId = new Map(participantMembers.value.map(item => [item.userId, item]))
   const userIds = new Set<number>([
@@ -178,13 +177,13 @@ const mediaParticipants = computed(() => { // 参与者资料与 LiveKit 轨道�
       audioTrack: track?.audioMuted ? undefined : track?.audioTrack,
     }
   })
-})
+}) // 参与者资料与 LiveKit 轨道映射
 const inviteCandidates = computed(() => groupMembers.value
   .filter(item => item.status !== CommonStatusEnum.DISABLE
     && item.userId !== currentUserId.value
     && !participantUserIds.value.includes(item.userId)
     && !rtcStore.isUserLeft(call.value?.room || '', item.userId))
-  .map(item => ({ ...item, displayUserName: getMemberName(item) }))) // 可追加邀请成员
+  .map(item => ({ ...item, displayUserName: getMemberName(item) })))
 
 /** 补齐轨道参与者资料 */
 function resolveParticipantMember(userId: number, track?: RtcParticipantTracks) {
@@ -213,7 +212,6 @@ function resolveParticipantMember(userId: number, track?: RtcParticipantTracks) 
   }
 }
 
-/** 通话状态文案 */
 const statusText = computed(() => {
   if (stage.value === ImRtcCallStage.INCOMING) {
     return isVideo.value ? '邀请你进行视频通话' : '邀请你进行语音通话'

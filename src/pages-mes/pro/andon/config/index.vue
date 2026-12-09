@@ -168,13 +168,13 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesProAndonConfigRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MesProAndonConfigRespVO>>() // 分页组件引用
-const formRef = ref<FormInstance>() // 表单组件引用
-const formVisible = ref(false) // 表单弹层
-const formLoading = ref(false) // 表单提交状态
-const selectedUser = ref<UserSimpleRespVO>() // 当前选择用户
-const formData = ref<AndonConfigFormData>(getDefaultFormData()) // 表单数据
+const list = ref<MesProAndonConfigRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesProAndonConfigRespVO>>()
+const formRef = ref<FormInstance>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const selectedUser = ref<UserSimpleRespVO>()
+const formData = ref<AndonConfigFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   reason: [{ required: true, message: '呼叫原因不能为空' }],
   level: [{ required: true, message: '级别不能为空' }],

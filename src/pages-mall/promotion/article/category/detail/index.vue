@@ -62,7 +62,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const formData = ref<ArticleCategoryRespVO>({} as ArticleCategoryRespVO) // 详情数据
-const deleting = ref(false) // 删除状态
+const deleting = ref(false)
 
 /** 返回上一页 */
 function handleBack() {

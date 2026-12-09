@@ -139,7 +139,7 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const iterations = ref<PmsIterationRespVO[]>([]) // 迭代选项来源
 const formData = reactive({
   name: undefined as string | undefined,
@@ -152,7 +152,7 @@ const formData = reactive({
   assigneeUserIds: [] as number[],
   labelIds: [] as number[],
   unplannedOnly: false,
-}) // 搜索表单数据
+})
 
 const typeColumns = computed(() =>
   // 事项类型选项：通用项目只有任务
@@ -166,7 +166,7 @@ const typeColumns = computed(() =>
 )
 const iterationColumns = computed(() =>
   iterations.value.map(item => ({ label: item.name, value: item.id })),
-) // 迭代选项
+)
 
 const placeholder = computed(() => {
   // 搜索条件 placeholder 拼接

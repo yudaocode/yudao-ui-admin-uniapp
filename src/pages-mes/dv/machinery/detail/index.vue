@@ -88,15 +88,15 @@ const dialog = useDialog()
 const toast = useToast()
 const formData = ref<MesDvMachineryRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
-const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码弹窗
-const tabs = [ // 详情 tab 配置
+const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>()
+const tabs = [
   { key: 'basic', title: '基本信息' },
   { key: 'check', title: '点检记录' },
   { key: 'mainten', title: '保养记录' },
   { key: 'repair', title: '维修记录' },
 ] as const
-const tabIndex = ref(0) // 当前 tab 索引
-const tabType = computed(() => tabs[tabIndex.value]?.key || 'basic') // 当前 tab 类型
+const tabIndex = ref(0)
+const tabType = computed(() => tabs[tabIndex.value]?.key || 'basic')
 
 /** 返回上一页 */
 function handleBack() {

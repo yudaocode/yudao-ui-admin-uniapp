@@ -26,9 +26,9 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const list = ref<BpmProcessInstanceRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<BpmProcessInstanceRespVO>>() // 分页组件引用
-const queryParams = ref<BpmProcessInstancePageReqVO>({}) // 查询参数
+const list = ref<BpmProcessInstanceRespVO[]>([])
+const pagingRef = ref<ZPagingRef<BpmProcessInstanceRespVO>>()
+const queryParams = ref<BpmProcessInstancePageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

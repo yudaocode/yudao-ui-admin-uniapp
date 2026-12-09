@@ -56,7 +56,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const formData = ref<MesCalHolidayRespVO>() // 详情数据
-const dayText = computed(() => formatDateOnly(props.day)) // 日期文案
+const dayText = computed(() => formatDateOnly(props.day))
 
 /** 返回上一页 */
 function handleBack() {

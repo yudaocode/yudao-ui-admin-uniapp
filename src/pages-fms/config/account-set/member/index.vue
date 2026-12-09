@@ -114,9 +114,9 @@ definePage({
 
 const toast = useToast()
 const fmsStore = useFmsStore()
-const memberList = ref<FmsAccountUserRespVO[]>([]) // 账套成员列表
+const memberList = ref<FmsAccountUserRespVO[]>([])
 const addUserIds = ref<number[]>([]) // 添加成员选择器选中值
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 
 const memberUserIds = computed(() => memberList.value.map(member => member.userId)) // 已授权用户编号
 

@@ -48,12 +48,12 @@ const emit = defineEmits<{
 }>()
 
 const loadedSubjects = ref<FmsSubjectRespVO[]>([]) // 自行加载的科目列表（未传入 subjects 时用于回显）
-const pickerRef = ref<InstanceType<typeof SubjectPicker>>() // 科目选择器
-const subjectList = computed(() => props.subjects || loadedSubjects.value) // 科目列表
+const pickerRef = ref<InstanceType<typeof SubjectPicker>>()
+const subjectList = computed(() => props.subjects || loadedSubjects.value)
 const selectedLabel = computed(() => {
   const subject = subjectList.value.find(item => item.id === props.modelValue)
   return subject ? `${subject.code} ${subject.name}` : ''
-}) // 选中文案
+})
 
 /** 打开选择器 */
 function handleOpen() {

@@ -31,8 +31,8 @@ const formData = ref<Partial<FileConfigSaveReqVO>>({
   storage: undefined,
   remark: '',
   config: {}, // 配置随 storage 按需填充
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   'name': [{ required: true, message: '配置名不能为空' }],
   'storage': [{ required: true, message: '存储器不能为空' }],
@@ -53,7 +53,7 @@ const formSchema = createFormSchema({
   // 自定义域名：非 S3 必填；S3 仅七牛（endpoint 含 qiniucs.com）必填
   'config.domain': [{ required: m => m?.storage != null && (m.storage !== InfraFileStorageEnum.S3 || !!m.config?.endpoint?.includes('qiniucs.com')), message: '自定义域名不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 const isLocalLike = computed(() => [InfraFileStorageEnum.LOCAL, InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(formData.value.storage as number)) // 本地/FTP/SFTP：有基础路径
 const isFtpLike = computed(() => [InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(formData.value.storage as number)) // FTP/SFTP：有主机/凭证
 const isFtp = computed(() => formData.value.storage === InfraFileStorageEnum.FTP) // FTP：有连接模式

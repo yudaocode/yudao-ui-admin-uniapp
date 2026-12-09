@@ -47,8 +47,8 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const saving = ref(false) // 导入状态
+const visible = ref(false)
+const saving = ref(false)
 const storyboard = ref<AiDramaStoryboardRespVO>() // 当前镜头
 const fileUrl = ref('') // 已上传的视频地址
 

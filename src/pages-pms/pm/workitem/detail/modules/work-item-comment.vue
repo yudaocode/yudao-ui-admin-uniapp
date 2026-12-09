@@ -146,23 +146,23 @@ const props = defineProps<{
   workItemId: number
   editable: boolean
 }>()
-const emit = defineEmits<{ changed: [] }>() // 评论变化事件
+const emit = defineEmits<{ changed: [] }>()
 
 const toast = useToast()
 const dialog = useDialog()
-const loginUserId = computed(() => useUserStore().userInfo.userId) // 当前登录用户编号
-const loginAvatar = computed(() => useUserStore().userInfo.avatar) // 当前登录用户头像
-const loginNickname = computed(() => useUserStore().userInfo.nickname || '') // 当前登录用户昵称
-const submitting = ref(false) // 评论提交中
+const loginUserId = computed(() => useUserStore().userInfo.userId)
+const loginAvatar = computed(() => useUserStore().userInfo.avatar)
+const loginNickname = computed(() => useUserStore().userInfo.nickname || '')
+const submitting = ref(false)
 const composing = ref(false) // 是否展开评论输入区
-const commentList = ref<PmsWorkItemCommentRespVO[]>([]) // 评论列表
-const newContent = ref('') // 新评论内容
+const commentList = ref<PmsWorkItemCommentRespVO[]>([])
+const newContent = ref('')
 const replyMainId = ref<number>() // 当前回复的主评论编号
-const replyUserId = ref<number>() // 当前回复对象用户编号
-const replyUserName = ref('') // 当前回复对象姓名
-const replyContent = ref('') // 回复内容
+const replyUserId = ref<number>()
+const replyUserName = ref('')
+const replyContent = ref('')
 const editingId = ref<number>() // 当前编辑的评论编号
-const editingContent = ref('') // 编辑中的评论内容
+const editingContent = ref('')
 
 /** 查询工作项评论列表 */
 async function getList() {

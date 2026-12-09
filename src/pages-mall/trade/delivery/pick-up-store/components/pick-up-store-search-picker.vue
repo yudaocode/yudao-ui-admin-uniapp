@@ -36,9 +36,9 @@ const emit = defineEmits<{
   'change': [item: DeliveryPickUpStoreSimpleRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
+const pickerRef = ref<YdSearchPickerExpose>()
 const loadedOptions = ref<DeliveryPickUpStoreSimpleRespVO[]>([])
-const options = computed(() => props.options ?? loadedOptions.value) // 自提门店选项
+const options = computed(() => props.options ?? loadedOptions.value)
 
 /** 更新自提门店 */
 function handleUpdate(value?: number) {

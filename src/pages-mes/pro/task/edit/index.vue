@@ -55,10 +55,10 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const { hasAccessByCodes } = useAccess()
-const loading = ref(false) // 页面加载状态
-const formLoading = ref(false) // 保存状态
-const ganttTasks = ref<GanttDataRespVO[]>([]) // 甘特任务数据
-const pendingChanges = ref(new Map<number, MesProTaskSaveReqVO>()) // 待保存修改
+const loading = ref(false)
+const formLoading = ref(false)
+const ganttTasks = ref<GanttDataRespVO[]>([])
+const pendingChanges = ref(new Map<number, MesProTaskSaveReqVO>())
 const needReloadOnShow = ref(false) // 从任务表单返回后刷新
 const pendingCount = computed(() => pendingChanges.value.size)
 

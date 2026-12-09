@@ -139,17 +139,17 @@ definePage({
   },
 })
 
-let groupSortable: { destroy: () => void } | undefined // 分组拖拽实例
+let groupSortable: { destroy: () => void } | undefined
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<PmsKnowledgeGroupRespVO[]>([]) // 分组列表
-const sortChanged = ref(false) // 分组排序是否发生变化
-const sortLoading = ref(false) // 保存排序的加载中
-const formVisible = ref(false) // 分组表单弹窗显示状态
-const formLoading = ref(false) // 表单提交中
-const formData = ref<GroupFormData>({ name: '' }) // 分组表单数据
+const list = ref<PmsKnowledgeGroupRespVO[]>([])
+const sortChanged = ref(false)
+const sortLoading = ref(false)
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref<GroupFormData>({ name: '' })
 
 /** 返回上一页 */
 function handleBack() {

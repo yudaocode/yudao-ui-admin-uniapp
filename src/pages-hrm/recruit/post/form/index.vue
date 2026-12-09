@@ -265,11 +265,11 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑招聘职位' : '新增招聘职位')
-const formLoading = ref(false) // 表单提交状态
-const areaTree = ref<AreaNodeRespVO[]>([]) // 地区树
-const postTypeTree = ref<RecruitPostType[]>([]) // 职位类型树
-const salaryNegotiable = ref(false) // 薪资是否面议
-const ageUnlimited = ref(false) // 年龄是否不限
+const formLoading = ref(false)
+const areaTree = ref<AreaNodeRespVO[]>([])
+const postTypeTree = ref<RecruitPostType[]>([])
+const salaryNegotiable = ref(false)
+const ageUnlimited = ref(false)
 const latestEntryTimePicker = ref<string | number>('') // 最迟到岗时间本地值
 const latestEntryTimeVisible = ref(false) // 最迟到岗时间选择器
 const formData = ref<RecruitPost>({
@@ -293,7 +293,7 @@ const formData = ref<RecruitPost>({
   description: '',
   emergencyLevel: HrmRecruitEmergencyLevel.URGENT,
   postTypeId: undefined,
-}) // 表单数据
+})
 
 const formSchema = createFormSchema({
   postName: [{ required: true, message: '职位名称不能为空' }],
@@ -325,7 +325,7 @@ const formSchema = createFormSchema({
     },
   }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

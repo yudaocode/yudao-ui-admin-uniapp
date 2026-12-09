@@ -74,11 +74,11 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 
-const loading = ref(false) // 首页加载状态
-const metricLoading = ref(false) // 指标明细加载状态
-const home = ref<FmsHomeRespVO>() // 首页数据
-const metricDetail = ref<FmsHomeMetricDetailRespVO>() // 指标明细
-const selectedMetricKey = ref<string>() // 选中的指标标识
+const loading = ref(false)
+const metricLoading = ref(false)
+const home = ref<FmsHomeRespVO>()
+const metricDetail = ref<FmsHomeMetricDetailRespVO>()
+const selectedMetricKey = ref<string>()
 // TODO @AI：不做连续的 metricRequestSequence 校验；
 let metricRequestSequence = 0 // 指标明细请求序号，连点指标卡或切换账套时丢弃旧响应
 

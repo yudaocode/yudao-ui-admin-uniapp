@@ -9,19 +9,19 @@ const emit = defineEmits<{
   change: [list: WmsItemSkuRespVO[]]
 }>()
 
-const visible = ref(false) // 选择器显示状态
+const visible = ref(false)
 const list = ref<WmsItemSkuRespVO[]>([]) // 当前页 SKU 列表
 const selectedMap = ref<Map<number, WmsItemSkuRespVO>>(new Map()) // 跨页已选 SKU
 const disabledSkuIds = ref<Set<number>>(new Set()) // 已在业务明细中使用的 SKU
-const multiple = ref(true) // 是否多选
-const pagingRef = ref<ZPagingRef<WmsItemSkuRespVO>>() // 分页组件引用
+const multiple = ref(true)
+const pagingRef = ref<ZPagingRef<WmsItemSkuRespVO>>()
 const queryParams = ref<WmsItemSkuPageReqVO>({
   itemName: undefined,
   itemCode: undefined,
   name: undefined,
   code: undefined,
   barCode: undefined,
-}) // 查询参数
+})
 
 const selectedCount = computed(() => selectedMap.value.size)
 

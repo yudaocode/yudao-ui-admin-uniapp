@@ -39,8 +39,8 @@ const emit = defineEmits<{
   'change': [user: MpUserRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof UserPicker>>() // 用户选择器
-const selectedUser = ref<MpUserRespVO>() // 当前用户
+const pickerRef = ref<InstanceType<typeof UserPicker>>()
+const selectedUser = ref<MpUserRespVO>()
 const displayValue = computed(() => {
   if (selectedUser.value) {
     return selectedUser.value.nickname || selectedUser.value.openid || '-'

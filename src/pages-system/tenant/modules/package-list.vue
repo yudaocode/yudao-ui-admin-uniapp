@@ -11,9 +11,9 @@ import { formatDateTime } from '@/utils/date'
 import PackageSearchForm from './package-search-form.vue'
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<TenantPackageRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<TenantPackageRespVO>>() // 分页组件引用
-const queryParams = ref<TenantPackagePageReqVO>({}) // 查询参数
+const list = ref<TenantPackageRespVO[]>([])
+const pagingRef = ref<ZPagingRef<TenantPackageRespVO>>()
+const queryParams = ref<TenantPackagePageReqVO>({})
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {

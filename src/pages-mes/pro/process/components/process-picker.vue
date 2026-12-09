@@ -102,17 +102,17 @@ const emit = defineEmits<{
   'clear': []
 }>()
 
-const visible = ref(false) // 弹层显示状态
-const list = ref<MesProProcessRespVO[]>([]) // 工序列表
+const visible = ref(false)
+const list = ref<MesProProcessRespVO[]>([])
 const selectedItem = ref<MesProProcessRespVO>() // 当前选中工序
-const selected = ref<MesProProcessRespVO>() // 当前选中
-const pagingRef = ref<ZPagingRef<MesProProcessRespVO>>() // 分页组件引用
+const selected = ref<MesProProcessRespVO>()
+const pagingRef = ref<ZPagingRef<MesProProcessRespVO>>()
 const pendingSelectedId = ref<number>() // 待回显编号
-const queryParams = reactive<Record<string, any>>({ // 查询参数
+const queryParams = reactive<Record<string, any>>({
   code: undefined,
   name: undefined,
 })
-const canClear = computed(() => Boolean(selected.value || selectedItem.value || props.modelValue != null)) // 是否可清空
+const canClear = computed(() => Boolean(selected.value || selectedItem.value || props.modelValue != null))
 
 /** 打开选择器 */
 async function open(currentId?: number | null) {

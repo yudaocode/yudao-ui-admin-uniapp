@@ -54,7 +54,7 @@ const visible = computed({
 const excludedKeys = computed(() => [
   getClientConversationId(props.card.targetType, props.card.targetId),
 ]) // 名片所属对象的原会话不作为推荐目标
-const waitingCreatedGroup = ref(false) // 是否等待新群创建完成
+const waitingCreatedGroup = ref(false)
 const leaveMessage = ref('') // 推荐留言
 
 /** 发送名片到选中会话 */

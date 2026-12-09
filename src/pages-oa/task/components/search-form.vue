@@ -101,11 +101,11 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const canceledOptions = [ // 取消状态选项，1 表示已取消，提交时转为布尔值
+const canceledOptions = [
   { label: '正常', value: 0 },
   { label: '已取消', value: 1 },
-]
-const visible = ref(false) // 搜索弹窗显示状态
+] // 取消状态选项，1 表示已取消，提交时转为布尔值
+const visible = ref(false)
 const publisherName = ref<string>() // 已选发布人姓名，用于折叠摘要回显
 const formData = reactive({
   title: undefined as string | undefined,
@@ -114,7 +114,7 @@ const formData = reactive({
   canceled: undefined as number | undefined,
   publisherUserId: undefined as number | undefined,
   publishTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
+})
 
 const placeholder = computed(() => {
   const conditions: string[] = []

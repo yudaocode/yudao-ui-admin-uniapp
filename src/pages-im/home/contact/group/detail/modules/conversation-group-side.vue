@@ -197,20 +197,20 @@ const userStore = useUserStore()
 const dialog = useDialog()
 const toast = useToast()
 const groupStore = useGroupStore()
-const loading = ref(false) // 详情加载状态
-const formData = ref<Group>() // 群详情
-const members = ref<GroupMember[]>([]) // 群成员
-const invitePickerRef = ref<InstanceType<typeof GroupMemberAddPicker>>() // 邀请成员选择器引用
-const memberActionRef = ref<InstanceType<typeof GroupMemberActionSheet>>() // 成员管理菜单引用
-const memberRemovePickerRef = ref<InstanceType<typeof GroupMemberRemovePicker>>() // 批量移出成员选择器引用
-const adminPickerRef = ref<InstanceType<typeof GroupAdminPicker>>() // 群管理员选择器引用
+const loading = ref(false)
+const formData = ref<Group>()
+const members = ref<GroupMember[]>([])
+const invitePickerRef = ref<InstanceType<typeof GroupMemberAddPicker>>()
+const memberActionRef = ref<InstanceType<typeof GroupMemberActionSheet>>()
+const memberRemovePickerRef = ref<InstanceType<typeof GroupMemberRemovePicker>>()
+const adminPickerRef = ref<InstanceType<typeof GroupAdminPicker>>()
 const ownerTransferPickerRef = ref<InstanceType<typeof GroupOwnerTransferPicker>>() // 新群主选择器引用
 const recommendVisible = ref(false) // 推荐群名片弹窗
-const mutedAll = ref(false) // 全员禁言
-const joinApproval = ref(false) // 进群审批
-const pinned = ref(false) // 是否置顶当前群聊
-const pinPending = ref(false) // 置顶状态提交中
-const mySilent = ref(false) // 我的群免打扰
+const mutedAll = ref(false)
+const joinApproval = ref(false)
+const pinned = ref(false)
+const pinPending = ref(false)
+const mySilent = ref(false)
 const groupRelationInvalid = ref(false) // 当前账号与群关系是否已终止
 const memberDetailLoaded = ref(false) // 当前成员关系是否已成功刷新
 const conversationStore = useConversationStore()
@@ -221,33 +221,30 @@ const {
 } = conversationStore
 
 /** 当前用户群成员 */
-const currentMembers = computed(() => members.value.filter( // 当前有效群成员
+const currentMembers = computed(() => members.value.filter(
   member => member.status !== CommonStatusEnum.DISABLE,
 ).sort((left, right) => {
   const leftRole = left.role ?? ImGroupMemberRole.NORMAL
   const rightRole = right.role ?? ImGroupMemberRole.NORMAL
   return leftRole !== rightRole ? leftRole - rightRole : compareId(left.userId, right.userId)
-}))
+})) // 当前有效群成员
 const currentMember = computed(() => currentMembers.value.find(item => item.userId === userStore.userInfo.userId))
-const currentMemberUserIds = computed(() => currentMembers.value.map(item => item.userId)) // 当前群成员编号
+const currentMemberUserIds = computed(() => currentMembers.value.map(item => item.userId))
 const remainingMemberCount = computed(() => Math.max(0, GROUP_MAX_MEMBER - currentMembers.value.length)) // 剩余可邀请人数
 const isQuitGroupDetail = computed(() => groupRelationInvalid.value
   || isGroupQuit(formData.value)) // 历史退群群只读展示
 
-/** 是否可管理群（群主 / 管理员） */
 const canManageGroup = computed(() => memberDetailLoaded.value && !isQuitGroupDetail.value
   && (currentMember.value?.role === ImGroupMemberRole.OWNER
-    || currentMember.value?.role === ImGroupMemberRole.ADMIN))
+    || currentMember.value?.role === ImGroupMemberRole.ADMIN)) // 是否可管理群（群主 / 管理员）
 
-/** 是否群主 */
 const isOwner = computed(() => memberDetailLoaded.value && !isQuitGroupDetail.value
   && currentMember.value?.role === ImGroupMemberRole.OWNER)
 const removableMembers = computed(() => currentMembers.value.filter(canManageMember)) // 当前可移出的群成员
 
-/** 我在本群的昵称 */
 const myGroupNick = computed(() => currentMember.value?.displayUserName || '')
-const myGroupRemark = computed(() => formData.value?.groupRemark || '') // 群聊备注
-const groupCard = computed(() => toGroupCardTarget({ // 群名片
+const myGroupRemark = computed(() => formData.value?.groupRemark || '')
+const groupCard = computed(() => toGroupCardTarget({
   id: parseId(props.id) as number,
   name: formData.value?.name || '群聊',
   showImage: formData.value?.avatar,

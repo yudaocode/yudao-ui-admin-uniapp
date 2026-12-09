@@ -47,12 +47,12 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const formData = reactive({
   name: undefined as string | undefined,
-}) // 搜索表单数据
+})
 
-const placeholder = computed(() => formData.name ? `项目名称:${formData.name}` : props.placeholderText) // 搜索条件 placeholder
+const placeholder = computed(() => formData.name ? `项目名称:${formData.name}` : props.placeholderText)
 
 /** 搜索按钮操作 */
 function handleSearch() {

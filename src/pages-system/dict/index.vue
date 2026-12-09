@@ -15,9 +15,9 @@ definePage({
 })
 
 const tabTypes: string[] = ['type', 'data'] // 标签页顺序
-const tabIndex = ref(0) // 当前标签页下标
-const tabType = computed<string>(() => tabTypes[tabIndex.value]) // 当前标签页类型
-const selectedDictType = ref<string>() // 选中的字典类型
+const tabIndex = ref(0)
+const tabType = computed<string>(() => tabTypes[tabIndex.value])
+const selectedDictType = ref<string>()
 
 /** 返回上一页 */
 function handleBack() {

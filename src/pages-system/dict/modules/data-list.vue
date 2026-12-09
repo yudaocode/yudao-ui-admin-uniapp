@@ -15,7 +15,6 @@ const props = defineProps<{
   dictType?: string
 }>()
 
-/** 颜色类型 => wd-tag 的 type 映射，和 src/components/dict-tag/dict-tag.vue 是一致的 */
 const COLOR_TYPE_MAP: Record<string, TagType> = {
   default: 'default',
   primary: 'primary',
@@ -23,12 +22,12 @@ const COLOR_TYPE_MAP: Record<string, TagType> = {
   info: 'default', // wd-tag 无 info，映射为 default
   warning: 'warning',
   danger: 'danger',
-}
+} // 颜色类型 => wd-tag 的 type 映射，和 src/components/dict-tag/dict-tag.vue 是一致的
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<DictDataRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<DictDataRespVO>>() // 分页组件引用
-const queryParams = ref<DictDataPageReqVO>({}) // 查询参数
+const list = ref<DictDataRespVO[]>([])
+const pagingRef = ref<ZPagingRef<DictDataRespVO>>()
+const queryParams = ref<DictDataPageReqVO>({})
 
 /** 获取标签类型 */
 function getTagType(colorType: string): TagType {

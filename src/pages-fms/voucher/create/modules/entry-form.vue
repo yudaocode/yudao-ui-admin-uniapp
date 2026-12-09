@@ -169,15 +169,15 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const items = ref<EntryFormItem[]>([]) // 分录列表
-const digestVisible = ref(false) // 摘要库显示状态
-const digestKeyword = ref('') // 摘要搜索关键词
+const digestVisible = ref(false)
+const digestKeyword = ref('')
 const digestList = ref<FmsDigestRespVO[]>([]) // 常用摘要列表
-const digestEntryIndex = ref<number>() // 当前摘要分录索引
-const auxiliaryPickerRef = ref<InstanceType<typeof AuxiliaryPicker>>() // 辅助核算选择器
-const currentAuxiliary = ref<{ entryIndex: number, typeId: number }>() // 当前编辑的辅助核算
-const subjectMap = computed(() => new Map((props.subjects || []).map(item => [item.id!, item]))) // 科目 Map
+const digestEntryIndex = ref<number>()
+const auxiliaryPickerRef = ref<InstanceType<typeof AuxiliaryPicker>>()
+const currentAuxiliary = ref<{ entryIndex: number, typeId: number }>()
+const subjectMap = computed(() => new Map((props.subjects || []).map(item => [item.id!, item])))
 const parentIdSet = computed(() => new Set((props.subjects || []).map(item => item.parentId))) // 存在子级的科目编号集合
-const filteredDigestList = computed(() => { // 过滤后的常用摘要
+const filteredDigestList = computed(() => {
   const keyword = digestKeyword.value.trim()
   return keyword ? digestList.value.filter(item => item.content.includes(keyword)) : digestList.value
 })

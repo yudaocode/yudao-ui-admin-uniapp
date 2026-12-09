@@ -97,10 +97,10 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const dialog = useDialog()
-const visible = ref(false) // 弹窗显示状态
-const saving = ref(false) // 保存状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<AiDramaLocationSaveReqVO>({ // 表单数据
+const visible = ref(false)
+const saving = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<AiDramaLocationSaveReqVO>({
   projectId: props.projectId,
   name: '',
 })

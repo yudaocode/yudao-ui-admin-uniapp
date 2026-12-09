@@ -38,7 +38,7 @@ const emit = defineEmits<{
   'change': [item: MesMdUnitMeasureRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof UnitMeasurePicker>>() // 计量单位选择器
+const pickerRef = ref<InstanceType<typeof UnitMeasurePicker>>()
 const selectedItem = ref<MesMdUnitMeasureRespVO>() // 当前计量单位
 const displayValue = computed(() => {
   if (selectedItem.value) {

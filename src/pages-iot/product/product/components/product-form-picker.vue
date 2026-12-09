@@ -55,9 +55,9 @@ const emit = defineEmits<{
   (e: 'change', items: IotProductRespVO[]): void
 }>()
 
-const productOptions = ref<IotProductRespVO[]>([]) // 产品选项
-const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '') // 当前选中值
-const pickerRef = ref<SelectPickerInstance>() // 产品选择器
+const productOptions = ref<IotProductRespVO[]>([])
+const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '')
+const pickerRef = ref<SelectPickerInstance>()
 const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? productOptions.value)
 const selectedLabel = computed(() => { // 当前选中展示文本
   if (Array.isArray(selectedValue.value)) {

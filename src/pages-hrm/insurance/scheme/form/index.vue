@@ -114,24 +114,24 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const getTitle = computed(() => props.id ? '编辑社保方案' : '新增社保方案')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const standardLoading = ref(false) // 标准参保加载中
-const formRef = ref<FormInstance>() // 表单组件引用
-const projectListRef = ref<InstanceType<typeof ProjectList>>() // 项目列表
-const areaTree = ref<AreaNodeRespVO[]>([]) // 地区树
+const formRef = ref<FormInstance>()
+const projectListRef = ref<InstanceType<typeof ProjectList>>()
+const areaTree = ref<AreaNodeRespVO[]>([])
 const insuranceTypeList = ref<InsuranceStandardType[]>([]) // 标准参保方案
-const formData = ref<InsuranceScheme>(createDefaultFormData()) // 表单数据
+const formData = ref<InsuranceScheme>(createDefaultFormData())
 const formSchema = createFormSchema({
   name: [{ required: true, message: '方案名称不能为空' }],
   areaId: [{ required: true, message: '参保城市不能为空' }],
   type: [{ required: true, message: '方案类型不能为空' }],
 })
-const householdTypeColumns = computed(() => { // 可选参保方案
+const householdTypeColumns = computed(() => {
   return insuranceTypeList.value.map(item => ({
     label: item.name,
     value: item.code,
   }))
-})
+}) // 可选参保方案
 
 /** 创建参保项目 */
 function createProject(type: number): InsuranceSchemeProject {

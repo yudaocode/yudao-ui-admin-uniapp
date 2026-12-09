@@ -40,8 +40,8 @@ const emit = defineEmits<{
   'change': [item: MesMdClientRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof ClientPicker>>() // 客户选择器
-const selectedClient = ref<MesMdClientRespVO>() // 当前客户
+const pickerRef = ref<InstanceType<typeof ClientPicker>>()
+const selectedClient = ref<MesMdClientRespVO>()
 const displayValue = computed(() => {
   if (selectedClient.value) {
     return `${selectedClient.value.code || '-'} / ${selectedClient.value.name || '-'}`

@@ -26,11 +26,11 @@ definePage({
 })
 
 const toast = useToast()
-const payOrder = ref<PayOrderRespVO>({} as PayOrderRespVO) // 支付订单详情
-const submitLoading = ref(false) // 支付提交状态
+const payOrder = ref<PayOrderRespVO>({} as PayOrderRespVO)
+const submitLoading = ref(false)
 const currentChannelCode = ref('') // 当前提交渠道
 const interval = ref<any>() // 支付结果轮询
-const returnUrl = ref('') // 支付完成返回地址
+const returnUrl = ref('')
 const qrCode = ref({
   title: '',
   url: '',

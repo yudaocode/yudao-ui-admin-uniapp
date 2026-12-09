@@ -138,10 +138,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Reimbursement>() // 详情数据
-const submitting = ref(false) // 提交审批状态
+const formData = ref<Reimbursement>()
+const submitting = ref(false)
 const userList = ref<UserSimpleRespVO[]>([]) // 用户列表，用于证明人昵称回显
-const witnessUserName = computed(() => // 证明人昵称
+const witnessUserName = computed(() =>
   userList.value.find(user => user.id === formData.value?.witnessUserId)?.nickname)
 
 /** 返回上一页 */

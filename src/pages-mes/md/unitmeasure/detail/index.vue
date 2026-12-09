@@ -82,7 +82,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const formData = ref<MesMdUnitMeasureRespVO>() // 详情数据
-const unitOptions = ref<MesMdUnitMeasureRespVO[]>([]) // 单位选项
+const unitOptions = ref<MesMdUnitMeasureRespVO[]>([])
 const deleting = ref(false) // 删除状态
 const primaryUnitName = computed(() => {
   const primaryId = formData.value?.primaryId

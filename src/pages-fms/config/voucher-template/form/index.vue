@@ -100,8 +100,8 @@ definePage({
 const toast = useToast()
 const fmsStore = useFmsStore()
 const getTitle = computed(() => props.id ? '编辑凭证模板' : '新增凭证模板')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<FmsVoucherTemplateFormData>({ // 表单数据
+const formLoading = ref(false)
+const formData = ref<FmsVoucherTemplateFormData>({
   id: undefined,
   accountSetId: 0,
   categoryId: undefined,
@@ -112,9 +112,9 @@ const formSchema = createFormSchema({
   categoryId: [{ required: true, message: '请选择模板分类' }],
   name: [{ required: true, message: '模板名称不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
-const entryFormRef = ref<InstanceType<typeof TemplateEntryForm>>() // 分录编辑组件引用
-const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]) // 模板分类列表
+const formRef = ref<FormInstance>()
+const entryFormRef = ref<InstanceType<typeof TemplateEntryForm>>()
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([])
 const subjects = ref<FmsSubjectRespVO[]>([]) // 平铺科目列表，用于分录科目选择与校验
 
 /** 返回上一页 */

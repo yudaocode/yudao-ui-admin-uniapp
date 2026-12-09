@@ -38,8 +38,8 @@ const formData = ref<SmsTemplateSaveReqVO>({
   content: '',
   apiTemplateId: '',
   remark: '',
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   type: [{ required: true, message: '短信类型不能为空' }],
   name: [{ required: true, message: '模板名称不能为空' }],
@@ -49,7 +49,7 @@ const formSchema = createFormSchema({
   content: [{ required: true, message: '模板内容不能为空' }],
   apiTemplateId: [{ required: true, message: 'API 模板编号不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

@@ -79,11 +79,11 @@ const filters = reactive({
   bizType: BizTypeEnum.CRM_CONTRACT,
   deptId: getDefaultDeptId(userStore.userInfo),
   userId: undefined as number | undefined,
-}) // 筛选条件
-const loading = ref(false) // 加载状态
-const deptPickerRef = ref<InstanceType<typeof DeptFormPicker>>() // 部门选择器引用
-const rows = ref<Record<string, any>[]>([]) // 列表数据
-const yearVisible = ref(false) // 年份选择器显隐
+})
+const loading = ref(false)
+const deptPickerRef = ref<InstanceType<typeof DeptFormPicker>>()
+const rows = ref<Record<string, any>[]>([])
+const yearVisible = ref(false)
 const userPickerRef = ref<InstanceType<typeof UserFormPicker>>() // 员工选择器引用
 
 const bizTypeColumns = [
@@ -97,7 +97,7 @@ const queryParams = computed(() => ({
   userId: filters.userId,
   year: selectedYear.value,
   bizType: filters.bizType,
-})) // 查询参数
+}))
 const section = {
   title: '业绩达成',
   columns: [

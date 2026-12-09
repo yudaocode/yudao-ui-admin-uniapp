@@ -65,15 +65,15 @@ definePage({
 
 const toast = useToast()
 const tabIndex = ref(0) // 当前 Tab：0 生成、1 历史
-const inputRef = ref<InstanceType<typeof MindmapInputPanel>>() // 输入组件引用
+const inputRef = ref<InstanceType<typeof MindmapInputPanel>>()
 // 以下状态只在当前页面内存，离开页面后不恢复
 const canvasContent = ref(MindMapContentExample) // 画布渲染的 Markdown；首次进入为内置示例
-const streamContent = ref('') // 本次生成的流式内容
-const isGenerating = ref(false) // 是否正在生成
+const streamContent = ref('')
+const isGenerating = ref(false)
 const status = ref<MindMapStatus>('') // 状态标签
 const usage = ref<Pick<AiMindMapGenerateRespVO, 'inputTokens' | 'outputTokens' | 'totalTokens'>>() // 本次请求的 Token 快照，不归属画布上的旧导图
 const showUsage = ref(false) // 只有 AI 生成的请求展示 Token
-const streamController = ref<AbortController>() // 流式请求控制器
+const streamController = ref<AbortController>()
 
 /** 返回上一页 */
 function handleBack() {

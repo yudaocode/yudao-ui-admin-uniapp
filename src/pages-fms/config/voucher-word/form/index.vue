@@ -79,8 +79,8 @@ definePage({
 const toast = useToast()
 const fmsStore = useFmsStore()
 const getTitle = computed(() => props.id ? '编辑凭证字' : '新增凭证字')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<FmsVoucherWordSaveReqVO>({ // 表单数据
+const formLoading = ref(false)
+const formData = ref<FmsVoucherWordSaveReqVO>({
   id: undefined,
   accountSetId: 0,
   name: '',
@@ -91,7 +91,7 @@ const formSchema = createFormSchema({
   name: [{ required: true, message: '凭证字不能为空' }],
   defaultStatus: [{ required: true, message: '请选择是否默认' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

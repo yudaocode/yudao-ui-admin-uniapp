@@ -30,10 +30,10 @@ const formData = ref<Partial<Demo02CategorySaveReqVO>>({
   id: undefined,
   name: '',
   parentId: props.parentId === undefined ? 0 : parseId(props.parentId), // 顶层新增沿用默认的顶级分类
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
+})
+const formLoading = ref(false)
 const categoryList = ref<Demo02CategoryRespVO[]>([]) // 全部分类，用于构造父级选项
-const parentOptions = computed(() => { // 父级选项：顶级加树形缩进，编辑时排除自身
+const parentOptions = computed(() => {
   const options: Array<{ id: number, name: string }> = [{ id: 0, name: '顶级分类' }]
   const tree = handleTree(categoryList.value.filter(item => item.id !== formData.value.id))
   const walk = (nodes: Demo02CategoryRespVO[], depth: number) => {
@@ -46,12 +46,12 @@ const parentOptions = computed(() => { // 父级选项：顶级加树形缩进�
   }
   walk(tree, 0)
   return options
-})
+}) // 父级选项：顶级加树形缩进，编辑时排除自身
 const formSchema = createFormSchema({
   name: [{ required: true, message: '名字不能为空' }],
   parentId: [{ required: true, message: '父级编号不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

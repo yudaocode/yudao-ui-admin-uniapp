@@ -32,8 +32,8 @@ const emit = defineEmits<{
   'change': [item: ImChannelRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<ImChannelRespVO[]>([]) // 频道选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<ImChannelRespVO[]>([])
 
 /** 加载频道选项 */
 async function loadOptions() {

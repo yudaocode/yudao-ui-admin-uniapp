@@ -270,24 +270,24 @@ type NewsArticle = MpMessageArticle & Pick<MpDraftArticle, 'digest' | 'thumbUrl'
 
 const PAGE_SIZE = 14 // 每页消息数
 const userId = computed(() => props.userId ? parseId(props.userId) : undefined) // 粉丝编号
-const routeAccountId = computed(() => props.accountId ? parseId(props.accountId) : undefined) // 路由公众号编号
-const routeOpenid = computed(() => props.openid || '') // 路由 OpenID
-const accountId = ref<number>() // 当前公众号编号
-const userInfo = reactive<Partial<MpUserRespVO>>({ // 粉丝信息
+const routeAccountId = computed(() => props.accountId ? parseId(props.accountId) : undefined)
+const routeOpenid = computed(() => props.openid || '')
+const accountId = ref<number>()
+const userInfo = reactive<Partial<MpUserRespVO>>({
   id: undefined,
   nickname: '',
   openid: '',
   headImageUrl: '',
-})
-const pagingRef = ref<any>() // 分页组件引用
+}) // 粉丝信息
+const pagingRef = ref<any>()
 const list = ref<MpMessageRespVO[]>([]) // 消息列表（最新在前）
 const firstPageLoading = ref(true) // 首屏消息加载状态
 const pendingLatestMessages = ref<MpMessageRespVO[]>([]) // 首屏加载期间待追加消息
 const cellStyle = ref<Record<string, string>>({ transform: 'scaleY(-1)' }) // 聊天记录模式单元格倒置样式
-const sending = ref(false) // 发送状态
-const sendTypePickerVisible = ref(false) // 类型选择器
-const materialPickerVisible = ref(false) // 素材选择弹窗
-const sendForm = reactive({ // 发送表单
+const sending = ref(false)
+const sendTypePickerVisible = ref(false)
+const materialPickerVisible = ref(false)
+const sendForm = reactive({
   type: 'text',
   content: '',
   mediaId: '',
@@ -300,7 +300,7 @@ const sendForm = reactive({ // 发送表单
   musicUrl: '',
   hqMusicUrl: '',
 })
-const sendTypeOptions = [ // 发送类型选项
+const sendTypeOptions = [
   { value: 'text', label: '文本' },
   { value: 'image', label: '图片' },
   { value: 'voice', label: '语音' },
@@ -309,10 +309,10 @@ const sendTypeOptions = [ // 发送类型选项
   { value: 'music', label: '音乐' },
 ]
 
-const sendTypeLabel = computed(() => sendTypeOptions.find(item => item.value === sendForm.type)?.label || '') // 发送类型文案
-const canPickMaterial = computed(() => ['image', 'voice', 'video', 'news', 'music'].includes(sendForm.type)) // 是否可以选择素材
-const canUpload = computed(() => ['image', 'voice', 'video', 'music'].includes(sendForm.type)) // 是否可以本地上传
-const materialPickerType = computed<'image' | 'voice' | 'video' | 'news'>(() => { // 素材选择类型
+const sendTypeLabel = computed(() => sendTypeOptions.find(item => item.value === sendForm.type)?.label || '')
+const canPickMaterial = computed(() => ['image', 'voice', 'video', 'news', 'music'].includes(sendForm.type))
+const canUpload = computed(() => ['image', 'voice', 'video', 'music'].includes(sendForm.type))
+const materialPickerType = computed<'image' | 'voice' | 'video' | 'news'>(() => {
   if (sendForm.type === 'news') {
     return 'news'
   }
@@ -324,7 +324,7 @@ const materialPickerType = computed<'image' | 'voice' | 'video' | 'news'>(() => 
   }
   // 图片 + 音乐（音乐选图片素材作为缩略图）
   return 'image'
-})
+}) // 素材选择类型
 
 /** 返回上一页 */
 function handleBack() {

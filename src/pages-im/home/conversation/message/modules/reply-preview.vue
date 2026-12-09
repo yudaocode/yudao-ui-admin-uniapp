@@ -79,9 +79,8 @@ const thumbnailUrl = computed(() => {
     return payload.value?.url || ''
   }
   return ''
-}) // 引用缩略图
+})
 
-/** 获取引用内容文案 */
 const previewText = computed(() => {
   const quote = props.quote
   const value = payload.value

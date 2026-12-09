@@ -88,7 +88,7 @@ definePage({
 const toast = useToast()
 const isEdit = computed(() => !!props.id)
 const getTitle = computed(() => props.id ? '编辑装修页面' : '新增装修页面')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<DiyPageFormData>({
   id: undefined,
   templateId: undefined,
@@ -96,12 +96,12 @@ const formData = ref<DiyPageFormData>({
   remark: '',
   previewPicUrls: [],
   property: '{}',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   name: [{ required: true, message: '页面名称不能为空' }],
   property: [{ validator: validateProperty }], // 装修属性仅编辑时显示，需为合法 JSON
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 校验装修属性 JSON */
 function validateProperty(value: string) {

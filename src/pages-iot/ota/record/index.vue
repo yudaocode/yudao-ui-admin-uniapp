@@ -106,13 +106,13 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<IotOtaTaskRecordRespVO[]>([]) // 列表数据
+const list = ref<IotOtaTaskRecordRespVO[]>([])
 const pagingRef = ref<any>() // 分页组件引用
 const statistics = ref<Record<string, number>>({}) // 状态统计
-const statusTabIndex = ref(0) // 当前状态 tab
-const cancelingId = ref<number>() // 取消中的记录编号
+const statusTabIndex = ref(0)
+const cancelingId = ref<number>()
 const statusOptions = computed(() => Object.values(IoTOtaTaskRecordStatusEnum))
-const statusTabs = computed(() => [{ label: '全部', value: -1 }, ...statusOptions.value]) // 状态标签
+const statusTabs = computed(() => [{ label: '全部', value: -1 }, ...statusOptions.value])
 const currentStatus = computed(() => statusTabs.value[statusTabIndex.value]?.value ?? -1) // 当前状态筛选
 const listSupported = computed(() => !!props.taskId) // 记录分页接口仅支持任务维度
 const inProcessStatuses: number[] = [

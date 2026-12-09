@@ -35,7 +35,7 @@ const emit = defineEmits<{
   'change': [item: MesWmWarehouseLocationRespVO | undefined]
 }>()
 
-const options = ref<MesWmWarehouseLocationRespVO[]>([]) // 库区选项
+const options = ref<MesWmWarehouseLocationRespVO[]>([])
 const pickerValue = computed(() => props.modelValue)
 
 /** 加载库区选项 */

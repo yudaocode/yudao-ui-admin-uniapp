@@ -32,8 +32,8 @@ const emit = defineEmits<{
   'change': [item: IotProductRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<IotProductRespVO[]>([]) // 产品选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<IotProductRespVO[]>([])
 
 /** 加载产品选项 */
 async function loadOptions() {

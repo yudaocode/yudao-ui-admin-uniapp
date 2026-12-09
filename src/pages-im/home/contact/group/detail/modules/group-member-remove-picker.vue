@@ -35,9 +35,9 @@ const emit = defineEmits<{
 
 const dialog = useDialog()
 const toast = useToast()
-const pickerRef = ref<InstanceType<typeof GroupMemberPicker>>() // 群成员选择器引用
+const pickerRef = ref<InstanceType<typeof GroupMemberPicker>>()
 const selectedIds = ref<number[]>([]) // 当前选中成员编号
-const submitting = ref(false) // 批量移出提交状态
+const submitting = ref(false)
 
 /** 打开批量移出选择 */
 function open() {

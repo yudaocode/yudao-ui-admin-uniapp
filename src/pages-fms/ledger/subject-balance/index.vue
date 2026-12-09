@@ -134,10 +134,10 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const loading = ref(false) // 账簿加载状态
-const list = ref<FmsLedgerSubjectBalanceRespVO[]>([]) // 科目余额树
-const expandedKeys = ref<Set<string>>(new Set()) // 已展开节点键集合
-const queryParams = reactive({ // 查询参数
+const loading = ref(false)
+const list = ref<FmsLedgerSubjectBalanceRespVO[]>([])
+const expandedKeys = ref<Set<string>>(new Set())
+const queryParams = reactive({
   startMonth: '',
   endMonth: '',
   startSubjectId: undefined as number | undefined,
@@ -146,7 +146,7 @@ const queryParams = reactive({ // 查询参数
   maxLevel: undefined as number | undefined,
 })
 
-const flatNodes = computed(() => { // 平铺展示的余额节点：默认只展示顶级，展开后按缩进展示下级
+const flatNodes = computed(() => {
   const result: { node: FmsLedgerSubjectBalanceRespVO, depth: number, hasChildren: boolean, expanded: boolean }[] = []
   const walk = (nodes: FmsLedgerSubjectBalanceRespVO[], depth: number) => {
     for (const node of nodes) {
@@ -160,7 +160,7 @@ const flatNodes = computed(() => { // 平铺展示的余额节点：默认只展
   }
   walk(list.value, 0)
   return result
-})
+}) // 平铺展示的余额节点：默认只展示顶级，展开后按缩进展示下级
 
 /** 返回上一页 */
 function handleBack() {

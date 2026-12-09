@@ -76,13 +76,13 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
-const areaTree = ref<AreaNodeRespVO[]>([]) // 地区树
+const visible = ref(false)
+const areaTree = ref<AreaNodeRespVO[]>([])
 const formData = reactive({
   employeeName: undefined as string | undefined,
   schemeId: undefined as number | undefined,
   areaId: undefined as number | undefined,
-}) // 搜索表单数据
+})
 
 const placeholder = computed(() => {
   const conditions: string[] = []

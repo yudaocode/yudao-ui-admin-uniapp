@@ -79,7 +79,7 @@ const emit = defineEmits<{
 
 const RESULT_LEVEL_EMPTY_VALUE = '__RESULT_LEVEL_EMPTY__' // 未定级哨兵值
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const formData = reactive({
   search: undefined as string | undefined,
   deptId: undefined as number | undefined,
@@ -87,9 +87,9 @@ const formData = reactive({
   employeeStatus: undefined as number | undefined,
   stageType: undefined as number | undefined,
   resultLevel: undefined as string | undefined,
-}) // 搜索表单数据
+})
 
-const resultLevelColumns = computed(() => [ // 结果等级选项
+const resultLevelColumns = computed(() => [
   ...(props.levelList || []).map(level => ({ label: level, value: level })),
   { label: '未定级', value: RESULT_LEVEL_EMPTY_VALUE },
 ])

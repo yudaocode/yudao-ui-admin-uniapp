@@ -78,8 +78,8 @@ const formData = ref<ErpWarehouseSaveReqVO>({
   warehousePrice: undefined,
   truckagePrice: undefined,
   status: CommonStatusEnum.ENABLE,
-}) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
+})
+const formRef = ref<FormInstance>()
 const formSchema = createFormSchema({
   name: [{ required: true, message: '仓库名称不能为空' }],
   status: [{ required: true, message: '仓库状态不能为空' }],

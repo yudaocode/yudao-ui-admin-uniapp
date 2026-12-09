@@ -50,13 +50,13 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const formData = reactive({
   name: undefined as string | undefined,
   status: undefined as number | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-const placeholder = computed(() => { // 搜索条件文案
+})
+const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.name) {
     conditions.push(`配置名称:${formData.name}`)

@@ -40,9 +40,9 @@ const emit = defineEmits<{
   'change': [pack: ImFacePackRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof PackPicker>>() // 表情包选择器
-const selectedPack = ref<ImFacePackRespVO>() // 当前表情包
-const displayValue = computed(() => selectedPack.value?.name || (props.modelValue ? String(props.modelValue) : '')) // 表情包展示文案
+const pickerRef = ref<InstanceType<typeof PackPicker>>()
+const selectedPack = ref<ImFacePackRespVO>()
+const displayValue = computed(() => selectedPack.value?.name || (props.modelValue ? String(props.modelValue) : ''))
 
 /** 打开选择器 */
 function handleOpen() {

@@ -112,10 +112,10 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const formData = ref<AiPptRespVO>() // 详情数据
-const deleting = ref(false) // 删除状态
-const exportVisible = ref(false) // 导出格式选择显示状态
-const previewRef = ref<InstanceType<typeof PptPreviewPopup>>() // 预览弹窗引用
-const outlineRef = ref<InstanceType<typeof PptOutlinePopup>>() // 大纲弹窗引用
+const deleting = ref(false)
+const exportVisible = ref(false)
+const previewRef = ref<InstanceType<typeof PptPreviewPopup>>()
+const outlineRef = ref<InstanceType<typeof PptOutlinePopup>>()
 
 /** 返回上一页 */
 function handleBack() {

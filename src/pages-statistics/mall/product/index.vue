@@ -67,13 +67,13 @@ definePage({
 })
 
 const now = new Date()
-const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30 // 默认开始日期
-const defaultEndTime = now.getTime() // 默认结束日期
+const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30
+const defaultEndTime = now.getTime()
 const filters = reactive({
   startTime: defaultStartTime,
   endTime: defaultEndTime,
-}) // 筛选条件
-const loading = ref(false) // 统计加载状态
+})
+const loading = ref(false)
 const activeTab = ref(0) // 当前分组：0 趋势 / 1 排行
 const cache = reactive<Record<string, any>>({}) // 数据缓存：key=`分组@时间区间`
 
@@ -96,7 +96,7 @@ const summaryItems = computed<SummaryItem[]>(() => {
     { label: '退款件数', value: value.afterSaleCount || 0, reference: reference.afterSaleCount },
     { label: '退款金额', value: fenToYuan(value.afterSaleRefundPrice), reference: fenToYuan(reference.afterSaleRefundPrice), prefix: '￥' },
   ]
-}) // 商品概况卡片
+})
 
 const trendSection: StatisticsSection = {
   title: '商品趋势',

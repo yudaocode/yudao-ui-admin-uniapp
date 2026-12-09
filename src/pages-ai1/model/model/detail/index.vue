@@ -84,11 +84,11 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AiModelRespVO>() // 详情数据
-const deleting = ref(false) // 删除状态
+const formData = ref<AiModelRespVO>()
+const deleting = ref(false)
 const testing = ref(false) // 验证状态
-const providerList = ref<AiModelProviderRespVO[]>([]) // 模型供应商列表
-const providerName = computed(() => providerList.value.find(item => item.id === formData.value?.providerId)?.name) // 模型供应商名称
+const providerList = ref<AiModelProviderRespVO[]>([])
+const providerName = computed(() => providerList.value.find(item => item.id === formData.value?.providerId)?.name)
 
 /** 返回上一页 */
 function handleBack() {

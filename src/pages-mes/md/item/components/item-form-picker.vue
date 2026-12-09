@@ -48,7 +48,7 @@ const emit = defineEmits<{
   'change': [item: MesMdItemRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器
+const pickerRef = ref<InstanceType<typeof ItemPicker>>()
 const selectedItem = ref<MesMdItemRespVO>() // 当前物料
 const displayValue = computed(() => {
   if (selectedItem.value) {

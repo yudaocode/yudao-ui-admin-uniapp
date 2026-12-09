@@ -123,9 +123,9 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const pickerVisible = ref(false) // 商品选择弹窗
-const keyword = ref('') // 商品搜索关键字
+const keyword = ref('')
 const spuList = ref<(ProductSpuSimpleRespVO & Partial<Pick<ProductSpuRespVO, 'picUrl'>>)[]>([]) // 商品精简列表（精简 VO 不含 picUrl，沿用原模板展示）
-const spu = ref<ProductSpuRespVO>() // 当前选中的 SPU 详情
+const spu = ref<ProductSpuRespVO>()
 const skuRows = computed(() => props.modelValue || [])
 
 const filteredSpuList = computed(() => {

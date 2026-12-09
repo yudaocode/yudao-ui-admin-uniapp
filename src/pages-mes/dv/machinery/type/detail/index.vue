@@ -66,7 +66,7 @@ const dialog = useDialog()
 const toast = useToast()
 const formData = ref<MesDvMachineryTypeRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
-const machineryTypeList = ref<MesDvMachineryTypeRespVO[]>([]) // 类型列表
+const machineryTypeList = ref<MesDvMachineryTypeRespVO[]>([])
 
 /** 返回上一页 */
 function handleBack() {

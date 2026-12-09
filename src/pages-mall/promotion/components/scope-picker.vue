@@ -73,17 +73,17 @@ const emit = defineEmits<{
   'update:modelValue': [values: number[]]
 }>()
 
-const visible = ref(false) // 弹窗显示状态
-const keyword = ref('') // 搜索关键字
+const visible = ref(false)
+const keyword = ref('')
 const options = ref<{ id?: number, name?: string }[]>([]) // 全部可选项（商品或分类）
 const tempSelected = ref<number[]>([]) // 弹窗内临时选中
 
-const scopeLabel = computed(() => props.scope === PromotionProductScopeEnum.CATEGORY ? '分类' : '商品') // 范围文案
+const scopeLabel = computed(() => props.scope === PromotionProductScopeEnum.CATEGORY ? '分类' : '商品')
 const selectedOptions = computed(() => (props.modelValue || []).map(id => ({
   id,
   name: options.value.find(item => item.id === id)?.name || String(id),
 }))) // 已选项（用于标签展示）
-const filteredOptions = computed(() => { // 按关键字过滤
+const filteredOptions = computed(() => {
   const word = keyword.value.trim()
   if (!word) {
     return options.value

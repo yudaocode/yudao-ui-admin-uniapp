@@ -70,10 +70,10 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const tabIndex = ref(0) // 当前 Tab：0 创建、1 我的 PPT
-const listRef = ref<InstanceType<typeof PptList>>() // 列表引用
-const previewRef = ref<InstanceType<typeof PptPreviewPopup>>() // 预览弹窗引用
-const outlineRef = ref<InstanceType<typeof PptOutlinePopup>>() // 大纲弹窗引用
-const exportVisible = ref(false) // 导出格式选择显示状态
+const listRef = ref<InstanceType<typeof PptList>>()
+const previewRef = ref<InstanceType<typeof PptPreviewPopup>>()
+const outlineRef = ref<InstanceType<typeof PptOutlinePopup>>()
+const exportVisible = ref(false)
 const exportTarget = ref<AiPptRespVO>() // 待导出的 PPT
 
 /** 返回上一页 */

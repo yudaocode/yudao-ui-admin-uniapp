@@ -73,17 +73,17 @@ const emit = defineEmits<{
   ready: [data: { deptId?: number, endTime: number, startTime: number }]
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
-const startVisible = ref(false) // 开始日期选择器显隐
-const endVisible = ref(false) // 结束日期选择器显隐
-const deptPickerRef = ref<InstanceType<typeof DeptSearchPicker>>() // 部门选择器引用
+const visible = ref(false)
+const startVisible = ref(false)
+const endVisible = ref(false)
+const deptPickerRef = ref<InstanceType<typeof DeptSearchPicker>>()
 const formData = reactive({
   startTime: props.initialStartTime,
   endTime: props.initialEndTime,
   deptId: props.deptId || props.defaultDeptId,
-}) // 搜索表单数据
+})
 
-const placeholder = computed(() => { // 搜索入口展示文案
+const placeholder = computed(() => {
   const deptName = deptPickerRef.value?.format(formData.deptId) || formData.deptId
   const conditions = [
     `${formatDate(formData.startTime)} 至 ${formatDate(formData.endTime)}`,

@@ -95,7 +95,7 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const items = ref<Record<string, any>[]>([]) // 明细数据
+const items = ref<Record<string, any>[]>([])
 
 /** 创建默认明细 */
 function createDefaultItem() {

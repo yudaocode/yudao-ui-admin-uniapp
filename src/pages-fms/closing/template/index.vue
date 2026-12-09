@@ -101,13 +101,13 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const list = ref<FmsClosingTemplateRespVO[]>([]) // 列表数据
+const list = ref<FmsClosingTemplateRespVO[]>([])
 const subjects = ref<FmsSubjectRespVO[]>([]) // 科目列表，用于分录规则展示科目名称
-const category = ref<number>(FmsClosingTemplateCategory.DAILY_EXPENSE) // 当前模板分类
+const category = ref<number>(FmsClosingTemplateCategory.DAILY_EXPENSE)
 
-const filteredList = computed(() => // 当前分类的模板列表
+const filteredList = computed(() =>
   list.value.filter(item => item.category === category.value),
-)
+) // 当前分类的模板列表
 
 /** 返回上一页 */
 function handleBack() {

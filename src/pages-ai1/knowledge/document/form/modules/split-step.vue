@@ -274,12 +274,12 @@ const emit = defineEmits<{
   next: []
 }>()
 
-const formData = defineModel<DocumentImportForm>({ required: true }) // 导入表单
+const formData = defineModel<DocumentImportForm>({ required: true })
 
 const toast = useToast()
 const ruleFormRef = ref<FormInstance>() // 分段规则表单
-const splitLoading = ref(false) // 分段加载状态
-const submitLoading = ref(false) // 提交按钮加载状态
+const splitLoading = ref(false)
+const submitLoading = ref(false)
 const currentIndex = ref(0) // 当前预览文件下标
 const previewVisible = ref(false) // 导入预览弹窗
 const previewList = ref<AiKnowledgeDocumentImportPreviewRespVO[]>([]) // 最近一次导入预览的结果，与 list 顺序一一对应
@@ -289,10 +289,10 @@ const smartEstimatedCalls = ref<number>() // 智能分段预计调用模型次�
 const fileSheetVisible = ref(false) // 预览文件选择面板
 
 const currentFile = computed<DocumentImportFile | undefined>(() => formData.value.list[currentIndex.value]) // 当前预览文件
-const fileActions = computed(() => formData.value.list.map((file, index) => ({ // 预览文件选项
+const fileActions = computed(() => formData.value.list.map((file, index) => ({
   name: file.chunks ? `${file.name}（${file.chunks.length}个分段）` : file.name,
   value: index,
-})))
+}))) // 预览文件选项
 
 const ruleSchema = createFormSchema({
   chunkMaxTokens: [{ required: true, message: '请输入 Token 上限' }],
@@ -307,7 +307,7 @@ const ruleSchema = createFormSchema({
   }],
 })
 
-const parseSummary = computed(() => { // 解析设置只读摘要：未配置的字段按默认值展示，与后端缺省一致
+const parseSummary = computed(() => {
   const config = { ...getDefaultParseConfig(), ...props.knowledge?.parseConfig }
   const parts = [config.engine === KnowledgeParseEngineEnum.DOCLING ? 'Docling' : 'Tika']
   if (config.engine === KnowledgeParseEngineEnum.DOCLING) {
@@ -319,25 +319,25 @@ const parseSummary = computed(() => { // 解析设置只读摘要：未配置的
     parts.push(`图片文字识别 ${config.imageOcrEnabled ? '开' : '关'}`)
   }
   return parts.join(' · ')
-})
+}) // 解析设置只读摘要：未配置的字段按默认值展示，与后端缺省一致
 const parseEngineTip = computed(() => (props.knowledge?.parseConfig?.engine ?? getDefaultParseConfig().engine) === KnowledgeParseEngineEnum.DOCLING
   ? 'Docling：独立解析服务，可配置扫描页 OCR 与表格结构识别'
-  : 'Tika：直接读取文档正文，无需独立服务；PDF 内图片可由 PDFBox 提取') // 解析引擎说明
-const dedupSummary = computed(() => { // 以本次预览实际使用的设置为准（进入页面后设置可能被修改）
+  : 'Tika：直接读取文档正文，无需独立服务；PDF 内图片可由 PDFBox 提取')
+const dedupSummary = computed(() => {
   const config = props.knowledge?.dedupConfig
   const preview = previewList.value[0]
   const strategy = getDictLabel(DICT_TYPE.AI_KNOWLEDGE_DEDUP_STRATEGY, preview?.dedupStrategy ?? config?.strategy)
   const action = getDictLabel(DICT_TYPE.AI_KNOWLEDGE_DEDUP_ACTION, preview?.dedupAction ?? config?.action)
   return `${strategy || '按内容'} + ${action || '拒绝'}`
-})
-const previewCounts = computed(() => { // 导入预览各结果数量
+}) // 以本次预览实际使用的设置为准（进入页面后设置可能被修改）
+const previewCounts = computed(() => {
   const counts: Record<string, number> = {}
   previewList.value.forEach((item) => {
     counts[item.result] = (counts[item.result] || 0) + 1
   })
   return counts
 })
-const hasReject = computed(() => previewList.value.some(item => item.result === KnowledgeImportResultEnum.REJECT)) // 是否存在被拒绝的文件
+const hasReject = computed(() => previewList.value.some(item => item.result === KnowledgeImportResultEnum.REJECT))
 
 /** 当前分段规则 */
 function getRule() {

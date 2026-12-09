@@ -17,7 +17,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const tabTypes: string[] = ['tenant', 'package'] // tab 对应的列表类型
-const tabIndex = ref(0) // 当前 tab 下标
+const tabIndex = ref(0)
 const tabType = computed<string>(() => tabTypes[tabIndex.value]) // 当前列表类型
 
 /** 返回上一页 */

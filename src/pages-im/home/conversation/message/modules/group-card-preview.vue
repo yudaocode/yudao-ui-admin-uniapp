@@ -53,9 +53,9 @@ import ImAvatar from '@/pages-im/components/im-avatar.vue'
 
 const dialog = useDialog()
 const toast = useToast()
-const visible = ref(false) // 是否显示
+const visible = ref(false)
 const card = ref<CardMessage>() // 群名片快照
-const canApply = ref(true) // 是否允许申请加入
+const canApply = ref(true)
 
 /** 打开群名片资料 */
 function open(options: GroupCardPreviewOptions) {

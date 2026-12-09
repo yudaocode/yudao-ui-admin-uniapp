@@ -112,11 +112,11 @@ definePage({
 
 const toast = useToast()
 const fmsStore = useFmsStore()
-const accountSet = ref<FmsAccountSetRespVO>() // 当前账套
-const formLoading = ref(false) // 表单提交状态
+const accountSet = ref<FmsAccountSetRespVO>()
+const formLoading = ref(false)
 const startTimeVisible = ref(false) // 启用期间选择器显隐
 const startTimePicker = ref<number | string>(dayjs().startOf('month').valueOf()) // 启用期间本地值
-const formData = ref<FmsAccountSetInitializeReqVO>({ // 表单数据
+const formData = ref<FmsAccountSetInitializeReqVO>({
   accountSetId: 0,
   currencyCode: FmsCurrencyCode.RMB,
   startTime: dayjs().startOf('month').valueOf(),
@@ -125,10 +125,10 @@ const formData = ref<FmsAccountSetInitializeReqVO>({ // 表单数据
   subjectCodeRule: FMS_DEFAULT_SUBJECT_CODE_RULE,
   ledgerBalanceMode: FmsLedgerBalanceMode.SAME_AS_SUBJECT,
 })
-const levelOptions = Array.from({ length: 8 }, (_, index) => ({ // 科目级次选项（1-8 级）
+const levelOptions = Array.from({ length: 8 }, (_, index) => ({
   label: `${index + 1} 级`,
   value: index + 1,
-}))
+})) // 科目级次选项（1-8 级）
 const startTimeText = computed(() => formatDate(formData.value.startTime, 'YYYY-MM') || '') // 启用期间展示文案
 const formSchema = createFormSchema({
   startTime: [{ required: true, message: '启用期间不能为空' }],
@@ -140,7 +140,7 @@ const formSchema = createFormSchema({
   ],
   ledgerBalanceMode: [{ required: true, message: '余额方向不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

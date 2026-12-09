@@ -93,8 +93,8 @@ const userStore = useUserStore()
 const friendStore = useFriendStore()
 const dialog = useDialog()
 const toast = useToast()
-const actingId = ref<number>() // 当前处理的申请编号
-const actingAction = ref<'agree' | 'refuse'>() // 当前申请操作
+const actingId = ref<number>()
+const actingAction = ref<'agree' | 'refuse'>()
 const {
   friendRequests,
   hasMoreFriendRequests: hasMore,

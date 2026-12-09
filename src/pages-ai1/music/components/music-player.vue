@@ -59,15 +59,15 @@ const emit = defineEmits<{
 const toast = useToast()
 const playlist = ref<AiMusicRespVO[]>([]) // 播放列表：当前列表中可播放的作品
 const current = ref<AiMusicRespVO>() // 当前歌曲
-const playing = ref(false) // 是否播放中
+const playing = ref(false)
 const currentTime = ref(0) // 当前进度（秒）
 const duration = ref(0) // 总时长（秒）
 const sliderValue = ref(0) // 进度条的值；拖动时不跟随播放进度
 const seeking = ref(false) // 是否拖动进度条中
 const sliderMax = computed(() => duration.value > 0 ? Math.floor(duration.value) : 1) // 进度条上限；时长未知时占位
 const currentIndex = computed(() => playlist.value.findIndex(item => item.id === current.value?.id)) // 当前歌曲在播放列表的位置
-const hasPrev = computed(() => currentIndex.value > 0) // 是否有上一首
-const hasNext = computed(() => currentIndex.value >= 0 && currentIndex.value < playlist.value.length - 1) // 是否有下一首
+const hasPrev = computed(() => currentIndex.value > 0)
+const hasNext = computed(() => currentIndex.value >= 0 && currentIndex.value < playlist.value.length - 1)
 let countingId: number | undefined // 待记录播放次数的歌曲编号：首次开始播放时记录
 
 const audio = uni.createInnerAudioContext() // 音频播放上下文

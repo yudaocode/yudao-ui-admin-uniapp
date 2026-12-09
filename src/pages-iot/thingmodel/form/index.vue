@@ -145,22 +145,22 @@ const RESERVED_IDENTIFIERS = ['set', 'get', 'post', 'property', 'event', 'time',
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑物模型' : '新增物模型')
 const formLoading = ref(false) // 表单提交状态
-const selectedProduct = ref<IotProductRespVO>() // 当前产品
-const dataTypeOptions = getDataTypeOptions() // 数据类型选项
-const accessModeOptions = Object.values(IoTThingModelAccessModeEnum) // 读写类型选项
-const callTypeOptions = Object.values(IoTThingModelServiceCallTypeEnum) // 调用方式选项
-const eventTypeOptions = Object.values(IoTThingModelEventTypeEnum) // 事件类型选项
-const required = ref(false) // 是否必选
-const callType = ref<string>(IoTThingModelServiceCallTypeEnum.ASYNC.value) // 服务调用方式
-const eventType = ref<string>(IoTThingModelEventTypeEnum.INFO.value) // 事件类型
-const inputParams = ref<ThingModelParam[]>([]) // 服务输入参数
+const selectedProduct = ref<IotProductRespVO>()
+const dataTypeOptions = getDataTypeOptions()
+const accessModeOptions = Object.values(IoTThingModelAccessModeEnum)
+const callTypeOptions = Object.values(IoTThingModelServiceCallTypeEnum)
+const eventTypeOptions = Object.values(IoTThingModelEventTypeEnum)
+const required = ref(false)
+const callType = ref<string>(IoTThingModelServiceCallTypeEnum.ASYNC.value)
+const eventType = ref<string>(IoTThingModelEventTypeEnum.INFO.value)
+const inputParams = ref<ThingModelParam[]>([])
 const outputParams = ref<ThingModelParam[]>([]) // 服务/事件输出参数
 const property = reactive<Record<string, any>>({
   dataType: IoTDataSpecsDataTypeEnum.INT,
   dataSpecs: { dataType: IoTDataSpecsDataTypeEnum.INT },
   dataSpecsList: [],
   accessMode: IoTThingModelAccessModeEnum.READ_WRITE.value,
-}) // 属性配置
+})
 const formData = ref<Partial<IotThingModelSaveReqVO>>({
   id: undefined,
   productId: props.productId ? parseId(props.productId) : undefined,

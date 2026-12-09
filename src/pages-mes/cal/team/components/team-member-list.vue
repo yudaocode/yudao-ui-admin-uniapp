@@ -101,11 +101,11 @@ const props = withDefaults(defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const loading = ref(false) // 成员加载状态
-const list = ref<MesCalTeamMemberRespVO[]>([]) // 成员列表
-const formVisible = ref(false) // 表单弹层显示状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 添加表单引用
+const loading = ref(false)
+const list = ref<MesCalTeamMemberRespVO[]>([])
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
 const formData = reactive<Partial<MesCalTeamMemberRespVO>>({
   teamId: undefined,
   userId: undefined,

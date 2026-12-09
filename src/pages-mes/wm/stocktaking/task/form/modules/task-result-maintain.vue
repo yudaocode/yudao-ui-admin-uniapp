@@ -180,15 +180,15 @@ const props = defineProps<{
 }>()
 
 const dialog = useDialog()
-const list = ref<MesWmStockTakingTaskResultRespVO[]>([]) // 结果数据
-const pagingRef = ref<ZPagingRef<MesWmStockTakingTaskResultRespVO>>() // 分页组件引用
-const formVisible = ref(false) // 表单弹窗显示状态
-const formLoading = ref(false) // 表单提交状态
-const formType = ref<'create' | 'update'>('create') // 表单类型
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<Partial<MesWmStockTakingTaskResultRespVO>>(getDefaultFormData()) // 表单数据
+const list = ref<MesWmStockTakingTaskResultRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmStockTakingTaskResultRespVO>>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formType = ref<'create' | 'update'>('create')
+const formRef = ref<FormInstance>()
+const formData = ref<Partial<MesWmStockTakingTaskResultRespVO>>(getDefaultFormData())
 const taskLineOptions = ref<TaskLineOption[]>([]) // 盘点清单选项
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const isCreateMode = computed(() => formType.value === 'create')
 const isLineSelected = computed(() => isCreateMode.value && !!formData.value.lineId)
 const formTitle = computed(() => isCreateMode.value ? '新增盘点结果' : '编辑盘点结果')

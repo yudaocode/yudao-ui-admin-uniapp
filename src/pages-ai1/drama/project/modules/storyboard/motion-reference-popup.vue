@@ -63,10 +63,10 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const saving = ref(false) // 保存状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref({ name: '', fileUrl: '' }) // 表单数据
+const visible = ref(false)
+const saving = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref({ name: '', fileUrl: '' })
 const formSchema = createFormSchema({
   name: [{ required: true, message: '名称不能为空' }],
   fileUrl: [{ required: true, message: '请上传视频' }],

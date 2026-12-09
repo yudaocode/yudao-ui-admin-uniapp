@@ -40,8 +40,8 @@ const emit = defineEmits<{
   'change': [item: MesMdVendorRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof VendorPicker>>() // 供应商选择器
-const selectedVendor = ref<MesMdVendorRespVO>() // 当前供应商
+const pickerRef = ref<InstanceType<typeof VendorPicker>>()
+const selectedVendor = ref<MesMdVendorRespVO>()
 const displayValue = computed(() => {
   if (selectedVendor.value) {
     return `${selectedVendor.value.code || '-'} / ${selectedVendor.value.name || '-'}`

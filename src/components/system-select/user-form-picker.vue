@@ -57,7 +57,7 @@ const emit = defineEmits<{
   'confirm': [users: UserSimpleRespVO[]]
 }>()
 
-const pickerRef = ref<InstanceType<typeof UserPicker>>() // 用户选择器
+const pickerRef = ref<InstanceType<typeof UserPicker>>()
 
 /** 更新用户编号 */
 function handleUpdate(value: number | number[] | undefined) {

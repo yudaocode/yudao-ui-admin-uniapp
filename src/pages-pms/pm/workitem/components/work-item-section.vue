@@ -315,7 +315,7 @@ const emit = defineEmits<{ changed: [] }>() // 事项变化事件，供上层同
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<PmsWorkItemRespVO[]>([]) // 列表数据
+const list = ref<PmsWorkItemRespVO[]>([])
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Omit<PmsWorkItemPageReqVO, 'projectId'>>(
   props.initialAssigneeUserId
@@ -323,8 +323,8 @@ const queryParams = ref<Omit<PmsWorkItemPageReqVO, 'projectId'>>(
     : {},
 ) // 查询参数（支持负责人预选）
 const createVisible = ref(false) // 新建事项类型选择弹窗显示状态
-const actionVisible = ref(false) // 更多操作弹窗显示状态
-const statusVisible = ref(false) // 变更状态弹窗显示状态
+const actionVisible = ref(false)
+const statusVisible = ref(false)
 const currentItem = ref<PmsWorkItemRespVO>() // 当前操作的工作项
 const statusOptions = ref<PmsWorkItemStatusRespVO[]>([]) // 当前工作项可变更的状态选项
 
@@ -337,7 +337,7 @@ interface BoardColumn extends PmsWorkItemBoardRespVO {
 }
 
 const viewMode = ref<'list' | 'board'>('list') // 展示模式：列表 / 看板
-const boardColumns = ref<BoardColumn[]>([]) // 看板列数据
+const boardColumns = ref<BoardColumn[]>([])
 const boardSaving = ref(false) // 看板拖拽保存中
 let boardSortables: Array<{ destroy: () => void }> = [] // 看板拖拽实例
 
@@ -395,7 +395,7 @@ const actionList = computed(() => {
 })
 const statusActions = computed(() =>
   statusOptions.value.map(item => ({ name: item.name })),
-) // 变更状态操作项
+)
 const showBoardToggle = computed(
   () => Boolean(props.type) && isActiveLifecycle.value,
 ) // 单类型且「当前」范围才提供看板切换（对齐 PC）

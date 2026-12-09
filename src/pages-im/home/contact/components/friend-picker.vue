@@ -109,21 +109,21 @@ const emit = defineEmits<{
 const toast = useToast()
 const friendStore = useFriendStore()
 const { getActiveFriendLiteList } = storeToRefs(friendStore)
-const visible = ref(false) // 选择弹窗显示状态
-const keyword = ref('') // 好友搜索关键词
+const visible = ref(false)
+const keyword = ref('')
 const selectedIds = ref<number[]>([]) // 当前临时选中好友
 const pagedFriends = ref<FriendLite[]>([]) // 当前分段渲染好友
-const pagingRef = ref<any>() // 本地分页组件引用
-const lockedIdSet = computed(() => new Set(props.lockedIds)) // 固定好友编号
-const disabledIdSet = computed(() => new Set(props.disabledIds)) // 禁用好友编号
-const hideIdSet = computed(() => new Set(props.hideIds)) // 隐藏好友编号
+const pagingRef = ref<any>()
+const lockedIdSet = computed(() => new Set(props.lockedIds))
+const disabledIdSet = computed(() => new Set(props.disabledIds))
+const hideIdSet = computed(() => new Set(props.hideIds))
 const popupStyle = computed(() => props.fullScreen
   ? 'height: 100vh; border-radius: 0;'
-  : 'height: 76vh; border-radius: 24rpx 24rpx 0 0;') // 弹窗尺寸
+  : 'height: 76vh; border-radius: 24rpx 24rpx 0 0;')
 const candidateFriends = computed(() => getActiveFriendLiteList.value
   .filter(friend => !hideIdSet.value.has(friend.id))) // 可展示的好友候选
 const { filtered: filteredFriends } = useFriendBuckets(candidateFriends, keyword)
-const friendById = computed(() => new Map(getActiveFriendLiteList.value.map(friend => [friend.id, friend]))) // 好友编号索引
+const friendById = computed(() => new Map(getActiveFriendLiteList.value.map(friend => [friend.id, friend])))
 const { selectedCount, selectedItems } = useSelectedItems(
   () => visible.value ? selectedIds.value : props.modelValue,
   () => props.lockedIds,

@@ -107,11 +107,11 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<AiAgentMemoryRespVO[]>([]) // 列表数据
+const list = ref<AiAgentMemoryRespVO[]>([])
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const pagingRef = ref<any>() // 分页组件引用
 const selecting = ref(false) // 是否处于批量选择模式
-const checkedIds = ref<number[]>([]) // 已勾选的记忆编号
+const checkedIds = ref<number[]>([])
 const deleting = ref(false) // 批量删除状态
 
 /** 返回上一页 */

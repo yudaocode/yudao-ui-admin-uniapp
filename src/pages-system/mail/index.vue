@@ -19,7 +19,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const tabTypes: string[] = ['account', 'template', 'log'] // 标签页顺序
 const tabIndex = ref('0') // 当前标签页名称
-const tabType = computed<string>(() => tabTypes[Number(tabIndex.value)]) // 当前标签页类型
+const tabType = computed<string>(() => tabTypes[Number(tabIndex.value)])
 
 /** 返回上一页 */
 function handleBack() {

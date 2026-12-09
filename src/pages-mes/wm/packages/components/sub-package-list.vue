@@ -101,9 +101,9 @@ const props = withDefaults(defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesWmPackageRespVO[]>([]) // 子箱列表
-const pagingRef = ref<ZPagingRef<MesWmPackageRespVO>>() // 分页组件引用
-const packagePickerRef = ref<InstanceType<typeof PackagePicker>>() // 装箱单选择器
+const list = ref<MesWmPackageRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmPackageRespVO>>()
+const packagePickerRef = ref<InstanceType<typeof PackagePicker>>()
 
 /** 客户展示 */
 function getClientText(item: MesWmPackageRespVO) {

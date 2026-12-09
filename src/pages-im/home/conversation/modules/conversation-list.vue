@@ -76,27 +76,26 @@ const { conversations, loading } = storeToRefs(conversationStore)
 const { loadConversationList, setConversationTop, removeConversation } = conversationStore
 const dialog = useDialog()
 const PINNED_FOLD_THRESHOLD = 3 // 置顶会话达到该数量后进入折叠模式
-const refreshing = ref(false) // 下拉刷新状态
-const keyword = ref('') // 搜索关键词
-const topCollapsed = ref(uni.getStorageSync(StorageKeys.localStorage.conversationPinnedExpanded) !== true) // 是否折叠置顶聊天
-const actionVisible = ref(false) // 会话操作菜单显示状态
-const actionConversation = ref<ConversationDO>() // 当前操作的会话
-const conversationActions = ref<Array<{ name: string, value: 'top' | 'silent' | 'delete', color?: string }>>([]) // 会话操作菜单项
+const refreshing = ref(false)
+const keyword = ref('')
+const topCollapsed = ref(uni.getStorageSync(StorageKeys.localStorage.conversationPinnedExpanded) !== true)
+const actionVisible = ref(false)
+const actionConversation = ref<ConversationDO>()
+const conversationActions = ref<Array<{ name: string, value: 'top' | 'silent' | 'delete', color?: string }>>([])
 
-/** 按名称过滤会话 */
 const filteredConversations = computed(() => {
   return filterConversationsByKeyword(conversations.value, keyword.value)
 })
-const topConversations = computed(() => filteredConversations.value.filter(item => item.top)) // 置顶会话
-const normalConversations = computed(() => filteredConversations.value.filter(item => !item.top)) // 普通会话
+const topConversations = computed(() => filteredConversations.value.filter(item => item.top))
+const normalConversations = computed(() => filteredConversations.value.filter(item => !item.top))
 const visibleTopConversations = computed(() => topConversations.value.filter(item => !item.silent
   && item.unreadCount > 0)) // 折叠后仍显示的未读置顶会话
 const showTopSection = computed(() => !keyword.value.trim()
-  && topConversations.value.length >= PINNED_FOLD_THRESHOLD) // 是否显示置顶折叠区
+  && topConversations.value.length >= PINNED_FOLD_THRESHOLD)
 const hiddenTopConversationCount = computed(() =>
-  Math.max(0, topConversations.value.length - visibleTopConversations.value.length)) // 折叠后隐藏的置顶会话数
+  Math.max(0, topConversations.value.length - visibleTopConversations.value.length))
 const showTopToggle = computed(() => showTopSection.value
-  && (hiddenTopConversationCount.value > 0 || !topCollapsed.value)) // 是否显示置顶折叠按钮
+  && (hiddenTopConversationCount.value > 0 || !topCollapsed.value))
 const displayConversations = computed(() => {
   if (keyword.value.trim() || !showTopSection.value || !topCollapsed.value) {
     return filteredConversations.value

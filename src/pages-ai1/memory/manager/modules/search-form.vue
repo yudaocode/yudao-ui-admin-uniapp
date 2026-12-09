@@ -38,13 +38,13 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
-const agentPickerRef = ref<InstanceType<typeof AgentSearchPicker>>() // Agent 选择器引用
-const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 用户选择器引用
+const visible = ref(false)
+const agentPickerRef = ref<InstanceType<typeof AgentSearchPicker>>()
+const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
 const formData = reactive({
   agentId: undefined as number | undefined,
   userId: undefined as number | undefined,
-}) // 搜索表单数据
+})
 
 const placeholder = computed(() => {
   const conditions: string[] = []

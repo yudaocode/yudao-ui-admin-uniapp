@@ -14,9 +14,9 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const ipAddress = ref('') // IP 地址
-const ipResult = ref('') // 查询结果
+const visible = ref(false)
+const ipAddress = ref('')
+const ipResult = ref('')
 
 /** 打开弹窗时清空上次的输入和结果 */
 watch(() => props.modelValue, (value) => {

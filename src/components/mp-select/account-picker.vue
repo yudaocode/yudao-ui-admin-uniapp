@@ -43,9 +43,9 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const accountList = ref<MpAccountSimpleRespVO[]>([]) // 公众号列表
+const accountList = ref<MpAccountSimpleRespVO[]>([])
 const selectedId = ref<number | string>('')
-const pickerRef = ref<SelectPickerInstance>() // 公众号选择器
+const pickerRef = ref<SelectPickerInstance>()
 
 const selectedLabel = computed(() => {
   const id = parseId(selectedId.value)

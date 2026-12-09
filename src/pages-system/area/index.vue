@@ -18,14 +18,14 @@ definePage({
   },
 })
 
-const loading = ref(false) // 列表加载中
+const loading = ref(false)
 const areaList = ref<AreaNodeRespVO[]>([]) // 地区树
-const showIpQuery = ref(false) // IP 查询弹窗显示状态
-const currentParentId = ref(0) // 当前层级的父节点编号
-const currentList = computed(() => { // 当前层级的地区列表
+const showIpQuery = ref(false)
+const currentParentId = ref(0)
+const currentList = computed(() => {
   if (currentParentId.value === 0) return areaList.value
   return findChildren(areaList.value, currentParentId.value)
-})
+}) // 当前层级的地区列表
 const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
 
 /** 返回上一层级或上一页 */

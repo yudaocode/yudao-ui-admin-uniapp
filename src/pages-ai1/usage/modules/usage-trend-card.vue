@@ -266,22 +266,22 @@ const props = defineProps<{
   disabled?: boolean // 外层查询期间禁用粒度切换与重试
 }>()
 
-const GRANULARITY_OPTIONS = [ // 趋势统计粒度
+const GRANULARITY_OPTIONS = [
   { label: '按日', value: AiUsageGranularityEnum.DAY },
   { label: '按小时', value: AiUsageGranularityEnum.HOUR },
 ]
 
-const TREND_TABS: { label: string, value: 'user' | 'token' | 'request' }[] = [ // 趋势维度页签
+const TREND_TABS: { label: string, value: 'user' | 'token' | 'request' }[] = [
   { label: '用户与会话', value: 'user' },
   { label: 'Token', value: 'token' },
   { label: '请求', value: 'request' },
 ]
 
-const trendTab = ref<'user' | 'token' | 'request'>('user') // 当前趋势页签
-const granularity = ref<string>(AiUsageGranularityEnum.DAY) // 统计粒度
-const loading = ref(false) // 加载中
+const trendTab = ref<'user' | 'token' | 'request'>('user')
+const granularity = ref<string>(AiUsageGranularityEnum.DAY)
+const loading = ref(false)
 const error = ref(false) // 是否加载失败
-const list = ref<AiUsageTrendRespVO[]>([]) // 趋势列表
+const list = ref<AiUsageTrendRespVO[]>([])
 const selectedTime = ref<string>() // 当前点击选中的时间点
 const showTable = ref(false) // 是否展开时间点列表
 const loaded = shallowRef<{ granularity: string, beginTime?: string[] }>({
@@ -320,11 +320,11 @@ function hasTrendActivity(item: AiUsageTrendRespVO) {
 
 const isHour = computed(() => loaded.value.granularity === AiUsageGranularityEnum.HOUR) // 已加载数据是否为按小时
 
-const empty = computed(() => { // 趋势是否全空
+const empty = computed(() => {
   return list.value.length === 0 || list.value.every(item => !hasTrendActivity(item))
 })
 
-const currentLegends = computed(() => { // 当前页签的图例
+const currentLegends = computed(() => {
   if (trendTab.value === 'user') {
     return [
       { label: '活跃用户', color: '#2fb38a', dot: false },
@@ -343,9 +343,9 @@ const currentLegends = computed(() => { // 当前页签的图例
     { label: '请求数', color: '#409eff', dot: false },
     { label: '失败数', color: '#f5222d', dot: false },
   ]
-})
+}) // 当前页签的图例
 
-const timeBounds = computed(() => { // 横轴真实时间起止：覆盖查询区间与实际点，留半个粒度供线性映射到 2%~98%
+const timeBounds = computed(() => {
   const unit: 'hour' | 'day' = isHour.value ? 'hour' : 'day'
   const interval = (isHour.value ? 1 : 24) * 3600 * 1000
   const beginTime = loaded.value.beginTime
@@ -364,7 +364,7 @@ const timeBounds = computed(() => { // 横轴真实时间起止：覆盖查询�
   const min = startBase - interval / 2
   const max = Math.max(endBase + interval / 2, min + interval)
   return { startBase, endBase, min, max, interval, bucketCount, unit }
-})
+}) // 横轴真实时间起止：覆盖查询区间与实际点，留半个粒度供线性映射到 2%~98%
 
 /** 将时间戳线性映射到横轴 2%~98% 区间，保持全区间严格等比不合并首尾小时 */
 function toAxisPercent(ts: number) {
@@ -375,13 +375,13 @@ function toAxisPercent(ts: number) {
   return 2 + ((ts - min) / (max - min)) * 96
 }
 
-const slotWidthPercent = computed(() => { // 单个时间点柱槽与点击热区宽度：严格匹配真实相邻点距
+const slotWidthPercent = computed(() => {
   return Math.min(12, 96 / timeBounds.value.bucketCount)
-})
+}) // 单个时间点柱槽与点击热区宽度：严格匹配真实相邻点距
 
 const isDense = computed(() => timeBounds.value.bucketCount > 36) // 密集时间点模式
 
-const defaultActiveTime = computed(() => { // 默认高亮最新一条有真实活动的时间点
+const defaultActiveTime = computed(() => {
   for (let i = list.value.length - 1; i >= 0; i--) {
     const item = list.value[i]
     if (hasTrendActivity(item)) {
@@ -389,9 +389,9 @@ const defaultActiveTime = computed(() => { // 默认高亮最新一条有真实�
     }
   }
   return list.value[list.value.length - 1]?.time
-})
+}) // 默认高亮最新一条有真实活动的时间点
 
-const plottedPoints = computed(() => { // 计算真实时间坐标与指标汇总
+const plottedPoints = computed(() => {
   const currentSelected = selectedTime.value && list.value.some(item => item.time === selectedTime.value)
     ? selectedTime.value
     : defaultActiveTime.value
@@ -413,34 +413,34 @@ const plottedPoints = computed(() => { // 计算真实时间坐标与指标汇�
       isActive: raw.time === currentSelected,
     }
   })
-})
+}) // 计算真实时间坐标与指标汇总
 
-const activePoint = computed(() => { // 当前查看的时间点
+const activePoint = computed(() => {
   return plottedPoints.value.find(item => item.isActive) || plottedPoints.value[plottedPoints.value.length - 1]
-})
+}) // 当前查看的时间点
 
-const maxUserScale = computed(() => { // 用户与会话纵轴最大值
+const maxUserScale = computed(() => {
   return Math.max(
     1,
     ...list.value.map(item => Math.max(item.activeUserCount || 0, item.sessionCount || 0, item.messageCount || 0)),
   )
 })
 
-const maxTokenScale = computed(() => { // Token 纵轴最大值
+const maxTokenScale = computed(() => {
   return Math.max(
     1,
     ...plottedPoints.value.filter(item => item.hasTokenBar).map(item => item.tokenSum),
   )
 })
 
-const maxRequestScale = computed(() => { // 请求纵轴最大值
+const maxRequestScale = computed(() => {
   return Math.max(
     1,
     ...list.value.map(item => Math.max(item.requestCount || 0, item.failCount || 0)),
   )
 })
 
-const axisTicks = computed(() => { // 横轴刻度：首、中、尾均对齐真实日 / 小时整点边界
+const axisTicks = computed(() => {
   const { startBase, endBase, interval, unit } = timeBounds.value
   const fmt = isHour.value ? 'MM-DD HH:mm' : 'MM-DD'
   const totalSteps = Math.max(0, Math.round((endBase - startBase) / interval))
@@ -459,11 +459,11 @@ const axisTicks = computed(() => { // 横轴刻度：首、中、尾均对齐真
     { label: formatDate(midTs, fmt), xPercent: toAxisPercent(midTs), align: 'center' as const },
     { label: formatDate(endBase, fmt), xPercent: toAxisPercent(endBase), align: 'right' as const },
   ]
-})
+}) // 横轴刻度：首、中、尾均对齐真实日 / 小时整点边界
 
-const activeRows = computed(() => { // 有实际业务记录的时间点（倒序方便手机查看最新，排除补零空桶）
+const activeRows = computed(() => {
   return [...list.value].filter(hasTrendActivity).reverse()
-})
+}) // 有实际业务记录的时间点（倒序方便手机查看最新，排除补零空桶）
 
 /** 按最大值计算柱高百分比：显式 0 值保留底线，正值至少 8% */
 function getScaleHeight(value: number | null | undefined, max: number) {

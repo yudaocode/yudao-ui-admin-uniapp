@@ -147,7 +147,7 @@ const toast = useToast()
 const formData = ref<QcIpqc>() // 详情数据
 const deleting = ref(false) // 删除状态
 const finishing = ref(false) // 完成状态
-const tabType = ref('basic') // 当前 tab 类型
+const tabType = ref('basic')
 const isDraft = computed(() => formData.value?.status === MesQcStatusEnum.DRAFT)
 
 /** 返回上一页 */

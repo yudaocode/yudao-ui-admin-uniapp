@@ -32,7 +32,7 @@ const emit = defineEmits<{
   'change': [item: MesTmToolTypeRespVO | undefined]
 }>()
 
-const options = ref<MesTmToolTypeRespVO[]>([]) // 工具类型选项
+const options = ref<MesTmToolTypeRespVO[]>([])
 const pickerValue = computed(() => props.modelValue)
 
 /** 加载工具类型选项 */

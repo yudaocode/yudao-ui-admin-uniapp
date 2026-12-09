@@ -19,9 +19,9 @@ definePage({
   },
 })
 
-const list = ref<WmsInventoryHistoryRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmsInventoryHistoryRespVO>>() // 分页组件引用
-const queryParams = ref<WmsInventoryHistoryPageReqVO>({}) // 查询参数
+const list = ref<WmsInventoryHistoryRespVO[]>([])
+const pagingRef = ref<ZPagingRef<WmsInventoryHistoryRespVO>>()
+const queryParams = ref<WmsInventoryHistoryPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

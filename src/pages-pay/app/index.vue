@@ -21,9 +21,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PayAppPageItemRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<PayAppPageItemRespVO>>() // 分页组件引用
-const queryParams = ref<PayAppPageReqVO>({}) // 查询参数
+const list = ref<PayAppPageItemRespVO[]>([])
+const pagingRef = ref<ZPagingRef<PayAppPageItemRespVO>>()
+const queryParams = ref<PayAppPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

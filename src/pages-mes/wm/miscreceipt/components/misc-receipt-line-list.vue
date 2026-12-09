@@ -167,13 +167,13 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesWmMiscReceiptLineRespVO[]>([]) // 入库物料列表
-const pagingRef = ref<ZPagingRef<MesWmMiscReceiptLineRespVO>>() // 分页组件引用
-const formVisible = ref(false) // 行表单显示状态
-const formLoading = ref(false) // 行表单提交状态
-const formRef = ref<FormInstance>() // 行表单引用
-const formData = ref<Partial<MesWmMiscReceiptLineRespVO>>(getDefaultFormData()) // 行表单数据
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
+const list = ref<MesWmMiscReceiptLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmMiscReceiptLineRespVO>>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<Partial<MesWmMiscReceiptLineRespVO>>(getDefaultFormData())
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const formTitle = computed(() => formData.value.id ? '编辑入库物料' : '添加入库物料')
 const selectedItemText = computed(() => {
   if (formData.value.itemCode || formData.value.itemName) {

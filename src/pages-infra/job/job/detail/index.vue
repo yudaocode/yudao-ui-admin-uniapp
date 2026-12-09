@@ -28,10 +28,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<JobRespVO>() // 详情数据
+const detailData = ref<JobRespVO>()
 const nextTimes = ref<Date[]>([]) // 后续执行时间
-const deleting = ref(false) // 删除中
-const moreActionVisible = ref(false) // 更多操作菜单
+const deleting = ref(false)
+const moreActionVisible = ref(false)
 const moreActions = computed(() => {
   const actions = []
   // 执行一次权限
@@ -49,7 +49,7 @@ const moreActions = computed(() => {
   }
   return actions
 })
-const hasMoreActions = computed(() => moreActions.value.length > 0) // 是否有更多操作
+const hasMoreActions = computed(() => moreActions.value.length > 0)
 
 /** 返回上一页 */
 function handleBack() {

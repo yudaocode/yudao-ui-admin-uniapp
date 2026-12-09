@@ -44,15 +44,15 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
-const productPickerRef = ref<InstanceType<typeof ProductSearchPicker>>() // 产品选择器
+const visible = ref(false)
+const productPickerRef = ref<InstanceType<typeof ProductSearchPicker>>()
 const formData = reactive({
   name: undefined as string | undefined,
   productId: undefined as number | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
+})
 
-const placeholder = computed(() => { // 搜索条件文案
+const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.name) {
     conditions.push(`固件名称:${formData.name}`)

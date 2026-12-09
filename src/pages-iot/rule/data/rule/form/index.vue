@@ -136,20 +136,20 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑数据规则' : '新增数据规则')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<IotDataRuleSaveReqVO>({ id: undefined, name: '', description: '', status: CommonStatusEnum.ENABLE, sourceConfigs: [], sinkIds: [] }) // 表单数据
-const sourceConfigs = ref<any[]>([]) // 数据源配置
+const formLoading = ref(false)
+const formData = ref<IotDataRuleSaveReqVO>({ id: undefined, name: '', description: '', status: CommonStatusEnum.ENABLE, sourceConfigs: [], sinkIds: [] })
+const sourceConfigs = ref<any[]>([])
 const sinkOptions = ref<Pick<IotDataSinkRespVO, 'id' | 'name'>[]>([]) // 数据目的选项
-const productOptions = ref<IotProductRespVO[]>([]) // 产品选项
-const deviceOptions = ref<IotDeviceRespVO[]>([]) // 设备选项
-const thingModelCache = ref<Record<string, IotThingModelRespVO[]>>({}) // 物模型缓存
+const productOptions = ref<IotProductRespVO[]>([])
+const deviceOptions = ref<IotDeviceRespVO[]>([])
+const thingModelCache = ref<Record<string, IotThingModelRespVO[]>>({})
 const formSchema = createFormSchema({
   name: [{ required: true, message: '规则名称不能为空' }],
   status: [{ required: true, message: '规则状态不能为空' }],
   sinkIds: [{ required: true, message: '数据目的不能为空' }],
   sourceConfigs: [{ required: true, message: '数据源不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 const upstreamMethodOptions = computed(() => {
   return Object.values(IotDeviceMessageMethodEnum).filter(item => item.upstream)
 })

@@ -28,7 +28,7 @@ const emit = defineEmits<{
   'change': [item: WmsItemBrandRespVO | undefined]
 }>()
 
-const options = ref<WmsItemBrandRespVO[]>([]) // 商品品牌选项
+const options = ref<WmsItemBrandRespVO[]>([])
 
 /** 加载商品品牌选项 */
 async function loadOptions() {

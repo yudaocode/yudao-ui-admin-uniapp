@@ -30,8 +30,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<DeptRespVO>() // 详情数据
-const deleting = ref(false) // 删除中
+const detailData = ref<DeptRespVO>()
+const deleting = ref(false)
 const deptList = ref<DeptSimpleRespVO[]>([]) // 上级部门名称映射
 const userList = ref<UserSimpleRespVO[]>([]) // 负责人名称映射
 

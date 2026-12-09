@@ -114,18 +114,18 @@ const props = withDefaults(defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const loading = ref(false) // 列表加载状态
-const list = ref<MesDvCheckPlanMachineryRespVO[]>([]) // 设备清单
-const formVisible = ref(false) // 添加弹窗显示状态
-const formLoading = ref(false) // 添加提交状态
-const deletingId = ref<number>() // 删除中编号
-const formRef = ref<FormInstance>() // 表单引用
+const loading = ref(false)
+const list = ref<MesDvCheckPlanMachineryRespVO[]>([])
+const formVisible = ref(false)
+const formLoading = ref(false)
+const deletingId = ref<number>()
+const formRef = ref<FormInstance>()
 const formData = ref({
   machineryId: undefined,
   remark: '',
-}) // 添加表单数据
-const selectedMachinery = ref<MesDvMachineryRespVO>() // 当前选择设备
-const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>() // 设备选择器引用
+})
+const selectedMachinery = ref<MesDvMachineryRespVO>()
+const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>()
 const formSchema = createFormSchema({
   machineryId: [{ required: true, message: '设备不能为空' }],
 })

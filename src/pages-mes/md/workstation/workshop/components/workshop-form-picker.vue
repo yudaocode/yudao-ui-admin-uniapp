@@ -43,7 +43,7 @@ const emit = defineEmits<{
   'change': [item: MesMdWorkshopRespVO | undefined]
 }>()
 
-const options = ref<MesMdWorkshopRespVO[]>([]) // 车间选项
+const options = ref<MesMdWorkshopRespVO[]>([])
 
 /** 加载车间选项 */
 async function loadOptions() {

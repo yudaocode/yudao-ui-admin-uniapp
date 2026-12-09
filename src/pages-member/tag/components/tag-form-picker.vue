@@ -41,7 +41,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number[]]
 }>()
 
-const options = ref<MemberTagRespVO[]>([]) // 用户标签选项
+const options = ref<MemberTagRespVO[]>([])
 
 /** 加载用户标签选项 */
 async function loadOptions() {

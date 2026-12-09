@@ -20,9 +20,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<RoleRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<RoleRespVO>>() // 分页组件引用
-const queryParams = ref<RolePageReqVO>({}) // 查询参数
+const list = ref<RoleRespVO[]>([])
+const pagingRef = ref<ZPagingRef<RoleRespVO>>()
+const queryParams = ref<RolePageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

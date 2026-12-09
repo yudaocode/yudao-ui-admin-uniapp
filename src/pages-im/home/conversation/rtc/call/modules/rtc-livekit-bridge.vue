@@ -12,13 +12,13 @@ import type { RtcLiveKitBridgeEvent, RtcLiveKitBridgeState } from '../../../../c
 import { computed, defineComponent, inject } from 'vue'
 import { RTC_LIVEKIT_BRIDGE_KEY } from '../../../../composables/useLiveKitAppRoom'
 
-const IDLE_STATE: RtcLiveKitBridgeState = { // 空闲目标：uni 把 nullish 属性当作移除且不触发 change:prop，空闲时也下发非空对象
+const IDLE_STATE: RtcLiveKitBridgeState = {
   livekitUrl: '',
   token: '',
   micEnabled: false,
   cameraEnabled: false,
   speakerEnabled: false,
-}
+} // 空闲目标：uni 把 nullish 属性当作移除且不触发 change:prop，空闲时也下发非空对象
 
 // renderjs 不支持 script setup，ownerInstance.callMethod 只能调用 Options API methods
 export default defineComponent({

@@ -31,7 +31,7 @@ const emit = defineEmits<{
   'change': [item: Pick<IotDeviceGroupRespVO, 'id' | 'name'> | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
+const pickerRef = ref<YdSearchPickerExpose>()
 const options = ref<Pick<IotDeviceGroupRespVO, 'id' | 'name'>[]>([]) // 设备分组选项
 
 /** 更新设备分组 */

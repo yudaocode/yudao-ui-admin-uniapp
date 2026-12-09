@@ -37,19 +37,19 @@ const toast = useToast()
 const { hasAccessByCodes } = useAccess()
 const revisionTaskId = ref<string>() // 退回修改中的任务编号：当前用户是修改人时，由后端返回
 const revisionId = ref<string>() // 退回修改的批次编号：重新提交时传递，避免过期的页面提交
-const resubmitting = ref(false) // 重新提交状态
-const processInstance = ref<BpmProcessInstanceRespVO>() // 流程实例
-const processDefinition = ref<BpmProcessDefinitionRespVO>() // 流程定义
-const formFieldsPermission = ref<Record<string, string>>({}) // 表单字段权限
+const resubmitting = ref(false)
+const processInstance = ref<BpmProcessInstanceRespVO>()
+const processDefinition = ref<BpmProcessDefinitionRespVO>()
+const formFieldsPermission = ref<Record<string, string>>({})
 
-const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]) // 审批节点信息
-const tabIndex = ref(0) // 当前选中的详情页签下标
-const tabTypes = ['detail', 'progress', 'comment', 'diagram'] as const // 详情页签类型
-const tabType = computed(() => tabTypes[tabIndex.value] || 'detail') // 当前选中的详情页签类型
+const activityNodes = ref<BpmApprovalDetailActivityNode[]>([])
+const tabIndex = ref(0)
+const tabTypes = ['detail', 'progress', 'comment', 'diagram'] as const
+const tabType = computed(() => tabTypes[tabIndex.value] || 'detail')
 
-const operationButtonRef = ref() // 操作按钮组件 ref
+const operationButtonRef = ref()
 const formDetailRef = ref<InstanceType<typeof FormDetail>>() // 流程表单 ref
-const commentListRef = ref<InstanceType<typeof ProcessInstanceCommentList>>() // 评论列表组件 ref
+const commentListRef = ref<InstanceType<typeof ProcessInstanceCommentList>>()
 
 /** 返回上一页 */
 function handleBack() {

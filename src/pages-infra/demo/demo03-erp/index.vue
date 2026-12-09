@@ -19,8 +19,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Demo03StudentErpRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<Demo03StudentErpRespVO>>() // 分页组件引用
+const list = ref<Demo03StudentErpRespVO[]>([])
+const pagingRef = ref<ZPagingRef<Demo03StudentErpRespVO>>()
 
 /** 返回上一页 */
 function handleBack() {

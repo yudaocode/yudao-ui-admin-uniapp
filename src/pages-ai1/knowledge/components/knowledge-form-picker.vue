@@ -47,7 +47,7 @@ const emit = defineEmits<{
   'change': [items: AiKnowledgeRespVO[]]
 }>()
 
-const options = ref<AiKnowledgeRespVO[]>([]) // 知识库选项
+const options = ref<AiKnowledgeRespVO[]>([])
 
 /** 更新知识库 */
 function handleUpdate(value?: number | number[]) {

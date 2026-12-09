@@ -64,11 +64,11 @@ const emit = defineEmits<{
   'manage': [] // 查看成员管理提示
 }>()
 
-const keyword = ref('') // 群成员关键词
+const keyword = ref('')
 const expanded = ref(false) // 是否展开全部成员
-let longpressedUserId = 0 // 刚触发长按的成员编号
+let longpressedUserId = 0
 let longpressResetTimer: ReturnType<typeof setTimeout> | undefined
-const filteredMembers = computed(() => { // 搜索后的群成员
+const filteredMembers = computed(() => {
   const value = keyword.value.trim().toLowerCase()
   return value
     ? props.members.filter(item => getMemberDisplayName(item).toLowerCase().includes(value))

@@ -14,9 +14,9 @@ import '../styles/index.scss'
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<BpmTaskRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<BpmTaskRespVO>>() // 分页组件引用
-const queryParams = ref<BpmTaskPageReqVO>({}) // 查询参数
+const list = ref<BpmTaskRespVO[]>([])
+const pagingRef = ref<ZPagingRef<BpmTaskRespVO>>()
+const queryParams = ref<BpmTaskPageReqVO>({})
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {

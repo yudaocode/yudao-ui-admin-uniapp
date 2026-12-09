@@ -170,7 +170,7 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑公文收文' : '新增公文收文')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<Partial<OfficialDocReceive>>({
   id: undefined,
   title: '',
@@ -186,11 +186,11 @@ const formData = ref<Partial<OfficialDocReceive>>({
   remark: '',
   fileUrls: [],
   formalFileUrl: '',
-}) // 表单数据
+})
 const receiveTime = ref<number | ''>('') // 收文时间选择器值，空字符串承接未选择
 const deadlineTime = ref<number | ''>('') // 办理期限选择器值，空字符串承接未选择
 const receiveTimeVisible = ref(false) // 收文时间选择器显示状态
-const deadlineTimeVisible = ref(false) // 办理期限选择器显示状态
+const deadlineTimeVisible = ref(false)
 const formSchema = createFormSchema({
   title: [{ required: true, message: '公文标题不能为空' }, { max: 255 }],
   documentNo: [{ max: 64 }],
@@ -201,8 +201,8 @@ const formSchema = createFormSchema({
   instruction: [{ max: 2000 }],
   result: [{ max: 2000 }],
   remark: [{ max: 500 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
+})
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

@@ -97,21 +97,21 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const visible = ref(false) // 弹窗显示状态
-const submitting = ref(false) // 表单提交状态
-const list = ref<FmsVoucherTemplateCategoryRespVO[]>([]) // 分类列表
-const formData = reactive({ // 分类表单数据
+const visible = ref(false)
+const submitting = ref(false)
+const list = ref<FmsVoucherTemplateCategoryRespVO[]>([])
+const formData = reactive({
   id: undefined as number | undefined,
   name: '',
 })
 
-const canSave = computed(() => // 账套可写且有对应权限时才允许新增或保存分类
+const canSave = computed(() =>
   fmsStore.isAccountSetWritable
   && hasAccessByCodes([formData.id ? 'fms:config:voucher-template-category:update' : 'fms:config:voucher-template-category:create']),
-)
-const canDelete = computed(() => // 账套可写且有删除权限时才允许删除分类
+) // 账套可写且有对应权限时才允许新增或保存分类
+const canDelete = computed(() =>
   fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:voucher-template-category:delete']),
-)
+) // 账套可写且有删除权限时才允许删除分类
 
 /** 打开弹窗 */
 async function open() {

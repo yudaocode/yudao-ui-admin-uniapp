@@ -67,11 +67,11 @@ const props = defineProps<{ modelValue: any[], direction: string, title: string 
 const emit = defineEmits<{ (e: 'update:modelValue', value: any[]): void }>()
 
 const toast = useToast()
-const dataTypeOptions = getDataTypeOptions() // 数据类型选项
-const list = ref<any[]>(props.modelValue || []) // 参数列表
-const visible = ref(false) // 参数弹窗显示状态
-const editIndex = ref(-1) // 编辑索引
-const formRef = ref<FormInstance>() // 表单组件引用
+const dataTypeOptions = getDataTypeOptions()
+const list = ref<any[]>(props.modelValue || [])
+const visible = ref(false)
+const editIndex = ref(-1)
+const formRef = ref<FormInstance>()
 const form = reactive<Record<string, any>>({ identifier: '', name: '', dataType: IoTDataSpecsDataTypeEnum.INT, dataSpecs: { dataType: IoTDataSpecsDataTypeEnum.INT }, dataSpecsList: [] }) // 参数表单数据
 const formSchema = createFormSchema({
   name: [{ required: true, message: '参数名称不能为空' }],

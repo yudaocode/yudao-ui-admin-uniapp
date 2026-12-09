@@ -13,9 +13,9 @@ const props = defineProps<{
   jobId?: number
 }>()
 
-const list = ref<JobLogRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<JobLogRespVO>>() // 分页组件引用
-const queryParams = ref<JobLogPageReqVO>({}) // 查询参数
+const list = ref<JobLogRespVO[]>([])
+const pagingRef = ref<ZPagingRef<JobLogRespVO>>()
+const queryParams = ref<JobLogPageReqVO>({})
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {

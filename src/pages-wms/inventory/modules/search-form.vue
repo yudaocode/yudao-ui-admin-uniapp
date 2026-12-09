@@ -11,12 +11,12 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const warehousePickerRef = ref<InstanceType<typeof WarehouseSearchPicker>>()
 const typeOptions = [
   { label: '仓库', value: 'warehouse' },
   { label: '商品', value: 'item' },
-] // 统计维度选项
+]
 const defaultType = typeOptions[0].value // 默认统计维度
 const formData = reactive({
   type: defaultType,
@@ -26,9 +26,8 @@ const formData = reactive({
   skuName: undefined as string | undefined,
   skuCode: undefined as string | undefined,
   onlyPositiveQuantity: false,
-}) // 搜索表单数据
+})
 
-/** 生成搜索提示 */
 const placeholder = computed(() => {
   const conditions: string[] = []
   conditions.push(formData.type === typeOptions[1].value ? '维度:商品' : '维度:仓库')

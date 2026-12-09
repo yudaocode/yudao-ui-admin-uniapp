@@ -9,9 +9,9 @@ import { formatDateTime } from '@/utils/date'
 
 import MessageSearchForm from './message-search-form.vue'
 
-const list = ref<NotifyMessageRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<NotifyMessageRespVO>>() // 分页组件引用
-const queryParams = ref<NotifyMessagePageReqVO>({}) // 查询参数
+const list = ref<NotifyMessageRespVO[]>([])
+const pagingRef = ref<ZPagingRef<NotifyMessageRespVO>>()
+const queryParams = ref<NotifyMessagePageReqVO>({})
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {

@@ -127,15 +127,15 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const statusOptions = [ // 审批状态选项：补「未提交」承接草稿（status=-1），字典仅含审批中及以后
+const statusOptions = [
   { label: '未提交', value: OA_APPLY_STATUS.NOT_START },
   ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(item => item.value !== OA_APPLY_STATUS.NOT_START),
-]
-const urgentOptions = [ // 是否紧急选项
+] // 审批状态选项：补「未提交」承接草稿（status=-1），字典仅含审批中及以后
+const urgentOptions = [
   { label: '是', value: 1 },
   { label: '否', value: 0 },
 ]
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const formData = reactive({
   urgent: undefined as number | undefined, // 是否紧急：1 是 0 否，提交时转布尔
   no: undefined as string | undefined,
@@ -147,7 +147,7 @@ const formData = reactive({
   deptId: undefined as number | undefined,
   expectedUseTime: [undefined, undefined] as [number | undefined, number | undefined],
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
+})
 
 /** 搜索按钮操作 */
 function handleSearch() {

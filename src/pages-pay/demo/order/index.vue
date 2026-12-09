@@ -22,15 +22,15 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<PayDemoOrderRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<PayDemoOrderRespVO>>() // 分页组件引用
-const formRef = ref<FormInstance>() // 表单组件引用
+const list = ref<PayDemoOrderRespVO[]>([])
+const pagingRef = ref<ZPagingRef<PayDemoOrderRespVO>>()
+const formRef = ref<FormInstance>()
 const createVisible = ref(false) // 发起订单弹窗状态
-const formLoading = ref(false) // 表单提交状态
-const refundingId = ref<number>() // 退款中的订单编号
+const formLoading = ref(false)
+const refundingId = ref<number>()
 const formData = ref({
   spuId: undefined as number | undefined,
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   spuId: [{ required: true, message: '商品不能为空' }],
 })

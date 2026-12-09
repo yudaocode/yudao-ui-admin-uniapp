@@ -71,13 +71,13 @@ const emit = defineEmits<{
   confirm: [item: MesMdUnitMeasureRespVO]
 }>()
 
-const visible = ref(false) // 弹层显示状态
-const loading = ref(false) // 列表加载状态
-const list = ref<MesMdUnitMeasureRespVO[]>([]) // 计量单位列表
-const selected = ref<MesMdUnitMeasureRespVO>() // 当前选中
-const keyword = ref('') // 搜索关键词
+const visible = ref(false)
+const loading = ref(false)
+const list = ref<MesMdUnitMeasureRespVO[]>([])
+const selected = ref<MesMdUnitMeasureRespVO>()
+const keyword = ref('')
 
-const filteredList = computed(() => { // 搜索后的计量单位
+const filteredList = computed(() => {
   const value = keyword.value.trim().toLowerCase()
   if (!value) {
     return list.value
@@ -86,9 +86,9 @@ const filteredList = computed(() => { // 搜索后的计量单位
     item.name.toLowerCase().includes(value) || item.code.toLowerCase().includes(value),
   )
 })
-const canConfirm = computed(() => { // 当前选中项是否仍在搜索结果中
+const canConfirm = computed(() => {
   return selected.value != null && filteredList.value.some(item => item.id === selected.value?.id)
-})
+}) // 当前选中项是否仍在搜索结果中
 
 /** 打开选择器 */
 function open(currentId?: number) {

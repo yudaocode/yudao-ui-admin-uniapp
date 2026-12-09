@@ -21,9 +21,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<CodegenTableRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<CodegenTableRespVO>>() // 分页组件引用
-const queryParams = ref<CodegenTablePageReqVO>({}) // 查询参数
+const list = ref<CodegenTableRespVO[]>([])
+const pagingRef = ref<ZPagingRef<CodegenTableRespVO>>()
+const queryParams = ref<CodegenTablePageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

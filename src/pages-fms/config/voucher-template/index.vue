@@ -101,24 +101,24 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const loading = ref(false) // 列表加载状态
-const templates = ref<FmsVoucherTemplateRespVO[]>([]) // 凭证模板列表
-const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]) // 凭证模板分类列表
-const currentCategory = ref<FmsVoucherTemplateCategoryRespVO>() // 当前凭证模板分类
-const categoryManageRef = ref<InstanceType<typeof CategoryManage>>() // 分类管理弹窗
+const loading = ref(false)
+const templates = ref<FmsVoucherTemplateRespVO[]>([])
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([])
+const currentCategory = ref<FmsVoucherTemplateCategoryRespVO>()
+const categoryManageRef = ref<InstanceType<typeof CategoryManage>>()
 
 const currentTemplates = computed(() =>
   templates.value.filter(item => item.categoryId === currentCategory.value?.id),
-) // 当前分类的凭证模板列表
+)
 
-const canManageCategory = computed(() => // 账套可写且有分类维护权限时才允许管理分类
+const canManageCategory = computed(() =>
   fmsStore.isAccountSetWritable
   && hasAccessByCodes([
     'fms:config:voucher-template-category:create',
     'fms:config:voucher-template-category:update',
     'fms:config:voucher-template-category:delete',
   ]),
-)
+) // 账套可写且有分类维护权限时才允许管理分类
 const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:voucher-template:create'])) // 当前账套可写且有新增权限时才允许新增模板
 
 /** 返回上一页 */

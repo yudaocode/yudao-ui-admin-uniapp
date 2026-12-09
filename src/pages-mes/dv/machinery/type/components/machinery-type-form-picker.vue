@@ -43,7 +43,7 @@ const emit = defineEmits<{
   'change': [item: MesDvMachineryTypeRespVO | undefined]
 }>()
 
-const options = ref<MesDvMachineryTypeRespVO[]>([]) // 设备类型选项
+const options = ref<MesDvMachineryTypeRespVO[]>([])
 
 /** 加载设备类型选项 */
 async function loadOptions() {

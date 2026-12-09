@@ -261,21 +261,21 @@ const props = withDefaults(defineProps<{
 const dialog = useDialog()
 const toast = useToast()
 const { hasAccessByCodes } = useAccess()
-const total = ref(0) // 结果总数
-const list = ref<MesQcIndicatorResultRespVO[]>([]) // 检测结果记录
-const pagingRef = ref<ZPagingRef<MesQcIndicatorResultRespVO>>() // 分页组件引用
-const detailVisible = ref(false) // 明细弹层状态
-const detailLoading = ref(false) // 明细加载状态
-const currentResult = ref<MesQcIndicatorResultRespVO>() // 当前结果
+const total = ref(0)
+const list = ref<MesQcIndicatorResultRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesQcIndicatorResultRespVO>>()
+const detailVisible = ref(false)
+const detailLoading = ref(false)
+const currentResult = ref<MesQcIndicatorResultRespVO>()
 const detailItems = ref<QcIndicatorResultDetail[]>([]) // 检测值明细
-const formVisible = ref(false) // 表单弹层状态
-const formLoading = ref(false) // 表单加载状态
-const codeGenerating = ref(false) // 编码生成状态
-const formType = ref<ResultFormType>('create') // 表单类型
-const formRef = ref<FormInstance>() // 表单组件引用
+const formVisible = ref(false)
+const formLoading = ref(false)
+const codeGenerating = ref(false)
+const formType = ref<ResultFormType>('create')
+const formRef = ref<FormInstance>()
 const formData = ref<QcIndicatorResultFormData>({
   items: [],
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   code: [
     { required: true, message: '样品编号不能为空' },

@@ -90,15 +90,15 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const getTitle = computed(() => props.id ? '编辑流转卡' : '新增流转卡')
-const formLoading = ref(false) // 表单提交状态
-const codeLoading = ref(false) // 编码生成状态
-const formRef = ref<FormInstance>() // 表单组件引用
+const formLoading = ref(false)
+const codeLoading = ref(false)
+const formRef = ref<FormInstance>()
 const formData = ref<Partial<MesProCardRespVO>>({
   code: '',
   batchCode: '',
   remark: '',
-}) // 表单数据
-const originalFormData = ref('') // 原始表单数据快照
+})
+const originalFormData = ref('')
 const formSchema = createFormSchema({
   code: [{ required: true, message: '流转卡编码不能为空' }],
   workOrderId: [{ required: true, message: '生产工单不能为空' }],

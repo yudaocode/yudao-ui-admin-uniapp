@@ -51,18 +51,18 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const visible = ref(false) // 搜索弹窗显示状态
-const agentPickerRef = ref<InstanceType<typeof AgentSearchPicker>>() // Agent 选择器引用
-const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 用户选择器引用
-const modelPickerRef = ref<InstanceType<typeof ModelSearchPicker>>() // 模型选择器引用
+const visible = ref(false)
+const agentPickerRef = ref<InstanceType<typeof AgentSearchPicker>>()
+const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
+const modelPickerRef = ref<InstanceType<typeof ModelSearchPicker>>()
 const formData = reactive({
   beginTime: [props.defaultBeginTime[0], props.defaultBeginTime[1]] as [number | undefined, number | undefined],
   agentId: props.agentId as number | undefined,
   modelId: undefined as number | undefined,
   userId: undefined as number | undefined,
-}) // 搜索表单数据
+})
 
-const placeholder = computed(() => { // 搜索栏摘要文案
+const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.beginTime[0] && formData.beginTime[1]) {
     conditions.push(`时间:${formatDate(formData.beginTime[0])}~${formatDate(formData.beginTime[1])}`)

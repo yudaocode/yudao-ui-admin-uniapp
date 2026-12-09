@@ -83,7 +83,7 @@ const dialog = useDialog()
 const toast = useToast()
 const formData = ref<MesMdItemTypeRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
-const itemTypeList = ref<MesMdItemTypeRespVO[]>([]) // 分类列表
+const itemTypeList = ref<MesMdItemTypeRespVO[]>([])
 
 /** 返回上一页 */
 function handleBack() {

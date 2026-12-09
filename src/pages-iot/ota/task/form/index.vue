@@ -100,23 +100,23 @@ definePage({
 const toast = useToast()
 const firmwareId = props.firmwareId ? parseId(props.firmwareId) : undefined // 入口预置固件
 const productId = props.productId ? parseId(props.productId) : undefined // 入口预置产品
-const formLoading = ref(false) // 表单提交状态
-const selectedFirmware = ref<IotOtaFirmwareRespVO>() // 当前选中的固件
-const deviceOptions = ref<IotDeviceRespVO[]>([]) // 设备选项
+const formLoading = ref(false)
+const selectedFirmware = ref<IotOtaFirmwareRespVO>()
+const deviceOptions = ref<IotDeviceRespVO[]>([])
 const formData = ref<IotOtaTaskCreateReqVO>({
   name: '',
   description: '',
   firmwareId,
   deviceScope: IoTOtaTaskDeviceScopeEnum.ALL.value,
   deviceIds: [],
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   name: [{ required: true, message: '任务名称不能为空' }],
   firmwareId: [{ required: true, message: '升级固件不能为空' }],
   deviceScope: [{ required: true, message: '升级范围不能为空' }],
   deviceIds: [{ required: model => model?.deviceScope === IoTOtaTaskDeviceScopeEnum.SELECT.value, message: '指定设备不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 按固件所属产品加载设备选项 */
 async function loadDeviceOptions(targetFirmwareId?: number) {

@@ -83,33 +83,33 @@ const emit = defineEmits<{
   receipt: [messageId: number, readCount: number, receiptStatus?: number] // 更新消息回执
 }>()
 
-const visible = ref(false) // 是否显示已读详情
-const loading = ref(false) // 已读成员加载状态
+const visible = ref(false)
+const loading = ref(false)
 const tab = ref(0) // 0=已读 1=未读
-const readUserIds = ref<number[]>([]) // 已读用户编号
+const readUserIds = ref<number[]>([])
 const pagedMembers = ref<GroupMember[]>([]) // 当前分段渲染成员
-const pagingRef = ref<any>() // 本地分页组件引用
+const pagingRef = ref<any>()
 
-const label = computed(() => { // 已读状态文案
+const label = computed(() => {
   if (props.message.receiptStatus === ImMessageReceiptStatus.DONE) {
     return '全部已读'
   }
   return props.message.readCount ? `${props.message.readCount} 人已读` : '未读'
-})
+}) // 已读状态文案
 
-const visibleMembers = computed(() => { // 当前消息实际接收成员
+const visibleMembers = computed(() => {
   const receiverUserIds = props.message.receiverUserIds
   const isDirected = !!receiverUserIds?.length
   return props.groupMembers.filter(member => member.status !== CommonStatusEnum.DISABLE
     && member.userId !== props.message.senderId
     && (!isDirected || receiverUserIds.includes(member.userId)))
-})
+}) // 当前消息实际接收成员
 const readMembers = computed(() => visibleMembers.value.filter(
   member => readUserIds.value.includes(member.userId),
-)) // 已读成员
+))
 const unreadMembers = computed(() => visibleMembers.value.filter(
   member => !readUserIds.value.includes(member.userId),
-)) // 未读成员
+))
 const currentList = computed(() => tab.value === 0 ? readMembers.value : unreadMembers.value) // 当前成员列表
 
 /** 成员分类变化时重置本地分页 */

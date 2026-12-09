@@ -131,19 +131,19 @@ const EMPTY_STATISTICS: EmployeeStatistics = {
 }
 
 const { hasAccessByCodes } = useAccess()
-const loading = ref(false) // 列表加载状态
-const deptTree = ref<DeptTreeNode[]>([]) // 组织树
-const userList = ref<UserSimpleRespVO[]>([]) // 用户列表
+const loading = ref(false)
+const deptTree = ref<DeptTreeNode[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
 const appliedName = ref<string>() // 已应用的部门名称
-const currentParentId = ref(0) // 当前层级的父节点编号
+const currentParentId = ref(0)
 const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
-const filteredDeptTree = computed(() => filterDeptTree(deptTree.value, appliedName.value)) // 过滤后的组织树
-const currentList = computed(() => { // 当前层级的组织列表
+const filteredDeptTree = computed(() => filterDeptTree(deptTree.value, appliedName.value))
+const currentList = computed(() => {
   if (currentParentId.value === 0) {
     return filteredDeptTree.value
   }
   return findChildren(filteredDeptTree.value, currentParentId.value)
-})
+}) // 当前层级的组织列表
 
 /** 返回上一页或上一层级 */
 function handleBack() {

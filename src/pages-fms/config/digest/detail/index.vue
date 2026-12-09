@@ -58,7 +58,7 @@ const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
 const formData = ref<FmsDigestRespVO>({} as FmsDigestRespVO) // 详情数据
-const deleting = ref(false) // 删除状态
+const deleting = ref(false)
 
 const canEdit = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:digest:update'])) // 仅账套可写且有权限时可编辑
 const canDelete = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:digest:delete'])) // 仅账套可写且有权限时可删除

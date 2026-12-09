@@ -165,11 +165,11 @@ definePage({
 })
 
 const toast = useToast()
-const formRef = ref<FormInstance>() // 表单组件引用
-const formLoading = ref(false) // 表单提交状态
+const formRef = ref<FormInstance>()
+const formLoading = ref(false)
 const formId = computed(() => props.id != null && props.id !== '' ? parseId(props.id) : undefined) // 商品编号（路由透传）
 const activeTab = ref(0) // 当前分组 tab 下标
-const SPU_FORM_TABS = ['基础设置', '价格库存', '物流设置', '商品详情', '其它设置'] // 分组 tab
+const SPU_FORM_TABS = ['基础设置', '价格库存', '物流设置', '商品详情', '其它设置']
 const getTitle = computed(() => `${formId.value ? '编辑' : '新增'}商品`)
 const formData = ref<Partial<ProductSpuSaveReqVO>>({
   name: '',

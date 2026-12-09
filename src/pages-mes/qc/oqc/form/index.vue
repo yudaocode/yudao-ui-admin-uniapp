@@ -143,9 +143,9 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑出货检验单（OQC）' : '新增出货检验单（OQC）')
-const formLoading = ref(false) // 表单提交状态
-const codeLoading = ref(false) // 编码生成状态
-const dateVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
+const formLoading = ref(false)
+const codeLoading = ref(false)
+const dateVisible = ref<Record<string, boolean>>({})
 const formData = ref<Partial<MesQcOqcRespVO>>({
   code: '',
   name: '',
@@ -153,7 +153,7 @@ const formData = ref<Partial<MesQcOqcRespVO>>({
   checkQuantity: 0,
   qualifiedQuantity: 0,
   unqualifiedQuantity: 0,
-}) // 表单数据
+})
 const isDraft = computed(() => !props.id || formData.value.status === MesQcStatusEnum.DRAFT)
 const isFromPendingTask = computed(() => !props.id && formData.value.sourceDocId != null)
 const formSchema = createFormSchema({
@@ -184,7 +184,7 @@ const formSchema = createFormSchema({
   outDate: [{ required: true, message: '出货日期不能为空' }],
   inspectDate: [{ required: true, message: '检测日期不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 校验数量合计 */
 function validateQuantitySum() {

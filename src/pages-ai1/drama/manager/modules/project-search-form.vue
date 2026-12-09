@@ -50,9 +50,9 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
-const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 用户选择器引用
-const formData = reactive({ // 搜索表单数据
+const visible = ref(false)
+const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
+const formData = reactive({
   userId: undefined as number | undefined,
   name: undefined as string | undefined,
   status: undefined as number | undefined,
@@ -61,8 +61,8 @@ const formData = reactive({ // 搜索表单数据
   aspectRatio: undefined as string | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
-const publicStatusOptions = getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING) // 是否公开选项
-const placeholder = computed(() => { // 搜索条件摘要
+const publicStatusOptions = getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)
+const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.userId) {
     conditions.push(`用户:${userPickerRef.value?.format(formData.userId) || formData.userId}`)

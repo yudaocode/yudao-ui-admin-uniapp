@@ -73,12 +73,12 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const tabIndex = ref(0) // 当前 Tab：0 创作、1 我的作品
-const createPanelRef = ref<InstanceType<typeof MusicCreatePanel>>() // 创作面板引用
-const listRef = ref<InstanceType<typeof MusicList>>() // 作品列表引用
-const playerRef = ref<InstanceType<typeof MusicPlayer>>() // 播放器引用
-const detailRef = ref<InstanceType<typeof MusicDetailPopup>>() // 详情弹窗引用
-const editRef = ref<InstanceType<typeof MusicEditPopup>>() // 编辑弹窗引用
-const playerState = ref<{ id?: number, playing: boolean }>({ playing: false }) // 播放器状态
+const createPanelRef = ref<InstanceType<typeof MusicCreatePanel>>()
+const listRef = ref<InstanceType<typeof MusicList>>()
+const playerRef = ref<InstanceType<typeof MusicPlayer>>()
+const detailRef = ref<InstanceType<typeof MusicDetailPopup>>()
+const editRef = ref<InstanceType<typeof MusicEditPopup>>()
+const playerState = ref<{ id?: number, playing: boolean }>({ playing: false })
 
 /** 返回上一页 */
 function handleBack() {

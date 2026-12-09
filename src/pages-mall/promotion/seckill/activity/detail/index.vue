@@ -79,8 +79,8 @@ const dialog = useDialog()
 const toast = useToast()
 // 详情 VO 不含 createTime，沿用原页面展示（后端未返回时显示 -）
 const formData = ref<SeckillActivityDetailRespVO & { createTime?: string }>({} as SeckillActivityDetailRespVO) // 详情数据
-const deleting = ref(false) // 删除状态
-const closing = ref(false) // 关闭状态
+const deleting = ref(false)
+const closing = ref(false)
 
 const productFields: SpuSkuViewField[] = [
   { label: '秒杀价', prop: 'seckillPrice', type: 'money' },

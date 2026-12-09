@@ -155,32 +155,32 @@ const props = withDefaults(defineProps<{
 }>(), {
   showTitle: true,
 })
-const PAGE_SIZE = 20 // 每页条数
+const PAGE_SIZE = 20
 
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesQcTemplateIndicatorRespVO[]>([]) // 检测指标项
-const total = ref(0) // 检测指标项总数
+const list = ref<MesQcTemplateIndicatorRespVO[]>([])
+const total = ref(0)
 const pageNo = ref(0) // 已成功加载的页码
-const loading = ref(false) // 列表加载状态
-const loadFailed = ref(false) // 列表加载失败状态
-const formVisible = ref(false) // 表单弹层状态
-const formLoading = ref(false) // 表单提交状态
-const editingId = ref<number>() // 当前编辑编号
-const formRef = ref<FormInstance>() // 表单组件引用
-const indicatorPickerRef = ref<InstanceType<typeof QcIndicatorPicker>>() // 指标选择器
-const unitPickerRef = ref<InstanceType<typeof UnitMeasurePicker>>() // 单位选择器
-const selectedIndicator = ref<MesQcIndicatorRespVO>() // 当前选择指标
-const selectedUnit = ref<MesMdUnitMeasureRespVO>() // 当前选择单位
+const loading = ref(false)
+const loadFailed = ref(false)
+const formVisible = ref(false)
+const formLoading = ref(false)
+const editingId = ref<number>()
+const formRef = ref<FormInstance>()
+const indicatorPickerRef = ref<InstanceType<typeof QcIndicatorPicker>>()
+const unitPickerRef = ref<InstanceType<typeof UnitMeasurePicker>>()
+const selectedIndicator = ref<MesQcIndicatorRespVO>()
+const selectedUnit = ref<MesMdUnitMeasureRespVO>()
 const formData = ref<Partial<MesQcTemplateIndicatorRespVO>>({
   templateId: props.templateId,
-}) // 表单数据
+})
 
 const formSchema = createFormSchema({
   indicatorId: [{ required: true, message: '质检指标不能为空' }],
 })
-const canLoadMore = computed(() => { // 是否可继续加载
+const canLoadMore = computed(() => {
   return loadFailed.value || pageNo.value * PAGE_SIZE < total.value
 })
 

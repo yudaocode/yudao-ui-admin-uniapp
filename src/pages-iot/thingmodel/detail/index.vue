@@ -114,16 +114,16 @@ const dialog = useDialog()
 const formData = ref<IotThingModelRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
-const accessModeOptions = Object.values(IoTThingModelAccessModeEnum) // 读写类型选项
-const callTypeOptions = Object.values(IoTThingModelServiceCallTypeEnum) // 调用方式选项
-const eventTypeOptions = Object.values(IoTThingModelEventTypeEnum) // 事件类型选项
+const accessModeOptions = Object.values(IoTThingModelAccessModeEnum)
+const callTypeOptions = Object.values(IoTThingModelServiceCallTypeEnum)
+const eventTypeOptions = Object.values(IoTThingModelEventTypeEnum)
 const property = computed(() => formData.value?.property) // 属性定义
 const service = computed(() => formData.value?.service) // 服务定义
 const event = computed(() => formData.value?.event) // 事件定义
 const isProperty = computed(() => formData.value?.type === IoTThingModelTypeEnum.PROPERTY)
 const isService = computed(() => formData.value?.type === IoTThingModelTypeEnum.SERVICE)
 const isEvent = computed(() => formData.value?.type === IoTThingModelTypeEnum.EVENT)
-const numberDataTypes = [IoTDataSpecsDataTypeEnum.INT, IoTDataSpecsDataTypeEnum.FLOAT, IoTDataSpecsDataTypeEnum.DOUBLE] as string[] // 数值型 dataType
+const numberDataTypes = [IoTDataSpecsDataTypeEnum.INT, IoTDataSpecsDataTypeEnum.FLOAT, IoTDataSpecsDataTypeEnum.DOUBLE] as string[]
 const enumOrBoolDataTypes = [IoTDataSpecsDataTypeEnum.ENUM, IoTDataSpecsDataTypeEnum.BOOL] as string[] // 枚举/布尔 dataType
 const textOrDateDataTypes = [IoTDataSpecsDataTypeEnum.TEXT, IoTDataSpecsDataTypeEnum.DATE] as string[] // 文本/时间 dataType
 const isNumberType = computed(() => numberDataTypes.includes(property.value?.dataType || ''))
@@ -132,9 +132,9 @@ const isBoolType = computed(() => property.value?.dataType === IoTDataSpecsDataT
 const isEnumOrBool = computed(() => enumOrBoolDataTypes.includes(property.value?.dataType || ''))
 const isArrayType = computed(() => property.value?.dataType === IoTDataSpecsDataTypeEnum.ARRAY)
 const isStructType = computed(() => property.value?.dataType === IoTDataSpecsDataTypeEnum.STRUCT)
-const numberDataSpecs = computed(() => isNumberDataSpec(property.value?.dataSpecs) ? property.value?.dataSpecs : undefined) // 数值型数据规范
+const numberDataSpecs = computed(() => isNumberDataSpec(property.value?.dataSpecs) ? property.value?.dataSpecs : undefined)
 const textDataSpecs = computed(() => isTextOrDateDataSpec(property.value?.dataSpecs) ? property.value?.dataSpecs : undefined) // 文本/时间型数据规范
-const arrayDataSpecs = computed(() => isArrayDataSpec(property.value?.dataSpecs) ? property.value?.dataSpecs : undefined) // 数组型数据规范
+const arrayDataSpecs = computed(() => isArrayDataSpec(property.value?.dataSpecs) ? property.value?.dataSpecs : undefined)
 const enumOrBoolSpecs = computed(() => property.value?.dataSpecsList?.filter(isEnumOrBoolDataSpec) || []) // 枚举/布尔选项
 
 /** 选项 label 反查 */

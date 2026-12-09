@@ -110,14 +110,14 @@ const emit = defineEmits<{
   'update:modelValue': [value: PerformanceScope[]]
 }>()
 
-const deptList = ref<DeptSimpleRespVO[]>([]) // 部门列表
+const deptList = ref<DeptSimpleRespVO[]>([])
 const treeProps = { label: 'name', value: 'id', children: 'children' } // 部门树字段
-const deptOptions = computed(() => handleTree(deptList.value)) // 部门树形选项
+const deptOptions = computed(() => handleTree(deptList.value))
 const model = computed({
   get: () => props.modelValue || [],
   set: (value: PerformanceScope[]) => emit('update:modelValue', value),
 })
-const hasEmployeeDeptScope = computed(() => // 是否已有员工部门范围
+const hasEmployeeDeptScope = computed(() =>
   model.value.some(scope => scope.type === HrmPerformancePlanScopeType.EMPLOYEE_DEPT))
 
 /** 范围类型选项 */

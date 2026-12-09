@@ -37,7 +37,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number]
 }>()
 
-const options = ref<{ label: string, value: number }[]>([]) // 商品品牌选项
+const options = ref<{ label: string, value: number }[]>([])
 
 /** 加载商品品牌列表（回显需要据此解析名称） */
 onMounted(async () => {

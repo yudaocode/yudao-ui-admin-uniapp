@@ -137,18 +137,18 @@ const API = {
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const domain = computed(() => { // 本页只处理数据报表、大屏；打印模板的字段不同，见 print/form
+const domain = computed(() => {
   const value = parseDomain(props.domain)
   return value === 'print' ? undefined : value
-})
+}) // 本页只处理数据报表、大屏；打印模板的字段不同，见 print/form
 const config = computed(() => domain.value ? AJ_DOMAIN_CONFIG[domain.value] : undefined)
 const permission = computed(() => props.id ? config.value?.permissions.update : config.value?.permissions.create)
 const getTitle = computed(() => `${props.id ? '编辑' : '新增'}${config.value?.name || ''}`)
 const typeColumns = computed(() => getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE)
   .filter(dict => AJ_DOCUMENT_TYPES.includes(dict.value))
   .map(dict => ({ label: dict.label, value: dict.value }))) // 类型下拉：只列 Excel、Word、PDF
-const roleOptions = ref<RoleRespVO[]>([]) // 角色选项
-const formLoading = ref(false) // 表单提交状态
+const roleOptions = ref<RoleRespVO[]>([])
+const formLoading = ref(false)
 const detailLoading = ref(false) // 详情加载中：加载完成前不提交，避免缺版本号
 const formData = ref<AjReportSaveReqVO>({
   code: '',
@@ -162,7 +162,7 @@ const formData = ref<AjReportSaveReqVO>({
   viewScope: AJ_VIEW_SCOPE.ALL, // 新建默认全部可见
   viewUserIds: [],
   viewRoleIds: [],
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   name: [{ required: true, message: '名称不能为空' }, { max: 100, message: '不超过 100 个字符' }],
   code: [
@@ -175,7 +175,7 @@ const formSchema = createFormSchema({
   description: [{ max: 255, message: '不超过 255 个字符' }],
   status: [{ required: true, message: '状态不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

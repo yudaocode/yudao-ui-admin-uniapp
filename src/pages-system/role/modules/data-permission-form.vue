@@ -28,27 +28,27 @@ const visible = computed({
   get: () => props.modelValue,
   set: val => emit('update:modelValue', val),
 }) // 数据权限弹窗显示状态
-const loading = ref(false) // 加载或提交中
+const loading = ref(false)
 const dataLoaded = ref(false) // 角色数据权限是否已回填
 const deptLoaded = ref(false) // 部门列表是否加载成功
-const deptList = ref<DeptSimpleRespVO[]>([]) // 部门列表
-const deptTreeRef = ref<any>() // 部门树组件引用
+const deptList = ref<DeptSimpleRespVO[]>([])
+const deptTreeRef = ref<any>()
 const pickerVisible = ref({
   dataScope: false,
-}) // 选择器显示状态
+})
 const formData = ref<{ dataScope?: number, dataScopeDeptIds: number[] }>({
   dataScope: undefined,
   dataScopeDeptIds: [],
-}) // 表单数据
+})
 const treeLinkage = ref(true) // 部门树父子联动（关闭则父子独立勾选）
 const treeProps = {
   children: 'children',
   label: 'name',
   value: 'id',
-} // 树字段映射
-const dataScopeOptions = computed(() => getIntDictOptions(DICT_TYPE.SYSTEM_DATA_SCOPE)) // 数据范围选项
-const deptOptions = computed(() => handleTree(deptList.value)) // 部门树形选项
-const canSubmit = computed(() => { // 是否允许提交
+}
+const dataScopeOptions = computed(() => getIntDictOptions(DICT_TYPE.SYSTEM_DATA_SCOPE))
+const deptOptions = computed(() => handleTree(deptList.value))
+const canSubmit = computed(() => {
   if (!props.role?.id || !dataLoaded.value) {
     return false
   }

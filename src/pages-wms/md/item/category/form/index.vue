@@ -29,7 +29,7 @@ definePage({
 
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}商品分类`)
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<WmsItemCategorySaveReqVO>({
   id: undefined,
   parentId: props.parentId ? parseId(props.parentId) as number : 0,
@@ -37,7 +37,7 @@ const formData = ref<WmsItemCategorySaveReqVO>({
   name: '',
   sort: 0,
   status: CommonStatusEnum.ENABLE,
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   parentId: [{ required: true, message: '上级分类不能为空' }],
   code: [{ required: true, message: '分类编号不能为空' }],
@@ -45,7 +45,7 @@ const formSchema = createFormSchema({
   sort: [{ required: true, message: '显示排序不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

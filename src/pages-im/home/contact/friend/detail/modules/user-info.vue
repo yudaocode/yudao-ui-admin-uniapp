@@ -97,17 +97,17 @@ const recommendVisible = ref(false) // 推荐名片弹窗
 const blocked = ref(false) // 是否加入黑名单
 const friend = computed<Friend | undefined>(() => props.user?.id
   ? friendStore.getFriend(props.user.id)
-  : undefined) // 当前好友关系
+  : undefined)
 const resolvedDisplayName = computed(() => props.displayName
   || (friend.value ? getFriendDisplayName(friend.value) : props.user?.nickname)
-  || '') // 用户展示名称
+  || '')
 const friendCard = computed(() => props.user?.id
   ? toUserCardTarget({
       id: props.user.id,
       nickname: props.user.nickname,
       avatar: props.user.avatar,
     })
-  : undefined) // 个人名片
+  : undefined)
 
 /** 编辑好友备注 */
 async function editRemark() {

@@ -62,8 +62,8 @@ definePage({
 const toast = useToast()
 const fmsStore = useFmsStore()
 const getTitle = computed(() => props.id ? '编辑摘要' : '新增摘要')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<FmsDigestSaveReqVO>({ // 表单数据
+const formLoading = ref(false)
+const formData = ref<FmsDigestSaveReqVO>({
   id: undefined,
   accountSetId: 0,
   content: '',
@@ -71,7 +71,7 @@ const formData = ref<FmsDigestSaveReqVO>({ // 表单数据
 const formSchema = createFormSchema({
   content: [{ required: true, message: '摘要内容不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

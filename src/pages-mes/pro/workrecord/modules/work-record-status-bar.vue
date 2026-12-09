@@ -75,9 +75,9 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const current = ref<MesProWorkRecordRespVO | null>(null) // 当前上工状态
-const loading = ref(false) // 状态加载中
-const submitting = ref(false) // 上下工提交中
-const workstationPickerRef = ref<InstanceType<typeof WorkstationPicker>>() // 工作站选择器
+const loading = ref(false)
+const submitting = ref(false)
+const workstationPickerRef = ref<InstanceType<typeof WorkstationPicker>>()
 const isClockIn = computed(() => current.value?.type === MesProWorkRecordTypeEnum.CLOCK_IN)
 const statusDescription = computed(() => {
   if (loading.value) {

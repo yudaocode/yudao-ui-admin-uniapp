@@ -81,16 +81,16 @@ const props = defineProps<{
   parentWorkItem: PmsWorkItemRespVO
   editable: boolean
 }>()
-const emit = defineEmits<{ changed: [] }>() // 子工作项变化事件
+const emit = defineEmits<{ changed: [] }>()
 
 const toast = useToast()
 const dialog = useDialog()
 const creating = ref(false) // 子工作项创建中
 const composing = ref(false) // 是否展开快速创建输入区
 const statusSavingId = ref<number>() // 正在更新状态的子工作项编号
-const subtaskList = ref<PmsWorkItemRespVO[]>([]) // 子工作项列表
+const subtaskList = ref<PmsWorkItemRespVO[]>([])
 const statusList = ref<PmsWorkItemStatusRespVO[]>([]) // 工作项状态列表
-const newSubtaskName = ref('') // 新子工作项标题
+const newSubtaskName = ref('')
 const editingId = ref<number>() // 正在改名的子工作项编号
 const editingName = ref('') // 正在编辑的子工作项标题
 

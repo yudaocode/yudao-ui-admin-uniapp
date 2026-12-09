@@ -14,7 +14,7 @@ definePage({
   },
 })
 
-const containerRef = ref<InstanceType<typeof RtcCallContainer>>() // 通话容器引用
+const containerRef = ref<InstanceType<typeof RtcCallContainer>>()
 let leaving = false
 const RTC_CALL_ROUTE = 'pages-im/home/conversation/rtc/call/index' // 通话页路由
 const RTC_FALLBACK_URL = '/pages-im/home/conversation/index' // 通话页兜底返回地址

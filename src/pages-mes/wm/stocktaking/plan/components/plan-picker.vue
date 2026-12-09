@@ -88,11 +88,11 @@ const emit = defineEmits<{
   confirm: [item: MesWmStockTakingPlanRespVO]
 }>()
 
-const visible = ref(false) // 弹窗显示状态
-const list = ref<MesWmStockTakingPlanRespVO[]>([]) // 盘点方案列表
+const visible = ref(false)
+const list = ref<MesWmStockTakingPlanRespVO[]>([])
 const selected = ref<MesWmStockTakingPlanRespVO>() // 当前选择方案
-const pagingRef = ref<ZPagingRef<MesWmStockTakingPlanRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
+const pagingRef = ref<ZPagingRef<MesWmStockTakingPlanRespVO>>()
+const queryParams = ref<Record<string, any>>({
   code: '',
   name: '',
 })

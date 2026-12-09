@@ -105,15 +105,15 @@ const props = defineProps<{
   workItemId: number
   editable: boolean
 }>()
-const emit = defineEmits<{ changed: [] }>() // 工时变化事件
+const emit = defineEmits<{ changed: [] }>()
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const summary = ref<PmsWorkItemWorkLogSummaryRespVO>({ actualHours: 0, records: [] }) // 工时汇总
-const formVisible = ref(false) // 工时表单弹窗显示状态
-const formLoading = ref(false) // 表单提交中
+const formVisible = ref(false)
+const formLoading = ref(false)
 const currentRemainingHours = ref(0) // 打开表单时工作项的剩余工时
-const formData = ref<Partial<PmsWorkItemWorkLogSaveReqVO>>({ actualHours: 1, remainingHours: 0, description: '' }) // 工时表单数据
+const formData = ref<Partial<PmsWorkItemWorkLogSaveReqVO>>({ actualHours: 1, remainingHours: 0, description: '' })
 
 /** 查询工时汇总 */
 async function getSummary() {

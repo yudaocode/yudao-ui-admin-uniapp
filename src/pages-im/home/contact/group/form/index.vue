@@ -99,10 +99,10 @@ const friendStore = useFriendStore()
 const pageProxy = getCurrentInstance()?.proxy as {
   getOpenerEventChannel?: () => UniNamespace.EventChannel | undefined
 } | null
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 const memberPickerRef = ref<InstanceType<typeof FriendFormPicker>>() // 建群好友选择器引用
-const formLoading = ref(false) // 表单提交状态
-const canEditGroup = ref(!props.id) // 是否允许编辑群资料
+const formLoading = ref(false)
+const canEditGroup = ref(!props.id)
 const formData = ref({
   id: undefined as number | undefined,
   name: '',
@@ -110,15 +110,15 @@ const formData = ref({
   notice: '',
   joinApproval: false,
   memberUserIds: [] as number[],
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   name: [{ required: () => !!props.id, message: '群名称不能为空' }],
 })
-const lockedMemberUserIds = computed(() => (props.memberUserIds || '') // 从好友资料进入时固定包含的成员
+const lockedMemberUserIds = computed(() => (props.memberUserIds || '')
   .split(',')
   .map(parseId)
   .filter(isIdType)
-  .filter(isPositiveId))
+  .filter(isPositiveId)) // 从好友资料进入时固定包含的成员
 let generatedName = '' // 最近一次自动生成的群名
 
 /** 表单标题 */

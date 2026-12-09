@@ -178,24 +178,24 @@ const PAGE_SIZE = 50 // 每次读取的服务端历史条数
 const userStore = useUserStore()
 const { convertGroupMessage, convertPrivateMessage } = useMessagePuller()
 const { getConversationClearBefore, getConversationDeletedMessageKeys } = useMessageStore()
-const pagingRef = ref<any>() // 分页组件引用
-const list = ref<Message[]>([]) // 筛选后的历史记录
-const keyword = ref('') // 搜索关键词
+const pagingRef = ref<any>()
+const list = ref<Message[]>([])
+const keyword = ref('')
 const messageType = ref(0) // 消息类型筛选
 const historyMaxId = ref<number>() // 服务端历史游标
 const serverNoMore = ref(false) // 服务端是否已无更早消息
 const clearBeforeMessageId = ref(0) // 本地清理的历史边界
 const deletedMessageKeys = ref(new Set<string>()) // 当前设备已删除消息标识
-const groupMembers = ref<GroupMember[]>([]) // 群成员
+const groupMembers = ref<GroupMember[]>([])
 const recalledMessageIds = new Set<number>() // 分页期间已收到的撤回原消息编号
-const dateValue = ref(Date.now()) // 日期选择器值
+const dateValue = ref(Date.now())
 const activeDate = ref<number>() // 当前日期筛选
-const dateVisible = ref(false) // 日期选择器显示状态
+const dateVisible = ref(false)
 const selectedMemberId = ref<number>() // 当前群成员筛选
-const memberVisible = ref(false) // 群成员选择弹窗
-const memberKeyword = ref('') // 群成员搜索关键词
+const memberVisible = ref(false)
+const memberKeyword = ref('')
 let localStateLoaded = false
-const filterTabs = [ // 消息类型筛选
+const filterTabs = [
   { label: '全部', value: 0 },
   { label: '图片', value: ImMessageType.IMAGE },
   { label: '文件', value: ImMessageType.FILE },
@@ -203,15 +203,15 @@ const filterTabs = [ // 消息类型筛选
   { label: '视频', value: ImMessageType.VIDEO },
 ]
 
-const conversationType = computed(() => Number(props.type || ImConversationType.PRIVATE)) // 会话类型
+const conversationType = computed(() => Number(props.type || ImConversationType.PRIVATE))
 const targetId = computed(() => parseId(props.targetId) as number) // 会话目标
-const routeTitle = computed(() => props.title ? decodeURIComponent(props.title) : '聊天') // 路由会话名称
+const routeTitle = computed(() => props.title ? decodeURIComponent(props.title) : '聊天')
 const friendStore = useFriendStore()
 const groupStore = useGroupStore()
 const privateFriend = computed(() => friendStore.isActiveFriend(targetId.value)
   ? friendStore.getFriend(targetId.value)
   : undefined) // 当前有效私聊好友
-const group = computed(() => groupStore.getGroup(targetId.value)) // 当前群聊资料
+const group = computed(() => groupStore.getGroup(targetId.value))
 const pageTitle = computed(() => {
   if (conversationType.value === ImConversationType.GROUP && group.value) {
     return getGroupDisplayName(group.value)
@@ -221,8 +221,8 @@ const pageTitle = computed(() => {
 const selectedMemberName = computed(() => {
   const member = groupMembers.value.find(item => item.userId === selectedMemberId.value)
   return member ? getMemberDisplayName(member) : ''
-}) // 已选群成员名称
-const filteredMembers = computed(() => { // 搜索后的群成员
+})
+const filteredMembers = computed(() => {
   const word = memberKeyword.value.trim().toLowerCase()
   return groupMembers.value.filter(member => member.status !== CommonStatusEnum.DISABLE
     && (!word

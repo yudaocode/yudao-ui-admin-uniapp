@@ -19,9 +19,9 @@ definePage({
   },
 })
 
-const list = ref<PayRefundPageItemRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<PayRefundPageItemRespVO>>() // 分页组件引用
-const queryParams = ref<PayRefundPageReqVO>({}) // 查询参数
+const list = ref<PayRefundPageItemRespVO[]>([])
+const pagingRef = ref<ZPagingRef<PayRefundPageItemRespVO>>()
+const queryParams = ref<PayRefundPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

@@ -109,14 +109,14 @@ const BRUSH_COLOR = '#409eff' // 涂抹层的显示颜色
 
 const toast = useToast()
 const instance = getCurrentInstance()
-const visible = ref(false) // 弹窗显示状态
+const visible = ref(false)
 const image = ref<AiImageRespVO>() // 来源作品
 const prompt = ref('') // 重绘提示词
-const tool = ref<'brush' | 'eraser'>('brush') // 当前工具
+const tool = ref<'brush' | 'eraser'>('brush')
 const brushSize = ref(30) // 笔刷大小：屏幕像素
 const strokes = ref<Stroke[]>([]) // 已完成的笔画
 const loadingImage = ref(false) // 原图尺寸加载中
-const submitting = ref(false) // 提交状态
+const submitting = ref(false)
 const naturalSize = reactive({ width: 0, height: 0 }) // 原图尺寸
 const displaySize = reactive({ width: 0, height: 0 }) // 画布展示尺寸
 let overlayCanvas: any // 涂抹层画布节点

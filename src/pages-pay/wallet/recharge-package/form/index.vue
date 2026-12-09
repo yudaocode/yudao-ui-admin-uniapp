@@ -37,15 +37,15 @@ const formData = ref<RechargePackageFormData>({
   payPrice: 0,
   bonusPrice: 0,
   status: CommonStatusEnum.ENABLE,
-}) // 表单数据
-const formLoading = ref(false) // 表单提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   name: [{ required: true, message: '套餐名不能为空' }],
   payPrice: [{ required: true, message: '支付金额不能为空' }],
   bonusPrice: [{ required: true, message: '赠送金额不能为空' }],
   status: [{ required: true, message: '开启状态不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

@@ -161,22 +161,22 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const loading = ref(false) // 列表加载状态
-const list = ref<IotDeviceRespVO[]>([]) // 子设备列表
+const loading = ref(false)
+const list = ref<IotDeviceRespVO[]>([])
 const selectedIds = ref<number[]>([]) // 选中的子设备编号
-const unbindingId = ref<number>() // 解绑中的设备编号
-const unbindingBatch = ref(false) // 批量解绑状态
-const bindVisible = ref(false) // 绑定弹窗显示状态
-const bindQueryParams = ref<Record<string, any>>({ // 绑定查询参数
+const unbindingId = ref<number>()
+const unbindingBatch = ref(false)
+const bindVisible = ref(false)
+const bindQueryParams = ref<Record<string, any>>({
   productId: undefined,
   deviceName: '',
 })
-const bindPagingRef = ref<any>() // 绑定分页组件引用
+const bindPagingRef = ref<any>()
 const bindList = ref<IotDeviceRespVO[]>([]) // 可绑定子设备
-const bindSelectedIds = ref<number[]>([]) // 绑定选中的设备编号
-const bindTotal = ref(0) // 可绑定总数
-const bindingId = ref<number>() // 绑定中的设备编号
-const bindingBatch = ref(false) // 批量绑定状态
+const bindSelectedIds = ref<number[]>([])
+const bindTotal = ref(0)
+const bindingId = ref<number>()
+const bindingBatch = ref(false)
 
 /** 返回上一页 */
 function handleBack() {

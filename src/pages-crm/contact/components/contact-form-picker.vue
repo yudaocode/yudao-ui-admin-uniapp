@@ -46,15 +46,15 @@ const emit = defineEmits<{
   'change': [item: CrmContactRespVO | undefined]
 }>()
 
-const options = ref<CrmContactRespVO[]>([]) // 联系人选项
-const pickerOptions = computed(() => { // 当前客户下的可选联系人
+const options = ref<CrmContactRespVO[]>([])
+const pickerOptions = computed(() => {
   return options.value.filter((item) => {
     if (props.customerId && item.customerId !== props.customerId) {
       return false
     }
     return !props.optionFilter || props.optionFilter(item)
   })
-})
+}) // 当前客户下的可选联系人
 
 /** 加载联系人选项 */
 async function loadOptions() {

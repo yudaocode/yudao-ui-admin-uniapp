@@ -134,19 +134,19 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const loading = ref(false) // 账簿加载状态
-const list = ref<FmsLedgerDetailRespVO[]>([]) // 明细账行列表
+const loading = ref(false)
+const list = ref<FmsLedgerDetailRespVO[]>([])
 const subjects = ref<FmsSubjectRespVO[]>([]) // 期间有发生额的候选科目（含父级节点）
 const subjectsLoadFailed = ref(false) // 候选科目是否加载失败，失败时展示重试入口而非空态
 const searchReady = ref(false) // 搜索组件是否就绪，候选科目加载完成后渲染
 const initials = reactive<{ subjectId?: number, startMonth?: string, endMonth?: string }>({}) // 搜索组件初始值
-const queryParams = reactive({ // 查询参数
+const queryParams = reactive({
   startMonth: '',
   endMonth: '',
   subjectId: undefined as number | undefined,
 })
 
-const subjectOptions = computed(() => buildFmsSubjectOptions(subjects.value)) // 候选科目选项
+const subjectOptions = computed(() => buildFmsSubjectOptions(subjects.value))
 
 /** 返回上一页 */
 function handleBack() {

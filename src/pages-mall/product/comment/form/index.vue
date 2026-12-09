@@ -83,7 +83,7 @@ definePage({
 })
 
 const toast = useToast()
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const skuList = ref<ProductSkuRespVO[]>([]) // 当前商品下的 SKU 列表
 const formData = ref({
   spuId: undefined as number | undefined, // 仅用于筛选 SKU，后端创建接口不接收 spuId
@@ -94,7 +94,7 @@ const formData = ref({
   descriptionScores: 5,
   benefitScores: 5,
   picUrls: [] as string[],
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   spuId: [{ required: true, message: '商品不能为空' }],
   skuId: [{ required: true, message: '商品规格不能为空' }],
@@ -104,13 +104,12 @@ const formSchema = createFormSchema({
   descriptionScores: [{ required: true, message: '描述星级不能为空' }],
   benefitScores: [{ required: true, message: '服务星级不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
-/** SKU 选项：以「规格名 / 属性值」展示 */
 const skuOptions = computed(() => skuList.value.map(sku => ({
   label: sku.name || (sku.properties?.map(p => p.valueName).filter(Boolean).join(' ')) || `规格 #${sku.id}`,
   value: parseId(sku.id) as number,
-})))
+}))) // SKU 选项：以「规格名 / 属性值」展示
 
 /** 返回上一页 */
 function handleBack() {

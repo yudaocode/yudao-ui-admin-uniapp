@@ -27,10 +27,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<PayAppRespVO>({} as PayAppRespVO) // 详情数据
-const deleting = ref(false) // 删除中
-const statusChanging = ref(false) // 状态切换中
-const canConfigChannel = computed(() => !!props.id && hasAccessByCodes(['pay:channel:query'])) // 可查看渠道配置
+const detailData = ref<PayAppRespVO>({} as PayAppRespVO)
+const deleting = ref(false)
+const statusChanging = ref(false)
+const canConfigChannel = computed(() => !!props.id && hasAccessByCodes(['pay:channel:query']))
 
 /** 返回上一页 */
 function handleBack() {

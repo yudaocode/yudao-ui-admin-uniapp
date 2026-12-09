@@ -102,18 +102,18 @@ const props = defineProps<{
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<PmsProjectAnnouncementRespVO[]>([]) // 公告列表
-const formVisible = ref(false) // 公告表单弹窗显示状态
-const formLoading = ref(false) // 表单提交中
+const list = ref<PmsProjectAnnouncementRespVO[]>([])
+const formVisible = ref(false)
+const formLoading = ref(false)
 const formData = ref<Omit<PmsProjectAnnouncementSaveReqVO, 'projectId'>>({
   id: undefined,
   content: '',
   fileUrls: [],
-}) // 公告表单数据
+})
 const formSchema = createFormSchema({
   content: [{ required: true, message: '公告内容不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 查询公告列表 */
 async function getList() {

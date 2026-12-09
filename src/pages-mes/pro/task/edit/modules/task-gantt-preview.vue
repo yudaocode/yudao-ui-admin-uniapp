@@ -191,9 +191,9 @@ const LEFT_WIDTH = 224
 const MIN_DURATION_HOURS = 8
 const weekdayLabels = ['日', '一', '二', '三', '四', '五', '六']
 const draftRanges = ref(new Map<string, DraftRange>()) // 拖拽中的临时时间
-const dragging = ref<DragState>() // 当前拖拽状态
+const dragging = ref<DragState>()
 const suppressClickUntil = ref(0) // 拖拽后短暂屏蔽点击
-const systemWidth = ref(getWindowWidth()) // 屏幕宽度
+const systemWidth = ref(getWindowWidth())
 const dayWidthPx = computed(() => DAY_WIDTH * systemWidth.value / 750)
 const rangeStart = computed(() => getRangeStart())
 const rangeEnd = computed(() => getRangeEnd())

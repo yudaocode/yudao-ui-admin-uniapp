@@ -62,15 +62,15 @@ const toast = useToast()
 const visible = computed({
   get: () => props.modelValue,
   set: val => emit('update:modelValue', val),
-}) // 弹窗显示状态
-const loading = ref(false) // 表单提交状态
+})
+const loading = ref(false)
 const formData = ref({
   id: undefined as number | undefined,
   nickname: undefined as string | undefined,
   point: 0,
   changePoint: 0,
   changeType: 1,
-}) // 表单数据
+})
 const pointResult = computed(() => formData.value.point + formData.value.changePoint * formData.value.changeType)
 const formSchema = createFormSchema({
   changePoint: [
@@ -79,7 +79,7 @@ const formSchema = createFormSchema({
     { validator: () => pointResult.value >= 0 || '变动后的积分不能小于 0' },
   ],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 关闭弹窗 */
 function handleClose() {

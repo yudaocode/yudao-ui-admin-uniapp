@@ -87,8 +87,8 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const isManager = computed(() => props.scene === 'manager') // 是否控制台预览
-const formData = ref<AiMcpRespVO>() // 详情数据
-const deleting = ref(false) // 删除状态
+const formData = ref<AiMcpRespVO>()
+const deleting = ref(false)
 
 /** 返回上一页 */
 function handleBack() {

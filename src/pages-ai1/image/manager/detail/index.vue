@@ -59,7 +59,7 @@ const toast = useToast()
 const dialog = useDialog()
 const formData = ref<AiImageRespVO>() // 详情数据
 const updating = ref(false) // 公开状态修改中
-const userList = ref<UserSimpleRespVO[]>([]) // 用户精简列表
+const userList = ref<UserSimpleRespVO[]>([])
 
 /** 返回上一页 */
 function handleBack() {

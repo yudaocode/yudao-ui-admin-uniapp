@@ -62,7 +62,7 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑属性值' : '新增属性值')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const lockedPropertyId = props.propertyId != null && props.propertyId !== '' ? parseId(props.propertyId) : undefined // 从属性列表新增进入时，经路由透传并锁定，不允许自由选择
 const propertyLocked = computed(() => !props.id && lockedPropertyId != null)
 const formData = ref<Partial<ProductPropertyValueSaveReqVO>>({
@@ -70,12 +70,12 @@ const formData = ref<Partial<ProductPropertyValueSaveReqVO>>({
   propertyId: lockedPropertyId,
   name: '',
   remark: '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   propertyId: [{ required: true, message: '所属属性不能为空' }],
   name: [{ required: true, message: '属性值不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

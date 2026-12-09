@@ -212,7 +212,7 @@ definePage({
 const AGENT_ID_CACHE_KEY = 'AI_SESSION_AGENT_ID' // 缓存 Key：上次选择的 Agent 编号
 const DEFAULT_AGENT_CODE = 'default' // 内置默认 Agent（通用助手）的标识，新会话空白页默认使用
 const DEFAULT_WELCOME_MESSAGE = '你好，有什么可以帮你的？' // Agent 未配置欢迎语时的兜底文案
-const MAX_RESUME_ATTEMPTS = 3 // 断线后最多自动续传的次数
+const MAX_RESUME_ATTEMPTS = 3
 const RESUME_DELAY_MS = 500 // 续传的等待基数，单位：毫秒
 const STOP_CONFIRM_DELAY_MS = 30_000 // 停止后等待终态的时长，超时回读确认，单位：毫秒
 
@@ -222,11 +222,11 @@ const activeSessionId = ref<number>() // 当前选中的会话编号，为空表
 const memoryRef = ref<InstanceType<typeof MemoryPopup>>() // 长期记忆弹窗
 const draftModelId = ref<number>() // 新会话（尚未创建）选择的模型
 const messageList = ref<AiSessionMessageItem[]>([]) // 消息列表，最新在前
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const cellStyle = ref<Record<string, string>>({ transform: 'scaleY(-1)' }) // 聊天记录模式单元格倒置样式
-const messageLoading = ref(false) // 消息列表加载中
+const messageLoading = ref(false)
 const sourceTarget = ref<AiSessionMessageItem>() // 来源弹窗查看的消息
-const streaming = ref(false) // 是否正在接收流
+const streaming = ref(false)
 const stopRequested = ref(false) // 是否已点击停止，等待服务端终态
 
 /** 返回上一页 */
@@ -236,11 +236,11 @@ function handleBack() {
 
 // ==================== Agent ====================
 
-const agentList = ref<AiAgentRespVO[]>([]) // Agent 列表
-const agentLoading = ref(false) // Agent 列表加载中
-const activeAgentId = ref<number>() // 当前选中的 Agent 编号
-const activeAgent = computed(() => agentList.value.find(item => item.id === activeAgentId.value)) // 当前 Agent
-const agentPickerVisible = ref(false) // Agent 选择弹窗显示状态
+const agentList = ref<AiAgentRespVO[]>([])
+const agentLoading = ref(false)
+const activeAgentId = ref<number>()
+const activeAgent = computed(() => agentList.value.find(item => item.id === activeAgentId.value))
+const agentPickerVisible = ref(false)
 
 /** 加载 Agent 精简列表 */
 async function getAgentList() {
@@ -298,14 +298,14 @@ function resolveInitialAgentId(): number | undefined {
 
 // ==================== 会话 ====================
 
-const sessionList = ref<AiSessionRespVO[]>([]) // 会话列表
-const sessionLoading = ref(false) // 会话列表加载中
-const sessionListVisible = ref(false) // 会话列表弹窗显示状态
-const activeSession = computed(() => sessionList.value.find(item => item.id === activeSessionId.value)) // 当前会话
+const sessionList = ref<AiSessionRespVO[]>([])
+const sessionLoading = ref(false)
+const sessionListVisible = ref(false)
+const activeSession = computed(() => sessionList.value.find(item => item.id === activeSessionId.value))
 const menuVisible = ref(false) // 右上角菜单显示状态
-const sessionActionVisible = ref(false) // 会话列表项操作显示状态
-const actionSession = ref<AiSessionRespVO>() // 当前操作的会话
-const menuActions = computed(() => { // 右上角菜单
+const sessionActionVisible = ref(false)
+const actionSession = ref<AiSessionRespVO>()
+const menuActions = computed(() => {
   const actions: { name: string, value: string }[] = [{ name: '新会话', value: 'new' }]
   if (activeAgent.value?.memoryEnabled) {
     actions.push({ name: '我的记忆', value: 'memory' })
@@ -317,8 +317,8 @@ const menuActions = computed(() => { // 右上角菜单
     )
   }
   return actions
-})
-const sessionActions = computed(() => [ // 会话列表项操作
+}) // 右上角菜单
+const sessionActions = computed(() => [
   { name: actionSession.value?.pinned ? '取消置顶' : '置顶', value: 'pin' },
   { name: '重命名', value: 'rename' },
   { name: '删除', value: 'delete', color: '#f5222d' },
@@ -464,14 +464,14 @@ function handleMenuSelect({ item }: { item: { value: string } }) {
 
 const prompt = ref('') // 输入框内容
 const attachmentUrls = ref<string[]>([]) // 本轮附件
-const webSearch = ref(false) // 是否联网搜索
+const webSearch = ref(false)
 const currentModelId = computed(() => activeSessionId.value ? activeSession.value?.modelId : draftModelId.value) // 当前选中的会话模型
 const chatModelList = ref<AiModelRespVO[]>([]) // 对话模型列表，用于读取思考档位
 const reasoningLevel = ref<string>() // 本轮思考档位
-const effectiveModel = computed(() => { // 生效模型：会话改选的模型优先，否则 Agent 默认模型
+const effectiveModel = computed(() => {
   const modelId = currentModelId.value || activeAgent.value?.modelId
   return chatModelList.value.find(item => item.id === modelId)
-})
+}) // 生效模型：会话改选的模型优先，否则 Agent 默认模型
 const reasoningLevels = computed(() => getReasoningLevels(effectiveModel.value?.reasoningConfig)) // 生效模型可选的思考档位
 
 /** 生效模型变化时，思考档位恢复为模型默认档位 */
@@ -593,7 +593,7 @@ function closeSource() {
 
 // ==================== 发送与流式接收 ====================
 
-let stopSubmitted = false // 停止请求是否已提交
+let stopSubmitted = false
 let stopTimer: ReturnType<typeof setTimeout> | undefined // 停止等待的定时器
 let streamController: AbortController | undefined // SSE 中止控制器
 let streamingMessage: AiSessionMessageItem | undefined // 当前接收的助手消息
@@ -996,7 +996,7 @@ function clearStopTimer() {
 
 // ==================== 初始化 ====================
 
-let initialized = false // 是否已初始化
+let initialized = false
 
 /** 初始化 */
 onMounted(async () => {

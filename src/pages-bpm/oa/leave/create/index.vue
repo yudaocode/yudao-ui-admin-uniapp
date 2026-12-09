@@ -34,16 +34,16 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const title = computed(() => (isUpdate.value ? '编辑请假' : '发起请假'))
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const originalData = ref<Record<string, unknown>>({})
 const processTimeLineLoading = ref(false) // 流程预览加载状态
 
 // 流程相关数据
-const processDefineKey = 'oa_leave' // 流程定义 Key
+const processDefineKey = 'oa_leave'
 const processDefinitionId = ref('')
-const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]) // 审批节点信息
+const activityNodes = ref<BpmApprovalDetailActivityNode[]>([])
 const startUserSelectTasks = ref<any[]>([]) // 发起人需要选择审批人的用户任务列表
-const startUserSelectAssignees = ref<any>({}) // 发起人选择审批人的数据
+const startUserSelectAssignees = ref<any>({})
 const tempStartUserSelectAssignees = ref<any>({}) // 临时保存的审批人数据
 let previewPromise: Promise<void> | undefined // 进行中的流程预览重算
 
@@ -52,17 +52,16 @@ const formData = ref<Partial<BpmOALeaveCreateReqVO>>({
   startTime: undefined,
   endTime: undefined,
   reason: undefined,
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   type: [{ required: true, message: '请选择请假类型' }],
   startTime: [{ required: true, message: '请选择开始时间' }],
   endTime: [{ required: true, message: '请选择结束时间' }],
   reason: [{ required: true, message: '请输入请假原因' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})
 
-/** 请假天数 */
 const leaveDays = computed(() => {
   if (!formData.value.startTime || !formData.value.endTime) {
     return 0

@@ -17,11 +17,11 @@ definePage({
   },
 })
 
-const list = ref<WmsInventoryRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmsInventoryRespVO>>() // 分页组件引用
+const list = ref<WmsInventoryRespVO[]>([])
+const pagingRef = ref<ZPagingRef<WmsInventoryRespVO>>()
 const queryParams = ref<WmsInventoryPageReqVO>({
   type: 'warehouse',
-}) // 查询参数
+})
 
 /** 返回上一页 */
 function handleBack() {

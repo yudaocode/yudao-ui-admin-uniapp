@@ -101,35 +101,34 @@ const ERP_HOME_TAB = {
   PURCHASE: 1,
 } as const
 
-const tabs = [ // 分组配置
+const tabs = [
   { key: ERP_HOME_TAB.SALE, title: '销售统计' },
   { key: ERP_HOME_TAB.PURCHASE, title: '采购统计' },
-]
+] // 分组配置
 const emptySaleSummary: ErpSaleSummaryRespVO = {
   todayPrice: 0,
   yesterdayPrice: 0,
   monthPrice: 0,
   yearPrice: 0,
-} // 销售概况默认值
+}
 const emptyPurchaseSummary: ErpPurchaseSummaryRespVO = {
   todayPrice: 0,
   yesterdayPrice: 0,
   monthPrice: 0,
   yearPrice: 0,
-} // 采购概况默认值
+}
 const activeTab = ref<number>(ERP_HOME_TAB.SALE) // 当前分组
-const loadedTabs = reactive<Record<number, boolean>>({}) // 已加载分组
-const loadingTabs = reactive<Record<number, boolean>>({}) // 加载中分组
-const loadErrors = reactive<Record<number, boolean>>({}) // 加载失败分组
-const saleSummary = ref<ErpSaleSummaryRespVO>({ ...emptySaleSummary }) // 销售概况统计
-const purchaseSummary = ref<ErpPurchaseSummaryRespVO>({ ...emptyPurchaseSummary }) // 采购概况统计
+const loadedTabs = reactive<Record<number, boolean>>({})
+const loadingTabs = reactive<Record<number, boolean>>({})
+const loadErrors = reactive<Record<number, boolean>>({})
+const saleSummary = ref<ErpSaleSummaryRespVO>({ ...emptySaleSummary })
+const purchaseSummary = ref<ErpPurchaseSummaryRespVO>({ ...emptyPurchaseSummary })
 const saleTimeSummaryList = ref<ErpSaleTimeSummaryRespVO[]>([]) // 销售时段统计
 const purchaseTimeSummaryList = ref<ErpPurchaseTimeSummaryRespVO[]>([]) // 采购时段统计
 const isActiveTabLoaded = computed(() => !!loadedTabs[activeTab.value]) // 当前分组是否已加载
 const isActiveTabLoading = computed(() => !!loadingTabs[activeTab.value]) // 当前分组是否加载中
 const activeLoadError = computed(() => !!loadErrors[activeTab.value]) // 当前分组是否加载失败
 
-/** 销售概况卡片 */
 const saleCards = computed(() => [
   { label: '今日销售', value: saleSummary.value.todayPrice },
   { label: '昨日销售', value: saleSummary.value.yesterdayPrice },
@@ -137,7 +136,6 @@ const saleCards = computed(() => [
   { label: '今年销售', value: saleSummary.value.yearPrice },
 ])
 
-/** 采购概况卡片 */
 const purchaseCards = computed(() => [
   { label: '今日采购', value: purchaseSummary.value.todayPrice },
   { label: '昨日采购', value: purchaseSummary.value.yesterdayPrice },

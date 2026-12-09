@@ -156,18 +156,18 @@ const props = defineProps<{
 
 type ViewMode = 'Day' | 'Week' | 'Month' | 'Year'
 
-const items = ref<PmsWorkItemRespVO[]>([]) // 工作项列表
-const iterationList = ref<PmsIterationRespVO[]>([]) // 项目迭代列表
-const keyword = ref('') // 搜索关键词
+const items = ref<PmsWorkItemRespVO[]>([])
+const iterationList = ref<PmsIterationRespVO[]>([])
+const keyword = ref('')
 const dateRange = ref<[number | undefined, number | undefined]>([undefined, undefined]) // 时间轴日期范围
 const viewMode = ref<ViewMode>('Day') // 时间轴视图模式
 const rangeVisible = ref(false) // 时间轴范围弹窗显示状态
-const viewModeVisible = ref(false) // 视图模式弹窗显示状态
+const viewModeVisible = ref(false)
 const collapsedKeys = reactive(new Set<string>()) // 已折叠的迭代或父事项
 const rowCache = ref<GanttRow[]>([]) // 甘特图行缓存（关键词变化时重建）
 
 const leftWidth = 520 // 左侧名称/日期列宽度（rpx）
-const viewModeOptions = [ // 甘特图视图模式选项
+const viewModeOptions = [
   { label: '日视图', value: 'Day' },
   { label: '周视图', value: 'Week' },
   { label: '月视图', value: 'Month' },
@@ -193,17 +193,17 @@ const beginTime = computed(() =>
   dateRange.value[0]
     ? dayjs(dateRange.value[0]).startOf('day').valueOf()
     : Math.min(...rowCache.value.map(row => row.startTime)),
-) // 时间轴开始时间
+)
 const endTime = computed(() =>
   dateRange.value[1]
     ? dayjs(dateRange.value[1]).endOf('day').valueOf()
     : Math.max(...rowCache.value.map(row => row.endTime)),
-) // 时间轴结束时间
+)
 const datedRows = computed(() =>
   visibleRows.value.filter(row => row.endTime >= beginTime.value && row.startTime <= endTime.value),
 ) // 时间范围内的展示行
 const totalDuration = computed(() => Math.max(1, endTime.value - beginTime.value)) // 时间轴总时长
-const timelineUnit = computed(() => timelineUnitMap[viewMode.value]) // 时间轴刻度单位
+const timelineUnit = computed(() => timelineUnitMap[viewMode.value])
 const timelineWidth = computed(() => {
   const unitCount = Math.max(1, dayjs(endTime.value).diff(dayjs(beginTime.value), timelineUnit.value) + 1)
   const unitWidth = { Day: 88, Week: 152, Month: 192, Year: 256 }[viewMode.value]
@@ -225,7 +225,7 @@ const timelineTicks = computed(() => {
     guard += 1
   }
   return ticks
-}) // 时间轴刻度
+})
 const todayPosition = computed(() =>
   Math.min(100, Math.max(0, ((dayjs().valueOf() - beginTime.value) / totalDuration.value) * 100)),
 ) // 今天所在位置百分比
@@ -234,9 +234,9 @@ const dateRangeText = computed(() =>
   dateRange.value[0] && dateRange.value[1]
     ? `${formatDate(dateRange.value[0])} ~ ${formatDate(dateRange.value[1])}`
     : '',
-) // 时间轴范围文案
-const viewModeLabel = computed(() => viewModeOptions.find(item => item.value === viewMode.value)?.label) // 视图模式文案
-const viewModeActions = computed(() => viewModeOptions.map(item => ({ name: item.label }))) // 视图模式操作项
+)
+const viewModeLabel = computed(() => viewModeOptions.find(item => item.value === viewMode.value)?.label)
+const viewModeActions = computed(() => viewModeOptions.map(item => ({ name: item.label })))
 
 /** 查询甘特图数据 */
 async function getGanttData() {

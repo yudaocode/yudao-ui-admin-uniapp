@@ -51,14 +51,14 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
-const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 用户选择器引用
+const visible = ref(false)
+const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
 const formData = reactive({
   platform: undefined as string | undefined,
   userId: undefined as number | undefined,
   type: undefined as number | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
+})
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.platform) {

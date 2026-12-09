@@ -54,10 +54,10 @@ const emit = defineEmits<{
 }>()
 
 const configOptions = ref<Pick<IotAlertConfigRespVO, 'id' | 'name'>[]>([]) // 告警配置选项
-const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '') // 当前选中值
-const pickerRef = ref<SelectPickerInstance>() // 告警配置选择器
+const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '')
+const pickerRef = ref<SelectPickerInstance>()
 const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? configOptions.value)
-const selectedLabel = computed(() => { // 当前选中展示文本
+const selectedLabel = computed(() => {
   if (Array.isArray(selectedValue.value)) {
     return selectedValue.value.map(value => findLabel(value)).filter(Boolean).join('、')
   }

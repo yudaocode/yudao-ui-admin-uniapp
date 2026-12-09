@@ -63,14 +63,13 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 
-const loading = ref(false) // 报表加载状态
-const list = ref<FmsReportItemRespVO[]>([]) // 利润表项目列表
-const queryParams = reactive({ // 查询参数
+const loading = ref(false)
+const list = ref<FmsReportItemRespVO[]>([])
+const queryParams = reactive({
   startMonth: '',
   endMonth: '',
 })
 
-/** 展示行：小计 / 合计行（不可编辑公式）加粗 */
 const rows = computed<ReportDisplayRow[]>(() =>
   list.value.map(item => ({
     key: item.id,
@@ -81,7 +80,7 @@ const rows = computed<ReportDisplayRow[]>(() =>
     primaryAmount: item.yearAmount,
     secondaryAmount: item.currentAmount,
   })),
-)
+) // 展示行：小计 / 合计行（不可编辑公式）加粗
 
 /** 返回上一页 */
 function handleBack() {

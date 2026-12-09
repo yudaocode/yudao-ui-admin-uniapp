@@ -71,7 +71,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const formData = ref<ArticleRespVO>({} as ArticleRespVO) // 详情数据
-const deleting = ref(false) // 删除状态
+const deleting = ref(false)
 const categories = ref<ArticleCategorySimpleRespVO[]>([]) // 文章分类（按 id 解析名称）
 const categoryName = computed(() => categories.value.find(c => c.id === formData.value.categoryId)?.name || '-') // 文章分类名
 

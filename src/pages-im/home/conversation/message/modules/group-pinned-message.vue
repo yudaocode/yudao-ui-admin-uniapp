@@ -87,7 +87,7 @@ const groupStore = useGroupStore()
 const expanded = ref(false) // 是否展开全部置顶消息
 const pinningMessageId = ref<number>() // 正在取消置顶的消息编号
 const messages = computed(() => groupStore.getGroup(props.groupId)?.pinnedMessages || []) // 置顶消息列表
-const latestMessage = computed(() => messages.value[messages.value.length - 1]) // 最新置顶消息
+const latestMessage = computed(() => messages.value[messages.value.length - 1])
 const displayMessages = computed(() => messages.value) // 按置顶先后顺序展示
 
 /** 点击顶部置顶消息 */

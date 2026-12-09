@@ -146,7 +146,7 @@ const emit = defineEmits<{
 }>()
 
 const pollInterval = 3000 // 生成中时的刷新间隔
-const visible = ref(false) // 弹窗显示状态
+const visible = ref(false)
 const loading = ref(false) // 首次加载状态
 const ppt = ref<AiPptRespVO>() // 详情数据
 const currentIndex = ref(0) // 当前页（slides 的下标）
@@ -154,17 +154,17 @@ const showPrompt = ref(false) // 是否显示当前页提示词
 const editRef = ref<InstanceType<typeof PptSlideEditPopup>>() // 修改本页弹窗引用
 const slides = computed<Slide[]>(() => ppt.value?.slides || []) // 分镜列表
 const currentSlide = computed<Slide | undefined>(() => slides.value[currentIndex.value]) // 当前页
-const isRunning = computed(() => ppt.value?.status === AiPptStatusEnum.IN_PROGRESS) // 任务是否生成中
-const currentPrompt = computed(() => { // 当前页当前版本的完整提示词：重绘过的取对应版本，否则取分镜的提示词
+const isRunning = computed(() => ppt.value?.status === AiPptStatusEnum.IN_PROGRESS)
+const currentPrompt = computed(() => {
   const slide = currentSlide.value
   if (!slide) {
     return ''
   }
   const image = slide.images?.find(item => item.url === slide.imageUrl)
   return image?.prompt || slide.imagePrompt || '' // 该页没有提示词时为空
-})
-let pptId: number | undefined // 当前打开的 PPT 编号
-let pollTimer: ReturnType<typeof setInterval> | undefined // 轮询定时器
+}) // 当前页当前版本的完整提示词：重绘过的取对应版本，否则取分镜的提示词
+let pptId: number | undefined
+let pollTimer: ReturnType<typeof setInterval> | undefined
 let polling = false // 上一次轮询未返回时不再发起
 let pageHidden = false // 页面是否隐藏：隐藏期间不开始轮询
 

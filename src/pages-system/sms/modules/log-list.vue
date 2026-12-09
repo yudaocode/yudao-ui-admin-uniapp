@@ -13,9 +13,9 @@ const props = defineProps<{
   active?: boolean
 }>()
 
-const list = ref<SmsLogRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<SmsLogRespVO>>() // 分页组件引用
-const queryParams = ref<SmsLogPageReqVO>({}) // 查询参数
+const list = ref<SmsLogRespVO[]>([])
+const pagingRef = ref<ZPagingRef<SmsLogRespVO>>()
+const queryParams = ref<SmsLogPageReqVO>({})
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {

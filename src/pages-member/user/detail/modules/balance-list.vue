@@ -48,8 +48,8 @@ const props = defineProps<{
   walletId?: number
 }>()
 
-const list = ref<PayWalletTransactionRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<PayWalletTransactionRespVO>>() // 分页组件引用
+const list = ref<PayWalletTransactionRespVO[]>([])
+const pagingRef = ref<ZPagingRef<PayWalletTransactionRespVO>>()
 
 /** 金额分转元展示 */
 function formatAmount(value?: number | string) {

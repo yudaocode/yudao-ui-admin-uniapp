@@ -96,7 +96,7 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑离职申请' : '新增离职申请')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<Partial<ResignApply>>({
   id: undefined,
   title: '',
@@ -105,15 +105,15 @@ const formData = ref<Partial<ResignApply>>({
   unfinishedWork: '',
   reason: '',
   hasPendingReimbursement: false,
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   title: [{ required: true, message: '标题不能为空' }, { max: 255 }],
   urgency: [{ required: true, message: '紧急程度不能为空' }],
   handoverUserId: [{ required: true, message: '工作交接人不能为空' }],
   unfinishedWork: [{ required: true, message: '未完成事宜不能为空' }],
   reason: [{ required: true, message: '申请原因不能为空' }, { max: 5000 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
+})
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

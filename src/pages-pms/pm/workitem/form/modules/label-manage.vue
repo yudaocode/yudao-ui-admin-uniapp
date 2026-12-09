@@ -94,13 +94,13 @@ const emit = defineEmits<{ success: [] }>() // 标签变化事件，供调用方
 
 const toast = useToast()
 const dialog = useDialog()
-const visible = ref(false) // 管理弹窗显示状态
-const formVisible = ref(false) // 标签表单弹窗显示状态
-const formLoading = ref(false) // 表单提交中
-const list = ref<PmsWorkItemLabelRespVO[]>([]) // 标签列表
-const formData = ref<PmsWorkItemLabelSaveReqVO>({ name: '', color: '#409EFF' }) // 标签表单数据
+const visible = ref(false)
+const formVisible = ref(false)
+const formLoading = ref(false)
+const list = ref<PmsWorkItemLabelRespVO[]>([])
+const formData = ref<PmsWorkItemLabelSaveReqVO>({ name: '', color: '#409EFF' })
 
-const colorPresets = [ // 预设标签颜色
+const colorPresets = [
   '#409EFF',
   '#67C23A',
   '#E6A23C',

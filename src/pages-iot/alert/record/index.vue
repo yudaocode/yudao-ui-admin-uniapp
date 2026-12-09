@@ -72,9 +72,9 @@ definePage({
     navigationStyle: 'custom',
   },
 })
-const list = ref<IotAlertRecordRespVO[]>([]) // 列表数据
+const list = ref<IotAlertRecordRespVO[]>([])
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<Record<string, any>>({})
 const productMap = ref<Record<string, string>>({}) // 产品 ID→名称
 const deviceMap = ref<Record<string, string>>({}) // 设备 ID→名称
 

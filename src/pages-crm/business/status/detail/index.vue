@@ -65,7 +65,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const formData = ref<Partial<CrmBusinessStatusRespVO>>({ name: '', statuses: [] }) // 详情数据
-const deleting = ref(false) // 删除状态
+const deleting = ref(false)
 const statusId = computed(() => props.id)
 
 /** 返回上一页 */

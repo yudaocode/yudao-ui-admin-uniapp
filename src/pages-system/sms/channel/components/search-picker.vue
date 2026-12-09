@@ -20,8 +20,8 @@ const emit = defineEmits<{
   'change': [item: SmsChannelSimpleRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<SmsChannelSimpleRespVO[]>([]) // 短信渠道选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<SmsChannelSimpleRespVO[]>([])
 
 /** 更新短信渠道 */
 function handleUpdate(value?: number) {

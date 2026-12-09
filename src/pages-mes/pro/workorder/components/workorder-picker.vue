@@ -112,17 +112,17 @@ const emit = defineEmits<{
   'clear': []
 }>()
 
-const visible = ref(false) // 选择器显示状态
-const list = ref<MesProWorkOrderRespVO[]>([]) // 工单列表
+const visible = ref(false)
+const list = ref<MesProWorkOrderRespVO[]>([])
 const selectedItem = ref<MesProWorkOrderRespVO>() // 当前选中工单
 const tempSelected = ref<MesProWorkOrderRespVO>() // 临时选择工单
-const pagingRef = ref<ZPagingRef<MesProWorkOrderRespVO>>() // 分页组件引用
+const pagingRef = ref<ZPagingRef<MesProWorkOrderRespVO>>()
 const pendingSelectedId = ref<number>() // 待回显编号
-const queryParams = ref<Record<string, any>>({ // 查询参数
+const queryParams = ref<Record<string, any>>({
   code: '',
   name: '',
 })
-const canClear = computed(() => Boolean(tempSelected.value || selectedItem.value || props.modelValue != null)) // 是否可清空
+const canClear = computed(() => Boolean(tempSelected.value || selectedItem.value || props.modelValue != null))
 
 /** 打开选择器 */
 async function open(selectedId?: number) {

@@ -43,15 +43,15 @@ definePage({
   },
 })
 
-const addActionVisible = ref(false) // 新增操作菜单显示状态
+const addActionVisible = ref(false)
 const toast = useToast()
-const addActions = [ // 新增操作菜单项
+const addActions = [
   { name: '添加好友', value: 'friend' },
   { name: '创建群聊', value: 'group' },
 ]
 let lastJumpedConversationKey: string | undefined // 上次跳转的未读会话
 let createdGroup: { id: number, name?: string, avatar?: string } | undefined // 等待打开的新建群聊
-let createdGroupOpening = false // 新建群聊是否正在打开
+let createdGroupOpening = false
 let createdGroupOpenRequested = false // 打开期间是否收到新的打开请求
 let pageVisible = false // 当前页面是否可见
 

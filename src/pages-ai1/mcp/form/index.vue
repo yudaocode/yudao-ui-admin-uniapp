@@ -223,7 +223,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑 MCP' : '新增 MCP')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref({
   id: undefined as number | undefined,
   name: '',
@@ -248,28 +248,28 @@ const formSchema = createFormSchema({
   status: [{ required: true, message: '状态不能为空' }],
   requestTimeoutMs: [{ type: 'number', min: 1000, max: 600000, message: '请求超时需在 1000 ~ 600000 毫秒之间' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
-const transportOptions = computed(() => AI_MCP_TRANSPORT_OPTIONS.filter( // 没有 ai1:mcp:stdio 权限时不提供本地进程（服务端同样校验）
+const formRef = ref<FormInstance>()
+const transportOptions = computed(() => AI_MCP_TRANSPORT_OPTIONS.filter(
   item => item.value !== AiMcpTransportEnum.STDIO || hasAccessByCodes(['ai1:mcp:stdio']),
-))
+)) // 没有 ai1:mcp:stdio 权限时不提供本地进程（服务端同样校验）
 const testing = ref(false) // 测试连接中
 const testResult = ref<AiMcpConnectRespVO>() // 本次打开后最近一次测试结果
 const tools = ref<AiMcpTool[]>([]) // 可勾选的工具：编辑时回显已保存的快照，测试成功后替换为本轮结果
 const toolsConfig = ref<string>() // 工具列表对应的连接配置（MCP 配置预览）；新增未测试时为空
-const selectedTools = ref<string[]>([]) // 勾选的工具
+const selectedTools = ref<string[]>([])
 
-const previewConfig = computed(() => { // MCP 配置预览
+const previewConfig = computed(() => {
   const config = buildConfig()
   return config ? JSON.stringify(config, null, 2) : ''
 })
 const toolsExpired = computed(() => toolsConfig.value !== undefined && toolsConfig.value !== previewConfig.value) // 测试成功（或打开回显）后，又修改了连接配置
-const saveDisabled = computed(() => !props.id && ( // 新增时：最近一次测试成功，且至少勾选一个工具，才能保存
+const saveDisabled = computed(() => !props.id && (
   !testResult.value?.connectable
   || toolsConfig.value === undefined
   || toolsExpired.value
   || selectedTools.value.length === 0
-))
-const toolsEmptyText = computed(() => { // 工具列表为空时的提示
+)) // 新增时：最近一次测试成功，且至少勾选一个工具，才能保存
+const toolsEmptyText = computed(() => {
   if (testResult.value?.connectable && toolsConfig.value === previewConfig.value) {
     return '未发现可用工具'
   }

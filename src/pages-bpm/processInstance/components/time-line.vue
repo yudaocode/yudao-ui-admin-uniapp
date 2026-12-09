@@ -26,7 +26,7 @@ const emit = defineEmits<{
   selectUserConfirm: [activityId: string, userList: any[]]
 }>()
 
-const statusIconMap: Record<string, { color: string, icon: string }> = { // 状态图标映射
+const statusIconMap: Record<string, { color: string, icon: string }> = {
   '-2': { color: '#909398', icon: 'skip-next' }, // 跳过
   '-1': { color: '#909398', icon: 'clock-circle' }, // 审批未开始
   '0': { color: '#f59e0b', icon: 'clock-circle' }, // 待审批
@@ -40,7 +40,7 @@ const statusIconMap: Record<string, { color: string, icon: string }> = { // 状�
   '8': { color: '#f46b6c', icon: 'arrow-left' }, // 已退回，等待退回目标处理人修改
 }
 
-const nodeTypeSvgMap: Record<number, { color: string, icon: string }> = { // 节点类型图标映射
+const nodeTypeSvgMap: Record<number, { color: string, icon: string }> = {
   [BpmNodeTypeEnum.END_EVENT_NODE]: { color: '#909398', icon: 'poweroff' },
   [BpmNodeTypeEnum.START_USER_NODE]: { color: '#909398', icon: 'user' },
   [BpmNodeTypeEnum.USER_TASK_NODE]: { color: '#ff943e', icon: 'user' },
@@ -67,9 +67,9 @@ const statusIconNodeTypes = [
 
 const customApproveUsers = ref<Record<string, any[]>>({}) // 各节点的自定义审批人
 const failedAvatarKeys = ref<Set<string>>(new Set()) // 加载失败的头像缓存键
-const userPickerRef = ref<InstanceType<typeof UserPicker>>() // 用户选择器
-const selectedUserIds = ref<number[]>([]) // 当前选择的用户编号
-const currentActivityId = ref<string>() // 当前审批节点编号
+const userPickerRef = ref<InstanceType<typeof UserPicker>>()
+const selectedUserIds = ref<number[]>([])
+const currentActivityId = ref<string>()
 
 /** 获取审批节点类型图标 */
 function getApprovalNodeTypeIcon(nodeType: number) {

@@ -110,8 +110,8 @@ const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
 const formData = ref<FmsSubjectRespVO>({} as FmsSubjectRespVO) // 详情数据
-const deleting = ref(false) // 删除状态
-const statusUpdating = ref(false) // 状态修改状态
+const deleting = ref(false)
+const statusUpdating = ref(false)
 const subjectList = ref<FmsSubjectRespVO[]>([]) // 同类科目列表，用于上级科目名称
 const currencyList = ref<FmsCurrencyRespVO[]>([]) // 币别列表，用于外币核算名称
 

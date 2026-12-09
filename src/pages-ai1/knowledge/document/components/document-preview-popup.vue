@@ -93,17 +93,17 @@ import { AiKnowledgeDocumentPreviewTypeEnum, DICT_TYPE } from '@/utils/constants
 import { openAttachment } from '@/utils/download'
 import { KnowledgeParseEngineEnum } from '../../constants'
 
-const visible = ref(false) // 弹窗显示状态
-const loading = ref(false) // 加载状态
-const activeTab = ref<string>(AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL) // 当前页签
-const docId = ref<number>() // 文档编号
+const visible = ref(false)
+const loading = ref(false)
+const activeTab = ref<string>(AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL)
+const docId = ref<number>()
 const doc = ref<AiKnowledgeDocumentPreviewRespVO>() // 文档基础信息
 const original = ref<AiKnowledgeDocumentPreviewRespVO>() // 原文
-const markdown = ref<AiKnowledgeDocumentPreviewRespVO>() // Markdown
+const markdown = ref<AiKnowledgeDocumentPreviewRespVO>()
 const summaryResp = ref<AiKnowledgeDocumentPreviewRespVO>() // 解析摘要
 const summary = computed(() => summaryResp.value?.summary) // 解析摘要内容
 
-const originType = computed(() => { // 原文展示方式
+const originType = computed(() => {
   const ext = (doc.value?.fileType || doc.value?.name?.split('.').pop() || '').toLowerCase()
   if (ext === 'pdf') {
     return 'pdf'
@@ -112,7 +112,7 @@ const originType = computed(() => { // 原文展示方式
     return 'image'
   }
   return 'text'
-})
+}) // 原文展示方式
 
 /** 解析引擎名称：内置引擎展示为 Tika */
 function getParseEngineLabel() {

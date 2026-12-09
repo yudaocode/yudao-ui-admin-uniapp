@@ -37,10 +37,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<WmsReceiptOrderRespVO>() // 详情数据
-const deleting = ref(false) // 删除中
-const actionLoading = ref(false) // 单据动作状态
-const moreActionVisible = ref(false) // 更多操作菜单
+const detailData = ref<WmsReceiptOrderRespVO>()
+const deleting = ref(false)
+const actionLoading = ref(false)
+const moreActionVisible = ref(false)
 
 const detailRows = computed<DetailRow[]>(() => {
   return (detailData.value?.details || []).map(detail => ({

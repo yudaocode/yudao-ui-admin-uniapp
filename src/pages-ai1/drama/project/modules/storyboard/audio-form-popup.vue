@@ -92,10 +92,10 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const saving = ref(false) // 保存状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref({ // 表单数据
+const visible = ref(false)
+const saving = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref({
   id: undefined as number | undefined,
   type: AiDramaAudioTypeEnum.BGM as number,
   name: '',
@@ -107,9 +107,9 @@ const formData = ref({ // 表单数据
 const formSchema = createFormSchema({
   fileUrl: [{ required: () => !formData.value.id, message: '音频文件不能为空' }],
 })
-const storyboardColumns = computed(() => // 可使用的镜头
+const storyboardColumns = computed(() =>
   props.detail.storyboards.map(item => ({ label: `#${item.sceneNo} ${item.title || '未命名镜头'}`, value: item.id })),
-)
+) // 可使用的镜头
 
 /** 打开：传入音频时为编辑 */
 function open(audio?: AiDramaAudioRespVO) {

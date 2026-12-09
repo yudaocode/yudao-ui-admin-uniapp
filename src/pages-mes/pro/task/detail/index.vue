@@ -95,11 +95,11 @@ definePage({
 const dialog = useDialog()
 const toast = useToast()
 const { hasAccessByCodes } = useAccess()
-const loading = ref(false) // 页面加载状态
+const loading = ref(false)
 const finishing = ref(false) // 完成工单状态
 const formData = ref<MesProWorkOrderRespVO>() // 工单详情
-const routeProcessList = ref<MesProRouteProcessRespVO[]>([]) // 工艺路线工序列表
-const currentRouteId = ref(0) // 当前工艺路线编号
+const routeProcessList = ref<MesProRouteProcessRespVO[]>([])
+const currentRouteId = ref(0)
 const routeMode = computed(() => props.mode)
 const isReadonly = computed(() => routeMode.value !== 'schedule')
 const pageTitle = computed(() => isReadonly.value ? '排产详情' : '生产排产')

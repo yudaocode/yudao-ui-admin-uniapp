@@ -27,8 +27,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<ApiErrorLogRespVO>() // 详情数据
-const processing = ref(false) // 处理中
+const detailData = ref<ApiErrorLogRespVO>()
+const processing = ref(false)
 
 /** 返回上一页 */
 function handleBack() {

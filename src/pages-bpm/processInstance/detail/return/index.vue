@@ -24,16 +24,16 @@ definePage({
 const taskId = computed(() => props.taskId)
 const processInstanceId = computed(() => props.processInstanceId)
 const toast = useToast()
-const formLoading = ref(false) // 退回提交状态
+const formLoading = ref(false)
 const formData = reactive({
   targetActivityId: '',
   reason: '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   targetActivityId: [{ required: true, message: '退回节点不能为空' }],
   reason: [{ required: true, message: '退回原因不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 const activityOptions = ref<any[]>([]) // 可退回的节点选项
 
 /** 返回上一页 */

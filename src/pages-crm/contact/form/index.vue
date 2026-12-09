@@ -90,7 +90,7 @@ definePage({
 const toast = useToast()
 const userStore = useUserStore()
 const getTitle = computed(() => props.id ? '编辑联系人' : '新增联系人')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const customerLocked = computed(() => !props.id && !!props.customerId) // 预填客户不可改
 const formData = ref<CrmContactSaveReqVO>({
   id: undefined,
@@ -111,10 +111,10 @@ const formData = ref<CrmContactSaveReqVO>({
   contactNextTime: undefined,
   remark: '',
   businessId: undefined,
-}) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 选择器显示状态
-const areaTree = ref<any[]>([]) // 地区树数据
+})
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
+const areaTree = ref<any[]>([])
 const formSchema = createFormSchema({
   name: [{ required: true, message: '联系人姓名不能为空' }],
   customerId: [{ required: true, message: '客户名称不能为空' }],

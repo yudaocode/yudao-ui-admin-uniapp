@@ -207,8 +207,8 @@ import { createFormSchema } from '@/utils/wot'
 import VideoModelFormPicker from './video-model-form-picker.vue'
 
 const toast = useToast()
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref({ // 表单数据
+const formRef = ref<FormInstance>()
+const formData = ref({
   type: AiVideoTypeEnum.GENERATE as number,
   mode: AiVideoModeEnum.TEXT as string,
   modelId: undefined as number | undefined,
@@ -220,16 +220,16 @@ const formData = ref({ // 表单数据
 })
 const options = ref<AiVideoOptions>({}) // 其它生成参数
 const models = ref<AiModelRespVO[]>([]) // 全部视频模型
-const modelsLoaded = ref(false) // 模型列表是否已加载
+const modelsLoaded = ref(false)
 let resolveModelsLoaded: () => void
 const modelsReady = new Promise<void>(resolve => (resolveModelsLoaded = resolve)) // 模型加载完成：从视频市场带入同款时等待
 const typeModels = computed(() => models.value.filter(item => isVideoModelOfType(formData.value.type, item.platform, item.model))) // 当前创作类型可用的模型
-const selectedModel = computed(() => models.value.find(item => item.id === formData.value.modelId)) // 选中的模型
+const selectedModel = computed(() => models.value.find(item => item.id === formData.value.modelId))
 const capability = computed(() => getVideoModelCapability(selectedModel.value?.platform, selectedModel.value?.model, formData.value.mode, formData.value.duration, options.value.generateAudio)) // 选中模型、生成方式、时长、生成音频的表单能力
-const usesFirstFrame = computed(() => formData.value.mode === AiVideoModeEnum.IMAGE || formData.value.mode === AiVideoModeEnum.FIRST_LAST) // 是否使用首帧
-const durationColumns = computed(() => capability.value.durations.map(item => ({ label: `${item} 秒`, value: item }))) // 时长选项
-const sizeColumns = computed(() => capability.value.sizes.map(item => ({ label: item, value: item }))) // 尺寸选项
-const formSchema = createFormSchema(() => { // 只校验必填，参数的取值范围由服务端按模型校验
+const usesFirstFrame = computed(() => formData.value.mode === AiVideoModeEnum.IMAGE || formData.value.mode === AiVideoModeEnum.FIRST_LAST)
+const durationColumns = computed(() => capability.value.durations.map(item => ({ label: `${item} 秒`, value: item })))
+const sizeColumns = computed(() => capability.value.sizes.map(item => ({ label: item, value: item })))
+const formSchema = createFormSchema(() => {
   const { type, mode } = formData.value
   if (type === AiVideoTypeEnum.AVATAR) {
     return {
@@ -257,7 +257,7 @@ const formSchema = createFormSchema(() => { // 只校验必填，参数的取值
       message: '请上传参考素材',
     }],
   }
-})
+}) // 只校验必填，参数的取值范围由服务端按模型校验
 
 /** 空的输入文件：单个为字符串，参考图为数组 */
 function createEmptyInputs() {

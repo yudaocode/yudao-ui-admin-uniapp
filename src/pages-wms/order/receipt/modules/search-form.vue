@@ -15,7 +15,7 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const warehousePickerRef = ref<InstanceType<typeof WarehouseSearchPicker>>()
 const merchantPickerRef = ref<InstanceType<typeof MerchantSearchPicker>>()
 const formData = reactive({
@@ -26,9 +26,8 @@ const formData = reactive({
   merchantId: undefined as number | undefined,
   orderTime: [undefined, undefined] as [number | undefined, number | undefined],
   type: undefined as number | undefined,
-}) // 搜索表单数据
+})
 
-/** 生成搜索提示 */
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.no) {

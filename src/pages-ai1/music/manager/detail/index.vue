@@ -120,7 +120,7 @@ const toast = useToast()
 const dialog = useDialog()
 const formData = ref<AiMusicRespVO | null>() // 详情数据
 const updating = ref(false) // 公开状态修改中
-const playing = ref(false) // 是否播放中
+const playing = ref(false)
 const canPlay = computed(() => formData.value?.status === AiMusicStatusEnum.SUCCESS && !!formData.value?.audioUrl) // 是否可播放
 
 const audio = uni.createInnerAudioContext() // 音频播放上下文

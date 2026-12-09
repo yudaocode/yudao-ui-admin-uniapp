@@ -23,9 +23,9 @@ definePage({
   },
 })
 
-const list = ref<PayWalletTransactionRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<PayWalletTransactionRespVO>>() // 分页组件引用
-const queryParams = ref<PayWalletTransactionPageReqVO>(props.walletId ? { walletId: parseId(props.walletId) } : {}) // 查询参数
+const list = ref<PayWalletTransactionRespVO[]>([])
+const pagingRef = ref<ZPagingRef<PayWalletTransactionRespVO>>()
+const queryParams = ref<PayWalletTransactionPageReqVO>(props.walletId ? { walletId: parseId(props.walletId) } : {})
 
 /** 返回上一页 */
 function handleBack() {

@@ -145,16 +145,16 @@ const accountId = computed(() => props.accountId ? parseId(props.accountId) : un
 const mediaId = computed(() => props.mediaId || '')
 const getTitle = computed(() => mediaId.value ? '编辑公众号草稿' : '新增公众号草稿')
 const isCreating = computed(() => !mediaId.value) // 仅新建态可增删图文（编辑走 updateDraft 按 index 改写，增删会保存失败/微信端残留）
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<MpDraftArticle>(createEmptyNewsItem()) // 表单数据
-const articles = ref<MpDraftArticle[]>([formData.value]) // 图文列表
+const formLoading = ref(false)
+const formData = ref<MpDraftArticle>(createEmptyNewsItem())
+const articles = ref<MpDraftArticle[]>([formData.value])
 const activeIndex = ref(0) // 当前图文索引
 const formSchema = createFormSchema({
   title: [{ required: true, message: '标题不能为空' }],
   content: [{ required: true, message: '正文不能为空' }],
   // 注：封面 thumbMediaId 渲染为 wd-cell（无 wd-form-item），不入 schema；缺封面由 handleSubmit 的「第 N 篇未填写完整」守卫提示
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 const materialPickerVisible = ref(false) // 封面素材选择弹窗
 const { chooseAndUpload } = useMaterialUpload()
 

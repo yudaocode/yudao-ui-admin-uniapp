@@ -25,18 +25,18 @@ const visible = computed({
   get: () => props.modelValue,
   set: val => emit('update:modelValue', val),
 }) // 菜单权限弹窗显示状态
-const loading = ref(false) // 加载或提交中
+const loading = ref(false)
 const loadSucceeded = ref(false) // 菜单和已有权限是否加载成功
-const menuList = ref<MenuSimpleRespVO[]>([]) // 菜单列表
-const selectedMenuIds = ref<number[]>([]) // 已选菜单编号
-const menuTreeRef = ref<any>() // 菜单树组件引用
+const menuList = ref<MenuSimpleRespVO[]>([])
+const selectedMenuIds = ref<number[]>([])
+const menuTreeRef = ref<any>()
 const treeProps = {
   children: 'children',
   label: 'name',
   value: 'id',
-} // 树字段映射
-const menuOptions = computed(() => handleTree(menuList.value)) // 菜单树形选项
-const canSubmit = computed(() => loadSucceeded.value && menuOptions.value.length > 0) // 是否允许提交
+}
+const menuOptions = computed(() => handleTree(menuList.value))
+const canSubmit = computed(() => loadSucceeded.value && menuOptions.value.length > 0)
 
 /** 弹窗打开时加载菜单权限 */
 watch(

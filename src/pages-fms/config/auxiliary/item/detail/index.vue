@@ -90,11 +90,11 @@ const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
 const formData = ref<FmsAuxiliaryItemRespVO>({} as FmsAuxiliaryItemRespVO) // 详情数据
-const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>() // 当前辅助核算类别
-const deleting = ref(false) // 删除状态
-const statusUpdating = ref(false) // 状态修改状态
+const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>()
+const deleting = ref(false)
+const statusUpdating = ref(false)
 
-const isInventory = computed(() => auxiliaryType.value?.type === FmsAuxiliaryType.INVENTORY) // 是否存货类别
+const isInventory = computed(() => auxiliaryType.value?.type === FmsAuxiliaryType.INVENTORY)
 const canUpdate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:auxiliary:update'])) // 仅账套可写且有更新权限时可编辑、修改状态
 const canDelete = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:auxiliary:delete'])) // 仅账套可写且有删除权限时可删除
 

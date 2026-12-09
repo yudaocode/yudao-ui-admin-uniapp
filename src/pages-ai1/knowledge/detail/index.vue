@@ -159,12 +159,12 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const userStore = useUserStore()
-const formData = ref<AiKnowledgeRespVO>() // 详情数据
-const deleting = ref(false) // 删除状态
-const rerankModelList = ref<AiModelRespVO[]>([]) // 重排模型
-const ocrModelList = ref<AiModelRespVO[]>([]) // OCR 模型
+const formData = ref<AiKnowledgeRespVO>()
+const deleting = ref(false)
+const rerankModelList = ref<AiModelRespVO[]>([])
+const ocrModelList = ref<AiModelRespVO[]>([])
 
-const hasFooter = computed(() => { // 底部操作：管理需公开权限，市场仅本人可跳转
+const hasFooter = computed(() => {
   if (props.scene === 'manager') {
     return hasAccessByCodes(['ai1:knowledge:update'])
   }
@@ -172,7 +172,7 @@ const hasFooter = computed(() => { // 底部操作：管理需公开权限，市
     return !!formData.value && formData.value.userId === userStore.userInfo.userId
   }
   return true
-})
+}) // 底部操作：管理需公开权限，市场仅本人可跳转
 
 /** 返回上一页 */
 function handleBack() {

@@ -31,12 +31,12 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<RoleRespVO>() // 详情数据
-const deleting = ref(false) // 删除中
-const moreActionVisible = ref(false) // 更多操作菜单
-const menuPermissionVisible = ref(false) // 菜单权限弹窗
-const dataPermissionVisible = ref(false) // 数据权限弹窗
-const moreActions = computed(() => { // 更多操作菜单项，按权限显示
+const detailData = ref<RoleRespVO>()
+const deleting = ref(false)
+const moreActionVisible = ref(false)
+const menuPermissionVisible = ref(false)
+const dataPermissionVisible = ref(false)
+const moreActions = computed(() => {
   const actions: Array<{ name: string, value: string }> = []
   if (hasAccessByCodes(['system:permission:assign-role-menu'])) {
     actions.push({ name: '菜单权限', value: 'assignMenu' })
@@ -45,7 +45,7 @@ const moreActions = computed(() => { // 更多操作菜单项，按权限显示
     actions.push({ name: '数据权限', value: 'assignDataScope' })
   }
   return actions
-})
+}) // 更多操作菜单项，按权限显示
 const hasMoreActions = computed(() => !!detailData.value?.id && moreActions.value.length > 0) // 是否显示「更多」按钮
 
 /** 返回上一页 */

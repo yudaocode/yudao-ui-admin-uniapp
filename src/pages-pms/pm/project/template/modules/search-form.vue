@@ -59,19 +59,19 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const formData = reactive({
   name: undefined as string | undefined,
   projectType: undefined as number | undefined,
   status: undefined as number | undefined,
-}) // 搜索表单数据
+})
 
-const projectTypeOptions = [ // 项目类型选项
+const projectTypeOptions = [
   { label: '通用项目', value: PmsProjectType.GENERAL },
   { label: '敏捷开发项目', value: PmsProjectType.AGILE },
 ]
 
-const placeholder = computed(() => { // 搜索条件 placeholder 拼接
+const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.name) {
     conditions.push(`模板名称:${formData.name}`)

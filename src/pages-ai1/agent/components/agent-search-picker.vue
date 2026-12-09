@@ -33,8 +33,8 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const list = ref<AiAgentRespVO[]>([]) // Agent 列表
+const pickerRef = ref<YdSearchPickerExpose>()
+const list = ref<AiAgentRespVO[]>([])
 
 /** 更新 Agent 编号 */
 function handleUpdate(value?: any) {

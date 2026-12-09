@@ -70,9 +70,9 @@ const props = defineProps<{
   machineryId?: number | string
 }>()
 
-const list = ref<MesDvMaintenRecordRespVO[]>([]) // 保养记录
-const total = ref(0) // 总条数
-const pagingRef = ref<ZPagingRef<MesDvMaintenRecordRespVO>>() // 分页组件引用
+const list = ref<MesDvMaintenRecordRespVO[]>([])
+const total = ref(0)
+const pagingRef = ref<ZPagingRef<MesDvMaintenRecordRespVO>>()
 
 /** 格式化计划频率 */
 function formatCycle(count?: number, type?: number) {

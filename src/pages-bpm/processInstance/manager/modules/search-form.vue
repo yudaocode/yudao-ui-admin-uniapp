@@ -23,14 +23,13 @@ const formData = reactive({
   category: undefined as string | undefined, // 流程分类
   status: undefined as number | undefined, // 流程状态
   createTime: [undefined, undefined] as [number | undefined, number | undefined], // 发起时间
-}) // 搜索表单数据
-const visible = ref(false) // 搜索弹窗显示状态
+})
+const visible = ref(false)
 const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
 const processDefinitionPickerRef = ref<InstanceType<typeof ProcessDefinitionSearchPicker>>()
 const categoryPickerRef = ref<InstanceType<typeof CategorySearchPicker>>()
 const statusPickerRef = ref<YdSearchPickerExpose>()
 
-/** 生成搜索提示 */
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.startUserId) {

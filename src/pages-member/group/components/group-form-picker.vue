@@ -41,7 +41,7 @@ const emit = defineEmits<{
   'change': [item: MemberGroupSimpleRespVO | undefined]
 }>()
 
-const options = ref<MemberGroupSimpleRespVO[]>([]) // 用户分组选项
+const options = ref<MemberGroupSimpleRespVO[]>([])
 
 /** 加载用户分组选项 */
 async function loadOptions() {

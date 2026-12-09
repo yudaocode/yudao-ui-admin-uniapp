@@ -24,27 +24,25 @@ export function toModelColumns(models: AiModelRespVO[]) {
 export function useDramaModels(projectId: number) {
   const storageKey = `ai1-drama-models:${projectId}`
   const stored: StoredModels = uni.getStorageSync(storageKey) || {}
-  const chatModels = ref<AiModelRespVO[]>([]) // 对话模型
+  const chatModels = ref<AiModelRespVO[]>([])
   const imageModels = ref<AiModelRespVO[]>([]) // 绘画模型：不含 Midjourney
-  const videoModels = ref<AiModelRespVO[]>([]) // 视频生成模型
-  const chatModelId = ref<number>() // 对话模型
+  const videoModels = ref<AiModelRespVO[]>([])
+  const chatModelId = ref<number>()
   const imageModelId = ref(stored.imageModelId) // 默认绘画模型
   const videoModelId = ref(stored.videoModelId) // 默认视频模型
   const resolution = ref(stored.resolution) // 默认分辨率
   const loaded = ref(false) // 模型是否已加载
 
-  /** 所选视频模型可选的分辨率：第一个为默认；为空表示不传 */
   const resolutions = computed(() => {
     const model = videoModels.value.find(item => item.id === videoModelId.value)
     return model ? getVideoModelCapability(model.platform, model.model).resolutions : []
-  })
+  }) // 所选视频模型可选的分辨率：第一个为默认；为空表示不传
 
-  /** 默认模型摘要：绘画模型 · 视频模型 · 分辨率 */
   const summary = computed(() => [
     imageModels.value.find(item => item.id === imageModelId.value)?.name,
     videoModels.value.find(item => item.id === videoModelId.value)?.name,
     resolution.value,
-  ].filter(Boolean).join(' · ') || '未选择')
+  ].filter(Boolean).join(' · ') || '未选择') // 默认模型摘要：绘画模型 · 视频模型 · 分辨率
 
   watch(resolutions, (list) => { // 切换视频模型后，原分辨率不可选时改为默认分辨率
     if (!list.length) {

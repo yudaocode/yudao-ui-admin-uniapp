@@ -51,10 +51,10 @@ const props = withDefaults(defineProps<{
 })
 
 const rootNodes = computed(() => parseMindMap(props.content))
-const canvasStyle = computed(() => { // 根据二级分支数量扩展横向画布
+const canvasStyle = computed(() => {
   const branchCount = rootNodes.value.reduce((count, root) => Math.max(count, root.children.length), 0)
   return { width: `${Math.max(750, branchCount * 308 + 32)}rpx` }
-})
+}) // 根据二级分支数量扩展横向画布
 
 /** 解析最多四级的 Markdown 标题 */
 function parseMindMap(content: string) {

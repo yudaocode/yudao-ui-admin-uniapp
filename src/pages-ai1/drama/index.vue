@@ -35,7 +35,7 @@ definePage({
   },
 })
 
-const myListRef = ref<InstanceType<typeof MyList>>() // 我的项目列表引用
+const myListRef = ref<InstanceType<typeof MyList>>()
 let shown = false // 是否已显示过：首次显示由列表自行加载
 
 /** 返回上一页 */

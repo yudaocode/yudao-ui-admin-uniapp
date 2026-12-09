@@ -23,7 +23,7 @@ definePage({
 })
 
 const toast = useToast()
-const detailData = ref<SocialUserRespVO>() // 详情数据
+const detailData = ref<SocialUserRespVO>()
 
 /** 返回上一页 */
 function handleBack() {

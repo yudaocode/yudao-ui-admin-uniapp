@@ -54,8 +54,8 @@ const emit = defineEmits<{
 }>()
 
 const ruleOptions = ref<Pick<IotSceneRuleRespVO, 'id' | 'name'>[]>([]) // 场景规则选项
-const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '') // 当前选中值
-const pickerRef = ref<SelectPickerInstance>() // 场景规则选择器
+const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '')
+const pickerRef = ref<SelectPickerInstance>()
 const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? ruleOptions.value)
 const selectedLabel = computed(() => { // 当前选中展示文本
   if (Array.isArray(selectedValue.value)) {

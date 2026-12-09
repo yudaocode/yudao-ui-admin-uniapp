@@ -250,22 +250,22 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesWmProductIssueLineRespVO[]>([]) // 领料物料列表
-const pagingRef = ref<ZPagingRef<MesWmProductIssueLineRespVO>>() // 分页组件引用
-const formVisible = ref(false) // 行表单显示状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<Partial<MesWmProductIssueLineRespVO>>(getDefaultFormData()) // 表单数据
-const detailFormVisible = ref(false) // 拣货明细表单显示状态
-const detailFormLoading = ref(false) // 拣货明细表单提交状态
-const detailFormRef = ref<FormInstance>() // 拣货明细表单引用
-const detailFormData = ref<Partial<MesWmProductIssueDetailRespVO>>(getDefaultDetailFormData()) // 拣货明细表单数据
+const list = ref<MesWmProductIssueLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmProductIssueLineRespVO>>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<Partial<MesWmProductIssueLineRespVO>>(getDefaultFormData())
+const detailFormVisible = ref(false)
+const detailFormLoading = ref(false)
+const detailFormRef = ref<FormInstance>()
+const detailFormData = ref<Partial<MesWmProductIssueDetailRespVO>>(getDefaultDetailFormData())
 const currentDetailLine = ref<MesWmProductIssueLineRespVO>() // 当前拣货明细所属行
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
-const detailListMap = ref<Record<number, MesWmProductIssueDetailRespVO[]>>({}) // 拣货明细列表
-const detailLoadingMap = ref<Record<number, boolean>>({}) // 拣货明细加载状态
-const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>() // 库存选择器引用
-const selectedStock = ref<MesWmMaterialStockRespVO>() // 当前选择库存记录
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
+const detailListMap = ref<Record<number, MesWmProductIssueDetailRespVO[]>>({})
+const detailLoadingMap = ref<Record<number, boolean>>({})
+const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>()
+const selectedStock = ref<MesWmMaterialStockRespVO>()
 const quantityMax = ref<number>() // 当前库存数量上限
 const formTitle = computed(() => formData.value.id ? '编辑领料物料' : '添加领料物料')
 const detailFormTitle = computed(() => detailFormData.value.id ? '编辑拣货明细' : '添加拣货明细')

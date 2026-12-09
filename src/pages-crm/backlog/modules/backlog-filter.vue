@@ -29,8 +29,8 @@ import { getWotPickerDisplay } from '@/utils/wot'
 defineProps<{ filters: BacklogFilter[] }>()
 const emit = defineEmits<{ change: [] }>()
 const modelValue = defineModel<Record<string, any>>({ required: true })
-const pickerVisible = ref(false) // 选择器显示状态
-const activeFilter = ref<BacklogFilter>() // 当前操作的筛选项
+const pickerVisible = ref(false)
+const activeFilter = ref<BacklogFilter>()
 
 /** 获取筛选项展示文案 */
 function getFilterLabel(filter: BacklogFilter) {

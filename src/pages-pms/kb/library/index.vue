@@ -167,21 +167,21 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const tabIndex = ref(0) // 当前分组页签下标
-const list = ref<PmsKnowledgeLibraryRespVO[]>([]) // 列表数据
+const list = ref<PmsKnowledgeLibraryRespVO[]>([])
 const groupList = ref<PmsKnowledgeGroupRespVO[]>([]) // 知识库分组列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryName = ref<string>() // 搜索关键字
-const searchVisible = ref(false) // 搜索弹窗显示状态
-const actionVisible = ref(false) // 更多操作弹窗显示状态
-const groupVisible = ref(false) // 移动分组弹窗显示状态
+const searchVisible = ref(false)
+const actionVisible = ref(false)
+const groupVisible = ref(false)
 const currentItem = ref<PmsKnowledgeLibraryRespVO>() // 当前操作的知识库
 
-const currentUserId = computed(() => useUserStore().userInfo.userId) // 当前登录用户编号
-const searchPlaceholder = computed(() => queryName.value ? `知识库名称:${queryName.value}` : '搜索知识库名称') // 搜索条件 placeholder
+const currentUserId = computed(() => useUserStore().userInfo.userId)
+const searchPlaceholder = computed(() => queryName.value ? `知识库名称:${queryName.value}` : '搜索知识库名称')
 const moveTargetGroupList = computed(() =>
   groupList.value.filter(item => item.type !== PmsKnowledgeGroupType.ALL),
-) // 可移动到的分组
-const actionList = computed(() => { // 当前知识库的更多操作项
+)
+const actionList = computed(() => {
   const item = currentItem.value
   if (!item) {
     return []

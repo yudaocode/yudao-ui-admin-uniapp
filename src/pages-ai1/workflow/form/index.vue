@@ -104,10 +104,10 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const testVisible = ref(false) // 测试弹窗显示状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<AiWorkflowSaveReqVO>(createDefaultForm()) // 表单数据
-const formLoading = ref(false) // 表单提交状态
+const testVisible = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<AiWorkflowSaveReqVO>(createDefaultForm())
+const formLoading = ref(false)
 const GRAPH_MODES = ['结构化', 'JSON'] // 编排编辑方式：结构化编辑、JSON 编辑
 const graphMode = ref(GRAPH_MODES[0]) // 编排编辑方式
 const getTitle = computed(() => props.id ? '编辑工作流' : '新增工作流')

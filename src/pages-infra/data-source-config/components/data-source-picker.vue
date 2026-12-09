@@ -19,7 +19,7 @@ const emit = defineEmits<{
   'change': [value: number]
 }>()
 
-const list = ref<DataSourceConfigRespVO[]>([]) // 数据源列表
+const list = ref<DataSourceConfigRespVO[]>([])
 
 /** 选中数据源（同步 v-model + 抛 change） */
 function handleConfirm(value: number) {

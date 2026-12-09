@@ -47,8 +47,8 @@ const props = withDefaults(defineProps<{
   showTitle: true,
 })
 
-const list = ref<MesWmItemConsumeLineRespVO[]>([]) // 消耗行列表
-const pagingRef = ref<ZPagingRef<MesWmItemConsumeLineRespVO>>() // 分页组件引用
+const list = ref<MesWmItemConsumeLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmItemConsumeLineRespVO>>()
 
 /** 查询消耗行列表 */
 async function queryList(pageNo: number, pageSize: number) {

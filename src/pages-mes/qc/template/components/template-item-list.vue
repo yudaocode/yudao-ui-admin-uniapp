@@ -147,21 +147,21 @@ const props = withDefaults(defineProps<{
 }>(), {
   showTitle: true,
 })
-const PAGE_SIZE = 20 // 每页条数
+const PAGE_SIZE = 20
 
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesQcTemplateItemRespVO[]>([]) // 产品关联
-const total = ref(0) // 产品关联总数
+const list = ref<MesQcTemplateItemRespVO[]>([])
+const total = ref(0)
 const pageNo = ref(0) // 已成功加载的页码
-const loading = ref(false) // 列表加载状态
-const loadFailed = ref(false) // 列表加载失败状态
-const formVisible = ref(false) // 表单弹层状态
-const formLoading = ref(false) // 表单提交状态
-const editingId = ref<number>() // 当前编辑编号
-const formRef = ref<FormInstance>() // 表单组件引用
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器
+const loading = ref(false)
+const loadFailed = ref(false)
+const formVisible = ref(false)
+const formLoading = ref(false)
+const editingId = ref<number>()
+const formRef = ref<FormInstance>()
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const selectedItem = ref<MesMdItemRespVO>() // 当前选择物料
 const formData = ref<Partial<MesQcTemplateItemRespVO>>({
   templateId: props.templateId,
@@ -170,13 +170,13 @@ const formData = ref<Partial<MesQcTemplateItemRespVO>>({
   criticalRate: 0,
   majorRate: 0,
   minorRate: 100,
-}) // 表单数据
+})
 
 const formSchema = createFormSchema({
   itemId: [{ required: true, message: '产品物料不能为空' }],
   quantityCheck: [{ required: true, message: '最低检测数不能为空' }],
 })
-const canLoadMore = computed(() => { // 是否可继续加载
+const canLoadMore = computed(() => {
   return loadFailed.value || pageNo.value * PAGE_SIZE < total.value
 })
 

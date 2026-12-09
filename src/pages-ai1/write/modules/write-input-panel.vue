@@ -197,22 +197,22 @@ type WriteFormData = Omit<AiWriteGenerateReqVO, 'modelId' | 'originalContent' | 
 
 const models = ref<AiModelRespVO[]>([]) // 可用的对话模型
 const modelId = ref<number>() // 模型：各场景共用
-const formData = ref<WriteFormData>(initData(AiWriteTypeEnum.WRITING)) // 当前场景的表单
+const formData = ref<WriteFormData>(initData(AiWriteTypeEnum.WRITING))
 const recordFormData = {} as Record<AiWriteTypeEnum, WriteFormData> // 切换场景时保留各场景已填的内容
 
-const sceneOptions = computed(() => // 场景选项：字典中前端已支持（有示例）的场景
-  getIntDictOptions(DICT_TYPE.AI_WRITE_TYPE).filter(item => item.value in WRITE_EXAMPLE))
+const sceneOptions = computed(() =>
+  getIntDictOptions(DICT_TYPE.AI_WRITE_TYPE).filter(item => item.value in WRITE_EXAMPLE)) // 场景选项：字典中前端已支持（有示例）的场景
 const languageOptions = computed(() => getIntDictOptions(DICT_TYPE.AI_WRITE_LANGUAGE)) // 含“自动”
 const targetLanguageOptions = computed(() => languageOptions.value.filter(item => item.value !== AiWriteOptionEnum.AUTO)) // 目标语言不含“自动”
 const originalLabel = computed(() => AI_WRITE_ORIGINAL_LABELS[formData.value.type] || '') // 原文标题，为空不显示
 const promptLabel = computed(() => AI_WRITE_PROMPT_LABELS[formData.value.type]) // 要求标题
-const promptRequired = computed(() => [ // 要求是否必填
+const promptRequired = computed(() => [
   AiWriteTypeEnum.WRITING,
   AiWriteTypeEnum.REPLY,
   AiWriteTypeEnum.GENERAL,
   AiWriteTypeEnum.XIAOHONGSHU,
-].includes(formData.value.type))
-const show = computed(() => { // 按场景显示的字典字段；润色保持原文语言、翻译使用目标语言，都不显示“输出语言”和长度
+].includes(formData.value.type)) // 要求是否必填
+const show = computed(() => {
   const type = formData.value.type
   const article = [AiWriteTypeEnum.WRITING, AiWriteTypeEnum.REPLY, AiWriteTypeEnum.GENERAL]
   const withLanguage = [...article, AiWriteTypeEnum.WEEKLY_REPORT, AiWriteTypeEnum.XIAOHONGSHU]
@@ -222,7 +222,7 @@ const show = computed(() => { // 按场景显示的字典字段；润色保持�
     language: withLanguage.includes(type),
     length: withLanguage.includes(type),
   }
-})
+}) // 按场景显示的字典字段；润色保持原文语言、翻译使用目标语言，都不显示“输出语言”和长度
 
 /** 字符串数组转选项 */
 function toOptions(values: string[]) {

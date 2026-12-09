@@ -22,7 +22,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PayChannelRespVO[]>([]) // 渠道列表
+const list = ref<PayChannelRespVO[]>([])
 const channelGroups = [
   {
     title: '支付宝支付',
@@ -52,7 +52,7 @@ const channelGroups = [
       PayChannelEnum.MOCK,
     ],
   },
-] // 渠道分组
+]
 const channelMap = computed(() => {
   return list.value.reduce<Record<string, PayChannelRespVO>>((map, item) => {
     if (item.code) {

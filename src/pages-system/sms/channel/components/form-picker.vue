@@ -27,7 +27,7 @@ const emit = defineEmits<{
   'change': [item: SmsChannelSimpleRespVO | undefined]
 }>()
 
-const options = ref<SmsChannelSimpleRespVO[]>([]) // 短信渠道选项
+const options = ref<SmsChannelSimpleRespVO[]>([])
 
 /** 加载短信渠道选项 */
 async function loadOptions() {

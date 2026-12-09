@@ -9,9 +9,9 @@ import { formatDateTime } from '@/utils/date'
 import CopySearchForm from './copy-search-form.vue'
 import '../styles/index.scss'
 
-const list = ref<BpmProcessInstanceCopyRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<BpmProcessInstanceCopyRespVO>>() // 分页组件引用
-const queryParams = ref<BpmProcessInstanceCopyPageReqVO>({}) // 查询参数
+const list = ref<BpmProcessInstanceCopyRespVO[]>([])
+const pagingRef = ref<ZPagingRef<BpmProcessInstanceCopyRespVO>>()
+const queryParams = ref<BpmProcessInstanceCopyPageReqVO>({})
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {

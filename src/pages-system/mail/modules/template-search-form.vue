@@ -15,17 +15,16 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const formData = reactive({
   status: undefined as number | undefined,
   code: undefined as string | undefined,
   name: undefined as string | undefined,
   accountId: undefined as number | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-const accountPickerRef = ref<InstanceType<typeof MailAccountSearchPicker>>() // 邮箱账号选择器
+})
+const accountPickerRef = ref<InstanceType<typeof MailAccountSearchPicker>>()
 
-/** 生成搜索提示 */
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.status !== undefined) {

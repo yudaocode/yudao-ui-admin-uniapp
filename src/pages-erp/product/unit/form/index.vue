@@ -69,8 +69,8 @@ const formData = ref<ErpProductUnitSaveReqVO>({
   id: undefined,
   name: '',
   status: CommonStatusEnum.ENABLE,
-}) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
+})
+const formRef = ref<FormInstance>()
 const formSchema = createFormSchema({
   name: [{ required: true, message: '单位名字不能为空' }],
   status: [{ required: true, message: '单位状态不能为空' }],

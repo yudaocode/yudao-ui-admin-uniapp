@@ -20,8 +20,8 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const list = ref<DataSourceConfigRespVO[]>([]) // 列表数据
-const loading = ref(false) // 列表加载中
+const list = ref<DataSourceConfigRespVO[]>([])
+const loading = ref(false)
 
 /** 返回上一页 */
 function handleBack() {

@@ -52,18 +52,18 @@ const toast = useToast()
 const visible = computed({
   get: () => props.modelValue,
   set: val => emit('update:modelValue', val),
-}) // 弹窗显示状态
-const loading = ref(false) // 表单提交状态
+})
+const loading = ref(false)
 const formData = ref({
   id: undefined as number | undefined,
   nickname: undefined as string | undefined,
   levelId: undefined as number | undefined,
   reason: undefined as string | undefined,
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   reason: [{ required: true, message: '修改原因不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 关闭弹窗 */
 function handleClose() {

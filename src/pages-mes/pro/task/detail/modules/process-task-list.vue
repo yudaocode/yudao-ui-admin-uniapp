@@ -92,11 +92,11 @@ const TASK_RELOAD_EVENT = 'mes:pro:task:reload'
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const loading = ref(false) // 列表加载状态
-const loadingMore = ref(false) // 加载更多状态
-const list = ref<MesProTaskRespVO[]>([]) // 任务列表
-const total = ref(0) // 任务总数
-const pageNo = ref(1) // 当前页码
+const loading = ref(false)
+const loadingMore = ref(false)
+const list = ref<MesProTaskRespVO[]>([])
+const total = ref(0)
+const pageNo = ref(1)
 const hasMore = computed(() => list.value.length < total.value)
 
 /** 查询任务列表 */

@@ -248,9 +248,9 @@ const undoStack = ref<string[]>([])
 const redoStack = ref<string[]>([])
 
 const selected = ref('') // 选中的对象编号，摄影机为 camera
-const selectedClip = ref('') // 选中的动作片段
-const joint = ref<DirectorJoint>('rightArm') // 当前关节
-const frame = ref(0) // 当前帧
+const selectedClip = ref('')
+const joint = ref<DirectorJoint>('rightArm')
+const frame = ref(0)
 const playing = ref(false)
 const guides = ref(true) // 辅助线：网格、关键帧路径、视野
 const poseClipboard = ref<DirectorPose>() // 复制的姿态
@@ -259,11 +259,11 @@ const moreVisible = ref(false)
 
 const end = computed(() => totalFrames(doc.value) - 1)
 const object = computed(() => doc.value.objects.find(item => item.id === selected.value))
-const sceneSummary = computed(() => { // 场景栏底部：已锁定、已隐藏的对象数
+const sceneSummary = computed(() => {
   const locked = doc.value.objects.filter(item => item.locked).length
   const hidden = doc.value.objects.filter(item => !item.visible).length
   return [locked ? `${locked} 个已锁定` : '', hidden ? `${hidden} 个已隐藏` : ''].filter(Boolean).join(' · ')
-})
+}) // 场景栏底部：已锁定、已隐藏的对象数
 
 // ========== 打开、保存 ==========
 

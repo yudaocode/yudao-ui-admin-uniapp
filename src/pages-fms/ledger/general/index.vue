@@ -108,9 +108,9 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const loading = ref(false) // 账簿加载状态
-const list = ref<FmsLedgerGeneralRespVO[]>([]) // 总账行列表
-const queryParams = reactive({ // 查询参数
+const loading = ref(false)
+const list = ref<FmsLedgerGeneralRespVO[]>([])
+const queryParams = reactive({
   startMonth: '',
   endMonth: '',
   startSubjectId: undefined as number | undefined,
@@ -119,7 +119,7 @@ const queryParams = reactive({ // 查询参数
   maxLevel: undefined as number | undefined,
 })
 
-const groups = computed(() => { // 按科目分组的总账列表（后端按科目连续返回，分组承接 PC 合并单元格语义）
+const groups = computed(() => {
   const result: { subjectId: number, subjectCode: string, subjectName: string, rows: FmsLedgerGeneralRespVO[] }[] = []
   for (const row of list.value) {
     let group = result[result.length - 1]
@@ -130,7 +130,7 @@ const groups = computed(() => { // 按科目分组的总账列表（后端按科
     group.rows.push(row)
   }
   return result
-})
+}) // 按科目分组的总账列表（后端按科目连续返回，分组承接 PC 合并单元格语义）
 
 /** 返回上一页 */
 function handleBack() {

@@ -108,7 +108,7 @@ const formData = ref<PurchaseReturnFormData>({
   totalPrice: 0,
   otherPrice: 0,
   items: [],
-}) // 表单数据
+})
 const formRef = ref<FormInstance>()
 const itemEditorRef = ref<InstanceType<typeof ReturnItemForm>>()
 const orderSelectorRef = ref<InstanceType<typeof PurchaseOrderReturnPicker>>()

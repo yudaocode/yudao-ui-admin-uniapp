@@ -72,10 +72,10 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const tabIndex = ref(0) // 当前 Tab：0 创作、1 我的作品
-const submitting = ref(false) // 提交状态
-const createPanelRef = ref<InstanceType<typeof VideoCreatePanel>>() // 创作面板引用
-const listRef = ref<InstanceType<typeof VideoList>>() // 作品列表引用
-const detailRef = ref<InstanceType<typeof VideoDetailPopup>>() // 详情弹窗引用
+const submitting = ref(false)
+const createPanelRef = ref<InstanceType<typeof VideoCreatePanel>>()
+const listRef = ref<InstanceType<typeof VideoList>>()
+const detailRef = ref<InstanceType<typeof VideoDetailPopup>>()
 
 /** 返回上一页 */
 function handleBack() {

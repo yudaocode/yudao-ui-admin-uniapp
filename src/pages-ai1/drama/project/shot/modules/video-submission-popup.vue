@@ -101,11 +101,11 @@ const emit = defineEmits<{
   success: [] // 镜头视频有变化，需要刷新
 }>()
 
-const visible = defineModel<boolean>({ default: false }) // 弹窗显示状态
+const visible = defineModel<boolean>({ default: false })
 const toast = useToast()
 const dialog = useDialog()
-const loading = ref(false) // 加载状态
-const list = ref<AiDramaVideoSubmissionRespVO[]>([]) // 提交记录
+const loading = ref(false)
+const list = ref<AiDramaVideoSubmissionRespVO[]>([])
 
 /** 提交结果未知：待处理，且没有服务商任务编号 */
 function isUnknown(item: AiDramaVideoSubmissionRespVO) {

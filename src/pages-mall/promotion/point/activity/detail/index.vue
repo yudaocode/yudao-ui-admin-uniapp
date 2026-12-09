@@ -73,8 +73,8 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const formData = ref<PointActivityRespVO>({} as PointActivityRespVO) // 详情数据
-const deleting = ref(false) // 删除状态
-const closing = ref(false) // 关闭状态
+const deleting = ref(false)
+const closing = ref(false)
 
 const productFields: SpuSkuViewField[] = [
   { label: '积分', prop: 'point' },

@@ -63,16 +63,16 @@ const props = defineProps<{
 const toast = useToast()
 const conversationStore = useConversationStore()
 const { exit: exitSelectMode } = useMessageMultiSelect()
-const visible = ref(false) // 转发弹窗
+const visible = ref(false)
 const emojiVisible = ref(false) // 留言表情面板
 const messages = ref<Message[]>([]) // 待转发消息
 const mode = ref<MessageForwardMode>('single') // 转发方式
 const leaveMessage = ref('') // 转发留言
-const sending = ref(false) // 是否正在发送
+const sending = ref(false)
 const creatingGroup = ref(false) // 是否正在新建群聊后续转
 let sourceConversation: ConversationDO | undefined // 来源会话快照
 
-const forwardPreview = computed(() => { // 待转发内容预览
+const forwardPreview = computed(() => {
   if (messages.value.length === 0) {
     return ''
   }
@@ -85,7 +85,7 @@ const forwardPreview = computed(() => { // 待转发内容预览
   return messages.value.length > summaries.length
     ? `待转发：${summaries.join('、')} 等 ${messages.value.length} 条消息`
     : `待转发：${summaries.join('、')}`
-})
+}) // 待转发内容预览
 
 /** 清理转发任务 */
 function reset() {

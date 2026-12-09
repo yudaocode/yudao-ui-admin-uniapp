@@ -89,11 +89,11 @@ const dialog = useDialog()
 const toast = useToast()
 const singleGroupRequests = ref<ImGroupRequestRespVO[]>([]) // 指定群聊的全部申请记录
 const singleGroupLoading = ref(false) // 指定群聊申请加载状态
-const actingId = ref<number>() // 当前处理的申请编号
-const actingAction = ref<'agree' | 'refuse'>() // 当前申请操作
+const actingId = ref<number>()
+const actingAction = ref<'agree' | 'refuse'>()
 const { unhandledList, loading: globalLoading } = storeToRefs(groupRequestStore)
-const requests = computed(() => props.groupId ? singleGroupRequests.value : unhandledList.value) // 当前申请列表
-const loading = computed(() => props.groupId ? singleGroupLoading.value : globalLoading.value) // 当前加载状态
+const requests = computed(() => props.groupId ? singleGroupRequests.value : unhandledList.value)
+const loading = computed(() => props.groupId ? singleGroupLoading.value : globalLoading.value)
 const singleGroupChangeKey = computed(() => props.groupId
   ? unhandledList.value
       .filter(request => request.groupId === props.groupId)

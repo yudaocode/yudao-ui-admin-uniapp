@@ -89,7 +89,7 @@ import { formatDate, formatDateTime } from '@/utils/date'
 import AccountPicker from '@/components/mp-select/account-picker.vue'
 import YdChart from '../components/yd-chart/yd-chart.vue'
 
-const CHART_COLORS = ['#67C23A', '#E5323E', '#E6A23C', '#409EFF'] // 图表配色
+const CHART_COLORS = ['#67C23A', '#E5323E', '#E6A23C', '#409EFF']
 
 definePage({
   style: {
@@ -98,34 +98,34 @@ definePage({
   },
 })
 
-const accountId = ref<number>() // 当前公众号编号
-const loading = ref(false) // 加载状态
+const accountId = ref<number>()
+const loading = ref(false)
 const tabIndex = ref(0) // 当前统计分类下标
 const loadedMap = ref({
   userSummary: false,
   userCumulate: false,
   upstreamMessage: false,
   interfaceSummary: false,
-}) // 各分类加载状态
+})
 const pickerVisible = reactive({
   start: false,
   end: false,
-}) // 日期选择器状态
+})
 const dateRange = ref<[number, number]>([
   dayjs().subtract(7, 'day').startOf('day').valueOf(),
   dayjs().subtract(1, 'day').endOf('day').valueOf(),
-]) // 查询日期范围
-const userSummaryList = ref<MpStatisticsUserSummaryRespVO[]>([]) // 用户增减数据
-const userCumulateList = ref<MpStatisticsUserCumulateRespVO[]>([]) // 累计用户数据
+])
+const userSummaryList = ref<MpStatisticsUserSummaryRespVO[]>([])
+const userCumulateList = ref<MpStatisticsUserCumulateRespVO[]>([])
 const upstreamMessageList = ref<MpStatisticsUpstreamMessageRespVO[]>([]) // 消息概况数据
-const interfaceSummaryList = ref<MpStatisticsInterfaceSummaryRespVO[]>([]) // 接口分析数据
-const dateLabels = computed(() => { // 横轴日期范围
+const interfaceSummaryList = ref<MpStatisticsInterfaceSummaryRespVO[]>([])
+const dateLabels = computed(() => {
   const start = dayjs(dateRange.value[0]).startOf('day')
   const end = dayjs(dateRange.value[1]).startOf('day')
   const days = Math.max(end.diff(start, 'day'), 0)
   return Array.from({ length: days + 1 }, (_, index) => start.add(index, 'day').format('YYYY-MM-DD'))
-})
-const axisDateLabels = computed(() => dateLabels.value.map(date => formatDate(date, 'MM-DD'))) // 横轴日期展示
+}) // 横轴日期范围
+const axisDateLabels = computed(() => dateLabels.value.map(date => formatDate(date, 'MM-DD')))
 
 /** 统一坐标轴样式（窄屏小字号 + 隐藏轴刻度） */
 function axisLabelStyle() {
@@ -138,7 +138,7 @@ function getDateValue(list: any[], date: string, field: string) {
   return Number(item?.[field] || 0)
 }
 
-const userSummaryOption = computed(() => { // 用户增减：新增用户 / 取消关注 双柱
+const userSummaryOption = computed(() => {
   const list = userSummaryList.value
   const dates = dateLabels.value
   return {
@@ -158,9 +158,9 @@ const userSummaryOption = computed(() => { // 用户增减：新增用户 / 取�
       { name: '取消关注', type: 'bar', barMaxWidth: 24, data: dates.map(date => getDateValue(list, date, 'cancelUser')) },
     ],
   }
-})
+}) // 用户增减：新增用户 / 取消关注 双柱
 
-const userCumulateOption = computed(() => { // 累计用户：累计用户量 折线
+const userCumulateOption = computed(() => {
   const list = userCumulateList.value
   const dates = dateLabels.value
   return {
@@ -179,9 +179,9 @@ const userCumulateOption = computed(() => { // 累计用户：累计用户量 �
       { name: '累计用户量', type: 'line', smooth: true, showSymbol: false, areaStyle: { opacity: 0.12 }, data: dates.map(date => getDateValue(list, date, 'cumulateUser')) },
     ],
   }
-})
+}) // 累计用户：累计用户量 折线
 
-const upstreamMessageOption = computed(() => { // 消息概况：发送人数 / 发送条数 双折线
+const upstreamMessageOption = computed(() => {
   const list = upstreamMessageList.value
   const dates = dateLabels.value
   return {
@@ -201,9 +201,9 @@ const upstreamMessageOption = computed(() => { // 消息概况：发送人数 / 
       { name: '发送条数', type: 'line', smooth: true, showSymbol: false, data: dates.map(date => getDateValue(list, date, 'messageCount')) },
     ],
   }
-})
+}) // 消息概况：发送人数 / 发送条数 双折线
 
-const interfaceSummaryOption = computed(() => { // 接口分析：回复 / 失败 / 最大耗时 / 总耗时 四柱
+const interfaceSummaryOption = computed(() => {
   const list = interfaceSummaryList.value
   const dates = dateLabels.value
   return {
@@ -232,7 +232,7 @@ const interfaceSummaryOption = computed(() => { // 接口分析：回复 / 失�
       { name: '总耗时', type: 'bar', barMaxWidth: 14, data: dates.map(date => getDateValue(list, date, 'totalTimeCost')) },
     ],
   }
-})
+}) // 接口分析：回复 / 失败 / 最大耗时 / 总耗时 四柱
 
 const sections = computed(() => [
   {
@@ -280,7 +280,7 @@ const sections = computed(() => [
     setLoaded: () => loadedMap.value.interfaceSummary = true,
   },
 ])
-const activeSection = computed(() => sections.value[tabIndex.value] || sections.value[0]) // 当前统计分类
+const activeSection = computed(() => sections.value[tabIndex.value] || sections.value[0])
 
 /** 返回上一页 */
 function handleBack() {

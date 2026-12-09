@@ -125,16 +125,16 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const visible = ref(false) // 选择弹窗显示状态
-const keyword = ref('') // 群成员搜索关键词
+const visible = ref(false)
+const keyword = ref('')
 const selectedIds = ref<number[]>([]) // 当前临时选中成员
 const pagedMembers = ref<GroupMember[]>([]) // 当前分段渲染成员
-const pagingRef = ref<any>() // 本地分页组件引用
-const hideIdSet = computed(() => new Set(props.hideIds)) // 隐藏成员编号
-const lockedIdSet = computed(() => new Set(props.lockedIds)) // 固定成员编号
-const disabledIdSet = computed(() => new Set(props.disabledIds)) // 禁用成员编号
-const memberById = computed(() => new Map(props.members.map(member => [member.userId, member]))) // 群成员编号索引
-const filteredMembers = computed(() => { // 搜索后的可选成员
+const pagingRef = ref<any>()
+const hideIdSet = computed(() => new Set(props.hideIds))
+const lockedIdSet = computed(() => new Set(props.lockedIds))
+const disabledIdSet = computed(() => new Set(props.disabledIds))
+const memberById = computed(() => new Map(props.members.map(member => [member.userId, member])))
+const filteredMembers = computed(() => {
   const value = keyword.value.trim().toLowerCase()
   return props.members.filter(item => item.status !== CommonStatusEnum.DISABLE
     && !hideIdSet.value.has(item.userId)
@@ -149,7 +149,7 @@ const { selectedCount, selectedItems } = useSelectedItems(
 )
 const selectionSummary = computed(() => props.maxSize > 0
   ? `已选择 ${selectedCount.value} 人，最多 ${props.maxSize} 人`
-  : `已选择 ${selectedCount.value} 人`) // 当前选择人数文案
+  : `已选择 ${selectedCount.value} 人`)
 
 /** 候选变化时重置本地分页 */
 watch(filteredMembers, () => {

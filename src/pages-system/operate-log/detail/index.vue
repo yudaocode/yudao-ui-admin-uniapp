@@ -23,7 +23,7 @@ definePage({
 })
 
 const toast = useToast()
-const detailData = ref<OperateLogRespVO>() // 详情数据
+const detailData = ref<OperateLogRespVO>()
 
 /** 返回上一页 */
 function handleBack() {

@@ -45,7 +45,7 @@ const emit = defineEmits<{
   'change': [item: WmsWarehouseRespVO | undefined]
 }>()
 
-const options = ref<WmsWarehouseRespVO[]>([]) // 仓库选项
+const options = ref<WmsWarehouseRespVO[]>([])
 
 /** 加载仓库选项 */
 async function loadOptions() {

@@ -100,7 +100,7 @@ const MEMORY_MAX_LENGTH = 2000 // 记忆正文长度上限，与后端 @Size 一
 
 const toast = useToast()
 const dialog = useDialog()
-const visible = ref(false) // 是否显示
+const visible = ref(false)
 const editing = ref<MemoryEditSession>() // 当前打开周期绑定的编辑上下文
 const busy = computed(() => Boolean(editing.value && (editing.value.loading || editing.value.saving || editing.value.clearing))) // 当前弹窗是否有进行中请求
 const canOperate = computed(() => Boolean(editing.value && editing.value.loaded && !editing.value.error && !busy.value)) // 仅已成功读取且空闲时允许保存或清空

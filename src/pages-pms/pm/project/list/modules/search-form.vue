@@ -62,14 +62,14 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const formData = reactive({
   name: undefined as string | undefined,
   sortType: PmsProjectSortType.ACCESS_TIME as number,
   groupId: undefined as number | undefined,
-}) // 搜索表单数据
+})
 
-const sortTypeOptions = [ // 排序方式选项
+const sortTypeOptions = [
   { label: '按访问时间', value: PmsProjectSortType.ACCESS_TIME },
   { label: '按创建时间', value: PmsProjectSortType.CREATE_TIME },
 ]
@@ -78,7 +78,7 @@ const groupColumns = computed(() => props.groups.map(item => ({
   value: item.id,
 }))) // 个人分组选项
 
-const placeholder = computed(() => { // 搜索条件 placeholder 拼接
+const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.name) {
     conditions.push(`项目名称:${formData.name}`)

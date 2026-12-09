@@ -100,11 +100,11 @@ const emit = defineEmits<{
   confirm: [users: MpUserRespVO[]]
 }>()
 
-const visible = ref(false) // 弹窗显示状态
-const userList = ref<MpUserRespVO[]>([]) // 用户列表
+const visible = ref(false)
+const userList = ref<MpUserRespVO[]>([])
 const tempSelected = ref<MpUserRespVO[]>([]) // 临时选中用户
-const pagingRef = ref<ZPagingRef<MpUserRespVO>>() // 分页组件引用
-const queryParams = ref<Partial<MpUserPageReqVO>>({ // 查询参数
+const pagingRef = ref<ZPagingRef<MpUserRespVO>>()
+const queryParams = ref<Partial<MpUserPageReqVO>>({
   openid: '',
   nickname: '',
 })

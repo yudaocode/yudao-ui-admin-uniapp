@@ -249,17 +249,17 @@ definePage({
 
 const goodsLimit = 5 // 商品占比数量
 const warehouseLimit = 8 // 仓库分布数量
-const trendChartHeight = 260 // 趋势图高度
-const loading = ref(false) // 统计加载状态
+const trendChartHeight = 260
+const loading = ref(false)
 const loadError = ref(false) // 是否存在统计加载失败
-const trendDays = ref(7) // 趋势统计天数
-const statTime = ref('') // 统计刷新时间
+const trendDays = ref(7)
+const statTime = ref('')
 const queryParams = reactive({
   warehouseId: undefined as number | undefined,
-}) // 查询参数
-const orderSummary = ref<WmsHomeOrderSummaryRespVO[]>([]) // 单据汇总
-const orderTrend = ref<WmsHomeOrderTrendRespVO[]>([]) // 单据趋势
-const inventorySummary = ref<WmsHomeInventorySummaryRespVO>() // 库存汇总
+})
+const orderSummary = ref<WmsHomeOrderSummaryRespVO[]>([])
+const orderTrend = ref<WmsHomeOrderTrendRespVO[]>([])
+const inventorySummary = ref<WmsHomeInventorySummaryRespVO>()
 type OrderTrendField = 'receiptCount' | 'shipmentCount' | 'movementCount' | 'checkCount'
 
 const WMS_HOME_TAB = {
@@ -274,7 +274,7 @@ const initialTabState: Record<WmsHomeTab, boolean> = {
   [WMS_HOME_TAB.INVENTORY]: false,
 } // 分组状态默认值
 const activeTab = ref<WmsHomeTab>(WMS_HOME_TAB.OVERVIEW) // 当前分组
-const loadedTabs = reactive<Record<WmsHomeTab, boolean>>({ ...initialTabState }) // 已加载分组
+const loadedTabs = reactive<Record<WmsHomeTab, boolean>>({ ...initialTabState })
 
 const statusList = [
   { status: WmsOrderStatusEnum.PREPARE, label: getOrderStatusName(WmsOrderStatusEnum.PREPARE, '草稿'), color: '#409eff' },
@@ -286,13 +286,13 @@ const orderDefinitions = [
   { type: WmsOrderTypeEnum.SHIPMENT, title: getOrderTypeName(WmsOrderTypeEnum.SHIPMENT), color: '#18a058', route: '/pages-wms/order/shipment/index', trendField: 'shipmentCount' as const },
   { type: WmsOrderTypeEnum.MOVEMENT, title: getOrderTypeName(WmsOrderTypeEnum.MOVEMENT), color: '#f59e0b', route: '/pages-wms/order/movement/index', trendField: 'movementCount' as const },
   { type: WmsOrderTypeEnum.CHECK, title: getOrderTypeName(WmsOrderTypeEnum.CHECK), color: '#7c3aed', route: '/pages-wms/order/check/index', trendField: 'checkCount' as const },
-] // 单据类型配置
+]
 const trendDayOptions = [
   { label: '近7天', value: 7 },
   { label: '近30天', value: 30 },
-] // 趋势天数选项
+]
 
-const orderSummaryCards = computed(() => { // 单据汇总卡片
+const orderSummaryCards = computed(() => {
   return orderDefinitions.map((definition) => {
     const summary = orderSummary.value.find(item => item.type === definition.type)
     const statusCounts = (summary?.statuses || []).reduce<Record<number, number>>((result, item) => {
@@ -306,10 +306,10 @@ const orderSummaryCards = computed(() => { // 单据汇总卡片
     }
   })
 })
-const trendMax = computed(() => { // 趋势图单项最大值
+const trendMax = computed(() => {
   return Math.max(...orderTrend.value.flatMap(item => getTrendValues(item)), 0)
 })
-const goodsShareItems = computed(() => { // 货物占比列表
+const goodsShareItems = computed(() => {
   const list = inventorySummary.value?.goodsShareList || []
   const filteredList = list.filter(item => Number(item.quantity || 0) > 0)
   const total = filteredList.reduce((sum, item) => sum + Number(item.quantity || 0), 0)
@@ -324,7 +324,7 @@ const goodsShareItems = computed(() => { // 货物占比列表
     }
   })
 })
-const warehouseDistributionItems = computed(() => { // 仓库分布列表
+const warehouseDistributionItems = computed(() => {
   const list = inventorySummary.value?.warehouseDistributionList || []
   const filteredList = list.filter(item => Number(item.quantity || 0) > 0)
   const max = Math.max(...filteredList.map(item => Number(item.quantity || 0)), 0)

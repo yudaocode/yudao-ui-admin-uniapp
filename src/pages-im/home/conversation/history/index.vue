@@ -38,7 +38,7 @@ definePage({
 })
 
 const active = ref(true) // 页面是否显示
-const conversationType = computed(() => Number(props.type || ImConversationType.PRIVATE)) // 会话类型
+const conversationType = computed(() => Number(props.type || ImConversationType.PRIVATE))
 const targetId = computed(() => parseId(props.targetId) as number) // 会话目标编号
 
 /** 返回上一页 */

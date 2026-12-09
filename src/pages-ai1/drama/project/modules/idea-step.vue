@@ -210,9 +210,9 @@ const CANCELED_ERROR = '已停止接收，服务端可能仍会完成，请稍�
 
 const toast = useToast()
 const dialog = useDialog()
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 const project = props.detail?.project // 当前项目：新建时为空
-const formData = ref({ // 表单数据
+const formData = ref({
   name: project?.name || '',
   description: project?.description,
   idea: project?.idea,
@@ -227,13 +227,13 @@ const formSchema = createFormSchema({
   idea: [{ required: true, message: '故事想法不能为空' }],
 })
 const skillList = ref<AiSkillRespVO[]>([]) // 启用的技能
-const chatModelList = ref<AiModelRespVO[]>([]) // 对话模型
-const chatModelId = ref<number>() // 选择的对话模型
-const advancedActive = ref<string[]>([]) // 高级设置展开状态
-const saving = ref(false) // 保存想法状态
+const chatModelList = ref<AiModelRespVO[]>([])
+const chatModelId = ref<number>()
+const advancedActive = ref<string[]>([])
+const saving = ref(false)
 const generating = ref(false) // 已有项目生成剧本状态
 
-const advancedSummary = computed(() => { // 高级设置收起时展示当前取值
+const advancedSummary = computed(() => {
   const model = chatModelList.value.find(item => item.id === chatModelId.value)
   const style = getDictLabel(DICT_TYPE.AI_DRAMA_STYLE, formData.value.style)
   const skillCount = (formData.value.aestheticSkillId ? 1 : 0)
@@ -245,8 +245,8 @@ const advancedSummary = computed(() => { // 高级设置收起时展示当前取
     formData.value.composeAspectRatio,
     skillCount ? `技能：${skillCount} 个` : '技能：不使用',
   ].filter(Boolean).join(' · ')
-})
-const generateText = computed(() => { // 生成按钮文案
+}) // 高级设置收起时展示当前取值
+const generateText = computed(() => {
   if (!project) {
     return '生成草稿剧本'
   }
@@ -260,7 +260,7 @@ const createText = ref('') // 已接收的 JSON 原文
 const createError = ref('') // 生成失败原因
 const createInterrupted = ref(false) // 是否为连接中断：服务端可能仍在完成
 const createStopped = ref(false) // 是否为用户主动取消：只停止接收，服务端可能仍在完成
-const createStartTime = ref(0) // 生成开始时间
+const createStartTime = ref(0)
 const createLastTime = ref(0) // 最近一次收到输出的时间
 const now = ref(Date.now()) // 当前时间：驱动已用时展示
 const createContent = computed(() => readJsonField(createText.value, 'content') || '') // 已生成的剧本正文
@@ -271,7 +271,7 @@ const createElapsed = computed(() => Math.max(0, Math.floor((now.value - createS
 const createIdle = computed(() => createLastTime.value ? Math.max(0, Math.floor((now.value - createLastTime.value) / 1000)) : 0) // 距离最近输出的时间（秒）
 let createCtrl: AbortController | undefined // 流式请求控制器
 let clock: ReturnType<typeof setInterval> | undefined // 已用时计时器
-let unmounted = false // 页面是否已卸载
+let unmounted = false
 
 /** 秒数显示为「1 分 12 秒」 */
 function formatSeconds(seconds: number) {

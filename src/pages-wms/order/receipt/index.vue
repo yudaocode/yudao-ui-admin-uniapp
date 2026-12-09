@@ -22,9 +22,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WmsReceiptOrderRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmsReceiptOrderRespVO>>() // 分页组件引用
-const queryParams = ref<WmsReceiptOrderPageReqVO>({}) // 查询参数
+const list = ref<WmsReceiptOrderRespVO[]>([])
+const pagingRef = ref<ZPagingRef<WmsReceiptOrderRespVO>>()
+const queryParams = ref<WmsReceiptOrderPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

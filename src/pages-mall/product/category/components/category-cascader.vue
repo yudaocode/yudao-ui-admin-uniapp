@@ -38,13 +38,12 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const visible = ref(false) // 级联弹层显示状态
+const visible = ref(false)
 const options = ref<CascaderOption[]>([]) // 分类树
 const pathTextMap = ref<Record<number, string>>({}) // 分类编号 → 路径文案（如「数码 / 耳机」）
-const innerValue = ref<number | undefined>(props.modelValue) // 级联内部选中值
+const innerValue = ref<number | undefined>(props.modelValue)
 
-/** 已选分类的路径文案 */
-const displayText = computed(() => props.modelValue != null ? (pathTextMap.value[props.modelValue] || '') : '')
+const displayText = computed(() => props.modelValue != null ? (pathTextMap.value[props.modelValue] || '') : '') // 已选分类的路径文案
 
 /** 加载分类并构建树 + 路径文案 */
 async function loadCategories() {

@@ -84,8 +84,8 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const formData = ref<BargainActivityRespVO>({} as BargainActivityRespVO) // 详情数据
-const deleting = ref(false) // 删除状态
-const closing = ref(false) // 关闭状态
+const deleting = ref(false)
+const closing = ref(false)
 
 const bargainProducts = computed(() => formData.value.spuId == null
   ? []

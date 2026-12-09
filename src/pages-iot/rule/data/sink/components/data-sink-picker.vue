@@ -54,8 +54,8 @@ const emit = defineEmits<{
 }>()
 
 const sinkOptions = ref<Pick<IotDataSinkRespVO, 'id' | 'name'>[]>([]) // 数据目的选项
-const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '') // 当前选中值
-const pickerRef = ref<SelectPickerInstance>() // 数据目的选择器
+const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '')
+const pickerRef = ref<SelectPickerInstance>()
 const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? sinkOptions.value)
 const selectedLabel = computed(() => { // 当前选中展示文本
   if (Array.isArray(selectedValue.value)) {

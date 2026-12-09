@@ -49,9 +49,9 @@ const toast = useToast()
 const visible = computed({
   get: () => props.modelValue,
   set: val => emit('update:modelValue', val),
-}) // 弹窗显示状态
-const loading = ref(false) // 提交状态
-const formData = ref({ name: '', code: '' }) // 表单数据
+})
+const loading = ref(false)
+const formData = ref({ name: '', code: '' })
 const formSchema = createFormSchema({
   name: [{ required: true, message: '请输入名称' }, { max: 100, message: '不超过 100 个字符' }],
   code: [
@@ -60,7 +60,7 @@ const formSchema = createFormSchema({
     { pattern: AJ_CODE_PATTERN, message: '编码只能是英文字母、数字或下划线' },
   ],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 打开时按源生成默认值：新编码为「原编码_copy」，超长时按校验提示，不截断 */
 watch(

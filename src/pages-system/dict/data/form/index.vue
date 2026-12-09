@@ -41,8 +41,8 @@ const formData = ref<DictDataSaveReqVO>({
   colorType: '',
   cssClass: '',
   remark: '',
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   dictType: [{ required: true, message: '字典类型不能为空' }],
   label: [{ required: true, message: '数据标签不能为空' }],
@@ -50,7 +50,7 @@ const formSchema = createFormSchema({
   sort: [{ required: true, message: '显示排序不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

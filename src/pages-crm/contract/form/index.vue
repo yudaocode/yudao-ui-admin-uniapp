@@ -121,10 +121,10 @@ const formData = ref<CrmContractSaveReqVO & Partial<Pick<CrmContractRespVO, 'no'
   discountPercent: 0,
   remark: '',
   products: [],
-}) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
-const productLinesRef = ref<{ validate: (options?: { requireAtLeastOne?: boolean }) => string | null }>() // 产品清单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 选择器显示状态
+})
+const formRef = ref<FormInstance>()
+const productLinesRef = ref<{ validate: (options?: { requireAtLeastOne?: boolean }) => string | null }>()
+const pickerVisible = ref<Record<string, boolean>>({})
 const formSchema = createFormSchema({
   name: [{ required: true, message: '合同名称不能为空' }],
   customerId: [{ required: true, message: '客户名称不能为空' }],

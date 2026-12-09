@@ -29,7 +29,7 @@ definePage({
   },
 })
 
-const detailRef = ref<InstanceType<typeof ImageDetailPopup>>() // 详情弹窗引用
+const detailRef = ref<InstanceType<typeof ImageDetailPopup>>()
 
 /** 返回上一页 */
 function handleBack() {

@@ -101,9 +101,9 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AiWorkflowRespVO>() // 详情数据
-const deleting = ref(false) // 删除状态
-const testVisible = ref(false) // 测试弹窗显示状态
+const formData = ref<AiWorkflowRespVO>()
+const deleting = ref(false)
+const testVisible = ref(false)
 
 /** 返回上一页 */
 function handleBack() {

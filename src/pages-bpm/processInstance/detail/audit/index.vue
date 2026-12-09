@@ -41,11 +41,11 @@ const taskId = computed(() => props.taskId || '')
 const processInstanceId = computed(() => props.processInstanceId)
 const isApprove = computed(() => props.pass !== 'false') // true: 同意, false: 拒绝
 const toast = useToast()
-const formLoading = ref(false) // 审批提交状态
-const taskInfo = ref<BpmTaskRespVO | null>(null) // 任务信息
+const formLoading = ref(false)
+const taskInfo = ref<BpmTaskRespVO | null>(null)
 const revisionId = computed(() => props.fromDetail === 'true' ? props.revisionId : taskInfo.value?.revisionId) // 退回修改的批次：从详情进入沿用详情快照（可能为空），从待办列表进入用本页加载的批次
-const attachmentFiles = ref<UploadFileItem[]>([]) // 审批附件
-const APPROVAL_ATTACHMENT_EXTENSIONS = [ // 审批附件允许的扩展名
+const attachmentFiles = ref<UploadFileItem[]>([])
+const APPROVAL_ATTACHMENT_EXTENSIONS = [
   '.doc',
   '.docx',
   '.xls',
@@ -62,7 +62,7 @@ const APPROVAL_ATTACHMENT_EXTENSIONS = [ // 审批附件允许的扩展名
   '.webp',
 ]
 const APPROVAL_ATTACHMENT_MAX_SIZE = 5 * 1024 * 1024 // 审批附件大小上限：5MB
-const attachmentAccept = computed(() => { // 审批附件可选类型
+const attachmentAccept = computed(() => {
   // #ifdef H5 || MP-WEIXIN
   return 'all'
   // #endif
@@ -71,9 +71,9 @@ const attachmentAccept = computed(() => { // 审批附件可选类型
   // #endif
 })
 
-const nextAssigneesActivityNode = ref<BpmApprovalDetailActivityNode[]>([]) // 下一个节点审批人列表
+const nextAssigneesActivityNode = ref<BpmApprovalDetailActivityNode[]>([])
 const approveUserSelectTasks = ref<BpmApprovalDetailActivityNode[]>([]) // 需要选择审批人的节点列表
-const approveUserSelectAssignees = ref<Record<string, number[]>>({}) // 审批人选择的审批人数据
+const approveUserSelectAssignees = ref<Record<string, number[]>>({})
 const normalFormVariables = ref<Record<string, any>>({}) // 详情页流程表单暂存的可写变量
 const approveFormApi = ref<FormCreateApi>() // 节点表单 API
 const approveForm = ref<FormCreatePreview>({
@@ -84,16 +84,16 @@ const approveForm = ref<FormCreatePreview>({
 let nextAssigneeTimer: ReturnType<typeof setTimeout> | undefined // 下一节点审批人刷新防抖定时器
 let nextAssigneePromise: Promise<void> | undefined // 进行中的下一节点审批人重算
 
-const showSignatureModal = ref(false) // 签名弹窗显示状态
+const showSignatureModal = ref(false)
 
 const formData = reactive({
   reason: '',
   signPicUrl: '', // 签名图片 URL
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   reason: [{ required: () => !!taskInfo.value?.reasonRequire, message: '审批意见不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

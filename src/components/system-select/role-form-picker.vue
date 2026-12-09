@@ -44,7 +44,7 @@ const emit = defineEmits<{
   'change': [item: RoleRespVO | undefined]
 }>()
 
-const options = ref<RoleRespVO[]>([]) // 角色选项
+const options = ref<RoleRespVO[]>([])
 
 /** 加载角色选项 */
 async function loadOptions() {

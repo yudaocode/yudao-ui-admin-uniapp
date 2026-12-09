@@ -20,8 +20,8 @@ const emit = defineEmits<{
   'change': [item: WmsItemBrandRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<WmsItemBrandRespVO[]>([]) // 商品品牌选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<WmsItemBrandRespVO[]>([])
 
 /** 更新商品品牌编号 */
 function handleUpdate(value?: number) {

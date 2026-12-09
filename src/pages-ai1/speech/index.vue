@@ -55,9 +55,9 @@ definePage({
 })
 
 const tabIndex = ref(0) // 当前 Tab：0 合成、1 我的语音
-const createPanelRef = ref<InstanceType<typeof SpeechCreatePanel>>() // 合成面板引用
-const listRef = ref<InstanceType<typeof SpeechList>>() // 列表引用
-const modelLoading = ref(true) // 模型加载中
+const createPanelRef = ref<InstanceType<typeof SpeechCreatePanel>>()
+const listRef = ref<InstanceType<typeof SpeechList>>()
+const modelLoading = ref(true)
 const models = ref<SpeechModel[]>([]) // 已启用的语音模型：只保留支持语音合成的平台
 
 /** 返回上一页 */

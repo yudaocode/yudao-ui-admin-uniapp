@@ -31,8 +31,8 @@ const emit = defineEmits<{
   'change': [item: MemberGroupSimpleRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<MemberGroupSimpleRespVO[]>([]) // 用户分组选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<MemberGroupSimpleRespVO[]>([])
 
 /** 更新用户分组编号 */
 function handleUpdate(value?: number) {

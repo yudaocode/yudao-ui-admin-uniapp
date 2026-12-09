@@ -32,8 +32,8 @@ const emit = defineEmits<{
   'change': [item: CrmCustomerRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<CrmCustomerRespVO[]>([]) // 客户选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<CrmCustomerRespVO[]>([])
 
 /** 加载客户选项 */
 async function loadOptions() {

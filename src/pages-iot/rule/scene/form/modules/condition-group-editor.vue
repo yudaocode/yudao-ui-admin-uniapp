@@ -68,8 +68,8 @@ import ConditionItem from './condition-item.vue'
 const props = defineProps<{ modelValue?: IotSceneRuleTriggerCondition[][], productOptions: IotProductRespVO[] }>()
 const emit = defineEmits<{ (e: 'update:modelValue', value: IotSceneRuleTriggerCondition[][]): void }>()
 
-const MAX_GROUPS = 3 // 最大条件组数
-const MAX_CONDITIONS = 3 // 每组最大条件数
+const MAX_GROUPS = 3
+const MAX_CONDITIONS = 3
 const groups = ref<IotSceneRuleTriggerCondition[][]>(cloneGroups(props.modelValue || [])) // 本地条件组
 
 /** 创建默认条件 */

@@ -42,8 +42,8 @@ import { getMindMapPage } from '@/api/ai1/mindmap'
 import { formatDateTime } from '@/utils/date'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
-const list = ref<AiMindMapRespVO[]>([]) // 思维导图记录
-const pagingRef = ref<any>() // 分页组件引用
+const list = ref<AiMindMapRespVO[]>([])
+const pagingRef = ref<any>()
 
 /** 查询思维导图记录 */
 async function queryList(pageNo: number, pageSize: number) {

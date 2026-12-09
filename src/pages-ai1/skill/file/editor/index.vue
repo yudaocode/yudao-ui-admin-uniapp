@@ -125,19 +125,19 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const isReadonly = computed(() => props.readonly === 'true') // 是否只读
-const canUpdate = computed(() => !isReadonly.value && hasAccessByCodes(['ai1:skill:update'])) // 是否可修改
-const file = ref<AiSkillFileRespVO>() // 文件信息
+const isReadonly = computed(() => props.readonly === 'true')
+const canUpdate = computed(() => !isReadonly.value && hasAccessByCodes(['ai1:skill:update']))
+const file = ref<AiSkillFileRespVO>()
 const content = ref('') // 编辑器内容
 const original = ref('') // 已加载或已保存的内容
 const tabIndex = ref(0) // 当前标签：0 - 编辑；1 - 预览
-const saving = ref(false) // 保存状态
+const saving = ref(false)
 const draftPopupRef = ref<InstanceType<typeof SkillDraftPopup>>() // AI 草稿弹窗引用
 
-const isMarkdown = computed(() => file.value?.fileType === 'md') // 是否为 Markdown 文件
+const isMarkdown = computed(() => file.value?.fileType === 'md')
 const isSkillMd = computed(() => file.value?.parentId === 0 && file.value?.name === 'SKILL.md') // 是否为根级 SKILL.md
 const dirty = computed(() => !!file.value && content.value !== original.value) // 是否有未保存的修改
-const preview = computed<{ frontmatter: string | null, body: string }>(() => { // 根级 SKILL.md 文首的 --- 头信息拆出单独展示
+const preview = computed<{ frontmatter: string | null, body: string }>(() => {
   const match = isSkillMd.value
     ? content.value.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/)
     : null
@@ -148,7 +148,7 @@ const preview = computed<{ frontmatter: string | null, body: string }>(() => { /
     frontmatter: match[1].replace(/\r\n/g, '\n'),
     body: content.value.slice(match[0].length),
   }
-})
+}) // 根级 SKILL.md 文首的 --- 头信息拆出单独展示
 
 /** 返回上一页：有未保存的修改时确认 */
 async function handleBack() {

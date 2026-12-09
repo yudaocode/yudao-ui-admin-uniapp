@@ -20,7 +20,7 @@ definePage({
   },
 })
 
-const HTML_TYPE_OPTIONS = [ // 显示类型
+const HTML_TYPE_OPTIONS = [
   { label: '文本框', value: 'input' },
   { label: '文本域', value: 'textarea' },
   { label: '下拉框', value: 'select' },
@@ -36,7 +36,7 @@ const CONDITION_OPTIONS = ['=', '!=', '>', '>=', '<', '<=', 'LIKE', 'BETWEEN'].m
 const toast = useToast()
 const tableForm = ref<Partial<CodegenTableRespVO>>({}) // 表定义（原样回传）
 const columns = ref<CodegenColumnRespVO[]>([]) // 字段定义
-const saving = ref(false) // 保存状态
+const saving = ref(false)
 const popup = reactive({ visible: false, index: -1, form: {} as CodegenColumnRespVO }) // 字段编辑弹层
 
 /** 字段是否启用任意操作 */

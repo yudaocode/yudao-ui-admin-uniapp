@@ -83,7 +83,6 @@ export const DRAMA_IMAGE_PURPOSES: { label: string, value: DramaImagePurpose }[]
   { label: '起始帧', value: 'frame' },
 ]
 
-/** 每种节点允许的输入节点 */
 const CANVAS_INPUTS: Record<DramaCanvasKind, DramaCanvasKind[]> = {
   text: [],
   script: ['text'],
@@ -92,7 +91,7 @@ const CANVAS_INPUTS: Record<DramaCanvasKind, DramaCanvasKind[]> = {
   audio: ['text', 'image'],
   group: [],
   previs: ['text', 'script'],
-}
+} // 每种节点允许的输入节点
 
 /** UUID：小程序没有 crypto.randomUUID，退化为随机数生成的 v4 格式 */
 export function newUuid(): string {

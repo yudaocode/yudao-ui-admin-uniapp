@@ -304,23 +304,23 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const dialog = useDialog()
-const visible = ref(false) // 弹窗显示状态
+const visible = ref(false)
 const characterId = ref<number>() // 编辑的角色编号：新增保存后也会赋值
-const character = computed(() => props.characters.find(item => item.id === characterId.value)) // 编辑的角色
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<Partial<AiDramaCharacterSaveReqVO>>({}) // 基本信息表单
+const character = computed(() => props.characters.find(item => item.id === characterId.value))
+const formRef = ref<FormInstance>()
+const formData = ref<Partial<AiDramaCharacterSaveReqVO>>({})
 const tagsText = ref('') // 性格标签：逗号分隔
 const formSchema = createFormSchema({
   name: [{ required: true, message: '角色名称不能为空' }],
 })
-const saving = ref(false) // 保存状态
+const saving = ref(false)
 const appearanceForms = reactive<Record<number, { description?: string, changeReason?: string }>>({}) // 形象设定的编辑表单：按形象编号，轮询刷新时不覆盖正在编辑的内容
 const MAX_AUDIO_MB = 20 // 上传样音大小上限（MB）
 const DEFAULT_SAMPLE_TEXT = '你好，很高兴认识你。' // 合成样音的默认文本
 const uploading = ref(false) // 样音上传状态
 const generating = ref(false) // 样音合成状态
-const voiceModelList = ref<AiModelRespVO[]>([]) // 语音模型
-const generateForm = ref({ // 样音合成表单
+const voiceModelList = ref<AiModelRespVO[]>([])
+const generateForm = ref({
   modelId: undefined as number | undefined,
   voice: '',
   speed: 1,

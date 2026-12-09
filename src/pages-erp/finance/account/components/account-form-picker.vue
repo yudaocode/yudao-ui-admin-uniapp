@@ -54,9 +54,9 @@ const emit = defineEmits<{
   'change': [account: ErpAccountRespVO | undefined]
 }>()
 
-const accountList = ref<ErpAccountRespVO[]>([]) // 结算账户选项
+const accountList = ref<ErpAccountRespVO[]>([])
 const selectedId = ref<number | string>('') // 当前选中账户编号
-const pickerRef = ref<SelectPickerInstance>() // 结算账户选择器
+const pickerRef = ref<SelectPickerInstance>()
 const selectedLabel = computed(() => format())
 
 /** 打开选择器 */

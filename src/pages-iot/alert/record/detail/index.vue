@@ -75,8 +75,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const formData = ref<IotAlertRecordRespVO>() // 详情数据
-const processVisible = ref(false) // 处理弹窗
-const processing = ref(false) // 处理状态
+const processVisible = ref(false)
+const processing = ref(false)
 const processRemark = ref('') // 处理结果
 const productName = ref('') // 产品名称（本地解析）
 const deviceName = ref('') // 设备名称（本地解析）

@@ -87,12 +87,12 @@ type TemplateSendForm = Partial<MpMessageTemplateSendReqVO> & { miniProgramAppId
 
 const toast = useToast()
 const accountId = computed(() => props.accountId ? parseId(props.accountId) : undefined)
-const template = ref<MpMessageTemplateRespVO>() // 模板详情
+const template = ref<MpMessageTemplateRespVO>()
 const templateParams = ref<string[]>([]) // 模板变量名
 const paramValues = reactive<Record<string, string>>({}) // 各参数填写值
-const templateContent = computed(() => normalizeEscapedNewlines(template.value?.content || '')) // 模板内容展示文案
-const templateTitle = computed(() => template.value?.title || '') // 模板标题展示文案
-const loading = ref(false) // 发送状态
+const templateContent = computed(() => normalizeEscapedNewlines(template.value?.content || ''))
+const templateTitle = computed(() => template.value?.title || '')
+const loading = ref(false)
 const formData = ref<TemplateSendForm>({
   id: props.id ? parseId(props.id) : undefined,
   userId: undefined,
@@ -100,11 +100,11 @@ const formData = ref<TemplateSendForm>({
   url: '',
   miniProgramAppId: '',
   miniProgramPagePath: '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   userId: [{ required: true, message: '用户不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

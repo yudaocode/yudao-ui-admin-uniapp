@@ -15,8 +15,8 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
-const channelPickerRef = ref<InstanceType<typeof SmsChannelSearchPicker>>() // 短信渠道选择器
+const visible = ref(false)
+const channelPickerRef = ref<InstanceType<typeof SmsChannelSearchPicker>>()
 const formData = reactive({
   code: undefined as string | undefined,
   content: undefined as string | undefined,
@@ -25,9 +25,8 @@ const formData = reactive({
   apiTemplateId: undefined as string | undefined,
   channelId: undefined as number | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
+})
 
-/** 生成搜索提示 */
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.code) {

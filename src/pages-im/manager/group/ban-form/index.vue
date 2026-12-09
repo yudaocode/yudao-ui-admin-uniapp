@@ -57,15 +57,15 @@ definePage({
 })
 
 const toast = useToast()
-const formLoading = ref(false) // 表单提交状态
-const groupName = ref(props.name ? decodeURIComponent(props.name) : '') // 群名称
+const formLoading = ref(false)
+const groupName = ref(props.name ? decodeURIComponent(props.name) : '')
 const formData = ref({
   reason: '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   reason: [{ required: true, message: '封禁原因不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

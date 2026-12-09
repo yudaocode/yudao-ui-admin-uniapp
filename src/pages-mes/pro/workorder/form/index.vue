@@ -122,12 +122,12 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const getTitle = computed(() => props.parentId ? '新增子工单' : props.id ? '编辑生产工单' : '新增生产工单')
-const formLoading = ref(false) // 表单提交状态
-const codeLoading = ref(false) // 编码生成状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const dateVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const parentWorkOrder = ref<MesProWorkOrderRespVO>() // 父工单
-const formData = ref<Partial<MesProWorkOrderRespVO>>(getDefaultFormData()) // 表单数据
+const formLoading = ref(false)
+const codeLoading = ref(false)
+const formRef = ref<FormInstance>()
+const dateVisible = ref<Record<string, boolean>>({})
+const parentWorkOrder = ref<MesProWorkOrderRespVO>()
+const formData = ref<Partial<MesProWorkOrderRespVO>>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '工单编码不能为空' }],
   name: [{ required: true, message: '工单名称不能为空' }],

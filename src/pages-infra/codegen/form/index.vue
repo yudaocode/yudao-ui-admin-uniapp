@@ -26,7 +26,7 @@ definePage({
 const toast = useToast()
 const formData = ref<Partial<CodegenTableRespVO>>({}) // 表定义（保留全部字段回传）
 const columns = ref<CodegenColumnRespVO[]>([]) // 字段定义（原样回传）
-const formLoading = ref(false) // 表单加载或提交中
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   tableComment: [{ required: true, message: '表描述不能为空' }],
   className: [{ required: true, message: '实体类名不能为空' }],
@@ -36,7 +36,7 @@ const formSchema = createFormSchema({
   author: [{ required: true, message: '作者不能为空' }],
   frontType: [{ required: true, message: '前端类型不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

@@ -44,7 +44,7 @@ const emit = defineEmits<{
   'change': [item: CrmBusinessStatusRespVO | undefined]
 }>()
 
-const options = ref<CrmBusinessStatusRespVO[]>([]) // 商机状态组选项
+const options = ref<CrmBusinessStatusRespVO[]>([])
 
 /** 加载商机状态组选项 */
 async function loadOptions() {

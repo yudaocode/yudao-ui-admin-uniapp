@@ -56,11 +56,11 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
-const configPickerRef = ref<InstanceType<typeof AlertConfigSearchPicker>>() // 告警配置选择器
-const productPickerRef = ref<InstanceType<typeof ProductSearchPicker>>() // 产品选择器
-const devicePickerRef = ref<InstanceType<typeof DeviceSearchPicker>>() // 设备选择器
-const processStatusOptions = [ // 处理状态选项
+const visible = ref(false)
+const configPickerRef = ref<InstanceType<typeof AlertConfigSearchPicker>>()
+const productPickerRef = ref<InstanceType<typeof ProductSearchPicker>>()
+const devicePickerRef = ref<InstanceType<typeof DeviceSearchPicker>>()
+const processStatusOptions = [
   { label: '已处理', value: true },
   { label: '未处理', value: false },
 ]
@@ -71,8 +71,8 @@ const formData = reactive({
   deviceId: undefined as number | undefined,
   processStatus: undefined as boolean | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-const placeholder = computed(() => { // 搜索条件文案
+})
+const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.configId) {
     conditions.push(`配置:${configPickerRef.value?.format(formData.configId) || formData.configId}`)

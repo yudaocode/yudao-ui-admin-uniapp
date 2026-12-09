@@ -23,9 +23,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<BpmUserGroupRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<BpmUserGroupRespVO>>() // 分页组件引用
-const queryParams = ref<BpmUserGroupPageReqVO>({}) // 查询参数
+const list = ref<BpmUserGroupRespVO[]>([])
+const pagingRef = ref<ZPagingRef<BpmUserGroupRespVO>>()
+const queryParams = ref<BpmUserGroupPageReqVO>({})
 const userList = ref<UserSimpleRespVO[]>([]) // 用户昵称回显数据源
 
 /** 返回上一页 */

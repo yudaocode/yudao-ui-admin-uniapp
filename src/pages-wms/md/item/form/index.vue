@@ -33,7 +33,7 @@ definePage({
 
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}商品`)
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<ItemFormData>({
   id: undefined,
   code: '',
@@ -43,14 +43,14 @@ const formData = ref<ItemFormData>({
   brandId: undefined,
   remark: '',
   skus: [buildEmptySku()],
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   code: [{ required: true, message: '商品编号不能为空' }],
   name: [{ required: true, message: '商品名称不能为空' }],
   categoryId: [{ required: true, message: '商品分类不能为空' }],
   skus: [{ required: true, message: '至少包含一个商品规格' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 构建空规格 */
 function buildEmptySku(): ItemSkuForm {

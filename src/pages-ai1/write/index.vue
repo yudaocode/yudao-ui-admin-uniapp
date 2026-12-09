@@ -75,10 +75,10 @@ definePage({
 const toast = useToast()
 const tabIndex = ref(0) // 当前 Tab：0 生成、1 历史
 const inputRef = ref<InstanceType<typeof WriteInputPanel>>() // 写作参数组件引用
-const writeResult = ref('') // 写作结果
-const isWriting = ref(false) // 是否正在写作中
+const writeResult = ref('')
+const isWriting = ref(false)
 const writeResp = ref<AiWriteGenerateRespVO>() // 最近一帧的生成结果，用于展示 Token 用量；示例、重置时为空
-const streamController = ref<AbortController>() // 流式请求控制器
+const streamController = ref<AbortController>()
 const scrollTop = ref(0) // 滚动位置：生成过程中滚到底部
 
 /** 返回上一页 */

@@ -265,10 +265,10 @@ const props = defineProps<{
 const toast = useToast()
 const promptMax = 1200 // 与 AiMidjourneyImagineReqVO.prompt 上限一致
 const negativePromptMax = 2000 // 与 AiMidjourneyImagineReqVO.negativePrompt 上限一致
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 const mode = ref<number>(AiImageModeEnum.MIDJOURNEY_IMAGINE) // 子模式
-const formData = ref(buildInitialFormData()) // 表单数据
-const versionKey = ref(MJ_DEFAULT_VERSION) // 版本
+const formData = ref(buildInitialFormData())
+const versionKey = ref(MJ_DEFAULT_VERSION)
 const version = computed(() => getMjVersion(versionKey.value)) // 当前版本的参数门禁
 const styleVersionEnabled = ref(false) // 是否附加 --sv
 const optimizing = ref(false) // 生成专业绘画指令状态

@@ -69,7 +69,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const formData = ref<ErpProductCategoryRespVO>() // 详情数据
-const categoryList = ref<ErpProductCategoryRespVO[]>([]) // 产品分类列表
+const categoryList = ref<ErpProductCategoryRespVO[]>([])
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

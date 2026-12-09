@@ -140,15 +140,15 @@ const props = withDefaults(defineProps<{
 })
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesProRouteProductRespVO[]>([]) // 产品列表
-const loading = ref(false) // 列表加载状态
-const formVisible = ref(false) // 表单弹窗显示状态
-const formLoading = ref(false) // 表单提交状态
-const formType = ref<'create' | 'update'>('create') // 表单类型
-const formData = ref<Partial<MesProRouteProductRespVO>>(createDefaultFormData()) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
-const selectedProduct = ref<MesMdItemRespVO>() // 已选产品
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
+const list = ref<MesProRouteProductRespVO[]>([])
+const loading = ref(false)
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formType = ref<'create' | 'update'>('create')
+const formData = ref<Partial<MesProRouteProductRespVO>>(createDefaultFormData())
+const formRef = ref<FormInstance>()
+const selectedProduct = ref<MesMdItemRespVO>()
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const formTitle = computed(() => formType.value === 'create' ? '关联产品' : '编辑产品')
 const existingProductIds = computed(() => list.value
   .filter(item => formType.value === 'create' || item.itemId !== formData.value.itemId)

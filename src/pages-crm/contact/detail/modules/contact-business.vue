@@ -72,7 +72,7 @@ const props = defineProps<{
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<Record<string, any>[]>([]) // 关联商机列表
+const list = ref<Record<string, any>[]>([])
 const canAdd = computed(() => hasAccessByCodes(['crm:contact:create-business']) && !!props.canWrite) // 关联权限（需对联系人有读写权限，与后端 CRM_CONTACT WRITE 对齐）
 const canRemove = computed(() => hasAccessByCodes(['crm:contact:delete-business']) && !!props.canWrite) // 解除权限（同上）
 const canCreate = computed(() => hasAccessByCodes(['crm:business:create']) && !!props.canWrite) // 新增商机权限（同上，否则提交后后端自动关联联系人会被 WRITE 网关拒绝）

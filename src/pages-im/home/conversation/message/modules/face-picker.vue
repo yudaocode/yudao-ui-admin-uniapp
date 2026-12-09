@@ -91,7 +91,6 @@ const { uploadLocalFile, getLocalImageInfo, validateFileSize } = useMediaUploade
 const { facePacks, faceUserItems, loading } = storeToRefs(faceStore)
 const uploading = ref(false) // 个人表情上传状态
 
-/** 当前页签表情列表 */
 const currentItems = computed(() => {
   if (activeTab.value === 'user') {
     return faceUserItems.value

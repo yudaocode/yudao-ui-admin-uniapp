@@ -48,20 +48,20 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const statusColumns = [ // 识别状态选项
+const statusColumns = [
   { label: '识别成功', value: AiAsrStatusEnum.SUCCESS },
   { label: '识别失败', value: AiAsrStatusEnum.FAIL },
 ]
 
-const visible = ref(false) // 搜索弹窗显示状态
-const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 用户选择器引用
+const visible = ref(false)
+const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
 const formData = reactive({
   userId: undefined as number | undefined,
   platform: undefined as string | undefined,
   status: undefined as number | undefined,
   fileName: undefined as string | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
+})
 
 const placeholder = computed(() => {
   const conditions: string[] = []

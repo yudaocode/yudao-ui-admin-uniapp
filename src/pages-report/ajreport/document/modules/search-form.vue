@@ -73,7 +73,7 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const formData = reactive({
   type: undefined as string | undefined,
   name: undefined as string | undefined,
@@ -85,7 +85,7 @@ const typeColumns = computed(() => getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_
   .filter(dict => AJ_DOCUMENT_TYPES.includes(dict.value))
   .map(dict => ({ label: dict.label, value: dict.value }))) // 类型筛选：字典里还有大屏、打印，只列数据报表
 
-const placeholder = computed(() => { // 按已生效的筛选展示，未提交的草稿不展示
+const placeholder = computed(() => {
   const { type, name, code, author } = appliedData.value
   const conditions: string[] = []
   if (type) {
@@ -101,7 +101,7 @@ const placeholder = computed(() => { // 按已生效的筛选展示，未提交�
     conditions.push(`制作人:${author}`)
   }
   return conditions.length > 0 ? conditions.join(' | ') : '搜索数据报表'
-})
+}) // 按已生效的筛选展示，未提交的草稿不展示
 
 /** 关闭弹窗：未提交的草稿恢复为已生效的筛选 */
 function handleClose() {

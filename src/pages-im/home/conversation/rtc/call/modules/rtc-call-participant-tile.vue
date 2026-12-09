@@ -53,16 +53,16 @@ const props = defineProps<{
   speakerEnabled: boolean // 是否播放远端音频
 }>()
 
-const MEDIA_STATE_HINTS: Partial<Record<RtcMediaState, string>> = { // 远端媒体不可用时的提示；ready 为正常（含纯语音）不提示
+const MEDIA_STATE_HINTS: Partial<Record<RtcMediaState, string>> = {
   starting: '音视频连接中…',
   waiting: '对方暂未开启音视频',
   overflow: '超出小程序同时观看人数，暂不播放',
   capacity: '转发资源已满，稍后自动重试',
   failed: '音视频转发失败',
   unavailable: '音视频播放失败',
-}
+} // 远端媒体不可用时的提示；ready 为正常（含纯语音）不提示
 
-const mediaHint = computed(() => props.mediaState ? MEDIA_STATE_HINTS[props.mediaState] : undefined) // 媒体状态提示
+const mediaHint = computed(() => props.mediaState ? MEDIA_STATE_HINTS[props.mediaState] : undefined)
 
 const videoHostRef = ref<HTMLElement>() // 视频轨道容器
 const audioHostRef = ref<HTMLElement>() // 音频轨道容器

@@ -105,7 +105,7 @@ const props = withDefaults(defineProps<{
   fields: () => [],
 })
 
-const loading = ref(false) // 商品详情加载状态
+const loading = ref(false)
 const spuMap = ref<Record<number, ProductSpuRespVO>>({}) // spuId -> SPU 详情（含 skus）
 
 const groups = computed<SpuGroup[]>(() => {

@@ -57,7 +57,7 @@ const emit = defineEmits<{
   'clear': []
 }>()
 
-const pickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器
+const pickerRef = ref<InstanceType<typeof ItemPicker>>()
 const selectedItem = ref<MesMdItemRespVO>() // 当前物料
 const displayValue = computed(() => {
   return format(props.modelValue)

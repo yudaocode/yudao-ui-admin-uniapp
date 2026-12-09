@@ -27,13 +27,13 @@ const visible = computed({
     emit('update:modelValue', value)
   },
 }) // 发送弹窗显示状态
-const sendLoading = ref(false) // 发送中
-const sendFormRef = ref<FormInstance>() // 发送表单组件引用
+const sendLoading = ref(false)
+const sendFormRef = ref<FormInstance>()
 const sendFormData = ref({
   content: '',
   mobile: '',
   templateParams: {} as Record<string, string>,
-}) // 发送表单数据
+})
 const sendFormSchema = createFormSchema(() => {
   return {
     mobile: [{ required: true, message: '手机号码不能为空' }],

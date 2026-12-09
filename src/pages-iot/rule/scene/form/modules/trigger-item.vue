@@ -98,8 +98,8 @@ const emit = defineEmits<{
   (e: 'update:trigger', value: IotSceneRuleTrigger): void
 }>()
 
-const deviceOptions = ref<any[]>([]) // 设备选项
-const thingModelList = ref<any[]>([]) // 产品物模型列表
+const deviceOptions = ref<any[]>([])
+const thingModelList = ref<any[]>([])
 const triggerData = ref<IotSceneRuleTrigger>(cloneTrigger(props.trigger)) // 本地触发器数据
 
 const isDevice = computed(() => isDeviceTrigger(triggerData.value.type))

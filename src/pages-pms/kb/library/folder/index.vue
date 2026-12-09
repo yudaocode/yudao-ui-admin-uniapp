@@ -129,20 +129,20 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const folder = ref<PmsKnowledgeFolderRespVO>() // 文件夹详情
+const folder = ref<PmsKnowledgeFolderRespVO>()
 const children = ref<KnowledgeTreeNode[]>([]) // 文件夹直属内容
 const moreVisible = ref(false) // 文件夹更多操作弹窗显示状态
 const createVisible = ref(false) // 新建命令弹窗显示状态
 const nodeActionVisible = ref(false) // 内容节点更多操作弹窗显示状态
 const currentNode = ref<KnowledgeTreeNode>() // 当前操作的内容节点
-const folderFormRef = ref<InstanceType<typeof FolderFormPopup>>() // 文件夹表单引用
+const folderFormRef = ref<InstanceType<typeof FolderFormPopup>>()
 
-const folderId = computed(() => parseId(props.id) as number) // 文件夹编号
+const folderId = computed(() => parseId(props.id) as number)
 const canManage = computed(() => canManageKnowledgeContent(folder.value?.currentUserLevel)) // 是否可管理协作权限和目录
 const canCreate = computed(() =>
   Boolean(folder.value && canEditKnowledgeContent(folder.value.currentUserLevel)),
-) // 是否可新建内容
-const moreActions = computed(() => { // 文件夹更多操作项
+)
+const moreActions = computed(() => {
   if (!folder.value) {
     return []
   }
@@ -162,12 +162,12 @@ const moreActions = computed(() => { // 文件夹更多操作项
   }
   return actions
 })
-const createActions = [ // 新建命令
+const createActions = [
   { name: '新建文档' },
   { name: '新建文件夹' },
   { name: '上传文件' },
 ]
-const nodeActions = computed(() => { // 内容节点更多操作项
+const nodeActions = computed(() => {
   const node = currentNode.value
   if (!node) {
     return []

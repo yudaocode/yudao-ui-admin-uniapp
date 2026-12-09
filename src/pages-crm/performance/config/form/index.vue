@@ -100,8 +100,8 @@ const toast = useToast()
 const now = new Date()
 const getTitle = computed(() => props.id ? '编辑业绩目标' : '新增业绩目标')
 const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const yearVisible = ref(false) // 年份选择器显隐
+const formRef = ref<FormInstance>()
+const yearVisible = ref(false)
 const formData = ref<CrmPerformanceConfigSaveReqVO>({
   year: now.getFullYear(),
   bizType: BizTypeEnum.CRM_CONTRACT,
@@ -119,7 +119,7 @@ const formData = ref<CrmPerformanceConfigSaveReqVO>({
   octoberTargetPrice: 0,
   novemberTargetPrice: 0,
   decemberTargetPrice: 0,
-}) // 表单数据
+})
 
 const bizTypeColumns = [
   { label: '销售目标', value: BizTypeEnum.CRM_CONTRACT },
@@ -128,7 +128,7 @@ const bizTypeColumns = [
 const objectTypeColumns = [
   { label: '部门', value: PerformanceConfigObjectTypeEnum.DEPT },
   { label: '员工', value: PerformanceConfigObjectTypeEnum.USER },
-] // 对象类型选项
+]
 const monthFields = [
   { label: '一月', prop: 'januaryTargetPrice' },
   { label: '二月', prop: 'februaryTargetPrice' },
@@ -142,7 +142,7 @@ const monthFields = [
   { label: '十月', prop: 'octoberTargetPrice' },
   { label: '十一月', prop: 'novemberTargetPrice' },
   { label: '十二月', prop: 'decemberTargetPrice' },
-] as const // 月目标字段
+] as const
 const formSchema = createFormSchema({
   year: [{ required: true, message: '年份不能为空' }],
   bizType: [{ required: true, message: '目标类型不能为空' }],

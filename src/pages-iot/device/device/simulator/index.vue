@@ -222,19 +222,19 @@ const dialog = useDialog()
 const tabTypes = ['upstream', 'downstream', 'raw'] as const
 const tabIndex = ref(0) // 当前调试模式
 const tabType = computed(() => tabTypes[tabIndex.value])
-const upstreamMethod = ref<string>(IotDeviceMessageMethodEnum.PROPERTY_POST.method) // 上行方法
-const downstreamMethod = ref<string>(IotDeviceMessageMethodEnum.PROPERTY_SET.method) // 下行方法
-const loading = ref(false) // 页面加载状态
+const upstreamMethod = ref<string>(IotDeviceMessageMethodEnum.PROPERTY_POST.method)
+const downstreamMethod = ref<string>(IotDeviceMessageMethodEnum.PROPERTY_SET.method)
+const loading = ref(false)
 const sending = ref(false) // 批量发送状态
 const sendingKey = ref<string>() // 单项发送标识符
-const deviceData = ref<IotDeviceRespVO>() // 设备详情
+const deviceData = ref<IotDeviceRespVO>()
 const productData = ref<IotProductRespVO>() // 产品详情，raw 下发按协议校验
 const rawHex = ref('') // raw 下发载荷 HEX
-const canRawSend = computed(() => { // 是否有 raw 下发权限：需要同时拥有消息发送、透传下发权限（hasAccessByCodes 为任一匹配，需分别判断）
+const canRawSend = computed(() => {
   return hasAccessByCodes(['iot:device:message-send']) && hasAccessByCodes(['iot:device:message-raw-send'])
-})
-const thingModelList = ref<IotThingModelRespVO[]>([]) // 物模型列表
-const formData = ref<Record<string, string>>({}) // 调试参数
+}) // 是否有 raw 下发权限：需要同时拥有消息发送、透传下发权限（hasAccessByCodes 为任一匹配，需分别判断）
+const thingModelList = ref<IotThingModelRespVO[]>([])
+const formData = ref<Record<string, string>>({})
 const propertyList = computed(() => getFilteredThingModelList(IoTThingModelTypeEnum.PROPERTY))
 const eventList = computed(() => getFilteredThingModelList(IoTThingModelTypeEnum.EVENT))
 const serviceList = computed(() => getFilteredThingModelList(IoTThingModelTypeEnum.SERVICE))
@@ -243,13 +243,13 @@ const showPropertyPanel = computed(() => {
     || (tabType.value === 'downstream' && downstreamMethod.value === IotDeviceMessageMethodEnum.PROPERTY_SET.method)
 })
 const propertySendText = computed(() => tabType.value === 'upstream' ? '发送属性上报' : '发送属性设置') // 属性调试主操作
-const isModbusProduct = computed(() => { // 是否 Modbus 产品
+const isModbusProduct = computed(() => {
   return [ProtocolTypeEnum.MODBUS_TCP_CLIENT, ProtocolTypeEnum.MODBUS_TCP_SERVER].includes(productData.value?.protocolType as ProtocolTypeEnum)
 })
-const rawSupported = computed(() => { // 是否支持 raw 下发，HTTP / CoAP 不支持
+const rawSupported = computed(() => {
   return ![ProtocolTypeEnum.HTTP, ProtocolTypeEnum.COAP].includes(productData.value?.protocolType as ProtocolTypeEnum)
-})
-const rawPayloadHint = computed(() => { // raw 下发载荷说明
+}) // 是否支持 raw 下发，HTTP / CoAP 不支持
+const rawPayloadHint = computed(() => {
   if (isModbusProduct.value) {
     return `Modbus 产品填写 PDU（功能码 + 数据，不含从站地址和 CRC），${MODBUS_PDU_MIN_BYTES}~${MODBUS_PDU_MAX_BYTES} 字节；写功能码 05/06/0F/10 需要二次确认`
   }

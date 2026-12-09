@@ -149,8 +149,8 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const submitting = ref(false) // 提交中
-const modelPickerVisible = ref(false) // 模型选择显示状态
+const submitting = ref(false)
+const modelPickerVisible = ref(false)
 const formData = ref({
   modelId: undefined as number | undefined,
   inputText: '',

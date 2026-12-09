@@ -43,7 +43,7 @@ definePage({
 const POLL_INTERVAL = 3000 // 生成中时的刷新间隔
 
 const formData = ref<AiSpeechRespVO>({} as AiSpeechRespVO) // 详情数据
-let pollTimer: ReturnType<typeof setTimeout> | undefined // 轮询定时器
+let pollTimer: ReturnType<typeof setTimeout> | undefined
 
 /** 返回上一页 */
 function handleBack() {

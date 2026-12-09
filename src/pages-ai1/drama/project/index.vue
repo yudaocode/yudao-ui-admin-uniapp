@@ -98,10 +98,10 @@ const STEPS = [ // 步骤：故事想法 → 剧本审阅 → 资产配置 → �
 const POLL_INTERVAL = 5000 // 生成中的轮询间隔（毫秒）
 
 const dialog = useDialog()
-const isCreate = computed(() => !props.id) // 是否新建
-const detail = ref<AiDramaProjectDetailRespVO>() // 项目详情
-const stepIndex = ref(0) // 当前步骤下标
-const step = computed(() => STEPS[stepIndex.value].value) // 当前步骤
+const isCreate = computed(() => !props.id)
+const detail = ref<AiDramaProjectDetailRespVO>()
+const stepIndex = ref(0)
+const step = computed(() => STEPS[stepIndex.value].value)
 const getTitle = computed(() => isCreate.value ? '新建短剧' : detail.value?.project.name || '加载中') // 标题
 const running = computed(() => hasDramaRunning(detail.value)) // 是否有生成中的任务
 let timer: ReturnType<typeof setInterval> | undefined // 轮询定时器

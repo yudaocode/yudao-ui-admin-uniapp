@@ -182,8 +182,8 @@ const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
 const formData = ref<FmsVoucherRespVO>({} as FmsVoucherRespVO) // 详情数据
-const reviewing = ref(false) // 审核状态
-const deleting = ref(false) // 删除状态
+const reviewing = ref(false)
+const deleting = ref(false)
 
 const imageAttachments = computed(() => (formData.value.attachmentUrls || []).filter(url => isImageFile(url))) // 图片附件（后端仅允许图片类型，兜底拆分非图片文件）
 const fileAttachments = computed(() => (formData.value.attachmentUrls || []).filter(url => !isImageFile(url)))

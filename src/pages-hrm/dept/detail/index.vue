@@ -131,23 +131,23 @@ definePage({
   },
 })
 
-const tabs = [ // tab 配置
+const tabs = [
   { key: 'details', title: '详细资料' },
   { key: 'employees', title: '员工列表' },
 ]
 
 const { hasAccessByCodes } = useAccess()
-const formData = ref<DeptRespVO>({} as DeptRespVO) // 详情数据
-const parentDeptName = ref<string>() // 上级部门名称
-const leaderUserName = ref<string>() // 部门负责人名称
+const formData = ref<DeptRespVO>({} as DeptRespVO)
+const parentDeptName = ref<string>()
+const leaderUserName = ref<string>()
 const statistics = ref({
   activeCount: 0,
   fullTimeCount: 0,
   nonFullTimeCount: 0,
 }) // 部门直属员工统计
-const tabIndex = ref(0) // 当前详情分类下标
+const tabIndex = ref(0)
 const activeTab = computed(() => tabs[tabIndex.value]?.key)
-const hasFooter = computed(() => { // 底部操作区
+const hasFooter = computed(() => {
   return hasAccessByCodes(['system:dept:update']) || hasAccessByCodes(['system:dept:delete'])
 })
 

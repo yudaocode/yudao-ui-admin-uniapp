@@ -80,10 +80,10 @@ const emit = defineEmits<{ (e: 'update:modelValue', value: any[]): void }>()
 
 const toast = useToast()
 const dataTypeOptions = getDataTypeOptions().filter(item => ![IoTDataSpecsDataTypeEnum.STRUCT, IoTDataSpecsDataTypeEnum.ARRAY].includes(item.value as any)) // 结构体字段不再嵌套复杂类型
-const list = ref<any[]>(props.modelValue || []) // 结构体字段列表
-const visible = ref(false) // 字段弹窗显示状态
-const editIndex = ref(-1) // 编辑索引
-const formRef = ref<FormInstance>() // 表单组件引用
+const list = ref<any[]>(props.modelValue || [])
+const visible = ref(false)
+const editIndex = ref(-1)
+const formRef = ref<FormInstance>()
 const form = reactive<Record<string, any>>({
   identifier: '',
   name: '',

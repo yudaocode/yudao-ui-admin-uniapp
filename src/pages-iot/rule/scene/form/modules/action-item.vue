@@ -126,30 +126,30 @@ const emit = defineEmits<{
   (e: 'update:action', value: IotSceneRuleAction): void
 }>()
 
-const deviceOptions = ref<any[]>([]) // 设备选项
-const propertyList = ref<ThingModelProperty[]>([]) // 产品属性列表
+const deviceOptions = ref<any[]>([])
+const propertyList = ref<ThingModelProperty[]>([])
 const serviceList = ref<ThingModelService[]>([]) // 产品服务列表
 const actionData = ref<IotSceneRuleAction>(cloneAction(props.action)) // 本地执行器数据
 
 const isServiceInvoke = computed(() => actionData.value.type === IotRuleSceneActionTypeEnum.DEVICE_SERVICE_INVOKE)
 const isDeviceControl = computed(() => actionData.value.type === IotRuleSceneActionTypeEnum.DEVICE_PROPERTY_SET || isServiceInvoke.value)
-const serviceOptions = computed(() => serviceList.value) // 服务选项
-const selectedService = computed(() => serviceList.value.find(item => item.identifier === actionData.value.identifier)) // 当前服务
+const serviceOptions = computed(() => serviceList.value)
+const selectedService = computed(() => serviceList.value.find(item => item.identifier === actionData.value.identifier))
 const writableAccessModes = [
   IoTThingModelAccessModeEnum.READ_WRITE.value,
   IoTThingModelAccessModeEnum.WRITE_ONLY.value,
-] as string[] // 可写属性访问模式
-const writablePropertyList = computed(() => { // 可写属性列表
+] as string[]
+const writablePropertyList = computed(() => {
   return propertyList.value.filter(property => property.accessMode && writableAccessModes.includes(property.accessMode))
 })
-const paramsHintList = computed(() => { // 参数提示列表
+const paramsHintList = computed(() => {
   if (isServiceInvoke.value) {
     return (selectedService.value?.inputParams || []).map(normalizeParam)
   }
   return writablePropertyList.value.map(normalizeParam)
 })
 const paramsExampleText = computed(() => formatJson(buildParamsExample(), '{}'))
-const paramsEmptyText = computed(() => { // 参数提示空状态
+const paramsEmptyText = computed(() => {
   if (isServiceInvoke.value) {
     return actionData.value.productId ? '选择服务后可生成参数示例' : '选择产品和服务后可生成参数示例'
   }

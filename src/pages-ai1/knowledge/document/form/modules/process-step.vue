@@ -76,10 +76,9 @@ const documents = ref<AiKnowledgeDocumentRespVO[]>([]) // 实际导入的文档�
 let pollingTimer: ReturnType<typeof setTimeout> | undefined // 处理进度轮询定时器
 let unmounted = false // 组件是否已卸载，卸载后不再继续轮询
 
-/** 没有被导入的文件：跳过、不导入 */
 const skippedItems = computed(() => (props.modelValue.importItems || []).filter(item =>
   item.result === KnowledgeImportResultEnum.SKIP || item.result === KnowledgeImportResultEnum.CONFLICT,
-))
+)) // 没有被导入的文件：跳过、不导入
 
 /** 判断文件处理是否结束（完成或失败） */
 function isFinished(doc: AiKnowledgeDocumentRespVO) {
@@ -87,7 +86,6 @@ function isFinished(doc: AiKnowledgeDocumentRespVO) {
     || doc.processStatus === KnowledgeDocumentProcessStatusEnum.FAIL
 }
 
-/** 判断所有文件是否都处理结束 */
 const allProcessComplete = computed(() => documents.value.every(doc => isFinished(doc)))
 
 /** 安排下一次轮询 */

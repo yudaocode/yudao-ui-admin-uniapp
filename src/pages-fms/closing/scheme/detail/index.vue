@@ -111,7 +111,7 @@ definePage({
 const fmsStore = useFmsStore()
 const formData = ref<FmsClosingSchemeRespVO>({} as FmsClosingSchemeRespVO) // 详情数据
 const subjects = ref<FmsSubjectRespVO[]>([]) // 科目列表，用于分录规则展示科目名称
-const voucherWords = ref<FmsVoucherWordRespVO[]>([]) // 凭证字列表
+const voucherWords = ref<FmsVoucherWordRespVO[]>([])
 
 const isSpecialClosing = computed(() => // 是否专用结转方案（未交增值税 / 地方税金 / 所得税）
   ([FmsClosingType.UNPAID_VAT, FmsClosingType.LOCAL_TAX, FmsClosingType.INCOME_TAX] as number[]).includes(formData.value.type),

@@ -146,12 +146,12 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const currentMonth = ref(dayjs().startOf('month')) // 当前查看月份
+const currentMonth = ref(dayjs().startOf('month'))
 const holidayMap = ref<Record<string, MesCalHolidayRespVO>>({}) // 日期维度的假期配置
 const formVisible = ref(false) // 设置弹层显示状态
-const formLoading = ref(false) // 设置提交状态
+const formLoading = ref(false)
 const selectedDay = ref('') // 当前设置日期
-const formRef = ref<FormInstance>() // 设置表单引用
+const formRef = ref<FormInstance>()
 const formData = reactive<Partial<MesCalHolidayRespVO>>({
   id: undefined,
   day: '',
@@ -160,9 +160,9 @@ const formData = reactive<Partial<MesCalHolidayRespVO>>({
 const formSchema = createFormSchema({
   type: [{ required: true, message: '类型不能为空' }],
 })
-const weekLabels = ['一', '二', '三', '四', '五', '六', '日'] // 周标题
-const currentMonthText = computed(() => currentMonth.value.format('YYYY年MM月')) // 当前月份文案
-const calendarDays = computed<CalendarDay[]>(() => { // 日历展示数据
+const weekLabels = ['一', '二', '三', '四', '五', '六', '日']
+const currentMonthText = computed(() => currentMonth.value.format('YYYY年MM月'))
+const calendarDays = computed<CalendarDay[]>(() => {
   const startOfMonth = currentMonth.value.startOf('month')
   const endOfMonth = currentMonth.value.endOf('month')
   const mondayOffset = (startOfMonth.day() + 6) % 7

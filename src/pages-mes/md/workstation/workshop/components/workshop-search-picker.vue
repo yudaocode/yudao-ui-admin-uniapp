@@ -47,7 +47,7 @@ const emit = defineEmits<{
   'clear': []
 }>()
 
-const pickerRef = ref<InstanceType<typeof WorkshopPicker>>() // 车间选择器
+const pickerRef = ref<InstanceType<typeof WorkshopPicker>>()
 const selectedItem = ref<MesMdWorkshopRespVO>() // 当前车间
 const displayValue = computed(() => format(props.modelValue))
 

@@ -43,7 +43,7 @@ const emit = defineEmits<{
   'change': [item: ErpSupplierRespVO | undefined]
 }>()
 
-const options = ref<ErpSupplierRespVO[]>([]) // 供应商选项
+const options = ref<ErpSupplierRespVO[]>([])
 
 /** 加载供应商选项 */
 async function loadOptions() {

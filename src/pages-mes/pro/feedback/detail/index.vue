@@ -130,7 +130,7 @@ const dialog = useDialog()
 const toast = useToast()
 const formData = ref<MesProFeedbackRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
-const submitting = ref(false) // 提交状态
+const submitting = ref(false)
 const currentUserId = computed(() => userStore.userInfo?.userId)
 const canEdit = computed(() =>
   hasAccessByCodes(['mes:pro-feedback:update']) && formData.value?.status === MesProFeedbackStatusEnum.PREPARE,
@@ -152,7 +152,7 @@ const showTraceLists = computed(() =>
   && formData.value.status !== MesProFeedbackStatusEnum.PREPARE
   && formData.value.status !== MesProFeedbackStatusEnum.APPROVING,
 )
-const tabType = ref('basic') // 当前 tab 类型
+const tabType = ref('basic')
 const tabsKey = computed(() => `${props.id || 'new'}-${showTraceLists.value ? 'trace' : 'basic'}`) // tab 结构标识
 
 /** 返回上一页 */

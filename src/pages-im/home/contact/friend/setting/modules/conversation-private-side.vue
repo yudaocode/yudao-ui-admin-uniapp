@@ -52,13 +52,13 @@ const conversationStore = useConversationStore()
 const { clearConversationMessages, ensureConversation, setConversationTop } = conversationStore
 const friendStore = useFriendStore()
 const silent = ref(false) // 消息免打扰
-const pinned = ref(false) // 是否置顶
-const pinPending = ref(false) // 置顶状态提交中
-const friendUserId = computed(() => parseId(props.friendUserId) as number) // 好友编号
+const pinned = ref(false)
+const pinPending = ref(false)
+const friendUserId = computed(() => parseId(props.friendUserId) as number)
 const friend = computed(() => friendStore.isActiveFriend(friendUserId.value)
   ? friendStore.getFriend(friendUserId.value)
   : undefined) // 当前有效好友资料
-const displayName = computed(() => friend.value ? getFriendDisplayName(friend.value) : `用户 ${friendUserId.value}`) // 好友展示名
+const displayName = computed(() => friend.value ? getFriendDisplayName(friend.value) : `用户 ${friendUserId.value}`)
 
 /** 获取当前私聊会话 */
 function getConversation(targetId = friendUserId.value) {

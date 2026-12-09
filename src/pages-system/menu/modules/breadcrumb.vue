@@ -31,7 +31,7 @@ const breadcrumbItems = computed(() => [
 const currentParentId = computed({
   get: () => props.modelValue,
   set: val => emit('update:modelValue', val),
-}) // 当前父节点编号
+})
 
 /** 点击面包屑 */
 function handleClick(index: number) {

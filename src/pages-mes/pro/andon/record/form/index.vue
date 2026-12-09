@@ -167,17 +167,17 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const userStore = useUserStore()
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const dateVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const dateVisible = ref<Record<string, boolean>>({})
 const routeMode = computed(() => props.mode || 'create')
-const formData = ref<Partial<MesProAndonRecordRespVO>>(getDefaultFormData()) // 表单数据
-const selectedWorkstation = ref<MesMdWorkstationRespVO>() // 已选工作站
-const selectedProcess = ref<MesProProcessRespVO>() // 已选工序
+const formData = ref<Partial<MesProAndonRecordRespVO>>(getDefaultFormData())
+const selectedWorkstation = ref<MesMdWorkstationRespVO>()
+const selectedProcess = ref<MesProProcessRespVO>()
 const selectedConfig = ref<MesProAndonConfigRespVO>() // 已选安灯配置
-const workstationPickerRef = ref<InstanceType<typeof WorkstationPicker>>() // 工作站选择器
-const processPickerRef = ref<InstanceType<typeof ProcessPicker>>() // 工序选择器
-const configPickerRef = ref<InstanceType<typeof AndonConfigPicker>>() // 安灯配置选择器
+const workstationPickerRef = ref<InstanceType<typeof WorkstationPicker>>()
+const processPickerRef = ref<InstanceType<typeof ProcessPicker>>()
+const configPickerRef = ref<InstanceType<typeof AndonConfigPicker>>()
 const isCreateMode = computed(() => routeMode.value === 'create' || !props.id)
 const isUpdateMode = computed(() => routeMode.value === 'update' && !!props.id)
 const getTitle = computed(() => isCreateMode.value ? '新增安灯呼叫' : '处置安灯呼叫')

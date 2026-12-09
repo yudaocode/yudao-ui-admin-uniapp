@@ -34,8 +34,8 @@ const emit = defineEmits<{
   'update:modelValue': [value: number[]]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<MemberTagRespVO[]>([]) // 用户标签选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<MemberTagRespVO[]>([])
 
 /** 更新用户标签编号 */
 function handleUpdate(value?: number[]) {

@@ -80,9 +80,9 @@ import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<AiDramaProjectRespVO[]>([]) // 项目列表
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const list = ref<AiDramaProjectRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<Record<string, any>>({})
 
 /** 查询项目列表 */
 async function queryList(pageNo: number, pageSize: number) {

@@ -67,13 +67,13 @@ const emit = defineEmits<{
   'clear': []
 }>()
 
-const deptList = ref<DeptSimpleRespVO[]>([]) // 部门选项
+const deptList = ref<DeptSimpleRespVO[]>([])
 const treeProps = {
   children: 'children',
   label: 'name',
   value: 'id',
-} // 树字段映射
-const deptOptions = computed<DeptOption[]>(() => { // 部门树形选项
+}
+const deptOptions = computed<DeptOption[]>(() => {
   const departments = handleTree<DeptOption>(deptList.value)
   if (props.showRoot && (deptList.value.length === 0 || deptList.value.some(dept => dept.parentId === 0))) {
     return [{ id: 0, name: '顶级部门' }, ...departments]

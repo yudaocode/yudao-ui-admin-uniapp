@@ -59,7 +59,7 @@ const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
 const formData = ref<FmsAuxiliaryTypeRespVO>({} as FmsAuxiliaryTypeRespVO) // 详情数据
-const deleting = ref(false) // 删除状态
+const deleting = ref(false)
 
 const canEdit = computed(() => // 仅自定义类别、账套可写且有权限时可编辑
   fmsStore.isAccountSetWritable

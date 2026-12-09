@@ -78,14 +78,13 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 
-const loading = ref(false) // 报表加载状态
-const list = ref<FmsBalanceSheetRowRespVO[]>([]) // 资产负债表行列表
-const queryParams = reactive({ // 查询参数
+const loading = ref(false)
+const list = ref<FmsBalanceSheetRowRespVO[]>([])
+const queryParams = reactive({
   startMonth: '',
   endMonth: '',
 })
 
-/** 资产侧展示行：小计 / 合计行（不可编辑且有行次）加粗 */
 const assetRows = computed<ReportDisplayRow[]>(() =>
   list.value
     .filter(row => row.assetName)
@@ -98,8 +97,7 @@ const assetRows = computed<ReportDisplayRow[]>(() =>
       primaryAmount: row.assetClosingAmount,
       secondaryAmount: row.assetOpeningAmount,
     })),
-)
-/** 负债和所有者权益侧展示行 */
+) // 资产侧展示行：小计 / 合计行（不可编辑且有行次）加粗
 const liabilityRows = computed<ReportDisplayRow[]>(() =>
   list.value
     .filter(row => row.liabilityName)
@@ -112,7 +110,7 @@ const liabilityRows = computed<ReportDisplayRow[]>(() =>
       primaryAmount: row.liabilityClosingAmount,
       secondaryAmount: row.liabilityOpeningAmount,
     })),
-)
+) // 负债和所有者权益侧展示行
 
 /** 返回上一页 */
 function handleBack() {

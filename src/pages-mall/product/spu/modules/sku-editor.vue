@@ -197,14 +197,14 @@ const emit = defineEmits<{
 }>()
 
 const rows = computed(() => props.modelValue || []) // SKU 列表（直接编辑 modelValue 内元素）
-const specs = ref<SpecItem[]>([]) // 规格定义
+const specs = ref<SpecItem[]>([])
 const propertyList = ref<ProductPropertyRespVO[]>([]) // 全部商品属性
-const specPickerVisible = ref(false) // 规格选择弹窗
+const specPickerVisible = ref(false)
 const newPropertyName = ref('') // 手动新建规格名称
-const valuePickerVisible = ref(false) // 属性值选择弹窗显示状态
+const valuePickerVisible = ref(false)
 const editingSpec = ref<SpecItem>() // 当前编辑属性值的规格
 const availableProperties = computed(() => propertyList.value.filter(p => !specs.value.some(s => s.propertyId === p.id))) // 未选规格
-const canGenerate = computed(() => specs.value.length > 0 && specs.value.every(s => s.selectedValueIds.length > 0)) // 可生成
+const canGenerate = computed(() => specs.value.length > 0 && specs.value.every(s => s.selectedValueIds.length > 0))
 
 /** 创建一条默认 SKU（元） */
 function createSku(properties: ProductSkuRespVO['properties'] = []): Partial<ProductSkuRespVO> {

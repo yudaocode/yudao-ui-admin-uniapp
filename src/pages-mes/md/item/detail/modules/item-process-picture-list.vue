@@ -164,16 +164,16 @@ const props = defineProps<{
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<PictureItem[]>([]) // 图片资料列表
-const loading = ref(false) // 列表加载状态
-const deletingId = ref<number>() // 正在删除的资料编号
+const list = ref<PictureItem[]>([])
+const loading = ref(false)
+const deletingId = ref<number>()
 const title = computed(() => props.type === 'sip' ? 'SIP' : 'SOP')
 const uploadDirectory = computed(() => props.type === 'sip' ? 'mes/md/product-sip' : 'mes/md/product-sop')
-const formVisible = ref(false) // 表单弹层状态
-const formType = ref<FormType>('create') // 表单类型
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<PictureFormData>(defaultForm()) // 表单数据
+const formVisible = ref(false)
+const formType = ref<FormType>('create')
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<PictureFormData>(defaultForm())
 const formSchema = createFormSchema({
   title: [{ required: true, message: '标题不能为空' }],
   sort: [{ required: true, message: '展示顺序不能为空' }],

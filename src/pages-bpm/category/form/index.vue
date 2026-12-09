@@ -32,15 +32,15 @@ const formData = ref<BpmCategorySaveReqVO>({
   status: CommonStatusEnum.ENABLE,
   description: '',
   sort: 0,
-}) // 表单数据
-const formLoading = ref(false) // 表单提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   name: [{ required: true, message: '分类名不能为空' }],
   code: [{ required: true, message: '分类标志不能为空' }],
   status: [{ required: true, message: '分类状态不能为空' }],
   sort: [{ required: true, message: '分类排序不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

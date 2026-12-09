@@ -50,8 +50,8 @@ const emit = defineEmits<{
   'change': [item: AiModelRespVO | undefined]
 }>()
 
-const loadedOptions = ref<AiModelRespVO[]>([]) // 加载的模型选项
-const pickerOptions = computed(() => { // 过滤后的模型选项
+const loadedOptions = ref<AiModelRespVO[]>([])
+const pickerOptions = computed(() => {
   let options = props.options ?? loadedOptions.value
   if (props.providerId) {
     options = options.filter(item => item.providerId === props.providerId)

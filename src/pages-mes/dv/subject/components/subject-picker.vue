@@ -99,11 +99,11 @@ const emit = defineEmits<{
   confirm: [item: MesDvSubjectRespVO]
 }>()
 
-const visible = ref(false) // 弹层显示状态
-const list = ref<MesDvSubjectRespVO[]>([]) // 项目列表
+const visible = ref(false)
+const list = ref<MesDvSubjectRespVO[]>([])
 const selected = ref<MesDvSubjectRespVO>() // 当前选择项目
-const pagingRef = ref<ZPagingRef<MesDvSubjectRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
+const pagingRef = ref<ZPagingRef<MesDvSubjectRespVO>>()
+const queryParams = ref<Record<string, any>>({
   code: '',
   name: '',
 })

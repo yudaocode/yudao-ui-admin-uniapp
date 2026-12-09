@@ -33,8 +33,8 @@ const formData = ref<JobSaveReqVO>({
   retryCount: 0,
   retryInterval: 0,
   monitorTimeout: 0,
-}) // 表单数据
-const formLoading = ref(false) // 表单加载或提交中
+})
+const formLoading = ref(false)
 const formSchema = createFormSchema({
   name: [{ required: true, message: '任务名称不能为空' }],
   handlerName: [{ required: true, message: '处理器名称不能为空' }],
@@ -42,7 +42,7 @@ const formSchema = createFormSchema({
   retryCount: [{ required: true, message: '重试次数不能为空' }],
   retryInterval: [{ required: true, message: '重试间隔不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

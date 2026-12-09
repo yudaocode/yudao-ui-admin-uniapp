@@ -181,7 +181,7 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑费用报销' : '新增费用报销')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<Partial<Reimbursement>>({
   id: undefined,
   title: '',
@@ -191,7 +191,7 @@ const formData = ref<Partial<Reimbursement>>({
   customerName: '',
   reason: '',
   fileUrls: [],
-}) // 表单数据
+})
 const items = ref<ReimbursementItemRow[]>([]) // 报销明细
 const itemDateVisible = ref(false) // 明细费用时间选择器显示状态
 const editingItemIndex = ref(0) // 当前编辑费用时间的明细行
@@ -203,9 +203,9 @@ const formSchema = createFormSchema({
   witnessUserId: [{ required: true, message: '证明人不能为空' }],
   customerName: [{ required: true, message: '相关客户不能为空' }, { max: 255 }],
   reason: [{ required: true, message: '申请原因不能为空' }, { max: 5000 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-const totalInvoiceCount = computed(() => items.value.reduce((sum, row) => sum + (row.invoiceCount || 0), 0)) // 票据总数
+})
+const formRef = ref<FormInstance>()
+const totalInvoiceCount = computed(() => items.value.reduce((sum, row) => sum + (row.invoiceCount || 0), 0))
 const totalPrice = computed(() => items.value.reduce((sum, row) => sum + (row.price || 0), 0).toFixed(2)) // 报销总金额
 
 /** 打开明细费用时间选择器 */

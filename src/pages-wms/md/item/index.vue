@@ -23,9 +23,9 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const previewSkuLimit = 2 // 列表中预览的规格数量
-const list = ref<WmsItemRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmsItemRespVO>>() // 分页组件引用
-const queryParams = ref<WmsItemPageReqVO>({}) // 查询参数
+const list = ref<WmsItemRespVO[]>([])
+const pagingRef = ref<ZPagingRef<WmsItemRespVO>>()
+const queryParams = ref<WmsItemPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

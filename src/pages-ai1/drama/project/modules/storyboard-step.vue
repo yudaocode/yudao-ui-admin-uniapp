@@ -103,30 +103,30 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const dialog = useDialog()
-const project = computed(() => props.detail.project) // 项目
+const project = computed(() => props.detail.project)
 const { chatModels, imageModels, videoModels, chatModelId, imageModelId, videoModelId, resolution, resolutions, summary, loadModels } = useDramaModels(props.detail.project.id)
 const planVisible = ref(false) // 规划分镜弹窗
 const modelVisible = ref(false) // 默认模型弹窗
-const frameBatchVisible = ref(false) // 批量关键帧弹窗
-const batchVisible = ref(false) // 批量菜单
-const moreVisible = ref(false) // 更多菜单
+const frameBatchVisible = ref(false)
+const batchVisible = ref(false)
+const moreVisible = ref(false)
 const generatingDetail = ref('') // 生成中的镜头设计名称
-const generatingBatch = ref(false) // 批量提交中
+const generatingBatch = ref(false)
 const scriptChanged = computed(() => project.value.status === AiDramaProjectStatusEnum.SCRIPT_CHANGED) // 剧本已修改：分镜可能已过期，不能生成关键帧、视频
-const batchActions = computed(() => [ // 批量菜单
+const batchActions = computed(() => [
   { name: '批量关键帧', value: 'frame', disabled: !imageModelId.value || scriptChanged.value },
   { name: '批量生成视频', value: 'video', disabled: !videoModelId.value || scriptChanged.value },
 ])
-const moreActions = computed(() => [ // 更多菜单：生成镜头设计
+const moreActions = computed(() => [
   { name: '生成摄影规则', value: 'photography', disabled: !props.detail.storyboards.length },
   { name: '生成表演指导', value: 'acting', disabled: !props.detail.storyboards.length },
   { name: '生成关键帧规划', value: 'frame', disabled: !props.detail.storyboards.length },
-])
-const detailGenerators: Record<string, { name: string, api: (projectId: number, modelId?: number) => Promise<boolean> }> = { // 镜头设计生成接口
+]) // 更多菜单：生成镜头设计
+const detailGenerators: Record<string, { name: string, api: (projectId: number, modelId?: number) => Promise<boolean> }> = {
   photography: { name: '摄影规则', api: generateDramaPhotographyRules },
   acting: { name: '表演指导', api: generateDramaActingNotes },
   frame: { name: '关键帧规划', api: planDramaFrameList },
-}
+} // 镜头设计生成接口
 
 /** 进入单镜页 */
 function handleOpenShot(item: AiDramaStoryboardRespVO) {

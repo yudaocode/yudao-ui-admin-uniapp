@@ -28,9 +28,9 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore()
 const toast = useToast()
 const userNickname = computed(() => userStore.userInfo?.nickname || '')
-const list = ref<BpmOALeaveRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<BpmOALeaveRespVO>>() // 分页组件引用
-const queryParams = ref<BpmOALeavePageReqVO>({}) // 查询参数
+const list = ref<BpmOALeaveRespVO[]>([])
+const pagingRef = ref<ZPagingRef<BpmOALeaveRespVO>>()
+const queryParams = ref<BpmOALeavePageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

@@ -387,30 +387,30 @@ definePage({
 })
 
 const toast = useToast()
-const projectId = parseId(props.projectId) as number // 项目编号
+const projectId = parseId(props.projectId) as number
 const type = Number(props.type || PmsWorkItemType.TASK) // 工作项类型
-const tabIndex = ref(0) // 当前配置页签下标
-const saving = ref(false) // 保存中
-const statusList = ref<StatusItem[]>([]) // 状态列表
+const tabIndex = ref(0)
+const saving = ref(false)
+const statusList = ref<StatusItem[]>([])
 const boardList = ref<BoardWithStatuses[]>([]) // 看板列及其状态
 const unassignedStatuses = ref<StatusItem[]>([]) // 未放入看板的状态
-const defaultStatusId = ref<number>() // 初始状态编号
-const statusVisible = ref(false) // 状态编辑弹窗显示状态
+const defaultStatusId = ref<number>()
+const statusVisible = ref(false)
 const editingStatusIndex = ref(-1) // 当前编辑的状态下标，-1 表示新增
 const statusForm = ref({
   name: '',
   statusType: PmsWorkItemStatusType.PROCESSING as number,
   description: '',
-}) // 状态编辑表单
+})
 const boardStatusVisible = ref(false) // 看板列关联状态弹窗显示状态
 const editingBoard = ref<BoardWithStatuses>() // 当前关联状态的看板列
 const boardStatusForm = ref({ statusIds: [] as number[] }) // 看板列关联状态表单
 const deleteVisible = ref(false) // 迁移并删除弹窗显示状态
-const deleting = ref(false) // 删除提交中
+const deleting = ref(false)
 const deletingStatus = ref<StatusItem>() // 待删除状态
 const deleteForm = ref({ transferStatusId: undefined as number | undefined }) // 删除迁移表单
 
-let statusSortable: { destroy: () => void } | undefined // 状态列表拖拽实例
+let statusSortable: { destroy: () => void } | undefined
 let boardSortable: { destroy: () => void } | undefined // 看板列拖拽实例
 
 const assignableStatuses = computed(() => {

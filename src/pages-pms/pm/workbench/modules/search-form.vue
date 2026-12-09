@@ -81,7 +81,7 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const projectName = ref('') // 已选项目名称，用于 placeholder 展示
 const iterationName = ref('') // 已选迭代名称，用于 placeholder 展示
 const formData = reactive({
@@ -91,7 +91,7 @@ const formData = reactive({
   priority: undefined as number | undefined,
   iterationId: undefined as number | undefined,
   endTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
+})
 
 const placeholder = computed(() => {
   // 搜索条件 placeholder 拼接

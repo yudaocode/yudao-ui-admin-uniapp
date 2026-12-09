@@ -98,11 +98,11 @@ const emit = defineEmits<{
   refresh: [] // 引用已保存，需要刷新详情
 }>()
 
-const VIEW_OPTIONS = ['按镜头', '按资源'] // 展示方式
+const VIEW_OPTIONS = ['按镜头', '按资源']
 
 const toast = useToast()
 const dialog = useDialog()
-const view = ref(VIEW_OPTIONS[0]) // 展示方式
+const view = ref(VIEW_OPTIONS[0])
 const pickerVisible = ref(false) // 引用选择
 const pickerTitle = ref('')
 const pickerActions = ref<{ name: string, value: string }[]>([])

@@ -74,7 +74,7 @@ const toast = useToast()
 const dialog = useDialog()
 const formData = ref<AjDataSourceRespVO>() // 详情数据
 const types = ref<AjDataSourceTypeRespVO[]>([]) // 数据源类型的连接字段
-const deleting = ref(false) // 删除状态
+const deleting = ref(false)
 const configFields = computed(() => { // 连接项：类型定义的字段在前，未定义的键按原名补在后面
   let config: Record<string, any> = {}
   try {

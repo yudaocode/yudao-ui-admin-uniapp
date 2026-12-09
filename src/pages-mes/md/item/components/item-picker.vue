@@ -131,17 +131,17 @@ const emit = defineEmits<{
   confirm: [items: MesMdItemRespVO[]]
 }>()
 
-const visible = ref(false) // 弹窗显示状态
-const itemList = ref<MesMdItemRespVO[]>([]) // 物料列表
+const visible = ref(false)
+const itemList = ref<MesMdItemRespVO[]>([])
 const tempSelected = ref<MesMdItemRespVO[]>([]) // 临时选中物料
-const pagingRef = ref<ZPagingRef<MesMdItemRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
+const pagingRef = ref<ZPagingRef<MesMdItemRespVO>>()
+const queryParams = ref<Record<string, any>>({
   code: '',
   name: '',
   itemTypeId: undefined,
 })
 const canLoadNextPage = ref(false) // 当前过滤模式仍有后续页
-const itemTypeTree = ref<MesMdItemTypeRespVO[]>([]) // 分类树
+const itemTypeTree = ref<MesMdItemTypeRespVO[]>([])
 
 /** 加载分类树 */
 async function loadTree() {

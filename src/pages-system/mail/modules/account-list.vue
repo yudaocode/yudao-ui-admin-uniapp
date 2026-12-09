@@ -10,9 +10,9 @@ import { formatDateTime } from '@/utils/date'
 import SearchForm from './account-search-form.vue'
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<MailAccountRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MailAccountRespVO>>() // 分页组件引用
-const queryParams = ref<MailAccountPageReqVO & { createTime?: string[] }>({}) // 查询参数
+const list = ref<MailAccountRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MailAccountRespVO>>()
+const queryParams = ref<MailAccountPageReqVO & { createTime?: string[] }>({})
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {

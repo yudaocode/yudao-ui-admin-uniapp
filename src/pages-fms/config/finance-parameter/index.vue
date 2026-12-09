@@ -167,26 +167,26 @@ interface FinanceParameterFormData {
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const fmsStore = useFmsStore()
-const loading = ref(true) // 参数加载中
-const formLoading = ref(false) // 表单提交状态
-const accountSetInfo = ref<FmsAccountSetRespVO>() // 账套信息
+const loading = ref(true)
+const formLoading = ref(false)
+const accountSetInfo = ref<FmsAccountSetRespVO>()
 const currency = ref<FmsCurrencyRespVO>() // 本位币信息
-const financeParameter = ref<FmsFinanceParameterRespVO>() // 财务参数
+const financeParameter = ref<FmsFinanceParameterRespVO>()
 const originalLevel = ref(FMS_DEFAULT_SUBJECT_LEVEL) // 原科目级次
 const originalRules = ref<number[]>(parseSubjectCodeRules(FMS_DEFAULT_SUBJECT_CODE_RULE)) // 原科目编码规则
-const formData = ref<FinanceParameterFormData>(createDefaultFormData()) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
+const formData = ref<FinanceParameterFormData>(createDefaultFormData())
+const formRef = ref<FormInstance>()
 
 const canUpdate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:finance-parameter:update'])) // 仅账套可写且有更新权限时可编辑保存
 
 const currencyText = computed(() => (currency.value ? `${currency.value.code} ${currency.value.name}` : '-')) // 本位币展示文案
 
-const levelOptions = computed(() => { // 科目级次选项：只能调大不能调小
+const levelOptions = computed(() => {
   return Array.from(
     { length: FMS_SUBJECT_LEVEL_MAX - originalLevel.value + 1 },
     (_, index) => originalLevel.value + index,
   )
-})
+}) // 科目级次选项：只能调大不能调小
 
 const formSchema = createFormSchema({
   standard: [{ required: true, message: '请选择会计制度' }],

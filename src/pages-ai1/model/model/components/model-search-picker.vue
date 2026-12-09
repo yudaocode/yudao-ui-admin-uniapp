@@ -28,7 +28,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const list = ref<AiModelRespVO[]>([]) // 对话模型列表
+const list = ref<AiModelRespVO[]>([])
 
 /** 更新模型编号 */
 function handleUpdate(value?: number) {

@@ -74,8 +74,8 @@ definePage({
 })
 
 const toast = useToast()
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<PmsKnowledgeDocumentCreateReqVO>({ // 表单数据
+const formLoading = ref(false)
+const formData = ref<PmsKnowledgeDocumentCreateReqVO>({
   libraryId: parseId(props.libraryId) || 0,
   folderId: parseId(props.folderId) || PmsKnowledgeRootId,
   parentId: parseId(props.parentId) || PmsKnowledgeRootId,
@@ -89,7 +89,7 @@ const formSchema = createFormSchema({
   content: [{ required: true, message: '请上传文件' }],
   title: [{ required: true, message: '请输入文件名称' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

@@ -35,7 +35,6 @@ let reconnectTimer: ReturnType<typeof setTimeout> | null = null
 let reconnectAttempts = 0
 const MAX_RECONNECT_ATTEMPTS = 5
 
-// 服务地址
 const serverUrl = computed(() => {
   const baseUrl = getEnvBaseUrlRoot()
   const wsUrl = baseUrl.replace('http', 'ws')
@@ -54,7 +53,7 @@ interface Message {
 }
 const FILTER_OPTIONS = ['全部', '业务', '系统'] // 消息筛选，与 Vue3、Vben 的事件流语义一致
 const messageList = ref<Message[]>([])
-const filter = ref('全部') // 当前筛选
+const filter = ref('全部')
 const businessCount = computed(() => messageList.value.filter(msg => msg.type !== 'system').length) // 业务消息数量
 const messageReverseList = computed(() => {
   const list = filter.value === '全部'
@@ -77,14 +76,14 @@ const userColumns = computed(() => {
     })),
   ]
   return [list]
-}) // 用户选择器列表
+})
 const selectedUserLabel = computed(() => {
   if (sendUserId.value === 'all') {
     return '所有人'
   }
   const user = userList.value.find(u => String(u.id) === sendUserId.value)
   return user?.nickname || '所有人'
-}) // 选中的用户标签
+})
 
 // ======================= WebSocket 方法 =======================
 

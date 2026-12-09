@@ -20,9 +20,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<BpmProcessListenerRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<BpmProcessListenerRespVO>>() // 分页组件引用
-const queryParams = ref<BpmProcessListenerPageReqVO>({}) // 查询参数
+const list = ref<BpmProcessListenerRespVO[]>([])
+const pagingRef = ref<ZPagingRef<BpmProcessListenerRespVO>>()
+const queryParams = ref<BpmProcessListenerPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

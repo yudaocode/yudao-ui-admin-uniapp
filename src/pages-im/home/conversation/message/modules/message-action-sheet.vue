@@ -64,18 +64,18 @@ const userStore = useUserStore()
 const faceStore = useFaceStore()
 const groupStore = useGroupStore()
 const { getLocalImageInfo } = useMediaUploader()
-const visible = ref(false) // 操作菜单显示状态
-const message = ref<Message>() // 当前操作消息
-const actions = ref<MessageAction[]>([]) // 当前操作菜单项
+const visible = ref(false)
+const message = ref<Message>()
+const actions = ref<MessageAction[]>([])
 const pinningMessageId = ref<number>() // 正在置顶的消息编号
-const mutePickerRef = ref<InstanceType<typeof GroupMemberMutePicker>>() // 禁言时长选择器引用
-const group = computed(() => groupStore.getGroup(props.targetId)) // 当前群资料
+const mutePickerRef = ref<InstanceType<typeof GroupMemberMutePicker>>()
+const group = computed(() => groupStore.getGroup(props.targetId))
 const currentGroupMember = computed(() => props.groupMembers.find(
   item => item.userId === userStore.userInfo.userId,
-)) // 当前群成员
+))
 const canManageGroup = computed(() => currentGroupMember.value?.role === ImGroupMemberRole.OWNER
-  || currentGroupMember.value?.role === ImGroupMemberRole.ADMIN) // 是否可管理群聊
-const isChannel = computed(() => props.conversationType === ImConversationType.CHANNEL) // 是否频道会话
+  || currentGroupMember.value?.role === ImGroupMemberRole.ADMIN)
+const isChannel = computed(() => props.conversationType === ImConversationType.CHANNEL)
 
 /** 获取当前用户可管理的消息发送成员 */
 function getManageableSender(item: Message) {

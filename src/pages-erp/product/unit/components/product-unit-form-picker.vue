@@ -39,7 +39,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const options = ref<ErpProductUnitRespVO[]>([]) // 产品单位选项
+const options = ref<ErpProductUnitRespVO[]>([])
 
 /** 加载产品单位选项 */
 async function loadOptions() {

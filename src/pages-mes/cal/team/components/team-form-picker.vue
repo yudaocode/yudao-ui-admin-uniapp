@@ -48,7 +48,7 @@ const emit = defineEmits<{
   'change': [item: MesCalTeamRespVO | undefined]
 }>()
 
-const options = ref<MesCalTeamRespVO[]>([]) // 班组选项
+const options = ref<MesCalTeamRespVO[]>([])
 const loaded = ref(false) // 是否已加载班组
 let loadingPromise: Promise<MesCalTeamRespVO[]> | undefined
 

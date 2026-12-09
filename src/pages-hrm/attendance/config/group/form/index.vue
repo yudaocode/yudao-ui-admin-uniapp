@@ -376,24 +376,24 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑考勤组' : '新增考勤组')
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const deptList = ref<DeptSimpleRespVO[]>([]) // 部门列表
-const formData = ref<AttendanceGroupFormData>(createDefaultFormData()) // 表单数据
-const shiftFormRef = ref<InstanceType<typeof ShiftForm>>() // 班次表单
-const specialDateFormRef = ref<InstanceType<typeof SpecialDateForm>>() // 特殊日期表单
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const deptList = ref<DeptSimpleRespVO[]>([])
+const formData = ref<AttendanceGroupFormData>(createDefaultFormData())
+const shiftFormRef = ref<InstanceType<typeof ShiftForm>>()
+const specialDateFormRef = ref<InstanceType<typeof SpecialDateForm>>()
 const pointFormRef = ref<InstanceType<typeof PointForm>>() // 地点表单
-const wifiFormRef = ref<InstanceType<typeof WifiForm>>() // WiFi 表单
-const currentShiftIndex = ref<number>() // 当前班次下标
-const currentSpecialDateIndex = ref<number>() // 当前特殊日期下标
-const currentPointIndex = ref<number>() // 当前地点下标
-const currentWifiIndex = ref<number>() // 当前 WiFi 下标
+const wifiFormRef = ref<InstanceType<typeof WifiForm>>()
+const currentShiftIndex = ref<number>()
+const currentSpecialDateIndex = ref<number>()
+const currentPointIndex = ref<number>()
+const currentWifiIndex = ref<number>()
 const treeProps = {
   children: 'children',
   label: 'name',
   value: 'id',
-} // 树字段映射
-const deptOptions = computed(() => handleTree(deptList.value)) // 部门树形选项
+}
+const deptOptions = computed(() => handleTree(deptList.value))
 const formSchema = createFormSchema({
   'name': [{ required: true, message: '考勤组名称不能为空' }],
   'deductRule.lateMethod': [{ required: true, message: '请选择迟到规则' }],
@@ -405,7 +405,7 @@ const formSchema = createFormSchema({
   'deductRule.misscardMethod': [{ required: true, message: '请选择缺卡规则' }],
   'deductRule.misscardDeductMoney': [{ required: true, message: '请输入缺卡扣款金额' }],
 })
-const macPattern = /^(?:[0-9a-f]{2}(?::[0-9a-f]{2}){5}|[0-9a-f]{2}(?:-[0-9a-f]{2}){5})$/i // MAC 地址格式
+const macPattern = /^(?:[0-9a-f]{2}(?::[0-9a-f]{2}){5}|[0-9a-f]{2}(?:-[0-9a-f]{2}){5})$/i
 
 /** 返回上一页 */
 function handleBack() {

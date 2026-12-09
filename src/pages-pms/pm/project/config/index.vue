@@ -65,19 +65,19 @@ definePage({
   },
 })
 
-const project = ref<PmsProjectRespVO>() // 项目详情
-const tabIndex = ref(0) // 当前配置页签下标
+const project = ref<PmsProjectRespVO>()
+const tabIndex = ref(0)
 
-const tabs = [ // 项目设置页签
+const tabs = [
   { key: 'basic', title: '基本信息' },
   { key: 'member', title: '成员' },
   { key: 'announcement', title: '项目公告' },
   { key: 'configuration', title: '协作配置' },
-]
-const activeTab = computed(() => tabs[tabIndex.value]?.key || 'basic') // 当前配置页签
+] // 项目设置页签
+const activeTab = computed(() => tabs[tabIndex.value]?.key || 'basic')
 const editable = computed(() =>
   Boolean(project.value?.writeStatus && project.value.status === PmsProjectStatus.ACTIVE),
-) // 当前项目是否允许编辑
+)
 
 /** 返回上一页 */
 function handleBack() {

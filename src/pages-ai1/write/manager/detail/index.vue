@@ -104,8 +104,8 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const formData = ref<AiWriteRespVO>() // 详情数据
-const deleting = ref(false) // 删除状态
-const userList = ref<UserSimpleRespVO[]>([]) // 用户精简列表
+const deleting = ref(false)
+const userList = ref<UserSimpleRespVO[]>([])
 
 /** 返回上一页 */
 function handleBack() {

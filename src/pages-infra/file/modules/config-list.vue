@@ -15,9 +15,9 @@ import SearchForm from './config-search-form.vue'
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<FileConfigRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<FileConfigRespVO>>() // 分页组件引用
-const queryParams = ref<FileConfigPageReqVO>({}) // 查询参数
+const list = ref<FileConfigRespVO[]>([])
+const pagingRef = ref<ZPagingRef<FileConfigRespVO>>()
+const queryParams = ref<FileConfigPageReqVO>({})
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {

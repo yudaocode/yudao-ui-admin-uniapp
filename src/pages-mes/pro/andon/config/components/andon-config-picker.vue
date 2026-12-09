@@ -90,14 +90,14 @@ const emit = defineEmits<{
   'clear': []
 }>()
 
-const visible = ref(false) // 弹层显示状态
-const loading = ref(false) // 列表加载状态
-const list = ref<MesProAndonConfigRespVO[]>([]) // 配置列表
-const keyword = ref('') // 搜索关键字
+const visible = ref(false)
+const loading = ref(false)
+const list = ref<MesProAndonConfigRespVO[]>([])
+const keyword = ref('')
 const selectedItem = ref<MesProAndonConfigRespVO>() // 当前选中配置
-const selected = ref<MesProAndonConfigRespVO>() // 当前选中
+const selected = ref<MesProAndonConfigRespVO>()
 const pendingSelectedId = ref<number>() // 待回显编号
-const canClear = computed(() => Boolean(selected.value || selectedItem.value || props.modelValue != null)) // 是否可清空
+const canClear = computed(() => Boolean(selected.value || selectedItem.value || props.modelValue != null))
 const filteredList = computed(() => {
   const word = keyword.value.trim().toLowerCase()
   if (!word) {
@@ -105,9 +105,9 @@ const filteredList = computed(() => {
   }
   return list.value.filter(item => item.reason?.toLowerCase().includes(word))
 })
-const canConfirm = computed(() => { // 当前选中项是否仍在搜索结果中
+const canConfirm = computed(() => {
   return selected.value != null && filteredList.value.some(item => item.id === selected.value?.id)
-})
+}) // 当前选中项是否仍在搜索结果中
 
 /** 打开选择器 */
 async function open(currentId?: number) {

@@ -49,7 +49,7 @@ definePage({
 })
 
 const toast = useToast()
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref({
   id: 0,
   content: '',
@@ -60,7 +60,7 @@ const formSchema = createFormSchema({
     { max: 2000, message: '记忆内容不能超过 2000 个字符' },
   ],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

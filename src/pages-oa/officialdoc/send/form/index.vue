@@ -183,7 +183,7 @@ definePage({
 
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑公文发文' : '新增公文发文')
-const formLoading = ref(false) // 表单提交状态
+const formLoading = ref(false)
 const formData = ref<Partial<OfficialDocSend>>({
   id: undefined,
   templateId: undefined,
@@ -201,11 +201,11 @@ const formData = ref<Partial<OfficialDocSend>>({
   fileUrls: [],
   formalFileUrl: '',
   remark: '',
-}) // 表单数据
+})
 const issueTime = ref<number | ''>('') // 发文日期选择器值，空字符串承接未选择
 const issueTimeVisible = ref(false) // 发文日期选择器显示状态
 const templateOptions = ref<{ label: string, value: number }[]>([]) // 套红模板选项
-const deptTree = ref<any[]>([]) // 部门树数据
+const deptTree = ref<any[]>([])
 const formSchema = createFormSchema({
   templateId: [{ required: true, message: '套红模板不能为空' }],
   title: [{ required: true, message: '公文标题不能为空' }, { max: 255 }],
@@ -215,8 +215,8 @@ const formSchema = createFormSchema({
   disclosureType: [{ required: true, message: '公开类别不能为空' }],
   sendDeptId: [{ required: true, message: '发文部门不能为空' }],
   remark: [{ max: 500 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
+})
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {

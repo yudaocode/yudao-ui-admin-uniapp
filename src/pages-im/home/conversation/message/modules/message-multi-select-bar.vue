@@ -43,12 +43,12 @@ const emit = defineEmits<{
 }>()
 
 const multiSelect = useMessageMultiSelect()
-const forwardActionVisible = ref(false) // 转发方式菜单显示状态
-const forwardActions = [ // 转发方式菜单项
+const forwardActionVisible = ref(false)
+const forwardActions = [
   { name: '逐条转发', value: ImForwardMode.SINGLE },
   { name: '合并转发', value: ImForwardMode.MERGE },
 ]
-const selectedCount = computed(() => multiSelect.state.selectedClientMessageIds.length) // 已选消息数量
+const selectedCount = computed(() => multiSelect.state.selectedClientMessageIds.length)
 
 /** 获取当前会话内已选消息，并恢复为正序 */
 function getSelectedMessages() {

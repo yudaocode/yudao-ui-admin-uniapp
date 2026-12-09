@@ -53,12 +53,12 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false)
 const formData = reactive({
   id: undefined as number | string | undefined,
   content: undefined as string | undefined,
   status: undefined as number | undefined,
-}) // 搜索表单数据
+})
 
 /** 同步初始分段编号 */
 watch(() => props.chunkId, (value) => {

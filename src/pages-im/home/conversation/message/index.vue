@@ -34,12 +34,12 @@ definePage({
 
 const toast = useToast()
 const active = ref(false) // 页面是否可见
-const invalidTargetPrompted = ref(false) // 是否已经提示无效会话参数
-const conversationType = computed(() => Number(props.type || ImConversationType.PRIVATE)) // 会话类型
+const invalidTargetPrompted = ref(false)
+const conversationType = computed(() => Number(props.type || ImConversationType.PRIVATE))
 const targetId = computed(() => parseId(props.targetId) as number) // 会话目标编号
-const isTargetValid = computed(() => isPositiveId(targetId.value)) // 会话目标是否有效
-const locateMessageId = computed(() => props.locateMessageId ? parseId(props.locateMessageId) : undefined) // 定位消息编号
-const mentionMessageId = computed(() => props.mentionMessageId ? parseId(props.mentionMessageId) : undefined) // @ 消息编号
+const isTargetValid = computed(() => isPositiveId(targetId.value))
+const locateMessageId = computed(() => props.locateMessageId ? parseId(props.locateMessageId) : undefined)
+const mentionMessageId = computed(() => props.mentionMessageId ? parseId(props.mentionMessageId) : undefined)
 
 /** 进入页面 */
 onShow(() => {

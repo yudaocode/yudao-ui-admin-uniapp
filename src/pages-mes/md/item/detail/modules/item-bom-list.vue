@@ -129,15 +129,15 @@ const props = defineProps<{ itemId?: number | string }>()
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const itemId = computed(() => getItemId() || 0) // 当前物料编号
-const list = ref<MesMdProductBomRespVO[]>([]) // BOM 列表
-const loading = ref(false) // 列表加载状态
-const creating = ref(false) // 添加状态
+const itemId = computed(() => getItemId() || 0)
+const list = ref<MesMdProductBomRespVO[]>([])
+const loading = ref(false)
+const creating = ref(false)
 const deletingId = ref<number>() // 正在删除的 BOM 编号
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择组件引用
-const existingBomItemIds = computed(() => list.value.map(item => item.bomItemId).filter(Boolean)) // 已有 BOM 物料编号
-const editVisible = ref(false) // 编辑弹层显示状态
-const editLoading = ref(false) // 编辑提交状态
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
+const existingBomItemIds = computed(() => list.value.map(item => item.bomItemId).filter(Boolean))
+const editVisible = ref(false)
+const editLoading = ref(false)
 const editForm = ref<Partial<MesMdProductBomRespVO>>({
   id: 0,
   itemId: 0,
@@ -149,7 +149,7 @@ const editForm = ref<Partial<MesMdProductBomRespVO>>({
   bomItemName: '',
   bomItemSpecification: '',
   unitMeasureName: '',
-}) // 编辑表单数据
+})
 
 /** 获取物料编号 */
 function getItemId() {

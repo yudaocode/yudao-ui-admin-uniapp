@@ -70,18 +70,18 @@ const props = defineProps<{
 definePage({ style: { navigationBarTitleText: '', navigationStyle: 'custom' } })
 
 const friendStore = useFriendStore()
-const user = ref<UserSimpleRespVO | null>(null) // 用户精简资料
-const relation = ref<UserInfoRelation | null>(null) // 当前用户关系
-const loading = ref(false) // 资料加载状态
-const callActionVisible = ref(false) // 通话方式菜单显示状态
-const callActions = [ // 通话方式菜单项
+const user = ref<UserSimpleRespVO | null>(null)
+const relation = ref<UserInfoRelation | null>(null)
+const loading = ref(false)
+const callActionVisible = ref(false)
+const callActions = [
   { name: '语音通话', value: ImRtcCallMediaType.VOICE },
   { name: '视频通话', value: ImRtcCallMediaType.VIDEO },
 ]
 const { start: startRtcCall } = useImRtc()
 const friendUserId = computed(() => parseId(props.friendUserId) as number) // 目标用户编号
-const addSource = computed(() => Number(props.source || ImFriendAddSource.SEARCH)) // 添加来源
-const addSourceExtra = computed(() => { // 已解码的添加来源扩展信息
+const addSource = computed(() => Number(props.source || ImFriendAddSource.SEARCH))
+const addSourceExtra = computed(() => {
   if (!props.sourceExtra) {
     return undefined
   }
@@ -90,11 +90,11 @@ const addSourceExtra = computed(() => { // 已解码的添加来源扩展信息
   } catch {
     return props.sourceExtra
   }
-})
+}) // 已解码的添加来源扩展信息
 const friend = computed(() => friendStore.isActiveFriend(friendUserId.value)
   ? friendStore.getFriend(friendUserId.value)
-  : undefined) // 当前好友资料
-const displayName = computed(() => friend.value ? getFriendDisplayName(friend.value) : user.value?.nickname || '') // 展示名称
+  : undefined)
+const displayName = computed(() => friend.value ? getFriendDisplayName(friend.value) : user.value?.nickname || '')
 
 /** 加载用户关系和资料 */
 async function loadUserInfo() {

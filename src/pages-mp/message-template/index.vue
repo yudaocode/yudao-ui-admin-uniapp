@@ -92,10 +92,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const accountId = ref<number>() // 当前公众号编号
-const list = ref<MpMessageTemplateRespVO[]>([]) // 列表数据
-const loading = ref(false) // 列表加载状态
-const syncing = ref(false) // 同步状态
+const accountId = ref<number>()
+const list = ref<MpMessageTemplateRespVO[]>([])
+const loading = ref(false)
+const syncing = ref(false)
 
 /** 返回上一页 */
 function handleBack() {

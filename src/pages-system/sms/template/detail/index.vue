@@ -30,8 +30,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<SmsTemplateRespVO>() // 详情数据
-const deleting = ref(false) // 删除中
+const detailData = ref<SmsTemplateRespVO>()
+const deleting = ref(false)
 const sendVisible = ref(false) // 发送测试短信弹窗显示状态
 
 /** 返回上一页 */

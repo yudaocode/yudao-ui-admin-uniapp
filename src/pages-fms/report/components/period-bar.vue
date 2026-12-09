@@ -51,19 +51,19 @@ const reportMonth = ref('') // 会计期间，格式 YYYY-MM
 const pickerValue = ref<number | ''>('') // 期间选择器值（时间戳）
 const pickerVisible = ref(false) // 期间选择器显隐
 
-const accountSetId = computed(() => fmsStore.accountSet?.id) // 当前账套编号
-const minMonth = computed(() => { // 账套启用月份，可选期间的最早月份
+const accountSetId = computed(() => fmsStore.accountSet?.id)
+const minMonth = computed(() => {
   const accountSet = fmsStore.accountSetList.find(item => item.id === accountSetId.value)
   return formatFmsStartTime(accountSet?.startTime)
-})
+}) // 账套启用月份，可选期间的最早月份
 const maxMonth = computed(() => fmsStore.currentMonth || dayjs().format('YYYY-MM')) // 账套当前月份，可选期间的最晚月份
 const minDate = computed(() => parseFmsMonth(minMonth.value) || undefined) // 期间选择器最早日期
 const maxDate = computed(() => parseFmsMonth(maxMonth.value) || undefined) // 期间选择器最晚日期
 
-const periodLabel = computed(() => { // 当前期间展示文案，例如 2025年第01期 至 2025年第03期
+const periodLabel = computed(() => {
   const { startMonth, endMonth } = buildRange()
   return startMonth ? formatFmsPeriodLabel(startMonth, endMonth) : ''
-})
+}) // 当前期间展示文案，例如 2025年第01期 至 2025年第03期
 
 /** 按报表周期计算期间范围：月报取当月，季报取所选月份所在季度并钳制到账套启用月与当前月 */
 function buildRange() {

@@ -345,27 +345,27 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesWmReturnVendorLineRespVO[]>([]) // 退货行列表
-const pagingRef = ref<ZPagingRef<MesWmReturnVendorLineRespVO>>() // 分页组件引用
-const formVisible = ref(false) // 行表单显示状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<Partial<MesWmReturnVendorLineRespVO>>(getDefaultFormData()) // 表单数据
-const detailFormVisible = ref(false) // 拣货明细表单显示状态
-const detailFormLoading = ref(false) // 拣货明细表单提交状态
-const detailFormRef = ref<FormInstance>() // 拣货明细表单引用
-const detailFormData = ref<Partial<MesWmReturnVendorDetailRespVO>>(getDefaultDetailFormData()) // 拣货明细表单数据
+const list = ref<MesWmReturnVendorLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmReturnVendorLineRespVO>>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<Partial<MesWmReturnVendorLineRespVO>>(getDefaultFormData())
+const detailFormVisible = ref(false)
+const detailFormLoading = ref(false)
+const detailFormRef = ref<FormInstance>()
+const detailFormData = ref<Partial<MesWmReturnVendorDetailRespVO>>(getDefaultDetailFormData())
 const currentDetailLine = ref<MesWmReturnVendorLineRespVO>() // 当前拣货明细所属行
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
-const batchPickerVisible = ref(false) // 批次选择器显示状态
-const batchList = ref<MesWmBatchRespVO[]>([]) // 批次列表
-const batchPagingRef = ref<ZPagingRef<MesWmBatchRespVO>>() // 批次分页组件引用
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
+const batchPickerVisible = ref(false)
+const batchList = ref<MesWmBatchRespVO[]>([])
+const batchPagingRef = ref<ZPagingRef<MesWmBatchRespVO>>()
 const selectedBatch = ref<MesWmBatchRespVO>() // 当前临时选择批次
-const batchQueryParams = ref<Record<string, any>>({ code: '' }) // 批次查询参数
-const detailListMap = ref<Record<number, MesWmReturnVendorDetailRespVO[]>>({}) // 拣货明细列表
-const detailLoadingMap = ref<Record<number, boolean>>({}) // 拣货明细加载状态
-const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>() // 库存选择器引用
-const selectedStock = ref<MesWmMaterialStockRespVO>() // 当前选择库存记录
+const batchQueryParams = ref<Record<string, any>>({ code: '' })
+const detailListMap = ref<Record<number, MesWmReturnVendorDetailRespVO[]>>({})
+const detailLoadingMap = ref<Record<number, boolean>>({})
+const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>()
+const selectedStock = ref<MesWmMaterialStockRespVO>()
 const quantityMax = ref<number>() // 当前库存数量上限
 const formSchema = createFormSchema({
   itemId: [{ required: true, message: '物料不能为空' }],
@@ -383,15 +383,15 @@ const detailFormSchema = createFormSchema({
     { validator: value => quantityMax.value == null || Number(value) <= quantityMax.value || `数量不能大于库存 ${quantityMax.value}` },
   ],
 })
-const formTitle = computed(() => formData.value.id ? '修改供应商退货单行' : '添加供应商退货单行') // 表单标题
-const detailFormTitle = computed(() => detailFormData.value.id ? '编辑拣货明细' : '添加拣货明细') // 拣货明细表单标题
-const selectedItemText = computed(() => { // 物料回显文本
+const formTitle = computed(() => formData.value.id ? '修改供应商退货单行' : '添加供应商退货单行')
+const detailFormTitle = computed(() => detailFormData.value.id ? '编辑拣货明细' : '添加拣货明细')
+const selectedItemText = computed(() => {
   return formData.value.itemId ? `${formData.value.itemCode || '-'} ${formData.value.itemName || ''}`.trim() : ''
 })
-const selectedBatchText = computed(() => { // 批次回显文本
+const selectedBatchText = computed(() => {
   return formData.value.batchCode || selectedBatch.value?.code || ''
 })
-const detailSelectedItemText = computed(() => { // 拣货物料回显文本
+const detailSelectedItemText = computed(() => {
   if (currentDetailLine.value) {
     return `${currentDetailLine.value.itemCode || '-'} ${currentDetailLine.value.itemName || ''}`.trim()
   }
@@ -400,7 +400,7 @@ const detailSelectedItemText = computed(() => { // 拣货物料回显文本
   }
   return detailFormData.value.itemId ? `物料 #${detailFormData.value.itemId}` : ''
 })
-const selectedStockText = computed(() => { // 库存回显文本
+const selectedStockText = computed(() => {
   if (selectedStock.value) {
     return `${selectedStock.value.batchCode || `库存 #${selectedStock.value.id}`} / ${selectedStock.value.warehouseName || '-'}`
   }

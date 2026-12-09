@@ -107,13 +107,13 @@ const props = withDefaults(defineProps<{
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MesProProcessContentRespVO[]>([]) // 内容列表
-const loading = ref(false) // 列表加载状态
-const formVisible = ref(false) // 表单弹窗显示状态
-const formLoading = ref(false) // 表单提交状态
-const formType = ref<'create' | 'update'>('create') // 表单类型
-const formData = ref<Partial<MesProProcessContentRespVO>>(createDefaultFormData(props.processId, 1)) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
+const list = ref<MesProProcessContentRespVO[]>([])
+const loading = ref(false)
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formType = ref<'create' | 'update'>('create')
+const formData = ref<Partial<MesProProcessContentRespVO>>(createDefaultFormData(props.processId, 1))
+const formRef = ref<FormInstance>()
 const formTitle = computed(() => formType.value === 'create' ? '添加操作步骤' : '编辑操作步骤')
 const formSchema = createFormSchema({
   sort: [

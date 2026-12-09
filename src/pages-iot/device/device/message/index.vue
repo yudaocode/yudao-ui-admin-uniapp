@@ -142,12 +142,12 @@ definePage({
 const RAW_PREVIEW_MAX_BYTES = 64 // 列表中原始帧最多展示的字节数
 
 const toast = useToast()
-const list = ref<IotDeviceMessageRespVO[]>([]) // 消息列表
-const pagingRef = ref<any>() // 分页组件引用
-const visible = ref(false) // 搜索弹窗显示状态
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const autoRefresh = ref(false) // 定时刷新开关
-let autoRefreshTimer: any = null // 定时刷新定时器
+const list = ref<IotDeviceMessageRespVO[]>([])
+const pagingRef = ref<any>()
+const visible = ref(false)
+const queryParams = ref<Record<string, any>>({})
+const autoRefresh = ref(false)
+let autoRefreshTimer: any = null
 const formData = reactive({
   method: undefined as string | undefined,
   upstream: undefined as boolean | undefined,
@@ -155,7 +155,7 @@ const formData = reactive({
   raw: undefined as boolean | undefined,
   identifier: undefined as string | undefined,
   times: [undefined, undefined] as [any, any],
-}) // 搜索表单数据
+})
 const methodOptions = [
   ...getDeviceMessageMethodOptions(),
   ...Object.values(IotRawMessageMethodEnum).map(item => ({ label: item.name, value: item.method })),
@@ -172,7 +172,7 @@ const rawOptions = [
   { label: '有原始帧', value: true },
   { label: '无原始帧', value: false },
 ] // 原始帧：有 / 无
-const placeholder = computed(() => { // 搜索条件文案
+const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.method) {
     conditions.push(`方法:${getMethodLabel(formData.method)}`)

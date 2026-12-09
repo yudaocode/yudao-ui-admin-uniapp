@@ -290,23 +290,23 @@ const props = defineProps<{
 
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<OutsourceReceiptLine[]>([]) // 入库物料列表
-const pagingRef = ref<ZPagingRef<OutsourceReceiptLine>>() // 分页组件引用
-const formVisible = ref(false) // 行表单显示状态
-const formLoading = ref(false) // 行表单提交状态
-const formRef = ref<FormInstance>() // 行表单引用
-const formData = ref<Partial<OutsourceReceiptLine>>(getDefaultFormData()) // 行表单数据
-const detailFormVisible = ref(false) // 上架明细表单显示状态
-const detailFormLoading = ref(false) // 上架明细提交状态
-const detailFormRef = ref<FormInstance>() // 上架明细表单引用
-const detailFormData = ref<Partial<MesWmOutsourceReceiptDetailRespVO>>(getDefaultDetailFormData()) // 上架明细表单数据
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器状态
+const list = ref<OutsourceReceiptLine[]>([])
+const pagingRef = ref<ZPagingRef<OutsourceReceiptLine>>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<Partial<OutsourceReceiptLine>>(getDefaultFormData())
+const detailFormVisible = ref(false)
+const detailFormLoading = ref(false)
+const detailFormRef = ref<FormInstance>()
+const detailFormData = ref<Partial<MesWmOutsourceReceiptDetailRespVO>>(getDefaultDetailFormData())
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
+const pickerVisible = ref<Record<string, boolean>>({})
 const detailMap = ref<Record<number, MesWmOutsourceReceiptDetailRespVO[]>>({}) // 行编号对应上架明细
 const detailLoadingMap = ref<Record<number, boolean>>({}) // 行编号对应明细加载状态
 const currentDetailLine = ref<OutsourceReceiptLine>() // 当前上架明细所属行
 const detailBatchCode = ref<string>() // 上架明细展示批次号
-const detailQuantityMax = ref<number>() // 上架数量上限
+const detailQuantityMax = ref<number>()
 const formTitle = computed(() => formData.value.id ? '编辑入库物料' : '添加入库物料')
 const detailFormTitle = computed(() => detailFormData.value.id ? '编辑上架明细' : '添加上架明细')
 const selectedItemText = computed(() => {

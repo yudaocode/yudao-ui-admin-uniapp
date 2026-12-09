@@ -9,8 +9,8 @@ import { formatDateTime } from '@/utils/date'
 
 import '../styles/index.scss'
 
-const list = ref<BpmTaskRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<BpmTaskRespVO>>() // 分页组件引用
+const list = ref<BpmTaskRespVO[]>([])
+const pagingRef = ref<ZPagingRef<BpmTaskRespVO>>()
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
