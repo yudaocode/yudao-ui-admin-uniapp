@@ -1,3 +1,50 @@
+<script lang="ts" setup>
+import type { MpUserPageReqVO } from '@/api/mp/user'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+
+const emit = defineEmits<{
+  search: [data: Partial<MpUserPageReqVO>]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive<Partial<MpUserPageReqVO>>({
+  openid: undefined,
+  nickname: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.openid) {
+    conditions.push(`标识:${formData.openid}`)
+  }
+  if (formData.nickname) {
+    conditions.push(`昵称:${formData.nickname}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索粉丝'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    openid: formData.openid || undefined,
+    nickname: formData.nickname || undefined,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.openid = undefined
+  formData.nickname = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -36,48 +83,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MpUserPageReqVO } from '@/api/mp/user'
-import { computed, reactive, ref } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-
-const emit = defineEmits<{
-  search: [data: Partial<MpUserPageReqVO>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  openid: undefined as string | undefined,
-  nickname: undefined as string | undefined,
-}) // 搜索表单数据
-
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.openid) {
-    conditions.push(`标识:${formData.openid}`)
-  }
-  if (formData.nickname) {
-    conditions.push(`昵称:${formData.nickname}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索粉丝'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    openid: formData.openid || undefined,
-    nickname: formData.nickname || undefined,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.openid = undefined
-  formData.nickname = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

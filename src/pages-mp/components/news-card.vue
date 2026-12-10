@@ -1,4 +1,27 @@
 <!-- 图文消息卡片：展示一组图文 articles（封面图 + 标题） -->
+<script lang="ts" setup>
+import type { MpMessageArticle } from '@/api/mp/message'
+
+import { computed } from 'vue'
+
+type NewsCardArticle = MpMessageArticle & { digest?: string, thumbUrl?: string, thumbMediaUrl?: string } // 图文条目，兼容草稿、已发布的扩展字段
+
+const props = defineProps<{
+  articles?: NewsCardArticle[]
+}>()
+
+const emit = defineEmits<{
+  articleClick: [article: NewsCardArticle]
+}>()
+
+const safeArticles = computed(() => props.articles || [])
+
+/** 获取图文封面 */
+function getImageUrl(article: NewsCardArticle) {
+  return article?.picUrl || article?.thumbUrl || article?.thumbMediaUrl || ''
+}
+</script>
+
 <template>
   <view class="overflow-hidden border border-[#eee] rounded-12rpx bg-white">
     <view
@@ -41,25 +64,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MpMessageArticle } from '@/api/mp/message'
-import { computed } from 'vue'
-
-type NewsCardArticle = MpMessageArticle & { digest?: string, thumbUrl?: string, thumbMediaUrl?: string } // 图文条目，兼容草稿、已发布的扩展字段
-
-const props = defineProps<{
-  articles?: NewsCardArticle[]
-}>()
-
-const emit = defineEmits<{
-  (e: 'articleClick', article: NewsCardArticle): void
-}>()
-
-const safeArticles = computed(() => props.articles || [])
-
-/** 获取图文封面 */
-function getImageUrl(article: NewsCardArticle) {
-  return article?.picUrl || article?.thumbUrl || article?.thumbMediaUrl || ''
-}
-</script>

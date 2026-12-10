@@ -1,3 +1,89 @@
+<!-- 公众号消息列表页 -->
+<script lang="ts" setup>
+import type { MpMessagePageReqVO, MpMessageRespVO } from '@/api/mp/message'
+
+import { ref } from 'vue'
+
+import { getMessagePage } from '@/api/mp/message'
+import AccountPicker from '@/components/mp-select/account-picker.vue'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import ReplyContent from '../components/reply-content.vue'
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const accountId = ref<number>()
+const list = ref<MpMessageRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MpMessageRespVO>>()
+const queryParams = ref<Partial<MpMessagePageReqVO>>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 公众号切换 */
+function handleAccountChange(id: number) {
+  accountId.value = id
+  handleRefresh()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!accountId.value) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getMessagePage({
+      ...queryParams.value,
+      accountId: accountId.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: Partial<MpMessagePageReqVO>) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 进入粉丝消息会话 */
+function handleOpenChat(item: MpMessageRespVO) {
+  const params = [
+    `userId=${item.userId}`,
+    `accountId=${item.accountId || accountId.value || ''}`,
+    `openid=${encodeURIComponent(item.openid || '')}`,
+  ].join('&')
+  uni.navigateTo({ url: `/pages-mp/message/chat/index?${params}` })
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -84,85 +170,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MpMessagePageReqVO, MpMessageRespVO } from '@/api/mp/message'
-import { ref } from 'vue'
-import { getMessagePage } from '@/api/mp/message'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import AccountPicker from '@/components/mp-select/account-picker.vue'
-import ReplyContent from '../components/reply-content.vue'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const accountId = ref<number>() // 当前公众号编号
-const list = ref<MpMessageRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Partial<MpMessagePageReqVO>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 公众号切换 */
-function handleAccountChange(id: number) {
-  accountId.value = id
-  reload()
-}
-
-/** 查询消息列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!accountId.value) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getMessagePage({
-      ...queryParams.value,
-      accountId: accountId.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Partial<MpMessagePageReqVO>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 进入消息会话 */
-function handleOpenChat(item: MpMessageRespVO) {
-  const params = [
-    `userId=${item.userId}`,
-    `accountId=${item.accountId || accountId.value || ''}`,
-    `openid=${encodeURIComponent(item.openid || '')}`,
-  ].join('&')
-  uni.navigateTo({ url: `/pages-mp/message/chat/index?${params}` })
-}
-</script>

@@ -1,3 +1,59 @@
+<script lang="ts" setup>
+import type { MpMessagePageReqVO } from '@/api/mp/message'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel, getStrDictOptions } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: Partial<MpMessagePageReqVO>]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive({
+  type: '',
+  openid: undefined as string | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.type) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.MP_MESSAGE_TYPE, formData.type)}`)
+  }
+  if (formData.openid) {
+    conditions.push(`标识:${formData.openid}`)
+  }
+  if (formData.createTime?.[0] && formData.createTime?.[1]) {
+    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索消息'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    type: formData.type || undefined,
+    openid: formData.openid || undefined,
+    createTime: formatDateRange(formData.createTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.type = ''
+  formData.openid = undefined
+  formData.createTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -49,57 +105,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MpMessagePageReqVO } from '@/api/mp/message'
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel, getStrDictOptions } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
-
-const emit = defineEmits<{
-  search: [data: Partial<MpMessagePageReqVO>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  type: '',
-  openid: undefined as string | undefined,
-  createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.type) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.MP_MESSAGE_TYPE, formData.type)}`)
-  }
-  if (formData.openid) {
-    conditions.push(`标识:${formData.openid}`)
-  }
-  if (formData.createTime?.[0] && formData.createTime?.[1]) {
-    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索消息'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    type: formData.type || undefined,
-    openid: formData.openid || undefined,
-    createTime: formatDateRange(formData.createTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.type = ''
-  formData.openid = undefined
-  formData.createTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

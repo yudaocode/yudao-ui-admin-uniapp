@@ -1,4 +1,94 @@
 <!-- 素材选择弹层：按 type（图片 / 语音 / 视频 / 图文）从素材库 / 草稿 / 已发布分页选择素材 -->
+<script lang="ts" setup>
+import { computed, ref, watch } from 'vue'
+
+import { getDraftPage } from '@/api/mp/draft'
+import { getFreePublishPage } from '@/api/mp/free-publish'
+import { getMaterialPage } from '@/api/mp/material'
+import NewsCard from '@/pages-mp/components/news-card.vue'
+
+const props = withDefaults(defineProps<{
+  accountId?: number
+  type: 'image' | 'voice' | 'video' | 'news'
+  visible?: boolean
+  newsType?: 'published' | 'draft'
+}>(), {
+  visible: false,
+  newsType: 'published',
+})
+
+const emit = defineEmits<{
+  'update:visible': [value: boolean]
+  'select': [item: any]
+}>()
+
+const list = ref<any[]>([])
+const pagingRef = ref<ZPagingRef<any>>()
+const innerVisible = computed({
+  get: () => props.visible,
+  set: value => emit('update:visible', value),
+}) // 弹层显示状态，同步 visible
+const typeLabel = computed(() => {
+  const labelMap = {
+    image: '图片',
+    voice: '语音',
+    video: '视频',
+    news: '图文',
+  }
+  return labelMap[props.type]
+})
+
+/** 弹层打开或筛选条件变化时刷新素材列表 */
+watch(
+  () => [props.visible, props.accountId, props.type, props.newsType],
+  () => {
+    if (props.visible) {
+      pagingRef.value?.reload()
+    }
+  },
+)
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.accountId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const params = {
+      accountId: props.accountId,
+      pageNo,
+      pageSize,
+    }
+    let data: { list: any[], total: number }
+    if (props.type === 'news') {
+      data = await (props.newsType === 'draft' ? getDraftPage(params) : getFreePublishPage(params))
+    } else {
+      data = await getMaterialPage({ ...params, type: props.type })
+    }
+    pagingRef.value?.completeByTotal(data.list || [], data.total || 0)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 获取素材主键 */
+function getItemKey(item: any) {
+  return item.id || item.mediaId || item.articleId
+}
+
+/** 获取图文列表 */
+function getNewsArticles(item: any) {
+  return item?.content?.newsItem || item?.articles || []
+}
+
+/** 选择素材 */
+function handleSelect(item: any) {
+  emit('select', item)
+  innerVisible.value = false
+}
+</script>
+
 <template>
   <wd-popup v-model="innerVisible" position="bottom" safe-area-inset-bottom>
     <view class="h-[80vh] bg-[#f5f5f5]">
@@ -63,92 +153,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, ref, watch } from 'vue'
-import { getDraftPage } from '@/api/mp/draft'
-import { getFreePublishPage } from '@/api/mp/freePublish'
-import { getMaterialPage } from '@/api/mp/material'
-import NewsCard from '@/pages-mp/components/news-card.vue'
-
-const props = withDefaults(defineProps<{
-  accountId?: number
-  type: 'image' | 'voice' | 'video' | 'news'
-  visible?: boolean
-  newsType?: 'published' | 'draft'
-}>(), {
-  visible: false,
-  newsType: 'published',
-})
-
-const emit = defineEmits<{
-  (e: 'update:visible', value: boolean): void
-  (e: 'select', item: any): void
-}>()
-
-const list = ref<any[]>([]) // 素材列表
-const pagingRef = ref<any>() // 分页组件引用
-
-const innerVisible = computed({
-  get: () => props.visible,
-  set: value => emit('update:visible', value),
-})
-const typeLabel = computed(() => {
-  const labelMap = {
-    image: '图片',
-    voice: '语音',
-    video: '视频',
-    news: '图文',
-  }
-  return labelMap[props.type]
-})
-
-watch(
-  () => [props.visible, props.accountId, props.type, props.newsType],
-  () => {
-    if (props.visible) {
-      pagingRef.value?.reload()
-    }
-  },
-)
-
-/** 查询素材列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.accountId) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const params = {
-      accountId: props.accountId,
-      pageNo,
-      pageSize,
-    }
-    let data: { list: any[], total: number }
-    if (props.type === 'news') {
-      data = await (props.newsType === 'draft' ? getDraftPage(params) : getFreePublishPage(params))
-    } else {
-      data = await getMaterialPage({ ...params, type: props.type })
-    }
-    pagingRef.value?.completeByTotal(data.list || [], data.total || 0)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 获取素材主键 */
-function getItemKey(item: any) {
-  return item.id || item.mediaId || item.articleId
-}
-
-/** 获取图文列表 */
-function getNewsArticles(item: any) {
-  return item?.content?.newsItem || item?.articles || []
-}
-
-/** 选择素材 */
-function handleSelect(item: any) {
-  emit('select', item)
-  innerVisible.value = false
-}
-</script>

@@ -1,26 +1,31 @@
 import type { MpMaterialUploadPermanentReqVO, MpMaterialUploadRespVO } from '@/api/mp/material'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
 import { uploadPermanentMaterial, uploadTemporaryMaterial } from '@/api/mp/material'
 
 export type MaterialUploadType = 'image' | 'voice' | 'video' | 'thumb'
 
+/** 素材上传限制 */
 interface UploadLimit {
-  label: string
-  maxSize: number
-  types: string[]
-  extensions: string[]
+  label: string // 素材类型名称
+  maxSize: number // 文件大小上限，单位字节
+  types: string[] // 允许的 MIME 类型
+  extensions: string[] // 允许的扩展名
 }
 
+/** 归一化后的已选文件 */
 interface NormalizedFile {
-  path: string
-  name: string
-  size: number
-  type: string
+  path: string // 本地临时路径
+  name: string // 文件名
+  size: number // 文件大小，单位字节
+  type: string // MIME 类型
 }
 
+/** 素材上传参数 */
 interface UploadOptions {
-  accountId: number
+  accountId: number // 公众号账号编号
   permanent?: boolean // 默认 true（永久素材）；自动回复/客服/菜单回复用临时素材传 false
   title?: string // 永久视频素材必填
   introduction?: string // 永久视频素材必填

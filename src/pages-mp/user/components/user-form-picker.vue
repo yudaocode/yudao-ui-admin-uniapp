@@ -1,21 +1,10 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <UserPicker ref="pickerRef" :account-id="accountId" @confirm="handleConfirm" />
-</template>
-
 <script lang="ts" setup>
 import type { MpUserRespVO } from '@/api/mp/user'
+
 import { computed, ref, watch } from 'vue'
+
 import { getUser } from '@/api/mp/user'
+
 import UserPicker from './user-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -50,18 +39,14 @@ const displayValue = computed(() => {
 
 /** 打开选择器 */
 function handleOpen() {
-  if (props.disabled || !props.accountId) {
-    return
-  }
+  if (props.disabled || !props.accountId) return
   pickerRef.value?.open(selectedUser.value)
 }
 
 /** 选择用户 */
 function handleConfirm(users: MpUserRespVO[]) {
   const user = users[0]
-  if (!user || user.id == null) {
-    return
-  }
+  if (!user || user.id == null) return
   selectedUser.value = user
   emit('update:modelValue', user.id)
   emit('change', user)
@@ -73,9 +58,7 @@ async function resolveUser(id?: number) {
     selectedUser.value = undefined
     return
   }
-  if (selectedUser.value?.id === id) {
-    return
-  }
+  if (selectedUser.value?.id === id) return
   try {
     selectedUser.value = await getUser(id)
   } catch {
@@ -91,11 +74,26 @@ function format(value?: number) {
   return value == null ? '' : String(value)
 }
 
-defineExpose({ format })
-
+/** 绑定值变化时回显用户 */
 watch(
   () => props.modelValue,
   value => resolveUser(value),
   { immediate: true },
 )
+
+defineExpose({ format })
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <UserPicker ref="pickerRef" :account-id="accountId" @confirm="handleConfirm" />
+</template>

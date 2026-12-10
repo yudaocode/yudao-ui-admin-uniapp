@@ -1,7 +1,7 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 管理后台 - 公众号已发布列表的分页 Request VO */
+/** 公众号已发布列表的分页 Request VO */
 export interface MpFreePublishPageReqVO extends PageParam {
   accountId: number // 公众号账号的编号
 }
@@ -34,17 +34,17 @@ export interface MpFreePublishItem {
   updateTime?: string // 更新时间
 }
 
-/** 获得公众号发布分页 */
+/** 查询已发布的图文分页 */
 export function getFreePublishPage(params: MpFreePublishPageReqVO) {
   return http.get<PageResult<MpFreePublishItem>>('/mp/free-publish/page', params)
 }
 
-/** 删除公众号发布记录 */
+/** 删除已发布的图文 */
 export function deleteFreePublish(accountId: number, articleId: string) {
   return http.delete<boolean>(`/mp/free-publish/delete?accountId=${accountId}&articleId=${articleId}`)
 }
 
-/** 发布公众号草稿（返回发布任务 publishId） */
+/** 发布草稿 */
 export function submitFreePublish(accountId: number, mediaId: string) {
   return http.post<string>(`/mp/free-publish/submit?accountId=${accountId}&mediaId=${mediaId}`)
 }

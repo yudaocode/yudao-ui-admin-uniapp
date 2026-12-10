@@ -1,13 +1,11 @@
 import { http } from '@/http/http'
 
-const baseUrl = '/mp/message-template'
-
-/** 管理后台 - 公众号模版消息列表 Request VO */
+/** 公众号模版消息列表 Request VO */
 export interface MpMessageTemplateListReqVO {
   accountId: number // 公众号账号的编号
 }
 
-/** 管理后台 - 公众号模版消息 Response VO */
+/** 公众号模版消息 Response VO */
 export interface MpMessageTemplateRespVO {
   id: number // 模版主键
   accountId: number // 公众号账号的编号
@@ -21,7 +19,7 @@ export interface MpMessageTemplateRespVO {
   createTime: Date // 创建时间
 }
 
-/** 管理后台 - 公众号消息模版发送 Request VO */
+/** 公众号消息模版发送 Request VO */
 export interface MpMessageTemplateSendReqVO {
   id: number // 模版主键
   userId: number // 公众号粉丝的编号
@@ -30,27 +28,27 @@ export interface MpMessageTemplateSendReqVO {
   data?: Record<string, string> // 模板内容
 }
 
-/** 获取消息模板列表 */
+/** 查询模版消息列表 */
 export function getMessageTemplateList(params: MpMessageTemplateListReqVO) {
-  return http.get<MpMessageTemplateRespVO[]>(`${baseUrl}/list`, params)
+  return http.get<MpMessageTemplateRespVO[]>('/mp/message-template/list', params)
 }
 
-/** 获取消息模板详情 */
+/** 查询模版消息 */
 export function getMessageTemplate(id: number) {
-  return http.get<MpMessageTemplateRespVO>(`${baseUrl}/get?id=${id}`)
+  return http.get<MpMessageTemplateRespVO>(`/mp/message-template/get?id=${id}`)
 }
 
-/** 删除消息模板 */
+/** 删除模版消息 */
 export function deleteMessageTemplate(id: number) {
-  return http.delete<boolean>(`${baseUrl}/delete?id=${id}`)
+  return http.delete<boolean>(`/mp/message-template/delete?id=${id}`)
 }
 
 /** 同步公众号模板 */
 export function syncMessageTemplate(accountId: number) {
-  return http.post<boolean>(`${baseUrl}/sync?accountId=${accountId}`)
+  return http.post<boolean>(`/mp/message-template/sync?accountId=${accountId}`)
 }
 
-/** 发送消息模板 */
+/** 给粉丝发送模版消息 */
 export function sendMessageTemplate(data: MpMessageTemplateSendReqVO) {
-  return http.post<boolean>(`${baseUrl}/send`, data)
+  return http.post<boolean>('/mp/message-template/send', data)
 }

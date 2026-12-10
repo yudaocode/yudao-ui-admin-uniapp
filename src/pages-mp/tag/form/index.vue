@@ -1,8 +1,93 @@
+<!-- 公众号标签新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MpTagCreateReqVO, MpTagUpdateReqVO } from '@/api/mp/tag'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { createTag, getTag, updateTag } from '@/api/mp/tag'
+import { delay, navigateBackPlus } from '@/utils'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+  accountId?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const accountId = computed(() => props.accountId || undefined)
+const title = computed(() => `${props.id ? '编辑' : '新增'}公众号标签`)
+const formLoading = ref(false)
+const formData = ref<Partial<MpTagCreateReqVO & MpTagUpdateReqVO>>({
+  id: undefined,
+  accountId: accountId.value,
+  name: '',
+})
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '标签名称不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mp/tag/index')
+}
+
+/** 加载公众号标签详情 */
+async function getDetail() {
+  if (!props.id) return
+  try {
+    formData.value = await getTag(props.id)
+  } catch {
+    // 请求层已提示错误，保留默认表单
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateTag({ ...formData.value, id: props.id, accountId: accountId.value } as MpTagUpdateReqVO)
+      toast.success('修改成功')
+    } else {
+      await createTag({ ...formData.value, accountId: accountId.value } as MpTagCreateReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('mp:tag:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  if (!props.id) {
+    formData.value.accountId = accountId.value
+  }
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -26,87 +111,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MpTagCreateReqVO, MpTagUpdateReqVO } from '@/api/mp/tag'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createTag, getTag, updateTag } from '@/api/mp/tag'
-import { delay, navigateBackPlus } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-  accountId?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const accountId = computed(() => props.accountId || undefined)
-const getTitle = computed(() => props.id ? '编辑公众号标签' : '新增公众号标签')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<MpTagCreateReqVO & MpTagUpdateReqVO>>({
-  id: undefined,
-  accountId: accountId.value,
-  name: '',
-}) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '标签名称不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mp/tag/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  try {
-    formData.value = await getTag(props.id)
-  } catch {
-    // 请求层已提示错误，保留默认表单
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateTag({ ...formData.value, id: props.id, accountId: accountId.value } as MpTagUpdateReqVO)
-      toast.success('修改成功')
-    } else {
-      await createTag({ ...formData.value, accountId: accountId.value } as MpTagCreateReqVO)
-      toast.success('新增成功')
-    }
-    uni.$emit('mp:tag:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  if (!props.id) {
-    formData.value.accountId = accountId.value
-  }
-  getDetail()
-})
-</script>

@@ -1,4 +1,88 @@
 <!-- 公众号消息内容展示：按 type 渲染文本/图片/语音/视频/图文/音乐/链接/位置/事件 -->
+<script lang="ts" setup>
+import type { MpMessageArticle } from '@/api/mp/message'
+
+import { computed } from 'vue'
+
+import YdMap from '@/components/yudao-ui/yd-map/yd-map.vue'
+import { gcj02ToBd09 } from '@/utils/coordinate'
+import { toFiniteNumber } from '@/utils/format'
+import { openUrl } from '@/utils/url'
+
+import MediaPreview from './media-preview.vue'
+import NewsCard from './news-card.vue'
+// #ifdef H5
+import { getBaiduMarkerUrl } from '@/utils/baidu-map'
+// #endif
+
+type TagType = 'primary' | 'success' | 'danger' | 'warning'
+
+const props = defineProps<{
+  type?: string
+  content?: string
+  mediaUrl?: string
+  recognition?: string
+  format?: string
+  title?: string
+  description?: string
+  url?: string
+  event?: string
+  eventKey?: string
+  articles?: MpMessageArticle[]
+  thumbMediaUrl?: string
+  musicUrl?: string
+  hqMusicUrl?: string
+  locationX?: number // 纬度（微信 GCJ02）
+  locationY?: number // 经度（微信 GCJ02）
+  scale?: number
+  label?: string
+}>()
+
+const EVENT_CONFIG: Record<string, { label: string, type: TagType }> = {
+  subscribe: { label: '关注', type: 'success' },
+  unsubscribe: { label: '取消关注', type: 'danger' },
+  CLICK: { label: '点击菜单', type: 'primary' },
+  VIEW: { label: '点击菜单链接', type: 'primary' },
+  SCAN: { label: '扫码', type: 'success' },
+  scancode_waitmsg: { label: '扫码结果', type: 'success' },
+  scancode_push: { label: '扫码结果', type: 'success' },
+  pic_sysphoto: { label: '系统拍照发图', type: 'warning' },
+  pic_photo_or_album: { label: '拍照或者相册', type: 'warning' },
+  pic_weixin: { label: '微信相册', type: 'warning' },
+  location_select: { label: '选择地理位置', type: 'warning' },
+}
+
+const wxLocation = computed(() => {
+  const latitude = toFiniteNumber(props.locationX)
+  const longitude = toFiniteNumber(props.locationY)
+  return latitude === undefined || longitude === undefined ? undefined : { latitude, longitude }
+}) // 微信定位（GCJ02）
+// #ifdef H5
+const baiduPoint = computed(() => wxLocation.value
+  ? gcj02ToBd09(wxLocation.value.longitude, wxLocation.value.latitude)
+  : undefined) // H5 百度地图标注页坐标（BD09）
+// #endif
+const eventLabel = computed(() => props.event ? (EVENT_CONFIG[props.event]?.label || '未知事件类型') : '-')
+const eventTagType = computed<TagType>(() => props.event ? (EVENT_CONFIG[props.event]?.type || 'danger') : 'primary')
+
+/** 打开位置：H5 打开百度地图标注页，其他端使用原生地图 */
+function handleOpenLocation() {
+  if (!wxLocation.value) return
+  // #ifdef H5
+  if (baiduPoint.value) {
+    openUrl(getBaiduMarkerUrl(baiduPoint.value, props.label))
+  }
+  // #endif
+  // #ifndef H5
+  uni.openLocation({
+    ...wxLocation.value,
+    name: props.label,
+    scale: props.scale || 16,
+  })
+  // #endif
+}
+</script>
+
 <template>
   <view>
     <text v-if="type === 'text'">{{ content || '-' }}</text>
@@ -94,86 +178,3 @@
     <text v-else>{{ type || '-' }}</text>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MpMessageArticle } from '@/api/mp/message'
-import { computed } from 'vue'
-import YdMap from '@/components/yudao-ui/yd-map/yd-map.vue'
-import { gcj02ToBd09 } from '@/utils/coordinate'
-import { toFiniteNumber } from '@/utils/format'
-import { openUrl } from '@/utils/url'
-import MediaPreview from './media-preview.vue'
-import NewsCard from './news-card.vue'
-// #ifdef H5
-import { getBaiduMarkerUrl } from '@/utils/baidu-map'
-// #endif
-
-type TagType = 'primary' | 'success' | 'danger' | 'warning'
-
-const props = defineProps<{
-  type?: string
-  content?: string
-  mediaUrl?: string
-  recognition?: string
-  format?: string
-  title?: string
-  description?: string
-  url?: string
-  event?: string
-  eventKey?: string
-  articles?: MpMessageArticle[]
-  thumbMediaUrl?: string
-  musicUrl?: string
-  hqMusicUrl?: string
-  locationX?: number // 纬度（微信 GCJ02）
-  locationY?: number // 经度（微信 GCJ02）
-  scale?: number
-  label?: string
-}>()
-
-const EVENT_CONFIG: Record<string, { label: string, type: TagType }> = {
-  subscribe: { label: '关注', type: 'success' },
-  unsubscribe: { label: '取消关注', type: 'danger' },
-  CLICK: { label: '点击菜单', type: 'primary' },
-  VIEW: { label: '点击菜单链接', type: 'primary' },
-  SCAN: { label: '扫码', type: 'success' },
-  scancode_waitmsg: { label: '扫码结果', type: 'success' },
-  scancode_push: { label: '扫码结果', type: 'success' },
-  pic_sysphoto: { label: '系统拍照发图', type: 'warning' },
-  pic_photo_or_album: { label: '拍照或者相册', type: 'warning' },
-  pic_weixin: { label: '微信相册', type: 'warning' },
-  location_select: { label: '选择地理位置', type: 'warning' },
-}
-
-const wxLocation = computed(() => {
-  const latitude = toFiniteNumber(props.locationX)
-  const longitude = toFiniteNumber(props.locationY)
-  return latitude === undefined || longitude === undefined ? undefined : { latitude, longitude }
-}) // 微信定位（GCJ02）
-// #ifdef H5
-const baiduPoint = computed(() => wxLocation.value
-  ? gcj02ToBd09(wxLocation.value.longitude, wxLocation.value.latitude)
-  : undefined) // H5 百度地图标注页坐标（BD09）
-// #endif
-const eventLabel = computed(() => props.event ? (EVENT_CONFIG[props.event]?.label || '未知事件类型') : '-')
-const eventTagType = computed<TagType>(() => props.event ? (EVENT_CONFIG[props.event]?.type || 'danger') : 'primary')
-
-/** 打开位置：H5 打开百度地图标注页，其他端使用原生地图 */
-function handleOpenLocation() {
-  if (!wxLocation.value) {
-    return
-  }
-  // #ifdef H5
-  if (baiduPoint.value) {
-    openUrl(getBaiduMarkerUrl(baiduPoint.value, props.label))
-  }
-  // #endif
-  // #ifndef H5
-  uni.openLocation({
-    ...wxLocation.value,
-    name: props.label,
-    scale: props.scale || 16,
-  })
-  // #endif
-}
-</script>

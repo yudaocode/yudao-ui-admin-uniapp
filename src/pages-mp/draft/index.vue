@@ -1,3 +1,135 @@
+<!-- 草稿列表页 -->
+<script lang="ts" setup>
+import type { MpDraftItem } from '@/api/mp/draft'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+
+import { deleteDraft, getDraftPage } from '@/api/mp/draft'
+import { submitFreePublish } from '@/api/mp/free-publish'
+import AccountPicker from '@/components/mp-select/account-picker.vue'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+import { openUrl } from '@/utils/url'
+
+import NewsCard from '../components/news-card.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const accountId = ref<number>()
+const list = ref<MpDraftItem[]>([])
+const pagingRef = ref<ZPagingRef<MpDraftItem>>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 获取图文列表 */
+function getArticles(item: MpDraftItem) {
+  return item.content?.newsItem || []
+}
+
+/** 公众号切换 */
+function handleAccountChange(id: number) {
+  accountId.value = id
+  handleRefresh()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!accountId.value) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getDraftPage({
+      accountId: accountId.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 新增草稿 */
+function handleForm() {
+  if (!accountId.value) {
+    toast.show('请先选择公众号')
+    return
+  }
+  uni.navigateTo({ url: `/pages-mp/draft/form/index?accountId=${accountId.value}` })
+}
+
+/** 编辑草稿 */
+function handleEdit(item: MpDraftItem) {
+  if (!accountId.value || !item.mediaId) return
+  uni.setStorageSync('mp:draft:edit', item)
+  uni.navigateTo({ url: `/pages-mp/draft/form/index?accountId=${accountId.value}&mediaId=${item.mediaId}` })
+}
+
+/** 发布草稿 */
+async function handlePublish(item: MpDraftItem) {
+  if (!accountId.value || !item.mediaId) return
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定发布该公众号草稿吗？',
+    })
+  } catch {
+    return
+  }
+  await submitFreePublish(accountId.value, item.mediaId)
+  toast.success('发布成功')
+  handleRefresh()
+}
+
+/** 删除草稿 */
+async function handleDelete(item: MpDraftItem) {
+  if (!accountId.value || !item.mediaId) return
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定删除该公众号草稿吗？',
+    })
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteDraft(accountId.value, item.mediaId)
+  toast.success('删除成功')
+  handleRefresh()
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mp:draft:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('mp:draft:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -68,140 +200,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MpDraftItem } from '@/api/mp/draft'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { deleteDraft, getDraftPage } from '@/api/mp/draft'
-import { submitFreePublish } from '@/api/mp/freePublish'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-import { openUrl } from '@/utils/url'
-import AccountPicker from '@/components/mp-select/account-picker.vue'
-import NewsCard from '../components/news-card.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const accountId = ref<number>() // 当前公众号编号
-const list = ref<MpDraftItem[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 获取图文列表 */
-function getArticles(item: MpDraftItem) {
-  return item.content?.newsItem || []
-}
-
-/** 公众号切换 */
-function handleAccountChange(id: number) {
-  accountId.value = id
-  reload()
-}
-
-/** 查询草稿列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!accountId.value) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getDraftPage({
-      accountId: accountId.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增草稿 */
-function handleAdd() {
-  if (!accountId.value) {
-    toast.show('请先选择公众号')
-    return
-  }
-  uni.navigateTo({ url: `/pages-mp/draft/form/index?accountId=${accountId.value}` })
-}
-
-/** 编辑草稿 */
-function handleEdit(item: MpDraftItem) {
-  if (!accountId.value || !item.mediaId) {
-    return
-  }
-  uni.setStorageSync('mp:draft:edit', item)
-  uni.navigateTo({ url: `/pages-mp/draft/form/index?accountId=${accountId.value}&mediaId=${item.mediaId}` })
-}
-
-/** 发布草稿 */
-async function handlePublish(item: MpDraftItem) {
-  if (!accountId.value || !item.mediaId) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定发布该公众号草稿吗？',
-    })
-  } catch {
-    return
-  }
-  await submitFreePublish(accountId.value, item.mediaId)
-  toast.success('发布成功')
-  reload()
-}
-
-/** 删除草稿 */
-async function handleDelete(item: MpDraftItem) {
-  if (!accountId.value || !item.mediaId) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定删除该公众号草稿吗？',
-    })
-  } catch {
-    return
-  }
-  await deleteDraft(accountId.value, item.mediaId)
-  toast.success('删除成功')
-  reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mp:draft:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('mp:draft:reload', reload)
-})
-</script>

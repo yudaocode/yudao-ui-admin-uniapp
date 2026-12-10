@@ -1,3 +1,112 @@
+<!-- 模版消息发送表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MpMessageTemplateRespVO, MpMessageTemplateSendReqVO } from '@/api/mp/message-template'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, reactive, ref } from 'vue'
+
+import { getMessageTemplate, sendMessageTemplate } from '@/api/mp/message-template'
+import MpUserFormPicker from '@/pages-mp/user/components/user-form-picker.vue'
+import { delay, navigateBackPlus, normalizeEscapedNewlines } from '@/utils'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+type TemplateSendForm = Partial<MpMessageTemplateSendReqVO> & { miniProgramAppId?: string, miniProgramPagePath?: string } // 发送表单（含小程序跳转的页面态字段）
+
+const props = defineProps<{
+  id?: number | any
+  accountId?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const accountId = computed(() => props.accountId ? parseId(props.accountId) : undefined)
+const template = ref<MpMessageTemplateRespVO>()
+const templateParams = ref<string[]>([]) // 模板变量名
+const paramValues = reactive<Record<string, string>>({}) // 各参数填写值
+const templateContent = computed(() => normalizeEscapedNewlines(template.value?.content || ''))
+const templateTitle = computed(() => template.value?.title || '')
+const loading = ref(false)
+const formData = ref<TemplateSendForm>({
+  id: props.id ? parseId(props.id) : undefined,
+  userId: undefined,
+  data: {},
+  url: '',
+  miniProgramAppId: '',
+  miniProgramPagePath: '',
+})
+const formSchema = createFormSchema({
+  userId: [{ required: true, message: '用户不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mp/message-template/index')
+}
+
+/** 解析模板变量 */
+function parseTemplateParams(content: string) {
+  const names = Array.from(content.matchAll(/\{\{\s*(\w+)\s*\.\s*DATA\s*\}\}/g), match => match[1])
+  return Array.from(new Set(names))
+}
+
+/** 加载模板详情 */
+async function loadTemplate() {
+  if (!props.id) return
+  const id = parseId(props.id) as number
+  template.value = await getMessageTemplate(id)
+  const params = parseTemplateParams(normalizeEscapedNewlines(template.value.content || ''))
+  templateParams.value = params
+  params.forEach((param) => {
+    paramValues[param] = paramValues[param] || ''
+  })
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+  if (!props.id) {
+    toast.show('缺少模板编号')
+    return
+  }
+
+  const data: TemplateSendForm = { ...formData.value, id: parseId(props.id) as number }
+  // 按模板参数构建微信 data：{ 参数名: 参数值 }
+  data.data = Object.fromEntries(templateParams.value.map(param => [param, paramValues[param] || '']))
+  if (data.miniProgramAppId && data.miniProgramPagePath) {
+    data.miniprogram = JSON.stringify({
+      appid: data.miniProgramAppId,
+      pagepath: data.miniProgramPagePath,
+    })
+  }
+
+  loading.value = true
+  try {
+    await sendMessageTemplate(data as MpMessageTemplateSendReqVO)
+    toast.success('发送成功')
+    delay(handleBack)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  formData.value.id = props.id ? parseId(props.id) : undefined
+  loadTemplate()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -58,113 +167,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MpMessageTemplateRespVO, MpMessageTemplateSendReqVO } from '@/api/mp/message-template'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, reactive, ref } from 'vue'
-import { getMessageTemplate, sendMessageTemplate } from '@/api/mp/message-template'
-import MpUserFormPicker from '@/pages-mp/user/components/user-form-picker.vue'
-import { delay, navigateBackPlus, normalizeEscapedNewlines } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-  accountId?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-type TemplateSendForm = Partial<MpMessageTemplateSendReqVO> & { miniProgramAppId?: string, miniProgramPagePath?: string } // 发送表单（含小程序跳转的页面态字段）
-
-const toast = useToast()
-const accountId = computed(() => props.accountId ? parseId(props.accountId) : undefined)
-const template = ref<MpMessageTemplateRespVO>()
-const templateParams = ref<string[]>([]) // 模板变量名
-const paramValues = reactive<Record<string, string>>({}) // 各参数填写值
-const templateContent = computed(() => normalizeEscapedNewlines(template.value?.content || ''))
-const templateTitle = computed(() => template.value?.title || '')
-const loading = ref(false)
-const formData = ref<TemplateSendForm>({
-  id: props.id ? parseId(props.id) : undefined,
-  userId: undefined,
-  data: {},
-  url: '',
-  miniProgramAppId: '',
-  miniProgramPagePath: '',
-})
-const formSchema = createFormSchema({
-  userId: [{ required: true, message: '用户不能为空' }],
-})
-const formRef = ref<FormInstance>()
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mp/message-template/index')
-}
-
-/** 解析模板变量 */
-function parseTemplateParams(content: string) {
-  const names = Array.from(content.matchAll(/\{\{\s*(\w+)\s*\.\s*DATA\s*\}\}/g), match => match[1])
-  return Array.from(new Set(names))
-}
-
-/** 加载模板详情 */
-async function loadTemplate() {
-  if (!props.id) {
-    return
-  }
-  const id = parseId(props.id) as number
-  template.value = await getMessageTemplate(id)
-  const params = parseTemplateParams(normalizeEscapedNewlines(template.value.content || ''))
-  templateParams.value = params
-  params.forEach((param) => {
-    paramValues[param] = paramValues[param] || ''
-  })
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.id) {
-    toast.show('缺少模板编号')
-    return
-  }
-
-  const data: TemplateSendForm = { ...formData.value, id: parseId(props.id) as number }
-  // 按模板参数构建微信 data：{ 参数名: 参数值 }
-  data.data = Object.fromEntries(templateParams.value.map(param => [param, paramValues[param] || '']))
-  if (data.miniProgramAppId && data.miniProgramPagePath) {
-    data.miniprogram = JSON.stringify({
-      appid: data.miniProgramAppId,
-      pagepath: data.miniProgramPagePath,
-    })
-  }
-
-  loading.value = true
-  try {
-    await sendMessageTemplate(data as MpMessageTemplateSendReqVO)
-    toast.success('发送成功')
-    delay(handleBack)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  formData.value.id = props.id ? parseId(props.id) : undefined
-  loadTemplate()
-})
-</script>

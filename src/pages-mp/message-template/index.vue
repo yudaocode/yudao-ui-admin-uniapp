@@ -1,3 +1,107 @@
+<!-- 模版消息列表页 -->
+<script lang="ts" setup>
+import type { MpMessageTemplateRespVO } from '@/api/mp/message-template'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { ref } from 'vue'
+
+import { deleteMessageTemplate, getMessageTemplateList, syncMessageTemplate } from '@/api/mp/message-template'
+import AccountPicker from '@/components/mp-select/account-picker.vue'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus, normalizeEscapedNewlines } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const accountId = ref<number>()
+const list = ref<MpMessageTemplateRespVO[]>([])
+const loading = ref(false)
+const syncing = ref(false)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 公众号切换 */
+function handleAccountChange(id: number) {
+  accountId.value = id
+  getList()
+}
+
+/** 加载模版消息列表 */
+async function getList() {
+  if (!accountId.value) {
+    list.value = []
+    return
+  }
+  loading.value = true
+  try {
+    list.value = await getMessageTemplateList({ accountId: accountId.value })
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 同步公众号模板 */
+async function handleSync() {
+  if (syncing.value) return
+  if (!accountId.value) {
+    toast.show('请先选择公众号')
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定同步公众号消息模板吗？',
+    })
+  } catch {
+    return
+  }
+  syncing.value = true
+  try {
+    await syncMessageTemplate(accountId.value)
+    toast.success('同步成功')
+    await getList()
+  } finally {
+    syncing.value = false
+  }
+}
+
+/** 发送模板消息 */
+function handleSend(item: MpMessageTemplateRespVO) {
+  uni.navigateTo({
+    url: `/pages-mp/message-template/send/index?id=${item.id}&accountId=${accountId.value}`,
+  })
+}
+
+/** 删除模版消息 */
+async function handleDelete(item: MpMessageTemplateRespVO) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确定删除「${item.title || ''}」吗？`,
+    })
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteMessageTemplate(parseId(item.id) as number)
+  toast.success('删除成功')
+  getList()
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -68,106 +172,3 @@
     </scroll-view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { MpMessageTemplateRespVO } from '@/api/mp/message-template'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
-import { deleteMessageTemplate, getMessageTemplateList, syncMessageTemplate } from '@/api/mp/message-template'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus, normalizeEscapedNewlines } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-import AccountPicker from '@/components/mp-select/account-picker.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const accountId = ref<number>()
-const list = ref<MpMessageTemplateRespVO[]>([])
-const loading = ref(false)
-const syncing = ref(false)
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 公众号切换 */
-function handleAccountChange(id: number) {
-  accountId.value = id
-  getList()
-}
-
-/** 查询模板列表 */
-async function getList() {
-  if (!accountId.value) {
-    list.value = []
-    return
-  }
-  loading.value = true
-  try {
-    list.value = await getMessageTemplateList({ accountId: accountId.value })
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 同步模板 */
-async function handleSync() {
-  if (syncing.value) {
-    return
-  }
-  if (!accountId.value) {
-    toast.show('请先选择公众号')
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定同步公众号消息模板吗？',
-    })
-  } catch {
-    return
-  }
-  syncing.value = true
-  try {
-    await syncMessageTemplate(accountId.value)
-    toast.success('同步成功')
-    await getList()
-  } finally {
-    syncing.value = false
-  }
-}
-
-/** 发送模板消息 */
-function handleSend(item: MpMessageTemplateRespVO) {
-  uni.navigateTo({
-    url: `/pages-mp/message-template/send/index?id=${item.id}&accountId=${accountId.value}`,
-  })
-}
-
-/** 删除模板 */
-async function handleDelete(item: MpMessageTemplateRespVO) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确定删除「${item.title || ''}」吗？`,
-    })
-  } catch {
-    return
-  }
-  await deleteMessageTemplate(parseId(item.id) as number)
-  toast.success('删除成功')
-  getList()
-}
-</script>

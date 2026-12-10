@@ -1,7 +1,7 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 管理后台 - 公众号草稿的分页 Request VO */
+/** 公众号草稿的分页 Request VO */
 export interface MpDraftPageReqVO extends PageParam {
   accountId: number // 公众号账号的编号
 }
@@ -38,7 +38,7 @@ export interface MpDraftCreateReq {
   articles: MpDraftArticle[] // 图文条目
 }
 
-/** 创建空图文 */
+/** 创建空的图文项 */
 export function createEmptyNewsItem(): MpDraftArticle {
   return {
     title: '',
@@ -54,23 +54,23 @@ export function createEmptyNewsItem(): MpDraftArticle {
   }
 }
 
-/** 获得公众号草稿分页 */
+/** 查询草稿分页 */
 export function getDraftPage(params: MpDraftPageReqVO) {
   return http.get<PageResult<MpDraftItem>>('/mp/draft/page', params)
 }
 
-/** 创建公众号草稿 */
+/** 新增草稿 */
 export function createDraft(accountId: number, articles: MpDraftArticle[]) {
   const data: MpDraftCreateReq = { articles }
   return http.post<string>(`/mp/draft/create?accountId=${accountId}`, data)
 }
 
-/** 更新公众号草稿 */
+/** 更新草稿 */
 export function updateDraft(accountId: number, mediaId: string, articles: MpDraftArticle[]) {
   return http.put<boolean>(`/mp/draft/update?accountId=${accountId}&mediaId=${mediaId}`, articles)
 }
 
-/** 删除公众号草稿 */
+/** 删除草稿 */
 export function deleteDraft(accountId: number, mediaId: string) {
   return http.delete<boolean>(`/mp/draft/delete?accountId=${accountId}&mediaId=${mediaId}`)
 }
