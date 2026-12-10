@@ -1,3 +1,39 @@
+<script lang="ts" setup>
+import type { AjExcelParamConfig } from '../../../utils/params'
+import dayjs from 'dayjs'
+import { computed, ref } from 'vue'
+import { AJ_EXCEL_PARAM_TYPE } from '../../../utils/constants'
+
+const props = defineProps<{
+  label: string
+  modelValue?: any // 日期为 YYYY-MM-DD，日期时间为 YYYY-MM-DD HH:mm:ss，多选为数组，其余为文本；null 为模板里的 NULL
+  setting?: AjExcelParamConfig
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: any]
+}>()
+
+const DATE_MIN = dayjs('1990-01-01').valueOf() // 报表常查历史数据，放宽默认的 10 年范围
+
+const dateVisible = ref(false)
+const paramType = computed(() => props.setting?.type) // 控件类型
+const options = computed(() => props.setting?.options ?? [])
+const multiple = computed(() => !!props.setting?.multiple) // 下拉多选
+const isDateType = computed(() => paramType.value === AJ_EXCEL_PARAM_TYPE.DATE || paramType.value === AJ_EXCEL_PARAM_TYPE.DATETIME)
+const isSelectType = computed(() => paramType.value === AJ_EXCEL_PARAM_TYPE.SELECT && !!props.setting?.options)
+const dateTimestamp = computed(() => {
+  const value = props.modelValue ? dayjs(props.modelValue) : undefined
+  return value?.isValid() ? value.valueOf() : Date.now()
+}) // 选择器要求有值：没有值或无法解析时从当前时间开始选
+
+/** 选中日期：按源的格式转成文本提交 */
+function handleDateConfirm({ value }: { value: number }) {
+  const format = paramType.value === AJ_EXCEL_PARAM_TYPE.DATE ? 'YYYY-MM-DD' : 'YYYY-MM-DD HH:mm:ss'
+  emit('update:modelValue', dayjs(value).format(format))
+}
+</script>
+
 <template>
   <!-- 查询参数的一个控件：按 Excel 查看设置显示日期、日期时间、下拉（可多选）、数字或文本；没有设置时为文本框 -->
   <view class="yd-search-form-item">
@@ -54,39 +90,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AjExcelParamConfig } from '../../../utils/params'
-import dayjs from 'dayjs'
-import { computed, ref } from 'vue'
-import { AJ_EXCEL_PARAM_TYPE } from '../../../utils/constants'
-
-const props = defineProps<{
-  label: string
-  modelValue?: any // 日期为 YYYY-MM-DD，日期时间为 YYYY-MM-DD HH:mm:ss，多选为数组，其余为文本；null 为模板里的 NULL
-  setting?: AjExcelParamConfig
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [value: any]
-}>()
-
-const DATE_MIN = dayjs('1990-01-01').valueOf() // 报表常查历史数据，放宽默认的 10 年范围
-
-const dateVisible = ref(false)
-const paramType = computed(() => props.setting?.type) // 控件类型
-const options = computed(() => props.setting?.options ?? []) // 下拉选项
-const multiple = computed(() => !!props.setting?.multiple) // 下拉多选
-const isDateType = computed(() => paramType.value === AJ_EXCEL_PARAM_TYPE.DATE || paramType.value === AJ_EXCEL_PARAM_TYPE.DATETIME)
-const isSelectType = computed(() => paramType.value === AJ_EXCEL_PARAM_TYPE.SELECT && !!props.setting?.options)
-const dateTimestamp = computed(() => { // 选择器要求有值：没有值或无法解析时从当前时间开始选
-  const value = props.modelValue ? dayjs(props.modelValue) : undefined
-  return value?.isValid() ? value.valueOf() : Date.now()
-})
-
-/** 选中日期：按源的格式转成文本提交 */
-function handleDateConfirm({ value }: { value: number }) {
-  const format = paramType.value === AJ_EXCEL_PARAM_TYPE.DATE ? 'YYYY-MM-DD' : 'YYYY-MM-DD HH:mm:ss'
-  emit('update:modelValue', dayjs(value).format(format))
-}
-</script>

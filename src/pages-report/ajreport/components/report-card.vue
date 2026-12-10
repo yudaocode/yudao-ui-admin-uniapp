@@ -1,3 +1,12 @@
+<script lang="ts" setup>
+defineProps<{
+  title: string // 名称
+  code?: string // 编码
+  icon: string // 没有封面图时显示的图标
+  coverUrl?: string // 封面图地址
+}>()
+</script>
+
 <template>
   <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
     <!-- 基本信息 -->
@@ -39,12 +48,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-defineProps<{
-  title: string // 名称
-  code?: string // 编码
-  icon: string // 没有封面图时显示的图标
-  coverUrl?: string // 封面图地址
-}>()
-</script>

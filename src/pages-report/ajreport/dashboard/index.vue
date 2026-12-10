@@ -1,3 +1,105 @@
+<!-- 大屏列表页 -->
+<script lang="ts" setup>
+import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
+import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { computed, onMounted, ref } from 'vue'
+import { getDashboardPage } from '@/api/report/ajreport/dashboard'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import ReportCard from '../components/report-card.vue'
+import ShareForm from '../share/components/share-form.vue'
+import { AJ_DESIGN_PERMISSIONS, AJ_DESIGNER_REASON, AJ_VIEW_PERMISSIONS } from '../utils/constants'
+import { useReportManage } from '../utils/manage'
+import { buildDashboardUrl, useAdminWeb } from '../utils/web'
+import CopyForm from './modules/copy-form.vue'
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog() // 页面唯一的弹框实例，传给下面的组合式函数
+const { openAdminWeb } = useAdminWeb(dialog)
+const {
+  config,
+  canCreate,
+  getActions,
+  actionVisible,
+  actionItem,
+  copyVisible,
+  shareVisible,
+  openActions,
+  handleCreate,
+  handleAction,
+} = useReportManage('dashboard', dialog)
+const manageActions = computed(() => getActions()) // 卡片「更多」里按权限可用的操作
+const list = ref<AjReportRespVO[]>([])
+const queryParams = ref<AjReportPageReqVO>({})
+const pagingRef = ref<any>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getDashboardPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery(data?: AjReportPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 在浏览器中打开管理后台的大屏查看页：大屏依赖 ECharts 等浏览器 DOM 组件，移动端不原生渲染 */
+function handleView(item: AjReportRespVO) {
+  openAdminWeb(buildDashboardUrl('viewer', item.code), '大屏查看页', '大屏需要浏览器渲染')
+}
+
+/** 在浏览器中打开管理后台的大屏设计器 */
+function handleDesign(item: AjReportRespVO) {
+  openAdminWeb(buildDashboardUrl('designer', item.code), '大屏设计器', AJ_DESIGNER_REASON)
+}
+
+/** 刷新列表：新增、编辑、复制、删除后 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on(config.reloadEvent, handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off(config.reloadEvent, handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -77,110 +179,9 @@
       <!-- 更多操作菜单 -->
       <wd-action-sheet v-model="actionVisible" :actions="manageActions" @select="handleAction" />
       <!-- 复制弹窗 -->
-      <CopyForm v-model="copyVisible" :source="actionItem" @success="reload" />
+      <CopyForm v-model="copyVisible" :source="actionItem" @success="handleRefresh" />
       <!-- 分享弹窗 -->
       <ShareForm v-model="shareVisible" :report="actionItem" />
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AjReportRespVO } from '@/api/report/ajreport/report'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { computed, onMounted, ref } from 'vue'
-import { getDashboardPage } from '@/api/report/ajreport/dashboard'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import ReportCard from '../components/report-card.vue'
-import ShareForm from '../share/components/share-form.vue'
-import { AJ_DESIGN_PERMISSIONS, AJ_DESIGNER_REASON, AJ_VIEW_PERMISSIONS } from '../utils/constants'
-import { useReportManage } from '../utils/manage'
-import { buildDashboardUrl, useAdminWeb } from '../utils/web'
-import CopyForm from './modules/copy-form.vue'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog() // 页面唯一的弹框实例，传给下面的组合式函数
-const { openAdminWeb } = useAdminWeb(dialog)
-const {
-  config,
-  canCreate,
-  getActions,
-  actionVisible,
-  actionItem,
-  copyVisible,
-  shareVisible,
-  openActions,
-  handleCreate,
-  handleAction,
-} = useReportManage('dashboard', dialog)
-const manageActions = computed(() => getActions()) // 卡片「更多」里按权限可用的操作
-const list = ref<AjReportRespVO[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询大屏列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getDashboardPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  pagingRef.value?.reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 在浏览器中打开管理后台的大屏查看页：大屏依赖 ECharts 等浏览器 DOM 组件，移动端不原生渲染 */
-function handleView(item: AjReportRespVO) {
-  openAdminWeb(buildDashboardUrl('viewer', item.code), '大屏查看页', '大屏需要浏览器渲染')
-}
-
-/** 在浏览器中打开管理后台的大屏设计器 */
-function handleDesign(item: AjReportRespVO) {
-  openAdminWeb(buildDashboardUrl('designer', item.code), '大屏设计器', AJ_DESIGNER_REASON)
-}
-
-/** 刷新列表：新增、编辑、复制、删除后 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on(config.reloadEvent, reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off(config.reloadEvent, reload)
-})
-</script>

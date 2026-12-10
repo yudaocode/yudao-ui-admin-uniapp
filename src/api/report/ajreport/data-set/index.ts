@@ -73,12 +73,12 @@ export interface AjDataSetTestRespVO extends PageResult<Record<string, any>> {
   columns?: string[] // SQL 结果集的列名，仅关系型数据源返回，零行时也返回
 }
 
-/** 获取数据集分页列表 */
+/** 查询数据集分页 */
 export function getDataSetPage(params: AjDataSetPageReqVO) {
   return http.get<PageResult<AjDataSetRespVO>>('/report/aj/data-set/page', params)
 }
 
-/** 获取数据集详情 */
+/** 查询数据集详情 */
 export function getDataSet(id: number) {
   return http.get<AjDataSetRespVO>(`/report/aj/data-set/get?id=${id}`)
 }

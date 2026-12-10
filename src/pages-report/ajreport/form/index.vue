@@ -1,105 +1,4 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 参数错误、无权限 -->
-    <view v-if="!domain || !hasAccessByCodes([permission || ''])" class="flex flex-col items-center px-48rpx pt-200rpx text-center">
-      <wd-icon name="lock" size="96rpx" color="#faad14" />
-      <view class="mt-24rpx text-30rpx text-[#333]">
-        {{ domain ? `暂无${config!.name}${props.id ? '修改' : '新增'}权限` : '页面参数不正确' }}
-      </view>
-    </view>
-
-    <!-- 表单区域：基本信息和可见范围，设计内容在管理后台的设计器里 -->
-    <template v-else>
-      <view>
-        <wd-form ref="formRef" :model="formData" :schema="formSchema">
-          <wd-cell-group border>
-            <wd-form-item :title="`${config!.name}名称`" title-width="180rpx" prop="name">
-              <wd-input v-model="formData.name" clearable :placeholder="`请输入${config!.name}名称`" />
-            </wd-form-item>
-            <wd-form-item :title="`${config!.name}编码`" title-width="180rpx" prop="code">
-              <wd-input v-model="formData.code" :disabled="!!props.id" clearable placeholder="英文字母、数字或下划线，创建后不可改" />
-            </wd-form-item>
-            <yd-form-picker
-              v-if="domain === 'document'"
-              v-model="formData.type"
-              label="报表类型"
-              label-width="180rpx"
-              prop="type"
-              :columns="typeColumns"
-              :disabled="!!props.id"
-              placeholder="请选择报表类型"
-            />
-            <wd-form-item title="制作人" title-width="180rpx" prop="author">
-              <wd-input v-model="formData.author" clearable placeholder="请输入制作人" />
-            </wd-form-item>
-            <wd-form-item title="描述" title-width="180rpx" prop="description">
-              <wd-textarea v-model="formData.description" placeholder="请输入描述" :maxlength="255" show-word-limit clearable />
-            </wd-form-item>
-            <wd-form-item title="状态" title-width="180rpx" center prop="status">
-              <wd-radio-group v-model="formData.status" type="button">
-                <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)" :key="dict.value" :value="dict.value">
-                  {{ dict.label }}
-                </wd-radio>
-              </wd-radio-group>
-            </wd-form-item>
-            <wd-form-item title="缩略图" title-width="180rpx" prop="picUrl">
-              <yd-upload-img v-model="formData.picUrl" />
-            </wd-form-item>
-            <!-- 可见范围：有修改权限、能打开这张报表的人都可以改；创建人始终可见 -->
-            <wd-form-item title="可见范围" title-width="180rpx" center prop="viewScope">
-              <wd-radio-group v-model="formData.viewScope" type="button">
-                <wd-radio :value="AJ_VIEW_SCOPE.ALL">
-                  全部
-                </wd-radio>
-                <wd-radio :value="AJ_VIEW_SCOPE.SPECIFIED">
-                  指定
-                </wd-radio>
-              </wd-radio-group>
-            </wd-form-item>
-            <template v-if="formData.viewScope === AJ_VIEW_SCOPE.SPECIFIED">
-              <UserFormPicker
-                v-model="formData.viewUserIds"
-                type="checkbox"
-                label="可见用户"
-                placeholder="请选择可见用户"
-              />
-              <yd-form-picker
-                v-model="formData.viewRoleIds"
-                type="checkbox"
-                label="可见角色"
-                label-width="180rpx"
-                :columns="roleOptions"
-                label-key="name"
-                value-key="id"
-                filterable
-                placeholder="请选择可见角色"
-              />
-            </template>
-          </wd-cell-group>
-        </wd-form>
-        <view class="px-32rpx py-16rpx text-24rpx text-[#999]">
-          可见范围选「指定」时创建人始终可见；报表设计请在电脑端管理后台的设计器中完成。
-        </view>
-        <view class="h-180rpx" />
-      </view>
-
-      <!-- 底部保存按钮 -->
-      <view class="yd-detail-footer">
-        <wd-button type="primary" block :loading="formLoading" :disabled="detailLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </template>
-  </view>
-</template>
-
+<!-- 数据报表、大屏新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
@@ -143,7 +42,7 @@ const domain = computed(() => {
 }) // 本页只处理数据报表、大屏；打印模板的字段不同，见 print/form
 const config = computed(() => domain.value ? AJ_DOMAIN_CONFIG[domain.value] : undefined)
 const permission = computed(() => props.id ? config.value?.permissions.update : config.value?.permissions.create)
-const getTitle = computed(() => `${props.id ? '编辑' : '新增'}${config.value?.name || ''}`)
+const title = computed(() => `${props.id ? '编辑' : '新增'}${config.value?.name || ''}`)
 const typeColumns = computed(() => getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE)
   .filter(dict => AJ_DOCUMENT_TYPES.includes(dict.value))
   .map(dict => ({ label: dict.label, value: dict.value }))) // 类型下拉：只列 Excel、Word、PDF
@@ -246,3 +145,105 @@ onMounted(() => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 参数错误、无权限 -->
+    <view v-if="!domain || !hasAccessByCodes([permission || ''])" class="flex flex-col items-center px-48rpx pt-200rpx text-center">
+      <wd-icon name="lock" size="96rpx" color="#faad14" />
+      <view class="mt-24rpx text-30rpx text-[#333]">
+        {{ domain ? `暂无${config!.name}${props.id ? '修改' : '新增'}权限` : '页面参数不正确' }}
+      </view>
+    </view>
+
+    <!-- 表单区域：基本信息和可见范围，设计内容在管理后台的设计器里 -->
+    <template v-else>
+      <view>
+        <wd-form ref="formRef" :model="formData" :schema="formSchema">
+          <wd-cell-group border>
+            <wd-form-item :title="`${config!.name}名称`" title-width="180rpx" prop="name">
+              <wd-input v-model="formData.name" clearable :placeholder="`请输入${config!.name}名称`" />
+            </wd-form-item>
+            <wd-form-item :title="`${config!.name}编码`" title-width="180rpx" prop="code">
+              <wd-input v-model="formData.code" :disabled="!!props.id" clearable placeholder="英文字母、数字或下划线，创建后不可改" />
+            </wd-form-item>
+            <yd-form-picker
+              v-if="domain === 'document'"
+              v-model="formData.type"
+              label="报表类型"
+              label-width="180rpx"
+              prop="type"
+              :columns="typeColumns"
+              :disabled="!!props.id"
+              placeholder="请选择报表类型"
+            />
+            <wd-form-item title="制作人" title-width="180rpx" prop="author">
+              <wd-input v-model="formData.author" clearable placeholder="请输入制作人" />
+            </wd-form-item>
+            <wd-form-item title="描述" title-width="180rpx" prop="description">
+              <wd-textarea v-model="formData.description" placeholder="请输入描述" :maxlength="255" show-word-limit clearable />
+            </wd-form-item>
+            <wd-form-item title="状态" title-width="180rpx" center prop="status">
+              <wd-radio-group v-model="formData.status" type="button">
+                <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)" :key="dict.value" :value="dict.value">
+                  {{ dict.label }}
+                </wd-radio>
+              </wd-radio-group>
+            </wd-form-item>
+            <wd-form-item title="缩略图" title-width="180rpx" prop="picUrl">
+              <yd-upload-img v-model="formData.picUrl" />
+            </wd-form-item>
+            <!-- 可见范围：有修改权限、能打开这张报表的人都可以改；创建人始终可见 -->
+            <wd-form-item title="可见范围" title-width="180rpx" center prop="viewScope">
+              <wd-radio-group v-model="formData.viewScope" type="button">
+                <wd-radio :value="AJ_VIEW_SCOPE.ALL">
+                  全部
+                </wd-radio>
+                <wd-radio :value="AJ_VIEW_SCOPE.SPECIFIED">
+                  指定
+                </wd-radio>
+              </wd-radio-group>
+            </wd-form-item>
+            <template v-if="formData.viewScope === AJ_VIEW_SCOPE.SPECIFIED">
+              <UserFormPicker
+                v-model="formData.viewUserIds"
+                type="checkbox"
+                label="可见用户"
+                placeholder="请选择可见用户"
+              />
+              <yd-form-picker
+                v-model="formData.viewRoleIds"
+                type="checkbox"
+                label="可见角色"
+                label-width="180rpx"
+                :columns="roleOptions"
+                label-key="name"
+                value-key="id"
+                filterable
+                placeholder="请选择可见角色"
+              />
+            </template>
+          </wd-cell-group>
+        </wd-form>
+        <view class="px-32rpx py-16rpx text-24rpx text-[#999]">
+          可见范围选「指定」时创建人始终可见；报表设计请在电脑端管理后台的设计器中完成。
+        </view>
+        <view class="h-180rpx" />
+      </view>
+
+      <!-- 底部保存按钮 -->
+      <view class="yd-detail-footer">
+        <wd-button type="primary" block :loading="formLoading" :disabled="detailLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </template>
+  </view>
+</template>

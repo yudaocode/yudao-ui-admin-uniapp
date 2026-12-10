@@ -1,4 +1,4 @@
-import type { AjReportCopyReqVO, AjReportPageReqVO, AjReportRespVO } from '../report'
+import type { AjReportPageReqVO, AjReportRespVO } from '../report'
 import type { PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
@@ -23,12 +23,19 @@ export interface AjPrintSaveReqVO {
   version?: number // 乐观锁版本号：修改时取自详情带回
 }
 
-/** 获取打印模板分页列表：与大屏、数据报表共用返回字段，备注在 description */
+/** 打印模板复制 Request VO */
+export interface AjPrintCopyReqVO {
+  id: number // 源模板编号
+  code: string // 新模板编码
+  name: string // 新模板名称
+}
+
+/** 查询打印模板分页：与大屏、数据报表共用返回字段，备注在 description */
 export function getPrintPage(params: AjReportPageReqVO) {
   return http.get<PageResult<AjReportRespVO>>('/report/aj/print/page', params)
 }
 
-/** 获取打印模板详情 */
+/** 查询打印模板 */
 export function getPrint(id: number) {
   return http.get<AjPrintRespVO>(`/report/aj/print/get?id=${id}`)
 }
@@ -38,7 +45,7 @@ export function createPrint(data: AjPrintSaveReqVO) {
   return http.post<number>('/report/aj/print/create', data)
 }
 
-/** 修改打印模板：只改名称、备注，必须带详情返回的 version */
+/** 更新打印模板：只改名称、备注，必须带详情返回的 version */
 export function updatePrint(data: AjPrintSaveReqVO) {
   return http.put<boolean>('/report/aj/print/update', data)
 }
@@ -49,6 +56,6 @@ export function deletePrint(id: number) {
 }
 
 /** 复制打印模板：版式内容同源，使用新编码、新名称 */
-export function copyPrint(data: AjReportCopyReqVO) {
+export function copyPrint(data: AjPrintCopyReqVO) {
   return http.post<number>('/report/aj/print/copy', data)
 }

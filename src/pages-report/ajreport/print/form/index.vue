@@ -1,51 +1,4 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="props.id ? '编辑打印模板' : '新增打印模板'"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 无权限 -->
-    <view v-if="!hasAccessByCodes([permission])" class="flex flex-col items-center px-48rpx pt-200rpx text-center">
-      <wd-icon name="lock" size="96rpx" color="#faad14" />
-      <view class="mt-24rpx text-30rpx text-[#333]">
-        暂无打印模板{{ props.id ? '修改' : '新增' }}权限
-      </view>
-    </view>
-
-    <!-- 表单区域：只编辑基本信息，版式与数据集在管理后台的设计器里 -->
-    <template v-else>
-      <view>
-        <wd-form ref="formRef" :model="formData" :schema="formSchema">
-          <wd-cell-group border>
-            <wd-form-item title="模板编码" title-width="180rpx" prop="code">
-              <wd-input v-model="formData.code" :disabled="!!props.id" clearable placeholder="字母、数字、下划线、点、短横线" />
-            </wd-form-item>
-            <wd-form-item title="模板名称" title-width="180rpx" prop="name">
-              <wd-input v-model="formData.name" clearable placeholder="请输入模板名称" />
-            </wd-form-item>
-            <wd-form-item title="备注" title-width="180rpx" prop="remark">
-              <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="255" show-word-limit clearable />
-            </wd-form-item>
-          </wd-cell-group>
-        </wd-form>
-        <view class="px-32rpx py-16rpx text-24rpx text-[#999]">
-          {{ props.id ? '版式、纸张和数据集请在电脑端管理后台的设计器中修改。' : '新增时生成 A4 空白版式，纸张、版式和数据集请在电脑端管理后台的设计器中编辑。' }}
-        </view>
-      </view>
-
-      <!-- 底部保存按钮 -->
-      <view class="yd-detail-footer">
-        <wd-button type="primary" block :loading="formLoading" :disabled="detailLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </template>
-  </view>
-</template>
-
+<!-- 打印模板新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AjPrintSaveReqVO } from '@/api/report/ajreport/print'
@@ -95,6 +48,7 @@ function createBlankContent() {
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const permission = computed(() => props.id ? AJ_MANAGE_PERMISSIONS.PRINT.update : AJ_MANAGE_PERMISSIONS.PRINT.create)
+const title = computed(() => `${props.id ? '编辑' : '新增'}打印模板`)
 const formLoading = ref(false)
 const detailLoading = ref(false) // 详情加载中：加载完成前不提交，避免缺版本号
 const formData = ref<AjPrintSaveReqVO>({ code: '', name: '', remark: '' })
@@ -163,3 +117,51 @@ onMounted(() => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 无权限 -->
+    <view v-if="!hasAccessByCodes([permission])" class="flex flex-col items-center px-48rpx pt-200rpx text-center">
+      <wd-icon name="lock" size="96rpx" color="#faad14" />
+      <view class="mt-24rpx text-30rpx text-[#333]">
+        暂无打印模板{{ props.id ? '修改' : '新增' }}权限
+      </view>
+    </view>
+
+    <!-- 表单区域：只编辑基本信息，版式与数据集在管理后台的设计器里 -->
+    <template v-else>
+      <view>
+        <wd-form ref="formRef" :model="formData" :schema="formSchema">
+          <wd-cell-group border>
+            <wd-form-item title="模板编码" title-width="180rpx" prop="code">
+              <wd-input v-model="formData.code" :disabled="!!props.id" clearable placeholder="字母、数字、下划线、点、短横线" />
+            </wd-form-item>
+            <wd-form-item title="模板名称" title-width="180rpx" prop="name">
+              <wd-input v-model="formData.name" clearable placeholder="请输入模板名称" />
+            </wd-form-item>
+            <wd-form-item title="备注" title-width="180rpx" prop="remark">
+              <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="255" show-word-limit clearable />
+            </wd-form-item>
+          </wd-cell-group>
+        </wd-form>
+        <view class="px-32rpx py-16rpx text-24rpx text-[#999]">
+          {{ props.id ? '版式、纸张和数据集请在电脑端管理后台的设计器中修改。' : '新增时生成 A4 空白版式，纸张、版式和数据集请在电脑端管理后台的设计器中编辑。' }}
+        </view>
+      </view>
+
+      <!-- 底部保存按钮 -->
+      <view class="yd-detail-footer">
+        <wd-button type="primary" block :loading="formLoading" :disabled="detailLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </template>
+  </view>
+</template>

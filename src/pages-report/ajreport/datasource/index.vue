@@ -1,3 +1,71 @@
+<!-- 数据源列表页 -->
+<script lang="ts" setup>
+import type { AjDataSourcePageReqVO, AjDataSourceRespVO } from '@/api/report/ajreport/data-source'
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+import { getDataSourcePage } from '@/api/report/ajreport/data-source'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import ReportCard from '../components/report-card.vue'
+import { AJ_DATA_PERMISSIONS } from '../utils/constants'
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<AjDataSourceRespVO[]>([])
+const queryParams = ref<AjDataSourcePageReqVO>({})
+const pagingRef = ref<any>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getDataSourcePage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索列表：重置时不带条件 */
+function handleQuery(data?: AjDataSourcePageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 查看数据源详情 */
+function handleDetail(item: AjDataSourceRespVO) {
+  uni.navigateTo({ url: `/pages-report/ajreport/datasource/detail/index?id=${item.id}` })
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('report:aj:data-source:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('report:aj:data-source:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -53,70 +121,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AjDataSourceRespVO } from '@/api/report/ajreport/datasource'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getDataSourcePage } from '@/api/report/ajreport/datasource'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import ReportCard from '../components/report-card.vue'
-import { AJ_DATA_PERMISSIONS } from '../utils/constants'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<AjDataSourceRespVO[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询数据源列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getDataSourcePage({ ...queryParams.value, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索、重置：按名称、编码查询 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  pagingRef.value?.reload()
-}
-
-/** 查看详情 */
-function handleDetail(item: AjDataSourceRespVO) {
-  uni.navigateTo({ url: `/pages-report/ajreport/datasource/detail/index?id=${item.id}` })
-}
-
-/** 刷新列表 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('report:aj:data-source:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('report:aj:data-source:reload', reload)
-})
-</script>

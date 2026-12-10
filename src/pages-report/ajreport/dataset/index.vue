@@ -1,3 +1,71 @@
+<!-- 数据集列表页 -->
+<script lang="ts" setup>
+import type { AjDataSetPageReqVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+import { getDataSetPage } from '@/api/report/ajreport/data-set'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import ReportCard from '../components/report-card.vue'
+import { AJ_DATA_PERMISSIONS } from '../utils/constants'
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<AjDataSetRespVO[]>([])
+const queryParams = ref<AjDataSetPageReqVO>({})
+const pagingRef = ref<any>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getDataSetPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索列表：重置时不带条件 */
+function handleQuery(data?: AjDataSetPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 查看数据集详情 */
+function handleDetail(item: AjDataSetRespVO) {
+  uni.navigateTo({ url: `/pages-report/ajreport/dataset/detail/index?id=${item.id}` })
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('report:aj:data-set:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('report:aj:data-set:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -56,70 +124,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AjDataSetRespVO } from '@/api/report/ajreport/dataset'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getDataSetPage } from '@/api/report/ajreport/dataset'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import ReportCard from '../components/report-card.vue'
-import { AJ_DATA_PERMISSIONS } from '../utils/constants'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<AjDataSetRespVO[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询数据集列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getDataSetPage({ ...queryParams.value, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索、重置：按名称、编码查询 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  pagingRef.value?.reload()
-}
-
-/** 查看详情 */
-function handleDetail(item: AjDataSetRespVO) {
-  uni.navigateTo({ url: `/pages-report/ajreport/dataset/detail/index?id=${item.id}` })
-}
-
-/** 刷新列表 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('report:aj:data-set:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('report:aj:data-set:reload', reload)
-})
-</script>

@@ -1,117 +1,4 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="report?.name || '报表预览'"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 无权限 -->
-    <view
-      v-if="!hasAccessByCodes(AJ_VIEW_PERMISSIONS.DOCUMENT)"
-      class="flex flex-col items-center px-48rpx pt-200rpx text-center"
-    >
-      <wd-icon name="lock" size="96rpx" color="#faad14" />
-      <view class="mt-24rpx text-30rpx text-[#333]">
-        暂无数据报表查看权限
-      </view>
-      <view class="mt-12rpx text-26rpx text-[#999]">
-        请联系管理员分配数据报表的查询或设计权限
-      </view>
-    </view>
-
-    <template v-else>
-      <!-- 报表信息 -->
-      <wd-cell-group border>
-        <wd-cell title="报表名称" :value="report?.name || '-'" />
-        <wd-cell title="报表编码" :value="reportCode || '-'" />
-        <wd-cell title="报表类型">
-          <dict-tag v-if="report?.type" :type="DICT_TYPE.REPORT_AJ_REPORT_TYPE" :value="report.type" />
-          <text v-else>-</text>
-        </wd-cell>
-        <wd-cell title="状态">
-          <dict-tag v-if="report?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="report.status" />
-          <text v-else>-</text>
-        </wd-cell>
-      </wd-cell-group>
-
-      <!-- 查询条件：只按预览接口声明的参数显示 -->
-      <view v-if="hasParams" class="m-24rpx rounded-12rpx bg-white p-32rpx shadow-sm">
-        <view class="mb-8rpx text-30rpx text-[#333] font-bold">
-          查询条件
-        </view>
-        <template v-for="group in paramGroups" :key="group.name">
-          <view v-if="showGroupName && group.children.length" class="mt-16rpx text-26rpx text-[#666]">
-            {{ group.name }}
-          </view>
-          <query-param-field
-            v-for="param in group.children"
-            :key="`${group.name}.${param.name}`"
-            v-model="param.value"
-            :label="param.label"
-            :setting="param.config"
-          />
-        </template>
-        <view v-if="formDirty" class="mt-16rpx text-24rpx text-[#faad14]">
-          查询条件已修改，点击「查询」后预览和导出按新条件生成
-        </view>
-        <view class="mt-24rpx flex gap-24rpx">
-          <wd-button class="flex-1" variant="plain" :disabled="loading" @click="handleReset">
-            重置
-          </wd-button>
-          <wd-button class="flex-1" type="primary" :loading="loading" @click="handleQuery">
-            查询
-          </wd-button>
-        </view>
-      </view>
-
-      <!-- 预览区域 -->
-      <view class="m-24rpx rounded-12rpx bg-white p-32rpx shadow-sm">
-        <view v-if="loadError" class="flex flex-col items-center text-center">
-          <wd-icon name="exclamation-circle" size="80rpx" color="#ff4d4f" />
-          <view class="mt-16rpx text-28rpx text-[#333]">
-            {{ loadError }}
-          </view>
-          <wd-button class="mt-32rpx" variant="plain" :loading="loading" @click="handleRetry">
-            重试
-          </wd-button>
-        </view>
-        <view v-else-if="!previewFile" class="flex flex-col items-center py-24rpx text-center">
-          <wd-loading />
-          <view class="mt-16rpx text-26rpx text-[#999]">
-            {{ submittedSetParam != null ? '正在按查询条件生成 PDF 预览...' : '加载中...' }}
-          </view>
-        </view>
-        <view v-else class="flex flex-col items-center text-center">
-          <wd-icon name="file-pdf" size="96rpx" color="#ff4d4f" />
-          <view class="mt-16rpx text-28rpx text-[#333]">
-            PDF 预览已生成（{{ formatFileSize(previewFile.size) }}）
-          </view>
-          <wd-button class="mt-32rpx w-full" type="primary" block :disabled="loading" @click="handleOpenPreview">
-            打开 PDF 预览
-          </wd-button>
-          <wd-button class="mt-20rpx w-full" variant="plain" block :loading="loading" @click="handleRetry">
-            重新生成
-          </wd-button>
-        </view>
-      </view>
-
-      <!-- 原格式导出 -->
-      <view v-if="exportOption" class="mx-24rpx rounded-12rpx bg-white p-32rpx shadow-sm">
-        <wd-button block variant="plain" :loading="exporting" :disabled="submittedSetParam == null || loading" @click="handleExport">
-          {{ exportOption.label }}
-        </wd-button>
-      </view>
-
-      <!-- 查看说明 -->
-      <view class="mx-24rpx mt-24rpx text-24rpx text-[#999] leading-40rpx">
-        移动端由服务端按上方查询条件生成 PDF，用系统文档查看器打开，导出原格式使用相同的查询条件；在线交互查看、报表设计请使用电脑端管理后台。
-      </view>
-    </template>
-  </view>
-</template>
-
+<!-- 数据报表查看页 -->
 <script lang="ts" setup>
 import type { AjParamGroup } from '../../utils/params'
 import type { AjDocumentFile } from '@/api/report/ajreport/document'
@@ -309,3 +196,117 @@ onMounted(() => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="report?.name || '报表预览'"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 无权限 -->
+    <view
+      v-if="!hasAccessByCodes(AJ_VIEW_PERMISSIONS.DOCUMENT)"
+      class="flex flex-col items-center px-48rpx pt-200rpx text-center"
+    >
+      <wd-icon name="lock" size="96rpx" color="#faad14" />
+      <view class="mt-24rpx text-30rpx text-[#333]">
+        暂无数据报表查看权限
+      </view>
+      <view class="mt-12rpx text-26rpx text-[#999]">
+        请联系管理员分配数据报表的查询或设计权限
+      </view>
+    </view>
+
+    <template v-else>
+      <!-- 报表信息 -->
+      <wd-cell-group border>
+        <wd-cell title="报表名称" :value="report?.name || '-'" />
+        <wd-cell title="报表编码" :value="reportCode || '-'" />
+        <wd-cell title="报表类型">
+          <dict-tag v-if="report?.type" :type="DICT_TYPE.REPORT_AJ_REPORT_TYPE" :value="report.type" />
+          <text v-else>-</text>
+        </wd-cell>
+        <wd-cell title="状态">
+          <dict-tag v-if="report?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="report.status" />
+          <text v-else>-</text>
+        </wd-cell>
+      </wd-cell-group>
+
+      <!-- 查询条件：只按预览接口声明的参数显示 -->
+      <view v-if="hasParams" class="m-24rpx rounded-12rpx bg-white p-32rpx shadow-sm">
+        <view class="mb-8rpx text-30rpx text-[#333] font-bold">
+          查询条件
+        </view>
+        <template v-for="group in paramGroups" :key="group.name">
+          <view v-if="showGroupName && group.children.length" class="mt-16rpx text-26rpx text-[#666]">
+            {{ group.name }}
+          </view>
+          <QueryParamField
+            v-for="param in group.children"
+            :key="`${group.name}.${param.name}`"
+            v-model="param.value"
+            :label="param.label"
+            :setting="param.config"
+          />
+        </template>
+        <view v-if="formDirty" class="mt-16rpx text-24rpx text-[#faad14]">
+          查询条件已修改，点击「查询」后预览和导出按新条件生成
+        </view>
+        <view class="mt-24rpx flex gap-24rpx">
+          <wd-button class="flex-1" variant="plain" :disabled="loading" @click="handleReset">
+            重置
+          </wd-button>
+          <wd-button class="flex-1" type="primary" :loading="loading" @click="handleQuery">
+            查询
+          </wd-button>
+        </view>
+      </view>
+
+      <!-- 预览区域 -->
+      <view class="m-24rpx rounded-12rpx bg-white p-32rpx shadow-sm">
+        <view v-if="loadError" class="flex flex-col items-center text-center">
+          <wd-icon name="exclamation-circle" size="80rpx" color="#ff4d4f" />
+          <view class="mt-16rpx text-28rpx text-[#333]">
+            {{ loadError }}
+          </view>
+          <wd-button class="mt-32rpx" variant="plain" :loading="loading" @click="handleRetry">
+            重试
+          </wd-button>
+        </view>
+        <view v-else-if="!previewFile" class="flex flex-col items-center py-24rpx text-center">
+          <wd-loading />
+          <view class="mt-16rpx text-26rpx text-[#999]">
+            {{ submittedSetParam != null ? '正在按查询条件生成 PDF 预览...' : '加载中...' }}
+          </view>
+        </view>
+        <view v-else class="flex flex-col items-center text-center">
+          <wd-icon name="file-pdf" size="96rpx" color="#ff4d4f" />
+          <view class="mt-16rpx text-28rpx text-[#333]">
+            PDF 预览已生成（{{ formatFileSize(previewFile.size) }}）
+          </view>
+          <wd-button class="mt-32rpx w-full" type="primary" block :disabled="loading" @click="handleOpenPreview">
+            打开 PDF 预览
+          </wd-button>
+          <wd-button class="mt-20rpx w-full" variant="plain" block :loading="loading" @click="handleRetry">
+            重新生成
+          </wd-button>
+        </view>
+      </view>
+
+      <!-- 原格式导出 -->
+      <view v-if="exportOption" class="mx-24rpx rounded-12rpx bg-white p-32rpx shadow-sm">
+        <wd-button block variant="plain" :loading="exporting" :disabled="submittedSetParam == null || loading" @click="handleExport">
+          {{ exportOption.label }}
+        </wd-button>
+      </view>
+
+      <!-- 查看说明 -->
+      <view class="mx-24rpx mt-24rpx text-24rpx text-[#999] leading-40rpx">
+        移动端由服务端按上方查询条件生成 PDF，用系统文档查看器打开，导出原格式使用相同的查询条件；在线交互查看、报表设计请使用电脑端管理后台。
+      </view>
+    </template>
+  </view>
+</template>

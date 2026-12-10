@@ -1,3 +1,99 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { AjReportRespVO } from '@/api/report/ajreport/report'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref, watch } from 'vue'
+import { createShare } from '@/api/report/ajreport/share'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+import { AJ_REPORT_TYPE } from '../../utils/constants'
+import { buildShareLinkUrl, getAdminWebBaseUrl, useAdminWeb } from '../../utils/web'
+
+const props = defineProps<{
+  modelValue: boolean
+  report?: AjReportRespVO // 分享的报表、打印模板：用编码、名称、类型
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+}>()
+
+const toast = useToast()
+const { openAdminWeb } = useAdminWeb()
+const visible = computed({
+  get: () => props.modelValue,
+  set: val => emit('update:modelValue', val),
+})
+const typeName = computed(() => props.report?.type === AJ_REPORT_TYPE.PRINT ? '打印模板' : '报表')
+const adminWebReady = !!getAdminWebBaseUrl() // 是否配置了管理后台地址
+const loading = ref(false)
+const formData = ref({ validDays: undefined as number | undefined, passwordEnabled: false, password: '' })
+const formSchema = createFormSchema({
+  validDays: [{ required: true, message: '有效期不能为空' }],
+  password: [{ pattern: /^[0-9a-z]{4,10}$/i, message: '4~10 位字母或数字' }], // 同后端 AjShareCreateReqVO.password
+})
+const formRef = ref<FormInstance>()
+const result = ref<{ url: string, password: string, expireTime?: Date }>() // 创建结果
+
+/** 打开时重置：有效期默认字典第一项 */
+watch(
+  () => props.modelValue,
+  (val) => {
+    if (val) {
+      result.value = undefined
+      formData.value = {
+        validDays: getIntDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS)[0]?.value,
+        passwordEnabled: false,
+        password: '',
+      }
+    }
+  },
+)
+
+/** 关闭弹窗 */
+function handleClose() {
+  visible.value = false
+}
+
+/** 新增分享：后端按报表类型校验分享权限和报表可见范围 */
+async function handleCreate() {
+  const { valid } = await formRef.value.validate()
+  if (!valid || !props.report?.code) {
+    return
+  }
+  loading.value = true
+  try {
+    const { validDays, passwordEnabled, password } = formData.value
+    const share = await createShare({
+      reportCode: props.report.code,
+      validDays: validDays!,
+      passwordEnabled,
+      password: passwordEnabled && password ? password : undefined, // 没开启分享码时不提交自定义分享码
+    })
+    result.value = { url: buildShareLinkUrl(share.code), password: share.password || '', expireTime: share.expireTime }
+    toast.success('创建成功')
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 复制链接（和分享码） */
+function handleCopy() {
+  const { url, password } = result.value!
+  uni.setClipboardData({
+    data: password ? `AJ-Report分享链接：${url}  分享码：${password}` : `AJ-Report分享链接：${url}`,
+    success: () => toast.success('复制成功'),
+  })
+}
+
+/** 打开分享页：与查看页相同的可信管理后台宿主 */
+function handleOpen() {
+  openAdminWeb(result.value!.url, '分享页', '分享页在浏览器中渲染报表正文', true)
+}
+</script>
+
 <template>
   <wd-popup v-model="visible" position="bottom" custom-style="border-radius: 24rpx 24rpx 0 0;" @close="handleClose">
     <view class="p-32rpx">
@@ -64,99 +160,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AjReportRespVO } from '@/api/report/ajreport/report'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref, watch } from 'vue'
-import { createShare } from '@/api/report/ajreport/share'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import { AJ_REPORT_TYPE } from '../../utils/constants'
-import { buildShareLinkUrl, getAdminWebBaseUrl, useAdminWeb } from '../../utils/web'
-
-const props = defineProps<{
-  modelValue: boolean
-  report?: AjReportRespVO // 分享的报表、打印模板：用编码、名称、类型
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [value: boolean]
-}>()
-
-const toast = useToast()
-const { openAdminWeb } = useAdminWeb()
-const visible = computed({
-  get: () => props.modelValue,
-  set: val => emit('update:modelValue', val),
-})
-const typeName = computed(() => props.report?.type === AJ_REPORT_TYPE.PRINT ? '打印模板' : '报表')
-const adminWebReady = !!getAdminWebBaseUrl() // 是否配置了管理后台地址
-const loading = ref(false)
-const formData = ref({ validDays: undefined as number | undefined, passwordEnabled: false, password: '' })
-const formSchema = createFormSchema({
-  validDays: [{ required: true, message: '有效期不能为空' }],
-  password: [{ pattern: /^[0-9a-z]{4,10}$/i, message: '4~10 位字母或数字' }], // 同后端 AjShareCreateReqVO.password
-})
-const formRef = ref<FormInstance>()
-const result = ref<{ url: string, password: string, expireTime?: Date }>() // 创建结果
-
-/** 打开时重置：有效期默认字典第一项 */
-watch(
-  () => props.modelValue,
-  (val) => {
-    if (val) {
-      result.value = undefined
-      formData.value = {
-        validDays: getIntDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS)[0]?.value,
-        passwordEnabled: false,
-        password: '',
-      }
-    }
-  },
-)
-
-/** 关闭弹窗 */
-function handleClose() {
-  visible.value = false
-}
-
-/** 创建分享：后端按报表类型校验分享权限和报表可见范围 */
-async function handleCreate() {
-  const { valid } = await formRef.value.validate()
-  if (!valid || !props.report?.code) {
-    return
-  }
-  loading.value = true
-  try {
-    const { validDays, passwordEnabled, password } = formData.value
-    const share = await createShare({
-      reportCode: props.report.code,
-      validDays: validDays!,
-      passwordEnabled,
-      password: passwordEnabled && password ? password : undefined, // 没开启分享码时不提交自定义分享码
-    })
-    result.value = { url: buildShareLinkUrl(share.code), password: share.password || '', expireTime: share.expireTime }
-    toast.success('创建成功')
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 复制链接（和分享码） */
-function handleCopy() {
-  const { url, password } = result.value!
-  uni.setClipboardData({
-    data: password ? `AJ-Report分享链接：${url}  分享码：${password}` : `AJ-Report分享链接：${url}`,
-    success: () => toast.success('复制成功'),
-  })
-}
-
-/** 打开分享页：与查看页相同的可信管理后台宿主 */
-function handleOpen() {
-  openAdminWeb(result.value!.url, '分享页', '分享页在浏览器中渲染报表正文', true)
-}
-</script>

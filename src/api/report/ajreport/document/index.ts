@@ -32,12 +32,12 @@ export interface AjDocumentDesignRespVO {
   content?: string // 填好数据的快照 JSON；Excel 的 custom.ajViewConfig 含查询参数的控件设置
 }
 
-/** 获取数据报表分页列表 */
+/** 查询数据报表分页 */
 export function getDocumentPage(params: AjReportPageReqVO) {
   return http.get<PageResult<AjReportRespVO>>('/report/aj/document/page', params)
 }
 
-/** 获取数据报表详情：基本信息、可见范围、版本号，不含设计内容 */
+/** 查询数据报表：基本信息、可见范围、版本号，不含设计内容 */
 export function getDocument(id: number) {
   return http.get<AjReportRespVO>(`/report/aj/document/get?id=${id}`)
 }
@@ -47,7 +47,7 @@ export function createDocument(data: AjReportSaveReqVO) {
   return http.post<number>('/report/aj/document/create', data)
 }
 
-/** 修改数据报表：必须带详情返回的 version */
+/** 更新数据报表：必须带详情返回的 version */
 export function updateDocument(data: AjReportSaveReqVO) {
   return http.put<boolean>('/report/aj/document/update', data)
 }

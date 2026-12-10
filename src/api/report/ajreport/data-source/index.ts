@@ -32,12 +32,12 @@ export interface AjDataSourceTypeRespVO {
   }[] // 连接表单的字段
 }
 
-/** 获取数据源分页列表：不返回连接配置 */
+/** 查询数据源分页：不返回连接配置 */
 export function getDataSourcePage(params: AjDataSourcePageReqVO) {
   return http.get<PageResult<AjDataSourceRespVO>>('/report/aj/data-source/page', params)
 }
 
-/** 获取数据源详情 */
+/** 查询数据源 */
 export function getDataSource(id: number) {
   return http.get<AjDataSourceRespVO>(`/report/aj/data-source/get?id=${id}`)
 }
@@ -47,7 +47,7 @@ export function deleteDataSource(id: number) {
   return http.delete<boolean>(`/report/aj/data-source/delete?id=${id}`)
 }
 
-/** 获取数据源类型的连接表单字段：详情按它显示连接项的名称 */
+/** 查询数据源类型的连接表单字段：详情按它显示连接项的名称 */
 export function getDataSourceTypeList() {
   return http.get<AjDataSourceTypeRespVO[]>('/report/aj/data-source/type-list')
 }

@@ -45,14 +45,14 @@ export interface AjReportPageReqVO extends PageParam {
   type?: string // 报表类型，参见 AjReportTypeEnum 枚举
 }
 
-/** AJ 报表复制 Request VO：数据报表、大屏、打印模板共用 */
+/** AJ 报表复制 Request VO：数据报表、大屏共用 */
 export interface AjReportCopyReqVO {
   id: number // 源编号
   name: string // 新名称
   code: string // 新编码
 }
 
-/** 按编码获得报表基本信息：只返回编号、编码、名称、类型、状态；打印模板、无权限、不可见均按不存在拒绝 */
+/** 按编码查询报表基本信息：只返回编号、编码、名称、类型、状态；打印模板、无权限、不可见均按不存在拒绝 */
 export function getReportByCode(code: string) {
   return http.get<AjReportRespVO>('/report/aj/report/get-by-code', { code })
 }

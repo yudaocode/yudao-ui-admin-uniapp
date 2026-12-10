@@ -71,6 +71,13 @@ export const AJ_DATA_PERMISSIONS = {
   SET_COPY: 'report:aj:data-set:copy',
 }
 
+/** 数据源连接项的输入框类型，与后端 AjDataSourceTypeRespVO.Field 的 inputType 一致 */
+export const AJ_DATA_SOURCE_INPUT_TYPE = {
+  TEXT: 'text',
+  PASSWORD: 'password',
+  TEXTAREA: 'textarea',
+} as const
+
 /** 报表可见范围，与后端 AjReportViewScopeEnum 一致：指定时创建人始终可见 */
 export const AJ_VIEW_SCOPE = { ALL: 0, SPECIFIED: 1 } as const
 

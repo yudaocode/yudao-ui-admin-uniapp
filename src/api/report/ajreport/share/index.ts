@@ -40,19 +40,25 @@ export interface AjShareCreateRespVO {
   expireTime?: Date // 过期时间：永久有效时为空
 }
 
-/** 创建分享：按报表类型校验 report:aj:{document|dashboard|print}:share 权限及报表可见范围 */
+/** 分享延期 Request VO */
+export interface AjShareDelayReqVO {
+  id: number // 分享编号
+  validDays: number // 延期天数：1、7、30
+}
+
+/** 新增分享：按报表类型校验 report:aj:{document|dashboard|print}:share 权限及报表可见范围 */
 export function createShare(data: AjShareCreateReqVO) {
   return http.post<AjShareCreateRespVO>('/report/aj/share/create', data)
 }
 
-/** 获取分享分页列表 */
+/** 查询分享分页 */
 export function getSharePage(params: AjSharePageReqVO) {
   return http.get<PageResult<AjShareRespVO>>('/report/aj/share/page', params)
 }
 
-/** 分享延期：在原过期时间上顺延 1、7、30 天 */
-export function delayShare(id: number, validDays: number) {
-  return http.put<boolean>('/report/aj/share/delay', { id, validDays })
+/** 延期分享：在原过期时间上顺延 1、7、30 天 */
+export function delayShare(data: AjShareDelayReqVO) {
+  return http.put<boolean>('/report/aj/share/delay', data)
 }
 
 /** 删除分享 */

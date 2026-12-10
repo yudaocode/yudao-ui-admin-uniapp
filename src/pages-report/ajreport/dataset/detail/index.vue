@@ -1,3 +1,174 @@
+<!-- 数据集详情页 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { AjDataSetRespVO, AjDataSetTestRespVO } from '@/api/report/ajreport/data-set'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+import { copyDataSet, deleteDataSet, getDataSet, testDataSet } from '@/api/report/ajreport/data-set'
+import { useAccess } from '@/hooks/useAccess'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+import { AJ_CODE_PATTERN, AJ_DATA_PERMISSIONS } from '../../utils/constants'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const PREVIEW_ROWS = 10 // 测试预览显示的行数
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const detailData = ref<AjDataSetRespVO>()
+const testResult = ref<AjDataSetTestRespVO>()
+const testing = ref(false) // 测试预览中
+const deleting = ref(false)
+const copyVisible = ref(false)
+const copying = ref(false)
+const copyData = ref({ name: '', code: '' })
+const copySchema = createFormSchema({
+  name: [{ required: true, message: '请输入名称' }, { max: 100, message: '不超过 100 个字符' }],
+  code: [
+    { required: true, message: '请输入编码' },
+    { max: 50, message: '不超过 50 个字符' },
+    { pattern: AJ_CODE_PATTERN, message: '英文字母、数字或下划线' },
+  ],
+})
+const copyFormRef = ref<FormInstance>()
+const canTest = computed(() => hasAccessByCodes([AJ_DATA_PERMISSIONS.SET_CREATE, AJ_DATA_PERMISSIONS.SET_UPDATE]))
+const canCopy = computed(() => hasAccessByCodes([AJ_DATA_PERMISSIONS.SET_COPY]))
+const canDelete = computed(() => hasAccessByCodes([AJ_DATA_PERMISSIONS.SET_DELETE]))
+const queryText = computed(() => formatJsonText(detailData.value?.query))
+const previewRows = computed(() => (testResult.value?.list ?? []).slice(0, PREVIEW_ROWS)) // 测试结果的展示行
+/** 测试预览标题：移动端测试不传分页，后端 total 只在分页时有值，行数按实际返回的 list 计 */
+const testTitle = computed(() => {
+  const rows = testResult.value?.list?.length ?? 0
+  return rows > PREVIEW_ROWS
+    ? `测试预览（返回 ${rows} 行，显示前 ${PREVIEW_ROWS} 行）`
+    : `测试预览（返回 ${rows} 行）`
+})
+const resultText = computed(() => testResult.value
+  ? JSON.stringify(previewRows.value, null, 2)
+  : formatJsonText(detailData.value?.sampleResult))
+
+/** JSON 文本格式化显示；不是 JSON 时原样返回（如 SQL） */
+function formatJsonText(text?: string) {
+  if (!text) {
+    return ''
+  }
+  try {
+    const value = JSON.parse(text)
+    return value && typeof value === 'object' ? JSON.stringify(value, null, 2) : text
+  } catch {
+    return text
+  }
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-report/ajreport/dataset/index')
+}
+
+/** 加载数据集详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    const detail = await getDataSet(Number(props.id))
+    if (!detail) {
+      toast.show('数据集不存在')
+      delay(handleBack)
+      return
+    }
+    detailData.value = detail
+  } finally {
+    toast.close()
+  }
+}
+
+/** 测试预览：带编号提交已保存的查询、参数和转换，脚本未改动时不要求脚本权限 */
+async function handleTest() {
+  const data = detailData.value
+  if (!data || testing.value) {
+    return
+  }
+  testing.value = true
+  try {
+    testResult.value = await testDataSet({
+      id: data.id,
+      type: data.type,
+      sourceCode: data.sourceCode,
+      query: data.query,
+      params: data.params || [],
+      transforms: data.transforms || [],
+    })
+    toast.success('测试预览成功')
+  } finally {
+    testing.value = false
+  }
+}
+
+/** 打开复制弹窗：新编码默认「原编码_copy」，超长时按校验提示，不截断 */
+function openCopy() {
+  copyData.value = { name: detailData.value?.name || '', code: `${detailData.value?.code || ''}_copy` }
+  copyVisible.value = true
+}
+
+/** 提交复制 */
+async function handleCopy() {
+  const { valid } = await copyFormRef.value.validate()
+  if (!valid) {
+    return
+  }
+  copying.value = true
+  try {
+    await copyDataSet({ id: Number(props.id), ...copyData.value })
+    toast.success('复制成功')
+    copyVisible.value = false
+    uni.$emit('report:aj:data-set:reload')
+  } finally {
+    copying.value = false
+  }
+}
+
+/** 删除数据集 */
+async function handleDelete() {
+  try {
+    await dialog.confirm({ title: '提示', msg: `是否确认删除数据集「${detailData.value!.name}」？` })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    await deleteDataSet(Number(props.id))
+    toast.success('删除成功')
+    uni.$emit('report:aj:data-set:reload')
+    delay(handleBack)
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  if (hasAccessByCodes([AJ_DATA_PERMISSIONS.SET_QUERY])) {
+    getDetail()
+  }
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -10,23 +181,23 @@
     <!-- 详情内容 -->
     <view class="pb-180rpx">
       <wd-cell-group border>
-        <wd-cell title="数据集名称" :value="formData?.name || '-'" />
-        <wd-cell title="数据集编码" :value="formData?.code || '-'" />
+        <wd-cell title="数据集名称" :value="detailData?.name || '-'" />
+        <wd-cell title="数据集编码" :value="detailData?.code || '-'" />
         <wd-cell title="数据集类型">
-          <dict-tag :type="DICT_TYPE.REPORT_AJ_DATA_SET_TYPE" :value="formData?.type" />
+          <dict-tag :type="DICT_TYPE.REPORT_AJ_DATA_SET_TYPE" :value="detailData?.type" />
         </wd-cell>
-        <wd-cell title="数据源" :value="formData?.sourceCode || '-'" />
+        <wd-cell title="数据源" :value="detailData?.sourceCode || '-'" />
         <wd-cell title="状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData?.status" />
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="结果缓存" :value="formData?.cacheTime ? `${formData.cacheTime} 秒` : '不缓存'" />
-        <wd-cell title="描述" :value="formData?.description || '-'" />
-        <wd-cell title="更新时间" :value="formatDateTime(formData?.updateTime) || '-'" />
+        <wd-cell title="结果缓存" :value="detailData?.cacheTime ? `${detailData.cacheTime} 秒` : '不缓存'" />
+        <wd-cell title="描述" :value="detailData?.description || '-'" />
+        <wd-cell title="更新时间" :value="formatDateTime(detailData?.updateTime) || '-'" />
       </wd-cell-group>
 
       <!-- 查询：SQL 文本或 HTTP 请求定义 -->
       <view class="mx-24rpx mb-12rpx mt-32rpx text-28rpx text-[#333] font-bold">
-        {{ formData?.type === 'http' ? '请求定义' : '查询 SQL' }}
+        {{ detailData?.type === 'http' ? '请求定义' : '查询 SQL' }}
       </view>
       <view class="mx-24rpx rounded-12rpx bg-white p-24rpx">
         <text class="break-all text-24rpx text-[#333] leading-40rpx" user-select>{{ queryText || '-' }}</text>
@@ -34,26 +205,26 @@
 
       <!-- 查询参数 -->
       <view class="mx-24rpx mb-12rpx mt-32rpx text-28rpx text-[#333] font-bold">
-        查询参数（{{ formData?.params?.length || 0 }}）
+        查询参数（{{ detailData?.params?.length || 0 }}）
       </view>
       <wd-cell-group border>
         <wd-cell
-          v-for="param in formData?.params || []"
+          v-for="param in detailData?.params || []"
           :key="param.name"
           :title="param.name"
           :label="param.description || undefined"
           :value="`${param.required ? '必填，' : ''}示例值：${param.sampleValue ?? '-'}`"
         />
-        <wd-cell v-if="!formData?.params?.length" title="无查询参数" />
+        <wd-cell v-if="!detailData?.params?.length" title="无查询参数" />
       </wd-cell-group>
 
       <!-- 数据转换：脚本内容在电脑端查看、编辑 -->
       <view class="mx-24rpx mb-12rpx mt-32rpx text-28rpx text-[#333] font-bold">
-        数据转换（{{ formData?.transforms?.length || 0 }}）
+        数据转换（{{ detailData?.transforms?.length || 0 }}）
       </view>
       <wd-cell-group border>
         <wd-cell
-          v-for="(transform, index) in formData?.transforms || []"
+          v-for="(transform, index) in detailData?.transforms || []"
           :key="index"
           :title="`第 ${index + 1} 步`"
           :value="transform.stage === 'before' ? '前置处理' : '后置转换'"
@@ -62,7 +233,7 @@
             <dict-tag :type="DICT_TYPE.REPORT_AJ_DATA_SET_TRANSFORM_TYPE" :value="transform.type" />
           </template>
         </wd-cell>
-        <wd-cell v-if="!formData?.transforms?.length" title="无数据转换" />
+        <wd-cell v-if="!detailData?.transforms?.length" title="无数据转换" />
       </wd-cell-group>
 
       <!-- 结果：测试预览结果，没有时为保存的结果样例 -->
@@ -80,13 +251,13 @@
     <!-- 底部操作按钮 -->
     <view v-if="canTest || canCopy || canDelete" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
-        <wd-button v-if="canTest" class="flex-1" type="primary" :loading="testing" :disabled="!formData" @click="handleTest">
+        <wd-button v-if="canTest" class="flex-1" type="primary" :loading="testing" :disabled="!detailData" @click="handleTest">
           测试预览
         </wd-button>
-        <wd-button v-if="canCopy" class="flex-1" type="warning" :disabled="!formData" @click="openCopy">
+        <wd-button v-if="canCopy" class="flex-1" type="warning" :disabled="!detailData" @click="openCopy">
           复制
         </wd-button>
-        <wd-button v-if="canDelete" class="flex-1" type="danger" :loading="deleting" :disabled="!formData" @click="handleDelete">
+        <wd-button v-if="canDelete" class="flex-1" type="danger" :loading="deleting" :disabled="!detailData" @click="handleDelete">
           删除
         </wd-button>
       </view>
@@ -119,173 +290,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AjDataSetRespVO, AjDataSetTestRespVO } from '@/api/report/ajreport/dataset'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { copyDataSet, deleteDataSet, getDataSet, testDataSet } from '@/api/report/ajreport/dataset'
-import { useAccess } from '@/hooks/useAccess'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import { AJ_CODE_PATTERN, AJ_DATA_PERMISSIONS } from '../../utils/constants'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const PREVIEW_ROWS = 10 // 测试预览显示的行数
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const formData = ref<AjDataSetRespVO>() // 详情数据
-const testResult = ref<AjDataSetTestRespVO>() // 测试预览结果
-const testing = ref(false) // 测试预览中
-const deleting = ref(false) // 删除状态
-const copyVisible = ref(false) // 复制弹窗
-const copying = ref(false) // 复制提交状态
-const copyData = ref({ name: '', code: '' }) // 复制表单
-const copySchema = createFormSchema({
-  name: [{ required: true, message: '请输入名称' }, { max: 100, message: '不超过 100 个字符' }],
-  code: [
-    { required: true, message: '请输入编码' },
-    { max: 50, message: '不超过 50 个字符' },
-    { pattern: AJ_CODE_PATTERN, message: '英文字母、数字或下划线' },
-  ],
-})
-const copyFormRef = ref<FormInstance>() // 复制表单引用
-const canTest = computed(() => hasAccessByCodes([AJ_DATA_PERMISSIONS.SET_CREATE, AJ_DATA_PERMISSIONS.SET_UPDATE]))
-const canCopy = computed(() => hasAccessByCodes([AJ_DATA_PERMISSIONS.SET_COPY]))
-const canDelete = computed(() => hasAccessByCodes([AJ_DATA_PERMISSIONS.SET_DELETE]))
-const queryText = computed(() => formatJsonText(formData.value?.query))
-const previewRows = computed(() => (testResult.value?.list ?? []).slice(0, PREVIEW_ROWS)) // 测试结果的展示行
-/** 测试预览标题：移动端测试不传分页，后端 total 只在分页时有值，行数按实际返回的 list 计 */
-const testTitle = computed(() => {
-  const rows = testResult.value?.list?.length ?? 0
-  return rows > PREVIEW_ROWS
-    ? `测试预览（返回 ${rows} 行，显示前 ${PREVIEW_ROWS} 行）`
-    : `测试预览（返回 ${rows} 行）`
-})
-const resultText = computed(() => testResult.value
-  ? JSON.stringify(previewRows.value, null, 2)
-  : formatJsonText(formData.value?.sampleResult))
-
-/** JSON 文本格式化显示；不是 JSON 时原样返回（如 SQL） */
-function formatJsonText(text?: string) {
-  if (!text) {
-    return ''
-  }
-  try {
-    const value = JSON.parse(text)
-    return value && typeof value === 'object' ? JSON.stringify(value, null, 2) : text
-  } catch {
-    return text
-  }
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-report/ajreport/dataset/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  try {
-    toast.loading('加载中...')
-    const detail = await getDataSet(Number(props.id))
-    if (!detail) {
-      toast.show('数据集不存在')
-      delay(handleBack)
-      return
-    }
-    formData.value = detail
-  } finally {
-    toast.close()
-  }
-}
-
-/** 测试预览：带编号提交已保存的查询、参数和转换，脚本未改动时不要求脚本权限 */
-async function handleTest() {
-  const data = formData.value
-  if (!data || testing.value) {
-    return
-  }
-  testing.value = true
-  try {
-    testResult.value = await testDataSet({
-      id: data.id,
-      type: data.type,
-      sourceCode: data.sourceCode,
-      query: data.query,
-      params: data.params || [],
-      transforms: data.transforms || [],
-    })
-    toast.success('测试预览成功')
-  } finally {
-    testing.value = false
-  }
-}
-
-/** 打开复制弹窗：新编码默认「原编码_copy」，超长时按校验提示，不截断 */
-function openCopy() {
-  copyData.value = { name: formData.value?.name || '', code: `${formData.value?.code || ''}_copy` }
-  copyVisible.value = true
-}
-
-/** 提交复制 */
-async function handleCopy() {
-  const { valid } = await copyFormRef.value.validate()
-  if (!valid) {
-    return
-  }
-  copying.value = true
-  try {
-    await copyDataSet({ id: Number(props.id), ...copyData.value })
-    toast.success('复制成功')
-    copyVisible.value = false
-    uni.$emit('report:aj:data-set:reload')
-  } finally {
-    copying.value = false
-  }
-}
-
-/** 删除 */
-async function handleDelete() {
-  try {
-    await dialog.confirm({ title: '提示', msg: `是否确认删除数据集「${formData.value!.name}」？` })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteDataSet(Number(props.id))
-    toast.success('删除成功')
-    uni.$emit('report:aj:data-set:reload')
-    delay(handleBack)
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  if (hasAccessByCodes([AJ_DATA_PERMISSIONS.SET_QUERY])) {
-    getDetail()
-  }
-})
-</script>
