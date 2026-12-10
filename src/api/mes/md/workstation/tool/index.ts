@@ -30,7 +30,7 @@ export function createWorkstationTool(data: MesMdWorkstationToolSaveReqVO) {
   return http.post<number>(`/mes/md-workstation-tool/create`, data)
 }
 
-/** 修改工装夹具资源 */
+/** 更新工装夹具资源 */
 export function updateWorkstationTool(data: MesMdWorkstationToolSaveReqVO) {
   return http.put<boolean>(`/mes/md-workstation-tool/update`, data)
 }

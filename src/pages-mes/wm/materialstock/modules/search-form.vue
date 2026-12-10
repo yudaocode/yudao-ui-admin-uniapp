@@ -1,3 +1,76 @@
+<script lang="ts" setup>
+import type { MesWmMaterialStockPageReqVO } from '@/api/mes/wm/material-stock'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
+
+import { computed, reactive, ref } from 'vue'
+
+import ItemSearchPicker from '@/pages-mes/md/item/components/item-search-picker.vue'
+import WarehouseSearchPicker from '@/pages-mes/wm/warehouse/components/warehouse-search-picker.vue'
+import WarehouseLocationSearchPicker from '@/pages-mes/wm/warehouse/location/components/warehouse-location-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+
+const emit = defineEmits<{
+  search: [data: MesWmMaterialStockPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const itemSearchPickerRef = ref<InstanceType<typeof ItemSearchPicker>>()
+const warehouseSearchPickerRef = ref<InstanceType<typeof WarehouseSearchPicker>>()
+const locationSearchPickerRef = ref<InstanceType<typeof WarehouseLocationSearchPicker>>()
+const frozenSearchPickerRef = ref<YdSearchPickerExpose>()
+const formData = reactive<MesWmMaterialStockPageReqVO>({})
+const frozenOptions = [
+  { label: '是', value: true },
+  { label: '否', value: false },
+]
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.itemId) {
+    conditions.push(`物料:${itemSearchPickerRef.value?.format(formData.itemId) || formData.itemId}`)
+  }
+  if (formData.batchCode) {
+    conditions.push(`批次号:${formData.batchCode}`)
+  }
+  if (formData.warehouseId !== undefined) {
+    conditions.push(`仓库:${warehouseSearchPickerRef.value?.format(formData.warehouseId) || formData.warehouseId}`)
+  }
+  if (formData.locationId !== undefined) {
+    conditions.push(`库区:${locationSearchPickerRef.value?.format(formData.locationId) || formData.locationId}`)
+  }
+  if (formData.frozen !== undefined) {
+    conditions.push(`冻结:${frozenSearchPickerRef.value?.format(formData.frozen) || formData.frozen}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索库存台账'
+})
+
+/** 选择仓库 */
+function handleWarehouseChange() {
+  formData.locationId = undefined
+}
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    ...formData,
+    frozen: formData.frozen,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.itemId = undefined
+  formData.batchCode = undefined
+  formData.warehouseId = undefined
+  formData.locationId = undefined
+  formData.frozen = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -55,82 +128,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import { computed, reactive, ref } from 'vue'
-import ItemSearchPicker from '@/pages-mes/md/item/components/item-search-picker.vue'
-import WarehouseSearchPicker from '@/pages-mes/wm/warehouse/components/warehouse-search-picker.vue'
-import WarehouseLocationSearchPicker from '@/pages-mes/wm/warehouse/location/components/warehouse-location-search-picker.vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-
-interface MaterialStockSearchFormData {
-  itemId?: number
-  batchCode?: string
-  warehouseId?: number
-  locationId?: number
-  frozen?: boolean
-}
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const itemSearchPickerRef = ref<InstanceType<typeof ItemSearchPicker>>() // 物料搜索选择器
-const warehouseSearchPickerRef = ref<InstanceType<typeof WarehouseSearchPicker>>() // 仓库搜索选择器
-const locationSearchPickerRef = ref<InstanceType<typeof WarehouseLocationSearchPicker>>() // 库区搜索选择器
-const frozenSearchPickerRef = ref<YdSearchPickerExpose>() // 冻结状态搜索选择器
-const formData = reactive<MaterialStockSearchFormData>({}) // 搜索表单数据
-const frozenOptions = [
-  { label: '是', value: true },
-  { label: '否', value: false },
-]
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.itemId) {
-    conditions.push(`物料:${itemSearchPickerRef.value?.format(formData.itemId) || formData.itemId}`)
-  }
-  if (formData.batchCode) {
-    conditions.push(`批次号:${formData.batchCode}`)
-  }
-  if (formData.warehouseId !== undefined) {
-    conditions.push(`仓库:${warehouseSearchPickerRef.value?.format(formData.warehouseId) || formData.warehouseId}`)
-  }
-  if (formData.locationId !== undefined) {
-    conditions.push(`库区:${locationSearchPickerRef.value?.format(formData.locationId) || formData.locationId}`)
-  }
-  if (formData.frozen !== undefined) {
-    conditions.push(`冻结:${frozenSearchPickerRef.value?.format(formData.frozen) || formData.frozen}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索库存台账'
-})
-
-/** 选择仓库 */
-function handleWarehouseChange() {
-  formData.locationId = undefined
-}
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    ...formData,
-    frozen: formData.frozen,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.itemId = undefined
-  formData.batchCode = undefined
-  formData.warehouseId = undefined
-  formData.locationId = undefined
-  formData.frozen = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

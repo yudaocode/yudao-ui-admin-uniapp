@@ -1,13 +1,298 @@
+<!-- 库存调拨新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesWmTransferRespVO, MesWmTransferSaveReqVO } from '@/api/mes/wm/transfer'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import {
+  confirmTransfer,
+  createTransfer,
+  finishTransfer,
+  getTransfer,
+  stockTransfer,
+  submitTransfer,
+  updateTransfer,
+} from '@/api/mes/wm/transfer'
+import TransferLineList from '@/pages-mes/wm/transfer/components/transfer-line-list.vue'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesWmTransferStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | string
+  mode?: 'confirm' | 'stock' | 'finish' | string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const dialog = useDialog()
+const toast = useToast()
+const routeId = computed(() => props.id ? parseId(props.id) : undefined)
+const routeMode = computed(() => String(props.mode || ''))
+const currentId = ref<number>() // 当前编辑编号
+const currentMode = ref<string>()
+const title = computed(() => {
+  if (currentMode.value === 'confirm') {
+    return '到货确认'
+  }
+  if (currentMode.value === 'stock') {
+    return '执行上架'
+  }
+  if (currentMode.value === 'finish') {
+    return '执行转移'
+  }
+  return currentId.value ? '编辑库存调拨' : '新增库存调拨'
+})
+const formLoading = ref(false)
+const submitLoading = ref(false)
+const actionLoading = ref(false)
+const codeLoading = ref(false)
+const formData = ref<Partial<MesWmTransferRespVO>>(getDefaultFormData())
+const formSchema = createFormSchema({
+  code: [{ required: true, message: '转移单编号不能为空' }],
+  name: [{ required: true, message: '转移单名称不能为空' }],
+  type: [{ required: true, message: '转移单类型不能为空' }],
+  deliveryFlag: [{ required: true, message: '是否配送不能为空' }],
+  transferDate: [{ required: true, message: '转移日期不能为空' }],
+})
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
+const isEditable = computed(() => (
+  ((!routeId.value && !currentId.value) || formData.value.status === MesWmTransferStatusEnum.PREPARE)
+  && (!currentMode.value || currentMode.value === 'update')
+))
+const isConfirm = computed(() => currentMode.value === 'confirm' && formData.value.status === MesWmTransferStatusEnum.UNCONFIRMED)
+const isStock = computed(() => currentMode.value === 'stock' && formData.value.status === MesWmTransferStatusEnum.APPROVING)
+const isFinish = computed(() => currentMode.value === 'finish' && formData.value.status === MesWmTransferStatusEnum.APPROVED)
+const isHeaderReadonly = computed(() => Boolean(currentId.value) && !isEditable.value)
+const isOuterType = computed(() => Number(formData.value.type) === 2)
+const showDeliveryFields = computed(() => isOuterType.value && !!formData.value.deliveryFlag)
+const canSubmit = computed(() => (
+  isEditable.value
+  && currentId.value
+  && formData.value.status === MesWmTransferStatusEnum.PREPARE
+))
+
+/** 默认表单数据 */
+function getDefaultFormData(): Partial<MesWmTransferRespVO> {
+  return {
+    deliveryFlag: false,
+    confirmFlag: false,
+  }
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/wm/transfer/index')
+}
+
+/** 加载库存调拨详情 */
+async function getDetail() {
+  if (!currentId.value) {
+    return
+  }
+  formData.value = await getTransfer(currentId.value)
+}
+
+/** 打开转移日期选择 */
+function openTransferDatePicker() {
+  if (isHeaderReadonly.value) {
+    return
+  }
+  pickerVisible.value.transferDate = true
+}
+
+/** 生成转移单编号 */
+async function handleGenerateCode() {
+  if (codeLoading.value || isHeaderReadonly.value) {
+    return
+  }
+  codeLoading.value = true
+  try {
+    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.TRANSFER_CODE)
+  } finally {
+    codeLoading.value = false
+  }
+}
+
+/** 清理配送互斥字段 */
+function normalizeDeliveryFields() {
+  formData.value.deliveryFlag = isOuterType.value ? !!formData.value.deliveryFlag : false
+  if (formData.value.deliveryFlag) {
+    return
+  }
+  formData.value.recipientName = undefined
+  formData.value.recipientTelephone = undefined
+  formData.value.destinationAddress = undefined
+  formData.value.carrier = undefined
+  formData.value.shippingNumber = undefined
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    normalizeDeliveryFields()
+    if (currentId.value) {
+      await updateTransfer(formData.value as MesWmTransferSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      const id = await createTransfer(formData.value as MesWmTransferSaveReqVO)
+      currentId.value = id
+      formData.value.id = id
+      formData.value.status = MesWmTransferStatusEnum.PREPARE
+      toast.success('新增成功')
+    }
+    // 通知列表刷新
+    uni.$emit('mes:wm:transfer:reload')
+    await getDetail()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交转移单 */
+async function handleSubmitTransfer() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!currentId.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认提交该转移单？提交前请确认已维护调拨物料，提交后将不能修改。',
+    })
+  } catch {
+    return
+  }
+  submitLoading.value = true
+  try {
+    normalizeDeliveryFields()
+    await updateTransfer(formData.value as MesWmTransferSaveReqVO)
+    await submitTransfer(currentId.value)
+    toast.success('提交成功')
+    await getDetail()
+    // 通知列表刷新
+    uni.$emit('mes:wm:transfer:reload')
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+/** 到货确认 */
+async function handleConfirmTransfer() {
+  if (!currentId.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认到货后，将进入待上架状态，是否继续？',
+    })
+  } catch {
+    return
+  }
+  actionLoading.value = true
+  try {
+    await confirmTransfer(currentId.value)
+    toast.success('确认成功')
+    await getDetail()
+    // 通知列表刷新
+    uni.$emit('mes:wm:transfer:reload')
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+/** 执行上架 */
+async function handleStockTransfer() {
+  if (!currentId.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认执行上架？请先确认已维护完整上架明细。',
+    })
+  } catch {
+    return
+  }
+  actionLoading.value = true
+  try {
+    await stockTransfer(currentId.value)
+    toast.success('上架成功')
+    await getDetail()
+    // 通知列表刷新
+    uni.$emit('mes:wm:transfer:reload')
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+/** 执行转移 */
+async function handleFinishTransfer() {
+  if (!currentId.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认执行调拨？执行后将更新库存台账。',
+    })
+  } catch {
+    return
+  }
+  actionLoading.value = true
+  try {
+    await finishTransfer(currentId.value)
+    toast.success('执行成功')
+    await getDetail()
+    // 通知列表刷新
+    uni.$emit('mes:wm:transfer:reload')
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  currentId.value = routeId.value
+  currentMode.value = routeMode.value
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -109,7 +394,7 @@
       <view class="h-180rpx" />
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
@@ -156,279 +441,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesWmTransferRespVO, MesWmTransferSaveReqVO } from '@/api/mes/wm/transfer'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import {
-  confirmTransfer,
-  createTransfer,
-  finishTransfer,
-  getTransfer,
-  stockTransfer,
-  submitTransfer,
-  updateTransfer,
-} from '@/api/mes/wm/transfer'
-import TransferLineList from '@/pages-mes/wm/transfer/components/transfer-line-list.vue'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE, MesAutoCodeRuleCode, MesWmTransferStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | string
-  mode?: 'confirm' | 'stock' | 'finish' | string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const dialog = useDialog()
-const toast = useToast()
-const routeId = computed(() => props.id ? parseId(props.id) : undefined) // 路由编号
-const routeMode = computed(() => String(props.mode || '')) // 路由模式
-const currentId = ref<number>() // 当前编辑编号
-const currentMode = ref<string>() // 当前操作模式
-const getTitle = computed(() => {
-  if (currentMode.value === 'confirm') {
-    return '到货确认'
-  }
-  if (currentMode.value === 'stock') {
-    return '执行上架'
-  }
-  if (currentMode.value === 'finish') {
-    return '执行转移'
-  }
-  return currentId.value ? '编辑库存调拨' : '新增库存调拨'
-})
-const formLoading = ref(false) // 表单提交状态
-const submitLoading = ref(false) // 提交状态
-const actionLoading = ref(false) // 状态动作状态
-const codeLoading = ref(false) // 编码生成状态
-const formData = ref<Partial<MesWmTransferRespVO>>(getDefaultFormData()) // 表单数据
-const formSchema = createFormSchema({
-  code: [{ required: true, message: '转移单编号不能为空' }],
-  name: [{ required: true, message: '转移单名称不能为空' }],
-  type: [{ required: true, message: '转移单类型不能为空' }],
-  deliveryFlag: [{ required: true, message: '是否配送不能为空' }],
-  transferDate: [{ required: true, message: '转移日期不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const isEditable = computed(() => (
-  ((!routeId.value && !currentId.value) || formData.value.status === MesWmTransferStatusEnum.PREPARE)
-  && (!currentMode.value || currentMode.value === 'update')
-))
-const isConfirm = computed(() => currentMode.value === 'confirm' && formData.value.status === MesWmTransferStatusEnum.UNCONFIRMED)
-const isStock = computed(() => currentMode.value === 'stock' && formData.value.status === MesWmTransferStatusEnum.APPROVING)
-const isFinish = computed(() => currentMode.value === 'finish' && formData.value.status === MesWmTransferStatusEnum.APPROVED)
-const isHeaderReadonly = computed(() => Boolean(currentId.value) && !isEditable.value)
-const isOuterType = computed(() => Number(formData.value.type) === 2)
-const showDeliveryFields = computed(() => isOuterType.value && !!formData.value.deliveryFlag)
-const canSubmit = computed(() => (
-  isEditable.value
-  && currentId.value
-  && formData.value.status === MesWmTransferStatusEnum.PREPARE
-))
-
-/** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmTransferRespVO> {
-  return {
-    deliveryFlag: false,
-    confirmFlag: false,
-  }
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/wm/transfer/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!currentId.value) {
-    return
-  }
-  formData.value = await getTransfer(currentId.value)
-}
-
-/** 打开转移日期选择 */
-function openTransferDatePicker() {
-  if (isHeaderReadonly.value) {
-    return
-  }
-  pickerVisible.value.transferDate = true
-}
-
-/** 生成转移单编号 */
-async function handleGenerateCode() {
-  if (codeLoading.value || isHeaderReadonly.value) {
-    return
-  }
-  codeLoading.value = true
-  try {
-    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.TRANSFER_CODE)
-  } finally {
-    codeLoading.value = false
-  }
-}
-
-/** 清理配送互斥字段 */
-function normalizeDeliveryFields() {
-  formData.value.deliveryFlag = isOuterType.value ? !!formData.value.deliveryFlag : false
-  if (formData.value.deliveryFlag) {
-    return
-  }
-  formData.value.recipientName = undefined
-  formData.value.recipientTelephone = undefined
-  formData.value.destinationAddress = undefined
-  formData.value.carrier = undefined
-  formData.value.shippingNumber = undefined
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    normalizeDeliveryFields()
-    if (currentId.value) {
-      await updateTransfer(formData.value as MesWmTransferSaveReqVO)
-      toast.success('修改成功')
-    } else {
-      const id = await createTransfer(formData.value as MesWmTransferSaveReqVO)
-      currentId.value = id
-      formData.value.id = id
-      formData.value.status = MesWmTransferStatusEnum.PREPARE
-      toast.success('新增成功')
-    }
-    uni.$emit('mes:wm:transfer:reload')
-    await getDetail()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交转移单 */
-async function handleSubmitTransfer() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认提交该转移单？提交前请确认已维护调拨物料，提交后将不能修改。',
-    })
-  } catch {
-    return
-  }
-  submitLoading.value = true
-  try {
-    normalizeDeliveryFields()
-    await updateTransfer(formData.value as MesWmTransferSaveReqVO)
-    await submitTransfer(currentId.value)
-    toast.success('提交成功')
-    await getDetail()
-    uni.$emit('mes:wm:transfer:reload')
-  } finally {
-    submitLoading.value = false
-  }
-}
-
-/** 到货确认 */
-async function handleConfirmTransfer() {
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认到货后，将进入待上架状态，是否继续？',
-    })
-  } catch {
-    return
-  }
-  actionLoading.value = true
-  try {
-    await confirmTransfer(currentId.value)
-    toast.success('确认成功')
-    await getDetail()
-    uni.$emit('mes:wm:transfer:reload')
-  } finally {
-    actionLoading.value = false
-  }
-}
-
-/** 执行上架 */
-async function handleStockTransfer() {
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认执行上架？请先确认已维护完整上架明细。',
-    })
-  } catch {
-    return
-  }
-  actionLoading.value = true
-  try {
-    await stockTransfer(currentId.value)
-    toast.success('上架成功')
-    await getDetail()
-    uni.$emit('mes:wm:transfer:reload')
-  } finally {
-    actionLoading.value = false
-  }
-}
-
-/** 执行转移 */
-async function handleFinishTransfer() {
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认执行调拨？执行后将更新库存台账。',
-    })
-  } catch {
-    return
-  }
-  actionLoading.value = true
-  try {
-    await finishTransfer(currentId.value)
-    toast.success('执行成功')
-    await getDetail()
-    uni.$emit('mes:wm:transfer:reload')
-  } finally {
-    actionLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  currentId.value = routeId.value
-  currentMode.value = routeMode.value
-  await getDetail()
-})
-</script>

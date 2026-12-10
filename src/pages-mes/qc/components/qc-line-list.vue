@@ -1,3 +1,246 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesQcDefectRecordRespVO, MesQcDefectRecordSaveReqVO } from '@/api/mes/qc/defectrecord'
+import type { MesQcIpqcLineRespVO } from '@/api/mes/qc/ipqc/line'
+import type { MesQcIqcLineRespVO } from '@/api/mes/qc/iqc/line'
+import type { MesQcOqcLineRespVO } from '@/api/mes/qc/oqc/line'
+import type { MesQcRqcLineRespVO } from '@/api/mes/qc/rqc/line'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { createDefectRecord, deleteDefectRecord, getDefectRecordPage, updateDefectRecord } from '@/api/mes/qc/defectrecord'
+import { getIpqcLinePage } from '@/api/mes/qc/ipqc/line'
+import { getIqcLinePage } from '@/api/mes/qc/iqc/line'
+import { getOqcLinePage } from '@/api/mes/qc/oqc/line'
+import { getRqcLinePage } from '@/api/mes/qc/rqc/line'
+import { useAccess } from '@/hooks/useAccess'
+import { DICT_TYPE, MesQcTypeEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { formatDisplayValue } from '@/utils/format'
+import { createFormSchema } from '@/utils/wot'
+
+type QcLineItem = MesQcIqcLineRespVO | MesQcIpqcLineRespVO | MesQcOqcLineRespVO | MesQcRqcLineRespVO
+
+const props = withDefaults(defineProps<{
+  orderId?: number
+  qcType: number
+  readonly?: boolean
+  showTitle?: boolean
+}>(), {
+  readonly: false,
+  showTitle: true,
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const pageSize = 10
+const total = ref(0)
+const list = ref<QcLineItem[]>([])
+const pagingRef = ref<ZPagingRef<QcLineItem>>()
+const defectVisible = ref(false)
+const defectPagingRef = ref<ZPagingRef<MesQcDefectRecordRespVO>>()
+const currentLine = ref<QcLineItem>() // 当前检验项
+const defectList = ref<MesQcDefectRecordRespVO[]>([])
+const defectFormVisible = ref(false)
+const defectFormLoading = ref(false)
+const defectFormRef = ref<FormInstance>()
+const defectFormData = ref<Partial<MesQcDefectRecordRespVO>>({ quantity: 1 })
+const defectFormSchema = createFormSchema({
+  name: [{ required: true, message: '缺陷描述不能为空' }],
+  level: [{ required: true, message: '缺陷等级不能为空' }],
+  quantity: [{ required: true, message: '缺陷数量不能为空' }],
+})
+
+/** 查询明细 */
+async function queryList(currentPage: number, currentPageSize: number) {
+  if (!props.orderId) {
+    total.value = 0
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await queryLinePage(currentPage, currentPageSize)
+    total.value = data.total
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新明细 */
+function reloadList() {
+  total.value = 0
+  list.value = []
+  pagingRef.value?.reload()
+}
+
+/** 获取刷新事件 */
+function getReloadEvent() {
+  if (props.qcType === MesQcTypeEnum.IQC) {
+    return 'mes:qc:iqc:reload'
+  }
+  if (props.qcType === MesQcTypeEnum.IPQC) {
+    return 'mes:qc:ipqc:reload'
+  }
+  if (props.qcType === MesQcTypeEnum.OQC) {
+    return 'mes:qc:oqc:reload'
+  }
+  return 'mes:qc:rqc:reload'
+}
+
+/** 查询对应检验单行 */
+function queryLinePage(currentPage: number, currentPageSize: number) {
+  const orderId = props.orderId || 0
+  const baseParam = {
+    pageNo: currentPage,
+    pageSize: currentPageSize,
+  }
+  if (props.qcType === MesQcTypeEnum.IQC) {
+    return getIqcLinePage({ ...baseParam, iqcId: orderId })
+  }
+  if (props.qcType === MesQcTypeEnum.IPQC) {
+    return getIpqcLinePage({ ...baseParam, ipqcId: orderId })
+  }
+  if (props.qcType === MesQcTypeEnum.OQC) {
+    return getOqcLinePage({ ...baseParam, oqcId: orderId })
+  }
+  return getRqcLinePage({ ...baseParam, rqcId: orderId })
+}
+
+/** 打开缺陷记录 */
+async function openDefectRecords(item: QcLineItem) {
+  currentLine.value = item
+  defectVisible.value = true
+  await nextTick()
+  reloadDefectList()
+}
+
+/** 查询缺陷记录 */
+async function queryDefectList(pageNo: number, currentPageSize: number) {
+  if (!props.orderId || !currentLine.value?.id) {
+    defectPagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getDefectRecordPage({
+      pageNo,
+      pageSize: currentPageSize,
+      qcType: props.qcType,
+      qcId: props.orderId,
+      lineId: currentLine.value.id,
+    })
+    defectPagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    defectPagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新缺陷记录 */
+function reloadDefectList() {
+  defectPagingRef.value?.reload()
+}
+
+/** 新增缺陷记录 */
+function handleAddDefect() {
+  if (!props.orderId || !currentLine.value?.id) {
+    toast.warning('请先选择检验项')
+    return
+  }
+  defectFormData.value = {
+    qcType: props.qcType,
+    qcId: props.orderId,
+    lineId: currentLine.value.id,
+    quantity: 1,
+  }
+  defectFormVisible.value = true
+}
+
+/** 编辑缺陷记录 */
+function handleEditDefect(record: MesQcDefectRecordRespVO) {
+  defectFormData.value = {
+    ...record,
+    qcType: props.qcType,
+    qcId: props.orderId,
+    lineId: currentLine.value?.id,
+  }
+  defectFormVisible.value = true
+}
+
+/** 提交缺陷记录 */
+async function handleSubmitDefect() {
+  const { valid } = await defectFormRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!props.orderId || !currentLine.value?.id) {
+    toast.warning('请先选择检验项')
+    return
+  }
+  const data: Partial<MesQcDefectRecordRespVO> = {
+    ...defectFormData.value,
+    qcType: props.qcType,
+    qcId: props.orderId,
+    lineId: currentLine.value.id,
+  }
+  defectFormLoading.value = true
+  try {
+    if (data.id) {
+      await updateDefectRecord(data as MesQcDefectRecordSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createDefectRecord(data as MesQcDefectRecordSaveReqVO)
+      toast.success('新增成功')
+    }
+    defectFormVisible.value = false
+    reloadDefectList()
+    reloadList()
+  } finally {
+    defectFormLoading.value = false
+  }
+}
+
+/** 删除缺陷记录 */
+async function handleDeleteDefect(record: MesQcDefectRecordRespVO) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确定要删除缺陷记录「${record.name || record.id}」吗？`,
+    })
+  } catch {
+    return
+  }
+  await deleteDefectRecord(record.id)
+  toast.success('删除成功')
+  reloadDefectList()
+  reloadList()
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on(getReloadEvent(), reloadList)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off(getReloadEvent(), reloadList)
+})
+
+/** 监听检验单编号变化 */
+watch(
+  () => props.orderId,
+  async () => {
+    total.value = 0
+    list.value = []
+    await nextTick()
+    pagingRef.value?.reload()
+  },
+  { immediate: true },
+)
+</script>
+
 <template>
   <view class="mt-24rpx bg-white">
     <!-- 标题栏 -->
@@ -229,244 +472,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesQcIqcLineRespVO } from '@/api/mes/qc/iqc/line'
-import type { MesQcIpqcLineRespVO } from '@/api/mes/qc/ipqc/line'
-import type { MesQcOqcLineRespVO } from '@/api/mes/qc/oqc/line'
-import type { MesQcRqcLineRespVO } from '@/api/mes/qc/rqc/line'
-import type { MesQcDefectRecordRespVO, MesQcDefectRecordSaveReqVO } from '@/api/mes/qc/defectrecord'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { createDefectRecord, deleteDefectRecord, getDefectRecordPage, updateDefectRecord } from '@/api/mes/qc/defectrecord'
-import { getIqcLinePage } from '@/api/mes/qc/iqc/line'
-import { getIpqcLinePage } from '@/api/mes/qc/ipqc/line'
-import { getOqcLinePage } from '@/api/mes/qc/oqc/line'
-import { getRqcLinePage } from '@/api/mes/qc/rqc/line'
-import { useAccess } from '@/hooks/useAccess'
-import { DICT_TYPE, MesQcTypeEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { formatDisplayValue } from '@/utils/format'
-import { createFormSchema } from '@/utils/wot'
-
-type QcLineItem = MesQcIqcLineRespVO | MesQcIpqcLineRespVO | MesQcOqcLineRespVO | MesQcRqcLineRespVO
-
-const props = withDefaults(defineProps<{
-  orderId?: number
-  qcType: number
-  readonly?: boolean
-  showTitle?: boolean
-}>(), {
-  readonly: false,
-  showTitle: true,
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const pageSize = 10
-const total = ref(0)
-const list = ref<QcLineItem[]>([])
-const pagingRef = ref<ZPagingRef<QcLineItem>>()
-const defectVisible = ref(false)
-const defectPagingRef = ref<ZPagingRef<MesQcDefectRecordRespVO>>()
-const currentLine = ref<QcLineItem>() // 当前检验项
-const defectList = ref<MesQcDefectRecordRespVO[]>([])
-const defectFormVisible = ref(false)
-const defectFormLoading = ref(false)
-const defectFormRef = ref<FormInstance>()
-const defectFormData = ref<Partial<MesQcDefectRecordRespVO>>({ quantity: 1 })
-const defectFormSchema = createFormSchema({
-  name: [{ required: true, message: '缺陷描述不能为空' }],
-  level: [{ required: true, message: '缺陷等级不能为空' }],
-  quantity: [{ required: true, message: '缺陷数量不能为空' }],
-})
-
-/** 查询明细 */
-async function queryList(currentPage: number, currentPageSize: number) {
-  if (!props.orderId) {
-    total.value = 0
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await queryLinePage(currentPage, currentPageSize)
-    total.value = data.total
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 刷新明细 */
-function reloadList() {
-  total.value = 0
-  list.value = []
-  pagingRef.value?.reload()
-}
-
-/** 获取刷新事件 */
-function getReloadEvent() {
-  if (props.qcType === MesQcTypeEnum.IQC) {
-    return 'mes:qc:iqc:reload'
-  }
-  if (props.qcType === MesQcTypeEnum.IPQC) {
-    return 'mes:qc:ipqc:reload'
-  }
-  if (props.qcType === MesQcTypeEnum.OQC) {
-    return 'mes:qc:oqc:reload'
-  }
-  return 'mes:qc:rqc:reload'
-}
-
-/** 查询对应检验单行 */
-function queryLinePage(currentPage: number, currentPageSize: number) {
-  const orderId = props.orderId || 0
-  const baseParam = {
-    pageNo: currentPage,
-    pageSize: currentPageSize,
-  }
-  if (props.qcType === MesQcTypeEnum.IQC) {
-    return getIqcLinePage({ ...baseParam, iqcId: orderId })
-  }
-  if (props.qcType === MesQcTypeEnum.IPQC) {
-    return getIpqcLinePage({ ...baseParam, ipqcId: orderId })
-  }
-  if (props.qcType === MesQcTypeEnum.OQC) {
-    return getOqcLinePage({ ...baseParam, oqcId: orderId })
-  }
-  return getRqcLinePage({ ...baseParam, rqcId: orderId })
-}
-
-/** 打开缺陷记录 */
-async function openDefectRecords(item: QcLineItem) {
-  currentLine.value = item
-  defectVisible.value = true
-  await nextTick()
-  reloadDefectList()
-}
-
-/** 查询缺陷记录 */
-async function queryDefectList(pageNo: number, currentPageSize: number) {
-  if (!props.orderId || !currentLine.value?.id) {
-    defectPagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getDefectRecordPage({
-      pageNo,
-      pageSize: currentPageSize,
-      qcType: props.qcType,
-      qcId: props.orderId,
-      lineId: currentLine.value.id,
-    })
-    defectPagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    defectPagingRef.value?.complete(false)
-  }
-}
-
-/** 刷新缺陷记录 */
-function reloadDefectList() {
-  defectPagingRef.value?.reload()
-}
-
-/** 新增缺陷记录 */
-function handleAddDefect() {
-  if (!props.orderId || !currentLine.value?.id) {
-    toast.warning('请先选择检验项')
-    return
-  }
-  defectFormData.value = {
-    qcType: props.qcType,
-    qcId: props.orderId,
-    lineId: currentLine.value.id,
-    quantity: 1,
-  }
-  defectFormVisible.value = true
-}
-
-/** 编辑缺陷记录 */
-function handleEditDefect(record: MesQcDefectRecordRespVO) {
-  defectFormData.value = {
-    ...record,
-    qcType: props.qcType,
-    qcId: props.orderId,
-    lineId: currentLine.value?.id,
-  }
-  defectFormVisible.value = true
-}
-
-/** 提交缺陷记录 */
-async function handleSubmitDefect() {
-  const { valid } = await defectFormRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.orderId || !currentLine.value?.id) {
-    toast.warning('请先选择检验项')
-    return
-  }
-  const data: Partial<MesQcDefectRecordRespVO> = {
-    ...defectFormData.value,
-    qcType: props.qcType,
-    qcId: props.orderId,
-    lineId: currentLine.value.id,
-  }
-  defectFormLoading.value = true
-  try {
-    if (data.id) {
-      await updateDefectRecord(data as MesQcDefectRecordSaveReqVO)
-      toast.success('修改成功')
-    } else {
-      await createDefectRecord(data as MesQcDefectRecordSaveReqVO)
-      toast.success('新增成功')
-    }
-    defectFormVisible.value = false
-    reloadDefectList()
-    reloadList()
-  } finally {
-    defectFormLoading.value = false
-  }
-}
-
-/** 删除缺陷记录 */
-async function handleDeleteDefect(record: MesQcDefectRecordRespVO) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确定要删除缺陷记录「${record.name || record.id}」吗？`,
-    })
-  } catch {
-    return
-  }
-  await deleteDefectRecord(record.id)
-  toast.success('删除成功')
-  reloadDefectList()
-  reloadList()
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on(getReloadEvent(), reloadList)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off(getReloadEvent(), reloadList)
-})
-
-/** 监听检验单编号变化 */
-watch(
-  () => props.orderId,
-  async () => {
-    total.value = 0
-    list.value = []
-    await nextTick()
-    pagingRef.value?.reload()
-  },
-  { immediate: true },
-)
-</script>

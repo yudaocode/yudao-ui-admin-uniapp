@@ -56,7 +56,7 @@ export function getStockTakingResultPage(params: MesWmStockTakingTaskResultPageR
   return http.get<PageResult<MesWmStockTakingTaskResultRespVO>>('/mes/wm/stocktaking-task-result/page', params)
 }
 
-/** 查询盘点结果详情 */
+/** 查询盘点结果 */
 export function getStockTakingResult(id: number) {
   return http.get<MesWmStockTakingTaskResultRespVO>('/mes/wm/stocktaking-task-result/get', { id })
 }
@@ -66,7 +66,7 @@ export function createStockTakingResult(data: MesWmStockTakingTaskResultSaveReqV
   return http.post<number>('/mes/wm/stocktaking-task-result/create', data)
 }
 
-/** 修改盘点结果 */
+/** 更新盘点结果 */
 export function updateStockTakingResult(data: MesWmStockTakingTaskResultSaveReqVO) {
   return http.put<boolean>('/mes/wm/stocktaking-task-result/update', data)
 }

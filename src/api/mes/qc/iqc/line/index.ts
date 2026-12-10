@@ -33,7 +33,7 @@ export function getIqcLinePage(params: MesQcIqcLinePageReqVO) {
   return http.get<PageResult<MesQcIqcLineRespVO>>('/mes/qc/iqc/line/page', params)
 }
 
-/** 查询来料检验单行详情 */
+/** 查询来料检验单行 */
 export function getIqcLine(id: number) {
   return http.get<MesQcIqcLineRespVO>(`/mes/qc/iqc/line/get?id=${id}`)
 }

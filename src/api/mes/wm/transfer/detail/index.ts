@@ -41,7 +41,7 @@ export function getTransferDetailListByLineId(lineId: number) {
   return http.get<MesWmTransferDetailRespVO[]>('/mes/wm/transfer-detail/list-by-line', { lineId })
 }
 
-/** 查询调拨明细详情 */
+/** 查询调拨明细 */
 export function getTransferDetail(id: number) {
   return http.get<MesWmTransferDetailRespVO>(`/mes/wm/transfer-detail/get?id=${id}`)
 }
@@ -51,7 +51,7 @@ export function createTransferDetail(data: MesWmTransferDetailSaveReqVO) {
   return http.post<number>('/mes/wm/transfer-detail/create', data)
 }
 
-/** 修改调拨明细 */
+/** 更新调拨明细 */
 export function updateTransferDetail(data: MesWmTransferDetailSaveReqVO) {
   return http.put<boolean>('/mes/wm/transfer-detail/update', data)
 }

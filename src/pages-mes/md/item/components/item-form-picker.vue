@@ -1,27 +1,10 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <ItemPicker
-    ref="pickerRef"
-    :item-or-product="itemOrProduct"
-    :title="title"
-    :multiple="false"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { MesMdItemRespVO } from '@/api/mes/md/item'
+
 import { computed, ref, watch } from 'vue'
+
 import { getItem } from '@/api/mes/md/item'
+
 import ItemPicker from './item-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -99,3 +82,23 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <ItemPicker
+    ref="pickerRef"
+    :item-or-product="itemOrProduct"
+    :title="title"
+    :multiple="false"
+    @confirm="handleConfirm"
+  />
+</template>

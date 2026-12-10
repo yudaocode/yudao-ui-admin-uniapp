@@ -1,133 +1,15 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="报工单号" title-width="220rpx" prop="code">
-            <wd-input v-model="formData.code" placeholder="请输入或点击生成" clearable :disabled="headerReadonly">
-              <template #suffix>
-                <wd-button size="small" type="primary" variant="plain" :disabled="headerReadonly" :loading="codeLoading" @click="handleGenerateCode">
-                  生成
-                </wd-button>
-              </template>
-            </wd-input>
-          </wd-form-item>
-          <yd-form-picker v-model="formData.type" label="报工类型" label-width="220rpx" prop="type" :disabled="headerReadonly" :dict-type="DICT_TYPE.MES_PRO_FEEDBACK_TYPE" placeholder="请选择报工类型" />
-          <WorkOrderFormPicker
-            v-model="formData.workOrderId"
-            label="生产工单"
-            label-width="220rpx"
-            prop="workOrderId"
-            placeholder="请选择已确认工单"
-            :disabled="headerReadonly"
-            @change="handleWorkOrderChange"
-          />
-          <WorkstationFormPicker v-model="formData.workstationId" label="工作站" label-width="220rpx" prop="workstationId" :disabled="headerReadonly" @change="handleWorkstationChange" />
-          <TaskFormPicker
-            v-model="formData.taskId"
-            label="生产任务"
-            label-width="220rpx"
-            prop="taskId"
-            :placeholder="taskPlaceholder"
-            :work-order-id="formData.workOrderId"
-            :workstation-id="formData.workstationId"
-            :statuses="[MesProTaskStatusEnum.PREPARE]"
-            :disabled="headerReadonly || !formData.workOrderId"
-            @change="handleTaskChange"
-          />
-          <wd-cell title="产品编码" :value="formData.itemCode || '-'" />
-          <wd-cell title="产品名称" :value="formData.itemName || '-'" />
-          <wd-cell title="规格/单位" :value="productSpecText" />
-          <wd-cell v-if="formData.status != null" title="单据状态">
-            <dict-tag :type="DICT_TYPE.MES_PRO_FEEDBACK_STATUS" :value="formData.status" />
-          </wd-cell>
-        </wd-cell-group>
-
-        <view class="my-24rpx px-24rpx text-28rpx text-[#333] font-semibold">
-          报工数量
-        </view>
-        <wd-cell-group border>
-          <template v-if="checkFlag">
-            <wd-form-item title="报工数量" title-width="220rpx" prop="feedbackQuantity" center>
-              <wd-input-number v-model="formData.feedbackQuantity" :min="0" :precision="2" :disabled="quantityReadonly" />
-            </wd-form-item>
-            <wd-cell title="待检数量" :value="`${formData.feedbackQuantity || 0}`" />
-          </template>
-          <template v-else>
-            <wd-form-item title="报工数量" title-width="220rpx" prop="feedbackQuantity" center>
-              <wd-input-number v-model="formData.feedbackQuantity" :min="0" :precision="2" disabled />
-            </wd-form-item>
-            <wd-form-item title="合格品数量" title-width="220rpx" prop="qualifiedQuantity" center>
-              <wd-input-number v-model="formData.qualifiedQuantity" :min="0" :precision="2" :disabled="quantityReadonly" @change="handleQuantityChanged" />
-            </wd-form-item>
-            <wd-form-item title="不良品数量" title-width="220rpx" prop="unqualifiedQuantity" center>
-              <wd-input-number v-model="formData.unqualifiedQuantity" :min="0" :precision="2" :disabled="quantityReadonly" @change="handleQuantityChanged" />
-            </wd-form-item>
-            <template v-if="Number(formData.unqualifiedQuantity || 0) > 0">
-              <wd-form-item title="工废数量" title-width="220rpx" prop="laborScrapQuantity" center>
-                <wd-input-number v-model="formData.laborScrapQuantity" :min="0" :precision="2" :disabled="quantityReadonly" @change="handleScrapChanged" />
-              </wd-form-item>
-              <wd-form-item title="料废数量" title-width="220rpx" prop="materialScrapQuantity" center>
-                <wd-input-number v-model="formData.materialScrapQuantity" :min="0" :precision="2" :disabled="quantityReadonly" @change="handleScrapChanged" />
-              </wd-form-item>
-              <wd-form-item title="其他废品" title-width="220rpx" prop="otherScrapQuantity" center>
-                <wd-input-number v-model="formData.otherScrapQuantity" :min="0" :precision="2" :disabled="quantityReadonly" @change="handleScrapChanged" />
-              </wd-form-item>
-            </template>
-          </template>
-        </wd-cell-group>
-
-        <view class="my-24rpx px-24rpx text-28rpx text-[#333] font-semibold">
-          人员与备注
-        </view>
-        <wd-cell-group border>
-          <UserFormPicker v-model="formData.feedbackUserId" label="报工人" label-width="220rpx" prop="feedbackUserId" placeholder="请选择报工人" :disabled="headerReadonly" />
-          <wd-form-item title="报工时间" title-width="220rpx" prop="feedbackTime" :is-link="!headerReadonly" :value="formatDateTime(formData.feedbackTime) || ''" placeholder="请选择报工时间" @click="openFeedbackTimePicker" />
-          <wd-datetime-picker v-model="formData.feedbackTime" v-model:visible="dateVisible.feedbackTime" title="请选择报工时间" type="datetime" />
-          <UserFormPicker v-model="formData.approveUserId" label="审核人" label-width="220rpx" prop="approveUserId" placeholder="请选择审核人" :disabled="headerReadonly" />
-          <wd-form-item title="备注" title-width="220rpx" prop="remark">
-            <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="300" show-word-limit clearable :disabled="!isEditable" />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-
-      <ItemConsumeList v-if="showTraceLists" :feedback-id="formData.id" />
-      <ProductProduceList v-if="showTraceLists" :feedback-id="formData.id" />
-      <view class="h-180rpx" />
-    </scroll-view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button v-if="isEditable" class="flex-1" type="primary" :loading="formLoading" @click="submitForm">
-          保存
-        </wd-button>
-        <wd-button v-if="canSubmit" class="flex-1" type="warning" :loading="formLoading" @click="handleSubmit">
-          提交
-        </wd-button>
-        <wd-button v-if="isApproveMode" class="flex-1" type="success" :loading="formLoading" @click="handleApprove">
-          通过
-        </wd-button>
-        <wd-button v-if="isApproveMode" class="flex-1" type="danger" :loading="formLoading" @click="handleReject">
-          不通过
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 生产报工表单页 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
 import type { MesProFeedbackRespVO, MesProFeedbackSaveReqVO } from '@/api/mes/pro/feedback'
+import type { MesProTaskRespVO } from '@/api/mes/pro/task'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, reactive, ref } from 'vue'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import {
   approveFeedback,
   createFeedback,
@@ -136,21 +18,17 @@ import {
   submitFeedback,
   updateFeedback,
 } from '@/api/mes/pro/feedback'
-import type { MesProTaskRespVO } from '@/api/mes/pro/task'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, reactive, ref } from 'vue'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
 import { getRouteProcessByRouteAndProcess } from '@/api/mes/pro/route/process'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import WorkstationFormPicker from '@/pages-mes/md/workstation/components/workstation-form-picker.vue'
+import TaskFormPicker from '@/pages-mes/pro/task/components/task-form-picker.vue'
+import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesProFeedbackStatusEnum, MesProTaskStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import WorkstationFormPicker from '@/pages-mes/md/workstation/components/workstation-form-picker.vue'
-import TaskFormPicker from '@/pages-mes/pro/task/components/task-form-picker.vue'
-import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
+
 import ItemConsumeList from '../components/item-consume-list.vue'
 import ProductProduceList from '../components/product-produce-list.vue'
 
@@ -201,7 +79,7 @@ const formSchema = createFormSchema({
   feedbackTime: [{ required: true, message: '报工时间不能为空' }],
   approveUserId: [{ required: true, message: '审核人不能为空' }],
 })
-const getTitle = computed(() => {
+const title = computed(() => {
   const titles: Record<FormMode, string> = {
     create: '新增生产报工',
     update: '编辑生产报工',
@@ -476,7 +354,7 @@ async function handleReject() {
   }
 }
 
-/** 加载详情 */
+/** 加载生产报工详情 */
 async function getDetail() {
   if (!props.id) {
     return
@@ -504,3 +382,129 @@ onMounted(() => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="报工单号" title-width="220rpx" prop="code">
+            <wd-input v-model="formData.code" placeholder="请输入或点击生成" clearable :disabled="headerReadonly">
+              <template #suffix>
+                <wd-button size="small" type="primary" variant="plain" :disabled="headerReadonly" :loading="codeLoading" @click="handleGenerateCode">
+                  生成
+                </wd-button>
+              </template>
+            </wd-input>
+          </wd-form-item>
+          <yd-form-picker v-model="formData.type" label="报工类型" label-width="220rpx" prop="type" :disabled="headerReadonly" :dict-type="DICT_TYPE.MES_PRO_FEEDBACK_TYPE" placeholder="请选择报工类型" />
+          <WorkOrderFormPicker
+            v-model="formData.workOrderId"
+            label="生产工单"
+            label-width="220rpx"
+            prop="workOrderId"
+            placeholder="请选择已确认工单"
+            :disabled="headerReadonly"
+            @change="handleWorkOrderChange"
+          />
+          <WorkstationFormPicker v-model="formData.workstationId" label="工作站" label-width="220rpx" prop="workstationId" :disabled="headerReadonly" @change="handleWorkstationChange" />
+          <TaskFormPicker
+            v-model="formData.taskId"
+            label="生产任务"
+            label-width="220rpx"
+            prop="taskId"
+            :placeholder="taskPlaceholder"
+            :work-order-id="formData.workOrderId"
+            :workstation-id="formData.workstationId"
+            :statuses="[MesProTaskStatusEnum.PREPARE]"
+            :disabled="headerReadonly || !formData.workOrderId"
+            @change="handleTaskChange"
+          />
+          <wd-cell title="产品编码" :value="formData.itemCode || '-'" />
+          <wd-cell title="产品名称" :value="formData.itemName || '-'" />
+          <wd-cell title="规格/单位" :value="productSpecText" />
+          <wd-cell v-if="formData.status != null" title="单据状态">
+            <dict-tag :type="DICT_TYPE.MES_PRO_FEEDBACK_STATUS" :value="formData.status" />
+          </wd-cell>
+        </wd-cell-group>
+
+        <view class="my-24rpx px-24rpx text-28rpx text-[#333] font-semibold">
+          报工数量
+        </view>
+        <wd-cell-group border>
+          <template v-if="checkFlag">
+            <wd-form-item title="报工数量" title-width="220rpx" prop="feedbackQuantity" center>
+              <wd-input-number v-model="formData.feedbackQuantity" :min="0" :precision="2" :disabled="quantityReadonly" />
+            </wd-form-item>
+            <wd-cell title="待检数量" :value="`${formData.feedbackQuantity || 0}`" />
+          </template>
+          <template v-else>
+            <wd-form-item title="报工数量" title-width="220rpx" prop="feedbackQuantity" center>
+              <wd-input-number v-model="formData.feedbackQuantity" :min="0" :precision="2" disabled />
+            </wd-form-item>
+            <wd-form-item title="合格品数量" title-width="220rpx" prop="qualifiedQuantity" center>
+              <wd-input-number v-model="formData.qualifiedQuantity" :min="0" :precision="2" :disabled="quantityReadonly" @change="handleQuantityChanged" />
+            </wd-form-item>
+            <wd-form-item title="不良品数量" title-width="220rpx" prop="unqualifiedQuantity" center>
+              <wd-input-number v-model="formData.unqualifiedQuantity" :min="0" :precision="2" :disabled="quantityReadonly" @change="handleQuantityChanged" />
+            </wd-form-item>
+            <template v-if="Number(formData.unqualifiedQuantity || 0) > 0">
+              <wd-form-item title="工废数量" title-width="220rpx" prop="laborScrapQuantity" center>
+                <wd-input-number v-model="formData.laborScrapQuantity" :min="0" :precision="2" :disabled="quantityReadonly" @change="handleScrapChanged" />
+              </wd-form-item>
+              <wd-form-item title="料废数量" title-width="220rpx" prop="materialScrapQuantity" center>
+                <wd-input-number v-model="formData.materialScrapQuantity" :min="0" :precision="2" :disabled="quantityReadonly" @change="handleScrapChanged" />
+              </wd-form-item>
+              <wd-form-item title="其他废品" title-width="220rpx" prop="otherScrapQuantity" center>
+                <wd-input-number v-model="formData.otherScrapQuantity" :min="0" :precision="2" :disabled="quantityReadonly" @change="handleScrapChanged" />
+              </wd-form-item>
+            </template>
+          </template>
+        </wd-cell-group>
+
+        <view class="my-24rpx px-24rpx text-28rpx text-[#333] font-semibold">
+          人员与备注
+        </view>
+        <wd-cell-group border>
+          <UserFormPicker v-model="formData.feedbackUserId" label="报工人" label-width="220rpx" prop="feedbackUserId" placeholder="请选择报工人" :disabled="headerReadonly" />
+          <wd-form-item title="报工时间" title-width="220rpx" prop="feedbackTime" :is-link="!headerReadonly" :value="formatDateTime(formData.feedbackTime) || ''" placeholder="请选择报工时间" @click="openFeedbackTimePicker" />
+          <wd-datetime-picker v-model="formData.feedbackTime" v-model:visible="dateVisible.feedbackTime" title="请选择报工时间" type="datetime" />
+          <UserFormPicker v-model="formData.approveUserId" label="审核人" label-width="220rpx" prop="approveUserId" placeholder="请选择审核人" :disabled="headerReadonly" />
+          <wd-form-item title="备注" title-width="220rpx" prop="remark">
+            <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="300" show-word-limit clearable :disabled="!isEditable" />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+
+      <ItemConsumeList v-if="showTraceLists" :feedback-id="formData.id" />
+      <ProductProduceList v-if="showTraceLists" :feedback-id="formData.id" />
+      <view class="h-180rpx" />
+    </scroll-view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button v-if="isEditable" class="flex-1" type="primary" :loading="formLoading" @click="submitForm">
+          保存
+        </wd-button>
+        <wd-button v-if="canSubmit" class="flex-1" type="warning" :loading="formLoading" @click="handleSubmit">
+          提交
+        </wd-button>
+        <wd-button v-if="isApproveMode" class="flex-1" type="success" :loading="formLoading" @click="handleApprove">
+          通过
+        </wd-button>
+        <wd-button v-if="isApproveMode" class="flex-1" type="danger" :loading="formLoading" @click="handleReject">
+          不通过
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

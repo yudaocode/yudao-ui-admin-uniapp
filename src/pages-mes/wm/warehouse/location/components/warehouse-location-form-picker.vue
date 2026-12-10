@@ -1,26 +1,10 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    :before-open="beforeOpenPicker"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
+<!-- 库区表单选择器 -->
 <script lang="ts" setup>
 import type { MesWmWarehouseLocationRespVO } from '@/api/mes/wm/warehouse/location'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref, watch } from 'vue'
+
 import { getSimpleWarehouseLocationList } from '@/api/mes/wm/warehouse/location'
 
 const props = withDefaults(defineProps<{
@@ -106,3 +90,22 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    :before-open="beforeOpenPicker"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

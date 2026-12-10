@@ -52,27 +52,27 @@ export interface MesProAndonRecordRespVO {
   createTime: Date // 创建时间
 }
 
-/** 查询安灯记录分页 */
+/** 查询安灯呼叫记录分页 */
 export function getAndonRecordPage(params: MesProAndonRecordPageReqVO) {
   return http.get<PageResult<MesProAndonRecordRespVO>>(`/mes/pro/andon-record/page`, params)
 }
 
-/** 查询安灯记录详情 */
+/** 查询安灯呼叫记录 */
 export function getAndonRecord(id: number) {
   return http.get<MesProAndonRecordRespVO>(`/mes/pro/andon-record/get?id=${id}`)
 }
 
-/** 新增安灯记录 */
+/** 新增安灯呼叫记录 */
 export function createAndonRecord(data: MesProAndonRecordCreateReqVO) {
   return http.post<number>(`/mes/pro/andon-record/create`, data)
 }
 
-/** 删除安灯记录 */
+/** 删除安灯呼叫记录 */
 export function deleteAndonRecord(id: number) {
   return http.delete<boolean>(`/mes/pro/andon-record/delete?id=${id}`)
 }
 
-/** 更新安灯记录（保存/已处置） */
+/** 更新安灯呼叫记录 */
 export function updateAndonRecord(data: MesProAndonRecordUpdateReqVO) {
   return http.put<boolean>(`/mes/pro/andon-record/update`, data)
 }

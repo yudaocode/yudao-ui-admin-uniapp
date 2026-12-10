@@ -34,12 +34,12 @@ export interface MesProWorkRecordRespVO {
   clockOutTime?: string | Date // 下工时间
 }
 
-/** 查询工作记录分页 */
+/** 查询工作记录流水分页 */
 export function getWorkRecordLogPage(params: MesProWorkRecordLogPageReqVO) {
   return http.get<PageResult<MesProWorkRecordLogRespVO>>(`/mes/pro/workrecord/log/page`, params)
 }
 
-/** 查询工作记录详情 */
+/** 查询工作记录流水 */
 export function getWorkRecordLog(id: number) {
   return http.get<MesProWorkRecordLogRespVO>(`/mes/pro/workrecord/log/get?id=${id}`)
 }
@@ -54,7 +54,7 @@ export function clockOutWorkRecord() {
   return http.put<number>(`/mes/pro/workrecord/clock-out`)
 }
 
-/** 获取当前用户绑定的工作站 */
+/** 查询当前用户绑定的工作站状态 */
 export function getMyWorkRecord() {
   return http.get<MesProWorkRecordRespVO>(`/mes/pro/workrecord/get-my`)
 }

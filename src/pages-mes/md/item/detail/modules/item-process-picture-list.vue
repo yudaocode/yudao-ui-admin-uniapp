@@ -1,144 +1,29 @@
-<template>
-  <view class="min-h-0 flex flex-1 flex-col">
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <view v-if="loading" class="py-100rpx text-center">
-        <wd-loading />
-        <view class="mt-16rpx text-28rpx text-[#999]">
-          加载中...
-        </view>
-      </view>
-
-      <template v-else>
-        <!-- 资料列表 -->
-        <view class="p-24rpx">
-          <view v-for="item in list" :key="item.id" class="mb-20rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
-            <wd-img v-if="item.url" :src="item.url" width="100%" height="320rpx" mode="aspectFill" enable-preview />
-            <view class="p-24rpx">
-              <view class="mb-12rpx truncate text-30rpx text-[#333] font-semibold">
-                {{ item.title || '-' }}
-              </view>
-              <view class="text-26rpx text-[#666] space-y-8rpx">
-                <view>展示顺序：{{ item.sort ?? '-' }}</view>
-                <view>所属工序：{{ getProcessLabel(item) }}</view>
-                <view v-if="item.description">
-                  内容说明：{{ item.description }}
-                </view>
-                <view v-if="item.remark">
-                  备注：{{ item.remark }}
-                </view>
-                <view>创建时间：{{ formatDateTime(item.createTime) || '-' }}</view>
-              </view>
-              <view v-if="hasAccessByCodes(['mes:md-item:update', 'mes:md-item:delete'])" class="mt-16rpx flex justify-end gap-16rpx">
-                <wd-button v-if="hasAccessByCodes(['mes:md-item:update'])" size="small" variant="plain" @click="openForm('update', item)">
-                  编辑
-                </wd-button>
-                <wd-button
-                  v-if="hasAccessByCodes(['mes:md-item:delete'])"
-                  size="small"
-                  type="danger"
-                  variant="plain"
-                  :loading="deletingId === item.id"
-                  :disabled="deletingId !== undefined"
-                  @click="handleDelete(item)"
-                >
-                  删除
-                </wd-button>
-              </view>
-            </view>
-          </view>
-
-          <!-- 空状态 -->
-          <view v-if="list.length === 0" class="py-100rpx text-center">
-            <wd-empty icon="content" :tip="`暂无 ${title} 数据`" />
-          </view>
-        </view>
-      </template>
-
-      <!-- 底部安全区域 -->
-      <view class="h-160rpx" />
-    </scroll-view>
-
-    <!-- 添加按钮 -->
-    <view v-if="hasAccessByCodes(['mes:md-item:create'])" class="yd-detail-footer">
-      <wd-button type="primary" block @click="openForm('create')">
-        添加 {{ title }}
-      </wd-button>
-    </view>
-
-    <!-- 新增/编辑弹层 -->
-    <wd-popup
-      v-model="formVisible"
-      position="bottom"
-      safe-area-inset-bottom
-      custom-style="border-radius: 24rpx 24rpx 0 0; max-height: 85vh;"
-    >
-      <scroll-view scroll-y class="bg-white px-24rpx pb-40rpx pt-32rpx" style="max-height: 85vh;">
-        <view class="mb-32rpx text-center text-32rpx text-[#333] font-semibold">
-          {{ formType === 'create' ? `新增 ${title}` : `编辑 ${title}` }}
-        </view>
-        <wd-form ref="formRef" :model="formData" :schema="formSchema">
-          <wd-cell-group border>
-            <wd-form-item title="标题" title-width="180rpx" prop="title">
-              <wd-input v-model="formData.title" placeholder="请输入标题" clearable />
-            </wd-form-item>
-            <wd-form-item title="展示顺序" title-width="180rpx" prop="sort" center>
-              <wd-input-number v-model="formData.sort" :min="0" :precision="0" />
-            </wd-form-item>
-            <ProcessFormPicker
-              v-model="formData.processId"
-              label="所属工序"
-              label-width="180rpx"
-              placeholder="请选择工序"
-              clearable
-            />
-            <wd-form-item title="内容说明" title-width="180rpx" prop="description">
-              <wd-textarea v-model="formData.description" placeholder="请输入详细描述" :maxlength="500" show-word-limit clearable />
-            </wd-form-item>
-            <wd-form-item title="图片" title-width="180rpx" prop="url">
-              <yd-upload-img v-model="formData.url" :directory="uploadDirectory" />
-            </wd-form-item>
-            <wd-form-item title="备注" title-width="180rpx" prop="remark">
-              <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
-            </wd-form-item>
-          </wd-cell-group>
-        </wd-form>
-        <view class="mt-40rpx flex gap-24rpx">
-          <wd-button class="flex-1" variant="plain" @click="formVisible = false">
-            取消
-          </wd-button>
-          <wd-button class="flex-1" type="primary" :loading="formLoading" @click="submitForm">
-            确定
-          </wd-button>
-        </view>
-      </scroll-view>
-    </wd-popup>
-  </view>
-</template>
-
+<!-- 物料 SIP/SOP 子列表 -->
 <script lang="ts" setup>
-import { isPositiveId, parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesMdProductSipRespVO, MesMdProductSipSaveReqVO } from '@/api/mes/md/item/productSip'
-import type { MesMdProductSopRespVO, MesMdProductSopSaveReqVO } from '@/api/mes/md/item/productSop'
+import type { MesMdProductSipRespVO, MesMdProductSipSaveReqVO } from '@/api/mes/md/item/product-sip'
+import type { MesMdProductSopRespVO, MesMdProductSopSaveReqVO } from '@/api/mes/md/item/product-sop'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import {
   createProductSip,
   deleteProductSip,
   getProductSipListByItemId,
   updateProductSip,
-} from '@/api/mes/md/item/productSip'
+} from '@/api/mes/md/item/product-sip'
 import {
   createProductSop,
   deleteProductSop,
   getProductSopListByItemId,
   updateProductSop,
-} from '@/api/mes/md/item/productSop'
+} from '@/api/mes/md/item/product-sop'
 import { useAccess } from '@/hooks/useAccess'
 import ProcessFormPicker from '@/pages-mes/pro/process/components/process-form-picker.vue'
 import { formatDateTime } from '@/utils/date'
+import { isPositiveId, parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 type PictureType = 'sip' | 'sop'
@@ -330,3 +215,120 @@ onUnmounted(() => {
   uni.$off('mes:md:item:reload', loadList)
 })
 </script>
+
+<template>
+  <view class="min-h-0 flex flex-1 flex-col">
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <view v-if="loading" class="py-100rpx text-center">
+        <wd-loading />
+        <view class="mt-16rpx text-28rpx text-[#999]">
+          加载中...
+        </view>
+      </view>
+
+      <template v-else>
+        <!-- 资料列表 -->
+        <view class="p-24rpx">
+          <view v-for="item in list" :key="item.id" class="mb-20rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
+            <wd-img v-if="item.url" :src="item.url" width="100%" height="320rpx" mode="aspectFill" enable-preview />
+            <view class="p-24rpx">
+              <view class="mb-12rpx truncate text-30rpx text-[#333] font-semibold">
+                {{ item.title || '-' }}
+              </view>
+              <view class="text-26rpx text-[#666] space-y-8rpx">
+                <view>展示顺序：{{ item.sort ?? '-' }}</view>
+                <view>所属工序：{{ getProcessLabel(item) }}</view>
+                <view v-if="item.description">
+                  内容说明：{{ item.description }}
+                </view>
+                <view v-if="item.remark">
+                  备注：{{ item.remark }}
+                </view>
+                <view>创建时间：{{ formatDateTime(item.createTime) || '-' }}</view>
+              </view>
+              <view v-if="hasAccessByCodes(['mes:md-item:update', 'mes:md-item:delete'])" class="mt-16rpx flex justify-end gap-16rpx">
+                <wd-button v-if="hasAccessByCodes(['mes:md-item:update'])" size="small" variant="plain" @click="openForm('update', item)">
+                  编辑
+                </wd-button>
+                <wd-button
+                  v-if="hasAccessByCodes(['mes:md-item:delete'])"
+                  size="small"
+                  type="danger"
+                  variant="plain"
+                  :loading="deletingId === item.id"
+                  :disabled="deletingId !== undefined"
+                  @click="handleDelete(item)"
+                >
+                  删除
+                </wd-button>
+              </view>
+            </view>
+          </view>
+
+          <!-- 空状态 -->
+          <view v-if="list.length === 0" class="py-100rpx text-center">
+            <wd-empty icon="content" :tip="`暂无 ${title} 数据`" />
+          </view>
+        </view>
+      </template>
+
+      <!-- 底部安全区域 -->
+      <view class="h-160rpx" />
+    </scroll-view>
+
+    <!-- 添加按钮 -->
+    <view v-if="hasAccessByCodes(['mes:md-item:create'])" class="yd-detail-footer">
+      <wd-button type="primary" block @click="openForm('create')">
+        添加 {{ title }}
+      </wd-button>
+    </view>
+
+    <!-- 新增/编辑弹层 -->
+    <wd-popup
+      v-model="formVisible"
+      position="bottom"
+      safe-area-inset-bottom
+      custom-style="border-radius: 24rpx 24rpx 0 0; max-height: 85vh;"
+    >
+      <scroll-view scroll-y class="bg-white px-24rpx pb-40rpx pt-32rpx" style="max-height: 85vh;">
+        <view class="mb-32rpx text-center text-32rpx text-[#333] font-semibold">
+          {{ formType === 'create' ? `新增 ${title}` : `编辑 ${title}` }}
+        </view>
+        <wd-form ref="formRef" :model="formData" :schema="formSchema">
+          <wd-cell-group border>
+            <wd-form-item title="标题" title-width="180rpx" prop="title">
+              <wd-input v-model="formData.title" placeholder="请输入标题" clearable />
+            </wd-form-item>
+            <wd-form-item title="展示顺序" title-width="180rpx" prop="sort" center>
+              <wd-input-number v-model="formData.sort" :min="0" :precision="0" />
+            </wd-form-item>
+            <ProcessFormPicker
+              v-model="formData.processId"
+              label="所属工序"
+              label-width="180rpx"
+              placeholder="请选择工序"
+              clearable
+            />
+            <wd-form-item title="内容说明" title-width="180rpx" prop="description">
+              <wd-textarea v-model="formData.description" placeholder="请输入详细描述" :maxlength="500" show-word-limit clearable />
+            </wd-form-item>
+            <wd-form-item title="图片" title-width="180rpx" prop="url">
+              <yd-upload-img v-model="formData.url" :directory="uploadDirectory" />
+            </wd-form-item>
+            <wd-form-item title="备注" title-width="180rpx" prop="remark">
+              <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
+            </wd-form-item>
+          </wd-cell-group>
+        </wd-form>
+        <view class="mt-40rpx flex gap-24rpx">
+          <wd-button class="flex-1" variant="plain" @click="formVisible = false">
+            取消
+          </wd-button>
+          <wd-button class="flex-1" type="primary" :loading="formLoading" @click="submitForm">
+            确定
+          </wd-button>
+        </view>
+      </scroll-view>
+    </wd-popup>
+  </view>
+</template>

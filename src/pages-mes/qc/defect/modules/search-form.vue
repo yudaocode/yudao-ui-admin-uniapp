@@ -1,3 +1,61 @@
+<script lang="ts" setup>
+import type { MesQcDefectPageReqVO } from '@/api/mes/qc/defect'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{ search: [data: MesQcDefectPageReqVO], reset: [] }>()
+
+const visible = ref(false)
+const formData = reactive<MesQcDefectPageReqVO>({
+  code: undefined,
+  name: undefined,
+  type: undefined,
+  level: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编码:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`描述:${formData.name}`)
+  }
+  if (formData.type != null) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.MES_INDICATOR_TYPE, formData.type)}`)
+  }
+  if (formData.level != null) {
+    conditions.push(`等级:${getDictLabel(DICT_TYPE.MES_DEFECT_LEVEL, formData.level)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索缺陷类型'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    name: formData.name || undefined,
+    type: formData.type,
+    level: formData.level,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = undefined
+  formData.name = undefined
+  formData.type = undefined
+  formData.level = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -38,58 +96,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{ search: [data: Record<string, any>], reset: [] }>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive<Record<string, any>>({
-  code: undefined,
-  name: undefined,
-  type: undefined,
-  level: undefined,
-}) // 搜索表单数据
-
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编码:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`描述:${formData.name}`)
-  }
-  if (formData.type != null) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.MES_INDICATOR_TYPE, formData.type)}`)
-  }
-  if (formData.level != null) {
-    conditions.push(`等级:${getDictLabel(DICT_TYPE.MES_DEFECT_LEVEL, formData.level)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索缺陷类型'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    name: formData.name || undefined,
-    type: formData.type,
-    level: formData.level,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = undefined
-  formData.name = undefined
-  formData.type = undefined
-  formData.level = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

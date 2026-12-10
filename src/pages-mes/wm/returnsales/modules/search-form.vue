@@ -1,3 +1,70 @@
+<script lang="ts" setup>
+import type { MesWmReturnSalesPageReqVO } from '@/api/mes/wm/return-sales'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
+
+import { computed, reactive, ref } from 'vue'
+
+import ClientSearchPicker from '@/pages-mes/md/client/components/client-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  search: [data: MesWmReturnSalesPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const clientSearchPickerRef = ref<InstanceType<typeof ClientSearchPicker>>()
+const statusSearchPickerRef = ref<YdSearchPickerExpose>()
+const formData = reactive<Record<string, any>>({
+  code: undefined,
+  name: undefined,
+  salesOrderCode: undefined,
+  clientId: undefined,
+  status: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编号:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.salesOrderCode) {
+    conditions.push(`销售订单:${formData.salesOrderCode}`)
+  }
+  if (formData.clientId != null) {
+    conditions.push(`客户:${clientSearchPickerRef.value?.format(formData.clientId) || formData.clientId}`)
+  }
+  if (formData.status != null) {
+    conditions.push(`状态:${statusSearchPickerRef.value?.format(formData.status) || formData.status}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索销售退货'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    ...formData,
+    status: formData.status,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = undefined
+  formData.name = undefined
+  formData.salesOrderCode = undefined
+  formData.status = undefined
+  formData.clientId = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view class="relative" @click="visible = true">
@@ -51,68 +118,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import { computed, reactive, ref } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import ClientSearchPicker from '@/pages-mes/md/client/components/client-search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const clientSearchPickerRef = ref<InstanceType<typeof ClientSearchPicker>>() // 客户搜索选择器
-const statusSearchPickerRef = ref<YdSearchPickerExpose>() // 状态搜索选择器
-const formData = reactive<Record<string, any>>({
-  code: undefined,
-  name: undefined,
-  salesOrderCode: undefined,
-  clientId: undefined,
-  status: undefined,
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编号:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.salesOrderCode) {
-    conditions.push(`销售订单:${formData.salesOrderCode}`)
-  }
-  if (formData.clientId != null) {
-    conditions.push(`客户:${clientSearchPickerRef.value?.format(formData.clientId) || formData.clientId}`)
-  }
-  if (formData.status != null) {
-    conditions.push(`状态:${statusSearchPickerRef.value?.format(formData.status) || formData.status}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索销售退货'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    ...formData,
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = undefined
-  formData.name = undefined
-  formData.salesOrderCode = undefined
-  formData.status = undefined
-  formData.clientId = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

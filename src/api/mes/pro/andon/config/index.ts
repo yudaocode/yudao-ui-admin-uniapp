@@ -30,32 +30,32 @@ export interface MesProAndonConfigRespVO {
   createTime: Date // 创建时间
 }
 
-/** 查询安灯配置分页 */
+/** 查询安灯呼叫配置分页 */
 export function getAndonConfigPage(params: MesProAndonConfigPageReqVO) {
   return http.get<PageResult<MesProAndonConfigRespVO>>(`/mes/pro/andon-config/page`, params)
 }
 
-/** 查询安灯配置列表 */
+/** 查询安灯呼叫配置列表 */
 export function getAndonConfigList() {
   return http.get<MesProAndonConfigRespVO[]>(`/mes/pro/andon-config/list`)
 }
 
-/** 查询安灯配置详情 */
+/** 查询安灯呼叫配置 */
 export function getAndonConfig(id: number) {
   return http.get<MesProAndonConfigRespVO>(`/mes/pro/andon-config/get?id=${id}`)
 }
 
-/** 新增安灯配置 */
+/** 新增安灯呼叫配置 */
 export function createAndonConfig(data: MesProAndonConfigSaveReqVO) {
   return http.post<number>(`/mes/pro/andon-config/create`, data)
 }
 
-/** 修改安灯配置 */
+/** 更新安灯呼叫配置 */
 export function updateAndonConfig(data: MesProAndonConfigSaveReqVO) {
   return http.put<boolean>(`/mes/pro/andon-config/update`, data)
 }
 
-/** 删除安灯配置 */
+/** 删除安灯呼叫配置 */
 export function deleteAndonConfig(id: number) {
   return http.delete<boolean>(`/mes/pro/andon-config/delete?id=${id}`)
 }

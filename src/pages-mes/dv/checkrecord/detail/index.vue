@@ -1,6 +1,131 @@
+<!-- 点检记录详情页 -->
+<script lang="ts" setup>
+import type { MesDvCheckRecordRespVO } from '@/api/mes/dv/check-record'
+
+import { onShow } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
+
+import { deleteCheckRecord, getCheckRecord, submitCheckRecord } from '@/api/mes/dv/check-record'
+import { useAccess } from '@/hooks/useAccess'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, MesDvCheckRecordStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+
+import CheckRecordLineList from '../components/check-record-line-list.vue'
+
+const props = defineProps<{
+  id?: number | string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const detailData = ref<MesDvCheckRecordRespVO>()
+const deleting = ref(false)
+const submitting = ref(false)
+const canUpdateDraft = computed(() => (
+  hasAccessByCodes(['mes:dv-check-record:update'])
+  && detailData.value?.status === MesDvCheckRecordStatusEnum.DRAFT
+))
+const canDeleteDraft = computed(() => (
+  hasAccessByCodes(['mes:dv-check-record:delete'])
+  && detailData.value?.status === MesDvCheckRecordStatusEnum.DRAFT
+))
+const canSubmitDraft = computed(() => (
+  hasAccessByCodes(['mes:dv-check-record:update'])
+  && detailData.value?.status === MesDvCheckRecordStatusEnum.DRAFT
+))
+const hasFooter = computed(() => canUpdateDraft.value || canDeleteDraft.value || canSubmitDraft.value)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/dv/checkrecord/index')
+}
+
+/** 加载点检记录详情 */
+async function getDetail() {
+  if (!props.id || deleting.value) return
+  try {
+    toast.loading('加载中...')
+    detailData.value = await getCheckRecord(props.id as number)
+  } finally {
+    toast.close()
+  }
+}
+
+/** 编辑点检记录 */
+function handleEdit() {
+  if (!props.id) return
+  uni.navigateTo({
+    url: `/pages-mes/dv/checkrecord/form/index?id=${props.id}`,
+  })
+}
+
+/** 删除点检记录 */
+async function handleDelete() {
+  if (!props.id || !detailData.value) return
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确定要删除「${detailData.value.machineryCode || detailData.value.machineryName || detailData.value.id}」吗？`,
+    })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    // 发起删除
+    await deleteCheckRecord(props.id as number)
+    toast.success('删除成功')
+    // 通知列表刷新并返回
+    uni.$emit('mes:dv:checkrecord:reload')
+    delay(handleBack)
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 提交点检记录 */
+async function handleSubmitRecord() {
+  if (!props.id) return
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认提交该点检记录？提交后将不能修改。',
+    })
+  } catch {
+    return
+  }
+  submitting.value = true
+  try {
+    await submitCheckRecord(props.id as number)
+    toast.success('提交成功')
+    uni.$emit('mes:dv:checkrecord:reload')
+    await getDetail()
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 初始化 */
+onShow(() => {
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="MES 点检记录详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -10,25 +135,25 @@
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="设备编码" :value="formData?.machineryCode || '-'" />
-        <wd-cell title="设备名称" :value="formData?.machineryName || '-'" />
-        <wd-cell title="品牌" :value="formData?.machineryBrand || '-'" />
-        <wd-cell title="规格型号" :value="formData?.machinerySpecification || '-'" />
-        <wd-cell title="计划编码" :value="formData?.planCode || '-'" />
-        <wd-cell title="计划名称" :value="formData?.planName || '-'" />
-        <wd-cell title="点检时间" :value="formatDateTime(formData?.checkTime) || '-'" />
-        <wd-cell title="点检人" :value="formData?.nickname || '-'" />
+        <wd-cell title="设备编码" :value="detailData?.machineryCode || '-'" />
+        <wd-cell title="设备名称" :value="detailData?.machineryName || '-'" />
+        <wd-cell title="品牌" :value="detailData?.machineryBrand || '-'" />
+        <wd-cell title="规格型号" :value="detailData?.machinerySpecification || '-'" />
+        <wd-cell title="计划编码" :value="detailData?.planCode || '-'" />
+        <wd-cell title="计划名称" :value="detailData?.planName || '-'" />
+        <wd-cell title="点检时间" :value="formatDateTime(detailData?.checkTime) || '-'" />
+        <wd-cell title="点检人" :value="detailData?.nickname || '-'" />
         <wd-cell title="状态">
-          <dict-tag v-if="formData?.status != null" :type="DICT_TYPE.MES_DV_CHECK_RECORD_STATUS" :value="formData.status" />
+          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_DV_CHECK_RECORD_STATUS" :value="detailData.status" />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark || '-'" />
       </wd-cell-group>
       <CheckRecordLineList v-if="props.id" :record-id="parseId(props.id) as number" readonly />
       <view class="h-180rpx" />
     </scroll-view>
 
-    <!-- 底部操作按钮 -->
+    <!-- 底部操作 -->
     <view v-if="hasFooter" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
@@ -61,131 +186,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { MesDvCheckRecordRespVO } from '@/api/mes/dv/checkrecord'
-import { onShow } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { deleteCheckRecord, getCheckRecord, submitCheckRecord } from '@/api/mes/dv/checkrecord'
-import { useAccess } from '@/hooks/useAccess'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, MesDvCheckRecordStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import CheckRecordLineList from '../components/check-record-line-list.vue'
-
-const props = defineProps<{
-  id?: number | string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const formData = ref<MesDvCheckRecordRespVO>() // 详情数据
-const deleting = ref(false) // 删除状态
-const submitting = ref(false) // 提交状态
-const canUpdateDraft = computed(() => (
-  hasAccessByCodes(['mes:dv-check-record:update'])
-  && formData.value?.status === MesDvCheckRecordStatusEnum.DRAFT
-))
-const canDeleteDraft = computed(() => (
-  hasAccessByCodes(['mes:dv-check-record:delete'])
-  && formData.value?.status === MesDvCheckRecordStatusEnum.DRAFT
-))
-const canSubmitDraft = computed(() => (
-  hasAccessByCodes(['mes:dv-check-record:update'])
-  && formData.value?.status === MesDvCheckRecordStatusEnum.DRAFT
-))
-const hasFooter = computed(() => canUpdateDraft.value || canDeleteDraft.value || canSubmitDraft.value)
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/dv/checkrecord/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
-  try {
-    toast.loading('加载中...')
-    formData.value = await getCheckRecord(props.id as number)
-  } finally {
-    toast.close()
-  }
-}
-
-/** 编辑 */
-function handleEdit() {
-  if (!props.id) {
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-mes/dv/checkrecord/form/index?id=${props.id}`,
-  })
-}
-
-/** 删除 */
-async function handleDelete() {
-  if (!props.id || !formData.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确定要删除「${formData.value.machineryCode || formData.value.machineryName || formData.value.id}」吗？`,
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteCheckRecord(props.id as number)
-    toast.success('删除成功')
-    uni.$emit('mes:dv:checkrecord:reload')
-    delay(handleBack)
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 提交点检记录 */
-async function handleSubmitRecord() {
-  if (!props.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认提交该点检记录？提交后将不能修改。',
-    })
-  } catch {
-    return
-  }
-  submitting.value = true
-  try {
-    await submitCheckRecord(props.id as number)
-    toast.success('提交成功')
-    uni.$emit('mes:dv:checkrecord:reload')
-    await getDetail()
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 初始化 */
-onShow(() => {
-  getDetail()
-})
-</script>

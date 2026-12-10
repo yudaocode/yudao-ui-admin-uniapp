@@ -37,12 +37,12 @@ export interface MesWmPackageLineRespVO {
   createTime: Date // 创建时间
 }
 
-/** 创建装箱明细 */
+/** 新增装箱明细 */
 export function createPackageLine(data: MesWmPackageLineSaveReqVO) {
   return http.post<number>('/mes/wm/package-line/create', data)
 }
 
-/** 修改装箱明细 */
+/** 更新装箱明细 */
 export function updatePackageLine(data: MesWmPackageLineSaveReqVO) {
   return http.put<boolean>('/mes/wm/package-line/update', data)
 }
@@ -52,12 +52,12 @@ export function deletePackageLine(id: number) {
   return http.delete<boolean>(`/mes/wm/package-line/delete?id=${id}`)
 }
 
-/** 获取装箱明细详情 */
+/** 查询装箱明细 */
 export function getPackageLine(id: number) {
   return http.get<MesWmPackageLineRespVO>(`/mes/wm/package-line/get?id=${id}`)
 }
 
-/** 分页查询装箱明细 */
+/** 查询装箱明细分页 */
 export function getPackageLinePage(params: MesWmPackageLinePageReqVO) {
   return http.get<PageResult<MesWmPackageLineRespVO>>('/mes/wm/package-line/page', params)
 }

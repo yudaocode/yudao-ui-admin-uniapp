@@ -1,3 +1,52 @@
+<script lang="ts" setup>
+import type { MesDvMachineryTypeListReqVO } from '@/api/mes/dv/machinery/type'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  search: [data: MesDvMachineryTypeListReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive<MesDvMachineryTypeListReqVO>({
+  name: undefined,
+  status: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索设备类型'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    name: formData.name || undefined,
+    status: formData.status,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.name = undefined
+  formData.status = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <view @click="visible = true">
     <wd-search :placeholder="placeholder" hide-cancel disabled />
@@ -22,45 +71,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-
-const emit = defineEmits<{ search: [data: Record<string, any>], reset: [] }>()
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive<Record<string, any>>({
-  name: undefined,
-  status: undefined,
-}) // 搜索表单数据
-
-const placeholder = computed(() => { // 搜索条件展示文案
-  const conditions: string[] = []
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索设备类型'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    name: formData.name || undefined,
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.name = undefined
-  formData.status = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

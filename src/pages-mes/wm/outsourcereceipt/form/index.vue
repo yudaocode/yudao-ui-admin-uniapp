@@ -1,13 +1,275 @@
+<!-- 外协入库新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/work-order'
+import type { MesWmOutsourceReceiptRespVO, MesWmOutsourceReceiptSaveReqVO } from '@/api/mes/wm/outsource-receipt'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import {
+  createOutsourceReceipt,
+  finishOutsourceReceipt,
+  getOutsourceReceipt,
+  stockOutsourceReceipt,
+  submitOutsourceReceipt,
+  updateOutsourceReceipt,
+} from '@/api/mes/wm/outsource-receipt'
+import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import {
+  DICT_TYPE,
+  MesAutoCodeRuleCode,
+  MesProWorkOrderTypeEnum,
+  MesWmOutsourceReceiptStatusEnum,
+} from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+import VendorFormPicker from '../../../md/vendor/components/vendor-form-picker.vue'
+import OutsourceReceiptLineList from '../components/outsource-receipt-line-list.vue'
+
+const props = defineProps<{
+  id?: number | string
+  mode?: 'stock' | 'finish' | string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const dialog = useDialog()
+const toast = useToast()
+const routeId = computed(() => props.id ? parseId(props.id) : undefined)
+const routeMode = computed(() => String(props.mode || ''))
+const currentId = ref<number>() // 当前编辑编号
+const currentMode = ref<string>()
+const title = computed(() => {
+  if (currentMode.value === 'stock') {
+    return '执行上架'
+  }
+  if (currentMode.value === 'finish') {
+    return '完成外协入库'
+  }
+  return currentId.value ? '编辑外协入库' : '新增外协入库'
+})
+const formLoading = ref(false)
+const submitLoading = ref(false)
+const stockLoading = ref(false) // 上架状态
+const finishLoading = ref(false) // 入库状态
+const codeLoading = ref(false)
+const formData = ref<Partial<MesWmOutsourceReceiptRespVO>>(getDefaultFormData())
+const formSchema = createFormSchema({
+  code: [{ required: true, message: '入库单编号不能为空' }],
+  name: [{ required: true, message: '入库单名称不能为空' }],
+  workOrderId: [{ required: true, message: '外协工单不能为空' }],
+  vendorId: [{ required: true, message: '供应商不能为空' }],
+  receiptDate: [{ required: true, message: '入库日期不能为空' }],
+})
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
+const isEditable = computed(() => (
+  ((!routeId.value && !currentId.value) || formData.value.status === MesWmOutsourceReceiptStatusEnum.PREPARE)
+  && (!currentMode.value || currentMode.value === 'update')
+))
+const isStock = computed(() => currentMode.value === 'stock' && formData.value.status === MesWmOutsourceReceiptStatusEnum.APPROVING)
+const isFinish = computed(() => currentMode.value === 'finish' && formData.value.status === MesWmOutsourceReceiptStatusEnum.APPROVED)
+const isHeaderReadonly = computed(() => Boolean(currentId.value) && !isEditable.value)
+const canSubmit = computed(() => (
+  isEditable.value
+  && currentId.value
+  && formData.value.status === MesWmOutsourceReceiptStatusEnum.PREPARE
+))
+
+/** 默认表单数据 */
+function getDefaultFormData(): Partial<MesWmOutsourceReceiptRespVO> {
+  return {}
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/wm/outsourcereceipt/index')
+}
+
+/** 加载外协入库详情 */
+async function getDetail() {
+  if (!currentId.value) {
+    return
+  }
+  formData.value = await getOutsourceReceipt(currentId.value)
+}
+
+/** 打开入库日期选择 */
+function openReceiptDatePicker() {
+  if (isHeaderReadonly.value) {
+    return
+  }
+  pickerVisible.value.receiptDate = true
+}
+
+/** 工单变更 */
+function handleWorkOrderChange(workOrder?: MesProWorkOrderRespVO) {
+  formData.value.workOrderId = workOrder?.id
+  formData.value.workOrderCode = workOrder?.code
+  formData.value.vendorId = workOrder?.vendorId
+  formData.value.vendorName = workOrder?.vendorName
+}
+
+/** 供应商变更 */
+function handleVendorChange(vendor?: MesMdVendorRespVO) {
+  formData.value.vendorId = vendor?.id
+  formData.value.vendorName = vendor?.name
+}
+
+/** 生成入库单编号 */
+async function handleGenerateCode() {
+  if (codeLoading.value || isHeaderReadonly.value) {
+    return
+  }
+  codeLoading.value = true
+  try {
+    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_OUTSOURCE_RECEIPT_CODE)
+  } finally {
+    codeLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (currentId.value) {
+      await updateOutsourceReceipt(formData.value as MesWmOutsourceReceiptSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      const id = await createOutsourceReceipt(formData.value as MesWmOutsourceReceiptSaveReqVO)
+      toast.success('新增成功')
+      currentId.value = id
+      formData.value.id = id
+      formData.value.status = MesWmOutsourceReceiptStatusEnum.PREPARE
+    }
+    // 通知列表刷新
+    uni.$emit('mes:wm:outsourcereceipt:reload')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交外协入库单 */
+async function handleSubmitIssue() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!currentId.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认提交该外协入库单？提交前请确认已维护入库物料，提交后将不能修改。',
+    })
+  } catch {
+    return
+  }
+
+  submitLoading.value = true
+  try {
+    await updateOutsourceReceipt(formData.value as MesWmOutsourceReceiptSaveReqVO)
+    await submitOutsourceReceipt(currentId.value)
+    toast.success('提交成功')
+    // 通知列表刷新并返回
+    uni.$emit('mes:wm:outsourcereceipt:reload')
+    delay(handleBack)
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+/** 执行上架 */
+async function handleStockIssue() {
+  if (!currentId.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认执行上架？',
+    })
+  } catch {
+    return
+  }
+
+  stockLoading.value = true
+  try {
+    await stockOutsourceReceipt(currentId.value)
+    toast.success('上架成功')
+    // 通知列表刷新并返回
+    uni.$emit('mes:wm:outsourcereceipt:reload')
+    delay(handleBack)
+  } finally {
+    stockLoading.value = false
+  }
+}
+
+/** 完成外协入库 */
+async function handleFinishIssue() {
+  if (!currentId.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认完成入库？完成后将更新库存台账。',
+    })
+  } catch {
+    return
+  }
+  finishLoading.value = true
+  try {
+    await finishOutsourceReceipt(currentId.value)
+    toast.success('入库成功')
+    // 通知列表刷新并返回
+    uni.$emit('mes:wm:outsourcereceipt:reload')
+    delay(handleBack)
+  } finally {
+    finishLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  currentId.value = routeId.value
+  currentMode.value = routeMode.value
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -96,7 +358,7 @@
       <view class="h-180rpx" />
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
@@ -135,254 +397,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
-import type { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
-import type { MesWmOutsourceReceiptRespVO, MesWmOutsourceReceiptSaveReqVO } from '@/api/mes/wm/outsourcereceipt'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import {
-  createOutsourceReceipt,
-  finishOutsourceReceipt,
-  getOutsourceReceipt,
-  stockOutsourceReceipt,
-  submitOutsourceReceipt,
-  updateOutsourceReceipt,
-} from '@/api/mes/wm/outsourcereceipt'
-import { delay, navigateBackPlus } from '@/utils'
-import {
-  DICT_TYPE,
-  MesAutoCodeRuleCode,
-  MesProWorkOrderTypeEnum,
-  MesWmOutsourceReceiptStatusEnum,
-} from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import VendorFormPicker from '../../../md/vendor/components/vendor-form-picker.vue'
-import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
-import OutsourceReceiptLineList from '../components/outsource-receipt-line-list.vue'
-
-const props = defineProps<{
-  id?: number | string
-  mode?: 'stock' | 'finish' | string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const dialog = useDialog()
-const toast = useToast()
-const routeId = computed(() => props.id ? parseId(props.id) : undefined) // 路由编号
-const routeMode = computed(() => String(props.mode || '')) // 路由模式
-const currentId = ref<number>() // 当前编辑编号
-const currentMode = ref<string>() // 当前操作模式
-const getTitle = computed(() => {
-  if (currentMode.value === 'stock') {
-    return '执行上架'
-  }
-  if (currentMode.value === 'finish') {
-    return '完成外协入库'
-  }
-  return currentId.value ? '编辑外协入库' : '新增外协入库'
-})
-const formLoading = ref(false) // 表单提交状态
-const submitLoading = ref(false) // 提交状态
-const stockLoading = ref(false) // 上架状态
-const finishLoading = ref(false) // 入库状态
-const codeLoading = ref(false) // 编码生成状态
-const formData = ref<Partial<MesWmOutsourceReceiptRespVO>>(getDefaultFormData()) // 表单数据
-const formSchema = createFormSchema({
-  code: [{ required: true, message: '入库单编号不能为空' }],
-  name: [{ required: true, message: '入库单名称不能为空' }],
-  workOrderId: [{ required: true, message: '外协工单不能为空' }],
-  vendorId: [{ required: true, message: '供应商不能为空' }],
-  receiptDate: [{ required: true, message: '入库日期不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 选择器显示状态
-const isEditable = computed(() => (
-  ((!routeId.value && !currentId.value) || formData.value.status === MesWmOutsourceReceiptStatusEnum.PREPARE)
-  && (!currentMode.value || currentMode.value === 'update')
-))
-const isStock = computed(() => currentMode.value === 'stock' && formData.value.status === MesWmOutsourceReceiptStatusEnum.APPROVING)
-const isFinish = computed(() => currentMode.value === 'finish' && formData.value.status === MesWmOutsourceReceiptStatusEnum.APPROVED)
-const isHeaderReadonly = computed(() => Boolean(currentId.value) && !isEditable.value)
-const canSubmit = computed(() => (
-  isEditable.value
-  && currentId.value
-  && formData.value.status === MesWmOutsourceReceiptStatusEnum.PREPARE
-))
-/** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmOutsourceReceiptRespVO> {
-  return {}
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/wm/outsourcereceipt/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!currentId.value) {
-    return
-  }
-  formData.value = await getOutsourceReceipt(currentId.value)
-}
-
-/** 打开入库日期选择 */
-function openReceiptDatePicker() {
-  if (isHeaderReadonly.value) {
-    return
-  }
-  pickerVisible.value.receiptDate = true
-}
-
-/** 工单变更 */
-function handleWorkOrderChange(workOrder?: MesProWorkOrderRespVO) {
-  formData.value.workOrderId = workOrder?.id
-  formData.value.workOrderCode = workOrder?.code
-  formData.value.vendorId = workOrder?.vendorId
-  formData.value.vendorName = workOrder?.vendorName
-}
-
-/** 供应商变更 */
-function handleVendorChange(vendor?: MesMdVendorRespVO) {
-  formData.value.vendorId = vendor?.id
-  formData.value.vendorName = vendor?.name
-}
-
-/** 生成入库单编号 */
-async function handleGenerateCode() {
-  if (codeLoading.value || isHeaderReadonly.value) {
-    return
-  }
-  codeLoading.value = true
-  try {
-    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_OUTSOURCE_RECEIPT_CODE)
-  } finally {
-    codeLoading.value = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (currentId.value) {
-      await updateOutsourceReceipt(formData.value as MesWmOutsourceReceiptSaveReqVO)
-      toast.success('修改成功')
-    } else {
-      const id = await createOutsourceReceipt(formData.value as MesWmOutsourceReceiptSaveReqVO)
-      toast.success('新增成功')
-      currentId.value = id
-      formData.value.id = id
-      formData.value.status = MesWmOutsourceReceiptStatusEnum.PREPARE
-    }
-    uni.$emit('mes:wm:outsourcereceipt:reload')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交外协入库单 */
-async function handleSubmitIssue() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认提交该外协入库单？提交前请确认已维护入库物料，提交后将不能修改。',
-    })
-  } catch {
-    return
-  }
-
-  submitLoading.value = true
-  try {
-    await updateOutsourceReceipt(formData.value as MesWmOutsourceReceiptSaveReqVO)
-    await submitOutsourceReceipt(currentId.value)
-    toast.success('提交成功')
-    uni.$emit('mes:wm:outsourcereceipt:reload')
-    delay(handleBack)
-  } finally {
-    submitLoading.value = false
-  }
-}
-
-/** 执行上架 */
-async function handleStockIssue() {
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认执行上架？',
-    })
-  } catch {
-    return
-  }
-
-  stockLoading.value = true
-  try {
-    await stockOutsourceReceipt(currentId.value)
-    toast.success('上架成功')
-    uni.$emit('mes:wm:outsourcereceipt:reload')
-    delay(handleBack)
-  } finally {
-    stockLoading.value = false
-  }
-}
-
-/** 完成外协入库 */
-async function handleFinishIssue() {
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认完成入库？完成后将更新库存台账。',
-    })
-  } catch {
-    return
-  }
-  finishLoading.value = true
-  try {
-    await finishOutsourceReceipt(currentId.value)
-    toast.success('入库成功')
-    uni.$emit('mes:wm:outsourcereceipt:reload')
-    delay(handleBack)
-  } finally {
-    finishLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  currentId.value = routeId.value
-  currentMode.value = routeMode.value
-  await getDetail()
-})
-</script>

@@ -1,158 +1,23 @@
-<template>
-  <view class="mt-24rpx bg-white">
-    <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
-      <view class="text-30rpx text-[#333] font-semibold">
-        点检项目明细
-      </view>
-      <wd-button
-        v-if="!readonly"
-        size="small"
-        type="primary"
-        variant="plain"
-        @click="openCreateForm"
-      >
-        添加明细
-      </wd-button>
-    </view>
-    <!-- 点检项目明细列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      :auto="false"
-      height="640rpx"
-      :default-page-size="10"
-      :refresher-enabled="false"
-      :inside-more="true"
-      :to-bottom-loading-more-enabled="false"
-      loading-more-default-text="点击加载更多"
-      loading-more-no-more-text="没有更多点检项目明细了"
-      empty-view-text="暂无点检项目明细"
-      @query="queryList"
-    >
-      <view class="px-24rpx py-8rpx">
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="border-b border-b-[#f5f5f5] py-20rpx last:border-b-0"
-        >
-          <view class="mb-12rpx flex items-center justify-between gap-16rpx">
-            <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-medium">
-              {{ item.subjectName || item.subjectCode || '-' }}
-            </view>
-            <view class="flex shrink-0 items-center gap-16rpx">
-              <dict-tag v-if="item.checkStatus != null" :type="DICT_TYPE.MES_DV_CHECK_RESULT" :value="item.checkStatus" />
-              <template v-if="!readonly">
-                <wd-button size="small" variant="plain" @click.stop="openUpdateForm(item)">
-                  编辑
-                </wd-button>
-                <wd-button size="small" type="danger" variant="plain" @click.stop="handleDelete(item)">
-                  删除
-                </wd-button>
-              </template>
-            </view>
-          </view>
-          <view class="mb-8rpx flex text-26rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">项目编码：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectCode || '-' }}</text>
-          </view>
-          <view class="mb-8rpx flex text-26rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">检查内容：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectContent || '-' }}</text>
-          </view>
-          <view class="mb-8rpx flex text-26rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">检查标准：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard || '-' }}</text>
-          </view>
-          <view v-if="item.checkResult" class="mb-8rpx flex text-26rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">异常描述：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.checkResult }}</text>
-          </view>
-          <view class="flex text-26rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-  </view>
-
-  <!-- 明细表单弹窗 -->
-  <wd-popup
-    v-model="formVisible"
-    position="bottom"
-    safe-area-inset-bottom
-    custom-style="height: 72vh; border-radius: 24rpx 24rpx 0 0;"
-  >
-    <view class="h-full flex flex-col bg-[#f5f5f5]">
-      <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
-        <wd-button variant="plain" size="small" @click="formVisible = false">
-          取消
-        </wd-button>
-        <view class="text-32rpx text-[#333] font-semibold">
-          {{ formTitle }}
-        </view>
-        <wd-button size="small" type="primary" :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-      <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-        <wd-form ref="formRef" :model="formData" :schema="formSchema">
-          <wd-cell-group border>
-            <wd-form-item
-              title="点检项目"
-              title-width="200rpx"
-              prop="subjectId"
-              is-link
-              :value="selectedSubjectText"
-              placeholder="请选择点检项目"
-              @click="openSubjectPicker"
-            />
-            <yd-form-picker v-model="formData.checkStatus" label="点检结果" label-width="200rpx" prop="checkStatus" :dict-type="DICT_TYPE.MES_DV_CHECK_RESULT" placeholder="请选择点检结果" />
-            <wd-form-item
-              v-if="formData.checkStatus === MesDvCheckResultEnum.ABNORMAL"
-              title="异常描述"
-              title-width="200rpx"
-              prop="checkResult"
-            >
-              <wd-textarea v-model="formData.checkResult" placeholder="请输入异常描述" :maxlength="300" show-word-limit clearable />
-            </wd-form-item>
-            <wd-form-item title="备注" title-width="200rpx" prop="remark">
-              <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
-            </wd-form-item>
-          </wd-cell-group>
-        </wd-form>
-        <view class="h-48rpx" />
-      </scroll-view>
-    </view>
-  </wd-popup>
-  <SubjectPicker
-    ref="subjectPickerRef"
-    title="选择点检项目"
-    :type="MesDvSubjectTypeEnum.CHECK"
-    :existing-ids="existingSubjectIds"
-    @confirm="handleSubjectConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
-import { isIdType, parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesDvCheckRecordLineRespVO, MesDvCheckRecordLineSaveReqVO } from '@/api/mes/dv/check-record/line'
 import type { MesDvSubjectRespVO } from '@/api/mes/dv/subject'
-import type { MesDvCheckRecordLineRespVO, MesDvCheckRecordLineSaveReqVO } from '@/api/mes/dv/checkrecord/line'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import {
   createCheckRecordLine,
   deleteCheckRecordLine,
   getCheckRecordLineListByRecordId,
   getCheckRecordLinePage,
   updateCheckRecordLine,
-} from '@/api/mes/dv/checkrecord/line'
+} from '@/api/mes/dv/check-record/line'
 import { DICT_TYPE, MesDvCheckResultEnum, MesDvSubjectTypeEnum } from '@/utils/constants'
+import { isIdType, parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
+
 import SubjectPicker from '../../subject/components/subject-picker.vue'
 
 const props = defineProps<{
@@ -327,3 +192,140 @@ onUnmounted(() => {
   uni.$off('mes:dv:checkrecord:reload', reload)
 })
 </script>
+
+<template>
+  <view class="mt-24rpx bg-white">
+    <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
+      <view class="text-30rpx text-[#333] font-semibold">
+        点检项目明细
+      </view>
+      <wd-button
+        v-if="!readonly"
+        size="small"
+        type="primary"
+        variant="plain"
+        @click="openCreateForm"
+      >
+        添加明细
+      </wd-button>
+    </view>
+    <!-- 点检项目明细列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      :auto="false"
+      height="640rpx"
+      :default-page-size="10"
+      :refresher-enabled="false"
+      :inside-more="true"
+      :to-bottom-loading-more-enabled="false"
+      loading-more-default-text="点击加载更多"
+      loading-more-no-more-text="没有更多点检项目明细了"
+      empty-view-text="暂无点检项目明细"
+      @query="queryList"
+    >
+      <view class="px-24rpx py-8rpx">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="border-b border-b-[#f5f5f5] py-20rpx last:border-b-0"
+        >
+          <view class="mb-12rpx flex items-center justify-between gap-16rpx">
+            <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-medium">
+              {{ item.subjectName || item.subjectCode || '-' }}
+            </view>
+            <view class="flex shrink-0 items-center gap-16rpx">
+              <dict-tag v-if="item.checkStatus != null" :type="DICT_TYPE.MES_DV_CHECK_RESULT" :value="item.checkStatus" />
+              <template v-if="!readonly">
+                <wd-button size="small" variant="plain" @click.stop="openUpdateForm(item)">
+                  编辑
+                </wd-button>
+                <wd-button size="small" type="danger" variant="plain" @click.stop="handleDelete(item)">
+                  删除
+                </wd-button>
+              </template>
+            </view>
+          </view>
+          <view class="mb-8rpx flex text-26rpx text-[#666]">
+            <text class="mr-8rpx shrink-0 text-[#999]">项目编码：</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectCode || '-' }}</text>
+          </view>
+          <view class="mb-8rpx flex text-26rpx text-[#666]">
+            <text class="mr-8rpx shrink-0 text-[#999]">检查内容：</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectContent || '-' }}</text>
+          </view>
+          <view class="mb-8rpx flex text-26rpx text-[#666]">
+            <text class="mr-8rpx shrink-0 text-[#999]">检查标准：</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard || '-' }}</text>
+          </view>
+          <view v-if="item.checkResult" class="mb-8rpx flex text-26rpx text-[#666]">
+            <text class="mr-8rpx shrink-0 text-[#999]">异常描述：</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.checkResult }}</text>
+          </view>
+          <view class="flex text-26rpx text-[#666]">
+            <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+  </view>
+
+  <!-- 明细表单弹窗 -->
+  <wd-popup
+    v-model="formVisible"
+    position="bottom"
+    safe-area-inset-bottom
+    custom-style="height: 72vh; border-radius: 24rpx 24rpx 0 0;"
+  >
+    <view class="h-full flex flex-col bg-[#f5f5f5]">
+      <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
+        <wd-button variant="plain" size="small" @click="formVisible = false">
+          取消
+        </wd-button>
+        <view class="text-32rpx text-[#333] font-semibold">
+          {{ formTitle }}
+        </view>
+        <wd-button size="small" type="primary" :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+      <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+        <wd-form ref="formRef" :model="formData" :schema="formSchema">
+          <wd-cell-group border>
+            <wd-form-item
+              title="点检项目"
+              title-width="200rpx"
+              prop="subjectId"
+              is-link
+              :value="selectedSubjectText"
+              placeholder="请选择点检项目"
+              @click="openSubjectPicker"
+            />
+            <yd-form-picker v-model="formData.checkStatus" label="点检结果" label-width="200rpx" prop="checkStatus" :dict-type="DICT_TYPE.MES_DV_CHECK_RESULT" placeholder="请选择点检结果" />
+            <wd-form-item
+              v-if="formData.checkStatus === MesDvCheckResultEnum.ABNORMAL"
+              title="异常描述"
+              title-width="200rpx"
+              prop="checkResult"
+            >
+              <wd-textarea v-model="formData.checkResult" placeholder="请输入异常描述" :maxlength="300" show-word-limit clearable />
+            </wd-form-item>
+            <wd-form-item title="备注" title-width="200rpx" prop="remark">
+              <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
+            </wd-form-item>
+          </wd-cell-group>
+        </wd-form>
+        <view class="h-48rpx" />
+      </scroll-view>
+    </view>
+  </wd-popup>
+  <SubjectPicker
+    ref="subjectPickerRef"
+    title="选择点检项目"
+    :type="MesDvSubjectTypeEnum.CHECK"
+    :existing-ids="existingSubjectIds"
+    @confirm="handleSubjectConfirm"
+  />
+</template>

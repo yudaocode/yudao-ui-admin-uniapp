@@ -52,22 +52,22 @@ export function getItemPage(params: MesMdItemPageReqVO) {
   return http.get<PageResult<MesMdItemRespVO>>(`/mes/md/item/page`, params)
 }
 
-/** 查询物料产品详情 */
+/** 查询物料产品 */
 export function getItem(id: number) {
   return http.get<MesMdItemRespVO>(`/mes/md/item/get?id=${id}`)
 }
 
-/** 新增物料产品（返回新物料 ID） */
+/** 新增物料产品 */
 export function createItem(data: MesMdItemSaveReqVO) {
   return http.post<number>(`/mes/md/item/create`, data)
 }
 
-/** 修改物料产品 */
+/** 更新物料产品 */
 export function updateItem(data: MesMdItemSaveReqVO) {
   return http.put<boolean>(`/mes/md/item/update`, data)
 }
 
-/** 修改物料产品状态 */
+/** 更新物料产品状态 */
 export function updateItemStatus(id: number, status: number) {
   return http.put<boolean>(`/mes/md/item/update-status`, undefined, { id, status })
 }

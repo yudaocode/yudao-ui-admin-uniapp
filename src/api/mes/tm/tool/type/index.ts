@@ -41,7 +41,7 @@ export function getSimpleToolTypeList() {
   return http.get<MesTmToolTypeRespVO[]>(`/mes/tm/tool-type/simple-list`)
 }
 
-/** 查询工具类型详情 */
+/** 查询工具类型 */
 export function getToolType(id: number) {
   return http.get<MesTmToolTypeRespVO>(`/mes/tm/tool-type/get?id=${id}`)
 }
@@ -51,7 +51,7 @@ export function createToolType(data: MesTmToolTypeSaveReqVO) {
   return http.post<number>(`/mes/tm/tool-type/create`, data)
 }
 
-/** 修改工具类型 */
+/** 更新工具类型 */
 export function updateToolType(data: MesTmToolTypeSaveReqVO) {
   return http.put<boolean>(`/mes/tm/tool-type/update`, data)
 }

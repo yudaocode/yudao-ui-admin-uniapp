@@ -1,21 +1,10 @@
-<template>
-  <yd-search-picker
-    :model-value="pickerValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="warehouseId != null ? placeholder : disabledPlaceholder"
-    all-option
-    @update:model-value="handleUpdate"
-  />
-</template>
-
+<!-- 库区搜索选择器 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { MesWmWarehouseLocationRespVO } from '@/api/mes/wm/warehouse/location'
+
 import { computed, ref, watch } from 'vue'
+
+import { parseId } from '@/utils/id'
 import { getSimpleWarehouseLocationList } from '@/api/mes/wm/warehouse/location'
 
 const props = withDefaults(defineProps<{
@@ -81,3 +70,16 @@ watch(
 
 defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    :model-value="pickerValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="warehouseId != null ? placeholder : disabledPlaceholder"
+    all-option
+    @update:model-value="handleUpdate"
+  />
+</template>

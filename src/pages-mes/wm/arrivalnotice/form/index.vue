@@ -1,13 +1,186 @@
+<!-- 到货通知新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
+import type { MesWmArrivalNoticeRespVO, MesWmArrivalNoticeSaveReqVO } from '@/api/mes/wm/arrival-notice'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { createArrivalNotice, getArrivalNotice, submitArrivalNotice, updateArrivalNotice } from '@/api/mes/wm/arrival-notice'
+import VendorFormPicker from '@/pages-mes/md/vendor/components/vendor-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesWmArrivalNoticeStatusEnum } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+
+import ArrivalNoticeLineList from '../components/arrival-notice-line-list.vue'
+
+const props = defineProps<{
+  id?: number | string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const dialog = useDialog()
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}到货通知`)
+const formLoading = ref(false)
+const submitLoading = ref(false)
+const codeLoading = ref(false)
+const formData = ref<Partial<MesWmArrivalNoticeRespVO>>({
+  code: '',
+  name: '',
+  purchaseOrderCode: '',
+  arrivalDate: '',
+})
+const formSchema = createFormSchema({
+  code: [{ required: true, message: '通知单编号不能为空' }],
+  name: [{ required: true, message: '通知单名称不能为空' }],
+  vendorId: [{ required: true, message: '供应商不能为空' }],
+  arrivalDate: [{ required: true, message: '到货日期不能为空' }],
+})
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
+const isEditable = computed(() => (
+  (!props.id && !formData.value.id)
+  || formData.value.status === MesWmArrivalNoticeStatusEnum.PREPARE
+))
+const isHeaderReadonly = computed(() => Boolean(formData.value.id || props.id) && !isEditable.value)
+const canSubmit = computed(() => (
+  isEditable.value
+  && props.id
+  && formData.value.status === MesWmArrivalNoticeStatusEnum.PREPARE
+))
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/wm/arrivalnotice/index')
+}
+
+/** 加载到货通知详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  formData.value = await getArrivalNotice(props.id as number)
+}
+
+/** 供应商变更 */
+function handleVendorChange(vendor?: MesMdVendorRespVO) {
+  if (!vendor) {
+    return
+  }
+  formData.value.contactName = vendor.contact1Name || formData.value.contactName
+  formData.value.contactTelephone = vendor.contact1Telephone || vendor.telephone || formData.value.contactTelephone
+}
+
+/** 打开到货日期选择 */
+function openArrivalDatePicker() {
+  if (isHeaderReadonly.value) {
+    return
+  }
+  pickerVisible.value.arrivalDate = true
+}
+
+/** 生成通知单编号 */
+async function handleGenerateCode() {
+  if (codeLoading.value || isHeaderReadonly.value) {
+    return
+  }
+  codeLoading.value = true
+  try {
+    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_ARRIVAL_NOTICE_CODE)
+  } finally {
+    codeLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  if (!isEditable.value) {
+    return
+  }
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateArrivalNotice(formData.value as MesWmArrivalNoticeSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createArrivalNotice(formData.value as MesWmArrivalNoticeSaveReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('mes:wm:arrivalnotice:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交到货通知单 */
+async function handleSubmitNotice() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!props.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认提交该到货通知单？提交后将不能修改。',
+    })
+  } catch {
+    return
+  }
+
+  submitLoading.value = true
+  try {
+    // 提交请求
+    await updateArrivalNotice(formData.value as MesWmArrivalNoticeSaveReqVO)
+    await submitArrivalNotice(props.id as number)
+    toast.success('提交成功')
+    // 通知列表刷新并返回
+    uni.$emit('mes:wm:arrivalnotice:reload')
+    delay(handleBack)
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -93,7 +266,7 @@
       <view class="h-180rpx" />
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
@@ -116,166 +289,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
-import type { MesWmArrivalNoticeRespVO, MesWmArrivalNoticeSaveReqVO } from '@/api/mes/wm/arrivalnotice'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createArrivalNotice, getArrivalNotice, submitArrivalNotice, updateArrivalNotice } from '@/api/mes/wm/arrivalnotice'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, MesAutoCodeRuleCode, MesWmArrivalNoticeStatusEnum } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import VendorFormPicker from '@/pages-mes/md/vendor/components/vendor-form-picker.vue'
-import ArrivalNoticeLineList from '../components/arrival-notice-line-list.vue'
-
-const props = defineProps<{
-  id?: number | string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const dialog = useDialog()
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑到货通知' : '新增到货通知')
-const formLoading = ref(false) // 表单提交状态
-const submitLoading = ref(false) // 提交状态
-const codeLoading = ref(false) // 编码生成状态
-const formData = ref<Partial<MesWmArrivalNoticeRespVO>>({
-  code: '',
-  name: '',
-  purchaseOrderCode: '',
-  arrivalDate: '',
-}) // 表单数据
-const formSchema = createFormSchema({
-  code: [{ required: true, message: '通知单编号不能为空' }],
-  name: [{ required: true, message: '通知单名称不能为空' }],
-  vendorId: [{ required: true, message: '供应商不能为空' }],
-  arrivalDate: [{ required: true, message: '到货日期不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 选择器显示状态
-const isEditable = computed(() => (
-  (!props.id && !formData.value.id)
-  || formData.value.status === MesWmArrivalNoticeStatusEnum.PREPARE
-))
-const isHeaderReadonly = computed(() => Boolean(formData.value.id || props.id) && !isEditable.value)
-const canSubmit = computed(() => (
-  isEditable.value
-  && props.id
-  && formData.value.status === MesWmArrivalNoticeStatusEnum.PREPARE
-))
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/wm/arrivalnotice/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getArrivalNotice(props.id as number)
-}
-
-/** 供应商变更 */
-function handleVendorChange(vendor?: MesMdVendorRespVO) {
-  if (!vendor) {
-    return
-  }
-  formData.value.contactName = vendor.contact1Name || formData.value.contactName
-  formData.value.contactTelephone = vendor.contact1Telephone || vendor.telephone || formData.value.contactTelephone
-}
-
-/** 打开到货日期选择 */
-function openArrivalDatePicker() {
-  if (isHeaderReadonly.value) {
-    return
-  }
-  pickerVisible.value.arrivalDate = true
-}
-
-/** 生成通知单编号 */
-async function handleGenerateCode() {
-  if (codeLoading.value || isHeaderReadonly.value) {
-    return
-  }
-  codeLoading.value = true
-  try {
-    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_ARRIVAL_NOTICE_CODE)
-  } finally {
-    codeLoading.value = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  if (!isEditable.value) {
-    return
-  }
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateArrivalNotice(formData.value as MesWmArrivalNoticeSaveReqVO)
-      toast.success('修改成功')
-    } else {
-      await createArrivalNotice(formData.value as MesWmArrivalNoticeSaveReqVO)
-      toast.success('新增成功')
-    }
-    uni.$emit('mes:wm:arrivalnotice:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交到货通知单 */
-async function handleSubmitNotice() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认提交该到货通知单？提交后将不能修改。',
-    })
-  } catch {
-    return
-  }
-
-  submitLoading.value = true
-  try {
-    await updateArrivalNotice(formData.value as MesWmArrivalNoticeSaveReqVO)
-    await submitArrivalNotice(props.id as number)
-    toast.success('提交成功')
-    uni.$emit('mes:wm:arrivalnotice:reload')
-    delay(handleBack)
-  } finally {
-    submitLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

@@ -1,136 +1,18 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="产品 SOP" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 顶部操作 -->
-    <view class="flex justify-end bg-white px-24rpx py-16rpx">
-      <wd-button size="small" variant="plain" @click="reload">
-        刷新
-      </wd-button>
-    </view>
-
-    <!-- SOP 列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="10"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      empty-view-text="暂无 SOP 数据"
-      @query="queryList"
-    >
-      <view class="p-24rpx pb-160rpx">
-        <view v-for="sop in list" :key="sop.id" class="mb-20rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
-          <wd-img v-if="sop.url" :src="sop.url" width="100%" height="320rpx" mode="aspectFill" enable-preview />
-          <view class="p-24rpx">
-            <view class="mb-12rpx truncate text-30rpx text-[#333] font-semibold">
-              {{ sop.title }}
-            </view>
-            <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>展示顺序：{{ sop.sort }}</view>
-              <view>所属工序：{{ getProcessLabel(sop) }}</view>
-              <view v-if="sop.description">
-                内容说明：{{ sop.description }}
-              </view>
-              <view v-if="sop.remark">
-                备注：{{ sop.remark }}
-              </view>
-              <view>创建时间：{{ formatDateTime(sop.createTime) || '-' }}</view>
-            </view>
-            <view v-if="isEdit" class="mt-16rpx flex justify-end gap-16rpx">
-              <wd-button v-if="canUpdate" size="small" variant="plain" @click="openForm('update', sop)">
-                编辑
-              </wd-button>
-              <wd-button
-                v-if="canDelete"
-                size="small"
-                type="danger"
-                variant="plain"
-                :loading="deletingId === sop.id"
-                :disabled="deletingId !== undefined"
-                @click="handleDelete(sop)"
-              >
-                删除
-              </wd-button>
-            </view>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 新增按钮 -->
-    <view v-if="isEdit && canCreate" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button type="primary" block @click="openForm('create')">
-          添加 SOP
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 表单弹层 -->
-    <wd-popup v-model="formVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0; max-height: 85vh;">
-      <scroll-view scroll-y class="bg-white px-24rpx pb-40rpx pt-32rpx" style="max-height: 85vh;">
-        <view class="mb-32rpx text-center text-32rpx text-[#333] font-semibold">
-          {{ formType === 'create' ? '新增 SOP' : '编辑 SOP' }}
-        </view>
-        <!-- 表单区域 -->
-        <wd-form ref="formRef" :model="formData" :schema="formSchema">
-          <wd-cell-group border>
-            <wd-form-item title="标题" title-width="180rpx" prop="title">
-              <wd-input v-model="formData.title" placeholder="请输入标题" clearable />
-            </wd-form-item>
-            <wd-form-item title="展示顺序" title-width="180rpx" prop="sort" center>
-              <wd-input-number v-model="formData.sort" :min="0" :precision="0" />
-            </wd-form-item>
-            <ProcessFormPicker
-              v-model="formData.processId"
-              label="所属工序"
-              label-width="180rpx"
-              placeholder="请选择工序"
-              clearable
-            />
-            <wd-form-item title="内容说明" title-width="180rpx" prop="description">
-              <wd-textarea v-model="formData.description" placeholder="请输入详细描述" :maxlength="500" show-word-limit clearable />
-            </wd-form-item>
-            <wd-form-item title="图片" title-width="180rpx" prop="url">
-              <yd-upload-img v-model="formData.url" directory="mes/md/product-sop" />
-            </wd-form-item>
-            <wd-form-item title="备注" title-width="180rpx" prop="remark">
-              <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
-            </wd-form-item>
-          </wd-cell-group>
-        </wd-form>
-        <!-- 底部操作 -->
-        <view class="mt-40rpx flex gap-24rpx">
-          <wd-button class="flex-1" variant="plain" @click="formVisible = false">
-            取消
-          </wd-button>
-          <wd-button class="flex-1" type="primary" :loading="formLoading" @click="submitForm">
-            确定
-          </wd-button>
-        </view>
-      </scroll-view>
-    </wd-popup>
-  </view>
-</template>
-
+<!-- 产品 SOP 页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { MesMdProductSopRespVO, MesMdProductSopSaveReqVO } from '@/api/mes/md/item/productSop'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesMdProductSopRespVO, MesMdProductSopSaveReqVO } from '@/api/mes/md/item/product-sop'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { createProductSop, deleteProductSop, getProductSopPage, updateProductSop } from '@/api/mes/md/item/productSop'
+
+import { createProductSop, deleteProductSop, getProductSopPage, updateProductSop } from '@/api/mes/md/item/product-sop'
 import { useAccess } from '@/hooks/useAccess'
 import ProcessFormPicker from '@/pages-mes/pro/process/components/process-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ itemId?: number | string, mode?: string }>()
@@ -237,6 +119,7 @@ function openForm(type: 'create' | 'update', sop?: MesMdProductSopRespVO) {
 
 /** 提交表单 */
 async function submitForm() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -304,3 +187,123 @@ onMounted(() => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar title="产品 SOP" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 顶部操作 -->
+    <view class="flex justify-end bg-white px-24rpx py-16rpx">
+      <wd-button size="small" variant="plain" @click="reload">
+        刷新
+      </wd-button>
+    </view>
+
+    <!-- SOP 列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无 SOP 数据"
+      @query="queryList"
+    >
+      <view class="p-24rpx pb-160rpx">
+        <view v-for="sop in list" :key="sop.id" class="mb-20rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
+          <wd-img v-if="sop.url" :src="sop.url" width="100%" height="320rpx" mode="aspectFill" enable-preview />
+          <view class="p-24rpx">
+            <view class="mb-12rpx truncate text-30rpx text-[#333] font-semibold">
+              {{ sop.title }}
+            </view>
+            <view class="text-26rpx text-[#666] space-y-8rpx">
+              <view>展示顺序：{{ sop.sort }}</view>
+              <view>所属工序：{{ getProcessLabel(sop) }}</view>
+              <view v-if="sop.description">
+                内容说明：{{ sop.description }}
+              </view>
+              <view v-if="sop.remark">
+                备注：{{ sop.remark }}
+              </view>
+              <view>创建时间：{{ formatDateTime(sop.createTime) || '-' }}</view>
+            </view>
+            <view v-if="isEdit" class="mt-16rpx flex justify-end gap-16rpx">
+              <wd-button v-if="canUpdate" size="small" variant="plain" @click="openForm('update', sop)">
+                编辑
+              </wd-button>
+              <wd-button
+                v-if="canDelete"
+                size="small"
+                type="danger"
+                variant="plain"
+                :loading="deletingId === sop.id"
+                :disabled="deletingId !== undefined"
+                @click="handleDelete(sop)"
+              >
+                删除
+              </wd-button>
+            </view>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 底部操作 -->
+    <view v-if="isEdit && canCreate" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button type="primary" block @click="openForm('create')">
+          添加 SOP
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 表单弹层 -->
+    <wd-popup v-model="formVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0; max-height: 85vh;">
+      <scroll-view scroll-y class="bg-white px-24rpx pb-40rpx pt-32rpx" style="max-height: 85vh;">
+        <view class="mb-32rpx text-center text-32rpx text-[#333] font-semibold">
+          {{ formType === 'create' ? '新增 SOP' : '编辑 SOP' }}
+        </view>
+        <!-- 表单区域 -->
+        <wd-form ref="formRef" :model="formData" :schema="formSchema">
+          <wd-cell-group border>
+            <wd-form-item title="标题" title-width="180rpx" prop="title">
+              <wd-input v-model="formData.title" placeholder="请输入标题" clearable />
+            </wd-form-item>
+            <wd-form-item title="展示顺序" title-width="180rpx" prop="sort" center>
+              <wd-input-number v-model="formData.sort" :min="0" :precision="0" />
+            </wd-form-item>
+            <ProcessFormPicker
+              v-model="formData.processId"
+              label="所属工序"
+              label-width="180rpx"
+              placeholder="请选择工序"
+              clearable
+            />
+            <wd-form-item title="内容说明" title-width="180rpx" prop="description">
+              <wd-textarea v-model="formData.description" placeholder="请输入详细描述" :maxlength="500" show-word-limit clearable />
+            </wd-form-item>
+            <wd-form-item title="图片" title-width="180rpx" prop="url">
+              <yd-upload-img v-model="formData.url" directory="mes/md/product-sop" />
+            </wd-form-item>
+            <wd-form-item title="备注" title-width="180rpx" prop="remark">
+              <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
+            </wd-form-item>
+          </wd-cell-group>
+        </wd-form>
+        <!-- 底部操作 -->
+        <view class="mt-40rpx flex gap-24rpx">
+          <wd-button class="flex-1" variant="plain" @click="formVisible = false">
+            取消
+          </wd-button>
+          <wd-button class="flex-1" type="primary" :loading="formLoading" @click="submitForm">
+            确定
+          </wd-button>
+        </view>
+      </scroll-view>
+    </wd-popup>
+  </view>
+</template>

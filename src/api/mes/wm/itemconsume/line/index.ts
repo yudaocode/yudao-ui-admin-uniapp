@@ -22,7 +22,7 @@ export interface MesWmItemConsumeLineRespVO {
   unitName?: string // 单位
 }
 
-/** 根据报工编号分页获取消耗行列表 */
+/** 按报工编号查询物料消耗记录行分页 */
 export function getItemConsumeLinePage(params: MesWmItemConsumeLinePageReqVO) {
   return http.get<PageResult<MesWmItemConsumeLineRespVO>>('/mes/wm/item-consume-line/page', params)
 }

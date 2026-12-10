@@ -1,21 +1,10 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <VendorPicker ref="pickerRef" :title="title" :multiple="false" @confirm="handleConfirm" />
-</template>
-
 <script lang="ts" setup>
 import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
+
 import { computed, ref, watch } from 'vue'
+
 import { getVendor } from '@/api/mes/md/vendor'
+
 import VendorPicker from './vendor-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -91,3 +80,17 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <VendorPicker ref="pickerRef" :title="title" :multiple="false" @confirm="handleConfirm" />
+</template>

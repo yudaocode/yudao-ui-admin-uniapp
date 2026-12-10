@@ -1,114 +1,13 @@
-<template>
-  <view class="mt-20rpx rounded-12rpx bg-[#fff7ed] p-20rpx">
-    <view class="mb-16rpx flex items-center justify-between gap-16rpx">
-      <view class="text-28rpx text-[#333] font-semibold">
-        产品 BOM 配置
-      </view>
-      <wd-button v-if="editable" size="small" type="primary" variant="plain" :disabled="!activeProcessId" @click="openForm('create')">
-        添加 BOM
-      </wd-button>
-    </view>
-
-    <view v-if="processList.length > 0" class="mb-16rpx flex gap-12rpx overflow-x-auto">
-      <view
-        v-for="process in processList"
-        :key="process.processId"
-        class="shrink-0 rounded-999rpx px-20rpx py-10rpx text-24rpx"
-        :class="activeProcessId === process.processId ? 'bg-[#1677ff] text-white' : 'bg-white text-[#666]'"
-        @click="handleProcessChange(process.processId)"
-      >
-        {{ process.processName || process.processCode || process.processId }}
-      </view>
-    </view>
-    <view v-else class="py-16rpx text-26rpx text-[#999]">
-      请先配置路线工序，再维护产品 BOM。
-    </view>
-
-    <view v-if="loading" class="py-16rpx text-26rpx text-[#999]">
-      加载中...
-    </view>
-    <view v-else-if="activeProcessId && bomList.length === 0" class="py-16rpx text-26rpx text-[#999]">
-      当前工序暂无 BOM 物料
-    </view>
-    <view v-else class="space-y-12rpx">
-      <view v-for="bom in bomList" :key="bom.id" class="rounded-12rpx bg-white p-16rpx">
-        <view class="mb-8rpx flex items-start justify-between gap-16rpx">
-          <view class="min-w-0 flex-1">
-            <view class="truncate text-28rpx text-[#333] font-semibold">
-              {{ bom.itemName || '-' }}
-            </view>
-            <view class="mt-4rpx text-24rpx text-[#999]">
-              {{ bom.itemCode || '-' }}
-            </view>
-          </view>
-          <view class="flex shrink-0 gap-12rpx">
-            <wd-button v-if="editable" size="small" type="warning" variant="plain" @click="openForm('update', bom)">
-              编辑
-            </wd-button>
-            <wd-button v-if="editable" size="small" type="danger" variant="plain" @click="handleDelete(bom)">
-              删除
-            </wd-button>
-          </view>
-        </view>
-        <view class="text-24rpx text-[#666] space-y-6rpx">
-          <view>规格型号：{{ bom.specification || '-' }}</view>
-          <view>单位：{{ bom.unitName || '-' }}</view>
-          <view>用料比例：{{ formatDecimalValue(bom.quantity, 4, { trimTrailingZeros: true }) }}</view>
-          <view v-if="bom.remark">
-            备注：{{ bom.remark }}
-          </view>
-        </view>
-      </view>
-    </view>
-  </view>
-
-  <wd-popup v-model="formVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0; max-height: 82vh;">
-    <view class="max-h-[82vh] flex flex-col bg-white">
-      <view class="flex items-center justify-between border-b border-[#f0f0f0] px-24rpx py-20rpx">
-        <text class="text-32rpx text-[#333] font-semibold">{{ formTitle }}</text>
-        <wd-icon name="close" size="36rpx" @click="formVisible = false" />
-      </view>
-      <scroll-view class="min-h-0 flex-1" scroll-y>
-        <wd-form ref="formRef" :model="formData" :schema="formSchema">
-          <wd-cell-group border>
-            <wd-cell title="工序" :value="activeProcessName" />
-            <wd-form-item title="BOM 物料" title-width="220rpx" prop="itemId" is-link :value="bomDisplayValue" placeholder="请选择 BOM 物料" @click="openBomPicker" />
-            <wd-form-item title="用料比例" title-width="220rpx" prop="quantity" center>
-              <wd-input-number v-model="formData.quantity" :min="0" :precision="4" :step="0.1" />
-            </wd-form-item>
-            <wd-form-item title="备注" title-width="220rpx" prop="remark">
-              <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
-            </wd-form-item>
-          </wd-cell-group>
-        </wd-form>
-        <view class="h-120rpx" />
-      </scroll-view>
-      <view class="p-24rpx">
-        <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-
-  <ProductBomPicker
-    ref="productBomPickerRef"
-    :item-id="productId"
-    :existing-ids="existingBomItemIds"
-    @confirm="handleBomItemConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesMdProductBomRespVO } from '@/api/mes/md/item/productBom'
+import type { MesMdProductBomRespVO } from '@/api/mes/md/item/product-bom'
 import type { MesProRouteProcessRespVO } from '@/api/mes/pro/route/process'
 import type { MesProRouteProductBomRespVO, MesProRouteProductBomSaveReqVO } from '@/api/mes/pro/route/productbom'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+
 import { getRouteProcessListByRoute } from '@/api/mes/pro/route/process'
 import {
   createRouteProductBom,
@@ -118,6 +17,7 @@ import {
 } from '@/api/mes/pro/route/productbom'
 import ProductBomPicker from '@/pages-mes/md/item/components/product-bom-picker.vue'
 import { formatDecimalValue } from '@/utils/format'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -289,3 +189,104 @@ onMounted(async () => {
   await getList()
 })
 </script>
+
+<template>
+  <view class="mt-20rpx rounded-12rpx bg-[#fff7ed] p-20rpx">
+    <view class="mb-16rpx flex items-center justify-between gap-16rpx">
+      <view class="text-28rpx text-[#333] font-semibold">
+        产品 BOM 配置
+      </view>
+      <wd-button v-if="editable" size="small" type="primary" variant="plain" :disabled="!activeProcessId" @click="openForm('create')">
+        添加 BOM
+      </wd-button>
+    </view>
+
+    <view v-if="processList.length > 0" class="mb-16rpx flex gap-12rpx overflow-x-auto">
+      <view
+        v-for="process in processList"
+        :key="process.processId"
+        class="shrink-0 rounded-999rpx px-20rpx py-10rpx text-24rpx"
+        :class="activeProcessId === process.processId ? 'bg-[#1677ff] text-white' : 'bg-white text-[#666]'"
+        @click="handleProcessChange(process.processId)"
+      >
+        {{ process.processName || process.processCode || process.processId }}
+      </view>
+    </view>
+    <view v-else class="py-16rpx text-26rpx text-[#999]">
+      请先配置路线工序，再维护产品 BOM。
+    </view>
+
+    <view v-if="loading" class="py-16rpx text-26rpx text-[#999]">
+      加载中...
+    </view>
+    <view v-else-if="activeProcessId && bomList.length === 0" class="py-16rpx text-26rpx text-[#999]">
+      当前工序暂无 BOM 物料
+    </view>
+    <view v-else class="space-y-12rpx">
+      <view v-for="bom in bomList" :key="bom.id" class="rounded-12rpx bg-white p-16rpx">
+        <view class="mb-8rpx flex items-start justify-between gap-16rpx">
+          <view class="min-w-0 flex-1">
+            <view class="truncate text-28rpx text-[#333] font-semibold">
+              {{ bom.itemName || '-' }}
+            </view>
+            <view class="mt-4rpx text-24rpx text-[#999]">
+              {{ bom.itemCode || '-' }}
+            </view>
+          </view>
+          <view class="flex shrink-0 gap-12rpx">
+            <wd-button v-if="editable" size="small" type="warning" variant="plain" @click="openForm('update', bom)">
+              编辑
+            </wd-button>
+            <wd-button v-if="editable" size="small" type="danger" variant="plain" @click="handleDelete(bom)">
+              删除
+            </wd-button>
+          </view>
+        </view>
+        <view class="text-24rpx text-[#666] space-y-6rpx">
+          <view>规格型号：{{ bom.specification || '-' }}</view>
+          <view>单位：{{ bom.unitName || '-' }}</view>
+          <view>用料比例：{{ formatDecimalValue(bom.quantity, 4, { trimTrailingZeros: true }) }}</view>
+          <view v-if="bom.remark">
+            备注：{{ bom.remark }}
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <wd-popup v-model="formVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0; max-height: 82vh;">
+    <view class="max-h-[82vh] flex flex-col bg-white">
+      <view class="flex items-center justify-between border-b border-[#f0f0f0] px-24rpx py-20rpx">
+        <text class="text-32rpx text-[#333] font-semibold">{{ formTitle }}</text>
+        <wd-icon name="close" size="36rpx" @click="formVisible = false" />
+      </view>
+      <scroll-view class="min-h-0 flex-1" scroll-y>
+        <wd-form ref="formRef" :model="formData" :schema="formSchema">
+          <wd-cell-group border>
+            <wd-cell title="工序" :value="activeProcessName" />
+            <wd-form-item title="BOM 物料" title-width="220rpx" prop="itemId" is-link :value="bomDisplayValue" placeholder="请选择 BOM 物料" @click="openBomPicker" />
+            <wd-form-item title="用料比例" title-width="220rpx" prop="quantity" center>
+              <wd-input-number v-model="formData.quantity" :min="0" :precision="4" :step="0.1" />
+            </wd-form-item>
+            <wd-form-item title="备注" title-width="220rpx" prop="remark">
+              <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
+            </wd-form-item>
+          </wd-cell-group>
+        </wd-form>
+        <view class="h-120rpx" />
+      </scroll-view>
+      <view class="p-24rpx">
+        <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+
+  <ProductBomPicker
+    ref="productBomPickerRef"
+    :item-id="productId"
+    :existing-ids="existingBomItemIds"
+    @confirm="handleBomItemConfirm"
+  />
+</template>

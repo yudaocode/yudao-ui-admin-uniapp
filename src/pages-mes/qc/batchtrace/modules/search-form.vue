@@ -1,3 +1,80 @@
+<script lang="ts" setup>
+import type { MesWmBatchPageReqVO } from '@/api/mes/wm/batch'
+
+import { computed, reactive, ref } from 'vue'
+
+import ClientSearchPicker from '@/pages-mes/md/client/components/client-search-picker.vue'
+import ItemSearchPicker from '@/pages-mes/md/item/components/item-search-picker.vue'
+import VendorSearchPicker from '@/pages-mes/md/vendor/components/vendor-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+
+const emit = defineEmits<{
+  search: [data: MesWmBatchPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive<MesWmBatchPageReqVO>({
+  code: undefined,
+  itemId: undefined,
+  vendorId: undefined,
+  clientId: undefined,
+  salesOrderCode: undefined,
+  purchaseOrderCode: undefined,
+})
+const itemSearchPickerRef = ref<InstanceType<typeof ItemSearchPicker>>()
+const vendorSearchPickerRef = ref<InstanceType<typeof VendorSearchPicker>>() // 供应商搜索选择器
+const clientSearchPickerRef = ref<InstanceType<typeof ClientSearchPicker>>()
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code !== undefined && formData.code !== '') {
+    conditions.push(`批次号:${formData.code}`)
+  }
+  if (formData.itemId !== undefined) {
+    conditions.push(`产品物料:${itemSearchPickerRef.value?.format(formData.itemId) || formData.itemId}`)
+  }
+  if (formData.vendorId !== undefined) {
+    conditions.push(`供应商:${vendorSearchPickerRef.value?.format(formData.vendorId) || formData.vendorId}`)
+  }
+  if (formData.clientId !== undefined) {
+    conditions.push(`客户:${clientSearchPickerRef.value?.format(formData.clientId) || formData.clientId}`)
+  }
+  if (formData.salesOrderCode !== undefined && formData.salesOrderCode !== '') {
+    conditions.push(`销售订单编号:${formData.salesOrderCode}`)
+  }
+  if (formData.purchaseOrderCode !== undefined && formData.purchaseOrderCode !== '') {
+    conditions.push(`采购订单编号:${formData.purchaseOrderCode}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索批次追溯'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    itemId: formData.itemId,
+    vendorId: formData.vendorId,
+    clientId: formData.clientId,
+    salesOrderCode: formData.salesOrderCode || undefined,
+    purchaseOrderCode: formData.purchaseOrderCode || undefined,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = undefined
+  formData.itemId = undefined
+  formData.vendorId = undefined
+  formData.clientId = undefined
+  formData.salesOrderCode = undefined
+  formData.purchaseOrderCode = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -57,78 +134,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import ClientSearchPicker from '@/pages-mes/md/client/components/client-search-picker.vue'
-import ItemSearchPicker from '@/pages-mes/md/item/components/item-search-picker.vue'
-import VendorSearchPicker from '@/pages-mes/md/vendor/components/vendor-search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive<Record<string, any>>({
-  code: undefined,
-  itemId: undefined,
-  vendorId: undefined,
-  clientId: undefined,
-  salesOrderCode: undefined,
-  purchaseOrderCode: undefined,
-}) // 搜索表单数据
-const itemSearchPickerRef = ref<InstanceType<typeof ItemSearchPicker>>() // 物料搜索选择器
-const vendorSearchPickerRef = ref<InstanceType<typeof VendorSearchPicker>>() // 供应商搜索选择器
-const clientSearchPickerRef = ref<InstanceType<typeof ClientSearchPicker>>() // 客户搜索选择器
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.code !== undefined && formData.code !== '') {
-    conditions.push(`批次号:${formData.code}`)
-  }
-  if (formData.itemId !== undefined) {
-    conditions.push(`产品物料:${itemSearchPickerRef.value?.format(formData.itemId) || formData.itemId}`)
-  }
-  if (formData.vendorId !== undefined) {
-    conditions.push(`供应商:${vendorSearchPickerRef.value?.format(formData.vendorId) || formData.vendorId}`)
-  }
-  if (formData.clientId !== undefined) {
-    conditions.push(`客户:${clientSearchPickerRef.value?.format(formData.clientId) || formData.clientId}`)
-  }
-  if (formData.salesOrderCode !== undefined && formData.salesOrderCode !== '') {
-    conditions.push(`销售订单编号:${formData.salesOrderCode}`)
-  }
-  if (formData.purchaseOrderCode !== undefined && formData.purchaseOrderCode !== '') {
-    conditions.push(`采购订单编号:${formData.purchaseOrderCode}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索批次追溯'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    itemId: formData.itemId,
-    vendorId: formData.vendorId,
-    clientId: formData.clientId,
-    salesOrderCode: formData.salesOrderCode || undefined,
-    purchaseOrderCode: formData.purchaseOrderCode || undefined,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = undefined
-  formData.itemId = undefined
-  formData.vendorId = undefined
-  formData.clientId = undefined
-  formData.salesOrderCode = undefined
-  formData.purchaseOrderCode = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

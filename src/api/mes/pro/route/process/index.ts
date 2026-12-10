@@ -40,17 +40,17 @@ export function getRouteProcessListByRoute(routeId: number) {
   return http.get<MesProRouteProcessRespVO[]>(`/mes/pro/route-process/list-by-route?routeId=${routeId}`)
 }
 
-/** 按产品查询工序列表（自动查找关联的工艺路线） */
+/** 按产品查询工序列表 */
 export function getRouteProcessListByProduct(productId: number) {
   return http.get<MesProRouteProcessRespVO[]>(`/mes/pro/route-process/list-by-product?productId=${productId}`)
 }
 
-/** 查询工艺路线工序详情 */
+/** 查询工艺路线工序 */
 export function getRouteProcess(id: number) {
   return http.get<MesProRouteProcessRespVO>(`/mes/pro/route-process/get?id=${id}`)
 }
 
-/** 按工艺路线+工序精确查询工序配置 */
+/** 按工艺路线和工序查询工序配置 */
 export function getRouteProcessByRouteAndProcess(routeId: number, processId: number) {
   return http.get<MesProRouteProcessRespVO>('/mes/pro/route-process/get-by-route-and-process', { routeId, processId })
 }
@@ -60,7 +60,7 @@ export function createRouteProcess(data: MesProRouteProcessSaveReqVO) {
   return http.post<number>('/mes/pro/route-process/create', data)
 }
 
-/** 修改工艺路线工序 */
+/** 更新工艺路线工序 */
 export function updateRouteProcess(data: MesProRouteProcessSaveReqVO) {
   return http.put<boolean>('/mes/pro/route-process/update', data)
 }

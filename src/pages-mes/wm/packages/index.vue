@@ -1,16 +1,127 @@
+<!-- 装箱单列表页 -->
+<script lang="ts" setup>
+import type { MesWmPackagePageReqVO, MesWmPackageRespVO } from '@/api/mes/wm/packages'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getPackagePage } from '@/api/mes/wm/packages'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<MesWmPackageRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmPackageRespVO>>()
+const queryParams = ref<MesWmPackagePageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-statistics/mes/home/index')
+}
+
+/** 客户展示 */
+function getClientText(item: MesWmPackageRespVO) {
+  const code = item.clientCode || ''
+  const name = item.clientName || ''
+  if (!code && !name) {
+    return '-'
+  }
+  return [code, name].filter(Boolean).join(' / ')
+}
+
+/** 尺寸展示 */
+function getSizeText(item: MesWmPackageRespVO) {
+  const values = [item.length, item.width, item.height].map(value => value ?? '-').join(' x ')
+  return `${values} ${item.sizeUnitName || ''}`.trim()
+}
+
+/** 重量展示 */
+function getWeightText(item: MesWmPackageRespVO) {
+  const net = item.netWeight ?? '-'
+  const gross = item.grossWeight ?? '-'
+  return `净重 ${net} / 毛重 ${gross} ${item.weightUnitName || ''}`.trim()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const params = {
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    }
+    const data = await getPackagePage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: MesWmPackagePageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增装箱单 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-mes/wm/packages/form/index',
+  })
+}
+
+/** 查看装箱单详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-mes/wm/packages/detail/index?id=${id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mes:wm:packages:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('mes:wm:packages:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="MES 装箱单管理"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 装箱单列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -28,7 +139,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
@@ -81,114 +192,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MesWmPackageRespVO } from '@/api/mes/wm/packages'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getPackagePage } from '@/api/mes/wm/packages'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<MesWmPackageRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MesWmPackageRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-statistics/mes/home/index')
-}
-
-/** 客户展示 */
-function getClientText(item: MesWmPackageRespVO) {
-  const code = item.clientCode || ''
-  const name = item.clientName || ''
-  if (!code && !name) {
-    return '-'
-  }
-  return [code, name].filter(Boolean).join(' / ')
-}
-
-/** 尺寸展示 */
-function getSizeText(item: MesWmPackageRespVO) {
-  const values = [item.length, item.width, item.height].map(value => value ?? '-').join(' x ')
-  return `${values} ${item.sizeUnitName || ''}`.trim()
-}
-
-/** 重量展示 */
-function getWeightText(item: MesWmPackageRespVO) {
-  const net = item.netWeight ?? '-'
-  const gross = item.grossWeight ?? '-'
-  return `净重 ${net} / 毛重 ${gross} ${item.weightUnitName || ''}`.trim()
-}
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getPackagePage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-mes/wm/packages/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: MesWmPackageRespVO) {
-  uni.navigateTo({
-    url: `/pages-mes/wm/packages/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mes:wm:packages:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('mes:wm:packages:reload', reload)
-})
-</script>

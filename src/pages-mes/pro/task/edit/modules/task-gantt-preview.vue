@@ -1,146 +1,9 @@
-<template>
-  <view class="bg-white px-24rpx py-20rpx">
-    <view class="mb-16rpx flex items-center justify-between gap-16rpx">
-      <view class="min-w-0 flex-1">
-        <view class="truncate text-30rpx text-[#333] font-semibold">
-          {{ title }}
-        </view>
-        <view class="mt-4rpx text-22rpx text-[#999]">
-          {{ rangeText }}
-        </view>
-      </view>
-      <slot name="actions" />
-    </view>
-
-    <view v-if="rows.length === 0" class="rounded-10rpx bg-[#f7f8fa] py-48rpx text-center text-26rpx text-[#999]">
-      暂无甘特任务
-    </view>
-    <view v-else class="overflow-hidden border border-[#eef0f3] rounded-12rpx">
-      <view class="flex">
-        <!-- 左侧任务列 -->
-        <view class="w-224rpx shrink-0 border-r border-[#eef0f3]">
-          <view class="h-74rpx flex items-center bg-[#f8fafc] px-18rpx text-22rpx text-[#667085] font-semibold">
-            任务
-          </view>
-          <view
-            v-for="row in displayRows"
-            :key="row.id"
-            class="h-88rpx flex items-center border-t border-[#f1f3f5] px-16rpx"
-            :class="row.isProject ? 'bg-[#f8fafc]' : 'bg-white'"
-            @click="handleRowClick(row)"
-          >
-            <view class="min-w-0" :style="{ paddingLeft: `${row.level * 20}rpx` }">
-              <view class="truncate text-24rpx text-[#333] font-medium">
-                {{ row.title }}
-              </view>
-              <view class="mt-4rpx truncate text-20rpx text-[#999]">
-                {{ row.subtitle || '-' }}
-              </view>
-            </view>
-          </view>
-        </view>
-
-        <!-- 右侧时间轴 -->
-        <scroll-view scroll-x class="min-w-0 flex-1" scroll-with-animation>
-          <view class="relative" :style="{ width: `${timelineWidth}rpx` }">
-            <!-- 日期刻度 -->
-            <view class="h-74rpx flex bg-[#f8fafc]">
-              <view
-                v-for="day in days"
-                :key="day.value"
-                class="h-74rpx flex shrink-0 flex-col items-center justify-center border-r border-[#eef0f3] text-[#475467]"
-                :class="{ 'bg-[#fff7e6]': day.weekend, 'text-[#1677ff]': day.today }"
-                :style="{ width: `${DAY_WIDTH}rpx` }"
-              >
-                <view class="text-22rpx font-medium">
-                  {{ day.label }}
-                </view>
-                <view class="mt-2rpx text-18rpx text-[#999]">
-                  {{ day.week }}
-                </view>
-              </view>
-            </view>
-
-            <!-- 甘特任务行 -->
-            <view
-              v-for="row in displayRows"
-              :key="`${row.id}-timeline`"
-              class="relative h-88rpx flex border-t border-[#f1f3f5]"
-              :class="row.isProject ? 'bg-[#f8fafc]' : 'bg-white'"
-            >
-              <view
-                v-for="day in days"
-                :key="`${row.id}-${day.value}`"
-                class="h-88rpx shrink-0 border-r border-[#f4f5f7]"
-                :class="{ 'bg-[#fffaf0]': day.weekend }"
-                :style="{ width: `${DAY_WIDTH}rpx` }"
-              />
-              <!-- 任务条 -->
-              <view
-                v-if="row.start && row.end"
-                class="absolute flex items-center overflow-hidden rounded-full shadow-[0_6rpx_14rpx_rgba(22,119,255,0.16)]"
-                :class="[
-                  row.isProject ? 'top-32rpx h-24rpx opacity-[0.72]' : 'top-24rpx h-40rpx min-w-68rpx',
-                  editable && row.isTask ? 'cursor-grab' : '',
-                ]"
-                :style="getBarStyle(row)"
-                @click.stop="handleBarClick(row)"
-                @touchstart.stop="handleDragStart(row, 'move', $event)"
-                @touchmove.stop.prevent="handleDragMove"
-                @touchend.stop="handleDragEnd"
-                @touchcancel.stop="handleDragCancel"
-                @mousedown.stop.prevent="handleMouseDown(row, 'move', $event)"
-              >
-                <view
-                  v-if="!row.isProject"
-                  class="absolute inset-y-0 left-0 bg-[rgba(255,255,255,0.24)]"
-                  :style="{ width: `${Math.round((row.item.progress || 0) * 100)}%` }"
-                />
-                <view
-                  v-if="editable && row.isTask"
-                  class="absolute left-0 top-0 z-2 h-full w-28rpx"
-                  @touchstart.stop="handleDragStart(row, 'resize-start', $event)"
-                  @touchmove.stop.prevent="handleDragMove"
-                  @touchend.stop="handleDragEnd"
-                  @touchcancel.stop="handleDragCancel"
-                  @mousedown.stop.prevent="handleMouseDown(row, 'resize-start', $event)"
-                />
-                <text class="relative z-1 truncate px-14rpx text-22rpx text-white">
-                  {{ row.item.process || row.title }}
-                </text>
-                <view
-                  v-if="editable && row.isTask"
-                  class="absolute right-0 top-0 z-2 h-full w-28rpx"
-                  @touchstart.stop="handleDragStart(row, 'resize-end', $event)"
-                  @touchmove.stop.prevent="handleDragMove"
-                  @touchend.stop="handleDragEnd"
-                  @touchcancel.stop="handleDragCancel"
-                  @mousedown.stop.prevent="handleMouseDown(row, 'resize-end', $event)"
-                />
-              </view>
-            </view>
-
-            <!-- 今日标记线 -->
-            <view
-              v-if="todayLeft >= 0"
-              class="absolute bottom-0 top-0 w-3rpx bg-[#f04438] opacity-[0.72]"
-              :style="{ left: `${todayLeft}rpx` }"
-            />
-          </view>
-        </scroll-view>
-      </view>
-      <!-- 隐藏任务提示 -->
-      <view v-if="hiddenCount > 0" class="border-t border-[#eef0f3] bg-[#fafafa] px-20rpx py-14rpx text-22rpx text-[#999]">
-        还有 {{ hiddenCount }} 条任务，进入甘特编辑查看
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { GanttDataRespVO, MesProTaskRespVO, MesProTaskSaveReqVO } from '@/api/mes/pro/task'
+
 import dayjs from 'dayjs'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+
 import { BarcodeBizTypeEnum } from '@/utils/constants'
 import { formatDate, toTimestamp } from '@/utils/date'
 
@@ -549,3 +412,142 @@ onBeforeUnmount(() => {
   removeMouseListeners()
 })
 </script>
+
+<template>
+  <view class="bg-white px-24rpx py-20rpx">
+    <view class="mb-16rpx flex items-center justify-between gap-16rpx">
+      <view class="min-w-0 flex-1">
+        <view class="truncate text-30rpx text-[#333] font-semibold">
+          {{ title }}
+        </view>
+        <view class="mt-4rpx text-22rpx text-[#999]">
+          {{ rangeText }}
+        </view>
+      </view>
+      <slot name="actions" />
+    </view>
+
+    <view v-if="rows.length === 0" class="rounded-10rpx bg-[#f7f8fa] py-48rpx text-center text-26rpx text-[#999]">
+      暂无甘特任务
+    </view>
+    <view v-else class="overflow-hidden border border-[#eef0f3] rounded-12rpx">
+      <view class="flex">
+        <!-- 左侧任务列 -->
+        <view class="w-224rpx shrink-0 border-r border-[#eef0f3]">
+          <view class="h-74rpx flex items-center bg-[#f8fafc] px-18rpx text-22rpx text-[#667085] font-semibold">
+            任务
+          </view>
+          <view
+            v-for="row in displayRows"
+            :key="row.id"
+            class="h-88rpx flex items-center border-t border-[#f1f3f5] px-16rpx"
+            :class="row.isProject ? 'bg-[#f8fafc]' : 'bg-white'"
+            @click="handleRowClick(row)"
+          >
+            <view class="min-w-0" :style="{ paddingLeft: `${row.level * 20}rpx` }">
+              <view class="truncate text-24rpx text-[#333] font-medium">
+                {{ row.title }}
+              </view>
+              <view class="mt-4rpx truncate text-20rpx text-[#999]">
+                {{ row.subtitle || '-' }}
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 右侧时间轴 -->
+        <scroll-view scroll-x class="min-w-0 flex-1" scroll-with-animation>
+          <view class="relative" :style="{ width: `${timelineWidth}rpx` }">
+            <!-- 日期刻度 -->
+            <view class="h-74rpx flex bg-[#f8fafc]">
+              <view
+                v-for="day in days"
+                :key="day.value"
+                class="h-74rpx flex shrink-0 flex-col items-center justify-center border-r border-[#eef0f3] text-[#475467]"
+                :class="{ 'bg-[#fff7e6]': day.weekend, 'text-[#1677ff]': day.today }"
+                :style="{ width: `${DAY_WIDTH}rpx` }"
+              >
+                <view class="text-22rpx font-medium">
+                  {{ day.label }}
+                </view>
+                <view class="mt-2rpx text-18rpx text-[#999]">
+                  {{ day.week }}
+                </view>
+              </view>
+            </view>
+
+            <!-- 甘特任务行 -->
+            <view
+              v-for="row in displayRows"
+              :key="`${row.id}-timeline`"
+              class="relative h-88rpx flex border-t border-[#f1f3f5]"
+              :class="row.isProject ? 'bg-[#f8fafc]' : 'bg-white'"
+            >
+              <view
+                v-for="day in days"
+                :key="`${row.id}-${day.value}`"
+                class="h-88rpx shrink-0 border-r border-[#f4f5f7]"
+                :class="{ 'bg-[#fffaf0]': day.weekend }"
+                :style="{ width: `${DAY_WIDTH}rpx` }"
+              />
+              <!-- 任务条 -->
+              <view
+                v-if="row.start && row.end"
+                class="absolute flex items-center overflow-hidden rounded-full shadow-[0_6rpx_14rpx_rgba(22,119,255,0.16)]"
+                :class="[
+                  row.isProject ? 'top-32rpx h-24rpx opacity-[0.72]' : 'top-24rpx h-40rpx min-w-68rpx',
+                  editable && row.isTask ? 'cursor-grab' : '',
+                ]"
+                :style="getBarStyle(row)"
+                @click.stop="handleBarClick(row)"
+                @touchstart.stop="handleDragStart(row, 'move', $event)"
+                @touchmove.stop.prevent="handleDragMove"
+                @touchend.stop="handleDragEnd"
+                @touchcancel.stop="handleDragCancel"
+                @mousedown.stop.prevent="handleMouseDown(row, 'move', $event)"
+              >
+                <view
+                  v-if="!row.isProject"
+                  class="absolute inset-y-0 left-0 bg-[rgba(255,255,255,0.24)]"
+                  :style="{ width: `${Math.round((row.item.progress || 0) * 100)}%` }"
+                />
+                <view
+                  v-if="editable && row.isTask"
+                  class="absolute left-0 top-0 z-2 h-full w-28rpx"
+                  @touchstart.stop="handleDragStart(row, 'resize-start', $event)"
+                  @touchmove.stop.prevent="handleDragMove"
+                  @touchend.stop="handleDragEnd"
+                  @touchcancel.stop="handleDragCancel"
+                  @mousedown.stop.prevent="handleMouseDown(row, 'resize-start', $event)"
+                />
+                <text class="relative z-1 truncate px-14rpx text-22rpx text-white">
+                  {{ row.item.process || row.title }}
+                </text>
+                <view
+                  v-if="editable && row.isTask"
+                  class="absolute right-0 top-0 z-2 h-full w-28rpx"
+                  @touchstart.stop="handleDragStart(row, 'resize-end', $event)"
+                  @touchmove.stop.prevent="handleDragMove"
+                  @touchend.stop="handleDragEnd"
+                  @touchcancel.stop="handleDragCancel"
+                  @mousedown.stop.prevent="handleMouseDown(row, 'resize-end', $event)"
+                />
+              </view>
+            </view>
+
+            <!-- 今日标记线 -->
+            <view
+              v-if="todayLeft >= 0"
+              class="absolute bottom-0 top-0 w-3rpx bg-[#f04438] opacity-[0.72]"
+              :style="{ left: `${todayLeft}rpx` }"
+            />
+          </view>
+        </scroll-view>
+      </view>
+      <!-- 隐藏任务提示 -->
+      <view v-if="hiddenCount > 0" class="border-t border-[#eef0f3] bg-[#fafafa] px-20rpx py-14rpx text-22rpx text-[#999]">
+        还有 {{ hiddenCount }} 条任务，进入甘特编辑查看
+      </view>
+    </view>
+  </view>
+</template>

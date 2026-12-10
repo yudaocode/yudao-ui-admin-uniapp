@@ -1,3 +1,69 @@
+<script lang="ts" setup>
+import type { MesDvSubjectPageReqVO } from '@/api/mes/dv/subject'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  search: [data: MesDvSubjectPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive<MesDvSubjectPageReqVO>({
+  code: '',
+  name: '',
+  type: undefined,
+  status: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`项目编码:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`项目名称:${formData.name}`)
+  }
+  if (formData.type !== undefined) {
+    conditions.push(`项目类型:${getDictLabel(DICT_TYPE.MES_DV_SUBJECT_TYPE, formData.type)}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索点检项目'
+})
+
+/** 打开搜索弹窗 */
+function openSearch() {
+  visible.value = true
+}
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    name: formData.name || undefined,
+    type: formData.type,
+    status: formData.status,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = ''
+  formData.name = ''
+  formData.type = undefined
+  formData.status = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view class="bg-white px-24rpx py-16rpx" @click="openSearch">
@@ -51,67 +117,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive<Record<string, any>>({
-  code: '',
-  name: '',
-  type: undefined,
-  status: undefined,
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`项目编码:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`项目名称:${formData.name}`)
-  }
-  if (formData.type !== undefined) {
-    conditions.push(`项目类型:${getDictLabel(DICT_TYPE.MES_DV_SUBJECT_TYPE, formData.type)}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索点检项目'
-})
-
-/** 打开搜索弹窗 */
-function openSearch() {
-  visible.value = true
-}
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    name: formData.name || undefined,
-    type: formData.type,
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = ''
-  formData.name = ''
-  formData.type = undefined
-  formData.status = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

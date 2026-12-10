@@ -1,13 +1,279 @@
+<!-- 生产领料新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/work-order'
+import type { MesWmProductIssueRespVO, MesWmProductIssueSaveReqVO } from '@/api/mes/wm/product-issue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import {
+  checkProductIssueQuantity,
+  createProductIssue,
+  finishProductIssue,
+  getProductIssue,
+  stockProductIssue,
+  submitProductIssue,
+  updateProductIssue,
+} from '@/api/mes/wm/product-issue'
+import WorkstationFormPicker from '@/pages-mes/md/workstation/components/workstation-form-picker.vue'
+import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesWmProductIssueStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+import ProductIssueLineList from '../components/product-issue-line-list.vue'
+
+/** 生产领料单（workstationCode 为前端展示字段，后端 VO 未返回） */
+type ProductIssue = MesWmProductIssueRespVO & { workstationCode?: string }
+
+const props = defineProps<{
+  id?: number | string
+  mode?: 'stock' | 'finish' | string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const dialog = useDialog()
+const toast = useToast()
+const routeId = computed(() => props.id ? parseId(props.id) : undefined)
+const routeMode = computed(() => String(props.mode || ''))
+const currentId = ref<number>() // 当前编辑编号
+const currentMode = ref<string>()
+const title = computed(() => {
+  if (currentMode.value === 'stock') {
+    return '执行拣货'
+  }
+  if (currentMode.value === 'finish') {
+    return '完成领料出库'
+  }
+  return currentId.value ? '编辑生产领料' : '新增生产领料'
+})
+const formLoading = ref(false)
+const submitLoading = ref(false)
+const stockLoading = ref(false) // 拣货状态
+const finishLoading = ref(false)
+const codeLoading = ref(false)
+const formData = ref<Partial<ProductIssue>>(getDefaultFormData())
+const formSchema = createFormSchema({
+  code: [{ required: true, message: '领料单编号不能为空' }],
+  name: [{ required: true, message: '领料单名称不能为空' }],
+  workOrderId: [{ required: true, message: '生产工单不能为空' }],
+  requiredTime: [{ required: true, message: '需求时间不能为空' }],
+})
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
+const isEditable = computed(() => (
+  ((!routeId.value && !currentId.value) || formData.value.status === MesWmProductIssueStatusEnum.PREPARE)
+  && (!currentMode.value || currentMode.value === 'update')
+))
+const isStock = computed(() => currentMode.value === 'stock' && formData.value.status === MesWmProductIssueStatusEnum.APPROVING)
+const isFinish = computed(() => currentMode.value === 'finish' && formData.value.status === MesWmProductIssueStatusEnum.APPROVED)
+const isHeaderReadonly = computed(() => Boolean(currentId.value) && !isEditable.value)
+const canSubmit = computed(() => (
+  isEditable.value
+  && currentId.value
+  && formData.value.status === MesWmProductIssueStatusEnum.PREPARE
+))
+
+/** 默认表单数据 */
+function getDefaultFormData(): Partial<ProductIssue> {
+  return {}
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/wm/productissue/index')
+}
+
+/** 加载生产领料详情 */
+async function getDetail() {
+  if (!currentId.value) {
+    return
+  }
+  formData.value = await getProductIssue(currentId.value)
+}
+
+/** 打开需求时间选择 */
+function openRequiredTimePicker() {
+  if (isHeaderReadonly.value) {
+    return
+  }
+  pickerVisible.value.requiredTime = true
+}
+
+/** 工单变更 */
+function handleWorkOrderChange(workOrder?: MesProWorkOrderRespVO) {
+  formData.value.workOrderId = workOrder?.id
+  formData.value.workOrderCode = workOrder?.code
+  formData.value.clientCode = workOrder?.clientCode
+  formData.value.clientName = workOrder?.clientName
+}
+
+/** 工作站变更 */
+function handleWorkstationChange(workstation?: MesMdWorkstationRespVO) {
+  formData.value.workstationId = workstation?.id
+  formData.value.workstationCode = workstation?.code
+  formData.value.workstationName = workstation?.name
+}
+
+/** 生成领料单编号 */
+async function handleGenerateCode() {
+  if (codeLoading.value || isHeaderReadonly.value) {
+    return
+  }
+  codeLoading.value = true
+  try {
+    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_PRODUCT_ISSUE_CODE)
+  } finally {
+    codeLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (currentId.value) {
+      await updateProductIssue(formData.value as MesWmProductIssueSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      const id = await createProductIssue(formData.value as MesWmProductIssueSaveReqVO)
+      toast.success('新增成功')
+      currentId.value = id
+      formData.value.id = id
+      formData.value.status = MesWmProductIssueStatusEnum.PREPARE
+    }
+    // 通知列表刷新
+    uni.$emit('mes:wm:productissue:reload')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交生产领料单 */
+async function handleSubmitIssue() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!currentId.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认提交该领料出库单？提交后将不能修改。',
+    })
+  } catch {
+    return
+  }
+  submitLoading.value = true
+  try {
+    await updateProductIssue(formData.value as MesWmProductIssueSaveReqVO)
+    await submitProductIssue(currentId.value)
+    toast.success('提交成功')
+    // 通知列表刷新并返回
+    uni.$emit('mes:wm:productissue:reload')
+    delay(handleBack)
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+/** 执行拣货 */
+async function handleStockIssue() {
+  if (!currentId.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认执行拣货？',
+    })
+  } catch {
+    return
+  }
+  stockLoading.value = true
+  try {
+    const quantityMatch = await checkProductIssueQuantity(currentId.value)
+    if (!quantityMatch) {
+      await dialog.confirm({
+        title: '提示',
+        msg: '领料数量与拣货数量不一致，确认执行拣货？',
+      })
+    }
+    await stockProductIssue(currentId.value)
+    toast.success('拣货成功')
+    // 通知列表刷新并返回
+    uni.$emit('mes:wm:productissue:reload')
+    delay(handleBack)
+  } finally {
+    stockLoading.value = false
+  }
+}
+
+/** 完成领料出库 */
+async function handleFinishIssue() {
+  if (!currentId.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认完成该领料单并执行出库吗？',
+    })
+  } catch {
+    return
+  }
+  finishLoading.value = true
+  try {
+    await finishProductIssue(currentId.value)
+    toast.success('完成成功')
+    // 通知列表刷新并返回
+    uni.$emit('mes:wm:productissue:reload')
+    delay(handleBack)
+  } finally {
+    finishLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  currentId.value = routeId.value
+  currentMode.value = routeMode.value
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -104,7 +370,7 @@
       <view class="h-180rpx" />
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
@@ -143,258 +409,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
-import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
-import type { MesWmProductIssueRespVO, MesWmProductIssueSaveReqVO } from '@/api/mes/wm/productissue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import {
-  checkProductIssueQuantity,
-  createProductIssue,
-  finishProductIssue,
-  getProductIssue,
-  stockProductIssue,
-  submitProductIssue,
-  updateProductIssue,
-} from '@/api/mes/wm/productissue'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, MesAutoCodeRuleCode, MesWmProductIssueStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import WorkstationFormPicker from '@/pages-mes/md/workstation/components/workstation-form-picker.vue'
-import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
-import ProductIssueLineList from '../components/product-issue-line-list.vue'
-
-/** 生产领料单（workstationCode 为前端展示字段，后端 VO 未返回） */
-type ProductIssue = MesWmProductIssueRespVO & { workstationCode?: string }
-
-const props = defineProps<{
-  id?: number | string
-  mode?: 'stock' | 'finish' | string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const dialog = useDialog()
-const toast = useToast()
-const routeId = computed(() => props.id ? parseId(props.id) : undefined) // 路由编号
-const routeMode = computed(() => String(props.mode || '')) // 路由模式
-const currentId = ref<number>() // 当前编辑编号
-const currentMode = ref<string>() // 当前操作模式
-const getTitle = computed(() => {
-  if (currentMode.value === 'stock') {
-    return '执行拣货'
-  }
-  if (currentMode.value === 'finish') {
-    return '完成领料出库'
-  }
-  return currentId.value ? '编辑生产领料' : '新增生产领料'
-})
-const formLoading = ref(false) // 表单提交状态
-const submitLoading = ref(false) // 提交状态
-const stockLoading = ref(false) // 拣货状态
-const finishLoading = ref(false) // 完成状态
-const codeLoading = ref(false) // 编码生成状态
-const formData = ref<Partial<ProductIssue>>(getDefaultFormData()) // 表单数据
-const formSchema = createFormSchema({
-  code: [{ required: true, message: '领料单编号不能为空' }],
-  name: [{ required: true, message: '领料单名称不能为空' }],
-  workOrderId: [{ required: true, message: '生产工单不能为空' }],
-  requiredTime: [{ required: true, message: '需求时间不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 选择器显示状态
-const isEditable = computed(() => (
-  ((!routeId.value && !currentId.value) || formData.value.status === MesWmProductIssueStatusEnum.PREPARE)
-  && (!currentMode.value || currentMode.value === 'update')
-))
-const isStock = computed(() => currentMode.value === 'stock' && formData.value.status === MesWmProductIssueStatusEnum.APPROVING)
-const isFinish = computed(() => currentMode.value === 'finish' && formData.value.status === MesWmProductIssueStatusEnum.APPROVED)
-const isHeaderReadonly = computed(() => Boolean(currentId.value) && !isEditable.value)
-const canSubmit = computed(() => (
-  isEditable.value
-  && currentId.value
-  && formData.value.status === MesWmProductIssueStatusEnum.PREPARE
-))
-/** 默认表单数据 */
-function getDefaultFormData(): Partial<ProductIssue> {
-  return {}
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/wm/productissue/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!currentId.value) {
-    return
-  }
-  formData.value = await getProductIssue(currentId.value)
-}
-
-/** 打开需求时间选择 */
-function openRequiredTimePicker() {
-  if (isHeaderReadonly.value) {
-    return
-  }
-  pickerVisible.value.requiredTime = true
-}
-
-/** 工单变更 */
-function handleWorkOrderChange(workOrder?: MesProWorkOrderRespVO) {
-  formData.value.workOrderId = workOrder?.id
-  formData.value.workOrderCode = workOrder?.code
-  formData.value.clientCode = workOrder?.clientCode
-  formData.value.clientName = workOrder?.clientName
-}
-
-/** 工作站变更 */
-function handleWorkstationChange(workstation?: MesMdWorkstationRespVO) {
-  formData.value.workstationId = workstation?.id
-  formData.value.workstationCode = workstation?.code
-  formData.value.workstationName = workstation?.name
-}
-
-/** 生成领料单编号 */
-async function handleGenerateCode() {
-  if (codeLoading.value || isHeaderReadonly.value) {
-    return
-  }
-  codeLoading.value = true
-  try {
-    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_PRODUCT_ISSUE_CODE)
-  } finally {
-    codeLoading.value = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (currentId.value) {
-      await updateProductIssue(formData.value as MesWmProductIssueSaveReqVO)
-      toast.success('修改成功')
-    } else {
-      const id = await createProductIssue(formData.value as MesWmProductIssueSaveReqVO)
-      toast.success('新增成功')
-      currentId.value = id
-      formData.value.id = id
-      formData.value.status = MesWmProductIssueStatusEnum.PREPARE
-    }
-    uni.$emit('mes:wm:productissue:reload')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交生产领料单 */
-async function handleSubmitIssue() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认提交该领料出库单？提交后将不能修改。',
-    })
-  } catch {
-    return
-  }
-  submitLoading.value = true
-  try {
-    await updateProductIssue(formData.value as MesWmProductIssueSaveReqVO)
-    await submitProductIssue(currentId.value)
-    toast.success('提交成功')
-    uni.$emit('mes:wm:productissue:reload')
-    delay(handleBack)
-  } finally {
-    submitLoading.value = false
-  }
-}
-
-/** 执行拣货 */
-async function handleStockIssue() {
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认执行拣货？',
-    })
-  } catch {
-    return
-  }
-  stockLoading.value = true
-  try {
-    const quantityMatch = await checkProductIssueQuantity(currentId.value)
-    if (!quantityMatch) {
-      await dialog.confirm({
-        title: '提示',
-        msg: '领料数量与拣货数量不一致，确认执行拣货？',
-      })
-    }
-    await stockProductIssue(currentId.value)
-    toast.success('拣货成功')
-    uni.$emit('mes:wm:productissue:reload')
-    delay(handleBack)
-  } finally {
-    stockLoading.value = false
-  }
-}
-
-/** 完成领料出库 */
-async function handleFinishIssue() {
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认完成该领料单并执行出库吗？',
-    })
-  } catch {
-    return
-  }
-  finishLoading.value = true
-  try {
-    await finishProductIssue(currentId.value)
-    toast.success('完成成功')
-    uni.$emit('mes:wm:productissue:reload')
-    delay(handleBack)
-  } finally {
-    finishLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  currentId.value = routeId.value
-  currentMode.value = routeMode.value
-  await getDetail()
-})
-</script>

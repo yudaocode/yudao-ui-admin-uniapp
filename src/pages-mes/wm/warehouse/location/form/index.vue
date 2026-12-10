@@ -1,6 +1,124 @@
+<!-- 库区新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesWmWarehouseLocationRespVO, MesWmWarehouseLocationSaveReqVO } from '@/api/mes/wm/warehouse/location'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { createWarehouseLocation, getWarehouseLocation, updateWarehouseLocation } from '@/api/mes/wm/warehouse/location'
+import WarehouseFormPicker from '@/pages-mes/wm/warehouse/components/warehouse-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { MesAutoCodeRuleCode } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | string
+  warehouseId?: number | string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}库区`)
+const routeWarehouseId = computed(() => props.warehouseId ? parseId(props.warehouseId) : undefined)
+const formLoading = ref(false)
+const codeLoading = ref(false)
+const formData = ref<Partial<MesWmWarehouseLocationRespVO>>({
+  id: undefined,
+  code: '',
+  name: '',
+  warehouseId: undefined,
+  area: undefined,
+  frozen: false,
+  remark: '',
+})
+const formRef = ref<FormInstance>()
+const formSchema = createFormSchema({
+  code: [{ required: true, message: '库区编码不能为空' }],
+  name: [{ required: true, message: '库区名称不能为空' }],
+  warehouseId: [{ required: true, message: '所属仓库不能为空' }],
+})
+
+/** 返回上一页 */
+function handleBack() {
+  const warehouseId = routeWarehouseId.value || formData.value.warehouseId
+  navigateBackPlus(`/pages-mes/wm/warehouse/location/index${warehouseId ? `?warehouseId=${warehouseId}` : ''}`)
+}
+
+/** 加载库区详情 */
+async function getDetail() {
+  if (!props.id) return
+  formData.value = await getWarehouseLocation(props.id as number)
+}
+
+/** 应用路由上下文 */
+function applyRouteContext() {
+  if (props.id || !routeWarehouseId.value) {
+    return
+  }
+  formData.value.warehouseId = routeWarehouseId.value
+}
+
+/** 生成库区编码 */
+async function handleGenerateCode() {
+  if (codeLoading.value) {
+    return
+  }
+  codeLoading.value = true
+  try {
+    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_LOCATION_CODE)
+    toast.success('生成成功')
+  } finally {
+    codeLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid || formData.value.warehouseId === undefined) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateWarehouseLocation(formData.value as MesWmWarehouseLocationSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createWarehouseLocation(formData.value as MesWmWarehouseLocationSaveReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('mes:wm:warehouse-location:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  applyRouteContext()
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+    <!-- 导航栏 -->
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -30,8 +148,12 @@
           </wd-form-item>
         </wd-cell-group>
       </wd-form>
+
+      <!-- 底部安全区域 -->
       <view class="h-160rpx" />
     </scroll-view>
+
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
@@ -41,115 +163,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesWmWarehouseLocationRespVO, MesWmWarehouseLocationSaveReqVO } from '@/api/mes/wm/warehouse/location'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createWarehouseLocation, getWarehouseLocation, updateWarehouseLocation } from '@/api/mes/wm/warehouse/location'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import WarehouseFormPicker from '@/pages-mes/wm/warehouse/components/warehouse-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { MesAutoCodeRuleCode } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | string
-  warehouseId?: number | string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑库区' : '新增库区')
-const routeWarehouseId = computed(() => props.warehouseId ? parseId(props.warehouseId) : undefined) // 路由仓库编号
-const formLoading = ref(false) // 表单提交状态
-const codeLoading = ref(false) // 编码生成状态
-const formData = ref<Partial<MesWmWarehouseLocationRespVO>>({
-  id: undefined,
-  code: '',
-  name: '',
-  warehouseId: undefined,
-  area: undefined,
-  frozen: false,
-  remark: '',
-}) // 表单数据
-const formSchema = createFormSchema({
-  code: [{ required: true, message: '库区编码不能为空' }],
-  name: [{ required: true, message: '库区名称不能为空' }],
-  warehouseId: [{ required: true, message: '所属仓库不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  const warehouseId = routeWarehouseId.value || formData.value.warehouseId
-  navigateBackPlus(`/pages-mes/wm/warehouse/location/index${warehouseId ? `?warehouseId=${warehouseId}` : ''}`)
-}
-
-/** 加载库区详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getWarehouseLocation(props.id as number)
-}
-
-/** 应用路由上下文 */
-function applyRouteContext() {
-  if (props.id || !routeWarehouseId.value) {
-    return
-  }
-  formData.value.warehouseId = routeWarehouseId.value
-}
-
-/** 生成库区编码 */
-async function handleGenerateCode() {
-  if (codeLoading.value) {
-    return
-  }
-  codeLoading.value = true
-  try {
-    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_LOCATION_CODE)
-    toast.success('生成成功')
-  } finally {
-    codeLoading.value = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid || formData.value.warehouseId === undefined) {
-    return
-  }
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateWarehouseLocation(formData.value as MesWmWarehouseLocationSaveReqVO)
-      toast.success('修改成功')
-    } else {
-      await createWarehouseLocation(formData.value as MesWmWarehouseLocationSaveReqVO)
-      toast.success('新增成功')
-    }
-    uni.$emit('mes:wm:warehouse-location:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  applyRouteContext()
-  await getDetail()
-})
-</script>

@@ -39,7 +39,7 @@ export function getRouteSimpleList() {
   return http.get<MesProRouteRespVO[]>('/mes/pro/route/simple-list')
 }
 
-/** 查询工艺路线详情 */
+/** 查询工艺路线 */
 export function getRoute(id: number) {
   return http.get<MesProRouteRespVO>(`/mes/pro/route/get?id=${id}`)
 }
@@ -49,12 +49,12 @@ export function createRoute(data: MesProRouteSaveReqVO) {
   return http.post<number>('/mes/pro/route/create', data)
 }
 
-/** 修改工艺路线 */
+/** 更新工艺路线 */
 export function updateRoute(data: MesProRouteSaveReqVO) {
   return http.put<boolean>('/mes/pro/route/update', data)
 }
 
-/** 修改工艺路线状态 */
+/** 更新工艺路线状态 */
 export function updateRouteStatus(id: number, status: number) {
   return http.put<boolean>(`/mes/pro/route/update-status?id=${id}&status=${status}`)
 }

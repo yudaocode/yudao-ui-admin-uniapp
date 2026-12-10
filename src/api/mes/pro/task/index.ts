@@ -1,5 +1,5 @@
 import type { PageParam, PageResult } from '@/http/types'
-import type { MesProWorkOrderPageReqVO } from '@/api/mes/pro/workorder'
+import type { MesProWorkOrderPageReqVO } from '@/api/mes/pro/work-order'
 import { http } from '@/http/http'
 
 /** MES 生产任务分页 Request VO */
@@ -94,7 +94,7 @@ export function getTaskPage(params: MesProTaskPageReqVO) {
   return http.get<PageResult<MesProTaskRespVO>>('/mes/pro/task/page', params)
 }
 
-/** 查询生产任务详情 */
+/** 查询生产任务 */
 export function getTask(id: number) {
   return http.get<MesProTaskRespVO>(`/mes/pro/task/get?id=${id}`)
 }
@@ -104,7 +104,7 @@ export function createTask(data: MesProTaskSaveReqVO) {
   return http.post<number>('/mes/pro/task/create', data)
 }
 
-/** 修改生产任务 */
+/** 更新生产任务 */
 export function updateTask(data: MesProTaskSaveReqVO) {
   return http.put<boolean>('/mes/pro/task/update', data)
 }
@@ -114,7 +114,7 @@ export function deleteTask(id: number) {
   return http.delete<boolean>(`/mes/pro/task/delete?id=${id}`)
 }
 
-/** 获得甘特图任务列表 */
+/** 查询甘特图任务列表 */
 export function getGanttTaskList(params: MesProWorkOrderPageReqVO) {
   return http.get<GanttDataRespVO[]>('/mes/pro/task/gantt-list', params)
 }

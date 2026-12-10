@@ -1,13 +1,210 @@
+<!-- 其他入库新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesWmMiscReceiptRespVO, MesWmMiscReceiptSaveReqVO } from '@/api/mes/wm/misc-receipt'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import {
+  createMiscReceipt,
+  finishMiscReceipt,
+  getMiscReceipt,
+  submitMiscReceipt,
+  updateMiscReceipt,
+} from '@/api/mes/wm/misc-receipt'
+import MiscReceiptLineList from '@/pages-mes/wm/miscreceipt/components/misc-receipt-line-list.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesWmMiscReceiptStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | string
+  mode?: 'finish' | string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const dialog = useDialog()
+const toast = useToast()
+const routeMode = computed(() => String(props.mode || ''))
+const title = computed(() => {
+  if (routeMode.value === 'finish') {
+    return '执行杂项入库'
+  }
+  return props.id ? '编辑杂项入库' : '新增杂项入库'
+})
+const formLoading = ref(false)
+const submitLoading = ref(false)
+const finishLoading = ref(false) // 执行入库状态
+const codeLoading = ref(false)
+const formData = ref<Partial<MesWmMiscReceiptRespVO>>(getDefaultFormData())
+const formSchema = createFormSchema({
+  code: [{ required: true, message: '入库单编号不能为空' }],
+  name: [{ required: true, message: '入库单名称不能为空' }],
+  type: [{ required: true, message: '杂项类型不能为空' }],
+  receiptDate: [{ required: true, message: '入库日期不能为空' }],
+})
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
+const isFinish = computed(() => routeMode.value === 'finish' && formData.value.status === MesWmMiscReceiptStatusEnum.APPROVED)
+const isEditable = computed(() => (
+  ((!props.id && !formData.value.id) || formData.value.status === MesWmMiscReceiptStatusEnum.PREPARE)
+  && (!routeMode.value || routeMode.value === 'update')
+))
+const isHeaderReadonly = computed(() => Boolean(formData.value.id || props.id) && !isEditable.value)
+const canSubmit = computed(() => (
+  isEditable.value
+  && formData.value.id
+  && formData.value.status === MesWmMiscReceiptStatusEnum.PREPARE
+))
+
+/** 默认表单数据 */
+function getDefaultFormData(): Partial<MesWmMiscReceiptRespVO> {
+  return {}
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/wm/miscreceipt/index')
+}
+
+/** 加载其他入库详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  formData.value = await getMiscReceipt(props.id as number)
+}
+
+/** 打开入库日期选择 */
+function openReceiptDatePicker() {
+  if (isHeaderReadonly.value) {
+    return
+  }
+  pickerVisible.value.receiptDate = true
+}
+
+/** 生成入库单编号 */
+async function handleGenerateCode() {
+  if (codeLoading.value || isHeaderReadonly.value) {
+    return
+  }
+  codeLoading.value = true
+  try {
+    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_MISC_RECEIPT_CODE)
+  } finally {
+    codeLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (formData.value.id) {
+      await updateMiscReceipt(formData.value as MesWmMiscReceiptSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      const id = await createMiscReceipt(formData.value as MesWmMiscReceiptSaveReqVO)
+      toast.success('新增成功')
+      formData.value.id = id
+      formData.value.status = MesWmMiscReceiptStatusEnum.PREPARE
+    }
+    // 通知列表刷新
+    uni.$emit('mes:wm:miscreceipt:reload')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交杂项入库单 */
+async function handleSubmitReceipt() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!formData.value.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认提交该杂项入库单？提交前请确认已维护入库物料，提交后将不能修改。',
+    })
+  } catch {
+    return
+  }
+  submitLoading.value = true
+  try {
+    await updateMiscReceipt(formData.value as MesWmMiscReceiptSaveReqVO)
+    await submitMiscReceipt(formData.value.id)
+    toast.success('提交成功')
+    // 通知列表刷新并返回
+    uni.$emit('mes:wm:miscreceipt:reload')
+    delay(handleBack)
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+/** 执行入库 */
+async function handleFinishReceipt() {
+  if (!formData.value.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认执行入库？执行后将更新库存台账。',
+    })
+  } catch {
+    return
+  }
+  finishLoading.value = true
+  try {
+    await finishMiscReceipt(formData.value.id)
+    toast.success('入库成功')
+    // 通知列表刷新并返回
+    uni.$emit('mes:wm:miscreceipt:reload')
+    delay(handleBack)
+  } finally {
+    finishLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -75,7 +272,7 @@
       <view class="h-180rpx" />
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
@@ -106,191 +303,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesWmMiscReceiptRespVO, MesWmMiscReceiptSaveReqVO } from '@/api/mes/wm/miscreceipt'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import {
-  createMiscReceipt,
-  finishMiscReceipt,
-  getMiscReceipt,
-  submitMiscReceipt,
-  updateMiscReceipt,
-} from '@/api/mes/wm/miscreceipt'
-import MiscReceiptLineList from '@/pages-mes/wm/miscreceipt/components/misc-receipt-line-list.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, MesAutoCodeRuleCode, MesWmMiscReceiptStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | string
-  mode?: 'finish' | string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const dialog = useDialog()
-const toast = useToast()
-const routeMode = computed(() => String(props.mode || '')) // 路由模式
-const getTitle = computed(() => {
-  if (routeMode.value === 'finish') {
-    return '执行杂项入库'
-  }
-  return props.id ? '编辑杂项入库' : '新增杂项入库'
-})
-const formLoading = ref(false) // 表单提交状态
-const submitLoading = ref(false) // 提交状态
-const finishLoading = ref(false) // 执行入库状态
-const codeLoading = ref(false) // 编码生成状态
-const formData = ref<Partial<MesWmMiscReceiptRespVO>>(getDefaultFormData()) // 表单数据
-const formSchema = createFormSchema({
-  code: [{ required: true, message: '入库单编号不能为空' }],
-  name: [{ required: true, message: '入库单名称不能为空' }],
-  type: [{ required: true, message: '杂项类型不能为空' }],
-  receiptDate: [{ required: true, message: '入库日期不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const isFinish = computed(() => routeMode.value === 'finish' && formData.value.status === MesWmMiscReceiptStatusEnum.APPROVED)
-const isEditable = computed(() => (
-  ((!props.id && !formData.value.id) || formData.value.status === MesWmMiscReceiptStatusEnum.PREPARE)
-  && (!routeMode.value || routeMode.value === 'update')
-))
-const isHeaderReadonly = computed(() => Boolean(formData.value.id || props.id) && !isEditable.value)
-const canSubmit = computed(() => (
-  isEditable.value
-  && formData.value.id
-  && formData.value.status === MesWmMiscReceiptStatusEnum.PREPARE
-))
-
-/** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmMiscReceiptRespVO> {
-  return {}
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/wm/miscreceipt/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getMiscReceipt(props.id as number)
-}
-
-/** 打开入库日期选择 */
-function openReceiptDatePicker() {
-  if (isHeaderReadonly.value) {
-    return
-  }
-  pickerVisible.value.receiptDate = true
-}
-
-/** 生成入库单编号 */
-async function handleGenerateCode() {
-  if (codeLoading.value || isHeaderReadonly.value) {
-    return
-  }
-  codeLoading.value = true
-  try {
-    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_MISC_RECEIPT_CODE)
-  } finally {
-    codeLoading.value = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (formData.value.id) {
-      await updateMiscReceipt(formData.value as MesWmMiscReceiptSaveReqVO)
-      toast.success('修改成功')
-    } else {
-      const id = await createMiscReceipt(formData.value as MesWmMiscReceiptSaveReqVO)
-      toast.success('新增成功')
-      formData.value.id = id
-      formData.value.status = MesWmMiscReceiptStatusEnum.PREPARE
-    }
-    uni.$emit('mes:wm:miscreceipt:reload')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交杂项入库单 */
-async function handleSubmitReceipt() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!formData.value.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认提交该杂项入库单？提交前请确认已维护入库物料，提交后将不能修改。',
-    })
-  } catch {
-    return
-  }
-  submitLoading.value = true
-  try {
-    await updateMiscReceipt(formData.value as MesWmMiscReceiptSaveReqVO)
-    await submitMiscReceipt(formData.value.id)
-    toast.success('提交成功')
-    uni.$emit('mes:wm:miscreceipt:reload')
-    delay(handleBack)
-  } finally {
-    submitLoading.value = false
-  }
-}
-
-/** 执行入库 */
-async function handleFinishReceipt() {
-  if (!formData.value.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认执行入库？执行后将更新库存台账。',
-    })
-  } catch {
-    return
-  }
-  finishLoading.value = true
-  try {
-    await finishMiscReceipt(formData.value.id)
-    toast.success('入库成功')
-    uni.$emit('mes:wm:miscreceipt:reload')
-    delay(handleBack)
-  } finally {
-    finishLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

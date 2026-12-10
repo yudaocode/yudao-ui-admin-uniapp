@@ -1,124 +1,12 @@
-<template>
-  <view class="mt-24rpx bg-white">
-    <view v-if="showTitle || editable" class="flex items-center justify-between px-24rpx py-20rpx">
-      <view class="text-30rpx text-[#333] font-semibold">
-        <template v-if="showTitle">
-          关联产品
-        </template>
-      </view>
-      <wd-button v-if="editable" size="small" type="primary" variant="plain" @click="openForm('create')">
-        关联产品
-      </wd-button>
-    </view>
-    <view v-if="loading" class="px-24rpx pb-24rpx text-26rpx text-[#999]">
-      加载中...
-    </view>
-    <view v-else-if="list.length === 0" class="px-24rpx pb-24rpx text-26rpx text-[#999]">
-      暂无关联产品
-    </view>
-    <view v-else class="px-24rpx pb-8rpx">
-      <view v-for="item in list" :key="item.id" class="mb-20rpx rounded-12rpx bg-[#f8fafc] p-20rpx">
-        <view class="mb-12rpx flex items-start justify-between gap-16rpx">
-          <view class="min-w-0 flex-1">
-            <view class="truncate text-30rpx text-[#333] font-semibold">
-              {{ item.itemName || '-' }}
-            </view>
-            <view class="mt-4rpx text-24rpx text-[#999]">
-              {{ item.itemCode || '-' }}
-            </view>
-          </view>
-          <view class="flex shrink-0 gap-12rpx">
-            <wd-button v-if="editable" size="small" type="warning" variant="plain" @click="openForm('update', item)">
-              编辑
-            </wd-button>
-            <wd-button v-if="editable" size="small" type="danger" variant="plain" @click="handleDelete(item)">
-              删除
-            </wd-button>
-          </view>
-        </view>
-        <view class="text-26rpx text-[#666] space-y-8rpx">
-          <view>规格型号：{{ item.specification || '-' }}</view>
-          <view>单位：{{ item.unitName || '-' }}</view>
-          <view>生产数量：{{ item.quantity ?? '-' }}</view>
-          <view>
-            生产用时：
-            <template v-if="item.productionTime != null">
-              {{ item.productionTime }}
-              <dict-tag v-if="item.timeUnitType" :type="DICT_TYPE.MES_TIME_UNIT_TYPE" :value="item.timeUnitType" />
-            </template>
-            <text v-else>-</text>
-          </view>
-          <view v-if="item.remark">
-            备注：{{ item.remark }}
-          </view>
-        </view>
-        <RouteProductBomList
-          :route-id="routeId"
-          :product-id="item.itemId"
-          :product-name="item.itemName"
-          :editable="editable"
-        />
-      </view>
-    </view>
-  </view>
-
-  <wd-popup v-model="formVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0; max-height: 86vh;">
-    <view class="max-h-[86vh] flex flex-col bg-white">
-      <view class="flex items-center justify-between border-b border-[#f0f0f0] px-24rpx py-20rpx">
-        <text class="text-32rpx text-[#333] font-semibold">{{ formTitle }}</text>
-        <wd-icon name="close" size="36rpx" @click="formVisible = false" />
-      </view>
-      <scroll-view class="min-h-0 flex-1" scroll-y>
-        <wd-form ref="formRef" :model="formData" :schema="formSchema">
-          <wd-cell-group border>
-            <wd-form-item title="产品" title-width="220rpx" prop="itemId" is-link :value="productDisplayValue" placeholder="请选择产品" @click="openProductPicker" />
-            <wd-form-item title="生产数量" title-width="220rpx" prop="quantity" center>
-              <wd-input-number
-                :model-value="formData.quantity ?? ''"
-                allow-null
-                :min="1"
-                :precision="0"
-                @update:model-value="value => formData.quantity = toFiniteNumber(value)"
-              />
-            </wd-form-item>
-            <wd-form-item title="生产用时" title-width="220rpx" prop="productionTime" center>
-              <wd-input-number
-                :model-value="formData.productionTime ?? ''"
-                allow-null
-                :min="0"
-                :precision="2"
-                :step="0.5"
-                @update:model-value="value => formData.productionTime = toFiniteNumber(value)"
-              />
-            </wd-form-item>
-            <yd-form-picker v-model="formData.timeUnitType" label="时间单位" label-width="220rpx" prop="timeUnitType" :dict-type="DICT_TYPE.MES_TIME_UNIT_TYPE" dict-kind="str" placeholder="请选择时间单位" />
-            <wd-form-item title="备注" title-width="220rpx" prop="remark">
-              <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
-            </wd-form-item>
-          </wd-cell-group>
-        </wd-form>
-        <view class="h-120rpx" />
-      </scroll-view>
-      <view class="p-24rpx">
-        <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-
-  <ItemPicker ref="itemPickerRef" :existing-ids="existingProductIds" item-or-product="PRODUCT" :multiple="false" @confirm="handleProductConfirm" />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MesMdItemRespVO } from '@/api/mes/md/item'
 import type { MesProRouteProductRespVO, MesProRouteProductSaveReqVO } from '@/api/mes/pro/route/product'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import {
   createRouteProduct,
   deleteRouteProduct,
@@ -128,7 +16,9 @@ import {
 import ItemPicker from '@/pages-mes/md/item/components/item-picker.vue'
 import { DICT_TYPE } from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/format'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
+
 import RouteProductBomList from './route-product-bom-list.vue'
 
 const props = withDefaults(defineProps<{
@@ -294,3 +184,115 @@ onUnmounted(() => {
   uni.$off('mes:pro:route:reload', reload)
 })
 </script>
+
+<template>
+  <view class="mt-24rpx bg-white">
+    <view v-if="showTitle || editable" class="flex items-center justify-between px-24rpx py-20rpx">
+      <view class="text-30rpx text-[#333] font-semibold">
+        <template v-if="showTitle">
+          关联产品
+        </template>
+      </view>
+      <wd-button v-if="editable" size="small" type="primary" variant="plain" @click="openForm('create')">
+        关联产品
+      </wd-button>
+    </view>
+    <view v-if="loading" class="px-24rpx pb-24rpx text-26rpx text-[#999]">
+      加载中...
+    </view>
+    <view v-else-if="list.length === 0" class="px-24rpx pb-24rpx text-26rpx text-[#999]">
+      暂无关联产品
+    </view>
+    <view v-else class="px-24rpx pb-8rpx">
+      <view v-for="item in list" :key="item.id" class="mb-20rpx rounded-12rpx bg-[#f8fafc] p-20rpx">
+        <view class="mb-12rpx flex items-start justify-between gap-16rpx">
+          <view class="min-w-0 flex-1">
+            <view class="truncate text-30rpx text-[#333] font-semibold">
+              {{ item.itemName || '-' }}
+            </view>
+            <view class="mt-4rpx text-24rpx text-[#999]">
+              {{ item.itemCode || '-' }}
+            </view>
+          </view>
+          <view class="flex shrink-0 gap-12rpx">
+            <wd-button v-if="editable" size="small" type="warning" variant="plain" @click="openForm('update', item)">
+              编辑
+            </wd-button>
+            <wd-button v-if="editable" size="small" type="danger" variant="plain" @click="handleDelete(item)">
+              删除
+            </wd-button>
+          </view>
+        </view>
+        <view class="text-26rpx text-[#666] space-y-8rpx">
+          <view>规格型号：{{ item.specification || '-' }}</view>
+          <view>单位：{{ item.unitName || '-' }}</view>
+          <view>生产数量：{{ item.quantity ?? '-' }}</view>
+          <view>
+            生产用时：
+            <template v-if="item.productionTime != null">
+              {{ item.productionTime }}
+              <dict-tag v-if="item.timeUnitType" :type="DICT_TYPE.MES_TIME_UNIT_TYPE" :value="item.timeUnitType" />
+            </template>
+            <text v-else>-</text>
+          </view>
+          <view v-if="item.remark">
+            备注：{{ item.remark }}
+          </view>
+        </view>
+        <RouteProductBomList
+          :route-id="routeId"
+          :product-id="item.itemId"
+          :product-name="item.itemName"
+          :editable="editable"
+        />
+      </view>
+    </view>
+  </view>
+
+  <wd-popup v-model="formVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0; max-height: 86vh;">
+    <view class="max-h-[86vh] flex flex-col bg-white">
+      <view class="flex items-center justify-between border-b border-[#f0f0f0] px-24rpx py-20rpx">
+        <text class="text-32rpx text-[#333] font-semibold">{{ formTitle }}</text>
+        <wd-icon name="close" size="36rpx" @click="formVisible = false" />
+      </view>
+      <scroll-view class="min-h-0 flex-1" scroll-y>
+        <wd-form ref="formRef" :model="formData" :schema="formSchema">
+          <wd-cell-group border>
+            <wd-form-item title="产品" title-width="220rpx" prop="itemId" is-link :value="productDisplayValue" placeholder="请选择产品" @click="openProductPicker" />
+            <wd-form-item title="生产数量" title-width="220rpx" prop="quantity" center>
+              <wd-input-number
+                :model-value="formData.quantity ?? ''"
+                allow-null
+                :min="1"
+                :precision="0"
+                @update:model-value="value => formData.quantity = toFiniteNumber(value)"
+              />
+            </wd-form-item>
+            <wd-form-item title="生产用时" title-width="220rpx" prop="productionTime" center>
+              <wd-input-number
+                :model-value="formData.productionTime ?? ''"
+                allow-null
+                :min="0"
+                :precision="2"
+                :step="0.5"
+                @update:model-value="value => formData.productionTime = toFiniteNumber(value)"
+              />
+            </wd-form-item>
+            <yd-form-picker v-model="formData.timeUnitType" label="时间单位" label-width="220rpx" prop="timeUnitType" :dict-type="DICT_TYPE.MES_TIME_UNIT_TYPE" dict-kind="str" placeholder="请选择时间单位" />
+            <wd-form-item title="备注" title-width="220rpx" prop="remark">
+              <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
+            </wd-form-item>
+          </wd-cell-group>
+        </wd-form>
+        <view class="h-120rpx" />
+      </scroll-view>
+      <view class="p-24rpx">
+        <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+
+  <ItemPicker ref="itemPickerRef" :existing-ids="existingProductIds" item-or-product="PRODUCT" :multiple="false" @confirm="handleProductConfirm" />
+</template>

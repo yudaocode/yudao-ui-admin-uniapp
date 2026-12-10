@@ -88,7 +88,7 @@ export function getIpqcPage(params: MesQcIpqcPageReqVO) {
   return http.get<PageResult<MesQcIpqcRespVO>>(`/mes/qc/ipqc/page`, params)
 }
 
-/** 查询过程检验单详情 */
+/** 查询过程检验单 */
 export function getIpqc(id: number) {
   return http.get<MesQcIpqcRespVO>(`/mes/qc/ipqc/get?id=${id}`)
 }
@@ -98,7 +98,7 @@ export function createIpqc(data: MesQcIpqcSaveReqVO) {
   return http.post<number>(`/mes/qc/ipqc/create`, data)
 }
 
-/** 修改过程检验单 */
+/** 更新过程检验单 */
 export function updateIpqc(data: MesQcIpqcSaveReqVO) {
   return http.put<boolean>(`/mes/qc/ipqc/update`, data)
 }

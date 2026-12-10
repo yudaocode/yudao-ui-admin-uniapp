@@ -1,3 +1,79 @@
+<script lang="ts" setup>
+import type { MesWmStockTakingTaskPageReqVO } from '@/api/mes/wm/stocktaking/task'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateRange } from '@/utils/date'
+
+/** 搜索表单数据（盘点日期为日期范围控件的时间戳元组，与请求参数类型不同） */
+interface SearchFormData {
+  code?: string
+  name?: string
+  type?: number
+  takingDate?: [number | undefined, number | undefined]
+  status?: number
+}
+
+const emit = defineEmits<{
+  search: [data: MesWmStockTakingTaskPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const typeSearchPickerRef = ref<YdSearchPickerExpose>()
+const statusSearchPickerRef = ref<YdSearchPickerExpose>()
+const formData = reactive<SearchFormData>({
+  code: undefined,
+  name: undefined,
+  type: undefined,
+  takingDate: undefined,
+  status: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编码:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.type != null) {
+    conditions.push(`类型:${typeSearchPickerRef.value?.format(formData.type) || formData.type}`)
+  }
+  if (formData.status != null) {
+    conditions.push(`状态:${statusSearchPickerRef.value?.format(formData.status) || formData.status}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索盘点任务'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    name: formData.name || undefined,
+    type: formData.type,
+    takingDate: formatDateRange(formData.takingDate),
+    status: formData.status,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = undefined
+  formData.name = undefined
+  formData.type = undefined
+  formData.takingDate = undefined
+  formData.status = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -51,75 +127,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import { computed, reactive, ref } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateRange } from '@/utils/date'
-
-interface SearchFormData {
-  code?: string
-  name?: string
-  type?: number
-  takingDate?: [number | undefined, number | undefined]
-  status?: number
-}
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const typeSearchPickerRef = ref<YdSearchPickerExpose>() // 类型搜索选择器
-const statusSearchPickerRef = ref<YdSearchPickerExpose>() // 状态搜索选择器
-const formData = reactive<SearchFormData>({
-  code: undefined,
-  name: undefined,
-  type: undefined,
-  takingDate: undefined,
-  status: undefined,
-}) // 搜索表单数据
-
-const placeholder = computed(() => { // 搜索条件摘要
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编码:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.type != null) {
-    conditions.push(`类型:${typeSearchPickerRef.value?.format(formData.type) || formData.type}`)
-  }
-  if (formData.status != null) {
-    conditions.push(`状态:${statusSearchPickerRef.value?.format(formData.status) || formData.status}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索盘点任务'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    name: formData.name || undefined,
-    type: formData.type,
-    takingDate: formatDateRange(formData.takingDate),
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = undefined
-  formData.name = undefined
-  formData.type = undefined
-  formData.takingDate = undefined
-  formData.status = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

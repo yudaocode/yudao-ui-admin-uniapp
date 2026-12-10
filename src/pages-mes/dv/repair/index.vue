@@ -1,12 +1,103 @@
+<!-- 维修工单管理列表页 -->
+<script lang="ts" setup>
+import type { MesDvRepairPageReqVO, MesDvRepairRespVO } from '@/api/mes/dv/repair'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getRepairPage } from '@/api/mes/dv/repair'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<MesDvRepairRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesDvRepairRespVO>>()
+const queryParams = ref<MesDvRepairPageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-statistics/mes/home/index')
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const params = {
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    }
+    const data = await getRepairPage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: MesDvRepairPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增维修工单 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-mes/dv/repair/form/index',
+  })
+}
+
+/** 查看维修工单详情 */
+function handleDetail(id: number) {
+  if (!hasAccessByCodes(['mes:dv-repair:query'])) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-mes/dv/repair/detail/index?id=${id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mes:dv:repair:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('mes:dv:repair:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="MES 维修工单管理"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
     <!-- 列表 -->
     <z-paging
@@ -26,7 +117,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
@@ -76,94 +167,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MesDvRepairRespVO } from '@/api/mes/dv/repair'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getRepairPage } from '@/api/mes/dv/repair'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<MesDvRepairRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MesDvRepairRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-statistics/mes/home/index')
-}
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getRepairPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-mes/dv/repair/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: MesDvRepairRespVO) {
-  if (!hasAccessByCodes(['mes:dv-repair:query'])) {
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-mes/dv/repair/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mes:dv:repair:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('mes:dv:repair:reload', reload)
-})
-</script>

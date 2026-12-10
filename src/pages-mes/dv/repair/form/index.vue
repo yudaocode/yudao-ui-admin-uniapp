@@ -1,13 +1,297 @@
+<!-- 维修工单新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
+import type { MesDvRepairRespVO, MesDvRepairSaveReqVO } from '@/api/mes/dv/repair'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { confirmRepair, createRepair, finishRepair, getRepair, submitRepair, updateRepair } from '@/api/mes/dv/repair'
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesDvRepairResultEnum, MesDvRepairStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+import MachineryPicker from '../../machinery/components/machinery-picker.vue'
+import RepairLineList from '../components/repair-line-list.vue'
+
+type RepairFormMode = 'create' | 'update' | 'confirm' | 'finish'
+
+const props = defineProps<{
+  id?: number | string
+  mode?: RepairFormMode
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const dialog = useDialog()
+const toast = useToast()
+const formMode = ref<RepairFormMode>('create')
+const formData = ref<Partial<MesDvRepairRespVO>>(getDefaultFormData())
+const title = computed(() => {
+  const titles: Record<RepairFormMode, string> = {
+    create: '新增维修工单',
+    update: '编辑维修工单',
+    confirm: '完成维修',
+    finish: '验收维修工单',
+  }
+  return titles[formMode.value]
+})
+const isEditable = computed(() => formMode.value === 'create' || formMode.value === 'update')
+const isConfirm = computed(() => formMode.value === 'confirm')
+const isFinish = computed(() => formMode.value === 'finish')
+const isHeaderReadonly = computed(() => isConfirm.value || isFinish.value)
+const showFinishFields = computed(() => isConfirm.value || isFinish.value || (formData.value.status != null && formData.value.status >= MesDvRepairStatusEnum.CONFIRMED))
+const showConfirmFields = computed(() => isConfirm.value || isFinish.value || (formData.value.status != null && formData.value.status >= MesDvRepairStatusEnum.APPROVING))
+const showDetailFields = computed(() => isFinish.value || (formData.value.status != null && formData.value.status >= MesDvRepairStatusEnum.FINISHED))
+const canSubmit = computed(() => props.id && formData.value.status === MesDvRepairStatusEnum.PREPARE && isEditable.value)
+const formLoading = ref(false)
+const submitLoading = ref(false)
+const confirmLoading = ref(false) // 完成维修状态
+const finishLoading = ref(false) // 验收状态
+const codeLoading = ref(false)
+const formSchema = createFormSchema({
+  code: [{ required: true, message: '维修单编码不能为空' }],
+  name: [{ required: true, message: '维修单名称不能为空' }],
+  machineryId: [{ required: true, message: '设备不能为空' }],
+  requireDate: [{ required: true, message: '报修日期不能为空' }],
+  finishDate: [{ required: () => isConfirm.value, message: '维修完成日期不能为空' }],
+})
+const formRef = ref<FormInstance>()
+const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>()
+const acceptedUserName = ref('') // 维修人名称
+const confirmUserName = ref('') // 验收人名称
+const pickerVisible = ref<Record<string, boolean>>({})
+const selectedMachineryText = computed(() => {
+  return formData.value.machineryId
+    ? `${formData.value.machineryCode || '-'} ${formData.value.machineryName || ''}`.trim()
+    : ''
+})
+
+/** 默认表单数据 */
+function getDefaultFormData(): Partial<MesDvRepairRespVO> {
+  return {
+    code: '',
+    name: '',
+    machineryId: undefined,
+    requireDate: '',
+    finishDate: '',
+    confirmDate: '',
+    result: undefined,
+    acceptedUserId: undefined,
+    confirmUserId: undefined,
+    status: undefined,
+    remark: '',
+  }
+}
+
+/** 刷新当前路由参数 */
+function refreshRouteState() {
+  const routeModeValue = props.mode
+  if (routeModeValue === 'confirm' || routeModeValue === 'finish') {
+    formMode.value = routeModeValue
+    return
+  }
+  formMode.value = props.id ? 'update' : 'create'
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/dv/repair/index')
+}
+
+/** 加载维修工单详情 */
+async function getDetail() {
+  if (!props.id) return
+  const data = await getRepair(props.id as number)
+  formData.value = data
+  acceptedUserName.value = data.acceptedUserNickname || ''
+  confirmUserName.value = data.confirmUserNickname || ''
+}
+
+/** 初始化页面数据 */
+async function initPage() {
+  const oldId = formData.value.id
+  refreshRouteState()
+  if (!props.id) {
+    formData.value = getDefaultFormData()
+    acceptedUserName.value = ''
+    confirmUserName.value = ''
+    return
+  }
+  if (oldId !== parseId(props.id) || !formData.value.id) {
+    formData.value = getDefaultFormData()
+    await getDetail()
+  }
+}
+
+/** 打开日期选择 */
+function openDatePicker(key: 'requireDate' | 'finishDate') {
+  if ((key === 'requireDate' && isHeaderReadonly.value) || (key === 'finishDate' && !isConfirm.value)) {
+    return
+  }
+  pickerVisible.value[key] = true
+}
+
+/** 打开设备选择器 */
+function openMachineryPicker() {
+  if (isHeaderReadonly.value) {
+    return
+  }
+  machineryPickerRef.value?.open()
+}
+
+/** 确认选择设备 */
+function handleMachineryConfirm(item: MesDvMachineryRespVO) {
+  formData.value = {
+    ...formData.value,
+    machineryId: item.id,
+    machineryCode: item.code,
+    machineryName: item.name,
+    machineryBrand: item.brand,
+    machinerySpecification: item.specification,
+  }
+}
+
+/** 生成维修单编码 */
+async function handleGenerateCode() {
+  if (codeLoading.value || isHeaderReadonly.value) {
+    return
+  }
+  codeLoading.value = true
+  try {
+    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.DV_REPAIR_CODE)
+  } finally {
+    codeLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateRepair(formData.value as MesDvRepairSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createRepair(formData.value as MesDvRepairSaveReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('mes:dv:repair:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交维修工单 */
+async function handleSubmitRepair() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+  if (!props.id) return
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认提交该维修工单？提交后将不能修改。',
+    })
+  } catch {
+    return
+  }
+  submitLoading.value = true
+  try {
+    await updateRepair(formData.value as MesDvRepairSaveReqVO)
+    await submitRepair(props.id as number)
+    toast.success('提交成功')
+    uni.$emit('mes:dv:repair:reload')
+    delay(handleBack)
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+/** 确认维修完成 */
+async function handleConfirmRepair() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+  if (!props.id) return
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认完成维修？完成后将进入待验收状态。',
+    })
+  } catch {
+    return
+  }
+  confirmLoading.value = true
+  try {
+    await confirmRepair({
+      id: props.id as number,
+      finishDate: formData.value.finishDate,
+    })
+    toast.success('操作成功')
+    uni.$emit('mes:dv:repair:reload')
+    delay(handleBack)
+  } finally {
+    confirmLoading.value = false
+  }
+}
+
+/** 完成验收 */
+async function handleFinishRepair(result: number) {
+  if (!props.id || finishLoading.value) return
+  const label = result === MesDvRepairResultEnum.PASS ? '通过' : '不通过'
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确认验收${label}该维修工单？`,
+    })
+  } catch {
+    return
+  }
+  finishLoading.value = true
+  try {
+    await finishRepair(props.id as number, result)
+    toast.success(`验收${label}`)
+    uni.$emit('mes:dv:repair:reload')
+    delay(handleBack)
+  } finally {
+    finishLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  initPage()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -118,7 +402,7 @@
       <view class="h-180rpx" />
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
@@ -171,293 +455,3 @@
     <MachineryPicker ref="machineryPickerRef" @confirm="handleMachineryConfirm" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
-import type { MesDvRepairRespVO, MesDvRepairSaveReqVO } from '@/api/mes/dv/repair'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { confirmRepair, createRepair, finishRepair, getRepair, submitRepair, updateRepair } from '@/api/mes/dv/repair'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, MesAutoCodeRuleCode, MesDvRepairResultEnum, MesDvRepairStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import MachineryPicker from '../../machinery/components/machinery-picker.vue'
-import RepairLineList from '../components/repair-line-list.vue'
-
-type RepairFormMode = 'create' | 'update' | 'confirm' | 'finish'
-
-const props = defineProps<{
-  id?: number | string
-  mode?: RepairFormMode
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const dialog = useDialog()
-const toast = useToast()
-const formMode = ref<RepairFormMode>('create') // 当前表单模式
-const formData = ref<Partial<MesDvRepairRespVO>>(getDefaultFormData()) // 表单数据
-const getTitle = computed(() => {
-  const titles: Record<RepairFormMode, string> = {
-    create: '新增维修工单',
-    update: '编辑维修工单',
-    confirm: '完成维修',
-    finish: '验收维修工单',
-  }
-  return titles[formMode.value]
-})
-const isEditable = computed(() => formMode.value === 'create' || formMode.value === 'update')
-const isConfirm = computed(() => formMode.value === 'confirm')
-const isFinish = computed(() => formMode.value === 'finish')
-const isHeaderReadonly = computed(() => isConfirm.value || isFinish.value)
-const showFinishFields = computed(() => isConfirm.value || isFinish.value || (formData.value.status != null && formData.value.status >= MesDvRepairStatusEnum.CONFIRMED))
-const showConfirmFields = computed(() => isConfirm.value || isFinish.value || (formData.value.status != null && formData.value.status >= MesDvRepairStatusEnum.APPROVING))
-const showDetailFields = computed(() => isFinish.value || (formData.value.status != null && formData.value.status >= MesDvRepairStatusEnum.FINISHED))
-const canSubmit = computed(() => props.id && formData.value.status === MesDvRepairStatusEnum.PREPARE && isEditable.value)
-const formLoading = ref(false) // 表单提交状态
-const submitLoading = ref(false) // 提交状态
-const confirmLoading = ref(false) // 完成维修状态
-const finishLoading = ref(false) // 验收状态
-const codeLoading = ref(false) // 编码生成状态
-const formSchema = createFormSchema({
-  code: [{ required: true, message: '维修单编码不能为空' }],
-  name: [{ required: true, message: '维修单名称不能为空' }],
-  machineryId: [{ required: true, message: '设备不能为空' }],
-  requireDate: [{ required: true, message: '报修日期不能为空' }],
-  finishDate: [{ required: () => isConfirm.value, message: '维修完成日期不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>() // 设备选择器引用
-const acceptedUserName = ref('') // 维修人名称
-const confirmUserName = ref('') // 验收人名称
-const pickerVisible = ref<Record<string, boolean>>({}) // 选择器显示状态
-const selectedMachineryText = computed(() => {
-  return formData.value.machineryId
-    ? `${formData.value.machineryCode || '-'} ${formData.value.machineryName || ''}`.trim()
-    : ''
-})
-
-/** 默认表单数据 */
-function getDefaultFormData(): Partial<MesDvRepairRespVO> {
-  return {
-    code: '',
-    name: '',
-    machineryId: undefined,
-    requireDate: '',
-    finishDate: '',
-    confirmDate: '',
-    result: undefined,
-    acceptedUserId: undefined,
-    confirmUserId: undefined,
-    status: undefined,
-    remark: '',
-  }
-}
-
-/** 刷新当前路由参数 */
-function refreshRouteState() {
-  const routeModeValue = props.mode
-  if (routeModeValue === 'confirm' || routeModeValue === 'finish') {
-    formMode.value = routeModeValue
-    return
-  }
-  formMode.value = props.id ? 'update' : 'create'
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/dv/repair/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getRepair(props.id as number)
-  formData.value = data
-  acceptedUserName.value = data.acceptedUserNickname || ''
-  confirmUserName.value = data.confirmUserNickname || ''
-}
-
-/** 初始化页面数据 */
-async function initPage() {
-  const oldId = formData.value.id
-  refreshRouteState()
-  if (!props.id) {
-    formData.value = getDefaultFormData()
-    acceptedUserName.value = ''
-    confirmUserName.value = ''
-    return
-  }
-  if (oldId !== parseId(props.id) || !formData.value.id) {
-    formData.value = getDefaultFormData()
-    await getDetail()
-  }
-}
-
-/** 打开日期选择 */
-function openDatePicker(key: 'requireDate' | 'finishDate') {
-  if ((key === 'requireDate' && isHeaderReadonly.value) || (key === 'finishDate' && !isConfirm.value)) {
-    return
-  }
-  pickerVisible.value[key] = true
-}
-
-/** 打开设备选择器 */
-function openMachineryPicker() {
-  if (isHeaderReadonly.value) {
-    return
-  }
-  machineryPickerRef.value?.open()
-}
-
-/** 确认选择设备 */
-function handleMachineryConfirm(item: MesDvMachineryRespVO) {
-  formData.value = {
-    ...formData.value,
-    machineryId: item.id,
-    machineryCode: item.code,
-    machineryName: item.name,
-    machineryBrand: item.brand,
-    machinerySpecification: item.specification,
-  }
-}
-
-/** 生成维修单编码 */
-async function handleGenerateCode() {
-  if (codeLoading.value || isHeaderReadonly.value) {
-    return
-  }
-  codeLoading.value = true
-  try {
-    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.DV_REPAIR_CODE)
-  } finally {
-    codeLoading.value = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateRepair(formData.value as MesDvRepairSaveReqVO)
-      toast.success('修改成功')
-    } else {
-      await createRepair(formData.value as MesDvRepairSaveReqVO)
-      toast.success('新增成功')
-    }
-    uni.$emit('mes:dv:repair:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交维修工单 */
-async function handleSubmitRepair() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认提交该维修工单？提交后将不能修改。',
-    })
-  } catch {
-    return
-  }
-  submitLoading.value = true
-  try {
-    await updateRepair(formData.value as MesDvRepairSaveReqVO)
-    await submitRepair(props.id as number)
-    toast.success('提交成功')
-    uni.$emit('mes:dv:repair:reload')
-    delay(handleBack)
-  } finally {
-    submitLoading.value = false
-  }
-}
-
-/** 确认维修完成 */
-async function handleConfirmRepair() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认完成维修？完成后将进入待验收状态。',
-    })
-  } catch {
-    return
-  }
-  confirmLoading.value = true
-  try {
-    await confirmRepair({
-      id: props.id as number,
-      finishDate: formData.value.finishDate,
-    })
-    toast.success('操作成功')
-    uni.$emit('mes:dv:repair:reload')
-    delay(handleBack)
-  } finally {
-    confirmLoading.value = false
-  }
-}
-
-/** 完成验收 */
-async function handleFinishRepair(result: number) {
-  if (!props.id || finishLoading.value) {
-    return
-  }
-  const label = result === MesDvRepairResultEnum.PASS ? '通过' : '不通过'
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确认验收${label}该维修工单？`,
-    })
-  } catch {
-    return
-  }
-  finishLoading.value = true
-  try {
-    await finishRepair(props.id as number, result)
-    toast.success(`验收${label}`)
-    uni.$emit('mes:dv:repair:reload')
-    delay(handleBack)
-  } finally {
-    finishLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  initPage()
-})
-</script>

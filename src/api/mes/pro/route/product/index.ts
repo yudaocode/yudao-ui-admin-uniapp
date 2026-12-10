@@ -32,7 +32,7 @@ export function getRouteProductListByRoute(routeId: number) {
   return http.get<MesProRouteProductRespVO[]>(`/mes/pro/route-product/list-by-route?routeId=${routeId}`)
 }
 
-/** 查询工艺路线产品详情 */
+/** 查询工艺路线产品 */
 export function getRouteProduct(id: number) {
   return http.get<MesProRouteProductRespVO>(`/mes/pro/route-product/get?id=${id}`)
 }
@@ -42,7 +42,7 @@ export function createRouteProduct(data: MesProRouteProductSaveReqVO) {
   return http.post<number>('/mes/pro/route-product/create', data)
 }
 
-/** 修改工艺路线产品 */
+/** 更新工艺路线产品 */
 export function updateRouteProduct(data: MesProRouteProductSaveReqVO) {
   return http.put<boolean>('/mes/pro/route-product/update', data)
 }

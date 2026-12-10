@@ -1,7 +1,57 @@
+<script lang="ts" setup>
+import type { MesWmWarehousePageReqVO } from '@/api/mes/wm/warehouse'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+
+const emit = defineEmits<{
+  search: [data: MesWmWarehousePageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive<MesWmWarehousePageReqVO>({
+  code: '',
+  name: '',
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编码:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索仓库'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    name: formData.name || undefined,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = ''
+  formData.name = ''
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
+  <!-- 搜索框入口 -->
   <view @click="visible = true">
     <wd-search :placeholder="placeholder" hide-cancel disabled />
   </view>
+
+  <!-- 搜索弹窗 -->
   <wd-popup v-model="visible" position="top" :custom-style="getTopPopupStyle()" :modal-style="getTopPopupModalStyle()" @close="visible = false">
     <view class="yd-search-form-container">
       <view class="yd-search-form-item">
@@ -27,42 +77,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-const visible = ref(false) // 搜索弹窗显隐
-const formData = reactive({ code: '', name: '' }) // 搜索表单
-const placeholder = computed(() => { // 搜索占位文案
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编码:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索仓库'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    name: formData.name || undefined,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = ''
-  formData.name = ''
-  visible.value = false
-  emit('reset')
-}
-</script>

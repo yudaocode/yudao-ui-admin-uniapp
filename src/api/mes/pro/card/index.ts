@@ -45,7 +45,7 @@ export function getCardPage(params: MesProCardPageReqVO) {
   return http.get<PageResult<MesProCardRespVO>>('/mes/pro/card/page', params)
 }
 
-/** 查询生产流转卡详情 */
+/** 查询生产流转卡 */
 export function getCard(id: number) {
   return http.get<MesProCardRespVO>(`/mes/pro/card/get?id=${id}`)
 }
@@ -55,7 +55,7 @@ export function createCard(data: MesProCardSaveReqVO) {
   return http.post<number>('/mes/pro/card/create', data)
 }
 
-/** 修改生产流转卡 */
+/** 更新生产流转卡 */
 export function updateCard(data: MesProCardSaveReqVO) {
   return http.put<boolean>('/mes/pro/card/update', data)
 }

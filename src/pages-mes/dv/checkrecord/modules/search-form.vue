@@ -1,3 +1,129 @@
+<script lang="ts" setup>
+import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/checkplan'
+import type { MesDvCheckRecordPageReqVO } from '@/api/mes/dv/check-record'
+import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
+
+import { computed, reactive, ref } from 'vue'
+
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateRange } from '@/utils/date'
+
+import CheckPlanPicker from '../../checkplan/components/check-plan-picker.vue'
+import MachineryPicker from '../../machinery/components/machinery-picker.vue'
+
+const emit = defineEmits<{
+  search: [data: MesDvCheckRecordPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const planPickerRef = ref<InstanceType<typeof CheckPlanPicker>>()
+const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>()
+const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 点检人选择器
+const selectedPlan = ref<MesDvCheckPlanRespVO>()
+const selectedMachinery = ref<MesDvMachineryRespVO>()
+const checkTimeRange = ref<[number | undefined, number | undefined]>([undefined, undefined])
+const formData = reactive<MesDvCheckRecordPageReqVO>({
+  planId: undefined,
+  machineryId: undefined,
+  userId: undefined,
+  status: undefined,
+})
+const selectedPlanText = computed(() => {
+  return selectedPlan.value
+    ? `${selectedPlan.value.code || '-'} / ${selectedPlan.value.name || '-'}`
+    : ''
+})
+const selectedMachineryText = computed(() => {
+  return selectedMachinery.value
+    ? `${selectedMachinery.value.code || '-'} / ${selectedMachinery.value.name || '-'}`
+    : ''
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (selectedPlan.value) {
+    conditions.push(`方案:${selectedPlan.value.code || selectedPlan.value.name}`)
+  }
+  if (selectedMachinery.value) {
+    conditions.push(`设备:${selectedMachinery.value.code || selectedMachinery.value.name}`)
+  }
+  const userName = userPickerRef.value?.format(formData.userId)
+  if (userName) {
+    conditions.push(`点检人:${userName}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.MES_DV_CHECK_RECORD_STATUS, formData.status)}`)
+  }
+  if (formatDateRange(checkTimeRange.value)) {
+    conditions.push('点检时间')
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索点检记录'
+})
+
+/** 打开方案选择器 */
+function openPlanPicker() {
+  planPickerRef.value?.open()
+}
+
+/** 打开设备选择器 */
+function openMachineryPicker() {
+  machineryPickerRef.value?.open()
+}
+
+/** 选择方案 */
+function handlePlanConfirm(item: MesDvCheckPlanRespVO) {
+  selectedPlan.value = item
+  formData.planId = item.id
+}
+
+/** 选择设备 */
+function handleMachineryConfirm(item: MesDvMachineryRespVO) {
+  selectedMachinery.value = item
+  formData.machineryId = item.id
+}
+
+/** 清空方案 */
+function clearPlan() {
+  selectedPlan.value = undefined
+  formData.planId = undefined
+}
+
+/** 清空设备 */
+function clearMachinery() {
+  selectedMachinery.value = undefined
+  formData.machineryId = undefined
+}
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    planId: formData.planId || undefined,
+    machineryId: formData.machineryId || undefined,
+    userId: formData.userId || undefined,
+    status: formData.status,
+    checkTime: formatDateRange(checkTimeRange.value),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.planId = undefined
+  formData.machineryId = undefined
+  formData.userId = undefined
+  formData.status = undefined
+  selectedPlan.value = undefined
+  selectedMachinery.value = undefined
+  checkTimeRange.value = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -70,126 +196,3 @@
   <CheckPlanPicker ref="planPickerRef" @confirm="handlePlanConfirm" />
   <MachineryPicker ref="machineryPickerRef" @confirm="handleMachineryConfirm" />
 </template>
-
-<script lang="ts" setup>
-import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/checkplan'
-import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateRange } from '@/utils/date'
-import CheckPlanPicker from '../../checkplan/components/check-plan-picker.vue'
-import MachineryPicker from '../../machinery/components/machinery-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const planPickerRef = ref<InstanceType<typeof CheckPlanPicker>>() // 点检方案选择器
-const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>() // 设备选择器
-const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 点检人选择器
-const selectedPlan = ref<MesDvCheckPlanRespVO>() // 已选方案
-const selectedMachinery = ref<MesDvMachineryRespVO>() // 已选设备
-const checkTimeRange = ref<[number | undefined, number | undefined]>([undefined, undefined]) // 点检时间范围
-const formData = reactive<Record<string, any>>({
-  planId: undefined,
-  machineryId: undefined,
-  userId: undefined,
-  status: undefined,
-}) // 搜索表单数据
-const selectedPlanText = computed(() => {
-  return selectedPlan.value
-    ? `${selectedPlan.value.code || '-'} / ${selectedPlan.value.name || '-'}`
-    : ''
-})
-const selectedMachineryText = computed(() => {
-  return selectedMachinery.value
-    ? `${selectedMachinery.value.code || '-'} / ${selectedMachinery.value.name || '-'}`
-    : ''
-})
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (selectedPlan.value) {
-    conditions.push(`方案:${selectedPlan.value.code || selectedPlan.value.name}`)
-  }
-  if (selectedMachinery.value) {
-    conditions.push(`设备:${selectedMachinery.value.code || selectedMachinery.value.name}`)
-  }
-  const userName = userPickerRef.value?.format(formData.userId)
-  if (userName) {
-    conditions.push(`点检人:${userName}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.MES_DV_CHECK_RECORD_STATUS, formData.status)}`)
-  }
-  if (formatDateRange(checkTimeRange.value)) {
-    conditions.push('点检时间')
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索点检记录'
-})
-
-/** 打开方案选择器 */
-function openPlanPicker() {
-  planPickerRef.value?.open()
-}
-
-/** 打开设备选择器 */
-function openMachineryPicker() {
-  machineryPickerRef.value?.open()
-}
-
-/** 选择方案 */
-function handlePlanConfirm(item: MesDvCheckPlanRespVO) {
-  selectedPlan.value = item
-  formData.planId = item.id
-}
-
-/** 选择设备 */
-function handleMachineryConfirm(item: MesDvMachineryRespVO) {
-  selectedMachinery.value = item
-  formData.machineryId = item.id
-}
-
-/** 清空方案 */
-function clearPlan() {
-  selectedPlan.value = undefined
-  formData.planId = undefined
-}
-
-/** 清空设备 */
-function clearMachinery() {
-  selectedMachinery.value = undefined
-  formData.machineryId = undefined
-}
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    planId: formData.planId || undefined,
-    machineryId: formData.machineryId || undefined,
-    userId: formData.userId || undefined,
-    status: formData.status,
-    checkTime: formatDateRange(checkTimeRange.value),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.planId = undefined
-  formData.machineryId = undefined
-  formData.userId = undefined
-  formData.status = undefined
-  selectedPlan.value = undefined
-  selectedMachinery.value = undefined
-  checkTimeRange.value = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

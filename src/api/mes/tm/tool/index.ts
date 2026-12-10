@@ -52,7 +52,7 @@ export function getToolPage(params: MesTmToolPageReqVO) {
   return http.get<PageResult<MesTmToolRespVO>>(`/mes/tm/tool/page`, params)
 }
 
-/** 查询工具详情 */
+/** 查询工具 */
 export function getTool(id: number) {
   return http.get<MesTmToolRespVO>(`/mes/tm/tool/get?id=${id}`)
 }
@@ -62,7 +62,7 @@ export function createTool(data: MesTmToolSaveReqVO) {
   return http.post<number>(`/mes/tm/tool/create`, data)
 }
 
-/** 修改工具 */
+/** 更新工具 */
 export function updateTool(data: MesTmToolSaveReqVO) {
   return http.put<boolean>(`/mes/tm/tool/update`, data)
 }

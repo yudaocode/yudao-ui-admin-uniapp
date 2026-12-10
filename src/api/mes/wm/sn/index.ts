@@ -52,12 +52,12 @@ export function generateSnCodes(data: MesWmSnGenerateReqVO) {
   return http.post<boolean>('/mes/wm/sn/generate', data)
 }
 
-/** 获得 SN 码分组分页 */
+/** 查询 SN 码分组分页 */
 export function getSnGroupPage(params: MesWmSnPageReqVO) {
   return http.get<PageResult<MesWmSnGroupRespVO>>('/mes/wm/sn/group-page', params)
 }
 
-/** 获得批次 SN 码明细列表 */
+/** 查询批次 SN 码明细列表 */
 export function getSnListByUuid(uuid: string) {
   return http.get<MesWmSnRespVO[]>('/mes/wm/sn/list-by-uuid', { uuid })
 }

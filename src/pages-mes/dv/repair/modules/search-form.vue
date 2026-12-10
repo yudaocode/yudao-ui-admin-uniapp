@@ -1,3 +1,98 @@
+<script lang="ts" setup>
+import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
+import type { MesDvRepairPageReqVO } from '@/api/mes/dv/repair'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+import MachineryPicker from '../../machinery/components/machinery-picker.vue'
+
+const emit = defineEmits<{
+  search: [data: MesDvRepairPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>()
+const selectedMachinery = ref<MesDvMachineryRespVO>()
+const formData = reactive<MesDvRepairPageReqVO>({
+  code: '',
+  name: '',
+  machineryId: undefined,
+  result: undefined,
+  status: undefined,
+})
+const selectedMachineryText = computed(() => {
+  return selectedMachinery.value
+    ? `${selectedMachinery.value.code || '-'} / ${selectedMachinery.value.name || '-'}`
+    : ''
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编号:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (selectedMachinery.value) {
+    conditions.push(`设备:${selectedMachinery.value.code || selectedMachinery.value.name}`)
+  }
+  if (formData.result !== undefined) {
+    conditions.push(`结果:${getDictLabel(DICT_TYPE.MES_DV_REPAIR_RESULT, formData.result)}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.MES_DV_REPAIR_STATUS, formData.status)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索维修工单'
+})
+
+/** 打开设备选择器 */
+function openMachineryPicker() {
+  machineryPickerRef.value?.open()
+}
+
+/** 选择设备 */
+function handleMachineryConfirm(item: MesDvMachineryRespVO) {
+  selectedMachinery.value = item
+  formData.machineryId = item.id
+}
+
+/** 清空设备 */
+function clearMachinery() {
+  selectedMachinery.value = undefined
+  formData.machineryId = undefined
+}
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    name: formData.name || undefined,
+    machineryId: formData.machineryId || undefined,
+    result: formData.result,
+    status: formData.status,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = ''
+  formData.name = ''
+  formData.machineryId = undefined
+  formData.result = undefined
+  formData.status = undefined
+  selectedMachinery.value = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -68,95 +163,3 @@
 
   <MachineryPicker ref="machineryPickerRef" @confirm="handleMachineryConfirm" />
 </template>
-
-<script lang="ts" setup>
-import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import MachineryPicker from '../../machinery/components/machinery-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>() // 设备选择器
-const selectedMachinery = ref<MesDvMachineryRespVO>() // 已选设备
-const formData = reactive<Record<string, any>>({
-  code: '',
-  name: '',
-  machineryId: undefined,
-  result: undefined,
-  status: undefined,
-}) // 搜索表单数据
-const selectedMachineryText = computed(() => {
-  return selectedMachinery.value
-    ? `${selectedMachinery.value.code || '-'} / ${selectedMachinery.value.name || '-'}`
-    : ''
-})
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编号:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (selectedMachinery.value) {
-    conditions.push(`设备:${selectedMachinery.value.code || selectedMachinery.value.name}`)
-  }
-  if (formData.result !== undefined) {
-    conditions.push(`结果:${getDictLabel(DICT_TYPE.MES_DV_REPAIR_RESULT, formData.result)}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.MES_DV_REPAIR_STATUS, formData.status)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索维修工单'
-})
-
-/** 打开设备选择器 */
-function openMachineryPicker() {
-  machineryPickerRef.value?.open()
-}
-
-/** 选择设备 */
-function handleMachineryConfirm(item: MesDvMachineryRespVO) {
-  selectedMachinery.value = item
-  formData.machineryId = item.id
-}
-
-/** 清空设备 */
-function clearMachinery() {
-  selectedMachinery.value = undefined
-  formData.machineryId = undefined
-}
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    name: formData.name || undefined,
-    machineryId: formData.machineryId || undefined,
-    result: formData.result,
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = ''
-  formData.name = ''
-  formData.machineryId = undefined
-  formData.result = undefined
-  formData.status = undefined
-  selectedMachinery.value = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

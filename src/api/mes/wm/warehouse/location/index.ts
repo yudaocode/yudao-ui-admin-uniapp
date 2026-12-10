@@ -42,7 +42,7 @@ export function getSimpleWarehouseLocationList(warehouseId?: number) {
   return http.get<MesWmWarehouseLocationRespVO[]>(`/mes/wm/warehouse-location/simple-list`, { warehouseId })
 }
 
-/** 查询库区详情 */
+/** 查询库区 */
 export function getWarehouseLocation(id: number) {
   return http.get<MesWmWarehouseLocationRespVO>(`/mes/wm/warehouse-location/get?id=${id}`)
 }
@@ -52,12 +52,12 @@ export function createWarehouseLocation(data: MesWmWarehouseLocationSaveReqVO) {
   return http.post<number>(`/mes/wm/warehouse-location/create`, data)
 }
 
-/** 修改库区 */
+/** 更新库区 */
 export function updateWarehouseLocation(data: MesWmWarehouseLocationSaveReqVO) {
   return http.put<boolean>(`/mes/wm/warehouse-location/update`, data)
 }
 
-/** 根据库区修改库位混放配置 */
+/** 批量设置库区下所有库位的混放规则 */
 export function updateAreaByLocationId(locationId: number, allowItemMixing?: boolean, allowBatchMixing?: boolean) {
   return http.put<boolean>(`/mes/wm/warehouse-location/update-by-location-id`, undefined, {
     allowBatchMixing,

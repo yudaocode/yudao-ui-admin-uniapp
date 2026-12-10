@@ -1,32 +1,10 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <WorkOrderPicker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :disabled="disabled"
-    :clearable="clearable"
-    :confirmed-only="confirmedOnly"
-    :type="type"
-    :title="title"
-    :empty-tip="emptyTip"
-    @update:model-value="handleUpdate"
-    @change="handleChange"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/work-order'
+
 import { computed, ref, watch } from 'vue'
-import { getWorkOrder } from '@/api/mes/pro/workorder'
+
+import { getWorkOrder } from '@/api/mes/pro/work-order'
+
 import WorkOrderPicker from './workorder-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -114,3 +92,28 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <WorkOrderPicker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :disabled="disabled"
+    :clearable="clearable"
+    :confirmed-only="confirmedOnly"
+    :type="type"
+    :title="title"
+    :empty-tip="emptyTip"
+    @update:model-value="handleUpdate"
+    @change="handleChange"
+  />
+</template>

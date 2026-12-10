@@ -42,7 +42,7 @@ export function getRepairLineListByRepairId(repairId: number) {
   return http.get<MesDvRepairLineRespVO[]>('/mes/dv/repair-line/list-by-repair-id', { repairId })
 }
 
-/** 查询维修工单行详情 */
+/** 查询维修工单行 */
 export function getRepairLine(id: number) {
   return http.get<MesDvRepairLineRespVO>(`/mes/dv/repair-line/get?id=${id}`)
 }
@@ -52,7 +52,7 @@ export function createRepairLine(data: MesDvRepairLineSaveReqVO) {
   return http.post<number>('/mes/dv/repair-line/create', data)
 }
 
-/** 修改维修工单行 */
+/** 更新维修工单行 */
 export function updateRepairLine(data: MesDvRepairLineSaveReqVO) {
   return http.put<boolean>('/mes/dv/repair-line/update', data)
 }

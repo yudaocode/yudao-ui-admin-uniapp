@@ -40,7 +40,7 @@ export function getDefectSimpleList() {
   return http.get<MesQcDefectRespVO[]>(`/mes/qc/defect/simple-list`)
 }
 
-/** 查询缺陷类型详情 */
+/** 查询缺陷类型 */
 export function getDefect(id: number) {
   return http.get<MesQcDefectRespVO>(`/mes/qc/defect/get?id=${id}`)
 }
@@ -50,7 +50,7 @@ export function createDefect(data: MesQcDefectSaveReqVO) {
   return http.post<number>(`/mes/qc/defect/create`, data)
 }
 
-/** 修改缺陷类型 */
+/** 更新缺陷类型 */
 export function updateDefect(data: MesQcDefectSaveReqVO) {
   return http.put<boolean>(`/mes/qc/defect/update`, data)
 }

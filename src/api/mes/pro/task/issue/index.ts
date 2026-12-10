@@ -58,7 +58,7 @@ export function getTaskIssuePage(params: MesProTaskIssuePageReqVO) {
   return http.get<PageResult<MesProTaskIssueRespVO>>('/mes/pro/task-issue/page', params)
 }
 
-/** 查询生产任务投料详情 */
+/** 查询生产任务投料 */
 export function getTaskIssue(id: number) {
   return http.get<MesProTaskIssueRespVO>(`/mes/pro/task-issue/get?id=${id}`)
 }
@@ -68,7 +68,7 @@ export function createTaskIssue(data: MesProTaskIssueSaveReqVO) {
   return http.post<number>('/mes/pro/task-issue/create', data)
 }
 
-/** 修改生产任务投料 */
+/** 更新生产任务投料 */
 export function updateTaskIssue(data: MesProTaskIssueSaveReqVO) {
   return http.put<boolean>('/mes/pro/task-issue/update', data)
 }

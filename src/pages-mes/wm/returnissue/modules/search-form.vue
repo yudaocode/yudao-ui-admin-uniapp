@@ -1,3 +1,65 @@
+<script lang="ts" setup>
+import type { MesWmReturnIssuePageReqVO } from '@/api/mes/wm/return-issue'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import WorkOrderSearchPicker from '@/pages-mes/pro/workorder/components/workorder-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  search: [data: MesWmReturnIssuePageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const workOrderSearchPickerRef = ref<InstanceType<typeof WorkOrderSearchPicker>>()
+const formData = reactive<MesWmReturnIssuePageReqVO>({
+  code: '',
+  name: '',
+  workOrderId: undefined,
+  type: undefined,
+})
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编号:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.workOrderId != null) {
+    conditions.push(`工单:${workOrderSearchPickerRef.value?.format(formData.workOrderId) || formData.workOrderId}`)
+  }
+  if (formData.type != null) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.MES_WM_RETURN_ISSUE_TYPE, formData.type)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索生产退料'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    name: formData.name || undefined,
+    workOrderId: formData.workOrderId,
+    type: formData.type,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = ''
+  formData.name = ''
+  formData.workOrderId = undefined
+  formData.type = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -38,63 +100,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import WorkOrderSearchPicker from '@/pages-mes/pro/workorder/components/workorder-search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const workOrderSearchPickerRef = ref<InstanceType<typeof WorkOrderSearchPicker>>() // 工单搜索选择器
-const formData = reactive({
-  code: '',
-  name: '',
-  workOrderId: undefined,
-  type: undefined,
-}) // 搜索表单数据
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编号:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.workOrderId != null) {
-    conditions.push(`工单:${workOrderSearchPickerRef.value?.format(formData.workOrderId) || formData.workOrderId}`)
-  }
-  if (formData.type != null) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.MES_WM_RETURN_ISSUE_TYPE, formData.type)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索生产退料'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    name: formData.name || undefined,
-    workOrderId: formData.workOrderId,
-    type: formData.type,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = ''
-  formData.name = ''
-  formData.workOrderId = undefined
-  formData.type = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

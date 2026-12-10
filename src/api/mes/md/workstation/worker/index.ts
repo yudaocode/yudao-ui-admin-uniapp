@@ -30,7 +30,7 @@ export function createWorkstationWorker(data: MesMdWorkstationWorkerSaveReqVO) {
   return http.post<number>(`/mes/md-workstation-worker/create`, data)
 }
 
-/** 修改人力资源 */
+/** 更新人力资源 */
 export function updateWorkstationWorker(data: MesMdWorkstationWorkerSaveReqVO) {
   return http.put<boolean>(`/mes/md-workstation-worker/update`, data)
 }

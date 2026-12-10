@@ -1,3 +1,93 @@
+<script lang="ts" setup>
+import type { MesProWorkOrderPageReqVO } from '@/api/mes/pro/work-order'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import ClientSearchPicker from '@/pages-mes/md/client/components/client-search-picker.vue'
+import ItemSearchPicker from '@/pages-mes/md/item/components/item-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: MesProWorkOrderPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const requestDateRange = ref<[number | undefined, number | undefined]>([undefined, undefined])
+const itemSearchPickerRef = ref<InstanceType<typeof ItemSearchPicker>>() // 产品搜索选择器
+const clientSearchPickerRef = ref<InstanceType<typeof ClientSearchPicker>>()
+const formData = reactive<MesProWorkOrderPageReqVO>({
+  code: undefined,
+  name: undefined,
+  orderSourceCode: undefined,
+  productId: undefined,
+  clientId: undefined,
+  type: undefined,
+  status: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编码:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.orderSourceCode) {
+    conditions.push(`来源:${formData.orderSourceCode}`)
+  }
+  if (formData.productId) {
+    conditions.push(`产品:${itemSearchPickerRef.value?.format(formData.productId) || formData.productId}`)
+  }
+  if (formData.clientId) {
+    conditions.push(`客户:${clientSearchPickerRef.value?.format(formData.clientId) || formData.clientId}`)
+  }
+  if (formData.type != null) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.MES_PRO_WORK_ORDER_TYPE, formData.type)}`)
+  }
+  if (formData.status != null) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.MES_PRO_WORK_ORDER_STATUS, formData.status)}`)
+  }
+  if (requestDateRange.value[0] && requestDateRange.value[1]) {
+    conditions.push(`需求日期:${formatDate(requestDateRange.value[0])}~${formatDate(requestDateRange.value[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索生产工单'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    name: formData.name || undefined,
+    orderSourceCode: formData.orderSourceCode || undefined,
+    productId: formData.productId,
+    clientId: formData.clientId,
+    type: formData.type,
+    status: formData.status,
+    requestDate: formatDateRange(requestDateRange.value),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = undefined
+  formData.name = undefined
+  formData.orderSourceCode = undefined
+  formData.productId = undefined
+  formData.clientId = undefined
+  formData.type = undefined
+  formData.status = undefined
+  requestDateRange.value = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -47,101 +137,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
-import ClientSearchPicker from '@/pages-mes/md/client/components/client-search-picker.vue'
-import ItemSearchPicker from '@/pages-mes/md/item/components/item-search-picker.vue'
-
-interface SearchFormData {
-  code?: string
-  name?: string
-  orderSourceCode?: string
-  productId?: number
-  clientId?: number
-  type?: number
-  status?: number
-}
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const requestDateRange = ref<[number | undefined, number | undefined]>([undefined, undefined]) // 需求日期范围
-const itemSearchPickerRef = ref<InstanceType<typeof ItemSearchPicker>>() // 产品搜索选择器
-const clientSearchPickerRef = ref<InstanceType<typeof ClientSearchPicker>>() // 客户搜索选择器
-const formData = reactive<SearchFormData>({
-  code: undefined,
-  name: undefined,
-  orderSourceCode: undefined,
-  productId: undefined,
-  clientId: undefined,
-  type: undefined,
-  status: undefined,
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编码:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.orderSourceCode) {
-    conditions.push(`来源:${formData.orderSourceCode}`)
-  }
-  if (formData.productId) {
-    conditions.push(`产品:${itemSearchPickerRef.value?.format(formData.productId) || formData.productId}`)
-  }
-  if (formData.clientId) {
-    conditions.push(`客户:${clientSearchPickerRef.value?.format(formData.clientId) || formData.clientId}`)
-  }
-  if (formData.type != null) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.MES_PRO_WORK_ORDER_TYPE, formData.type)}`)
-  }
-  if (formData.status != null) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.MES_PRO_WORK_ORDER_STATUS, formData.status)}`)
-  }
-  if (requestDateRange.value[0] && requestDateRange.value[1]) {
-    conditions.push(`需求日期:${formatDate(requestDateRange.value[0])}~${formatDate(requestDateRange.value[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索生产工单'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    name: formData.name || undefined,
-    orderSourceCode: formData.orderSourceCode || undefined,
-    productId: formData.productId,
-    clientId: formData.clientId,
-    type: formData.type,
-    status: formData.status,
-    requestDate: formatDateRange(requestDateRange.value),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = undefined
-  formData.name = undefined
-  formData.orderSourceCode = undefined
-  formData.productId = undefined
-  formData.clientId = undefined
-  formData.type = undefined
-  formData.status = undefined
-  requestDateRange.value = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

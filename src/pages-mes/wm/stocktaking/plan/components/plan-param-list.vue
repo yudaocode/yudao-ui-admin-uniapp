@@ -1,214 +1,3 @@
-<template>
-  <view class="mt-24rpx">
-    <!-- 标题 -->
-    <view class="mb-16rpx flex items-center justify-between">
-      <view>
-        <view class="text-30rpx text-[#333] font-semibold">
-          盘点参数
-        </view>
-        <view class="mt-4rpx text-24rpx text-[#999]">
-          {{ total }} 条
-        </view>
-      </view>
-      <wd-button
-        v-if="!readonly"
-        size="small"
-        type="primary"
-        @click.stop="openCreateForm"
-      >
-        添加条件
-      </wd-button>
-    </view>
-
-    <!-- 参数列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      height="640rpx"
-      :default-page-size="10"
-      :refresher-enabled="false"
-      :inside-more="true"
-      :to-bottom-loading-more-enabled="false"
-      loading-more-default-text="点击加载更多"
-      loading-more-no-more-text="没有更多盘点参数了"
-      empty-view-text="暂无盘点参数"
-      @query="queryList"
-    >
-      <view class="py-4rpx">
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-        >
-          <view class="mb-12rpx flex items-start justify-between gap-16rpx">
-            <view class="min-w-0 flex-1">
-              <dict-tag v-if="item.type != null" :type="DICT_TYPE.MES_WM_STOCK_TAKING_PLAN_PARAM_TYPE" :value="item.type" />
-            </view>
-            <view class="shrink-0 text-24rpx text-[#999]">
-              #{{ item.id }}
-            </view>
-          </view>
-          <view class="mb-10rpx text-26rpx text-[#666]">
-            <text class="text-[#999]">条件值编码：</text>{{ item.valueCode || '-' }}
-          </view>
-          <view class="mb-10rpx text-26rpx text-[#666]">
-            <text class="text-[#999]">条件值名称：</text>{{ item.valueName || '-' }}
-          </view>
-          <view class="text-26rpx text-[#666]">
-            <text class="text-[#999]">备注：</text>{{ item.remark || '-' }}
-          </view>
-          <view v-if="!readonly" class="mt-16rpx flex justify-end gap-16rpx">
-            <wd-button size="small" type="warning" variant="plain" @click.stop="openUpdateForm(item)">
-              编辑
-            </wd-button>
-            <wd-button size="small" type="danger" variant="plain" @click.stop="handleDelete(item)">
-              删除
-            </wd-button>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 参数表单 -->
-    <wd-popup
-      v-model="formVisible"
-      position="bottom"
-      safe-area-inset-bottom
-      custom-style="height: 88vh; border-radius: 24rpx 24rpx 0 0;"
-    >
-      <view class="h-full flex flex-col bg-[#f5f5f5]">
-        <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
-          <wd-button variant="plain" size="small" @click="formVisible = false">
-            取消
-          </wd-button>
-          <view class="text-32rpx text-[#333] font-semibold">
-            {{ formTitle }}
-          </view>
-          <wd-button size="small" type="primary" :loading="formLoading" @click="handleSubmit">
-            保存
-          </wd-button>
-        </view>
-        <scroll-view class="min-h-0 flex-1" scroll-y>
-          <wd-form ref="formRef" :model="formData" :schema="formSchema">
-            <wd-cell-group border>
-              <yd-form-picker
-                v-model="formData.type"
-                label="条件类型"
-                label-width="220rpx"
-                prop="type"
-                :dict-type="DICT_TYPE.MES_WM_STOCK_TAKING_PLAN_PARAM_TYPE"
-                placeholder="请选择条件类型"
-              />
-
-              <WarehouseFormPicker
-                v-if="formData.type === MesWmStockTakingParamTypeEnum.WAREHOUSE"
-                v-model="formData.valueId"
-                label="仓库"
-                label-width="220rpx"
-                prop="valueId"
-                placeholder="请选择仓库"
-                @change="fillSelectedValue"
-              />
-
-              <template v-if="formData.type === MesWmStockTakingParamTypeEnum.LOCATION">
-                <WarehouseFormPicker
-                  v-model="locationWarehouseId"
-                  label="仓库"
-                  label-width="220rpx"
-                  placeholder="请先选择仓库"
-                  @change="handleLocationWarehouseChange"
-                />
-                <WarehouseLocationFormPicker
-                  v-model="formData.valueId"
-                  label="库区"
-                  label-width="220rpx"
-                  prop="valueId"
-                  placeholder="请选择库区"
-                  :warehouse-id="locationWarehouseId"
-                  @change="fillSelectedValue"
-                />
-              </template>
-
-              <template v-if="formData.type === MesWmStockTakingParamTypeEnum.AREA">
-                <WarehouseFormPicker
-                  v-model="areaWarehouseId"
-                  label="仓库"
-                  label-width="220rpx"
-                  placeholder="请先选择仓库"
-                  @change="handleAreaWarehouseChange"
-                />
-                <WarehouseLocationFormPicker
-                  v-model="areaLocationId"
-                  label="库区"
-                  label-width="220rpx"
-                  placeholder="请再选择库区"
-                  :warehouse-id="areaWarehouseId"
-                  @change="handleAreaLocationChange"
-                />
-                <WarehouseAreaFormPicker
-                  v-model="formData.valueId"
-                  label="库位"
-                  label-width="220rpx"
-                  prop="valueId"
-                  placeholder="请选择库位"
-                  :location-id="areaLocationId"
-                  @change="fillSelectedValue"
-                />
-              </template>
-
-              <wd-form-item
-                v-if="formData.type === MesWmStockTakingParamTypeEnum.ITEM"
-                title="物料"
-                title-width="220rpx"
-                prop="valueId"
-                is-link
-                :value="getValueText()"
-                placeholder="请选择物料"
-                @click="openItemPicker"
-              />
-
-              <wd-form-item
-                v-if="formData.type === MesWmStockTakingParamTypeEnum.BATCH"
-                title="批次"
-                title-width="220rpx"
-                prop="valueId"
-                is-link
-                :value="getValueText()"
-                placeholder="请选择批次"
-                @click="openBatchPicker"
-              />
-
-              <yd-form-picker
-                v-if="formData.type === MesWmStockTakingParamTypeEnum.QUALITY_STATUS"
-                v-model="qualityStatusValue"
-                label="质量状态"
-                label-width="220rpx"
-                prop="valueId"
-                :dict-type="DICT_TYPE.MES_WM_QUALITY_STATUS"
-                placeholder="请选择质量状态"
-              />
-
-              <wd-form-item title="备注" title-width="220rpx" prop="remark">
-                <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
-              </wd-form-item>
-            </wd-cell-group>
-          </wd-form>
-        </scroll-view>
-      </view>
-    </wd-popup>
-
-    <!-- 物料选择弹窗 -->
-    <ItemPicker
-      ref="itemPickerRef"
-      :multiple="false"
-      @confirm="handleItemConfirm"
-    />
-    <!-- 批次选择弹窗 -->
-    <BatchPicker ref="batchPickerRef" @confirm="handleBatchConfirm" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MesMdItemRespVO } from '@/api/mes/md/item'
@@ -216,9 +5,11 @@ import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
 import type { MesWmStockTakingPlanParamRespVO, MesWmStockTakingPlanParamSaveReqVO } from '@/api/mes/wm/stocktaking/plan'
 import type { MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
 import type { MesWmWarehouseLocationRespVO } from '@/api/mes/wm/warehouse/location'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import {
   createStockTakingPlanParam,
   deleteStockTakingPlanParam,
@@ -533,3 +324,214 @@ onUnmounted(() => {
   uni.$off('mes:wm:stocktaking:plan:reload', reloadList)
 })
 </script>
+
+<template>
+  <view class="mt-24rpx">
+    <!-- 标题 -->
+    <view class="mb-16rpx flex items-center justify-between">
+      <view>
+        <view class="text-30rpx text-[#333] font-semibold">
+          盘点参数
+        </view>
+        <view class="mt-4rpx text-24rpx text-[#999]">
+          {{ total }} 条
+        </view>
+      </view>
+      <wd-button
+        v-if="!readonly"
+        size="small"
+        type="primary"
+        @click.stop="openCreateForm"
+      >
+        添加条件
+      </wd-button>
+    </view>
+
+    <!-- 参数列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      height="640rpx"
+      :default-page-size="10"
+      :refresher-enabled="false"
+      :inside-more="true"
+      :to-bottom-loading-more-enabled="false"
+      loading-more-default-text="点击加载更多"
+      loading-more-no-more-text="没有更多盘点参数了"
+      empty-view-text="暂无盘点参数"
+      @query="queryList"
+    >
+      <view class="py-4rpx">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+        >
+          <view class="mb-12rpx flex items-start justify-between gap-16rpx">
+            <view class="min-w-0 flex-1">
+              <dict-tag v-if="item.type != null" :type="DICT_TYPE.MES_WM_STOCK_TAKING_PLAN_PARAM_TYPE" :value="item.type" />
+            </view>
+            <view class="shrink-0 text-24rpx text-[#999]">
+              #{{ item.id }}
+            </view>
+          </view>
+          <view class="mb-10rpx text-26rpx text-[#666]">
+            <text class="text-[#999]">条件值编码：</text>{{ item.valueCode || '-' }}
+          </view>
+          <view class="mb-10rpx text-26rpx text-[#666]">
+            <text class="text-[#999]">条件值名称：</text>{{ item.valueName || '-' }}
+          </view>
+          <view class="text-26rpx text-[#666]">
+            <text class="text-[#999]">备注：</text>{{ item.remark || '-' }}
+          </view>
+          <view v-if="!readonly" class="mt-16rpx flex justify-end gap-16rpx">
+            <wd-button size="small" type="warning" variant="plain" @click.stop="openUpdateForm(item)">
+              编辑
+            </wd-button>
+            <wd-button size="small" type="danger" variant="plain" @click.stop="handleDelete(item)">
+              删除
+            </wd-button>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 参数表单 -->
+    <wd-popup
+      v-model="formVisible"
+      position="bottom"
+      safe-area-inset-bottom
+      custom-style="height: 88vh; border-radius: 24rpx 24rpx 0 0;"
+    >
+      <view class="h-full flex flex-col bg-[#f5f5f5]">
+        <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
+          <wd-button variant="plain" size="small" @click="formVisible = false">
+            取消
+          </wd-button>
+          <view class="text-32rpx text-[#333] font-semibold">
+            {{ formTitle }}
+          </view>
+          <wd-button size="small" type="primary" :loading="formLoading" @click="handleSubmit">
+            保存
+          </wd-button>
+        </view>
+        <scroll-view class="min-h-0 flex-1" scroll-y>
+          <wd-form ref="formRef" :model="formData" :schema="formSchema">
+            <wd-cell-group border>
+              <yd-form-picker
+                v-model="formData.type"
+                label="条件类型"
+                label-width="220rpx"
+                prop="type"
+                :dict-type="DICT_TYPE.MES_WM_STOCK_TAKING_PLAN_PARAM_TYPE"
+                placeholder="请选择条件类型"
+              />
+
+              <WarehouseFormPicker
+                v-if="formData.type === MesWmStockTakingParamTypeEnum.WAREHOUSE"
+                v-model="formData.valueId"
+                label="仓库"
+                label-width="220rpx"
+                prop="valueId"
+                placeholder="请选择仓库"
+                @change="fillSelectedValue"
+              />
+
+              <template v-if="formData.type === MesWmStockTakingParamTypeEnum.LOCATION">
+                <WarehouseFormPicker
+                  v-model="locationWarehouseId"
+                  label="仓库"
+                  label-width="220rpx"
+                  placeholder="请先选择仓库"
+                  @change="handleLocationWarehouseChange"
+                />
+                <WarehouseLocationFormPicker
+                  v-model="formData.valueId"
+                  label="库区"
+                  label-width="220rpx"
+                  prop="valueId"
+                  placeholder="请选择库区"
+                  :warehouse-id="locationWarehouseId"
+                  @change="fillSelectedValue"
+                />
+              </template>
+
+              <template v-if="formData.type === MesWmStockTakingParamTypeEnum.AREA">
+                <WarehouseFormPicker
+                  v-model="areaWarehouseId"
+                  label="仓库"
+                  label-width="220rpx"
+                  placeholder="请先选择仓库"
+                  @change="handleAreaWarehouseChange"
+                />
+                <WarehouseLocationFormPicker
+                  v-model="areaLocationId"
+                  label="库区"
+                  label-width="220rpx"
+                  placeholder="请再选择库区"
+                  :warehouse-id="areaWarehouseId"
+                  @change="handleAreaLocationChange"
+                />
+                <WarehouseAreaFormPicker
+                  v-model="formData.valueId"
+                  label="库位"
+                  label-width="220rpx"
+                  prop="valueId"
+                  placeholder="请选择库位"
+                  :location-id="areaLocationId"
+                  @change="fillSelectedValue"
+                />
+              </template>
+
+              <wd-form-item
+                v-if="formData.type === MesWmStockTakingParamTypeEnum.ITEM"
+                title="物料"
+                title-width="220rpx"
+                prop="valueId"
+                is-link
+                :value="getValueText()"
+                placeholder="请选择物料"
+                @click="openItemPicker"
+              />
+
+              <wd-form-item
+                v-if="formData.type === MesWmStockTakingParamTypeEnum.BATCH"
+                title="批次"
+                title-width="220rpx"
+                prop="valueId"
+                is-link
+                :value="getValueText()"
+                placeholder="请选择批次"
+                @click="openBatchPicker"
+              />
+
+              <yd-form-picker
+                v-if="formData.type === MesWmStockTakingParamTypeEnum.QUALITY_STATUS"
+                v-model="qualityStatusValue"
+                label="质量状态"
+                label-width="220rpx"
+                prop="valueId"
+                :dict-type="DICT_TYPE.MES_WM_QUALITY_STATUS"
+                placeholder="请选择质量状态"
+              />
+
+              <wd-form-item title="备注" title-width="220rpx" prop="remark">
+                <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
+              </wd-form-item>
+            </wd-cell-group>
+          </wd-form>
+        </scroll-view>
+      </view>
+    </wd-popup>
+
+    <!-- 物料选择弹窗 -->
+    <ItemPicker
+      ref="itemPickerRef"
+      :multiple="false"
+      @confirm="handleItemConfirm"
+    />
+    <!-- 批次选择弹窗 -->
+    <BatchPicker ref="batchPickerRef" @confirm="handleBatchConfirm" />
+  </view>
+</template>

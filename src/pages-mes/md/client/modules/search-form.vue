@@ -1,3 +1,76 @@
+<script lang="ts" setup>
+import type { MesMdClientPageReqVO } from '@/api/mes/md/client'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  search: [data: MesMdClientPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive<MesMdClientPageReqVO>({
+  code: undefined,
+  name: undefined,
+  nickname: undefined,
+  englishName: undefined,
+  type: undefined,
+  status: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编码:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.nickname) {
+    conditions.push(`简称:${formData.nickname}`)
+  }
+  if (formData.englishName) {
+    conditions.push(`英文:${formData.englishName}`)
+  }
+  if (formData.type !== undefined) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.MES_CLIENT_TYPE, formData.type)}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索客户'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    name: formData.name || undefined,
+    nickname: formData.nickname || undefined,
+    englishName: formData.englishName || undefined,
+    type: formData.type,
+    status: formData.status,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = undefined
+  formData.name = undefined
+  formData.nickname = undefined
+  formData.englishName = undefined
+  formData.type = undefined
+  formData.status = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -50,73 +123,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive<Record<string, any>>({
-  code: undefined,
-  name: undefined,
-  nickname: undefined,
-  englishName: undefined,
-  type: undefined,
-  status: undefined,
-}) // 搜索表单数据
-
-const placeholder = computed(() => { // 搜索条件展示文案
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编码:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.nickname) {
-    conditions.push(`简称:${formData.nickname}`)
-  }
-  if (formData.englishName) {
-    conditions.push(`英文:${formData.englishName}`)
-  }
-  if (formData.type !== undefined) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.MES_CLIENT_TYPE, formData.type)}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索客户'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    name: formData.name || undefined,
-    nickname: formData.nickname || undefined,
-    englishName: formData.englishName || undefined,
-    type: formData.type,
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = undefined
-  formData.name = undefined
-  formData.nickname = undefined
-  formData.englishName = undefined
-  formData.type = undefined
-  formData.status = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

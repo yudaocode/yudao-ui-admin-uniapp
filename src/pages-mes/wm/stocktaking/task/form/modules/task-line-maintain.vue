@@ -1,85 +1,11 @@
-<template>
-  <view class="mt-24rpx bg-white">
-    <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
-      <view class="text-30rpx text-[#333] font-semibold">
-        盘点清单
-      </view>
-      <wd-button v-if="editable" size="small" type="primary" @click="openStockPicker">
-        添加物料
-      </wd-button>
-    </view>
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      height="640rpx"
-      :default-page-size="10"
-      :refresher-enabled="false"
-      :inside-more="true"
-      :to-bottom-loading-more-enabled="false"
-      loading-more-default-text="点击加载更多"
-      loading-more-no-more-text="没有更多盘点清单了"
-      empty-view-text="暂无盘点清单"
-      @query="queryList"
-    >
-      <view class="px-24rpx py-8rpx">
-        <view
-          v-for="item in list"
-          :key="item.id || item.itemId"
-          class="border-b border-b-[#f5f5f5] py-20rpx last:border-b-0"
-        >
-          <view class="mb-12rpx flex items-start justify-between gap-16rpx">
-            <view class="min-w-0 flex-1">
-              <view class="truncate text-28rpx text-[#333] font-medium">
-                {{ item.itemCode || '-' }}
-              </view>
-              <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                {{ item.itemName || '-' }}
-              </view>
-            </view>
-            <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_WM_STOCK_TAKING_LINE_STATUS" :value="item.status" />
-          </view>
-          <view class="mb-8rpx flex text-26rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
-          </view>
-          <view class="mb-8rpx flex text-26rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">单位：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.unitMeasureName || '-' }}</text>
-          </view>
-          <view class="mb-8rpx flex text-26rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">批次：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.batchCode || '-' }}</text>
-          </view>
-          <view class="mb-8rpx flex text-26rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">在库数量：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.quantity ?? '-' }}</text>
-          </view>
-          <view class="flex text-26rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">库存位置：</text>
-            <text class="min-w-0 flex-1 truncate">
-              {{ item.warehouseName || '-' }} / {{ item.locationName || '-' }} / {{ item.areaName || '-' }}
-            </text>
-          </view>
-          <view v-if="editable" class="mt-16rpx flex justify-end gap-16rpx">
-            <wd-button size="small" type="danger" variant="plain" @click.stop="handleDeleteLine(item)">
-              删除
-            </wd-button>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-  </view>
-  <!-- 库存选择弹窗 -->
-  <MaterialStockPicker ref="stockPickerRef" @confirm="handleStockConfirm" />
-</template>
-
 <script lang="ts" setup>
-import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/materialstock'
+import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/material-stock'
 import type { MesWmStockTakingTaskLineRespVO } from '@/api/mes/wm/stocktaking/task/line'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
+
 import {
   createStockTakingTaskLine,
   deleteStockTakingTaskLine,
@@ -188,3 +114,79 @@ onUnmounted(() => {
   uni.$off('mes:wm:stocktaking:task:reload', reload)
 })
 </script>
+
+<template>
+  <view class="mt-24rpx bg-white">
+    <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
+      <view class="text-30rpx text-[#333] font-semibold">
+        盘点清单
+      </view>
+      <wd-button v-if="editable" size="small" type="primary" @click="openStockPicker">
+        添加物料
+      </wd-button>
+    </view>
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      height="640rpx"
+      :default-page-size="10"
+      :refresher-enabled="false"
+      :inside-more="true"
+      :to-bottom-loading-more-enabled="false"
+      loading-more-default-text="点击加载更多"
+      loading-more-no-more-text="没有更多盘点清单了"
+      empty-view-text="暂无盘点清单"
+      @query="queryList"
+    >
+      <view class="px-24rpx py-8rpx">
+        <view
+          v-for="item in list"
+          :key="item.id || item.itemId"
+          class="border-b border-b-[#f5f5f5] py-20rpx last:border-b-0"
+        >
+          <view class="mb-12rpx flex items-start justify-between gap-16rpx">
+            <view class="min-w-0 flex-1">
+              <view class="truncate text-28rpx text-[#333] font-medium">
+                {{ item.itemCode || '-' }}
+              </view>
+              <view class="mt-4rpx truncate text-26rpx text-[#666]">
+                {{ item.itemName || '-' }}
+              </view>
+            </view>
+            <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_WM_STOCK_TAKING_LINE_STATUS" :value="item.status" />
+          </view>
+          <view class="mb-8rpx flex text-26rpx text-[#666]">
+            <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
+          </view>
+          <view class="mb-8rpx flex text-26rpx text-[#666]">
+            <text class="mr-8rpx shrink-0 text-[#999]">单位：</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.unitMeasureName || '-' }}</text>
+          </view>
+          <view class="mb-8rpx flex text-26rpx text-[#666]">
+            <text class="mr-8rpx shrink-0 text-[#999]">批次：</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.batchCode || '-' }}</text>
+          </view>
+          <view class="mb-8rpx flex text-26rpx text-[#666]">
+            <text class="mr-8rpx shrink-0 text-[#999]">在库数量：</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.quantity ?? '-' }}</text>
+          </view>
+          <view class="flex text-26rpx text-[#666]">
+            <text class="mr-8rpx shrink-0 text-[#999]">库存位置：</text>
+            <text class="min-w-0 flex-1 truncate">
+              {{ item.warehouseName || '-' }} / {{ item.locationName || '-' }} / {{ item.areaName || '-' }}
+            </text>
+          </view>
+          <view v-if="editable" class="mt-16rpx flex justify-end gap-16rpx">
+            <wd-button size="small" type="danger" variant="plain" @click.stop="handleDeleteLine(item)">
+              删除
+            </wd-button>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+  </view>
+  <!-- 库存选择弹窗 -->
+  <MaterialStockPicker ref="stockPickerRef" @confirm="handleStockConfirm" />
+</template>

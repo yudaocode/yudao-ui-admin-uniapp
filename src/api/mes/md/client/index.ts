@@ -67,7 +67,7 @@ export function getClientPage(params: MesMdClientPageReqVO) {
   return http.get<PageResult<MesMdClientRespVO>>(`/mes/md-client/page`, params)
 }
 
-/** 查询客户详情 */
+/** 查询客户 */
 export function getClient(id: number) {
   return http.get<MesMdClientRespVO>(`/mes/md-client/get?id=${id}`)
 }
@@ -77,7 +77,7 @@ export function createClient(data: MesMdClientSaveReqVO) {
   return http.post<number>(`/mes/md-client/create`, data)
 }
 
-/** 修改客户 */
+/** 更新客户 */
 export function updateClient(data: MesMdClientSaveReqVO) {
   return http.put<boolean>(`/mes/md-client/update`, data)
 }

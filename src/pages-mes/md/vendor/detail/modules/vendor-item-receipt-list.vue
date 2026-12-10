@@ -1,3 +1,62 @@
+<script lang="ts" setup>
+import type { MesWmItemReceiptLineRespVO } from '@/api/mes/wm/item-receipt/line'
+
+import { nextTick, ref, watch } from 'vue'
+
+import { getItemReceiptLinePage } from '@/api/mes/wm/item-receipt/line'
+
+const props = withDefaults(defineProps<{
+  vendorId?: number
+  showTitle?: boolean
+}>(), {
+  showTitle: true,
+})
+
+const list = ref<MesWmItemReceiptLineRespVO[]>([])
+const total = ref(0)
+const pagingRef = ref<ZPagingRef<MesWmItemReceiptLineRespVO>>()
+
+/** 查询采购入库记录 */
+async function queryList(currentPageNo: number, currentPageSize: number) {
+  if (!props.vendorId) {
+    total.value = 0
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getItemReceiptLinePage({
+      pageNo: currentPageNo,
+      pageSize: currentPageSize,
+      vendorId: props.vendorId,
+    })
+    total.value = data.total
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 查看采购入库详情 */
+function handleDetail(item: MesWmItemReceiptLineRespVO) {
+  if (!item.receiptId) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-mes/wm/itemreceipt/detail/index?id=${item.receiptId}` })
+}
+
+/** 监听供应商编号变化 */
+watch(
+  () => props.vendorId,
+  async () => {
+    total.value = 0
+    list.value = []
+    await nextTick()
+    pagingRef.value?.reload()
+  },
+  { immediate: true },
+)
+</script>
+
 <template>
   <view class="min-h-0 flex flex-1 flex-col bg-white">
     <view class="flex items-center border-b border-b-[#f0f0f0] px-24rpx py-20rpx" :class="showTitle ? 'justify-between' : 'justify-end'">
@@ -62,60 +121,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MesWmItemReceiptLineRespVO } from '@/api/mes/wm/itemreceipt/line'
-import { nextTick, ref, watch } from 'vue'
-import { getItemReceiptLinePage } from '@/api/mes/wm/itemreceipt/line'
-
-const props = withDefaults(defineProps<{
-  vendorId?: number
-  showTitle?: boolean
-}>(), {
-  showTitle: true,
-})
-
-const list = ref<MesWmItemReceiptLineRespVO[]>([]) // 采购入库行
-const total = ref(0) // 总条数
-const pagingRef = ref<ZPagingRef<MesWmItemReceiptLineRespVO>>() // 分页组件引用
-
-/** 查询采购入库记录 */
-async function queryList(currentPageNo: number, currentPageSize: number) {
-  if (!props.vendorId) {
-    total.value = 0
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getItemReceiptLinePage({
-      pageNo: currentPageNo,
-      pageSize: currentPageSize,
-      vendorId: props.vendorId,
-    })
-    total.value = data.total
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 查看采购入库详情 */
-function handleDetail(item: MesWmItemReceiptLineRespVO) {
-  if (!item.receiptId) {
-    return
-  }
-  uni.navigateTo({ url: `/pages-mes/wm/itemreceipt/detail/index?id=${item.receiptId}` })
-}
-
-/** 监听供应商编号变化 */
-watch(
-  () => props.vendorId,
-  async () => {
-    total.value = 0
-    list.value = []
-    await nextTick()
-    pagingRef.value?.reload()
-  },
-  { immediate: true },
-)
-</script>

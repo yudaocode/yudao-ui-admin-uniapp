@@ -1,3 +1,76 @@
+<script lang="ts" setup>
+import type { MesWmArrivalNoticeLineRespVO } from '@/api/mes/wm/arrival-notice/line'
+
+import { ref } from 'vue'
+
+import { getArrivalNoticeLinePage } from '@/api/mes/wm/arrival-notice/line'
+import { DICT_TYPE } from '@/utils/constants'
+
+const props = defineProps<{
+  noticeId?: number
+}>()
+
+const emit = defineEmits<{
+  confirm: [line: MesWmArrivalNoticeLineRespVO]
+}>()
+
+const visible = ref(false)
+const lineList = ref<MesWmArrivalNoticeLineRespVO[]>([])
+const selectedLine = ref<MesWmArrivalNoticeLineRespVO>()
+const pagingRef = ref<ZPagingRef<MesWmArrivalNoticeLineRespVO>>()
+
+/** 查询到货通知单行 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.noticeId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getArrivalNoticeLinePage({
+      pageNo,
+      pageSize,
+      noticeId: props.noticeId,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 打开选择器 */
+function open() {
+  visible.value = true
+  selectedLine.value = undefined
+  reload()
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 取消 */
+function handleCancel() {
+  visible.value = false
+}
+
+/** 关闭时清理 */
+function handleClose() {
+  selectedLine.value = undefined
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  if (!selectedLine.value) {
+    return
+  }
+  emit('confirm', selectedLine.value)
+  visible.value = false
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -73,74 +146,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MesWmArrivalNoticeLineRespVO } from '@/api/mes/wm/arrivalnotice/line'
-import { ref } from 'vue'
-import { getArrivalNoticeLinePage } from '@/api/mes/wm/arrivalnotice/line'
-import { DICT_TYPE } from '@/utils/constants'
-
-const props = defineProps<{
-  noticeId?: number
-}>()
-
-const emit = defineEmits<{
-  confirm: [line: MesWmArrivalNoticeLineRespVO]
-}>()
-
-const visible = ref(false) // 弹层显示状态
-const lineList = ref<MesWmArrivalNoticeLineRespVO[]>([]) // 到货通知单行列表
-const selectedLine = ref<MesWmArrivalNoticeLineRespVO>() // 当前选中行
-const pagingRef = ref<ZPagingRef<MesWmArrivalNoticeLineRespVO>>() // 分页组件引用
-
-/** 查询到货通知单行 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.noticeId) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getArrivalNoticeLinePage({
-      pageNo,
-      pageSize,
-      noticeId: props.noticeId,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 打开选择器 */
-function open() {
-  visible.value = true
-  selectedLine.value = undefined
-  reload()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 取消 */
-function handleCancel() {
-  visible.value = false
-}
-
-/** 关闭时清理 */
-function handleClose() {
-  selectedLine.value = undefined
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  if (!selectedLine.value) {
-    return
-  }
-  emit('confirm', selectedLine.value)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

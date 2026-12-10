@@ -1,118 +1,17 @@
-<template>
-  <view class="mt-24rpx bg-white">
-    <view v-if="showTitle" class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
-      <view class="text-30rpx text-[#333] font-semibold">
-        {{ subjectListTitle }}
-      </view>
-      <wd-button v-if="!readonly" size="small" type="primary" variant="plain" @click="openCreateForm">
-        添加项目
-      </wd-button>
-    </view>
-    <view v-if="loading" class="px-24rpx py-32rpx text-center text-26rpx text-[#999]">
-      加载中...
-    </view>
-    <view v-else-if="list.length === 0" class="px-24rpx py-32rpx text-center text-26rpx text-[#999]">
-      暂无关联项目
-    </view>
-    <view v-else class="px-24rpx py-8rpx">
-      <view
-        v-for="item in list"
-        :key="item.id"
-        class="border-b border-b-[#f5f5f5] py-20rpx last:border-b-0"
-      >
-        <view class="mb-12rpx flex items-center justify-between gap-16rpx">
-          <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-medium">
-            {{ item.subjectName || item.subjectCode || '-' }}
-          </view>
-          <view class="shrink-0 text-24rpx text-[#999]">
-            {{ item.subjectCode || '-' }}
-          </view>
-        </view>
-        <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
-          <text class="mr-8rpx shrink-0 text-[#999]">项目类型：</text>
-          <dict-tag v-if="item.subjectType != null" :type="DICT_TYPE.MES_DV_SUBJECT_TYPE" :value="item.subjectType" />
-          <text v-else>-</text>
-        </view>
-        <view class="mb-8rpx flex text-26rpx text-[#666]">
-          <text class="mr-8rpx shrink-0 text-[#999]">项目内容：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.subjectContent || '-' }}</text>
-        </view>
-        <view class="mb-8rpx flex text-26rpx text-[#666]">
-          <text class="mr-8rpx shrink-0 text-[#999]">标准：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard || '-' }}</text>
-        </view>
-        <view class="flex text-26rpx text-[#666]">
-          <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
-        </view>
-        <view v-if="!readonly" class="mt-16rpx flex justify-end">
-          <wd-button size="small" type="danger" variant="plain" @click.stop="handleDelete(item)">
-            {{ deletingId === item.id ? '删除中...' : '删除' }}
-          </wd-button>
-        </view>
-      </view>
-    </view>
-  </view>
-
-  <!-- 添加项目弹窗 -->
-  <wd-popup
-    v-model="formVisible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-  >
-    <view class="h-full flex flex-col bg-[#f5f5f5]">
-      <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
-        <wd-button variant="plain" size="small" @click="formVisible = false">
-          取消
-        </wd-button>
-        <view class="text-32rpx text-[#333] font-semibold">
-          添加{{ subjectName }}
-        </view>
-        <wd-button size="small" type="primary" :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-      <scroll-view class="min-h-0 flex-1" scroll-y>
-        <wd-form ref="formRef" :model="formData" :schema="formSchema">
-          <wd-cell-group border>
-            <wd-form-item
-              title="项目"
-              title-width="200rpx"
-              prop="subjectId"
-              is-link
-              :value="selectedSubjectText"
-              :placeholder="`请选择${subjectName}`"
-              @click="openSubjectPicker"
-            />
-            <wd-form-item title="备注" title-width="200rpx" prop="remark">
-              <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
-            </wd-form-item>
-          </wd-cell-group>
-        </wd-form>
-      </scroll-view>
-    </view>
-  </wd-popup>
-  <SubjectPicker
-    ref="subjectPickerRef"
-    :title="`选择${subjectName}`"
-    :type="props.type"
-    :existing-ids="existingSubjectIds"
-    @confirm="handleSubjectConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MesDvCheckPlanSubjectRespVO } from '@/api/mes/dv/checkplan/subject'
 import type { MesDvSubjectRespVO } from '@/api/mes/dv/subject'
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import { createCheckPlanSubject, deleteCheckPlanSubject, getCheckPlanSubjectListByPlan } from '@/api/mes/dv/checkplan/subject'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE, MesDvSubjectTypeEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
+
 import SubjectPicker from '../../subject/components/subject-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -262,3 +161,107 @@ onUnmounted(() => {
   uni.$off('mes:dv:checkplan:reload', getList)
 })
 </script>
+
+<template>
+  <view class="mt-24rpx bg-white">
+    <view v-if="showTitle" class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
+      <view class="text-30rpx text-[#333] font-semibold">
+        {{ subjectListTitle }}
+      </view>
+      <wd-button v-if="!readonly" size="small" type="primary" variant="plain" @click="openCreateForm">
+        添加项目
+      </wd-button>
+    </view>
+    <view v-if="loading" class="px-24rpx py-32rpx text-center text-26rpx text-[#999]">
+      加载中...
+    </view>
+    <view v-else-if="list.length === 0" class="px-24rpx py-32rpx text-center text-26rpx text-[#999]">
+      暂无关联项目
+    </view>
+    <view v-else class="px-24rpx py-8rpx">
+      <view
+        v-for="item in list"
+        :key="item.id"
+        class="border-b border-b-[#f5f5f5] py-20rpx last:border-b-0"
+      >
+        <view class="mb-12rpx flex items-center justify-between gap-16rpx">
+          <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-medium">
+            {{ item.subjectName || item.subjectCode || '-' }}
+          </view>
+          <view class="shrink-0 text-24rpx text-[#999]">
+            {{ item.subjectCode || '-' }}
+          </view>
+        </view>
+        <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
+          <text class="mr-8rpx shrink-0 text-[#999]">项目类型：</text>
+          <dict-tag v-if="item.subjectType != null" :type="DICT_TYPE.MES_DV_SUBJECT_TYPE" :value="item.subjectType" />
+          <text v-else>-</text>
+        </view>
+        <view class="mb-8rpx flex text-26rpx text-[#666]">
+          <text class="mr-8rpx shrink-0 text-[#999]">项目内容：</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.subjectContent || '-' }}</text>
+        </view>
+        <view class="mb-8rpx flex text-26rpx text-[#666]">
+          <text class="mr-8rpx shrink-0 text-[#999]">标准：</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard || '-' }}</text>
+        </view>
+        <view class="flex text-26rpx text-[#666]">
+          <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+        </view>
+        <view v-if="!readonly" class="mt-16rpx flex justify-end">
+          <wd-button size="small" type="danger" variant="plain" @click.stop="handleDelete(item)">
+            {{ deletingId === item.id ? '删除中...' : '删除' }}
+          </wd-button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 添加项目弹窗 -->
+  <wd-popup
+    v-model="formVisible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+  >
+    <view class="h-full flex flex-col bg-[#f5f5f5]">
+      <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
+        <wd-button variant="plain" size="small" @click="formVisible = false">
+          取消
+        </wd-button>
+        <view class="text-32rpx text-[#333] font-semibold">
+          添加{{ subjectName }}
+        </view>
+        <wd-button size="small" type="primary" :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+      <scroll-view class="min-h-0 flex-1" scroll-y>
+        <wd-form ref="formRef" :model="formData" :schema="formSchema">
+          <wd-cell-group border>
+            <wd-form-item
+              title="项目"
+              title-width="200rpx"
+              prop="subjectId"
+              is-link
+              :value="selectedSubjectText"
+              :placeholder="`请选择${subjectName}`"
+              @click="openSubjectPicker"
+            />
+            <wd-form-item title="备注" title-width="200rpx" prop="remark">
+              <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
+            </wd-form-item>
+          </wd-cell-group>
+        </wd-form>
+      </scroll-view>
+    </view>
+  </wd-popup>
+  <SubjectPicker
+    ref="subjectPickerRef"
+    :title="`选择${subjectName}`"
+    :type="props.type"
+    :existing-ids="existingSubjectIds"
+    @confirm="handleSubjectConfirm"
+  />
+</template>

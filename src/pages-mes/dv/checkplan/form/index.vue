@@ -1,13 +1,138 @@
+<!-- 点检方案新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesDvCheckPlanRespVO, MesDvCheckPlanSaveReqVO } from '@/api/mes/dv/checkplan'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { createCheckPlan, getCheckPlan, updateCheckPlan } from '@/api/mes/dv/checkplan'
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesDvCheckPlanStatusEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+import MachineryList from '../components/machinery-list.vue'
+import SubjectList from '../components/subject-list.vue'
+
+const props = defineProps<{
+  id?: number | string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}点检方案`)
+const formLoading = ref(false)
+const codeLoading = ref(false)
+const formData = ref<Partial<MesDvCheckPlanRespVO>>(getDefaultFormData())
+const formSchema = createFormSchema({
+  code: [{ required: true, message: '方案编码不能为空' }],
+  name: [{ required: true, message: '方案名称不能为空' }],
+  type: [{ required: true, message: '方案类型不能为空' }],
+  cycleType: [{ required: true, message: '周期类型不能为空' }],
+  cycleCount: [{ required: true, message: '周期数量不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 默认表单数据 */
+function getDefaultFormData(): Partial<MesDvCheckPlanRespVO> {
+  return {
+    code: '',
+    name: '',
+    type: undefined,
+    startDate: '',
+    endDate: '',
+    cycleType: undefined,
+    cycleCount: 1,
+    status: MesDvCheckPlanStatusEnum.PREPARE,
+    remark: '',
+  }
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/dv/checkplan/index')
+}
+
+/** 加载点检方案详情 */
+async function getDetail() {
+  if (!props.id) return
+  formData.value = await getCheckPlan(props.id as number)
+}
+
+/** 初始化页面数据 */
+async function initPage() {
+  if (!props.id) {
+    formData.value = getDefaultFormData()
+    return
+  }
+  if (!formData.value.id || formData.value.id !== parseId(props.id)) {
+    formData.value = getDefaultFormData()
+    await getDetail()
+  }
+}
+
+/** 生成方案编码 */
+async function handleGenerateCode() {
+  if (codeLoading.value) {
+    return
+  }
+  codeLoading.value = true
+  try {
+    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.DV_CHECK_PLAN_CODE)
+    toast.success('生成成功')
+  } finally {
+    codeLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateCheckPlan(formData.value as MesDvCheckPlanSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createCheckPlan(formData.value as MesDvCheckPlanSaveReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('mes:dv:checkplan:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  initPage()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -72,7 +197,7 @@
       <view class="h-160rpx" />
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
@@ -82,126 +207,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesDvCheckPlanRespVO, MesDvCheckPlanSaveReqVO } from '@/api/mes/dv/checkplan'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createCheckPlan, getCheckPlan, updateCheckPlan } from '@/api/mes/dv/checkplan'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, MesAutoCodeRuleCode, MesDvCheckPlanStatusEnum } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-import MachineryList from '../components/machinery-list.vue'
-import SubjectList from '../components/subject-list.vue'
-
-const props = defineProps<{
-  id?: number | string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑点检方案' : '新增点检方案')
-const formLoading = ref(false) // 表单提交状态
-const codeLoading = ref(false) // 编码生成状态
-const formData = ref<Partial<MesDvCheckPlanRespVO>>(getDefaultFormData()) // 表单数据
-const formSchema = createFormSchema({
-  code: [{ required: true, message: '方案编码不能为空' }],
-  name: [{ required: true, message: '方案名称不能为空' }],
-  type: [{ required: true, message: '方案类型不能为空' }],
-  cycleType: [{ required: true, message: '周期类型不能为空' }],
-  cycleCount: [{ required: true, message: '周期数量不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 默认表单数据 */
-function getDefaultFormData(): Partial<MesDvCheckPlanRespVO> {
-  return {
-    code: '',
-    name: '',
-    type: undefined,
-    startDate: '',
-    endDate: '',
-    cycleType: undefined,
-    cycleCount: 1,
-    status: MesDvCheckPlanStatusEnum.PREPARE,
-    remark: '',
-  }
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/dv/checkplan/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getCheckPlan(props.id as number)
-}
-
-/** 初始化页面数据 */
-async function initPage() {
-  if (!props.id) {
-    formData.value = getDefaultFormData()
-    return
-  }
-  if (!formData.value.id || formData.value.id !== parseId(props.id)) {
-    formData.value = getDefaultFormData()
-    await getDetail()
-  }
-}
-
-/** 生成方案编码 */
-async function handleGenerateCode() {
-  if (codeLoading.value) {
-    return
-  }
-  codeLoading.value = true
-  try {
-    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.DV_CHECK_PLAN_CODE)
-    toast.success('生成成功')
-  } finally {
-    codeLoading.value = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateCheckPlan(formData.value as MesDvCheckPlanSaveReqVO)
-      toast.success('修改成功')
-    } else {
-      await createCheckPlan(formData.value as MesDvCheckPlanSaveReqVO)
-      toast.success('新增成功')
-    }
-    uni.$emit('mes:dv:checkplan:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  initPage()
-})
-</script>

@@ -1,3 +1,66 @@
+<script lang="ts" setup>
+import type { MesWmProductProduceLineRespVO } from '@/api/mes/wm/productproduce/line'
+
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { getProductProduceLinePage } from '@/api/mes/wm/productproduce/line'
+import { DICT_TYPE } from '@/utils/constants'
+
+const props = withDefaults(defineProps<{
+  feedbackId?: number
+  showTitle?: boolean
+}>(), {
+  showTitle: true,
+})
+
+const list = ref<MesWmProductProduceLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmProductProduceLineRespVO>>()
+
+/** 查询产出行列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.feedbackId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getProductProduceLinePage({
+      pageNo,
+      pageSize,
+      feedbackId: props.feedbackId,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 监听报工编号变化 */
+watch(
+  () => props.feedbackId,
+  async () => {
+    list.value = []
+    await nextTick()
+    handleRefresh()
+  },
+  { immediate: true },
+)
+
+/** 监听刷新事件 */
+onMounted(() => {
+  uni.$on('mes:pro:feedback:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('mes:pro:feedback:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="mt-24rpx">
     <view v-if="showTitle" class="mb-16rpx px-24rpx text-28rpx text-[#333] font-semibold">
@@ -37,64 +100,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MesWmProductProduceLineRespVO } from '@/api/mes/wm/productproduce/line'
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { getProductProduceLinePage } from '@/api/mes/wm/productproduce/line'
-import { DICT_TYPE } from '@/utils/constants'
-
-const props = withDefaults(defineProps<{
-  feedbackId?: number
-  showTitle?: boolean
-}>(), {
-  showTitle: true,
-})
-
-const list = ref<MesWmProductProduceLineRespVO[]>([])
-const pagingRef = ref<ZPagingRef<MesWmProductProduceLineRespVO>>()
-
-/** 查询产出行列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.feedbackId) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getProductProduceLinePage({
-      pageNo,
-      pageSize,
-      feedbackId: props.feedbackId,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 刷新列表 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 监听报工编号变化 */
-watch(
-  () => props.feedbackId,
-  async () => {
-    list.value = []
-    await nextTick()
-    reload()
-  },
-  { immediate: true },
-)
-
-/** 监听刷新事件 */
-onMounted(() => {
-  uni.$on('mes:pro:feedback:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('mes:pro:feedback:reload', reload)
-})
-</script>

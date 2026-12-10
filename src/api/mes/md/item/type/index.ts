@@ -31,7 +31,7 @@ export interface MesMdItemTypeRespVO {
   createTime: Date // 创建时间
 }
 
-/** 查询物料产品分类列表（全量树形数据） */
+/** 查询物料产品分类列表 */
 export function getItemTypeList(params?: MesMdItemTypeListReqVO) {
   return http.get<MesMdItemTypeRespVO[]>(`/mes/md/item-type/list`, params)
 }
@@ -41,7 +41,7 @@ export function getSimpleItemTypeList() {
   return http.get<MesMdItemTypeRespVO[]>(`/mes/md/item-type/simple-list`)
 }
 
-/** 查询物料产品分类详情 */
+/** 查询物料产品分类 */
 export function getItemType(id: number) {
   return http.get<MesMdItemTypeRespVO>(`/mes/md/item-type/get?id=${id}`)
 }
@@ -51,7 +51,7 @@ export function createItemType(data: MesMdItemTypeSaveReqVO) {
   return http.post<number>(`/mes/md/item-type/create`, data)
 }
 
-/** 修改物料产品分类 */
+/** 更新物料产品分类 */
 export function updateItemType(data: MesMdItemTypeSaveReqVO) {
   return http.put<boolean>(`/mes/md/item-type/update`, data)
 }

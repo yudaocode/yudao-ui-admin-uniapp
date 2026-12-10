@@ -1,3 +1,143 @@
+<script lang="ts" setup>
+import type { MesWmPackageRespVO } from '@/api/mes/wm/packages'
+
+import { ref } from 'vue'
+
+import { getPackagePage } from '@/api/mes/wm/packages'
+import { DICT_TYPE, MesWmPackageStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = withDefaults(defineProps<{
+  excludeId?: number
+  childableOnly?: boolean
+  title?: string
+  emptyTip?: string
+}>(), {
+  excludeId: undefined,
+  childableOnly: false,
+  title: '选择装箱单',
+  emptyTip: '暂无可选装箱单',
+})
+
+const emit = defineEmits<{
+  confirm: [item: MesWmPackageRespVO]
+}>()
+
+const visible = ref(false)
+const list = ref<MesWmPackageRespVO[]>([])
+const tempSelected = ref<MesWmPackageRespVO>() // 临时选择装箱单
+const pagingRef = ref<ZPagingRef<MesWmPackageRespVO>>()
+const pendingSelectedId = ref<number>() // 待回显编号
+const queryParams = ref<Record<string, any>>({
+  code: '',
+  salesOrderCode: '',
+})
+
+/** 客户展示 */
+function getClientText(item: MesWmPackageRespVO) {
+  const code = item.clientCode || ''
+  const name = item.clientName || ''
+  return [code, name].filter(Boolean).join(' / ') || '-'
+}
+
+/** 尺寸展示 */
+function getSizeText(item: MesWmPackageRespVO) {
+  const values = [item.length, item.width, item.height].map(value => value ?? '-').join(' x ')
+  return `${values} ${item.sizeUnitName || ''}`.trim()
+}
+
+/** 重量展示 */
+function getWeightText(item: MesWmPackageRespVO) {
+  const net = item.netWeight ?? '-'
+  const gross = item.grossWeight ?? '-'
+  return `净重 ${net} / 毛重 ${gross} ${item.weightUnitName || ''}`.trim()
+}
+
+/** 打开选择器 */
+function open(selectedId?: number) {
+  visible.value = true
+  tempSelected.value = undefined
+  queryParams.value = {
+    code: '',
+    salesOrderCode: '',
+  }
+  pendingSelectedId.value = selectedId
+  reload()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getPackagePage({
+      pageNo,
+      pageSize,
+      code: queryParams.value.code || undefined,
+      salesOrderCode: queryParams.value.salesOrderCode || undefined,
+      parentId: props.childableOnly ? 0 : undefined,
+      status: props.childableOnly ? MesWmPackageStatusEnum.FINISHED : undefined,
+    })
+    const rows = props.excludeId
+      ? data.list.filter(item => item.id !== props.excludeId)
+      : data.list
+    if (pendingSelectedId.value != null && !tempSelected.value) {
+      tempSelected.value = rows.find(item => item.id === pendingSelectedId.value)
+    }
+    if (props.excludeId) {
+      pagingRef.value?.completeByNoMore(rows, pageNo * pageSize >= data.total)
+    } else {
+      pagingRef.value?.completeByTotal(rows, data.total)
+    }
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  reload()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.value = {
+    code: '',
+    salesOrderCode: '',
+  }
+  reload()
+}
+
+/** 取消 */
+function handleCancel() {
+  visible.value = false
+}
+
+/** 关闭时清理 */
+function handleClose() {
+  tempSelected.value = undefined
+  pendingSelectedId.value = undefined
+  queryParams.value = {
+    code: '',
+    salesOrderCode: '',
+  }
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  if (!tempSelected.value) {
+    return
+  }
+  emit('confirm', tempSelected.value)
+  visible.value = false
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -81,141 +221,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MesWmPackageRespVO } from '@/api/mes/wm/packages'
-import { ref } from 'vue'
-import { getPackagePage } from '@/api/mes/wm/packages'
-import { DICT_TYPE, MesWmPackageStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = withDefaults(defineProps<{
-  excludeId?: number
-  childableOnly?: boolean
-  title?: string
-  emptyTip?: string
-}>(), {
-  excludeId: undefined,
-  childableOnly: false,
-  title: '选择装箱单',
-  emptyTip: '暂无可选装箱单',
-})
-
-const emit = defineEmits<{
-  confirm: [item: MesWmPackageRespVO]
-}>()
-
-const visible = ref(false)
-const list = ref<MesWmPackageRespVO[]>([])
-const tempSelected = ref<MesWmPackageRespVO>() // 临时选择装箱单
-const pagingRef = ref<ZPagingRef<MesWmPackageRespVO>>()
-const pendingSelectedId = ref<number>() // 待回显编号
-const queryParams = ref<Record<string, any>>({
-  code: '',
-  salesOrderCode: '',
-})
-
-/** 客户展示 */
-function getClientText(item: MesWmPackageRespVO) {
-  const code = item.clientCode || ''
-  const name = item.clientName || ''
-  return [code, name].filter(Boolean).join(' / ') || '-'
-}
-
-/** 尺寸展示 */
-function getSizeText(item: MesWmPackageRespVO) {
-  const values = [item.length, item.width, item.height].map(value => value ?? '-').join(' x ')
-  return `${values} ${item.sizeUnitName || ''}`.trim()
-}
-
-/** 重量展示 */
-function getWeightText(item: MesWmPackageRespVO) {
-  const net = item.netWeight ?? '-'
-  const gross = item.grossWeight ?? '-'
-  return `净重 ${net} / 毛重 ${gross} ${item.weightUnitName || ''}`.trim()
-}
-
-/** 打开选择器 */
-function open(selectedId?: number) {
-  visible.value = true
-  tempSelected.value = undefined
-  queryParams.value = {
-    code: '',
-    salesOrderCode: '',
-  }
-  pendingSelectedId.value = selectedId
-  reload()
-}
-
-/** 查询装箱单列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getPackagePage({
-      pageNo,
-      pageSize,
-      code: queryParams.value.code || undefined,
-      salesOrderCode: queryParams.value.salesOrderCode || undefined,
-      parentId: props.childableOnly ? 0 : undefined,
-      status: props.childableOnly ? MesWmPackageStatusEnum.FINISHED : undefined,
-    })
-    const rows = props.excludeId
-      ? data.list.filter(item => item.id !== props.excludeId)
-      : data.list
-    if (pendingSelectedId.value != null && !tempSelected.value) {
-      tempSelected.value = rows.find(item => item.id === pendingSelectedId.value)
-    }
-    if (props.excludeId) {
-      pagingRef.value?.completeByNoMore(rows, pageNo * pageSize >= data.total)
-    } else {
-      pagingRef.value?.completeByTotal(rows, data.total)
-    }
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.value = {
-    code: '',
-    salesOrderCode: '',
-  }
-  reload()
-}
-
-/** 取消 */
-function handleCancel() {
-  visible.value = false
-}
-
-/** 关闭时清理 */
-function handleClose() {
-  tempSelected.value = undefined
-  pendingSelectedId.value = undefined
-  queryParams.value = {
-    code: '',
-    salesOrderCode: '',
-  }
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  if (!tempSelected.value) {
-    return
-  }
-  emit('confirm', tempSelected.value)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

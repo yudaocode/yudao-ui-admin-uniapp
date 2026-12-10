@@ -1,169 +1,20 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="排班日历" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 视图筛选 -->
-    <view class="bg-white px-24rpx py-16rpx">
-      <view class="grid grid-cols-3 overflow-hidden rounded-12rpx bg-[#f5f7fa] p-6rpx">
-        <view
-          v-for="tab in tabs"
-          :key="tab.key"
-          class="rounded-10rpx py-12rpx text-center text-26rpx"
-          :class="activeTab === tab.key ? 'bg-white text-[#1677ff] font-semibold shadow-sm' : 'text-[#666]'"
-          @click="handleTabChange(tab.key)"
-        >
-          {{ tab.title }}
-        </view>
-      </view>
-
-      <view class="mt-14rpx">
-        <scroll-view v-if="activeTab === 'type'" scroll-x>
-          <view class="flex gap-12rpx">
-            <wd-tag
-              v-for="dict in calendarTypeOptions"
-              :key="dict.value"
-              custom-class="shrink-0"
-              :type="selectedCalendarType === dict.value ? 'primary' : 'default'"
-              :plain="selectedCalendarType !== dict.value"
-              @click="selectCalendarType(dict.value)"
-            >
-              {{ dict.label }}
-            </wd-tag>
-          </view>
-        </scroll-view>
-
-        <view v-else-if="activeTab === 'team'">
-          <TeamFormPicker
-            ref="teamPickerRef"
-            v-model="selectedTeamId"
-            label="班组"
-            placeholder="请选择班组"
-            empty-text="暂无班组数据，请先维护班组后查看排班日历。"
-            @change="handleTeamChange"
-          />
-        </view>
-
-        <UserFormPicker
-          v-else
-          v-model="selectedUserId"
-          label="人员"
-          placeholder="请选择人员"
-          @confirm="handleUserConfirm"
-        />
-      </view>
-    </view>
-
-    <!-- 月份切换和图例 -->
-    <view class="mt-12rpx bg-white px-24rpx py-16rpx">
-      <view class="flex items-center justify-between">
-        <wd-button size="small" variant="plain" @click="changeMonth(-1)">
-          上月
-        </wd-button>
-        <view class="text-34rpx text-[#333] font-semibold">
-          {{ currentMonthText }}
-        </view>
-        <wd-button size="small" variant="plain" @click="changeMonth(1)">
-          下月
-        </wd-button>
-      </view>
-      <view class="mt-12rpx flex flex-wrap items-center justify-center gap-x-18rpx gap-y-8rpx text-22rpx text-[#666]">
-        <view class="flex items-center gap-8rpx">
-          <text class="h-14rpx w-14rpx rounded-4rpx bg-[#95d475]" />
-          <text>白班</text>
-        </view>
-        <view class="flex items-center gap-8rpx">
-          <text class="h-14rpx w-14rpx rounded-4rpx bg-[#f0a020]" />
-          <text>中班（三班倒）</text>
-        </view>
-        <view class="flex items-center gap-8rpx">
-          <text class="h-14rpx w-14rpx rounded-4rpx bg-[#909399]" />
-          <text>中班/夜班</text>
-        </view>
-        <view class="flex items-center gap-8rpx">
-          <text class="h-14rpx w-14rpx rounded-4rpx bg-[#52c41a]" />
-          <text>节假日</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 日历视图 -->
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <view class="px-24rpx py-18rpx">
-        <view class="mx-auto max-w-760rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
-          <view class="grid grid-cols-7 border-b border-[#e5e7eb]">
-            <view
-              v-for="week in weekLabels"
-              :key="week"
-              class="border-r border-[#e5e7eb] py-12rpx text-center text-24rpx text-[#999] last:border-r-0"
-            >
-              {{ week }}
-            </view>
-          </view>
-          <view v-if="loading" class="py-80rpx text-center text-26rpx text-[#999]">
-            加载中...
-          </view>
-          <view v-else class="grid grid-cols-7">
-            <view
-              v-for="day in calendarDays"
-              :key="day.date"
-              class="min-h-112rpx border-b border-r border-[#e5e7eb] px-8rpx py-8rpx last:border-r-0"
-              :class="day.isCurrentMonth ? 'bg-white' : 'bg-[#fafafa]'"
-            >
-              <view class="flex items-start justify-between gap-4rpx">
-                <text
-                  class="text-26rpx font-semibold leading-32rpx"
-                  :class="[
-                    day.isCurrentMonth ? 'text-[#333]' : 'text-[#c8c9cc]',
-                    day.isWeekend && day.isCurrentMonth ? 'text-[#f56c6c]' : '',
-                  ]"
-                >
-                  {{ day.dayOfMonth }}
-                </text>
-                <text
-                  v-if="day.isCurrentMonth"
-                  class="rounded-6rpx px-6rpx py-1rpx text-18rpx text-white leading-24rpx"
-                  :class="isHoliday(day.date) ? 'bg-[#52c41a]' : 'bg-[#1677ff]'"
-                >
-                  {{ isHoliday(day.date) ? '休' : '班' }}
-                </text>
-              </view>
-              <view v-if="day.isToday" class="mt-2rpx text-20rpx text-[#1677ff] leading-24rpx">
-                今天
-              </view>
-              <view v-if="day.isCurrentMonth && !isHoliday(day.date)" class="mt-4rpx">
-                <view
-                  v-if="getPrimaryShift(day.date)"
-                  class="truncate rounded-6rpx px-5rpx py-1rpx text-18rpx text-white leading-24rpx"
-                  :class="getShiftClass(day.date, getPrimaryShift(day.date)?.sort || 0)"
-                >
-                  {{ getShiftSummary(day.date) }}
-                </view>
-              </view>
-              <view v-if="day.isCurrentMonth && isHoliday(day.date)" class="mt-4rpx truncate text-20rpx text-[#52c41a] leading-24rpx">
-                节假日
-              </view>
-            </view>
-          </view>
-        </view>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
+<!-- 排班日历页 -->
 <script lang="ts" setup>
 import type { MesCalCalendarRespVO, MesCalCalendarTeamShiftItemRespVO } from '@/api/mes/cal/calendar'
 import type { MesCalHolidayRespVO } from '@/api/mes/cal/holiday'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
 import { computed, nextTick, onMounted, ref } from 'vue'
+
 import { getCalendarList } from '@/api/mes/cal/calendar'
 import { getHolidayList } from '@/api/mes/cal/holiday'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesCalHolidayTypeEnum, MesCalShiftTypeEnum } from '@/utils/constants'
 import { formatDateEndTime, formatDateOnly, formatDateStartTime } from '@/utils/date'
+
 import TeamFormPicker from '../team/components/team-form-picker.vue'
 
 interface CalendarDay {
@@ -393,3 +244,156 @@ onMounted(async () => {
   await refreshCalendar()
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar title="排班日历" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 视图筛选 -->
+    <view class="bg-white px-24rpx py-16rpx">
+      <view class="grid grid-cols-3 overflow-hidden rounded-12rpx bg-[#f5f7fa] p-6rpx">
+        <view
+          v-for="tab in tabs"
+          :key="tab.key"
+          class="rounded-10rpx py-12rpx text-center text-26rpx"
+          :class="activeTab === tab.key ? 'bg-white text-[#1677ff] font-semibold shadow-sm' : 'text-[#666]'"
+          @click="handleTabChange(tab.key)"
+        >
+          {{ tab.title }}
+        </view>
+      </view>
+
+      <view class="mt-14rpx">
+        <scroll-view v-if="activeTab === 'type'" scroll-x>
+          <view class="flex gap-12rpx">
+            <wd-tag
+              v-for="dict in calendarTypeOptions"
+              :key="dict.value"
+              custom-class="shrink-0"
+              :type="selectedCalendarType === dict.value ? 'primary' : 'default'"
+              :plain="selectedCalendarType !== dict.value"
+              @click="selectCalendarType(dict.value)"
+            >
+              {{ dict.label }}
+            </wd-tag>
+          </view>
+        </scroll-view>
+
+        <view v-else-if="activeTab === 'team'">
+          <TeamFormPicker
+            ref="teamPickerRef"
+            v-model="selectedTeamId"
+            label="班组"
+            placeholder="请选择班组"
+            empty-text="暂无班组数据，请先维护班组后查看排班日历。"
+            @change="handleTeamChange"
+          />
+        </view>
+
+        <UserFormPicker
+          v-else
+          v-model="selectedUserId"
+          label="人员"
+          placeholder="请选择人员"
+          @confirm="handleUserConfirm"
+        />
+      </view>
+    </view>
+
+    <!-- 月份切换和图例 -->
+    <view class="mt-12rpx bg-white px-24rpx py-16rpx">
+      <view class="flex items-center justify-between">
+        <wd-button size="small" variant="plain" @click="changeMonth(-1)">
+          上月
+        </wd-button>
+        <view class="text-34rpx text-[#333] font-semibold">
+          {{ currentMonthText }}
+        </view>
+        <wd-button size="small" variant="plain" @click="changeMonth(1)">
+          下月
+        </wd-button>
+      </view>
+      <view class="mt-12rpx flex flex-wrap items-center justify-center gap-x-18rpx gap-y-8rpx text-22rpx text-[#666]">
+        <view class="flex items-center gap-8rpx">
+          <text class="h-14rpx w-14rpx rounded-4rpx bg-[#95d475]" />
+          <text>白班</text>
+        </view>
+        <view class="flex items-center gap-8rpx">
+          <text class="h-14rpx w-14rpx rounded-4rpx bg-[#f0a020]" />
+          <text>中班（三班倒）</text>
+        </view>
+        <view class="flex items-center gap-8rpx">
+          <text class="h-14rpx w-14rpx rounded-4rpx bg-[#909399]" />
+          <text>中班/夜班</text>
+        </view>
+        <view class="flex items-center gap-8rpx">
+          <text class="h-14rpx w-14rpx rounded-4rpx bg-[#52c41a]" />
+          <text>节假日</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 日历视图 -->
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <view class="px-24rpx py-18rpx">
+        <view class="mx-auto max-w-760rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
+          <view class="grid grid-cols-7 border-b border-[#e5e7eb]">
+            <view
+              v-for="week in weekLabels"
+              :key="week"
+              class="border-r border-[#e5e7eb] py-12rpx text-center text-24rpx text-[#999] last:border-r-0"
+            >
+              {{ week }}
+            </view>
+          </view>
+          <view v-if="loading" class="py-80rpx text-center text-26rpx text-[#999]">
+            加载中...
+          </view>
+          <view v-else class="grid grid-cols-7">
+            <view
+              v-for="day in calendarDays"
+              :key="day.date"
+              class="min-h-112rpx border-b border-r border-[#e5e7eb] px-8rpx py-8rpx last:border-r-0"
+              :class="day.isCurrentMonth ? 'bg-white' : 'bg-[#fafafa]'"
+            >
+              <view class="flex items-start justify-between gap-4rpx">
+                <text
+                  class="text-26rpx font-semibold leading-32rpx"
+                  :class="[
+                    day.isCurrentMonth ? 'text-[#333]' : 'text-[#c8c9cc]',
+                    day.isWeekend && day.isCurrentMonth ? 'text-[#f56c6c]' : '',
+                  ]"
+                >
+                  {{ day.dayOfMonth }}
+                </text>
+                <text
+                  v-if="day.isCurrentMonth"
+                  class="rounded-6rpx px-6rpx py-1rpx text-18rpx text-white leading-24rpx"
+                  :class="isHoliday(day.date) ? 'bg-[#52c41a]' : 'bg-[#1677ff]'"
+                >
+                  {{ isHoliday(day.date) ? '休' : '班' }}
+                </text>
+              </view>
+              <view v-if="day.isToday" class="mt-2rpx text-20rpx text-[#1677ff] leading-24rpx">
+                今天
+              </view>
+              <view v-if="day.isCurrentMonth && !isHoliday(day.date)" class="mt-4rpx">
+                <view
+                  v-if="getPrimaryShift(day.date)"
+                  class="truncate rounded-6rpx px-5rpx py-1rpx text-18rpx text-white leading-24rpx"
+                  :class="getShiftClass(day.date, getPrimaryShift(day.date)?.sort || 0)"
+                >
+                  {{ getShiftSummary(day.date) }}
+                </view>
+              </view>
+              <view v-if="day.isCurrentMonth && isHoliday(day.date)" class="mt-4rpx truncate text-20rpx text-[#52c41a] leading-24rpx">
+                节假日
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</template>

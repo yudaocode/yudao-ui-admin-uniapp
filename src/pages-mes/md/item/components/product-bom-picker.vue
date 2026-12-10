@@ -1,3 +1,66 @@
+<script lang="ts" setup>
+import type { MesMdProductBomRespVO } from '@/api/mes/md/item/product-bom'
+
+import { ref } from 'vue'
+
+import { getProductBomListByItemId } from '@/api/mes/md/item/product-bom'
+import { DICT_TYPE } from '@/utils/constants'
+
+const props = withDefaults(defineProps<{
+  itemId?: number
+  existingIds?: number[]
+  title?: string
+}>(), {
+  itemId: undefined,
+  existingIds: () => [],
+  title: '选择 BOM 物料',
+})
+
+const emit = defineEmits<{
+  confirm: [bom: MesMdProductBomRespVO]
+}>()
+
+const visible = ref(false)
+const loading = ref(false)
+const list = ref<MesMdProductBomRespVO[]>([])
+const selectedBom = ref<MesMdProductBomRespVO>()
+
+/** 打开选择器 */
+async function open(selectedBomItemId?: number) {
+  if (!props.itemId) {
+    return
+  }
+  visible.value = true
+  selectedBom.value = undefined
+  loading.value = true
+  try {
+    const data = await getProductBomListByItemId(props.itemId)
+    list.value = (data || []).filter((item) => {
+      return item.bomItemId === selectedBomItemId || !props.existingIds.includes(item.bomItemId)
+    })
+    selectedBom.value = list.value.find(item => item.bomItemId === selectedBomItemId)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 取消选择 */
+function handleCancel() {
+  visible.value = false
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  if (!selectedBom.value) {
+    return
+  }
+  emit('confirm', selectedBom.value)
+  visible.value = false
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -57,64 +120,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MesMdProductBomRespVO } from '@/api/mes/md/item/productBom'
-import { ref } from 'vue'
-import { getProductBomListByItemId } from '@/api/mes/md/item/productBom'
-import { DICT_TYPE } from '@/utils/constants'
-
-const props = withDefaults(defineProps<{
-  itemId?: number
-  existingIds?: number[]
-  title?: string
-}>(), {
-  itemId: undefined,
-  existingIds: () => [],
-  title: '选择 BOM 物料',
-})
-
-const emit = defineEmits<{
-  confirm: [bom: MesMdProductBomRespVO]
-}>()
-
-const visible = ref(false)
-const loading = ref(false)
-const list = ref<MesMdProductBomRespVO[]>([])
-const selectedBom = ref<MesMdProductBomRespVO>()
-
-/** 打开选择器 */
-async function open(selectedBomItemId?: number) {
-  if (!props.itemId) {
-    return
-  }
-  visible.value = true
-  selectedBom.value = undefined
-  loading.value = true
-  try {
-    const data = await getProductBomListByItemId(props.itemId)
-    list.value = (data || []).filter((item) => {
-      return item.bomItemId === selectedBomItemId || !props.existingIds.includes(item.bomItemId)
-    })
-    selectedBom.value = list.value.find(item => item.bomItemId === selectedBomItemId)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 取消选择 */
-function handleCancel() {
-  visible.value = false
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  if (!selectedBom.value) {
-    return
-  }
-  emit('confirm', selectedBom.value)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

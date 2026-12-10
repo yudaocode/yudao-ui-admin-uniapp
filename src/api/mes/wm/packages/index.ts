@@ -58,12 +58,12 @@ export interface MesWmPackageRespVO {
   createTime: Date // 创建时间
 }
 
-/** 创建装箱单 */
+/** 新增装箱单 */
 export function createPackage(data: MesWmPackageSaveReqVO) {
   return http.post<number>('/mes/wm/package/create', data)
 }
 
-/** 修改装箱单 */
+/** 更新装箱单 */
 export function updatePackage(data: MesWmPackageSaveReqVO) {
   return http.put<boolean>('/mes/wm/package/update', data)
 }
@@ -73,12 +73,12 @@ export function deletePackage(id: number) {
   return http.delete<boolean>(`/mes/wm/package/delete?id=${id}`)
 }
 
-/** 获取装箱单详情 */
+/** 查询装箱单 */
 export function getPackage(id: number) {
   return http.get<MesWmPackageRespVO>(`/mes/wm/package/get?id=${id}`)
 }
 
-/** 分页查询装箱单 */
+/** 查询装箱单分页 */
 export function getPackagePage(params: MesWmPackagePageReqVO) {
   return http.get<PageResult<MesWmPackageRespVO>>('/mes/wm/package/page', params)
 }

@@ -1,48 +1,18 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="甘特图编辑" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 甘特图 -->
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <view v-if="loading" class="py-100rpx text-center text-26rpx text-[#999]">
-        加载中...
-      </view>
-      <TaskGanttPreview
-        v-else
-        title="排产甘特图"
-        :tasks="ganttTasks"
-        :editable="hasAccessByCodes(['mes:pro-task:update'])"
-        @task-click="handleEdit"
-        @task-update="handleTaskUpdate"
-      >
-        <template #actions>
-          <view class="flex items-center gap-12rpx">
-            <wd-button size="small" variant="plain" @click="handleRefresh">
-              刷新
-            </wd-button>
-            <wd-button v-if="hasAccessByCodes(['mes:pro-task:update'])" size="small" type="primary" :loading="formLoading" :disabled="pendingCount === 0" @click="handleSave">
-              保存{{ pendingCount ? `(${pendingCount})` : '' }}
-            </wd-button>
-          </view>
-        </template>
-      </TaskGanttPreview>
-    </scroll-view>
-  </view>
-</template>
-
+<!-- 生产排产甘特图编辑页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { GanttDataRespVO, MesProTaskSaveReqVO } from '@/api/mes/pro/task'
+
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
+
 import { getGanttTaskList, getTask, updateTask } from '@/api/mes/pro/task'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { BarcodeBizTypeEnum, MesProTaskStatusEnum, MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+
 import TaskGanttPreview from './modules/task-gantt-preview.vue'
 
 definePage({
@@ -195,3 +165,36 @@ onShow(() => {
   getList()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar title="甘特图编辑" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 甘特图 -->
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <view v-if="loading" class="py-100rpx text-center text-26rpx text-[#999]">
+        加载中...
+      </view>
+      <TaskGanttPreview
+        v-else
+        title="排产甘特图"
+        :tasks="ganttTasks"
+        :editable="hasAccessByCodes(['mes:pro-task:update'])"
+        @task-click="handleEdit"
+        @task-update="handleTaskUpdate"
+      >
+        <template #actions>
+          <view class="flex items-center gap-12rpx">
+            <wd-button size="small" variant="plain" @click="handleRefresh">
+              刷新
+            </wd-button>
+            <wd-button v-if="hasAccessByCodes(['mes:pro-task:update'])" size="small" type="primary" :loading="formLoading" :disabled="pendingCount === 0" @click="handleSave">
+              保存{{ pendingCount ? `(${pendingCount})` : '' }}
+            </wd-button>
+          </view>
+        </template>
+      </TaskGanttPreview>
+    </scroll-view>
+  </view>
+</template>

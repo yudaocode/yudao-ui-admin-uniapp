@@ -1,3 +1,87 @@
+<script lang="ts" setup>
+import type { MesQcIqcPageReqVO } from '@/api/mes/qc/iqc'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import ItemSearchPicker from '@/pages-mes/md/item/components/item-search-picker.vue'
+import VendorSearchPicker from '@/pages-mes/md/vendor/components/vendor-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: MesQcIqcPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const receiveDateRange = ref<[number | undefined, number | undefined]>() // 来料日期范围
+const inspectDateRange = ref<[number | undefined, number | undefined]>()
+const vendorSearchPickerRef = ref<InstanceType<typeof VendorSearchPicker>>() // 供应商搜索选择器
+const itemSearchPickerRef = ref<InstanceType<typeof ItemSearchPicker>>()
+const formData = reactive<MesQcIqcPageReqVO>({
+  code: '',
+  vendorId: undefined,
+  vendorBatch: '',
+  itemId: undefined,
+  checkResult: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编号:${formData.code}`)
+  }
+  if (formData.vendorId != null) {
+    conditions.push(`供应商:${vendorSearchPickerRef.value?.format(formData.vendorId) || formData.vendorId}`)
+  }
+  if (formData.vendorBatch) {
+    conditions.push(`批次:${formData.vendorBatch}`)
+  }
+  if (formData.itemId != null) {
+    conditions.push(`物料:${itemSearchPickerRef.value?.format(formData.itemId) || formData.itemId}`)
+  }
+  if (formData.checkResult != null) {
+    conditions.push(`结果:${getDictLabel(DICT_TYPE.MES_QC_CHECK_RESULT, formData.checkResult) || formData.checkResult}`)
+  }
+  if (receiveDateRange.value?.length === 2) {
+    conditions.push('来料日期')
+  }
+  if (inspectDateRange.value?.length === 2) {
+    conditions.push('检测日期')
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索来料检验单（IQC）'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    vendorId: formData.vendorId,
+    vendorBatch: formData.vendorBatch || undefined,
+    itemId: formData.itemId,
+    checkResult: formData.checkResult,
+    receiveDate: formatDateRange(receiveDateRange.value),
+    inspectDate: formatDateRange(inspectDateRange.value),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = ''
+  formData.vendorId = undefined
+  formData.vendorBatch = ''
+  formData.itemId = undefined
+  formData.checkResult = undefined
+  receiveDateRange.value = undefined
+  inspectDateRange.value = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -41,85 +125,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateRange } from '@/utils/date'
-import ItemSearchPicker from '@/pages-mes/md/item/components/item-search-picker.vue'
-import VendorSearchPicker from '@/pages-mes/md/vendor/components/vendor-search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const receiveDateRange = ref<[number | undefined, number | undefined]>() // 来料日期范围
-const inspectDateRange = ref<[number | undefined, number | undefined]>() // 检测日期范围
-const vendorSearchPickerRef = ref<InstanceType<typeof VendorSearchPicker>>() // 供应商搜索选择器
-const itemSearchPickerRef = ref<InstanceType<typeof ItemSearchPicker>>() // 物料搜索选择器
-const formData = reactive({
-  code: '',
-  vendorId: undefined,
-  vendorBatch: '',
-  itemId: undefined,
-  checkResult: undefined,
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编号:${formData.code}`)
-  }
-  if (formData.vendorId != null) {
-    conditions.push(`供应商:${vendorSearchPickerRef.value?.format(formData.vendorId) || formData.vendorId}`)
-  }
-  if (formData.vendorBatch) {
-    conditions.push(`批次:${formData.vendorBatch}`)
-  }
-  if (formData.itemId != null) {
-    conditions.push(`物料:${itemSearchPickerRef.value?.format(formData.itemId) || formData.itemId}`)
-  }
-  if (formData.checkResult != null) {
-    conditions.push(`结果:${getDictLabel(DICT_TYPE.MES_QC_CHECK_RESULT, formData.checkResult) || formData.checkResult}`)
-  }
-  if (receiveDateRange.value?.length === 2) {
-    conditions.push('来料日期')
-  }
-  if (inspectDateRange.value?.length === 2) {
-    conditions.push('检测日期')
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索来料检验单（IQC）'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    vendorId: formData.vendorId,
-    vendorBatch: formData.vendorBatch || undefined,
-    itemId: formData.itemId,
-    checkResult: formData.checkResult,
-    receiveDate: formatDateRange(receiveDateRange.value),
-    inspectDate: formatDateRange(inspectDateRange.value),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = ''
-  formData.vendorId = undefined
-  formData.vendorBatch = ''
-  formData.itemId = undefined
-  formData.checkResult = undefined
-  receiveDateRange.value = undefined
-  inspectDateRange.value = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

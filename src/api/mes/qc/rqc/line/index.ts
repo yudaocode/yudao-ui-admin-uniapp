@@ -33,7 +33,7 @@ export function getRqcLinePage(params: MesQcRqcLinePageReqVO) {
   return http.get<PageResult<MesQcRqcLineRespVO>>('/mes/qc/rqc/line/page', params)
 }
 
-/** 查询退货检验单行详情 */
+/** 查询退货检验单行 */
 export function getRqcLine(id: number) {
   return http.get<MesQcRqcLineRespVO>(`/mes/qc/rqc/line/get?id=${id}`)
 }

@@ -32,17 +32,17 @@ export interface MesHomeWorkOrderStatusRespVO {
   count: number // 工单数量
 }
 
-/** 获得首页汇总统计 */
+/** 查询首页汇总统计 */
 export function getHomeSummary() {
   return http.get<MesHomeSummaryRespVO>(`/mes/home-statistics/summary`)
 }
 
-/** 获得工单状态分布 */
+/** 查询工单状态分布 */
 export function getWorkOrderStatusDistribution() {
   return http.get<MesHomeWorkOrderStatusRespVO[]>(`/mes/home-statistics/work-order-status`)
 }
 
-/** 获得生产趋势 */
+/** 查询生产趋势 */
 export function getProductionTrend(days?: number) {
   return http.get<MesHomeProductionTrendRespVO[]>(`/mes/home-statistics/production-trend`, { days })
 }

@@ -30,7 +30,7 @@ export interface MesProProcessRespVO {
   createTime: Date // 创建时间
 }
 
-/** 查询生产工序列表分页 */
+/** 查询生产工序分页 */
 export function getProcessPage(params: MesProProcessPageReqVO) {
   return http.get<PageResult<MesProProcessRespVO>>('/mes/pro/process/page', params)
 }
@@ -40,7 +40,7 @@ export function getSimpleProcessList() {
   return http.get<MesProProcessRespVO[]>('/mes/pro/process/simple-list')
 }
 
-/** 查询生产工序详情 */
+/** 查询生产工序 */
 export function getProcess(id: number) {
   return http.get<MesProProcessRespVO>(`/mes/pro/process/get?id=${id}`)
 }
@@ -50,7 +50,7 @@ export function createProcess(data: MesProProcessSaveReqVO) {
   return http.post<number>('/mes/pro/process/create', data)
 }
 
-/** 修改生产工序 */
+/** 更新生产工序 */
 export function updateProcess(data: MesProProcessSaveReqVO) {
   return http.put<boolean>('/mes/pro/process/update', data)
 }

@@ -48,7 +48,7 @@ export function getTransferPage(params: MesWmTransferPageReqVO) {
   return http.get<PageResult<MesWmTransferRespVO>>('/mes/wm/transfer/page', params)
 }
 
-/** 查询转移单详情 */
+/** 查询转移单 */
 export function getTransfer(id: number) {
   return http.get<MesWmTransferRespVO>(`/mes/wm/transfer/get?id=${id}`)
 }
@@ -58,7 +58,7 @@ export function createTransfer(data: MesWmTransferSaveReqVO) {
   return http.post<number>('/mes/wm/transfer/create', data)
 }
 
-/** 修改转移单 */
+/** 更新转移单 */
 export function updateTransfer(data: MesWmTransferSaveReqVO) {
   return http.put<boolean>('/mes/wm/transfer/update', data)
 }
@@ -73,7 +73,7 @@ export function submitTransfer(id: number) {
   return http.put<boolean>(`/mes/wm/transfer/submit?id=${id}`)
 }
 
-/** 到货确认 */
+/** 确认转移单 */
 export function confirmTransfer(id: number) {
   return http.put<boolean>(`/mes/wm/transfer/confirm?id=${id}`)
 }
@@ -83,7 +83,7 @@ export function stockTransfer(id: number) {
   return http.put<boolean>(`/mes/wm/transfer/stock?id=${id}`)
 }
 
-/** 完成转移 */
+/** 完成转移单 */
 export function finishTransfer(id: number) {
   return http.put<boolean>(`/mes/wm/transfer/finish?id=${id}`)
 }

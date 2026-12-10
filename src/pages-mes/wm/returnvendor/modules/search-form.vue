@@ -1,3 +1,64 @@
+<script lang="ts" setup>
+import type { MesWmReturnVendorPageReqVO } from '@/api/mes/wm/return-vendor'
+
+import { computed, reactive, ref } from 'vue'
+
+import VendorSearchPicker from '@/pages-mes/md/vendor/components/vendor-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+
+const emit = defineEmits<{
+  search: [data: MesWmReturnVendorPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const vendorSearchPickerRef = ref<InstanceType<typeof VendorSearchPicker>>() // 供应商搜索选择器
+const formData = reactive<Record<string, any>>({
+  code: undefined,
+  name: undefined,
+  purchaseOrderCode: undefined,
+  vendorId: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编号:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.purchaseOrderCode) {
+    conditions.push(`采购订单:${formData.purchaseOrderCode}`)
+  }
+  if (formData.vendorId != null) {
+    conditions.push(`供应商:${vendorSearchPickerRef.value?.format(formData.vendorId) || formData.vendorId}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索采购退货'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    name: formData.name || undefined,
+    purchaseOrderCode: formData.purchaseOrderCode || undefined,
+    vendorId: formData.vendorId,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = undefined
+  formData.name = undefined
+  formData.purchaseOrderCode = undefined
+  formData.vendorId = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -55,62 +116,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import VendorSearchPicker from '@/pages-mes/md/vendor/components/vendor-search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const vendorSearchPickerRef = ref<InstanceType<typeof VendorSearchPicker>>() // 供应商搜索选择器
-const formData = reactive<Record<string, any>>({
-  code: undefined,
-  name: undefined,
-  purchaseOrderCode: undefined,
-  vendorId: undefined,
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编号:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.purchaseOrderCode) {
-    conditions.push(`采购订单:${formData.purchaseOrderCode}`)
-  }
-  if (formData.vendorId != null) {
-    conditions.push(`供应商:${vendorSearchPickerRef.value?.format(formData.vendorId) || formData.vendorId}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索采购退货'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    name: formData.name || undefined,
-    purchaseOrderCode: formData.purchaseOrderCode || undefined,
-    vendorId: formData.vendorId,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = undefined
-  formData.name = undefined
-  formData.purchaseOrderCode = undefined
-  formData.vendorId = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

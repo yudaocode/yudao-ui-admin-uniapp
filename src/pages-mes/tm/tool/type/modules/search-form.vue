@@ -1,3 +1,53 @@
+<script lang="ts" setup>
+import type { MesTmToolTypePageReqVO } from '@/api/mes/tm/tool/type'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{ search: [data: MesTmToolTypePageReqVO], reset: [] }>()
+const visible = ref(false)
+const formData = reactive({
+  code: undefined as string | undefined,
+  name: undefined as string | undefined,
+  maintenType: undefined,
+})
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编码:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.maintenType !== undefined) {
+    conditions.push(`保养:${getDictLabel(DICT_TYPE.MES_TM_MAINTEN_TYPE, formData.maintenType)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索工具类型'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    name: formData.name || undefined,
+    maintenType: formData.maintenType,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = undefined
+  formData.name = undefined
+  formData.maintenType = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -31,50 +81,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{ search: [data: Record<string, any>], reset: [] }>()
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  code: undefined as string | undefined,
-  name: undefined as string | undefined,
-  maintenType: undefined,
-}) // 搜索表单数据
-const placeholder = computed(() => { // 搜索条件展示文案
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编码:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.maintenType !== undefined) {
-    conditions.push(`保养:${getDictLabel(DICT_TYPE.MES_TM_MAINTEN_TYPE, formData.maintenType)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索工具类型'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    name: formData.name || undefined,
-    maintenType: formData.maintenType,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = undefined
-  formData.name = undefined
-  formData.maintenType = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

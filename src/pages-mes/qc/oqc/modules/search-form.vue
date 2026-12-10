@@ -1,3 +1,74 @@
+<script lang="ts" setup>
+import type { MesQcOqcPageReqVO } from '@/api/mes/qc/oqc'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import ClientSearchPicker from '@/pages-mes/md/client/components/client-search-picker.vue'
+import ItemSearchPicker from '@/pages-mes/md/item/components/item-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  search: [data: MesQcOqcPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const clientSearchPickerRef = ref<InstanceType<typeof ClientSearchPicker>>()
+const itemSearchPickerRef = ref<InstanceType<typeof ItemSearchPicker>>()
+const formData = reactive<MesQcOqcPageReqVO>({
+  code: '',
+  clientId: undefined,
+  batchCode: '',
+  itemId: undefined,
+  checkResult: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编号:${formData.code}`)
+  }
+  if (formData.clientId != null) {
+    conditions.push(`客户:${clientSearchPickerRef.value?.format(formData.clientId) || formData.clientId}`)
+  }
+  if (formData.batchCode) {
+    conditions.push(`批次:${formData.batchCode}`)
+  }
+  if (formData.itemId != null) {
+    conditions.push(`物料:${itemSearchPickerRef.value?.format(formData.itemId) || formData.itemId}`)
+  }
+  if (formData.checkResult != null) {
+    conditions.push(`结果:${getDictLabel(DICT_TYPE.MES_QC_CHECK_RESULT, formData.checkResult) || formData.checkResult}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索出货检验单（OQC）'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    clientId: formData.clientId,
+    batchCode: formData.batchCode || undefined,
+    itemId: formData.itemId,
+    checkResult: formData.checkResult,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = ''
+  formData.clientId = undefined
+  formData.batchCode = ''
+  formData.itemId = undefined
+  formData.checkResult = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -39,72 +110,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import ClientSearchPicker from '@/pages-mes/md/client/components/client-search-picker.vue'
-import ItemSearchPicker from '@/pages-mes/md/item/components/item-search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const clientSearchPickerRef = ref<InstanceType<typeof ClientSearchPicker>>() // 客户搜索选择器
-const itemSearchPickerRef = ref<InstanceType<typeof ItemSearchPicker>>() // 物料搜索选择器
-const formData = reactive({
-  code: '',
-  clientId: undefined,
-  batchCode: '',
-  itemId: undefined,
-  checkResult: undefined,
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编号:${formData.code}`)
-  }
-  if (formData.clientId != null) {
-    conditions.push(`客户:${clientSearchPickerRef.value?.format(formData.clientId) || formData.clientId}`)
-  }
-  if (formData.batchCode) {
-    conditions.push(`批次:${formData.batchCode}`)
-  }
-  if (formData.itemId != null) {
-    conditions.push(`物料:${itemSearchPickerRef.value?.format(formData.itemId) || formData.itemId}`)
-  }
-  if (formData.checkResult != null) {
-    conditions.push(`结果:${getDictLabel(DICT_TYPE.MES_QC_CHECK_RESULT, formData.checkResult) || formData.checkResult}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索出货检验单（OQC）'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    clientId: formData.clientId,
-    batchCode: formData.batchCode || undefined,
-    itemId: formData.itemId,
-    checkResult: formData.checkResult,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = ''
-  formData.clientId = undefined
-  formData.batchCode = ''
-  formData.itemId = undefined
-  formData.checkResult = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

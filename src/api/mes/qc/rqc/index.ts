@@ -74,7 +74,7 @@ export function getRqcPage(params: MesQcRqcPageReqVO) {
   return http.get<PageResult<MesQcRqcRespVO>>(`/mes/qc/rqc/page`, params)
 }
 
-/** 查询退货检验单详情 */
+/** 查询退货检验单 */
 export function getRqc(id: number) {
   return http.get<MesQcRqcRespVO>(`/mes/qc/rqc/get?id=${id}`)
 }
@@ -84,7 +84,7 @@ export function createRqc(data: MesQcRqcSaveReqVO) {
   return http.post<number>(`/mes/qc/rqc/create`, data)
 }
 
-/** 修改退货检验单 */
+/** 更新退货检验单 */
 export function updateRqc(data: MesQcRqcSaveReqVO) {
   return http.put<boolean>(`/mes/qc/rqc/update`, data)
 }

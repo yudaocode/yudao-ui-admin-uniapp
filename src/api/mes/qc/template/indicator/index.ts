@@ -40,27 +40,27 @@ export interface MesQcTemplateIndicatorRespVO {
   unitMeasureName?: string // 计量单位名称
 }
 
-/** 查询检测指标项分页 */
+/** 查询质检方案-检测指标项分页 */
 export function getTemplateIndicatorPage(params: MesQcTemplateIndicatorPageReqVO) {
   return http.get<PageResult<MesQcTemplateIndicatorRespVO>>(`/mes/qc/template/indicator/page`, params)
 }
 
-/** 查询检测指标项详情 */
+/** 查询质检方案-检测指标项 */
 export function getTemplateIndicator(id: number) {
   return http.get<MesQcTemplateIndicatorRespVO>(`/mes/qc/template/indicator/get?id=${id}`)
 }
 
-/** 新增检测指标项 */
+/** 新增质检方案-检测指标项 */
 export function createTemplateIndicator(data: MesQcTemplateIndicatorSaveReqVO) {
   return http.post<number>(`/mes/qc/template/indicator/create`, data)
 }
 
-/** 修改检测指标项 */
+/** 更新质检方案-检测指标项 */
 export function updateTemplateIndicator(data: MesQcTemplateIndicatorSaveReqVO) {
   return http.put<boolean>(`/mes/qc/template/indicator/update`, data)
 }
 
-/** 删除检测指标项 */
+/** 删除质检方案-检测指标项 */
 export function deleteTemplateIndicator(id: number) {
   return http.delete<boolean>(`/mes/qc/template/indicator/delete?id=${id}`)
 }

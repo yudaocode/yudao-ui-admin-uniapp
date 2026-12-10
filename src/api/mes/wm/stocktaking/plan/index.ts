@@ -69,22 +69,22 @@ export function updateStockTakingPlanStatus(id: number, status: number) {
   return http.put<boolean>(`/mes/wm/stocktaking-plan/update-status?id=${id}&status=${status}`)
 }
 
-/** 获取盘点方案分页 */
+/** 查询盘点方案分页 */
 export function getStockTakingPlanPage(params: MesWmStockTakingPlanPageReqVO) {
   return http.get<PageResult<MesWmStockTakingPlanRespVO>>('/mes/wm/stocktaking-plan/page', params)
 }
 
-/** 获取盘点方案详情 */
+/** 查询盘点方案 */
 export function getStockTakingPlan(id: number) {
   return http.get<MesWmStockTakingPlanRespVO>(`/mes/wm/stocktaking-plan/get?id=${id}`)
 }
 
-/** 创建盘点方案 */
+/** 新增盘点方案 */
 export function createStockTakingPlan(data: MesWmStockTakingPlanSaveReqVO) {
   return http.post<number>('/mes/wm/stocktaking-plan/create', data)
 }
 
-/** 修改盘点方案 */
+/** 更新盘点方案 */
 export function updateStockTakingPlan(data: MesWmStockTakingPlanSaveReqVO) {
   return http.put<boolean>('/mes/wm/stocktaking-plan/update', data)
 }
@@ -94,22 +94,22 @@ export function deleteStockTakingPlan(id: number) {
   return http.delete<boolean>(`/mes/wm/stocktaking-plan/delete?id=${id}`)
 }
 
-/** 获取盘点方案参数分页 */
+/** 查询盘点方案参数分页 */
 export function getStockTakingPlanParamPage(params: MesWmStockTakingPlanParamPageReqVO) {
   return http.get<PageResult<MesWmStockTakingPlanParamRespVO>>('/mes/wm/stocktaking-plan-param/page', params)
 }
 
-/** 获取盘点方案参数详情 */
+/** 查询盘点方案参数 */
 export function getStockTakingPlanParam(id: number) {
   return http.get<MesWmStockTakingPlanParamRespVO>(`/mes/wm/stocktaking-plan-param/get?id=${id}`)
 }
 
-/** 创建盘点方案参数 */
+/** 新增盘点方案参数 */
 export function createStockTakingPlanParam(data: MesWmStockTakingPlanParamSaveReqVO) {
   return http.post<number>('/mes/wm/stocktaking-plan-param/create', data)
 }
 
-/** 修改盘点方案参数 */
+/** 更新盘点方案参数 */
 export function updateStockTakingPlanParam(data: MesWmStockTakingPlanParamSaveReqVO) {
   return http.put<boolean>('/mes/wm/stocktaking-plan-param/update', data)
 }

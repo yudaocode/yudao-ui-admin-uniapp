@@ -1,3 +1,94 @@
+<script lang="ts" setup>
+import type { MesProFeedbackPageReqVO } from '@/api/mes/pro/feedback'
+
+import { computed, reactive, ref } from 'vue'
+
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
+import { getDictLabel } from '@/hooks/useDict'
+import ItemSearchPicker from '@/pages-mes/md/item/components/item-search-picker.vue'
+import WorkOrderSearchPicker from '@/pages-mes/pro/workorder/components/workorder-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: MesProFeedbackPageReqVO]
+  reset: []
+}>()
+
+type DateRangeValue = [number | undefined, number | undefined]
+const defaultFeedbackTime: DateRangeValue = [undefined, undefined]
+
+const visible = ref(false)
+const formData = reactive<Record<string, any>>({
+  code: undefined,
+  type: undefined,
+  workOrderId: undefined,
+  itemId: undefined,
+  feedbackUserId: undefined,
+  creator: undefined,
+  status: undefined,
+  feedbackTime: defaultFeedbackTime,
+})
+const workOrderSearchPickerRef = ref<InstanceType<typeof WorkOrderSearchPicker>>()
+const itemSearchPickerRef = ref<InstanceType<typeof ItemSearchPicker>>()
+const feedbackUserSearchPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 报工人选择器引用
+const creatorPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 记录人选择器引用
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`单号:${formData.code}`)
+  }
+  if (formData.type != null) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.MES_PRO_FEEDBACK_TYPE, formData.type) || formData.type}`)
+  }
+  if (formData.workOrderId) {
+    conditions.push(`工单:${workOrderSearchPickerRef.value?.format(formData.workOrderId) || formData.workOrderId}`)
+  }
+  if (formData.itemId) {
+    conditions.push(`物料:${itemSearchPickerRef.value?.format(formData.itemId) || formData.itemId}`)
+  }
+  if (formData.feedbackUserId) {
+    const nickname = feedbackUserSearchPickerRef.value?.format(formData.feedbackUserId)
+    conditions.push(`报工人:${nickname || formData.feedbackUserId}`)
+  }
+  if (formData.creator) {
+    const nickname = creatorPickerRef.value?.format(formData.creator)
+    conditions.push(`记录人:${nickname || formData.creator}`)
+  }
+  if (formData.status != null) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.MES_PRO_FEEDBACK_STATUS, formData.status) || formData.status}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索生产报工'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    ...formData,
+    type: formData.type,
+    status: formData.status,
+    feedbackTime: formatDateRange(formData.feedbackTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = undefined
+  formData.type = undefined
+  formData.workOrderId = undefined
+  formData.itemId = undefined
+  formData.feedbackUserId = undefined
+  formData.creator = undefined
+  formData.status = undefined
+  formData.feedbackTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -47,92 +138,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateRange } from '@/utils/date'
-import ItemSearchPicker from '@/pages-mes/md/item/components/item-search-picker.vue'
-import WorkOrderSearchPicker from '@/pages-mes/pro/workorder/components/workorder-search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-type DateRangeValue = [number | undefined, number | undefined]
-const defaultFeedbackTime: DateRangeValue = [undefined, undefined]
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive<Record<string, any>>({
-  code: undefined,
-  type: undefined,
-  workOrderId: undefined,
-  itemId: undefined,
-  feedbackUserId: undefined,
-  creator: undefined,
-  status: undefined,
-  feedbackTime: defaultFeedbackTime,
-}) // 搜索表单数据
-const workOrderSearchPickerRef = ref<InstanceType<typeof WorkOrderSearchPicker>>() // 工单搜索选择器
-const itemSearchPickerRef = ref<InstanceType<typeof ItemSearchPicker>>() // 物料搜索选择器
-const feedbackUserSearchPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 报工人选择器引用
-const creatorPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 记录人选择器引用
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`单号:${formData.code}`)
-  }
-  if (formData.type != null) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.MES_PRO_FEEDBACK_TYPE, formData.type) || formData.type}`)
-  }
-  if (formData.workOrderId) {
-    conditions.push(`工单:${workOrderSearchPickerRef.value?.format(formData.workOrderId) || formData.workOrderId}`)
-  }
-  if (formData.itemId) {
-    conditions.push(`物料:${itemSearchPickerRef.value?.format(formData.itemId) || formData.itemId}`)
-  }
-  if (formData.feedbackUserId) {
-    const nickname = feedbackUserSearchPickerRef.value?.format(formData.feedbackUserId)
-    conditions.push(`报工人:${nickname || formData.feedbackUserId}`)
-  }
-  if (formData.creator) {
-    const nickname = creatorPickerRef.value?.format(formData.creator)
-    conditions.push(`记录人:${nickname || formData.creator}`)
-  }
-  if (formData.status != null) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.MES_PRO_FEEDBACK_STATUS, formData.status) || formData.status}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索生产报工'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    ...formData,
-    type: formData.type,
-    status: formData.status,
-    feedbackTime: formatDateRange(formData.feedbackTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = undefined
-  formData.type = undefined
-  formData.workOrderId = undefined
-  formData.itemId = undefined
-  formData.feedbackUserId = undefined
-  formData.creator = undefined
-  formData.status = undefined
-  formData.feedbackTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

@@ -66,7 +66,7 @@ export function getRepairPage(params: MesDvRepairPageReqVO) {
   return http.get<PageResult<MesDvRepairRespVO>>('/mes/dv/repair/page', params)
 }
 
-/** 查询维修工单详情 */
+/** 查询维修工单 */
 export function getRepair(id: number) {
   return http.get<MesDvRepairRespVO>(`/mes/dv/repair/get?id=${id}`)
 }
@@ -76,7 +76,7 @@ export function createRepair(data: MesDvRepairSaveReqVO) {
   return http.post<number>('/mes/dv/repair/create', data)
 }
 
-/** 修改维修工单 */
+/** 更新维修工单 */
 export function updateRepair(data: MesDvRepairSaveReqVO) {
   return http.put<boolean>('/mes/dv/repair/update', data)
 }

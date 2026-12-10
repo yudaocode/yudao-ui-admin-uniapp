@@ -1,12 +1,108 @@
+<!-- 外协发料列表页 -->
+<script lang="ts" setup>
+import type { MesWmOutsourceIssuePageReqVO, MesWmOutsourceIssueRespVO } from '@/api/mes/wm/outsource-issue'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getOutsourceIssuePage } from '@/api/mes/wm/outsource-issue'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<MesWmOutsourceIssueRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmOutsourceIssueRespVO>>()
+const queryParams = ref<MesWmOutsourceIssuePageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-statistics/mes/home/index')
+}
+
+/** 供应商展示文案 */
+function getVendorText(item: MesWmOutsourceIssueRespVO) {
+  if (item.vendorCode || item.vendorName) {
+    return `${item.vendorCode || '-'} / ${item.vendorName || '-'}`.trim()
+  }
+  return '-'
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const params = {
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    }
+    const data = await getOutsourceIssuePage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: MesWmOutsourceIssuePageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增外协发料 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-mes/wm/outsourceissue/form/index',
+  })
+}
+
+/** 查看外协发料详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-mes/wm/outsourceissue/detail/index?id=${id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mes:wm:outsourceissue:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('mes:wm:outsourceissue:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="MES 外协发料管理"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
     <!-- 列表 -->
     <z-paging
@@ -26,7 +122,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
@@ -63,99 +159,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MesWmOutsourceIssueRespVO } from '@/api/mes/wm/outsourceissue'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getOutsourceIssuePage } from '@/api/mes/wm/outsourceissue'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<MesWmOutsourceIssueRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MesWmOutsourceIssueRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-statistics/mes/home/index')
-}
-
-/** 供应商展示文案 */
-function getVendorText(item: MesWmOutsourceIssueRespVO) {
-  if (item.vendorCode || item.vendorName) {
-    return `${item.vendorCode || '-'} / ${item.vendorName || '-'}`.trim()
-  }
-  return '-'
-}
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getOutsourceIssuePage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-mes/wm/outsourceissue/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: MesWmOutsourceIssueRespVO) {
-  uni.navigateTo({
-    url: `/pages-mes/wm/outsourceissue/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mes:wm:outsourceissue:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('mes:wm:outsourceissue:reload', reload)
-})
-</script>

@@ -1,3 +1,62 @@
+<script lang="ts" setup>
+import type { MesWmProductSalesLineRespVO } from '@/api/mes/wm/product-sales/line'
+
+import { nextTick, ref, watch } from 'vue'
+
+import { getProductSalesLinePage } from '@/api/mes/wm/product-sales/line'
+
+const props = withDefaults(defineProps<{
+  clientId?: number
+  showTitle?: boolean
+}>(), {
+  showTitle: true,
+})
+
+const list = ref<MesWmProductSalesLineRespVO[]>([])
+const total = ref(0)
+const pagingRef = ref<ZPagingRef<MesWmProductSalesLineRespVO>>()
+
+/** 查询产品清单 */
+async function queryList(currentPageNo: number, currentPageSize: number) {
+  if (!props.clientId) {
+    total.value = 0
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getProductSalesLinePage({
+      pageNo: currentPageNo,
+      pageSize: currentPageSize,
+      clientId: props.clientId,
+    })
+    total.value = data.total
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 查看物料详情 */
+function handleViewItem(item: MesWmProductSalesLineRespVO) {
+  if (!item.itemId) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-mes/md/item/detail/index?id=${item.itemId}` })
+}
+
+/** 监听客户编号变化 */
+watch(
+  () => props.clientId,
+  async () => {
+    total.value = 0
+    list.value = []
+    await nextTick()
+    pagingRef.value?.reload()
+  },
+  { immediate: true },
+)
+</script>
+
 <template>
   <view class="min-h-0 flex flex-1 flex-col bg-white">
     <view class="flex items-center border-b border-b-[#f0f0f0] px-24rpx py-20rpx" :class="showTitle ? 'justify-between' : 'justify-end'">
@@ -58,60 +117,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MesWmProductSalesLineRespVO } from '@/api/mes/wm/productsales/line'
-import { nextTick, ref, watch } from 'vue'
-import { getProductSalesLinePage } from '@/api/mes/wm/productsales/line'
-
-const props = withDefaults(defineProps<{
-  clientId?: number
-  showTitle?: boolean
-}>(), {
-  showTitle: true,
-})
-
-const list = ref<MesWmProductSalesLineRespVO[]>([]) // 产品清单
-const total = ref(0) // 总条数
-const pagingRef = ref<ZPagingRef<MesWmProductSalesLineRespVO>>() // 分页组件引用
-
-/** 查询产品清单 */
-async function queryList(currentPageNo: number, currentPageSize: number) {
-  if (!props.clientId) {
-    total.value = 0
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getProductSalesLinePage({
-      pageNo: currentPageNo,
-      pageSize: currentPageSize,
-      clientId: props.clientId,
-    })
-    total.value = data.total
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 查看物料详情 */
-function handleViewItem(item: MesWmProductSalesLineRespVO) {
-  if (!item.itemId) {
-    return
-  }
-  uni.navigateTo({ url: `/pages-mes/md/item/detail/index?id=${item.itemId}` })
-}
-
-/** 监听客户编号变化 */
-watch(
-  () => props.clientId,
-  async () => {
-    total.value = 0
-    list.value = []
-    await nextTick()
-    pagingRef.value?.reload()
-  },
-  { immediate: true },
-)
-</script>

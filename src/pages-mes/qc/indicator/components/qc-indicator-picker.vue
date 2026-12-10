@@ -1,3 +1,79 @@
+<script lang="ts" setup>
+import type { MesQcIndicatorPageReqVO, MesQcIndicatorRespVO } from '@/api/mes/qc/indicator'
+
+import { reactive, ref } from 'vue'
+
+import { getIndicatorPage } from '@/api/mes/qc/indicator'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  confirm: [item: MesQcIndicatorRespVO]
+}>()
+
+const visible = ref(false)
+const list = ref<MesQcIndicatorRespVO[]>([])
+const selected = ref<MesQcIndicatorRespVO>()
+const pagingRef = ref<ZPagingRef<MesQcIndicatorRespVO>>()
+const pendingSelectedId = ref<number>() // 待回显编号
+const queryParams = reactive<MesQcIndicatorPageReqVO>({
+  code: undefined,
+  name: undefined,
+})
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getIndicatorPage({
+      ...queryParams,
+      pageNo,
+      pageSize,
+    })
+    if (pendingSelectedId.value != null && !selected.value) {
+      selected.value = data.list.find(item => item.id === pendingSelectedId.value)
+    }
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 打开选择器 */
+function open(currentId?: number) {
+  visible.value = true
+  selected.value = undefined
+  pendingSelectedId.value = currentId
+  reload()
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  reload()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.code = undefined
+  queryParams.name = undefined
+  reload()
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  if (!selected.value) {
+    return
+  }
+  emit('confirm', selected.value)
+  visible.value = false
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -80,77 +156,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MesQcIndicatorRespVO } from '@/api/mes/qc/indicator'
-import { reactive, ref } from 'vue'
-import { getIndicatorPage } from '@/api/mes/qc/indicator'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{
-  confirm: [item: MesQcIndicatorRespVO]
-}>()
-
-const visible = ref(false) // 弹层显示状态
-const list = ref<MesQcIndicatorRespVO[]>([]) // 指标列表
-const selected = ref<MesQcIndicatorRespVO>() // 当前选中
-const pagingRef = ref<ZPagingRef<MesQcIndicatorRespVO>>() // 分页组件引用
-const pendingSelectedId = ref<number>() // 待回显编号
-const queryParams = reactive<Record<string, any>>({ // 查询参数
-  code: undefined,
-  name: undefined,
-})
-
-/** 查询质检指标列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getIndicatorPage({
-      ...queryParams,
-      pageNo,
-      pageSize,
-    })
-    if (pendingSelectedId.value != null && !selected.value) {
-      selected.value = data.list.find(item => item.id === pendingSelectedId.value)
-    }
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 打开选择器 */
-function open(currentId?: number) {
-  visible.value = true
-  selected.value = undefined
-  pendingSelectedId.value = currentId
-  reload()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.code = undefined
-  queryParams.name = undefined
-  reload()
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  if (!selected.value) {
-    return
-  }
-  emit('confirm', selected.value)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

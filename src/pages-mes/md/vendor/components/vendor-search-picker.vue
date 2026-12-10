@@ -1,31 +1,11 @@
-<template>
-  <view class="yd-search-form-item">
-    <view class="yd-search-form-label">
-      {{ label }}
-    </view>
-    <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx" @click="handleOpen">
-      <text class="min-w-0 flex-1 truncate" :class="displayValue ? 'text-[#333]' : 'text-[#999]'">
-        {{ displayValue || placeholder }}
-      </text>
-      <wd-icon
-        v-if="clearable && displayValue"
-        name="close-circle"
-        size="30rpx"
-        custom-style="color: #c0c4cc;"
-        @click.stop="handleClear"
-      />
-    </view>
-  </view>
-
-  <VendorPicker ref="pickerRef" :title="title" :multiple="false" @confirm="handleConfirm" />
-</template>
-
 <script lang="ts" setup>
+import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
+
+import { computed, ref, watch } from 'vue'
+
+import { getVendor } from '@/api/mes/md/vendor'
 import { parseId } from '@/utils/id'
 
-import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
-import { computed, ref, watch } from 'vue'
-import { getVendor } from '@/api/mes/md/vendor'
 import VendorPicker from './vendor-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -118,3 +98,25 @@ watch(
 
 defineExpose({ format })
 </script>
+
+<template>
+  <view class="yd-search-form-item">
+    <view class="yd-search-form-label">
+      {{ label }}
+    </view>
+    <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx" @click="handleOpen">
+      <text class="min-w-0 flex-1 truncate" :class="displayValue ? 'text-[#333]' : 'text-[#999]'">
+        {{ displayValue || placeholder }}
+      </text>
+      <wd-icon
+        v-if="clearable && displayValue"
+        name="close-circle"
+        size="30rpx"
+        custom-style="color: #c0c4cc;"
+        @click.stop="handleClear"
+      />
+    </view>
+  </view>
+
+  <VendorPicker ref="pickerRef" :title="title" :multiple="false" @confirm="handleConfirm" />
+</template>

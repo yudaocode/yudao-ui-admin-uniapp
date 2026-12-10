@@ -1,3 +1,78 @@
+<script lang="ts" setup>
+import type { MesTmToolPageReqVO } from '@/api/mes/tm/tool'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import ToolTypeSearchPicker from '@/pages-mes/tm/tool/type/components/tool-type-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  search: [data: MesTmToolPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const toolTypeSearchPickerRef = ref<InstanceType<typeof ToolTypeSearchPicker>>()
+const formData = reactive<MesTmToolPageReqVO>({
+  code: undefined,
+  name: undefined,
+  brand: undefined,
+  specification: undefined,
+  toolTypeId: undefined,
+  status: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编码:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.brand) {
+    conditions.push(`品牌:${formData.brand}`)
+  }
+  if (formData.specification) {
+    conditions.push(`规格:${formData.specification}`)
+  }
+  if (formData.toolTypeId !== undefined) {
+    conditions.push(`类型:${toolTypeSearchPickerRef.value?.format(formData.toolTypeId) || formData.toolTypeId}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.MES_TM_TOOL_STATUS, formData.status)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索工具'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    name: formData.name || undefined,
+    brand: formData.brand || undefined,
+    specification: formData.specification || undefined,
+    toolTypeId: formData.toolTypeId,
+    status: formData.status,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = undefined
+  formData.name = undefined
+  formData.brand = undefined
+  formData.specification = undefined
+  formData.toolTypeId = undefined
+  formData.status = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -44,70 +119,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import ToolTypeSearchPicker from '@/pages-mes/tm/tool/type/components/tool-type-search-picker.vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{ search: [data: Record<string, any>], reset: [] }>()
-const visible = ref(false) // 搜索弹窗显示状态
-const toolTypeSearchPickerRef = ref<InstanceType<typeof ToolTypeSearchPicker>>() // 工具类型搜索选择器
-const formData = reactive({
-  code: undefined as string | undefined,
-  name: undefined as string | undefined,
-  brand: undefined as string | undefined,
-  specification: undefined as string | undefined,
-  toolTypeId: undefined as number | undefined,
-  status: undefined,
-}) // 搜索表单数据
-const placeholder = computed(() => { // 搜索条件展示文案
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编码:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.brand) {
-    conditions.push(`品牌:${formData.brand}`)
-  }
-  if (formData.specification) {
-    conditions.push(`规格:${formData.specification}`)
-  }
-  if (formData.toolTypeId !== undefined) {
-    conditions.push(`类型:${toolTypeSearchPickerRef.value?.format(formData.toolTypeId) || formData.toolTypeId}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.MES_TM_TOOL_STATUS, formData.status)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索工具'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    name: formData.name || undefined,
-    brand: formData.brand || undefined,
-    specification: formData.specification || undefined,
-    toolTypeId: formData.toolTypeId,
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = undefined
-  formData.name = undefined
-  formData.brand = undefined
-  formData.specification = undefined
-  formData.toolTypeId = undefined
-  formData.status = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

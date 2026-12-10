@@ -1,3 +1,88 @@
+<script lang="ts" setup>
+import type { MesProWorkOrderPageReqVO } from '@/api/mes/pro/work-order'
+
+import { computed, reactive, ref } from 'vue'
+
+import ClientSearchPicker from '@/pages-mes/md/client/components/client-search-picker.vue'
+import ItemSearchPicker from '@/pages-mes/md/item/components/item-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+interface SearchFormData {
+  code?: string
+  name?: string
+  orderSourceCode?: string
+  productId?: number
+  clientId?: number
+  requestDate?: [number | undefined, number | undefined]
+}
+
+const emit = defineEmits<{
+  search: [data: MesProWorkOrderPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const itemSearchPickerRef = ref<InstanceType<typeof ItemSearchPicker>>() // 产品搜索选择器
+const clientSearchPickerRef = ref<InstanceType<typeof ClientSearchPicker>>()
+const formData = reactive<SearchFormData>({
+  code: undefined,
+  name: undefined,
+  orderSourceCode: undefined,
+  productId: undefined,
+  clientId: undefined,
+  requestDate: [undefined, undefined],
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编码:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.orderSourceCode) {
+    conditions.push(`来源:${formData.orderSourceCode}`)
+  }
+  if (formData.productId) {
+    conditions.push(`产品:${itemSearchPickerRef.value?.format(formData.productId) || formData.productId}`)
+  }
+  if (formData.clientId) {
+    conditions.push(`客户:${clientSearchPickerRef.value?.format(formData.clientId) || formData.clientId}`)
+  }
+  if (formData.requestDate?.[0] && formData.requestDate?.[1]) {
+    conditions.push(`需求日期:${formatDate(formData.requestDate[0])}~${formatDate(formData.requestDate[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索待排产工单'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    name: formData.name || undefined,
+    orderSourceCode: formData.orderSourceCode || undefined,
+    productId: formData.productId,
+    clientId: formData.clientId,
+    requestDate: formatDateRange(formData.requestDate),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = undefined
+  formData.name = undefined
+  formData.orderSourceCode = undefined
+  formData.productId = undefined
+  formData.clientId = undefined
+  formData.requestDate = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -45,86 +130,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { formatDate, formatDateRange } from '@/utils/date'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import ClientSearchPicker from '@/pages-mes/md/client/components/client-search-picker.vue'
-import ItemSearchPicker from '@/pages-mes/md/item/components/item-search-picker.vue'
-
-interface SearchFormData {
-  code?: string
-  name?: string
-  orderSourceCode?: string
-  productId?: number
-  clientId?: number
-  requestDate?: [number | undefined, number | undefined]
-}
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const itemSearchPickerRef = ref<InstanceType<typeof ItemSearchPicker>>() // 产品搜索选择器
-const clientSearchPickerRef = ref<InstanceType<typeof ClientSearchPicker>>() // 客户搜索选择器
-const formData = reactive<SearchFormData>({
-  code: undefined,
-  name: undefined,
-  orderSourceCode: undefined,
-  productId: undefined,
-  clientId: undefined,
-  requestDate: [undefined, undefined],
-})
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编码:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.orderSourceCode) {
-    conditions.push(`来源:${formData.orderSourceCode}`)
-  }
-  if (formData.productId) {
-    conditions.push(`产品:${itemSearchPickerRef.value?.format(formData.productId) || formData.productId}`)
-  }
-  if (formData.clientId) {
-    conditions.push(`客户:${clientSearchPickerRef.value?.format(formData.clientId) || formData.clientId}`)
-  }
-  if (formData.requestDate?.[0] && formData.requestDate?.[1]) {
-    conditions.push(`需求日期:${formatDate(formData.requestDate[0])}~${formatDate(formData.requestDate[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索待排产工单'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    name: formData.name || undefined,
-    orderSourceCode: formData.orderSourceCode || undefined,
-    productId: formData.productId,
-    clientId: formData.clientId,
-    requestDate: formatDateRange(formData.requestDate),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = undefined
-  formData.name = undefined
-  formData.orderSourceCode = undefined
-  formData.productId = undefined
-  formData.clientId = undefined
-  formData.requestDate = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

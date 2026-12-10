@@ -50,7 +50,7 @@ export function getMachineryPage(params: MesDvMachineryPageReqVO) {
   return http.get<PageResult<MesDvMachineryRespVO>>(`/mes/dv/machinery/page`, params)
 }
 
-/** 查询设备详情 */
+/** 查询设备 */
 export function getMachinery(id: number) {
   return http.get<MesDvMachineryRespVO>(`/mes/dv/machinery/get?id=${id}`)
 }
@@ -60,7 +60,7 @@ export function createMachinery(data: MesDvMachinerySaveReqVO) {
   return http.post<number>(`/mes/dv/machinery/create`, data)
 }
 
-/** 修改设备 */
+/** 更新设备 */
 export function updateMachinery(data: MesDvMachinerySaveReqVO) {
   return http.put<boolean>(`/mes/dv/machinery/update`, data)
 }

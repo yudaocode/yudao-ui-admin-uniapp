@@ -77,7 +77,7 @@ export function getOqcPage(params: MesQcOqcPageReqVO) {
   return http.get<PageResult<MesQcOqcRespVO>>(`/mes/qc/oqc/page`, params)
 }
 
-/** 查询出货检验单详情 */
+/** 查询出货检验单 */
 export function getOqc(id: number) {
   return http.get<MesQcOqcRespVO>(`/mes/qc/oqc/get?id=${id}`)
 }
@@ -87,7 +87,7 @@ export function createOqc(data: MesQcOqcSaveReqVO) {
   return http.post<number>(`/mes/qc/oqc/create`, data)
 }
 
-/** 修改出货检验单 */
+/** 更新出货检验单 */
 export function updateOqc(data: MesQcOqcSaveReqVO) {
   return http.put<boolean>(`/mes/qc/oqc/update`, data)
 }

@@ -48,7 +48,7 @@ export function getPlanPage(params: MesCalPlanPageReqVO) {
   return http.get<PageResult<MesCalPlanRespVO>>(`/mes/cal/plan/page`, params)
 }
 
-/** 查询排班计划详情 */
+/** 查询排班计划 */
 export function getPlan(id: number) {
   return http.get<MesCalPlanRespVO>(`/mes/cal/plan/get?id=${id}`)
 }
@@ -58,7 +58,7 @@ export function createPlan(data: MesCalPlanSaveReqVO) {
   return http.post<number>(`/mes/cal/plan/create`, data)
 }
 
-/** 修改排班计划 */
+/** 更新排班计划 */
 export function updatePlan(data: MesCalPlanSaveReqVO) {
   return http.put<boolean>(`/mes/cal/plan/update`, data)
 }

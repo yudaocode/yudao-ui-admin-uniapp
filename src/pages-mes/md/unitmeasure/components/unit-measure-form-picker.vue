@@ -1,21 +1,10 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <UnitMeasurePicker ref="pickerRef" @confirm="handleConfirm" />
-</template>
-
 <script lang="ts" setup>
-import type { MesMdUnitMeasureRespVO } from '@/api/mes/md/unitmeasure'
+import type { MesMdUnitMeasureRespVO } from '@/api/mes/md/unit-measure'
+
 import { computed, ref, watch } from 'vue'
-import { getUnitMeasure } from '@/api/mes/md/unitmeasure'
+
+import { getUnitMeasure } from '@/api/mes/md/unit-measure'
+
 import UnitMeasurePicker from './unit-measure-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -90,3 +79,17 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <UnitMeasurePicker ref="pickerRef" @confirm="handleConfirm" />
+</template>

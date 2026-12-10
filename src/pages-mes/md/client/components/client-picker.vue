@@ -1,3 +1,123 @@
+<script lang="ts" setup>
+import type { MesMdClientPageReqVO, MesMdClientRespVO } from '@/api/mes/md/client'
+
+import { ref } from 'vue'
+
+import { getClientPage } from '@/api/mes/md/client'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+
+const props = withDefaults(defineProps<{
+  title?: string
+  multiple?: boolean
+}>(), {
+  title: '选择客户',
+  multiple: false,
+})
+
+const emit = defineEmits<{
+  confirm: [clients: MesMdClientRespVO[]]
+}>()
+
+const visible = ref(false)
+const clientList = ref<MesMdClientRespVO[]>([])
+const tempSelected = ref<MesMdClientRespVO[]>([]) // 临时选中客户
+const pagingRef = ref<ZPagingRef<MesMdClientRespVO>>()
+const queryParams = ref<MesMdClientPageReqVO>({
+  code: '',
+  name: '',
+  nickname: '',
+})
+
+/** 判断是否临时选中 */
+function isTempSelected(id: number): boolean {
+  return tempSelected.value.some(item => item.id === id)
+}
+
+/** 切换选中 */
+function toggleItem(item: MesMdClientRespVO) {
+  const idx = tempSelected.value.findIndex(client => client.id === item.id)
+  if (idx >= 0) {
+    tempSelected.value.splice(idx, 1)
+  } else if (!props.multiple) {
+    tempSelected.value = [item]
+  } else {
+    tempSelected.value.push(item)
+  }
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getClientPage({
+      pageNo,
+      pageSize,
+      code: queryParams.value.code || undefined,
+      name: queryParams.value.name || undefined,
+      nickname: queryParams.value.nickname || undefined,
+      status: CommonStatusEnum.ENABLE,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 打开选择器 */
+function open() {
+  visible.value = true
+  tempSelected.value = []
+  queryParams.value = {
+    code: '',
+    name: '',
+    nickname: '',
+  }
+  handleRefresh()
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.value = {
+    code: '',
+    name: '',
+    nickname: '',
+  }
+  handleRefresh()
+}
+
+/** 取消 */
+function handleCancel() {
+  visible.value = false
+}
+
+/** 关闭时清理 */
+function handleClose() {
+  tempSelected.value = []
+  queryParams.value = {
+    code: '',
+    name: '',
+    nickname: '',
+  }
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  emit('confirm', [...tempSelected.value])
+  visible.value = false
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -77,121 +197,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MesMdClientRespVO } from '@/api/mes/md/client'
-import { ref } from 'vue'
-import { getClientPage } from '@/api/mes/md/client'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-
-const props = withDefaults(defineProps<{
-  title?: string
-  multiple?: boolean
-}>(), {
-  title: '选择客户',
-  multiple: false,
-})
-
-const emit = defineEmits<{
-  confirm: [clients: MesMdClientRespVO[]]
-}>()
-
-const visible = ref(false) // 弹层显示状态
-const clientList = ref<MesMdClientRespVO[]>([]) // 客户列表
-const tempSelected = ref<MesMdClientRespVO[]>([]) // 临时选中客户
-const pagingRef = ref<ZPagingRef<MesMdClientRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
-  code: '',
-  name: '',
-  nickname: '',
-})
-
-/** 判断是否临时选中 */
-function isTempSelected(id: number): boolean {
-  return tempSelected.value.some(item => item.id === id)
-}
-
-/** 切换选中 */
-function toggleItem(item: MesMdClientRespVO) {
-  const idx = tempSelected.value.findIndex(client => client.id === item.id)
-  if (idx >= 0) {
-    tempSelected.value.splice(idx, 1)
-  } else if (!props.multiple) {
-    tempSelected.value = [item]
-  } else {
-    tempSelected.value.push(item)
-  }
-}
-
-/** 查询客户列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getClientPage({
-      pageNo,
-      pageSize,
-      code: queryParams.value.code || undefined,
-      name: queryParams.value.name || undefined,
-      nickname: queryParams.value.nickname || undefined,
-      status: CommonStatusEnum.ENABLE,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 打开选择器 */
-function open() {
-  visible.value = true
-  tempSelected.value = []
-  queryParams.value = {
-    code: '',
-    name: '',
-    nickname: '',
-  }
-  reload()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.value = {
-    code: '',
-    name: '',
-    nickname: '',
-  }
-  reload()
-}
-
-/** 取消 */
-function handleCancel() {
-  visible.value = false
-}
-
-/** 关闭时清理 */
-function handleClose() {
-  tempSelected.value = []
-  queryParams.value = {
-    code: '',
-    name: '',
-    nickname: '',
-  }
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  emit('confirm', [...tempSelected.value])
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

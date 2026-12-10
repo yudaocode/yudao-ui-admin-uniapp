@@ -1,7 +1,114 @@
+<!-- 质检方案新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesQcTemplateRespVO, MesQcTemplateSaveReqVO } from '@/api/mes/qc/template'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { createTemplate, getTemplate, updateTemplate } from '@/api/mes/qc/template'
+import { delay, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE, MesAutoCodeRuleCode } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+
+import TemplateIndicatorList from '../components/template-indicator-list.vue'
+import TemplateItemList from '../components/template-item-list.vue'
+
+const props = defineProps<{ id?: number | string }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}质检方案`)
+const formLoading = ref(false)
+const codeLoading = ref(false)
+const tabTypes = ['basic', 'indicators', 'items']
+const tabIndex = ref(0)
+const tabType = computed(() => tabTypes[tabIndex.value])
+const formData = ref<Partial<MesQcTemplateRespVO>>({
+  code: '',
+  name: '',
+  types: [],
+  status: CommonStatusEnum.ENABLE,
+})
+const formSchema = createFormSchema({
+  code: [{ required: true, message: '方案编号不能为空' }],
+  name: [{ required: true, message: '方案名称不能为空' }],
+  types: [{ required: true, message: '检测种类不能为空' }],
+  status: [{ required: true, message: '状态不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/qc/template/index')
+}
+
+/** Tab 切换 */
+function handleTabChange({ index }: { index: number }) {
+  tabIndex.value = index
+}
+
+/** 加载质检方案详情 */
+async function getDetail() {
+  if (!props.id) return
+  formData.value = await getTemplate(props.id as number)
+}
+
+/** 生成方案编号 */
+async function handleGenerateCode() {
+  if (codeLoading.value) {
+    return
+  }
+  codeLoading.value = true
+  try {
+    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.QC_TEMPLATE_CODE)
+    toast.success('生成成功')
+  } finally {
+    codeLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateTemplate(formData.value as MesQcTemplateSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createTemplate(formData.value as MesQcTemplateSaveReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('mes:qc:template:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+    <!-- 导航栏 -->
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
     <!-- Tab 切换 -->
     <view class="bg-white">
@@ -56,7 +163,7 @@
       <view class="h-160rpx" />
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view v-if="tabType === 'basic'" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
@@ -66,107 +173,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesQcTemplateRespVO, MesQcTemplateSaveReqVO } from '@/api/mes/qc/template'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createTemplate, getTemplate, updateTemplate } from '@/api/mes/qc/template'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE, MesAutoCodeRuleCode } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-import TemplateIndicatorList from '../components/template-indicator-list.vue'
-import TemplateItemList from '../components/template-item-list.vue'
-
-const props = defineProps<{ id?: number | string }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑质检方案' : '新增质检方案')
-const formLoading = ref(false) // 表单提交状态
-const codeLoading = ref(false) // 编码生成状态
-const tabTypes = ['basic', 'indicators', 'items'] // tab 配置
-const tabIndex = ref(0) // 当前 tab 索引
-const tabType = computed(() => tabTypes[tabIndex.value]) // 当前 tab 类型
-const formData = ref<Partial<MesQcTemplateRespVO>>({
-  code: '',
-  name: '',
-  types: [],
-  status: CommonStatusEnum.ENABLE,
-}) // 表单数据
-const formSchema = createFormSchema({
-  code: [{ required: true, message: '方案编号不能为空' }],
-  name: [{ required: true, message: '方案名称不能为空' }],
-  types: [{ required: true, message: '检测种类不能为空' }],
-  status: [{ required: true, message: '状态不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/qc/template/index')
-}
-
-/** Tab 切换 */
-function handleTabChange({ index }: { index: number }) {
-  tabIndex.value = index
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getTemplate(props.id as number)
-}
-
-/** 生成方案编号 */
-async function handleGenerateCode() {
-  if (codeLoading.value) {
-    return
-  }
-  codeLoading.value = true
-  try {
-    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.QC_TEMPLATE_CODE)
-    toast.success('生成成功')
-  } finally {
-    codeLoading.value = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateTemplate(formData.value as MesQcTemplateSaveReqVO)
-      toast.success('修改成功')
-    } else {
-      await createTemplate(formData.value as MesQcTemplateSaveReqVO)
-      toast.success('新增成功')
-    }
-    uni.$emit('mes:qc:template:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

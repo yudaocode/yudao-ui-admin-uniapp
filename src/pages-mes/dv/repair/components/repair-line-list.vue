@@ -1,155 +1,12 @@
-<template>
-  <view class="mt-24rpx bg-white">
-    <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
-      <view class="text-30rpx text-[#333] font-semibold">
-        维修项目明细
-      </view>
-      <wd-button
-        v-if="!readonly"
-        size="small"
-        type="primary"
-        variant="plain"
-        @click="openCreateForm"
-      >
-        添加明细
-      </wd-button>
-    </view>
-    <!-- 维修项目明细列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      :auto="false"
-      height="640rpx"
-      :default-page-size="10"
-      :refresher-enabled="false"
-      :inside-more="true"
-      :to-bottom-loading-more-enabled="false"
-      loading-more-default-text="点击加载更多"
-      loading-more-no-more-text="没有更多维修项目明细了"
-      empty-view-text="暂无维修项目明细"
-      @query="queryList"
-    >
-      <view class="px-24rpx py-8rpx">
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="border-b border-b-[#f5f5f5] py-20rpx last:border-b-0"
-        >
-          <view class="mb-12rpx flex items-center justify-between gap-16rpx">
-            <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-medium">
-              {{ item.subjectName || `明细 #${item.id}` }}
-            </view>
-          </view>
-          <view class="mb-8rpx flex text-26rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">项目内容：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectContent || '-' }}</text>
-          </view>
-          <view class="mb-8rpx flex text-26rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">标准：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard || '-' }}</text>
-          </view>
-          <view class="mb-8rpx flex text-26rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">故障描述：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.malfunction || '-' }}</text>
-          </view>
-          <view v-if="item.malfunctionUrl" class="mb-8rpx flex text-26rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">故障图片：</text>
-            <wd-img
-              :src="item.malfunctionUrl"
-              width="96rpx"
-              height="96rpx"
-              radius="8rpx"
-              mode="aspectFill"
-              enable-preview
-            />
-          </view>
-          <view class="mb-8rpx flex text-26rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">维修描述：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.description || '-' }}</text>
-          </view>
-          <view class="flex text-26rpx text-[#666]">
-            <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
-          </view>
-          <view v-if="!readonly" class="mt-16rpx flex gap-16rpx">
-            <wd-button class="flex-1" size="small" type="warning" variant="plain" @click="openUpdateForm(item)">
-              编辑
-            </wd-button>
-            <wd-button class="flex-1" size="small" type="danger" variant="plain" @click="handleDelete(item)">
-              删除
-            </wd-button>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-  </view>
-
-  <!-- 明细表单弹窗 -->
-  <wd-popup
-    v-model="formVisible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-  >
-    <view class="h-full flex flex-col bg-[#f5f5f5]">
-      <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
-        <wd-button variant="plain" size="small" @click="formVisible = false">
-          取消
-        </wd-button>
-        <view class="text-32rpx text-[#333] font-semibold">
-          {{ formTitle }}
-        </view>
-        <wd-button size="small" type="primary" :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-      <scroll-view class="min-h-0 flex-1" scroll-y>
-        <wd-form ref="formRef" :model="formData" :schema="formSchema">
-          <wd-cell-group border>
-            <wd-form-item
-              title="维修项目"
-              title-width="200rpx"
-              prop="subjectId"
-              is-link
-              :value="selectedSubjectText"
-              placeholder="请选择维修项目"
-              @click="openSubjectPicker"
-            />
-            <wd-form-item title="故障描述" title-width="200rpx" prop="malfunction">
-              <wd-textarea v-model="formData.malfunction" placeholder="请输入故障描述" :maxlength="500" show-word-limit clearable />
-            </wd-form-item>
-            <wd-form-item title="故障图片" title-width="200rpx" prop="malfunctionUrl">
-              <yd-upload-img v-model="formData.malfunctionUrl" directory="mes/dv/repair" />
-            </wd-form-item>
-            <wd-form-item title="维修描述" title-width="200rpx" prop="description">
-              <wd-textarea v-model="formData.description" placeholder="请输入维修描述" :maxlength="500" show-word-limit clearable />
-            </wd-form-item>
-            <wd-form-item title="备注" title-width="200rpx" prop="remark">
-              <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
-            </wd-form-item>
-          </wd-cell-group>
-        </wd-form>
-      </scroll-view>
-    </view>
-  </wd-popup>
-  <SubjectPicker
-    ref="subjectPickerRef"
-    title="选择维修项目"
-    :existing-ids="existingSubjectIds"
-    @confirm="handleSubjectConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
-import { isIdType, parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesDvSubjectRespVO } from '@/api/mes/dv/subject'
 import type { MesDvRepairLineRespVO, MesDvRepairLineSaveReqVO } from '@/api/mes/dv/repair/line'
+import type { MesDvSubjectRespVO } from '@/api/mes/dv/subject'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import {
   createRepairLine,
   deleteRepairLine,
@@ -158,7 +15,9 @@ import {
   updateRepairLine,
 } from '@/api/mes/dv/repair/line'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { isIdType, parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
+
 import SubjectPicker from '../../subject/components/subject-picker.vue'
 
 const props = defineProps<{
@@ -329,3 +188,146 @@ onUnmounted(() => {
   uni.$off('mes:dv:repair:reload', reload)
 })
 </script>
+
+<template>
+  <view class="mt-24rpx bg-white">
+    <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
+      <view class="text-30rpx text-[#333] font-semibold">
+        维修项目明细
+      </view>
+      <wd-button
+        v-if="!readonly"
+        size="small"
+        type="primary"
+        variant="plain"
+        @click="openCreateForm"
+      >
+        添加明细
+      </wd-button>
+    </view>
+    <!-- 维修项目明细列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      :auto="false"
+      height="640rpx"
+      :default-page-size="10"
+      :refresher-enabled="false"
+      :inside-more="true"
+      :to-bottom-loading-more-enabled="false"
+      loading-more-default-text="点击加载更多"
+      loading-more-no-more-text="没有更多维修项目明细了"
+      empty-view-text="暂无维修项目明细"
+      @query="queryList"
+    >
+      <view class="px-24rpx py-8rpx">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="border-b border-b-[#f5f5f5] py-20rpx last:border-b-0"
+        >
+          <view class="mb-12rpx flex items-center justify-between gap-16rpx">
+            <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-medium">
+              {{ item.subjectName || `明细 #${item.id}` }}
+            </view>
+          </view>
+          <view class="mb-8rpx flex text-26rpx text-[#666]">
+            <text class="mr-8rpx shrink-0 text-[#999]">项目内容：</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectContent || '-' }}</text>
+          </view>
+          <view class="mb-8rpx flex text-26rpx text-[#666]">
+            <text class="mr-8rpx shrink-0 text-[#999]">标准：</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard || '-' }}</text>
+          </view>
+          <view class="mb-8rpx flex text-26rpx text-[#666]">
+            <text class="mr-8rpx shrink-0 text-[#999]">故障描述：</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.malfunction || '-' }}</text>
+          </view>
+          <view v-if="item.malfunctionUrl" class="mb-8rpx flex text-26rpx text-[#666]">
+            <text class="mr-8rpx shrink-0 text-[#999]">故障图片：</text>
+            <wd-img
+              :src="item.malfunctionUrl"
+              width="96rpx"
+              height="96rpx"
+              radius="8rpx"
+              mode="aspectFill"
+              enable-preview
+            />
+          </view>
+          <view class="mb-8rpx flex text-26rpx text-[#666]">
+            <text class="mr-8rpx shrink-0 text-[#999]">维修描述：</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.description || '-' }}</text>
+          </view>
+          <view class="flex text-26rpx text-[#666]">
+            <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+          </view>
+          <view v-if="!readonly" class="mt-16rpx flex gap-16rpx">
+            <wd-button class="flex-1" size="small" type="warning" variant="plain" @click="openUpdateForm(item)">
+              编辑
+            </wd-button>
+            <wd-button class="flex-1" size="small" type="danger" variant="plain" @click="handleDelete(item)">
+              删除
+            </wd-button>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+  </view>
+
+  <!-- 明细表单弹窗 -->
+  <wd-popup
+    v-model="formVisible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+  >
+    <view class="h-full flex flex-col bg-[#f5f5f5]">
+      <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
+        <wd-button variant="plain" size="small" @click="formVisible = false">
+          取消
+        </wd-button>
+        <view class="text-32rpx text-[#333] font-semibold">
+          {{ formTitle }}
+        </view>
+        <wd-button size="small" type="primary" :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+      <scroll-view class="min-h-0 flex-1" scroll-y>
+        <wd-form ref="formRef" :model="formData" :schema="formSchema">
+          <wd-cell-group border>
+            <wd-form-item
+              title="维修项目"
+              title-width="200rpx"
+              prop="subjectId"
+              is-link
+              :value="selectedSubjectText"
+              placeholder="请选择维修项目"
+              @click="openSubjectPicker"
+            />
+            <wd-form-item title="故障描述" title-width="200rpx" prop="malfunction">
+              <wd-textarea v-model="formData.malfunction" placeholder="请输入故障描述" :maxlength="500" show-word-limit clearable />
+            </wd-form-item>
+            <wd-form-item title="故障图片" title-width="200rpx" prop="malfunctionUrl">
+              <yd-upload-img v-model="formData.malfunctionUrl" directory="mes/dv/repair" />
+            </wd-form-item>
+            <wd-form-item title="维修描述" title-width="200rpx" prop="description">
+              <wd-textarea v-model="formData.description" placeholder="请输入维修描述" :maxlength="500" show-word-limit clearable />
+            </wd-form-item>
+            <wd-form-item title="备注" title-width="200rpx" prop="remark">
+              <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
+            </wd-form-item>
+          </wd-cell-group>
+        </wd-form>
+      </scroll-view>
+    </view>
+  </wd-popup>
+  <SubjectPicker
+    ref="subjectPickerRef"
+    title="选择维修项目"
+    :existing-ids="existingSubjectIds"
+    @confirm="handleSubjectConfirm"
+  />
+</template>

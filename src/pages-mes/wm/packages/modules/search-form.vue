@@ -1,3 +1,76 @@
+<script lang="ts" setup>
+import type { MesWmPackagePageReqVO } from '@/api/mes/wm/packages'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
+
+import { computed, reactive, ref } from 'vue'
+
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
+import ClientSearchPicker from '@/pages-mes/md/client/components/client-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  search: [data: MesWmPackagePageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const clientSearchPickerRef = ref<InstanceType<typeof ClientSearchPicker>>()
+const inspectorPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
+const statusSearchPickerRef = ref<YdSearchPickerExpose>()
+const formData = reactive<MesWmPackagePageReqVO>({
+  code: '',
+  salesOrderCode: '',
+  clientId: undefined,
+  inspectorUserId: undefined,
+  status: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编号:${formData.code}`)
+  }
+  if (formData.salesOrderCode) {
+    conditions.push(`销售订单:${formData.salesOrderCode}`)
+  }
+  if (formData.clientId != null) {
+    conditions.push(`客户:${clientSearchPickerRef.value?.format(formData.clientId) || formData.clientId}`)
+  }
+  const inspectorName = inspectorPickerRef.value?.format(formData.inspectorUserId)
+  if (inspectorName) {
+    conditions.push(`检查员:${inspectorName}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${statusSearchPickerRef.value?.format(formData.status) || formData.status}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索装箱单'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    salesOrderCode: formData.salesOrderCode || undefined,
+    clientId: formData.clientId,
+    inspectorUserId: formData.inspectorUserId,
+    status: formData.status,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = ''
+  formData.salesOrderCode = ''
+  formData.clientId = undefined
+  formData.inspectorUserId = undefined
+  formData.status = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -45,73 +118,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import { computed, reactive, ref } from 'vue'
-import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
-import ClientSearchPicker from '@/pages-mes/md/client/components/client-search-picker.vue'
-import { DICT_TYPE } from '@/utils/constants'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const clientSearchPickerRef = ref<InstanceType<typeof ClientSearchPicker>>() // 客户搜索选择器
-const inspectorPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 检查员选择器
-const statusSearchPickerRef = ref<YdSearchPickerExpose>() // 状态搜索选择器
-const formData = reactive<Record<string, any>>({
-  code: '',
-  salesOrderCode: '',
-  clientId: undefined,
-  inspectorUserId: undefined,
-  status: undefined,
-}) // 搜索表单数据
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编号:${formData.code}`)
-  }
-  if (formData.salesOrderCode) {
-    conditions.push(`销售订单:${formData.salesOrderCode}`)
-  }
-  if (formData.clientId != null) {
-    conditions.push(`客户:${clientSearchPickerRef.value?.format(formData.clientId) || formData.clientId}`)
-  }
-  const inspectorName = inspectorPickerRef.value?.format(formData.inspectorUserId)
-  if (inspectorName) {
-    conditions.push(`检查员:${inspectorName}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${statusSearchPickerRef.value?.format(formData.status) || formData.status}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索装箱单'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    salesOrderCode: formData.salesOrderCode || undefined,
-    clientId: formData.clientId,
-    inspectorUserId: formData.inspectorUserId,
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = ''
-  formData.salesOrderCode = ''
-  formData.clientId = undefined
-  formData.inspectorUserId = undefined
-  formData.status = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

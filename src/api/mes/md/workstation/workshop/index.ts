@@ -42,7 +42,7 @@ export function getSimpleWorkshopList() {
   return http.get<MesMdWorkshopRespVO[]>(`/mes/md-workshop/simple-list`)
 }
 
-/** 查询车间详情 */
+/** 查询车间 */
 export function getWorkshop(id: number) {
   return http.get<MesMdWorkshopRespVO>(`/mes/md-workshop/get?id=${id}`)
 }
@@ -52,7 +52,7 @@ export function createWorkshop(data: MesMdWorkshopSaveReqVO) {
   return http.post<number>(`/mes/md-workshop/create`, data)
 }
 
-/** 修改车间 */
+/** 更新车间 */
 export function updateWorkshop(data: MesMdWorkshopSaveReqVO) {
   return http.put<boolean>(`/mes/md-workshop/update`, data)
 }

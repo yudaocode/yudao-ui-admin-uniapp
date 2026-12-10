@@ -39,7 +39,7 @@ export function getSubjectPage(params: MesDvSubjectPageReqVO) {
   return http.get<PageResult<MesDvSubjectRespVO>>(`/mes/dv/subject/page`, params)
 }
 
-/** 查询点检保养项目详情 */
+/** 查询点检保养项目 */
 export function getSubject(id: number) {
   return http.get<MesDvSubjectRespVO>(`/mes/dv/subject/get?id=${id}`)
 }
@@ -49,7 +49,7 @@ export function createSubject(data: MesDvSubjectSaveReqVO) {
   return http.post<number>(`/mes/dv/subject/create`, data)
 }
 
-/** 修改点检保养项目 */
+/** 更新点检保养项目 */
 export function updateSubject(data: MesDvSubjectSaveReqVO) {
   return http.put<boolean>(`/mes/dv/subject/update`, data)
 }

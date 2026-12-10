@@ -1,28 +1,10 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <WorkstationPicker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :disabled="disabled"
-    :clearable="clearable"
-    @update:model-value="handleUpdate"
-    @change="handleChange"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
+
 import { computed, ref, watch } from 'vue'
+
 import { getWorkstation } from '@/api/mes/md/workstation'
+
 import WorkstationPicker from './workstation-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -103,3 +85,24 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <WorkstationPicker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :disabled="disabled"
+    :clearable="clearable"
+    @update:model-value="handleUpdate"
+    @change="handleChange"
+  />
+</template>

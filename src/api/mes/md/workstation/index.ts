@@ -48,7 +48,7 @@ export function getWorkstationPage(params: MesMdWorkstationPageReqVO) {
   return http.get<PageResult<MesMdWorkstationRespVO>>(`/mes/md-workstation/page`, params)
 }
 
-/** 查询工作站详情 */
+/** 查询工作站 */
 export function getWorkstation(id: number) {
   return http.get<MesMdWorkstationRespVO>(`/mes/md-workstation/get?id=${id}`)
 }
@@ -58,7 +58,7 @@ export function createWorkstation(data: MesMdWorkstationSaveReqVO) {
   return http.post<number>(`/mes/md-workstation/create`, data)
 }
 
-/** 修改工作站 */
+/** 更新工作站 */
 export function updateWorkstation(data: MesMdWorkstationSaveReqVO) {
   return http.put<boolean>(`/mes/md-workstation/update`, data)
 }

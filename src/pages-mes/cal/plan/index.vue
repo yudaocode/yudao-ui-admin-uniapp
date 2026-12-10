@@ -1,10 +1,92 @@
+<!-- 排班计划列表页 -->
+<script lang="ts" setup>
+import type { MesCalPlanPageReqVO, MesCalPlanRespVO } from '@/api/mes/cal/plan'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getPlanPage } from '@/api/mes/cal/plan'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<MesCalPlanRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesCalPlanRespVO>>()
+const queryParams = ref<MesCalPlanPageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-statistics/mes/home/index')
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getPlanPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: MesCalPlanPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增排班计划 */
+function handleForm() {
+  uni.navigateTo({ url: '/pages-mes/cal/plan/form/index' })
+}
+
+/** 查看排班计划详情 */
+function handleDetail(item: MesCalPlanRespVO) {
+  if (!item.id) return
+  uni.navigateTo({ url: `/pages-mes/cal/plan/detail/index?id=${item.id}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mes:cal:plan:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('mes:cal:plan:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="排班计划" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-    <!-- 搜索组件 -->
+
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
-    <!-- 分页列表 -->
+
+    <!-- 列表 -->
     <z-paging ref="pagingRef" v-model="list" :fixed="false" class="min-h-0 flex-1" :default-page-size="10" :refresher-enabled="true" :inside-more="true" :loading-more-default-as-loading="true" empty-view-text="暂无排班计划数据" @query="queryList">
       <view class="p-24rpx">
         <view v-for="item in list" :key="item.id" class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
@@ -41,84 +123,6 @@
     </z-paging>
 
     <!-- 新增按钮 -->
-    <wd-fab v-if="hasAccessByCodes(['mes:cal-plan:create'])" position="right-bottom" type="primary" :expandable="false" @click="handleAdd" />
+    <wd-fab v-if="hasAccessByCodes(['mes:cal-plan:create'])" position="right-bottom" type="primary" :expandable="false" @click="handleForm" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MesCalPlanRespVO } from '@/api/mes/cal/plan'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getPlanPage } from '@/api/mes/cal/plan'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<MesCalPlanRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MesCalPlanRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-statistics/mes/home/index')
-}
-
-/** 查询排班计划列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getPlanPage({ ...queryParams.value, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增排班计划 */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-mes/cal/plan/form/index' })
-}
-
-/** 查看详情 */
-function handleDetail(item: MesCalPlanRespVO) {
-  if (!item.id) {
-    return
-  }
-  uni.navigateTo({ url: `/pages-mes/cal/plan/detail/index?id=${item.id}` })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mes:cal:plan:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('mes:cal:plan:reload', reload)
-})
-</script>

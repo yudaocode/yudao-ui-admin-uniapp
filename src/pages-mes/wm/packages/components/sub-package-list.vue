@@ -1,92 +1,14 @@
-<template>
-  <view class="mt-24rpx">
-    <!-- 标题操作 -->
-    <view v-if="showTitle || editable" class="mb-16rpx flex items-center justify-between">
-      <view class="text-30rpx text-[#333] font-semibold">
-        <template v-if="showTitle">
-          子箱
-        </template>
-      </view>
-      <wd-button v-if="editable" size="small" type="primary" @click="openPackagePicker">
-        添加子箱
-      </wd-button>
-    </view>
-
-    <!-- 子箱列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      height="640rpx"
-      :default-page-size="10"
-      :refresher-enabled="false"
-      :inside-more="true"
-      :to-bottom-loading-more-enabled="false"
-      loading-more-default-text="点击加载更多"
-      loading-more-no-more-text="没有更多子箱了"
-      empty-view-text="暂无子箱"
-      @query="queryList"
-    >
-      <view>
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="mb-20rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-        >
-          <view class="p-24rpx">
-            <view class="mb-12rpx flex items-start justify-between gap-16rpx">
-              <view class="min-w-0 flex-1">
-                <view class="truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.code || '-' }}
-                </view>
-                <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ formatDateTime(item.packageDate) || '-' }}
-                </view>
-              </view>
-              <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_WM_PACKAGE_STATUS" :value="item.status" />
-            </view>
-            <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">客户：</text>{{ getClientText(item) }}
-            </view>
-            <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">尺寸：</text>{{ getSizeText(item) }}
-            </view>
-            <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">重量：</text>{{ getWeightText(item) }}
-            </view>
-            <view class="text-26rpx text-[#666]">
-              <text class="text-[#999]">检查员：</text>{{ item.inspectorName || '-' }}
-            </view>
-          </view>
-          <view v-if="editable" class="flex justify-end gap-16rpx px-24rpx pb-24rpx">
-            <wd-button size="small" type="danger" variant="plain" @click="handleRemoveChild(item)">
-              移除
-            </wd-button>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 子箱选择弹窗 -->
-    <PackagePicker
-      ref="packagePickerRef"
-      title="选择子箱"
-      empty-tip="暂无可作为子箱的已完成装箱单"
-      :exclude-id="packageId"
-      childable-only
-      @confirm="handlePackageConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { MesWmPackageRespVO } from '@/api/mes/wm/packages'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
+
 import { addChildPackage, getPackagePage, removeChildPackage } from '@/api/mes/wm/packages'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+
 import PackagePicker from './package-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -194,3 +116,84 @@ onUnmounted(() => {
   uni.$off('mes:wm:packages:reload', reload)
 })
 </script>
+
+<template>
+  <view class="mt-24rpx">
+    <!-- 标题操作 -->
+    <view v-if="showTitle || editable" class="mb-16rpx flex items-center justify-between">
+      <view class="text-30rpx text-[#333] font-semibold">
+        <template v-if="showTitle">
+          子箱
+        </template>
+      </view>
+      <wd-button v-if="editable" size="small" type="primary" @click="openPackagePicker">
+        添加子箱
+      </wd-button>
+    </view>
+
+    <!-- 子箱列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      height="640rpx"
+      :default-page-size="10"
+      :refresher-enabled="false"
+      :inside-more="true"
+      :to-bottom-loading-more-enabled="false"
+      loading-more-default-text="点击加载更多"
+      loading-more-no-more-text="没有更多子箱了"
+      empty-view-text="暂无子箱"
+      @query="queryList"
+    >
+      <view>
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-20rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
+        >
+          <view class="p-24rpx">
+            <view class="mb-12rpx flex items-start justify-between gap-16rpx">
+              <view class="min-w-0 flex-1">
+                <view class="truncate text-30rpx text-[#333] font-semibold">
+                  {{ item.code || '-' }}
+                </view>
+                <view class="mt-4rpx text-24rpx text-[#999]">
+                  {{ formatDateTime(item.packageDate) || '-' }}
+                </view>
+              </view>
+              <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_WM_PACKAGE_STATUS" :value="item.status" />
+            </view>
+            <view class="mb-10rpx text-26rpx text-[#666]">
+              <text class="text-[#999]">客户：</text>{{ getClientText(item) }}
+            </view>
+            <view class="mb-10rpx text-26rpx text-[#666]">
+              <text class="text-[#999]">尺寸：</text>{{ getSizeText(item) }}
+            </view>
+            <view class="mb-10rpx text-26rpx text-[#666]">
+              <text class="text-[#999]">重量：</text>{{ getWeightText(item) }}
+            </view>
+            <view class="text-26rpx text-[#666]">
+              <text class="text-[#999]">检查员：</text>{{ item.inspectorName || '-' }}
+            </view>
+          </view>
+          <view v-if="editable" class="flex justify-end gap-16rpx px-24rpx pb-24rpx">
+            <wd-button size="small" type="danger" variant="plain" @click="handleRemoveChild(item)">
+              移除
+            </wd-button>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 子箱选择弹窗 -->
+    <PackagePicker
+      ref="packagePickerRef"
+      title="选择子箱"
+      empty-tip="暂无可作为子箱的已完成装箱单"
+      :exclude-id="packageId"
+      childable-only
+      @confirm="handlePackageConfirm"
+    />
+  </view>
+</template>

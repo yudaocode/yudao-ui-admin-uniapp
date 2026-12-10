@@ -68,7 +68,7 @@ export function getVendorPage(params: MesMdVendorPageReqVO) {
   return http.get<PageResult<MesMdVendorRespVO>>(`/mes/md-vendor/page`, params)
 }
 
-/** 查询供应商详情 */
+/** 查询供应商 */
 export function getVendor(id: number) {
   return http.get<MesMdVendorRespVO>(`/mes/md-vendor/get?id=${id}`)
 }
@@ -78,7 +78,7 @@ export function createVendor(data: MesMdVendorSaveReqVO) {
   return http.post<number>(`/mes/md-vendor/create`, data)
 }
 
-/** 修改供应商 */
+/** 更新供应商 */
 export function updateVendor(data: MesMdVendorSaveReqVO) {
   return http.put<boolean>(`/mes/md-vendor/update`, data)
 }

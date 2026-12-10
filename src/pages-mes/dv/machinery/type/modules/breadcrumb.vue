@@ -1,29 +1,3 @@
-<template>
-  <view class="bg-white px-24rpx py-16rpx">
-    <scroll-view scroll-x class="whitespace-nowrap">
-      <view class="inline-flex items-center">
-        <view
-          class="flex items-center text-28rpx"
-          :class="breadcrumbList.length > 0 ? 'text-[#722ed1]' : 'text-[#333]'"
-          @click="handleClick(-1)"
-        >
-          <text>顶级类型</text>
-        </view>
-        <template v-for="(item, index) in breadcrumbList" :key="item.id">
-          <wd-icon name="arrow-right" size="12px" color="#999" custom-class="mx-8rpx" />
-          <view
-            class="flex items-center text-28rpx"
-            :class="index < breadcrumbList.length - 1 ? 'text-[#722ed1]' : 'text-[#333]'"
-            @click="handleClick(index)"
-          >
-            <text>{{ item.name }}</text>
-          </view>
-        </template>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
 
@@ -86,3 +60,29 @@ function reset() {
 
 defineExpose({ enter, back, reset })
 </script>
+
+<template>
+  <view class="bg-white px-24rpx py-16rpx">
+    <scroll-view scroll-x class="whitespace-nowrap">
+      <view class="inline-flex items-center">
+        <view
+          class="flex items-center text-28rpx"
+          :class="breadcrumbList.length > 0 ? 'text-[#722ed1]' : 'text-[#333]'"
+          @click="handleClick(-1)"
+        >
+          <text>顶级类型</text>
+        </view>
+        <template v-for="(item, index) in breadcrumbList" :key="item.id">
+          <wd-icon name="arrow-right" size="12px" color="#999" custom-class="mx-8rpx" />
+          <view
+            class="flex items-center text-28rpx"
+            :class="index < breadcrumbList.length - 1 ? 'text-[#722ed1]' : 'text-[#333]'"
+            @click="handleClick(index)"
+          >
+            <text>{{ item.name }}</text>
+          </view>
+        </template>
+      </view>
+    </scroll-view>
+  </view>
+</template>

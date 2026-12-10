@@ -1,3 +1,177 @@
+<script lang="ts" setup>
+import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/material-stock'
+
+import { ref } from 'vue'
+
+import { getMaterialStockPage } from '@/api/mes/wm/material-stock'
+
+const props = withDefaults(defineProps<{
+  multiple?: boolean
+  itemId?: number
+  batchId?: number
+  warehouseId?: number
+  locationId?: number
+  areaId?: number
+  vendorId?: number
+  virtualFilter?: 'exclude' | 'only' | 'all'
+  positiveOnly?: boolean
+}>(), {
+  multiple: true,
+  virtualFilter: 'all',
+  positiveOnly: false,
+})
+
+const emit = defineEmits<{
+  confirm: [rows: MesWmMaterialStockRespVO[]]
+}>()
+
+const visible = ref(false)
+const list = ref<MesWmMaterialStockRespVO[]>([])
+const selectedList = ref<MesWmMaterialStockRespVO[]>([]) // 已选库存
+const presetSelectedIds = ref<number[]>([]) // 打开时预选库存编号
+const pagingRef = ref<ZPagingRef<MesWmMaterialStockRespVO>>()
+const queryParams = ref<Record<string, any>>({})
+const openFilters = ref<Record<string, any>>({}) // 本次打开透传过滤条件
+const canLoadNextPage = ref(false) // 当前过滤模式仍有后续页
+
+/** 打开选择器 */
+function open(selectedIds: number[] = [], filters: Record<string, any> = {}) {
+  visible.value = true
+  presetSelectedIds.value = selectedIds
+  openFilters.value = filters
+  selectedList.value = []
+  queryParams.value = createDefaultQueryParams(filters)
+  reload()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (pageNo === 1) {
+    canLoadNextPage.value = false
+  }
+  try {
+    const params = {
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+      frozen: false,
+    }
+    const data = await getMaterialStockPage(params)
+    const rows = props.positiveOnly
+      ? data.list.filter(item => Number(item.quantity) > 0)
+      : data.list
+    const noMore = pageNo * pageSize >= data.total
+    canLoadNextPage.value = props.positiveOnly && !noMore
+    applyPresetSelected(rows)
+    if (props.positiveOnly) {
+      pagingRef.value?.completeByNoMore(rows, noMore)
+    } else {
+      pagingRef.value?.completeByTotal(rows, data.total)
+    }
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function reload() {
+  canLoadNextPage.value = false
+  pagingRef.value?.reload()
+}
+
+/** 加载下一个后端分页 */
+function handleLoadNextPage() {
+  pagingRef.value?.doLoadMore()
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  reload()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.value = createDefaultQueryParams(openFilters.value)
+  reload()
+}
+
+/** 库存位置展示 */
+function getStockPlaceText(item: MesWmMaterialStockRespVO) {
+  return [
+    item.warehouseName,
+    item.locationName,
+    item.areaName,
+  ].filter(Boolean).join(' / ') || '-'
+}
+
+/** 是否已选择 */
+function isSelected(item: MesWmMaterialStockRespVO) {
+  return selectedList.value.some(selected => selected.id === item.id)
+}
+
+/** 切换选择 */
+function toggleSelected(item: MesWmMaterialStockRespVO) {
+  if (isSelected(item)) {
+    selectedList.value = selectedList.value.filter(selected => selected.id !== item.id)
+    return
+  }
+  if (!props.multiple) {
+    selectedList.value = [item]
+    return
+  }
+  selectedList.value = [...selectedList.value, item]
+}
+
+/** 取消选择 */
+function handleCancel() {
+  visible.value = false
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  emit('confirm', selectedList.value)
+  visible.value = false
+}
+
+/** 回显预选库存 */
+function applyPresetSelected(rows: MesWmMaterialStockRespVO[]) {
+  if (presetSelectedIds.value.length === 0) {
+    return
+  }
+  const hits = rows.filter(item => presetSelectedIds.value.includes(item.id))
+  presetSelectedIds.value = presetSelectedIds.value.filter(id => !hits.some(item => item.id === id))
+  if (!props.multiple) {
+    if (selectedList.value.length === 0 && hits[0]) {
+      selectedList.value = [hits[0]]
+    }
+    return
+  }
+  const selectedIds = new Set(selectedList.value.map(item => item.id))
+  selectedList.value = [
+    ...selectedList.value,
+    ...hits.filter(item => !selectedIds.has(item.id)),
+  ]
+}
+
+/** 默认查询参数 */
+function createDefaultQueryParams(filters: Record<string, any> = {}) {
+  return {
+    itemId: props.itemId,
+    batchId: props.batchId,
+    warehouseId: props.warehouseId,
+    locationId: props.locationId,
+    areaId: props.areaId,
+    vendorId: props.vendorId,
+    virtualFilter: props.virtualFilter === 'all' ? undefined : props.virtualFilter,
+    ...filters,
+  }
+}
+
+defineExpose({
+  open,
+})
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -100,175 +274,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/materialstock'
-import { ref } from 'vue'
-import { getMaterialStockPage } from '@/api/mes/wm/materialstock'
-
-const props = withDefaults(defineProps<{
-  multiple?: boolean
-  itemId?: number
-  batchId?: number
-  warehouseId?: number
-  locationId?: number
-  areaId?: number
-  vendorId?: number
-  virtualFilter?: 'exclude' | 'only' | 'all'
-  positiveOnly?: boolean
-}>(), {
-  multiple: true,
-  virtualFilter: 'all',
-  positiveOnly: false,
-})
-
-const emit = defineEmits<{
-  confirm: [rows: MesWmMaterialStockRespVO[]]
-}>()
-
-const visible = ref(false)
-const list = ref<MesWmMaterialStockRespVO[]>([])
-const selectedList = ref<MesWmMaterialStockRespVO[]>([]) // 已选库存
-const presetSelectedIds = ref<number[]>([]) // 打开时预选库存编号
-const pagingRef = ref<ZPagingRef<MesWmMaterialStockRespVO>>()
-const queryParams = ref<Record<string, any>>({})
-const openFilters = ref<Record<string, any>>({}) // 本次打开透传过滤条件
-const canLoadNextPage = ref(false) // 当前过滤模式仍有后续页
-
-/** 打开选择器 */
-function open(selectedIds: number[] = [], filters: Record<string, any> = {}) {
-  visible.value = true
-  presetSelectedIds.value = selectedIds
-  openFilters.value = filters
-  selectedList.value = []
-  queryParams.value = createDefaultQueryParams(filters)
-  reload()
-}
-
-/** 查询库存列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (pageNo === 1) {
-    canLoadNextPage.value = false
-  }
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-      frozen: false,
-    }
-    const data = await getMaterialStockPage(params)
-    const rows = props.positiveOnly
-      ? data.list.filter(item => Number(item.quantity) > 0)
-      : data.list
-    const noMore = pageNo * pageSize >= data.total
-    canLoadNextPage.value = props.positiveOnly && !noMore
-    applyPresetSelected(rows)
-    if (props.positiveOnly) {
-      pagingRef.value?.completeByNoMore(rows, noMore)
-    } else {
-      pagingRef.value?.completeByTotal(rows, data.total)
-    }
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  canLoadNextPage.value = false
-  pagingRef.value?.reload()
-}
-
-/** 加载下一个后端分页 */
-function handleLoadNextPage() {
-  pagingRef.value?.doLoadMore()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.value = createDefaultQueryParams(openFilters.value)
-  reload()
-}
-
-/** 库存位置展示 */
-function getStockPlaceText(item: MesWmMaterialStockRespVO) {
-  return [
-    item.warehouseName,
-    item.locationName,
-    item.areaName,
-  ].filter(Boolean).join(' / ') || '-'
-}
-
-/** 是否已选择 */
-function isSelected(item: MesWmMaterialStockRespVO) {
-  return selectedList.value.some(selected => selected.id === item.id)
-}
-
-/** 切换选择 */
-function toggleSelected(item: MesWmMaterialStockRespVO) {
-  if (isSelected(item)) {
-    selectedList.value = selectedList.value.filter(selected => selected.id !== item.id)
-    return
-  }
-  if (!props.multiple) {
-    selectedList.value = [item]
-    return
-  }
-  selectedList.value = [...selectedList.value, item]
-}
-
-/** 取消选择 */
-function handleCancel() {
-  visible.value = false
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  emit('confirm', selectedList.value)
-  visible.value = false
-}
-
-/** 回显预选库存 */
-function applyPresetSelected(rows: MesWmMaterialStockRespVO[]) {
-  if (presetSelectedIds.value.length === 0) {
-    return
-  }
-  const hits = rows.filter(item => presetSelectedIds.value.includes(item.id))
-  presetSelectedIds.value = presetSelectedIds.value.filter(id => !hits.some(item => item.id === id))
-  if (!props.multiple) {
-    if (selectedList.value.length === 0 && hits[0]) {
-      selectedList.value = [hits[0]]
-    }
-    return
-  }
-  const selectedIds = new Set(selectedList.value.map(item => item.id))
-  selectedList.value = [
-    ...selectedList.value,
-    ...hits.filter(item => !selectedIds.has(item.id)),
-  ]
-}
-
-/** 默认查询参数 */
-function createDefaultQueryParams(filters: Record<string, any> = {}) {
-  return {
-    itemId: props.itemId,
-    batchId: props.batchId,
-    warehouseId: props.warehouseId,
-    locationId: props.locationId,
-    areaId: props.areaId,
-    vendorId: props.vendorId,
-    virtualFilter: props.virtualFilter === 'all' ? undefined : props.virtualFilter,
-    ...filters,
-  }
-}
-
-defineExpose({
-  open,
-})
-</script>

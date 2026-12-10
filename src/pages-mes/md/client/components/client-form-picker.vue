@@ -1,21 +1,10 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <ClientPicker ref="pickerRef" :title="title" :multiple="false" @confirm="handleConfirm" />
-</template>
-
 <script lang="ts" setup>
 import type { MesMdClientRespVO } from '@/api/mes/md/client'
+
 import { computed, ref, watch } from 'vue'
+
 import { getClient } from '@/api/mes/md/client'
+
 import ClientPicker from './client-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -91,3 +80,17 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <ClientPicker ref="pickerRef" :title="title" :multiple="false" @confirm="handleConfirm" />
+</template>

@@ -1,3 +1,61 @@
+<script lang="ts" setup>
+import type { MesWmProductSalesRespVO } from '@/api/mes/wm/product-sales'
+
+import { nextTick, ref, watch } from 'vue'
+
+import { getProductSalesPage } from '@/api/mes/wm/product-sales'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+
+const props = withDefaults(defineProps<{
+  clientId?: number
+  showTitle?: boolean
+}>(), {
+  showTitle: true,
+})
+
+const list = ref<MesWmProductSalesRespVO[]>([])
+const total = ref(0)
+const pagingRef = ref<ZPagingRef<MesWmProductSalesRespVO>>()
+
+/** 查询销售出库记录 */
+async function queryList(currentPageNo: number, currentPageSize: number) {
+  if (!props.clientId) {
+    total.value = 0
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getProductSalesPage({
+      pageNo: currentPageNo,
+      pageSize: currentPageSize,
+      clientId: props.clientId,
+    })
+    total.value = data.total
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 查看销售出库详情 */
+function handleDetail(item: MesWmProductSalesRespVO) {
+  uni.navigateTo({ url: `/pages-mes/wm/productsales/detail/index?id=${item.id}` })
+}
+
+/** 监听客户编号变化 */
+watch(
+  () => props.clientId,
+  async () => {
+    total.value = 0
+    list.value = []
+    await nextTick()
+    pagingRef.value?.reload()
+  },
+  { immediate: true },
+)
+</script>
+
 <template>
   <view class="min-h-0 flex flex-1 flex-col bg-white">
     <view class="flex items-center border-b border-b-[#f0f0f0] px-24rpx py-20rpx" :class="showTitle ? 'justify-between' : 'justify-end'">
@@ -57,59 +115,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MesWmProductSalesRespVO } from '@/api/mes/wm/productsales'
-import { nextTick, ref, watch } from 'vue'
-import { getProductSalesPage } from '@/api/mes/wm/productsales'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateTime } from '@/utils/date'
-
-const props = withDefaults(defineProps<{
-  clientId?: number
-  showTitle?: boolean
-}>(), {
-  showTitle: true,
-})
-
-const list = ref<MesWmProductSalesRespVO[]>([]) // 销售出库单
-const total = ref(0) // 总条数
-const pagingRef = ref<ZPagingRef<MesWmProductSalesRespVO>>() // 分页组件引用
-
-/** 查询销售出库记录 */
-async function queryList(currentPageNo: number, currentPageSize: number) {
-  if (!props.clientId) {
-    total.value = 0
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getProductSalesPage({
-      pageNo: currentPageNo,
-      pageSize: currentPageSize,
-      clientId: props.clientId,
-    })
-    total.value = data.total
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 查看销售出库详情 */
-function handleDetail(item: MesWmProductSalesRespVO) {
-  uni.navigateTo({ url: `/pages-mes/wm/productsales/detail/index?id=${item.id}` })
-}
-
-/** 监听客户编号变化 */
-watch(
-  () => props.clientId,
-  async () => {
-    total.value = 0
-    list.value = []
-    await nextTick()
-    pagingRef.value?.reload()
-  },
-  { immediate: true },
-)
-</script>

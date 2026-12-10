@@ -1,27 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-  <view v-if="loaded && options.length === 0 && emptyText" class="mt-16rpx text-24rpx text-[#999]">
-    {{ emptyText }}
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { MesCalTeamRespVO } from '@/api/mes/cal/team'
+
 import { onMounted, ref } from 'vue'
+
 import { getTeamList } from '@/api/mes/cal/team'
 
 const props = withDefaults(defineProps<{
@@ -97,3 +78,24 @@ onMounted(() => {
   loadOptions()
 })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+  <view v-if="loaded && options.length === 0 && emptyText" class="mt-16rpx text-24rpx text-[#999]">
+    {{ emptyText }}
+  </view>
+</template>

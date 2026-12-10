@@ -1,3 +1,103 @@
+<script lang="ts" setup>
+import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
+import type { MesProAndonRecordPageReqVO } from '@/api/mes/pro/andon/record'
+
+import { computed, reactive, ref } from 'vue'
+
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
+import { getDictLabel } from '@/hooks/useDict'
+import WorkstationPicker from '@/pages-mes/md/workstation/components/workstation-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: MesProAndonRecordPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const createTimeRange = ref<[number | undefined, number | undefined]>() // 发起时间范围
+const workstationPickerRef = ref<InstanceType<typeof WorkstationPicker>>()
+const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 发起人选择器
+const handlerUserSearchPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 处置人选择器
+const selectedWorkstation = ref<MesMdWorkstationRespVO>()
+const formData = reactive<MesProAndonRecordPageReqVO>({
+  workstationId: undefined,
+  userId: undefined,
+  handlerUserId: undefined,
+  status: undefined,
+})
+const selectedWorkstationText = computed(() => {
+  return selectedWorkstation.value
+    ? `${selectedWorkstation.value.code || '-'} / ${selectedWorkstation.value.name || '-'}`
+    : ''
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (selectedWorkstation.value) {
+    conditions.push(`工作站:${selectedWorkstation.value.code || selectedWorkstation.value.name}`)
+  }
+  const userName = userPickerRef.value?.format(formData.userId)
+  if (userName) {
+    conditions.push(`发起人:${userName}`)
+  }
+  const handlerName = handlerUserSearchPickerRef.value?.format(formData.handlerUserId)
+  if (handlerName) {
+    conditions.push(`处置人:${handlerName}`)
+  }
+  if (formData.status != null) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.MES_PRO_ANDON_STATUS, formData.status)}`)
+  }
+  if (createTimeRange.value?.length === 2) {
+    conditions.push('发起时间')
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索安灯呼叫记录'
+})
+
+/** 打开工作站选择器 */
+function openWorkstationPicker() {
+  workstationPickerRef.value?.open(formData.workstationId)
+}
+
+/** 选择工作站 */
+function handleWorkstationConfirm(item: MesMdWorkstationRespVO) {
+  selectedWorkstation.value = item
+  formData.workstationId = item.id
+}
+
+/** 清空工作站 */
+function clearWorkstation() {
+  selectedWorkstation.value = undefined
+  formData.workstationId = undefined
+}
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    workstationId: formData.workstationId,
+    userId: formData.userId,
+    handlerUserId: formData.handlerUserId,
+    status: formData.status,
+    createTime: formatDateRange(createTimeRange.value),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.workstationId = undefined
+  formData.userId = undefined
+  formData.handlerUserId = undefined
+  formData.status = undefined
+  createTimeRange.value = undefined
+  selectedWorkstation.value = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -50,101 +150,3 @@
 
   <WorkstationPicker ref="workstationPickerRef" @confirm="handleWorkstationConfirm" />
 </template>
-
-<script lang="ts" setup>
-import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateRange } from '@/utils/date'
-import WorkstationPicker from '@/pages-mes/md/workstation/components/workstation-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const createTimeRange = ref<[number | undefined, number | undefined]>() // 发起时间范围
-const workstationPickerRef = ref<InstanceType<typeof WorkstationPicker>>() // 工作站选择器
-const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 发起人选择器
-const handlerUserSearchPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 处置人选择器
-const selectedWorkstation = ref<MesMdWorkstationRespVO>() // 已选工作站
-const formData = reactive({
-  workstationId: undefined,
-  userId: undefined,
-  handlerUserId: undefined,
-  status: undefined,
-}) // 搜索表单数据
-const selectedWorkstationText = computed(() => {
-  return selectedWorkstation.value
-    ? `${selectedWorkstation.value.code || '-'} / ${selectedWorkstation.value.name || '-'}`
-    : ''
-})
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (selectedWorkstation.value) {
-    conditions.push(`工作站:${selectedWorkstation.value.code || selectedWorkstation.value.name}`)
-  }
-  const userName = userPickerRef.value?.format(formData.userId)
-  if (userName) {
-    conditions.push(`发起人:${userName}`)
-  }
-  const handlerName = handlerUserSearchPickerRef.value?.format(formData.handlerUserId)
-  if (handlerName) {
-    conditions.push(`处置人:${handlerName}`)
-  }
-  if (formData.status != null) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.MES_PRO_ANDON_STATUS, formData.status)}`)
-  }
-  if (createTimeRange.value?.length === 2) {
-    conditions.push('发起时间')
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索安灯呼叫记录'
-})
-
-/** 打开工作站选择器 */
-function openWorkstationPicker() {
-  workstationPickerRef.value?.open(formData.workstationId)
-}
-
-/** 选择工作站 */
-function handleWorkstationConfirm(item: MesMdWorkstationRespVO) {
-  selectedWorkstation.value = item
-  formData.workstationId = item.id
-}
-
-/** 清空工作站 */
-function clearWorkstation() {
-  selectedWorkstation.value = undefined
-  formData.workstationId = undefined
-}
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    workstationId: formData.workstationId,
-    userId: formData.userId,
-    handlerUserId: formData.handlerUserId,
-    status: formData.status,
-    createTime: formatDateRange(createTimeRange.value),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.workstationId = undefined
-  formData.userId = undefined
-  formData.handlerUserId = undefined
-  formData.status = undefined
-  createTimeRange.value = undefined
-  selectedWorkstation.value = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

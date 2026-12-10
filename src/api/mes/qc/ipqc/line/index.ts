@@ -33,7 +33,7 @@ export function getIpqcLinePage(params: MesQcIpqcLinePageReqVO) {
   return http.get<PageResult<MesQcIpqcLineRespVO>>('/mes/qc/ipqc/line/page', params)
 }
 
-/** 查询过程检验单行详情 */
+/** 查询过程检验单行 */
 export function getIpqcLine(id: number) {
   return http.get<MesQcIpqcLineRespVO>(`/mes/qc/ipqc/line/get?id=${id}`)
 }

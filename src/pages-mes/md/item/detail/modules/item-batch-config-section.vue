@@ -1,3 +1,149 @@
+<script lang="ts" setup>
+import type { MesMdItemBatchConfigRespVO, MesMdItemBatchConfigSaveReqVO } from '@/api/mes/md/item/batch-config'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { getBatchConfigByItemId, saveBatchConfig } from '@/api/mes/md/item/batch-config'
+import { useAccess } from '@/hooks/useAccess'
+import { DICT_TYPE } from '@/utils/constants'
+import { isPositiveId, parseId } from '@/utils/id'
+
+const props = defineProps<{
+  itemId?: number | string
+  itemOrProduct?: string
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const loading = ref(false)
+const saving = ref(false)
+const itemType = computed(() => String(props.itemOrProduct || '').toUpperCase())
+const isItem = computed(() => itemType.value === 'ITEM')
+const isProduct = computed(() => itemType.value === 'PRODUCT')
+const formData = ref<MesMdItemBatchConfigSaveReqVO>(defaultForm())
+
+/** 获取物料编号 */
+function getItemId() {
+  const itemId = parseId(props.itemId)
+  return isPositiveId(itemId) ? itemId : undefined
+}
+
+/** 默认批次属性 */
+function defaultForm(): MesMdItemBatchConfigSaveReqVO {
+  return {
+    itemId: getItemId() || 0,
+    produceDateFlag: false,
+    expireDateFlag: false,
+    receiptDateFlag: false,
+    vendorFlag: false,
+    clientFlag: false,
+    salesOrderCodeFlag: false,
+    purchaseOrderCodeFlag: false,
+    workorderFlag: false,
+    taskFlag: false,
+    workstationFlag: false,
+    toolFlag: false,
+    moldFlag: false,
+    lotNumberFlag: false,
+    qualityStatusFlag: false,
+  }
+}
+
+/** 归一化接口返回 */
+function hydrateConfig(config: MesMdItemBatchConfigRespVO | null): MesMdItemBatchConfigSaveReqVO {
+  if (!config) {
+    return defaultForm()
+  }
+  return {
+    itemId: getItemId() || 0,
+    produceDateFlag: Boolean(config.produceDateFlag),
+    expireDateFlag: Boolean(config.expireDateFlag),
+    receiptDateFlag: Boolean(config.receiptDateFlag),
+    vendorFlag: Boolean(config.vendorFlag),
+    clientFlag: Boolean(config.clientFlag),
+    salesOrderCodeFlag: Boolean(config.salesOrderCodeFlag),
+    purchaseOrderCodeFlag: Boolean(config.purchaseOrderCodeFlag),
+    workorderFlag: Boolean(config.workorderFlag),
+    taskFlag: Boolean(config.taskFlag),
+    workstationFlag: Boolean(config.workstationFlag),
+    toolFlag: Boolean(config.toolFlag),
+    moldFlag: Boolean(config.moldFlag),
+    lotNumberFlag: Boolean(config.lotNumberFlag),
+    qualityStatusFlag: Boolean(config.qualityStatusFlag),
+  }
+}
+
+/** 加载批次属性配置 */
+async function loadConfig() {
+  const itemId = getItemId()
+  if (!itemId) {
+    formData.value = defaultForm()
+    return
+  }
+  loading.value = true
+  try {
+    formData.value = hydrateConfig(await getBatchConfigByItemId(itemId))
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 至少选择一个可见属性 */
+function hasAnyChecked(): boolean {
+  const data = formData.value
+  const common = data.produceDateFlag || data.qualityStatusFlag
+  if (isItem.value) {
+    return Boolean(common || data.vendorFlag || data.purchaseOrderCodeFlag || data.lotNumberFlag || data.expireDateFlag || data.receiptDateFlag)
+  }
+  if (isProduct.value) {
+    return Boolean(common || data.clientFlag || data.salesOrderCodeFlag || data.workorderFlag || data.taskFlag || data.workstationFlag || data.toolFlag || data.moldFlag)
+  }
+  return Boolean(common)
+}
+
+/** 保存配置 */
+async function handleSave() {
+  if (!hasAnyChecked()) {
+    toast.warning('至少选择一个批次属性')
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认保存批次属性配置吗？',
+    })
+  } catch {
+    return
+  }
+
+  saving.value = true
+  try {
+    await saveBatchConfig(formData.value)
+    toast.success('保存成功')
+    formData.value = hydrateConfig(await getBatchConfigByItemId(props.itemId as number))
+    loadConfig()
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 监听物料编号变化 */
+watch(() => props.itemId, loadConfig, { immediate: true })
+
+/** 监听刷新事件 */
+onMounted(() => {
+  uni.$on('mes:md:item:reload', loadConfig)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('mes:md:item:reload', loadConfig)
+})
+</script>
+
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
@@ -137,148 +283,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { isPositiveId, parseId } from '@/utils/id'
-
-import type { MesMdItemBatchConfigRespVO, MesMdItemBatchConfigSaveReqVO } from '@/api/mes/md/item/batchConfig'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { getBatchConfigByItemId, saveBatchConfig } from '@/api/mes/md/item/batchConfig'
-import { useAccess } from '@/hooks/useAccess'
-import { DICT_TYPE } from '@/utils/constants'
-
-const props = defineProps<{
-  itemId?: number | string
-  itemOrProduct?: string
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const loading = ref(false)
-const saving = ref(false)
-const itemType = computed(() => String(props.itemOrProduct || '').toUpperCase())
-const isItem = computed(() => itemType.value === 'ITEM')
-const isProduct = computed(() => itemType.value === 'PRODUCT')
-const formData = ref<MesMdItemBatchConfigSaveReqVO>(defaultForm())
-
-/** 获取物料编号 */
-function getItemId() {
-  const itemId = parseId(props.itemId)
-  return isPositiveId(itemId) ? itemId : undefined
-}
-
-/** 默认批次属性 */
-function defaultForm(): MesMdItemBatchConfigSaveReqVO {
-  return {
-    itemId: getItemId() || 0,
-    produceDateFlag: false,
-    expireDateFlag: false,
-    receiptDateFlag: false,
-    vendorFlag: false,
-    clientFlag: false,
-    salesOrderCodeFlag: false,
-    purchaseOrderCodeFlag: false,
-    workorderFlag: false,
-    taskFlag: false,
-    workstationFlag: false,
-    toolFlag: false,
-    moldFlag: false,
-    lotNumberFlag: false,
-    qualityStatusFlag: false,
-  }
-}
-
-/** 归一化接口返回 */
-function hydrateConfig(config: MesMdItemBatchConfigRespVO | null): MesMdItemBatchConfigSaveReqVO {
-  if (!config) {
-    return defaultForm()
-  }
-  return {
-    itemId: getItemId() || 0,
-    produceDateFlag: Boolean(config.produceDateFlag),
-    expireDateFlag: Boolean(config.expireDateFlag),
-    receiptDateFlag: Boolean(config.receiptDateFlag),
-    vendorFlag: Boolean(config.vendorFlag),
-    clientFlag: Boolean(config.clientFlag),
-    salesOrderCodeFlag: Boolean(config.salesOrderCodeFlag),
-    purchaseOrderCodeFlag: Boolean(config.purchaseOrderCodeFlag),
-    workorderFlag: Boolean(config.workorderFlag),
-    taskFlag: Boolean(config.taskFlag),
-    workstationFlag: Boolean(config.workstationFlag),
-    toolFlag: Boolean(config.toolFlag),
-    moldFlag: Boolean(config.moldFlag),
-    lotNumberFlag: Boolean(config.lotNumberFlag),
-    qualityStatusFlag: Boolean(config.qualityStatusFlag),
-  }
-}
-
-/** 加载批次属性配置 */
-async function loadConfig() {
-  const itemId = getItemId()
-  if (!itemId) {
-    formData.value = defaultForm()
-    return
-  }
-  loading.value = true
-  try {
-    formData.value = hydrateConfig(await getBatchConfigByItemId(itemId))
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 至少选择一个可见属性 */
-function hasAnyChecked(): boolean {
-  const data = formData.value
-  const common = data.produceDateFlag || data.qualityStatusFlag
-  if (isItem.value) {
-    return Boolean(common || data.vendorFlag || data.purchaseOrderCodeFlag || data.lotNumberFlag || data.expireDateFlag || data.receiptDateFlag)
-  }
-  if (isProduct.value) {
-    return Boolean(common || data.clientFlag || data.salesOrderCodeFlag || data.workorderFlag || data.taskFlag || data.workstationFlag || data.toolFlag || data.moldFlag)
-  }
-  return Boolean(common)
-}
-
-/** 保存配置 */
-async function handleSave() {
-  if (!hasAnyChecked()) {
-    toast.warning('至少选择一个批次属性')
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认保存批次属性配置吗？',
-    })
-  } catch {
-    return
-  }
-
-  saving.value = true
-  try {
-    await saveBatchConfig(formData.value)
-    toast.success('保存成功')
-    formData.value = hydrateConfig(await getBatchConfigByItemId(props.itemId as number))
-    loadConfig()
-  } finally {
-    saving.value = false
-  }
-}
-
-/** 监听物料编号变化 */
-watch(() => props.itemId, loadConfig, { immediate: true })
-
-/** 监听刷新事件 */
-onMounted(() => {
-  uni.$on('mes:md:item:reload', loadConfig)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('mes:md:item:reload', loadConfig)
-})
-</script>

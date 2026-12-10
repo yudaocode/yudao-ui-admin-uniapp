@@ -1,22 +1,10 @@
-<template>
-  <yd-search-picker
-    :model-value="pickerValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    all-option
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
+
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { getSimpleWarehouseList } from '@/api/mes/wm/warehouse'
+import { parseId } from '@/utils/id'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -76,3 +64,16 @@ onMounted(() => {
 
 defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    :model-value="pickerValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    all-option
+    @update:model-value="handleUpdate"
+  />
+</template>

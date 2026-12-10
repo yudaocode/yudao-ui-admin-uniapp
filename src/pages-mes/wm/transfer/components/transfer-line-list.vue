@@ -1,242 +1,14 @@
-<template>
-  <view class="mt-24rpx bg-white">
-    <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
-      <view class="text-30rpx text-[#333] font-semibold">
-        调拨物料
-      </view>
-      <view class="flex items-center gap-16rpx">
-        <view v-if="!readonly && stockMode" class="text-24rpx text-[#999]">
-          上架模式
-        </view>
-        <wd-button v-if="!readonly && !stockMode" size="small" type="primary" @click="openCreateLineForm">
-          添加物料
-        </wd-button>
-      </view>
-    </view>
-    <view v-if="loading" class="px-24rpx py-32rpx text-center text-26rpx text-[#999]">
-      加载中...
-    </view>
-    <view v-else-if="list.length === 0" class="px-24rpx py-32rpx text-center text-26rpx text-[#999]">
-      暂无调拨物料
-    </view>
-    <view v-else class="px-24rpx py-8rpx">
-      <view
-        v-for="item in list"
-        :key="item.id"
-        class="border-b border-b-[#f5f5f5] py-20rpx last:border-b-0"
-      >
-        <view class="mb-12rpx flex items-start justify-between gap-16rpx">
-          <view class="min-w-0 flex-1">
-            <view class="truncate text-28rpx text-[#333] font-medium">
-              {{ item.itemCode || `物料 #${item.itemId}` }}
-            </view>
-            <view class="mt-4rpx truncate text-26rpx text-[#666]">
-              {{ item.itemName || '-' }}
-            </view>
-          </view>
-          <view class="shrink-0 text-24rpx text-[#999]">
-            {{ item.unitMeasureName || '-' }}
-          </view>
-        </view>
-        <view class="mb-8rpx flex text-26rpx text-[#666]">
-          <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
-        </view>
-        <view class="mb-8rpx flex text-26rpx text-[#666]">
-          <text class="mr-8rpx shrink-0 text-[#999]">转移数量：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.quantity ?? '-' }}</text>
-        </view>
-        <view class="mb-8rpx flex text-26rpx text-[#666]">
-          <text class="mr-8rpx shrink-0 text-[#999]">批次号：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.batchCode || '-' }}</text>
-        </view>
-        <view class="mb-8rpx flex text-26rpx text-[#666]">
-          <text class="mr-8rpx shrink-0 text-[#999]">移出位置：</text>
-          <text class="min-w-0 flex-1 truncate">
-            {{ item.fromWarehouseName || '-' }} / {{ item.fromLocationName || '-' }} / {{ item.fromAreaName || '-' }}
-          </text>
-        </view>
-        <view class="mb-16rpx flex text-26rpx text-[#666]">
-          <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
-        </view>
-        <view v-if="!readonly && !stockMode" class="mb-16rpx flex justify-end gap-16rpx">
-          <wd-button size="small" type="warning" variant="plain" @click.stop="openUpdateLineForm(item)">
-            编辑
-          </wd-button>
-          <wd-button size="small" type="danger" variant="plain" @click.stop="handleDeleteLine(item)">
-            删除
-          </wd-button>
-        </view>
-
-        <view class="rounded-10rpx bg-[#fafafa] px-20rpx py-16rpx">
-          <view class="mb-12rpx flex items-center justify-between">
-            <view class="text-26rpx text-[#333] font-medium">
-              上架明细
-            </view>
-            <view class="flex items-center gap-12rpx">
-              <view class="text-24rpx text-[#999]">
-                合计 {{ getDetailQuantityTotal(item.id) }} / {{ item.quantity ?? '-' }}
-              </view>
-              <wd-button v-if="stockMode" size="small" type="primary" @click.stop="openCreateDetailForm(item)">
-                添加上架
-              </wd-button>
-            </view>
-          </view>
-          <view v-if="getDetailList(item.id).length === 0" class="py-12rpx text-24rpx text-[#999]">
-            暂无上架明细
-          </view>
-          <view
-            v-for="detail in getDetailList(item.id)"
-            :key="detail.id"
-            class="border-t border-t-[#eee] py-12rpx first:border-t-0"
-          >
-            <view class="mb-8rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">移入位置：</text>
-              {{ detail.toWarehouseName || '-' }} / {{ detail.toLocationName || '-' }} / {{ detail.toAreaName || '-' }}
-            </view>
-            <view class="mb-8rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">上架数量：</text>{{ detail.quantity ?? '-' }}
-            </view>
-            <view class="text-26rpx text-[#666]">
-              <text class="text-[#999]">备注：</text>{{ detail.remark || '-' }}
-            </view>
-            <view v-if="stockMode" class="mt-12rpx flex justify-end gap-16rpx">
-              <wd-button size="small" type="warning" variant="plain" @click.stop="openUpdateDetailForm(item, detail)">
-                编辑
-              </wd-button>
-              <wd-button size="small" type="danger" variant="plain" @click.stop="handleDeleteDetail(item, detail)">
-                删除
-              </wd-button>
-            </view>
-          </view>
-        </view>
-      </view>
-    </view>
-  </view>
-
-  <!-- 调拨物料表单弹窗 -->
-  <wd-popup
-    v-model="lineFormVisible"
-    position="bottom"
-    safe-area-inset-bottom
-    custom-style="height: 88vh; border-radius: 24rpx 24rpx 0 0;"
-  >
-    <view class="h-full flex flex-col bg-[#f5f5f5]">
-      <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
-        <wd-button variant="plain" size="small" @click="lineFormVisible = false">
-          取消
-        </wd-button>
-        <view class="text-32rpx text-[#333] font-semibold">
-          {{ lineFormTitle }}
-        </view>
-        <wd-button size="small" type="primary" :loading="lineFormLoading" @click="handleSubmitLine">
-          保存
-        </wd-button>
-      </view>
-      <scroll-view class="min-h-0 flex-1" scroll-y>
-        <wd-form ref="lineFormRef" :model="lineFormData" :schema="lineFormSchema">
-          <wd-cell-group border>
-            <wd-form-item
-              title="库存物资"
-              title-width="220rpx"
-              prop="materialStockId"
-              is-link
-              :value="selectedStockText"
-              placeholder="请选择库存物资"
-              @click="openStockPicker"
-            />
-            <wd-form-item title="转移数量" title-width="220rpx" prop="quantity" center>
-              <wd-input-number v-model="lineFormData.quantity" allow-null :min="0.01" :max="lineQuantityInputMax" :precision="2" />
-            </wd-form-item>
-            <wd-form-item title="物料编码" title-width="220rpx" prop="itemId">
-              <text>{{ lineFormData.itemCode || '-' }}</text>
-            </wd-form-item>
-            <wd-form-item title="物料名称" title-width="220rpx">
-              <text>{{ lineFormData.itemName || '-' }}</text>
-            </wd-form-item>
-            <wd-form-item title="批次号" title-width="220rpx">
-              <text>{{ lineFormData.batchCode || '-' }}</text>
-            </wd-form-item>
-            <wd-form-item title="移出仓库" title-width="220rpx" prop="fromWarehouseId">
-              <text>{{ lineFormData.fromWarehouseName || '-' }}</text>
-            </wd-form-item>
-            <wd-form-item title="移出库区" title-width="220rpx" prop="fromLocationId">
-              <text>{{ lineFormData.fromLocationName || '-' }}</text>
-            </wd-form-item>
-            <wd-form-item title="移出库位" title-width="220rpx" prop="fromAreaId">
-              <text>{{ lineFormData.fromAreaName || '-' }}</text>
-            </wd-form-item>
-            <wd-form-item title="可用库存" title-width="220rpx">
-              <text>{{ lineQuantityMax ?? '-' }}</text>
-            </wd-form-item>
-            <wd-form-item title="备注" title-width="220rpx" prop="remark">
-              <wd-textarea v-model="lineFormData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
-            </wd-form-item>
-          </wd-cell-group>
-        </wd-form>
-      </scroll-view>
-    </view>
-  </wd-popup>
-
-  <!-- 库存选择弹窗 -->
-  <MaterialStockPicker ref="stockPickerRef" :multiple="false" virtual-filter="exclude" @confirm="handleStockConfirm" />
-
-  <!-- 上架明细表单弹窗 -->
-  <wd-popup
-    v-model="detailFormVisible"
-    position="bottom"
-    safe-area-inset-bottom
-    custom-style="height: 78vh; border-radius: 24rpx 24rpx 0 0;"
-  >
-    <view class="h-full flex flex-col bg-[#f5f5f5]">
-      <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
-        <wd-button variant="plain" size="small" @click="detailFormVisible = false">
-          取消
-        </wd-button>
-        <view class="text-32rpx text-[#333] font-semibold">
-          {{ detailFormTitle }}
-        </view>
-        <wd-button size="small" type="primary" :loading="detailFormLoading" @click="handleSubmitDetail">
-          保存
-        </wd-button>
-      </view>
-      <scroll-view class="min-h-0 flex-1" scroll-y>
-        <wd-form ref="detailFormRef" :model="detailFormData" :schema="detailFormSchema">
-          <wd-cell-group border>
-            <wd-form-item title="物料" title-width="220rpx" prop="itemId">
-              <text>{{ detailItemText || '-' }}</text>
-            </wd-form-item>
-            <wd-form-item title="上架数量" title-width="220rpx" prop="quantity" center>
-              <wd-input-number v-model="detailFormData.quantity" allow-null :min="0.01" :max="detailQuantityInputMax" :precision="2" />
-            </wd-form-item>
-            <wd-form-item title="剩余可上架" title-width="220rpx">
-              <text>{{ detailQuantityMax ?? '-' }}</text>
-            </wd-form-item>
-            <WarehouseFormPicker v-model="detailFormData.toWarehouseId" label="移入仓库" prop="toWarehouseId" :disabled="!props.stockMode" @change="handleWarehouseChange" />
-            <WarehouseLocationFormPicker v-model="detailFormData.toLocationId" label="移入库区" prop="toLocationId" :warehouse-id="detailFormData.toWarehouseId" :disabled="!props.stockMode" @change="handleLocationChange" />
-            <WarehouseAreaFormPicker v-model="detailFormData.toAreaId" label="移入库位" prop="toAreaId" :location-id="detailFormData.toLocationId" :disabled="!props.stockMode" />
-            <wd-form-item title="备注" title-width="220rpx" prop="remark">
-              <wd-textarea v-model="detailFormData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
-            </wd-form-item>
-          </wd-cell-group>
-        </wd-form>
-      </scroll-view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/materialstock'
+import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/material-stock'
 import type { MesWmTransferDetailRespVO, MesWmTransferDetailSaveReqVO } from '@/api/mes/wm/transfer/detail'
 import type { MesWmTransferLineRespVO, MesWmTransferLineSaveReqVO } from '@/api/mes/wm/transfer/line'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { getMaterialStock } from '@/api/mes/wm/materialstock'
+
+import { getMaterialStock } from '@/api/mes/wm/material-stock'
 import {
   createTransferDetail,
   deleteTransferDetail,
@@ -249,7 +21,9 @@ import {
   getTransferLineList,
   updateTransferLine,
 } from '@/api/mes/wm/transfer/line'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
+
 import MaterialStockPicker from '../../materialstock/components/material-stock-picker.vue'
 import WarehouseAreaFormPicker from '../../warehouse/area/components/warehouse-area-form-picker.vue'
 import WarehouseFormPicker from '../../warehouse/components/warehouse-form-picker.vue'
@@ -595,3 +369,231 @@ onUnmounted(() => {
   uni.$off('mes:wm:transfer:reload', reload)
 })
 </script>
+
+<template>
+  <view class="mt-24rpx bg-white">
+    <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
+      <view class="text-30rpx text-[#333] font-semibold">
+        调拨物料
+      </view>
+      <view class="flex items-center gap-16rpx">
+        <view v-if="!readonly && stockMode" class="text-24rpx text-[#999]">
+          上架模式
+        </view>
+        <wd-button v-if="!readonly && !stockMode" size="small" type="primary" @click="openCreateLineForm">
+          添加物料
+        </wd-button>
+      </view>
+    </view>
+    <view v-if="loading" class="px-24rpx py-32rpx text-center text-26rpx text-[#999]">
+      加载中...
+    </view>
+    <view v-else-if="list.length === 0" class="px-24rpx py-32rpx text-center text-26rpx text-[#999]">
+      暂无调拨物料
+    </view>
+    <view v-else class="px-24rpx py-8rpx">
+      <view
+        v-for="item in list"
+        :key="item.id"
+        class="border-b border-b-[#f5f5f5] py-20rpx last:border-b-0"
+      >
+        <view class="mb-12rpx flex items-start justify-between gap-16rpx">
+          <view class="min-w-0 flex-1">
+            <view class="truncate text-28rpx text-[#333] font-medium">
+              {{ item.itemCode || `物料 #${item.itemId}` }}
+            </view>
+            <view class="mt-4rpx truncate text-26rpx text-[#666]">
+              {{ item.itemName || '-' }}
+            </view>
+          </view>
+          <view class="shrink-0 text-24rpx text-[#999]">
+            {{ item.unitMeasureName || '-' }}
+          </view>
+        </view>
+        <view class="mb-8rpx flex text-26rpx text-[#666]">
+          <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
+        </view>
+        <view class="mb-8rpx flex text-26rpx text-[#666]">
+          <text class="mr-8rpx shrink-0 text-[#999]">转移数量：</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.quantity ?? '-' }}</text>
+        </view>
+        <view class="mb-8rpx flex text-26rpx text-[#666]">
+          <text class="mr-8rpx shrink-0 text-[#999]">批次号：</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.batchCode || '-' }}</text>
+        </view>
+        <view class="mb-8rpx flex text-26rpx text-[#666]">
+          <text class="mr-8rpx shrink-0 text-[#999]">移出位置：</text>
+          <text class="min-w-0 flex-1 truncate">
+            {{ item.fromWarehouseName || '-' }} / {{ item.fromLocationName || '-' }} / {{ item.fromAreaName || '-' }}
+          </text>
+        </view>
+        <view class="mb-16rpx flex text-26rpx text-[#666]">
+          <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+        </view>
+        <view v-if="!readonly && !stockMode" class="mb-16rpx flex justify-end gap-16rpx">
+          <wd-button size="small" type="warning" variant="plain" @click.stop="openUpdateLineForm(item)">
+            编辑
+          </wd-button>
+          <wd-button size="small" type="danger" variant="plain" @click.stop="handleDeleteLine(item)">
+            删除
+          </wd-button>
+        </view>
+
+        <view class="rounded-10rpx bg-[#fafafa] px-20rpx py-16rpx">
+          <view class="mb-12rpx flex items-center justify-between">
+            <view class="text-26rpx text-[#333] font-medium">
+              上架明细
+            </view>
+            <view class="flex items-center gap-12rpx">
+              <view class="text-24rpx text-[#999]">
+                合计 {{ getDetailQuantityTotal(item.id) }} / {{ item.quantity ?? '-' }}
+              </view>
+              <wd-button v-if="stockMode" size="small" type="primary" @click.stop="openCreateDetailForm(item)">
+                添加上架
+              </wd-button>
+            </view>
+          </view>
+          <view v-if="getDetailList(item.id).length === 0" class="py-12rpx text-24rpx text-[#999]">
+            暂无上架明细
+          </view>
+          <view
+            v-for="detail in getDetailList(item.id)"
+            :key="detail.id"
+            class="border-t border-t-[#eee] py-12rpx first:border-t-0"
+          >
+            <view class="mb-8rpx text-26rpx text-[#666]">
+              <text class="text-[#999]">移入位置：</text>
+              {{ detail.toWarehouseName || '-' }} / {{ detail.toLocationName || '-' }} / {{ detail.toAreaName || '-' }}
+            </view>
+            <view class="mb-8rpx text-26rpx text-[#666]">
+              <text class="text-[#999]">上架数量：</text>{{ detail.quantity ?? '-' }}
+            </view>
+            <view class="text-26rpx text-[#666]">
+              <text class="text-[#999]">备注：</text>{{ detail.remark || '-' }}
+            </view>
+            <view v-if="stockMode" class="mt-12rpx flex justify-end gap-16rpx">
+              <wd-button size="small" type="warning" variant="plain" @click.stop="openUpdateDetailForm(item, detail)">
+                编辑
+              </wd-button>
+              <wd-button size="small" type="danger" variant="plain" @click.stop="handleDeleteDetail(item, detail)">
+                删除
+              </wd-button>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 调拨物料表单弹窗 -->
+  <wd-popup
+    v-model="lineFormVisible"
+    position="bottom"
+    safe-area-inset-bottom
+    custom-style="height: 88vh; border-radius: 24rpx 24rpx 0 0;"
+  >
+    <view class="h-full flex flex-col bg-[#f5f5f5]">
+      <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
+        <wd-button variant="plain" size="small" @click="lineFormVisible = false">
+          取消
+        </wd-button>
+        <view class="text-32rpx text-[#333] font-semibold">
+          {{ lineFormTitle }}
+        </view>
+        <wd-button size="small" type="primary" :loading="lineFormLoading" @click="handleSubmitLine">
+          保存
+        </wd-button>
+      </view>
+      <scroll-view class="min-h-0 flex-1" scroll-y>
+        <wd-form ref="lineFormRef" :model="lineFormData" :schema="lineFormSchema">
+          <wd-cell-group border>
+            <wd-form-item
+              title="库存物资"
+              title-width="220rpx"
+              prop="materialStockId"
+              is-link
+              :value="selectedStockText"
+              placeholder="请选择库存物资"
+              @click="openStockPicker"
+            />
+            <wd-form-item title="转移数量" title-width="220rpx" prop="quantity" center>
+              <wd-input-number v-model="lineFormData.quantity" allow-null :min="0.01" :max="lineQuantityInputMax" :precision="2" />
+            </wd-form-item>
+            <wd-form-item title="物料编码" title-width="220rpx" prop="itemId">
+              <text>{{ lineFormData.itemCode || '-' }}</text>
+            </wd-form-item>
+            <wd-form-item title="物料名称" title-width="220rpx">
+              <text>{{ lineFormData.itemName || '-' }}</text>
+            </wd-form-item>
+            <wd-form-item title="批次号" title-width="220rpx">
+              <text>{{ lineFormData.batchCode || '-' }}</text>
+            </wd-form-item>
+            <wd-form-item title="移出仓库" title-width="220rpx" prop="fromWarehouseId">
+              <text>{{ lineFormData.fromWarehouseName || '-' }}</text>
+            </wd-form-item>
+            <wd-form-item title="移出库区" title-width="220rpx" prop="fromLocationId">
+              <text>{{ lineFormData.fromLocationName || '-' }}</text>
+            </wd-form-item>
+            <wd-form-item title="移出库位" title-width="220rpx" prop="fromAreaId">
+              <text>{{ lineFormData.fromAreaName || '-' }}</text>
+            </wd-form-item>
+            <wd-form-item title="可用库存" title-width="220rpx">
+              <text>{{ lineQuantityMax ?? '-' }}</text>
+            </wd-form-item>
+            <wd-form-item title="备注" title-width="220rpx" prop="remark">
+              <wd-textarea v-model="lineFormData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
+            </wd-form-item>
+          </wd-cell-group>
+        </wd-form>
+      </scroll-view>
+    </view>
+  </wd-popup>
+
+  <!-- 库存选择弹窗 -->
+  <MaterialStockPicker ref="stockPickerRef" :multiple="false" virtual-filter="exclude" @confirm="handleStockConfirm" />
+
+  <!-- 上架明细表单弹窗 -->
+  <wd-popup
+    v-model="detailFormVisible"
+    position="bottom"
+    safe-area-inset-bottom
+    custom-style="height: 78vh; border-radius: 24rpx 24rpx 0 0;"
+  >
+    <view class="h-full flex flex-col bg-[#f5f5f5]">
+      <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
+        <wd-button variant="plain" size="small" @click="detailFormVisible = false">
+          取消
+        </wd-button>
+        <view class="text-32rpx text-[#333] font-semibold">
+          {{ detailFormTitle }}
+        </view>
+        <wd-button size="small" type="primary" :loading="detailFormLoading" @click="handleSubmitDetail">
+          保存
+        </wd-button>
+      </view>
+      <scroll-view class="min-h-0 flex-1" scroll-y>
+        <wd-form ref="detailFormRef" :model="detailFormData" :schema="detailFormSchema">
+          <wd-cell-group border>
+            <wd-form-item title="物料" title-width="220rpx" prop="itemId">
+              <text>{{ detailItemText || '-' }}</text>
+            </wd-form-item>
+            <wd-form-item title="上架数量" title-width="220rpx" prop="quantity" center>
+              <wd-input-number v-model="detailFormData.quantity" allow-null :min="0.01" :max="detailQuantityInputMax" :precision="2" />
+            </wd-form-item>
+            <wd-form-item title="剩余可上架" title-width="220rpx">
+              <text>{{ detailQuantityMax ?? '-' }}</text>
+            </wd-form-item>
+            <WarehouseFormPicker v-model="detailFormData.toWarehouseId" label="移入仓库" prop="toWarehouseId" :disabled="!props.stockMode" @change="handleWarehouseChange" />
+            <WarehouseLocationFormPicker v-model="detailFormData.toLocationId" label="移入库区" prop="toLocationId" :warehouse-id="detailFormData.toWarehouseId" :disabled="!props.stockMode" @change="handleLocationChange" />
+            <WarehouseAreaFormPicker v-model="detailFormData.toAreaId" label="移入库位" prop="toAreaId" :location-id="detailFormData.toLocationId" :disabled="!props.stockMode" />
+            <wd-form-item title="备注" title-width="220rpx" prop="remark">
+              <wd-textarea v-model="detailFormData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
+            </wd-form-item>
+          </wd-cell-group>
+        </wd-form>
+      </scroll-view>
+    </view>
+  </wd-popup>
+</template>

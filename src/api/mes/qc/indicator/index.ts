@@ -39,7 +39,7 @@ export function getIndicatorPage(params: MesQcIndicatorPageReqVO) {
   return http.get<PageResult<MesQcIndicatorRespVO>>(`/mes/qc/indicator/page`, params)
 }
 
-/** 查询质检指标详情 */
+/** 查询质检指标 */
 export function getIndicator(id: number) {
   return http.get<MesQcIndicatorRespVO>(`/mes/qc/indicator/get?id=${id}`)
 }
@@ -49,7 +49,7 @@ export function createIndicator(data: MesQcIndicatorSaveReqVO) {
   return http.post<number>(`/mes/qc/indicator/create`, data)
 }
 
-/** 修改质检指标 */
+/** 更新质检指标 */
 export function updateIndicator(data: MesQcIndicatorSaveReqVO) {
   return http.put<boolean>(`/mes/qc/indicator/update`, data)
 }

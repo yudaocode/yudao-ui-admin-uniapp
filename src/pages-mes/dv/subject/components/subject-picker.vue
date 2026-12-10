@@ -1,3 +1,119 @@
+<script lang="ts" setup>
+import type { MesDvSubjectRespVO } from '@/api/mes/dv/subject'
+
+import { ref } from 'vue'
+
+import { getSubjectPage } from '@/api/mes/dv/subject'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+
+const props = withDefaults(defineProps<{
+  title?: string
+  type?: number
+  existingIds?: number[]
+}>(), {
+  title: '选择项目',
+  existingIds: () => [],
+})
+
+const emit = defineEmits<{
+  confirm: [item: MesDvSubjectRespVO]
+}>()
+
+const visible = ref(false)
+const list = ref<MesDvSubjectRespVO[]>([])
+const selected = ref<MesDvSubjectRespVO>() // 当前选择项目
+const pagingRef = ref<ZPagingRef<MesDvSubjectRespVO>>()
+const queryParams = ref<Record<string, any>>({
+  code: '',
+  name: '',
+})
+
+/** 判断项目是否已关联 */
+function isDisabled(id: number) {
+  return props.existingIds.includes(id)
+}
+
+/** 选择项目 */
+function handleSelect(item: MesDvSubjectRespVO) {
+  if (isDisabled(item.id)) {
+    return
+  }
+  selected.value = item
+}
+
+/** 查询项目列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getSubjectPage({
+      pageNo,
+      pageSize,
+      code: queryParams.value.code || undefined,
+      name: queryParams.value.name || undefined,
+      type: props.type,
+      status: CommonStatusEnum.ENABLE,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 打开选择器 */
+function open() {
+  visible.value = true
+  selected.value = undefined
+  queryParams.value = {
+    code: '',
+    name: '',
+  }
+  reload()
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  reload()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.value = {
+    code: '',
+    name: '',
+  }
+  reload()
+}
+
+/** 取消 */
+function handleCancel() {
+  visible.value = false
+}
+
+/** 关闭时清理 */
+function handleClose() {
+  selected.value = undefined
+  queryParams.value = {
+    code: '',
+    name: '',
+  }
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  if (!selected.value) {
+    return
+  }
+  emit('confirm', selected.value)
+  visible.value = false
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -79,117 +195,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MesDvSubjectRespVO } from '@/api/mes/dv/subject'
-import { ref } from 'vue'
-import { getSubjectPage } from '@/api/mes/dv/subject'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-
-const props = withDefaults(defineProps<{
-  title?: string
-  type?: number
-  existingIds?: number[]
-}>(), {
-  title: '选择项目',
-  existingIds: () => [],
-})
-
-const emit = defineEmits<{
-  confirm: [item: MesDvSubjectRespVO]
-}>()
-
-const visible = ref(false)
-const list = ref<MesDvSubjectRespVO[]>([])
-const selected = ref<MesDvSubjectRespVO>() // 当前选择项目
-const pagingRef = ref<ZPagingRef<MesDvSubjectRespVO>>()
-const queryParams = ref<Record<string, any>>({
-  code: '',
-  name: '',
-})
-
-/** 判断项目是否已关联 */
-function isDisabled(id: number) {
-  return props.existingIds.includes(id)
-}
-
-/** 选择项目 */
-function handleSelect(item: MesDvSubjectRespVO) {
-  if (isDisabled(item.id)) {
-    return
-  }
-  selected.value = item
-}
-
-/** 查询项目列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getSubjectPage({
-      pageNo,
-      pageSize,
-      code: queryParams.value.code || undefined,
-      name: queryParams.value.name || undefined,
-      type: props.type,
-      status: CommonStatusEnum.ENABLE,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 打开选择器 */
-function open() {
-  visible.value = true
-  selected.value = undefined
-  queryParams.value = {
-    code: '',
-    name: '',
-  }
-  reload()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.value = {
-    code: '',
-    name: '',
-  }
-  reload()
-}
-
-/** 取消 */
-function handleCancel() {
-  visible.value = false
-}
-
-/** 关闭时清理 */
-function handleClose() {
-  selected.value = undefined
-  queryParams.value = {
-    code: '',
-    name: '',
-  }
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  if (!selected.value) {
-    return
-  }
-  emit('confirm', selected.value)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

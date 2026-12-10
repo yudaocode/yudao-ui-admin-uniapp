@@ -1,85 +1,29 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 表单区域 -->
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="流转卡编码" title-width="220rpx" prop="code">
-            <wd-input v-model="formData.code" placeholder="请输入或点击生成" clearable>
-              <template #suffix>
-                <wd-button size="small" type="primary" variant="plain" :disabled="headerReadonly" :loading="codeLoading" @click="handleGenerateCode">
-                  生成
-                </wd-button>
-              </template>
-            </wd-input>
-          </wd-form-item>
-          <WorkOrderFormPicker v-model="formData.workOrderId" label="生产工单" label-width="220rpx" prop="workOrderId" placeholder="请选择已确认工单" :disabled="headerReadonly" @change="handleWorkOrderChange" />
-          <ItemFormPicker v-model="formData.itemId" label="产品" label-width="220rpx" prop="itemId" item-or-product="PRODUCT" title="选择产品" :disabled="productReadonly" @change="handleItemChange" />
-          <wd-cell title="规格型号" :value="productSpecText" />
-          <wd-form-item title="批次号" title-width="220rpx" prop="batchCode">
-            <wd-input v-model="formData.batchCode" placeholder="请输入批次号" clearable :disabled="headerReadonly" />
-          </wd-form-item>
-          <wd-form-item title="流转数量" title-width="220rpx" prop="transferedQuantity" center>
-            <wd-input-number
-              :model-value="formData.transferedQuantity ?? ''"
-              allow-null
-              :min="0"
-              :precision="2"
-              :disabled="headerReadonly"
-              @update:model-value="value => formData.transferedQuantity = toFiniteNumber(value)"
-            />
-          </wd-form-item>
-          <wd-cell v-if="formData.status != null" title="单据状态">
-            <dict-tag :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="formData.status" />
-          </wd-cell>
-          <wd-form-item title="备注" title-width="220rpx" prop="remark">
-            <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="300" show-word-limit clearable :disabled="headerReadonly" />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-
-      <CardProcessList v-if="formData.id" :card-id="formData.id" :editable="isEditable" />
-      <view class="h-180rpx" />
-    </scroll-view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button v-if="isEditable" class="flex-1" type="primary" :loading="formLoading" @click="submitForm">
-          保存
-        </wd-button>
-        <wd-button v-if="canSubmit" class="flex-1" type="warning" :loading="formLoading" @click="handleSubmit">
-          提交
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 生产流转卡新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MesMdItemRespVO } from '@/api/mes/md/item'
 import type { MesProCardRespVO, MesProCardSaveReqVO } from '@/api/mes/pro/card'
-import type { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/work-order'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createCard, getCard, submitCard, updateCard } from '@/api/mes/pro/card'
+import ItemFormPicker from '@/pages-mes/md/item/components/item-form-picker.vue'
+import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesProCardStatusEnum } from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/format'
 import { createFormSchema } from '@/utils/wot'
-import ItemFormPicker from '@/pages-mes/md/item/components/item-form-picker.vue'
-import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
+
 import CardProcessList from '../components/card-process-list.vue'
 
 const props = defineProps<{
   id?: number | string
 }>()
+
 definePage({
   style: {
     navigationBarTitleText: '',
@@ -89,7 +33,7 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const getTitle = computed(() => props.id ? '编辑流转卡' : '新增流转卡')
+const title = computed(() => `${props.id ? '编辑' : '新增'}流转卡`)
 const formLoading = ref(false)
 const codeLoading = ref(false)
 const formRef = ref<FormInstance>()
@@ -116,11 +60,9 @@ function handleBack() {
   navigateBackPlus('/pages-mes/pro/card/index')
 }
 
-/** 加载详情 */
+/** 加载生产流转卡详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   formData.value = await getCard(props.id as number)
   originalFormData.value = JSON.stringify(formData.value)
 }
@@ -171,6 +113,7 @@ async function handleGenerateCode() {
 
 /** 提交表单（create/update 模式） */
 async function submitForm() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -178,6 +121,7 @@ async function submitForm() {
 
   formLoading.value = true
   try {
+    // 提交请求
     if (formData.value.id) {
       await updateCard(formData.value as MesProCardSaveReqVO)
       toast.success('修改成功')
@@ -199,6 +143,7 @@ async function handleSubmit() {
   if (!formData.value.id) {
     return
   }
+  // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -217,6 +162,7 @@ async function handleSubmit() {
     }
     await submitCard(formData.value.id)
     toast.success('提交成功')
+    // 通知列表刷新并返回
     uni.$emit('mes:pro:card:reload')
     delay(handleBack)
   } finally {
@@ -229,3 +175,64 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 表单 -->
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="流转卡编码" title-width="220rpx" prop="code">
+            <wd-input v-model="formData.code" placeholder="请输入或点击生成" clearable>
+              <template #suffix>
+                <wd-button size="small" type="primary" variant="plain" :disabled="headerReadonly" :loading="codeLoading" @click="handleGenerateCode">
+                  生成
+                </wd-button>
+              </template>
+            </wd-input>
+          </wd-form-item>
+          <WorkOrderFormPicker v-model="formData.workOrderId" label="生产工单" label-width="220rpx" prop="workOrderId" placeholder="请选择已确认工单" :disabled="headerReadonly" @change="handleWorkOrderChange" />
+          <ItemFormPicker v-model="formData.itemId" label="产品" label-width="220rpx" prop="itemId" item-or-product="PRODUCT" title="选择产品" :disabled="productReadonly" @change="handleItemChange" />
+          <wd-cell title="规格型号" :value="productSpecText" />
+          <wd-form-item title="批次号" title-width="220rpx" prop="batchCode">
+            <wd-input v-model="formData.batchCode" placeholder="请输入批次号" clearable :disabled="headerReadonly" />
+          </wd-form-item>
+          <wd-form-item title="流转数量" title-width="220rpx" prop="transferedQuantity" center>
+            <wd-input-number
+              :model-value="formData.transferedQuantity ?? ''"
+              allow-null
+              :min="0"
+              :precision="2"
+              :disabled="headerReadonly"
+              @update:model-value="value => formData.transferedQuantity = toFiniteNumber(value)"
+            />
+          </wd-form-item>
+          <wd-cell v-if="formData.status != null" title="单据状态">
+            <dict-tag :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="formData.status" />
+          </wd-cell>
+          <wd-form-item title="备注" title-width="220rpx" prop="remark">
+            <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="300" show-word-limit clearable :disabled="headerReadonly" />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+
+      <CardProcessList v-if="formData.id" :card-id="formData.id" :editable="isEditable" />
+      <view class="h-180rpx" />
+    </scroll-view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button v-if="isEditable" class="flex-1" type="primary" :loading="formLoading" @click="submitForm">
+          保存
+        </wd-button>
+        <wd-button v-if="canSubmit" class="flex-1" type="warning" :loading="formLoading" @click="handleSubmit">
+          提交
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

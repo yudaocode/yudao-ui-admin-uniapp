@@ -1,3 +1,91 @@
+<script lang="ts" setup>
+import type { MesMdWorkshopPageReqVO, MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
+
+import { ref } from 'vue'
+
+import { getWorkshopPage } from '@/api/mes/md/workstation/workshop'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  confirm: [item: MesMdWorkshopRespVO]
+}>()
+
+const visible = ref(false)
+const list = ref<MesMdWorkshopRespVO[]>([])
+const selected = ref<MesMdWorkshopRespVO>() // 当前选择车间
+const pagingRef = ref<ZPagingRef<MesMdWorkshopRespVO>>()
+const queryParams = ref<MesMdWorkshopPageReqVO>({
+  code: '',
+  name: '',
+})
+
+/** 打开选择器 */
+function open() {
+  visible.value = true
+  selected.value = undefined
+  queryParams.value = {
+    code: '',
+    name: '',
+  }
+  handleRefresh()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const params = {
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    }
+    const data = await getWorkshopPage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.value = {
+    code: '',
+    name: '',
+  }
+  handleRefresh()
+}
+
+/** 取消 */
+function handleCancel() {
+  visible.value = false
+}
+
+/** 关闭时清理 */
+function handleClose() {
+  selected.value = undefined
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  if (!selected.value) {
+    return
+  }
+  emit('confirm', selected.value)
+  visible.value = false
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -76,89 +164,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
-import { ref } from 'vue'
-import { getWorkshopPage } from '@/api/mes/md/workstation/workshop'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{
-  confirm: [item: MesMdWorkshopRespVO]
-}>()
-
-const visible = ref(false) // 弹层显示状态
-const list = ref<MesMdWorkshopRespVO[]>([]) // 车间列表
-const selected = ref<MesMdWorkshopRespVO>() // 当前选择车间
-const pagingRef = ref<ZPagingRef<MesMdWorkshopRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
-  code: '',
-  name: '',
-})
-
-/** 打开选择器 */
-function open() {
-  visible.value = true
-  selected.value = undefined
-  queryParams.value = {
-    code: '',
-    name: '',
-  }
-  reload()
-}
-
-/** 查询车间列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getWorkshopPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.value = {
-    code: '',
-    name: '',
-  }
-  reload()
-}
-
-/** 取消 */
-function handleCancel() {
-  visible.value = false
-}
-
-/** 关闭时清理 */
-function handleClose() {
-  selected.value = undefined
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  if (!selected.value) {
-    return
-  }
-  emit('confirm', selected.value)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

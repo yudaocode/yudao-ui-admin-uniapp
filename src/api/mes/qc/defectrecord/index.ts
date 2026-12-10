@@ -43,7 +43,7 @@ export function createDefectRecord(data: MesQcDefectRecordSaveReqVO) {
   return http.post<number>('/mes/qc/defect-record/create', data)
 }
 
-/** 修改质检缺陷记录 */
+/** 更新质检缺陷记录 */
 export function updateDefectRecord(data: MesQcDefectRecordSaveReqVO) {
   return http.put<boolean>('/mes/qc/defect-record/update', data)
 }

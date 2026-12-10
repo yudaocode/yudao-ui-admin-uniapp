@@ -1,19 +1,122 @@
+<!-- 设备类型树表页 -->
+<script lang="ts" setup>
+import type { MesDvMachineryTypeListReqVO, MesDvMachineryTypeRespVO } from '@/api/mes/dv/machinery/type'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
+import { getMachineryTypeList } from '@/api/mes/dv/machinery/type'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { findChildren, handleTree } from '@/utils/tree'
+
+import Breadcrumb from './modules/breadcrumb.vue'
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+/** 设备类型树节点（children 由 handleTree 前端组装） */
+type MachineryTypeTreeNode = MesDvMachineryTypeRespVO & { children?: MachineryTypeTreeNode[] }
+
+const { hasAccessByCodes } = useAccess()
+const loading = ref(false)
+const list = ref<MachineryTypeTreeNode[]>([])
+const currentParentId = ref(0)
+const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
+const queryParams = ref<MesDvMachineryTypeListReqVO>({})
+const currentList = computed(() => {
+  if (currentParentId.value === 0) {
+    return list.value.filter(item => (item.parentId ?? 0) === 0)
+  }
+  return findChildren(list.value, currentParentId.value)
+}) // 当前层级展示的类型列表
+
+/** 返回上一页或上一层级 */
+function handleBack() {
+  if (!breadcrumbRef.value?.back()) {
+    navigateBackPlus('/pages-statistics/mes/home/index')
+  }
+}
+
+/** 进入子类型 */
+function handleEnterChildren(item: MesDvMachineryTypeRespVO) {
+  breadcrumbRef.value?.enter({ id: item.id!, name: item.name || '-' })
+}
+
+/** 查询设备类型列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getMachineryTypeList(queryParams.value)
+    list.value = handleTree(data || [])
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  getList()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: MesDvMachineryTypeListReqVO) {
+  queryParams.value = { ...data }
+  // 重置面包屑
+  currentParentId.value = 0
+  breadcrumbRef.value?.reset()
+  getList()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增设备类型 */
+function handleForm() {
+  uni.navigateTo({ url: `/pages-mes/dv/machinery/type/form/index?parentId=${currentParentId.value}` })
+}
+
+/** 查看设备类型详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({ url: `/pages-mes/dv/machinery/type/detail/index?id=${id}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  getList()
+  uni.$on('mes:dv:machinery-type:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('mes:dv:machinery-type:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="设备类型" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 面包屑导航 -->
     <Breadcrumb ref="breadcrumbRef" v-model="currentParentId" />
 
-    <!-- 类型列表 -->
+    <!-- 列表 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <view class="p-24rpx">
         <view v-for="item in currentList" :key="item.id" class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
-          <view class="p-24rpx" @click="handleDetail(item)">
+          <view class="p-24rpx" @click="handleDetail(item.id)">
             <view class="flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="mb-12rpx flex items-center">
@@ -47,105 +150,6 @@
     </scroll-view>
 
     <!-- 新增按钮 -->
-    <wd-fab v-if="hasAccessByCodes(['mes:dv-machinery-type:create'])" position="right-bottom" type="primary" :expandable="false" @click="handleAdd" />
+    <wd-fab v-if="hasAccessByCodes(['mes:dv-machinery-type:create'])" position="right-bottom" type="primary" :expandable="false" @click="handleForm" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MesDvMachineryTypeRespVO } from '@/api/mes/dv/machinery/type'
-import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
-import { getMachineryTypeList } from '@/api/mes/dv/machinery/type'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { findChildren, handleTree } from '@/utils/tree'
-import Breadcrumb from './modules/breadcrumb.vue'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-/** 设备类型树节点（children 由 handleTree 前端组装） */
-type MachineryTypeTreeNode = MesDvMachineryTypeRespVO & { children?: MachineryTypeTreeNode[] }
-
-const { hasAccessByCodes } = useAccess()
-const loading = ref(false) // 列表加载状态
-const list = ref<MachineryTypeTreeNode[]>([]) // 设备类型树
-const currentParentId = ref(0) // 当前父级编号
-const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>() // 面包屑组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const currentList = computed(() => {
-  if (currentParentId.value === 0) {
-    return list.value.filter(item => (item.parentId ?? 0) === 0)
-  }
-  return findChildren(list.value, currentParentId.value)
-}) // 当前层级展示的类型列表
-
-/** 返回上一页或上一层级 */
-function handleBack() {
-  if (!breadcrumbRef.value?.back()) {
-    navigateBackPlus('/pages-statistics/mes/home/index')
-  }
-}
-
-/** 进入子类型 */
-function handleEnterChildren(item: MesDvMachineryTypeRespVO) {
-  breadcrumbRef.value?.enter({ id: item.id!, name: item.name || '-' })
-}
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getMachineryTypeList(queryParams.value)
-    list.value = handleTree(data || [])
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  // 重置面包屑
-  currentParentId.value = 0
-  breadcrumbRef.value?.reset()
-  getList()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 新增 */
-function handleAdd() {
-  uni.navigateTo({ url: `/pages-mes/dv/machinery/type/form/index?parentId=${currentParentId.value}` })
-}
-
-/** 查看详情 */
-function handleDetail(item: MesDvMachineryTypeRespVO) {
-  uni.navigateTo({ url: `/pages-mes/dv/machinery/type/detail/index?id=${item.id}` })
-}
-
-/** 刷新列表 */
-function reload() {
-  getList()
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-  uni.$on('mes:dv:machinery-type:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('mes:dv:machinery-type:reload', reload)
-})
-</script>

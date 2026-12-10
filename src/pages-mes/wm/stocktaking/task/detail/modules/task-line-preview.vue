@@ -1,3 +1,50 @@
+<script lang="ts" setup>
+import type { MesWmStockTakingTaskLineRespVO } from '@/api/mes/wm/stocktaking/task/line'
+
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { getSimpleStockTakingTaskLineList } from '@/api/mes/wm/stocktaking/task/line'
+import { DICT_TYPE } from '@/utils/constants'
+
+const props = withDefaults(defineProps<{
+  taskId?: number
+  showTitle?: boolean
+}>(), {
+  showTitle: true,
+})
+
+const list = ref<MesWmStockTakingTaskLineRespVO[]>([])
+const loading = ref(false)
+
+/** 加载盘点清单 */
+async function loadList() {
+  if (!props.taskId) {
+    list.value = []
+    return
+  }
+  loading.value = true
+  try {
+    list.value = await getSimpleStockTakingTaskLineList(props.taskId)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 监听任务编号变化 */
+watch(() => props.taskId, loadList)
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mes:wm:stocktaking:task:reload', loadList)
+  loadList()
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('mes:wm:stocktaking:task:reload', loadList)
+})
+</script>
+
 <template>
   <view class="mt-24rpx bg-white">
     <view v-if="showTitle" class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
@@ -54,48 +101,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MesWmStockTakingTaskLineRespVO } from '@/api/mes/wm/stocktaking/task/line'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { getSimpleStockTakingTaskLineList } from '@/api/mes/wm/stocktaking/task/line'
-import { DICT_TYPE } from '@/utils/constants'
-
-const props = withDefaults(defineProps<{
-  taskId?: number
-  showTitle?: boolean
-}>(), {
-  showTitle: true,
-})
-
-const list = ref<MesWmStockTakingTaskLineRespVO[]>([]) // 清单数据
-const loading = ref(false) // 加载状态
-
-/** 加载盘点清单 */
-async function loadList() {
-  if (!props.taskId) {
-    list.value = []
-    return
-  }
-  loading.value = true
-  try {
-    list.value = await getSimpleStockTakingTaskLineList(props.taskId)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 监听任务编号变化 */
-watch(() => props.taskId, loadList)
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mes:wm:stocktaking:task:reload', loadList)
-  loadList()
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('mes:wm:stocktaking:task:reload', loadList)
-})
-</script>

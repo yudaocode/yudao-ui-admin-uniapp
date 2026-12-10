@@ -1,3 +1,128 @@
+<script lang="ts" setup>
+import type { MesDvCheckRecordRespVO } from '@/api/mes/dv/check-record'
+import type { MesDvMaintenRecordRespVO } from '@/api/mes/dv/mainten-record'
+import type { MesDvRepairRespVO } from '@/api/mes/dv/repair'
+
+import { computed, onMounted, ref, watch } from 'vue'
+
+import { getCheckRecordPage } from '@/api/mes/dv/check-record'
+import { getMaintenRecordPage } from '@/api/mes/dv/mainten-record'
+import { getRepairPage } from '@/api/mes/dv/repair'
+import { getDictLabel } from '@/hooks/useDict'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+
+const props = defineProps<{
+  machineryId?: number | string
+}>()
+
+const currentMachineryId = computed(() => parseId(props.machineryId || 0) as number)
+const checkLoading = ref(false)
+const maintenLoading = ref(false)
+const repairLoading = ref(false)
+const checkRecords = ref<MesDvCheckRecordRespVO[]>([])
+const checkTotal = ref(0)
+const maintenRecords = ref<MesDvMaintenRecordRespVO[]>([])
+const maintenTotal = ref(0)
+const repairRecords = ref<MesDvRepairRespVO[]>([])
+const repairTotal = ref(0)
+
+/** 格式化计划频率 */
+function formatCycle(count?: number, type?: number) {
+  if (count == null && type == null) {
+    return '-'
+  }
+  const typeLabel = type != null ? getDictLabel(DICT_TYPE.MES_DV_CYCLE_TYPE, type) : ''
+  return [count != null ? `${count}` : '', typeLabel].filter(Boolean).join(' / ') || '-'
+}
+
+/** 加载点检记录 */
+async function loadCheckRecords() {
+  if (!currentMachineryId.value) {
+    checkRecords.value = []
+    checkTotal.value = 0
+    return
+  }
+  checkLoading.value = true
+  try {
+    const data = await getCheckRecordPage({
+      pageNo: 1,
+      pageSize: 5,
+      machineryId: currentMachineryId.value,
+    })
+    checkRecords.value = data.list
+    checkTotal.value = data.total
+  } finally {
+    checkLoading.value = false
+  }
+}
+
+/** 加载保养记录 */
+async function loadMaintenRecords() {
+  if (!currentMachineryId.value) {
+    maintenRecords.value = []
+    maintenTotal.value = 0
+    return
+  }
+  maintenLoading.value = true
+  try {
+    const data = await getMaintenRecordPage({
+      pageNo: 1,
+      pageSize: 5,
+      machineryId: currentMachineryId.value,
+    })
+    maintenRecords.value = data.list
+    maintenTotal.value = data.total
+  } finally {
+    maintenLoading.value = false
+  }
+}
+
+/** 加载维修记录 */
+async function loadRepairRecords() {
+  if (!currentMachineryId.value) {
+    repairRecords.value = []
+    repairTotal.value = 0
+    return
+  }
+  repairLoading.value = true
+  try {
+    const data = await getRepairPage({
+      pageNo: 1,
+      pageSize: 5,
+      machineryId: currentMachineryId.value,
+    })
+    repairRecords.value = data.list
+    repairTotal.value = data.total
+  } finally {
+    repairLoading.value = false
+  }
+}
+
+/** 加载全部记录 */
+async function loadRecords() {
+  await Promise.all([
+    loadCheckRecords(),
+    loadMaintenRecords(),
+    loadRepairRecords(),
+  ])
+}
+
+/** 监听设备编号变化 */
+watch(
+  currentMachineryId,
+  () => {
+    loadRecords()
+  },
+)
+
+/** 初始化 */
+onMounted(() => {
+  loadRecords()
+})
+</script>
+
 <template>
   <view class="mt-24rpx">
     <view class="px-24rpx pb-16rpx text-28rpx text-[#333] font-semibold">
@@ -121,127 +246,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { MesDvCheckRecordRespVO } from '@/api/mes/dv/checkrecord'
-import type { MesDvMaintenRecordRespVO } from '@/api/mes/dv/maintenrecord'
-import type { MesDvRepairRespVO } from '@/api/mes/dv/repair'
-import { computed, onMounted, ref, watch } from 'vue'
-import { getCheckRecordPage } from '@/api/mes/dv/checkrecord'
-import { getMaintenRecordPage } from '@/api/mes/dv/maintenrecord'
-import { getRepairPage } from '@/api/mes/dv/repair'
-import { getDictLabel } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  machineryId?: number | string
-}>()
-
-const currentMachineryId = computed(() => parseId(props.machineryId || 0) as number)
-const checkLoading = ref(false) // 点检记录加载状态
-const maintenLoading = ref(false) // 保养记录加载状态
-const repairLoading = ref(false) // 维修记录加载状态
-const checkRecords = ref<MesDvCheckRecordRespVO[]>([]) // 点检记录
-const checkTotal = ref(0) // 点检记录总数
-const maintenRecords = ref<MesDvMaintenRecordRespVO[]>([]) // 保养记录
-const maintenTotal = ref(0) // 保养记录总数
-const repairRecords = ref<MesDvRepairRespVO[]>([]) // 维修记录
-const repairTotal = ref(0) // 维修记录总数
-
-/** 格式化计划频率 */
-function formatCycle(count?: number, type?: number) {
-  if (count == null && type == null) {
-    return '-'
-  }
-  const typeLabel = type != null ? getDictLabel(DICT_TYPE.MES_DV_CYCLE_TYPE, type) : ''
-  return [count != null ? `${count}` : '', typeLabel].filter(Boolean).join(' / ') || '-'
-}
-
-/** 加载点检记录 */
-async function loadCheckRecords() {
-  if (!currentMachineryId.value) {
-    checkRecords.value = []
-    checkTotal.value = 0
-    return
-  }
-  checkLoading.value = true
-  try {
-    const data = await getCheckRecordPage({
-      pageNo: 1,
-      pageSize: 5,
-      machineryId: currentMachineryId.value,
-    })
-    checkRecords.value = data.list
-    checkTotal.value = data.total
-  } finally {
-    checkLoading.value = false
-  }
-}
-
-/** 加载保养记录 */
-async function loadMaintenRecords() {
-  if (!currentMachineryId.value) {
-    maintenRecords.value = []
-    maintenTotal.value = 0
-    return
-  }
-  maintenLoading.value = true
-  try {
-    const data = await getMaintenRecordPage({
-      pageNo: 1,
-      pageSize: 5,
-      machineryId: currentMachineryId.value,
-    })
-    maintenRecords.value = data.list
-    maintenTotal.value = data.total
-  } finally {
-    maintenLoading.value = false
-  }
-}
-
-/** 加载维修记录 */
-async function loadRepairRecords() {
-  if (!currentMachineryId.value) {
-    repairRecords.value = []
-    repairTotal.value = 0
-    return
-  }
-  repairLoading.value = true
-  try {
-    const data = await getRepairPage({
-      pageNo: 1,
-      pageSize: 5,
-      machineryId: currentMachineryId.value,
-    })
-    repairRecords.value = data.list
-    repairTotal.value = data.total
-  } finally {
-    repairLoading.value = false
-  }
-}
-
-/** 加载全部记录 */
-async function loadRecords() {
-  await Promise.all([
-    loadCheckRecords(),
-    loadMaintenRecords(),
-    loadRepairRecords(),
-  ])
-}
-
-/** 监听设备编号变化 */
-watch(
-  currentMachineryId,
-  () => {
-    loadRecords()
-  },
-)
-
-/** 初始化 */
-onMounted(() => {
-  loadRecords()
-})
-</script>

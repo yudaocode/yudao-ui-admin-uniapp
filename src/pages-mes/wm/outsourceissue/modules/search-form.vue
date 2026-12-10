@@ -1,3 +1,65 @@
+<script lang="ts" setup>
+import type { MesWmOutsourceIssuePageReqVO } from '@/api/mes/wm/outsource-issue'
+
+import { computed, reactive, ref } from 'vue'
+
+import VendorSearchPicker from '@/pages-mes/md/vendor/components/vendor-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: MesWmOutsourceIssuePageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const issueDateRange = ref<[number | undefined, number | undefined]>()
+const vendorSearchPickerRef = ref<InstanceType<typeof VendorSearchPicker>>() // 供应商搜索选择器
+const formData = reactive<MesWmOutsourceIssuePageReqVO>({
+  code: '',
+  name: '',
+  vendorId: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编号:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.vendorId != null) {
+    conditions.push(`供应商:${vendorSearchPickerRef.value?.format(formData.vendorId) || formData.vendorId}`)
+  }
+  if (issueDateRange.value?.length === 2) {
+    conditions.push('发料日期')
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索外协发料'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    name: formData.name || undefined,
+    vendorId: formData.vendorId,
+    issueDate: formatDateRange(issueDateRange.value),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = ''
+  formData.name = ''
+  formData.vendorId = undefined
+  issueDateRange.value = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -38,63 +100,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { formatDateRange } from '@/utils/date'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import VendorSearchPicker from '@/pages-mes/md/vendor/components/vendor-search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const issueDateRange = ref<[number | undefined, number | undefined]>() // 发料日期范围
-const vendorSearchPickerRef = ref<InstanceType<typeof VendorSearchPicker>>() // 供应商搜索选择器
-const formData = reactive({
-  code: '',
-  name: '',
-  vendorId: undefined,
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编号:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.vendorId != null) {
-    conditions.push(`供应商:${vendorSearchPickerRef.value?.format(formData.vendorId) || formData.vendorId}`)
-  }
-  if (issueDateRange.value?.length === 2) {
-    conditions.push('发料日期')
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索外协发料'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    name: formData.name || undefined,
-    vendorId: formData.vendorId,
-    issueDate: formatDateRange(issueDateRange.value),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = ''
-  formData.name = ''
-  formData.vendorId = undefined
-  issueDateRange.value = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

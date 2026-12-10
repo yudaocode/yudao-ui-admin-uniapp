@@ -1,13 +1,209 @@
+<!-- 装箱单新增和编辑表单 -->
+<script lang="ts" setup>
+import type { MesMdClientRespVO } from '@/api/mes/md/client'
+import type { MesMdUnitMeasureRespVO } from '@/api/mes/md/unit-measure'
+import type { MesWmPackageRespVO, MesWmPackageSaveReqVO } from '@/api/mes/wm/packages'
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { createPackage, finishPackage, getPackage, updatePackage } from '@/api/mes/wm/packages'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import ClientFormPicker from '@/pages-mes/md/client/components/client-form-picker.vue'
+import UnitMeasureFormPicker from '@/pages-mes/md/unitmeasure/components/unit-measure-form-picker.vue'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesWmPackageStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { toFiniteNumber } from '@/utils/format'
+import { createFormSchema } from '@/utils/wot'
+
+import PackageLineList from '../components/package-line-list.vue'
+import SubPackageList from '../components/sub-package-list.vue'
+
+const props = defineProps<{
+  id?: number | string
+  mode?: 'finish' | string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const dialog = useDialog()
+const toast = useToast()
+const routeId = computed(() => props.id ? parseId(props.id) : undefined)
+const routeMode = computed(() => String(props.mode || ''))
+const currentId = ref<number>() // 当前编辑编号
+const currentMode = ref<string>()
+const title = computed(() => {
+  if (currentMode.value === 'finish') {
+    return '完成装箱单'
+  }
+  return currentId.value ? '编辑装箱单' : '新增装箱单'
+})
+const formLoading = ref(false)
+const finishLoading = ref(false)
+const codeLoading = ref(false)
+const formData = ref<Partial<MesWmPackageRespVO>>(getDefaultFormData())
+const formSchema = createFormSchema({
+  code: [{ required: true, message: '装箱单编号不能为空' }],
+  packageDate: [{ required: true, message: '装箱日期不能为空' }],
+})
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
+const isPrepare = computed(() => !currentId.value || formData.value.status === MesWmPackageStatusEnum.PREPARE)
+const isFinish = computed(() => currentMode.value === 'finish' && isPrepare.value)
+const isEditable = computed(() => isPrepare.value && (!currentMode.value || currentMode.value === 'update'))
+const isHeaderReadonly = computed(() => !isEditable.value)
+const canFinish = computed(() => {
+  return (isEditable.value || isFinish.value)
+    && currentId.value
+    && formData.value.status === MesWmPackageStatusEnum.PREPARE
+})
+const hasFooterActions = computed(() => isEditable.value || canFinish.value)
+
+/** 默认表单数据 */
+function getDefaultFormData(): Partial<MesWmPackageRespVO> {
+  return {}
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/wm/packages/index')
+}
+
+/** 加载装箱单详情 */
+async function getDetail() {
+  if (!currentId.value) {
+    return
+  }
+  formData.value = await getPackage(currentId.value)
+}
+
+/** 打开装箱日期选择 */
+function openPackageDatePicker() {
+  if (isHeaderReadonly.value) {
+    return
+  }
+  pickerVisible.value.packageDate = true
+}
+
+/** 客户变更 */
+function handleClientChange(client?: MesMdClientRespVO) {
+  formData.value.clientId = client?.id
+  formData.value.clientCode = client?.code
+  formData.value.clientName = client?.name
+}
+
+/** 尺寸单位变更 */
+function handleSizeUnitChange(unit?: MesMdUnitMeasureRespVO) {
+  formData.value.sizeUnitName = unit?.name
+}
+
+/** 重量单位变更 */
+function handleWeightUnitChange(unit?: MesMdUnitMeasureRespVO) {
+  formData.value.weightUnitName = unit?.name
+}
+
+/** 生成装箱单编号 */
+async function handleGenerateCode() {
+  if (codeLoading.value || isHeaderReadonly.value) {
+    return
+  }
+  codeLoading.value = true
+  try {
+    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_PACKAGE_CODE)
+  } finally {
+    codeLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (currentId.value) {
+      await updatePackage(formData.value as MesWmPackageSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      const id = await createPackage(formData.value as MesWmPackageSaveReqVO)
+      currentId.value = id
+      formData.value.id = id
+      formData.value.status = MesWmPackageStatusEnum.PREPARE
+      toast.success('新增成功')
+    }
+    // 通知列表刷新
+    uni.$emit('mes:wm:packages:reload')
+    await getDetail()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 完成装箱单 */
+async function handleFinishPackage() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!currentId.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认完成该装箱单？完成后将不可编辑。',
+    })
+  } catch {
+    return
+  }
+  finishLoading.value = true
+  try {
+    if (isEditable.value) {
+      await updatePackage(formData.value as MesWmPackageSaveReqVO)
+    }
+    await finishPackage(currentId.value)
+    toast.success('完成成功')
+    await getDetail()
+    uni.$emit('mes:wm:packages:reload')
+  } finally {
+    finishLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  currentId.value = routeId.value
+  currentMode.value = routeMode.value
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -168,7 +364,7 @@
       <view class="h-180rpx" />
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view v-if="hasFooterActions" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
@@ -191,192 +387,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { MesMdClientRespVO } from '@/api/mes/md/client'
-import type { MesMdUnitMeasureRespVO } from '@/api/mes/md/unitmeasure'
-import type { MesWmPackageRespVO, MesWmPackageSaveReqVO } from '@/api/mes/wm/packages'
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import { createPackage, finishPackage, getPackage, updatePackage } from '@/api/mes/wm/packages'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import ClientFormPicker from '@/pages-mes/md/client/components/client-form-picker.vue'
-import UnitMeasureFormPicker from '@/pages-mes/md/unitmeasure/components/unit-measure-form-picker.vue'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE, MesAutoCodeRuleCode, MesWmPackageStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { toFiniteNumber } from '@/utils/format'
-import { createFormSchema } from '@/utils/wot'
-import PackageLineList from '../components/package-line-list.vue'
-import SubPackageList from '../components/sub-package-list.vue'
-
-const props = defineProps<{
-  id?: number | string
-  mode?: 'finish' | string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const dialog = useDialog()
-const toast = useToast()
-const routeId = computed(() => props.id ? parseId(props.id) : undefined) // 路由编号
-const routeMode = computed(() => String(props.mode || '')) // 路由模式
-const currentId = ref<number>() // 当前编辑编号
-const currentMode = ref<string>() // 当前操作模式
-const getTitle = computed(() => {
-  if (currentMode.value === 'finish') {
-    return '完成装箱单'
-  }
-  return currentId.value ? '编辑装箱单' : '新增装箱单'
-})
-const formLoading = ref(false) // 表单提交状态
-const finishLoading = ref(false) // 完成状态
-const codeLoading = ref(false) // 编码生成状态
-const formData = ref<Partial<MesWmPackageRespVO>>(getDefaultFormData()) // 表单数据
-const formSchema = createFormSchema({
-  code: [{ required: true, message: '装箱单编号不能为空' }],
-  packageDate: [{ required: true, message: '装箱日期不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const isPrepare = computed(() => !currentId.value || formData.value.status === MesWmPackageStatusEnum.PREPARE)
-const isFinish = computed(() => currentMode.value === 'finish' && isPrepare.value)
-const isEditable = computed(() => isPrepare.value && (!currentMode.value || currentMode.value === 'update'))
-const isHeaderReadonly = computed(() => !isEditable.value)
-const canFinish = computed(() => {
-  return (isEditable.value || isFinish.value)
-    && currentId.value
-    && formData.value.status === MesWmPackageStatusEnum.PREPARE
-})
-const hasFooterActions = computed(() => isEditable.value || canFinish.value)
-
-/** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmPackageRespVO> {
-  return {}
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/wm/packages/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!currentId.value) {
-    return
-  }
-  formData.value = await getPackage(currentId.value)
-}
-
-/** 打开装箱日期选择 */
-function openPackageDatePicker() {
-  if (isHeaderReadonly.value) {
-    return
-  }
-  pickerVisible.value.packageDate = true
-}
-
-/** 客户变更 */
-function handleClientChange(client?: MesMdClientRespVO) {
-  formData.value.clientId = client?.id
-  formData.value.clientCode = client?.code
-  formData.value.clientName = client?.name
-}
-
-/** 尺寸单位变更 */
-function handleSizeUnitChange(unit?: MesMdUnitMeasureRespVO) {
-  formData.value.sizeUnitName = unit?.name
-}
-
-/** 重量单位变更 */
-function handleWeightUnitChange(unit?: MesMdUnitMeasureRespVO) {
-  formData.value.weightUnitName = unit?.name
-}
-
-/** 生成装箱单编号 */
-async function handleGenerateCode() {
-  if (codeLoading.value || isHeaderReadonly.value) {
-    return
-  }
-  codeLoading.value = true
-  try {
-    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_PACKAGE_CODE)
-  } finally {
-    codeLoading.value = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (currentId.value) {
-      await updatePackage(formData.value as MesWmPackageSaveReqVO)
-      toast.success('修改成功')
-    } else {
-      const id = await createPackage(formData.value as MesWmPackageSaveReqVO)
-      currentId.value = id
-      formData.value.id = id
-      formData.value.status = MesWmPackageStatusEnum.PREPARE
-      toast.success('新增成功')
-    }
-    uni.$emit('mes:wm:packages:reload')
-    await getDetail()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 完成装箱单 */
-async function handleFinishPackage() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认完成该装箱单？完成后将不可编辑。',
-    })
-  } catch {
-    return
-  }
-  finishLoading.value = true
-  try {
-    if (isEditable.value) {
-      await updatePackage(formData.value as MesWmPackageSaveReqVO)
-    }
-    await finishPackage(currentId.value)
-    toast.success('完成成功')
-    await getDetail()
-    uni.$emit('mes:wm:packages:reload')
-  } finally {
-    finishLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  currentId.value = routeId.value
-  currentMode.value = routeMode.value
-  await getDetail()
-})
-</script>

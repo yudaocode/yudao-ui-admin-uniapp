@@ -1,3 +1,206 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesMdAutoCodePartRespVO, MesMdAutoCodePartSaveReqVO } from '@/api/mes/md/auto-code/part'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+
+import {
+  createAutoCodePart,
+  deleteAutoCodePart,
+  getAutoCodePart,
+  getAutoCodePartListByRuleId,
+  updateAutoCodePart,
+} from '@/api/mes/md/auto-code/part'
+import { getBoolDictOptions } from '@/hooks/useDict'
+import { DICT_TYPE } from '@/utils/constants'
+import { MesAutoCodePartTypeEnum } from '@/utils/constants/biz-mes-enum'
+import { toFiniteNumber } from '@/utils/format'
+import { createFormSchema } from '@/utils/wot'
+
+type PartFormData = Partial<MesMdAutoCodePartRespVO>
+
+const props = defineProps<{
+  ruleId: number
+}>()
+
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<MesMdAutoCodePartRespVO[]>([])
+const loading = ref(false)
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formType = ref<'create' | 'update'>('create')
+const formRef = ref<FormInstance>()
+const formData = ref<PartFormData>(getDefaultFormData())
+const dateFormatOptions = ['yyyy', 'yyyyMM', 'yyyyMMdd', 'yyyyMMddHH', 'yyyyMMddHHmm'].map(value => ({ label: value, value }))
+const cycleFlagOptions = getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)
+const formTitle = computed(() => formType.value === 'create' ? '新增分段' : '编辑分段')
+const formSchema = createFormSchema({
+  sort: [
+    { required: true, message: '分段排序不能为空' },
+    { validator: value => Number(value) >= 1 || '分段排序不能小于 1' },
+  ],
+  type: [{ required: true, message: '分段类型不能为空' }],
+  length: [
+    { required: true, message: '分段长度不能为空' },
+    { validator: value => (Number(value) >= 1 && Number(value) <= 50) || '分段长度必须在 1 到 50 之间' },
+  ],
+  dateFormat: [
+    { required: () => formData.value.type === MesAutoCodePartTypeEnum.DATE, message: '日期格式不能为空' },
+  ],
+  fixCharacter: [
+    { required: () => formData.value.type === MesAutoCodePartTypeEnum.FIXED_CHAR, message: '固定字符不能为空' },
+  ],
+  serialStartNo: [
+    { required: () => formData.value.type === MesAutoCodePartTypeEnum.SERIAL_NUMBER, message: '流水号起始值不能为空' },
+  ],
+  serialStep: [
+    { required: () => formData.value.type === MesAutoCodePartTypeEnum.SERIAL_NUMBER, message: '流水号步长不能为空' },
+  ],
+  cycleMethod: [
+    {
+      required: () => formData.value.type === MesAutoCodePartTypeEnum.SERIAL_NUMBER && formData.value.cycleFlag === true,
+      message: '循环方式不能为空',
+    },
+  ],
+})
+
+/** 默认表单数据 */
+function getDefaultFormData(): PartFormData {
+  return {
+    id: undefined,
+    ruleId: props.ruleId,
+    sort: 1,
+    type: undefined,
+    length: undefined,
+    dateFormat: undefined,
+    fixCharacter: '',
+    serialStartNo: undefined,
+    serialStep: undefined,
+    cycleFlag: false,
+    cycleMethod: undefined,
+    remark: '',
+  }
+}
+
+/** 查询分段列表 */
+async function queryList() {
+  loading.value = true
+  try {
+    list.value = await getAutoCodePartListByRuleId(props.ruleId)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 打开新增 */
+function openCreateForm() {
+  formType.value = 'create'
+  const maxSort = list.value.length > 0 ? Math.max(...list.value.map(item => item.sort || 0)) : 0
+  formData.value = {
+    ...getDefaultFormData(),
+    sort: maxSort + 1,
+  }
+  formVisible.value = true
+}
+
+/** 打开编辑 */
+async function openUpdateForm(item: MesMdAutoCodePartRespVO) {
+  if (!item.id) {
+    return
+  }
+  formType.value = 'update'
+  formVisible.value = true
+  formLoading.value = true
+  try {
+    formData.value = await getAutoCodePart(item.id)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除分段 */
+async function handleDeletePart(item: MesMdAutoCodePartRespVO) {
+  if (!item.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确定要删除分段 ${item.sort ?? item.id} 吗？`,
+    })
+  } catch {
+    return
+  }
+  await deleteAutoCodePart(item.id)
+  toast.success('删除成功')
+  await queryList()
+}
+
+/** 提交表单 */
+async function handleSubmitForm() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    const data = normalizeSubmitData()
+    if (formType.value === 'update' && formData.value.id) {
+      await updateAutoCodePart({ ...data, id: formData.value.id })
+      toast.success('修改成功')
+    } else {
+      await createAutoCodePart(data)
+      toast.success('新增成功')
+    }
+    formVisible.value = false
+    await queryList()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 规范提交数据 */
+function normalizeSubmitData(): MesMdAutoCodePartSaveReqVO {
+  const data: Partial<MesMdAutoCodePartRespVO> = {
+    ruleId: props.ruleId,
+    sort: formData.value.sort,
+    type: formData.value.type,
+    length: formData.value.length,
+    remark: formData.value.remark,
+  }
+  if (formData.value.type === MesAutoCodePartTypeEnum.DATE) {
+    data.dateFormat = formData.value.dateFormat
+  }
+  if (formData.value.type === MesAutoCodePartTypeEnum.FIXED_CHAR) {
+    data.fixCharacter = formData.value.fixCharacter
+  }
+  if (formData.value.type === MesAutoCodePartTypeEnum.SERIAL_NUMBER) {
+    data.serialStartNo = formData.value.serialStartNo
+    data.serialStep = formData.value.serialStep
+    data.cycleFlag = formData.value.cycleFlag
+    data.cycleMethod = formData.value.cycleFlag ? formData.value.cycleMethod : undefined
+  }
+  return data as MesMdAutoCodePartSaveReqVO
+}
+
+/** 初始化 */
+onMounted(() => {
+  queryList()
+})
+
+/** 监听刷新事件 */
+onMounted(() => {
+  uni.$on('mes:md:autocode:reload', queryList)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('mes:md:autocode:reload', queryList)
+})
+</script>
+
 <template>
   <view class="mt-20rpx bg-[#f5f5f5] pb-24rpx">
     <view class="flex items-center justify-between px-24rpx py-16rpx">
@@ -189,205 +392,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MesMdAutoCodePartRespVO, MesMdAutoCodePartSaveReqVO } from '@/api/mes/md/autocode/part'
-import {
-  createAutoCodePart,
-  deleteAutoCodePart,
-  getAutoCodePart,
-  getAutoCodePartListByRuleId,
-  updateAutoCodePart,
-} from '@/api/mes/md/autocode/part'
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { getBoolDictOptions } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-import { MesAutoCodePartTypeEnum } from '@/utils/constants/biz-mes-enum'
-import { toFiniteNumber } from '@/utils/format'
-import { createFormSchema } from '@/utils/wot'
-
-type PartFormData = Partial<MesMdAutoCodePartRespVO>
-
-const props = defineProps<{
-  ruleId: number
-}>()
-
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<MesMdAutoCodePartRespVO[]>([])
-const loading = ref(false)
-const formVisible = ref(false)
-const formLoading = ref(false)
-const formType = ref<'create' | 'update'>('create')
-const formRef = ref<FormInstance>()
-const formData = ref<PartFormData>(getDefaultFormData())
-const dateFormatOptions = ['yyyy', 'yyyyMM', 'yyyyMMdd', 'yyyyMMddHH', 'yyyyMMddHHmm'].map(value => ({ label: value, value }))
-const cycleFlagOptions = getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)
-const formTitle = computed(() => formType.value === 'create' ? '新增分段' : '编辑分段')
-const formSchema = createFormSchema({
-  sort: [
-    { required: true, message: '分段排序不能为空' },
-    { validator: value => Number(value) >= 1 || '分段排序不能小于 1' },
-  ],
-  type: [{ required: true, message: '分段类型不能为空' }],
-  length: [
-    { required: true, message: '分段长度不能为空' },
-    { validator: value => (Number(value) >= 1 && Number(value) <= 50) || '分段长度必须在 1 到 50 之间' },
-  ],
-  dateFormat: [
-    { required: () => formData.value.type === MesAutoCodePartTypeEnum.DATE, message: '日期格式不能为空' },
-  ],
-  fixCharacter: [
-    { required: () => formData.value.type === MesAutoCodePartTypeEnum.FIXED_CHAR, message: '固定字符不能为空' },
-  ],
-  serialStartNo: [
-    { required: () => formData.value.type === MesAutoCodePartTypeEnum.SERIAL_NUMBER, message: '流水号起始值不能为空' },
-  ],
-  serialStep: [
-    { required: () => formData.value.type === MesAutoCodePartTypeEnum.SERIAL_NUMBER, message: '流水号步长不能为空' },
-  ],
-  cycleMethod: [
-    {
-      required: () => formData.value.type === MesAutoCodePartTypeEnum.SERIAL_NUMBER && formData.value.cycleFlag === true,
-      message: '循环方式不能为空',
-    },
-  ],
-})
-
-/** 默认表单数据 */
-function getDefaultFormData(): PartFormData {
-  return {
-    id: undefined,
-    ruleId: props.ruleId,
-    sort: 1,
-    type: undefined,
-    length: undefined,
-    dateFormat: undefined,
-    fixCharacter: '',
-    serialStartNo: undefined,
-    serialStep: undefined,
-    cycleFlag: false,
-    cycleMethod: undefined,
-    remark: '',
-  }
-}
-
-/** 查询分段列表 */
-async function queryList() {
-  loading.value = true
-  try {
-    list.value = await getAutoCodePartListByRuleId(props.ruleId)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开新增 */
-function openCreateForm() {
-  formType.value = 'create'
-  const maxSort = list.value.length > 0 ? Math.max(...list.value.map(item => item.sort || 0)) : 0
-  formData.value = {
-    ...getDefaultFormData(),
-    sort: maxSort + 1,
-  }
-  formVisible.value = true
-}
-
-/** 打开编辑 */
-async function openUpdateForm(item: MesMdAutoCodePartRespVO) {
-  if (!item.id) {
-    return
-  }
-  formType.value = 'update'
-  formVisible.value = true
-  formLoading.value = true
-  try {
-    formData.value = await getAutoCodePart(item.id)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 删除分段 */
-async function handleDeletePart(item: MesMdAutoCodePartRespVO) {
-  if (!item.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确定要删除分段 ${item.sort ?? item.id} 吗？`,
-    })
-  } catch {
-    return
-  }
-  await deleteAutoCodePart(item.id)
-  toast.success('删除成功')
-  await queryList()
-}
-
-/** 提交表单 */
-async function handleSubmitForm() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    const data = normalizeSubmitData()
-    if (formType.value === 'update' && formData.value.id) {
-      await updateAutoCodePart({ ...data, id: formData.value.id })
-      toast.success('修改成功')
-    } else {
-      await createAutoCodePart(data)
-      toast.success('新增成功')
-    }
-    formVisible.value = false
-    await queryList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 规范提交数据 */
-function normalizeSubmitData(): MesMdAutoCodePartSaveReqVO {
-  const data: Partial<MesMdAutoCodePartRespVO> = {
-    ruleId: props.ruleId,
-    sort: formData.value.sort,
-    type: formData.value.type,
-    length: formData.value.length,
-    remark: formData.value.remark,
-  }
-  if (formData.value.type === MesAutoCodePartTypeEnum.DATE) {
-    data.dateFormat = formData.value.dateFormat
-  }
-  if (formData.value.type === MesAutoCodePartTypeEnum.FIXED_CHAR) {
-    data.fixCharacter = formData.value.fixCharacter
-  }
-  if (formData.value.type === MesAutoCodePartTypeEnum.SERIAL_NUMBER) {
-    data.serialStartNo = formData.value.serialStartNo
-    data.serialStep = formData.value.serialStep
-    data.cycleFlag = formData.value.cycleFlag
-    data.cycleMethod = formData.value.cycleFlag ? formData.value.cycleMethod : undefined
-  }
-  return data as MesMdAutoCodePartSaveReqVO
-}
-
-/** 初始化 */
-onMounted(() => {
-  queryList()
-})
-
-/** 监听刷新事件 */
-onMounted(() => {
-  uni.$on('mes:md:autocode:reload', queryList)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('mes:md:autocode:reload', queryList)
-})
-</script>

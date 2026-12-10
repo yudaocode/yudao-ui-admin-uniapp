@@ -1,41 +1,11 @@
-<template>
-  <view class="yd-search-form-item">
-    <view class="yd-search-form-label">
-      {{ label }}
-    </view>
-    <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx" @click="handleOpen">
-      <text class="min-w-0 flex-1 truncate" :class="displayValue ? 'text-[#333]' : 'text-[#999]'">
-        {{ displayValue || placeholder }}
-      </text>
-      <wd-icon
-        v-if="clearable && displayValue"
-        name="close-circle"
-        size="30rpx"
-        custom-style="color: #c0c4cc;"
-        @click.stop="handleClear"
-      />
-    </view>
-  </view>
-
-  <WorkOrderPicker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :confirmed-only="confirmedOnly"
-    :type="type"
-    :disabled="disabled"
-    :title="title"
-    :empty-tip="emptyTip"
-    @update:model-value="handleUpdate"
-    @change="handleChange"
-  />
-</template>
-
 <script lang="ts" setup>
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/work-order'
+
+import { computed, ref, watch } from 'vue'
+
+import { getWorkOrder } from '@/api/mes/pro/work-order'
 import { parseId } from '@/utils/id'
 
-import type { MesProWorkOrderRespVO } from '@/api/mes/pro/workorder'
-import { computed, ref, watch } from 'vue'
-import { getWorkOrder } from '@/api/mes/pro/workorder'
 import WorkOrderPicker from './workorder-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -138,3 +108,35 @@ watch(
 
 defineExpose({ format })
 </script>
+
+<template>
+  <view class="yd-search-form-item">
+    <view class="yd-search-form-label">
+      {{ label }}
+    </view>
+    <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx" @click="handleOpen">
+      <text class="min-w-0 flex-1 truncate" :class="displayValue ? 'text-[#333]' : 'text-[#999]'">
+        {{ displayValue || placeholder }}
+      </text>
+      <wd-icon
+        v-if="clearable && displayValue"
+        name="close-circle"
+        size="30rpx"
+        custom-style="color: #c0c4cc;"
+        @click.stop="handleClear"
+      />
+    </view>
+  </view>
+
+  <WorkOrderPicker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :confirmed-only="confirmedOnly"
+    :type="type"
+    :disabled="disabled"
+    :title="title"
+    :empty-tip="emptyTip"
+    @update:model-value="handleUpdate"
+    @change="handleChange"
+  />
+</template>

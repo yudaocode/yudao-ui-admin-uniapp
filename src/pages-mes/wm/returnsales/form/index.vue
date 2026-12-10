@@ -1,13 +1,310 @@
+<!-- 销售退货新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesMdClientRespVO } from '@/api/mes/md/client'
+import type { MesWmReturnSalesRespVO, MesWmReturnSalesSaveReqVO } from '@/api/mes/wm/return-sales'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import {
+  cancelReturnSales,
+  checkReturnSalesQuantity,
+  createReturnSales,
+  finishReturnSales,
+  getReturnSales,
+  stockReturnSales,
+  submitReturnSales,
+  updateReturnSales,
+} from '@/api/mes/wm/return-sales'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesWmReturnSalesStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+import ClientFormPicker from '../../../md/client/components/client-form-picker.vue'
+import ReturnSalesLineList from '../components/return-sales-line-list.vue'
+
+const props = defineProps<{
+  id?: number | string
+  mode?: 'finish' | 'stock' | 'cancel' | string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const dialog = useDialog()
+const toast = useToast()
+const routeId = computed(() => props.id ? parseId(props.id) : undefined)
+const routeMode = computed(() => String(props.mode || ''))
+const currentId = ref<number>() // 当前编辑编号
+const currentMode = ref<string>()
+const title = computed(() => {
+  if (currentMode.value === 'finish') {
+    return '执行退货'
+  }
+  if (currentMode.value === 'stock') {
+    return '执行上架'
+  }
+  if (currentMode.value === 'cancel') {
+    return '取消销售退货'
+  }
+  return currentId.value ? '编辑销售退货' : '新增销售退货'
+})
+const formLoading = ref(false)
+const submitLoading = ref(false)
+const actionLoading = ref(false)
+const codeLoading = ref(false)
+const formData = ref<Partial<MesWmReturnSalesRespVO>>(getDefaultFormData())
+const formSchema = createFormSchema({
+  code: [{ required: true, message: '退货单编号不能为空' }],
+  name: [{ required: true, message: '退货单名称不能为空' }],
+  clientId: [{ required: true, message: '客户不能为空' }],
+  returnDate: [{ required: true, message: '退货日期不能为空' }],
+  returnReason: [{ required: true, message: '退货原因不能为空' }],
+})
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<{ returnDate?: boolean }>({})
+const isFinish = computed(() => currentMode.value === 'finish' && formData.value.status === MesWmReturnSalesStatusEnum.APPROVING)
+const isStock = computed(() => currentMode.value === 'stock' && formData.value.status === MesWmReturnSalesStatusEnum.APPROVED)
+const isCancel = computed(() => currentMode.value === 'cancel' && (
+  formData.value.status === MesWmReturnSalesStatusEnum.CONFIRMED
+  || formData.value.status === MesWmReturnSalesStatusEnum.APPROVING
+  || formData.value.status === MesWmReturnSalesStatusEnum.APPROVED
+))
+const canQualityHint = computed(() => formData.value.status === MesWmReturnSalesStatusEnum.CONFIRMED)
+const isEditable = computed(() => {
+  if (!currentId.value) {
+    return true
+  }
+  return (!currentMode.value || currentMode.value === 'update')
+    && formData.value.status === MesWmReturnSalesStatusEnum.PREPARE
+})
+const isHeaderReadonly = computed(() => Boolean(currentId.value) && !isEditable.value)
+const canSubmit = computed(() => (
+  isEditable.value
+  && currentId.value
+  && formData.value.status === MesWmReturnSalesStatusEnum.PREPARE
+))
+
+/** 默认表单数据 */
+function getDefaultFormData(): Partial<MesWmReturnSalesRespVO> {
+  return {}
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/wm/returnsales/index')
+}
+
+/** 加载销售退货详情 */
+async function getDetail() {
+  if (!currentId.value) {
+    return
+  }
+  formData.value = await getReturnSales(currentId.value)
+}
+
+/** 打开退货日期选择 */
+function openReturnDatePicker() {
+  if (isHeaderReadonly.value) {
+    return
+  }
+  pickerVisible.value.returnDate = true
+}
+
+/** 客户变更 */
+function handleClientChange(client?: MesMdClientRespVO) {
+  formData.value.clientId = client?.id
+  formData.value.clientCode = client?.code
+  formData.value.clientName = client?.name
+  formData.value.clientNickname = client?.nickname
+}
+
+/** 生成退货单编号 */
+async function handleGenerateCode() {
+  if (codeLoading.value || isHeaderReadonly.value) {
+    return
+  }
+  codeLoading.value = true
+  try {
+    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_RETURN_SALES_CODE)
+  } finally {
+    codeLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (currentId.value) {
+      await updateReturnSales(formData.value as MesWmReturnSalesSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      const id = await createReturnSales(formData.value as MesWmReturnSalesSaveReqVO)
+      toast.success('新增成功')
+      currentId.value = id
+      formData.value.id = id
+      formData.value.status = MesWmReturnSalesStatusEnum.PREPARE
+    }
+    // 通知列表刷新
+    uni.$emit('mes:wm:returnsales:reload')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交销售退货单 */
+async function handleSubmitReturnSales() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!currentId.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认提交该销售退货单？提交后将不能修改。',
+    })
+  } catch {
+    return
+  }
+  submitLoading.value = true
+  try {
+    await updateReturnSales(formData.value as MesWmReturnSalesSaveReqVO)
+    await submitReturnSales(currentId.value)
+    toast.success('提交成功')
+    // 通知列表刷新
+    uni.$emit('mes:wm:returnsales:reload')
+    await getDetail()
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+/** 执行退货 */
+async function handleFinishReturnSales() {
+  if (!currentId.value) {
+    return
+  }
+  actionLoading.value = true
+  try {
+    const quantityMatch = await checkReturnSalesQuantity(currentId.value)
+    if (!quantityMatch) {
+      try {
+        await dialog.confirm({
+          title: '提示',
+          msg: '退货数量与明细数量不一致，确认执行退货？',
+        })
+      } catch {
+        return
+      }
+    } else {
+      try {
+        await dialog.confirm({
+          title: '提示',
+          msg: '确认执行退货？执行后将进入待上架状态。',
+        })
+      } catch {
+        return
+      }
+    }
+    await finishReturnSales(currentId.value)
+    toast.success('执行退货成功')
+    // 通知列表刷新
+    uni.$emit('mes:wm:returnsales:reload')
+    await getDetail()
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+/** 执行上架 */
+async function handleStockReturnSales() {
+  if (!currentId.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认执行上架？',
+    })
+  } catch {
+    return
+  }
+  actionLoading.value = true
+  try {
+    await stockReturnSales(currentId.value)
+    toast.success('上架成功')
+    // 通知列表刷新
+    uni.$emit('mes:wm:returnsales:reload')
+    await getDetail()
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+/** 取消销售退货单 */
+async function handleCancelReturnSales() {
+  if (!currentId.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认取消该销售退货单？取消后不可恢复。',
+    })
+  } catch {
+    return
+  }
+  actionLoading.value = true
+  try {
+    await cancelReturnSales(currentId.value)
+    toast.success('取消成功')
+    // 通知列表刷新
+    uni.$emit('mes:wm:returnsales:reload')
+    await getDetail()
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  currentId.value = routeId.value
+  currentMode.value = routeMode.value
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -106,7 +403,7 @@
       <view class="h-180rpx" />
     </scroll-view>
 
-    <!-- 底部操作按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
@@ -153,288 +450,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesMdClientRespVO } from '@/api/mes/md/client'
-import type { MesWmReturnSalesRespVO, MesWmReturnSalesSaveReqVO } from '@/api/mes/wm/returnsales'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import {
-  cancelReturnSales,
-  checkReturnSalesQuantity,
-  createReturnSales,
-  finishReturnSales,
-  getReturnSales,
-  stockReturnSales,
-  submitReturnSales,
-  updateReturnSales,
-} from '@/api/mes/wm/returnsales'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE, MesAutoCodeRuleCode, MesWmReturnSalesStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import ClientFormPicker from '../../../md/client/components/client-form-picker.vue'
-import ReturnSalesLineList from '../components/return-sales-line-list.vue'
-
-const props = defineProps<{
-  id?: number | string
-  mode?: 'finish' | 'stock' | 'cancel' | string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const dialog = useDialog()
-const toast = useToast()
-const routeId = computed(() => props.id ? parseId(props.id) : undefined) // 路由编号
-const routeMode = computed(() => String(props.mode || '')) // 路由模式
-const currentId = ref<number>() // 当前编辑编号
-const currentMode = ref<string>() // 当前操作模式
-const getTitle = computed(() => {
-  if (currentMode.value === 'finish') {
-    return '执行退货'
-  }
-  if (currentMode.value === 'stock') {
-    return '执行上架'
-  }
-  if (currentMode.value === 'cancel') {
-    return '取消销售退货'
-  }
-  return currentId.value ? '编辑销售退货' : '新增销售退货'
-})
-const formLoading = ref(false) // 表单提交状态
-const submitLoading = ref(false) // 提交状态
-const actionLoading = ref(false) // 状态动作状态
-const codeLoading = ref(false) // 编码生成状态
-const formData = ref<Partial<MesWmReturnSalesRespVO>>(getDefaultFormData()) // 表单数据
-const formSchema = createFormSchema({
-  code: [{ required: true, message: '退货单编号不能为空' }],
-  name: [{ required: true, message: '退货单名称不能为空' }],
-  clientId: [{ required: true, message: '客户不能为空' }],
-  returnDate: [{ required: true, message: '退货日期不能为空' }],
-  returnReason: [{ required: true, message: '退货原因不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<{ returnDate?: boolean }>({}) // 选择器显示状态
-const isFinish = computed(() => currentMode.value === 'finish' && formData.value.status === MesWmReturnSalesStatusEnum.APPROVING)
-const isStock = computed(() => currentMode.value === 'stock' && formData.value.status === MesWmReturnSalesStatusEnum.APPROVED)
-const isCancel = computed(() => currentMode.value === 'cancel' && (
-  formData.value.status === MesWmReturnSalesStatusEnum.CONFIRMED
-  || formData.value.status === MesWmReturnSalesStatusEnum.APPROVING
-  || formData.value.status === MesWmReturnSalesStatusEnum.APPROVED
-))
-const canQualityHint = computed(() => formData.value.status === MesWmReturnSalesStatusEnum.CONFIRMED)
-const isEditable = computed(() => {
-  if (!currentId.value) {
-    return true
-  }
-  return (!currentMode.value || currentMode.value === 'update')
-    && formData.value.status === MesWmReturnSalesStatusEnum.PREPARE
-})
-const isHeaderReadonly = computed(() => Boolean(currentId.value) && !isEditable.value)
-const canSubmit = computed(() => (
-  isEditable.value
-  && currentId.value
-  && formData.value.status === MesWmReturnSalesStatusEnum.PREPARE
-))
-/** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmReturnSalesRespVO> {
-  return {}
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/wm/returnsales/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!currentId.value) {
-    return
-  }
-  formData.value = await getReturnSales(currentId.value)
-}
-
-/** 打开退货日期选择 */
-function openReturnDatePicker() {
-  if (isHeaderReadonly.value) {
-    return
-  }
-  pickerVisible.value.returnDate = true
-}
-
-/** 客户变更 */
-function handleClientChange(client?: MesMdClientRespVO) {
-  formData.value.clientId = client?.id
-  formData.value.clientCode = client?.code
-  formData.value.clientName = client?.name
-  formData.value.clientNickname = client?.nickname
-}
-
-/** 生成退货单编号 */
-async function handleGenerateCode() {
-  if (codeLoading.value || isHeaderReadonly.value) {
-    return
-  }
-  codeLoading.value = true
-  try {
-    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_RETURN_SALES_CODE)
-  } finally {
-    codeLoading.value = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (currentId.value) {
-      await updateReturnSales(formData.value as MesWmReturnSalesSaveReqVO)
-      toast.success('修改成功')
-    } else {
-      const id = await createReturnSales(formData.value as MesWmReturnSalesSaveReqVO)
-      toast.success('新增成功')
-      currentId.value = id
-      formData.value.id = id
-      formData.value.status = MesWmReturnSalesStatusEnum.PREPARE
-    }
-    uni.$emit('mes:wm:returnsales:reload')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交销售退货单 */
-async function handleSubmitReturnSales() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认提交该销售退货单？提交后将不能修改。',
-    })
-  } catch {
-    return
-  }
-  submitLoading.value = true
-  try {
-    await updateReturnSales(formData.value as MesWmReturnSalesSaveReqVO)
-    await submitReturnSales(currentId.value)
-    toast.success('提交成功')
-    uni.$emit('mes:wm:returnsales:reload')
-    await getDetail()
-  } finally {
-    submitLoading.value = false
-  }
-}
-
-/** 执行退货 */
-async function handleFinishReturnSales() {
-  if (!currentId.value) {
-    return
-  }
-  actionLoading.value = true
-  try {
-    const quantityMatch = await checkReturnSalesQuantity(currentId.value)
-    if (!quantityMatch) {
-      try {
-        await dialog.confirm({
-          title: '提示',
-          msg: '退货数量与明细数量不一致，确认执行退货？',
-        })
-      } catch {
-        return
-      }
-    } else {
-      try {
-        await dialog.confirm({
-          title: '提示',
-          msg: '确认执行退货？执行后将进入待上架状态。',
-        })
-      } catch {
-        return
-      }
-    }
-    await finishReturnSales(currentId.value)
-    toast.success('执行退货成功')
-    uni.$emit('mes:wm:returnsales:reload')
-    await getDetail()
-  } finally {
-    actionLoading.value = false
-  }
-}
-
-/** 执行上架 */
-async function handleStockReturnSales() {
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认执行上架？',
-    })
-  } catch {
-    return
-  }
-  actionLoading.value = true
-  try {
-    await stockReturnSales(currentId.value)
-    toast.success('上架成功')
-    uni.$emit('mes:wm:returnsales:reload')
-    await getDetail()
-  } finally {
-    actionLoading.value = false
-  }
-}
-
-/** 取消销售退货单 */
-async function handleCancelReturnSales() {
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认取消该销售退货单？取消后不可恢复。',
-    })
-  } catch {
-    return
-  }
-  actionLoading.value = true
-  try {
-    await cancelReturnSales(currentId.value)
-    toast.success('取消成功')
-    uni.$emit('mes:wm:returnsales:reload')
-    await getDetail()
-  } finally {
-    actionLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  currentId.value = routeId.value
-  currentMode.value = routeMode.value
-  await getDetail()
-})
-</script>

@@ -1,3 +1,90 @@
+<script lang="ts" setup>
+import type { MesWmMiscReceiptPageReqVO } from '@/api/mes/wm/misc-receipt'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateRange } from '@/utils/date'
+
+interface SearchFormData {
+  code?: string
+  name?: string
+  type?: number
+  sourceDocType?: string
+  sourceDocCode?: string
+  receiptDate?: [number | undefined, number | undefined]
+  status?: number
+}
+
+const emit = defineEmits<{
+  search: [data: MesWmMiscReceiptPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive<SearchFormData>({
+  code: undefined,
+  name: undefined,
+  type: undefined,
+  sourceDocType: undefined,
+  sourceDocCode: undefined,
+  receiptDate: undefined,
+  status: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编号:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.type != null) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.MES_WM_MISC_RECEIPT_TYPE, formData.type)}`)
+  }
+  if (formData.sourceDocType) {
+    conditions.push(`来源单据类型:${formData.sourceDocType}`)
+  }
+  if (formData.sourceDocCode) {
+    conditions.push(`来源单据编号:${formData.sourceDocCode}`)
+  }
+  if (formData.status != null) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.MES_WM_MISC_RECEIPT_STATUS, formData.status)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索其他入库'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    name: formData.name || undefined,
+    type: formData.type,
+    sourceDocType: formData.sourceDocType || undefined,
+    sourceDocCode: formData.sourceDocCode || undefined,
+    receiptDate: formatDateRange(formData.receiptDate),
+    status: formData.status,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = undefined
+  formData.name = undefined
+  formData.type = undefined
+  formData.sourceDocType = undefined
+  formData.sourceDocCode = undefined
+  formData.receiptDate = undefined
+  formData.status = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -67,87 +154,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateRange } from '@/utils/date'
-
-interface SearchFormData {
-  code?: string
-  name?: string
-  type?: number
-  sourceDocType?: string
-  sourceDocCode?: string
-  receiptDate?: [number | undefined, number | undefined]
-  status?: number
-}
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive<SearchFormData>({
-  code: undefined,
-  name: undefined,
-  type: undefined,
-  sourceDocType: undefined,
-  sourceDocCode: undefined,
-  receiptDate: undefined,
-  status: undefined,
-}) // 搜索表单数据
-
-const placeholder = computed(() => { // 搜索条件摘要
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编号:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.type != null) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.MES_WM_MISC_RECEIPT_TYPE, formData.type)}`)
-  }
-  if (formData.sourceDocType) {
-    conditions.push(`来源单据类型:${formData.sourceDocType}`)
-  }
-  if (formData.sourceDocCode) {
-    conditions.push(`来源单据编号:${formData.sourceDocCode}`)
-  }
-  if (formData.status != null) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.MES_WM_MISC_RECEIPT_STATUS, formData.status)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索其他入库'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    name: formData.name || undefined,
-    type: formData.type,
-    sourceDocType: formData.sourceDocType || undefined,
-    sourceDocCode: formData.sourceDocCode || undefined,
-    receiptDate: formatDateRange(formData.receiptDate),
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = undefined
-  formData.name = undefined
-  formData.type = undefined
-  formData.sourceDocType = undefined
-  formData.sourceDocCode = undefined
-  formData.receiptDate = undefined
-  formData.status = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

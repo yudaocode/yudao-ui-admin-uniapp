@@ -56,22 +56,22 @@ export interface MesWmBatchRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获取批次详情 */
+/** 查询批次 */
 export function getBatch(id: number) {
   return http.get<MesWmBatchRespVO>(`/mes/wm/batch/get?id=${id}`)
 }
 
-/** 获取批次分页 */
+/** 查询批次分页 */
 export function getBatchPage(params: MesWmBatchPageReqVO) {
   return http.get<PageResult<MesWmBatchRespVO>>('/mes/wm/batch/page', params)
 }
 
-/** 向前追溯 */
+/** 批次向前追溯 */
 export function getForwardBatchList(code: string) {
   return http.get<MesWmBatchRespVO[]>('/mes/wm/batch/forward-list', { code })
 }
 
-/** 向后追溯 */
+/** 批次向后追溯 */
 export function getBackwardBatchList(code: string) {
   return http.get<MesWmBatchRespVO[]>('/mes/wm/batch/backward-list', { code })
 }

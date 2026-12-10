@@ -54,7 +54,7 @@ export function getCardProcessPage(params: MesProCardProcessPageReqVO) {
   return http.get<PageResult<MesProCardProcessRespVO>>('/mes/pro/card-process/page', params)
 }
 
-/** 查询流转卡工序记录详情 */
+/** 查询流转卡工序记录 */
 export function getCardProcess(id: number) {
   return http.get<MesProCardProcessRespVO>(`/mes/pro/card-process/get?id=${id}`)
 }
@@ -64,7 +64,7 @@ export function createCardProcess(data: MesProCardProcessSaveReqVO) {
   return http.post<number>('/mes/pro/card-process/create', data)
 }
 
-/** 修改流转卡工序记录 */
+/** 更新流转卡工序记录 */
 export function updateCardProcess(data: MesProCardProcessSaveReqVO) {
   return http.put<boolean>('/mes/pro/card-process/update', data)
 }

@@ -63,32 +63,32 @@ export interface StockTakingTaskLineSimple {
   quantity: number
 }
 
-/** 查询盘点任务清单行分页 */
+/** 查询盘点任务行分页 */
 export function getStockTakingTaskLinePage(params: MesWmStockTakingTaskLinePageReqVO) {
   return http.get<PageResult<MesWmStockTakingTaskLineRespVO>>('/mes/wm/stocktaking-task-line/page', params)
 }
 
-/** 查询盘点任务清单行精简列表 */
+/** 查询盘点任务行精简列表 */
 export function getSimpleStockTakingTaskLineList(taskId: number) {
   return http.get<MesWmStockTakingTaskLineRespVO[]>('/mes/wm/stocktaking-task-line/simple-list', { taskId })
 }
 
-/** 查询盘点任务清单行详情 */
+/** 查询盘点任务行 */
 export function getStockTakingTaskLine(id: number) {
   return http.get<MesWmStockTakingTaskLineRespVO>('/mes/wm/stocktaking-task-line/get', { id })
 }
 
-/** 新增盘点任务清单行 */
+/** 新增盘点任务行 */
 export function createStockTakingTaskLine(data: MesWmStockTakingTaskLineSaveReqVO) {
   return http.post<number>('/mes/wm/stocktaking-task-line/create', data)
 }
 
-/** 修改盘点任务清单行 */
+/** 更新盘点任务行 */
 export function updateStockTakingTaskLine(data: MesWmStockTakingTaskLineSaveReqVO) {
   return http.put<boolean>('/mes/wm/stocktaking-task-line/update', data)
 }
 
-/** 删除盘点任务清单行 */
+/** 删除盘点任务行 */
 export function deleteStockTakingTaskLine(id: number) {
   return http.delete<boolean>(`/mes/wm/stocktaking-task-line/delete?id=${id}`)
 }

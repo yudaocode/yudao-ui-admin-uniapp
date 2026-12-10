@@ -54,22 +54,22 @@ export interface MesWmStockTakingTaskRespVO {
   createTime: Date // 创建时间
 }
 
-/** 获取盘点任务分页 */
+/** 查询盘点任务分页 */
 export function getStockTakingPage(params: MesWmStockTakingTaskPageReqVO) {
   return http.get<PageResult<MesWmStockTakingTaskRespVO>>('/mes/wm/stocktaking-task/page', params)
 }
 
-/** 获取盘点任务详情 */
+/** 查询盘点任务 */
 export function getStockTaking(id: number) {
   return http.get<MesWmStockTakingTaskRespVO>(`/mes/wm/stocktaking-task/get?id=${id}`)
 }
 
-/** 创建盘点任务 */
+/** 新增盘点任务 */
 export function createStockTaking(data: MesWmStockTakingTaskSaveReqVO) {
   return http.post<number>('/mes/wm/stocktaking-task/create', data)
 }
 
-/** 修改盘点任务 */
+/** 更新盘点任务 */
 export function updateStockTaking(data: MesWmStockTakingTaskSaveReqVO) {
   return http.put<boolean>('/mes/wm/stocktaking-task/update', data)
 }

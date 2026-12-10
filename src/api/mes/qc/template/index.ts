@@ -35,7 +35,7 @@ export function getTemplatePage(params: MesQcTemplatePageReqVO) {
   return http.get<PageResult<MesQcTemplateRespVO>>(`/mes/qc/template/page`, params)
 }
 
-/** 查询质检方案详情 */
+/** 查询质检方案 */
 export function getTemplate(id: number) {
   return http.get<MesQcTemplateRespVO>(`/mes/qc/template/get?id=${id}`)
 }
@@ -45,7 +45,7 @@ export function createTemplate(data: MesQcTemplateSaveReqVO) {
   return http.post<number>(`/mes/qc/template/create`, data)
 }
 
-/** 修改质检方案 */
+/** 更新质检方案 */
 export function updateTemplate(data: MesQcTemplateSaveReqVO) {
   return http.put<boolean>(`/mes/qc/template/update`, data)
 }

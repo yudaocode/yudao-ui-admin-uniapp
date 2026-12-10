@@ -48,12 +48,12 @@ export function getBarcodePage(params: MesWmBarcodePageReqVO) {
   return http.get<PageResult<MesWmBarcodeRespVO>>('/mes/wm/barcode/page', params)
 }
 
-/** 查询条码详情 */
+/** 查询条码 */
 export function getBarcode(id: number) {
   return http.get<MesWmBarcodeRespVO>(`/mes/wm/barcode/get?id=${id}`)
 }
 
-/** 根据业务对象获取条码 */
+/** 按业务对象查询条码 */
 export function getBarcodeByBusiness(bizType: number, bizId: number) {
   return http.get<MesWmBarcodeRespVO>('/mes/wm/barcode/get-by-business', { bizType, bizId })
 }
@@ -63,7 +63,7 @@ export function createBarcode(data: MesWmBarcodeSaveReqVO) {
   return http.post<number>('/mes/wm/barcode/create', data)
 }
 
-/** 修改条码 */
+/** 更新条码 */
 export function updateBarcode(data: MesWmBarcodeSaveReqVO) {
   return http.put<boolean>('/mes/wm/barcode/update', data)
 }

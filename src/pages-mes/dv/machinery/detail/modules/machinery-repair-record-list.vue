@@ -1,3 +1,61 @@
+<script lang="ts" setup>
+import type { MesDvRepairRespVO } from '@/api/mes/dv/repair'
+
+import { nextTick, ref, watch } from 'vue'
+
+import { getRepairPage } from '@/api/mes/dv/repair'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  machineryId?: number | string
+}>()
+
+const list = ref<MesDvRepairRespVO[]>([])
+const total = ref(0)
+const pagingRef = ref<ZPagingRef<MesDvRepairRespVO>>()
+
+/** 查询维修记录 */
+async function queryList(currentPageNo: number, currentPageSize: number) {
+  if (!props.machineryId) {
+    total.value = 0
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getRepairPage({
+      pageNo: currentPageNo,
+      pageSize: currentPageSize,
+      machineryId: props.machineryId as number,
+    })
+    total.value = data.total
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 查看维修记录详情 */
+function handleDetail(item: MesDvRepairRespVO) {
+  if (!item.id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-mes/dv/repair/detail/index?id=${item.id}` })
+}
+
+/** 监听设备编号变化 */
+watch(
+  () => props.machineryId,
+  async () => {
+    total.value = 0
+    list.value = []
+    await nextTick()
+    pagingRef.value?.reload()
+  },
+  { immediate: true },
+)
+</script>
+
 <template>
   <view class="min-h-0 flex flex-1 flex-col bg-white">
     <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
@@ -62,59 +120,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MesDvRepairRespVO } from '@/api/mes/dv/repair'
-import { nextTick, ref, watch } from 'vue'
-import { getRepairPage } from '@/api/mes/dv/repair'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  machineryId?: number | string
-}>()
-
-const list = ref<MesDvRepairRespVO[]>([]) // 维修记录
-const total = ref(0) // 总条数
-const pagingRef = ref<ZPagingRef<MesDvRepairRespVO>>() // 分页组件引用
-
-/** 查询维修记录 */
-async function queryList(currentPageNo: number, currentPageSize: number) {
-  if (!props.machineryId) {
-    total.value = 0
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getRepairPage({
-      pageNo: currentPageNo,
-      pageSize: currentPageSize,
-      machineryId: props.machineryId as number,
-    })
-    total.value = data.total
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 查看维修记录详情 */
-function handleDetail(item: MesDvRepairRespVO) {
-  if (!item.id) {
-    return
-  }
-  uni.navigateTo({ url: `/pages-mes/dv/repair/detail/index?id=${item.id}` })
-}
-
-/** 监听设备编号变化 */
-watch(
-  () => props.machineryId,
-  async () => {
-    total.value = 0
-    list.value = []
-    await nextTick()
-    pagingRef.value?.reload()
-  },
-  { immediate: true },
-)
-</script>

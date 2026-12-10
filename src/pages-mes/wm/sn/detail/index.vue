@@ -1,6 +1,141 @@
+<!-- SN 码详情页 -->
+<script lang="ts" setup>
+import type { MesWmSnGroupRespVO, MesWmSnRespVO } from '@/api/mes/wm/sn'
+
+import { onShow } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref, watch } from 'vue'
+
+import { deleteSnBatch, getSnGroupPage, getSnListByUuid } from '@/api/mes/wm/sn'
+import { useAccess } from '@/hooks/useAccess'
+import BarcodeDetailPopup from '@/pages-mes/wm/barcode/components/barcode-detail-popup.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { BarcodeBizTypeEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const groupData = ref<MesWmSnGroupRespVO>() // 批次概要
+const detailList = ref<MesWmSnRespVO[]>([]) // SN 明细列表
+const loading = ref(false)
+const deleting = ref(false)
+const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>()
+const initialVisibleSize = 20
+const visibleSize = ref(initialVisibleSize)
+const firstDetail = computed(() => detailList.value[0])
+const currentUuid = computed(() => {
+  const uuid = props.id
+  return uuid ? String(uuid) : undefined
+})
+const visibleDetailList = computed(() => detailList.value.slice(0, visibleSize.value))
+const hasMoreDetails = computed(() => visibleDetailList.value.length < detailList.value.length)
+const canDelete = computed(() => Boolean(currentUuid.value) && hasAccessByCodes(['mes:wm-sn:delete']))
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/wm/sn/index')
+}
+
+/** 加载 SN 码批次详情 */
+async function getDetail() {
+  if (!currentUuid.value) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    loading.value = true
+    visibleSize.value = initialVisibleSize
+    const uuid = currentUuid.value
+    try {
+      const [groupPage, detailRows] = await Promise.all([
+        getSnGroupPage({
+          uuid,
+          pageNo: 1,
+          pageSize: 1,
+        }),
+        getSnListByUuid(uuid),
+      ])
+      groupData.value = groupPage.list?.[0] || { uuid, count: detailRows.length }
+      detailList.value = detailRows
+    } finally {
+      loading.value = false
+    }
+  } finally {
+    toast.close()
+  }
+}
+
+/** 加载更多明细 */
+function loadMoreDetails() {
+  visibleSize.value = Math.min(visibleSize.value + initialVisibleSize, detailList.value.length)
+}
+
+/** 查看条码 */
+function handleBarcode(item: MesWmSnRespVO) {
+  if (!item.id) {
+    return
+  }
+  barcodeDetailPopupRef.value?.openByBusiness(
+    item.id,
+    BarcodeBizTypeEnum.SN,
+    item.code,
+    item.itemName,
+  )
+}
+
+/** 删除 SN 码批次 */
+async function handleDelete() {
+  if (!currentUuid.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确定要删除批次「${groupData.value?.batchCode || groupData.value?.itemCode || currentUuid.value}」的全部 SN 码吗？`,
+    })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    // 发起删除
+    await deleteSnBatch(currentUuid.value)
+    toast.success('删除成功')
+    // 通知列表刷新并返回
+    uni.$emit('mes:wm:sn:reload')
+    delay(handleBack)
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 初始化 */
+onShow(() => {
+  getDetail()
+})
+
+/** 监听序列号变化 */
+watch(currentUuid, () => {
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="MES SN 码详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -78,7 +213,7 @@
       <view v-if="canDelete" class="h-180rpx" />
     </view>
 
-    <!-- 底部操作按钮 -->
+    <!-- 底部操作 -->
     <view v-if="canDelete" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
@@ -94,133 +229,3 @@
     <BarcodeDetailPopup ref="barcodeDetailPopupRef" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import { onShow } from '@dcloudio/uni-app'
-import type { MesWmSnGroupRespVO, MesWmSnRespVO } from '@/api/mes/wm/sn'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref, watch } from 'vue'
-import { deleteSnBatch, getSnGroupPage, getSnListByUuid } from '@/api/mes/wm/sn'
-import { useAccess } from '@/hooks/useAccess'
-import BarcodeDetailPopup from '@/pages-mes/wm/barcode/components/barcode-detail-popup.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { BarcodeBizTypeEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const groupData = ref<MesWmSnGroupRespVO>() // 批次概要
-const detailList = ref<MesWmSnRespVO[]>([]) // SN 明细列表
-const loading = ref(false) // 明细加载状态
-const deleting = ref(false) // 删除状态
-const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>() // 条码弹窗
-const initialVisibleSize = 20 // 首屏展示条数
-const visibleSize = ref(initialVisibleSize) // 当前展示条数
-const firstDetail = computed(() => detailList.value[0])
-const currentUuid = computed(() => {
-  const uuid = props.id
-  return uuid ? String(uuid) : undefined
-})
-const visibleDetailList = computed(() => detailList.value.slice(0, visibleSize.value))
-const hasMoreDetails = computed(() => visibleDetailList.value.length < detailList.value.length)
-const canDelete = computed(() => Boolean(currentUuid.value) && hasAccessByCodes(['mes:wm-sn:delete']))
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/wm/sn/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!currentUuid.value) {
-    return
-  }
-  try {
-    toast.loading('加载中...')
-    loading.value = true
-    visibleSize.value = initialVisibleSize
-    const uuid = currentUuid.value
-    try {
-      const [groupPage, detailRows] = await Promise.all([
-        getSnGroupPage({
-          uuid,
-          pageNo: 1,
-          pageSize: 1,
-        }),
-        getSnListByUuid(uuid),
-      ])
-      groupData.value = groupPage.list?.[0] || { uuid, count: detailRows.length }
-      detailList.value = detailRows
-    } finally {
-      loading.value = false
-    }
-  } finally {
-    toast.close()
-  }
-}
-
-/** 加载更多明细 */
-function loadMoreDetails() {
-  visibleSize.value = Math.min(visibleSize.value + initialVisibleSize, detailList.value.length)
-}
-
-/** 查看条码 */
-function handleBarcode(item: MesWmSnRespVO) {
-  if (!item.id) {
-    return
-  }
-  barcodeDetailPopupRef.value?.openByBusiness(
-    item.id,
-    BarcodeBizTypeEnum.SN,
-    item.code,
-    item.itemName,
-  )
-}
-
-/** 删除批次 */
-async function handleDelete() {
-  if (!currentUuid.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确定要删除批次「${groupData.value?.batchCode || groupData.value?.itemCode || currentUuid.value}」的全部 SN 码吗？`,
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteSnBatch(currentUuid.value)
-    toast.success('删除成功')
-    uni.$emit('mes:wm:sn:reload')
-    delay(handleBack)
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 初始化 */
-onShow(() => {
-  getDetail()
-})
-
-/** 监听序列号变化 */
-watch(currentUuid, () => {
-  getDetail()
-})
-</script>

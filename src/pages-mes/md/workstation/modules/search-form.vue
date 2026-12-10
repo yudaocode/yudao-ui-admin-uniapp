@@ -1,3 +1,75 @@
+<script lang="ts" setup>
+import type { MesMdWorkstationPageReqVO } from '@/api/mes/md/workstation'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import ProcessSearchPicker from '@/pages-mes/pro/process/components/process-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+import WorkshopSearchPicker from '../workshop/components/workshop-search-picker.vue'
+
+const emit = defineEmits<{
+  search: [data: MesMdWorkstationPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive<MesMdWorkstationPageReqVO>({
+  code: undefined,
+  name: undefined,
+  workshopId: undefined,
+  processId: undefined,
+  status: undefined,
+})
+const workshopSearchPickerRef = ref<InstanceType<typeof WorkshopSearchPicker>>()
+const processSearchPickerRef = ref<InstanceType<typeof ProcessSearchPicker>>()
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.code) {
+    conditions.push(`编码:${formData.code}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.workshopId) {
+    conditions.push(`车间:${workshopSearchPickerRef.value?.format(formData.workshopId) || formData.workshopId}`)
+  }
+  if (formData.processId) {
+    conditions.push(`工序:${processSearchPickerRef.value?.format(formData.processId) || formData.processId}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索工作站'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    code: formData.code || undefined,
+    name: formData.name || undefined,
+    workshopId: formData.workshopId,
+    processId: formData.processId,
+    status: formData.status,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.code = undefined
+  formData.name = undefined
+  formData.workshopId = undefined
+  formData.processId = undefined
+  formData.status = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <view @click="visible = true">
     <wd-search :placeholder="placeholder" hide-cancel disabled />
@@ -40,68 +112,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import ProcessSearchPicker from '@/pages-mes/pro/process/components/process-search-picker.vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import WorkshopSearchPicker from '../workshop/components/workshop-search-picker.vue'
-
-const emit = defineEmits<{ search: [data: Record<string, any>], reset: [] }>()
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  code: undefined as string | undefined,
-  name: undefined as string | undefined,
-  workshopId: undefined as number | undefined,
-  processId: undefined as number | undefined,
-  status: undefined,
-}) // 搜索表单数据
-const workshopSearchPickerRef = ref<InstanceType<typeof WorkshopSearchPicker>>() // 车间搜索选择器
-const processSearchPickerRef = ref<InstanceType<typeof ProcessSearchPicker>>() // 工序搜索选择器
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.code) {
-    conditions.push(`编码:${formData.code}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.workshopId) {
-    conditions.push(`车间:${workshopSearchPickerRef.value?.format(formData.workshopId) || formData.workshopId}`)
-  }
-  if (formData.processId) {
-    conditions.push(`工序:${processSearchPickerRef.value?.format(formData.processId) || formData.processId}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索工作站'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    code: formData.code || undefined,
-    name: formData.name || undefined,
-    workshopId: formData.workshopId,
-    processId: formData.processId,
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.code = undefined
-  formData.name = undefined
-  formData.workshopId = undefined
-  formData.processId = undefined
-  formData.status = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

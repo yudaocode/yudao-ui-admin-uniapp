@@ -1,3 +1,65 @@
+<script lang="ts" setup>
+import type { MesWmStockTakingTaskResultRespVO } from '@/api/mes/wm/stocktaking/task/result'
+
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { getStockTakingResultPage } from '@/api/mes/wm/stocktaking/task/result'
+
+const props = withDefaults(defineProps<{
+  taskId?: number
+  showTitle?: boolean
+}>(), {
+  showTitle: true,
+})
+
+const list = ref<MesWmStockTakingTaskResultRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmStockTakingTaskResultRespVO>>()
+
+/** 查询盘点结果 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.taskId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getStockTakingResultPage({
+      pageNo,
+      pageSize,
+      taskId: props.taskId,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 监听任务编号变化 */
+watch(
+  () => props.taskId,
+  async () => {
+    list.value = []
+    await nextTick()
+    reload()
+  },
+  { immediate: true },
+)
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mes:wm:stocktaking:task:reload', reload)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('mes:wm:stocktaking:task:reload', reload)
+})
+</script>
+
 <template>
   <view class="mt-24rpx bg-white">
     <view v-if="showTitle" class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
@@ -68,63 +130,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MesWmStockTakingTaskResultRespVO } from '@/api/mes/wm/stocktaking/task/result'
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { getStockTakingResultPage } from '@/api/mes/wm/stocktaking/task/result'
-
-const props = withDefaults(defineProps<{
-  taskId?: number
-  showTitle?: boolean
-}>(), {
-  showTitle: true,
-})
-
-const list = ref<MesWmStockTakingTaskResultRespVO[]>([]) // 结果数据
-const pagingRef = ref<ZPagingRef<MesWmStockTakingTaskResultRespVO>>() // 分页组件引用
-
-/** 查询盘点结果 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.taskId) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getStockTakingResultPage({
-      pageNo,
-      pageSize,
-      taskId: props.taskId,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 刷新列表 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 监听任务编号变化 */
-watch(
-  () => props.taskId,
-  async () => {
-    list.value = []
-    await nextTick()
-    reload()
-  },
-  { immediate: true },
-)
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mes:wm:stocktaking:task:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('mes:wm:stocktaking:task:reload', reload)
-})
-</script>

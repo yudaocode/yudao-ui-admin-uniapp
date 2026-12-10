@@ -1,32 +1,11 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <TaskPicker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :work-order-id="workOrderId"
-    :workstation-id="workstationId"
-    :statuses="statuses"
-    :disabled="disabled"
-    :clearable="clearable"
-    @update:model-value="handleUpdate"
-    @change="handleChange"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { MesProTaskRespVO } from '@/api/mes/pro/task'
+
 import { computed, ref, watch } from 'vue'
+
 import { getTask } from '@/api/mes/pro/task'
 import { MesProTaskStatusEnum } from '@/utils/constants'
+
 import TaskPicker from './task-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -113,3 +92,27 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <TaskPicker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :work-order-id="workOrderId"
+    :workstation-id="workstationId"
+    :statuses="statuses"
+    :disabled="disabled"
+    :clearable="clearable"
+    @update:model-value="handleUpdate"
+    @change="handleChange"
+  />
+</template>

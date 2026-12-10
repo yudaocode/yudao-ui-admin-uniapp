@@ -1,38 +1,10 @@
-<template>
-  <wd-form-item
-    v-if="!clearable"
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-  <wd-form-item
-    v-else
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    center
-  >
-    <view class="min-w-0 flex flex-1 items-center justify-end gap-12rpx">
-      <view class="min-w-0 flex-1 truncate text-right text-28rpx" :class="displayValue ? 'text-[#333]' : 'text-[#999]'" @click="handleOpen">
-        {{ displayValue || placeholder }}
-      </view>
-      <wd-button v-if="modelValue != null" size="small" variant="plain" :disabled="disabled" @click.stop="handleClear">
-        清空
-      </wd-button>
-    </view>
-  </wd-form-item>
-
-  <PlanPicker ref="pickerRef" @confirm="handleConfirm" />
-</template>
-
 <script lang="ts" setup>
 import type { MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
+
 import { computed, ref, watch } from 'vue'
+
 import { getStockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
+
 import PlanPicker from './plan-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -139,3 +111,34 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <wd-form-item
+    v-if="!clearable"
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+  <wd-form-item
+    v-else
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    center
+  >
+    <view class="min-w-0 flex flex-1 items-center justify-end gap-12rpx">
+      <view class="min-w-0 flex-1 truncate text-right text-28rpx" :class="displayValue ? 'text-[#333]' : 'text-[#999]'" @click="handleOpen">
+        {{ displayValue || placeholder }}
+      </view>
+      <wd-button v-if="modelValue != null" size="small" variant="plain" :disabled="disabled" @click.stop="handleClear">
+        清空
+      </wd-button>
+    </view>
+  </wd-form-item>
+
+  <PlanPicker ref="pickerRef" @confirm="handleConfirm" />
+</template>
