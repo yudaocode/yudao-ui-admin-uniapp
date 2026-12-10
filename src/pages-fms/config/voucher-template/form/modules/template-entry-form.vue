@@ -1,99 +1,10 @@
-<template>
-  <view class="w-full">
-    <view
-      v-for="(entry, index) in items"
-      :key="index"
-      class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-    >
-      <!-- 分录标题与删除 -->
-      <view class="mb-20rpx flex items-center justify-between gap-16rpx">
-        <text class="text-28rpx text-[#333] font-semibold">分录 {{ index + 1 }}</text>
-        <wd-button
-          v-if="items.length > 1"
-          size="small"
-          type="danger"
-          variant="plain"
-          @click="handleRemove(index)"
-        >
-          删除
-        </wd-button>
-      </view>
-
-      <!-- 摘要 -->
-      <wd-input
-        v-model="entry.digest"
-        label="摘要"
-        label-width="80rpx"
-        placeholder="请输入摘要"
-        clearable
-        :maxlength="500"
-      />
-
-      <!-- 会计科目 -->
-      <SubjectFormPicker
-        v-model="entry.subjectId"
-        class="mt-20rpx"
-        label="科目"
-        label-width="80rpx"
-        :account-set-id="accountSetId"
-        :subjects="subjects"
-        @confirm="subject => handleSubjectConfirm(entry, subject)"
-      />
-
-      <!-- 辅助核算 -->
-      <view
-        v-for="(auxiliaryTypeId, auxiliaryIndex) in getSubjectAuxiliaryTypeIds(entry)"
-        :key="auxiliaryTypeId"
-        class="mt-20rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx"
-        @click="handleOpenAuxiliary(index, auxiliaryTypeId, auxiliaryIndex)"
-      >
-        <text class="text-26rpx text-[#666]">{{ getAuxiliaryTypeName(entry, auxiliaryIndex) }}</text>
-        <view class="flex items-center gap-8rpx">
-          <text class="text-26rpx" :class="getEntryAuxiliary(entry, auxiliaryTypeId)?.name ? 'text-[#333]' : 'text-[#999]'">
-            {{ getEntryAuxiliary(entry, auxiliaryTypeId)?.name || '请选择' }}
-          </text>
-          <wd-icon name="arrow-right" size="12px" color="#999" />
-        </view>
-      </view>
-
-      <!-- 借方金额 -->
-      <view class="mt-20rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
-        <text class="text-26rpx text-[#666]">借方金额</text>
-        <wd-input-number
-          v-model="entry.debitAmount"
-          allow-null
-          :precision="2"
-          @change="handleAmountChange(entry, 'debit')"
-        />
-      </view>
-
-      <!-- 贷方金额 -->
-      <view class="mt-20rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
-        <text class="text-26rpx text-[#666]">贷方金额</text>
-        <wd-input-number
-          v-model="entry.creditAmount"
-          allow-null
-          :precision="2"
-          @change="handleAmountChange(entry, 'credit')"
-        />
-      </view>
-    </view>
-
-    <!-- 添加分录 -->
-    <wd-button block variant="plain" type="primary" @click="handleAdd">
-      添加分录
-    </wd-button>
-
-    <!-- 辅助核算项目选择器 -->
-    <AuxiliaryPicker ref="auxiliaryPickerRef" :account-set-id="accountSetId" @confirm="handleAuxiliaryConfirm" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import SubjectFormPicker from '@/pages-fms/config/subject/components/subject-form-picker.vue'
+
 import AuxiliaryPicker from '@/pages-fms/config/auxiliary/components/auxiliary-picker.vue'
+import SubjectFormPicker from '@/pages-fms/config/subject/components/subject-form-picker.vue'
 import { FmsSubjectStatus } from '@/pages-fms/utils/constants'
 
 /** 凭证模板分录编辑状态 */
@@ -150,12 +61,12 @@ function getEntryAuxiliary(entry: EntryFormItem, typeId: number) {
 }
 
 /** 添加分录 */
-function handleAdd() {
+function handleEntryAdd() {
   items.value.push(createEmptyEntry())
 }
 
-/** 删除分录 */
-function handleRemove(index: number) {
+/** 移除分录 */
+function handleEntryRemove(index: number) {
   items.value.splice(index, 1)
 }
 
@@ -243,3 +154,94 @@ watch(items, (value) => {
 
 defineExpose({ validate })
 </script>
+
+<template>
+  <view class="w-full">
+    <view
+      v-for="(entry, index) in items"
+      :key="index"
+      class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+    >
+      <!-- 分录标题与删除 -->
+      <view class="mb-20rpx flex items-center justify-between gap-16rpx">
+        <text class="text-28rpx text-[#333] font-semibold">分录 {{ index + 1 }}</text>
+        <wd-button
+          v-if="items.length > 1"
+          size="small"
+          type="danger"
+          variant="plain"
+          @click="handleEntryRemove(index)"
+        >
+          删除
+        </wd-button>
+      </view>
+
+      <!-- 摘要 -->
+      <wd-input
+        v-model="entry.digest"
+        label="摘要"
+        label-width="80rpx"
+        placeholder="请输入摘要"
+        clearable
+        :maxlength="500"
+      />
+
+      <!-- 会计科目 -->
+      <SubjectFormPicker
+        v-model="entry.subjectId"
+        class="mt-20rpx"
+        label="科目"
+        label-width="80rpx"
+        :account-set-id="accountSetId"
+        :subjects="subjects"
+        @confirm="subject => handleSubjectConfirm(entry, subject)"
+      />
+
+      <!-- 辅助核算 -->
+      <view
+        v-for="(auxiliaryTypeId, auxiliaryIndex) in getSubjectAuxiliaryTypeIds(entry)"
+        :key="auxiliaryTypeId"
+        class="mt-20rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx"
+        @click="handleOpenAuxiliary(index, auxiliaryTypeId, auxiliaryIndex)"
+      >
+        <text class="text-26rpx text-[#666]">{{ getAuxiliaryTypeName(entry, auxiliaryIndex) }}</text>
+        <view class="flex items-center gap-8rpx">
+          <text class="text-26rpx" :class="getEntryAuxiliary(entry, auxiliaryTypeId)?.name ? 'text-[#333]' : 'text-[#999]'">
+            {{ getEntryAuxiliary(entry, auxiliaryTypeId)?.name || '请选择' }}
+          </text>
+          <wd-icon name="arrow-right" size="12px" color="#999" />
+        </view>
+      </view>
+
+      <!-- 借方金额 -->
+      <view class="mt-20rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
+        <text class="text-26rpx text-[#666]">借方金额</text>
+        <wd-input-number
+          v-model="entry.debitAmount"
+          allow-null
+          :precision="2"
+          @change="handleAmountChange(entry, 'debit')"
+        />
+      </view>
+
+      <!-- 贷方金额 -->
+      <view class="mt-20rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
+        <text class="text-26rpx text-[#666]">贷方金额</text>
+        <wd-input-number
+          v-model="entry.creditAmount"
+          allow-null
+          :precision="2"
+          @change="handleAmountChange(entry, 'credit')"
+        />
+      </view>
+    </view>
+
+    <!-- 添加分录 -->
+    <wd-button block variant="plain" type="primary" @click="handleEntryAdd">
+      添加分录
+    </wd-button>
+
+    <!-- 辅助核算项目选择器 -->
+    <AuxiliaryPicker ref="auxiliaryPickerRef" :account-set-id="accountSetId" @confirm="handleAuxiliaryConfirm" />
+  </view>
+</template>

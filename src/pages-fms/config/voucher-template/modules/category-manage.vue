@@ -1,3 +1,127 @@
+<script lang="ts" setup>
+import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createVoucherTemplateCategory,
+  deleteVoucherTemplateCategory,
+  getVoucherTemplateCategoryList,
+  updateVoucherTemplateCategory,
+} from '@/api/fms/config/voucher-template-category'
+import { useAccess } from '@/hooks/useAccess'
+import { useFmsStore } from '@/store/fms'
+
+const props = defineProps<{
+  accountSetId?: number
+}>()
+
+const emit = defineEmits<{
+  change: []
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const fmsStore = useFmsStore()
+const visible = ref(false)
+const submitting = ref(false)
+const list = ref<FmsVoucherTemplateCategoryRespVO[]>([])
+const formData = reactive({
+  id: undefined as number | undefined,
+  name: '',
+})
+
+const canSave = computed(() =>
+  fmsStore.isAccountSetWritable
+  && hasAccessByCodes([formData.id ? 'fms:config:voucher-template-category:update' : 'fms:config:voucher-template-category:create']),
+) // 账套可写且有对应权限时才允许新增或保存分类
+const canDelete = computed(() =>
+  fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:voucher-template-category:delete']),
+) // 账套可写且有删除权限时才允许删除分类
+
+/** 打开弹窗 */
+async function open() {
+  resetForm()
+  visible.value = true
+  await handleRefresh()
+}
+
+/** 刷新模板分类列表 */
+async function handleRefresh() {
+  if (!props.accountSetId) {
+    list.value = []
+    return
+  }
+  list.value = await getVoucherTemplateCategoryList(props.accountSetId)
+}
+
+/** 编辑分类 */
+function handleEdit(item: FmsVoucherTemplateCategoryRespVO) {
+  formData.id = item.id
+  formData.name = item.name
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.id = undefined
+  formData.name = ''
+}
+
+/** 新增或保存分类 */
+async function handleSave() {
+  const accountSetId = props.accountSetId
+  const name = formData.name.trim()
+  if (!accountSetId) {
+    return
+  }
+  if (!name) {
+    toast.warning('请输入分类名称')
+    return
+  }
+  submitting.value = true
+  try {
+    if (formData.id) {
+      await updateVoucherTemplateCategory({ id: formData.id, accountSetId, name })
+      toast.success('修改成功')
+    } else {
+      await createVoucherTemplateCategory({ accountSetId, name })
+      toast.success('新增成功')
+    }
+    resetForm()
+    await handleRefresh()
+    emit('change')
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 删除当前编辑的分类 */
+async function handleDelete() {
+  const accountSetId = props.accountSetId
+  const id = formData.id
+  if (!accountSetId || !id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `是否确认删除凭证模板分类“${formData.name}”？`,
+    })
+  } catch {
+    return
+  }
+  await deleteVoucherTemplateCategory(accountSetId, id)
+  toast.success('删除成功')
+  resetForm()
+  await handleRefresh()
+  emit('change')
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -71,125 +195,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  createVoucherTemplateCategory,
-  deleteVoucherTemplateCategory,
-  getVoucherTemplateCategoryList,
-  updateVoucherTemplateCategory,
-} from '@/api/fms/config/voucher-template-category'
-import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/store/fms'
-
-const props = defineProps<{
-  accountSetId?: number
-}>()
-
-const emit = defineEmits<{
-  (e: 'change'): void
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const fmsStore = useFmsStore()
-const visible = ref(false)
-const submitting = ref(false)
-const list = ref<FmsVoucherTemplateCategoryRespVO[]>([])
-const formData = reactive({
-  id: undefined as number | undefined,
-  name: '',
-})
-
-const canSave = computed(() =>
-  fmsStore.isAccountSetWritable
-  && hasAccessByCodes([formData.id ? 'fms:config:voucher-template-category:update' : 'fms:config:voucher-template-category:create']),
-) // 账套可写且有对应权限时才允许新增或保存分类
-const canDelete = computed(() =>
-  fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:voucher-template-category:delete']),
-) // 账套可写且有删除权限时才允许删除分类
-
-/** 打开弹窗 */
-async function open() {
-  resetForm()
-  visible.value = true
-  await getList()
-}
-
-/** 查询分类列表 */
-async function getList() {
-  if (!props.accountSetId) {
-    list.value = []
-    return
-  }
-  list.value = await getVoucherTemplateCategoryList(props.accountSetId)
-}
-
-/** 编辑分类 */
-function handleEdit(item: FmsVoucherTemplateCategoryRespVO) {
-  formData.id = item.id
-  formData.name = item.name
-}
-
-/** 重置表单 */
-function resetForm() {
-  formData.id = undefined
-  formData.name = ''
-}
-
-/** 新增或保存分类 */
-async function handleSave() {
-  const accountSetId = props.accountSetId
-  const name = formData.name.trim()
-  if (!accountSetId) {
-    return
-  }
-  if (!name) {
-    toast.warning('请输入分类名称')
-    return
-  }
-  submitting.value = true
-  try {
-    if (formData.id) {
-      await updateVoucherTemplateCategory({ id: formData.id, accountSetId, name })
-      toast.success('修改成功')
-    } else {
-      await createVoucherTemplateCategory({ accountSetId, name })
-      toast.success('新增成功')
-    }
-    resetForm()
-    await getList()
-    emit('change')
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 删除当前编辑的分类 */
-async function handleDelete() {
-  const accountSetId = props.accountSetId
-  const id = formData.id
-  if (!accountSetId || !id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `是否确认删除凭证模板分类“${formData.name}”？`,
-    })
-  } catch {
-    return
-  }
-  await deleteVoucherTemplateCategory(accountSetId, id)
-  toast.success('删除成功')
-  resetForm()
-  await getList()
-  emit('change')
-}
-
-defineExpose({ open })
-</script>

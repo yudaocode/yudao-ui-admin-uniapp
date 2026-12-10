@@ -1,8 +1,324 @@
+<!-- 科目新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
+import type { FmsCurrencyRespVO } from '@/api/fms/config/currency'
+import type { FmsSubjectRespVO, FmsSubjectSaveReqVO, FmsSubjectUsageRespVO } from '@/api/fms/config/subject'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getSimpleAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
+import { getSimpleCurrencyList } from '@/api/fms/config/currency'
+import { getFinanceParameter } from '@/api/fms/config/finance-parameter'
+import {
+  createSubject,
+  getSubject,
+  getSubjectList,
+  getSubjectUsage,
+  updateSubject,
+} from '@/api/fms/config/subject'
+import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
+import {
+  FMS_SUBJECT_PARENT_ID_ROOT,
+  FmsDebitCreditDirection,
+  FmsSubjectType,
+} from '@/pages-fms/utils/constants'
+import { useFmsStore } from '@/store/fms'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { handleTree } from '@/utils/tree'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+  parentId?: number | any
+  type?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const dialog = useDialog()
+const fmsStore = useFmsStore()
+const title = computed(() => props.id ? '编辑科目' : (parseId(props.parentId) ? '新增下级科目' : '新增科目'))
+const formLoading = ref(false)
+const formData = ref<FmsSubjectSaveReqVO>({
+  id: undefined,
+  accountSetId: 0,
+  code: '',
+  name: '',
+  parentId: parseId(props.parentId) || FMS_SUBJECT_PARENT_ID_ROOT,
+  type: Number(props.type) || FmsSubjectType.ASSET,
+  category: undefined as unknown as number,
+  balanceDirection: FmsDebitCreditDirection.DEBIT,
+  auxiliaryTypeIds: [],
+  currencyIds: [],
+  quantityAccounting: false,
+  quantityUnit: undefined,
+  cash: false,
+})
+const formSchema = createFormSchema({
+  code: [{ required: true, message: '科目编码不能为空' }],
+  name: [{ required: true, message: '科目名称不能为空' }],
+  parentId: [{ required: true, message: '上级科目不能为空' }],
+  category: [{ required: true, message: '科目类别不能为空' }],
+  balanceDirection: [{ required: true, message: '余额方向不能为空' }],
+  quantityUnit: [{
+    validator: (value) => {
+      if (!formData.value.quantityAccounting || value) {
+        return true
+      }
+      return '数量单位不能为空'
+    },
+  }],
+})
+const formRef = ref<FormInstance>()
+
+const subjectList = ref<FmsSubjectRespVO[]>([]) // 当前账套同类科目，用于上级选择和重名提示
+const subjectCodeRule = ref('')
+const auxiliaryTypeList = ref<FmsAuxiliaryTypeRespVO[]>([])
+const currencyList = ref<FmsCurrencyRespVO[]>([]) // 可选币别列表（不含本位币）
+const subjectUsage = ref<FmsSubjectUsageRespVO>(createEmptyUsage())
+const originalAuxiliaryTypeIds = ref<number[]>([]) // 修改前的辅助核算类别编号数组
+const lastSuggestedCode = ref('') // 上次自动建议的科目编码，用于判断编码是否被用户手动修改
+
+const parentOptions = computed(() => [
+  {
+    id: FMS_SUBJECT_PARENT_ID_ROOT,
+    name: '无上级科目',
+    children: buildParentOptions(handleTree(subjectList.value)),
+  },
+]) // 上级科目选项（含根节点）
+const categoryOptions = computed(() => {
+  return getStrDictOptions(DICT_TYPE.FMS_SUBJECT_CATEGORY)
+    .filter(dict => dict.value.startsWith(`${formData.value.type}-`))
+    .map(dict => ({ label: dict.label, value: Number(dict.value.split('-')[1]) }))
+}) // 当前科目类型的类别选项（字典值为 科目类型-类别，复合字符串必须用 getStrDictOptions）
+const parentSubject = computed(() =>
+  formData.value.parentId && formData.value.parentId !== FMS_SUBJECT_PARENT_ID_ROOT
+    ? subjectList.value.find(item => item.id === formData.value.parentId)
+    : undefined,
+)
+const parentSubjectUsed = computed(() => !props.id && Boolean(parentSubject.value) && subjectUsage.value.used) // 新增下级时，上级科目是否已有业务数据
+const parentDataMigrationBlocked = computed(() => parentSubjectUsed.value && subjectUsage.value.childCount > 0) // 上级科目存在业务数据和下级科目时不允许再次迁移
+const codeDisabled = computed(() => Boolean(props.id) && subjectUsage.value.childCount > 0) // 存在下级科目时不允许修改编码
+const categoryDisabled = computed(() => Boolean(parentSubject.value) || subjectUsage.value.childCount > 0) // 继承上级或有下级时不允许修改科目类别
+const auxiliaryDisabled = computed(() => parentSubjectUsed.value || subjectUsage.value.childCount > 0 || subjectUsage.value.used) // 已使用或有下级时不允许修改辅助核算；移动端不支持历史辅助核算迁移，已使用科目同样禁止变更
+const quantityAccountingDisabled = computed(() => parentSubjectUsed.value || subjectUsage.value.quantityDataCount > 0)
+
+/** 创建空的科目使用情况 */
+function createEmptyUsage(): FmsSubjectUsageRespVO {
+  return {
+    childCount: 0,
+    voucherEntryCount: 0,
+    initialBalanceCount: 0,
+    auxiliaryCombinationCount: 0,
+    quantityDataCount: 0,
+    used: false,
+  }
+}
+
+/** 构造上级科目树形选项 */
+function buildParentOptions(subjects: FmsSubjectRespVO[]): { id: number, name: string, children: any[] }[] {
+  return subjects.map(item => ({
+    id: item.id!,
+    name: `${item.code} ${item.name}`,
+    children: buildParentOptions(item.children || []),
+  }))
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-fms/config/subject/index')
+}
+
+/** 加载上级科目、规则、辅助核算类别和币别选项 */
+async function loadOptions() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    return
+  }
+  const [financeParameter, subjects, auxiliaryTypes, currencies] = await Promise.all([
+    getFinanceParameter(accountSetId),
+    getSubjectList(accountSetId, formData.value.type),
+    getSimpleAuxiliaryTypeList(accountSetId),
+    getSimpleCurrencyList(accountSetId),
+  ])
+  subjectCodeRule.value = financeParameter?.subjectCodeRule || ''
+  subjectList.value = subjects
+  auxiliaryTypeList.value = auxiliaryTypes
+  currencyList.value = currencies.filter(item => !item.standard)
+}
+
+/** 继承上级科目的核算配置 */
+function inheritParentConfig(parent?: FmsSubjectRespVO) {
+  if (!parent) {
+    return
+  }
+  formData.value.category = parent.category
+  formData.value.balanceDirection = parent.balanceDirection
+  formData.value.auxiliaryTypeIds = [...(parent.auxiliaryTypeIds || [])]
+  formData.value.currencyIds = [...(parent.currencyIds || [])]
+  formData.value.quantityAccounting = parent.quantityAccounting
+  formData.value.quantityUnit = parent.quantityUnit
+  formData.value.cash = parent.cash
+}
+
+/** 根据编码规则生成下级科目建议编码 */
+function suggestChildCode(parent: FmsSubjectRespVO): string {
+  const codeRules = subjectCodeRule.value.split('-').map(Number)
+  const segmentLength = codeRules[parent.level || 1] || 2
+  const prefix = parent.code
+  const usedCodes = new Set(
+    subjectList.value
+      .filter(item => item.parentId === parent.id)
+      .map(item => item.code.slice(prefix.length)),
+  )
+  const maxCode = 10 ** segmentLength - 1
+  for (let code = 1; code <= maxCode; code++) {
+    const suffix = String(code).padStart(segmentLength, '0')
+    if (!usedCodes.has(suffix)) {
+      return `${prefix}${suffix}`
+    }
+  }
+  return `${prefix}${String(maxCode).padStart(segmentLength, '0')}`
+}
+
+/** 带出下级科目建议编码：仅新增，且编码为空或仍等于上次自动值时覆盖 */
+function applySuggestedCode(parent?: FmsSubjectRespVO) {
+  if (props.id || !parent?.id || !subjectCodeRule.value) {
+    return
+  }
+  if (formData.value.code && formData.value.code !== lastSuggestedCode.value) {
+    return
+  }
+  lastSuggestedCode.value = suggestChildCode(parent)
+  formData.value.code = lastSuggestedCode.value
+}
+
+/** 加载上级科目的使用情况 */
+async function loadParentUsage() {
+  const accountSetId = fmsStore.accountSet?.id
+  const parent = parentSubject.value
+  if (!accountSetId || !parent?.id) {
+    subjectUsage.value = createEmptyUsage()
+    return
+  }
+  subjectUsage.value = await getSubjectUsage(accountSetId, parent.id)
+}
+
+/** 切换上级科目 */
+async function handleParentChange(value: number | string | (number | string)[] | undefined) {
+  if (props.id) {
+    return
+  }
+  const parentId = typeof value === 'number' ? value : FMS_SUBJECT_PARENT_ID_ROOT
+  const parent = subjectList.value.find(item => item.id === parentId)
+  inheritParentConfig(parent)
+  applySuggestedCode(parent)
+  await loadParentUsage()
+}
+
+/** 加载科目详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    return
+  }
+  const [subject, usage] = await Promise.all([
+    getSubject(accountSetId, props.id),
+    getSubjectUsage(accountSetId, props.id),
+  ])
+  formData.value = subject
+  subjectUsage.value = usage
+  originalAuxiliaryTypeIds.value = [...(subject.auxiliaryTypeIds || [])]
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    if (!formData.value.quantityAccounting) {
+      formData.value.quantityUnit = undefined
+    }
+    if (props.id) {
+      await updateSubject(formData.value)
+      toast.success('修改成功')
+    } else {
+      // 同级科目重名提示
+      const duplicate = subjectList.value.find(
+        item => item.parentId === formData.value.parentId && item.name === formData.value.name.trim(),
+      )
+      if (duplicate) {
+        try {
+          await dialog.confirm({
+            title: '科目名称重复',
+            msg: `同级已有名称为“${duplicate.name}”的科目（${duplicate.code}），是否仍要继续？`,
+          })
+        } catch {
+          return
+        }
+      }
+      // 上级科目已有业务数据时，确认迁移历史数据
+      if (parentSubjectUsed.value) {
+        try {
+          await dialog.confirm({
+            title: '迁移上级科目历史数据',
+            msg: `继续后会把上级科目的 ${subjectUsage.value.voucherEntryCount} 条凭证分录、${subjectUsage.value.initialBalanceCount} 条初始余额和 ${subjectUsage.value.auxiliaryCombinationCount} 个辅助核算组合迁移到新科目，且无法撤销。是否继续？`,
+          })
+        } catch {
+          return
+        }
+        formData.value.migrateParentData = true
+      }
+      await createSubject(formData.value)
+      toast.success('新增成功')
+    }
+    uni.$emit('fms:config:subject:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  formData.value.accountSetId = fmsStore.accountSet?.id || 0
+  if (props.id) {
+    // 先加载详情确定科目类型，再按类型加载上级选项
+    await getDetail()
+    await loadOptions()
+  } else {
+    await loadOptions()
+    // 新增下级时，继承上级科目的核算配置、带出建议编码并加载使用情况
+    inheritParentConfig(parentSubject.value)
+    applySuggestedCode(parentSubject.value)
+    await loadParentUsage()
+  }
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -154,317 +470,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
-import type { FmsCurrencyRespVO } from '@/api/fms/config/currency'
-import type { FmsSubjectRespVO, FmsSubjectSaveReqVO, FmsSubjectUsageRespVO } from '@/api/fms/config/subject'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { getAuxiliaryTypeSimpleList } from '@/api/fms/config/auxiliary/type'
-import { getCurrencySimpleList } from '@/api/fms/config/currency'
-import { getFinanceParameter } from '@/api/fms/config/finance-parameter'
-import {
-  createSubject,
-  getSubject,
-  getSubjectList,
-  getSubjectUsage,
-  updateSubject,
-} from '@/api/fms/config/subject'
-import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
-import { useFmsStore } from '@/store/fms'
-import {
-  FMS_SUBJECT_PARENT_ID_ROOT,
-  FmsDebitCreditDirection,
-  FmsSubjectType,
-} from '@/pages-fms/utils/constants'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { handleTree } from '@/utils/tree'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-  parentId?: number | any
-  type?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const dialog = useDialog()
-const fmsStore = useFmsStore()
-const getTitle = computed(() => props.id ? '编辑科目' : (parseId(props.parentId) ? '新建下级科目' : '新增科目'))
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<FmsSubjectSaveReqVO>({ // 表单数据
-  id: undefined,
-  accountSetId: 0,
-  code: '',
-  name: '',
-  parentId: parseId(props.parentId) || FMS_SUBJECT_PARENT_ID_ROOT,
-  type: Number(props.type) || FmsSubjectType.ASSET,
-  category: undefined as unknown as number,
-  balanceDirection: FmsDebitCreditDirection.DEBIT,
-  auxiliaryTypeIds: [],
-  currencyIds: [],
-  quantityAccounting: false,
-  quantityUnit: undefined,
-  cash: false,
-})
-const formSchema = createFormSchema({
-  code: [{ required: true, message: '科目编码不能为空' }],
-  name: [{ required: true, message: '科目名称不能为空' }],
-  parentId: [{ required: true, message: '上级科目不能为空' }],
-  category: [{ required: true, message: '科目类别不能为空' }],
-  balanceDirection: [{ required: true, message: '余额方向不能为空' }],
-  quantityUnit: [{
-    validator: (value) => {
-      if (!formData.value.quantityAccounting || value) {
-        return true
-      }
-      return '数量单位不能为空'
-    },
-  }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-const subjectList = ref<FmsSubjectRespVO[]>([]) // 当前账套同类科目，用于上级选择和重名提示
-const subjectCodeRule = ref('') // 科目编码规则
-const auxiliaryTypeList = ref<FmsAuxiliaryTypeRespVO[]>([]) // 辅助核算类别列表
-const currencyList = ref<FmsCurrencyRespVO[]>([]) // 可选币别列表（不含本位币）
-const subjectUsage = ref<FmsSubjectUsageRespVO>(createEmptyUsage()) // 科目使用情况
-const originalAuxiliaryTypeIds = ref<number[]>([]) // 修改前的辅助核算类别编号数组
-const lastSuggestedCode = ref('') // 上次自动建议的科目编码，用于判断编码是否被用户手动修改
-
-const parentOptions = computed(() => [ // 上级科目选项（含根节点）
-  {
-    id: FMS_SUBJECT_PARENT_ID_ROOT,
-    name: '无上级科目',
-    children: buildParentOptions(handleTree(subjectList.value)),
-  },
-])
-const categoryOptions = computed(() => { // 当前科目类型的类别选项（字典值为 科目类型-类别，复合字符串必须用 getStrDictOptions）
-  return getStrDictOptions(DICT_TYPE.FMS_SUBJECT_CATEGORY)
-    .filter(dict => dict.value.startsWith(`${formData.value.type}-`))
-    .map(dict => ({ label: dict.label, value: Number(dict.value.split('-')[1]) }))
-})
-const parentSubject = computed(() => // 上级科目
-  formData.value.parentId && formData.value.parentId !== FMS_SUBJECT_PARENT_ID_ROOT
-    ? subjectList.value.find(item => item.id === formData.value.parentId)
-    : undefined,
-)
-const parentSubjectUsed = computed(() => !props.id && Boolean(parentSubject.value) && subjectUsage.value.used) // 新建下级时，上级科目是否已有业务数据
-const parentDataMigrationBlocked = computed(() => parentSubjectUsed.value && subjectUsage.value.childCount > 0) // 上级科目存在业务数据和下级科目时不允许再次迁移
-const codeDisabled = computed(() => Boolean(props.id) && subjectUsage.value.childCount > 0) // 存在下级科目时不允许修改编码
-const categoryDisabled = computed(() => Boolean(parentSubject.value) || subjectUsage.value.childCount > 0) // 继承上级或有下级时不允许修改科目类别
-const auxiliaryDisabled = computed(() => parentSubjectUsed.value || subjectUsage.value.childCount > 0 || subjectUsage.value.used) // 已使用或有下级时不允许修改辅助核算；移动端不支持历史辅助核算迁移，已使用科目同样禁止变更
-const quantityAccountingDisabled = computed(() => parentSubjectUsed.value || subjectUsage.value.quantityDataCount > 0) // 数量核算禁用条件
-
-/** 创建空的科目使用情况 */
-function createEmptyUsage(): FmsSubjectUsageRespVO {
-  return {
-    childCount: 0,
-    voucherEntryCount: 0,
-    initialBalanceCount: 0,
-    auxiliaryCombinationCount: 0,
-    quantityDataCount: 0,
-    used: false,
-  }
-}
-
-/** 构造上级科目树形选项 */
-function buildParentOptions(subjects: FmsSubjectRespVO[]): { id: number, name: string, children: any[] }[] {
-  return subjects.map(item => ({
-    id: item.id!,
-    name: `${item.code} ${item.name}`,
-    children: buildParentOptions(item.children || []),
-  }))
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-fms/config/subject/index')
-}
-
-/** 加载表单选项 */
-async function loadOptions() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
-  const [financeParameter, subjects, auxiliaryTypes, currencies] = await Promise.all([
-    getFinanceParameter(accountSetId),
-    getSubjectList(accountSetId, formData.value.type),
-    getAuxiliaryTypeSimpleList(accountSetId),
-    getCurrencySimpleList(accountSetId),
-  ])
-  subjectCodeRule.value = financeParameter?.subjectCodeRule || ''
-  subjectList.value = subjects
-  auxiliaryTypeList.value = auxiliaryTypes
-  currencyList.value = currencies.filter(item => !item.standard)
-}
-
-/** 继承上级科目的核算配置 */
-function inheritParentConfig(parent?: FmsSubjectRespVO) {
-  if (!parent) {
-    return
-  }
-  formData.value.category = parent.category
-  formData.value.balanceDirection = parent.balanceDirection
-  formData.value.auxiliaryTypeIds = [...(parent.auxiliaryTypeIds || [])]
-  formData.value.currencyIds = [...(parent.currencyIds || [])]
-  formData.value.quantityAccounting = parent.quantityAccounting
-  formData.value.quantityUnit = parent.quantityUnit
-  formData.value.cash = parent.cash
-}
-
-/** 根据编码规则生成下级科目建议编码（对齐 PC suggestChildCode） */
-function suggestChildCode(parent: FmsSubjectRespVO): string {
-  const codeRules = subjectCodeRule.value.split('-').map(Number)
-  const segmentLength = codeRules[parent.level || 1] || 2
-  const prefix = parent.code
-  const usedCodes = new Set(
-    subjectList.value
-      .filter(item => item.parentId === parent.id)
-      .map(item => item.code.slice(prefix.length)),
-  )
-  const maxCode = 10 ** segmentLength - 1
-  for (let code = 1; code <= maxCode; code++) {
-    const suffix = String(code).padStart(segmentLength, '0')
-    if (!usedCodes.has(suffix)) {
-      return `${prefix}${suffix}`
-    }
-  }
-  return `${prefix}${String(maxCode).padStart(segmentLength, '0')}`
-}
-
-/** 带出下级科目建议编码：仅新增，且编码为空或仍等于上次自动值时覆盖 */
-function applySuggestedCode(parent?: FmsSubjectRespVO) {
-  if (props.id || !parent?.id || !subjectCodeRule.value) {
-    return
-  }
-  if (formData.value.code && formData.value.code !== lastSuggestedCode.value) {
-    return
-  }
-  lastSuggestedCode.value = suggestChildCode(parent)
-  formData.value.code = lastSuggestedCode.value
-}
-
-/** 加载上级科目的使用情况 */
-async function loadParentUsage() {
-  const accountSetId = fmsStore.accountSet?.id
-  const parent = parentSubject.value
-  if (!accountSetId || !parent?.id) {
-    subjectUsage.value = createEmptyUsage()
-    return
-  }
-  subjectUsage.value = await getSubjectUsage(accountSetId, parent.id)
-}
-
-/** 切换上级科目 */
-async function handleParentChange(value: number | string | (number | string)[] | undefined) {
-  if (props.id) {
-    return
-  }
-  const parentId = typeof value === 'number' ? value : FMS_SUBJECT_PARENT_ID_ROOT
-  const parent = subjectList.value.find(item => item.id === parentId)
-  inheritParentConfig(parent)
-  applySuggestedCode(parent)
-  await loadParentUsage()
-}
-
-/** 加载科目详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
-  const [subject, usage] = await Promise.all([
-    getSubject(accountSetId, props.id),
-    getSubjectUsage(accountSetId, props.id),
-  ])
-  formData.value = subject
-  subjectUsage.value = usage
-  originalAuxiliaryTypeIds.value = [...(subject.auxiliaryTypeIds || [])]
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (!formData.value.quantityAccounting) {
-      formData.value.quantityUnit = undefined
-    }
-    if (props.id) {
-      await updateSubject(formData.value)
-      toast.success('修改成功')
-    } else {
-      // 同级科目重名提示
-      const duplicate = subjectList.value.find(
-        item => item.parentId === formData.value.parentId && item.name === formData.value.name.trim(),
-      )
-      if (duplicate) {
-        try {
-          await dialog.confirm({
-            title: '科目名称重复',
-            msg: `同级已有名称为“${duplicate.name}”的科目（${duplicate.code}），是否仍要继续？`,
-          })
-        } catch {
-          return
-        }
-      }
-      // 上级科目已有业务数据时，确认迁移历史数据
-      if (parentSubjectUsed.value) {
-        try {
-          await dialog.confirm({
-            title: '迁移上级科目历史数据',
-            msg: `继续后会把上级科目的 ${subjectUsage.value.voucherEntryCount} 条凭证分录、${subjectUsage.value.initialBalanceCount} 条初始余额和 ${subjectUsage.value.auxiliaryCombinationCount} 个辅助核算组合迁移到新科目，且无法撤销。是否继续？`,
-          })
-        } catch {
-          return
-        }
-        formData.value.migrateParentData = true
-      }
-      await createSubject(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('fms:config:subject:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  formData.value.accountSetId = fmsStore.accountSet?.id || 0
-  if (props.id) {
-    // 先加载详情确定科目类型，再按类型加载上级选项
-    await getDetail()
-    await loadOptions()
-  } else {
-    await loadOptions()
-    // 新建下级时，继承上级科目的核算配置、带出建议编码并加载使用情况
-    inheritParentConfig(parentSubject.value)
-    applySuggestedCode(parentSubject.value)
-    await loadParentUsage()
-  }
-})
-</script>

@@ -1,3 +1,120 @@
+<!-- 辅助核算项目列表页 -->
+<script lang="ts" setup>
+import type { FmsAuxiliaryItemPageReqVO, FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
+
+import { onUnload } from '@dcloudio/uni-app'
+
+import { getAuxiliaryItemPage } from '@/api/fms/config/auxiliary/item'
+import { getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
+import { useAccess } from '@/hooks/useAccess'
+import { FmsAuxiliaryType } from '@/pages-fms/utils/constants'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+
+import SearchForm from './modules/search-form.vue'
+
+const props = defineProps<{
+  auxiliaryTypeId?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+const list = ref<FmsAuxiliaryItemRespVO[]>([])
+const queryParams = ref<Pick<FmsAuxiliaryItemPageReqVO, 'search'>>({})
+const pagingRef = ref<any>()
+const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>()
+
+const isInventory = computed(() => auxiliaryType.value?.type === FmsAuxiliaryType.INVENTORY)
+const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:auxiliary:create'])) // 当前账套可写且有新增权限时才允许新增
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-fms/config/auxiliary/index')
+}
+
+/** 加载当前类别信息（辅助核算类别无 /get 接口，从账套级列表中查找） */
+async function loadAuxiliaryType() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId || !props.auxiliaryTypeId) {
+    return
+  }
+  const typeList = await getAuxiliaryTypeList(accountSetId)
+  auxiliaryType.value = typeList.find(item => item.id === parseId(props.auxiliaryTypeId))
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId || !props.auxiliaryTypeId) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = await getAuxiliaryItemPage({
+      accountSetId,
+      auxiliaryTypeId: props.auxiliaryTypeId,
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: Pick<FmsAuxiliaryItemPageReqVO, 'search'>) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增项目 */
+function handleForm() {
+  uni.navigateTo({ url: `/pages-fms/config/auxiliary/item/form/index?auxiliaryTypeId=${props.auxiliaryTypeId}` })
+}
+
+/** 查看项目详情 */
+function handleDetail(item: FmsAuxiliaryItemRespVO) {
+  uni.navigateTo({
+    url: `/pages-fms/config/auxiliary/item/detail/index?id=${item.id}&auxiliaryTypeId=${props.auxiliaryTypeId}`,
+  })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  await loadAuxiliaryType()
+  uni.$on('fms:config:auxiliary:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('fms:config:auxiliary:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -63,121 +180,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FmsAuxiliaryItemPageReqVO, FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
-import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
-import { onUnload } from '@dcloudio/uni-app'
-import { getAuxiliaryItemPage } from '@/api/fms/config/auxiliary/item'
-import { getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
-import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/store/fms'
-import { FmsAuxiliaryType } from '@/pages-fms/utils/constants'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-
-const props = defineProps<{
-  auxiliaryTypeId?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const fmsStore = useFmsStore()
-const list = ref<FmsAuxiliaryItemRespVO[]>([])
-const queryParams = ref<Pick<FmsAuxiliaryItemPageReqVO, 'search'>>({})
-const pagingRef = ref<any>()
-const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>()
-
-const isInventory = computed(() => auxiliaryType.value?.type === FmsAuxiliaryType.INVENTORY)
-const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:auxiliary:create'])) // 当前账套可写且有新增权限时才允许新增
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-fms/config/auxiliary/index')
-}
-
-/** 加载当前类别信息（辅助核算类别无 /get 接口，从账套级列表中查找） */
-async function loadAuxiliaryType() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId || !props.auxiliaryTypeId) {
-    return
-  }
-  const typeList = await getAuxiliaryTypeList(accountSetId)
-  auxiliaryType.value = typeList.find(item => item.id === parseId(props.auxiliaryTypeId))
-}
-
-/** 查询项目列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId || !props.auxiliaryTypeId) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = await getAuxiliaryItemPage({
-      accountSetId,
-      auxiliaryTypeId: props.auxiliaryTypeId,
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Pick<FmsAuxiliaryItemPageReqVO, 'search'>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增项目 */
-function handleAdd() {
-  uni.navigateTo({ url: `/pages-fms/config/auxiliary/item/form/index?auxiliaryTypeId=${props.auxiliaryTypeId}` })
-}
-
-/** 查看详情 */
-function handleDetail(item: FmsAuxiliaryItemRespVO) {
-  uni.navigateTo({
-    url: `/pages-fms/config/auxiliary/item/detail/index?id=${item.id}&auxiliaryTypeId=${props.auxiliaryTypeId}`,
-  })
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  await loadAuxiliaryType()
-  uni.$on('fms:config:auxiliary:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('fms:config:auxiliary:reload', reload)
-})
-</script>

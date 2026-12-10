@@ -1,252 +1,30 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="初始余额"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 账套切换 -->
-    <view class="p-24rpx pb-0">
-      <AccountSetSwitch @change="loadPage" />
-    </view>
-    <template v-if="fmsStore.accountSet">
-      <!-- 科目类别 -->
-      <view class="mt-24rpx bg-white">
-        <scroll-view scroll-x class="whitespace-nowrap">
-          <wd-radio-group v-model="subjectType" type="button" class="px-24rpx py-16rpx" @change="handleTypeChange">
-            <wd-radio
-              v-for="option in FmsSubjectTypeOptions"
-              :key="option.value"
-              :value="option.value"
-            >
-              {{ option.label }}
-            </wd-radio>
-          </wd-radio-group>
-        </scroll-view>
-      </view>
-
-      <!-- 操作按钮 -->
-      <view class="flex flex-wrap gap-16rpx p-24rpx pb-0">
-        <wd-button
-          v-if="canSave"
-          type="primary"
-          size="small"
-          :loading="saving"
-          @click="handleSave"
-        >
-          保存
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['fms:config:initial-balance:query'])"
-          type="primary"
-          variant="plain"
-          size="small"
-          @click="openTrialBalance"
-        >
-          试算平衡
-        </wd-button>
-      </view>
-
-      <!-- 提示信息 -->
-      <view class="p-24rpx pb-0">
-        <view v-if="isJanuary" class="rounded-12rpx bg-[#e6f4ff] p-20rpx text-26rpx text-[#1677ff]">
-          账套从一月启用，只需录入期初余额
-        </view>
-        <view v-else-if="accountStartMonth && !editable" class="rounded-12rpx bg-[#fff7e6] p-20rpx text-26rpx text-[#d46b08]">
-          账套已结账，初始余额不可修改
-        </view>
-        <view v-if="edited" class="mt-16rpx rounded-12rpx bg-[#fff7e6] p-20rpx text-26rpx text-[#d46b08]">
-          当前修改尚未保存，切换科目类别或离开页面前请先保存
-        </view>
-      </view>
-
-      <!-- 初始余额列表 -->
-      <view class="p-24rpx">
-        <view
-          v-for="row in tableData"
-          :key="row.rowKey"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-        >
-          <!-- 行头：编码名称、余额方向 -->
-          <view class="flex items-center justify-between gap-16rpx">
-            <view class="min-w-0 flex-1" :style="{ paddingLeft: `${(row.level - 1) * 24}rpx` }">
-              <text class="text-30rpx font-semibold" :class="row.isAssist ? 'text-[#666]' : 'text-[#333]'">
-                {{ row.isAssist ? getRowName(row) : `${row.subjectCode} ${row.subjectName}` }}
-              </text>
-            </view>
-            <wd-tag :type="row.balanceDirection === FmsDebitCreditDirection.DEBIT ? 'primary' : 'warning'" plain>
-              {{ row.balanceDirection === FmsDebitCreditDirection.DEBIT ? '借' : '贷' }}
-            </wd-tag>
-          </view>
-
-          <!-- 行操作：辅助核算明细 -->
-          <view v-if="canAddAssist(row) || (row.isAssist && canEditRow(row))" class="mt-16rpx flex gap-16rpx">
-            <wd-button
-              v-if="canAddAssist(row)"
-              size="small"
-              type="primary"
-              variant="plain"
-              @click="openAssistForm(row)"
-            >
-              添加明细
-            </wd-button>
-            <wd-button
-              v-if="row.isAssist && canEditRow(row)"
-              size="small"
-              type="danger"
-              variant="plain"
-              @click="removeAssist(row)"
-            >
-              删除明细
-            </wd-button>
-          </view>
-
-          <!-- 期初余额 -->
-          <view class="mt-16rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
-            <text class="text-26rpx text-[#666]">期初金额</text>
-            <wd-input-number
-              v-if="canEditRow(row)"
-              v-model="row.openingAmount"
-              :min="0"
-              :precision="2"
-              @change="handleAmountChange(row)"
-            />
-            <text v-else class="text-26rpx text-[#333]">{{ formatFmsAmount(row.openingAmount) }}</text>
-          </view>
-          <view v-if="row.quantityAccounting" class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
-            <text class="text-26rpx text-[#666]">期初数量{{ row.quantityUnit ? `（${row.quantityUnit}）` : '' }}</text>
-            <wd-input-number
-              v-if="canEditRow(row)"
-              v-model="row.openingQuantity"
-              :min="0"
-              :precision="4"
-              @change="handleAmountChange(row)"
-            />
-            <text v-else class="text-26rpx text-[#333]">{{ formatFmsQuantity(row.openingQuantity) }}</text>
-          </view>
-
-          <!-- 年中启用时需要录入累计发生额 -->
-          <template v-if="!isJanuary">
-            <view class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
-              <text class="text-26rpx text-[#666]">本年累计借方金额</text>
-              <wd-input-number
-                v-if="canEditRow(row)"
-                v-model="row.yearDebitAmount"
-                :min="0"
-                :precision="2"
-                @change="handleAmountChange(row)"
-              />
-              <text v-else class="text-26rpx text-[#333]">{{ formatFmsAmount(row.yearDebitAmount) }}</text>
-            </view>
-            <view v-if="row.quantityAccounting" class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
-              <text class="text-26rpx text-[#666]">本年累计借方数量</text>
-              <wd-input-number
-                v-if="canEditRow(row)"
-                v-model="row.yearDebitQuantity"
-                :min="0"
-                :precision="4"
-                @change="handleAmountChange(row)"
-              />
-              <text v-else class="text-26rpx text-[#333]">{{ formatFmsQuantity(row.yearDebitQuantity) }}</text>
-            </view>
-            <view class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
-              <text class="text-26rpx text-[#666]">本年累计贷方金额</text>
-              <wd-input-number
-                v-if="canEditRow(row)"
-                v-model="row.yearCreditAmount"
-                :min="0"
-                :precision="2"
-                @change="handleAmountChange(row)"
-              />
-              <text v-else class="text-26rpx text-[#333]">{{ formatFmsAmount(row.yearCreditAmount) }}</text>
-            </view>
-            <view v-if="row.quantityAccounting" class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
-              <text class="text-26rpx text-[#666]">本年累计贷方数量</text>
-              <wd-input-number
-                v-if="canEditRow(row)"
-                v-model="row.yearCreditQuantity"
-                :min="0"
-                :precision="4"
-                @change="handleAmountChange(row)"
-              />
-              <text v-else class="text-26rpx text-[#333]">{{ formatFmsQuantity(row.yearCreditQuantity) }}</text>
-            </view>
-
-            <!-- 年初余额由期初余额和累计发生额按余额方向计算 -->
-            <view class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
-              <text class="text-26rpx text-[#666]">年初金额</text>
-              <text class="text-26rpx text-[#333]">{{ formatFmsAmount(row.yearOpeningAmount) }}</text>
-            </view>
-            <view v-if="row.quantityAccounting" class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
-              <text class="text-26rpx text-[#666]">年初数量</text>
-              <text class="text-26rpx text-[#333]">{{ formatFmsQuantity(row.yearOpeningQuantity) }}</text>
-            </view>
-
-            <!-- 损益类科目需要录入实际损益发生额 -->
-            <template v-if="showProfitLoss">
-              <view class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
-                <text class="text-26rpx text-[#666]">实际损益发生额</text>
-                <wd-input-number
-                  v-if="canEditRow(row)"
-                  v-model="row.profitLossAmount"
-                  :min="0"
-                  :precision="2"
-                  @change="handleProfitLossAmountChange"
-                />
-                <text v-else class="text-26rpx text-[#333]">{{ formatFmsAmount(row.profitLossAmount) }}</text>
-              </view>
-              <view v-if="row.quantityAccounting" class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
-                <text class="text-26rpx text-[#666]">实际损益发生数量</text>
-                <wd-input-number
-                  v-if="canEditRow(row)"
-                  v-model="row.profitLossQuantity"
-                  :min="0"
-                  :precision="4"
-                  @change="handleProfitLossAmountChange"
-                />
-                <text v-else class="text-26rpx text-[#333]">{{ formatFmsQuantity(row.profitLossQuantity) }}</text>
-              </view>
-            </template>
-          </template>
-        </view>
-
-        <!-- 空状态 -->
-        <view v-if="!loading && tableData.length === 0" class="py-100rpx text-center">
-          <wd-empty icon="content" tip="暂无初始余额数据" />
-        </view>
-      </view>
-    </template>
-
-    <!-- 添加明细和试算平衡弹窗 -->
-    <AssistForm ref="assistFormRef" :account-set-id="fmsStore.accountSet?.id" @success="addAssist" />
-    <TrialBalanceDialog ref="trialBalanceRef" />
-  </view>
-</template>
-
+<!-- 初始余额页 -->
 <script lang="ts" setup>
 import type {
   FmsInitialBalanceAmountsSaveReqVO,
-  FmsInitialBalanceAssistBalanceRespVO,
-  FmsInitialBalanceAuxiliaryItemRespVO,
   FmsInitialBalanceBalanceSaveReqVO,
   FmsInitialBalanceRespVO,
 } from '@/api/fms/config/initial-balance'
+
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { formatFmsAmount } from '@/utils/fms'
+
 import { getAccountSet } from '@/api/fms/config/account-set'
 import { getInitialBalanceList, saveInitialBalance } from '@/api/fms/config/initial-balance'
-import { useAccess } from '@/hooks/useAccess'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
-import { useFmsStore } from '@/store/fms'
+import { useAccess } from '@/hooks/useAccess'
 import { FmsDebitCreditDirection, FmsSubjectType, FmsSubjectTypeOptions } from '@/pages-fms/utils/constants'
 import { formatFmsQuantity, formatFmsStartTime } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
+import { formatFmsAmount } from '@/utils/fms'
+
 import AssistForm from './modules/assist-form.vue'
 import TrialBalanceDialog from './modules/trial-balance-dialog.vue'
+
+/** 辅助核算余额 */
+type AssistBalance = FmsInitialBalanceRespVO['assistBalances'][number]
 
 /** 初始余额平铺行：科目行在前，辅助核算明细行紧跟所属科目 */
 type ViewRow = FmsInitialBalanceRespVO & {
@@ -255,11 +33,11 @@ type ViewRow = FmsInitialBalanceRespVO & {
   isLeaf?: boolean // 是否末级科目
   level: number // 展示层级
   auxiliaryItemIds?: number[] // 辅助核算项目编号数组
-  auxiliaries?: FmsInitialBalanceAuxiliaryItemRespVO[] // 辅助核算项目数组
+  auxiliaries?: AssistBalance['auxiliaries'] // 辅助核算项目数组
 }
 
 /** 辅助核算明细行来源：接口返回的余额，或页面新增的明细（尚无辅助核算组合编号） */
-type AssistRowSource = Omit<FmsInitialBalanceAssistBalanceRespVO, 'assistCombinationId'> & {
+type AssistRowSource = Omit<AssistBalance, 'assistCombinationId'> & {
   assistCombinationId?: number // 辅助核算组合编号
 }
 
@@ -411,7 +189,7 @@ function buildAssistViewRow(subject: ViewRow, assist: AssistRowSource, index: nu
   }
 }
 
-/** 获得行名称，辅助明细行拼接“科目名称_项目名称” */
+/** 获取行名称，辅助明细行拼接“科目名称_项目名称” */
 function getRowName(row: ViewRow) {
   if (!row.isAssist) {
     return row.subjectName
@@ -443,8 +221,8 @@ function openAssistForm(row: ViewRow) {
   assistFormRef.value?.open(row)
 }
 
-/** 添加辅助核算明细行 */
-function addAssist(auxiliaries: FmsInitialBalanceAuxiliaryItemRespVO[]) {
+/** 添加辅助核算明细 */
+function handleAssistAdd(auxiliaries: AssistBalance['auxiliaries']) {
   const subject = assistSubject.value
   if (!subject) {
     return
@@ -475,8 +253,8 @@ function addAssist(auxiliaries: FmsInitialBalanceAuxiliaryItemRespVO[]) {
   aggregateRows()
 }
 
-/** 删除辅助核算明细行 */
-function removeAssist(row: ViewRow) {
+/** 移除辅助核算明细 */
+function handleAssistRemove(row: ViewRow) {
   tableData.value = tableData.value.filter(item => item.rowKey !== row.rowKey)
   edited.value = true
   aggregateRows()
@@ -626,3 +404,230 @@ onUnload(() => {
   uni.$off('fms:config:initial-balance:reload', loadPage)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="初始余额"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 账套切换 -->
+    <view class="p-24rpx pb-0">
+      <AccountSetSwitch @change="loadPage" />
+    </view>
+    <template v-if="fmsStore.accountSet">
+      <!-- 科目类别 -->
+      <view class="mt-24rpx bg-white">
+        <scroll-view scroll-x class="whitespace-nowrap">
+          <wd-radio-group v-model="subjectType" type="button" class="px-24rpx py-16rpx" @change="handleTypeChange">
+            <wd-radio
+              v-for="option in FmsSubjectTypeOptions"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </wd-radio>
+          </wd-radio-group>
+        </scroll-view>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="flex flex-wrap gap-16rpx p-24rpx pb-0">
+        <wd-button
+          v-if="canSave"
+          type="primary"
+          size="small"
+          :loading="saving"
+          @click="handleSave"
+        >
+          保存
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['fms:config:initial-balance:query'])"
+          type="primary"
+          variant="plain"
+          size="small"
+          @click="openTrialBalance"
+        >
+          试算平衡
+        </wd-button>
+      </view>
+
+      <!-- 提示信息 -->
+      <view class="p-24rpx pb-0">
+        <view v-if="isJanuary" class="rounded-12rpx bg-[#e6f4ff] p-20rpx text-26rpx text-[#1677ff]">
+          账套从一月启用，只需录入期初余额
+        </view>
+        <view v-else-if="accountStartMonth && !editable" class="rounded-12rpx bg-[#fff7e6] p-20rpx text-26rpx text-[#d46b08]">
+          账套已结账，初始余额不可修改
+        </view>
+        <view v-if="edited" class="mt-16rpx rounded-12rpx bg-[#fff7e6] p-20rpx text-26rpx text-[#d46b08]">
+          当前修改尚未保存，切换科目类别或离开页面前请先保存
+        </view>
+      </view>
+
+      <!-- 初始余额列表 -->
+      <view class="p-24rpx">
+        <view
+          v-for="row in tableData"
+          :key="row.rowKey"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+        >
+          <!-- 行头：编码名称、余额方向 -->
+          <view class="flex items-center justify-between gap-16rpx">
+            <view class="min-w-0 flex-1" :style="{ paddingLeft: `${(row.level - 1) * 24}rpx` }">
+              <text class="text-30rpx font-semibold" :class="row.isAssist ? 'text-[#666]' : 'text-[#333]'">
+                {{ row.isAssist ? getRowName(row) : `${row.subjectCode} ${row.subjectName}` }}
+              </text>
+            </view>
+            <wd-tag :type="row.balanceDirection === FmsDebitCreditDirection.DEBIT ? 'primary' : 'warning'" plain>
+              {{ row.balanceDirection === FmsDebitCreditDirection.DEBIT ? '借' : '贷' }}
+            </wd-tag>
+          </view>
+
+          <!-- 行操作：辅助核算明细 -->
+          <view v-if="canAddAssist(row) || (row.isAssist && canEditRow(row))" class="mt-16rpx flex gap-16rpx">
+            <wd-button
+              v-if="canAddAssist(row)"
+              size="small"
+              type="primary"
+              variant="plain"
+              @click="openAssistForm(row)"
+            >
+              添加明细
+            </wd-button>
+            <wd-button
+              v-if="row.isAssist && canEditRow(row)"
+              size="small"
+              type="danger"
+              variant="plain"
+              @click="handleAssistRemove(row)"
+            >
+              删除明细
+            </wd-button>
+          </view>
+
+          <!-- 期初余额 -->
+          <view class="mt-16rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
+            <text class="text-26rpx text-[#666]">期初金额</text>
+            <wd-input-number
+              v-if="canEditRow(row)"
+              v-model="row.openingAmount"
+              :min="0"
+              :precision="2"
+              @change="handleAmountChange(row)"
+            />
+            <text v-else class="text-26rpx text-[#333]">{{ formatFmsAmount(row.openingAmount) }}</text>
+          </view>
+          <view v-if="row.quantityAccounting" class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
+            <text class="text-26rpx text-[#666]">期初数量{{ row.quantityUnit ? `（${row.quantityUnit}）` : '' }}</text>
+            <wd-input-number
+              v-if="canEditRow(row)"
+              v-model="row.openingQuantity"
+              :min="0"
+              :precision="4"
+              @change="handleAmountChange(row)"
+            />
+            <text v-else class="text-26rpx text-[#333]">{{ formatFmsQuantity(row.openingQuantity) }}</text>
+          </view>
+
+          <!-- 年中启用时需要录入累计发生额 -->
+          <template v-if="!isJanuary">
+            <view class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
+              <text class="text-26rpx text-[#666]">本年累计借方金额</text>
+              <wd-input-number
+                v-if="canEditRow(row)"
+                v-model="row.yearDebitAmount"
+                :min="0"
+                :precision="2"
+                @change="handleAmountChange(row)"
+              />
+              <text v-else class="text-26rpx text-[#333]">{{ formatFmsAmount(row.yearDebitAmount) }}</text>
+            </view>
+            <view v-if="row.quantityAccounting" class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
+              <text class="text-26rpx text-[#666]">本年累计借方数量</text>
+              <wd-input-number
+                v-if="canEditRow(row)"
+                v-model="row.yearDebitQuantity"
+                :min="0"
+                :precision="4"
+                @change="handleAmountChange(row)"
+              />
+              <text v-else class="text-26rpx text-[#333]">{{ formatFmsQuantity(row.yearDebitQuantity) }}</text>
+            </view>
+            <view class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
+              <text class="text-26rpx text-[#666]">本年累计贷方金额</text>
+              <wd-input-number
+                v-if="canEditRow(row)"
+                v-model="row.yearCreditAmount"
+                :min="0"
+                :precision="2"
+                @change="handleAmountChange(row)"
+              />
+              <text v-else class="text-26rpx text-[#333]">{{ formatFmsAmount(row.yearCreditAmount) }}</text>
+            </view>
+            <view v-if="row.quantityAccounting" class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
+              <text class="text-26rpx text-[#666]">本年累计贷方数量</text>
+              <wd-input-number
+                v-if="canEditRow(row)"
+                v-model="row.yearCreditQuantity"
+                :min="0"
+                :precision="4"
+                @change="handleAmountChange(row)"
+              />
+              <text v-else class="text-26rpx text-[#333]">{{ formatFmsQuantity(row.yearCreditQuantity) }}</text>
+            </view>
+
+            <!-- 年初余额由期初余额和累计发生额按余额方向计算 -->
+            <view class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
+              <text class="text-26rpx text-[#666]">年初金额</text>
+              <text class="text-26rpx text-[#333]">{{ formatFmsAmount(row.yearOpeningAmount) }}</text>
+            </view>
+            <view v-if="row.quantityAccounting" class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
+              <text class="text-26rpx text-[#666]">年初数量</text>
+              <text class="text-26rpx text-[#333]">{{ formatFmsQuantity(row.yearOpeningQuantity) }}</text>
+            </view>
+
+            <!-- 损益类科目需要录入实际损益发生额 -->
+            <template v-if="showProfitLoss">
+              <view class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
+                <text class="text-26rpx text-[#666]">实际损益发生额</text>
+                <wd-input-number
+                  v-if="canEditRow(row)"
+                  v-model="row.profitLossAmount"
+                  :min="0"
+                  :precision="2"
+                  @change="handleProfitLossAmountChange"
+                />
+                <text v-else class="text-26rpx text-[#333]">{{ formatFmsAmount(row.profitLossAmount) }}</text>
+              </view>
+              <view v-if="row.quantityAccounting" class="mt-12rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
+                <text class="text-26rpx text-[#666]">实际损益发生数量</text>
+                <wd-input-number
+                  v-if="canEditRow(row)"
+                  v-model="row.profitLossQuantity"
+                  :min="0"
+                  :precision="4"
+                  @change="handleProfitLossAmountChange"
+                />
+                <text v-else class="text-26rpx text-[#333]">{{ formatFmsQuantity(row.profitLossQuantity) }}</text>
+              </view>
+            </template>
+          </template>
+        </view>
+
+        <!-- 空状态 -->
+        <view v-if="!loading && tableData.length === 0" class="py-100rpx text-center">
+          <wd-empty icon="content" tip="暂无初始余额数据" />
+        </view>
+      </view>
+    </template>
+
+    <!-- 添加明细和试算平衡弹窗 -->
+    <AssistForm ref="assistFormRef" :account-set-id="fmsStore.accountSet?.id" @success="handleAssistAdd" />
+    <TrialBalanceDialog ref="trialBalanceRef" />
+  </view>
+</template>

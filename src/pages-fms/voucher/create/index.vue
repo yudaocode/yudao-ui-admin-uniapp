@@ -1,7 +1,399 @@
+<!-- 凭证新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import type { FmsVoucherTemplateRespVO } from '@/api/fms/config/voucher-template'
+import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
+import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
+import type { FmsVoucherRespVO, FmsVoucherSaveReqVO } from '@/api/fms/voucher'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import dayjs from 'dayjs'
+
+import { getSubjectList } from '@/api/fms/config/subject'
+import { createVoucherTemplate, getSimpleVoucherTemplateList } from '@/api/fms/config/voucher-template'
+import { getSimpleVoucherTemplateCategoryList } from '@/api/fms/config/voucher-template-category'
+import { getSimpleVoucherWordList } from '@/api/fms/config/voucher-word'
+import {
+  createVoucher,
+  getNextVoucherNumber,
+  getVoucher,
+  updateVoucher,
+} from '@/api/fms/voucher'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import VoucherWordFormPicker from '@/pages-fms/config/voucher-word/components/voucher-word-form-picker.vue'
+import { FmsVoucherStatus } from '@/pages-fms/utils/constants'
+import { formatFmsUppercaseMoney } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
+import { delay, navigateBackPlus } from '@/utils'
+import { formatDate, formatDateTime } from '@/utils/date'
+import { formatFmsAmount } from '@/utils/fms'
+import { createFormSchema } from '@/utils/wot'
+
+import VoucherEntryForm from './modules/entry-form.vue'
+
+/** 凭证分录编辑状态 */
+interface VoucherEntryFormState {
+  id?: number // 分录编号
+  digest: string // 摘要内容
+  subjectId?: number // 科目编号
+  quantity?: number // 数量（无录入 UI，编辑时原样透传，避免覆盖已有数量核算数据）
+  unitPrice?: number // 单价（同数量，仅透传）
+  debitAmount?: number // 借方金额
+  creditAmount?: number // 贷方金额
+  auxiliaries: { typeId: number, itemId?: number, name?: string }[] // 辅助核算项目
+}
+
+/** 凭证表单数据：凭证字、凭证号选择前允许为空，凭证日期选择前为空字符串 */
+interface FmsVoucherFormData extends Omit<FmsVoucherSaveReqVO, 'accountSetId' | 'voucherWordId' | 'voucherNumber' | 'voucherTime' | 'entries'> {
+  voucherWordId?: number // 凭证字编号
+  voucherNumber?: number // 凭证号
+  voucherTime: number | '' // 凭证日期
+  entries: VoucherEntryFormState[] // 凭证分录
+}
+
+const props = defineProps<{ id?: number }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const fmsStore = useFmsStore()
+const title = computed(() => props.id ? '编辑凭证' : '录凭证')
+const formLoading = ref(false)
+const formData = ref<FmsVoucherFormData>({
+  id: undefined,
+  voucherWordId: undefined,
+  voucherNumber: undefined,
+  voucherTime: '',
+  attachmentCount: 0,
+  entries: [],
+})
+const formRef = ref<FormInstance>()
+const entryEditorRef = ref<InstanceType<typeof VoucherEntryForm>>()
+const dateVisible = ref(false) // 凭证日期选择器状态
+const voucherWordList = ref<FmsVoucherWordRespVO[]>([])
+const subjectList = ref<FmsSubjectRespVO[]>([]) // 平铺科目列表
+const detail = ref<FmsVoucherRespVO>()
+const templateSelectVisible = ref(false) // 套用模板弹窗状态
+const templateList = ref<FmsVoucherTemplateRespVO[]>([])
+const templateSaveVisible = ref(false)
+const templateSaveLoading = ref(false)
+const templateCategories = ref<FmsVoucherTemplateCategoryRespVO[]>([])
+const templateForm = ref({ name: '', categoryId: undefined as number | undefined })
+const formSchema = createFormSchema({
+  voucherWordId: [{ required: true, message: '凭证字不能为空' }],
+  voucherNumber: [
+    { required: true, message: '凭证号不能为空' },
+    { validator: value => Number.isInteger(Number(value)) && Number(value) > 0, message: '凭证号必须为正整数' },
+  ],
+  voucherTime: [{ required: true, message: '凭证日期不能为空' }],
+  attachmentCount: [{ required: true, message: '附单据张数不能为空' }],
+})
+
+const accountSetId = computed(() => fmsStore.accountSet?.id)
+const savePermission = computed(() => props.id ? 'fms:voucher:update' : 'fms:voucher:create')
+const readOnly = computed(() =>
+  detail.value?.status === FmsVoucherStatus.APPROVED
+  || Boolean(detail.value?.closingGenerated)
+  || !fmsStore.isAccountSetWritable
+  || !hasAccessByCodes([savePermission.value]),
+) // 已审核、结账生成、只读成员或无保存权限时不允许编辑
+const minVoucherDate = computed(() =>
+  fmsStore.currentMonth ? dayjs(`${fmsStore.currentMonth}-01`).valueOf() : undefined,
+) // 凭证日期不能早于当前会计期间
+const filledEntries = computed(() =>
+  formData.value.entries.filter(entry => !isEntryEmpty(entry)),
+) // 非空白的有效分录
+const debitTotal = computed(() => sumAmount('debitAmount'))
+const creditTotal = computed(() => sumAmount('creditAmount'))
+const balanced = computed(() => debitTotal.value === creditTotal.value) // 借贷是否平衡，允许合计为负的红字凭证
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-fms/voucher/list/index')
+}
+
+/** 判断分录是否完全空白 */
+function isEntryEmpty(entry: VoucherEntryFormState) {
+  return !(
+    entry.digest?.trim()
+    || entry.subjectId
+    || entry.debitAmount
+    || entry.creditAmount
+    || entry.auxiliaries.some(item => item.itemId)
+  )
+}
+
+/** 汇总借方或贷方金额 */
+function sumAmount(field: 'debitAmount' | 'creditAmount') {
+  return Number(
+    formData.value.entries.reduce((total, entry) => total + Number(entry[field] || 0), 0).toFixed(2),
+  )
+}
+
+/** 创建空白分录 */
+function createEmptyEntry(): VoucherEntryFormState {
+  return { digest: '', auxiliaries: [] }
+}
+
+/** 获得默认凭证日期：当前期间内取今天，否则取当前期间最后一天 */
+function getDefaultVoucherTime() {
+  const currentMonth = fmsStore.currentMonth
+  if (!currentMonth || dayjs().format('YYYY-MM') === currentMonth) {
+    return dayjs().startOf('day').valueOf()
+  }
+  return dayjs(`${currentMonth}-01`).endOf('month').startOf('day').valueOf()
+}
+
+/** 刷新凭证号 */
+async function refreshVoucherNumber() {
+  const currentAccountSetId = accountSetId.value
+  const { voucherWordId, voucherTime } = formData.value
+  if (props.id || !currentAccountSetId || !voucherWordId || !voucherTime) {
+    return
+  }
+  formData.value.voucherNumber = await getNextVoucherNumber(
+    currentAccountSetId,
+    voucherWordId,
+    formatDateTime(voucherTime),
+  )
+}
+
+/** 初始化新增表单 */
+async function initCreate() {
+  formData.value.voucherWordId
+    = voucherWordList.value.find(item => item.defaultStatus)?.id || voucherWordList.value[0]?.id
+  formData.value.voucherTime = getDefaultVoucherTime()
+  formData.value.entries = [createEmptyEntry(), createEmptyEntry()]
+  await refreshVoucherNumber()
+}
+
+/** 加载凭证详情 */
+async function getDetail() {
+  const currentAccountSetId = accountSetId.value
+  if (!props.id || !currentAccountSetId) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    const data = await getVoucher(currentAccountSetId, props.id)
+    detail.value = data
+    formData.value = {
+      id: data.id,
+      voucherWordId: data.voucherWordId,
+      voucherNumber: data.voucherNumber,
+      voucherTime: dayjs(data.voucherTime).startOf('day').valueOf(),
+      attachmentCount: data.attachmentCount,
+      entries: (data.entries || []).map(entry => ({
+        id: entry.id,
+        digest: entry.digest,
+        subjectId: entry.subjectId,
+        quantity: entry.quantity ?? undefined,
+        unitPrice: entry.unitPrice ?? undefined,
+        debitAmount: entry.debitAmount ?? undefined,
+        creditAmount: entry.creditAmount ?? undefined,
+        auxiliaries: (entry.auxiliaries || []).map(item => ({
+          typeId: item.typeId,
+          itemId: item.itemId,
+          name: item.name,
+        })),
+      })),
+    }
+  } finally {
+    toast.close()
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid || !entryEditorRef.value?.validate()) {
+    return
+  }
+  if (!balanced.value) {
+    toast.warning('凭证借贷金额不平衡')
+    return
+  }
+
+  const currentAccountSetId = accountSetId.value
+  if (!currentAccountSetId) {
+    return
+  }
+  const data: FmsVoucherSaveReqVO = {
+    id: formData.value.id,
+    accountSetId: currentAccountSetId,
+    voucherWordId: formData.value.voucherWordId!,
+    voucherNumber: Number(formData.value.voucherNumber),
+    voucherTime: Number(formData.value.voucherTime),
+    attachmentCount: Number(formData.value.attachmentCount || 0),
+    entries: filledEntries.value.map(entry => ({
+      id: entry.id,
+      digest: entry.digest.trim(),
+      subjectId: entry.subjectId!,
+      quantity: entry.quantity,
+      unitPrice: entry.unitPrice,
+      debitAmount: entry.debitAmount ?? undefined,
+      creditAmount: entry.creditAmount ?? undefined,
+      auxiliaries: entry.auxiliaries
+        .filter(item => item.itemId)
+        .map(item => ({ typeId: item.typeId, itemId: item.itemId! })),
+    })),
+  }
+  formLoading.value = true
+  try {
+    if (props.id) {
+      await updateVoucher(data)
+      toast.success('修改成功')
+    } else {
+      await createVoucher(data)
+      toast.success('新增成功')
+    }
+    uni.$emit('fms:voucher:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 打开套用模板弹窗 */
+async function handleOpenTemplateApply() {
+  const currentAccountSetId = accountSetId.value
+  if (!currentAccountSetId) {
+    return
+  }
+  templateList.value = await getSimpleVoucherTemplateList(currentAccountSetId)
+  templateSelectVisible.value = true
+}
+
+/** 套用凭证模板：模板分录填入当前分录区 */
+function handleApplyTemplate(template: FmsVoucherTemplateRespVO) {
+  const subjectIds = new Set(subjectList.value.map(item => item.id))
+  if (template.entries.some(entry => !subjectIds.has(entry.subjectId))) {
+    toast.warning('模板包含当前账套不可用的会计科目，暂不能套用')
+    return
+  }
+  formData.value.entries = template.entries.map(entry => ({
+    digest: entry.digest,
+    subjectId: entry.subjectId,
+    quantity: entry.quantity,
+    unitPrice: entry.unitPrice,
+    debitAmount: entry.debitAmount,
+    creditAmount: entry.creditAmount,
+    auxiliaries: (entry.auxiliaries || []).map(item => ({
+      typeId: item.typeId,
+      itemId: item.itemId,
+      name: item.name,
+    })),
+  }))
+  templateSelectVisible.value = false
+  toast.success(`已套用凭证模板“${template.name}”`)
+}
+
+/** 打开保存为模板弹窗：先复用分录校验与借贷平衡校验 */
+async function handleOpenTemplateSave() {
+  const currentAccountSetId = accountSetId.value
+  if (!currentAccountSetId || !entryEditorRef.value?.validate()) {
+    return
+  }
+  if (!balanced.value) {
+    toast.warning('凭证借贷金额不平衡')
+    return
+  }
+  if (templateCategories.value.length === 0) {
+    templateCategories.value = await getSimpleVoucherTemplateCategoryList(currentAccountSetId)
+  }
+  templateForm.value = { name: '', categoryId: undefined }
+  templateSaveVisible.value = true
+}
+
+/** 保存当前分录为凭证模板 */
+async function handleSaveTemplate() {
+  const currentAccountSetId = accountSetId.value
+  if (!currentAccountSetId) {
+    return
+  }
+  if (!templateForm.value.name.trim()) {
+    toast.warning('请输入模板名称')
+    return
+  }
+  if (!templateForm.value.categoryId) {
+    toast.warning('请选择模板分类')
+    return
+  }
+  templateSaveLoading.value = true
+  try {
+    await createVoucherTemplate({
+      accountSetId: currentAccountSetId,
+      name: templateForm.value.name.trim(),
+      categoryId: templateForm.value.categoryId,
+      entries: filledEntries.value.map(entry => ({
+        digest: entry.digest.trim(),
+        subjectId: entry.subjectId!,
+        quantity: entry.quantity,
+        unitPrice: entry.unitPrice,
+        debitAmount: entry.debitAmount,
+        creditAmount: entry.creditAmount,
+        auxiliaries: entry.auxiliaries
+          .filter(item => item.itemId)
+          .map(item => ({ typeId: item.typeId, itemId: item.itemId! })),
+      })),
+    })
+    toast.success('模板保存成功')
+    templateSaveVisible.value = false
+    uni.$emit('fms:config:voucher-template:reload')
+  } finally {
+    templateSaveLoading.value = false
+  }
+}
+
+/** 加载凭证录入依赖的基础数据 */
+async function loadBaseData() {
+  const currentAccountSetId = accountSetId.value
+  if (!currentAccountSetId) {
+    return
+  }
+  const [wordList, subjects] = await Promise.all([
+    getSimpleVoucherWordList(currentAccountSetId),
+    getSubjectList(currentAccountSetId),
+    fmsStore.loadCurrentMonth(),
+  ])
+  voucherWordList.value = wordList
+  subjectList.value = subjects
+}
+
+/** 账套变化后重载基础数据并重建表单 */
+async function handleAccountSetChange() {
+  await loadBaseData()
+  if (props.id) {
+    await getDetail()
+  } else {
+    await initCreate()
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  await loadBaseData()
+  if (props.id) {
+    await getDetail()
+  } else {
+    await initCreate()
+  }
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
-    <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
     <!-- 账套切换 -->
     <view class="p-24rpx pb-0">
@@ -175,391 +567,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { formatFmsAmount } from '@/utils/fms'
-import type { FmsVoucherRespVO, FmsVoucherSaveReqVO } from '@/api/fms/voucher'
-import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
-import type { FmsVoucherTemplateRespVO } from '@/api/fms/config/voucher-template'
-import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
-import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import dayjs from 'dayjs'
-import { getSubjectList } from '@/api/fms/config/subject'
-import { createVoucherTemplate, getVoucherTemplateSimpleList } from '@/api/fms/config/voucher-template'
-import { getVoucherTemplateCategorySimpleList } from '@/api/fms/config/voucher-template-category'
-import { getVoucherWordSimpleList } from '@/api/fms/config/voucher-word'
-import VoucherWordFormPicker from '@/pages-fms/config/voucher-word/components/voucher-word-form-picker.vue'
-import {
-  createVoucher,
-  getNextVoucherNumber,
-  getVoucher,
-  updateVoucher,
-} from '@/api/fms/voucher'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
-import { useFmsStore } from '@/store/fms'
-import { FmsVoucherStatus } from '@/pages-fms/utils/constants'
-import { formatFmsUppercaseMoney } from '@/pages-fms/utils/format'
-import { delay, navigateBackPlus } from '@/utils'
-import { formatDate, formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import VoucherEntryForm from './modules/entry-form.vue'
-
-/** 凭证分录编辑状态 */
-interface VoucherEntryFormState {
-  id?: number // 分录编号
-  digest: string // 摘要内容
-  subjectId?: number // 科目编号
-  quantity?: number // 数量（无录入 UI，编辑时原样透传，避免覆盖已有数量核算数据）
-  unitPrice?: number // 单价（同数量，仅透传）
-  debitAmount?: number // 借方金额
-  creditAmount?: number // 贷方金额
-  auxiliaries: { typeId: number, itemId?: number, name?: string }[] // 辅助核算项目
-}
-
-/** 凭证表单数据：凭证字、凭证号选择前允许为空，凭证日期选择前为空字符串 */
-interface FmsVoucherFormData extends Omit<FmsVoucherSaveReqVO, 'accountSetId' | 'voucherWordId' | 'voucherNumber' | 'voucherTime' | 'entries'> {
-  voucherWordId?: number // 凭证字编号
-  voucherNumber?: number // 凭证号
-  voucherTime: number | '' // 凭证日期
-  entries: VoucherEntryFormState[] // 凭证分录
-}
-
-const props = defineProps<{ id?: number }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const fmsStore = useFmsStore()
-const getTitle = computed(() => props.id ? '编辑凭证' : '录凭证')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<FmsVoucherFormData>({ // 表单数据
-  id: undefined,
-  voucherWordId: undefined,
-  voucherNumber: undefined,
-  voucherTime: '',
-  attachmentCount: 0,
-  entries: [],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const entryEditorRef = ref<InstanceType<typeof VoucherEntryForm>>() // 分录组件引用
-const dateVisible = ref(false) // 凭证日期选择器状态
-const voucherWordList = ref<FmsVoucherWordRespVO[]>([]) // 凭证字列表
-const subjectList = ref<FmsSubjectRespVO[]>([]) // 平铺科目列表
-const detail = ref<FmsVoucherRespVO>() // 凭证详情
-const templateSelectVisible = ref(false) // 套用模板弹窗状态
-const templateList = ref<FmsVoucherTemplateRespVO[]>([]) // 凭证模板列表
-const templateSaveVisible = ref(false) // 保存为模板弹窗状态
-const templateSaveLoading = ref(false) // 模板保存状态
-const templateCategories = ref<FmsVoucherTemplateCategoryRespVO[]>([]) // 模板分类列表
-const templateForm = ref({ name: '', categoryId: undefined as number | undefined }) // 模板保存表单
-const formSchema = createFormSchema({
-  voucherWordId: [{ required: true, message: '凭证字不能为空' }],
-  voucherNumber: [
-    { required: true, message: '凭证号不能为空' },
-    { validator: value => Number.isInteger(Number(value)) && Number(value) > 0, message: '凭证号必须为正整数' },
-  ],
-  voucherTime: [{ required: true, message: '凭证日期不能为空' }],
-  attachmentCount: [{ required: true, message: '附单据张数不能为空' }],
-})
-
-const accountSetId = computed(() => fmsStore.accountSet?.id) // 当前账套编号
-const savePermission = computed(() => props.id ? 'fms:voucher:update' : 'fms:voucher:create') // 当前保存权限
-const readOnly = computed(() => // 已审核、结账生成、只读成员或无保存权限时不允许编辑
-  detail.value?.status === FmsVoucherStatus.APPROVED
-  || Boolean(detail.value?.closingGenerated)
-  || !fmsStore.isAccountSetWritable
-  || !hasAccessByCodes([savePermission.value]),
-)
-const minVoucherDate = computed(() => // 凭证日期不能早于当前会计期间
-  fmsStore.currentMonth ? dayjs(`${fmsStore.currentMonth}-01`).valueOf() : undefined,
-)
-const filledEntries = computed(() => // 非空白的有效分录
-  formData.value.entries.filter(entry => !isEntryEmpty(entry)),
-)
-const debitTotal = computed(() => sumAmount('debitAmount')) // 借方合计金额
-const creditTotal = computed(() => sumAmount('creditAmount')) // 贷方合计金额
-const balanced = computed(() => debitTotal.value === creditTotal.value) // 借贷是否平衡，允许合计为负的红字凭证
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-fms/voucher/list/index')
-}
-
-/** 判断分录是否完全空白 */
-function isEntryEmpty(entry: VoucherEntryFormState) {
-  return !(
-    entry.digest?.trim()
-    || entry.subjectId
-    || entry.debitAmount
-    || entry.creditAmount
-    || entry.auxiliaries.some(item => item.itemId)
-  )
-}
-
-/** 汇总借方或贷方金额 */
-function sumAmount(field: 'debitAmount' | 'creditAmount') {
-  return Number(
-    formData.value.entries.reduce((total, entry) => total + Number(entry[field] || 0), 0).toFixed(2),
-  )
-}
-
-/** 创建空白分录 */
-function createEmptyEntry(): VoucherEntryFormState {
-  return { digest: '', auxiliaries: [] }
-}
-
-/** 获得默认凭证日期：当前期间内取今天，否则取当前期间最后一天 */
-function getDefaultVoucherTime() {
-  const currentMonth = fmsStore.currentMonth
-  if (!currentMonth || dayjs().format('YYYY-MM') === currentMonth) {
-    return dayjs().startOf('day').valueOf()
-  }
-  return dayjs(`${currentMonth}-01`).endOf('month').startOf('day').valueOf()
-}
-
-/** 刷新凭证号 */
-async function refreshVoucherNumber() {
-  const currentAccountSetId = accountSetId.value
-  const { voucherWordId, voucherTime } = formData.value
-  if (props.id || !currentAccountSetId || !voucherWordId || !voucherTime) {
-    return
-  }
-  formData.value.voucherNumber = await getNextVoucherNumber(
-    currentAccountSetId,
-    voucherWordId,
-    formatDateTime(voucherTime),
-  )
-}
-
-/** 初始化新增表单 */
-async function initCreate() {
-  formData.value.voucherWordId
-    = voucherWordList.value.find(item => item.defaultStatus)?.id || voucherWordList.value[0]?.id
-  formData.value.voucherTime = getDefaultVoucherTime()
-  formData.value.entries = [createEmptyEntry(), createEmptyEntry()]
-  await refreshVoucherNumber()
-}
-
-/** 加载详情 */
-async function getDetail() {
-  const currentAccountSetId = accountSetId.value
-  if (!props.id || !currentAccountSetId) {
-    return
-  }
-  try {
-    toast.loading('加载中...')
-    const data = await getVoucher(currentAccountSetId, props.id)
-    detail.value = data
-    formData.value = {
-      id: data.id,
-      voucherWordId: data.voucherWordId,
-      voucherNumber: data.voucherNumber,
-      voucherTime: dayjs(data.voucherTime).startOf('day').valueOf(),
-      attachmentCount: data.attachmentCount,
-      entries: (data.entries || []).map(entry => ({
-        id: entry.id,
-        digest: entry.digest,
-        subjectId: entry.subjectId,
-        quantity: entry.quantity ?? undefined,
-        unitPrice: entry.unitPrice ?? undefined,
-        debitAmount: entry.debitAmount ?? undefined,
-        creditAmount: entry.creditAmount ?? undefined,
-        auxiliaries: (entry.auxiliaries || []).map(item => ({
-          typeId: item.typeId,
-          itemId: item.itemId,
-          name: item.name,
-        })),
-      })),
-    }
-  } finally {
-    toast.close()
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid || !entryEditorRef.value?.validate()) {
-    return
-  }
-  if (!balanced.value) {
-    toast.warning('凭证借贷金额不平衡')
-    return
-  }
-
-  const currentAccountSetId = accountSetId.value
-  if (!currentAccountSetId) {
-    return
-  }
-  const data: FmsVoucherSaveReqVO = {
-    id: formData.value.id,
-    accountSetId: currentAccountSetId,
-    voucherWordId: formData.value.voucherWordId!,
-    voucherNumber: Number(formData.value.voucherNumber),
-    voucherTime: Number(formData.value.voucherTime),
-    attachmentCount: Number(formData.value.attachmentCount || 0),
-    entries: filledEntries.value.map(entry => ({
-      id: entry.id,
-      digest: entry.digest.trim(),
-      subjectId: entry.subjectId!,
-      quantity: entry.quantity,
-      unitPrice: entry.unitPrice,
-      debitAmount: entry.debitAmount ?? undefined,
-      creditAmount: entry.creditAmount ?? undefined,
-      auxiliaries: entry.auxiliaries
-        .filter(item => item.itemId)
-        .map(item => ({ typeId: item.typeId, itemId: item.itemId! })),
-    })),
-  }
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateVoucher(data)
-      toast.success('修改成功')
-    } else {
-      await createVoucher(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('fms:voucher:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 打开套用模板弹窗 */
-async function handleOpenTemplateApply() {
-  const currentAccountSetId = accountSetId.value
-  if (!currentAccountSetId) {
-    return
-  }
-  templateList.value = await getVoucherTemplateSimpleList(currentAccountSetId)
-  templateSelectVisible.value = true
-}
-
-/** 套用凭证模板：模板分录填入当前分录区 */
-function handleApplyTemplate(template: FmsVoucherTemplateRespVO) {
-  const subjectIds = new Set(subjectList.value.map(item => item.id))
-  if (template.entries.some(entry => !subjectIds.has(entry.subjectId))) {
-    toast.warning('模板包含当前账套不可用的会计科目，暂不能套用')
-    return
-  }
-  formData.value.entries = template.entries.map(entry => ({
-    digest: entry.digest,
-    subjectId: entry.subjectId,
-    quantity: entry.quantity,
-    unitPrice: entry.unitPrice,
-    debitAmount: entry.debitAmount,
-    creditAmount: entry.creditAmount,
-    auxiliaries: (entry.auxiliaries || []).map(item => ({
-      typeId: item.typeId,
-      itemId: item.itemId,
-      name: item.name,
-    })),
-  }))
-  templateSelectVisible.value = false
-  toast.success(`已套用凭证模板“${template.name}”`)
-}
-
-/** 打开保存为模板弹窗：先复用分录校验与借贷平衡校验 */
-async function handleOpenTemplateSave() {
-  const currentAccountSetId = accountSetId.value
-  if (!currentAccountSetId || !entryEditorRef.value?.validate()) {
-    return
-  }
-  if (!balanced.value) {
-    toast.warning('凭证借贷金额不平衡')
-    return
-  }
-  if (templateCategories.value.length === 0) {
-    templateCategories.value = await getVoucherTemplateCategorySimpleList(currentAccountSetId)
-  }
-  templateForm.value = { name: '', categoryId: undefined }
-  templateSaveVisible.value = true
-}
-
-/** 保存当前分录为凭证模板 */
-async function handleSaveTemplate() {
-  const currentAccountSetId = accountSetId.value
-  if (!currentAccountSetId) {
-    return
-  }
-  if (!templateForm.value.name.trim()) {
-    toast.warning('请输入模板名称')
-    return
-  }
-  if (!templateForm.value.categoryId) {
-    toast.warning('请选择模板分类')
-    return
-  }
-  templateSaveLoading.value = true
-  try {
-    await createVoucherTemplate({
-      accountSetId: currentAccountSetId,
-      name: templateForm.value.name.trim(),
-      categoryId: templateForm.value.categoryId,
-      entries: filledEntries.value.map(entry => ({
-        digest: entry.digest.trim(),
-        subjectId: entry.subjectId!,
-        quantity: entry.quantity,
-        unitPrice: entry.unitPrice,
-        debitAmount: entry.debitAmount,
-        creditAmount: entry.creditAmount,
-        auxiliaries: entry.auxiliaries
-          .filter(item => item.itemId)
-          .map(item => ({ typeId: item.typeId, itemId: item.itemId! })),
-      })),
-    })
-    toast.success('模板保存成功')
-    templateSaveVisible.value = false
-    uni.$emit('fms:config:voucher-template:reload')
-  } finally {
-    templateSaveLoading.value = false
-  }
-}
-
-/** 初始化 */
-/** 加载凭证录入依赖的基础数据 */
-async function loadBaseData() {
-  const currentAccountSetId = accountSetId.value
-  if (!currentAccountSetId) {
-    return
-  }
-  const [wordList, subjects] = await Promise.all([
-    getVoucherWordSimpleList(currentAccountSetId),
-    getSubjectList(currentAccountSetId),
-    fmsStore.loadCurrentMonth(),
-  ])
-  voucherWordList.value = wordList
-  subjectList.value = subjects
-}
-
-/** 账套变化后重载基础数据并重建表单 */
-async function handleAccountSetChange() {
-  await loadBaseData()
-  if (props.id) {
-    await getDetail()
-  } else {
-    await initCreate()
-  }
-}
-
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  await loadBaseData()
-  if (props.id) {
-    await getDetail()
-  } else {
-    await initCreate()
-  }
-})
-</script>

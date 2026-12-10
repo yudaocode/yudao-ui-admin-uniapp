@@ -1,3 +1,126 @@
+<!-- 多栏账查询页 -->
+<script lang="ts" setup>
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import type { FmsLedgerDetailRespVO, FmsLedgerMultiColumnRespVO } from '@/api/fms/ledger'
+
+import { getSubjectList } from '@/api/fms/config/subject'
+import { FmsLedgerRowType, getLedgerMultiColumn } from '@/api/fms/ledger'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
+import { FmsDebitCreditDirection } from '@/pages-fms/utils/constants'
+import { buildFmsSubjectOptions, formatFmsMoney, formatFmsSubjectBalance } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+const loading = ref(false)
+const subjects = ref<FmsSubjectRespVO[]>([]) // 科目列表（用于筛选含下级科目的候选科目）
+const result = ref<FmsLedgerMultiColumnRespVO>({ columns: [], rows: [] }) // 多栏账查询结果
+const searchReady = ref(false) // 搜索组件是否就绪，候选科目加载完成后渲染
+const initials = reactive<{ subjectId?: number, startMonth?: string, endMonth?: string }>({}) // 搜索组件初始值
+const queryParams = reactive({
+  startMonth: '',
+  endMonth: '',
+  subjectId: undefined as number | undefined,
+})
+
+const parentIdSet = computed(() => new Set(subjects.value.map(item => item.parentId))) // 存在子级的科目编号集合
+const subjectOptions = computed(() =>
+  buildFmsSubjectOptions(subjects.value.filter(item => parentIdSet.value.has(item.id!))),
+) // 候选科目选项：多栏账按非末级科目的下级专栏展开
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 获得当前行有金额的专栏（后端对无发生额的专栏补 0，零值专栏不展示） */
+function getRowColumnAmounts(row: FmsLedgerDetailRespVO) {
+  return result.value.columns
+    .filter(column => Number(row.columnAmounts?.[column.subjectId] || 0) !== 0)
+    .map(column => ({ column, amount: row.columnAmounts![column.subjectId] }))
+}
+
+/** 查询多栏账 */
+async function getList() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId || !queryParams.subjectId || !queryParams.startMonth || !queryParams.endMonth) {
+    result.value = { columns: [], rows: [] }
+    return
+  }
+  loading.value = true
+  try {
+    result.value = await getLedgerMultiColumn({
+      accountSetId,
+      startMonth: queryParams.startMonth,
+      endMonth: queryParams.endMonth,
+      subjectId: queryParams.subjectId,
+    })
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data: Record<string, any>) {
+  queryParams.startMonth = data.startMonth
+  queryParams.endMonth = data.endMonth
+  queryParams.subjectId = data.subjectId
+  getList()
+}
+
+/** 初始化：加载候选科目并渲染搜索组件，随后触发首次查询 */
+async function initialize() {
+  searchReady.value = false
+  subjects.value = []
+  result.value = { columns: [], rows: [] }
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    return
+  }
+  if (!fmsStore.currentMonth) {
+    await fmsStore.loadCurrentMonth()
+  }
+  subjects.value = await getSubjectList(accountSetId)
+  if (accountSetId !== fmsStore.accountSet?.id) {
+    return // 科目返回时账套已切换，丢弃本次初始化
+  }
+  initials.startMonth = fmsStore.currentMonth
+  initials.endMonth = fmsStore.currentMonth
+  initials.subjectId = subjectOptions.value[0]?.value
+  queryParams.startMonth = initials.startMonth || ''
+  queryParams.endMonth = initials.endMonth || ''
+  queryParams.subjectId = initials.subjectId
+  searchReady.value = true
+  getList()
+}
+
+/** 账套切换后重新初始化 */
+function handleAccountSetChange() {
+  initialize()
+}
+
+/** 打开凭证详情 */
+function openVoucher(row: FmsLedgerDetailRespVO) {
+  uni.navigateTo({ url: `/pages-fms/voucher/detail/index?id=${row.voucherId}` })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  initialize()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -122,124 +245,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
-import type { FmsLedgerDetailRespVO, FmsLedgerMultiColumnRespVO } from '@/api/fms/ledger'
-import { getSubjectList } from '@/api/fms/config/subject'
-import { FmsLedgerRowType, getLedgerMultiColumn } from '@/api/fms/ledger'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
-import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { useFmsStore } from '@/store/fms'
-import { FmsDebitCreditDirection } from '@/pages-fms/utils/constants'
-import { buildFmsSubjectOptions, formatFmsMoney, formatFmsSubjectBalance } from '@/pages-fms/utils/format'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const fmsStore = useFmsStore()
-const loading = ref(false) // 账簿加载状态
-const subjects = ref<FmsSubjectRespVO[]>([]) // 科目列表（用于筛选含下级科目的候选科目）
-const result = ref<FmsLedgerMultiColumnRespVO>({ columns: [], rows: [] }) // 多栏账查询结果
-const searchReady = ref(false) // 搜索组件是否就绪，候选科目加载完成后渲染
-const initials = reactive<{ subjectId?: number, startMonth?: string, endMonth?: string }>({}) // 搜索组件初始值
-const queryParams = reactive({ // 查询参数
-  startMonth: '',
-  endMonth: '',
-  subjectId: undefined as number | undefined,
-})
-
-const parentIdSet = computed(() => new Set(subjects.value.map(item => item.parentId))) // 存在子级的科目编号集合
-const subjectOptions = computed(() => // 候选科目选项：多栏账按非末级科目的下级专栏展开
-  buildFmsSubjectOptions(subjects.value.filter(item => parentIdSet.value.has(item.id!))),
-)
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 获得当前行有金额的专栏（后端对无发生额的专栏补 0，零值专栏不展示） */
-function getRowColumnAmounts(row: FmsLedgerDetailRespVO) {
-  return result.value.columns
-    .filter(column => Number(row.columnAmounts?.[column.subjectId] || 0) !== 0)
-    .map(column => ({ column, amount: row.columnAmounts![column.subjectId] }))
-}
-
-/** 查询多栏账 */
-async function getList() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId || !queryParams.subjectId || !queryParams.startMonth || !queryParams.endMonth) {
-    result.value = { columns: [], rows: [] }
-    return
-  }
-  loading.value = true
-  try {
-    result.value = await getLedgerMultiColumn({
-      accountSetId,
-      startMonth: queryParams.startMonth,
-      endMonth: queryParams.endMonth,
-      subjectId: queryParams.subjectId,
-    })
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data: Record<string, any>) {
-  queryParams.startMonth = data.startMonth
-  queryParams.endMonth = data.endMonth
-  queryParams.subjectId = data.subjectId
-  getList()
-}
-
-/** 初始化：加载候选科目并渲染搜索组件，随后触发首次查询 */
-async function initialize() {
-  searchReady.value = false
-  subjects.value = []
-  result.value = { columns: [], rows: [] }
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
-  if (!fmsStore.currentMonth) {
-    await fmsStore.loadCurrentMonth()
-  }
-  subjects.value = await getSubjectList(accountSetId)
-  if (accountSetId !== fmsStore.accountSet?.id) {
-    return // 科目返回时账套已切换，丢弃本次初始化
-  }
-  initials.startMonth = fmsStore.currentMonth
-  initials.endMonth = fmsStore.currentMonth
-  initials.subjectId = subjectOptions.value[0]?.value
-  queryParams.startMonth = initials.startMonth || ''
-  queryParams.endMonth = initials.endMonth || ''
-  queryParams.subjectId = initials.subjectId
-  searchReady.value = true
-  getList()
-}
-
-/** 账套切换后重新初始化 */
-function handleAccountSetChange() {
-  initialize()
-}
-
-/** 打开凭证详情 */
-function openVoucher(row: FmsLedgerDetailRespVO) {
-  uni.navigateTo({ url: `/pages-fms/voucher/detail/index?id=${row.voucherId}` })
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  initialize()
-})
-</script>

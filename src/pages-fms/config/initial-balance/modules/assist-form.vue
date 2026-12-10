@@ -1,3 +1,74 @@
+<script lang="ts" setup>
+import type { FmsInitialBalanceRespVO } from '@/api/fms/config/initial-balance'
+
+import AuxiliaryPicker from '@/pages-fms/config/auxiliary/components/auxiliary-picker.vue'
+
+/** 辅助核算类别配置 */
+type AuxiliaryConfig = FmsInitialBalanceRespVO['auxiliaryConfigs'][number]
+
+/** 辅助核算项目 */
+type AuxiliaryItem = FmsInitialBalanceRespVO['assistBalances'][number]['auxiliaries'][number]
+
+defineProps<{
+  accountSetId?: number
+}>()
+
+const emit = defineEmits<{
+  success: [auxiliaries: AuxiliaryItem[]]
+}>()
+
+const visible = ref(false)
+const subject = ref<FmsInitialBalanceRespVO>()
+const selections = ref<Record<number, AuxiliaryItem>>({}) // 各类别已选项目
+const currentConfig = ref<AuxiliaryConfig>() // 当前编辑的辅助核算类别
+const auxiliaryPickerRef = ref<InstanceType<typeof AuxiliaryPicker>>()
+
+const canConfirm = computed(() =>
+  !!subject.value?.auxiliaryConfigs.length
+  && subject.value.auxiliaryConfigs.every(config => selections.value[config.auxiliaryTypeId]?.itemId),
+) // 所有辅助核算类别都已选择项目时才可确定
+
+/** 打开弹窗 */
+function open(row: FmsInitialBalanceRespVO) {
+  subject.value = row
+  selections.value = {}
+  currentConfig.value = undefined
+  visible.value = true
+}
+
+/** 打开辅助核算项目选择器 */
+function handleOpen(config: AuxiliaryConfig) {
+  currentConfig.value = config
+  auxiliaryPickerRef.value?.open(config.auxiliaryTypeId, config.name)
+}
+
+/** 辅助核算项目选择确认 */
+function handleAuxiliaryConfirm({ typeId, item }: { typeId: number, item: { id?: number, name: string } }) {
+  const config = currentConfig.value
+  if (!config || config.auxiliaryTypeId !== typeId || !item.id) {
+    return
+  }
+  selections.value[config.auxiliaryTypeId] = {
+    type: config.type,
+    typeId: config.auxiliaryTypeId,
+    itemId: item.id,
+    name: item.name,
+  }
+  currentConfig.value = undefined
+}
+
+/** 确认添加 */
+function handleConfirm() {
+  if (!canConfirm.value || !subject.value) {
+    return
+  }
+  emit('success', subject.value.auxiliaryConfigs.map(config => selections.value[config.auxiliaryTypeId]))
+  visible.value = false
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -47,71 +118,3 @@
     <AuxiliaryPicker ref="auxiliaryPickerRef" :account-set-id="accountSetId" @confirm="handleAuxiliaryConfirm" />
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type {
-  FmsInitialBalanceAuxiliaryConfigRespVO,
-  FmsInitialBalanceAuxiliaryItemRespVO,
-  FmsInitialBalanceRespVO,
-} from '@/api/fms/config/initial-balance'
-import AuxiliaryPicker from '@/pages-fms/config/auxiliary/components/auxiliary-picker.vue'
-
-defineProps<{
-  accountSetId?: number
-}>()
-
-const emit = defineEmits<{
-  success: [auxiliaries: FmsInitialBalanceAuxiliaryItemRespVO[]]
-}>()
-
-const visible = ref(false) // 弹窗显示状态
-const subject = ref<FmsInitialBalanceRespVO>() // 当前科目
-const selections = ref<Record<number, FmsInitialBalanceAuxiliaryItemRespVO>>({}) // 各类别已选项目
-const currentConfig = ref<FmsInitialBalanceAuxiliaryConfigRespVO>() // 当前编辑的辅助核算类别
-const auxiliaryPickerRef = ref<InstanceType<typeof AuxiliaryPicker>>() // 辅助核算项目选择器
-
-const canConfirm = computed(() => // 所有辅助核算类别都已选择项目时才可确定
-  !!subject.value?.auxiliaryConfigs.length
-  && subject.value.auxiliaryConfigs.every(config => selections.value[config.auxiliaryTypeId]?.itemId),
-)
-
-/** 打开弹窗 */
-function open(row: FmsInitialBalanceRespVO) {
-  subject.value = row
-  selections.value = {}
-  currentConfig.value = undefined
-  visible.value = true
-}
-
-/** 打开辅助核算项目选择器 */
-function handleOpen(config: FmsInitialBalanceAuxiliaryConfigRespVO) {
-  currentConfig.value = config
-  auxiliaryPickerRef.value?.open(config.auxiliaryTypeId, config.name)
-}
-
-/** 辅助核算项目选择确认 */
-function handleAuxiliaryConfirm({ typeId, item }: { typeId: number, item: { id?: number, name: string } }) {
-  const config = currentConfig.value
-  if (!config || config.auxiliaryTypeId !== typeId || !item.id) {
-    return
-  }
-  selections.value[config.auxiliaryTypeId] = {
-    type: config.type,
-    typeId: config.auxiliaryTypeId,
-    itemId: item.id,
-    name: item.name,
-  }
-  currentConfig.value = undefined
-}
-
-/** 确认添加 */
-function handleConfirm() {
-  if (!canConfirm.value || !subject.value) {
-    return
-  }
-  emit('success', subject.value.auxiliaryConfigs.map(config => selections.value[config.auxiliaryTypeId]))
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

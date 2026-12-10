@@ -1,164 +1,13 @@
-<template>
-  <!-- 搜索框入口 -->
-  <view @click="visible = true">
-    <wd-search :placeholder="placeholder" hide-cancel disabled />
-  </view>
-
-  <!-- 搜索弹窗 -->
-  <wd-popup
-    v-model="visible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-    @close="visible = false"
-  >
-    <view class="yd-search-form-container">
-      <!-- 会计期间 -->
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          会计期间
-        </view>
-        <view class="yd-search-form-date-range-container">
-          <view class="flex-1" @click="openMonthPicker(0)">
-            <view class="yd-search-form-date-range-picker">
-              {{ formData.startMonth || '开始月份' }}
-            </view>
-          </view>
-          -
-          <view class="flex-1" @click="openMonthPicker(1)">
-            <view class="yd-search-form-date-range-picker">
-              {{ formData.endMonth || '结束月份' }}
-            </view>
-          </view>
-        </view>
-        <wd-datetime-picker-view
-          v-if="monthPickerVisible[0]"
-          v-model="monthPickerValue[0]"
-          type="year-month"
-          :min-date="minDate"
-          :max-date="maxDate"
-        />
-        <view v-if="monthPickerVisible[0]" class="yd-search-form-date-range-actions">
-          <wd-button size="small" variant="plain" @click="monthPickerVisible[0] = false">
-            取消
-          </wd-button>
-          <wd-button size="small" type="primary" @click="handleMonthConfirm(0)">
-            确定
-          </wd-button>
-        </view>
-        <wd-datetime-picker-view
-          v-if="monthPickerVisible[1]"
-          v-model="monthPickerValue[1]"
-          type="year-month"
-          :min-date="minDate"
-          :max-date="maxDate"
-        />
-        <view v-if="monthPickerVisible[1]" class="yd-search-form-date-range-actions">
-          <wd-button size="small" variant="plain" @click="monthPickerVisible[1] = false">
-            取消
-          </wd-button>
-          <wd-button size="small" type="primary" @click="handleMonthConfirm(1)">
-            确定
-          </wd-button>
-        </view>
-      </view>
-
-      <!-- 科目 -->
-      <yd-search-picker
-        v-if="showSubject"
-        v-model="formData.subjectId"
-        label="科目"
-        :columns="subjectColumns"
-        :all-option="subjectAllOption"
-        all-label="全部科目"
-        placeholder="请选择科目"
-        filterable
-      />
-
-      <!-- 起止科目与级次 -->
-      <template v-if="showSubjectRange">
-        <yd-search-picker
-          v-model="formData.startSubjectId"
-          label="起始科目"
-          :columns="rangeSubjectColumns"
-          all-option
-          all-label="不限"
-          filterable
-        />
-        <yd-search-picker
-          v-model="formData.endSubjectId"
-          label="结束科目"
-          :columns="rangeSubjectColumns"
-          all-option
-          all-label="不限"
-          filterable
-        />
-        <view class="yd-search-form-item">
-          <view class="yd-search-form-label">
-            科目级次
-          </view>
-          <view class="flex items-center gap-12rpx">
-            <wd-input
-              v-model.number="formData.minLevel"
-              class="flex-1"
-              type="number"
-              placeholder="最小级次"
-              clearable
-            />
-            <text class="text-28rpx text-[#999]">至</text>
-            <wd-input
-              v-model.number="formData.maxLevel"
-              class="flex-1"
-              type="number"
-              placeholder="最大级次"
-              clearable
-            />
-          </view>
-        </view>
-      </template>
-
-      <!-- 辅助核算 -->
-      <template v-if="showAuxiliary">
-        <yd-search-picker
-          v-model="formData.auxiliaryTypeId"
-          label="辅助类别"
-          :columns="auxiliaryTypeColumns"
-          placeholder="请选择辅助类别"
-          filterable
-        />
-        <yd-search-picker
-          v-model="formData.auxiliaryItemId"
-          label="辅助项目"
-          :columns="auxiliaryItemColumns"
-          :all-option="auxiliaryItemAll"
-          all-label="全部项目"
-          placeholder="请选择辅助项目"
-          filterable
-        />
-      </template>
-
-      <!-- 操作按钮 -->
-      <view class="yd-search-form-actions">
-        <wd-button class="flex-1" variant="plain" @click="handleReset">
-          重置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" @click="handleSearch">
-          搜索
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
 import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
-import { getAuxiliaryItemSimpleList } from '@/api/fms/config/auxiliary/item'
-import { getAuxiliaryTypeSimpleList } from '@/api/fms/config/auxiliary/type'
+
+import { getSimpleAuxiliaryItemList } from '@/api/fms/config/auxiliary/item'
+import { getSimpleAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
 import { getSubjectList } from '@/api/fms/config/subject'
-import { useFmsStore } from '@/store/fms'
 import { buildFmsSubjectOptions, formatFmsMonth, formatFmsPeriodLabel, formatFmsStartTime, parseFmsMonth } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 /** 科目选项 */
@@ -310,7 +159,7 @@ async function loadAuxiliaryItems() {
     formData.auxiliaryItemId = undefined
     return
   }
-  auxiliaryItems.value = await getAuxiliaryItemSimpleList(accountSetId.value, formData.auxiliaryTypeId)
+  auxiliaryItems.value = await getSimpleAuxiliaryItemList(accountSetId.value, formData.auxiliaryTypeId)
   formData.auxiliaryItemId = props.auxiliaryItemAll ? undefined : auxiliaryItems.value[0]?.id
 }
 
@@ -378,7 +227,7 @@ async function initialize() {
       await fmsStore.loadCurrentMonth()
     }
     if (props.showAuxiliary) {
-      auxiliaryTypes.value = await getAuxiliaryTypeSimpleList(initializingAccountSetId)
+      auxiliaryTypes.value = await getSimpleAuxiliaryTypeList(initializingAccountSetId)
     }
     await Promise.all([loadSubjects(), resetFormData()])
   } finally {
@@ -417,3 +266,155 @@ onMounted(() => {
   initialize()
 })
 </script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="visible = true">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <!-- 会计期间 -->
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          会计期间
+        </view>
+        <view class="yd-search-form-date-range-container">
+          <view class="flex-1" @click="openMonthPicker(0)">
+            <view class="yd-search-form-date-range-picker">
+              {{ formData.startMonth || '开始月份' }}
+            </view>
+          </view>
+          -
+          <view class="flex-1" @click="openMonthPicker(1)">
+            <view class="yd-search-form-date-range-picker">
+              {{ formData.endMonth || '结束月份' }}
+            </view>
+          </view>
+        </view>
+        <wd-datetime-picker-view
+          v-if="monthPickerVisible[0]"
+          v-model="monthPickerValue[0]"
+          type="year-month"
+          :min-date="minDate"
+          :max-date="maxDate"
+        />
+        <view v-if="monthPickerVisible[0]" class="yd-search-form-date-range-actions">
+          <wd-button size="small" variant="plain" @click="monthPickerVisible[0] = false">
+            取消
+          </wd-button>
+          <wd-button size="small" type="primary" @click="handleMonthConfirm(0)">
+            确定
+          </wd-button>
+        </view>
+        <wd-datetime-picker-view
+          v-if="monthPickerVisible[1]"
+          v-model="monthPickerValue[1]"
+          type="year-month"
+          :min-date="minDate"
+          :max-date="maxDate"
+        />
+        <view v-if="monthPickerVisible[1]" class="yd-search-form-date-range-actions">
+          <wd-button size="small" variant="plain" @click="monthPickerVisible[1] = false">
+            取消
+          </wd-button>
+          <wd-button size="small" type="primary" @click="handleMonthConfirm(1)">
+            确定
+          </wd-button>
+        </view>
+      </view>
+
+      <!-- 科目 -->
+      <yd-search-picker
+        v-if="showSubject"
+        v-model="formData.subjectId"
+        label="科目"
+        :columns="subjectColumns"
+        :all-option="subjectAllOption"
+        all-label="全部科目"
+        placeholder="请选择科目"
+        filterable
+      />
+
+      <!-- 起止科目与级次 -->
+      <template v-if="showSubjectRange">
+        <yd-search-picker
+          v-model="formData.startSubjectId"
+          label="起始科目"
+          :columns="rangeSubjectColumns"
+          all-option
+          all-label="不限"
+          filterable
+        />
+        <yd-search-picker
+          v-model="formData.endSubjectId"
+          label="结束科目"
+          :columns="rangeSubjectColumns"
+          all-option
+          all-label="不限"
+          filterable
+        />
+        <view class="yd-search-form-item">
+          <view class="yd-search-form-label">
+            科目级次
+          </view>
+          <view class="flex items-center gap-12rpx">
+            <wd-input
+              v-model.number="formData.minLevel"
+              class="flex-1"
+              type="number"
+              placeholder="最小级次"
+              clearable
+            />
+            <text class="text-28rpx text-[#999]">至</text>
+            <wd-input
+              v-model.number="formData.maxLevel"
+              class="flex-1"
+              type="number"
+              placeholder="最大级次"
+              clearable
+            />
+          </view>
+        </view>
+      </template>
+
+      <!-- 辅助核算 -->
+      <template v-if="showAuxiliary">
+        <yd-search-picker
+          v-model="formData.auxiliaryTypeId"
+          label="辅助类别"
+          :columns="auxiliaryTypeColumns"
+          placeholder="请选择辅助类别"
+          filterable
+        />
+        <yd-search-picker
+          v-model="formData.auxiliaryItemId"
+          label="辅助项目"
+          :columns="auxiliaryItemColumns"
+          :all-option="auxiliaryItemAll"
+          all-label="全部项目"
+          placeholder="请选择辅助项目"
+          filterable
+        />
+      </template>
+
+      <!-- 操作按钮 -->
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

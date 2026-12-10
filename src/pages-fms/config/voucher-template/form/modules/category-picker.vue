@@ -1,15 +1,3 @@
-<template>
-  <yd-form-picker
-    v-model="selectedValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :columns="categoryOptions"
-    :placeholder="placeholder"
-    :disabled="disabled"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
 
@@ -41,3 +29,15 @@ const selectedValue = computed({
   set: (value: number | undefined) => emit('update:modelValue', value),
 })
 </script>
+
+<template>
+  <yd-form-picker
+    v-model="selectedValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :columns="categoryOptions"
+    :placeholder="placeholder"
+    :disabled="disabled"
+  />
+</template>

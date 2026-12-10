@@ -1,3 +1,86 @@
+<script lang="ts" setup>
+import type { FmsVoucherMoveReqVO } from '@/api/fms/voucher'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { moveVoucher } from '@/api/fms/voucher'
+import VoucherWordRadioGroup from '@/pages-fms/config/voucher-word/components/voucher-word-radio-group.vue'
+import { formatFmsMonth, parseFmsMonth } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
+
+const emit = defineEmits<{
+  success: []
+}>()
+
+const toast = useToast()
+const fmsStore = useFmsStore()
+const visible = ref(false)
+const formLoading = ref(false)
+const monthVisible = ref(false)
+const monthPicker = ref<number | string>('') // 月份本地值
+const formData = ref<FmsVoucherMoveReqVO>({
+  accountSetId: 0,
+  month: '',
+  voucherWordId: 0,
+  sourceNumber: 0,
+  targetNumber: 0,
+})
+
+/** 打开移动凭证弹窗 */
+async function open() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    return
+  }
+  const month = fmsStore.currentMonth || ''
+  monthPicker.value = parseFmsMonth(month)
+  formData.value = { // 凭证字由单选组在值为空时自动选中默认项
+    accountSetId,
+    month,
+    voucherWordId: 0,
+    sourceNumber: 0,
+    targetNumber: 0,
+  }
+  visible.value = true
+}
+
+/** 月份选择确认 */
+function handleMonthConfirm() {
+  formData.value.month = formatFmsMonth(monthPicker.value)
+}
+
+/** 提交凭证移动 */
+async function handleSubmit() {
+  if (!formData.value.month) {
+    toast.warning('请选择期间')
+    return
+  }
+  if (!formData.value.voucherWordId) {
+    toast.warning('请选择凭证字')
+    return
+  }
+  if (!formData.value.sourceNumber || !formData.value.targetNumber) {
+    toast.warning('请输入完整的移动规则')
+    return
+  }
+  if (formData.value.targetNumber >= formData.value.sourceNumber) {
+    toast.warning('移动到的凭证号必须小于原凭证号')
+    return
+  }
+  formLoading.value = true
+  try {
+    await moveVoucher(formData.value)
+    toast.success('移动成功')
+    visible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <!-- 移动凭证弹窗 -->
   <wd-popup v-model="visible" position="bottom" custom-style="border-radius: 24rpx 24rpx 0 0;">
@@ -47,83 +130,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FmsVoucherMoveReqVO } from '@/api/fms/voucher'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { moveVoucher } from '@/api/fms/voucher'
-import VoucherWordRadioGroup from '@/pages-fms/config/voucher-word/components/voucher-word-radio-group.vue'
-import { useFmsStore } from '@/store/fms'
-import { formatFmsMonth, parseFmsMonth } from '@/pages-fms/utils/format'
-
-const emit = defineEmits<{
-  (e: 'success'): void
-}>()
-
-const toast = useToast()
-const fmsStore = useFmsStore()
-const visible = ref(false)
-const formLoading = ref(false)
-const monthVisible = ref(false)
-const monthPicker = ref<number | string>('') // 月份本地值
-const formData = ref<FmsVoucherMoveReqVO>({
-  accountSetId: 0,
-  month: '',
-  voucherWordId: 0,
-  sourceNumber: 0,
-  targetNumber: 0,
-})
-
-/** 打开移动凭证弹窗 */
-async function open() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
-  const month = fmsStore.currentMonth || ''
-  monthPicker.value = parseFmsMonth(month)
-  formData.value = { // 凭证字由单选组在值为空时自动选中默认项
-    accountSetId,
-    month,
-    voucherWordId: 0,
-    sourceNumber: 0,
-    targetNumber: 0,
-  }
-  visible.value = true
-}
-defineExpose({ open })
-
-/** 月份选择确认 */
-function handleMonthConfirm() {
-  formData.value.month = formatFmsMonth(monthPicker.value)
-}
-
-/** 提交凭证移动 */
-async function handleSubmit() {
-  if (!formData.value.month) {
-    toast.warning('请选择期间')
-    return
-  }
-  if (!formData.value.voucherWordId) {
-    toast.warning('请选择凭证字')
-    return
-  }
-  if (!formData.value.sourceNumber || !formData.value.targetNumber) {
-    toast.warning('请输入完整的移动规则')
-    return
-  }
-  if (formData.value.targetNumber >= formData.value.sourceNumber) {
-    toast.warning('移动到的凭证号必须小于原凭证号')
-    return
-  }
-  formLoading.value = true
-  try {
-    await moveVoucher(formData.value)
-    toast.success('移动成功')
-    visible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-</script>

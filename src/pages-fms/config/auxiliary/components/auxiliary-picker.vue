@@ -1,26 +1,9 @@
-<template>
-  <wd-select-picker
-    ref="pickerRef"
-    v-model="selectedId"
-    :title="currentTypeName || '选择辅助核算项目'"
-    :columns="options"
-    :loading="loading"
-    value-key="id"
-    label-key="pickerLabel"
-    type="radio"
-    filterable
-    root-portal
-    :scroll-into-view="false"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
-import { getAuxiliaryItemSimpleList } from '@/api/fms/config/auxiliary/item'
+
+import { getSimpleAuxiliaryItemList } from '@/api/fms/config/auxiliary/item'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   accountSetId?: number
@@ -50,7 +33,7 @@ async function loadOptions(typeId: number) {
   }
   loading.value = true
   try {
-    optionsCache.set(typeId, await getAuxiliaryItemSimpleList(props.accountSetId, typeId))
+    optionsCache.set(typeId, await getSimpleAuxiliaryItemList(props.accountSetId, typeId))
   } finally {
     loading.value = false
   }
@@ -85,3 +68,20 @@ watch(
 
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-select-picker
+    ref="pickerRef"
+    v-model="selectedId"
+    :title="currentTypeName || '选择辅助核算项目'"
+    :columns="options"
+    :loading="loading"
+    value-key="id"
+    label-key="pickerLabel"
+    type="radio"
+    filterable
+    root-portal
+    :scroll-into-view="false"
+    @confirm="handleConfirm"
+  />
+</template>

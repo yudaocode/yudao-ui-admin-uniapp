@@ -1,3 +1,174 @@
+<!-- 期末结账页 -->
+<script lang="ts" setup>
+import type { FmsClosingOverviewRespVO } from '@/api/fms/closing/period'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import dayjs from 'dayjs'
+
+import { cancelClosePeriod, closePeriod, getClosingOverview } from '@/api/fms/closing/period'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import { formatFmsPeriodLabel, formatFmsStartTime } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+import { formatFmsAmount } from '@/utils/fms'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const fmsStore = useFmsStore()
+const overview = ref<FmsClosingOverviewRespVO>() // 结账概况
+const prevOverview = ref<FmsClosingOverviewRespVO>() // 上一月结账概况，用于判断是否可反结账
+const overviewLoadFailed = ref(false) // 结账概况是否加载失败，失败时展示错误提示与重试
+const submitting = ref(false)
+
+const monthLabel = computed(() =>
+  fmsStore.currentMonth ? formatFmsPeriodLabel(fmsStore.currentMonth, fmsStore.currentMonth) : '',
+)
+const startMonth = computed(() => {
+  const accountSet = fmsStore.accountSetList.find(item => item.id === fmsStore.accountSet?.id)
+  return formatFmsStartTime(accountSet?.startTime)
+}) // 账套启用月份，反结账目标期间的最早月份
+const prevMonth = computed(() => {
+  if (!fmsStore.currentMonth || !startMonth.value) {
+    return ''
+  }
+  const prev = dayjs(`${fmsStore.currentMonth}-01`).subtract(1, 'month').format('YYYY-MM')
+  return prev >= startMonth.value ? prev : ''
+}) // 当前期间的上一月，早于账套启用月时为空（反结账目标期间）
+const prevMonthLabel = computed(() =>
+  prevMonth.value ? formatFmsPeriodLabel(prevMonth.value, prevMonth.value) : '',
+)
+const canClose = computed(() => overview.value?.canClose === true) // 后端全部结账条件是否满足
+const canClosePeriod = computed(() =>
+  fmsStore.isAccountSetWritable
+  && !!overview.value
+  && !overview.value.closed
+  && hasAccessByCodes(['fms:closing:close']),
+) // 未结账且账套可写、有结账权限时可结账
+const canCancelClose = computed(() =>
+  fmsStore.isAccountSetWritable
+  && !!prevOverview.value?.closed
+  && hasAccessByCodes(['fms:closing:cancel']),
+) // 上一月已结账且账套可写、有反结账权限时可反结账（当前期间恒为未结账月，反结账针对上一月）
+const balanceSheetCheckLabel = computed(() => {
+  if (!overview.value) {
+    return ''
+  }
+  if (!overview.value.balanceSheetProfitLossTransferred) {
+    return '损益未结转'
+  }
+  if (overview.value.balanceSheetUnmappedSubjectCount > 0) {
+    return `${overview.value.balanceSheetUnmappedSubjectCount} 个科目未纳入公式`
+  }
+  return overview.value.balanceSheetBalanced ? '检查通过' : '不平衡'
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载结账概况 */
+async function getOverview() {
+  const accountSetId = fmsStore.accountSet?.id
+  const month = fmsStore.currentMonth
+  if (!accountSetId || !month) {
+    overview.value = undefined
+    prevOverview.value = undefined
+    return
+  }
+  overviewLoadFailed.value = false
+  try {
+    overview.value = await getClosingOverview({ accountSetId, month })
+  } catch {
+    overview.value = undefined
+    prevOverview.value = undefined
+    overviewLoadFailed.value = true // 概况接口失败时保留错误提示与重试入口，不静默隐藏检查区
+    return
+  }
+  // 加载上一月概况判断是否可反结账；上一月概况失败时不展示反结账入口
+  prevOverview.value = prevMonth.value
+    ? await getClosingOverview({ accountSetId, month: prevMonth.value }).catch(() => undefined)
+    : undefined
+}
+
+/** 重新加载会计期间和结账概况 */
+async function reload() {
+  await fmsStore.loadCurrentMonth()
+  await getOverview()
+}
+
+/** 结账 */
+async function handleClose() {
+  const accountSetId = fmsStore.accountSet?.id
+  const month = fmsStore.currentMonth
+  if (!accountSetId || !month || !canClose.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `结账后将锁定 ${monthLabel.value}，是否继续？`,
+    })
+  } catch {
+    return
+  }
+  submitting.value = true
+  try {
+    await closePeriod({ accountSetId, month })
+    toast.success('结账成功')
+    await reload()
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 反结账（针对当前期间的上一月） */
+async function handleCancelClose() {
+  const accountSetId = fmsStore.accountSet?.id
+  const month = prevMonth.value
+  if (!accountSetId || !month || !prevOverview.value?.closed) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `反结账会影响历史报表数据，将撤销 ${prevMonthLabel.value} 及之后的结账，确认继续吗？`,
+    })
+  } catch {
+    return
+  }
+  submitting.value = true
+  try {
+    await cancelClosePeriod({ accountSetId, month })
+    toast.success('反结账成功')
+    await reload()
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 查看结账方案列表 */
+function handleSchemeList() {
+  uni.navigateTo({ url: '/pages-fms/closing/scheme/index' })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  await reload()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -196,171 +367,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { formatFmsAmount } from '@/utils/fms'
-import type { FmsClosingOverviewRespVO } from '@/api/fms/closing/period'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import dayjs from 'dayjs'
-import { cancelClosePeriod, closePeriod, getClosingOverview } from '@/api/fms/closing/period'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
-import { useFmsStore } from '@/store/fms'
-import { formatFmsPeriodLabel, formatFmsStartTime } from '@/pages-fms/utils/format'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const fmsStore = useFmsStore()
-const overview = ref<FmsClosingOverviewRespVO>() // 结账概况
-const prevOverview = ref<FmsClosingOverviewRespVO>() // 上一月结账概况，用于判断是否可反结账
-const overviewLoadFailed = ref(false) // 结账概况是否加载失败，失败时展示错误提示与重试
-const submitting = ref(false) // 结账操作的提交中
-
-const monthLabel = computed(() => // 当前会计期间文本
-  fmsStore.currentMonth ? formatFmsPeriodLabel(fmsStore.currentMonth, fmsStore.currentMonth) : '',
-)
-const startMonth = computed(() => { // 账套启用月份，反结账目标期间的最早月份
-  const accountSet = fmsStore.accountSetList.find(item => item.id === fmsStore.accountSet?.id)
-  return formatFmsStartTime(accountSet?.startTime)
-})
-const prevMonth = computed(() => { // 当前期间的上一月，早于账套启用月时为空（反结账目标期间）
-  if (!fmsStore.currentMonth || !startMonth.value) {
-    return ''
-  }
-  const prev = dayjs(`${fmsStore.currentMonth}-01`).subtract(1, 'month').format('YYYY-MM')
-  return prev >= startMonth.value ? prev : ''
-})
-const prevMonthLabel = computed(() => // 上一月会计期间文本
-  prevMonth.value ? formatFmsPeriodLabel(prevMonth.value, prevMonth.value) : '',
-)
-const canClose = computed(() => overview.value?.canClose === true) // 后端全部结账条件是否满足
-const canClosePeriod = computed(() => // 未结账且账套可写、有结账权限时可结账
-  fmsStore.isAccountSetWritable
-  && !!overview.value
-  && !overview.value.closed
-  && hasAccessByCodes(['fms:closing:close']),
-)
-const canCancelClose = computed(() => // 上一月已结账且账套可写、有反结账权限时可反结账（当前期间恒为未结账月，反结账针对上一月）
-  fmsStore.isAccountSetWritable
-  && !!prevOverview.value?.closed
-  && hasAccessByCodes(['fms:closing:cancel']),
-)
-const balanceSheetCheckLabel = computed(() => { // 资产负债表检查结果文本
-  if (!overview.value) {
-    return ''
-  }
-  if (!overview.value.balanceSheetProfitLossTransferred) {
-    return '损益未结转'
-  }
-  if (overview.value.balanceSheetUnmappedSubjectCount > 0) {
-    return `${overview.value.balanceSheetUnmappedSubjectCount} 个科目未纳入公式`
-  }
-  return overview.value.balanceSheetBalanced ? '检查通过' : '不平衡'
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 获得结账概况 */
-async function getOverview() {
-  const accountSetId = fmsStore.accountSet?.id
-  const month = fmsStore.currentMonth
-  if (!accountSetId || !month) {
-    overview.value = undefined
-    prevOverview.value = undefined
-    return
-  }
-  overviewLoadFailed.value = false
-  try {
-    overview.value = await getClosingOverview({ accountSetId, month })
-  } catch {
-    overview.value = undefined
-    prevOverview.value = undefined
-    overviewLoadFailed.value = true // 概况接口失败时保留错误提示与重试入口，不静默隐藏检查区
-    return
-  }
-  // 加载上一月概况判断是否可反结账；上一月概况失败时不展示反结账入口
-  prevOverview.value = prevMonth.value
-    ? await getClosingOverview({ accountSetId, month: prevMonth.value }).catch(() => undefined)
-    : undefined
-}
-
-/** 重新加载会计期间和结账概况 */
-async function reload() {
-  await fmsStore.loadCurrentMonth()
-  await getOverview()
-}
-
-/** 结账 */
-async function handleClose() {
-  const accountSetId = fmsStore.accountSet?.id
-  const month = fmsStore.currentMonth
-  if (!accountSetId || !month || !canClose.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `结账后将锁定 ${monthLabel.value}，是否继续？`,
-    })
-  } catch {
-    return
-  }
-  submitting.value = true
-  try {
-    await closePeriod({ accountSetId, month })
-    toast.success('结账成功')
-    await reload()
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 反结账（针对当前期间的上一月） */
-async function handleCancelClose() {
-  const accountSetId = fmsStore.accountSet?.id
-  const month = prevMonth.value
-  if (!accountSetId || !month || !prevOverview.value?.closed) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `反结账会影响历史报表数据，将撤销 ${prevMonthLabel.value} 及之后的结账，确认继续吗？`,
-    })
-  } catch {
-    return
-  }
-  submitting.value = true
-  try {
-    await cancelClosePeriod({ accountSetId, month })
-    toast.success('反结账成功')
-    await reload()
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 查看结账方案列表 */
-function handleSchemeList() {
-  uni.navigateTo({ url: '/pages-fms/closing/scheme/index' })
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  await reload()
-})
-</script>

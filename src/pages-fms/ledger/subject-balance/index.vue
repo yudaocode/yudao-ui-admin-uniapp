@@ -1,3 +1,128 @@
+<!-- 科目余额表查询页 -->
+<script lang="ts" setup>
+import type { FmsLedgerSubjectBalanceRespVO } from '@/api/fms/ledger'
+
+import { getLedgerSubjectBalanceList } from '@/api/fms/ledger'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
+import { FMS_SUBJECT_LEVEL_MAX, FmsSubjectBalanceNodeType } from '@/pages-fms/utils/constants'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+import { formatFmsAmount } from '@/utils/fms'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+const loading = ref(false)
+const list = ref<FmsLedgerSubjectBalanceRespVO[]>([])
+const expandedKeys = ref<Set<string>>(new Set())
+const queryParams = reactive({
+  startMonth: '',
+  endMonth: '',
+  startSubjectId: undefined as number | undefined,
+  endSubjectId: undefined as number | undefined,
+  minLevel: undefined as number | undefined,
+  maxLevel: undefined as number | undefined,
+})
+
+const flatNodes = computed(() => {
+  const result: { node: FmsLedgerSubjectBalanceRespVO, depth: number, hasChildren: boolean, expanded: boolean }[] = []
+  const walk = (nodes: FmsLedgerSubjectBalanceRespVO[], depth: number) => {
+    for (const node of nodes) {
+      const hasChildren = (node.children || []).length > 0
+      const expanded = expandedKeys.value.has(node.nodeKey)
+      result.push({ node, depth, hasChildren, expanded })
+      if (hasChildren && expanded) {
+        walk(node.children, depth + 1)
+      }
+    }
+  }
+  walk(list.value, 0)
+  return result
+}) // 平铺展示的余额节点：默认只展示顶级，展开后按缩进展示下级
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 科目节点是否可下钻明细账 */
+function canOpenDetail(node: FmsLedgerSubjectBalanceRespVO) {
+  return node.nodeType === FmsSubjectBalanceNodeType.SUBJECT && hasAccessByCodes(['fms:ledger:detail:query'])
+}
+
+/** 节点标题点击：科目节点下钻明细账 */
+function handleNodeClick(node: FmsLedgerSubjectBalanceRespVO) {
+  if (!canOpenDetail(node)) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-fms/ledger/detail/index?subjectId=${node.subjectId}&startMonth=${queryParams.startMonth}&endMonth=${queryParams.endMonth}`,
+  })
+}
+
+/** 展开或收起节点 */
+function toggleNode(nodeKey: string) {
+  if (expandedKeys.value.has(nodeKey)) {
+    expandedKeys.value.delete(nodeKey)
+  } else {
+    expandedKeys.value.add(nodeKey)
+  }
+}
+
+/** 查询科目余额表 */
+async function getList() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId || !queryParams.startMonth || !queryParams.endMonth) {
+    list.value = []
+    return
+  }
+  loading.value = true
+  try {
+    list.value = await getLedgerSubjectBalanceList({
+      accountSetId,
+      startMonth: queryParams.startMonth,
+      endMonth: queryParams.endMonth,
+      startSubjectId: queryParams.startSubjectId,
+      endSubjectId: queryParams.endSubjectId,
+      minLevel: queryParams.minLevel,
+      maxLevel: queryParams.maxLevel,
+    })
+    expandedKeys.value = new Set() // 新查询结果恢复默认折叠
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data: Record<string, any>) {
+  queryParams.startMonth = data.startMonth
+  queryParams.endMonth = data.endMonth
+  queryParams.startSubjectId = data.startSubjectId
+  queryParams.endSubjectId = data.endSubjectId
+  queryParams.minLevel = data.minLevel
+  queryParams.maxLevel = data.maxLevel
+  getList()
+}
+
+/** 账套切换后清空列表，等待搜索组件重新触发查询 */
+function handleAccountSetChange() {
+  list.value = []
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -113,126 +238,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { formatFmsAmount } from '@/utils/fms'
-import type { FmsLedgerSubjectBalanceRespVO } from '@/api/fms/ledger'
-import { getLedgerSubjectBalanceList } from '@/api/fms/ledger'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
-import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { useFmsStore } from '@/store/fms'
-import { FMS_SUBJECT_LEVEL_MAX, FmsSubjectBalanceNodeType } from '@/pages-fms/utils/constants'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const fmsStore = useFmsStore()
-const loading = ref(false)
-const list = ref<FmsLedgerSubjectBalanceRespVO[]>([])
-const expandedKeys = ref<Set<string>>(new Set())
-const queryParams = reactive({
-  startMonth: '',
-  endMonth: '',
-  startSubjectId: undefined as number | undefined,
-  endSubjectId: undefined as number | undefined,
-  minLevel: undefined as number | undefined,
-  maxLevel: undefined as number | undefined,
-})
-
-const flatNodes = computed(() => {
-  const result: { node: FmsLedgerSubjectBalanceRespVO, depth: number, hasChildren: boolean, expanded: boolean }[] = []
-  const walk = (nodes: FmsLedgerSubjectBalanceRespVO[], depth: number) => {
-    for (const node of nodes) {
-      const hasChildren = (node.children || []).length > 0
-      const expanded = expandedKeys.value.has(node.nodeKey)
-      result.push({ node, depth, hasChildren, expanded })
-      if (hasChildren && expanded) {
-        walk(node.children, depth + 1)
-      }
-    }
-  }
-  walk(list.value, 0)
-  return result
-}) // 平铺展示的余额节点：默认只展示顶级，展开后按缩进展示下级
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 科目节点是否可下钻明细账 */
-function canOpenDetail(node: FmsLedgerSubjectBalanceRespVO) {
-  return node.nodeType === FmsSubjectBalanceNodeType.SUBJECT && hasAccessByCodes(['fms:ledger:detail:query'])
-}
-
-/** 节点标题点击：科目节点下钻明细账 */
-function handleNodeClick(node: FmsLedgerSubjectBalanceRespVO) {
-  if (!canOpenDetail(node)) {
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-fms/ledger/detail/index?subjectId=${node.subjectId}&startMonth=${queryParams.startMonth}&endMonth=${queryParams.endMonth}`,
-  })
-}
-
-/** 展开或收起节点 */
-function toggleNode(nodeKey: string) {
-  if (expandedKeys.value.has(nodeKey)) {
-    expandedKeys.value.delete(nodeKey)
-  } else {
-    expandedKeys.value.add(nodeKey)
-  }
-}
-
-/** 查询科目余额表 */
-async function getList() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId || !queryParams.startMonth || !queryParams.endMonth) {
-    list.value = []
-    return
-  }
-  loading.value = true
-  try {
-    list.value = await getLedgerSubjectBalanceList({
-      accountSetId,
-      startMonth: queryParams.startMonth,
-      endMonth: queryParams.endMonth,
-      startSubjectId: queryParams.startSubjectId,
-      endSubjectId: queryParams.endSubjectId,
-      minLevel: queryParams.minLevel,
-      maxLevel: queryParams.maxLevel,
-    })
-    expandedKeys.value = new Set() // 新查询结果恢复默认折叠
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data: Record<string, any>) {
-  queryParams.startMonth = data.startMonth
-  queryParams.endMonth = data.endMonth
-  queryParams.startSubjectId = data.startSubjectId
-  queryParams.endSubjectId = data.endSubjectId
-  queryParams.minLevel = data.minLevel
-  queryParams.maxLevel = data.maxLevel
-  getList()
-}
-
-/** 账套切换后清空列表，等待搜索组件重新触发查询 */
-function handleAccountSetChange() {
-  list.value = []
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-})
-</script>

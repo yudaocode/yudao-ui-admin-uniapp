@@ -1,19 +1,9 @@
-<template>
-  <yd-search-picker
-    :model-value="modelValue"
-    label="凭证字"
-    :columns="columns"
-    all-option
-    placeholder="请选择凭证字"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
-import { getVoucherWordSimpleList } from '@/api/fms/config/voucher-word'
-import { useFmsStore } from '@/store/fms'
+
+import { getSimpleVoucherWordList } from '@/api/fms/config/voucher-word'
 import { buildFmsVoucherWordOptions } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
 
 defineProps<{
   modelValue?: number
@@ -38,6 +28,17 @@ function handleUpdate(value: any) {
 /** 账套变化时刷新凭证字选项 */
 watch(() => fmsStore.accountSet?.id, async () => {
   const accountSetId = fmsStore.accountSet?.id
-  voucherWords.value = accountSetId ? await getVoucherWordSimpleList(accountSetId) : []
+  voucherWords.value = accountSetId ? await getSimpleVoucherWordList(accountSetId) : []
 }, { immediate: true })
 </script>
+
+<template>
+  <yd-search-picker
+    :model-value="modelValue"
+    label="凭证字"
+    :columns="columns"
+    all-option
+    placeholder="请选择凭证字"
+    @update:model-value="handleUpdate"
+  />
+</template>

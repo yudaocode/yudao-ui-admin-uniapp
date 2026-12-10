@@ -1,87 +1,21 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="项目编码" title-width="180rpx" prop="code">
-            <wd-input
-              v-model="formData.code"
-              clearable
-              placeholder="请输入编码"
-              :maxlength="64"
-            />
-          </wd-form-item>
-          <wd-form-item title="项目名称" title-width="180rpx" prop="name">
-            <wd-input
-              v-model="formData.name"
-              clearable
-              placeholder="请输入名称"
-              :maxlength="255"
-            />
-          </wd-form-item>
-          <template v-if="isInventory">
-            <wd-form-item title="规格" title-width="180rpx" prop="specification">
-              <wd-input
-                v-model="formData.specification"
-                clearable
-                placeholder="请输入规格"
-                :maxlength="255"
-              />
-            </wd-form-item>
-            <wd-form-item title="单位" title-width="180rpx" prop="unit">
-              <wd-input
-                v-model="formData.unit"
-                clearable
-                placeholder="请输入单位"
-                :maxlength="255"
-              />
-            </wd-form-item>
-          </template>
-          <wd-form-item title="备注" title-width="180rpx" prop="remark">
-            <wd-textarea
-              v-model="formData.remark"
-              clearable
-              placeholder="请输入备注"
-              :maxlength="500"
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 辅助核算项目新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { FmsAuxiliaryItemSaveReqVO } from '@/api/fms/config/auxiliary/item'
 import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   createAuxiliaryItem,
   getAuxiliaryItem,
   updateAuxiliaryItem,
 } from '@/api/fms/config/auxiliary/item'
 import { getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
-import { useFmsStore } from '@/store/fms'
 import { FmsAuxiliaryType } from '@/pages-fms/utils/constants'
+import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -100,7 +34,7 @@ const toast = useToast()
 const fmsStore = useFmsStore()
 const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>()
 const isInventory = computed(() => auxiliaryType.value?.type === FmsAuxiliaryType.INVENTORY)
-const getTitle = computed(() => props.id ? '编辑项目' : `新增${auxiliaryType.value?.name || '项目'}`)
+const title = computed(() => props.id ? '编辑项目' : `新增${auxiliaryType.value?.name || '项目'}`)
 const formLoading = ref(false)
 const formData = ref<FmsAuxiliaryItemSaveReqVO>({
   id: undefined,
@@ -179,3 +113,71 @@ onMounted(async () => {
   await getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="项目编码" title-width="180rpx" prop="code">
+            <wd-input
+              v-model="formData.code"
+              clearable
+              placeholder="请输入编码"
+              :maxlength="64"
+            />
+          </wd-form-item>
+          <wd-form-item title="项目名称" title-width="180rpx" prop="name">
+            <wd-input
+              v-model="formData.name"
+              clearable
+              placeholder="请输入名称"
+              :maxlength="255"
+            />
+          </wd-form-item>
+          <template v-if="isInventory">
+            <wd-form-item title="规格" title-width="180rpx" prop="specification">
+              <wd-input
+                v-model="formData.specification"
+                clearable
+                placeholder="请输入规格"
+                :maxlength="255"
+              />
+            </wd-form-item>
+            <wd-form-item title="单位" title-width="180rpx" prop="unit">
+              <wd-input
+                v-model="formData.unit"
+                clearable
+                placeholder="请输入单位"
+                :maxlength="255"
+              />
+            </wd-form-item>
+          </template>
+          <wd-form-item title="备注" title-width="180rpx" prop="remark">
+            <wd-textarea
+              v-model="formData.remark"
+              clearable
+              placeholder="请输入备注"
+              :maxlength="500"
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

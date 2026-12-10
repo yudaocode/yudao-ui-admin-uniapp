@@ -1,3 +1,86 @@
+<!-- 结账模板列表页 -->
+<script lang="ts" setup>
+import type { FmsClosingTemplateRespVO } from '@/api/fms/closing/template'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+
+import { getClosingTemplateList } from '@/api/fms/closing/template'
+import { getSubjectList } from '@/api/fms/config/subject'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import {
+  FmsBalanceFormulaRuleOptions,
+  FmsClosingTemplateCategory,
+  FmsClosingTemplateCategoryOptions,
+  FmsClosingTimeTypeOptions,
+  FmsDebitCreditDirection,
+} from '@/pages-fms/utils/constants'
+import { formatFmsSubjectDisplay } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+const list = ref<FmsClosingTemplateRespVO[]>([])
+const subjects = ref<FmsSubjectRespVO[]>([]) // 科目列表，用于分录规则展示科目名称
+const category = ref<number>(FmsClosingTemplateCategory.DAILY_EXPENSE)
+
+const filteredList = computed(() =>
+  list.value.filter(item => item.category === category.value),
+) // 当前分类的模板列表
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 格式化取数规则 */
+function formatFormulaRule(value?: number): string {
+  return FmsBalanceFormulaRuleOptions.find(item => item.value === value)?.label || '-'
+}
+
+/** 格式化取数时间类型 */
+function formatTimeType(value?: number): string {
+  return FmsClosingTimeTypeOptions.find(item => item.value === value)?.label || '-'
+}
+
+/** 格式化科目展示（编码 + 名称，未匹配时回退编码快照） */
+function formatSubject(subjectId?: number, subjectCode?: string): string {
+  const subject = subjects.value.find(item => item.id === subjectId)
+  if (subject) {
+    return formatFmsSubjectDisplay(subject.code, subject.name)
+  }
+  return subjectCode || ''
+}
+
+/** 刷新结账模板列表 */
+async function handleRefresh() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    list.value = []
+    return
+  }
+  const [templateList, subjectList] = await Promise.all([
+    getClosingTemplateList(accountSetId),
+    getSubjectList(accountSetId),
+  ])
+  list.value = templateList
+  subjects.value = subjectList
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  await handleRefresh()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -10,7 +93,7 @@
     <template v-if="hasAccessByCodes(['fms:closing:query'])">
       <!-- 账套切换 -->
       <view class="p-24rpx pb-0">
-        <AccountSetSwitch @change="getList" />
+        <AccountSetSwitch @change="handleRefresh" />
       </view>
       <template v-if="fmsStore.accountSet">
         <!-- 模板分类 -->
@@ -73,84 +156,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FmsClosingTemplateRespVO } from '@/api/fms/closing/template'
-import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
-import { getClosingTemplateList } from '@/api/fms/closing/template'
-import { getSubjectList } from '@/api/fms/config/subject'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
-import { useFmsStore } from '@/store/fms'
-import {
-  FmsBalanceFormulaRuleOptions,
-  FmsClosingTemplateCategory,
-  FmsClosingTemplateCategoryOptions,
-  FmsClosingTimeTypeOptions,
-  FmsDebitCreditDirection,
-} from '@/pages-fms/utils/constants'
-import { formatFmsSubjectDisplay } from '@/pages-fms/utils/format'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const fmsStore = useFmsStore()
-const list = ref<FmsClosingTemplateRespVO[]>([])
-const subjects = ref<FmsSubjectRespVO[]>([]) // 科目列表，用于分录规则展示科目名称
-const category = ref<number>(FmsClosingTemplateCategory.DAILY_EXPENSE)
-
-const filteredList = computed(() =>
-  list.value.filter(item => item.category === category.value),
-) // 当前分类的模板列表
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 格式化取数规则 */
-function formatFormulaRule(value?: number): string {
-  return FmsBalanceFormulaRuleOptions.find(item => item.value === value)?.label || '-'
-}
-
-/** 格式化取数时间类型 */
-function formatTimeType(value?: number): string {
-  return FmsClosingTimeTypeOptions.find(item => item.value === value)?.label || '-'
-}
-
-/** 格式化科目展示（编码 + 名称，未匹配时回退编码快照） */
-function formatSubject(subjectId?: number, subjectCode?: string): string {
-  const subject = subjects.value.find(item => item.id === subjectId)
-  if (subject) {
-    return formatFmsSubjectDisplay(subject.code, subject.name)
-  }
-  return subjectCode || ''
-}
-
-/** 查询结账模板列表 */
-async function getList() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    list.value = []
-    return
-  }
-  const [templateList, subjectList] = await Promise.all([
-    getClosingTemplateList(accountSetId),
-    getSubjectList(accountSetId),
-  ])
-  list.value = templateList
-  subjects.value = subjectList
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  await getList()
-})
-</script>

@@ -1,22 +1,9 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    label="凭证字"
-    :label-width="labelWidth"
-    :prop="prop"
-    :columns="columns"
-    placeholder="请选择凭证字"
-    :disabled="disabled"
-    @update:model-value="handleUpdate"
-    @confirm="emit('confirm', $event)"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
-import { getVoucherWordSimpleList } from '@/api/fms/config/voucher-word'
-import { useFmsStore } from '@/store/fms'
+
+import { getSimpleVoucherWordList } from '@/api/fms/config/voucher-word'
 import { buildFmsVoucherWordOptions } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
 
 withDefaults(defineProps<{
   modelValue?: number
@@ -39,7 +26,7 @@ const voucherWords = ref<FmsVoucherWordRespVO[]>([]) // 凭证字选项来源
 
 const columns = computed(() => buildFmsVoucherWordOptions(voucherWords.value)) // 凭证字选项
 
-/** 更新选中值，并回传选中项 */
+/** 更新选中值 */
 function handleUpdate(value: any) {
   emit('update:modelValue', value)
 }
@@ -47,6 +34,20 @@ function handleUpdate(value: any) {
 /** 账套变化时刷新凭证字选项 */
 watch(() => fmsStore.accountSet?.id, async () => {
   const accountSetId = fmsStore.accountSet?.id
-  voucherWords.value = accountSetId ? await getVoucherWordSimpleList(accountSetId) : []
+  voucherWords.value = accountSetId ? await getSimpleVoucherWordList(accountSetId) : []
 }, { immediate: true })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    label="凭证字"
+    :label-width="labelWidth"
+    :prop="prop"
+    :columns="columns"
+    placeholder="请选择凭证字"
+    :disabled="disabled"
+    @update:model-value="handleUpdate"
+    @confirm="emit('confirm', $event)"
+  />
+</template>

@@ -1,3 +1,79 @@
+<script lang="ts" setup>
+import type { FmsVoucherTidyReqVO } from '@/api/fms/voucher'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { tidyVoucher } from '@/api/fms/voucher'
+import VoucherWordRadioGroup from '@/pages-fms/config/voucher-word/components/voucher-word-radio-group.vue'
+import { FmsVoucherTidyType, FmsVoucherTidyTypeOptions } from '@/pages-fms/utils/constants'
+import { formatFmsMonth, parseFmsMonth } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
+
+const emit = defineEmits<{
+  success: []
+}>()
+
+const toast = useToast()
+const fmsStore = useFmsStore()
+const visible = ref(false)
+const formLoading = ref(false)
+const monthVisible = ref(false)
+const monthPicker = ref<number | string>('') // 月份本地值
+const formData = ref<FmsVoucherTidyReqVO>({
+  accountSetId: 0,
+  month: '',
+  voucherWordId: undefined,
+  startNumber: 1,
+  type: FmsVoucherTidyType.FILL_GAPS,
+})
+
+/** 打开整理凭证弹窗 */
+async function open() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    return
+  }
+  const month = fmsStore.currentMonth || ''
+  monthPicker.value = parseFmsMonth(month)
+  formData.value = { // 凭证字由单选组在值为空时自动选中默认项
+    accountSetId,
+    month,
+    voucherWordId: undefined,
+    startNumber: 1,
+    type: FmsVoucherTidyType.FILL_GAPS,
+  }
+  visible.value = true
+}
+
+/** 月份选择确认 */
+function handleMonthConfirm() {
+  formData.value.month = formatFmsMonth(monthPicker.value)
+}
+
+/** 提交凭证整理 */
+async function handleSubmit() {
+  if (!formData.value.month) {
+    toast.warning('请选择整理范围')
+    return
+  }
+  if (!formData.value.voucherWordId) {
+    toast.warning('请选择凭证字')
+    return
+  }
+  formLoading.value = true
+  try {
+    await tidyVoucher(formData.value)
+    toast.success('整理成功')
+    visible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <!-- 整理凭证弹窗 -->
   <wd-popup v-model="visible" position="bottom" custom-style="border-radius: 24rpx 24rpx 0 0;">
@@ -52,76 +128,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FmsVoucherTidyReqVO } from '@/api/fms/voucher'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { tidyVoucher } from '@/api/fms/voucher'
-import VoucherWordRadioGroup from '@/pages-fms/config/voucher-word/components/voucher-word-radio-group.vue'
-import { useFmsStore } from '@/store/fms'
-import { FmsVoucherTidyType, FmsVoucherTidyTypeOptions } from '@/pages-fms/utils/constants'
-import { formatFmsMonth, parseFmsMonth } from '@/pages-fms/utils/format'
-
-const emit = defineEmits<{
-  (e: 'success'): void
-}>()
-
-const toast = useToast()
-const fmsStore = useFmsStore()
-const visible = ref(false)
-const formLoading = ref(false)
-const monthVisible = ref(false)
-const monthPicker = ref<number | string>('') // 月份本地值
-const formData = ref<FmsVoucherTidyReqVO>({
-  accountSetId: 0,
-  month: '',
-  voucherWordId: undefined,
-  startNumber: 1,
-  type: FmsVoucherTidyType.FILL_GAPS,
-})
-
-/** 打开整理凭证弹窗 */
-async function open() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
-  const month = fmsStore.currentMonth || ''
-  monthPicker.value = parseFmsMonth(month)
-  formData.value = { // 凭证字由单选组在值为空时自动选中默认项
-    accountSetId,
-    month,
-    voucherWordId: undefined,
-    startNumber: 1,
-    type: FmsVoucherTidyType.FILL_GAPS,
-  }
-  visible.value = true
-}
-defineExpose({ open })
-
-/** 月份选择确认 */
-function handleMonthConfirm() {
-  formData.value.month = formatFmsMonth(monthPicker.value)
-}
-
-/** 提交凭证整理 */
-async function handleSubmit() {
-  if (!formData.value.month) {
-    toast.warning('请选择整理范围')
-    return
-  }
-  if (!formData.value.voucherWordId) {
-    toast.warning('请选择凭证字')
-    return
-  }
-  formLoading.value = true
-  try {
-    await tidyVoucher(formData.value)
-    toast.success('整理成功')
-    visible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-</script>

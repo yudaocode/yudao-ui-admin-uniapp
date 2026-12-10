@@ -8,7 +8,7 @@ export interface FmsAuxiliaryItemPageReqVO extends PageParam {
   search?: string // 关键词，匹配编码或名称
 }
 
-/** FMS 辅助核算项目创建或修改 Request VO */
+/** FMS 辅助核算项目新增/修改 Request VO */
 export interface FmsAuxiliaryItemSaveReqVO {
   id?: number // 编号
   accountSetId: number // 账套编号
@@ -30,7 +30,7 @@ export interface FmsAuxiliaryItemRespVO {
   remark?: string // 备注
   specification?: string // 规格
   unit?: string // 单位
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
   createTime: number // 创建时间
 }
 
@@ -39,13 +39,13 @@ export function getAuxiliaryItemPage(params: FmsAuxiliaryItemPageReqVO) {
   return http.get<PageResult<FmsAuxiliaryItemRespVO>>('/fms/config/auxiliary-item/page', params)
 }
 
-/** 查询辅助核算项目详情 */
+/** 查询辅助核算项目 */
 export function getAuxiliaryItem(accountSetId: number, id: number) {
   return http.get<FmsAuxiliaryItemRespVO>('/fms/config/auxiliary-item/get', { accountSetId, id })
 }
 
-/** 查询辅助核算项目精简列表（作为凭证分录辅助核算选项） */
-export function getAuxiliaryItemSimpleList(accountSetId: number, auxiliaryTypeId: number) {
+/** 查询辅助核算项目精简列表 */
+export function getSimpleAuxiliaryItemList(accountSetId: number, auxiliaryTypeId: number) {
   return http.get<FmsAuxiliaryItemRespVO[]>('/fms/config/auxiliary-item/simple-list', { accountSetId, auxiliaryTypeId })
 }
 
@@ -54,7 +54,7 @@ export function createAuxiliaryItem(data: FmsAuxiliaryItemSaveReqVO) {
   return http.post<number>('/fms/config/auxiliary-item/create', data)
 }
 
-/** 修改辅助核算项目 */
+/** 更新辅助核算项目 */
 export function updateAuxiliaryItem(data: FmsAuxiliaryItemSaveReqVO) {
   return http.put<boolean>('/fms/config/auxiliary-item/update', data)
 }
@@ -64,7 +64,7 @@ export function deleteAuxiliaryItemList(accountSetId: number, ids: number[]) {
   return http.delete<boolean>('/fms/config/auxiliary-item/delete-list', undefined, { accountSetId, ids: ids.join(',') })
 }
 
-/** 修改辅助核算项目状态 */
+/** 更新辅助核算项目状态 */
 export function updateAuxiliaryItemStatus(accountSetId: number, id: number, status: number) {
   return http.put<boolean>('/fms/config/auxiliary-item/update-status', { accountSetId, id, status })
 }

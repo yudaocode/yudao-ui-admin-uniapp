@@ -1,47 +1,17 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="类别详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情信息 -->
-    <view v-if="formData.id" class="p-24rpx">
-      <wd-cell-group border>
-        <wd-cell title="类别名称" :value="formData.name || '-'" />
-        <wd-cell title="辅助核算类型" :value="getTypeLabel(formData.type)" />
-        <wd-cell title="系统预置" :value="formData.systemPreset ? '是' : '否'" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮（系统预置类别不允许编辑、删除） -->
-    <view v-if="canEdit || canDelete" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button v-if="canEdit" class="flex-1" type="primary" @click="handleEdit">
-          编辑
-        </wd-button>
-        <wd-button v-if="canDelete" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 辅助核算类别详情页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
+
+import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onUnload } from '@dcloudio/uni-app'
+
 import { deleteAuxiliaryType, getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
 import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/store/fms'
 import { FmsAuxiliaryTypeOptions } from '@/pages-fms/utils/constants'
+import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -58,19 +28,19 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const formData = ref<FmsAuxiliaryTypeRespVO>({} as FmsAuxiliaryTypeRespVO) // 详情数据
+const detailData = ref<FmsAuxiliaryTypeRespVO>({} as FmsAuxiliaryTypeRespVO)
 const deleting = ref(false)
 
-const canEdit = computed(() => // 仅自定义类别、账套可写且有权限时可编辑
+const canEdit = computed(() =>
   fmsStore.isAccountSetWritable
-  && !formData.value.systemPreset
+  && !detailData.value.systemPreset
   && hasAccessByCodes(['fms:config:auxiliary:update']),
-)
-const canDelete = computed(() => // 仅自定义类别、账套可写且有权限时可删除
+) // 仅自定义类别、账套可写且有权限时可编辑
+const canDelete = computed(() =>
   fmsStore.isAccountSetWritable
-  && !formData.value.systemPreset
+  && !detailData.value.systemPreset
   && hasAccessByCodes(['fms:config:auxiliary:delete']),
-)
+) // 仅自定义类别、账套可写且有权限时可删除
 
 /** 辅助核算类型展示文案 */
 function getTypeLabel(type?: number) {
@@ -94,7 +64,7 @@ async function getDetail() {
   const list = await getAuxiliaryTypeList(accountSetId)
   const auxiliaryType = list.find(item => item.id === parseId(props.id))
   if (auxiliaryType) {
-    formData.value = auxiliaryType
+    detailData.value = auxiliaryType
   }
 }
 
@@ -115,7 +85,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `是否确认删除辅助核算类别“${formData.value.name}”？`,
+      msg: `是否确认删除辅助核算类别“${detailData.value.name}”？`,
     })
   } catch {
     return
@@ -143,3 +113,35 @@ onUnload(() => {
   uni.$off('fms:config:auxiliary:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="类别详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情信息 -->
+    <view v-if="detailData.id" class="p-24rpx">
+      <wd-cell-group border>
+        <wd-cell title="类别名称" :value="detailData.name || '-'" />
+        <wd-cell title="辅助核算类型" :value="getTypeLabel(detailData.type)" />
+        <wd-cell title="系统预置" :value="detailData.systemPreset ? '是' : '否'" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作按钮（系统预置类别不允许编辑、删除） -->
+    <view v-if="canEdit || canDelete" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button v-if="canEdit" class="flex-1" type="primary" @click="handleEdit">
+          编辑
+        </wd-button>
+        <wd-button v-if="canDelete" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

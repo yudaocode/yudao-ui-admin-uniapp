@@ -1,3 +1,128 @@
+<script lang="ts" setup>
+import type { FmsVoucherPageReqVO } from '@/api/fms/voucher'
+
+import dayjs from 'dayjs'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
+import SubjectSearchPicker from '@/pages-fms/config/subject/components/subject-search-picker.vue'
+import VoucherWordSearchPicker from '@/pages-fms/config/voucher-word/components/voucher-word-search-picker.vue'
+import { FmsVoucherStatusOptions } from '@/pages-fms/utils/constants'
+import { useFmsStore } from '@/store/fms'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: Omit<FmsVoucherPageReqVO, 'accountSetId' | 'pageNo' | 'pageSize'>]
+  reset: []
+}>()
+
+const fmsStore = useFmsStore()
+const visible = ref(false)
+const voucherWordName = ref('') // 已选凭证字名称，用于 placeholder 展示
+const subjectName = ref('') // 已选科目名称，用于 placeholder 展示
+const creatorUserName = ref('') // 已选制单人名称，用于 placeholder 展示
+const formData = reactive({
+  voucherTime: [undefined, undefined] as [number | undefined, number | undefined],
+  voucherWordId: undefined as number | undefined,
+  subjectId: undefined as number | undefined,
+  voucherNumber: undefined as number | undefined,
+  digest: undefined as string | undefined,
+  minAmount: undefined as number | undefined,
+  maxAmount: undefined as number | undefined,
+  creatorUserId: undefined as number | undefined,
+  status: undefined as number | undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.voucherTime[0] || formData.voucherTime[1]) {
+    conditions.push(`凭证日期:${formatDate(formData.voucherTime[0]) || '?'}~${formatDate(formData.voucherTime[1]) || '?'}`)
+  }
+  if (formData.voucherWordId !== undefined) {
+    conditions.push(`凭证字:${voucherWordName.value}`)
+  }
+  if (formData.subjectId !== undefined) {
+    conditions.push(`科目:${subjectName.value}`)
+  }
+  if (formData.voucherNumber !== undefined) {
+    conditions.push(`凭证号:${formData.voucherNumber}`)
+  }
+  if (formData.digest) {
+    conditions.push(`摘要:${formData.digest}`)
+  }
+  if (formData.minAmount !== undefined || formData.maxAmount !== undefined) {
+    conditions.push(`金额:${formData.minAmount ?? ''}~${formData.maxAmount ?? ''}`)
+  }
+  if (formData.creatorUserId !== undefined) {
+    conditions.push(`制单人:${creatorUserName.value || formData.creatorUserId}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${FmsVoucherStatusOptions.find(item => item.value === formData.status)?.label || ''}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索凭证'
+})
+
+/** 当前会计期间的默认凭证日期范围 */
+function getDefaultVoucherTime(): [number | undefined, number | undefined] {
+  const month = fmsStore.currentMonth || dayjs().format('YYYY-MM')
+  const date = dayjs(`${month}-01`)
+  return [date.startOf('month').valueOf(), date.endOf('month').valueOf()]
+}
+
+/** 恢复搜索条件默认值 */
+function resetFormData() {
+  formData.voucherTime = getDefaultVoucherTime()
+  formData.voucherWordId = undefined
+  formData.subjectId = undefined
+  formData.voucherNumber = undefined
+  formData.digest = undefined
+  formData.minAmount = undefined
+  formData.maxAmount = undefined
+  formData.creatorUserId = undefined
+  formData.status = undefined
+  voucherWordName.value = ''
+  subjectName.value = ''
+  creatorUserName.value = ''
+}
+
+/** 搜索按钮操作 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    voucherTime: formatDateRange(formData.voucherTime),
+    voucherWordId: formData.voucherWordId,
+    subjectId: formData.subjectId,
+    voucherNumber: formData.voucherNumber,
+    digest: formData.digest || undefined,
+    minAmount: formData.minAmount,
+    maxAmount: formData.maxAmount,
+    creatorUserId: formData.creatorUserId,
+    status: formData.status,
+  })
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  resetFormData()
+  visible.value = false
+  emit('reset')
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+})
+
+/** 账套变化时刷新选项，并完整清空已选条件，避免旧条件打到新账套 */
+watch(() => fmsStore.accountSet?.id, async () => {
+  if (fmsStore.accountSet && !fmsStore.currentMonth) {
+    await fmsStore.loadCurrentMonth() // 切换账套后期间被清空，先取新账套当前期间再算默认日期
+  }
+  resetFormData()
+}, { immediate: true })
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -82,126 +207,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FmsVoucherPageReqVO } from '@/api/fms/voucher'
-import { computed, onMounted, reactive, ref, watch } from 'vue'
-import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
-import SubjectSearchPicker from '@/pages-fms/config/subject/components/subject-search-picker.vue'
-import VoucherWordSearchPicker from '@/pages-fms/config/voucher-word/components/voucher-word-search-picker.vue'
-import { useFmsStore } from '@/store/fms'
-import { FmsVoucherStatusOptions } from '@/pages-fms/utils/constants'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import dayjs from 'dayjs'
-import { formatDate, formatDateRange } from '@/utils/date'
-
-const emit = defineEmits<{
-  search: [data: Omit<FmsVoucherPageReqVO, 'accountSetId' | 'pageNo' | 'pageSize'>]
-  reset: []
-}>()
-
-const fmsStore = useFmsStore()
-const visible = ref(false)
-const voucherWordName = ref('') // 已选凭证字名称，用于 placeholder 展示
-const subjectName = ref('') // 已选科目名称，用于 placeholder 展示
-const creatorUserName = ref('') // 已选制单人名称，用于 placeholder 展示
-const formData = reactive({
-  voucherTime: [undefined, undefined] as [number | undefined, number | undefined],
-  voucherWordId: undefined as number | undefined,
-  subjectId: undefined as number | undefined,
-  voucherNumber: undefined as number | undefined,
-  digest: undefined as string | undefined,
-  minAmount: undefined as number | undefined,
-  maxAmount: undefined as number | undefined,
-  creatorUserId: undefined as number | undefined,
-  status: undefined as number | undefined,
-})
-
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.voucherTime[0] || formData.voucherTime[1]) {
-    conditions.push(`凭证日期:${formatDate(formData.voucherTime[0]) || '?'}~${formatDate(formData.voucherTime[1]) || '?'}`)
-  }
-  if (formData.voucherWordId !== undefined) {
-    conditions.push(`凭证字:${voucherWordName.value}`)
-  }
-  if (formData.subjectId !== undefined) {
-    conditions.push(`科目:${subjectName.value}`)
-  }
-  if (formData.voucherNumber !== undefined) {
-    conditions.push(`凭证号:${formData.voucherNumber}`)
-  }
-  if (formData.digest) {
-    conditions.push(`摘要:${formData.digest}`)
-  }
-  if (formData.minAmount !== undefined || formData.maxAmount !== undefined) {
-    conditions.push(`金额:${formData.minAmount ?? ''}~${formData.maxAmount ?? ''}`)
-  }
-  if (formData.creatorUserId !== undefined) {
-    conditions.push(`制单人:${creatorUserName.value || formData.creatorUserId}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${FmsVoucherStatusOptions.find(item => item.value === formData.status)?.label || ''}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索凭证'
-})
-
-/** 当前会计期间的默认凭证日期范围（对齐 PC 默认查当前期间） */
-function getDefaultVoucherTime(): [number | undefined, number | undefined] {
-  const month = fmsStore.currentMonth || dayjs().format('YYYY-MM')
-  const date = dayjs(`${month}-01`)
-  return [date.startOf('month').valueOf(), date.endOf('month').valueOf()]
-}
-
-/** 恢复搜索条件默认值 */
-function resetFormData() {
-  formData.voucherTime = getDefaultVoucherTime()
-  formData.voucherWordId = undefined
-  formData.subjectId = undefined
-  formData.voucherNumber = undefined
-  formData.digest = undefined
-  formData.minAmount = undefined
-  formData.maxAmount = undefined
-  formData.creatorUserId = undefined
-  formData.status = undefined
-  voucherWordName.value = ''
-  subjectName.value = ''
-  creatorUserName.value = ''
-}
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    voucherTime: formatDateRange(formData.voucherTime),
-    voucherWordId: formData.voucherWordId,
-    subjectId: formData.subjectId,
-    voucherNumber: formData.voucherNumber,
-    digest: formData.digest || undefined,
-    minAmount: formData.minAmount,
-    maxAmount: formData.maxAmount,
-    creatorUserId: formData.creatorUserId,
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  resetFormData()
-  visible.value = false
-  emit('reset')
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-})
-
-/** 账套变化时刷新选项，并完整清空已选条件，避免旧条件打到新账套 */
-watch(() => fmsStore.accountSet?.id, async () => {
-  if (fmsStore.accountSet && !fmsStore.currentMonth) {
-    await fmsStore.loadCurrentMonth() // 切换账套后期间被清空，先取新账套当前期间再算默认日期
-  }
-  resetFormData()
-}, { immediate: true })
-</script>

@@ -1,3 +1,39 @@
+<script lang="ts" setup>
+import type { FmsTrialBalanceRespVO } from '@/api/fms/config/initial-balance'
+
+import { getTrialBalance } from '@/api/fms/config/initial-balance'
+import { formatFmsAmount } from '@/utils/fms'
+
+const visible = ref(false)
+const result = ref<FmsTrialBalanceRespVO>() // 试算平衡结果
+const rows = computed(() =>
+  result.value
+    ? [
+        {
+          name: '期初余额（综合本位币）',
+          debitAmount: formatFmsAmount(result.value.openingDebitAmount),
+          creditAmount: formatFmsAmount(result.value.openingCreditAmount),
+          differenceAmount: formatFmsAmount(result.value.openingDifferenceAmount),
+        },
+        {
+          name: '累计发生额（综合本位币）',
+          debitAmount: formatFmsAmount(result.value.yearDebitAmount),
+          creditAmount: formatFmsAmount(result.value.yearCreditAmount),
+          differenceAmount: formatFmsAmount(result.value.yearDifferenceAmount),
+        },
+      ]
+    : [],
+) // 试算平衡明细行
+
+/** 打开弹窗 */
+async function open(accountSetId: number) {
+  result.value = await getTrialBalance(accountSetId)
+  visible.value = true
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -51,38 +87,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { formatFmsAmount } from '@/utils/fms'
-import type { FmsTrialBalanceRespVO } from '@/api/fms/config/initial-balance'
-import { getTrialBalance } from '@/api/fms/config/initial-balance'
-
-const visible = ref(false) // 弹窗显示状态
-const result = ref<FmsTrialBalanceRespVO>() // 试算平衡结果
-const rows = computed(() => // 试算平衡明细行
-  result.value
-    ? [
-        {
-          name: '期初余额（综合本位币）',
-          debitAmount: formatFmsAmount(result.value.openingDebitAmount),
-          creditAmount: formatFmsAmount(result.value.openingCreditAmount),
-          differenceAmount: formatFmsAmount(result.value.openingDifferenceAmount),
-        },
-        {
-          name: '累计发生额（综合本位币）',
-          debitAmount: formatFmsAmount(result.value.yearDebitAmount),
-          creditAmount: formatFmsAmount(result.value.yearCreditAmount),
-          differenceAmount: formatFmsAmount(result.value.yearDifferenceAmount),
-        },
-      ]
-    : [],
-)
-
-/** 打开弹窗 */
-async function open(accountSetId: number) {
-  result.value = await getTrialBalance(accountSetId)
-  visible.value = true
-}
-
-defineExpose({ open })
-</script>

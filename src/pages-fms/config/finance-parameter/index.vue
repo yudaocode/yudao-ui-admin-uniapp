@@ -1,3 +1,207 @@
+<!-- 财务参数页 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
+import type { FmsCurrencyRespVO } from '@/api/fms/config/currency'
+import type { FmsFinanceParameterRespVO } from '@/api/fms/config/finance-parameter'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getAccountSet } from '@/api/fms/config/account-set'
+import { getSimpleCurrencyList } from '@/api/fms/config/currency'
+import { getFinanceParameter, updateFinanceParameter } from '@/api/fms/config/finance-parameter'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import {
+  FMS_DEFAULT_SUBJECT_CODE_RULE,
+  FMS_DEFAULT_SUBJECT_LEVEL,
+  FMS_SUBJECT_CODE_LENGTH_MAX,
+  FMS_SUBJECT_CODE_LENGTH_MIN,
+  FMS_SUBJECT_LEVEL_MAX,
+  FmsAccountingStandardOptions,
+  FmsLedgerBalanceMode,
+  FmsLedgerBalanceModeOptions,
+} from '@/pages-fms/utils/constants'
+import { formatFmsStartTime } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+import { createFormSchema } from '@/utils/wot'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+interface FinanceParameterFormData {
+  standard: number // 会计制度
+  level: number // 科目级次
+  subjectCodeRules: number[] // 科目编码规则
+  ledgerBalanceMode: number // 账簿余额方向模式
+  voucherReviewRequired: boolean // 结账前是否要求凭证审核
+}
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const fmsStore = useFmsStore()
+const loading = ref(true)
+const formLoading = ref(false)
+const accountSetInfo = ref<FmsAccountSetRespVO>()
+const currency = ref<FmsCurrencyRespVO>() // 本位币信息
+const financeParameter = ref<FmsFinanceParameterRespVO>()
+const originalLevel = ref(FMS_DEFAULT_SUBJECT_LEVEL) // 原科目级次
+const originalRules = ref<number[]>(parseSubjectCodeRules(FMS_DEFAULT_SUBJECT_CODE_RULE)) // 原科目编码规则
+const formData = ref<FinanceParameterFormData>(createDefaultFormData())
+const formRef = ref<FormInstance>()
+
+const canUpdate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:finance-parameter:update'])) // 仅账套可写且有更新权限时可编辑保存
+
+const currencyText = computed(() => (currency.value ? `${currency.value.code} ${currency.value.name}` : '-')) // 本位币展示文案
+
+const levelOptions = computed(() => {
+  return Array.from(
+    { length: FMS_SUBJECT_LEVEL_MAX - originalLevel.value + 1 },
+    (_, index) => originalLevel.value + index,
+  )
+}) // 科目级次选项：只能调大不能调小
+
+const formSchema = createFormSchema({
+  standard: [{ required: true, message: '请选择会计制度' }],
+  level: [{ required: true, message: '请选择科目级次' }],
+  subjectCodeRules: [{ required: true, message: '请设置各级编码长度' }],
+})
+
+/** 创建默认表单数据 */
+function createDefaultFormData(): FinanceParameterFormData {
+  return {
+    standard: FmsAccountingStandardOptions[0].value,
+    level: FMS_DEFAULT_SUBJECT_LEVEL,
+    subjectCodeRules: parseSubjectCodeRules(FMS_DEFAULT_SUBJECT_CODE_RULE),
+    ledgerBalanceMode: FmsLedgerBalanceMode.SAME_AS_SUBJECT,
+    voucherReviewRequired: true,
+  }
+}
+
+/** 解析科目编码规则 */
+function parseSubjectCodeRules(rule: string): number[] {
+  return rule.split('-').map(Number)
+}
+
+/** 重置表单 */
+function resetFormData() {
+  originalLevel.value = FMS_DEFAULT_SUBJECT_LEVEL
+  originalRules.value = parseSubjectCodeRules(FMS_DEFAULT_SUBJECT_CODE_RULE)
+  formData.value = createDefaultFormData()
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 重新加载 */
+function reload() {
+  loadParameter()
+}
+
+/** 加载财务参数 */
+async function loadParameter() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    accountSetInfo.value = undefined
+    currency.value = undefined
+    financeParameter.value = undefined
+    loading.value = false
+    return
+  }
+  loading.value = true
+  try {
+    // 加载账套、财务参数和币别
+    const [accountSetData, parameterData, currencyList] = await Promise.all([
+      getAccountSet(accountSetId),
+      getFinanceParameter(accountSetId),
+      getSimpleCurrencyList(accountSetId),
+    ])
+    if (fmsStore.accountSet?.id !== accountSetId) {
+      return // 返回时账套已切换，丢弃过期结果
+    }
+
+    // 更新基础参数展示数据
+    accountSetInfo.value = accountSetData
+    currency.value = currencyList.find(item => item.id === accountSetData.currencyId)
+    financeParameter.value = parameterData || undefined
+
+    // 回显财务参数
+    if (!parameterData) {
+      resetFormData()
+      return
+    }
+    originalLevel.value = parameterData.level
+    originalRules.value = parseSubjectCodeRules(parameterData.subjectCodeRule)
+    formData.value = {
+      standard: accountSetData.standard ?? FmsAccountingStandardOptions[0].value,
+      level: parameterData.level,
+      subjectCodeRules: [...originalRules.value],
+      ledgerBalanceMode: parameterData.ledgerBalanceMode,
+      voucherReviewRequired: parameterData.voucherReviewRequired,
+    }
+  } finally {
+    if (fmsStore.accountSet?.id === accountSetId) {
+      loading.value = false
+    }
+  }
+}
+
+/** 科目级次变更：同步调整编码长度数组 */
+function handleLevelChange() {
+  const level = formData.value.level
+  while (formData.value.subjectCodeRules.length < level) {
+    formData.value.subjectCodeRules.push(FMS_SUBJECT_CODE_LENGTH_MIN)
+  }
+  formData.value.subjectCodeRules.splice(level)
+}
+
+/** 获取编码长度最小值（不能小于原规则对应级次长度） */
+function getRuleMinimum(index: number) {
+  return originalRules.value[index] || FMS_SUBJECT_CODE_LENGTH_MIN
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    return
+  }
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    await updateFinanceParameter({
+      accountSetId,
+      standard: formData.value.standard,
+      level: formData.value.level,
+      subjectCodeRule: formData.value.subjectCodeRules.join('-'),
+      ledgerBalanceMode: formData.value.ledgerBalanceMode,
+      voucherReviewRequired: formData.value.voucherReviewRequired,
+    })
+    toast.success('财务参数保存成功')
+    await loadParameter()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  await loadParameter()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -122,204 +326,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
-import type { FmsCurrencyRespVO } from '@/api/fms/config/currency'
-import type { FmsFinanceParameterRespVO } from '@/api/fms/config/finance-parameter'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { getAccountSet } from '@/api/fms/config/account-set'
-import { getCurrencySimpleList } from '@/api/fms/config/currency'
-import { getFinanceParameter, updateFinanceParameter } from '@/api/fms/config/finance-parameter'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
-import { useFmsStore } from '@/store/fms'
-import {
-  FMS_DEFAULT_SUBJECT_CODE_RULE,
-  FMS_DEFAULT_SUBJECT_LEVEL,
-  FMS_SUBJECT_CODE_LENGTH_MAX,
-  FMS_SUBJECT_CODE_LENGTH_MIN,
-  FMS_SUBJECT_LEVEL_MAX,
-  FmsAccountingStandardOptions,
-  FmsLedgerBalanceMode,
-  FmsLedgerBalanceModeOptions,
-} from '@/pages-fms/utils/constants'
-import { formatFmsStartTime } from '@/pages-fms/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-interface FinanceParameterFormData {
-  standard: number // 会计制度
-  level: number // 科目级次
-  subjectCodeRules: number[] // 科目编码规则
-  ledgerBalanceMode: number // 账簿余额方向模式
-  voucherReviewRequired: boolean // 结账前是否要求凭证审核
-}
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const fmsStore = useFmsStore()
-const loading = ref(true)
-const formLoading = ref(false)
-const accountSetInfo = ref<FmsAccountSetRespVO>()
-const currency = ref<FmsCurrencyRespVO>() // 本位币信息
-const financeParameter = ref<FmsFinanceParameterRespVO>()
-const originalLevel = ref(FMS_DEFAULT_SUBJECT_LEVEL) // 原科目级次
-const originalRules = ref<number[]>(parseSubjectCodeRules(FMS_DEFAULT_SUBJECT_CODE_RULE)) // 原科目编码规则
-const formData = ref<FinanceParameterFormData>(createDefaultFormData())
-const formRef = ref<FormInstance>()
-
-const canUpdate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:finance-parameter:update'])) // 仅账套可写且有更新权限时可编辑保存
-
-const currencyText = computed(() => (currency.value ? `${currency.value.code} ${currency.value.name}` : '-')) // 本位币展示文案
-
-const levelOptions = computed(() => {
-  return Array.from(
-    { length: FMS_SUBJECT_LEVEL_MAX - originalLevel.value + 1 },
-    (_, index) => originalLevel.value + index,
-  )
-}) // 科目级次选项：只能调大不能调小
-
-const formSchema = createFormSchema({
-  standard: [{ required: true, message: '请选择会计制度' }],
-  level: [{ required: true, message: '请选择科目级次' }],
-  subjectCodeRules: [{ required: true, message: '请设置各级编码长度' }],
-})
-
-/** 创建默认表单数据 */
-function createDefaultFormData(): FinanceParameterFormData {
-  return {
-    standard: FmsAccountingStandardOptions[0].value,
-    level: FMS_DEFAULT_SUBJECT_LEVEL,
-    subjectCodeRules: parseSubjectCodeRules(FMS_DEFAULT_SUBJECT_CODE_RULE),
-    ledgerBalanceMode: FmsLedgerBalanceMode.SAME_AS_SUBJECT,
-    voucherReviewRequired: true,
-  }
-}
-
-/** 解析科目编码规则 */
-function parseSubjectCodeRules(rule: string): number[] {
-  return rule.split('-').map(Number)
-}
-
-/** 重置表单 */
-function resetFormData() {
-  originalLevel.value = FMS_DEFAULT_SUBJECT_LEVEL
-  originalRules.value = parseSubjectCodeRules(FMS_DEFAULT_SUBJECT_CODE_RULE)
-  formData.value = createDefaultFormData()
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 重新加载 */
-function reload() {
-  loadParameter()
-}
-
-/** 加载财务参数 */
-async function loadParameter() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    accountSetInfo.value = undefined
-    currency.value = undefined
-    financeParameter.value = undefined
-    loading.value = false
-    return
-  }
-  loading.value = true
-  try {
-    // 查询账套、财务参数和币别
-    const [accountSetData, parameterData, currencyList] = await Promise.all([
-      getAccountSet(accountSetId),
-      getFinanceParameter(accountSetId),
-      getCurrencySimpleList(accountSetId),
-    ])
-    if (fmsStore.accountSet?.id !== accountSetId) {
-      return // 返回时账套已切换，丢弃过期结果
-    }
-
-    // 更新基础参数展示数据
-    accountSetInfo.value = accountSetData
-    currency.value = currencyList.find(item => item.id === accountSetData.currencyId)
-    financeParameter.value = parameterData || undefined
-
-    // 回显财务参数
-    if (!parameterData) {
-      resetFormData()
-      return
-    }
-    originalLevel.value = parameterData.level
-    originalRules.value = parseSubjectCodeRules(parameterData.subjectCodeRule)
-    formData.value = {
-      standard: accountSetData.standard ?? FmsAccountingStandardOptions[0].value,
-      level: parameterData.level,
-      subjectCodeRules: [...originalRules.value],
-      ledgerBalanceMode: parameterData.ledgerBalanceMode,
-      voucherReviewRequired: parameterData.voucherReviewRequired,
-    }
-  } finally {
-    if (fmsStore.accountSet?.id === accountSetId) {
-      loading.value = false
-    }
-  }
-}
-
-/** 科目级次变更：同步调整编码长度数组 */
-function handleLevelChange() {
-  const level = formData.value.level
-  while (formData.value.subjectCodeRules.length < level) {
-    formData.value.subjectCodeRules.push(FMS_SUBJECT_CODE_LENGTH_MIN)
-  }
-  formData.value.subjectCodeRules.splice(level)
-}
-
-/** 获得编码长度最小值（不能小于原规则对应级次长度） */
-function getRuleMinimum(index: number) {
-  return originalRules.value[index] || FMS_SUBJECT_CODE_LENGTH_MIN
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    await updateFinanceParameter({
-      accountSetId,
-      standard: formData.value.standard,
-      level: formData.value.level,
-      subjectCodeRule: formData.value.subjectCodeRules.join('-'),
-      ledgerBalanceMode: formData.value.ledgerBalanceMode,
-      voucherReviewRequired: formData.value.voucherReviewRequired,
-    })
-    toast.success('财务参数保存成功')
-    await loadParameter()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  await loadParameter()
-})
-</script>

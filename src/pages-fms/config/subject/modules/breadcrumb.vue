@@ -1,29 +1,3 @@
-<template>
-  <view class="bg-white px-24rpx py-16rpx">
-    <scroll-view scroll-x class="whitespace-nowrap">
-      <view class="inline-flex items-center">
-        <view
-          class="flex items-center text-28rpx"
-          :class="breadcrumbList.length > 0 ? 'text-[#1890ff]' : 'text-[#333]'"
-          @click="handleClick(-1)"
-        >
-          <text>全部科目</text>
-        </view>
-        <template v-for="(item, index) in breadcrumbList" :key="item.id">
-          <wd-icon name="arrow-right" size="12px" color="#999" custom-class="mx-8rpx" />
-          <view
-            class="flex items-center text-28rpx"
-            :class="index < breadcrumbList.length - 1 ? 'text-[#1890ff]' : 'text-[#333]'"
-            @click="handleClick(index)"
-          >
-            <text>{{ item.name }}</text>
-          </view>
-        </template>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
 
@@ -42,7 +16,7 @@ const emit = defineEmits<{
 
 const breadcrumbList = ref<BreadcrumbItem[]>([])
 
-/** 监听外部值变化 */
+/** 外部值回到根层级时清空面包屑 */
 watch(() => props.modelValue, (val) => {
   if (val === 0) {
     breadcrumbList.value = []
@@ -88,3 +62,29 @@ function reset() {
 
 defineExpose({ enter, back, reset })
 </script>
+
+<template>
+  <view class="bg-white px-24rpx py-16rpx">
+    <scroll-view scroll-x class="whitespace-nowrap">
+      <view class="inline-flex items-center">
+        <view
+          class="flex items-center text-28rpx"
+          :class="breadcrumbList.length > 0 ? 'text-[#1890ff]' : 'text-[#333]'"
+          @click="handleClick(-1)"
+        >
+          <text>全部科目</text>
+        </view>
+        <template v-for="(item, index) in breadcrumbList" :key="item.id">
+          <wd-icon name="arrow-right" size="12px" color="#999" custom-class="mx-8rpx" />
+          <view
+            class="flex items-center text-28rpx"
+            :class="index < breadcrumbList.length - 1 ? 'text-[#1890ff]' : 'text-[#333]'"
+            @click="handleClick(index)"
+          >
+            <text>{{ item.name }}</text>
+          </view>
+        </template>
+      </view>
+    </scroll-view>
+  </view>
+</template>

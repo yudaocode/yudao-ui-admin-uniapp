@@ -1,3 +1,24 @@
+<script lang="ts" setup>
+import { formatFmsMoney } from '@/pages-fms/utils/format'
+
+/** 报表展示行（由页面按各报表后端行结构归一化） */
+export interface ReportDisplayRow {
+  key: string | number // 行标识
+  name?: string // 项目名称
+  rowNo?: number // 行次
+  level?: number // 层级，用于缩进
+  bold?: boolean // 是否小计 / 合计行
+  primaryAmount?: number // 主金额（期末余额 / 本期金额）
+  secondaryAmount?: number // 次金额（年初余额 / 本年累计金额）
+}
+
+defineProps<{
+  rows: ReportDisplayRow[] // 报表行
+  primaryLabel: string // 主金额列名
+  secondaryLabel: string // 次金额列名
+}>()
+</script>
+
 <template>
   <!-- 报表行列表：项目 / 行次 / 双金额列，小计合计行加粗 -->
   <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
@@ -48,24 +69,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { formatFmsMoney } from '@/pages-fms/utils/format'
-
-/** 报表展示行（由页面按各报表后端行结构归一化） */
-export interface ReportDisplayRow {
-  key: string | number // 行标识
-  name?: string // 项目名称
-  rowNo?: number // 行次
-  level?: number // 层级，用于缩进
-  bold?: boolean // 是否小计 / 合计行
-  primaryAmount?: number // 主金额（期末余额 / 本期金额）
-  secondaryAmount?: number // 次金额（年初余额 / 本年累计金额）
-}
-
-defineProps<{
-  rows: ReportDisplayRow[] // 报表行
-  primaryLabel: string // 主金额列名
-  secondaryLabel: string // 次金额列名
-}>()
-</script>

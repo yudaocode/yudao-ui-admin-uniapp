@@ -1,30 +1,6 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** FMS 凭证分录辅助核算项目 Response VO */
-export interface FmsVoucherEntryAuxiliaryItemRespVO {
-  type: number // 辅助核算类型
-  typeId: number // 辅助核算类别编号
-  itemId: number // 辅助核算项目编号
-  name: string // 辅助核算项目名称
-}
-
-/** FMS 凭证分录 Response VO */
-export interface FmsVoucherEntryRespVO {
-  id: number // 分录编号
-  digest: string // 摘要内容
-  subjectId: number // 科目编号
-  subjectCode: string // 科目编码
-  subjectName: string // 科目名称
-  quantity?: number // 数量
-  unitPrice?: number // 单价
-  debitAmount: number // 借方金额
-  creditAmount: number // 贷方金额
-  sort: number // 显示顺序
-  assistCombinationId?: number // 辅助核算组合编号
-  auxiliaries: FmsVoucherEntryAuxiliaryItemRespVO[] // 辅助核算项目数组
-}
-
 /** FMS 凭证 Response VO */
 export interface FmsVoucherRespVO {
   id: number // 凭证编号
@@ -38,23 +14,35 @@ export interface FmsVoucherRespVO {
   debitAmount: number // 借方金额
   creditAmount: number // 贷方金额
   total: number // 合计金额
-  status: number // 审核状态
+  status: number // 审核状态，参见 FmsVoucherStatusEnum 枚举
   closingGenerated: boolean // 是否为结账生成凭证
   creatorUserId?: number // 制单人后台用户编号
   creatorUserName?: string // 制单人名称
   reviewerUserId?: number // 审核人后台用户编号
   reviewerUserName?: string // 审核人名称
   createTime: number // 创建时间
-  entries: FmsVoucherEntryRespVO[] // 凭证分录数组
+  entries: {
+    id: number // 分录编号
+    digest: string // 摘要内容
+    subjectId: number // 科目编号
+    subjectCode: string // 科目编码
+    subjectName: string // 科目名称
+    quantity?: number // 数量
+    unitPrice?: number // 单价
+    debitAmount: number // 借方金额
+    creditAmount: number // 贷方金额
+    sort: number // 显示顺序
+    assistCombinationId?: number // 辅助核算组合编号
+    auxiliaries: {
+      type: number // 辅助核算类型，参见 FmsAuxiliaryTypeEnum 枚举
+      typeId: number // 辅助核算类别编号
+      itemId: number // 辅助核算项目编号
+      name: string // 辅助核算项目名称
+    }[] // 辅助核算项目数组
+  }[] // 凭证分录数组
 }
 
-/** FMS 凭证分录辅助核算项目 Request VO */
-export interface FmsVoucherEntryAuxiliaryItemSaveReqVO {
-  typeId: number // 辅助核算类别编号
-  itemId: number // 辅助核算项目编号
-}
-
-/** FMS 凭证分录保存 Request VO */
+/** FMS 凭证分录新增/修改 Request VO */
 export interface FmsVoucherEntrySaveReqVO {
   id?: number // 凭证分录编号
   digest: string // 摘要内容
@@ -63,10 +51,13 @@ export interface FmsVoucherEntrySaveReqVO {
   unitPrice?: number // 单价
   debitAmount?: number // 借方金额
   creditAmount?: number // 贷方金额
-  auxiliaries?: FmsVoucherEntryAuxiliaryItemSaveReqVO[] // 辅助核算项目数组
+  auxiliaries?: {
+    typeId: number // 辅助核算类别编号
+    itemId: number // 辅助核算项目编号
+  }[] // 辅助核算项目数组
 }
 
-/** FMS 凭证保存 Request VO */
+/** FMS 凭证新增/修改 Request VO */
 export interface FmsVoucherSaveReqVO {
   id?: number // 凭证编号
   accountSetId: number // 账套编号
@@ -156,7 +147,10 @@ export function getVoucher(accountSetId: number, id: number) {
   return http.get<FmsVoucherRespVO>('/fms/voucher/get', { accountSetId, id })
 }
 
-/** 查询下一凭证号，voucherTime 格式为 YYYY-MM-DD HH:mm:ss */
+/**
+ * 查询下一凭证号
+ * voucherTime 格式为 YYYY-MM-DD HH:mm:ss
+ */
 export function getNextVoucherNumber(accountSetId: number, voucherWordId: number, voucherTime: string) {
   return http.get<number>('/fms/voucher/next-number', { accountSetId, voucherWordId, voucherTime })
 }
@@ -166,22 +160,22 @@ export function createVoucher(data: FmsVoucherSaveReqVO) {
   return http.post<number>('/fms/voucher/create', data)
 }
 
-/** 修改凭证 */
+/** 更新凭证 */
 export function updateVoucher(data: FmsVoucherSaveReqVO) {
   return http.put<boolean>('/fms/voucher/update', data)
 }
 
-/** 修改凭证附件 */
+/** 更新凭证附件 */
 export function updateVoucherAttachments(data: FmsVoucherAttachmentUpdateReqVO) {
   return http.put<boolean>('/fms/voucher/update-attachments', data)
 }
 
-/** 删除凭证（后端为批量接口，ids 逗号拼接） */
+/** 批量删除凭证 */
 export function deleteVoucherList(accountSetId: number, ids: number[]) {
   return http.delete<boolean>('/fms/voucher/delete-list', undefined, { accountSetId, ids: ids.join(',') })
 }
 
-/** 修改凭证审核状态（批量） */
+/** 审核或反审核凭证 */
 export function updateVoucherReviewStatus(data: FmsVoucherReviewReqVO) {
   return http.put<boolean>('/fms/voucher/update-review-status', data)
 }
@@ -196,7 +190,7 @@ export function cancelReviewVoucher(accountSetId: number, ids: number[]) {
   return updateVoucherReviewStatus({ accountSetId, ids, status: 0 })
 }
 
-/** 删除单张凭证 */
+/** 删除凭证 */
 export function deleteVoucher(accountSetId: number, id: number) {
   return deleteVoucherList(accountSetId, [id])
 }

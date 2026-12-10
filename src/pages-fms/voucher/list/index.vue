@@ -1,3 +1,131 @@
+<!-- 凭证列表页 -->
+<script lang="ts" setup>
+import type { FmsVoucherPageReqVO, FmsVoucherRespVO } from '@/api/fms/voucher'
+
+import { onUnload } from '@dcloudio/uni-app'
+import dayjs from 'dayjs'
+
+import { getVoucherPage } from '@/api/fms/voucher'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import { FmsVoucherStatus } from '@/pages-fms/utils/constants'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+import { formatDate } from '@/utils/date'
+import { formatFmsAmount } from '@/utils/fms'
+
+import MoveForm from './modules/move-form.vue'
+import SearchForm from './modules/search-form.vue'
+import TidyForm from './modules/tidy-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+/** 凭证查询条件：分页请求去掉账套与分页字段，由查询时合并 */
+type FmsVoucherQueryParams = Omit<FmsVoucherPageReqVO, 'accountSetId' | 'pageNo' | 'pageSize'>
+
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+const list = ref<FmsVoucherRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<FmsVoucherQueryParams>({})
+
+const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:voucher:create'])) // 当前账套可写且有新增权限时才允许新增
+const canTidy = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:voucher:tidy'])) // 可写且有整理权限时显示整理凭证
+const canMove = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:voucher:move'])) // 可写且有移动权限时显示移动凭证
+const tidyFormRef = ref<InstanceType<typeof TidyForm>>() // 整理凭证弹窗
+const moveFormRef = ref<InstanceType<typeof MoveForm>>() // 移动凭证弹窗
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询凭证列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = await getVoucherPage({
+      ...queryParams.value,
+      accountSetId,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data?: FmsVoucherQueryParams) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  handleQuery(getDefaultQueryParams())
+}
+
+/** 默认查询参数：凭证日期限定当前会计期间 */
+function getDefaultQueryParams(): FmsVoucherQueryParams {
+  const month = fmsStore.currentMonth || dayjs().format('YYYY-MM')
+  const date = dayjs(`${month}-01`)
+  return {
+    voucherTime: [
+      date.startOf('month').format('YYYY-MM-DD HH:mm:ss'),
+      date.endOf('month').format('YYYY-MM-DD HH:mm:ss'),
+    ],
+  }
+}
+
+/** 切换账套：凭证字等筛选条件随账套失效，清空后重新加载 */
+function handleAccountSetChange() {
+  queryParams.value = getDefaultQueryParams()
+  handleRefresh()
+}
+
+/** 新增凭证 */
+function handleForm() {
+  uni.navigateTo({ url: '/pages-fms/voucher/create/index' })
+}
+
+/** 查看凭证详情 */
+function handleDetail(item: FmsVoucherRespVO) {
+  uni.navigateTo({ url: `/pages-fms/voucher/detail/index?id=${item.id}` })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  if (fmsStore.accountSet && !fmsStore.currentMonth) {
+    await fmsStore.loadCurrentMonth()
+  }
+  queryParams.value = getDefaultQueryParams()
+  handleRefresh()
+  uni.$on('fms:voucher:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('fms:voucher:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -26,8 +154,8 @@
           移动凭证
         </wd-button>
       </view>
-      <TidyForm ref="tidyFormRef" @success="reload" />
-      <MoveForm ref="moveFormRef" @success="reload" />
+      <TidyForm ref="tidyFormRef" @success="handleRefresh" />
+      <MoveForm ref="moveFormRef" @success="handleRefresh" />
 
       <!-- 凭证列表 -->
       <z-paging
@@ -93,132 +221,8 @@
         position="right-bottom"
         type="primary"
         :expandable="false"
-        @click="handleAdd"
+        @click="handleForm"
       />
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { formatFmsAmount } from '@/utils/fms'
-import type { FmsVoucherPageReqVO, FmsVoucherRespVO } from '@/api/fms/voucher'
-import { onUnload } from '@dcloudio/uni-app'
-import { getVoucherPage } from '@/api/fms/voucher'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
-import { useFmsStore } from '@/store/fms'
-import { FmsVoucherStatus } from '@/pages-fms/utils/constants'
-import { navigateBackPlus } from '@/utils'
-import dayjs from 'dayjs'
-import { formatDate } from '@/utils/date'
-import MoveForm from './modules/move-form.vue'
-import SearchForm from './modules/search-form.vue'
-import TidyForm from './modules/tidy-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-/** 凭证查询条件：分页请求去掉账套与分页字段，由查询时合并 */
-type FmsVoucherQueryParams = Omit<FmsVoucherPageReqVO, 'accountSetId' | 'pageNo' | 'pageSize'>
-
-const { hasAccessByCodes } = useAccess()
-const fmsStore = useFmsStore()
-const list = ref<FmsVoucherRespVO[]>([])
-const pagingRef = ref<any>()
-const queryParams = ref<FmsVoucherQueryParams>({})
-
-const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:voucher:create'])) // 当前账套可写且有新增权限时才允许新增
-const canTidy = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:voucher:tidy'])) // 可写且有整理权限时显示整理凭证
-const canMove = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:voucher:move'])) // 可写且有移动权限时显示移动凭证
-const tidyFormRef = ref<InstanceType<typeof TidyForm>>() // 整理凭证弹窗
-const moveFormRef = ref<InstanceType<typeof MoveForm>>() // 移动凭证弹窗
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询凭证列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = await getVoucherPage({
-      ...queryParams.value,
-      accountSetId,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: FmsVoucherQueryParams) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery(getDefaultQueryParams())
-}
-
-/** 默认查询参数：凭证日期限定当前会计期间（对齐 PC） */
-function getDefaultQueryParams(): FmsVoucherQueryParams {
-  const month = fmsStore.currentMonth || dayjs().format('YYYY-MM')
-  const date = dayjs(`${month}-01`)
-  return {
-    voucherTime: [
-      date.startOf('month').format('YYYY-MM-DD HH:mm:ss'),
-      date.endOf('month').format('YYYY-MM-DD HH:mm:ss'),
-    ],
-  }
-}
-
-/** 切换账套：凭证字等筛选条件随账套失效，清空后重新加载 */
-function handleAccountSetChange() {
-  queryParams.value = getDefaultQueryParams()
-  reload()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增凭证 */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-fms/voucher/create/index' })
-}
-
-/** 查看详情 */
-function handleDetail(item: FmsVoucherRespVO) {
-  uni.navigateTo({ url: `/pages-fms/voucher/detail/index?id=${item.id}` })
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  if (fmsStore.accountSet && !fmsStore.currentMonth) {
-    await fmsStore.loadCurrentMonth()
-  }
-  queryParams.value = getDefaultQueryParams()
-  reload()
-  uni.$on('fms:voucher:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('fms:voucher:reload', reload)
-})
-</script>

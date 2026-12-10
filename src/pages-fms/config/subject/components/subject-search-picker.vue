@@ -1,21 +1,9 @@
-<template>
-  <yd-search-picker
-    :model-value="modelValue"
-    label="科目"
-    :columns="columns"
-    all-option
-    all-label="全部科目"
-    placeholder="请选择科目"
-    filterable
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
-import { getSubjectSimpleList } from '@/api/fms/config/subject'
-import { useFmsStore } from '@/store/fms'
+
+import { getSimpleSubjectList } from '@/api/fms/config/subject'
 import { buildFmsSubjectOptions } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
 
 defineProps<{
   modelValue?: number
@@ -40,6 +28,19 @@ function handleUpdate(value: any) {
 /** 账套变化时刷新科目选项 */
 watch(() => fmsStore.accountSet?.id, async () => {
   const accountSetId = fmsStore.accountSet?.id
-  subjects.value = accountSetId ? await getSubjectSimpleList(accountSetId) : []
+  subjects.value = accountSetId ? await getSimpleSubjectList(accountSetId) : []
 }, { immediate: true })
 </script>
+
+<template>
+  <yd-search-picker
+    :model-value="modelValue"
+    label="科目"
+    :columns="columns"
+    all-option
+    all-label="全部科目"
+    placeholder="请选择科目"
+    filterable
+    @update:model-value="handleUpdate"
+  />
+</template>

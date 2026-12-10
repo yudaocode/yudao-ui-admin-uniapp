@@ -1,102 +1,13 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="总账"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <template v-if="hasAccessByCodes(['fms:ledger:general:query'])">
-      <!-- 账套切换 -->
-      <view class="p-24rpx pb-0">
-        <AccountSetSwitch @change="handleAccountSetChange" />
-      </view>
-      <template v-if="fmsStore.accountSet">
-        <!-- 搜索组件 -->
-        <view class="px-24rpx">
-          <SearchForm
-            show-subject-range
-            :default-min-level="1"
-            :default-max-level="1"
-            search-placeholder="搜索总账"
-            @search="handleQuery"
-            @reset="handleQuery"
-          />
-        </view>
-
-        <!-- 总账列表 -->
-        <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-          <view class="p-24rpx">
-            <!-- 加载状态 -->
-            <view
-              v-if="loading"
-              class="rounded-12rpx bg-white py-64rpx text-center text-26rpx text-[#999] shadow-sm"
-            >
-              <wd-loading size="32rpx" />
-              <view class="mt-12rpx">
-                正在加载账簿数据
-              </view>
-            </view>
-
-            <template v-else-if="groups.length">
-              <view
-                v-for="group in groups"
-                :key="group.subjectId"
-                class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-              >
-                <!-- 科目标题，点击下钻明细账 -->
-                <view class="flex items-center justify-between gap-16rpx border-0 border-b border-[#eee] border-b-solid px-24rpx py-20rpx">
-                  <text class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-                    {{ group.subjectCode }} {{ group.subjectName }}
-                  </text>
-                  <view
-                    v-if="hasAccessByCodes(['fms:ledger:detail:query'])"
-                    class="flex flex-shrink-0 items-center"
-                    @click="openDetail(group)"
-                  >
-                    <text class="text-24rpx text-[#1677ff]">明细账</text>
-                    <wd-icon name="arrow-right" size="24rpx" color="#1677ff" />
-                  </view>
-                </view>
-                <!-- 期间汇总行 -->
-                <view
-                  v-for="(row, index) in group.rows"
-                  :key="index"
-                  class="border-0 border-b border-[#f5f5f5] border-b-solid px-24rpx py-16rpx"
-                >
-                  <view class="mb-4rpx text-26rpx text-[#333] font-semibold">
-                    {{ row.period }} {{ row.digest }}
-                  </view>
-                  <view class="flex flex-wrap items-center gap-x-24rpx gap-y-4rpx text-26rpx text-[#666]">
-                    <text>借方 {{ formatFmsMoney(row.debitAmount) }}</text>
-                    <text>贷方 {{ formatFmsMoney(row.creditAmount) }}</text>
-                    <text>余额 {{ formatFmsSubjectBalance(row.balance, row.balanceDirection) }}</text>
-                  </view>
-                </view>
-              </view>
-            </template>
-
-            <!-- 空状态 -->
-            <view v-else class="rounded-12rpx bg-white py-96rpx shadow-sm">
-              <wd-empty icon="content" tip="暂无总账数据" />
-            </view>
-          </view>
-          <view class="h-40rpx" />
-        </scroll-view>
-      </template>
-    </template>
-  </view>
-</template>
-
+<!-- 总账查询页 -->
 <script lang="ts" setup>
 import type { FmsLedgerGeneralRespVO } from '@/api/fms/ledger'
+
 import { getLedgerGeneralList } from '@/api/fms/ledger'
-import { useAccess } from '@/hooks/useAccess'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { useFmsStore } from '@/store/fms'
 import { formatFmsMoney, formatFmsSubjectBalance } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 
 definePage({
@@ -188,3 +99,94 @@ onMounted(async () => {
   await fmsStore.loadAccountSetList()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="总账"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <template v-if="hasAccessByCodes(['fms:ledger:general:query'])">
+      <!-- 账套切换 -->
+      <view class="p-24rpx pb-0">
+        <AccountSetSwitch @change="handleAccountSetChange" />
+      </view>
+      <template v-if="fmsStore.accountSet">
+        <!-- 搜索组件 -->
+        <view class="px-24rpx">
+          <SearchForm
+            show-subject-range
+            :default-min-level="1"
+            :default-max-level="1"
+            search-placeholder="搜索总账"
+            @search="handleQuery"
+            @reset="handleQuery"
+          />
+        </view>
+
+        <!-- 总账列表 -->
+        <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+          <view class="p-24rpx">
+            <!-- 加载状态 -->
+            <view
+              v-if="loading"
+              class="rounded-12rpx bg-white py-64rpx text-center text-26rpx text-[#999] shadow-sm"
+            >
+              <wd-loading size="32rpx" />
+              <view class="mt-12rpx">
+                正在加载账簿数据
+              </view>
+            </view>
+
+            <template v-else-if="groups.length">
+              <view
+                v-for="group in groups"
+                :key="group.subjectId"
+                class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
+              >
+                <!-- 科目标题，点击下钻明细账 -->
+                <view class="flex items-center justify-between gap-16rpx border-0 border-b border-[#eee] border-b-solid px-24rpx py-20rpx">
+                  <text class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
+                    {{ group.subjectCode }} {{ group.subjectName }}
+                  </text>
+                  <view
+                    v-if="hasAccessByCodes(['fms:ledger:detail:query'])"
+                    class="flex flex-shrink-0 items-center"
+                    @click="openDetail(group)"
+                  >
+                    <text class="text-24rpx text-[#1677ff]">明细账</text>
+                    <wd-icon name="arrow-right" size="24rpx" color="#1677ff" />
+                  </view>
+                </view>
+                <!-- 期间汇总行 -->
+                <view
+                  v-for="(row, index) in group.rows"
+                  :key="index"
+                  class="border-0 border-b border-[#f5f5f5] border-b-solid px-24rpx py-16rpx"
+                >
+                  <view class="mb-4rpx text-26rpx text-[#333] font-semibold">
+                    {{ row.period }} {{ row.digest }}
+                  </view>
+                  <view class="flex flex-wrap items-center gap-x-24rpx gap-y-4rpx text-26rpx text-[#666]">
+                    <text>借方 {{ formatFmsMoney(row.debitAmount) }}</text>
+                    <text>贷方 {{ formatFmsMoney(row.creditAmount) }}</text>
+                    <text>余额 {{ formatFmsSubjectBalance(row.balance, row.balanceDirection) }}</text>
+                  </view>
+                </view>
+              </view>
+            </template>
+
+            <!-- 空状态 -->
+            <view v-else class="rounded-12rpx bg-white py-96rpx shadow-sm">
+              <wd-empty icon="content" tip="暂无总账数据" />
+            </view>
+          </view>
+          <view class="h-40rpx" />
+        </scroll-view>
+      </template>
+    </template>
+  </view>
+</template>

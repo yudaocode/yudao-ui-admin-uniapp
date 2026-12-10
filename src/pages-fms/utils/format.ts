@@ -66,7 +66,7 @@ export function formatFmsPeriodLabel(startMonth: string, endMonth: string): stri
   return startLabel === endLabel ? startLabel : `${startLabel} 至 ${endLabel}`
 }
 
-/** 格式化会计期间为 picker 值（YYYY-MM → 时间戳） */
+/** 解析会计期间为 picker 值（YYYY-MM → 时间戳） */
 export function parseFmsMonth(month?: string): number | '' {
   if (!month) {
     return ''
@@ -150,7 +150,7 @@ function formatIntegerAmount(value: number): string {
   return result
 }
 
-/** 格式化金额的中文大写（对齐 PC formatUppercaseMoney） */
+/** 格式化金额的中文大写 */
 export function formatFmsUppercaseMoney(value: number): string {
   if (!Number.isFinite(value)) {
     return ''

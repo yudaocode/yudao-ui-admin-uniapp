@@ -1,3 +1,110 @@
+<!-- 数量金额总账查询页 -->
+<script lang="ts" setup>
+import type { FmsLedgerQuantityGeneralRespVO } from '@/api/fms/ledger'
+
+import { getLedgerQuantityGeneralList } from '@/api/fms/ledger'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
+import { FMS_SUBJECT_LEVEL_MAX, FMS_SUBJECT_LEVEL_MIN } from '@/pages-fms/utils/constants'
+import { formatFmsMoney, formatFmsQuantity } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+const loading = ref(false)
+const list = ref<FmsLedgerQuantityGeneralRespVO[]>([])
+const queryParams = reactive({
+  startMonth: '',
+  endMonth: '',
+  startSubjectId: undefined as number | undefined,
+  endSubjectId: undefined as number | undefined,
+  minLevel: undefined as number | undefined,
+  maxLevel: undefined as number | undefined,
+})
+
+const flatList = computed(() => {
+  const result: { node: FmsLedgerQuantityGeneralRespVO, depth: number }[] = []
+  const walk = (nodes: FmsLedgerQuantityGeneralRespVO[], depth: number) => {
+    for (const node of nodes) {
+      result.push({ node, depth })
+      if (node.children?.length) {
+        walk(node.children, depth + 1)
+      }
+    }
+  }
+  walk(list.value, 0)
+  return result
+}) // 平铺展示的科目列表（全量展开，按层级缩进）
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 获得期初余额金额 */
+function getOpeningAmount(node: FmsLedgerQuantityGeneralRespVO) {
+  return node.openingDebitAmount || node.openingCreditAmount
+}
+
+/** 获得期末余额金额 */
+function getEndingAmount(node: FmsLedgerQuantityGeneralRespVO) {
+  return node.endingDebitAmount || node.endingCreditAmount
+}
+
+/** 查询数量金额总账 */
+async function getList() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId || !queryParams.startMonth || !queryParams.endMonth) {
+    list.value = []
+    return
+  }
+  loading.value = true
+  try {
+    list.value = await getLedgerQuantityGeneralList({
+      accountSetId,
+      startMonth: queryParams.startMonth,
+      endMonth: queryParams.endMonth,
+      startSubjectId: queryParams.startSubjectId,
+      endSubjectId: queryParams.endSubjectId,
+      minLevel: queryParams.minLevel,
+      maxLevel: queryParams.maxLevel,
+    })
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data: Record<string, any>) {
+  queryParams.startMonth = data.startMonth
+  queryParams.endMonth = data.endMonth
+  queryParams.startSubjectId = data.startSubjectId
+  queryParams.endSubjectId = data.endSubjectId
+  queryParams.minLevel = data.minLevel
+  queryParams.maxLevel = data.maxLevel
+  getList()
+}
+
+/** 账套切换后清空列表，等待搜索组件重新触发查询 */
+function handleAccountSetChange() {
+  list.value = []
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -114,108 +221,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FmsLedgerQuantityGeneralRespVO } from '@/api/fms/ledger'
-import { getLedgerQuantityGeneralList } from '@/api/fms/ledger'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
-import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { useFmsStore } from '@/store/fms'
-import { FMS_SUBJECT_LEVEL_MAX, FMS_SUBJECT_LEVEL_MIN } from '@/pages-fms/utils/constants'
-import { formatFmsMoney, formatFmsQuantity } from '@/pages-fms/utils/format'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const fmsStore = useFmsStore()
-const loading = ref(false) // 账簿加载状态
-const list = ref<FmsLedgerQuantityGeneralRespVO[]>([]) // 数量金额总账树
-const queryParams = reactive({ // 查询参数
-  startMonth: '',
-  endMonth: '',
-  startSubjectId: undefined as number | undefined,
-  endSubjectId: undefined as number | undefined,
-  minLevel: undefined as number | undefined,
-  maxLevel: undefined as number | undefined,
-})
-
-const flatList = computed(() => { // 平铺展示的科目列表（对齐 PC 全量展开，按层级缩进）
-  const result: { node: FmsLedgerQuantityGeneralRespVO, depth: number }[] = []
-  const walk = (nodes: FmsLedgerQuantityGeneralRespVO[], depth: number) => {
-    for (const node of nodes) {
-      result.push({ node, depth })
-      if (node.children?.length) {
-        walk(node.children, depth + 1)
-      }
-    }
-  }
-  walk(list.value, 0)
-  return result
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 获得期初余额金额 */
-function getOpeningAmount(node: FmsLedgerQuantityGeneralRespVO) {
-  return node.openingDebitAmount || node.openingCreditAmount
-}
-
-/** 获得期末余额金额 */
-function getEndingAmount(node: FmsLedgerQuantityGeneralRespVO) {
-  return node.endingDebitAmount || node.endingCreditAmount
-}
-
-/** 查询数量金额总账 */
-async function getList() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId || !queryParams.startMonth || !queryParams.endMonth) {
-    list.value = []
-    return
-  }
-  loading.value = true
-  try {
-    list.value = await getLedgerQuantityGeneralList({
-      accountSetId,
-      startMonth: queryParams.startMonth,
-      endMonth: queryParams.endMonth,
-      startSubjectId: queryParams.startSubjectId,
-      endSubjectId: queryParams.endSubjectId,
-      minLevel: queryParams.minLevel,
-      maxLevel: queryParams.maxLevel,
-    })
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data: Record<string, any>) {
-  queryParams.startMonth = data.startMonth
-  queryParams.endMonth = data.endMonth
-  queryParams.startSubjectId = data.startSubjectId
-  queryParams.endSubjectId = data.endSubjectId
-  queryParams.minLevel = data.minLevel
-  queryParams.maxLevel = data.maxLevel
-  getList()
-}
-
-/** 账套切换后清空列表，等待搜索组件重新触发查询 */
-function handleAccountSetChange() {
-  list.value = []
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-})
-</script>

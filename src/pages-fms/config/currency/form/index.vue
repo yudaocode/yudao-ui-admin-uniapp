@@ -1,64 +1,10 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="币别编码" title-width="180rpx" prop="code">
-            <wd-input
-              v-model="formData.code"
-              :disabled="formData.standard"
-              clearable
-              placeholder="请输入币别编码，如 USD"
-              :maxlength="64"
-            />
-          </wd-form-item>
-          <wd-form-item title="币别名称" title-width="180rpx" prop="name">
-            <wd-input
-              v-model="formData.name"
-              clearable
-              placeholder="请输入币别名称"
-              :maxlength="255"
-            />
-          </wd-form-item>
-          <wd-form-item title="汇率" title-width="180rpx" prop="exchangeRate">
-            <wd-input-number
-              v-model="formData.exchangeRate"
-              :disabled="formData.standard"
-              :min="0.000001"
-              :max="999999999999"
-              :precision="6"
-            />
-            <view class="mt-8rpx text-24rpx text-[#999]">
-              {{ formData.standard ? '本位币汇率固定为 1' : '按 1 单位外币折算本位币填写' }}
-            </view>
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 币别新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { FmsCurrencySaveReqVO } from '@/api/fms/config/currency'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   createCurrency,
   getCurrencyList,
@@ -66,6 +12,7 @@ import {
 } from '@/api/fms/config/currency'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 /** 币别表单数据：保存请求 + 回显携带的本位币标记 */
@@ -86,7 +33,7 @@ definePage({
 
 const toast = useToast()
 const fmsStore = useFmsStore()
-const getTitle = computed(() => props.id ? '编辑币别' : '新增币别')
+const title = computed(() => `${props.id ? '编辑' : '新增'}币别`)
 const formLoading = ref(false)
 const formData = ref<FmsCurrencyFormData>({
   id: undefined,
@@ -158,3 +105,58 @@ onMounted(async () => {
   await getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="币别编码" title-width="180rpx" prop="code">
+            <wd-input
+              v-model="formData.code"
+              :disabled="formData.standard"
+              clearable
+              placeholder="请输入币别编码，如 USD"
+              :maxlength="64"
+            />
+          </wd-form-item>
+          <wd-form-item title="币别名称" title-width="180rpx" prop="name">
+            <wd-input
+              v-model="formData.name"
+              clearable
+              placeholder="请输入币别名称"
+              :maxlength="255"
+            />
+          </wd-form-item>
+          <wd-form-item title="汇率" title-width="180rpx" prop="exchangeRate">
+            <wd-input-number
+              v-model="formData.exchangeRate"
+              :disabled="formData.standard"
+              :min="0.000001"
+              :max="999999999999"
+              :precision="6"
+            />
+            <view class="mt-8rpx text-24rpx text-[#999]">
+              {{ formData.standard ? '本位币汇率固定为 1' : '按 1 单位外币折算本位币填写' }}
+            </view>
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

@@ -1,92 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="开始记账"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view class="pb-160rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-cell title="公司名称" :value="accountSet?.companyName || '-'" title-width="200rpx" />
-          <wd-cell title="本位币" value="人民币（RMB）" title-width="200rpx" />
-          <wd-form-item
-            title="启用期间"
-            title-width="200rpx"
-            prop="startTime"
-            is-link
-            :value="startTimeText"
-            placeholder="请选择启用期间"
-            @click="startTimeVisible = true"
-          />
-          <wd-datetime-picker
-            v-model="startTimePicker"
-            v-model:visible="startTimeVisible"
-            title="请选择启用期间"
-            type="year-month"
-            @confirm="handleStartTimeConfirm"
-          />
-          <yd-form-picker
-            v-model="formData.standard"
-            label="会计制度"
-            label-width="200rpx"
-            prop="standard"
-            :columns="[...FmsAccountingStandardOptions]"
-            placeholder="请选择会计制度"
-          />
-          <yd-form-picker
-            v-model="formData.level"
-            label="科目级次"
-            label-width="200rpx"
-            prop="level"
-            :columns="levelOptions"
-            placeholder="请选择科目级次"
-          />
-          <wd-form-item title="科目编码规则" title-width="200rpx" prop="subjectCodeRule">
-            <wd-input
-              v-model="formData.subjectCodeRule"
-              clearable
-              placeholder="例如：4-2-2-2"
-            />
-          </wd-form-item>
-          <yd-form-picker
-            v-model="formData.ledgerBalanceMode"
-            label="余额方向"
-            label-width="200rpx"
-            prop="ledgerBalanceMode"
-            :columns="[...FmsLedgerBalanceModeOptions]"
-            placeholder="请选择账簿余额方向"
-          />
-        </wd-cell-group>
-      </wd-form>
-
-      <!-- 初始化提示 -->
-      <view class="m-24rpx rounded-12rpx bg-[#e6f4ff] p-24rpx text-26rpx text-[#1677ff] leading-40rpx">
-        初始化后将建立本位币、财务参数和默认凭证字，启用期间不可随意变更
-      </view>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        开始记账
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 账套初始化页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { FmsAccountSetInitializeReqVO, FmsAccountSetRespVO } from '@/api/fms/config/account-set'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
+
 import { getAccountSet, initializeAccountSet } from '@/api/fms/config/account-set'
-import { useFmsStore } from '@/store/fms'
 import {
   FMS_DEFAULT_SUBJECT_CODE_RULE,
   FMS_DEFAULT_SUBJECT_LEVEL,
@@ -95,8 +15,10 @@ import {
   FmsLedgerBalanceMode,
   FmsLedgerBalanceModeOptions,
 } from '@/pages-fms/utils/constants'
+import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -183,3 +105,83 @@ onMounted(async () => {
   accountSet.value = await getAccountSet(props.id)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="开始记账"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view class="pb-160rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-cell title="公司名称" :value="accountSet?.companyName || '-'" title-width="200rpx" />
+          <wd-cell title="本位币" value="人民币（RMB）" title-width="200rpx" />
+          <wd-form-item
+            title="启用期间"
+            title-width="200rpx"
+            prop="startTime"
+            is-link
+            :value="startTimeText"
+            placeholder="请选择启用期间"
+            @click="startTimeVisible = true"
+          />
+          <wd-datetime-picker
+            v-model="startTimePicker"
+            v-model:visible="startTimeVisible"
+            title="请选择启用期间"
+            type="year-month"
+            @confirm="handleStartTimeConfirm"
+          />
+          <yd-form-picker
+            v-model="formData.standard"
+            label="会计制度"
+            label-width="200rpx"
+            prop="standard"
+            :columns="[...FmsAccountingStandardOptions]"
+            placeholder="请选择会计制度"
+          />
+          <yd-form-picker
+            v-model="formData.level"
+            label="科目级次"
+            label-width="200rpx"
+            prop="level"
+            :columns="levelOptions"
+            placeholder="请选择科目级次"
+          />
+          <wd-form-item title="科目编码规则" title-width="200rpx" prop="subjectCodeRule">
+            <wd-input
+              v-model="formData.subjectCodeRule"
+              clearable
+              placeholder="例如：4-2-2-2"
+            />
+          </wd-form-item>
+          <yd-form-picker
+            v-model="formData.ledgerBalanceMode"
+            label="余额方向"
+            label-width="200rpx"
+            prop="ledgerBalanceMode"
+            :columns="[...FmsLedgerBalanceModeOptions]"
+            placeholder="请选择账簿余额方向"
+          />
+        </wd-cell-group>
+      </wd-form>
+
+      <!-- 初始化提示 -->
+      <view class="m-24rpx rounded-12rpx bg-[#e6f4ff] p-24rpx text-26rpx text-[#1677ff] leading-40rpx">
+        初始化后将建立本位币、财务参数和默认凭证字，启用期间不可随意变更
+      </view>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        开始记账
+      </wd-button>
+    </view>
+  </view>
+</template>

@@ -1,3 +1,78 @@
+<!-- 财务指标列表页 -->
+<script lang="ts" setup>
+import type { FmsFinanceIndicatorRespVO } from '@/api/fms/config/finance-indicator'
+
+import { onUnload } from '@dcloudio/uni-app'
+
+import { getFinanceIndicatorList } from '@/api/fms/config/finance-indicator'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import { getDictLabel } from '@/hooks/useDict'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+const list = ref<FmsFinanceIndicatorRespVO[]>([])
+const pagingRef = ref<any>()
+
+const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:finance-indicator:create'])) // 当前账套可写且有新增权限时才允许新增
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载财务指标列表（账套级全量列表，不分页） */
+async function queryList() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = await getFinanceIndicatorList(accountSetId)
+    pagingRef.value?.complete(data)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 新增财务指标 */
+function handleForm() {
+  uni.navigateTo({ url: '/pages-fms/config/finance-indicator/form/index' })
+}
+
+/** 查看财务指标详情 */
+function handleDetail(item: FmsFinanceIndicatorRespVO) {
+  uni.navigateTo({ url: `/pages-fms/config/finance-indicator/detail/index?id=${item.id}` })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  uni.$on('fms:config:finance-indicator:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('fms:config:finance-indicator:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -9,7 +84,7 @@
 
     <!-- 账套切换 -->
     <view class="p-24rpx pb-0">
-      <AccountSetSwitch @change="reload" />
+      <AccountSetSwitch @change="handleRefresh" />
     </view>
     <template v-if="fmsStore.accountSet">
       <!-- 财务指标列表 -->
@@ -57,80 +132,8 @@
         position="right-bottom"
         type="primary"
         :expandable="false"
-        @click="handleAdd"
+        @click="handleForm"
       />
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FmsFinanceIndicatorRespVO } from '@/api/fms/config/finance-indicator'
-import { onUnload } from '@dcloudio/uni-app'
-import { getFinanceIndicatorList } from '@/api/fms/config/finance-indicator'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
-import { useFmsStore } from '@/store/fms'
-import { navigateBackPlus } from '@/utils'
-import { getDictLabel } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const fmsStore = useFmsStore()
-const list = ref<FmsFinanceIndicatorRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-
-const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:finance-indicator:create'])) // 当前账套可写且有新增权限时才允许新增
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询财务指标列表（账套级全量列表，不分页） */
-async function queryList() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = await getFinanceIndicatorList(accountSetId)
-    pagingRef.value?.complete(data)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增财务指标 */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-fms/config/finance-indicator/form/index' })
-}
-
-/** 查看详情 */
-function handleDetail(item: FmsFinanceIndicatorRespVO) {
-  uni.navigateTo({ url: `/pages-fms/config/finance-indicator/detail/index?id=${item.id}` })
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  uni.$on('fms:config:finance-indicator:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('fms:config:finance-indicator:reload', reload)
-})
-</script>

@@ -1,3 +1,143 @@
+<script lang="ts" setup>
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getSimpleSubjectList } from '@/api/fms/config/subject'
+import {
+  FMS_SUBJECT_PARENT_ID_ROOT,
+  FmsSubjectStatus,
+  FmsSubjectType,
+  FmsSubjectTypeOptions,
+} from '@/pages-fms/utils/constants'
+import { findChildren, handleTree } from '@/utils/tree'
+
+const props = defineProps<{
+  accountSetId?: number
+  subjects?: FmsSubjectRespVO[] // 外部已加载的平铺科目列表，传入后选择器不再自行请求
+}>()
+
+const emit = defineEmits<{
+  confirm: [subject: FmsSubjectRespVO]
+}>()
+
+const toast = useToast()
+const visible = ref(false)
+const loading = ref(false)
+const keyword = ref('')
+const type = ref<number>(FmsSubjectType.ASSET) // 当前科目类型
+const currentParentId = ref(FMS_SUBJECT_PARENT_ID_ROOT)
+const parentStack = ref<{ id: number, name: string }[]>([]) // 下钻层级栈
+const typeTreeCache = reactive(new Map<number, FmsSubjectRespVO[]>()) // 各类型科目树缓存（未传入 subjects 时使用）
+
+const isSearching = computed(() => Boolean(keyword.value.trim()))
+const currentTree = computed(() => {
+  if (props.subjects) {
+    return handleTree(props.subjects.filter(item => item.type === type.value))
+  }
+  return typeTreeCache.get(type.value) || []
+}) // 当前类型的科目树
+const searchSource = computed(() => props.subjects || flattenTree(currentTree.value)) // 搜索范围：外部传入全量科目时跨类型搜索，否则在当前类型树内搜索
+const parentIdSet = computed(() => new Set(searchSource.value.map(item => item.parentId))) // 存在子级的科目编号集合
+const displayList = computed(() => {
+  if (isSearching.value) {
+    const searchKeyword = keyword.value.trim().toLowerCase()
+    return searchSource.value.filter(item =>
+      item.code.toLowerCase().includes(searchKeyword) || item.name.toLowerCase().includes(searchKeyword),
+    )
+  }
+  if (currentParentId.value === FMS_SUBJECT_PARENT_ID_ROOT) {
+    return currentTree.value.filter(item => item.parentId === FMS_SUBJECT_PARENT_ID_ROOT)
+  }
+  return findChildren(currentTree.value, currentParentId.value)
+})
+
+/** 平铺科目树 */
+function flattenTree(tree: FmsSubjectRespVO[]): FmsSubjectRespVO[] {
+  return tree.reduce<FmsSubjectRespVO[]>((result, item) => {
+    result.push(item, ...flattenTree(item.children || []))
+    return result
+  }, [])
+}
+
+/** 是否末级科目 */
+function isLeaf(item: FmsSubjectRespVO) {
+  return !parentIdSet.value.has(item.id!)
+}
+
+/** 获取子科目数量 */
+function getChildCount(item: FmsSubjectRespVO) {
+  return findChildren(currentTree.value, item.id!).length
+}
+
+/** 加载当前类型科目树（simple-list 无权限注解，无科目管理权限的记账角色也可用） */
+async function loadTypeTree() {
+  if (props.subjects || typeTreeCache.has(type.value) || !props.accountSetId) {
+    return
+  }
+  loading.value = true
+  try {
+    typeTreeCache.set(type.value, handleTree(await getSimpleSubjectList(props.accountSetId, type.value)))
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 打开选择器 */
+function open() {
+  keyword.value = ''
+  currentParentId.value = FMS_SUBJECT_PARENT_ID_ROOT
+  parentStack.value = []
+  visible.value = true
+  loadTypeTree()
+}
+
+/** 切换科目类型 */
+function handleTypeChange() {
+  currentParentId.value = FMS_SUBJECT_PARENT_ID_ROOT
+  parentStack.value = []
+  loadTypeTree()
+}
+
+const backTargetName = computed(() =>
+  parentStack.value.length > 1
+    ? parentStack.value[parentStack.value.length - 2].name
+    : '全部科目',
+) // 返回目标层级名称（上一层级的节点名，根层为全部科目）
+
+/** 进入子科目层级（栈内保存当前节点路径） */
+function handleEnterChildren(item: FmsSubjectRespVO) {
+  parentStack.value.push({ id: item.id!, name: `${item.code} ${item.name}` })
+  currentParentId.value = item.id!
+}
+
+/** 返回上一层级 */
+function handleBackParent() {
+  parentStack.value.pop()
+  currentParentId.value = parentStack.value[parentStack.value.length - 1]?.id ?? FMS_SUBJECT_PARENT_ID_ROOT
+}
+
+/** 选择科目 */
+function handleSelect(item: FmsSubjectRespVO) {
+  if (!isLeaf(item)) {
+    if (isSearching.value) {
+      toast.warning('请选择末级科目')
+      return
+    }
+    handleEnterChildren(item)
+    return
+  }
+  if (item.status !== FmsSubjectStatus.ENABLED) {
+    toast.warning('该科目已停用，不能选择')
+    return
+  }
+  emit('confirm', item)
+  visible.value = false
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -91,141 +231,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { getSubjectSimpleList } from '@/api/fms/config/subject'
-import {
-  FMS_SUBJECT_PARENT_ID_ROOT,
-  FmsSubjectStatus,
-  FmsSubjectType,
-  FmsSubjectTypeOptions,
-} from '@/pages-fms/utils/constants'
-import { findChildren, handleTree } from '@/utils/tree'
-
-const props = defineProps<{
-  accountSetId?: number
-  subjects?: FmsSubjectRespVO[] // 外部已加载的平铺科目列表，传入后选择器不再自行请求
-}>()
-
-const emit = defineEmits<{
-  confirm: [subject: FmsSubjectRespVO]
-}>()
-
-const toast = useToast()
-const visible = ref(false)
-const loading = ref(false)
-const keyword = ref('')
-const type = ref<number>(FmsSubjectType.ASSET) // 当前科目类型
-const currentParentId = ref(FMS_SUBJECT_PARENT_ID_ROOT)
-const parentStack = ref<{ id: number, name: string }[]>([]) // 下钻层级栈
-const typeTreeCache = reactive(new Map<number, FmsSubjectRespVO[]>()) // 各类型科目树缓存（未传入 subjects 时使用）
-
-const isSearching = computed(() => Boolean(keyword.value.trim()))
-const currentTree = computed(() => {
-  if (props.subjects) {
-    return handleTree(props.subjects.filter(item => item.type === type.value))
-  }
-  return typeTreeCache.get(type.value) || []
-}) // 当前类型的科目树
-const searchSource = computed(() => props.subjects || flattenTree(currentTree.value)) // 搜索范围：外部传入全量科目时跨类型搜索，否则在当前类型树内搜索
-const parentIdSet = computed(() => new Set(searchSource.value.map(item => item.parentId))) // 存在子级的科目编号集合
-const displayList = computed(() => {
-  if (isSearching.value) {
-    const searchKeyword = keyword.value.trim().toLowerCase()
-    return searchSource.value.filter(item =>
-      item.code.toLowerCase().includes(searchKeyword) || item.name.toLowerCase().includes(searchKeyword),
-    )
-  }
-  if (currentParentId.value === FMS_SUBJECT_PARENT_ID_ROOT) {
-    return currentTree.value.filter(item => item.parentId === FMS_SUBJECT_PARENT_ID_ROOT)
-  }
-  return findChildren(currentTree.value, currentParentId.value)
-})
-
-/** 平铺科目树 */
-function flattenTree(tree: FmsSubjectRespVO[]): FmsSubjectRespVO[] {
-  return tree.reduce<FmsSubjectRespVO[]>((result, item) => {
-    result.push(item, ...flattenTree(item.children || []))
-    return result
-  }, [])
-}
-
-/** 是否末级科目 */
-function isLeaf(item: FmsSubjectRespVO) {
-  return !parentIdSet.value.has(item.id!)
-}
-
-/** 获取子科目数量 */
-function getChildCount(item: FmsSubjectRespVO) {
-  return findChildren(currentTree.value, item.id!).length
-}
-
-/** 加载当前类型科目树（simple-list 无权限注解，无科目管理权限的记账角色也可用） */
-async function loadTypeTree() {
-  if (props.subjects || typeTreeCache.has(type.value) || !props.accountSetId) {
-    return
-  }
-  loading.value = true
-  try {
-    typeTreeCache.set(type.value, handleTree(await getSubjectSimpleList(props.accountSetId, type.value)))
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开选择器 */
-function open() {
-  keyword.value = ''
-  currentParentId.value = FMS_SUBJECT_PARENT_ID_ROOT
-  parentStack.value = []
-  visible.value = true
-  loadTypeTree()
-}
-
-/** 切换科目类型 */
-function handleTypeChange() {
-  currentParentId.value = FMS_SUBJECT_PARENT_ID_ROOT
-  parentStack.value = []
-  loadTypeTree()
-}
-
-const backTargetName = computed(() =>
-  parentStack.value.length > 1
-    ? parentStack.value[parentStack.value.length - 2].name
-    : '全部科目',
-) // 返回目标层级名称（上一层级的节点名，根层为全部科目）
-
-/** 进入子科目层级（栈内保存当前节点路径） */
-function handleEnterChildren(item: FmsSubjectRespVO) {
-  parentStack.value.push({ id: item.id!, name: `${item.code} ${item.name}` })
-  currentParentId.value = item.id!
-}
-
-/** 返回上一层级 */
-function handleBackParent() {
-  parentStack.value.pop()
-  currentParentId.value = parentStack.value[parentStack.value.length - 1]?.id ?? FMS_SUBJECT_PARENT_ID_ROOT
-}
-
-/** 选择科目 */
-function handleSelect(item: FmsSubjectRespVO) {
-  if (!isLeaf(item)) {
-    if (isSearching.value) {
-      toast.warning('请选择末级科目')
-      return
-    }
-    handleEnterChildren(item)
-    return
-  }
-  if (item.status !== FmsSubjectStatus.ENABLED) {
-    toast.warning('该科目已停用，不能选择')
-    return
-  }
-  emit('confirm', item)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

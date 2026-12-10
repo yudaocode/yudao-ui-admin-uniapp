@@ -1,61 +1,10 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="凭证字" title-width="180rpx" prop="name">
-            <wd-input
-              v-model="formData.name"
-              clearable
-              placeholder="请输入凭证字"
-              :maxlength="255"
-            />
-          </wd-form-item>
-          <wd-form-item title="打印标题" title-width="180rpx" prop="printTitle">
-            <wd-input
-              v-model="formData.printTitle"
-              clearable
-              placeholder="请输入打印标题"
-              :maxlength="255"
-            />
-          </wd-form-item>
-          <wd-form-item title="是否默认" title-width="180rpx" prop="defaultStatus">
-            <wd-radio-group v-model="formData.defaultStatus" type="button">
-              <wd-radio :value="true">
-                是
-              </wd-radio>
-              <wd-radio :value="false">
-                否
-              </wd-radio>
-            </wd-radio-group>
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 凭证字新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { FmsVoucherWordSaveReqVO } from '@/api/fms/config/voucher-word'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   createVoucherWord,
   getVoucherWordList,
@@ -63,6 +12,7 @@ import {
 } from '@/api/fms/config/voucher-word'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -78,7 +28,7 @@ definePage({
 
 const toast = useToast()
 const fmsStore = useFmsStore()
-const getTitle = computed(() => props.id ? '编辑凭证字' : '新增凭证字')
+const title = computed(() => `${props.id ? '编辑' : '新增'}凭证字`)
 const formLoading = ref(false)
 const formData = ref<FmsVoucherWordSaveReqVO>({
   id: undefined,
@@ -144,3 +94,55 @@ onMounted(async () => {
   await getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="凭证字" title-width="180rpx" prop="name">
+            <wd-input
+              v-model="formData.name"
+              clearable
+              placeholder="请输入凭证字"
+              :maxlength="255"
+            />
+          </wd-form-item>
+          <wd-form-item title="打印标题" title-width="180rpx" prop="printTitle">
+            <wd-input
+              v-model="formData.printTitle"
+              clearable
+              placeholder="请输入打印标题"
+              :maxlength="255"
+            />
+          </wd-form-item>
+          <wd-form-item title="是否默认" title-width="180rpx" prop="defaultStatus">
+            <wd-radio-group v-model="formData.defaultStatus" type="button">
+              <wd-radio :value="true">
+                是
+              </wd-radio>
+              <wd-radio :value="false">
+                否
+              </wd-radio>
+            </wd-radio-group>
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

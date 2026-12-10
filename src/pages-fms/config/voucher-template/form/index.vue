@@ -1,83 +1,33 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <CategoryPicker
-            v-model="formData.categoryId"
-            prop="categoryId"
-            :categories="categories"
-          />
-          <wd-form-item title="模板名称" title-width="180rpx" prop="name">
-            <wd-input
-              v-model="formData.name"
-              clearable
-              placeholder="请输入模板名称"
-              :maxlength="255"
-            />
-          </wd-form-item>
-        </wd-cell-group>
-
-        <!-- 模板分录 -->
-        <view class="p-24rpx">
-          <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-            模板分录
-          </view>
-          <TemplateEntryForm
-            ref="entryFormRef"
-            v-model="formData.entries"
-            :account-set-id="fmsStore.accountSet?.id"
-            :subjects="subjects"
-          />
-        </view>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 凭证模板新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import type {
-  FmsVoucherTemplateEntryAuxiliaryItemVO,
   FmsVoucherTemplateEntryVO,
   FmsVoucherTemplateSaveReqVO,
 } from '@/api/fms/config/voucher-template'
 import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { getSubjectList } from '@/api/fms/config/subject'
 import {
   createVoucherTemplate,
   getVoucherTemplateList,
   updateVoucherTemplate,
 } from '@/api/fms/config/voucher-template'
-import { getVoucherTemplateCategorySimpleList } from '@/api/fms/config/voucher-template-category'
+import { getSimpleVoucherTemplateCategoryList } from '@/api/fms/config/voucher-template-category'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
+
 import CategoryPicker from './modules/category-picker.vue'
 import TemplateEntryForm from './modules/template-entry-form.vue'
 
 /** 凭证模板表单分录：编辑时辅助核算项目数组始终存在 */
 type FmsVoucherTemplateFormEntry = Omit<FmsVoucherTemplateEntryVO, 'auxiliaries'> & {
-  auxiliaries: FmsVoucherTemplateEntryAuxiliaryItemVO[] // 辅助核算项目数组
+  auxiliaries: NonNullable<FmsVoucherTemplateEntryVO['auxiliaries']> // 辅助核算项目数组
 }
 
 /** 凭证模板表单数据：分类编号选择前允许为空 */
@@ -99,7 +49,7 @@ definePage({
 
 const toast = useToast()
 const fmsStore = useFmsStore()
-const getTitle = computed(() => props.id ? '编辑凭证模板' : '新增凭证模板')
+const title = computed(() => `${props.id ? '编辑' : '新增'}凭证模板`)
 const formLoading = ref(false)
 const formData = ref<FmsVoucherTemplateFormData>({
   id: undefined,
@@ -122,7 +72,7 @@ function handleBack() {
   navigateBackPlus('/pages-fms/config/voucher-template/index')
 }
 
-/** 加载模板详情（凭证模板无 /get 接口，从账套级列表中查找） */
+/** 加载凭证模板详情（凭证模板无 /get 接口，从账套级列表中查找） */
 async function getDetail() {
   if (!props.id) {
     return
@@ -198,7 +148,7 @@ onMounted(async () => {
   formData.value.accountSetId = accountSetId || 0
   if (accountSetId) {
     ;[categories.value, subjects.value] = await Promise.all([
-      getVoucherTemplateCategorySimpleList(accountSetId),
+      getSimpleVoucherTemplateCategoryList(accountSetId),
       getSubjectList(accountSetId),
     ])
   }
@@ -212,3 +162,55 @@ onMounted(async () => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <CategoryPicker
+            v-model="formData.categoryId"
+            prop="categoryId"
+            :categories="categories"
+          />
+          <wd-form-item title="模板名称" title-width="180rpx" prop="name">
+            <wd-input
+              v-model="formData.name"
+              clearable
+              placeholder="请输入模板名称"
+              :maxlength="255"
+            />
+          </wd-form-item>
+        </wd-cell-group>
+
+        <!-- 模板分录 -->
+        <view class="p-24rpx">
+          <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
+            模板分录
+          </view>
+          <TemplateEntryForm
+            ref="entryFormRef"
+            v-model="formData.entries"
+            :account-set-id="fmsStore.accountSet?.id"
+            :subjects="subjects"
+          />
+        </view>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

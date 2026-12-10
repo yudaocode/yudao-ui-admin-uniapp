@@ -1,46 +1,10 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="类别名称" title-width="180rpx" prop="name">
-            <wd-input
-              v-model="formData.name"
-              clearable
-              placeholder="请输入类别名称"
-              :maxlength="255"
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <view v-if="!props.id" class="px-24rpx pt-16rpx text-24rpx text-[#999]">
-        新增类别保存后为自定义辅助核算类别
-      </view>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 辅助核算类别新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { FmsAuxiliaryTypeSaveReqVO } from '@/api/fms/config/auxiliary/type'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   createAuxiliaryType,
   getAuxiliaryTypeList,
@@ -48,6 +12,7 @@ import {
 } from '@/api/fms/config/auxiliary/type'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -63,7 +28,7 @@ definePage({
 
 const toast = useToast()
 const fmsStore = useFmsStore()
-const getTitle = computed(() => props.id ? '编辑类别' : '新增类别')
+const title = computed(() => `${props.id ? '编辑' : '新增'}类别`)
 const formLoading = ref(false)
 const formData = ref<FmsAuxiliaryTypeSaveReqVO>({
   id: undefined,
@@ -126,3 +91,40 @@ onMounted(async () => {
   await getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="类别名称" title-width="180rpx" prop="name">
+            <wd-input
+              v-model="formData.name"
+              clearable
+              placeholder="请输入类别名称"
+              :maxlength="255"
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <view v-if="!props.id" class="px-24rpx pt-16rpx text-24rpx text-[#999]">
+        新增类别保存后为自定义辅助核算类别
+      </view>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

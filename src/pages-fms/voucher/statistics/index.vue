@@ -1,3 +1,148 @@
+<!-- 凭证汇总查询页 -->
+<script lang="ts" setup>
+import type { FmsVoucherStatisticsReqVO, FmsVoucherStatisticsRespVO } from '@/api/fms/voucher'
+
+import dayjs from 'dayjs'
+
+import { getVoucherStatisticsList } from '@/api/fms/voucher'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import VoucherWordSearchPicker from '@/pages-fms/config/voucher-word/components/voucher-word-search-picker.vue'
+import { formatFmsMonth, formatFmsPeriodLabel, parseFmsMonth } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+import { formatFmsAmount } from '@/utils/fms'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+const loading = ref(false)
+const list = ref<FmsVoucherStatisticsRespVO[]>([])
+const queryParams = ref<FmsVoucherStatisticsReqVO>({
+  accountSetId: 0,
+  startMonth: '',
+  endMonth: '',
+  minLevel: 1,
+  maxLevel: 1,
+}) // 查询参数，默认当前期间的一级科目
+const startMonthVisible = ref(false) // 开始期间选择器显隐
+const endMonthVisible = ref(false)
+const startMonthPicker = ref<number | string>('') // 开始期间本地值
+const endMonthPicker = ref<number | string>('') // 结束期间本地值
+
+const totalDebitAmount = computed(() =>
+  list.value
+    .filter(item => item.level === queryParams.value.minLevel)
+    .reduce((sum, item) => sum + Number(item.debitAmount || 0), 0),
+) // 借方总计（按最小科目级次行汇总，与 PC 合计行口径一致）
+const totalCreditAmount = computed(() =>
+  list.value
+    .filter(item => item.level === queryParams.value.minLevel)
+    .reduce((sum, item) => sum + Number(item.creditAmount || 0), 0),
+) // 贷方总计（按最小科目级次行汇总，与 PC 合计行口径一致）
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询凭证汇总列表 */
+async function getList() {
+  loading.value = true
+  try {
+    list.value = await getVoucherStatisticsList(queryParams.value)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 重置为当前期间的默认条件并查询 */
+async function init() {
+  list.value = []
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    return
+  }
+  const month = await fmsStore.loadCurrentMonth()
+  if (fmsStore.accountSet?.id !== accountSetId) {
+    return // 数据返回时账套已切换，丢弃过期结果
+  }
+  const currentMonth = month || dayjs().format('YYYY-MM')
+  queryParams.value = {
+    accountSetId,
+    startMonth: currentMonth,
+    endMonth: currentMonth,
+    minLevel: 1,
+    maxLevel: 1,
+  }
+  startMonthPicker.value = parseFmsMonth(currentMonth)
+  endMonthPicker.value = parseFmsMonth(currentMonth)
+  await getList()
+}
+
+/** 查询按钮操作 */
+function handleQuery() {
+  if (!queryParams.value.startMonth || !queryParams.value.endMonth) {
+    return
+  }
+  // 级次 1~10，凭证号不小于 1；清空最小级次时回退默认 1，避免合计行归零
+  const params = queryParams.value
+  params.minLevel = clampRange(params.minLevel, 1, 10) ?? 1
+  params.maxLevel = clampRange(params.maxLevel, 1, 10) ?? params.minLevel
+  if (params.minLevel > params.maxLevel) {
+    [params.minLevel, params.maxLevel] = [params.maxLevel, params.minLevel]
+  }
+  params.minVoucherNumber = clampRange(params.minVoucherNumber, 1)
+  params.maxVoucherNumber = clampRange(params.maxVoucherNumber, 1)
+  if (params.minVoucherNumber && params.maxVoucherNumber && params.minVoucherNumber > params.maxVoucherNumber) {
+    [params.minVoucherNumber, params.maxVoucherNumber] = [params.maxVoucherNumber, params.minVoucherNumber]
+  }
+  getList()
+}
+
+/** 将输入收敛到 [min, max] 区间，空值或非数字返回 undefined */
+function clampRange(value: number | undefined, min: number, max?: number) {
+  const num = Math.trunc(Number(value))
+  if (!value || Number.isNaN(num)) {
+    return undefined
+  }
+  return Math.min(Math.max(num, min), max ?? num)
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  init()
+}
+
+/** 开始期间选择确认 */
+function handleStartMonthConfirm() {
+  const month = startMonthPicker.value ? formatFmsMonth(Number(startMonthPicker.value)) : ''
+  if (month) {
+    queryParams.value.startMonth = month
+  }
+}
+
+/** 结束期间选择确认 */
+function handleEndMonthConfirm() {
+  const month = endMonthPicker.value ? formatFmsMonth(Number(endMonthPicker.value)) : ''
+  if (month) {
+    queryParams.value.endMonth = month
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  await init()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -165,145 +310,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { formatFmsAmount } from '@/utils/fms'
-import type { FmsVoucherStatisticsReqVO, FmsVoucherStatisticsRespVO } from '@/api/fms/voucher'
-import dayjs from 'dayjs'
-import { getVoucherStatisticsList } from '@/api/fms/voucher'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
-import VoucherWordSearchPicker from '@/pages-fms/config/voucher-word/components/voucher-word-search-picker.vue'
-import { useFmsStore } from '@/store/fms'
-import { formatFmsMonth, formatFmsPeriodLabel, parseFmsMonth } from '@/pages-fms/utils/format'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const fmsStore = useFmsStore()
-const loading = ref(false) // 汇总加载状态
-const list = ref<FmsVoucherStatisticsRespVO[]>([]) // 汇总列表
-const queryParams = ref<FmsVoucherStatisticsReqVO>({ // 查询参数，默认当前期间的一级科目
-  accountSetId: 0,
-  startMonth: '',
-  endMonth: '',
-  minLevel: 1,
-  maxLevel: 1,
-})
-const startMonthVisible = ref(false) // 开始期间选择器显隐
-const endMonthVisible = ref(false) // 结束期间选择器显隐
-const startMonthPicker = ref<number | string>('') // 开始期间本地值
-const endMonthPicker = ref<number | string>('') // 结束期间本地值
-
-const totalDebitAmount = computed(() => // 借方总计（按最小科目级次行汇总，与 PC 合计行口径一致）
-  list.value
-    .filter(item => item.level === queryParams.value.minLevel)
-    .reduce((sum, item) => sum + Number(item.debitAmount || 0), 0),
-)
-const totalCreditAmount = computed(() => // 贷方总计（按最小科目级次行汇总，与 PC 合计行口径一致）
-  list.value
-    .filter(item => item.level === queryParams.value.minLevel)
-    .reduce((sum, item) => sum + Number(item.creditAmount || 0), 0),
-)
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询凭证汇总列表 */
-async function getList() {
-  loading.value = true
-  try {
-    list.value = await getVoucherStatisticsList(queryParams.value)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化 */
-async function init() {
-  list.value = []
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
-  const month = await fmsStore.loadCurrentMonth()
-  if (fmsStore.accountSet?.id !== accountSetId) {
-    return // 数据返回时账套已切换，丢弃过期结果
-  }
-  const currentMonth = month || dayjs().format('YYYY-MM')
-  queryParams.value = {
-    accountSetId,
-    startMonth: currentMonth,
-    endMonth: currentMonth,
-    minLevel: 1,
-    maxLevel: 1,
-  }
-  startMonthPicker.value = parseFmsMonth(currentMonth)
-  endMonthPicker.value = parseFmsMonth(currentMonth)
-  await getList()
-}
-
-/** 查询按钮操作 */
-function handleQuery() {
-  if (!queryParams.value.startMonth || !queryParams.value.endMonth) {
-    return
-  }
-  // 级次与凭证号范围约束对齐 PC：级次 1~10，凭证号不小于 1；清空最小级次时回退默认 1，避免合计行归零
-  const params = queryParams.value
-  params.minLevel = clampRange(params.minLevel, 1, 10) ?? 1
-  params.maxLevel = clampRange(params.maxLevel, 1, 10) ?? params.minLevel
-  if (params.minLevel > params.maxLevel) {
-    [params.minLevel, params.maxLevel] = [params.maxLevel, params.minLevel]
-  }
-  params.minVoucherNumber = clampRange(params.minVoucherNumber, 1)
-  params.maxVoucherNumber = clampRange(params.maxVoucherNumber, 1)
-  if (params.minVoucherNumber && params.maxVoucherNumber && params.minVoucherNumber > params.maxVoucherNumber) {
-    [params.minVoucherNumber, params.maxVoucherNumber] = [params.maxVoucherNumber, params.minVoucherNumber]
-  }
-  getList()
-}
-
-/** 将输入收敛到 [min, max] 区间，空值或非数字返回 undefined */
-function clampRange(value: number | undefined, min: number, max?: number) {
-  const num = Math.trunc(Number(value))
-  if (!value || Number.isNaN(num)) {
-    return undefined
-  }
-  return Math.min(Math.max(num, min), max ?? num)
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  init()
-}
-
-/** 开始期间选择确认 */
-function handleStartMonthConfirm() {
-  const month = startMonthPicker.value ? formatFmsMonth(Number(startMonthPicker.value)) : ''
-  if (month) {
-    queryParams.value.startMonth = month
-  }
-}
-
-/** 结束期间选择确认 */
-function handleEndMonthConfirm() {
-  const month = endMonthPicker.value ? formatFmsMonth(Number(endMonthPicker.value)) : ''
-  if (month) {
-    queryParams.value.endMonth = month
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  await init()
-})
-</script>

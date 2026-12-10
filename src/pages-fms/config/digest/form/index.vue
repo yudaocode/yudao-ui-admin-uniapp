@@ -1,44 +1,10 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="摘要内容" title-width="180rpx" prop="content">
-            <wd-textarea
-              v-model="formData.content"
-              clearable
-              placeholder="请输入摘要内容"
-              :maxlength="500"
-              show-word-limit
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 摘要新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { FmsDigestSaveReqVO } from '@/api/fms/config/digest'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   createDigest,
   getDigestList,
@@ -46,6 +12,7 @@ import {
 } from '@/api/fms/config/digest'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -61,7 +28,7 @@ definePage({
 
 const toast = useToast()
 const fmsStore = useFmsStore()
-const getTitle = computed(() => props.id ? '编辑摘要' : '新增摘要')
+const title = computed(() => `${props.id ? '编辑' : '新增'}摘要`)
 const formLoading = ref(false)
 const formData = ref<FmsDigestSaveReqVO>({
   id: undefined,
@@ -124,3 +91,38 @@ onMounted(async () => {
   await getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="摘要内容" title-width="180rpx" prop="content">
+            <wd-textarea
+              v-model="formData.content"
+              clearable
+              placeholder="请输入摘要内容"
+              :maxlength="500"
+              show-word-limit
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

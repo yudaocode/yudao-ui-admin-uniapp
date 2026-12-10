@@ -1,3 +1,103 @@
+<!-- 账套授权页 -->
+<script lang="ts" setup>
+import type { FmsAccountUserRespVO } from '@/api/fms/config/account-user'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  AccountUserLevel,
+  getAccountUserList,
+  updateAccountUserList,
+} from '@/api/fms/config/account-user'
+import UserPicker from '@/components/system-select/user-picker.vue'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { useFmsStore } from '@/store/fms'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const fmsStore = useFmsStore()
+const memberList = ref<FmsAccountUserRespVO[]>([])
+const addUserIds = ref<number[]>([]) // 添加成员选择器选中值
+const formLoading = ref(false)
+
+const memberUserIds = computed(() => memberList.value.map(member => member.userId)) // 已授权用户编号
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-fms/config/account-set/index')
+}
+
+/** 加载账套成员列表 */
+async function getList() {
+  if (!props.id) {
+    return
+  }
+  memberList.value = await getAccountUserList(props.id)
+}
+
+/** 添加成员确认（默认查看者，可在列表中调整级别） */
+function handleAddConfirm(users: UserSimpleRespVO[]) {
+  for (const user of users) {
+    memberList.value.push({
+      userId: user.id,
+      nickname: user.nickname,
+      deptName: user.deptName,
+      defaultStatus: false,
+      founder: false,
+      level: AccountUserLevel.READ,
+    })
+  }
+  addUserIds.value = []
+}
+
+/** 移除账套成员 */
+function handleMemberRemove(index: number) {
+  memberList.value.splice(index, 1)
+}
+
+/** 保存账套成员及其权限级别 */
+async function handleSubmit() {
+  if (!props.id) {
+    return
+  }
+  formLoading.value = true
+  try {
+    await updateAccountUserList({
+      accountSetId: props.id,
+      members: memberList.value.map(member => ({
+        userId: member.userId,
+        level: member.level,
+      })),
+    })
+    toast.success('账套授权已保存')
+    // 当前用户级别可能变化，强制刷新账套上下文
+    await fmsStore.loadAccountSetList(true)
+    uni.$emit('fms:config:account-set:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getList()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -55,7 +155,7 @@
             type="danger"
             variant="plain"
             :disabled="member.founder"
-            @click="removeMember(index)"
+            @click="handleMemberRemove(index)"
           >
             移出
           </wd-button>
@@ -85,100 +185,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FmsAccountUserRespVO } from '@/api/fms/config/account-user'
-import type { UserSimpleRespVO } from '@/api/system/user'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  AccountUserLevel,
-  getAccountUserList,
-  updateAccountUserList,
-} from '@/api/fms/config/account-user'
-import UserPicker from '@/components/system-select/user-picker.vue'
-import { useFmsStore } from '@/store/fms'
-import { delay, navigateBackPlus } from '@/utils'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const fmsStore = useFmsStore()
-const memberList = ref<FmsAccountUserRespVO[]>([])
-const addUserIds = ref<number[]>([]) // 添加成员选择器选中值
-const formLoading = ref(false)
-
-const memberUserIds = computed(() => memberList.value.map(member => member.userId)) // 已授权用户编号
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-fms/config/account-set/index')
-}
-
-/** 加载账套成员列表 */
-async function getList() {
-  if (!props.id) {
-    return
-  }
-  memberList.value = await getAccountUserList(props.id)
-}
-
-/** 添加成员确认（默认查看者，可在列表中调整级别） */
-function handleAddConfirm(users: UserSimpleRespVO[]) {
-  for (const user of users) {
-    memberList.value.push({
-      userId: user.id,
-      nickname: user.nickname,
-      deptName: user.deptName,
-      defaultStatus: false,
-      founder: false,
-      level: AccountUserLevel.READ,
-    })
-  }
-  addUserIds.value = []
-}
-
-/** 移出账套成员 */
-function removeMember(index: number) {
-  memberList.value.splice(index, 1)
-}
-
-/** 保存账套成员及其权限级别 */
-async function handleSubmit() {
-  if (!props.id) {
-    return
-  }
-  formLoading.value = true
-  try {
-    await updateAccountUserList({
-      accountSetId: props.id,
-      members: memberList.value.map(member => ({
-        userId: member.userId,
-        level: member.level,
-      })),
-    })
-    toast.success('账套授权已保存')
-    // 当前用户级别可能变化，强制刷新账套上下文
-    await fmsStore.loadAccountSetList(true)
-    uni.$emit('fms:config:account-set:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

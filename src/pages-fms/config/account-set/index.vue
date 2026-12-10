@@ -1,3 +1,68 @@
+<!-- 账套列表页 -->
+<script lang="ts" setup>
+import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
+
+import { onUnload } from '@dcloudio/uni-app'
+
+import { useAccess } from '@/hooks/useAccess'
+import { formatFmsStartTime } from '@/pages-fms/utils/format'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+const list = ref<FmsAccountSetRespVO[]>([])
+const pagingRef = ref<any>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载账套列表（当前用户可访问的账套，不分页） */
+async function queryList() {
+  try {
+    const data = await fmsStore.loadAccountSetList(true)
+    pagingRef.value?.complete([...data])
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 新增账套 */
+function handleForm() {
+  uni.navigateTo({ url: '/pages-fms/config/account-set/form/index' })
+}
+
+/** 查看账套详情 */
+function handleDetail(item: FmsAccountSetRespVO) {
+  uni.navigateTo({ url: `/pages-fms/config/account-set/detail/index?id=${item.id}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('fms:config:account-set:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('fms:config:account-set:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -60,69 +125,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
-import { onUnload } from '@dcloudio/uni-app'
-import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/store/fms'
-import { formatFmsStartTime } from '@/pages-fms/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const fmsStore = useFmsStore()
-const list = ref<FmsAccountSetRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询账套列表（当前用户可访问的账套，不分页） */
-async function queryList() {
-  try {
-    const data = await fmsStore.loadAccountSetList(true)
-    pagingRef.value?.complete([...data])
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增账套 */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-fms/config/account-set/form/index' })
-}
-
-/** 查看详情 */
-function handleDetail(item: FmsAccountSetRespVO) {
-  uni.navigateTo({ url: `/pages-fms/config/account-set/detail/index?id=${item.id}` })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('fms:config:account-set:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('fms:config:account-set:reload', reload)
-})
-</script>

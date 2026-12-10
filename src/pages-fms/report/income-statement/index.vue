@@ -1,3 +1,77 @@
+<!-- 利润表查询页 -->
+<script lang="ts" setup>
+import type { FmsReportItemRespVO } from '@/api/fms/report'
+import type { ReportDisplayRow } from '@/pages-fms/report/components/row-list.vue'
+
+import { getIncomeStatement } from '@/api/fms/report'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import ReportPeriodBar from '@/pages-fms/report/components/period-bar.vue'
+import ReportRowList from '@/pages-fms/report/components/row-list.vue'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+
+const loading = ref(false)
+const list = ref<FmsReportItemRespVO[]>([])
+const queryParams = reactive({
+  startMonth: '',
+  endMonth: '',
+})
+
+const rows = computed<ReportDisplayRow[]>(() =>
+  list.value.map(item => ({
+    key: item.id,
+    name: item.name,
+    rowNo: item.rowNo,
+    level: item.level,
+    bold: !item.editable,
+    primaryAmount: item.yearAmount,
+    secondaryAmount: item.currentAmount,
+  })),
+) // 展示行：小计 / 合计行（不可编辑公式）加粗
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 期间筛选查询 */
+function handleQuery(value: { startMonth: string, endMonth: string }) {
+  Object.assign(queryParams, value)
+  handleRefresh()
+}
+
+/** 刷新利润表 */
+async function handleRefresh() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId || !queryParams.endMonth) {
+    list.value = []
+    return
+  }
+  loading.value = true
+  try {
+    list.value = await getIncomeStatement(accountSetId, queryParams.startMonth, queryParams.endMonth)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -41,75 +115,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FmsReportItemRespVO } from '@/api/fms/report'
-import type { ReportDisplayRow } from '@/pages-fms/report/components/row-list.vue'
-import { getIncomeStatement } from '@/api/fms/report'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
-import ReportPeriodBar from '@/pages-fms/report/components/period-bar.vue'
-import ReportRowList from '@/pages-fms/report/components/row-list.vue'
-import { useFmsStore } from '@/store/fms'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const fmsStore = useFmsStore()
-
-const loading = ref(false)
-const list = ref<FmsReportItemRespVO[]>([])
-const queryParams = reactive({
-  startMonth: '',
-  endMonth: '',
-})
-
-const rows = computed<ReportDisplayRow[]>(() =>
-  list.value.map(item => ({
-    key: item.id,
-    name: item.name,
-    rowNo: item.rowNo,
-    level: item.level,
-    bold: !item.editable,
-    primaryAmount: item.yearAmount,
-    secondaryAmount: item.currentAmount,
-  })),
-) // 展示行：小计 / 合计行（不可编辑公式）加粗
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 期间筛选查询 */
-function handleQuery(value: { startMonth: string, endMonth: string }) {
-  Object.assign(queryParams, value)
-  getList()
-}
-
-/** 查询利润表 */
-async function getList() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId || !queryParams.endMonth) {
-    list.value = []
-    return
-  }
-  loading.value = true
-  try {
-    list.value = await getIncomeStatement(accountSetId, queryParams.startMonth, queryParams.endMonth)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-})
-</script>

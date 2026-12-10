@@ -1,28 +1,25 @@
 import { http } from '@/http/http'
 
-/** FMS 科目辅助核算历史数据迁移项目 Request VO（后端 FmsSubjectSaveReqVO.AuxiliaryMapping） */
-export interface FmsSubjectAuxiliaryMappingSaveReqVO {
-  typeId: number // 辅助核算类别编号
-  itemId: number // 辅助核算项目编号
-}
-
-/** FMS 科目保存 Request VO */
+/** FMS 科目新增/修改 Request VO */
 export interface FmsSubjectSaveReqVO {
   id?: number // 科目编号
   accountSetId: number // 账套编号
   code: string // 科目编码
   name: string // 科目名称
   parentId: number // 上级科目编号
-  type: number // 科目类型
-  category: number // 科目类别
-  balanceDirection: number // 余额方向
+  type: number // 科目类型，参见 FmsSubjectTypeEnum 枚举
+  category: number // 科目类别，参见 FmsSubjectCategoryEnum 枚举
+  balanceDirection: number // 余额方向，参见 FmsDebitCreditDirectionEnum 枚举
   auxiliaryTypeIds: number[] // 辅助核算类别编号数组
   currencyIds: number[] // 外币核算币别编号数组
   quantityAccounting: boolean // 是否启用数量核算
   quantityUnit?: string // 数量单位
   cash: boolean // 是否现金及现金等价物
   migrateParentData?: boolean // 是否迁移上级科目历史数据
-  auxiliaryMappings?: FmsSubjectAuxiliaryMappingSaveReqVO[] // 辅助核算历史数据迁移项目数组
+  auxiliaryMappings?: {
+    typeId: number // 辅助核算类别编号
+    itemId: number // 辅助核算项目编号
+  }[] // 辅助核算历史数据迁移项目数组
 }
 
 /** FMS 科目 Response VO */
@@ -32,15 +29,15 @@ export interface FmsSubjectRespVO {
   code: string // 科目编码
   name: string // 科目名称
   parentId: number // 上级科目编号
-  type: number // 科目类型
-  category: number // 科目类别
-  balanceDirection: number // 余额方向
+  type: number // 科目类型，参见 FmsSubjectTypeEnum 枚举
+  category: number // 科目类别，参见 FmsSubjectCategoryEnum 枚举
+  balanceDirection: number // 余额方向，参见 FmsDebitCreditDirectionEnum 枚举
   auxiliaryTypeIds: number[] // 辅助核算类别编号数组
   currencyIds: number[] // 外币核算币别编号数组
   quantityAccounting: boolean // 是否启用数量核算
   quantityUnit?: string // 数量单位
   cash: boolean // 是否现金及现金等价物
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
   level: number // 层级
   auxiliaryTypeNames?: string[] // 辅助核算类别名称数组
   createTime: number // 创建时间
@@ -63,11 +60,11 @@ export function getSubjectList(accountSetId: number, type?: number) {
 }
 
 /** 查询科目精简列表 */
-export function getSubjectSimpleList(accountSetId: number, type?: number) {
+export function getSimpleSubjectList(accountSetId: number, type?: number) {
   return http.get<FmsSubjectRespVO[]>('/fms/config/subject/simple-list', { accountSetId, type })
 }
 
-/** 查询科目详情 */
+/** 查询科目 */
 export function getSubject(accountSetId: number, id: number) {
   return http.get<FmsSubjectRespVO>('/fms/config/subject/get', { accountSetId, id })
 }
@@ -82,7 +79,7 @@ export function createSubject(data: FmsSubjectSaveReqVO) {
   return http.post<number>('/fms/config/subject/create', data)
 }
 
-/** 修改科目 */
+/** 更新科目 */
 export function updateSubject(data: FmsSubjectSaveReqVO) {
   return http.put<boolean>('/fms/config/subject/update', data)
 }
@@ -92,7 +89,7 @@ export function deleteSubjectList(accountSetId: number, ids: number[]) {
   return http.delete<boolean>('/fms/config/subject/delete-list', { accountSetId, ids })
 }
 
-/** 修改科目状态 */
+/** 更新科目状态 */
 export function updateSubjectStatus(accountSetId: number, ids: number[], status: number) {
   return http.put<boolean>('/fms/config/subject/update-status', { accountSetId, ids, status })
 }

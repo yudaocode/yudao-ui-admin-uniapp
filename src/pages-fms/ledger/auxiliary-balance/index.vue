@@ -1,3 +1,82 @@
+<!-- 辅助核算余额表查询页 -->
+<script lang="ts" setup>
+import type { FmsLedgerAuxiliaryBalanceRespVO } from '@/api/fms/ledger'
+
+import { getLedgerAuxiliaryBalanceList } from '@/api/fms/ledger'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+import { formatFmsAmount } from '@/utils/fms'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+const loading = ref(false)
+const list = ref<FmsLedgerAuxiliaryBalanceRespVO[]>([])
+const queryParams = reactive({
+  startMonth: '',
+  endMonth: '',
+  auxiliaryTypeId: undefined as number | undefined,
+  auxiliaryItemId: undefined as number | undefined,
+  subjectId: undefined as number | undefined,
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询核算项目余额表 */
+async function getList() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId || !queryParams.auxiliaryTypeId || !queryParams.startMonth || !queryParams.endMonth) {
+    list.value = []
+    return
+  }
+  loading.value = true
+  try {
+    list.value = await getLedgerAuxiliaryBalanceList({
+      accountSetId,
+      startMonth: queryParams.startMonth,
+      endMonth: queryParams.endMonth,
+      auxiliaryTypeId: queryParams.auxiliaryTypeId,
+      auxiliaryItemId: queryParams.auxiliaryItemId,
+      subjectId: queryParams.subjectId,
+    })
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data: Record<string, any>) {
+  queryParams.startMonth = data.startMonth
+  queryParams.endMonth = data.endMonth
+  queryParams.auxiliaryTypeId = data.auxiliaryTypeId
+  queryParams.auxiliaryItemId = data.auxiliaryItemId
+  queryParams.subjectId = data.subjectId
+  getList()
+}
+
+/** 账套切换后清空列表，等待搜索组件重新触发查询 */
+function handleAccountSetChange() {
+  list.value = []
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -102,80 +181,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { formatFmsAmount } from '@/utils/fms'
-import type { FmsLedgerAuxiliaryBalanceRespVO } from '@/api/fms/ledger'
-import { getLedgerAuxiliaryBalanceList } from '@/api/fms/ledger'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
-import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { useFmsStore } from '@/store/fms'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const fmsStore = useFmsStore()
-const loading = ref(false) // 账簿加载状态
-const list = ref<FmsLedgerAuxiliaryBalanceRespVO[]>([]) // 核算项目余额列表
-const queryParams = reactive({ // 查询参数
-  startMonth: '',
-  endMonth: '',
-  auxiliaryTypeId: undefined as number | undefined,
-  auxiliaryItemId: undefined as number | undefined,
-  subjectId: undefined as number | undefined,
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询核算项目余额表 */
-async function getList() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId || !queryParams.auxiliaryTypeId || !queryParams.startMonth || !queryParams.endMonth) {
-    list.value = []
-    return
-  }
-  loading.value = true
-  try {
-    list.value = await getLedgerAuxiliaryBalanceList({
-      accountSetId,
-      startMonth: queryParams.startMonth,
-      endMonth: queryParams.endMonth,
-      auxiliaryTypeId: queryParams.auxiliaryTypeId,
-      auxiliaryItemId: queryParams.auxiliaryItemId,
-      subjectId: queryParams.subjectId,
-    })
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data: Record<string, any>) {
-  queryParams.startMonth = data.startMonth
-  queryParams.endMonth = data.endMonth
-  queryParams.auxiliaryTypeId = data.auxiliaryTypeId
-  queryParams.auxiliaryItemId = data.auxiliaryItemId
-  queryParams.subjectId = data.subjectId
-  getList()
-}
-
-/** 账套切换后清空列表，等待搜索组件重新触发查询 */
-function handleAccountSetChange() {
-  list.value = []
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-})
-</script>
