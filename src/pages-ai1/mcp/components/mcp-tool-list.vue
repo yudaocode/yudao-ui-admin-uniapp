@@ -1,3 +1,17 @@
+<script lang="ts" setup>
+import type { AiMcpTool } from '@/api/ai1/mcp'
+
+withDefaults(defineProps<{
+  tools?: AiMcpTool[] // 工具列表
+  allowedTools?: string[] // 允许使用的工具名
+  showAllowed?: boolean // 是否展示「允许使用」
+  emptyText?: string // 无数据时的提示
+}>(), {
+  showAllowed: false,
+  emptyText: '暂无可用工具',
+})
+</script>
+
 <template>
   <!-- MCP 工具列表：只读展示，市场与预览共用 -->
   <view>
@@ -22,17 +36,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiMcpTool } from '@/api/ai1/mcp'
-
-withDefaults(defineProps<{
-  tools?: AiMcpTool[] // 工具列表
-  allowedTools?: string[] // 允许使用的工具名
-  showAllowed?: boolean // 是否展示「允许使用」
-  emptyText?: string // 无数据时的提示
-}>(), {
-  showAllowed: false,
-  emptyText: '暂无可用工具',
-})
-</script>

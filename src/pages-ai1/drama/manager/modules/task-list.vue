@@ -1,3 +1,104 @@
+<script lang="ts" setup>
+import type { AiDramaTaskRespVO } from '@/api/ai1/drama/task'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+
+import { getDramaTaskPage, resubmitDramaTask, syncDramaTask, updateDramaTaskFail } from '@/api/ai1/drama/task'
+import { getSimpleModelList } from '@/api/ai1/model/model'
+import { useAccess } from '@/hooks/useAccess'
+import { AiDramaStatusEnum, AiDramaTaskTypeEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { openAttachment } from '@/utils/download'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+import TaskSearchForm from './task-search-form.vue'
+
+const actions = {
+  resubmit: { text: '重新提交', api: resubmitDramaTask },
+  sync: { text: '同步状态', api: syncDramaTask },
+  updateFail: { text: '标记失败', api: updateDramaTaskFail },
+} // 任务操作：重新提交、同步状态、标记失败
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<AiDramaTaskRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<Record<string, any>>({})
+const modelList = ref<AiModelRespVO[]>([]) // 模型选项：搜索与展示模型名
+
+/** 获得模型名称 */
+function getModelName(modelId?: number) {
+  if (!modelId) {
+    return '-'
+  }
+  return modelList.value.find(item => item.id === modelId)?.name || modelId
+}
+
+/** 是否可同步：生成中、转存中的镜头视频 */
+function isSyncable(item: AiDramaTaskRespVO) {
+  return item.type === AiDramaTaskTypeEnum.STORYBOARD
+    && (item.status === AiDramaStatusEnum.IN_PROGRESS || item.status === AiDramaStatusEnum.SAVING)
+}
+
+/** 查询任务列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getDramaTaskPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data?: Record<string, any>) {
+  queryParams.value = { ...data }
+  reload()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 任务操作：成片合成没有保存原来的镜头选择、画幅、旁白、水印，重新提交时明确告知 */
+async function handleAction(action: keyof typeof actions, item: AiDramaTaskRespVO) {
+  const { text, api } = actions[action]
+  const tip = action === 'resubmit' && item.type === AiDramaTaskTypeEnum.COMPOSE
+    ? '将使用全部已完成的镜头、项目画幅与转场重新合成，不含旁白和水印，可能与原合成不同。'
+    : ''
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `${tip}确认要“${text}”该任务吗？`,
+    })
+  } catch {
+    return
+  }
+  await api({ type: item.type, id: item.id })
+  toast.success(`${text}成功`)
+  reload()
+}
+
+/** 初始化模型选项 */
+onMounted(async () => {
+  modelList.value = await getSimpleModelList().catch(() => [])
+})
+</script>
+
 <template>
   <!-- 搜索组件 -->
   <TaskSearchForm :models="modelList" @search="handleQuery" @reset="handleReset" />
@@ -94,101 +195,3 @@
     </view>
   </z-paging>
 </template>
-
-<script lang="ts" setup>
-import type { AiDramaTaskRespVO } from '@/api/ai1/drama/task'
-import type { AiModelRespVO } from '@/api/ai1/model/model'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { getDramaTaskPage, resubmitDramaTask, syncDramaTask, updateDramaTaskFail } from '@/api/ai1/drama/task'
-import { getSimpleModelList } from '@/api/ai1/model/model'
-import { useAccess } from '@/hooks/useAccess'
-import { AiDramaStatusEnum, AiDramaTaskTypeEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { openAttachment } from '@/utils/download'
-import TaskSearchForm from './task-search-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-const actions = { // 任务操作：重新提交、同步状态、标记失败
-  resubmit: { text: '重新提交', api: resubmitDramaTask },
-  sync: { text: '同步状态', api: syncDramaTask },
-  updateFail: { text: '标记失败', api: updateDramaTaskFail },
-}
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<AiDramaTaskRespVO[]>([]) // 任务列表
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const modelList = ref<AiModelRespVO[]>([]) // 模型选项：搜索与展示模型名
-
-/** 获得模型名称 */
-function getModelName(modelId?: number) {
-  if (!modelId) {
-    return '-'
-  }
-  return modelList.value.find(item => item.id === modelId)?.name || modelId
-}
-
-/** 是否可同步：生成中、转存中的镜头视频 */
-function isSyncable(item: AiDramaTaskRespVO) {
-  return item.type === AiDramaTaskTypeEnum.STORYBOARD
-    && (item.status === AiDramaStatusEnum.IN_PROGRESS || item.status === AiDramaStatusEnum.SAVING)
-}
-
-/** 查询任务列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getDramaTaskPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 任务操作：成片合成没有保存原来的镜头选择、画幅、旁白、水印，重新提交时明确告知 */
-async function handleAction(action: keyof typeof actions, item: AiDramaTaskRespVO) {
-  const { text, api } = actions[action]
-  const tip = action === 'resubmit' && item.type === AiDramaTaskTypeEnum.COMPOSE
-    ? '将使用全部已完成的镜头、项目画幅与转场重新合成，不含旁白和水印，可能与原合成不同。'
-    : ''
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `${tip}确认要“${text}”该任务吗？`,
-    })
-  } catch {
-    return
-  }
-  await api({ type: item.type, id: item.id })
-  toast.success(`${text}成功`)
-  reload()
-}
-
-/** 初始化模型选项 */
-onMounted(async () => {
-  modelList.value = await getSimpleModelList().catch(() => [])
-})
-</script>

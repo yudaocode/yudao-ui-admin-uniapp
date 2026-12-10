@@ -1,9 +1,3 @@
-<template>
-  <view class="yd-markdown">
-    <rich-text :nodes="htmlContent" selectable />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import MarkdownIt from 'markdown-it'
 
@@ -26,6 +20,12 @@ markdown.renderer.rules.paragraph_open = (tokens, index, options, env, renderer)
 
 const htmlContent = computed(() => markdown.render(props.content))
 </script>
+
+<template>
+  <view class="yd-markdown">
+    <rich-text :nodes="htmlContent" selectable />
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .yd-markdown {

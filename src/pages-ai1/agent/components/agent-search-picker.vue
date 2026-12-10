@@ -1,22 +1,9 @@
-<template>
-  <!-- Agent 搜索选择项：控制台精简列表，包含同租户全部 Agent -->
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="list"
-    label-key="name"
-    value-key="id"
-    filterable
-    all-option
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { AiAgentRespVO } from '@/api/ai1/agent'
+
 import { onMounted, ref } from 'vue'
+
 import { getAgentAdminSimpleList } from '@/api/ai1/agent'
 
 const props = withDefaults(defineProps<{
@@ -54,3 +41,18 @@ onMounted(async () => {
   list.value = props.ignoreLoadError ? await request.catch(() => []) : await request
 })
 </script>
+
+<template>
+  <!-- Agent 搜索选择项：控制台精简列表，包含同租户全部 Agent -->
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="list"
+    label-key="name"
+    value-key="id"
+    filterable
+    all-option
+    @update:model-value="handleUpdate"
+  />
+</template>

@@ -1,3 +1,178 @@
+<!-- 我的知识库列表页 -->
+<script lang="ts" setup>
+import type { AiKnowledgePageReqVO, AiKnowledgeRespVO } from '@/api/ai1/knowledge/knowledge'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { deleteKnowledgeMy, getKnowledgeMyPage, rebuildKnowledgeIndex } from '@/api/ai1/knowledge/knowledge'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+import SearchForm from './modules/search-form.vue'
+import { KnowledgeRetrievalModeEnum, KnowledgeSearchIndexStatusEnum } from './constants'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<AiKnowledgeRespVO[]>([])
+const queryParams = ref<AiKnowledgePageReqVO>({})
+const pagingRef = ref<ZPagingRef<AiKnowledgeRespVO>>()
+const actionVisible = ref(false)
+const selectedItem = ref<AiKnowledgeRespVO>() // 当前操作的知识库
+let indexPollingTimer: ReturnType<typeof setTimeout> | undefined // 全文索引重建状态轮询
+
+const actions = computed(() => {
+  const item = selectedItem.value
+  if (!item) {
+    return []
+  }
+  return [
+    { name: '编辑', value: 'edit' },
+    {
+      name: item.searchIndexStatus === KnowledgeSearchIndexStatusEnum.FAIL ? '重试全文索引' : '重建全文索引',
+      value: 'rebuild',
+      disabled: item.retrievalMode === KnowledgeRetrievalModeEnum.VECTOR
+        || item.searchIndexStatus === KnowledgeSearchIndexStatusEnum.BUILDING,
+    },
+    { name: '删除', value: 'delete', color: '#f5222d' },
+  ]
+}) // 更多操作；向量模式、构建中不可重建全文索引
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getKnowledgeMyPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+    scheduleIndexPolling(data.list)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 有全文索引重建中的库时，每 3 秒静默刷新一次状态，直到全部结束 */
+function scheduleIndexPolling(rows: AiKnowledgeRespVO[]) {
+  clearTimeout(indexPollingTimer)
+  indexPollingTimer = undefined
+  if (rows.some(row => row.searchIndexStatus === KnowledgeSearchIndexStatusEnum.BUILDING)) {
+    indexPollingTimer = setTimeout(() => pagingRef.value?.refresh(), 3000)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery(data?: AiKnowledgePageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 打开知识库市场 */
+function handleMarket() {
+  uni.navigateTo({ url: '/pages-ai1/knowledge/market/index' })
+}
+
+/** 新增知识库 */
+function handleAdd() {
+  uni.navigateTo({ url: '/pages-ai1/knowledge/form/index' })
+}
+
+/** 查看知识库 */
+function handleDetail(item: AiKnowledgeRespVO) {
+  uni.navigateTo({ url: `/pages-ai1/knowledge/detail/index?id=${item.id}&scene=my` })
+}
+
+/** 文档管理：本人始终可新增、编辑、删除文档与分段 */
+function handleDocument(item: AiKnowledgeRespVO) {
+  uni.navigateTo({ url: `/pages-ai1/knowledge/document/index?knowledgeId=${item.id}` })
+}
+
+/** 召回测试 */
+function handleRetrieval(item: AiKnowledgeRespVO) {
+  uni.navigateTo({ url: `/pages-ai1/knowledge/retrieval/index?knowledgeId=${item.id}` })
+}
+
+/** 打开更多操作 */
+function handleMore(item: AiKnowledgeRespVO) {
+  selectedItem.value = item
+  actionVisible.value = true
+}
+
+/** 更多操作 */
+function handleAction({ item }: { item: { value: string } }) {
+  const row = selectedItem.value
+  if (!row) {
+    return
+  }
+  if (item.value === 'edit') {
+    uni.navigateTo({ url: `/pages-ai1/knowledge/form/index?id=${row.id}` })
+  } else if (item.value === 'rebuild') {
+    handleRebuildIndex(row)
+  } else if (item.value === 'delete') {
+    handleDelete(row)
+  }
+}
+
+/** 重建全文索引 */
+async function handleRebuildIndex(row: AiKnowledgeRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: `确认重建知识库【${row.name}】的全文索引吗？后台重建期间原有索引继续可检索。` })
+  } catch {
+    return
+  }
+  await rebuildKnowledgeIndex(row.id!)
+  toast.success('已开始后台重建，可在列表查看状态')
+  handleRefresh()
+}
+
+/** 删除知识库 */
+async function handleDelete(row: AiKnowledgeRespVO) {
+  const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : ''
+  try {
+    await dialog.confirm({ title: '提示', msg: `${agentTip}是否确认删除该知识库？` })
+  } catch {
+    return
+  }
+  await deleteKnowledgeMy(row.id!)
+  toast.success('删除成功')
+  handleRefresh()
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('ai1:knowledge:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  clearTimeout(indexPollingTimer)
+  uni.$off('ai1:knowledge:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -97,174 +272,3 @@
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge/knowledge'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { deleteKnowledgeMy, getKnowledgeMyPage, rebuildKnowledgeIndex } from '@/api/ai1/knowledge/knowledge'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-import { KnowledgeRetrievalModeEnum, KnowledgeSearchIndexStatusEnum } from './constants'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<AiKnowledgeRespVO[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const pagingRef = ref<any>() // 分页组件引用
-const actionVisible = ref(false) // 更多操作显示状态
-const selectedItem = ref<AiKnowledgeRespVO>() // 当前操作的知识库
-let indexPollingTimer: ReturnType<typeof setTimeout> | undefined // 全文索引重建状态轮询
-
-const actions = computed(() => { // 更多操作；向量模式、构建中不可重建全文索引
-  const item = selectedItem.value
-  if (!item) {
-    return []
-  }
-  return [
-    { name: '编辑', value: 'edit' },
-    {
-      name: item.searchIndexStatus === KnowledgeSearchIndexStatusEnum.FAIL ? '重试全文索引' : '重建全文索引',
-      value: 'rebuild',
-      disabled: item.retrievalMode === KnowledgeRetrievalModeEnum.VECTOR
-        || item.searchIndexStatus === KnowledgeSearchIndexStatusEnum.BUILDING,
-    },
-    { name: '删除', value: 'delete', color: '#f5222d' },
-  ]
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询我的知识库列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getKnowledgeMyPage({ ...queryParams.value, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-    scheduleIndexPolling(data.list)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 有全文索引重建中的库时，每 3 秒静默刷新一次状态，直到全部结束 */
-function scheduleIndexPolling(rows: AiKnowledgeRespVO[]) {
-  clearTimeout(indexPollingTimer)
-  indexPollingTimer = undefined
-  if (rows.some(row => row.searchIndexStatus === KnowledgeSearchIndexStatusEnum.BUILDING)) {
-    indexPollingTimer = setTimeout(() => pagingRef.value?.refresh(), 3000)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 打开知识库市场 */
-function handleMarket() {
-  uni.navigateTo({ url: '/pages-ai1/knowledge/market/index' })
-}
-
-/** 新增知识库 */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-ai1/knowledge/form/index' })
-}
-
-/** 查看知识库 */
-function handleDetail(item: AiKnowledgeRespVO) {
-  uni.navigateTo({ url: `/pages-ai1/knowledge/detail/index?id=${item.id}&scene=my` })
-}
-
-/** 文档管理：本人始终可新增、编辑、删除文档与分段 */
-function handleDocument(item: AiKnowledgeRespVO) {
-  uni.navigateTo({ url: `/pages-ai1/knowledge/document/index?knowledgeId=${item.id}` })
-}
-
-/** 召回测试 */
-function handleRetrieval(item: AiKnowledgeRespVO) {
-  uni.navigateTo({ url: `/pages-ai1/knowledge/retrieval/index?knowledgeId=${item.id}` })
-}
-
-/** 打开更多操作 */
-function handleMore(item: AiKnowledgeRespVO) {
-  selectedItem.value = item
-  actionVisible.value = true
-}
-
-/** 更多操作 */
-function handleAction({ item }: { item: { value: string } }) {
-  const row = selectedItem.value
-  if (!row) {
-    return
-  }
-  if (item.value === 'edit') {
-    uni.navigateTo({ url: `/pages-ai1/knowledge/form/index?id=${row.id}` })
-  } else if (item.value === 'rebuild') {
-    handleRebuildIndex(row)
-  } else if (item.value === 'delete') {
-    handleDelete(row)
-  }
-}
-
-/** 重建全文索引 */
-async function handleRebuildIndex(row: AiKnowledgeRespVO) {
-  try {
-    await dialog.confirm({ title: '提示', msg: `确认重建知识库【${row.name}】的全文索引吗？后台重建期间原有索引继续可检索。` })
-  } catch {
-    return
-  }
-  await rebuildKnowledgeIndex(row.id!)
-  toast.success('已开始后台重建，可在列表查看状态')
-  reload()
-}
-
-/** 删除知识库 */
-async function handleDelete(row: AiKnowledgeRespVO) {
-  const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : ''
-  try {
-    await dialog.confirm({ title: '提示', msg: `${agentTip}是否确认删除该知识库？` })
-  } catch {
-    return
-  }
-  await deleteKnowledgeMy(row.id!)
-  toast.success('删除成功')
-  reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('ai1:knowledge:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  clearTimeout(indexPollingTimer)
-  uni.$off('ai1:knowledge:reload', reload)
-})
-</script>

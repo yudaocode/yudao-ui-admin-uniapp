@@ -1,20 +1,9 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge/knowledge'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleKnowledgeList } from '@/api/ai1/knowledge/knowledge'
 
 const props = withDefaults(defineProps<{
@@ -52,3 +41,16 @@ onMounted(async () => {
   options.value = await getSimpleKnowledgeList()
 })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+  />
+</template>

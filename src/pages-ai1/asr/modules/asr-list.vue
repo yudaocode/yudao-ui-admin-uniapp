@@ -1,3 +1,43 @@
+<script lang="ts" setup>
+import type { AiAsrRespVO } from '@/api/ai1/asr'
+
+import { ref } from 'vue'
+
+import { getAsrMyPage } from '@/api/ai1/asr'
+import { AiAsrStatusEnum } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+defineProps<{
+  currentId?: number // 识别页当前打开的记录编号
+}>()
+
+const emit = defineEmits<{
+  open: [item: AiAsrRespVO] // 打开记录：恢复到识别页
+  delete: [item: AiAsrRespVO] // 删除记录
+}>()
+
+const list = ref<AiAsrRespVO[]>([])
+const pagingRef = ref<any>()
+
+/** 查询识别记录 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getAsrMyPage({ pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+defineExpose({ reload })
+</script>
+
 <template>
   <z-paging
     ref="pagingRef"
@@ -62,41 +102,3 @@
     </view>
   </z-paging>
 </template>
-
-<script lang="ts" setup>
-import type { AiAsrRespVO } from '@/api/ai1/asr'
-import { ref } from 'vue'
-import { getAsrMyPage } from '@/api/ai1/asr'
-import { AiAsrStatusEnum } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-defineProps<{
-  currentId?: number // 识别页当前打开的记录编号
-}>()
-
-const emit = defineEmits<{
-  open: [item: AiAsrRespVO] // 打开记录：恢复到识别页
-  delete: [item: AiAsrRespVO] // 删除记录
-}>()
-
-const list = ref<AiAsrRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 查询识别记录 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getAsrMyPage({ pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 刷新列表 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-defineExpose({ reload })
-</script>

@@ -1,102 +1,11 @@
-<template>
-  <!-- 规划分镜弹窗：规划结果不保存，可多次规划对比，确认后导入替换当前剧本的分镜 -->
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    root-portal
-    safe-area-inset-bottom
-    custom-style="max-height: 90vh; border-radius: 32rpx 32rpx 0 0; background-color: #f5f5f5;"
-  >
-    <view class="pb-24rpx pt-24rpx">
-      <view class="mb-12rpx flex items-center justify-between px-24rpx">
-        <text class="text-32rpx text-[#222] font-semibold">规划分镜</text>
-        <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
-      </view>
-
-      <!-- 方案切换 -->
-      <view class="flex flex-wrap items-center gap-12rpx px-24rpx pb-12rpx">
-        <wd-tag
-          v-for="(item, index) in candidates"
-          :key="index"
-          :type="index === candidateIndex ? 'primary' : 'default'"
-          @click="candidateIndex = index"
-        >
-          方案 {{ index + 1 }}（{{ item.length }} 镜）
-        </wd-tag>
-        <wd-button size="small" variant="plain" :loading="planning" @click="handlePlan">
-          {{ candidates.length ? '再规划一版' : '开始规划' }}
-        </wd-button>
-      </view>
-      <view class="px-24rpx pb-12rpx text-22rpx text-[#999]">
-        规划结果只保存在当前窗口，关闭后丢失；多场剧本需要较长时间，请耐心等待
-      </view>
-
-      <view v-if="!current.length" class="py-80rpx text-center text-26rpx text-[#999]">
-        <wd-loading v-if="planning" />
-        <text v-else>尚未规划</text>
-      </view>
-      <scroll-view v-else scroll-y class="max-h-[60vh]">
-        <view class="px-24rpx">
-          <!-- 合计 -->
-          <view class="mb-12rpx text-24rpx text-[#666]">
-            合计 {{ totalDuration }} 秒；当前已有 {{ detail.storyboards.length }} 个镜头
-          </view>
-          <!-- 规划提示：导入前请检查 -->
-          <view v-if="planWarnings.length" class="mb-12rpx rounded-12rpx bg-[#fff7e6] p-20rpx text-24rpx text-[#d46b08]">
-            <view class="mb-8rpx font-semibold">
-              有 {{ planWarnings.length }} 处需要检查
-            </view>
-            <view v-for="(item, index) in planWarnings" :key="index" class="break-all">
-              {{ item }}
-            </view>
-          </view>
-
-          <!-- 按原文场次分组的镜头 -->
-          <view v-for="group in groups" :key="group.sceneNumber" class="mb-16rpx">
-            <view class="mb-8rpx text-26rpx text-[#333] font-semibold">
-              场次 {{ group.sceneNumber }} · {{ group.items.length }} 镜 · {{ group.duration }} 秒
-            </view>
-            <view v-for="item in group.items" :key="item.sceneNo" class="mb-12rpx rounded-12rpx bg-white p-20rpx">
-              <view class="flex items-center gap-12rpx">
-                <text class="shrink-0 text-26rpx text-[#999]">镜 {{ item.sceneNo }}</text>
-                <wd-input v-model="item.title" class="min-w-0 flex-1" placeholder="镜头标题" :maxlength="255" no-border />
-                <wd-button size="small" type="danger" variant="plain" @click="handleRemove(item)">
-                  移除
-                </wd-button>
-              </view>
-              <view class="mt-8rpx whitespace-pre-wrap break-all text-24rpx text-[#666]">
-                {{ item.sceneText || '-' }}
-              </view>
-              <view v-for="(dialogue, index) in item.dialogues || []" :key="index" class="mt-6rpx break-all text-22rpx text-[#999]">
-                {{ getCharacterName(dialogue.characterId) }}：{{ dialogue.line }}
-              </view>
-              <view class="mt-12rpx flex items-center gap-12rpx">
-                <text class="text-24rpx text-[#666]">时长（秒）</text>
-                <wd-input-number v-model="item.duration" :min="1" :max="60" />
-              </view>
-            </view>
-          </view>
-        </view>
-      </scroll-view>
-
-      <view class="flex gap-24rpx px-24rpx pt-16rpx">
-        <wd-button class="flex-1" variant="plain" @click="visible = false">
-          取消
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :loading="importing" :disabled="!current.length || planning" @click="handleImport">
-          导入此方案
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
 import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
+
 import { importDramaStoryboardList, planDramaStoryboardList } from '@/api/ai1/drama/script'
 
 const props = defineProps<{
@@ -221,3 +130,96 @@ watch(visible, (value) => {
   handlePlan()
 })
 </script>
+
+<template>
+  <!-- 规划分镜弹窗：规划结果不保存，可多次规划对比，确认后导入替换当前剧本的分镜 -->
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    root-portal
+    safe-area-inset-bottom
+    custom-style="max-height: 90vh; border-radius: 32rpx 32rpx 0 0; background-color: #f5f5f5;"
+  >
+    <view class="pb-24rpx pt-24rpx">
+      <view class="mb-12rpx flex items-center justify-between px-24rpx">
+        <text class="text-32rpx text-[#222] font-semibold">规划分镜</text>
+        <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
+      </view>
+
+      <!-- 方案切换 -->
+      <view class="flex flex-wrap items-center gap-12rpx px-24rpx pb-12rpx">
+        <wd-tag
+          v-for="(item, index) in candidates"
+          :key="index"
+          :type="index === candidateIndex ? 'primary' : 'default'"
+          @click="candidateIndex = index"
+        >
+          方案 {{ index + 1 }}（{{ item.length }} 镜）
+        </wd-tag>
+        <wd-button size="small" variant="plain" :loading="planning" @click="handlePlan">
+          {{ candidates.length ? '再规划一版' : '开始规划' }}
+        </wd-button>
+      </view>
+      <view class="px-24rpx pb-12rpx text-22rpx text-[#999]">
+        规划结果只保存在当前窗口，关闭后丢失；多场剧本需要较长时间，请耐心等待
+      </view>
+
+      <view v-if="!current.length" class="py-80rpx text-center text-26rpx text-[#999]">
+        <wd-loading v-if="planning" />
+        <text v-else>尚未规划</text>
+      </view>
+      <scroll-view v-else scroll-y class="max-h-[60vh]">
+        <view class="px-24rpx">
+          <!-- 合计 -->
+          <view class="mb-12rpx text-24rpx text-[#666]">
+            合计 {{ totalDuration }} 秒；当前已有 {{ detail.storyboards.length }} 个镜头
+          </view>
+          <!-- 规划提示：导入前请检查 -->
+          <view v-if="planWarnings.length" class="mb-12rpx rounded-12rpx bg-[#fff7e6] p-20rpx text-24rpx text-[#d46b08]">
+            <view class="mb-8rpx font-semibold">
+              有 {{ planWarnings.length }} 处需要检查
+            </view>
+            <view v-for="(item, index) in planWarnings" :key="index" class="break-all">
+              {{ item }}
+            </view>
+          </view>
+
+          <!-- 按原文场次分组的镜头 -->
+          <view v-for="group in groups" :key="group.sceneNumber" class="mb-16rpx">
+            <view class="mb-8rpx text-26rpx text-[#333] font-semibold">
+              场次 {{ group.sceneNumber }} · {{ group.items.length }} 镜 · {{ group.duration }} 秒
+            </view>
+            <view v-for="item in group.items" :key="item.sceneNo" class="mb-12rpx rounded-12rpx bg-white p-20rpx">
+              <view class="flex items-center gap-12rpx">
+                <text class="shrink-0 text-26rpx text-[#999]">镜 {{ item.sceneNo }}</text>
+                <wd-input v-model="item.title" class="min-w-0 flex-1" placeholder="镜头标题" :maxlength="255" no-border />
+                <wd-button size="small" type="danger" variant="plain" @click="handleRemove(item)">
+                  移除
+                </wd-button>
+              </view>
+              <view class="mt-8rpx whitespace-pre-wrap break-all text-24rpx text-[#666]">
+                {{ item.sceneText || '-' }}
+              </view>
+              <view v-for="(dialogue, index) in item.dialogues || []" :key="index" class="mt-6rpx break-all text-22rpx text-[#999]">
+                {{ getCharacterName(dialogue.characterId) }}：{{ dialogue.line }}
+              </view>
+              <view class="mt-12rpx flex items-center gap-12rpx">
+                <text class="text-24rpx text-[#666]">时长（秒）</text>
+                <wd-input-number v-model="item.duration" :min="1" :max="60" />
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="flex gap-24rpx px-24rpx pt-16rpx">
+        <wd-button class="flex-1" variant="plain" @click="visible = false">
+          取消
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :loading="importing" :disabled="!current.length || planning" @click="handleImport">
+          导入此方案
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

@@ -1,3 +1,95 @@
+<!-- 知识库管理列表页 -->
+<script lang="ts" setup>
+import type { AiKnowledgePageReqVO, AiKnowledgeRespVO } from '@/api/ai1/knowledge/knowledge'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+
+import { getKnowledgePage, updateKnowledgePublicStatus } from '@/api/ai1/knowledge/knowledge'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<AiKnowledgeRespVO[]>([])
+const queryParams = ref<AiKnowledgePageReqVO>({})
+const pagingRef = ref<ZPagingRef<AiKnowledgeRespVO>>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getKnowledgePage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery(data?: AiKnowledgePageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 查看：只读展示知识库配置 */
+function handleDetail(item: AiKnowledgeRespVO) {
+  uni.navigateTo({ url: `/pages-ai1/knowledge/detail/index?id=${item.id}&scene=manager` })
+}
+
+/** 公开 / 不公开 */
+async function handlePublicStatus(item: AiKnowledgeRespVO) {
+  const publicStatus = !item.publicStatus
+  try {
+    await dialog.confirm({ title: '提示', msg: `确认要将知识库【${item.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？` })
+  } catch {
+    return
+  }
+  await updateKnowledgePublicStatus(item.id!, publicStatus)
+  toast.success('操作成功')
+  handleRefresh()
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('ai1:knowledge-manager:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('ai1:knowledge-manager:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -77,91 +169,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge/knowledge'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { getKnowledgePage, updateKnowledgePublicStatus } from '@/api/ai1/knowledge/knowledge'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<AiKnowledgeRespVO[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询知识库列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getKnowledgePage({ ...queryParams.value, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看：只读展示知识库配置 */
-function handleDetail(item: AiKnowledgeRespVO) {
-  uni.navigateTo({ url: `/pages-ai1/knowledge/detail/index?id=${item.id}&scene=manager` })
-}
-
-/** 公开 / 不公开 */
-async function handlePublicStatus(item: AiKnowledgeRespVO) {
-  const publicStatus = !item.publicStatus
-  try {
-    await dialog.confirm({ title: '提示', msg: `确认要将知识库【${item.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？` })
-  } catch {
-    return
-  }
-  await updateKnowledgePublicStatus(item.id!, publicStatus)
-  toast.success('操作成功')
-  reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('ai1:knowledge-manager:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('ai1:knowledge-manager:reload', reload)
-})
-</script>

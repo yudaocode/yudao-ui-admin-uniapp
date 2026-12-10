@@ -1,24 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :type="type"
-    :filterable="filterable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge/knowledge'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleKnowledgeList } from '@/api/ai1/knowledge/knowledge'
 
 const props = withDefaults(defineProps<{
@@ -61,3 +45,21 @@ onMounted(async () => {
   options.value = await getSimpleKnowledgeList()
 })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :type="type"
+    :filterable="filterable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+  />
+</template>

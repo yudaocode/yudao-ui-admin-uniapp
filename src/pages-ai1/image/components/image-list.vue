@@ -1,139 +1,12 @@
-<template>
-  <z-paging
-    ref="pagingRef"
-    v-model="list"
-    :fixed="false"
-    class="min-h-0 flex-1"
-    :default-page-size="10"
-    :refresher-enabled="true"
-    :inside-more="true"
-    :loading-more-default-as-loading="true"
-    :empty-view-text="scope === 'mine' ? '暂无作品，去「创作」开始吧～' : '暂无公开作品'"
-    :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
-    :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
-    :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
-    @query="queryList"
-  >
-    <!-- 轮询提示 -->
-    <template v-if="runningList.length > 0" #top>
-      <view class="bg-[#eef4ff] px-24rpx py-12rpx text-22rpx text-[#1677ff]">
-        有生成中任务时每 3 秒刷新
-      </view>
-    </template>
-
-    <!-- 作品列表 -->
-    <view class="p-24rpx">
-      <view
-        v-for="item in list"
-        :key="item.id"
-        class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-      >
-        <!-- 图片 -->
-        <view class="relative bg-[#f5f5f5]">
-          <wd-img
-            v-if="item.status === AiImageStatusEnum.SUCCESS && item.picUrl"
-            :src="item.picUrl"
-            width="100%"
-            height="600rpx"
-            mode="aspectFit"
-            enable-preview
-          />
-          <view
-            v-else-if="item.status === AiImageStatusEnum.IN_PROGRESS"
-            class="h-400rpx flex flex-col items-center justify-center gap-16rpx px-80rpx text-24rpx text-[#999]"
-          >
-            <wd-loading size="40rpx" />
-            <text>生成中 {{ item.progress || 0 }}%</text>
-            <view class="w-full">
-              <wd-progress :percentage="item.progress || 0" hide-text />
-            </view>
-            <text v-if="item.midjourneyOptions?.providerStatus">{{ item.midjourneyOptions.providerStatus }}</text>
-          </view>
-          <view v-else class="min-h-240rpx flex items-center justify-center px-40rpx py-80rpx text-24rpx text-[#f5222d] leading-38rpx">
-            <text class="line-clamp-4 break-all text-center">{{ item.errorMessage || '生成失败' }}</text>
-          </view>
-          <!-- 类型标记：Seedream 与通用模型同为 AI 生图，按平台区分 -->
-          <view class="absolute left-16rpx top-16rpx flex gap-8rpx">
-            <wd-tag v-if="item.platform === AiPlatformEnum.BYTEDANCE" type="primary">
-              Seedream
-            </wd-tag>
-            <dict-tag v-else :type="DICT_TYPE.AI_IMAGE_MODE" :value="item.mode" />
-          </view>
-        </view>
-
-        <!-- 信息 -->
-        <view class="p-24rpx">
-          <view class="line-clamp-2 break-all text-28rpx text-[#333] leading-40rpx">
-            {{ item.prompt || '（无提示词）' }}
-          </view>
-          <view class="mt-8rpx flex items-center justify-between gap-16rpx text-22rpx text-[#999]">
-            <text class="min-w-0 flex-1 truncate">{{ item.model }}</text>
-            <text class="shrink-0">{{ formatDate(item.createTime, 'MM-DD HH:mm') }}</text>
-          </view>
-
-          <!-- Midjourney：U / V 宫格按钮（与四宫格位置对应） -->
-          <template v-if="scope === 'mine'">
-            <view
-              v-for="group in getGridButtonGroups(item)"
-              :key="group.label"
-              class="mt-16rpx flex items-center gap-12rpx"
-            >
-              <text class="shrink-0 text-22rpx text-[#999]">{{ group.label }}</text>
-              <view class="grid grid-cols-4 flex-1 gap-12rpx">
-                <wd-button
-                  v-for="button in group.buttons"
-                  :key="button.customId"
-                  size="small"
-                  variant="plain"
-                  :loading="actingId === `${item.id}-${button.customId}`"
-                  @click="handleAction(item, button)"
-                >
-                  {{ button.label }}
-                </wd-button>
-              </view>
-            </view>
-          </template>
-
-          <!-- 操作 -->
-          <view class="mt-20rpx flex flex-wrap items-center justify-end gap-16rpx">
-            <wd-button size="small" variant="plain" @click="emit('detail', item)">
-              详情
-            </wd-button>
-            <wd-button v-if="item.status === AiImageStatusEnum.SUCCESS && item.picUrl" size="small" variant="plain" @click="handleSave(item)">
-              保存
-            </wd-button>
-            <template v-if="scope === 'mine'">
-              <wd-button v-if="canRegenerate(item)" size="small" type="primary" variant="plain" @click="emit('regenerate', item)">
-                重新生成
-              </wd-button>
-              <wd-button v-if="getMoreActions(item).length > 0" size="small" variant="plain" @click="openMore(item)">
-                更多
-              </wd-button>
-            </template>
-          </view>
-        </view>
-      </view>
-    </view>
-  </z-paging>
-
-  <!-- 更多操作：Midjourney 其它按钮、删除 -->
-  <wd-action-sheet
-    v-model="moreVisible"
-    :actions="moreActions"
-    cancel-text="取消"
-    root-portal
-    :z-index="30"
-    @select="handleMoreSelect"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { Action } from '@wot-ui/ui/components/wd-action-sheet/types'
 import type { AiImageMidjourneyButton, AiImageRespVO } from '@/api/ai1/image'
+
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+
 import { deleteImageMy, getImageListMyByIds, getImageMarketPage, getImagePageMy, midjourneyAction } from '@/api/ai1/image'
 import { AiImageModeEnum, AiImageStatusEnum, AiPlatformEnum, DICT_TYPE, isMjGridButton, isMjHiddenButton, isMjInpaintButton } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
@@ -338,3 +211,132 @@ onUnmounted(() => {
 
 defineExpose({ reload })
 </script>
+
+<template>
+  <z-paging
+    ref="pagingRef"
+    v-model="list"
+    :fixed="false"
+    class="min-h-0 flex-1"
+    :default-page-size="10"
+    :refresher-enabled="true"
+    :inside-more="true"
+    :loading-more-default-as-loading="true"
+    :empty-view-text="scope === 'mine' ? '暂无作品，去「创作」开始吧～' : '暂无公开作品'"
+    :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+    :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+    :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
+    @query="queryList"
+  >
+    <!-- 轮询提示 -->
+    <template v-if="runningList.length > 0" #top>
+      <view class="bg-[#eef4ff] px-24rpx py-12rpx text-22rpx text-[#1677ff]">
+        有生成中任务时每 3 秒刷新
+      </view>
+    </template>
+
+    <!-- 作品列表 -->
+    <view class="p-24rpx">
+      <view
+        v-for="item in list"
+        :key="item.id"
+        class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
+      >
+        <!-- 图片 -->
+        <view class="relative bg-[#f5f5f5]">
+          <wd-img
+            v-if="item.status === AiImageStatusEnum.SUCCESS && item.picUrl"
+            :src="item.picUrl"
+            width="100%"
+            height="600rpx"
+            mode="aspectFit"
+            enable-preview
+          />
+          <view
+            v-else-if="item.status === AiImageStatusEnum.IN_PROGRESS"
+            class="h-400rpx flex flex-col items-center justify-center gap-16rpx px-80rpx text-24rpx text-[#999]"
+          >
+            <wd-loading size="40rpx" />
+            <text>生成中 {{ item.progress || 0 }}%</text>
+            <view class="w-full">
+              <wd-progress :percentage="item.progress || 0" hide-text />
+            </view>
+            <text v-if="item.midjourneyOptions?.providerStatus">{{ item.midjourneyOptions.providerStatus }}</text>
+          </view>
+          <view v-else class="min-h-240rpx flex items-center justify-center px-40rpx py-80rpx text-24rpx text-[#f5222d] leading-38rpx">
+            <text class="line-clamp-4 break-all text-center">{{ item.errorMessage || '生成失败' }}</text>
+          </view>
+          <!-- 类型标记：Seedream 与通用模型同为 AI 生图，按平台区分 -->
+          <view class="absolute left-16rpx top-16rpx flex gap-8rpx">
+            <wd-tag v-if="item.platform === AiPlatformEnum.BYTEDANCE" type="primary">
+              Seedream
+            </wd-tag>
+            <dict-tag v-else :type="DICT_TYPE.AI_IMAGE_MODE" :value="item.mode" />
+          </view>
+        </view>
+
+        <!-- 信息 -->
+        <view class="p-24rpx">
+          <view class="line-clamp-2 break-all text-28rpx text-[#333] leading-40rpx">
+            {{ item.prompt || '（无提示词）' }}
+          </view>
+          <view class="mt-8rpx flex items-center justify-between gap-16rpx text-22rpx text-[#999]">
+            <text class="min-w-0 flex-1 truncate">{{ item.model }}</text>
+            <text class="shrink-0">{{ formatDate(item.createTime, 'MM-DD HH:mm') }}</text>
+          </view>
+
+          <!-- Midjourney：U / V 宫格按钮（与四宫格位置对应） -->
+          <template v-if="scope === 'mine'">
+            <view
+              v-for="group in getGridButtonGroups(item)"
+              :key="group.label"
+              class="mt-16rpx flex items-center gap-12rpx"
+            >
+              <text class="shrink-0 text-22rpx text-[#999]">{{ group.label }}</text>
+              <view class="grid grid-cols-4 flex-1 gap-12rpx">
+                <wd-button
+                  v-for="button in group.buttons"
+                  :key="button.customId"
+                  size="small"
+                  variant="plain"
+                  :loading="actingId === `${item.id}-${button.customId}`"
+                  @click="handleAction(item, button)"
+                >
+                  {{ button.label }}
+                </wd-button>
+              </view>
+            </view>
+          </template>
+
+          <!-- 操作 -->
+          <view class="mt-20rpx flex flex-wrap items-center justify-end gap-16rpx">
+            <wd-button size="small" variant="plain" @click="emit('detail', item)">
+              详情
+            </wd-button>
+            <wd-button v-if="item.status === AiImageStatusEnum.SUCCESS && item.picUrl" size="small" variant="plain" @click="handleSave(item)">
+              保存
+            </wd-button>
+            <template v-if="scope === 'mine'">
+              <wd-button v-if="canRegenerate(item)" size="small" type="primary" variant="plain" @click="emit('regenerate', item)">
+                重新生成
+              </wd-button>
+              <wd-button v-if="getMoreActions(item).length > 0" size="small" variant="plain" @click="openMore(item)">
+                更多
+              </wd-button>
+            </template>
+          </view>
+        </view>
+      </view>
+    </view>
+  </z-paging>
+
+  <!-- 更多操作：Midjourney 其它按钮、删除 -->
+  <wd-action-sheet
+    v-model="moreVisible"
+    :actions="moreActions"
+    cancel-text="取消"
+    root-portal
+    :z-index="30"
+    @select="handleMoreSelect"
+  />
+</template>

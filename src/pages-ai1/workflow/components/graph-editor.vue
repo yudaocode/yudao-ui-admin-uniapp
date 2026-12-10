@@ -1,171 +1,15 @@
-<template>
-  <view class="px-24rpx py-16rpx">
-    <!-- 编排无法解析 -->
-    <view v-if="parseError" class="rounded-12rpx bg-[#fff1f0] p-24rpx text-26rpx text-[#f5222d] leading-40rpx">
-      {{ parseError }}{{ readonly ? '' : '，请切换到 JSON 编辑修正后再使用结构化编辑' }}
-    </view>
-
-    <template v-else-if="graph">
-      <!-- 统计与操作 -->
-      <view class="mb-16rpx flex items-center justify-between">
-        <text class="text-26rpx text-[#666]">
-          {{ nodeCount }} 个节点 · {{ edgeCount }} 条连线
-        </text>
-        <view v-if="!readonly" class="flex gap-16rpx">
-          <wd-button size="small" variant="plain" @click="openConnect()">
-            新增连线
-          </wd-button>
-          <wd-button size="small" type="primary" @click="openAddNode()">
-            添加节点
-          </wd-button>
-        </view>
-      </view>
-
-      <view v-if="nodeCount === 0" class="rounded-12rpx bg-white py-48rpx text-center text-26rpx text-[#999]">
-        暂无节点{{ readonly ? '' : '，点击「添加节点」开始编排' }}
-      </view>
-
-      <!-- 节点卡片：按连线拓扑顺序，循环体内节点缩进 -->
-      <view
-        v-for="item in orderedNodes"
-        :key="item.node.id"
-        class="mb-16rpx rounded-16rpx bg-white p-24rpx"
-        :style="{ marginLeft: `${item.depth * 32}rpx` }"
-        @click="openNode(item.node)"
-      >
-        <view class="flex items-center gap-12rpx">
-          <wd-tag :type="getNodeTagType(item.node.type)" variant="light">
-            {{ getNodeTypeTitle(item.node.type) }}
-          </wd-tag>
-          <text class="min-w-0 flex-1 truncate text-30rpx text-[#222] font-semibold">
-            {{ item.node.data?.title || getNodeTypeTitle(item.node.type) }}
-          </text>
-          <wd-tag v-if="item.node.parentId" type="warning" variant="plain">
-            循环体内
-          </wd-tag>
-          <text class="text-22rpx text-[#bbb]">#{{ item.node.id.slice(-6) }}</text>
-        </view>
-        <view v-if="item.node.data?.description" class="mt-8rpx text-24rpx text-[#999]">
-          {{ item.node.data.description }}
-        </view>
-        <view v-for="line in getNodeSummary(item.node)" :key="line" class="mt-8rpx break-all text-24rpx text-[#666]">
-          {{ line }}
-        </view>
-
-        <!-- 连线 -->
-        <view v-if="getInEdges(item.node.id).length" class="mt-12rpx flex flex-wrap items-center gap-12rpx">
-          <text class="text-22rpx text-[#999]">来自 ←</text>
-          <view
-            v-for="edge in getInEdges(item.node.id)"
-            :key="edge.id"
-            class="rounded-8rpx bg-[#f0f5ff] px-12rpx py-4rpx text-22rpx text-[#1677ff]"
-            @click.stop="handleRemoveEdge(edge)"
-          >
-            {{ getNodeTitle(edge.source) }}{{ edge.sourceHandle === 'loop_handle' ? '（循环体）' : '' }}{{ readonly ? '' : ' ×' }}
-          </view>
-        </view>
-        <view v-if="getOutEdges(item.node.id).length" class="mt-8rpx flex flex-wrap items-center gap-12rpx">
-          <text class="text-22rpx text-[#999]">流向 →</text>
-          <view
-            v-for="edge in getOutEdges(item.node.id)"
-            :key="edge.id"
-            class="rounded-8rpx bg-[#f6ffed] px-12rpx py-4rpx text-22rpx text-[#389e0d]"
-            @click.stop="handleRemoveEdge(edge)"
-          >
-            {{ getNodeTitle(edge.target) }}{{ edge.sourceHandle === 'loop_handle' ? '（循环体）' : '' }}{{ readonly ? '' : ' ×' }}
-          </view>
-        </view>
-
-        <!-- 节点操作 -->
-        <view v-if="!readonly" class="mt-16rpx flex justify-end gap-16rpx">
-          <wd-button v-if="item.node.type !== 'endNode'" size="small" variant="plain" @click.stop="openAddNode(item.node)">
-            接后续节点
-          </wd-button>
-          <wd-button size="small" variant="plain" @click.stop="openConnect(item.node)">
-            连线
-          </wd-button>
-          <wd-button size="small" type="danger" variant="plain" @click.stop="handleRemoveNode(item.node)">
-            删除
-          </wd-button>
-        </view>
-      </view>
-
-      <!-- 连线列表 -->
-      <view v-if="edgeCount" class="mt-8rpx rounded-16rpx bg-white p-24rpx">
-        <view class="flex items-center justify-between" @click="edgeListVisible = !edgeListVisible">
-          <text class="text-28rpx text-[#333] font-semibold">全部连线（{{ edgeCount }}）</text>
-          <wd-icon :name="edgeListVisible ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#999" />
-        </view>
-        <template v-if="edgeListVisible">
-          <view
-            v-for="edge in graph.edges"
-            :key="edge.id"
-            class="mt-16rpx flex items-center justify-between gap-16rpx text-24rpx text-[#666]"
-          >
-            <text class="min-w-0 flex-1 break-all">
-              {{ getNodeTitle(edge.source) }}{{ edge.sourceHandle === 'loop_handle' ? '（循环体）' : '' }} → {{ getNodeTitle(edge.target) }}
-            </text>
-            <wd-button v-if="!readonly" size="small" type="danger" variant="text" @click="handleRemoveEdge(edge)">
-              删除
-            </wd-button>
-          </view>
-        </template>
-      </view>
-    </template>
-
-    <!-- 选择节点类型 -->
-    <wd-action-sheet
-      v-model="addVisible"
-      :title="addAnchorId ? `接在「${getNodeTitle(addAnchorId)}」之后` : '添加节点'"
-      :actions="nodeTypeActions"
-      cancel-text="取消"
-      @select="handleAddNode"
-    />
-
-    <!-- 新增连线 -->
-    <wd-popup
-      v-model="connectVisible"
-      position="bottom"
-      root-portal
-      safe-area-inset-bottom
-      custom-style="border-radius: 32rpx 32rpx 0 0;"
-    >
-      <view class="px-24rpx pb-32rpx pt-24rpx">
-        <view class="mb-20rpx flex items-center justify-between">
-          <text class="text-32rpx text-[#222] font-semibold">新增连线</text>
-          <wd-icon name="close" size="36rpx" color="#999" @click="connectVisible = false" />
-        </view>
-        <view class="overflow-hidden rounded-12rpx">
-          <wd-cell-group border>
-            <yd-form-picker v-model="connectForm.source" label="起点节点" :columns="sourceColumns" filterable placeholder="请选择起点" />
-            <yd-form-picker v-model="connectForm.target" label="终点节点" :columns="targetColumns" filterable placeholder="请选择终点" />
-          </wd-cell-group>
-        </view>
-        <view class="mt-12rpx text-22rpx text-[#999] leading-34rpx">
-          开始节点不能作为终点，结束节点不能作为起点；循环体内外节点不能直连
-        </view>
-        <view class="mt-24rpx">
-          <wd-button block type="primary" @click="handleConnect">
-            确定
-          </wd-button>
-        </view>
-      </view>
-    </wd-popup>
-
-    <!-- 节点编辑 -->
-    <GraphNodePopup v-model="nodeVisible" :node="editingNode" :ref-options="refOptions" :models="models" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { WorkflowGraph, WorkflowGraphEdge, WorkflowGraphEditorContext, WorkflowGraphNode } from '../utils/graph'
 import type { TagType } from '@wot-ui/ui/components/wd-tag/types'
 import type { AiModelRespVO } from '@/api/ai1/model/model'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, provide, reactive, ref, watch } from 'vue'
+
 import { getSimpleModelList } from '@/api/ai1/model/model'
 import { AiModelTypeEnum } from '@/utils/constants'
+
 import {
   addGraphEdge,
   addGraphNode,
@@ -430,3 +274,162 @@ onMounted(async () => {
   models.value = await getSimpleModelList(AiModelTypeEnum.CHAT)
 })
 </script>
+
+<template>
+  <view class="px-24rpx py-16rpx">
+    <!-- 编排无法解析 -->
+    <view v-if="parseError" class="rounded-12rpx bg-[#fff1f0] p-24rpx text-26rpx text-[#f5222d] leading-40rpx">
+      {{ parseError }}{{ readonly ? '' : '，请切换到 JSON 编辑修正后再使用结构化编辑' }}
+    </view>
+
+    <template v-else-if="graph">
+      <!-- 统计与操作 -->
+      <view class="mb-16rpx flex items-center justify-between">
+        <text class="text-26rpx text-[#666]">
+          {{ nodeCount }} 个节点 · {{ edgeCount }} 条连线
+        </text>
+        <view v-if="!readonly" class="flex gap-16rpx">
+          <wd-button size="small" variant="plain" @click="openConnect()">
+            新增连线
+          </wd-button>
+          <wd-button size="small" type="primary" @click="openAddNode()">
+            添加节点
+          </wd-button>
+        </view>
+      </view>
+
+      <view v-if="nodeCount === 0" class="rounded-12rpx bg-white py-48rpx text-center text-26rpx text-[#999]">
+        暂无节点{{ readonly ? '' : '，点击「添加节点」开始编排' }}
+      </view>
+
+      <!-- 节点卡片：按连线拓扑顺序，循环体内节点缩进 -->
+      <view
+        v-for="item in orderedNodes"
+        :key="item.node.id"
+        class="mb-16rpx rounded-16rpx bg-white p-24rpx"
+        :style="{ marginLeft: `${item.depth * 32}rpx` }"
+        @click="openNode(item.node)"
+      >
+        <view class="flex items-center gap-12rpx">
+          <wd-tag :type="getNodeTagType(item.node.type)" variant="light">
+            {{ getNodeTypeTitle(item.node.type) }}
+          </wd-tag>
+          <text class="min-w-0 flex-1 truncate text-30rpx text-[#222] font-semibold">
+            {{ item.node.data?.title || getNodeTypeTitle(item.node.type) }}
+          </text>
+          <wd-tag v-if="item.node.parentId" type="warning" variant="plain">
+            循环体内
+          </wd-tag>
+          <text class="text-22rpx text-[#bbb]">#{{ item.node.id.slice(-6) }}</text>
+        </view>
+        <view v-if="item.node.data?.description" class="mt-8rpx text-24rpx text-[#999]">
+          {{ item.node.data.description }}
+        </view>
+        <view v-for="line in getNodeSummary(item.node)" :key="line" class="mt-8rpx break-all text-24rpx text-[#666]">
+          {{ line }}
+        </view>
+
+        <!-- 连线 -->
+        <view v-if="getInEdges(item.node.id).length" class="mt-12rpx flex flex-wrap items-center gap-12rpx">
+          <text class="text-22rpx text-[#999]">来自 ←</text>
+          <view
+            v-for="edge in getInEdges(item.node.id)"
+            :key="edge.id"
+            class="rounded-8rpx bg-[#f0f5ff] px-12rpx py-4rpx text-22rpx text-[#1677ff]"
+            @click.stop="handleRemoveEdge(edge)"
+          >
+            {{ getNodeTitle(edge.source) }}{{ edge.sourceHandle === 'loop_handle' ? '（循环体）' : '' }}{{ readonly ? '' : ' ×' }}
+          </view>
+        </view>
+        <view v-if="getOutEdges(item.node.id).length" class="mt-8rpx flex flex-wrap items-center gap-12rpx">
+          <text class="text-22rpx text-[#999]">流向 →</text>
+          <view
+            v-for="edge in getOutEdges(item.node.id)"
+            :key="edge.id"
+            class="rounded-8rpx bg-[#f6ffed] px-12rpx py-4rpx text-22rpx text-[#389e0d]"
+            @click.stop="handleRemoveEdge(edge)"
+          >
+            {{ getNodeTitle(edge.target) }}{{ edge.sourceHandle === 'loop_handle' ? '（循环体）' : '' }}{{ readonly ? '' : ' ×' }}
+          </view>
+        </view>
+
+        <!-- 节点操作 -->
+        <view v-if="!readonly" class="mt-16rpx flex justify-end gap-16rpx">
+          <wd-button v-if="item.node.type !== 'endNode'" size="small" variant="plain" @click.stop="openAddNode(item.node)">
+            接后续节点
+          </wd-button>
+          <wd-button size="small" variant="plain" @click.stop="openConnect(item.node)">
+            连线
+          </wd-button>
+          <wd-button size="small" type="danger" variant="plain" @click.stop="handleRemoveNode(item.node)">
+            删除
+          </wd-button>
+        </view>
+      </view>
+
+      <!-- 连线列表 -->
+      <view v-if="edgeCount" class="mt-8rpx rounded-16rpx bg-white p-24rpx">
+        <view class="flex items-center justify-between" @click="edgeListVisible = !edgeListVisible">
+          <text class="text-28rpx text-[#333] font-semibold">全部连线（{{ edgeCount }}）</text>
+          <wd-icon :name="edgeListVisible ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#999" />
+        </view>
+        <template v-if="edgeListVisible">
+          <view
+            v-for="edge in graph.edges"
+            :key="edge.id"
+            class="mt-16rpx flex items-center justify-between gap-16rpx text-24rpx text-[#666]"
+          >
+            <text class="min-w-0 flex-1 break-all">
+              {{ getNodeTitle(edge.source) }}{{ edge.sourceHandle === 'loop_handle' ? '（循环体）' : '' }} → {{ getNodeTitle(edge.target) }}
+            </text>
+            <wd-button v-if="!readonly" size="small" type="danger" variant="text" @click="handleRemoveEdge(edge)">
+              删除
+            </wd-button>
+          </view>
+        </template>
+      </view>
+    </template>
+
+    <!-- 选择节点类型 -->
+    <wd-action-sheet
+      v-model="addVisible"
+      :title="addAnchorId ? `接在「${getNodeTitle(addAnchorId)}」之后` : '添加节点'"
+      :actions="nodeTypeActions"
+      cancel-text="取消"
+      @select="handleAddNode"
+    />
+
+    <!-- 新增连线 -->
+    <wd-popup
+      v-model="connectVisible"
+      position="bottom"
+      root-portal
+      safe-area-inset-bottom
+      custom-style="border-radius: 32rpx 32rpx 0 0;"
+    >
+      <view class="px-24rpx pb-32rpx pt-24rpx">
+        <view class="mb-20rpx flex items-center justify-between">
+          <text class="text-32rpx text-[#222] font-semibold">新增连线</text>
+          <wd-icon name="close" size="36rpx" color="#999" @click="connectVisible = false" />
+        </view>
+        <view class="overflow-hidden rounded-12rpx">
+          <wd-cell-group border>
+            <yd-form-picker v-model="connectForm.source" label="起点节点" :columns="sourceColumns" filterable placeholder="请选择起点" />
+            <yd-form-picker v-model="connectForm.target" label="终点节点" :columns="targetColumns" filterable placeholder="请选择终点" />
+          </wd-cell-group>
+        </view>
+        <view class="mt-12rpx text-22rpx text-[#999] leading-34rpx">
+          开始节点不能作为终点，结束节点不能作为起点；循环体内外节点不能直连
+        </view>
+        <view class="mt-24rpx">
+          <wd-button block type="primary" @click="handleConnect">
+            确定
+          </wd-button>
+        </view>
+      </view>
+    </wd-popup>
+
+    <!-- 节点编辑 -->
+    <GraphNodePopup v-model="nodeVisible" :node="editingNode" :ref-options="refOptions" :models="models" />
+  </view>
+</template>

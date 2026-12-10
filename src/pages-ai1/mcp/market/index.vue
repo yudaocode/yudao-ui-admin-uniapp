@@ -1,3 +1,61 @@
+<!-- MCP 市场页 -->
+<script lang="ts" setup>
+import type { AiMcpRespVO } from '@/api/ai1/mcp'
+
+import { ref } from 'vue'
+
+import { getMcpMarketPage } from '@/api/ai1/mcp'
+import MarketCard from '@/pages-ai1/components/market-card.vue'
+import { getMcpTransportLabel } from '@/pages-ai1/utils/format'
+import { navigateBackPlus } from '@/utils'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+import McpToolList from '../components/mcp-tool-list.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const list = ref<AiMcpRespVO[]>([])
+const keyword = ref('') // MCP 名称关键字
+const pagingRef = ref<ZPagingRef<AiMcpRespVO>>()
+const detailVisible = ref(false)
+const detail = ref<AiMcpRespVO>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-ai1/mcp/index')
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getMcpMarketPage({
+      name: keyword.value || undefined,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  pagingRef.value?.reload()
+}
+
+/** 查看 Tool */
+function handleDetail(item: AiMcpRespVO) {
+  detail.value = item
+  detailVisible.value = true
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -82,57 +140,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiMcpRespVO } from '@/api/ai1/mcp'
-import { ref } from 'vue'
-import { getMcpMarketPage } from '@/api/ai1/mcp'
-import MarketCard from '@/pages-ai1/components/market-card.vue'
-import { getMcpTransportLabel } from '@/pages-ai1/utils/format'
-import { navigateBackPlus } from '@/utils'
-import McpToolList from '../components/mcp-tool-list.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const list = ref<AiMcpRespVO[]>([]) // 列表数据
-const keyword = ref('') // MCP 名称关键字
-const pagingRef = ref<any>() // 分页组件引用
-const detailVisible = ref(false) // Tool 详情弹窗显示状态
-const detail = ref<AiMcpRespVO>() // 查看 Tool 的 MCP
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-ai1/mcp/index')
-}
-
-/** 查询 MCP 市场列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getMcpMarketPage({
-      name: keyword.value || undefined,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  pagingRef.value?.reload()
-}
-
-/** 查看 Tool */
-function handleDetail(item: AiMcpRespVO) {
-  detail.value = item
-  detailVisible.value = true
-}
-</script>

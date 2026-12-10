@@ -1,55 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-cell
-            v-if="formData.documentId"
-            title="所属文档编号"
-            :value="String(formData.documentId)"
-          />
-          <wd-form-item title="分段内容" title-width="200rpx" prop="content">
-            <wd-textarea
-              v-model="formData.content"
-              placeholder="请输入分段内容"
-              :maxlength="4000"
-              show-word-limit
-              clearable
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button
-        type="primary"
-        block
-        :loading="formLoading"
-        @click="handleSubmit"
-      >
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 知识库分段新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { KnowledgeSegment } from '@/api/ai1/knowledge/segment'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
 import {
   createKnowledgeSegment,
   getKnowledgeSegment,
@@ -72,7 +29,7 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑分段' : '新增分段')
+const title = computed(() => props.id ? '编辑分段' : '新增分段')
 const formLoading = ref(false)
 const formData = ref<KnowledgeSegment>({
   documentId: undefined,
@@ -136,3 +93,48 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-cell
+            v-if="formData.documentId"
+            title="所属文档编号"
+            :value="String(formData.documentId)"
+          />
+          <wd-form-item title="分段内容" title-width="200rpx" prop="content">
+            <wd-textarea
+              v-model="formData.content"
+              placeholder="请输入分段内容"
+              :maxlength="4000"
+              show-word-limit
+              clearable
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button
+        type="primary"
+        block
+        :loading="formLoading"
+        @click="handleSubmit"
+      >
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

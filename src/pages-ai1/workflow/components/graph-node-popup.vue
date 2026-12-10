@@ -1,3 +1,63 @@
+<script lang="ts" setup>
+import type { WorkflowGraphNode, WorkflowRefOption } from '../utils/graph'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+
+import { computed, inject, ref, watch } from 'vue'
+
+import { toFiniteNumber } from '@/utils/format'
+
+import {
+  getNodeTypeTitle,
+  WORKFLOW_CODE_ENGINES,
+  WORKFLOW_GRAPH_EDITOR_KEY,
+  WORKFLOW_HTTP_BODY_TYPES,
+  WORKFLOW_HTTP_METHODS,
+} from '../utils/graph'
+import GraphParamList from './graph-param-list.vue'
+
+const props = withDefaults(defineProps<{
+  modelValue: boolean
+  node?: WorkflowGraphNode // 编辑中的节点
+  refOptions?: WorkflowRefOption[] // 可引用的上游输出
+  models?: AiModelRespVO[] // 对话模型
+}>(), {
+  refOptions: () => [],
+  models: () => [],
+})
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+}>()
+
+const editor = inject(WORKFLOW_GRAPH_EDITOR_KEY)
+const visible = ref(false)
+const modelColumns = computed(() => {
+  const columns = props.models.map(model => ({ label: model.name || String(model.id), value: model.id }))
+  const llmId = props.node?.data?.llmId
+  if (llmId != null && !columns.some(item => item.value === llmId)) {
+    columns.unshift({ label: `模型 #${llmId}（不在可用列表）`, value: llmId })
+  }
+  return columns
+}) // 模型选项；已选模型不在列表时保留编号
+
+/** 修改节点字段 */
+function setData(key: string, value: unknown) {
+  if (props.node) {
+    editor?.setData(props.node.id, key, value)
+  }
+}
+
+/** 同步弹层状态 */
+watch(() => props.modelValue, (value) => {
+  visible.value = value
+}, { immediate: true })
+
+watch(visible, (value) => {
+  if (!value) {
+    emit('update:modelValue', false)
+  }
+})
+</script>
+
 <template>
   <!-- 节点编辑：只写入用户修改的字段 -->
   <wd-popup
@@ -151,60 +211,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { WorkflowGraphNode, WorkflowRefOption } from '../utils/graph'
-import type { AiModelRespVO } from '@/api/ai1/model/model'
-import { computed, inject, ref, watch } from 'vue'
-import { toFiniteNumber } from '@/utils/format'
-import {
-  getNodeTypeTitle,
-  WORKFLOW_CODE_ENGINES,
-  WORKFLOW_GRAPH_EDITOR_KEY,
-  WORKFLOW_HTTP_BODY_TYPES,
-  WORKFLOW_HTTP_METHODS,
-} from '../utils/graph'
-import GraphParamList from './graph-param-list.vue'
-
-const props = withDefaults(defineProps<{
-  modelValue: boolean
-  node?: WorkflowGraphNode // 编辑中的节点
-  refOptions?: WorkflowRefOption[] // 可引用的上游输出
-  models?: AiModelRespVO[] // 对话模型
-}>(), {
-  refOptions: () => [],
-  models: () => [],
-})
-const emit = defineEmits<{
-  'update:modelValue': [value: boolean]
-}>()
-
-const editor = inject(WORKFLOW_GRAPH_EDITOR_KEY)
-const visible = ref(false) // 弹层显示状态
-const modelColumns = computed(() => { // 模型选项；已选模型不在列表时保留编号
-  const columns = props.models.map(model => ({ label: model.name || String(model.id), value: model.id }))
-  const llmId = props.node?.data?.llmId
-  if (llmId != null && !columns.some(item => item.value === llmId)) {
-    columns.unshift({ label: `模型 #${llmId}（不在可用列表）`, value: llmId })
-  }
-  return columns
-})
-
-/** 修改节点字段 */
-function setData(key: string, value: unknown) {
-  if (props.node) {
-    editor?.setData(props.node.id, key, value)
-  }
-}
-
-/** 同步弹层状态 */
-watch(() => props.modelValue, (value) => {
-  visible.value = value
-}, { immediate: true })
-
-watch(visible, (value) => {
-  if (!value) {
-    emit('update:modelValue', false)
-  }
-})
-</script>

@@ -1,54 +1,9 @@
-<template>
-  <!-- 底部播放器 -->
-  <view v-if="current" class="bg-white px-24rpx pb-[calc(16rpx+env(safe-area-inset-bottom))] pt-16rpx shadow-[0_-4rpx_20rpx_rgba(0,0,0,0.06)]">
-    <view class="flex items-center gap-16rpx">
-      <!-- 当前歌曲 -->
-      <view class="shrink-0">
-        <wd-img v-if="current.coverUrl" :src="current.coverUrl" width="80rpx" height="80rpx" radius="8rpx" mode="aspectFill" />
-        <view v-else class="h-80rpx w-80rpx flex items-center justify-center rounded-8rpx bg-[#f5f5f5]">
-          <wd-icon name="headset" size="40rpx" color="#bbb" />
-        </view>
-      </view>
-      <view class="min-w-0 flex-1">
-        <view class="truncate text-28rpx text-[#333] font-semibold">
-          {{ getMusicTitle(current.title) }}
-        </view>
-        <view class="truncate text-22rpx text-[#999]">
-          {{ current.tags || current.userNickname || '' }}
-        </view>
-      </view>
-
-      <!-- 控制 -->
-      <view class="flex shrink-0 items-center gap-20rpx">
-        <wd-icon name="skip-previous-fill" size="44rpx" :color="hasPrev ? '#333' : '#ccc'" @click="playPrev" />
-        <wd-icon :name="playing ? 'pause-circle-fill' : 'play-circle-fill'" size="64rpx" color="#1677ff" @click="togglePlay" />
-        <wd-icon name="skip-next-fill" size="44rpx" :color="hasNext ? '#333' : '#ccc'" @click="playNext" />
-        <wd-icon name="close" size="36rpx" color="#999" @click="close" />
-      </view>
-    </view>
-
-    <!-- 进度 -->
-    <view class="mt-8rpx flex items-center gap-16rpx">
-      <text class="w-72rpx text-right text-22rpx text-[#999]">{{ formatMusicDuration(currentTime) }}</text>
-      <view class="min-w-0 flex-1">
-        <wd-slider
-          v-model="sliderValue"
-          :max="sliderMax"
-          :disabled="!duration"
-          popover-visible="never"
-          @dragstart="seeking = true"
-          @change="handleSeek"
-        />
-      </view>
-      <text class="w-72rpx text-22rpx text-[#999]">{{ formatMusicDuration(duration || current.duration) }}</text>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { AiMusicRespVO } from '@/api/ai1/music'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onUnmounted, ref, watch } from 'vue'
+
 import { playMusic } from '@/api/ai1/music'
 import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils/format'
 
@@ -191,3 +146,50 @@ onUnmounted(() => {
 
 defineExpose({ play, close })
 </script>
+
+<template>
+  <!-- 底部播放器 -->
+  <view v-if="current" class="bg-white px-24rpx pb-[calc(16rpx+env(safe-area-inset-bottom))] pt-16rpx shadow-[0_-4rpx_20rpx_rgba(0,0,0,0.06)]">
+    <view class="flex items-center gap-16rpx">
+      <!-- 当前歌曲 -->
+      <view class="shrink-0">
+        <wd-img v-if="current.coverUrl" :src="current.coverUrl" width="80rpx" height="80rpx" radius="8rpx" mode="aspectFill" />
+        <view v-else class="h-80rpx w-80rpx flex items-center justify-center rounded-8rpx bg-[#f5f5f5]">
+          <wd-icon name="headset" size="40rpx" color="#bbb" />
+        </view>
+      </view>
+      <view class="min-w-0 flex-1">
+        <view class="truncate text-28rpx text-[#333] font-semibold">
+          {{ getMusicTitle(current.title) }}
+        </view>
+        <view class="truncate text-22rpx text-[#999]">
+          {{ current.tags || current.userNickname || '' }}
+        </view>
+      </view>
+
+      <!-- 控制 -->
+      <view class="flex shrink-0 items-center gap-20rpx">
+        <wd-icon name="skip-previous-fill" size="44rpx" :color="hasPrev ? '#333' : '#ccc'" @click="playPrev" />
+        <wd-icon :name="playing ? 'pause-circle-fill' : 'play-circle-fill'" size="64rpx" color="#1677ff" @click="togglePlay" />
+        <wd-icon name="skip-next-fill" size="44rpx" :color="hasNext ? '#333' : '#ccc'" @click="playNext" />
+        <wd-icon name="close" size="36rpx" color="#999" @click="close" />
+      </view>
+    </view>
+
+    <!-- 进度 -->
+    <view class="mt-8rpx flex items-center gap-16rpx">
+      <text class="w-72rpx text-right text-22rpx text-[#999]">{{ formatMusicDuration(currentTime) }}</text>
+      <view class="min-w-0 flex-1">
+        <wd-slider
+          v-model="sliderValue"
+          :max="sliderMax"
+          :disabled="!duration"
+          popover-visible="never"
+          @dragstart="seeking = true"
+          @change="handleSeek"
+        />
+      </view>
+      <text class="w-72rpx text-22rpx text-[#999]">{{ formatMusicDuration(duration || current.duration) }}</text>
+    </view>
+  </view>
+</template>

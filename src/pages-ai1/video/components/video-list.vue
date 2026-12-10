@@ -1,3 +1,94 @@
+<script lang="ts" setup>
+import type { AiVideoRespVO } from '@/api/ai1/video'
+
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+
+import { getVideoDetail, getVideoMarketPage, getVideoMyPage } from '@/api/ai1/video'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { AiVideoStatusEnum, DICT_TYPE, isAiVideoRunning } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+const props = withDefaults(defineProps<{
+  square?: boolean // 是否公开作品（视频市场）：不展示删除，展示作者
+}>(), {
+  square: false,
+})
+
+const emit = defineEmits<{
+  detail: [item: AiVideoRespVO]
+  same: [item: AiVideoRespVO]
+  delete: [item: AiVideoRespVO]
+}>()
+
+const pollInterval = 5000 // 有未结束作品时的刷新间隔
+const list = ref<AiVideoRespVO[]>([])
+const pagingRef = ref<any>()
+const type = ref<number>() // 创作类型筛选
+const prompt = ref('') // 公开作品的提示词搜索
+const runningList = computed(() => props.square ? [] : list.value.filter(item => isAiVideoRunning(item.status))) // 未结束的作品：只在我的作品轮询
+let pollTimer: ReturnType<typeof setInterval> | undefined
+let polling = false // 上一次轮询未返回时不再发起
+
+/** 查询作品列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = props.square
+      ? await getVideoMarketPage({ pageNo, pageSize, type: type.value, prompt: prompt.value || undefined })
+      : await getVideoMyPage({ pageNo, pageSize, type: type.value })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 筛选创作类型 */
+function handleTypeClick(value?: number) {
+  type.value = value
+  reload()
+}
+
+/** 轮询未结束的作品：逐条刷新详情，避免重载分页打断滚动位置 */
+async function pollRunning() {
+  if (polling || runningList.value.length === 0) {
+    return
+  }
+  polling = true
+  try {
+    await Promise.all(runningList.value.map(async (item) => {
+      const data = await getVideoDetail(item.id)
+      Object.assign(item, data)
+    }))
+  } catch {
+    // 轮询失败不打断页面，等待下一次刷新
+  } finally {
+    polling = false
+  }
+}
+
+/** 初始化：我的作品开启轮询 */
+onMounted(() => {
+  if (!props.square) {
+    pollTimer = setInterval(pollRunning, pollInterval)
+  }
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  if (pollTimer) {
+    clearInterval(pollTimer)
+    pollTimer = undefined
+  }
+})
+
+defineExpose({ reload })
+</script>
+
 <template>
   <z-paging
     ref="pagingRef"
@@ -113,92 +204,3 @@
     </view>
   </z-paging>
 </template>
-
-<script lang="ts" setup>
-import type { AiVideoRespVO } from '@/api/ai1/video'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { getVideoDetail, getVideoMarketPage, getVideoMyPage } from '@/api/ai1/video'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { AiVideoStatusEnum, DICT_TYPE, isAiVideoRunning } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-const props = withDefaults(defineProps<{
-  square?: boolean // 是否公开作品（视频市场）：不展示删除，展示作者
-}>(), {
-  square: false,
-})
-
-const emit = defineEmits<{
-  detail: [item: AiVideoRespVO]
-  same: [item: AiVideoRespVO]
-  delete: [item: AiVideoRespVO]
-}>()
-
-const pollInterval = 5000 // 有未结束作品时的刷新间隔
-const list = ref<AiVideoRespVO[]>([]) // 作品列表
-const pagingRef = ref<any>() // 分页组件引用
-const type = ref<number>() // 创作类型筛选
-const prompt = ref('') // 公开作品的提示词搜索
-const runningList = computed(() => props.square ? [] : list.value.filter(item => isAiVideoRunning(item.status))) // 未结束的作品：只在我的作品轮询
-let pollTimer: ReturnType<typeof setInterval> | undefined // 轮询定时器
-let polling = false // 上一次轮询未返回时不再发起
-
-/** 查询作品列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = props.square
-      ? await getVideoMarketPage({ pageNo, pageSize, type: type.value, prompt: prompt.value || undefined })
-      : await getVideoMyPage({ pageNo, pageSize, type: type.value })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 刷新列表 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 筛选创作类型 */
-function handleTypeClick(value?: number) {
-  type.value = value
-  reload()
-}
-
-/** 轮询未结束的作品：逐条刷新详情，避免重载分页打断滚动位置 */
-async function pollRunning() {
-  if (polling || runningList.value.length === 0) {
-    return
-  }
-  polling = true
-  try {
-    await Promise.all(runningList.value.map(async (item) => {
-      const data = await getVideoDetail(item.id)
-      Object.assign(item, data)
-    }))
-  } catch {
-    // 轮询失败不打断页面，等待下一次刷新
-  } finally {
-    polling = false
-  }
-}
-
-/** 初始化：我的作品开启轮询 */
-onMounted(() => {
-  if (!props.square) {
-    pollTimer = setInterval(pollRunning, pollInterval)
-  }
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  if (pollTimer) {
-    clearInterval(pollTimer)
-    pollTimer = undefined
-  }
-})
-
-defineExpose({ reload })
-</script>

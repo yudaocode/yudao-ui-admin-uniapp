@@ -1,3 +1,39 @@
+<script lang="ts" setup>
+import type { AiDramaPublicRespVO } from '@/api/ai1/drama/project'
+
+import { ref } from 'vue'
+
+import { getDramaProjectMarketDetail } from '@/api/ai1/drama/project'
+import { formatDramaDuration } from '@/pages-ai1/utils/format'
+import { DICT_TYPE } from '@/utils/constants'
+import { openAttachment } from '@/utils/download'
+
+const visible = ref(false)
+const loading = ref(false)
+const detail = ref<AiDramaPublicRespVO>()
+
+/** 打开公开项目详情 */
+async function open(id: number) {
+  visible.value = true
+  detail.value = undefined
+  loading.value = true
+  try {
+    detail.value = await getDramaProjectMarketDetail(id)
+  } catch {
+    visible.value = false
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 下载成片 */
+function handleDownload() {
+  openAttachment(detail.value?.composeFileUrl)
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <!-- 公开项目详情弹窗：播放、下载成片 -->
   <wd-popup
@@ -80,37 +116,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { AiDramaPublicRespVO } from '@/api/ai1/drama/project'
-import { ref } from 'vue'
-import { getDramaProjectMarketDetail } from '@/api/ai1/drama/project'
-import { formatDramaDuration } from '@/pages-ai1/utils/format'
-import { DICT_TYPE } from '@/utils/constants'
-import { openAttachment } from '@/utils/download'
-
-const visible = ref(false) // 弹窗显示状态
-const loading = ref(false) // 加载状态
-const detail = ref<AiDramaPublicRespVO>() // 详情数据
-
-/** 打开公开项目详情 */
-async function open(id: number) {
-  visible.value = true
-  detail.value = undefined
-  loading.value = true
-  try {
-    detail.value = await getDramaProjectMarketDetail(id)
-  } catch {
-    visible.value = false
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 下载成片 */
-function handleDownload() {
-  openAttachment(detail.value?.composeFileUrl)
-}
-
-defineExpose({ open })
-</script>

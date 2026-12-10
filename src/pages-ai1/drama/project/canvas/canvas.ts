@@ -7,6 +7,7 @@
 import type { AiDramaVisualAssetRespVO } from '@/api/ai1/drama/asset'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
 import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
+
 import { AiDramaVisualAssetKindEnum } from '@/utils/constants'
 
 export type DramaCanvasKind = 'text' | 'script' | 'image' | 'video' | 'audio' | 'group' | 'previs'

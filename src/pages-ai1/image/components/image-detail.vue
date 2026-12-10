@@ -1,3 +1,33 @@
+<script lang="ts" setup>
+import type { AiImageMidjourneyOptions, AiImageRespVO } from '@/api/ai1/image'
+
+import { computed } from 'vue'
+
+import { AI_IMAGE_INPUT_ROLE_LABELS, AiImageModeEnum, AiImageStatusEnum, AiPlatformEnum, DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  image: AiImageRespVO // 作品详情
+  scope: string // 详情的来源：mine - 我的作品；public - 图片市场；admin - 作品管理
+}>()
+
+const emit = defineEmits<{
+  open: [id: number] // 打开来源、派生作品
+}>()
+
+const mjOptions = computed<AiImageMidjourneyOptions>(() => props.image.midjourneyOptions || {}) // Midjourney 参数
+const sizeText = computed(() => {
+  const image = props.image
+  if (image.mode !== AiImageModeEnum.DRAW) {
+    return image.midjourneyOptions?.aspectRatio || (image.width && image.height ? `${image.width}:${image.height}` : '-')
+  }
+  if (image.seedreamOptions) {
+    return image.seedreamOptions.resultSize || image.seedreamOptions.size || '-'
+  }
+  return image.width && image.height ? `${image.width}x${image.height}` : '-'
+}) // 尺寸：MJ 记录的宽高为比例；宽高为 0 表示未知
+</script>
+
 <template>
   <!-- 图片 -->
   <view class="bg-white p-24rpx">
@@ -160,31 +190,3 @@
     </wd-cell-group>
   </template>
 </template>
-
-<script lang="ts" setup>
-import type { AiImageMidjourneyOptions, AiImageRespVO } from '@/api/ai1/image'
-import { computed } from 'vue'
-import { AI_IMAGE_INPUT_ROLE_LABELS, AiImageModeEnum, AiImageStatusEnum, AiPlatformEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  image: AiImageRespVO // 作品详情
-  scope: string // 详情的来源：mine - 我的作品；public - 图片市场；admin - 作品管理
-}>()
-
-const emit = defineEmits<{
-  open: [id: number] // 打开来源、派生作品
-}>()
-
-const mjOptions = computed<AiImageMidjourneyOptions>(() => props.image.midjourneyOptions || {}) // Midjourney 参数
-const sizeText = computed(() => { // 尺寸：MJ 记录的宽高为比例；宽高为 0 表示未知
-  const image = props.image
-  if (image.mode !== AiImageModeEnum.DRAW) {
-    return image.midjourneyOptions?.aspectRatio || (image.width && image.height ? `${image.width}:${image.height}` : '-')
-  }
-  if (image.seedreamOptions) {
-    return image.seedreamOptions.resultSize || image.seedreamOptions.size || '-'
-  }
-  return image.width && image.height ? `${image.width}x${image.height}` : '-'
-})
-</script>

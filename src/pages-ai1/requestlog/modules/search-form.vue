@@ -1,70 +1,6 @@
-<template>
-  <!-- 搜索框入口 -->
-  <view @click="!disabled && (visible = true)">
-    <wd-search :placeholder="placeholder" hide-cancel disabled />
-  </view>
-
-  <!-- 搜索弹窗 -->
-  <wd-popup
-    v-model="visible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-    :lazy-render="false"
-    @close="visible = false"
-  >
-    <view class="yd-search-form-container">
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          请求编号
-        </view>
-        <wd-input
-          v-model="formData.requestId"
-          placeholder="请输入请求编号"
-          clearable
-        />
-      </view>
-      <UserSearchPicker ref="userPickerRef" v-model="formData.userId" label="用户" placeholder="请选择用户" />
-      <yd-search-picker v-model="formData.bizType" label="业务类型" :dict-type="DICT_TYPE.AI_REQUEST_LOG_BIZ_TYPE" all-option />
-      <AgentSearchPicker ref="agentPickerRef" v-model="formData.agentId" label="Agent" ignore-load-error />
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          会话编号
-        </view>
-        <wd-input
-          v-model="formData.sessionId"
-          placeholder="请输入会话编号"
-          clearable
-        />
-      </view>
-      <yd-search-picker v-model="formData.platform" label="模型平台" :dict-type="DICT_TYPE.AI_PLATFORM" dict-kind="str" all-option />
-      <ModelSearchPicker ref="modelPickerRef" v-model="formData.modelId" label="模型" />
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          模型标识
-        </view>
-        <wd-input
-          v-model="formData.model"
-          placeholder="请输入模型标识"
-          clearable
-        />
-      </view>
-      <yd-search-picker v-model="formData.status" label="状态" :dict-type="DICT_TYPE.AI_REQUEST_LOG_STATUS" all-option />
-      <yd-search-date-range v-model="formData.beginTime" label="请求时间" />
-      <view class="yd-search-form-actions">
-        <wd-button class="flex-1" variant="plain" :disabled="disabled" @click="handleReset">
-          重置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :disabled="disabled" @click="handleSearch">
-          搜索
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import { computed, reactive, ref } from 'vue'
+
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
 import { getDictLabel } from '@/hooks/useDict'
 import AgentSearchPicker from '@/pages-ai1/agent/components/agent-search-picker.vue'
@@ -173,3 +109,68 @@ function handleReset() {
   emit('reset')
 }
 </script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="!disabled && (visible = true)">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    :lazy-render="false"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          请求编号
+        </view>
+        <wd-input
+          v-model="formData.requestId"
+          placeholder="请输入请求编号"
+          clearable
+        />
+      </view>
+      <UserSearchPicker ref="userPickerRef" v-model="formData.userId" label="用户" placeholder="请选择用户" />
+      <yd-search-picker v-model="formData.bizType" label="业务类型" :dict-type="DICT_TYPE.AI_REQUEST_LOG_BIZ_TYPE" all-option />
+      <AgentSearchPicker ref="agentPickerRef" v-model="formData.agentId" label="Agent" ignore-load-error />
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          会话编号
+        </view>
+        <wd-input
+          v-model="formData.sessionId"
+          placeholder="请输入会话编号"
+          clearable
+        />
+      </view>
+      <yd-search-picker v-model="formData.platform" label="模型平台" :dict-type="DICT_TYPE.AI_PLATFORM" dict-kind="str" all-option />
+      <ModelSearchPicker ref="modelPickerRef" v-model="formData.modelId" label="模型" />
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          模型标识
+        </view>
+        <wd-input
+          v-model="formData.model"
+          placeholder="请输入模型标识"
+          clearable
+        />
+      </view>
+      <yd-search-picker v-model="formData.status" label="状态" :dict-type="DICT_TYPE.AI_REQUEST_LOG_STATUS" all-option />
+      <yd-search-date-range v-model="formData.beginTime" label="请求时间" />
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" :disabled="disabled" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :disabled="disabled" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

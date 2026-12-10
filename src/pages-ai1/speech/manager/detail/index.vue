@@ -1,36 +1,15 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="语音详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容：只查看 -->
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <SpeechDetailContent :detail="formData" show-user />
-    </scroll-view>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="hasAccessByCodes(['ai1:speech:delete'])" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 语音管理详情页 -->
 <script lang="ts" setup>
 import type { AiSpeechRespVO } from '@/api/ai1/speech'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
 import { deleteSpeech, getSpeech } from '@/api/ai1/speech'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
+
 import SpeechDetailContent from '../../components/speech-detail-content.vue'
 
 const props = defineProps<{
@@ -47,7 +26,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AiSpeechRespVO>({} as AiSpeechRespVO) // 详情数据
+const detailData = ref<AiSpeechRespVO>({} as AiSpeechRespVO)
 const deleting = ref(false)
 
 /** 返回上一页 */
@@ -67,7 +46,7 @@ async function getDetail() {
     delay(handleBack)
     return
   }
-  formData.value = data
+  detailData.value = data
 }
 
 /** 删除语音 */
@@ -99,3 +78,28 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="语音详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容：只查看 -->
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <SpeechDetailContent :detail="detailData" show-user />
+    </scroll-view>
+
+    <!-- 底部操作按钮 -->
+    <view v-if="hasAccessByCodes(['ai1:speech:delete'])" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

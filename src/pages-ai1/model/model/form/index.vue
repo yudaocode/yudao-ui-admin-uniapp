@@ -1,169 +1,18 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view class="pb-160rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <yd-form-picker
-            v-model="formData.platform"
-            label="所属平台"
-            label-width="220rpx"
-            prop="platform"
-            :dict-type="DICT_TYPE.AI_PLATFORM"
-            dict-kind="str"
-            placeholder="请选择平台"
-          />
-          <yd-form-picker
-            v-model="formData.type"
-            label="模型类型"
-            label-width="220rpx"
-            prop="type"
-            :dict-type="DICT_TYPE.AI_MODEL_TYPE"
-            placeholder="请选择模型类型"
-            :disabled="!!props.id"
-          />
-          <ModelProviderFormPicker v-model="formData.providerId" prop="providerId" />
-          <wd-form-item title="模型名字" title-width="220rpx" prop="name">
-            <wd-input v-model="formData.name" clearable :maxlength="64" placeholder="请输入模型名字" />
-          </wd-form-item>
-          <wd-form-item title="模型标识" title-width="220rpx" prop="model">
-            <wd-input v-model="formData.model" clearable :maxlength="100" placeholder="请输入模型标识" />
-          </wd-form-item>
-          <wd-form-item title="模型图标" title-width="220rpx" prop="iconUrl">
-            <yd-upload-img v-model="formData.iconUrl" />
-          </wd-form-item>
-          <wd-form-item title="模型简介" title-width="220rpx" prop="description">
-            <wd-textarea
-              v-model="formData.description"
-              placeholder="选填，展示在模型选择框中，例如：通用推荐"
-              :maxlength="255"
-              show-word-limit
-              clearable
-            />
-          </wd-form-item>
-          <wd-form-item title="模型排序" title-width="220rpx" prop="sort">
-            <wd-input-number :model-value="formData.sort ?? ''" allow-null :min="0" @update:model-value="value => formData.sort = toFiniteNumber(value)" />
-          </wd-form-item>
-          <wd-form-item title="开启状态" title-width="220rpx" prop="status" center>
-            <wd-radio-group v-model="formData.status" type="button">
-              <wd-radio
-                v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
-                :key="dict.value"
-                :value="dict.value"
-              >
-                {{ dict.label }}
-              </wd-radio>
-            </wd-radio-group>
-          </wd-form-item>
-          <!-- 聊天模型专属参数 -->
-          <template v-if="formData.type === AiModelTypeEnum.CHAT">
-            <wd-form-item title="温度参数" title-width="220rpx" prop="temperature">
-              <wd-input-number :model-value="formData.temperature ?? ''" allow-null :min="0" :max="2" :step="0.1" :precision="2" @update:model-value="value => formData.temperature = toFiniteNumber(value)" />
-            </wd-form-item>
-            <wd-form-item title="上下文窗口" title-width="220rpx" prop="contextTokens">
-              <wd-input-number :model-value="formData.contextTokens ?? ''" allow-null :min="1" :precision="0" placeholder="请输入上下文窗口" @update:model-value="value => formData.contextTokens = toFiniteNumber(value)" />
-            </wd-form-item>
-            <wd-form-item title="输出 Token 上限" title-width="220rpx" prop="maxOutputTokens">
-              <wd-input-number :model-value="formData.maxOutputTokens ?? ''" allow-null :min="1" :precision="0" placeholder="请输入输出 Token 上限" @update:model-value="value => formData.maxOutputTokens = toFiniteNumber(value)" />
-            </wd-form-item>
-            <wd-form-item title="输入能力" title-width="220rpx" prop="inputModalities">
-              <wd-checkbox-group v-model="formData.inputModalities" inline>
-                <wd-checkbox
-                  v-for="item in AI_MODEL_INPUT_MODALITY_OPTIONS"
-                  :key="item.value"
-                  :name="item.value"
-                  :disabled="item.disabled"
-                >
-                  {{ item.label }}
-                </wd-checkbox>
-              </wd-checkbox-group>
-            </wd-form-item>
-          </template>
-        </wd-cell-group>
-      </wd-form>
-
-      <!-- 思考配置：仅聊天模型 -->
-      <view v-if="formData.type === AiModelTypeEnum.CHAT" class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-        <view class="flex items-center justify-between">
-          <text class="text-28rpx text-[#333] font-semibold">思考配置</text>
-          <wd-switch v-model="reasoningEnabled" @change="handleReasoningEnabledChange" />
-        </view>
-        <view class="mt-12rpx text-22rpx text-[#999] leading-36rpx">
-          {{ reasoningTip }}
-        </view>
-        <template v-if="reasoningEnabled">
-          <yd-form-picker
-            v-model="reasoningPresetKey"
-            label="从预设填入"
-            label-width="200rpx"
-            :columns="AI_REASONING_PRESETS"
-            label-key="name"
-            value-key="key"
-            placeholder="选择预设"
-            clearable
-            @confirm="handleReasoningPresetChange"
-          />
-          <view
-            v-for="(row, index) in reasoningRows"
-            :key="row.key"
-            class="mt-16rpx rounded-12rpx bg-[#f7f8fa] p-16rpx"
-          >
-            <view class="flex items-center gap-12rpx">
-              <wd-input v-model="row.level" class="flex-1" placeholder="档位值，如 high" />
-              <wd-icon name="arrow-up" size="36rpx" :color="index === 0 ? '#ccc' : '#666'" @click="handleReasoningRowMove(index, -1)" />
-              <wd-icon name="arrow-down" size="36rpx" :color="index === reasoningRows.length - 1 ? '#ccc' : '#666'" @click="handleReasoningRowMove(index, 1)" />
-              <wd-icon name="delete" size="36rpx" color="#f5222d" @click="handleReasoningRowDelete(index)" />
-            </view>
-            <wd-textarea v-model="row.options" class="mt-12rpx" placeholder="思考参数 JSON 对象" :maxlength="2000" auto-height />
-          </view>
-          <view class="mt-16rpx">
-            <wd-button size="small" variant="plain" @click="handleReasoningRowAdd">
-              添加档位
-            </wd-button>
-          </view>
-          <yd-form-picker
-            v-model="reasoningDefault"
-            label="默认档位"
-            label-width="200rpx"
-            :columns="reasoningLevelOptions"
-            placeholder="请选择默认档位"
-          />
-        </template>
-      </view>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button
-        type="primary"
-        block
-        :loading="formLoading"
-        @click="handleSubmit"
-      >
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 模型新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiModelReasoningLevelSaveReqVO, AiModelRespVO, AiModelSaveReqVO } from '@/api/ai1/model/model'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { createModel, getModel, updateModel } from '@/api/ai1/model/model'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { toFiniteNumber } from '@/utils/format'
 import { AI_MODEL_INPUT_MODALITY_OPTIONS, AI_REASONING_PRESETS, AiModelInputModalityEnum, AiModelTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
+
 import ModelProviderFormPicker from '../../provider/components/model-provider-form-picker.vue'
 
 const props = defineProps<{
@@ -187,7 +36,7 @@ interface ReasoningRow {
 }
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑模型' : '新增模型')
+const title = computed(() => props.id ? '编辑模型' : '新增模型')
 const formLoading = ref(false)
 const formData = ref<Partial<AiModelSaveReqVO>>({
   providerId: props.providerId ? Number(props.providerId) : undefined,
@@ -392,3 +241,158 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view class="pb-160rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <yd-form-picker
+            v-model="formData.platform"
+            label="所属平台"
+            label-width="220rpx"
+            prop="platform"
+            :dict-type="DICT_TYPE.AI_PLATFORM"
+            dict-kind="str"
+            placeholder="请选择平台"
+          />
+          <yd-form-picker
+            v-model="formData.type"
+            label="模型类型"
+            label-width="220rpx"
+            prop="type"
+            :dict-type="DICT_TYPE.AI_MODEL_TYPE"
+            placeholder="请选择模型类型"
+            :disabled="!!props.id"
+          />
+          <ModelProviderFormPicker v-model="formData.providerId" prop="providerId" />
+          <wd-form-item title="模型名字" title-width="220rpx" prop="name">
+            <wd-input v-model="formData.name" clearable :maxlength="64" placeholder="请输入模型名字" />
+          </wd-form-item>
+          <wd-form-item title="模型标识" title-width="220rpx" prop="model">
+            <wd-input v-model="formData.model" clearable :maxlength="100" placeholder="请输入模型标识" />
+          </wd-form-item>
+          <wd-form-item title="模型图标" title-width="220rpx" prop="iconUrl">
+            <yd-upload-img v-model="formData.iconUrl" />
+          </wd-form-item>
+          <wd-form-item title="模型简介" title-width="220rpx" prop="description">
+            <wd-textarea
+              v-model="formData.description"
+              placeholder="选填，展示在模型选择框中，例如：通用推荐"
+              :maxlength="255"
+              show-word-limit
+              clearable
+            />
+          </wd-form-item>
+          <wd-form-item title="模型排序" title-width="220rpx" prop="sort">
+            <wd-input-number :model-value="formData.sort ?? ''" allow-null :min="0" @update:model-value="value => formData.sort = toFiniteNumber(value)" />
+          </wd-form-item>
+          <wd-form-item title="开启状态" title-width="220rpx" prop="status" center>
+            <wd-radio-group v-model="formData.status" type="button">
+              <wd-radio
+                v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
+                :key="dict.value"
+                :value="dict.value"
+              >
+                {{ dict.label }}
+              </wd-radio>
+            </wd-radio-group>
+          </wd-form-item>
+          <!-- 聊天模型专属参数 -->
+          <template v-if="formData.type === AiModelTypeEnum.CHAT">
+            <wd-form-item title="温度参数" title-width="220rpx" prop="temperature">
+              <wd-input-number :model-value="formData.temperature ?? ''" allow-null :min="0" :max="2" :step="0.1" :precision="2" @update:model-value="value => formData.temperature = toFiniteNumber(value)" />
+            </wd-form-item>
+            <wd-form-item title="上下文窗口" title-width="220rpx" prop="contextTokens">
+              <wd-input-number :model-value="formData.contextTokens ?? ''" allow-null :min="1" :precision="0" placeholder="请输入上下文窗口" @update:model-value="value => formData.contextTokens = toFiniteNumber(value)" />
+            </wd-form-item>
+            <wd-form-item title="输出 Token 上限" title-width="220rpx" prop="maxOutputTokens">
+              <wd-input-number :model-value="formData.maxOutputTokens ?? ''" allow-null :min="1" :precision="0" placeholder="请输入输出 Token 上限" @update:model-value="value => formData.maxOutputTokens = toFiniteNumber(value)" />
+            </wd-form-item>
+            <wd-form-item title="输入能力" title-width="220rpx" prop="inputModalities">
+              <wd-checkbox-group v-model="formData.inputModalities" inline>
+                <wd-checkbox
+                  v-for="item in AI_MODEL_INPUT_MODALITY_OPTIONS"
+                  :key="item.value"
+                  :name="item.value"
+                  :disabled="item.disabled"
+                >
+                  {{ item.label }}
+                </wd-checkbox>
+              </wd-checkbox-group>
+            </wd-form-item>
+          </template>
+        </wd-cell-group>
+      </wd-form>
+
+      <!-- 思考配置：仅聊天模型 -->
+      <view v-if="formData.type === AiModelTypeEnum.CHAT" class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+        <view class="flex items-center justify-between">
+          <text class="text-28rpx text-[#333] font-semibold">思考配置</text>
+          <wd-switch v-model="reasoningEnabled" @change="handleReasoningEnabledChange" />
+        </view>
+        <view class="mt-12rpx text-22rpx text-[#999] leading-36rpx">
+          {{ reasoningTip }}
+        </view>
+        <template v-if="reasoningEnabled">
+          <yd-form-picker
+            v-model="reasoningPresetKey"
+            label="从预设填入"
+            label-width="200rpx"
+            :columns="AI_REASONING_PRESETS"
+            label-key="name"
+            value-key="key"
+            placeholder="选择预设"
+            clearable
+            @confirm="handleReasoningPresetChange"
+          />
+          <view
+            v-for="(row, index) in reasoningRows"
+            :key="row.key"
+            class="mt-16rpx rounded-12rpx bg-[#f7f8fa] p-16rpx"
+          >
+            <view class="flex items-center gap-12rpx">
+              <wd-input v-model="row.level" class="flex-1" placeholder="档位值，如 high" />
+              <wd-icon name="arrow-up" size="36rpx" :color="index === 0 ? '#ccc' : '#666'" @click="handleReasoningRowMove(index, -1)" />
+              <wd-icon name="arrow-down" size="36rpx" :color="index === reasoningRows.length - 1 ? '#ccc' : '#666'" @click="handleReasoningRowMove(index, 1)" />
+              <wd-icon name="delete" size="36rpx" color="#f5222d" @click="handleReasoningRowDelete(index)" />
+            </view>
+            <wd-textarea v-model="row.options" class="mt-12rpx" placeholder="思考参数 JSON 对象" :maxlength="2000" auto-height />
+          </view>
+          <view class="mt-16rpx">
+            <wd-button size="small" variant="plain" @click="handleReasoningRowAdd">
+              添加档位
+            </wd-button>
+          </view>
+          <yd-form-picker
+            v-model="reasoningDefault"
+            label="默认档位"
+            label-width="200rpx"
+            :columns="reasoningLevelOptions"
+            placeholder="请选择默认档位"
+          />
+        </template>
+      </view>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button
+        type="primary"
+        block
+        :loading="formLoading"
+        @click="handleSubmit"
+      >
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

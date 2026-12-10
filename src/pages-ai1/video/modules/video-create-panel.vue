@@ -1,194 +1,11 @@
-<template>
-  <view class="p-24rpx">
-    <!-- 表单区域 -->
-    <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <!-- 创作类型 -->
-          <wd-form-item title="创作类型" layout="vertical">
-            <wd-radio-group :model-value="formData.type" type="button" @change="handleTypeChange">
-              <wd-radio :value="AiVideoTypeEnum.GENERATE">
-                视频生成
-              </wd-radio>
-              <wd-radio :value="AiVideoTypeEnum.AVATAR">
-                数字人口播
-              </wd-radio>
-              <wd-radio :value="AiVideoTypeEnum.MOTION">
-                动作模仿
-              </wd-radio>
-            </wd-radio-group>
-          </wd-form-item>
-
-          <!-- 服务商、模型 -->
-          <VideoModelFormPicker v-model="formData.modelId" :models="typeModels" @change="handleModelChange" />
-          <view v-if="modelsLoaded && typeModels.length === 0" class="px-32rpx pb-16rpx text-22rpx text-[#fa8c16] leading-34rpx">
-            暂无可用模型，请先在「模型配置」中添加类型为「视频」的模型
-          </view>
-
-          <!-- 视频生成：生成方式与对应的输入 -->
-          <template v-if="formData.type === AiVideoTypeEnum.GENERATE">
-            <wd-form-item title="生成方式" layout="vertical">
-              <wd-radio-group v-model="formData.mode" type="button" @change="handleModeChange">
-                <wd-radio
-                  v-for="item in AI_VIDEO_MODE_OPTIONS"
-                  :key="item.value"
-                  :value="item.value"
-                  :disabled="!capability.modes.includes(item.value)"
-                >
-                  {{ item.label }}
-                </wd-radio>
-              </wd-radio-group>
-            </wd-form-item>
-            <wd-form-item v-if="usesFirstFrame" title="首帧图片" prop="inputs.first_frame" layout="vertical">
-              <yd-upload-img v-model="formData.inputs.first_frame" :file-size="10" />
-            </wd-form-item>
-            <wd-form-item v-if="formData.mode === AiVideoModeEnum.FIRST_LAST" title="尾帧图片" prop="inputs.last_frame" layout="vertical">
-              <yd-upload-img v-model="formData.inputs.last_frame" :file-size="10" />
-            </wd-form-item>
-            <template v-if="formData.mode === AiVideoModeEnum.REFERENCE">
-              <wd-form-item :title="`参考图（最多 ${capability.maxReferenceImages} 张）`" prop="inputs.reference_image" layout="vertical">
-                <yd-upload-imgs
-                  v-model="formData.inputs.reference_image"
-                  :limit="capability.maxReferenceImages || 1"
-                  :file-size="10"
-                />
-              </wd-form-item>
-              <wd-form-item v-if="capability.referenceVideo" title="参考视频" layout="vertical">
-                <yd-upload-file
-                  v-model="formData.inputs.reference_video"
-                  accept="video"
-                  :limit="1"
-                  :file-size="50"
-                  :file-type="['mp4', 'mov']"
-                />
-              </wd-form-item>
-              <wd-form-item v-if="capability.referenceAudio" title="参考音频" layout="vertical">
-                <yd-upload-file
-                  v-model="formData.inputs.reference_audio"
-                  :limit="1"
-                  :file-size="15"
-                  :file-type="['mp3', 'wav']"
-                />
-              </wd-form-item>
-            </template>
-          </template>
-
-          <!-- 数字人口播、动作模仿：人物图片 + 驱动音频 / 动作视频 -->
-          <template v-else>
-            <wd-form-item title="人物图片" prop="inputs.image" layout="vertical">
-              <yd-upload-img v-model="formData.inputs.image" :file-size="10" />
-            </wd-form-item>
-            <wd-form-item v-if="formData.type === AiVideoTypeEnum.AVATAR" title="驱动音频" prop="inputs.audio" layout="vertical">
-              <yd-upload-file
-                v-model="formData.inputs.audio"
-                :limit="1"
-                :file-size="15"
-                :file-type="['mp3', 'wav']"
-              />
-              <view class="mt-8rpx text-22rpx text-[#999]">
-                上传口播音频，时长限制以所选模型为准
-              </view>
-            </wd-form-item>
-            <wd-form-item v-else title="动作视频" prop="inputs.video" layout="vertical">
-              <yd-upload-file
-                v-model="formData.inputs.video"
-                accept="video"
-                :limit="1"
-                :file-size="50"
-                :file-type="['mp4', 'mov']"
-              />
-              <view class="mt-8rpx text-22rpx text-[#999]">
-                人物将模仿视频中的动作，时长限制以所选模型为准（例如 30 秒内）
-              </view>
-            </wd-form-item>
-          </template>
-
-          <!-- 提示词：动作模仿不需要 -->
-          <wd-form-item v-if="formData.type !== AiVideoTypeEnum.MOTION" title="提示词" prop="prompt" layout="vertical">
-            <wd-textarea
-              v-model="formData.prompt"
-              :maxlength="2000"
-              show-word-limit
-              clearable
-              :placeholder="formData.type === AiVideoTypeEnum.AVATAR ? '可选：描述人物动作、表情或镜头' : '描述画面内容、动作与镜头，例如：一只橘猫在雨夜的霓虹街头奔跑，镜头跟随'"
-            />
-          </wd-form-item>
-
-          <!-- 视频生成参数：按模型能力展示，取值范围由服务端按模型校验 -->
-          <template v-if="formData.type === AiVideoTypeEnum.GENERATE">
-            <wd-form-item v-if="capability.resolutions.length" title="分辨率" layout="vertical">
-              <wd-radio-group v-model="formData.resolution" type="button">
-                <wd-radio v-for="item in capability.resolutions" :key="item" :value="item">
-                  {{ item }}
-                </wd-radio>
-              </wd-radio-group>
-            </wd-form-item>
-            <wd-form-item v-if="capability.ratios.length" title="比例" layout="vertical">
-              <wd-radio-group v-model="formData.ratio" type="button">
-                <wd-radio v-for="item in capability.ratios" :key="item" :value="item">
-                  {{ item }}
-                </wd-radio>
-              </wd-radio-group>
-            </wd-form-item>
-            <yd-form-picker v-if="hasField('size')" v-model="options.size" label="尺寸" label-width="170rpx" :columns="sizeColumns" />
-            <yd-form-picker v-if="capability.durations.length" v-model="formData.duration" label="时长" label-width="170rpx" :columns="durationColumns" />
-            <wd-form-item v-if="hasField('negativePrompt')" title="反向提示词" layout="vertical">
-              <wd-input v-model="options.negativePrompt" :maxlength="500" clearable placeholder="不希望出现的内容" />
-            </wd-form-item>
-            <wd-form-item v-if="hasField('quality')" title="生成模式" layout="vertical">
-              <wd-radio-group v-model="options.quality" type="button">
-                <wd-radio v-for="item in AI_VIDEO_QUALITY_OPTIONS" :key="item.value" :value="item.value">
-                  {{ item.label }}
-                </wd-radio>
-              </wd-radio-group>
-            </wd-form-item>
-            <wd-form-item v-if="hasField('promptExpansionMode')" title="提示词扩写" layout="vertical">
-              <wd-radio-group v-model="options.promptExpansionMode" type="button">
-                <wd-radio v-for="item in AI_VIDEO_PROMPT_EXPANSION_MODE_OPTIONS" :key="item.value" :value="item.value">
-                  {{ item.label }}
-                </wd-radio>
-              </wd-radio-group>
-            </wd-form-item>
-            <!-- 镜头类型只在优化提示词开启时生效：关闭时隐藏，也不提交 -->
-            <wd-form-item v-if="hasField('shotType') && options.promptExtend !== false" title="镜头类型" layout="vertical">
-              <wd-radio-group v-model="options.shotType" type="button">
-                <wd-radio v-for="item in AI_VIDEO_SHOT_TYPE_OPTIONS" :key="item.value" :value="item.value">
-                  {{ item.label }}
-                </wd-radio>
-              </wd-radio-group>
-            </wd-form-item>
-            <wd-form-item v-if="hasField('generateAudio')" title="生成音频" title-width="170rpx" center>
-              <wd-switch v-model="options.generateAudio" />
-            </wd-form-item>
-            <wd-form-item v-if="hasField('promptExtend')" title="优化提示词" title-width="170rpx" center>
-              <wd-switch v-model="options.promptExtend" />
-            </wd-form-item>
-            <wd-form-item v-if="hasField('cameraFixed')" title="固定镜头" title-width="170rpx" center>
-              <wd-switch v-model="options.cameraFixed" />
-            </wd-form-item>
-            <wd-form-item v-if="hasField('watermark')" title="水印" title-width="170rpx" center>
-              <wd-switch v-model="options.watermark" />
-            </wd-form-item>
-            <wd-form-item v-if="hasField('seed')" title="随机种子" title-width="170rpx" center>
-              <wd-input-number v-model="options.seed" :min="0" :precision="0" allow-null placeholder="留空为随机" />
-            </wd-form-item>
-          </template>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <view class="mt-16rpx text-22rpx text-[#999] leading-36rpx">
-      生成为异步任务，通常需要几分钟；完成后会转存到文件服务并出现在「我的作品」中
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiModelRespVO } from '@/api/ai1/model/model'
 import type { AiVideoOptions, AiVideoRespVO } from '@/api/ai1/video'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { getSimpleModelList } from '@/api/ai1/model/model'
 import { generateVideo } from '@/api/ai1/video'
 import {
@@ -204,6 +21,7 @@ import {
   isVideoModelOfType,
 } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
+
 import VideoModelFormPicker from './video-model-form-picker.vue'
 
 const toast = useToast()
@@ -420,3 +238,188 @@ onMounted(async () => {
 
 defineExpose({ submit, applySame })
 </script>
+
+<template>
+  <view class="p-24rpx">
+    <!-- 表单区域 -->
+    <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <!-- 创作类型 -->
+          <wd-form-item title="创作类型" layout="vertical">
+            <wd-radio-group :model-value="formData.type" type="button" @change="handleTypeChange">
+              <wd-radio :value="AiVideoTypeEnum.GENERATE">
+                视频生成
+              </wd-radio>
+              <wd-radio :value="AiVideoTypeEnum.AVATAR">
+                数字人口播
+              </wd-radio>
+              <wd-radio :value="AiVideoTypeEnum.MOTION">
+                动作模仿
+              </wd-radio>
+            </wd-radio-group>
+          </wd-form-item>
+
+          <!-- 服务商、模型 -->
+          <VideoModelFormPicker v-model="formData.modelId" :models="typeModels" @change="handleModelChange" />
+          <view v-if="modelsLoaded && typeModels.length === 0" class="px-32rpx pb-16rpx text-22rpx text-[#fa8c16] leading-34rpx">
+            暂无可用模型，请先在「模型配置」中添加类型为「视频」的模型
+          </view>
+
+          <!-- 视频生成：生成方式与对应的输入 -->
+          <template v-if="formData.type === AiVideoTypeEnum.GENERATE">
+            <wd-form-item title="生成方式" layout="vertical">
+              <wd-radio-group v-model="formData.mode" type="button" @change="handleModeChange">
+                <wd-radio
+                  v-for="item in AI_VIDEO_MODE_OPTIONS"
+                  :key="item.value"
+                  :value="item.value"
+                  :disabled="!capability.modes.includes(item.value)"
+                >
+                  {{ item.label }}
+                </wd-radio>
+              </wd-radio-group>
+            </wd-form-item>
+            <wd-form-item v-if="usesFirstFrame" title="首帧图片" prop="inputs.first_frame" layout="vertical">
+              <yd-upload-img v-model="formData.inputs.first_frame" :file-size="10" />
+            </wd-form-item>
+            <wd-form-item v-if="formData.mode === AiVideoModeEnum.FIRST_LAST" title="尾帧图片" prop="inputs.last_frame" layout="vertical">
+              <yd-upload-img v-model="formData.inputs.last_frame" :file-size="10" />
+            </wd-form-item>
+            <template v-if="formData.mode === AiVideoModeEnum.REFERENCE">
+              <wd-form-item :title="`参考图（最多 ${capability.maxReferenceImages} 张）`" prop="inputs.reference_image" layout="vertical">
+                <yd-upload-imgs
+                  v-model="formData.inputs.reference_image"
+                  :limit="capability.maxReferenceImages || 1"
+                  :file-size="10"
+                />
+              </wd-form-item>
+              <wd-form-item v-if="capability.referenceVideo" title="参考视频" layout="vertical">
+                <yd-upload-file
+                  v-model="formData.inputs.reference_video"
+                  accept="video"
+                  :limit="1"
+                  :file-size="50"
+                  :file-type="['mp4', 'mov']"
+                />
+              </wd-form-item>
+              <wd-form-item v-if="capability.referenceAudio" title="参考音频" layout="vertical">
+                <yd-upload-file
+                  v-model="formData.inputs.reference_audio"
+                  :limit="1"
+                  :file-size="15"
+                  :file-type="['mp3', 'wav']"
+                />
+              </wd-form-item>
+            </template>
+          </template>
+
+          <!-- 数字人口播、动作模仿：人物图片 + 驱动音频 / 动作视频 -->
+          <template v-else>
+            <wd-form-item title="人物图片" prop="inputs.image" layout="vertical">
+              <yd-upload-img v-model="formData.inputs.image" :file-size="10" />
+            </wd-form-item>
+            <wd-form-item v-if="formData.type === AiVideoTypeEnum.AVATAR" title="驱动音频" prop="inputs.audio" layout="vertical">
+              <yd-upload-file
+                v-model="formData.inputs.audio"
+                :limit="1"
+                :file-size="15"
+                :file-type="['mp3', 'wav']"
+              />
+              <view class="mt-8rpx text-22rpx text-[#999]">
+                上传口播音频，时长限制以所选模型为准
+              </view>
+            </wd-form-item>
+            <wd-form-item v-else title="动作视频" prop="inputs.video" layout="vertical">
+              <yd-upload-file
+                v-model="formData.inputs.video"
+                accept="video"
+                :limit="1"
+                :file-size="50"
+                :file-type="['mp4', 'mov']"
+              />
+              <view class="mt-8rpx text-22rpx text-[#999]">
+                人物将模仿视频中的动作，时长限制以所选模型为准（例如 30 秒内）
+              </view>
+            </wd-form-item>
+          </template>
+
+          <!-- 提示词：动作模仿不需要 -->
+          <wd-form-item v-if="formData.type !== AiVideoTypeEnum.MOTION" title="提示词" prop="prompt" layout="vertical">
+            <wd-textarea
+              v-model="formData.prompt"
+              :maxlength="2000"
+              show-word-limit
+              clearable
+              :placeholder="formData.type === AiVideoTypeEnum.AVATAR ? '可选：描述人物动作、表情或镜头' : '描述画面内容、动作与镜头，例如：一只橘猫在雨夜的霓虹街头奔跑，镜头跟随'"
+            />
+          </wd-form-item>
+
+          <!-- 视频生成参数：按模型能力展示，取值范围由服务端按模型校验 -->
+          <template v-if="formData.type === AiVideoTypeEnum.GENERATE">
+            <wd-form-item v-if="capability.resolutions.length" title="分辨率" layout="vertical">
+              <wd-radio-group v-model="formData.resolution" type="button">
+                <wd-radio v-for="item in capability.resolutions" :key="item" :value="item">
+                  {{ item }}
+                </wd-radio>
+              </wd-radio-group>
+            </wd-form-item>
+            <wd-form-item v-if="capability.ratios.length" title="比例" layout="vertical">
+              <wd-radio-group v-model="formData.ratio" type="button">
+                <wd-radio v-for="item in capability.ratios" :key="item" :value="item">
+                  {{ item }}
+                </wd-radio>
+              </wd-radio-group>
+            </wd-form-item>
+            <yd-form-picker v-if="hasField('size')" v-model="options.size" label="尺寸" label-width="170rpx" :columns="sizeColumns" />
+            <yd-form-picker v-if="capability.durations.length" v-model="formData.duration" label="时长" label-width="170rpx" :columns="durationColumns" />
+            <wd-form-item v-if="hasField('negativePrompt')" title="反向提示词" layout="vertical">
+              <wd-input v-model="options.negativePrompt" :maxlength="500" clearable placeholder="不希望出现的内容" />
+            </wd-form-item>
+            <wd-form-item v-if="hasField('quality')" title="生成模式" layout="vertical">
+              <wd-radio-group v-model="options.quality" type="button">
+                <wd-radio v-for="item in AI_VIDEO_QUALITY_OPTIONS" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </wd-radio>
+              </wd-radio-group>
+            </wd-form-item>
+            <wd-form-item v-if="hasField('promptExpansionMode')" title="提示词扩写" layout="vertical">
+              <wd-radio-group v-model="options.promptExpansionMode" type="button">
+                <wd-radio v-for="item in AI_VIDEO_PROMPT_EXPANSION_MODE_OPTIONS" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </wd-radio>
+              </wd-radio-group>
+            </wd-form-item>
+            <!-- 镜头类型只在优化提示词开启时生效：关闭时隐藏，也不提交 -->
+            <wd-form-item v-if="hasField('shotType') && options.promptExtend !== false" title="镜头类型" layout="vertical">
+              <wd-radio-group v-model="options.shotType" type="button">
+                <wd-radio v-for="item in AI_VIDEO_SHOT_TYPE_OPTIONS" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </wd-radio>
+              </wd-radio-group>
+            </wd-form-item>
+            <wd-form-item v-if="hasField('generateAudio')" title="生成音频" title-width="170rpx" center>
+              <wd-switch v-model="options.generateAudio" />
+            </wd-form-item>
+            <wd-form-item v-if="hasField('promptExtend')" title="优化提示词" title-width="170rpx" center>
+              <wd-switch v-model="options.promptExtend" />
+            </wd-form-item>
+            <wd-form-item v-if="hasField('cameraFixed')" title="固定镜头" title-width="170rpx" center>
+              <wd-switch v-model="options.cameraFixed" />
+            </wd-form-item>
+            <wd-form-item v-if="hasField('watermark')" title="水印" title-width="170rpx" center>
+              <wd-switch v-model="options.watermark" />
+            </wd-form-item>
+            <wd-form-item v-if="hasField('seed')" title="随机种子" title-width="170rpx" center>
+              <wd-input-number v-model="options.seed" :min="0" :precision="0" allow-null placeholder="留空为随机" />
+            </wd-form-item>
+          </template>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <view class="mt-16rpx text-22rpx text-[#999] leading-36rpx">
+      生成为异步任务，通常需要几分钟；完成后会转存到文件服务并出现在「我的作品」中
+    </view>
+  </view>
+</template>

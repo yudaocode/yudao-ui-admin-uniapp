@@ -1,3 +1,184 @@
+<!-- 模型列表页 -->
+<script lang="ts" setup>
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+import type { AiModelProviderRespVO } from '@/api/ai1/model/provider'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { deleteModel, getModelPage, testModel } from '@/api/ai1/model/model'
+import { getSimpleModelProviderList } from '@/api/ai1/model/provider'
+import { useAccess } from '@/hooks/useAccess'
+import { getDictLabel } from '@/hooks/useDict'
+import { navigateBackPlus } from '@/utils'
+import { AiModelTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const providerLoading = ref(true)
+const providerList = ref<AiModelProviderRespVO[]>([]) // 模型供应商列表，包含禁用的供应商
+const selectedProvider = ref<AiModelProviderRespVO>()
+const isSelectedProviderEnabled = computed(() => selectedProvider.value?.status === CommonStatusEnum.ENABLE) // 选中的供应商是否启用
+const list = ref<AiModelRespVO[]>([])
+const queryParams = ref<Record<string, any>>({})
+const pagingRef = ref<ZPagingRef<AiModelRespVO>>()
+const testingId = ref<number>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载模型供应商：保留当前选中；选中的供应商不存在时，选中第一个 */
+async function loadProviders() {
+  providerLoading.value = true
+  try {
+    providerList.value = await getSimpleModelProviderList()
+  } finally {
+    providerLoading.value = false
+  }
+  selectedProvider.value = providerList.value.find(item => item.id === selectedProvider.value?.id) ?? providerList.value[0]
+  handleRefresh()
+}
+
+/** 切换供应商 */
+function handleProviderSelect(item: AiModelProviderRespVO) {
+  if (item.id === selectedProvider.value?.id) {
+    return
+  }
+  selectedProvider.value = item
+  handleRefresh()
+}
+
+/** 管理供应商 */
+function handleProviderManage() {
+  uni.navigateTo({ url: '/pages-ai1/model/provider/index' })
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  const providerId = selectedProvider.value?.id
+  if (!providerId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const params = {
+      ...queryParams.value,
+      providerId,
+      pageNo,
+      pageSize,
+    }
+    const data = await getModelPage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery(data?: Record<string, any>) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 新增模型：带上选中的供应商 */
+function handleAdd() {
+  if (!selectedProvider.value) {
+    toast.warning('请先新增或选择模型供应商')
+    return
+  }
+  if (!isSelectedProviderEnabled.value) {
+    toast.warning('选中的模型供应商已禁用')
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-ai1/model/model/form/index?providerId=${selectedProvider.value.id}&platform=${selectedProvider.value.platform}`,
+  })
+}
+
+/** 从选中的供应商导入远程模型 */
+function handleImport() {
+  uni.navigateTo({ url: `/pages-ai1/model/model/import/index?providerId=${selectedProvider.value?.id}` })
+}
+
+/** 编辑模型 */
+function handleEdit(item: AiModelRespVO) {
+  uni.navigateTo({ url: `/pages-ai1/model/model/form/index?id=${item.id}` })
+}
+
+/** 验证模型：按类型实际调用一次，展示根因 */
+async function handleTest(item: AiModelRespVO) {
+  testingId.value = item.id
+  try {
+    const result = await testModel(item.id!)
+    const detail = `${result.message}${result.elapsedMs !== undefined ? `（${result.elapsedMs}ms）` : ''}`
+    if (result.success) {
+      toast.success(detail)
+    } else {
+      dialog.alert({ title: '验证失败', msg: detail })
+    }
+  } finally {
+    testingId.value = undefined
+  }
+}
+
+/** 删除模型 */
+async function handleDelete(item: AiModelRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: `确定要删除模型【${item.name || '-'}】吗？` })
+  } catch {
+    return
+  }
+  await deleteModel(item.id!)
+  toast.success('删除成功')
+  handleRefresh()
+}
+
+/** 查看模型详情 */
+function handleDetail(item: AiModelRespVO) {
+  uni.navigateTo({
+    url: `/pages-ai1/model/model/detail/index?id=${item.id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('ai1:model:reload', handleRefresh)
+  uni.$on('ai1:model-provider:reload', loadProviders)
+  loadProviders()
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('ai1:model:reload', handleRefresh)
+  uni.$off('ai1:model-provider:reload', loadProviders)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -153,180 +334,3 @@
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiModelRespVO } from '@/api/ai1/model/model'
-import type { AiModelProviderRespVO } from '@/api/ai1/model/provider'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { deleteModel, getModelPage, testModel } from '@/api/ai1/model/model'
-import { getSimpleModelProviderList } from '@/api/ai1/model/provider'
-import { useAccess } from '@/hooks/useAccess'
-import { getDictLabel } from '@/hooks/useDict'
-import { navigateBackPlus } from '@/utils'
-import { AiModelTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import SearchForm from './modules/search-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const providerLoading = ref(true) // 供应商列表加载状态
-const providerList = ref<AiModelProviderRespVO[]>([]) // 模型供应商列表，包含禁用的供应商
-const selectedProvider = ref<AiModelProviderRespVO>() // 选中的供应商
-const isSelectedProviderEnabled = computed(() => selectedProvider.value?.status === CommonStatusEnum.ENABLE) // 选中的供应商是否启用
-const list = ref<AiModelRespVO[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const pagingRef = ref<any>() // 分页组件引用
-const testingId = ref<number>() // 验证中的模型编号
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载模型供应商：保留当前选中；选中的供应商不存在时，选中第一个 */
-async function loadProviders() {
-  providerLoading.value = true
-  try {
-    providerList.value = await getSimpleModelProviderList()
-  } finally {
-    providerLoading.value = false
-  }
-  selectedProvider.value = providerList.value.find(item => item.id === selectedProvider.value?.id) ?? providerList.value[0]
-  reload()
-}
-
-/** 切换供应商 */
-function handleProviderSelect(item: AiModelProviderRespVO) {
-  if (item.id === selectedProvider.value?.id) {
-    return
-  }
-  selectedProvider.value = item
-  reload()
-}
-
-/** 管理供应商 */
-function handleProviderManage() {
-  uni.navigateTo({ url: '/pages-ai1/model/provider/index' })
-}
-
-/** 查询模型列表：按选中的供应商分页 */
-async function queryList(pageNo: number, pageSize: number) {
-  const providerId = selectedProvider.value?.id
-  if (!providerId) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const params = {
-      ...queryParams.value,
-      providerId,
-      pageNo,
-      pageSize,
-    }
-    const data = await getModelPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增模型：带上选中的供应商 */
-function handleAdd() {
-  if (!selectedProvider.value) {
-    toast.warning('请先新增或选择模型供应商')
-    return
-  }
-  if (!isSelectedProviderEnabled.value) {
-    toast.warning('选中的模型供应商已禁用')
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-ai1/model/model/form/index?providerId=${selectedProvider.value.id}&platform=${selectedProvider.value.platform}`,
-  })
-}
-
-/** 从选中的供应商导入远程模型 */
-function handleImport() {
-  uni.navigateTo({ url: `/pages-ai1/model/model/import/index?providerId=${selectedProvider.value?.id}` })
-}
-
-/** 编辑模型 */
-function handleEdit(item: AiModelRespVO) {
-  uni.navigateTo({ url: `/pages-ai1/model/model/form/index?id=${item.id}` })
-}
-
-/** 验证模型：按类型实际调用一次，展示根因 */
-async function handleTest(item: AiModelRespVO) {
-  testingId.value = item.id
-  try {
-    const result = await testModel(item.id!)
-    const detail = `${result.message}${result.elapsedMs !== undefined ? `（${result.elapsedMs}ms）` : ''}`
-    if (result.success) {
-      toast.success(detail)
-    } else {
-      dialog.alert({ title: '验证失败', msg: detail })
-    }
-  } finally {
-    testingId.value = undefined
-  }
-}
-
-/** 删除模型 */
-async function handleDelete(item: AiModelRespVO) {
-  try {
-    await dialog.confirm({ title: '提示', msg: `确定要删除模型【${item.name || '-'}】吗？` })
-  } catch {
-    return
-  }
-  await deleteModel(item.id!)
-  toast.success('删除成功')
-  reload()
-}
-
-/** 查看模型详情 */
-function handleDetail(item: AiModelRespVO) {
-  uni.navigateTo({
-    url: `/pages-ai1/model/model/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('ai1:model:reload', reload)
-  uni.$on('ai1:model-provider:reload', loadProviders)
-  loadProviders()
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('ai1:model:reload', reload)
-  uni.$off('ai1:model-provider:reload', loadProviders)
-})
-</script>

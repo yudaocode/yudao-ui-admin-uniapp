@@ -1,65 +1,15 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="AI 写作翻译"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- Tab 切换 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" shrink>
-        <wd-tab title="生成" />
-        <wd-tab title="历史" />
-      </wd-tabs>
-    </view>
-
-    <!-- 当前生成：切换 Tab 时保留表单和结果 -->
-    <view v-show="tabIndex === 0" class="min-h-0 flex flex-1 flex-col">
-      <scroll-view scroll-y class="min-h-0 flex-1" :scroll-top="scrollTop">
-        <view class="p-24rpx">
-          <WriteInputPanel
-            ref="inputRef"
-            :writing="isWriting"
-            @example="handleExample"
-            @reset="handleReset"
-          />
-          <view class="mt-24rpx">
-            <WriteResult v-model:content="writeResult" :writing="isWriting" :usage="writeResp" @stop="stopStream" />
-          </view>
-        </view>
-      </scroll-view>
-
-      <!-- 底部操作按钮 -->
-      <view class="yd-detail-footer">
-        <view class="yd-detail-footer-actions">
-          <wd-button class="flex-1" variant="plain" :disabled="isWriting" @click="inputRef?.reset()">
-            重置
-          </wd-button>
-          <wd-button v-if="isWriting" class="flex-1" type="danger" @click="stopStream">
-            终止生成
-          </wd-button>
-          <wd-button v-else class="flex-1" type="primary" @click="handleSubmit">
-            生成
-          </wd-button>
-        </view>
-      </view>
-    </view>
-
-    <!-- 历史列表 -->
-    <WriteHistoryList v-if="tabIndex === 1" />
-  </view>
-</template>
-
+<!-- 写作翻译页 -->
 <script lang="ts" setup>
 import type { AiWriteGenerateRespVO } from '@/api/ai1/write'
 import type { AiWriteTypeEnum } from '@/utils/constants'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { nextTick, onUnmounted, ref } from 'vue'
+
 import { writeStream } from '@/api/ai1/write'
 import { createSseController } from '@/http/sse'
 import { navigateBackPlus } from '@/utils'
+
 import WriteHistoryList from './modules/write-history-list.vue'
 import WriteInputPanel from './modules/write-input-panel.vue'
 import WriteResult from './modules/write-result.vue'
@@ -159,3 +109,57 @@ function handleReset() {
 /** 卸载：取消生成 */
 onUnmounted(stopStream)
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="AI 写作翻译"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- Tab 切换 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" shrink>
+        <wd-tab title="生成" />
+        <wd-tab title="历史" />
+      </wd-tabs>
+    </view>
+
+    <!-- 当前生成：切换 Tab 时保留表单和结果 -->
+    <view v-show="tabIndex === 0" class="min-h-0 flex flex-1 flex-col">
+      <scroll-view scroll-y class="min-h-0 flex-1" :scroll-top="scrollTop">
+        <view class="p-24rpx">
+          <WriteInputPanel
+            ref="inputRef"
+            :writing="isWriting"
+            @example="handleExample"
+            @reset="handleReset"
+          />
+          <view class="mt-24rpx">
+            <WriteResult v-model:content="writeResult" :writing="isWriting" :usage="writeResp" @stop="stopStream" />
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 底部操作按钮 -->
+      <view class="yd-detail-footer">
+        <view class="yd-detail-footer-actions">
+          <wd-button class="flex-1" variant="plain" :disabled="isWriting" @click="inputRef?.reset()">
+            重置
+          </wd-button>
+          <wd-button v-if="isWriting" class="flex-1" type="danger" @click="stopStream">
+            终止生成
+          </wd-button>
+          <wd-button v-else class="flex-1" type="primary" @click="handleSubmit">
+            生成
+          </wd-button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 历史列表 -->
+    <WriteHistoryList v-if="tabIndex === 1" />
+  </view>
+</template>

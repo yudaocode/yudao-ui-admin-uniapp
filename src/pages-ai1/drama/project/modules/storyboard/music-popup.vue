@@ -1,109 +1,18 @@
-<template>
-  <!-- AI 配乐：复用 AI 音乐生成，选用已完成的音乐作为配乐 -->
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    root-portal
-    safe-area-inset-bottom
-    custom-style="height: 86vh; border-radius: 32rpx 32rpx 0 0;"
-  >
-    <view class="h-full flex flex-col">
-      <!-- 标题 -->
-      <view class="flex items-center justify-between px-24rpx py-24rpx">
-        <text class="text-32rpx text-[#222] font-semibold">AI 配乐</text>
-        <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
-      </view>
-
-      <scroll-view scroll-y class="min-h-0 flex-1">
-        <!-- 生成音乐 -->
-        <wd-form ref="formRef" :model="formData" :schema="formSchema">
-          <wd-cell-group border>
-            <MusicModelFormPicker v-model="formData.modelId" label="音乐模型" label-width="180rpx" prop="modelId" />
-            <wd-form-item title="纯音乐" title-width="180rpx" center>
-              <wd-switch v-model="formData.makeInstrumental" />
-            </wd-form-item>
-            <wd-form-item title="音乐描述" title-width="180rpx" prop="prompt" layout="vertical">
-              <wd-textarea v-model="formData.prompt" :maxlength="500" show-word-limit auto-height placeholder="请输入音乐描述" />
-            </wd-form-item>
-          </wd-cell-group>
-        </wd-form>
-        <view class="flex items-center justify-between px-24rpx py-16rpx">
-          <wd-button size="small" variant="plain" @click="draftPrompt">
-            按剧本起草
-          </wd-button>
-          <wd-button size="small" type="primary" :loading="generating" @click="handleGenerate">
-            生成音乐
-          </wd-button>
-        </view>
-
-        <!-- 我的 AI 音乐 -->
-        <view class="mt-16rpx px-24rpx">
-          <text class="text-28rpx text-[#333] font-semibold">我的 AI 音乐</text>
-        </view>
-        <wd-form :model="formData">
-          <wd-cell-group border>
-            <yd-form-picker
-              v-model="storyboardIds"
-              label="使用的镜头"
-              label-width="180rpx"
-              placeholder="选用时使用的镜头；为空表示候选"
-              :columns="storyboardColumns"
-              type="checkbox"
-              filterable
-              clearable
-            />
-          </wd-cell-group>
-        </wd-form>
-        <view class="px-24rpx pb-24rpx">
-          <view v-if="loading" class="flex justify-center py-40rpx">
-            <wd-loading />
-          </view>
-          <view v-else-if="!list.length" class="py-40rpx text-center text-26rpx text-[#999]">
-            暂无 AI 音乐，可先生成
-          </view>
-          <view v-for="item in list" :key="item.id" class="mt-16rpx rounded-12rpx bg-[#f8f8f8] p-20rpx">
-            <view class="flex items-center justify-between gap-12rpx">
-              <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ getMusicTitle(item.title) }}</text>
-              <dict-tag :type="DICT_TYPE.AI_MUSIC_STATUS" :value="item.status" />
-            </view>
-            <view v-if="item.status === AiMusicStatusEnum.FAIL && item.errorMessage" class="mt-8rpx break-all text-22rpx text-[#f5222d]">
-              {{ item.errorMessage }}
-            </view>
-            <view class="mt-12rpx flex items-center justify-between gap-12rpx">
-              <view class="flex items-center gap-16rpx">
-                <AudioPlayButton v-if="item.audioUrl" :url="item.audioUrl" />
-                <text v-if="item.duration" class="text-22rpx text-[#999]">{{ formatMusicDuration(item.duration) }}</text>
-              </view>
-              <wd-button
-                size="small"
-                type="primary"
-                variant="plain"
-                :disabled="item.status !== AiMusicStatusEnum.SUCCESS || !item.audioUrl"
-                :loading="usingId === item.id"
-                @click="handleUse(item)"
-              >
-                选用
-              </wd-button>
-            </view>
-          </view>
-        </view>
-      </scroll-view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
 import type { AiMusicRespVO } from '@/api/ai1/music'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onUnmounted, ref, watch } from 'vue'
+
 import { createDramaMusicAudio } from '@/api/ai1/drama/asset'
 import { generateMusic, getMusicMyPage } from '@/api/ai1/music'
 import MusicModelFormPicker from '@/pages-ai1/music/components/music-model-form-picker.vue'
 import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils/format'
 import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE, isAiMusicRunning } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
+
 import AudioPlayButton from '../../components/storyboard/audio-play-button.vue'
 
 const props = defineProps<{
@@ -223,3 +132,97 @@ async function handleUse(item: AiMusicRespVO) {
   }
 }
 </script>
+
+<template>
+  <!-- AI 配乐：复用 AI 音乐生成，选用已完成的音乐作为配乐 -->
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    root-portal
+    safe-area-inset-bottom
+    custom-style="height: 86vh; border-radius: 32rpx 32rpx 0 0;"
+  >
+    <view class="h-full flex flex-col">
+      <!-- 标题 -->
+      <view class="flex items-center justify-between px-24rpx py-24rpx">
+        <text class="text-32rpx text-[#222] font-semibold">AI 配乐</text>
+        <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
+      </view>
+
+      <scroll-view scroll-y class="min-h-0 flex-1">
+        <!-- 生成音乐 -->
+        <wd-form ref="formRef" :model="formData" :schema="formSchema">
+          <wd-cell-group border>
+            <MusicModelFormPicker v-model="formData.modelId" label="音乐模型" label-width="180rpx" prop="modelId" />
+            <wd-form-item title="纯音乐" title-width="180rpx" center>
+              <wd-switch v-model="formData.makeInstrumental" />
+            </wd-form-item>
+            <wd-form-item title="音乐描述" title-width="180rpx" prop="prompt" layout="vertical">
+              <wd-textarea v-model="formData.prompt" :maxlength="500" show-word-limit auto-height placeholder="请输入音乐描述" />
+            </wd-form-item>
+          </wd-cell-group>
+        </wd-form>
+        <view class="flex items-center justify-between px-24rpx py-16rpx">
+          <wd-button size="small" variant="plain" @click="draftPrompt">
+            按剧本起草
+          </wd-button>
+          <wd-button size="small" type="primary" :loading="generating" @click="handleGenerate">
+            生成音乐
+          </wd-button>
+        </view>
+
+        <!-- 我的 AI 音乐 -->
+        <view class="mt-16rpx px-24rpx">
+          <text class="text-28rpx text-[#333] font-semibold">我的 AI 音乐</text>
+        </view>
+        <wd-form :model="formData">
+          <wd-cell-group border>
+            <yd-form-picker
+              v-model="storyboardIds"
+              label="使用的镜头"
+              label-width="180rpx"
+              placeholder="选用时使用的镜头；为空表示候选"
+              :columns="storyboardColumns"
+              type="checkbox"
+              filterable
+              clearable
+            />
+          </wd-cell-group>
+        </wd-form>
+        <view class="px-24rpx pb-24rpx">
+          <view v-if="loading" class="flex justify-center py-40rpx">
+            <wd-loading />
+          </view>
+          <view v-else-if="!list.length" class="py-40rpx text-center text-26rpx text-[#999]">
+            暂无 AI 音乐，可先生成
+          </view>
+          <view v-for="item in list" :key="item.id" class="mt-16rpx rounded-12rpx bg-[#f8f8f8] p-20rpx">
+            <view class="flex items-center justify-between gap-12rpx">
+              <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ getMusicTitle(item.title) }}</text>
+              <dict-tag :type="DICT_TYPE.AI_MUSIC_STATUS" :value="item.status" />
+            </view>
+            <view v-if="item.status === AiMusicStatusEnum.FAIL && item.errorMessage" class="mt-8rpx break-all text-22rpx text-[#f5222d]">
+              {{ item.errorMessage }}
+            </view>
+            <view class="mt-12rpx flex items-center justify-between gap-12rpx">
+              <view class="flex items-center gap-16rpx">
+                <AudioPlayButton v-if="item.audioUrl" :url="item.audioUrl" />
+                <text v-if="item.duration" class="text-22rpx text-[#999]">{{ formatMusicDuration(item.duration) }}</text>
+              </view>
+              <wd-button
+                size="small"
+                type="primary"
+                variant="plain"
+                :disabled="item.status !== AiMusicStatusEnum.SUCCESS || !item.audioUrl"
+                :loading="usingId === item.id"
+                @click="handleUse(item)"
+              >
+                选用
+              </wd-button>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </wd-popup>
+</template>

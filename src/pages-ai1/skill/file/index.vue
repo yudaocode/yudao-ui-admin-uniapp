@@ -1,123 +1,12 @@
-<template>
-  <view class="yd-page-container pb-200rpx">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="文件管理"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 技能信息 -->
-    <view class="bg-white px-24rpx pt-20rpx">
-      <view class="break-all text-28rpx text-[#333] font-semibold">
-        技能：{{ skill?.name || '-' }}
-      </view>
-      <view v-if="isReadonly" class="mt-8rpx">
-        <wd-tag type="warning" variant="light">
-          只读
-        </wd-tag>
-      </view>
-      <view v-else class="mt-8rpx text-22rpx text-[#999] leading-32rpx">
-        仅 SKILL.md 与 scripts/、reference/ 固定，其余可自由扩展
-      </view>
-    </view>
-
-    <!-- 面包屑导航 -->
-    <view class="bg-white px-24rpx py-16rpx">
-      <scroll-view scroll-x class="whitespace-nowrap">
-        <view class="inline-flex items-center">
-          <text
-            class="text-28rpx"
-            :class="currentParentId !== 0 ? 'text-[#1890ff]' : 'text-[#333]'"
-            @click="currentParentId = 0"
-          >
-            根目录
-          </text>
-          <template v-for="(item, index) in breadcrumbList" :key="item.id">
-            <wd-icon name="arrow-right" size="12px" color="#999" custom-class="mx-8rpx" />
-            <text
-              class="text-28rpx"
-              :class="index < breadcrumbList.length - 1 ? 'text-[#1890ff]' : 'text-[#333]'"
-              @click="currentParentId = item.id"
-            >
-              {{ item.name }}
-            </text>
-          </template>
-        </view>
-      </scroll-view>
-    </view>
-
-    <!-- 文件列表 -->
-    <view class="p-24rpx">
-      <view
-        v-for="item in currentList"
-        :key="item.id"
-        class="mb-20rpx flex items-center gap-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-        @click="handleOpen(item)"
-      >
-        <view
-          class="h-64rpx w-64rpx flex shrink-0 items-center justify-center rounded-8rpx"
-          :class="isDirectory(item) ? 'bg-[#fff7e6]' : 'bg-[#e6f4ff]'"
-        >
-          <wd-icon :name="isDirectory(item) ? 'folder' : 'file'" size="36rpx" :color="isDirectory(item) ? '#faad14' : '#1677ff'" />
-        </view>
-        <view class="min-w-0 flex-1">
-          <view class="flex items-center gap-8rpx">
-            <text class="min-w-0 truncate text-30rpx text-[#333] font-medium">{{ item.name }}</text>
-            <wd-icon v-if="item.locked" name="lock" size="28rpx" color="#faad14" />
-          </view>
-          <view class="mt-6rpx text-22rpx text-[#999]">
-            {{ getNodeMeta(item) }}
-          </view>
-        </view>
-        <view
-          v-if="getNodeActions(item).length > 1"
-          class="shrink-0 px-8rpx py-8rpx"
-          @click.stop="handleMore(item)"
-        >
-          <wd-icon name="more" size="40rpx" color="#999" />
-        </view>
-        <wd-icon v-else-if="isDirectory(item)" name="arrow-right" size="30rpx" color="#bbb" />
-      </view>
-
-      <!-- 空状态 -->
-      <view v-if="!loading && currentList.length === 0" class="py-100rpx text-center">
-        <wd-empty icon="content" tip="当前目录为空" />
-      </view>
-    </view>
-
-    <!-- 底部新建按钮 -->
-    <view v-if="canUpdate" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button class="flex-1" variant="plain" @click="handleCreate(false)">
-          新建文件
-        </wd-button>
-        <wd-button class="flex-1" type="primary" @click="handleCreate(true)">
-          新建目录
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 节点操作 -->
-    <wd-action-sheet
-      v-model="actionVisible"
-      :title="selectedNode?.name"
-      :actions="selectedNode ? getNodeActions(selectedNode) : []"
-      cancel-text="取消"
-      @select="handleAction"
-    />
-
-    <!-- 移动目录选择 -->
-    <DirectoryPicker v-model="moveVisible" :files="list" :node="selectedNode" @confirm="handleMove" />
-  </view>
-</template>
-
+<!-- 技能文件管理页 -->
 <script lang="ts" setup>
 import type { AiSkillFileRespVO, AiSkillRespVO } from '@/api/ai1/skill'
+
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
+
 import {
   createSkillFile,
   deleteSkillFile,
@@ -130,6 +19,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AiSkillFileTypeEnum } from '@/utils/constants'
 import { formatFileSize } from '@/utils/download'
+
 import DirectoryPicker from './modules/directory-picker.vue'
 
 const props = defineProps<{
@@ -382,3 +272,117 @@ onUnload(() => {
   uni.$off('ai1:skill-file:reload', getList)
 })
 </script>
+
+<template>
+  <view class="yd-page-container pb-200rpx">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="文件管理"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 技能信息 -->
+    <view class="bg-white px-24rpx pt-20rpx">
+      <view class="break-all text-28rpx text-[#333] font-semibold">
+        技能：{{ skill?.name || '-' }}
+      </view>
+      <view v-if="isReadonly" class="mt-8rpx">
+        <wd-tag type="warning" variant="light">
+          只读
+        </wd-tag>
+      </view>
+      <view v-else class="mt-8rpx text-22rpx text-[#999] leading-32rpx">
+        仅 SKILL.md 与 scripts/、reference/ 固定，其余可自由扩展
+      </view>
+    </view>
+
+    <!-- 面包屑导航 -->
+    <view class="bg-white px-24rpx py-16rpx">
+      <scroll-view scroll-x class="whitespace-nowrap">
+        <view class="inline-flex items-center">
+          <text
+            class="text-28rpx"
+            :class="currentParentId !== 0 ? 'text-[#1890ff]' : 'text-[#333]'"
+            @click="currentParentId = 0"
+          >
+            根目录
+          </text>
+          <template v-for="(item, index) in breadcrumbList" :key="item.id">
+            <wd-icon name="arrow-right" size="12px" color="#999" custom-class="mx-8rpx" />
+            <text
+              class="text-28rpx"
+              :class="index < breadcrumbList.length - 1 ? 'text-[#1890ff]' : 'text-[#333]'"
+              @click="currentParentId = item.id"
+            >
+              {{ item.name }}
+            </text>
+          </template>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 文件列表 -->
+    <view class="p-24rpx">
+      <view
+        v-for="item in currentList"
+        :key="item.id"
+        class="mb-20rpx flex items-center gap-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+        @click="handleOpen(item)"
+      >
+        <view
+          class="h-64rpx w-64rpx flex shrink-0 items-center justify-center rounded-8rpx"
+          :class="isDirectory(item) ? 'bg-[#fff7e6]' : 'bg-[#e6f4ff]'"
+        >
+          <wd-icon :name="isDirectory(item) ? 'folder' : 'file'" size="36rpx" :color="isDirectory(item) ? '#faad14' : '#1677ff'" />
+        </view>
+        <view class="min-w-0 flex-1">
+          <view class="flex items-center gap-8rpx">
+            <text class="min-w-0 truncate text-30rpx text-[#333] font-medium">{{ item.name }}</text>
+            <wd-icon v-if="item.locked" name="lock" size="28rpx" color="#faad14" />
+          </view>
+          <view class="mt-6rpx text-22rpx text-[#999]">
+            {{ getNodeMeta(item) }}
+          </view>
+        </view>
+        <view
+          v-if="getNodeActions(item).length > 1"
+          class="shrink-0 px-8rpx py-8rpx"
+          @click.stop="handleMore(item)"
+        >
+          <wd-icon name="more" size="40rpx" color="#999" />
+        </view>
+        <wd-icon v-else-if="isDirectory(item)" name="arrow-right" size="30rpx" color="#bbb" />
+      </view>
+
+      <!-- 空状态 -->
+      <view v-if="!loading && currentList.length === 0" class="py-100rpx text-center">
+        <wd-empty icon="content" tip="当前目录为空" />
+      </view>
+    </view>
+
+    <!-- 底部新建按钮 -->
+    <view v-if="canUpdate" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleCreate(false)">
+          新建文件
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleCreate(true)">
+          新建目录
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 节点操作 -->
+    <wd-action-sheet
+      v-model="actionVisible"
+      :title="selectedNode?.name"
+      :actions="selectedNode ? getNodeActions(selectedNode) : []"
+      cancel-text="取消"
+      @select="handleAction"
+    />
+
+    <!-- 移动目录选择 -->
+    <DirectoryPicker v-model="moveVisible" :files="list" :node="selectedNode" @confirm="handleMove" />
+  </view>
+</template>

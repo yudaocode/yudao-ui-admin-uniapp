@@ -1,162 +1,4 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="`3D 导演 · ${nodeTitle || '预演'}`"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    >
-      <template #right>
-        <wd-icon name="more" size="40rpx" @click="loaded && (moreVisible = true)" />
-      </template>
-    </wd-navbar>
-
-    <!-- 加载中、加载失败 -->
-    <view v-if="loading" class="flex justify-center py-80rpx">
-      <wd-loading />
-    </view>
-    <view v-else-if="!loaded" class="px-48rpx py-120rpx text-center">
-      <view class="mb-24rpx text-26rpx text-[#999]">
-        导演工程加载失败
-      </view>
-      <wd-button size="small" @click="loadDirector">
-        重新加载
-      </wd-button>
-    </view>
-
-    <template v-else>
-      <!-- 工具栏：撤销、重做；保存状态、自动保存、保存 -->
-      <view class="flex items-center gap-20rpx bg-white px-24rpx py-12rpx text-24rpx">
-        <wd-icon name="undo" size="40rpx" :color="undoStack.length ? '#333' : '#ccc'" @click="handleHistory('undo')" />
-        <wd-icon name="redo" size="40rpx" :color="redoStack.length ? '#333' : '#ccc'" @click="handleHistory('redo')" />
-        <text class="min-w-0 flex-1 truncate" :class="autoSavePaused && dirty ? 'text-[#f5222d]' : dirty ? 'text-[#fa8c16]' : 'text-[#999]'">
-          {{ saveStatus }}
-        </text>
-        <wd-checkbox v-model="autoSaveEnabled" size="small">
-          自动保存
-        </wd-checkbox>
-        <wd-button size="small" :loading="saving" :disabled="!dirty" @click="handleSave">
-          保存
-        </wd-button>
-      </view>
-
-      <!-- 俯视图 -->
-      <view class="px-24rpx pt-16rpx">
-        <DirectorPlan
-          :document="doc"
-          :frame="frame"
-          :selected="selected"
-          :guides="guides"
-          :locked="playing"
-          @select="handleSelect"
-          @move="handleMove"
-        />
-      </view>
-
-      <!-- 时间轴：播放、跳转、添加关键帧、动作标记 -->
-      <view class="mx-24rpx mt-16rpx rounded-12rpx bg-white px-24rpx pt-12rpx">
-        <view class="flex items-center gap-20rpx">
-          <wd-icon name="double-left" size="36rpx" color="#666" @click="seek(0)" />
-          <wd-icon :name="playing ? 'pause-circle-fill' : 'play-circle-fill'" size="52rpx" color="#1677ff" @click="handlePlay" />
-          <wd-icon name="double-right" size="36rpx" color="#666" @click="seek(end)" />
-          <text class="text-24rpx text-[#333]">{{ (frame / 24).toFixed(2) }} / {{ doc.duration.toFixed(2) }} 秒 · 第 {{ frame }} 帧</text>
-          <text class="ml-auto text-26rpx" :class="selected ? 'text-[#1677ff]' : 'text-[#ccc]'" @click="handleAddKey">+ 关键帧</text>
-        </view>
-        <wd-slider :model-value="frame" :min="0" :max="end" popover-visible="never" @update:model-value="value => seek(Number(value))" />
-        <scroll-view v-if="doc.markers?.length" scroll-x class="whitespace-nowrap pb-12rpx">
-          <view
-            v-for="marker in doc.markers"
-            :key="`${marker.frame}-${marker.label}`"
-            class="mr-12rpx inline-block rounded-full bg-[#f0f7ff] px-20rpx py-6rpx text-22rpx text-[#1677ff]"
-            @click="seek(marker.frame)"
-          >
-            {{ (marker.frame / 24).toFixed(2) }}s · {{ marker.label }}
-          </view>
-        </scroll-view>
-      </view>
-
-      <!-- 场景 / 属性 -->
-      <view class="mt-16rpx bg-white">
-        <wd-tabs v-model="tabIndex" shrink>
-          <wd-tab :title="`场景（${doc.objects.length}）`" />
-          <wd-tab title="属性" />
-        </wd-tabs>
-      </view>
-      <scroll-view scroll-y class="min-h-0 flex-1">
-        <!-- 场景：添加对象；列表中选择，就地显示、隐藏、锁定、解锁 -->
-        <view v-if="tabIndex === 0" class="pb-24rpx">
-          <view class="grid grid-cols-3 gap-12rpx bg-white px-24rpx py-16rpx">
-            <wd-button v-for="(label, kind) in directorKinds" :key="kind" size="small" variant="plain" @click="handleAdd(kind)">
-              + {{ label }}
-            </wd-button>
-          </view>
-          <view
-            class="mx-24rpx mt-16rpx flex items-center gap-16rpx rounded-12rpx bg-white px-24rpx py-20rpx"
-            :class="selected === 'camera' ? 'border-2rpx border-[#1677ff] border-solid' : ''"
-            @click="handleSelect('camera')"
-          >
-            <wd-icon name="video-camera" size="32rpx" color="#fa8c16" />
-            <text class="min-w-0 flex-1 text-28rpx text-[#333]">摄影机</text>
-            <text class="text-24rpx text-[#999]">{{ doc.camera.keys.length }} 帧{{ doc.camera.follow ? ' · 跟随中' : '' }}</text>
-          </view>
-          <view
-            v-for="item in doc.objects"
-            :key="item.id"
-            class="mx-24rpx mt-16rpx flex items-center gap-16rpx rounded-12rpx bg-white px-24rpx py-20rpx"
-            :class="[selected === item.id ? 'border-2rpx border-[#1677ff] border-solid' : '', item.visible ? '' : 'opacity-50']"
-            @click="handleSelect(item.id)"
-          >
-            <view class="h-24rpx w-24rpx shrink-0 rounded-4rpx" :style="{ background: item.color }" />
-            <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ item.name }}</text>
-            <text class="text-24rpx text-[#999]">{{ item.keys.length }} 帧</text>
-            <wd-icon :name="item.visible ? 'eye' : 'eye-invisible'" size="36rpx" color="#666" @click.stop="patchObject(item.id, { visible: !item.visible })" />
-            <wd-icon :name="item.locked ? 'lock' : 'unlock'" size="36rpx" :color="item.locked ? '#fa8c16' : '#666'" @click.stop="patchObject(item.id, { locked: !item.locked })" />
-          </view>
-          <view v-if="!doc.objects.length" class="px-48rpx py-48rpx text-center text-26rpx text-[#999]">
-            添加人物白模、道具后，沿时间轴设置动作与机位；也可在右上角「更多」中载入示例
-          </view>
-          <view v-if="sceneSummary" class="px-24rpx pt-16rpx text-24rpx text-[#999]">
-            {{ sceneSummary }}
-          </view>
-        </view>
-
-        <!-- 属性 -->
-        <DirectorInspector
-          v-else
-          :document="doc"
-          :selected="selected"
-          :frame="frame"
-          :joint="joint"
-          :selected-clip="selectedClip"
-          :can-paste="!!poseClipboard"
-          @patch-object="patch => patchObject(selected, patch)"
-          @patch-key="patchKey"
-          @patch-camera="patchCamera"
-          @delete-key="handleDeleteKey"
-          @move-key="handleMoveKey"
-          @remove="handleRemove"
-          @duplicate="handleDuplicate"
-          @joint="value => joint = value"
-          @joint-rotation="handleJointRotation"
-          @copy-pose="handleCopyPose"
-          @paste-pose="patchKey({ pose: cloneDirector(poseClipboard!) })"
-          @mirror-pose="handleMirrorPose"
-          @add-clip="handleAddClip"
-          @patch-clip="handlePatchClip"
-          @remove-clip="handleRemoveClip"
-          @select-clip="handleSelectClip"
-          @follow="handleFollow"
-          @patch-follow="handlePatchFollow"
-          @seek="seek"
-        />
-      </scroll-view>
-    </template>
-
-    <!-- 更多：时长、画幅、辅助线、示例、工程文件 -->
-    <wd-action-sheet v-model="moreVisible" :actions="moreActions" cancel-text="取消" @select="handleMore" />
-  </view>
-</template>
-
+<!-- 短剧 3D 导演页 -->
 <script lang="ts" setup>
 import type {
   ActionClip,
@@ -171,12 +13,15 @@ import type {
   Vec3,
 } from './director'
 import type { DramaDirectorSavedEvent } from '../canvas/canvas'
+
 import { onBackPress, onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { getDramaDirector, saveDramaDirector } from '@/api/ai1/drama/canvas'
 import { decodeUrlText, navigateBackPlus } from '@/utils'
+
 import { newUuid } from '../canvas/canvas'
 import { useDramaAutoSave } from '../canvas/use-auto-save'
 import DirectorInspector from './modules/director-inspector.vue'
@@ -825,3 +670,162 @@ onMounted(() => {
 /** 页面卸载：停止播放 */
 onUnload(stop)
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="`3D 导演 · ${nodeTitle || '预演'}`"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    >
+      <template #right>
+        <wd-icon name="more" size="40rpx" @click="loaded && (moreVisible = true)" />
+      </template>
+    </wd-navbar>
+
+    <!-- 加载中、加载失败 -->
+    <view v-if="loading" class="flex justify-center py-80rpx">
+      <wd-loading />
+    </view>
+    <view v-else-if="!loaded" class="px-48rpx py-120rpx text-center">
+      <view class="mb-24rpx text-26rpx text-[#999]">
+        导演工程加载失败
+      </view>
+      <wd-button size="small" @click="loadDirector">
+        重新加载
+      </wd-button>
+    </view>
+
+    <template v-else>
+      <!-- 工具栏：撤销、重做；保存状态、自动保存、保存 -->
+      <view class="flex items-center gap-20rpx bg-white px-24rpx py-12rpx text-24rpx">
+        <wd-icon name="undo" size="40rpx" :color="undoStack.length ? '#333' : '#ccc'" @click="handleHistory('undo')" />
+        <wd-icon name="redo" size="40rpx" :color="redoStack.length ? '#333' : '#ccc'" @click="handleHistory('redo')" />
+        <text class="min-w-0 flex-1 truncate" :class="autoSavePaused && dirty ? 'text-[#f5222d]' : dirty ? 'text-[#fa8c16]' : 'text-[#999]'">
+          {{ saveStatus }}
+        </text>
+        <wd-checkbox v-model="autoSaveEnabled" size="small">
+          自动保存
+        </wd-checkbox>
+        <wd-button size="small" :loading="saving" :disabled="!dirty" @click="handleSave">
+          保存
+        </wd-button>
+      </view>
+
+      <!-- 俯视图 -->
+      <view class="px-24rpx pt-16rpx">
+        <DirectorPlan
+          :document="doc"
+          :frame="frame"
+          :selected="selected"
+          :guides="guides"
+          :locked="playing"
+          @select="handleSelect"
+          @move="handleMove"
+        />
+      </view>
+
+      <!-- 时间轴：播放、跳转、添加关键帧、动作标记 -->
+      <view class="mx-24rpx mt-16rpx rounded-12rpx bg-white px-24rpx pt-12rpx">
+        <view class="flex items-center gap-20rpx">
+          <wd-icon name="double-left" size="36rpx" color="#666" @click="seek(0)" />
+          <wd-icon :name="playing ? 'pause-circle-fill' : 'play-circle-fill'" size="52rpx" color="#1677ff" @click="handlePlay" />
+          <wd-icon name="double-right" size="36rpx" color="#666" @click="seek(end)" />
+          <text class="text-24rpx text-[#333]">{{ (frame / 24).toFixed(2) }} / {{ doc.duration.toFixed(2) }} 秒 · 第 {{ frame }} 帧</text>
+          <text class="ml-auto text-26rpx" :class="selected ? 'text-[#1677ff]' : 'text-[#ccc]'" @click="handleAddKey">+ 关键帧</text>
+        </view>
+        <wd-slider :model-value="frame" :min="0" :max="end" popover-visible="never" @update:model-value="value => seek(Number(value))" />
+        <scroll-view v-if="doc.markers?.length" scroll-x class="whitespace-nowrap pb-12rpx">
+          <view
+            v-for="marker in doc.markers"
+            :key="`${marker.frame}-${marker.label}`"
+            class="mr-12rpx inline-block rounded-full bg-[#f0f7ff] px-20rpx py-6rpx text-22rpx text-[#1677ff]"
+            @click="seek(marker.frame)"
+          >
+            {{ (marker.frame / 24).toFixed(2) }}s · {{ marker.label }}
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 场景 / 属性 -->
+      <view class="mt-16rpx bg-white">
+        <wd-tabs v-model="tabIndex" shrink>
+          <wd-tab :title="`场景（${doc.objects.length}）`" />
+          <wd-tab title="属性" />
+        </wd-tabs>
+      </view>
+      <scroll-view scroll-y class="min-h-0 flex-1">
+        <!-- 场景：添加对象；列表中选择，就地显示、隐藏、锁定、解锁 -->
+        <view v-if="tabIndex === 0" class="pb-24rpx">
+          <view class="grid grid-cols-3 gap-12rpx bg-white px-24rpx py-16rpx">
+            <wd-button v-for="(label, kind) in directorKinds" :key="kind" size="small" variant="plain" @click="handleAdd(kind)">
+              + {{ label }}
+            </wd-button>
+          </view>
+          <view
+            class="mx-24rpx mt-16rpx flex items-center gap-16rpx rounded-12rpx bg-white px-24rpx py-20rpx"
+            :class="selected === 'camera' ? 'border-2rpx border-[#1677ff] border-solid' : ''"
+            @click="handleSelect('camera')"
+          >
+            <wd-icon name="video-camera" size="32rpx" color="#fa8c16" />
+            <text class="min-w-0 flex-1 text-28rpx text-[#333]">摄影机</text>
+            <text class="text-24rpx text-[#999]">{{ doc.camera.keys.length }} 帧{{ doc.camera.follow ? ' · 跟随中' : '' }}</text>
+          </view>
+          <view
+            v-for="item in doc.objects"
+            :key="item.id"
+            class="mx-24rpx mt-16rpx flex items-center gap-16rpx rounded-12rpx bg-white px-24rpx py-20rpx"
+            :class="[selected === item.id ? 'border-2rpx border-[#1677ff] border-solid' : '', item.visible ? '' : 'opacity-50']"
+            @click="handleSelect(item.id)"
+          >
+            <view class="h-24rpx w-24rpx shrink-0 rounded-4rpx" :style="{ background: item.color }" />
+            <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ item.name }}</text>
+            <text class="text-24rpx text-[#999]">{{ item.keys.length }} 帧</text>
+            <wd-icon :name="item.visible ? 'eye' : 'eye-invisible'" size="36rpx" color="#666" @click.stop="patchObject(item.id, { visible: !item.visible })" />
+            <wd-icon :name="item.locked ? 'lock' : 'unlock'" size="36rpx" :color="item.locked ? '#fa8c16' : '#666'" @click.stop="patchObject(item.id, { locked: !item.locked })" />
+          </view>
+          <view v-if="!doc.objects.length" class="px-48rpx py-48rpx text-center text-26rpx text-[#999]">
+            添加人物白模、道具后，沿时间轴设置动作与机位；也可在右上角「更多」中载入示例
+          </view>
+          <view v-if="sceneSummary" class="px-24rpx pt-16rpx text-24rpx text-[#999]">
+            {{ sceneSummary }}
+          </view>
+        </view>
+
+        <!-- 属性 -->
+        <DirectorInspector
+          v-else
+          :document="doc"
+          :selected="selected"
+          :frame="frame"
+          :joint="joint"
+          :selected-clip="selectedClip"
+          :can-paste="!!poseClipboard"
+          @patch-object="patch => patchObject(selected, patch)"
+          @patch-key="patchKey"
+          @patch-camera="patchCamera"
+          @delete-key="handleDeleteKey"
+          @move-key="handleMoveKey"
+          @remove="handleRemove"
+          @duplicate="handleDuplicate"
+          @joint="value => joint = value"
+          @joint-rotation="handleJointRotation"
+          @copy-pose="handleCopyPose"
+          @paste-pose="patchKey({ pose: cloneDirector(poseClipboard!) })"
+          @mirror-pose="handleMirrorPose"
+          @add-clip="handleAddClip"
+          @patch-clip="handlePatchClip"
+          @remove-clip="handleRemoveClip"
+          @select-clip="handleSelectClip"
+          @follow="handleFollow"
+          @patch-follow="handlePatchFollow"
+          @seek="seek"
+        />
+      </scroll-view>
+    </template>
+
+    <!-- 更多：时长、画幅、辅助线、示例、工程文件 -->
+    <wd-action-sheet v-model="moreVisible" :actions="moreActions" cancel-text="取消" @select="handleMore" />
+  </view>
+</template>

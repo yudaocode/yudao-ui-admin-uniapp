@@ -1,205 +1,11 @@
-<template>
-  <view class="yd-page-container pb-200rpx">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <wd-form ref="formRef" :model="formData" :schema="formSchema">
-      <wd-cell-group border>
-        <wd-form-item title="MCP 名称" title-width="220rpx" prop="name">
-          <wd-input v-model="formData.name" :maxlength="100" clearable placeholder="请输入 MCP 名称" />
-        </wd-form-item>
-        <wd-form-item title="传输方式" title-width="220rpx" prop="transport">
-          <wd-radio-group v-model="formData.transport" type="button">
-            <wd-radio v-for="item in transportOptions" :key="item.value" :value="item.value">
-              {{ item.label }}
-            </wd-radio>
-          </wd-radio-group>
-          <view class="mt-8rpx text-22rpx text-[#999] leading-32rpx">
-            本地进程（stdio）默认关闭，仅开启后由拥有 ai1:mcp:stdio 权限的平台管理员登记；服务端会再次校验
-          </view>
-        </wd-form-item>
-
-        <!-- 远程配置 -->
-        <template v-if="formData.transport === AiMcpTransportEnum.HTTP">
-          <wd-form-item title="服务地址" title-width="220rpx" prop="url">
-            <wd-input v-model="formData.url" :maxlength="200" clearable placeholder="如 https://xxx/mcp" />
-          </wd-form-item>
-          <wd-form-item title="请求头(JSON)" title-width="220rpx" prop="headersText">
-            <wd-textarea
-              v-model="formData.headersText"
-              :maxlength="500"
-              auto-height
-              :placeholder="`如 ${JSON.stringify({ Authorization: 'Bearer xxx' })}`"
-            />
-          </wd-form-item>
-        </template>
-        <!-- 本地进程配置 -->
-        <template v-else>
-          <wd-form-item title="启动命令" title-width="220rpx" prop="command">
-            <wd-input v-model="formData.command" :maxlength="100" clearable placeholder="如 npx" />
-          </wd-form-item>
-          <wd-form-item title="参数" title-width="220rpx" prop="argsText">
-            <wd-textarea
-              v-model="formData.argsText"
-              auto-height
-              placeholder="每行一个参数，如 -y 换行 @modelcontextprotocol/server-everything"
-            />
-          </wd-form-item>
-          <wd-form-item title="环境变量(JSON)" title-width="220rpx" prop="envText">
-            <wd-textarea
-              v-model="formData.envText"
-              :maxlength="500"
-              auto-height
-              :placeholder="`如 ${JSON.stringify({ API_KEY: 'xxx' })}`"
-            />
-          </wd-form-item>
-          <wd-form-item title="工作目录" title-width="220rpx" prop="cwd">
-            <wd-input v-model="formData.cwd" :maxlength="200" clearable placeholder="选填，如 /opt/server" />
-          </wd-form-item>
-        </template>
-
-        <wd-form-item title="状态" title-width="220rpx" prop="status" center>
-          <wd-radio-group v-model="formData.status" type="button">
-            <wd-radio
-              v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
-              :key="dict.value"
-              :value="dict.value"
-            >
-              {{ dict.label }}
-            </wd-radio>
-          </wd-radio-group>
-        </wd-form-item>
-        <wd-form-item title="请求超时(ms)" title-width="220rpx" prop="requestTimeoutMs" center>
-          <wd-input-number
-            :model-value="formData.requestTimeoutMs ?? ''"
-            allow-null
-            :min="1000"
-            :max="600000"
-            :step="1000"
-            :precision="0"
-            input-width="200rpx"
-            placeholder="默认 60000"
-            @update:model-value="value => formData.requestTimeoutMs = toFiniteNumber(value) ?? null"
-          />
-        </wd-form-item>
-        <wd-form-item title="描述" title-width="220rpx" prop="description">
-          <wd-textarea v-model="formData.description" :maxlength="500" clearable placeholder="请输入描述" />
-        </wd-form-item>
-      </wd-cell-group>
-    </wd-form>
-
-    <!-- MCP 配置预览：按上方配置项自动生成，只读 -->
-    <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx">
-      <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
-        MCP 配置（生成）
-      </view>
-      <view class="whitespace-pre-wrap break-all rounded-8rpx bg-[#f5f5f5] p-20rpx text-24rpx text-[#666] leading-36rpx font-mono">
-        {{ previewConfig || 'MCP 配置预览' }}
-      </view>
-    </view>
-
-    <!-- 连接测试与工具授权：按当前表单试连，不保存配置 -->
-    <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx">
-      <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
-        连接测试与工具授权
-      </view>
-      <view class="flex items-center gap-16rpx">
-        <wd-button
-          v-if="hasAccessByCodes(['ai1:mcp:update'])"
-          size="small"
-          variant="plain"
-          icon="link"
-          :loading="testing"
-          @click="handleTest"
-        >
-          测试连接
-        </wd-button>
-        <text class="min-w-0 flex-1 text-22rpx text-[#999]">按当前表单（含未保存的修改）试连，不保存配置</text>
-      </view>
-      <!-- 测试结果 -->
-      <view v-if="testResult" class="mt-20rpx rounded-8rpx p-20rpx" :class="testResult.connectable ? 'bg-[#f6ffed]' : 'bg-[#fff2f0]'">
-        <view class="text-28rpx font-semibold" :class="testResult.connectable ? 'text-[#52c41a]' : 'text-[#f5222d]'">
-          {{ testResult.connectable ? '连接成功' : '连接失败' }}
-        </view>
-        <view class="mt-8rpx text-24rpx text-[#666] leading-38rpx">
-          <view>服务名称：{{ testResult.serverName || '-' }}</view>
-          <view>服务版本：{{ testResult.serverVersion || '-' }}</view>
-          <view>耗时：{{ testResult.elapsedMs }} ms · 发现工具：{{ testResult.toolCount }} 个</view>
-          <view class="whitespace-pre-wrap break-all">
-            测试过程：{{ testResult.message || '-' }}
-          </view>
-        </view>
-      </view>
-
-      <!-- 允许的工具 -->
-      <view class="mb-8rpx mt-24rpx flex items-center justify-between">
-        <text class="text-28rpx text-[#333] font-semibold">
-          <text v-if="!props.id" class="text-[#f5222d]">*</text>允许的工具
-        </text>
-        <text
-          v-if="tools.length && !toolsExpired"
-          class="text-24rpx text-[#1677ff]"
-          @click="handleToggleAll"
-        >
-          {{ selectedTools.length === tools.length ? '取消全选' : '全选' }}
-        </text>
-      </view>
-      <view
-        v-if="toolsExpired"
-        class="mb-12rpx rounded-8rpx bg-[#fffbe6] px-20rpx py-12rpx text-24rpx text-[#d48806] leading-36rpx"
-      >
-        {{ props.id ? '连接配置已修改，请重新测试连接；直接保存将清空允许的工具' : '连接配置已修改，请重新测试连接，并至少勾选一个工具' }}
-      </view>
-      <view class="mb-12rpx text-22rpx text-[#999]">
-        勾选允许 Agent 使用的工具，已选 {{ toolsExpired ? 0 : selectedTools.length }} / {{ tools.length }}{{ props.id ? '' : '；新增时至少勾选一个' }}
-      </view>
-      <view v-if="!tools.length" class="py-40rpx">
-        <wd-empty icon="content" :tip="toolsEmptyText" />
-      </view>
-      <wd-checkbox-group v-else v-model="selectedTools" :disabled="toolsExpired">
-        <view
-          v-for="(tool, index) in tools"
-          :key="tool.name"
-          class="mb-12rpx rounded-8rpx bg-[#f8f8f8] p-16rpx"
-        >
-          <wd-checkbox :name="tool.name">
-            <text class="break-all text-26rpx text-[#333]">{{ index + 1 }}. {{ tool.name }}</text>
-          </wd-checkbox>
-          <view class="mt-6rpx break-all pl-56rpx text-22rpx text-[#999] leading-34rpx">
-            {{ tool.description || '-' }}
-          </view>
-        </view>
-      </wd-checkbox-group>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <view v-if="saveDisabled" class="mb-12rpx text-center text-22rpx text-[#f5222d]">
-        请先测试连接，并至少勾选一个工具
-      </view>
-      <wd-button
-        type="primary"
-        block
-        :loading="formLoading"
-        :disabled="testing || saveDisabled"
-        @click="handleSubmit"
-      >
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- MCP 新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiMcpConnectRespVO, AiMcpSaveReqVO, AiMcpTool } from '@/api/ai1/mcp'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { createMcpMy, getMcpMy, testMcp, updateMcpMy } from '@/api/ai1/mcp'
 import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions } from '@/hooks/useDict'
@@ -222,7 +28,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑 MCP' : '新增 MCP')
+const title = computed(() => props.id ? '编辑 MCP' : '新增 MCP')
 const formLoading = ref(false)
 const formData = ref({
   id: undefined as number | undefined,
@@ -457,3 +263,200 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container pb-200rpx">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <wd-form ref="formRef" :model="formData" :schema="formSchema">
+      <wd-cell-group border>
+        <wd-form-item title="MCP 名称" title-width="220rpx" prop="name">
+          <wd-input v-model="formData.name" :maxlength="100" clearable placeholder="请输入 MCP 名称" />
+        </wd-form-item>
+        <wd-form-item title="传输方式" title-width="220rpx" prop="transport">
+          <wd-radio-group v-model="formData.transport" type="button">
+            <wd-radio v-for="item in transportOptions" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </wd-radio>
+          </wd-radio-group>
+          <view class="mt-8rpx text-22rpx text-[#999] leading-32rpx">
+            本地进程（stdio）默认关闭，仅开启后由拥有 ai1:mcp:stdio 权限的平台管理员登记；服务端会再次校验
+          </view>
+        </wd-form-item>
+
+        <!-- 远程配置 -->
+        <template v-if="formData.transport === AiMcpTransportEnum.HTTP">
+          <wd-form-item title="服务地址" title-width="220rpx" prop="url">
+            <wd-input v-model="formData.url" :maxlength="200" clearable placeholder="如 https://xxx/mcp" />
+          </wd-form-item>
+          <wd-form-item title="请求头(JSON)" title-width="220rpx" prop="headersText">
+            <wd-textarea
+              v-model="formData.headersText"
+              :maxlength="500"
+              auto-height
+              :placeholder="`如 ${JSON.stringify({ Authorization: 'Bearer xxx' })}`"
+            />
+          </wd-form-item>
+        </template>
+        <!-- 本地进程配置 -->
+        <template v-else>
+          <wd-form-item title="启动命令" title-width="220rpx" prop="command">
+            <wd-input v-model="formData.command" :maxlength="100" clearable placeholder="如 npx" />
+          </wd-form-item>
+          <wd-form-item title="参数" title-width="220rpx" prop="argsText">
+            <wd-textarea
+              v-model="formData.argsText"
+              auto-height
+              placeholder="每行一个参数，如 -y 换行 @modelcontextprotocol/server-everything"
+            />
+          </wd-form-item>
+          <wd-form-item title="环境变量(JSON)" title-width="220rpx" prop="envText">
+            <wd-textarea
+              v-model="formData.envText"
+              :maxlength="500"
+              auto-height
+              :placeholder="`如 ${JSON.stringify({ API_KEY: 'xxx' })}`"
+            />
+          </wd-form-item>
+          <wd-form-item title="工作目录" title-width="220rpx" prop="cwd">
+            <wd-input v-model="formData.cwd" :maxlength="200" clearable placeholder="选填，如 /opt/server" />
+          </wd-form-item>
+        </template>
+
+        <wd-form-item title="状态" title-width="220rpx" prop="status" center>
+          <wd-radio-group v-model="formData.status" type="button">
+            <wd-radio
+              v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
+              :key="dict.value"
+              :value="dict.value"
+            >
+              {{ dict.label }}
+            </wd-radio>
+          </wd-radio-group>
+        </wd-form-item>
+        <wd-form-item title="请求超时(ms)" title-width="220rpx" prop="requestTimeoutMs" center>
+          <wd-input-number
+            :model-value="formData.requestTimeoutMs ?? ''"
+            allow-null
+            :min="1000"
+            :max="600000"
+            :step="1000"
+            :precision="0"
+            input-width="200rpx"
+            placeholder="默认 60000"
+            @update:model-value="value => formData.requestTimeoutMs = toFiniteNumber(value) ?? null"
+          />
+        </wd-form-item>
+        <wd-form-item title="描述" title-width="220rpx" prop="description">
+          <wd-textarea v-model="formData.description" :maxlength="500" clearable placeholder="请输入描述" />
+        </wd-form-item>
+      </wd-cell-group>
+    </wd-form>
+
+    <!-- MCP 配置预览：按上方配置项自动生成，只读 -->
+    <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx">
+      <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
+        MCP 配置（生成）
+      </view>
+      <view class="whitespace-pre-wrap break-all rounded-8rpx bg-[#f5f5f5] p-20rpx text-24rpx text-[#666] leading-36rpx font-mono">
+        {{ previewConfig || 'MCP 配置预览' }}
+      </view>
+    </view>
+
+    <!-- 连接测试与工具授权：按当前表单试连，不保存配置 -->
+    <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx">
+      <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
+        连接测试与工具授权
+      </view>
+      <view class="flex items-center gap-16rpx">
+        <wd-button
+          v-if="hasAccessByCodes(['ai1:mcp:update'])"
+          size="small"
+          variant="plain"
+          icon="link"
+          :loading="testing"
+          @click="handleTest"
+        >
+          测试连接
+        </wd-button>
+        <text class="min-w-0 flex-1 text-22rpx text-[#999]">按当前表单（含未保存的修改）试连，不保存配置</text>
+      </view>
+      <!-- 测试结果 -->
+      <view v-if="testResult" class="mt-20rpx rounded-8rpx p-20rpx" :class="testResult.connectable ? 'bg-[#f6ffed]' : 'bg-[#fff2f0]'">
+        <view class="text-28rpx font-semibold" :class="testResult.connectable ? 'text-[#52c41a]' : 'text-[#f5222d]'">
+          {{ testResult.connectable ? '连接成功' : '连接失败' }}
+        </view>
+        <view class="mt-8rpx text-24rpx text-[#666] leading-38rpx">
+          <view>服务名称：{{ testResult.serverName || '-' }}</view>
+          <view>服务版本：{{ testResult.serverVersion || '-' }}</view>
+          <view>耗时：{{ testResult.elapsedMs }} ms · 发现工具：{{ testResult.toolCount }} 个</view>
+          <view class="whitespace-pre-wrap break-all">
+            测试过程：{{ testResult.message || '-' }}
+          </view>
+        </view>
+      </view>
+
+      <!-- 允许的工具 -->
+      <view class="mb-8rpx mt-24rpx flex items-center justify-between">
+        <text class="text-28rpx text-[#333] font-semibold">
+          <text v-if="!props.id" class="text-[#f5222d]">*</text>允许的工具
+        </text>
+        <text
+          v-if="tools.length && !toolsExpired"
+          class="text-24rpx text-[#1677ff]"
+          @click="handleToggleAll"
+        >
+          {{ selectedTools.length === tools.length ? '取消全选' : '全选' }}
+        </text>
+      </view>
+      <view
+        v-if="toolsExpired"
+        class="mb-12rpx rounded-8rpx bg-[#fffbe6] px-20rpx py-12rpx text-24rpx text-[#d48806] leading-36rpx"
+      >
+        {{ props.id ? '连接配置已修改，请重新测试连接；直接保存将清空允许的工具' : '连接配置已修改，请重新测试连接，并至少勾选一个工具' }}
+      </view>
+      <view class="mb-12rpx text-22rpx text-[#999]">
+        勾选允许 Agent 使用的工具，已选 {{ toolsExpired ? 0 : selectedTools.length }} / {{ tools.length }}{{ props.id ? '' : '；新增时至少勾选一个' }}
+      </view>
+      <view v-if="!tools.length" class="py-40rpx">
+        <wd-empty icon="content" :tip="toolsEmptyText" />
+      </view>
+      <wd-checkbox-group v-else v-model="selectedTools" :disabled="toolsExpired">
+        <view
+          v-for="(tool, index) in tools"
+          :key="tool.name"
+          class="mb-12rpx rounded-8rpx bg-[#f8f8f8] p-16rpx"
+        >
+          <wd-checkbox :name="tool.name">
+            <text class="break-all text-26rpx text-[#333]">{{ index + 1 }}. {{ tool.name }}</text>
+          </wd-checkbox>
+          <view class="mt-6rpx break-all pl-56rpx text-22rpx text-[#999] leading-34rpx">
+            {{ tool.description || '-' }}
+          </view>
+        </view>
+      </wd-checkbox-group>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <view v-if="saveDisabled" class="mb-12rpx text-center text-22rpx text-[#f5222d]">
+        请先测试连接，并至少勾选一个工具
+      </view>
+      <wd-button
+        type="primary"
+        block
+        :loading="formLoading"
+        :disabled="testing || saveDisabled"
+        @click="handleSubmit"
+      >
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

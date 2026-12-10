@@ -1,19 +1,8 @@
-<template>
-  <!-- 模型搜索选择项：对话模型精简列表，加载失败按空列表处理 -->
-  <yd-search-picker
-    :model-value="modelValue"
-    :label="label"
-    :columns="list"
-    label-key="name"
-    value-key="id"
-    all-option
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { AiModelRespVO } from '@/api/ai1/model/model'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleModelList } from '@/api/ai1/model/model'
 import { AiModelTypeEnum } from '@/utils/constants'
 
@@ -47,3 +36,16 @@ onMounted(async () => {
   list.value = await getSimpleModelList(AiModelTypeEnum.CHAT).catch(() => [])
 })
 </script>
+
+<template>
+  <!-- 模型搜索选择项：对话模型精简列表，加载失败按空列表处理 -->
+  <yd-search-picker
+    :model-value="modelValue"
+    :label="label"
+    :columns="list"
+    label-key="name"
+    value-key="id"
+    all-option
+    @update:model-value="handleUpdate"
+  />
+</template>

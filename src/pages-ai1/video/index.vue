@@ -1,58 +1,15 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="AI 视频生成"
-      right-text="市场"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-      @click-right="handleMarket"
-    />
-
-    <!-- Tab 切换 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" shrink>
-        <wd-tab title="创作" />
-        <wd-tab title="我的作品" />
-      </wd-tabs>
-    </view>
-
-    <!-- 创作：切换 Tab 时保留表单内容；参数区单独滚动，生成按钮在下方独占一行 -->
-    <view v-show="tabIndex === 0" class="min-h-0 flex flex-1 flex-col">
-      <scroll-view scroll-y class="min-h-0 flex-1">
-        <VideoCreatePanel ref="createPanelRef" />
-      </scroll-view>
-
-      <!-- 底部生成按钮 -->
-      <view class="shrink-0 bg-white px-24rpx pb-[calc(16rpx+env(safe-area-inset-bottom))] pt-16rpx">
-        <wd-button block type="primary" :loading="submitting" @click="handleSubmit">
-          {{ submitting ? '提交中...' : '开始生成' }}
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 我的作品：公开作品在独立的「视频市场」 -->
-    <VideoList
-      v-if="tabIndex === 1"
-      ref="listRef"
-      @detail="openDetail"
-      @same="handleSame"
-      @delete="handleDelete"
-    />
-
-    <!-- 详情 -->
-    <VideoDetailPopup ref="detailRef" @same="handleSame" />
-  </view>
-</template>
-
+<!-- 视频生成页 -->
 <script lang="ts" setup>
 import type { AiVideoRespVO } from '@/api/ai1/video'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { deleteVideoMy, getVideoDetail } from '@/api/ai1/video'
 import { navigateBackPlus } from '@/utils'
+
 import VideoCreatePanel from './modules/video-create-panel.vue'
 import VideoDetailPopup from './components/video-detail-popup.vue'
 import VideoList from './components/video-list.vue'
@@ -103,8 +60,8 @@ async function handleSubmit() {
   }
 }
 
-/** 详情 */
-function openDetail(item: AiVideoRespVO) {
+/** 查看视频详情 */
+function handleDetail(item: AiVideoRespVO) {
   detailRef.value?.open(item.id)
 }
 
@@ -152,3 +109,50 @@ onUnload(() => {
   uni.$off('ai1:video:same', applyMarketSame)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="AI 视频生成"
+      right-text="市场"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+      @click-right="handleMarket"
+    />
+
+    <!-- Tab 切换 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" shrink>
+        <wd-tab title="创作" />
+        <wd-tab title="我的作品" />
+      </wd-tabs>
+    </view>
+
+    <!-- 创作：切换 Tab 时保留表单内容；参数区单独滚动，生成按钮在下方独占一行 -->
+    <view v-show="tabIndex === 0" class="min-h-0 flex flex-1 flex-col">
+      <scroll-view scroll-y class="min-h-0 flex-1">
+        <VideoCreatePanel ref="createPanelRef" />
+      </scroll-view>
+
+      <!-- 底部生成按钮 -->
+      <view class="shrink-0 bg-white px-24rpx pb-[calc(16rpx+env(safe-area-inset-bottom))] pt-16rpx">
+        <wd-button block type="primary" :loading="submitting" @click="handleSubmit">
+          {{ submitting ? '提交中...' : '开始生成' }}
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 我的作品：公开作品在独立的「视频市场」 -->
+    <VideoList
+      v-if="tabIndex === 1"
+      ref="listRef"
+      @detail="handleDetail"
+      @same="handleSame"
+      @delete="handleDelete"
+    />
+
+    <!-- 详情 -->
+    <VideoDetailPopup ref="detailRef" @same="handleSame" />
+  </view>
+</template>

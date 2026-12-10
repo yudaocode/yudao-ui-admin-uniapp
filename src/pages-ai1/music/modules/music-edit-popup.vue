@@ -1,41 +1,10 @@
-<template>
-  <!-- 修改名称与封面 -->
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    root-portal
-    safe-area-inset-bottom
-    custom-style="border-radius: 32rpx 32rpx 0 0;"
-  >
-    <view class="px-24rpx pb-28rpx pt-24rpx">
-      <view class="mb-20rpx flex items-center justify-between">
-        <text class="text-32rpx text-[#222] font-semibold">修改歌曲</text>
-        <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="歌曲名称" title-width="170rpx" prop="title">
-            <wd-input v-model="formData.title" :maxlength="100" clearable placeholder="请输入歌曲名称" />
-          </wd-form-item>
-          <wd-form-item title="封面图片" title-width="170rpx" prop="coverUrl">
-            <yd-upload-img v-model="formData.coverUrl" :file-type="['jpg', 'jpeg', 'png']" />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <view class="mt-24rpx">
-        <wd-button block type="primary" :loading="formLoading" @click="handleSubmit">
-          确定
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiMusicRespVO } from '@/api/ai1/music'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
 import { updateMyMusic } from '@/api/ai1/music'
 import { createFormSchema } from '@/utils/wot'
 
@@ -87,3 +56,36 @@ async function handleSubmit() {
 
 defineExpose({ open })
 </script>
+
+<template>
+  <!-- 修改名称与封面 -->
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    root-portal
+    safe-area-inset-bottom
+    custom-style="border-radius: 32rpx 32rpx 0 0;"
+  >
+    <view class="px-24rpx pb-28rpx pt-24rpx">
+      <view class="mb-20rpx flex items-center justify-between">
+        <text class="text-32rpx text-[#222] font-semibold">修改歌曲</text>
+        <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="歌曲名称" title-width="170rpx" prop="title">
+            <wd-input v-model="formData.title" :maxlength="100" clearable placeholder="请输入歌曲名称" />
+          </wd-form-item>
+          <wd-form-item title="封面图片" title-width="170rpx" prop="coverUrl">
+            <yd-upload-img v-model="formData.coverUrl" :file-type="['jpg', 'jpeg', 'png']" />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <view class="mt-24rpx">
+        <wd-button block type="primary" :loading="formLoading" @click="handleSubmit">
+          确定
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

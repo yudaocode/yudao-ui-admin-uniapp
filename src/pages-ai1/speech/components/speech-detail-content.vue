@@ -1,3 +1,46 @@
+<script lang="ts" setup>
+import type { AiSpeechRespVO } from '@/api/ai1/speech'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  formatSpeechSize,
+  formatSpeechSpeed,
+  getSpeechFormatLabel,
+  getSpeechVoiceLabel,
+} from '@/pages-ai1/utils/format'
+import {
+  AiSpeechStatusEnum,
+  AiSpeechStatusLabels,
+  canPlaySpeech,
+  downloadSpeech,
+  getSpeechStatusTagType,
+  isSpeechRunning,
+} from '@/pages-ai1/utils/speech'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import AsrAudioPlayer from '../../asr/components/asr-audio-player.vue'
+
+defineProps<{
+  detail: AiSpeechRespVO // 语音详情：加载前为空对象
+  showUser?: boolean // 是否展示用户（管理端）
+}>()
+
+const toast = useToast()
+
+/** 复制文本 */
+function copy(text?: string) {
+  if (!text) {
+    return
+  }
+  uni.setClipboardData({
+    data: text,
+    success: () => toast.success('复制成功'),
+  })
+}
+</script>
+
 <template>
   <view class="p-24rpx">
     <!-- 状态与操作 -->
@@ -62,43 +105,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiSpeechRespVO } from '@/api/ai1/speech'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  formatSpeechSize,
-  formatSpeechSpeed,
-  getSpeechFormatLabel,
-  getSpeechVoiceLabel,
-} from '@/pages-ai1/utils/format'
-import {
-  AiSpeechStatusEnum,
-  AiSpeechStatusLabels,
-  canPlaySpeech,
-  downloadSpeech,
-  getSpeechStatusTagType,
-  isSpeechRunning,
-} from '@/pages-ai1/utils/speech'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import AsrAudioPlayer from '../../asr/components/asr-audio-player.vue'
-
-defineProps<{
-  detail: AiSpeechRespVO // 语音详情：加载前为空对象
-  showUser?: boolean // 是否展示用户（管理端）
-}>()
-
-const toast = useToast()
-
-/** 复制文本 */
-function copy(text?: string) {
-  if (!text) {
-    return
-  }
-  uni.setClipboardData({
-    data: text,
-    success: () => toast.success('复制成功'),
-  })
-}
-</script>

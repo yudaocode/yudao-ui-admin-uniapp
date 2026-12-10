@@ -1,53 +1,16 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="AI 首页"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 主体内容：按手机屏幕纵向排列最近会话、常用 Agent、快捷入口、个人用量 -->
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <view class="p-24rpx">
-        <!-- 继续会话 -->
-        <RecentList
-          :sessions="recentSessions"
-          :total="sessionList.length"
-          :loading="sessionLoading"
-          @new="handleNewSession"
-          @more="openSessionList"
-          @open-session="openSession"
-        />
-
-        <!-- 从 Agent 新建 -->
-        <AgentList
-          :agents="commonAgents"
-          :loading="agentLoading"
-          :last-session="lastSession"
-          @new="handleNewSession"
-          @open-agent="openAgent"
-        />
-
-        <!-- 快捷入口与市场 -->
-        <QuickEntryList ref="quickEntryListRef" />
-
-        <!-- 我的使用概览 -->
-        <HomeUsage ref="usageRef" />
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
+<!-- AI 首页 -->
 <script lang="ts" setup>
 import type { AiAgentRespVO } from '@/api/ai1/agent'
 import type { AiSessionRespVO } from '@/api/ai1/session'
+
 import { onShow } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
+
 import { getSimpleAgentList } from '@/api/ai1/agent'
 import { getSessionMyList } from '@/api/ai1/session'
 import { navigateBackPlus } from '@/utils'
 import { toTimestamp } from '@/utils/date'
+
 import AgentList from './modules/agent-list.vue'
 import HomeUsage from './modules/home-usage.vue'
 import QuickEntryList from './modules/quick-entry-list.vue'
@@ -148,12 +111,51 @@ onMounted(async () => {
 
 /** 返回首页时刷新会话、常用 Agent、资源数量与个人用量 */
 onShow(() => {
-  if (!initialized) {
-    return
-  }
+  if (!initialized) return
   getSessionList()
   getAgentList()
   quickEntryListRef.value?.getResourceCounts()
   usageRef.value?.getUsage()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="AI 首页"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 主体内容：按手机屏幕纵向排列最近会话、常用 Agent、快捷入口、个人用量 -->
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <view class="p-24rpx">
+        <!-- 继续会话 -->
+        <RecentList
+          :sessions="recentSessions"
+          :total="sessionList.length"
+          :loading="sessionLoading"
+          @new="handleNewSession"
+          @more="openSessionList"
+          @open-session="openSession"
+        />
+
+        <!-- 从 Agent 新建 -->
+        <AgentList
+          :agents="commonAgents"
+          :loading="agentLoading"
+          :last-session="lastSession"
+          @new="handleNewSession"
+          @open-agent="openAgent"
+        />
+
+        <!-- 快捷入口与市场 -->
+        <QuickEntryList ref="quickEntryListRef" />
+
+        <!-- 我的使用概览 -->
+        <HomeUsage ref="usageRef" />
+      </view>
+    </scroll-view>
+  </view>
+</template>

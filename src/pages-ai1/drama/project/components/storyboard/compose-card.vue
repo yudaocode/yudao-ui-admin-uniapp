@@ -1,3 +1,128 @@
+<script lang="ts" setup>
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, reactive, ref } from 'vue'
+
+import { composeDramaProject } from '@/api/ai1/drama/project'
+import { formatDramaDuration } from '@/pages-ai1/utils/format'
+import { AI_DRAMA_ASPECT_RATIOS, AiDramaAudioTypeEnum, AiDramaStatusEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { openFile } from '@/utils/download'
+
+import AudioPlayButton from './audio-play-button.vue'
+import NarrationForm from './narration-form.vue'
+
+const props = defineProps<{
+  detail: AiDramaProjectDetailRespVO // 项目详情
+  hideCard?: boolean // 不展示成片卡片，只通过 open 打开合成弹窗：画布使用
+}>()
+
+const emit = defineEmits<{
+  refresh: [] // 已提交合成、新增旁白，需要刷新详情
+}>()
+
+const toast = useToast()
+const visible = ref(false)
+const submitting = ref(false)
+const narrationVisible = ref(false) // 上传或生成旁白区域展开状态
+const formData = reactive({
+  storyboardIds: [] as number[],
+  aspectRatio: '9:16',
+  transitionType: 0,
+  transitionDuration: 0.5,
+  narrationAudioId: undefined as number | undefined,
+  watermarkText: '',
+}) // 合成设置
+const transitions = [
+  { label: '无', value: 0 },
+  { label: '溶解', value: 1 },
+  { label: '黑场淡入淡出', value: 2 },
+  { label: '滑动', value: 3 },
+] // 转场类型，与后端 AiDramaTransitionTypeEnum 一致
+const aspectColumns = AI_DRAMA_ASPECT_RATIOS.map(item => ({ label: item, value: item }))
+
+const project = computed(() => props.detail.project)
+const hasFile = computed(() => !!project.value.composeFileUrl)
+const stale = computed(() => project.value.composeStatus === AiDramaStatusEnum.SUCCESS && !!project.value.composeStale) // 待重新合成：上次合成成功后，合成输入已变化
+const previous = computed(() => hasFile.value && (stale.value || project.value.composeStatus !== AiDramaStatusEnum.SUCCESS)) // 展示的是上次成片
+const successStoryboards = computed(() =>
+  props.detail.storyboards.filter(item => item.videoStatus === AiDramaStatusEnum.SUCCESS && item.videoUrl),
+)
+const successCount = computed(() => successStoryboards.value.length) // 视频已完成的镜头数
+const playOrder = ref<number[]>() // 拼接顺序：画布指定时按画布中视频节点的顺序，只含其中的镜头；否则按镜头顺序
+const orderedStoryboards = computed(() => playOrder.value
+  ? playOrder.value.map(id => successStoryboards.value.find(item => item.id === id)!).filter(Boolean)
+  : successStoryboards.value)
+const narrations = computed(() => props.detail.audios.filter(item => item.type === AiDramaAudioTypeEnum.NARRATION))
+const narrationColumns = computed(() => narrations.value.map((item, index) => ({ label: `旁白 ${index + 1}`, value: item.id })))
+const narrationUrl = computed(() => narrations.value.find(item => item.id === formData.narrationAudioId)?.fileUrl)
+const summary = computed(() => {
+  if (!hasFile.value) {
+    return `视频已完成 ${successCount.value} / ${props.detail.storyboards.length} 镜`
+  }
+  return [
+    project.value.composeDuration ? formatDramaDuration(project.value.composeDuration) : '',
+    project.value.composeAspectRatio,
+    project.value.composeStoryboardCount ? `${project.value.composeStoryboardCount} 镜` : '',
+    project.value.composeFinishTime ? formatDateTime(project.value.composeFinishTime) : '',
+  ].filter(Boolean).join(' · ')
+}) // 摘要：时长 · 画幅 · 镜头数 · 完成时间；没有成片时为合成条件
+
+/** 打开合成弹窗：默认选中全部已完成镜头；转场、画幅取上次合成的设置 */
+function handleOpen() {
+  open()
+}
+
+/** 打开合成弹窗：storyboardIds 为画布中视频节点的镜头顺序，为空时按镜头顺序 */
+function open(storyboardIds?: number[]) {
+  playOrder.value = storyboardIds
+  formData.storyboardIds = orderedStoryboards.value.map(item => item.id)
+  formData.aspectRatio = project.value.composeAspectRatio || '9:16'
+  formData.transitionType = project.value.composeTransitionType ?? 0
+  formData.transitionDuration = project.value.composeTransitionDurationSeconds || 0.5
+  formData.narrationAudioId = undefined
+  formData.watermarkText = ''
+  visible.value = true
+}
+
+/** 全选、取消全选镜头 */
+function handleCheckAll() {
+  formData.storyboardIds = formData.storyboardIds.length === orderedStoryboards.value.length
+    ? []
+    : orderedStoryboards.value.map(item => item.id)
+}
+
+defineExpose({ open })
+
+/** 提交合成 */
+async function handleSubmit() {
+  if (formData.storyboardIds.length < 2) {
+    toast.warning('至少选择 2 个视频已完成的镜头')
+    return
+  }
+  submitting.value = true
+  try {
+    await composeDramaProject({
+      projectId: project.value.id,
+      // 按镜头顺序（画布打开时为画布顺序）拼接，不按勾选先后
+      storyboardIds: orderedStoryboards.value.map(item => item.id).filter(id => formData.storyboardIds.includes(id)),
+      aspectRatio: formData.aspectRatio,
+      transitionType: formData.transitionType,
+      // 无转场时不传时长；没有水印、旁白时不传
+      transitionDuration: formData.transitionType === 0 ? undefined : formData.transitionDuration,
+      narrationAudioId: formData.narrationAudioId,
+      watermarkText: formData.watermarkText || undefined,
+    })
+    toast.success('已开始合成，完成后自动刷新')
+    visible.value = false
+    emit('refresh')
+  } finally {
+    submitting.value = false
+  }
+}
+</script>
+
 <template>
   <!-- 成片卡片：画布只用合成弹窗 -->
   <view v-if="!hideCard" class="mb-16rpx bg-white p-24rpx">
@@ -140,125 +265,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, reactive, ref } from 'vue'
-import { composeDramaProject } from '@/api/ai1/drama/project'
-import { formatDramaDuration } from '@/pages-ai1/utils/format'
-import { AI_DRAMA_ASPECT_RATIOS, AiDramaAudioTypeEnum, AiDramaStatusEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { openFile } from '@/utils/download'
-import AudioPlayButton from './audio-play-button.vue'
-import NarrationForm from './narration-form.vue'
-
-const props = defineProps<{
-  detail: AiDramaProjectDetailRespVO // 项目详情
-  hideCard?: boolean // 不展示成片卡片，只通过 open 打开合成弹窗：画布使用
-}>()
-
-const emit = defineEmits<{
-  refresh: [] // 已提交合成、新增旁白，需要刷新详情
-}>()
-
-const toast = useToast()
-const visible = ref(false) // 合成弹窗显示状态
-const submitting = ref(false) // 提交状态
-const narrationVisible = ref(false) // 上传或生成旁白区域展开状态
-const formData = reactive({ // 合成设置
-  storyboardIds: [] as number[],
-  aspectRatio: '9:16',
-  transitionType: 0,
-  transitionDuration: 0.5,
-  narrationAudioId: undefined as number | undefined,
-  watermarkText: '',
-})
-const transitions = [ // 转场类型，与后端 AiDramaTransitionTypeEnum 一致
-  { label: '无', value: 0 },
-  { label: '溶解', value: 1 },
-  { label: '黑场淡入淡出', value: 2 },
-  { label: '滑动', value: 3 },
-]
-const aspectColumns = AI_DRAMA_ASPECT_RATIOS.map(item => ({ label: item, value: item })) // 画幅选项
-
-const project = computed(() => props.detail.project) // 项目
-const hasFile = computed(() => !!project.value.composeFileUrl) // 有成片文件
-const stale = computed(() => project.value.composeStatus === AiDramaStatusEnum.SUCCESS && !!project.value.composeStale) // 待重新合成：上次合成成功后，合成输入已变化
-const previous = computed(() => hasFile.value && (stale.value || project.value.composeStatus !== AiDramaStatusEnum.SUCCESS)) // 展示的是上次成片
-const successStoryboards = computed(() => // 视频已完成的镜头
-  props.detail.storyboards.filter(item => item.videoStatus === AiDramaStatusEnum.SUCCESS && item.videoUrl),
-)
-const successCount = computed(() => successStoryboards.value.length) // 视频已完成的镜头数
-const playOrder = ref<number[]>() // 拼接顺序：画布指定时按画布中视频节点的顺序，只含其中的镜头；否则按镜头顺序
-const orderedStoryboards = computed(() => playOrder.value
-  ? playOrder.value.map(id => successStoryboards.value.find(item => item.id === id)!).filter(Boolean)
-  : successStoryboards.value)
-const narrations = computed(() => props.detail.audios.filter(item => item.type === AiDramaAudioTypeEnum.NARRATION)) // 已有的旁白音频
-const narrationColumns = computed(() => narrations.value.map((item, index) => ({ label: `旁白 ${index + 1}`, value: item.id })))
-const narrationUrl = computed(() => narrations.value.find(item => item.id === formData.narrationAudioId)?.fileUrl) // 所选旁白的音频地址
-const summary = computed(() => { // 摘要：时长 · 画幅 · 镜头数 · 完成时间；没有成片时为合成条件
-  if (!hasFile.value) {
-    return `视频已完成 ${successCount.value} / ${props.detail.storyboards.length} 镜`
-  }
-  return [
-    project.value.composeDuration ? formatDramaDuration(project.value.composeDuration) : '',
-    project.value.composeAspectRatio,
-    project.value.composeStoryboardCount ? `${project.value.composeStoryboardCount} 镜` : '',
-    project.value.composeFinishTime ? formatDateTime(project.value.composeFinishTime) : '',
-  ].filter(Boolean).join(' · ')
-})
-
-/** 打开合成弹窗：默认选中全部已完成镜头；转场、画幅取上次合成的设置 */
-function handleOpen() {
-  open()
-}
-
-/** 打开合成弹窗：storyboardIds 为画布中视频节点的镜头顺序，为空时按镜头顺序 */
-function open(storyboardIds?: number[]) {
-  playOrder.value = storyboardIds
-  formData.storyboardIds = orderedStoryboards.value.map(item => item.id)
-  formData.aspectRatio = project.value.composeAspectRatio || '9:16'
-  formData.transitionType = project.value.composeTransitionType ?? 0
-  formData.transitionDuration = project.value.composeTransitionDurationSeconds || 0.5
-  formData.narrationAudioId = undefined
-  formData.watermarkText = ''
-  visible.value = true
-}
-
-/** 全选、取消全选镜头 */
-function handleCheckAll() {
-  formData.storyboardIds = formData.storyboardIds.length === orderedStoryboards.value.length
-    ? []
-    : orderedStoryboards.value.map(item => item.id)
-}
-
-defineExpose({ open })
-
-/** 提交合成 */
-async function handleSubmit() {
-  if (formData.storyboardIds.length < 2) {
-    toast.warning('至少选择 2 个视频已完成的镜头')
-    return
-  }
-  submitting.value = true
-  try {
-    await composeDramaProject({
-      projectId: project.value.id,
-      // 按镜头顺序（画布打开时为画布顺序）拼接，不按勾选先后
-      storyboardIds: orderedStoryboards.value.map(item => item.id).filter(id => formData.storyboardIds.includes(id)),
-      aspectRatio: formData.aspectRatio,
-      transitionType: formData.transitionType,
-      // 无转场时不传时长；没有水印、旁白时不传
-      transitionDuration: formData.transitionType === 0 ? undefined : formData.transitionDuration,
-      narrationAudioId: formData.narrationAudioId,
-      watermarkText: formData.watermarkText || undefined,
-    })
-    toast.success('已开始合成，完成后自动刷新')
-    visible.value = false
-    emit('refresh')
-  } finally {
-    submitting.value = false
-  }
-}
-</script>

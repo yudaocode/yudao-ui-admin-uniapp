@@ -2,9 +2,11 @@ import type { Ref } from 'vue'
 import type { DramaCanvasData, DramaCanvasDocument, DramaCanvasNode } from './canvas'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
 import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
 import {
   createDramaAppearance,
   createDramaCharacter,
@@ -23,6 +25,7 @@ import {
 import { analyzeDramaAssetList, generateDramaStoryboardList, polishDramaScript, updateDramaScript } from '@/api/ai1/drama/script'
 import { createDramaStoryboard, generateDramaStoryboardVideo, getDramaStoryboard, updateDramaStoryboard } from '@/api/ai1/drama/storyboard'
 import { isAiDramaRunning } from '@/utils/constants'
+
 import { getDramaCanvasInputs, newUuid } from './canvas'
 
 /**

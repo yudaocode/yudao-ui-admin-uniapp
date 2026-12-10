@@ -1,57 +1,16 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="AI 思维导图"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- Tab 切换 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" shrink>
-        <wd-tab title="生成" />
-        <wd-tab title="历史" />
-      </wd-tabs>
-    </view>
-
-    <!-- 当前生成：切换 Tab 时保留输入和画布 -->
-    <scroll-view v-show="tabIndex === 0" scroll-y class="min-h-0 flex-1">
-      <view class="p-24rpx">
-        <MindmapInputPanel
-          ref="inputRef"
-          :generating="isGenerating"
-          @submit="handleSubmit"
-          @direct-generate="directGenerate"
-        />
-        <view class="mt-24rpx">
-          <MindmapResult
-            :content="canvasContent"
-            :stream-content="streamContent"
-            :generating="isGenerating"
-            :status="status"
-            :show-usage="showUsage"
-            :usage="usage"
-            @stop="stopStream"
-          />
-        </view>
-      </view>
-    </scroll-view>
-
-    <!-- 历史列表 -->
-    <MindmapHistoryList v-if="tabIndex === 1" />
-  </view>
-</template>
-
+<!-- 思维导图生成页 -->
 <script lang="ts" setup>
 import type { AiMindMapGenerateReqVO, AiMindMapGenerateRespVO } from '@/api/ai1/mindmap'
 import type { MindMapStatus } from './constants'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnmounted, ref } from 'vue'
+
 import { generateMindMap } from '@/api/ai1/mindmap'
 import { createSseController } from '@/http/sse'
 import { navigateBackPlus } from '@/utils'
 import { MindMapContentExample } from '@/utils/constants'
+
 import MindmapHistoryList from './modules/mindmap-history-list.vue'
 import MindmapInputPanel from './modules/mindmap-input-panel.vue'
 import MindmapResult from './modules/mindmap-result.vue'
@@ -178,3 +137,48 @@ function stopStream() {
 /** 卸载：取消生成 */
 onUnmounted(stopStream)
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="AI 思维导图"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- Tab 切换 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" shrink>
+        <wd-tab title="生成" />
+        <wd-tab title="历史" />
+      </wd-tabs>
+    </view>
+
+    <!-- 当前生成：切换 Tab 时保留输入和画布 -->
+    <scroll-view v-show="tabIndex === 0" scroll-y class="min-h-0 flex-1">
+      <view class="p-24rpx">
+        <MindmapInputPanel
+          ref="inputRef"
+          :generating="isGenerating"
+          @submit="handleSubmit"
+          @direct-generate="directGenerate"
+        />
+        <view class="mt-24rpx">
+          <MindmapResult
+            :content="canvasContent"
+            :stream-content="streamContent"
+            :generating="isGenerating"
+            :status="status"
+            :show-usage="showUsage"
+            :usage="usage"
+            @stop="stopStream"
+          />
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 历史列表 -->
+    <MindmapHistoryList v-if="tabIndex === 1" />
+  </view>
+</template>

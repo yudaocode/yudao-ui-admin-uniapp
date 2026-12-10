@@ -1,3 +1,73 @@
+<!-- 知识库市场页 -->
+<script lang="ts" setup>
+import type { AiKnowledgePageReqVO, AiKnowledgeRespVO } from '@/api/ai1/knowledge/knowledge'
+
+import { computed, ref } from 'vue'
+
+import { getKnowledgeMarketPage } from '@/api/ai1/knowledge/knowledge'
+import MarketCard from '@/pages-ai1/components/market-card.vue'
+import { useUserStore } from '@/store/user'
+import { navigateBackPlus } from '@/utils'
+import { formatDate } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const userStore = useUserStore()
+const currentUserId = computed(() => userStore.userInfo.userId) // 当前用户编号：自己的库可跳回个人列表
+const list = ref<AiKnowledgeRespVO[]>([])
+const queryParams = ref<AiKnowledgePageReqVO>({})
+const pagingRef = ref<ZPagingRef<AiKnowledgeRespVO>>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-ai1/knowledge/index')
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getKnowledgeMarketPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: AiKnowledgePageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 查看：只读展示知识库配置，不含文档、分段 */
+function handleDetail(item: AiKnowledgeRespVO) {
+  uni.navigateTo({ url: `/pages-ai1/knowledge/detail/index?id=${item.id}&scene=market` })
+}
+
+/** 去个人管理 */
+function handleMyKnowledge() {
+  navigateBackPlus('/pages-ai1/knowledge/index')
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -59,64 +129,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge/knowledge'
-import { computed, ref } from 'vue'
-import { getKnowledgeMarketPage } from '@/api/ai1/knowledge/knowledge'
-import MarketCard from '@/pages-ai1/components/market-card.vue'
-import { useUserStore } from '@/store/user'
-import { navigateBackPlus } from '@/utils'
-import { formatDate } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const userStore = useUserStore()
-const currentUserId = computed(() => userStore.userInfo.userId) // 当前用户编号：自己的库可跳回个人列表
-const list = ref<AiKnowledgeRespVO[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-ai1/knowledge/index')
-}
-
-/** 查询知识库市场列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getKnowledgeMarketPage({ ...queryParams.value, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  pagingRef.value?.reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 查看：只读展示知识库配置，不含文档、分段 */
-function handleDetail(item: AiKnowledgeRespVO) {
-  uni.navigateTo({ url: `/pages-ai1/knowledge/detail/index?id=${item.id}&scene=market` })
-}
-
-/** 去个人管理 */
-function handleMyKnowledge() {
-  navigateBackPlus('/pages-ai1/knowledge/index')
-}
-</script>

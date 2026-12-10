@@ -1,38 +1,8 @@
-<template>
-  <!-- 汇总：12 张指标卡，手机端两列栅格排布 -->
-  <view v-if="loading" class="mb-16rpx flex items-center gap-8rpx px-4rpx text-22rpx text-[#1677ff]">
-    <wd-loading size="24rpx" />
-    <text>{{ summary ? '汇总更新中...' : '汇总加载中...' }}</text>
-  </view>
-  <view
-    v-else-if="error"
-    class="mb-20rpx rounded-12rpx bg-[#fffbe6] px-24rpx py-18rpx text-24rpx text-[#d48806]"
-    @click="reload"
-  >
-    汇总暂不可用，请点击稍后重试
-  </view>
-  <view class="grid grid-cols-2 mb-24rpx gap-16rpx transition-opacity" :class="{ 'opacity-60': loading && summary }">
-    <view
-      v-for="card in cards"
-      :key="card.label"
-      class="rounded-12rpx bg-white p-20rpx shadow-sm"
-    >
-      <view class="text-22rpx text-[#999]">
-        {{ card.label }}
-      </view>
-      <view class="mt-8rpx truncate text-34rpx text-[#333] font-semibold">
-        {{ loading && !summary ? '-' : card.value }}
-      </view>
-      <view class="line-clamp-2 mt-6rpx text-20rpx text-[#999] leading-30rpx">
-        {{ card.tip }}
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { AiUsageReqVO, AiUsageSummaryRespVO } from '@/api/ai1/usage'
+
 import { computed, ref } from 'vue'
+
 import { getUsageSummary } from '@/api/ai1/usage'
 import {
   formatUsageCacheCoverage,
@@ -159,3 +129,35 @@ function reload() {
 
 defineExpose({ loadData, loading })
 </script>
+
+<template>
+  <!-- 汇总：12 张指标卡，手机端两列栅格排布 -->
+  <view v-if="loading" class="mb-16rpx flex items-center gap-8rpx px-4rpx text-22rpx text-[#1677ff]">
+    <wd-loading size="24rpx" />
+    <text>{{ summary ? '汇总更新中...' : '汇总加载中...' }}</text>
+  </view>
+  <view
+    v-else-if="error"
+    class="mb-20rpx rounded-12rpx bg-[#fffbe6] px-24rpx py-18rpx text-24rpx text-[#d48806]"
+    @click="reload"
+  >
+    汇总暂不可用，请点击稍后重试
+  </view>
+  <view class="grid grid-cols-2 mb-24rpx gap-16rpx transition-opacity" :class="{ 'opacity-60': loading && summary }">
+    <view
+      v-for="card in cards"
+      :key="card.label"
+      class="rounded-12rpx bg-white p-20rpx shadow-sm"
+    >
+      <view class="text-22rpx text-[#999]">
+        {{ card.label }}
+      </view>
+      <view class="mt-8rpx truncate text-34rpx text-[#333] font-semibold">
+        {{ loading && !summary ? '-' : card.value }}
+      </view>
+      <view class="line-clamp-2 mt-6rpx text-20rpx text-[#999] leading-30rpx">
+        {{ card.tip }}
+      </view>
+    </view>
+  </view>
+</template>

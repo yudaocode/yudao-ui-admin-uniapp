@@ -5,13 +5,13 @@ import { http } from '@/http/http'
 export interface AiRequestLogPageReqVO extends PageParam {
   requestId?: string // 请求编号（本地 UUID）
   userId?: number // 用户编号
-  bizType?: number // 业务类型，参见 ai1_request_log_biz_type 字典
+  bizType?: number // 业务类型，参见 AiRequestLogBizTypeEnum 枚举，对应 ai1_request_log_biz_type 字典
   agentId?: number // Agent 编号
   sessionId?: number // 会话编号
-  platform?: string // 平台
+  platform?: string // 平台，参见 AiPlatformEnum 枚举
   modelId?: number // 模型编号
   model?: string // 模型标识，模糊匹配
-  status?: number // 状态，参见 ai1_request_log_status 字典
+  status?: number // 状态，参见 AiRequestLogStatusEnum 枚举，对应 ai1_request_log_status 字典
   beginTime?: string[] // 开始时间
 }
 
@@ -21,14 +21,14 @@ export interface AiRequestLogRespVO {
   requestId: string // 请求编号（服务端生成的 UUID）
   userId?: number // 用户编号
   userNickname?: string | null // 用户昵称，用户不存在时为空
-  bizType: number // 业务类型，参见 ai1_request_log_biz_type 字典
+  bizType: number // 业务类型，参见 AiRequestLogBizTypeEnum 枚举，对应 ai1_request_log_biz_type 字典
   bizId?: number | null // 业务编号
   agentId?: number | null // Agent 编号，非 Session 请求为空
   sessionId?: number | null // 会话编号，非 Session 请求为空
-  platform: string // 模型平台
+  platform: string // 模型平台，参见 AiPlatformEnum 枚举
   modelId?: number | null // 模型编号
   model: string // 模型标识
-  status: number // 状态，参见 ai1_request_log_status 字典
+  status: number // 状态，参见 AiRequestLogStatusEnum 枚举，对应 ai1_request_log_status 字典
   errorMessage?: string | null // 错误信息
   beginTime: number // 开始时间
   endTime: number | null // 结束时间
@@ -53,17 +53,17 @@ export interface AiRequestLogStatisticsRespVO {
   unknownUsageCount: number // 用量未知条数
 }
 
-/** 获得请求日志分页 */
+/** 查询请求日志分页 */
 export function getRequestLogPage(params: AiRequestLogPageReqVO) {
   return http.get<PageResult<AiRequestLogRespVO>>('/ai1/request-log/page', params)
 }
 
-/** 获得请求日志 */
+/** 查询请求日志 */
 export function getRequestLog(id: number) {
   return http.get<AiRequestLogRespVO>(`/ai1/request-log/get?id=${id}`)
 }
 
-/** 获得请求日志统计：统计全部匹配记录，不受分页影响 */
+/** 查询请求日志统计：统计全部匹配记录，不受分页影响 */
 export function getRequestLogStatistics(params: AiRequestLogPageReqVO) {
   return http.get<AiRequestLogStatisticsRespVO>('/ai1/request-log/statistics', params)
 }

@@ -1,41 +1,3 @@
-<template>
-  <scroll-view v-if="rootNodes.length" scroll-x class="mind-map-scroll">
-    <view class="mind-map-canvas" :style="canvasStyle">
-      <view v-for="root in rootNodes" :key="root.id" class="mind-map-root">
-        <view class="mind-map-node mind-map-node-root">
-          {{ root.title }}
-        </view>
-        <view v-if="root.children.length" class="mind-map-branches">
-          <view v-for="levelTwo in root.children" :key="levelTwo.id" class="mind-map-branch">
-            <view class="mind-map-node mind-map-node-level-two">
-              {{ levelTwo.title }}
-            </view>
-            <view v-if="levelTwo.children.length" class="mind-map-children">
-              <view v-for="levelThree in levelTwo.children" :key="levelThree.id" class="mind-map-child">
-                <view class="mind-map-node mind-map-node-level-three">
-                  {{ levelThree.title }}
-                </view>
-                <view v-if="levelThree.children.length" class="mind-map-leaves">
-                  <view
-                    v-for="levelFour in levelThree.children"
-                    :key="levelFour.id"
-                    class="mind-map-node mind-map-node-level-four"
-                  >
-                    {{ levelFour.title }}
-                  </view>
-                </view>
-              </view>
-            </view>
-          </view>
-        </view>
-      </view>
-    </view>
-  </scroll-view>
-  <view v-else class="py-48rpx text-center text-26rpx text-[#999]">
-    暂未识别到思维导图结构
-  </view>
-</template>
-
 <script lang="ts" setup>
 interface MindMapNode {
   id: number
@@ -124,6 +86,44 @@ function normalizeTitle(title: string) {
     .trim()
 }
 </script>
+
+<template>
+  <scroll-view v-if="rootNodes.length" scroll-x class="mind-map-scroll">
+    <view class="mind-map-canvas" :style="canvasStyle">
+      <view v-for="root in rootNodes" :key="root.id" class="mind-map-root">
+        <view class="mind-map-node mind-map-node-root">
+          {{ root.title }}
+        </view>
+        <view v-if="root.children.length" class="mind-map-branches">
+          <view v-for="levelTwo in root.children" :key="levelTwo.id" class="mind-map-branch">
+            <view class="mind-map-node mind-map-node-level-two">
+              {{ levelTwo.title }}
+            </view>
+            <view v-if="levelTwo.children.length" class="mind-map-children">
+              <view v-for="levelThree in levelTwo.children" :key="levelThree.id" class="mind-map-child">
+                <view class="mind-map-node mind-map-node-level-three">
+                  {{ levelThree.title }}
+                </view>
+                <view v-if="levelThree.children.length" class="mind-map-leaves">
+                  <view
+                    v-for="levelFour in levelThree.children"
+                    :key="levelFour.id"
+                    class="mind-map-node mind-map-node-level-four"
+                  >
+                    {{ levelFour.title }}
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+  <view v-else class="py-48rpx text-center text-26rpx text-[#999]">
+    暂未识别到思维导图结构
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .mind-map-scroll {

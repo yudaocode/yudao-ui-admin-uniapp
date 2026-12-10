@@ -1,96 +1,9 @@
-<template>
-  <!-- Midjourney 局部重绘：涂抹蒙版（黑底，白色为重绘区域） -->
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    safe-area-inset-bottom
-    :close-on-click-modal="false"
-    custom-style="max-height: 92vh; border-radius: 32rpx 32rpx 0 0;"
-  >
-    <view class="p-24rpx">
-      <view class="mb-16rpx flex items-center justify-between">
-        <text class="text-32rpx text-[#222] font-semibold">局部重绘</text>
-        <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
-      </view>
-
-      <!-- 工具栏 -->
-      <view class="flex flex-wrap items-center gap-16rpx">
-        <wd-radio-group v-model="tool" type="button" inline>
-          <wd-radio value="brush">
-            画笔
-          </wd-radio>
-          <wd-radio value="eraser">
-            橡皮擦
-          </wd-radio>
-        </wd-radio-group>
-        <wd-button size="small" variant="plain" :disabled="strokes.length === 0" @click="handleUndo">
-          撤销
-        </wd-button>
-        <wd-button size="small" variant="plain" :disabled="strokes.length === 0" @click="handleClear">
-          清空
-        </wd-button>
-      </view>
-      <view class="mt-12rpx flex items-center gap-16rpx text-24rpx text-[#666]">
-        <text class="shrink-0">笔刷</text>
-        <view class="min-w-0 flex-1">
-          <wd-slider v-model="brushSize" :min="10" :max="80" popover-visible="never" />
-        </view>
-        <text class="shrink-0 text-[#999]">涂抹需要重绘的区域</text>
-      </view>
-
-      <!-- 画布：图片 + 涂抹层 -->
-      <view class="mt-16rpx flex justify-center rounded-12rpx bg-[#f5f5f5]">
-        <view v-if="loadingImage" class="h-400rpx flex items-center justify-center">
-          <wd-loading />
-        </view>
-        <view v-else-if="displaySize.width" class="relative" :style="{ width: `${displaySize.width}px`, height: `${displaySize.height}px` }">
-          <wd-img :src="image?.picUrl" :width="`${displaySize.width}px`" :height="`${displaySize.height}px`" mode="scaleToFill" />
-          <canvas
-            id="ai-image-mask-overlay"
-            canvas-id="ai-image-mask-overlay"
-            type="2d"
-            :hidpi="false"
-            disable-scroll
-            class="absolute left-0 top-0 opacity-50"
-            :style="{ width: `${displaySize.width}px`, height: `${displaySize.height}px` }"
-            @touchstart="handleTouchStart"
-            @touchmove="handleTouchMove"
-            @touchend="handleTouchEnd"
-            @touchcancel="handleTouchEnd"
-          />
-        </view>
-      </view>
-
-      <!-- 小程序导出蒙版用的隐藏画布：尺寸与原图一致 -->
-      <!-- #ifndef H5 -->
-      <canvas id="ai-image-mask-export" type="2d" class="fixed left-[-9999px] top-0 h-100px w-100px" />
-      <!-- #endif -->
-
-      <view class="mt-16rpx overflow-hidden border border-[#eee] rounded-12rpx border-solid">
-        <wd-textarea
-          v-model="prompt"
-          :maxlength="PROMPT_MAX"
-          show-word-limit
-          placeholder="描述重绘区域的内容，例如：换成一顶红色的帽子"
-        />
-      </view>
-
-      <view class="mt-24rpx flex gap-24rpx">
-        <wd-button class="flex-1" variant="plain" @click="visible = false">
-          取消
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :loading="submitting" @click="handleSubmit">
-          提交重绘
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { AiImageRespVO } from '@/api/ai1/image'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getCurrentInstance, nextTick, reactive, ref } from 'vue'
+
 import { midjourneyModal } from '@/api/ai1/image'
 import { uploadFileFromPath } from '@/utils/uploadFile'
 
@@ -340,3 +253,92 @@ async function handleSubmit() {
 
 defineExpose({ open })
 </script>
+
+<template>
+  <!-- Midjourney 局部重绘：涂抹蒙版（黑底，白色为重绘区域） -->
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    safe-area-inset-bottom
+    :close-on-click-modal="false"
+    custom-style="max-height: 92vh; border-radius: 32rpx 32rpx 0 0;"
+  >
+    <view class="p-24rpx">
+      <view class="mb-16rpx flex items-center justify-between">
+        <text class="text-32rpx text-[#222] font-semibold">局部重绘</text>
+        <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
+      </view>
+
+      <!-- 工具栏 -->
+      <view class="flex flex-wrap items-center gap-16rpx">
+        <wd-radio-group v-model="tool" type="button" inline>
+          <wd-radio value="brush">
+            画笔
+          </wd-radio>
+          <wd-radio value="eraser">
+            橡皮擦
+          </wd-radio>
+        </wd-radio-group>
+        <wd-button size="small" variant="plain" :disabled="strokes.length === 0" @click="handleUndo">
+          撤销
+        </wd-button>
+        <wd-button size="small" variant="plain" :disabled="strokes.length === 0" @click="handleClear">
+          清空
+        </wd-button>
+      </view>
+      <view class="mt-12rpx flex items-center gap-16rpx text-24rpx text-[#666]">
+        <text class="shrink-0">笔刷</text>
+        <view class="min-w-0 flex-1">
+          <wd-slider v-model="brushSize" :min="10" :max="80" popover-visible="never" />
+        </view>
+        <text class="shrink-0 text-[#999]">涂抹需要重绘的区域</text>
+      </view>
+
+      <!-- 画布：图片 + 涂抹层 -->
+      <view class="mt-16rpx flex justify-center rounded-12rpx bg-[#f5f5f5]">
+        <view v-if="loadingImage" class="h-400rpx flex items-center justify-center">
+          <wd-loading />
+        </view>
+        <view v-else-if="displaySize.width" class="relative" :style="{ width: `${displaySize.width}px`, height: `${displaySize.height}px` }">
+          <wd-img :src="image?.picUrl" :width="`${displaySize.width}px`" :height="`${displaySize.height}px`" mode="scaleToFill" />
+          <canvas
+            id="ai-image-mask-overlay"
+            canvas-id="ai-image-mask-overlay"
+            type="2d"
+            :hidpi="false"
+            disable-scroll
+            class="absolute left-0 top-0 opacity-50"
+            :style="{ width: `${displaySize.width}px`, height: `${displaySize.height}px` }"
+            @touchstart="handleTouchStart"
+            @touchmove="handleTouchMove"
+            @touchend="handleTouchEnd"
+            @touchcancel="handleTouchEnd"
+          />
+        </view>
+      </view>
+
+      <!-- 小程序导出蒙版用的隐藏画布：尺寸与原图一致 -->
+      <!-- #ifndef H5 -->
+      <canvas id="ai-image-mask-export" type="2d" class="fixed left-[-9999px] top-0 h-100px w-100px" />
+      <!-- #endif -->
+
+      <view class="mt-16rpx overflow-hidden border border-[#eee] rounded-12rpx border-solid">
+        <wd-textarea
+          v-model="prompt"
+          :maxlength="PROMPT_MAX"
+          show-word-limit
+          placeholder="描述重绘区域的内容，例如：换成一顶红色的帽子"
+        />
+      </view>
+
+      <view class="mt-24rpx flex gap-24rpx">
+        <wd-button class="flex-1" variant="plain" @click="visible = false">
+          取消
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :loading="submitting" @click="handleSubmit">
+          提交重绘
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

@@ -1,87 +1,8 @@
-<template>
-  <!-- 俯视图：对应 PC 端 3D 视口；点选对象、摄影机，拖动选中的对象、机位或拍摄目标在地面（X / Z）移动 -->
-  <view
-    class="director-plan relative overflow-hidden rounded-12rpx bg-[#eef2f7]"
-    :style="planStyle"
-    @touchmove.stop.prevent="handleTouchMove"
-    @touchend="handleTouchEnd"
-    @touchcancel="drag = undefined"
-  >
-    <!-- 关键帧路径：选中对象的关键帧位置 -->
-    <template v-if="guides && selectedObject">
-      <view
-        v-for="key in selectedObject.keys"
-        :key="key.frame"
-        class="absolute h-10rpx w-10rpx rounded-full bg-[#3a84de] opacity-50"
-        :style="pointStyle(key.position[0], key.position[2])"
-      />
-    </template>
-
-    <!-- 摄影机：机位到拍摄目标的连线、视野 -->
-    <view class="director-plan__line bg-[#fa8c16]" :style="lineStyle(camera.position, camera.target, 0)" />
-    <template v-if="guides">
-      <view class="director-plan__line bg-[#fa8c16] opacity-40" :style="lineStyle(camera.position, camera.target, halfFov)" />
-      <view class="director-plan__line bg-[#fa8c16] opacity-40" :style="lineStyle(camera.position, camera.target, -halfFov)" />
-    </template>
-
-    <!-- 场景对象：按占地尺寸与朝向绘制，前方带标记 -->
-    <view
-      v-for="item in items"
-      :key="item.id"
-      class="absolute"
-      :style="item.style"
-      @touchstart="event => handleTouchStart(event, item.id, item.position)"
-      @click.stop="emit('select', item.id)"
-    >
-      <view
-        class="director-plan__body"
-        :class="[item.actor ? 'rounded-full' : 'rounded-4rpx', item.id === selected ? 'is-selected' : '', item.visible ? '' : 'opacity-30']"
-        :style="{ background: item.color }"
-      >
-        <view class="director-plan__front" />
-      </view>
-    </view>
-    <view
-      v-for="item in items"
-      :key="`${item.id}-label`"
-      class="director-plan__label"
-      :class="item.id === selected ? 'director-plan__label--active' : 'text-[#666]'"
-      :style="pointStyle(item.position[0], item.position[2])"
-    >
-      {{ item.name }}
-    </view>
-
-    <!-- 拍摄目标、机位：选中对象时拍摄目标不响应触摸，避免挡住重叠在下方的对象 -->
-    <view
-      class="director-plan__marker border-[#fa8c16] bg-white"
-      :class="selected === 'camera' ? 'is-selected' : selected ? 'pointer-events-none' : ''"
-      :style="pointStyle(camera.target[0], camera.target[2])"
-      @touchstart="event => handleTouchStart(event, 'target', camera.target)"
-      @click.stop="emit('select', 'camera')"
-    />
-    <view
-      class="director-plan__camera"
-      :class="selected === 'camera' ? 'is-selected' : ''"
-      :style="pointStyle(camera.position[0], camera.position[2])"
-      @touchstart="event => handleTouchStart(event, 'camera', camera.position)"
-      @click.stop="emit('select', 'camera')"
-    >
-      <wd-icon name="video-camera" size="28rpx" color="#fff" />
-    </view>
-
-    <!-- 比例与提示 -->
-    <view class="absolute bottom-8rpx left-12rpx text-20rpx text-[#8c99a8]">
-      俯视 · 宽 {{ bounds.spanX.toFixed(1) }} 米{{ document.camera.follow ? ' · 摄影机跟随中' : '' }}
-    </view>
-    <view v-if="drag" class="absolute right-12rpx top-8rpx rounded-8rpx bg-[rgba(0,0,0,0.55)] px-12rpx py-4rpx text-20rpx text-white">
-      X {{ dragPosition![0].toFixed(2) }} · Z {{ dragPosition![2].toFixed(2) }}
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { DirectorDocument, Vec3 } from '../director'
+
 import { computed, getCurrentInstance, onMounted, ref } from 'vue'
+
 import { cameraAt, getDirectorFootprint, objectAt } from '../director'
 
 const props = defineProps<{
@@ -274,6 +195,87 @@ function handleTouchEnd() {
 /** 初始化 */
 onMounted(() => setTimeout(measure, 50))
 </script>
+
+<template>
+  <!-- 俯视图：对应 PC 端 3D 视口；点选对象、摄影机，拖动选中的对象、机位或拍摄目标在地面（X / Z）移动 -->
+  <view
+    class="director-plan relative overflow-hidden rounded-12rpx bg-[#eef2f7]"
+    :style="planStyle"
+    @touchmove.stop.prevent="handleTouchMove"
+    @touchend="handleTouchEnd"
+    @touchcancel="drag = undefined"
+  >
+    <!-- 关键帧路径：选中对象的关键帧位置 -->
+    <template v-if="guides && selectedObject">
+      <view
+        v-for="key in selectedObject.keys"
+        :key="key.frame"
+        class="absolute h-10rpx w-10rpx rounded-full bg-[#3a84de] opacity-50"
+        :style="pointStyle(key.position[0], key.position[2])"
+      />
+    </template>
+
+    <!-- 摄影机：机位到拍摄目标的连线、视野 -->
+    <view class="director-plan__line bg-[#fa8c16]" :style="lineStyle(camera.position, camera.target, 0)" />
+    <template v-if="guides">
+      <view class="director-plan__line bg-[#fa8c16] opacity-40" :style="lineStyle(camera.position, camera.target, halfFov)" />
+      <view class="director-plan__line bg-[#fa8c16] opacity-40" :style="lineStyle(camera.position, camera.target, -halfFov)" />
+    </template>
+
+    <!-- 场景对象：按占地尺寸与朝向绘制，前方带标记 -->
+    <view
+      v-for="item in items"
+      :key="item.id"
+      class="absolute"
+      :style="item.style"
+      @touchstart="event => handleTouchStart(event, item.id, item.position)"
+      @click.stop="emit('select', item.id)"
+    >
+      <view
+        class="director-plan__body"
+        :class="[item.actor ? 'rounded-full' : 'rounded-4rpx', item.id === selected ? 'is-selected' : '', item.visible ? '' : 'opacity-30']"
+        :style="{ background: item.color }"
+      >
+        <view class="director-plan__front" />
+      </view>
+    </view>
+    <view
+      v-for="item in items"
+      :key="`${item.id}-label`"
+      class="director-plan__label"
+      :class="item.id === selected ? 'director-plan__label--active' : 'text-[#666]'"
+      :style="pointStyle(item.position[0], item.position[2])"
+    >
+      {{ item.name }}
+    </view>
+
+    <!-- 拍摄目标、机位：选中对象时拍摄目标不响应触摸，避免挡住重叠在下方的对象 -->
+    <view
+      class="director-plan__marker border-[#fa8c16] bg-white"
+      :class="selected === 'camera' ? 'is-selected' : selected ? 'pointer-events-none' : ''"
+      :style="pointStyle(camera.target[0], camera.target[2])"
+      @touchstart="event => handleTouchStart(event, 'target', camera.target)"
+      @click.stop="emit('select', 'camera')"
+    />
+    <view
+      class="director-plan__camera"
+      :class="selected === 'camera' ? 'is-selected' : ''"
+      :style="pointStyle(camera.position[0], camera.position[2])"
+      @touchstart="event => handleTouchStart(event, 'camera', camera.position)"
+      @click.stop="emit('select', 'camera')"
+    >
+      <wd-icon name="video-camera" size="28rpx" color="#fff" />
+    </view>
+
+    <!-- 比例与提示 -->
+    <view class="absolute bottom-8rpx left-12rpx text-20rpx text-[#8c99a8]">
+      俯视 · 宽 {{ bounds.spanX.toFixed(1) }} 米{{ document.camera.follow ? ' · 摄影机跟随中' : '' }}
+    </view>
+    <view v-if="drag" class="absolute right-12rpx top-8rpx rounded-8rpx bg-[rgba(0,0,0,0.55)] px-12rpx py-4rpx text-20rpx text-white">
+      X {{ dragPosition![0].toFixed(2) }} · Z {{ dragPosition![2].toFixed(2) }}
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .director-plan__body {

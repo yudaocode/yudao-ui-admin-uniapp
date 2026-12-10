@@ -1,3 +1,28 @@
+<script lang="ts" setup>
+import type { AiAgentRespVO } from '@/api/ai1/agent'
+import type { AiSessionRespVO } from '@/api/ai1/session'
+
+import { formatAgentAvatarText, formatHomeRecentTime } from '@/pages-ai1/utils/format'
+
+import { getAvatarStyle } from '../utils'
+
+const props = defineProps<{
+  agents: AiAgentRespVO[] // 常用 Agent
+  loading: boolean // Agent 加载中
+  lastSession?: AiSessionRespVO // 最后一条会话
+}>()
+
+const emit = defineEmits<{
+  new: [] // 新建会话：不指定 Agent
+  openAgent: [agentId: number] // 从 Agent 新建会话
+}>()
+
+/** 是否为上次会话使用的 Agent：常用排序以最近会话优先，只可能是第一个 */
+function isLastAgent(agent: AiAgentRespVO, index: number) {
+  return index === 0 && !!props.lastSession && agent.id === props.lastSession.agentId
+}
+</script>
+
 <template>
   <!-- 从 Agent 新建：常用 Agent，选择后进入该 Agent 的新会话 -->
   <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
@@ -65,26 +90,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiAgentRespVO } from '@/api/ai1/agent'
-import type { AiSessionRespVO } from '@/api/ai1/session'
-import { formatAgentAvatarText, formatHomeRecentTime } from '@/pages-ai1/utils/format'
-import { getAvatarStyle } from '../utils'
-
-const props = defineProps<{
-  agents: AiAgentRespVO[] // 常用 Agent
-  loading: boolean // Agent 加载中
-  lastSession?: AiSessionRespVO // 最后一条会话
-}>()
-
-const emit = defineEmits<{
-  new: [] // 新建会话：不指定 Agent
-  openAgent: [agentId: number] // 从 Agent 新建会话
-}>()
-
-/** 是否为上次会话使用的 Agent：常用排序以最近会话优先，只可能是第一个 */
-function isLastAgent(agent: AiAgentRespVO, index: number) {
-  return index === 0 && !!props.lastSession && agent.id === props.lastSession.agentId
-}
-</script>

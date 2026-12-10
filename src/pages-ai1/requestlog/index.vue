@@ -1,3 +1,88 @@
+<!-- 请求日志列表页 -->
+<script lang="ts" setup>
+import type { AiRequestLogRespVO } from '@/api/ai1/request-log'
+
+import { nextTick, ref } from 'vue'
+
+import { getRequestLogPage } from '@/api/ai1/request-log'
+import { getDictLabel } from '@/hooks/useDict'
+import { formatTokenCount } from '@/pages-ai1/utils/format'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+import SearchForm from './modules/search-form.vue'
+import Statistics from './modules/statistics.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const list = ref<AiRequestLogRespVO[]>([])
+const pagingRef = ref<ZPagingRef<AiRequestLogRespVO>>()
+const queryParams = ref<Record<string, any>>({})
+const querying = ref(false) // 查询中（防止筛选切换与分页并发）
+const statisticsRef = ref<InstanceType<typeof Statistics>>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (querying.value) {
+    return
+  }
+  querying.value = true
+  const params = { ...queryParams.value }
+  try {
+    const [pageResult] = await Promise.allSettled([
+      getRequestLogPage({ ...params, pageNo, pageSize }),
+      pageNo === 1 ? statisticsRef.value?.getStatistics(params) : Promise.resolve(),
+    ])
+    if (pageResult.status === 'fulfilled') {
+      await pagingRef.value?.completeByTotal(pageResult.value.list, pageResult.value.total)
+      await nextTick()
+    } else {
+      pagingRef.value?.complete(false)?.catch?.(() => {})
+    }
+  } finally {
+    querying.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery(data?: Record<string, any>) {
+  if (querying.value) {
+    return
+  }
+  queryParams.value = { ...data }
+  pagingRef.value?.reload()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 查看请求日志详情 */
+function handleDetail(item: AiRequestLogRespVO) {
+  uni.navigateTo({
+    url: `/pages-ai1/requestlog/detail/index?id=${item.id}`,
+  })
+}
+
+/** 获取用户昵称：后端已拼接，用户不存在时显示编号 */
+function getUserName(item: AiRequestLogRespVO) {
+  return item.userNickname || (item.userId ? String(item.userId) : '')
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -70,84 +155,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiRequestLogRespVO } from '@/api/ai1/requestlog'
-import { nextTick, ref } from 'vue'
-import { getRequestLogPage } from '@/api/ai1/requestlog'
-import { getDictLabel } from '@/hooks/useDict'
-import { formatTokenCount } from '@/pages-ai1/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-import Statistics from './modules/statistics.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const list = ref<AiRequestLogRespVO[]>([]) // 请求日志列表
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const querying = ref(false) // 查询中（防止筛选切换与分页并发）
-const statisticsRef = ref<InstanceType<typeof Statistics>>() // 统计组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询请求日志列表：等待列表与统计均结束后再解锁，避免列表早失败导致统计锁错位 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (querying.value) {
-    return
-  }
-  querying.value = true
-  const params = { ...queryParams.value }
-  try {
-    const [pageResult] = await Promise.allSettled([
-      getRequestLogPage({ ...params, pageNo, pageSize }),
-      pageNo === 1 ? statisticsRef.value?.getStatistics(params) : Promise.resolve(),
-    ])
-    if (pageResult.status === 'fulfilled') {
-      await pagingRef.value?.completeByTotal(pageResult.value.list, pageResult.value.total)
-      await nextTick()
-    } else {
-      pagingRef.value?.complete(false)?.catch?.(() => {})
-    }
-  } finally {
-    querying.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  if (querying.value) {
-    return
-  }
-  queryParams.value = { ...data }
-  pagingRef.value?.reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 查看请求日志详情 */
-function handleDetail(item: AiRequestLogRespVO) {
-  uni.navigateTo({
-    url: `/pages-ai1/requestlog/detail/index?id=${item.id}`,
-  })
-}
-
-/** 获取用户昵称：后端已拼接，用户不存在时显示编号 */
-function getUserName(item: AiRequestLogRespVO) {
-  return item.userNickname || (item.userId ? String(item.userId) : '')
-}
-</script>

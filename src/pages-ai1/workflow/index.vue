@@ -1,3 +1,63 @@
+<!-- AI 工作流列表页 -->
+<script lang="ts" setup>
+import type { AiWorkflowRespVO } from '@/api/ai1/workflow'
+
+import { ref } from 'vue'
+
+import { getWorkflowPage } from '@/api/ai1/workflow'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { CommonStatusEnum } from '@/utils/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+import TestForm from './components/test-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<AiWorkflowRespVO[]>([])
+const pagingRef = ref<ZPagingRef<AiWorkflowRespVO>>()
+const keyword = ref('') // 流程名称
+const runVisible = ref(false)
+const selectedWorkflow = ref<AiWorkflowRespVO>() // 运行的工作流
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getWorkflowPage({
+      name: keyword.value || undefined,
+      status: CommonStatusEnum.ENABLE,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  pagingRef.value?.reload()
+}
+
+/** 打开运行弹窗：按保存的工作流定义运行 */
+function handleRun(item: AiWorkflowRespVO) {
+  selectedWorkflow.value = item
+  runVisible.value = true
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -67,59 +127,3 @@
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiWorkflowRespVO } from '@/api/ai1/workflow'
-import { ref } from 'vue'
-import { getWorkflowPage } from '@/api/ai1/workflow'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { CommonStatusEnum } from '@/utils/constants'
-import TestForm from './components/test-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<AiWorkflowRespVO[]>([]) // 启用的工作流列表
-const pagingRef = ref<any>() // 分页组件引用
-const keyword = ref('') // 流程名称
-const runVisible = ref(false) // 运行弹窗显示状态
-const selectedWorkflow = ref<AiWorkflowRespVO>() // 运行的工作流
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询启用的工作流 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getWorkflowPage({
-      name: keyword.value || undefined,
-      status: CommonStatusEnum.ENABLE,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  pagingRef.value?.reload()
-}
-
-/** 打开运行弹窗：按保存的工作流定义运行 */
-function handleRun(item: AiWorkflowRespVO) {
-  selectedWorkflow.value = item
-  runVisible.value = true
-}
-</script>

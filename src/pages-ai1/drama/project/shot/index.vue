@@ -1,168 +1,21 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="navTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <view v-if="ready" class="pb-180rpx">
-      <template v-if="storyboard">
-        <!-- 切镜 -->
-        <view class="flex items-center justify-between bg-white px-24rpx py-16rpx">
-          <wd-button size="small" variant="plain" :disabled="shotIndex <= 0 || saving || generating" @click="handleSwitch(-1)">
-            上一镜
-          </wd-button>
-          <view class="text-26rpx text-[#666]">
-            {{ shotIndex + 1 }} / {{ detail!.storyboards.length }}
-            <wd-tag v-if="dirty" type="warning" class="ml-8rpx">
-              未保存
-            </wd-tag>
-          </view>
-          <wd-button size="small" variant="plain" :disabled="shotIndex >= detail!.storyboards.length - 1 || saving || generating" @click="handleSwitch(1)">
-            下一镜
-          </wd-button>
-        </view>
-
-        <!-- 新增、删除镜头 -->
-        <view class="flex justify-end gap-16rpx bg-white px-24rpx pb-16rpx">
-          <wd-button size="small" variant="plain" @click="handleCreateShot">
-            新增镜头
-          </wd-button>
-          <wd-button size="small" type="danger" variant="plain" :disabled="running" :loading="deleting" @click="handleDelete">
-            删除镜头
-          </wd-button>
-        </view>
-
-        <!-- 剧本已修改 -->
-        <view v-if="scriptChanged" class="mx-24rpx mt-16rpx rounded-12rpx bg-[#fff7e6] p-20rpx text-24rpx text-[#d46b08]">
-          剧本已修改，请重新分析资产并从剧本生成分镜后，再生成关键帧和视频
-        </view>
-
-        <!-- 视频结果 -->
-        <view class="mt-16rpx bg-white p-24rpx">
-          <view class="mb-12rpx flex items-center gap-12rpx">
-            <text class="text-30rpx text-[#333] font-semibold">视频结果</text>
-            <dict-tag v-if="storyboard.videoStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="storyboard.videoStatus" />
-            <text v-else class="text-24rpx text-[#999]">未生成</text>
-            <wd-loading v-if="running" size="32rpx" />
-          </view>
-          <view v-if="modelText" class="mb-12rpx text-22rpx text-[#999]">
-            本镜模型 {{ modelText }}
-          </view>
-          <!-- 重新生成时保留上次的视频，同时展示本次的状态与失败原因 -->
-          <video
-            v-if="storyboard.videoUrl"
-            :key="storyboard.videoUrl"
-            :src="storyboard.videoUrl"
-            controls
-            object-fit="contain"
-            class="h-420rpx w-full rounded-8rpx bg-black"
-          />
-          <view v-else-if="isAiDramaRunning(storyboard.videoStatus)" class="h-200rpx flex items-center justify-center rounded-8rpx bg-[#f5f5f5] text-24rpx text-[#999]">
-            生成中，完成后自动刷新
-          </view>
-          <view v-if="storyboard.videoStatus === AiDramaStatusEnum.FAIL" class="mt-12rpx break-all text-24rpx text-[#f5222d]">
-            {{ storyboard.errorMessage || '生成失败' }}
-          </view>
-          <view class="mt-16rpx flex flex-wrap gap-16rpx">
-            <wd-button v-if="storyboard.videoUrl" size="small" variant="plain" @click="openFile(storyboard.videoUrl)">
-              下载
-            </wd-button>
-            <wd-button size="small" variant="plain" @click="submissionVisible = true">
-              提交记录
-            </wd-button>
-            <wd-button size="small" variant="plain" @click="voicePopupRef?.open(storyboard)">
-              镜头声音
-            </wd-button>
-            <wd-button size="small" variant="plain" :disabled="running" @click="importPopupRef?.open(storyboard)">
-              导入视频
-            </wd-button>
-            <wd-button v-if="storyboard.continuity?.materialUrls?.length" size="small" variant="plain" :disabled="running" @click="handleRenderMaterial">
-              素材成片
-            </wd-button>
-          </view>
-        </view>
-
-        <!-- 起始帧 -->
-        <view class="mt-16rpx bg-white p-24rpx">
-          <view class="mb-12rpx flex items-center gap-12rpx">
-            <text class="text-30rpx text-[#333] font-semibold">起始帧</text>
-            <wd-tag v-if="storyboard.continuity?.manualStartFrame?.url" type="warning">
-              手动起始帧
-            </wd-tag>
-          </view>
-          <view class="flex items-start gap-20rpx">
-            <view class="shrink-0">
-              <wd-img v-if="frame?.imageUrl" :src="frame.imageUrl" width="200rpx" height="200rpx" radius="8rpx" mode="aspectFill" enable-preview />
-              <view v-else class="h-200rpx w-200rpx flex flex-col items-center justify-center gap-8rpx rounded-8rpx bg-[#f5f5f5] px-8rpx text-center text-22rpx text-[#999]">
-                <wd-loading v-if="isAiDramaRunning(frame?.status)" size="36rpx" />
-                <text v-else-if="frame?.status === AiDramaStatusEnum.FAIL" class="line-clamp-3 break-all text-[#f5222d]">{{ frame.errorMessage || '生成失败' }}</text>
-                <text v-else>暂无关键帧</text>
-              </view>
-            </view>
-            <view class="min-w-0 flex flex-1 flex-wrap gap-12rpx">
-              <wd-button size="small" type="primary" variant="plain" :disabled="frameDisabled" @click="handleGenerateFrame()">
-                {{ frame ? '重新生成关键帧' : '生成关键帧' }}
-              </wd-button>
-              <wd-button v-if="frame?.imageUrl" size="small" type="primary" variant="plain" :disabled="frameDisabled" @click="handleReviseFrame">
-                修正构图
-              </wd-button>
-              <wd-button v-if="frame && hasArchive" size="small" type="primary" variant="plain" :disabled="isAiDramaRunning(frame.status)" @click="handleUndoFrame">
-                撤销
-              </wd-button>
-              <wd-button v-if="shotIndex > 0" size="small" type="primary" variant="plain" :disabled="running" @click="handleUsePreviousLastFrame">
-                承接上一镜
-              </wd-button>
-            </view>
-          </view>
-          <view class="mt-12rpx text-22rpx text-[#999]">
-            使用起始帧时，优先使用手动起始帧，否则使用关键帧
-          </view>
-        </view>
-      </template>
-
-      <!-- 镜头字段 -->
-      <ShotFields v-model="formData" :detail="detail!" :video-models="videoModels" :default-model-text="summary" />
-    </view>
-
-    <!-- 底部操作 -->
-    <view v-if="ready" class="yd-detail-footer flex gap-24rpx">
-      <template v-if="storyboard">
-        <wd-button class="flex-1" variant="plain" :disabled="!effectiveVideoModelId || scriptChanged || running || saving" :loading="generating" @click="handleGenerateVideo">
-          {{ storyboard.videoStatus ? '重新生成视频' : '生成视频' }}
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :disabled="running || generating" :loading="saving" @click="handleSave">
-          保存镜头
-        </wd-button>
-      </template>
-      <wd-button v-else class="flex-1" type="primary" :loading="saving" @click="handleCreate">
-        创建镜头
-      </wd-button>
-    </view>
-
-    <!-- 弹窗 -->
-    <VideoSubmissionPopup v-if="storyboard" v-model="submissionVisible" :storyboard="storyboard" @success="loadDetail" />
-    <ShotVoicePopup ref="voicePopupRef" :characters="detail?.characters || []" @success="loadDetail" />
-    <ShotImportVideoPopup ref="importPopupRef" @success="loadDetail" />
-  </view>
-</template>
-
+<!-- 短剧镜头编辑页 -->
 <script lang="ts" setup>
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
 import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
 import type { ShotForm } from './modules/shot-form'
+
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
+
 import { undoDramaVisualAssetImage } from '@/api/ai1/drama/asset'
 import { getDramaProjectDetailMy } from '@/api/ai1/drama/project'
 import { createDramaStoryboard, deleteDramaStoryboard, generateDramaStoryboardFrame, generateDramaStoryboardVideo, renderDramaStoryboardMaterial, updateDramaStoryboard, useDramaPreviousLastFrame } from '@/api/ai1/drama/storyboard'
 import { navigateBackPlus } from '@/utils'
 import { AiDramaProjectStatusEnum, AiDramaStatusEnum, AiDramaVisualAssetKindEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
 import { openFile } from '@/utils/download'
+
 import VideoSubmissionPopup from './modules/video-submission-popup.vue'
 import { useDramaModels } from '../components/storyboard/use-drama-models'
 import ShotFields from './modules/shot-fields.vue'
@@ -487,3 +340,154 @@ onShow(async () => {
 onHide(stopPoll)
 onUnload(stopPoll)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="navTitle"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <view v-if="ready" class="pb-180rpx">
+      <template v-if="storyboard">
+        <!-- 切镜 -->
+        <view class="flex items-center justify-between bg-white px-24rpx py-16rpx">
+          <wd-button size="small" variant="plain" :disabled="shotIndex <= 0 || saving || generating" @click="handleSwitch(-1)">
+            上一镜
+          </wd-button>
+          <view class="text-26rpx text-[#666]">
+            {{ shotIndex + 1 }} / {{ detail!.storyboards.length }}
+            <wd-tag v-if="dirty" type="warning" class="ml-8rpx">
+              未保存
+            </wd-tag>
+          </view>
+          <wd-button size="small" variant="plain" :disabled="shotIndex >= detail!.storyboards.length - 1 || saving || generating" @click="handleSwitch(1)">
+            下一镜
+          </wd-button>
+        </view>
+
+        <!-- 新增、删除镜头 -->
+        <view class="flex justify-end gap-16rpx bg-white px-24rpx pb-16rpx">
+          <wd-button size="small" variant="plain" @click="handleCreateShot">
+            新增镜头
+          </wd-button>
+          <wd-button size="small" type="danger" variant="plain" :disabled="running" :loading="deleting" @click="handleDelete">
+            删除镜头
+          </wd-button>
+        </view>
+
+        <!-- 剧本已修改 -->
+        <view v-if="scriptChanged" class="mx-24rpx mt-16rpx rounded-12rpx bg-[#fff7e6] p-20rpx text-24rpx text-[#d46b08]">
+          剧本已修改，请重新分析资产并从剧本生成分镜后，再生成关键帧和视频
+        </view>
+
+        <!-- 视频结果 -->
+        <view class="mt-16rpx bg-white p-24rpx">
+          <view class="mb-12rpx flex items-center gap-12rpx">
+            <text class="text-30rpx text-[#333] font-semibold">视频结果</text>
+            <dict-tag v-if="storyboard.videoStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="storyboard.videoStatus" />
+            <text v-else class="text-24rpx text-[#999]">未生成</text>
+            <wd-loading v-if="running" size="32rpx" />
+          </view>
+          <view v-if="modelText" class="mb-12rpx text-22rpx text-[#999]">
+            本镜模型 {{ modelText }}
+          </view>
+          <!-- 重新生成时保留上次的视频，同时展示本次的状态与失败原因 -->
+          <video
+            v-if="storyboard.videoUrl"
+            :key="storyboard.videoUrl"
+            :src="storyboard.videoUrl"
+            controls
+            object-fit="contain"
+            class="h-420rpx w-full rounded-8rpx bg-black"
+          />
+          <view v-else-if="isAiDramaRunning(storyboard.videoStatus)" class="h-200rpx flex items-center justify-center rounded-8rpx bg-[#f5f5f5] text-24rpx text-[#999]">
+            生成中，完成后自动刷新
+          </view>
+          <view v-if="storyboard.videoStatus === AiDramaStatusEnum.FAIL" class="mt-12rpx break-all text-24rpx text-[#f5222d]">
+            {{ storyboard.errorMessage || '生成失败' }}
+          </view>
+          <view class="mt-16rpx flex flex-wrap gap-16rpx">
+            <wd-button v-if="storyboard.videoUrl" size="small" variant="plain" @click="openFile(storyboard.videoUrl)">
+              下载
+            </wd-button>
+            <wd-button size="small" variant="plain" @click="submissionVisible = true">
+              提交记录
+            </wd-button>
+            <wd-button size="small" variant="plain" @click="voicePopupRef?.open(storyboard)">
+              镜头声音
+            </wd-button>
+            <wd-button size="small" variant="plain" :disabled="running" @click="importPopupRef?.open(storyboard)">
+              导入视频
+            </wd-button>
+            <wd-button v-if="storyboard.continuity?.materialUrls?.length" size="small" variant="plain" :disabled="running" @click="handleRenderMaterial">
+              素材成片
+            </wd-button>
+          </view>
+        </view>
+
+        <!-- 起始帧 -->
+        <view class="mt-16rpx bg-white p-24rpx">
+          <view class="mb-12rpx flex items-center gap-12rpx">
+            <text class="text-30rpx text-[#333] font-semibold">起始帧</text>
+            <wd-tag v-if="storyboard.continuity?.manualStartFrame?.url" type="warning">
+              手动起始帧
+            </wd-tag>
+          </view>
+          <view class="flex items-start gap-20rpx">
+            <view class="shrink-0">
+              <wd-img v-if="frame?.imageUrl" :src="frame.imageUrl" width="200rpx" height="200rpx" radius="8rpx" mode="aspectFill" enable-preview />
+              <view v-else class="h-200rpx w-200rpx flex flex-col items-center justify-center gap-8rpx rounded-8rpx bg-[#f5f5f5] px-8rpx text-center text-22rpx text-[#999]">
+                <wd-loading v-if="isAiDramaRunning(frame?.status)" size="36rpx" />
+                <text v-else-if="frame?.status === AiDramaStatusEnum.FAIL" class="line-clamp-3 break-all text-[#f5222d]">{{ frame.errorMessage || '生成失败' }}</text>
+                <text v-else>暂无关键帧</text>
+              </view>
+            </view>
+            <view class="min-w-0 flex flex-1 flex-wrap gap-12rpx">
+              <wd-button size="small" type="primary" variant="plain" :disabled="frameDisabled" @click="handleGenerateFrame()">
+                {{ frame ? '重新生成关键帧' : '生成关键帧' }}
+              </wd-button>
+              <wd-button v-if="frame?.imageUrl" size="small" type="primary" variant="plain" :disabled="frameDisabled" @click="handleReviseFrame">
+                修正构图
+              </wd-button>
+              <wd-button v-if="frame && hasArchive" size="small" type="primary" variant="plain" :disabled="isAiDramaRunning(frame.status)" @click="handleUndoFrame">
+                撤销
+              </wd-button>
+              <wd-button v-if="shotIndex > 0" size="small" type="primary" variant="plain" :disabled="running" @click="handleUsePreviousLastFrame">
+                承接上一镜
+              </wd-button>
+            </view>
+          </view>
+          <view class="mt-12rpx text-22rpx text-[#999]">
+            使用起始帧时，优先使用手动起始帧，否则使用关键帧
+          </view>
+        </view>
+      </template>
+
+      <!-- 镜头字段 -->
+      <ShotFields v-model="formData" :detail="detail!" :video-models="videoModels" :default-model-text="summary" />
+    </view>
+
+    <!-- 底部操作 -->
+    <view v-if="ready" class="yd-detail-footer flex gap-24rpx">
+      <template v-if="storyboard">
+        <wd-button class="flex-1" variant="plain" :disabled="!effectiveVideoModelId || scriptChanged || running || saving" :loading="generating" @click="handleGenerateVideo">
+          {{ storyboard.videoStatus ? '重新生成视频' : '生成视频' }}
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :disabled="running || generating" :loading="saving" @click="handleSave">
+          保存镜头
+        </wd-button>
+      </template>
+      <wd-button v-else class="flex-1" type="primary" :loading="saving" @click="handleCreate">
+        创建镜头
+      </wd-button>
+    </view>
+
+    <!-- 弹窗 -->
+    <VideoSubmissionPopup v-if="storyboard" v-model="submissionVisible" :storyboard="storyboard" @success="loadDetail" />
+    <ShotVoicePopup ref="voicePopupRef" :characters="detail?.characters || []" @success="loadDetail" />
+    <ShotImportVideoPopup ref="importPopupRef" @success="loadDetail" />
+  </view>
+</template>

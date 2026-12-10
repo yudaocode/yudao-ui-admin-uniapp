@@ -114,7 +114,7 @@ export interface AiDramaCharacterRespVO {
   name: string // 角色名称
   aliases?: string // 别名、称呼，多个以逗号分隔
   roleLevel?: string // 角色层级，参见 AiDramaCharacterRoleLevelEnum 枚举
-  sex?: number // 性别
+  sex?: number // 性别，参见 SexEnum 枚举
   ageRange?: string // 年龄段
   personalityTags?: string[] // 性格标签
   costumeTier?: number // 服装华丽度，参见 AiDramaCharacterCostumeTierEnum 枚举
@@ -135,7 +135,7 @@ export interface AiDramaCharacterSaveReqVO {
   name: string // 角色名称
   aliases?: string // 别名、称呼，多个以逗号分隔
   roleLevel?: string // 角色层级，参见 AiDramaCharacterRoleLevelEnum 枚举
-  sex?: number // 性别
+  sex?: number // 性别，参见 SexEnum 枚举
   ageRange?: string // 年龄段
   personalityTags?: string[] // 性格标签
   costumeTier?: number // 服装华丽度，参见 AiDramaCharacterCostumeTierEnum 枚举
@@ -220,12 +220,12 @@ export interface AiDramaVisualAssetSaveReqVO {
 
 const GENERATE_TIMEOUT = 5 * 60 * 1000 // 同步调用模型生成，超时时间放宽到 5 分钟
 
-/** 创建角色：同时创建主形象（序号 0） */
+/** 新增角色：同时创建主形象（序号 0） */
 export function createDramaCharacter(data: AiDramaCharacterSaveReqVO) {
   return http.post<number>('/ai1/drama/asset/character/create', data)
 }
 
-/** 修改角色 */
+/** 更新角色 */
 export function updateDramaCharacter(data: AiDramaCharacterSaveReqVO) {
   return http.put<boolean>('/ai1/drama/asset/character/update', data)
 }
@@ -235,12 +235,12 @@ export function deleteDramaCharacter(id: number) {
   return http.delete<boolean>(`/ai1/drama/asset/character/delete?id=${id}`)
 }
 
-/** 创建角色形象 */
+/** 新增角色形象 */
 export function createDramaAppearance(data: AiDramaAppearanceSaveReqVO) {
   return http.post<number>('/ai1/drama/asset/appearance/create', data)
 }
 
-/** 修改角色形象：可修改选用的候选图 */
+/** 更新角色形象：可修改选用的候选图 */
 export function updateDramaAppearance(data: AiDramaAppearanceSaveReqVO) {
   return http.put<boolean>('/ai1/drama/asset/appearance/update', data)
 }
@@ -265,12 +265,12 @@ export function undoDramaAppearanceImage(id: number) {
   return http.put<boolean>(`/ai1/drama/asset/appearance/undo-image?id=${id}`)
 }
 
-/** 创建场景 */
+/** 新增场景 */
 export function createDramaLocation(data: AiDramaLocationSaveReqVO) {
   return http.post<number>('/ai1/drama/asset/location/create', data)
 }
 
-/** 修改场景：可修改选用的候选图 */
+/** 更新场景：可修改选用的候选图 */
 export function updateDramaLocation(data: AiDramaLocationSaveReqVO) {
   return http.put<boolean>('/ai1/drama/asset/location/update', data)
 }
@@ -295,12 +295,12 @@ export function undoDramaLocationImage(id: number) {
   return http.put<boolean>(`/ai1/drama/asset/location/undo-image?id=${id}`)
 }
 
-/** 创建道具 */
+/** 新增道具 */
 export function createDramaVisualAsset(data: AiDramaVisualAssetSaveReqVO) {
   return http.post<number>('/ai1/drama/asset/visual-asset/create', data)
 }
 
-/** 修改道具 */
+/** 更新道具 */
 export function updateDramaVisualAsset(data: AiDramaVisualAssetSaveReqVO) {
   return http.put<boolean>('/ai1/drama/asset/visual-asset/update', data)
 }
@@ -330,7 +330,7 @@ export function createDramaAudio(data: AiDramaAudioCreateReqVO) {
   return http.post<number>('/ai1/drama/asset/audio/create', data, undefined, undefined, { timeout: GENERATE_TIMEOUT })
 }
 
-/** 修改配乐、参考音频：名称、使用的分镜、音量、起始偏移；使用的分镜为空表示候选 */
+/** 更新配乐、参考音频：名称、使用的分镜、音量、起始偏移；使用的分镜为空表示候选 */
 export function updateDramaAudio(data: AiDramaAudioUpdateReqVO) {
   return http.put<boolean>('/ai1/drama/asset/audio/update', data)
 }
@@ -355,7 +355,7 @@ export function createDramaMusicAudio(data: AiDramaAudioMusicReqVO) {
   return http.post<number>('/ai1/drama/asset/audio/create-music', data, undefined, undefined, { timeout: GENERATE_TIMEOUT })
 }
 
-/** 添加动作参考视频：文件先通过文件上传接口上传 */
+/** 新增动作参考视频：文件先通过文件上传接口上传 */
 export function createDramaMotionReference(data: AiDramaMotionReferenceCreateReqVO) {
   return http.post<number>('/ai1/drama/asset/motion-reference/create', data, undefined, undefined, { timeout: GENERATE_TIMEOUT })
 }

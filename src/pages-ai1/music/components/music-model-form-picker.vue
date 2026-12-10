@@ -1,3 +1,47 @@
+<script lang="ts" setup>
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { getSimpleModelList } from '@/api/ai1/model/model'
+import { AiModelTypeEnum, AiPlatformEnum } from '@/utils/constants'
+
+const props = withDefaults(defineProps<{
+  modelValue?: number
+  label?: string
+  labelWidth?: string
+  placeholder?: string
+  prop?: string
+}>(), {
+  label: '模型',
+  labelWidth: '170rpx',
+  placeholder: '请选择音乐模型',
+  prop: '',
+})
+
+const emit = defineEmits<{
+  'update:modelValue': [value: number | undefined]
+}>()
+
+const visible = ref(false)
+const list = ref<AiModelRespVO[]>([])
+const selectedModel = computed(() => list.value.find(item => item.id === props.modelValue))
+
+/** 选择模型 */
+function handleSelect(item: AiModelRespVO) {
+  emit('update:modelValue', item.id)
+  visible.value = false
+}
+
+/** 初始化：加载音乐模型，未选择时默认选中第一个 */
+onMounted(async () => {
+  list.value = await getSimpleModelList(AiModelTypeEnum.MUSIC, AiPlatformEnum.SUNO)
+  if (!props.modelValue && list.value.length > 0) {
+    emit('update:modelValue', list.value[0].id)
+  }
+})
+</script>
+
 <template>
   <!-- 表单选择字段：展示所选模型的图标和名称 -->
   <wd-form-item :title="label" :title-width="labelWidth" :prop="prop || undefined" is-link center @click="visible = true">
@@ -57,45 +101,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { AiModelRespVO } from '@/api/ai1/model/model'
-import { computed, onMounted, ref } from 'vue'
-import { getSimpleModelList } from '@/api/ai1/model/model'
-import { AiModelTypeEnum, AiPlatformEnum } from '@/utils/constants'
-
-const props = withDefaults(defineProps<{
-  modelValue?: number
-  label?: string
-  labelWidth?: string
-  placeholder?: string
-  prop?: string
-}>(), {
-  label: '模型',
-  labelWidth: '170rpx',
-  placeholder: '请选择音乐模型',
-  prop: '',
-})
-
-const emit = defineEmits<{
-  'update:modelValue': [value: number | undefined]
-}>()
-
-const visible = ref(false) // 选择弹窗显示状态
-const list = ref<AiModelRespVO[]>([]) // 音乐模型列表
-const selectedModel = computed(() => list.value.find(item => item.id === props.modelValue)) // 当前选中的模型
-
-/** 选择模型 */
-function handleSelect(item: AiModelRespVO) {
-  emit('update:modelValue', item.id)
-  visible.value = false
-}
-
-/** 初始化：加载音乐模型，未选择时默认选中第一个 */
-onMounted(async () => {
-  list.value = await getSimpleModelList(AiModelTypeEnum.MUSIC, AiPlatformEnum.SUNO)
-  if (!props.modelValue && list.value.length > 0) {
-    emit('update:modelValue', list.value[0].id)
-  }
-})
-</script>

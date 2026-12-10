@@ -1,248 +1,12 @@
-<template>
-  <view class="p-24rpx">
-    <!-- 分段规则 -->
-    <view class="mb-12rpx flex items-center justify-between">
-      <text class="text-30rpx text-[#333] font-semibold">分段规则</text>
-      <wd-button size="small" variant="plain" :loading="splitLoading" @click="handleAutoSegment">
-        预览分段
-      </wd-button>
-    </view>
-    <view class="mb-16rpx text-22rpx text-[#999]">
-      规则随本次导入的文档逐个保存，之后可在文档列表里单独修改。
-    </view>
-    <wd-form ref="ruleFormRef" :model="formData" :schema="ruleSchema">
-      <wd-cell-group border>
-        <wd-form-item title="分段方式" title-width="200rpx" prop="chunkStrategy">
-          <wd-radio-group v-model="formData.chunkStrategy" type="button">
-            <wd-radio
-              v-for="item in getIntDictOptions(DICT_TYPE.AI_KNOWLEDGE_CHUNK_STRATEGY)"
-              :key="item.value"
-              :value="item.value"
-            >
-              {{ item.label }}
-            </wd-radio>
-          </wd-radio-group>
-        </wd-form-item>
-        <wd-form-item
-          v-if="formData.chunkStrategy === KnowledgeChunkStrategyEnum.DELIMITER"
-          title="分隔符" title-width="200rpx" prop="delimiter"
-        >
-          <wd-input v-model="formData.delimiter" :maxlength="255" clearable placeholder="请输入分隔符" />
-          <view class="mt-8rpx flex flex-wrap gap-12rpx">
-            <wd-button
-              v-for="item in KnowledgeDelimiterPresets"
-              :key="item.label"
-              size="small"
-              variant="plain"
-              @click="formData.delimiter = item.value"
-            >
-              {{ item.label }}
-            </wd-button>
-          </view>
-          <view class="mt-8rpx text-22rpx text-[#999]">
-            填写一个字面分隔符，超长段继续按 Token 上限切分；当前：{{ JSON.stringify(formData.delimiter ?? '') }}
-          </view>
-        </wd-form-item>
-        <wd-form-item
-          v-if="formData.chunkStrategy === KnowledgeChunkStrategyEnum.REGEX"
-          title="正则表达式" title-width="200rpx" prop="chunkRegex"
-        >
-          <wd-input v-model="formData.chunkRegex" :maxlength="200" show-word-limit clearable placeholder="请输入正则表达式" />
-          <view class="mt-8rpx flex flex-wrap gap-12rpx">
-            <wd-button
-              v-for="item in KnowledgeRegexPresets"
-              :key="item.label"
-              size="small"
-              variant="plain"
-              @click="formData.chunkRegex = item.value"
-            >
-              {{ item.label }}
-            </wd-button>
-          </view>
-          <view class="mt-8rpx text-22rpx text-[#999]">
-            RE2 语法，匹配处作为新段开头并保留匹配文字
-          </view>
-        </wd-form-item>
-        <template v-if="formData.chunkStrategy === KnowledgeChunkStrategyEnum.SMART">
-          <ModelFormPicker
-            v-model="formData.chunkModelId"
-            label="分段模型"
-            label-width="200rpx"
-            prop="chunkModelId"
-            placeholder="请选择对话模型"
-            :model-type="AiModelTypeEnum.CHAT"
-          />
-          <view class="bg-white px-32rpx pb-16rpx text-22rpx text-[#999]">
-            模型只返回分段边界，正文从原文截取；失败时文档标为失败，可改用自动分段重试。
-            <text v-if="smartEstimatedCalls !== undefined" class="text-[#fa8c16]">
-              预计调用模型 {{ smartEstimatedCalls }} 次（当前文件）。调用按所选模型计费，点击“预览分段”或重新分段会再次调用。
-            </text>
-          </view>
-        </template>
-        <wd-form-item title="Token 上限" title-width="200rpx" prop="chunkMaxTokens">
-          <wd-input-number v-model="formData.chunkMaxTokens" :min="1" :max="100000" />
-        </wd-form-item>
-        <wd-form-item title="分段重叠" title-width="200rpx" prop="chunkOverlapTokens">
-          <wd-input-number
-            :model-value="formData.chunkOverlapTokens ?? ''"
-            allow-null
-            placeholder="默认"
-            :min="0"
-            :max="Math.max(0, (formData.chunkMaxTokens || 1) - 1)"
-            @update:model-value="value => formData.chunkOverlapTokens = toFiniteNumber(value)"
-          />
-          <view class="mt-8rpx text-22rpx text-[#999]">
-            留空按切分器默认值
-          </view>
-        </wd-form-item>
-      </wd-cell-group>
-    </wd-form>
-
-    <!-- 解析设置（只读） -->
-    <view v-if="knowledge" class="mt-16rpx rounded-12rpx bg-[#f7f8fa] px-20rpx py-16rpx text-24rpx text-[#666] leading-38rpx">
-      解析设置（只读，来自知识库）：{{ parseSummary }}
-      <view class="text-22rpx text-[#999]">
-        {{ parseEngineTip }}
-      </view>
-    </view>
-
-    <!-- 分段预览 -->
-    <view class="mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-      <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
-        分段预览
-      </view>
-      <view
-        v-if="formData.list.length"
-        class="mb-16rpx flex items-center rounded-12rpx bg-[#f7f8fa] px-20rpx py-16rpx"
-        @click="fileSheetVisible = true"
-      >
-        <wd-icon name="file" size="32rpx" color="#f5222d" />
-        <text class="ml-8rpx min-w-0 flex-1 break-all text-26rpx text-[#333]">
-          {{ currentFile?.name || '请选择文件' }}
-          <text v-if="currentFile?.chunks" class="text-22rpx text-[#999]">（{{ currentFile.chunks.length }}个分段）</text>
-        </text>
-        <wd-icon name="arrow-down" size="28rpx" color="#999" />
-      </view>
-      <view v-else class="mb-16rpx text-26rpx text-[#999]">
-        暂无文件
-      </view>
-      <view v-if="splitLoading" class="py-60rpx text-center text-26rpx text-[#999]">
-        正在加载分段内容...
-      </view>
-      <template v-else-if="currentFile?.chunks?.length">
-        <view
-          v-for="(chunk, index) in currentFile.chunks"
-          :key="index"
-          class="mb-16rpx rounded-12rpx bg-[#f8fafc] p-20rpx last:mb-0"
-        >
-          <view class="mb-8rpx text-22rpx text-[#999]">
-            分段-{{ index + 1 }} · {{ chunk.contentLength || 0 }} 字符数 · {{ chunk.tokens || 0 }} Token
-          </view>
-          <text class="whitespace-pre-wrap break-all text-26rpx text-[#333] leading-42rpx">{{ chunk.content }}</text>
-        </view>
-      </template>
-      <view v-else class="py-60rpx text-center text-26rpx text-[#999]">
-        暂无预览内容
-      </view>
-    </view>
-
-    <!-- 底部按钮 -->
-    <view class="mt-32rpx flex gap-20rpx">
-      <wd-button v-if="!formData.id" class="flex-1" variant="plain" @click="emit('prev')">
-        上一步
-      </wd-button>
-      <wd-button class="flex-1" type="primary" :loading="submitLoading" @click="handleSave">
-        保存并处理
-      </wd-button>
-    </view>
-
-    <!-- 预览文件选择 -->
-    <wd-action-sheet
-      v-model="fileSheetVisible"
-      :actions="fileActions"
-      cancel-text="取消"
-      @select="handleSelectFile"
-    />
-
-    <!-- 导入预览：重复文件处理 -->
-    <wd-popup
-      v-model="previewVisible"
-      position="bottom"
-      closable
-      root-portal
-      custom-style="max-height: 85vh; border-radius: 24rpx 24rpx 0 0;"
-    >
-      <view class="max-h-85vh flex flex-col overflow-hidden">
-        <view class="shrink-0 px-32rpx pb-12rpx pt-32rpx text-30rpx text-[#333] font-semibold">
-          导入预览 · 重复文件
-        </view>
-        <scroll-view scroll-y class="min-h-0 flex-1">
-          <view class="px-32rpx pb-24rpx">
-            <view v-if="previewChanged" class="mb-16rpx rounded-12rpx bg-[#fff7e6] p-20rpx text-24rpx text-[#fa8c16] leading-38rpx">
-              提交时发现以下文件的判重结果或知识库的去重设置已变化，这些文件尚未导入。请按最新结果重新确认。
-              <text v-if="formData.documentIds.length">
-                其余文件已按原结果处理，其中 {{ formData.documentIds.length }} 个已导入，不会重复提交。
-              </text>
-            </view>
-            <view class="mb-16rpx text-24rpx text-[#666] leading-38rpx">
-              当前去重设置：{{ dedupSummary }}。每个文件的处理由知识库的冲突动作决定，如需调整请到“知识库 › 基本信息 › 文档上传／排重”修改。
-            </view>
-            <view class="mb-16rpx flex flex-wrap gap-12rpx">
-              <wd-tag
-                v-for="(count, key) in previewCounts"
-                :key="key"
-                :type="KnowledgeImportResultOptions[Number(key)]?.type"
-                variant="light"
-              >
-                {{ KnowledgeImportResultOptions[Number(key)]?.label }} {{ count }}
-              </wd-tag>
-            </view>
-            <view
-              v-for="(item, index) in previewList"
-              :key="`${item.url}-${index}`"
-              class="mb-16rpx rounded-12rpx bg-[#f7f8fa] p-20rpx"
-            >
-              <view class="mb-8rpx flex items-start justify-between gap-12rpx">
-                <text class="min-w-0 flex-1 break-all text-26rpx text-[#333]">{{ item.name }}</text>
-                <wd-tag :type="KnowledgeImportResultOptions[item.result]?.type" variant="light">
-                  {{ KnowledgeImportResultOptions[item.result]?.label }}
-                </wd-tag>
-              </view>
-              <view class="text-22rpx text-[#999]">
-                <text v-if="item.matchedDocumentName">旧文档：{{ item.matchedDocumentName }}；</text>{{ item.message }}
-              </view>
-            </view>
-            <view v-if="hasReject" class="text-22rpx text-[#f5222d]">
-              冲突动作为“拒绝”：移除重复文件后才能提交。
-            </view>
-          </view>
-        </scroll-view>
-        <view class="flex shrink-0 flex-col gap-16rpx px-32rpx pb-40rpx pt-16rpx">
-          <wd-button v-if="hasReject" block type="primary" @click="removeRejected">
-            移除重复项
-          </wd-button>
-          <wd-button v-else block type="primary" :loading="submitLoading" @click="doCreate">
-            确认提交
-          </wd-button>
-          <wd-button v-if="previewChanged && formData.importItems.length" block variant="plain" @click="skipChanged">
-            不导入这些文件，查看已处理结果
-          </wd-button>
-          <wd-button block variant="plain" @click="previewVisible = false">
-            取消
-          </wd-button>
-        </view>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { DocumentImportFile, DocumentImportForm } from './types'
 import type { AiKnowledgeDocumentImportPreviewRespVO } from '@/api/ai1/knowledge/document'
 import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge/knowledge'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { estimateSplitCalls, splitContent } from '@/api/ai1/knowledge/chunk'
 import {
   createKnowledgeDocumentList,
@@ -255,6 +19,7 @@ import ModelFormPicker from '@/pages-ai1/model/model/components/model-form-picke
 import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/format'
 import { createFormSchema } from '@/utils/wot'
+
 import {
   getDefaultParseConfig,
   KnowledgeChunkStrategyEnum,
@@ -543,3 +308,241 @@ onMounted(() => {
   }
 })
 </script>
+
+<template>
+  <view class="p-24rpx">
+    <!-- 分段规则 -->
+    <view class="mb-12rpx flex items-center justify-between">
+      <text class="text-30rpx text-[#333] font-semibold">分段规则</text>
+      <wd-button size="small" variant="plain" :loading="splitLoading" @click="handleAutoSegment">
+        预览分段
+      </wd-button>
+    </view>
+    <view class="mb-16rpx text-22rpx text-[#999]">
+      规则随本次导入的文档逐个保存，之后可在文档列表里单独修改。
+    </view>
+    <wd-form ref="ruleFormRef" :model="formData" :schema="ruleSchema">
+      <wd-cell-group border>
+        <wd-form-item title="分段方式" title-width="200rpx" prop="chunkStrategy">
+          <wd-radio-group v-model="formData.chunkStrategy" type="button">
+            <wd-radio
+              v-for="item in getIntDictOptions(DICT_TYPE.AI_KNOWLEDGE_CHUNK_STRATEGY)"
+              :key="item.value"
+              :value="item.value"
+            >
+              {{ item.label }}
+            </wd-radio>
+          </wd-radio-group>
+        </wd-form-item>
+        <wd-form-item
+          v-if="formData.chunkStrategy === KnowledgeChunkStrategyEnum.DELIMITER"
+          title="分隔符" title-width="200rpx" prop="delimiter"
+        >
+          <wd-input v-model="formData.delimiter" :maxlength="255" clearable placeholder="请输入分隔符" />
+          <view class="mt-8rpx flex flex-wrap gap-12rpx">
+            <wd-button
+              v-for="item in KnowledgeDelimiterPresets"
+              :key="item.label"
+              size="small"
+              variant="plain"
+              @click="formData.delimiter = item.value"
+            >
+              {{ item.label }}
+            </wd-button>
+          </view>
+          <view class="mt-8rpx text-22rpx text-[#999]">
+            填写一个字面分隔符，超长段继续按 Token 上限切分；当前：{{ JSON.stringify(formData.delimiter ?? '') }}
+          </view>
+        </wd-form-item>
+        <wd-form-item
+          v-if="formData.chunkStrategy === KnowledgeChunkStrategyEnum.REGEX"
+          title="正则表达式" title-width="200rpx" prop="chunkRegex"
+        >
+          <wd-input v-model="formData.chunkRegex" :maxlength="200" show-word-limit clearable placeholder="请输入正则表达式" />
+          <view class="mt-8rpx flex flex-wrap gap-12rpx">
+            <wd-button
+              v-for="item in KnowledgeRegexPresets"
+              :key="item.label"
+              size="small"
+              variant="plain"
+              @click="formData.chunkRegex = item.value"
+            >
+              {{ item.label }}
+            </wd-button>
+          </view>
+          <view class="mt-8rpx text-22rpx text-[#999]">
+            RE2 语法，匹配处作为新段开头并保留匹配文字
+          </view>
+        </wd-form-item>
+        <template v-if="formData.chunkStrategy === KnowledgeChunkStrategyEnum.SMART">
+          <ModelFormPicker
+            v-model="formData.chunkModelId"
+            label="分段模型"
+            label-width="200rpx"
+            prop="chunkModelId"
+            placeholder="请选择对话模型"
+            :model-type="AiModelTypeEnum.CHAT"
+          />
+          <view class="bg-white px-32rpx pb-16rpx text-22rpx text-[#999]">
+            模型只返回分段边界，正文从原文截取；失败时文档标为失败，可改用自动分段重试。
+            <text v-if="smartEstimatedCalls !== undefined" class="text-[#fa8c16]">
+              预计调用模型 {{ smartEstimatedCalls }} 次（当前文件）。调用按所选模型计费，点击“预览分段”或重新分段会再次调用。
+            </text>
+          </view>
+        </template>
+        <wd-form-item title="Token 上限" title-width="200rpx" prop="chunkMaxTokens">
+          <wd-input-number v-model="formData.chunkMaxTokens" :min="1" :max="100000" />
+        </wd-form-item>
+        <wd-form-item title="分段重叠" title-width="200rpx" prop="chunkOverlapTokens">
+          <wd-input-number
+            :model-value="formData.chunkOverlapTokens ?? ''"
+            allow-null
+            placeholder="默认"
+            :min="0"
+            :max="Math.max(0, (formData.chunkMaxTokens || 1) - 1)"
+            @update:model-value="value => formData.chunkOverlapTokens = toFiniteNumber(value)"
+          />
+          <view class="mt-8rpx text-22rpx text-[#999]">
+            留空按切分器默认值
+          </view>
+        </wd-form-item>
+      </wd-cell-group>
+    </wd-form>
+
+    <!-- 解析设置（只读） -->
+    <view v-if="knowledge" class="mt-16rpx rounded-12rpx bg-[#f7f8fa] px-20rpx py-16rpx text-24rpx text-[#666] leading-38rpx">
+      解析设置（只读，来自知识库）：{{ parseSummary }}
+      <view class="text-22rpx text-[#999]">
+        {{ parseEngineTip }}
+      </view>
+    </view>
+
+    <!-- 分段预览 -->
+    <view class="mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+      <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
+        分段预览
+      </view>
+      <view
+        v-if="formData.list.length"
+        class="mb-16rpx flex items-center rounded-12rpx bg-[#f7f8fa] px-20rpx py-16rpx"
+        @click="fileSheetVisible = true"
+      >
+        <wd-icon name="file" size="32rpx" color="#f5222d" />
+        <text class="ml-8rpx min-w-0 flex-1 break-all text-26rpx text-[#333]">
+          {{ currentFile?.name || '请选择文件' }}
+          <text v-if="currentFile?.chunks" class="text-22rpx text-[#999]">（{{ currentFile.chunks.length }}个分段）</text>
+        </text>
+        <wd-icon name="arrow-down" size="28rpx" color="#999" />
+      </view>
+      <view v-else class="mb-16rpx text-26rpx text-[#999]">
+        暂无文件
+      </view>
+      <view v-if="splitLoading" class="py-60rpx text-center text-26rpx text-[#999]">
+        正在加载分段内容...
+      </view>
+      <template v-else-if="currentFile?.chunks?.length">
+        <view
+          v-for="(chunk, index) in currentFile.chunks"
+          :key="index"
+          class="mb-16rpx rounded-12rpx bg-[#f8fafc] p-20rpx last:mb-0"
+        >
+          <view class="mb-8rpx text-22rpx text-[#999]">
+            分段-{{ index + 1 }} · {{ chunk.contentLength || 0 }} 字符数 · {{ chunk.tokens || 0 }} Token
+          </view>
+          <text class="whitespace-pre-wrap break-all text-26rpx text-[#333] leading-42rpx">{{ chunk.content }}</text>
+        </view>
+      </template>
+      <view v-else class="py-60rpx text-center text-26rpx text-[#999]">
+        暂无预览内容
+      </view>
+    </view>
+
+    <!-- 底部按钮 -->
+    <view class="mt-32rpx flex gap-20rpx">
+      <wd-button v-if="!formData.id" class="flex-1" variant="plain" @click="emit('prev')">
+        上一步
+      </wd-button>
+      <wd-button class="flex-1" type="primary" :loading="submitLoading" @click="handleSave">
+        保存并处理
+      </wd-button>
+    </view>
+
+    <!-- 预览文件选择 -->
+    <wd-action-sheet
+      v-model="fileSheetVisible"
+      :actions="fileActions"
+      cancel-text="取消"
+      @select="handleSelectFile"
+    />
+
+    <!-- 导入预览：重复文件处理 -->
+    <wd-popup
+      v-model="previewVisible"
+      position="bottom"
+      closable
+      root-portal
+      custom-style="max-height: 85vh; border-radius: 24rpx 24rpx 0 0;"
+    >
+      <view class="max-h-85vh flex flex-col overflow-hidden">
+        <view class="shrink-0 px-32rpx pb-12rpx pt-32rpx text-30rpx text-[#333] font-semibold">
+          导入预览 · 重复文件
+        </view>
+        <scroll-view scroll-y class="min-h-0 flex-1">
+          <view class="px-32rpx pb-24rpx">
+            <view v-if="previewChanged" class="mb-16rpx rounded-12rpx bg-[#fff7e6] p-20rpx text-24rpx text-[#fa8c16] leading-38rpx">
+              提交时发现以下文件的判重结果或知识库的去重设置已变化，这些文件尚未导入。请按最新结果重新确认。
+              <text v-if="formData.documentIds.length">
+                其余文件已按原结果处理，其中 {{ formData.documentIds.length }} 个已导入，不会重复提交。
+              </text>
+            </view>
+            <view class="mb-16rpx text-24rpx text-[#666] leading-38rpx">
+              当前去重设置：{{ dedupSummary }}。每个文件的处理由知识库的冲突动作决定，如需调整请到“知识库 › 基本信息 › 文档上传／排重”修改。
+            </view>
+            <view class="mb-16rpx flex flex-wrap gap-12rpx">
+              <wd-tag
+                v-for="(count, key) in previewCounts"
+                :key="key"
+                :type="KnowledgeImportResultOptions[Number(key)]?.type"
+                variant="light"
+              >
+                {{ KnowledgeImportResultOptions[Number(key)]?.label }} {{ count }}
+              </wd-tag>
+            </view>
+            <view
+              v-for="(item, index) in previewList"
+              :key="`${item.url}-${index}`"
+              class="mb-16rpx rounded-12rpx bg-[#f7f8fa] p-20rpx"
+            >
+              <view class="mb-8rpx flex items-start justify-between gap-12rpx">
+                <text class="min-w-0 flex-1 break-all text-26rpx text-[#333]">{{ item.name }}</text>
+                <wd-tag :type="KnowledgeImportResultOptions[item.result]?.type" variant="light">
+                  {{ KnowledgeImportResultOptions[item.result]?.label }}
+                </wd-tag>
+              </view>
+              <view class="text-22rpx text-[#999]">
+                <text v-if="item.matchedDocumentName">旧文档：{{ item.matchedDocumentName }}；</text>{{ item.message }}
+              </view>
+            </view>
+            <view v-if="hasReject" class="text-22rpx text-[#f5222d]">
+              冲突动作为“拒绝”：移除重复文件后才能提交。
+            </view>
+          </view>
+        </scroll-view>
+        <view class="flex shrink-0 flex-col gap-16rpx px-32rpx pb-40rpx pt-16rpx">
+          <wd-button v-if="hasReject" block type="primary" @click="removeRejected">
+            移除重复项
+          </wd-button>
+          <wd-button v-else block type="primary" :loading="submitLoading" @click="doCreate">
+            确认提交
+          </wd-button>
+          <wd-button v-if="previewChanged && formData.importItems.length" block variant="plain" @click="skipChanged">
+            不导入这些文件，查看已处理结果
+          </wd-button>
+          <wd-button block variant="plain" @click="previewVisible = false">
+            取消
+          </wd-button>
+        </view>
+      </view>
+    </wd-popup>
+  </view>
+</template>

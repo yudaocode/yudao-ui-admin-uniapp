@@ -1,149 +1,10 @@
-<template>
-  <view class="p-24rpx">
-    <view class="mb-20rpx">
-      <view class="text-32rpx text-[#333] font-semibold">
-        AI 语音识别
-      </view>
-      <view class="mt-6rpx text-24rpx text-[#999]">
-        音频转文字：上传音频或录音，识别后可直接复制
-      </view>
-    </view>
-
-    <!-- 识别模型 -->
-    <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-      <wd-cell
-        title="识别模型"
-        :value="selectedModel?.name || (modelLoaded ? '暂无可用的语音识别模型' : '加载中...')"
-        is-link
-        center
-        @click="openModelPicker"
-      />
-    </view>
-    <view v-if="modelLoaded && models.length === 0" class="px-8rpx pt-12rpx text-22rpx text-[#fa8c16] leading-34rpx">
-      暂无可用的语音识别模型，请联系管理员配置
-    </view>
-
-    <!-- 音频 -->
-    <view class="mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-      <view class="mb-16rpx flex items-center justify-between gap-16rpx">
-        <text class="text-28rpx text-[#333] font-semibold">音频</text>
-        <text class="text-22rpx text-[#999]">当前模型最长 {{ maxSeconds }} 秒</text>
-      </view>
-      <!-- #ifdef H5 -->
-      <view
-        class="flex flex-col items-center justify-center gap-12rpx border-2rpx border-[#d9d9d9] rounded-12rpx border-dashed bg-[#fafafa] py-40rpx text-[#999]"
-        @click="chooseAudio"
-      >
-        <wd-icon name="upload" size="56rpx" color="#1677ff" />
-        <text class="text-26rpx">点击选择音频文件</text>
-        <text class="text-22rpx">支持 mp3、wav、m4a 等常见格式，识别时转为 16k WAV 后上传</text>
-      </view>
-      <!-- #endif -->
-      <!-- #ifndef H5 -->
-      <view class="rounded-12rpx bg-[#fafafa] px-20rpx py-16rpx text-22rpx text-[#999] leading-34rpx">
-        小程序端通过录音输入，直接录制 16k 单声道 WAV
-      </view>
-      <!-- #endif -->
-      <!-- 录音 -->
-      <wd-button
-        class="mt-20rpx"
-        block
-        :type="recording ? 'danger' : 'primary'"
-        variant="plain"
-        :disabled="recognizing || !modelId"
-        @click="handleRecord"
-      >
-        {{ recording ? `停止录音（${recordSeconds} / ${maxSeconds} 秒）` : '开始录音' }}
-      </wd-button>
-      <!-- 音频试听：本地音频优先，否则使用记录的音频地址 -->
-      <view v-if="audioSrc" class="mt-20rpx">
-        <AsrAudioPlayer :src="audioSrc" :name="audioName" />
-      </view>
-    </view>
-
-    <!-- 识别 -->
-    <view class="mt-24rpx">
-      <wd-button block type="primary" :loading="recognizing" :disabled="!audio || !modelId || recording" @click="recognize">
-        {{ recognizing ? '识别中' : record || requestError ? '重新识别' : '开始识别' }}
-      </wd-button>
-      <view v-if="audioSrc && !audio" class="mt-12rpx text-center text-22rpx text-[#999]">
-        识别记录不含本地音频，请重新选择音频或录音后再识别
-      </view>
-    </view>
-
-    <!-- 识别结果 -->
-    <view class="mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-      <view class="mb-16rpx flex flex-wrap items-center gap-12rpx">
-        <text class="text-28rpx text-[#333] font-semibold">识别结果</text>
-        <text v-if="phase === 'success'" class="text-22rpx text-[#999]">{{ resultMeta }}</text>
-      </view>
-
-      <!-- 空状态、待识别 -->
-      <view v-if="phase === 'empty' || phase === 'ready'" class="py-40rpx text-center text-26rpx text-[#999]">
-        {{ phase === 'empty' ? '选择识别模型，上传音频或录音后，点击「开始识别」' : audio ? '音频已就绪，点击「开始识别」' : '请重新上传音频或录音后再识别' }}
-      </view>
-      <!-- 识别中 -->
-      <view v-else-if="phase === 'recognizing'" class="flex flex-col items-center gap-16rpx py-40rpx text-26rpx text-[#999]">
-        <wd-loading size="48rpx" />
-        <text>正在识别，请稍候…</text>
-      </view>
-      <!-- 识别失败：失败原因按纯文本展示 -->
-      <view v-else-if="phase === 'fail'" class="py-24rpx">
-        <view class="text-center text-28rpx text-[#f5222d] font-semibold">
-          识别失败
-        </view>
-        <view class="mt-12rpx whitespace-pre-wrap break-all rounded-8rpx bg-[#fff1f0] px-20rpx py-12rpx text-24rpx text-[#f5222d] leading-36rpx">
-          {{ record?.errorMessage || requestError }}
-        </view>
-        <view class="mt-20rpx flex justify-center">
-          <wd-button v-if="audio" size="small" type="primary" :disabled="!modelId" @click="recognize">
-            重试
-          </wd-button>
-          <text v-else class="text-24rpx text-[#999]">请重新上传音频或录音</text>
-        </view>
-      </view>
-      <!-- 识别成功：只展示识别出的原文 -->
-      <template v-else>
-        <view v-if="text" class="min-h-240rpx whitespace-pre-wrap break-all text-28rpx text-[#333] leading-44rpx">
-          <text user-select>{{ text }}</text>
-        </view>
-        <view v-else class="py-40rpx text-center text-26rpx text-[#999]">
-          音频中没有识别到文字
-        </view>
-        <view class="mt-12rpx flex justify-between text-22rpx text-[#999]">
-          <text>共 {{ text.length }} 字</text>
-          <text>重新识别会新增一条记录</text>
-        </view>
-        <view class="mt-20rpx flex flex-wrap justify-end gap-16rpx">
-          <wd-button size="small" type="primary" variant="plain" :disabled="!text" @click="handleCopy">
-            复制
-          </wd-button>
-          <!-- #ifdef H5 -->
-          <wd-button size="small" variant="plain" :disabled="!text" @click="handleDownload">
-            下载 TXT
-          </wd-button>
-          <!-- #endif -->
-        </view>
-      </template>
-    </view>
-
-    <!-- 识别模型选择 -->
-    <wd-action-sheet
-      v-model="modelPickerVisible"
-      :actions="modelActions"
-      title="选择识别模型"
-      root-portal
-      :z-index="30"
-      @select="handleModelSelect"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { AiAsrRespVO } from '@/api/ai1/asr'
 import type { AiModelRespVO } from '@/api/ai1/model/model'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
 import { recognizeAsr } from '@/api/ai1/asr'
 import { getSimpleModelList } from '@/api/ai1/model/model'
 import { getDictLabel } from '@/hooks/useDict'
@@ -526,3 +387,144 @@ onBeforeUnmount(() => {
 
 defineExpose({ currentId, openRecord, handleDeleted })
 </script>
+
+<template>
+  <view class="p-24rpx">
+    <view class="mb-20rpx">
+      <view class="text-32rpx text-[#333] font-semibold">
+        AI 语音识别
+      </view>
+      <view class="mt-6rpx text-24rpx text-[#999]">
+        音频转文字：上传音频或录音，识别后可直接复制
+      </view>
+    </view>
+
+    <!-- 识别模型 -->
+    <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+      <wd-cell
+        title="识别模型"
+        :value="selectedModel?.name || (modelLoaded ? '暂无可用的语音识别模型' : '加载中...')"
+        is-link
+        center
+        @click="openModelPicker"
+      />
+    </view>
+    <view v-if="modelLoaded && models.length === 0" class="px-8rpx pt-12rpx text-22rpx text-[#fa8c16] leading-34rpx">
+      暂无可用的语音识别模型，请联系管理员配置
+    </view>
+
+    <!-- 音频 -->
+    <view class="mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+      <view class="mb-16rpx flex items-center justify-between gap-16rpx">
+        <text class="text-28rpx text-[#333] font-semibold">音频</text>
+        <text class="text-22rpx text-[#999]">当前模型最长 {{ maxSeconds }} 秒</text>
+      </view>
+      <!-- #ifdef H5 -->
+      <view
+        class="flex flex-col items-center justify-center gap-12rpx border-2rpx border-[#d9d9d9] rounded-12rpx border-dashed bg-[#fafafa] py-40rpx text-[#999]"
+        @click="chooseAudio"
+      >
+        <wd-icon name="upload" size="56rpx" color="#1677ff" />
+        <text class="text-26rpx">点击选择音频文件</text>
+        <text class="text-22rpx">支持 mp3、wav、m4a 等常见格式，识别时转为 16k WAV 后上传</text>
+      </view>
+      <!-- #endif -->
+      <!-- #ifndef H5 -->
+      <view class="rounded-12rpx bg-[#fafafa] px-20rpx py-16rpx text-22rpx text-[#999] leading-34rpx">
+        小程序端通过录音输入，直接录制 16k 单声道 WAV
+      </view>
+      <!-- #endif -->
+      <!-- 录音 -->
+      <wd-button
+        class="mt-20rpx"
+        block
+        :type="recording ? 'danger' : 'primary'"
+        variant="plain"
+        :disabled="recognizing || !modelId"
+        @click="handleRecord"
+      >
+        {{ recording ? `停止录音（${recordSeconds} / ${maxSeconds} 秒）` : '开始录音' }}
+      </wd-button>
+      <!-- 音频试听：本地音频优先，否则使用记录的音频地址 -->
+      <view v-if="audioSrc" class="mt-20rpx">
+        <AsrAudioPlayer :src="audioSrc" :name="audioName" />
+      </view>
+    </view>
+
+    <!-- 识别 -->
+    <view class="mt-24rpx">
+      <wd-button block type="primary" :loading="recognizing" :disabled="!audio || !modelId || recording" @click="recognize">
+        {{ recognizing ? '识别中' : record || requestError ? '重新识别' : '开始识别' }}
+      </wd-button>
+      <view v-if="audioSrc && !audio" class="mt-12rpx text-center text-22rpx text-[#999]">
+        识别记录不含本地音频，请重新选择音频或录音后再识别
+      </view>
+    </view>
+
+    <!-- 识别结果 -->
+    <view class="mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+      <view class="mb-16rpx flex flex-wrap items-center gap-12rpx">
+        <text class="text-28rpx text-[#333] font-semibold">识别结果</text>
+        <text v-if="phase === 'success'" class="text-22rpx text-[#999]">{{ resultMeta }}</text>
+      </view>
+
+      <!-- 空状态、待识别 -->
+      <view v-if="phase === 'empty' || phase === 'ready'" class="py-40rpx text-center text-26rpx text-[#999]">
+        {{ phase === 'empty' ? '选择识别模型，上传音频或录音后，点击「开始识别」' : audio ? '音频已就绪，点击「开始识别」' : '请重新上传音频或录音后再识别' }}
+      </view>
+      <!-- 识别中 -->
+      <view v-else-if="phase === 'recognizing'" class="flex flex-col items-center gap-16rpx py-40rpx text-26rpx text-[#999]">
+        <wd-loading size="48rpx" />
+        <text>正在识别，请稍候…</text>
+      </view>
+      <!-- 识别失败：失败原因按纯文本展示 -->
+      <view v-else-if="phase === 'fail'" class="py-24rpx">
+        <view class="text-center text-28rpx text-[#f5222d] font-semibold">
+          识别失败
+        </view>
+        <view class="mt-12rpx whitespace-pre-wrap break-all rounded-8rpx bg-[#fff1f0] px-20rpx py-12rpx text-24rpx text-[#f5222d] leading-36rpx">
+          {{ record?.errorMessage || requestError }}
+        </view>
+        <view class="mt-20rpx flex justify-center">
+          <wd-button v-if="audio" size="small" type="primary" :disabled="!modelId" @click="recognize">
+            重试
+          </wd-button>
+          <text v-else class="text-24rpx text-[#999]">请重新上传音频或录音</text>
+        </view>
+      </view>
+      <!-- 识别成功：只展示识别出的原文 -->
+      <template v-else>
+        <view v-if="text" class="min-h-240rpx whitespace-pre-wrap break-all text-28rpx text-[#333] leading-44rpx">
+          <text user-select>{{ text }}</text>
+        </view>
+        <view v-else class="py-40rpx text-center text-26rpx text-[#999]">
+          音频中没有识别到文字
+        </view>
+        <view class="mt-12rpx flex justify-between text-22rpx text-[#999]">
+          <text>共 {{ text.length }} 字</text>
+          <text>重新识别会新增一条记录</text>
+        </view>
+        <view class="mt-20rpx flex flex-wrap justify-end gap-16rpx">
+          <wd-button size="small" type="primary" variant="plain" :disabled="!text" @click="handleCopy">
+            复制
+          </wd-button>
+          <!-- #ifdef H5 -->
+          <wd-button size="small" variant="plain" :disabled="!text" @click="handleDownload">
+            下载 TXT
+          </wd-button>
+          <!-- #endif -->
+        </view>
+      </template>
+    </view>
+
+    <!-- 识别模型选择 -->
+    <wd-action-sheet
+      v-model="modelPickerVisible"
+      :actions="modelActions"
+      title="选择识别模型"
+      root-portal
+      :z-index="30"
+      @select="handleModelSelect"
+    />
+  </view>
+</template>

@@ -1,93 +1,14 @@
-<template>
-  <!-- 资源关系：对应 PC 端的资源关系图；连线改为按镜头 / 按资源的引用列表，连接、断开直接保存到分镜 -->
-  <view>
-    <view class="flex items-center justify-between bg-white px-24rpx py-16rpx">
-      <text class="text-24rpx text-[#666]">资源 {{ assets.length }} · 镜头 {{ shots.length }} · 引用 {{ graph.links.length }}</text>
-      <wd-segmented v-model:value="view" :options="VIEW_OPTIONS" size="small" />
-    </view>
-
-    <view v-if="!shots.length && !assets.length" class="py-80rpx text-center text-26rpx text-[#999]">
-      项目还没有角色、场景、道具或镜头
-    </view>
-
-    <!-- 按镜头：镜头引用的资源 -->
-    <template v-if="view === VIEW_OPTIONS[0]">
-      <view v-for="shot in shots" :key="shot.id" class="mx-24rpx mt-16rpx rounded-16rpx bg-white p-24rpx">
-        <view class="flex gap-16rpx">
-          <image v-if="shot.imageUrl" :src="shot.imageUrl" mode="aspectFill" class="h-96rpx w-96rpx shrink-0 rounded-8rpx" />
-          <view class="min-w-0 flex-1">
-            <view class="flex items-center gap-12rpx">
-              <text class="truncate text-28rpx text-[#333] font-semibold">{{ shot.title }}</text>
-              <dict-tag v-if="shot.storyboard?.videoStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="shot.storyboard.videoStatus" />
-            </view>
-            <view class="line-clamp-2 mt-4rpx text-24rpx text-[#999]">
-              {{ shot.subtitle || '无画面描述' }}
-            </view>
-          </view>
-        </view>
-        <view class="mt-16rpx">
-          <view v-for="link in linksOf(shot.id, 'target')" :key="link.id" class="flex items-center justify-between py-6rpx text-26rpx">
-            <text class="min-w-0 flex-1 truncate text-[#333]">
-              <text class="text-[#1677ff]">{{ link.label }}</text> · {{ findResource(link.source)?.title }} · {{ findResource(link.source)?.subtitle }}
-            </text>
-            <text class="ml-16rpx text-[#f5222d]" @click="handleUnbind(link)">断开</text>
-          </view>
-          <view v-if="!linksOf(shot.id, 'target').length" class="text-24rpx text-[#999]">
-            暂无引用
-          </view>
-        </view>
-        <view class="mt-12rpx text-26rpx text-[#1677ff]" @click="openShotPicker(shot)">
-          + 添加引用
-        </view>
-      </view>
-    </template>
-
-    <!-- 按资源：引用该资源的镜头 -->
-    <template v-else>
-      <view v-for="asset in assets" :key="asset.id" class="mx-24rpx mt-16rpx rounded-16rpx bg-white p-24rpx">
-        <view class="flex gap-16rpx">
-          <image v-if="asset.imageUrl" :src="asset.imageUrl" mode="aspectFill" class="h-96rpx w-96rpx shrink-0 rounded-8rpx" />
-          <view class="min-w-0 flex-1">
-            <view class="text-22rpx text-[#999]">
-              {{ DRAMA_RESOURCE_LABELS[asset.kind] }}
-            </view>
-            <view class="truncate text-28rpx text-[#333] font-semibold">
-              {{ asset.title }}
-            </view>
-            <view class="truncate text-24rpx text-[#999]">
-              {{ asset.subtitle }}
-            </view>
-          </view>
-        </view>
-        <view class="mt-16rpx">
-          <view v-for="link in linksOf(asset.id, 'source')" :key="link.id" class="flex items-center justify-between py-6rpx text-26rpx">
-            <text class="min-w-0 flex-1 truncate text-[#333]">
-              <text class="text-[#1677ff]">{{ link.label }}</text> → {{ findResource(link.target)?.title }}
-            </text>
-            <text class="ml-16rpx text-[#f5222d]" @click="handleUnbind(link)">断开</text>
-          </view>
-          <view v-if="!linksOf(asset.id, 'source').length" class="text-24rpx text-[#999]">
-            未被镜头引用
-          </view>
-        </view>
-        <view v-if="shots.length" class="mt-12rpx text-26rpx text-[#1677ff]" @click="openAssetPicker(asset)">
-          + 引用到镜头
-        </view>
-      </view>
-    </template>
-
-    <wd-action-sheet v-model="pickerVisible" :title="pickerTitle" :actions="pickerActions" @select="handlePick" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { DramaResource, DramaResourceLink } from '../canvas'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
+
 import { updateDramaStoryboard } from '@/api/ai1/drama/storyboard'
 import { DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
+
 import { bindDramaResource, buildDramaResourceGraph, DRAMA_RESOURCE_LABELS } from '../canvas'
 
 const props = defineProps<{
@@ -186,3 +107,85 @@ async function handleUnbind(link: DramaResourceLink) {
   await saveReference(link.source, link.target, true)
 }
 </script>
+
+<template>
+  <!-- 资源关系：对应 PC 端的资源关系图；连线改为按镜头 / 按资源的引用列表，连接、断开直接保存到分镜 -->
+  <view>
+    <view class="flex items-center justify-between bg-white px-24rpx py-16rpx">
+      <text class="text-24rpx text-[#666]">资源 {{ assets.length }} · 镜头 {{ shots.length }} · 引用 {{ graph.links.length }}</text>
+      <wd-segmented v-model:value="view" :options="VIEW_OPTIONS" size="small" />
+    </view>
+
+    <view v-if="!shots.length && !assets.length" class="py-80rpx text-center text-26rpx text-[#999]">
+      项目还没有角色、场景、道具或镜头
+    </view>
+
+    <!-- 按镜头：镜头引用的资源 -->
+    <template v-if="view === VIEW_OPTIONS[0]">
+      <view v-for="shot in shots" :key="shot.id" class="mx-24rpx mt-16rpx rounded-16rpx bg-white p-24rpx">
+        <view class="flex gap-16rpx">
+          <image v-if="shot.imageUrl" :src="shot.imageUrl" mode="aspectFill" class="h-96rpx w-96rpx shrink-0 rounded-8rpx" />
+          <view class="min-w-0 flex-1">
+            <view class="flex items-center gap-12rpx">
+              <text class="truncate text-28rpx text-[#333] font-semibold">{{ shot.title }}</text>
+              <dict-tag v-if="shot.storyboard?.videoStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="shot.storyboard.videoStatus" />
+            </view>
+            <view class="line-clamp-2 mt-4rpx text-24rpx text-[#999]">
+              {{ shot.subtitle || '无画面描述' }}
+            </view>
+          </view>
+        </view>
+        <view class="mt-16rpx">
+          <view v-for="link in linksOf(shot.id, 'target')" :key="link.id" class="flex items-center justify-between py-6rpx text-26rpx">
+            <text class="min-w-0 flex-1 truncate text-[#333]">
+              <text class="text-[#1677ff]">{{ link.label }}</text> · {{ findResource(link.source)?.title }} · {{ findResource(link.source)?.subtitle }}
+            </text>
+            <text class="ml-16rpx text-[#f5222d]" @click="handleUnbind(link)">断开</text>
+          </view>
+          <view v-if="!linksOf(shot.id, 'target').length" class="text-24rpx text-[#999]">
+            暂无引用
+          </view>
+        </view>
+        <view class="mt-12rpx text-26rpx text-[#1677ff]" @click="openShotPicker(shot)">
+          + 添加引用
+        </view>
+      </view>
+    </template>
+
+    <!-- 按资源：引用该资源的镜头 -->
+    <template v-else>
+      <view v-for="asset in assets" :key="asset.id" class="mx-24rpx mt-16rpx rounded-16rpx bg-white p-24rpx">
+        <view class="flex gap-16rpx">
+          <image v-if="asset.imageUrl" :src="asset.imageUrl" mode="aspectFill" class="h-96rpx w-96rpx shrink-0 rounded-8rpx" />
+          <view class="min-w-0 flex-1">
+            <view class="text-22rpx text-[#999]">
+              {{ DRAMA_RESOURCE_LABELS[asset.kind] }}
+            </view>
+            <view class="truncate text-28rpx text-[#333] font-semibold">
+              {{ asset.title }}
+            </view>
+            <view class="truncate text-24rpx text-[#999]">
+              {{ asset.subtitle }}
+            </view>
+          </view>
+        </view>
+        <view class="mt-16rpx">
+          <view v-for="link in linksOf(asset.id, 'source')" :key="link.id" class="flex items-center justify-between py-6rpx text-26rpx">
+            <text class="min-w-0 flex-1 truncate text-[#333]">
+              <text class="text-[#1677ff]">{{ link.label }}</text> → {{ findResource(link.target)?.title }}
+            </text>
+            <text class="ml-16rpx text-[#f5222d]" @click="handleUnbind(link)">断开</text>
+          </view>
+          <view v-if="!linksOf(asset.id, 'source').length" class="text-24rpx text-[#999]">
+            未被镜头引用
+          </view>
+        </view>
+        <view v-if="shots.length" class="mt-12rpx text-26rpx text-[#1677ff]" @click="openAssetPicker(asset)">
+          + 引用到镜头
+        </view>
+      </view>
+    </template>
+
+    <wd-action-sheet v-model="pickerVisible" :title="pickerTitle" :actions="pickerActions" @select="handlePick" />
+  </view>
+</template>

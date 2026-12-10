@@ -1,3 +1,161 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
+
+import { generatePpt } from '@/api/ai1/ppt'
+import { AI_PPT_FILE_TYPES, AiPptLanguageEnum, AiPptModeEnum, AiPptSourceEnum } from '@/utils/constants'
+import { formatFileSize } from '@/utils/download'
+import { uploadFileFromPath } from '@/utils/uploadFile'
+import { createFormSchema } from '@/utils/wot'
+
+import PptImageModelFormPicker from './ppt-image-model-form-picker.vue'
+
+const emit = defineEmits<{
+  submitted: [] // 提交成功，用于刷新列表
+}>()
+
+const toast = useToast()
+const modeOptions = [
+  {
+    label: '详细演示文稿',
+    value: AiPptModeEnum.DETAILED,
+    description: '一整套包含全文和详情的演示文稿，适合邮件发送或单独阅读。',
+  },
+  {
+    label: '演示用幻灯片',
+    value: AiPptModeEnum.SLIDES,
+    description: '简洁直观的幻灯片，附带要点，为演讲提供支持。',
+  },
+] // 格式选项
+const durationPageCounts = { short: 6, default: 10 } // 时长对应的页数
+const contentMaxLength = 25000 // 大纲最大长度，与后端一致
+const fileMaxSizeMb = 10 // 材料最大大小（MB）
+const formRef = ref<FormInstance>()
+const formData = ref({
+  mode: AiPptModeEnum.DETAILED as number,
+  language: AiPptLanguageEnum.ZH_CN as string,
+  pageCount: durationPageCounts.default,
+  imageModelId: undefined as number | undefined,
+  source: AiPptSourceEnum.PASTE as number,
+  content: '',
+  fileUrl: '',
+  prompt: '',
+})
+const uploadFile = ref<{ name: string, size: number, uploading: boolean }>() // 已选的材料
+const submitting = ref(false)
+const duration = computed(() => {
+  const keys = Object.keys(durationPageCounts) as Array<keyof typeof durationPageCounts>
+  return keys.find(key => durationPageCounts[key] === formData.value.pageCount)
+}) // 页数对应的时长；不是 6 / 10 页时不选中
+const formSchema = createFormSchema({
+  mode: [{ required: true, message: '请选择格式' }],
+  language: [{ required: true, message: '请选择语言' }],
+  pageCount: [
+    { required: true, message: '请输入页数' },
+    { min: 3, max: 30, message: '页数需在 3～30 页之间' },
+  ],
+  imageModelId: [{ required: true, message: '请选择绘图模型' }],
+  content: [{ required: () => formData.value.source === AiPptSourceEnum.PASTE, message: '请输入大纲内容' }],
+  fileUrl: [{ required: () => formData.value.source === AiPptSourceEnum.UPLOAD, message: '请上传材料文件' }],
+})
+
+/** 时长：只是把页数设为 6 / 10 */
+function handleDurationChange({ value }: { value: unknown }) {
+  formData.value.pageCount = durationPageCounts[value as keyof typeof durationPageCounts]
+}
+
+/** 选择材料：H5 使用 chooseFile，微信小程序使用 chooseMessageFile */
+function handleChooseFile() {
+  // #ifdef MP-WEIXIN
+  uni.chooseMessageFile({
+    count: 1,
+    type: 'file',
+    extension: AI_PPT_FILE_TYPES,
+    success: (res) => {
+      const file = res.tempFiles[0]
+      handleUpload(file.path, file.name, file.size)
+    },
+  })
+  // #endif
+  // #ifdef H5
+  uni.chooseFile({
+    count: 1,
+    extension: AI_PPT_FILE_TYPES.map(type => `.${type}`),
+    success: (res) => {
+      const file = (res.tempFiles as any[])[0]
+      handleUpload(file.path, file.name, file.size)
+    },
+  })
+  // #endif
+}
+
+/** 上传材料：校验后立即上传到文件服务，成功后记录 fileUrl */
+async function handleUpload(filePath: string, name: string, size: number) {
+  const extension = name.split('.').pop()?.toLowerCase() || ''
+  if (!AI_PPT_FILE_TYPES.includes(extension)) {
+    toast.error(`仅支持 ${AI_PPT_FILE_TYPES.join(' / ')} 格式的文件`)
+    return
+  }
+  if (size > fileMaxSizeMb * 1024 * 1024) {
+    toast.error(`材料文件不能超过 ${fileMaxSizeMb} MB`)
+    return
+  }
+  uploadFile.value = { name, size, uploading: true }
+  const file = uploadFile.value // 响应式代理：用于判断上传期间是否已移除或重新选择
+  formData.value.fileUrl = ''
+  try {
+    const fileUrl = await uploadFileFromPath(filePath, undefined, undefined, name)
+    if (uploadFile.value !== file) {
+      return // 上传期间已移除或重新选择
+    }
+    file.uploading = false
+    formData.value.fileUrl = fileUrl
+    formRef.value?.validate('fileUrl') // 清除「请上传材料文件」的校验提示
+  } catch {
+    // 文件上传不经过统一请求层，需要页面提示失败
+    if (uploadFile.value === file) {
+      uploadFile.value = undefined
+      toast.error('材料上传失败，请重新上传')
+    }
+  }
+}
+
+/** 移除材料 */
+function handleFileRemove() {
+  uploadFile.value = undefined
+  formData.value.fileUrl = ''
+}
+
+/** 提交生成：上传材料时，文件已先上传到文件服务，只提交地址 */
+async function handleSubmit() {
+  if (formData.value.source === AiPptSourceEnum.UPLOAD && uploadFile.value?.uploading) {
+    toast.warning('材料上传中，请稍候')
+    return
+  }
+  const { valid } = await formRef.value!.validate()
+  if (!valid) {
+    return
+  }
+  submitting.value = true
+  try {
+    const data = formData.value
+    const isPaste = data.source === AiPptSourceEnum.PASTE
+    await generatePpt({
+      ...data,
+      imageModelId: data.imageModelId!,
+      content: isPaste ? data.content : undefined, // 只提交当前来源的素材
+      fileUrl: isPaste ? undefined : data.fileUrl,
+    })
+    toast.success('任务已提交，正在生成分镜')
+    emit('submitted')
+  } finally {
+    submitting.value = false
+  }
+}
+</script>
+
 <template>
   <view class="p-24rpx">
     <view class="mb-20rpx">
@@ -145,158 +303,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { generatePpt } from '@/api/ai1/ppt'
-import { AI_PPT_FILE_TYPES, AiPptLanguageEnum, AiPptModeEnum, AiPptSourceEnum } from '@/utils/constants'
-import { formatFileSize } from '@/utils/download'
-import { uploadFileFromPath } from '@/utils/uploadFile'
-import { createFormSchema } from '@/utils/wot'
-import PptImageModelFormPicker from './ppt-image-model-form-picker.vue'
-
-const emit = defineEmits<{
-  submitted: [] // 提交成功，用于刷新列表
-}>()
-
-const toast = useToast()
-const modeOptions = [
-  {
-    label: '详细演示文稿',
-    value: AiPptModeEnum.DETAILED,
-    description: '一整套包含全文和详情的演示文稿，适合邮件发送或单独阅读。',
-  },
-  {
-    label: '演示用幻灯片',
-    value: AiPptModeEnum.SLIDES,
-    description: '简洁直观的幻灯片，附带要点，为演讲提供支持。',
-  },
-] // 格式选项
-const durationPageCounts = { short: 6, default: 10 } // 时长对应的页数
-const contentMaxLength = 25000 // 大纲最大长度，与后端一致
-const fileMaxSizeMb = 10 // 材料最大大小（MB）
-const formRef = ref<FormInstance>()
-const formData = ref({
-  mode: AiPptModeEnum.DETAILED as number,
-  language: AiPptLanguageEnum.ZH_CN as string,
-  pageCount: durationPageCounts.default,
-  imageModelId: undefined as number | undefined,
-  source: AiPptSourceEnum.PASTE as number,
-  content: '',
-  fileUrl: '',
-  prompt: '',
-})
-const uploadFile = ref<{ name: string, size: number, uploading: boolean }>() // 已选的材料
-const submitting = ref(false)
-const duration = computed(() => {
-  const keys = Object.keys(durationPageCounts) as Array<keyof typeof durationPageCounts>
-  return keys.find(key => durationPageCounts[key] === formData.value.pageCount)
-}) // 页数对应的时长；不是 6 / 10 页时不选中
-const formSchema = createFormSchema({
-  mode: [{ required: true, message: '请选择格式' }],
-  language: [{ required: true, message: '请选择语言' }],
-  pageCount: [
-    { required: true, message: '请输入页数' },
-    { min: 3, max: 30, message: '页数需在 3～30 页之间' },
-  ],
-  imageModelId: [{ required: true, message: '请选择绘图模型' }],
-  content: [{ required: () => formData.value.source === AiPptSourceEnum.PASTE, message: '请输入大纲内容' }],
-  fileUrl: [{ required: () => formData.value.source === AiPptSourceEnum.UPLOAD, message: '请上传材料文件' }],
-})
-
-/** 时长：只是把页数设为 6 / 10 */
-function handleDurationChange({ value }: { value: unknown }) {
-  formData.value.pageCount = durationPageCounts[value as keyof typeof durationPageCounts]
-}
-
-/** 选择材料：H5 使用 chooseFile，微信小程序使用 chooseMessageFile */
-function handleChooseFile() {
-  // #ifdef MP-WEIXIN
-  uni.chooseMessageFile({
-    count: 1,
-    type: 'file',
-    extension: AI_PPT_FILE_TYPES,
-    success: (res) => {
-      const file = res.tempFiles[0]
-      handleUpload(file.path, file.name, file.size)
-    },
-  })
-  // #endif
-  // #ifdef H5
-  uni.chooseFile({
-    count: 1,
-    extension: AI_PPT_FILE_TYPES.map(type => `.${type}`),
-    success: (res) => {
-      const file = (res.tempFiles as any[])[0]
-      handleUpload(file.path, file.name, file.size)
-    },
-  })
-  // #endif
-}
-
-/** 上传材料：校验后立即上传到文件服务，成功后记录 fileUrl */
-async function handleUpload(filePath: string, name: string, size: number) {
-  const extension = name.split('.').pop()?.toLowerCase() || ''
-  if (!AI_PPT_FILE_TYPES.includes(extension)) {
-    toast.error(`仅支持 ${AI_PPT_FILE_TYPES.join(' / ')} 格式的文件`)
-    return
-  }
-  if (size > fileMaxSizeMb * 1024 * 1024) {
-    toast.error(`材料文件不能超过 ${fileMaxSizeMb} MB`)
-    return
-  }
-  uploadFile.value = { name, size, uploading: true }
-  const file = uploadFile.value // 响应式代理：用于判断上传期间是否已移除或重新选择
-  formData.value.fileUrl = ''
-  try {
-    const fileUrl = await uploadFileFromPath(filePath, undefined, undefined, name)
-    if (uploadFile.value !== file) {
-      return // 上传期间已移除或重新选择
-    }
-    file.uploading = false
-    formData.value.fileUrl = fileUrl
-    formRef.value?.validate('fileUrl') // 清除「请上传材料文件」的校验提示
-  } catch {
-    // 文件上传不经过统一请求层，需要页面提示失败
-    if (uploadFile.value === file) {
-      uploadFile.value = undefined
-      toast.error('材料上传失败，请重新上传')
-    }
-  }
-}
-
-/** 移除材料 */
-function handleFileRemove() {
-  uploadFile.value = undefined
-  formData.value.fileUrl = ''
-}
-
-/** 提交生成：上传材料时，文件已先上传到文件服务，只提交地址 */
-async function handleSubmit() {
-  if (formData.value.source === AiPptSourceEnum.UPLOAD && uploadFile.value?.uploading) {
-    toast.warning('材料上传中，请稍候')
-    return
-  }
-  const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
-  submitting.value = true
-  try {
-    const data = formData.value
-    const isPaste = data.source === AiPptSourceEnum.PASTE
-    await generatePpt({
-      ...data,
-      imageModelId: data.imageModelId!,
-      content: isPaste ? data.content : undefined, // 只提交当前来源的素材
-      fileUrl: isPaste ? undefined : data.fileUrl,
-    })
-    toast.success('任务已提交，正在生成分镜')
-    emit('submitted')
-  } finally {
-    submitting.value = false
-  }
-}
-</script>

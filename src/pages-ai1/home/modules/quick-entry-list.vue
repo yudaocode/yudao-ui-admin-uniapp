@@ -1,59 +1,6 @@
-<template>
-  <!-- 快捷入口与市场：按手机宽度上下排列，栅格自适应两列 -->
-  <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-    <!-- 快捷入口 -->
-    <view class="mb-20rpx flex items-center gap-12rpx">
-      <text class="shrink-0 text-30rpx text-[#333] font-semibold">快捷入口</text>
-      <text class="min-w-0 truncate text-22rpx text-[#999]">常用配置与创作工具</text>
-    </view>
-    <view v-if="quickEntries.length > 0" class="grid grid-cols-2 gap-16rpx">
-      <view
-        v-for="entry in quickEntries"
-        :key="entry.key"
-        class="flex items-center gap-16rpx border border-[#f0f0f0] rounded-12rpx border-solid bg-[#fafafa] p-18rpx"
-        @click="handleOpen(entry.url)"
-      >
-        <view class="h-64rpx w-64rpx flex shrink-0 items-center justify-center rounded-12rpx bg-[#ecf5ff]">
-          <wd-icon :name="entry.icon" size="34rpx" color="#1677ff" />
-        </view>
-        <view class="min-w-0 flex-1">
-          <view class="truncate text-26rpx text-[#333] font-medium">
-            {{ entry.title }}
-          </view>
-          <view class="mt-4rpx truncate text-22rpx text-[#999]">
-            {{ getEntryDescription(entry) }}
-          </view>
-        </view>
-      </view>
-    </view>
-    <view v-else class="py-32rpx text-center text-24rpx text-[#999]">
-      暂无可访问的入口
-    </view>
-
-    <!-- 市场：2×2 栅格 -->
-    <view class="mt-24rpx border-t border-t-[#f0f0f0] border-t-solid pt-24rpx">
-      <view class="mb-20rpx flex items-center gap-12rpx">
-        <text class="shrink-0 text-30rpx text-[#333] font-semibold">市场</text>
-        <text class="min-w-0 truncate text-22rpx text-[#999]">发现公开资源</text>
-      </view>
-      <view class="grid grid-cols-2 gap-16rpx">
-        <wd-button
-          v-for="market in MARKET_ENTRIES"
-          :key="market.url"
-          size="small"
-          variant="plain"
-          block
-          @click="handleOpen(market.url)"
-        >
-          {{ market.title }}
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { computed, reactive } from 'vue'
+
 import { getAgentMyPage } from '@/api/ai1/agent'
 import { getKnowledgeMyPage } from '@/api/ai1/knowledge/knowledge'
 import { getMcpMyPage } from '@/api/ai1/mcp'
@@ -152,3 +99,57 @@ function getResourceCounts() {
 
 defineExpose({ getResourceCounts })
 </script>
+
+<template>
+  <!-- 快捷入口与市场：按手机宽度上下排列，栅格自适应两列 -->
+  <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+    <!-- 快捷入口 -->
+    <view class="mb-20rpx flex items-center gap-12rpx">
+      <text class="shrink-0 text-30rpx text-[#333] font-semibold">快捷入口</text>
+      <text class="min-w-0 truncate text-22rpx text-[#999]">常用配置与创作工具</text>
+    </view>
+    <view v-if="quickEntries.length > 0" class="grid grid-cols-2 gap-16rpx">
+      <view
+        v-for="entry in quickEntries"
+        :key="entry.key"
+        class="flex items-center gap-16rpx border border-[#f0f0f0] rounded-12rpx border-solid bg-[#fafafa] p-18rpx"
+        @click="handleOpen(entry.url)"
+      >
+        <view class="h-64rpx w-64rpx flex shrink-0 items-center justify-center rounded-12rpx bg-[#ecf5ff]">
+          <wd-icon :name="entry.icon" size="34rpx" color="#1677ff" />
+        </view>
+        <view class="min-w-0 flex-1">
+          <view class="truncate text-26rpx text-[#333] font-medium">
+            {{ entry.title }}
+          </view>
+          <view class="mt-4rpx truncate text-22rpx text-[#999]">
+            {{ getEntryDescription(entry) }}
+          </view>
+        </view>
+      </view>
+    </view>
+    <view v-else class="py-32rpx text-center text-24rpx text-[#999]">
+      暂无可访问的入口
+    </view>
+
+    <!-- 市场：2×2 栅格 -->
+    <view class="mt-24rpx border-t border-t-[#f0f0f0] border-t-solid pt-24rpx">
+      <view class="mb-20rpx flex items-center gap-12rpx">
+        <text class="shrink-0 text-30rpx text-[#333] font-semibold">市场</text>
+        <text class="min-w-0 truncate text-22rpx text-[#999]">发现公开资源</text>
+      </view>
+      <view class="grid grid-cols-2 gap-16rpx">
+        <wd-button
+          v-for="market in MARKET_ENTRIES"
+          :key="market.url"
+          size="small"
+          variant="plain"
+          block
+          @click="handleOpen(market.url)"
+        >
+          {{ market.title }}
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

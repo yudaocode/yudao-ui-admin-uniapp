@@ -1,3 +1,59 @@
+<script lang="ts" setup>
+import type { AiDramaProjectRespVO } from '@/api/ai1/drama/project'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { ref } from 'vue'
+
+import { deleteDramaProjectMy, getDramaProjectMyPage } from '@/api/ai1/drama/project'
+import { DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<AiDramaProjectRespVO[]>([])
+const pagingRef = ref<any>()
+const name = ref('') // 项目名称搜索
+
+/** 查询项目列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getDramaProjectMyPage({ pageNo, pageSize, name: name.value || undefined })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 进入项目 */
+function handleOpen(item: AiDramaProjectRespVO) {
+  uni.navigateTo({ url: `/pages-ai1/drama/project/index?id=${item.id}` })
+}
+
+/** 删除项目 */
+async function handleDelete(item: AiDramaProjectRespVO) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '删除后剧本、资产、分镜一并删除，是否继续？',
+    })
+  } catch {
+    return
+  }
+  await deleteDramaProjectMy(item.id)
+  toast.success('删除成功')
+  reload()
+}
+
+defineExpose({ reload })
+</script>
+
 <template>
   <z-paging
     ref="pagingRef"
@@ -69,57 +125,3 @@
     </view>
   </z-paging>
 </template>
-
-<script lang="ts" setup>
-import type { AiDramaProjectRespVO } from '@/api/ai1/drama/project'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
-import { deleteDramaProjectMy, getDramaProjectMyPage } from '@/api/ai1/drama/project'
-import { DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<AiDramaProjectRespVO[]>([]) // 项目列表
-const pagingRef = ref<any>() // 分页组件引用
-const name = ref('') // 项目名称搜索
-
-/** 查询项目列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getDramaProjectMyPage({ pageNo, pageSize, name: name.value || undefined })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 刷新列表 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 进入项目 */
-function handleOpen(item: AiDramaProjectRespVO) {
-  uni.navigateTo({ url: `/pages-ai1/drama/project/index?id=${item.id}` })
-}
-
-/** 删除项目 */
-async function handleDelete(item: AiDramaProjectRespVO) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '删除后剧本、资产、分镜一并删除，是否继续？',
-    })
-  } catch {
-    return
-  }
-  await deleteDramaProjectMy(item.id)
-  toast.success('删除成功')
-  reload()
-}
-
-defineExpose({ reload })
-</script>

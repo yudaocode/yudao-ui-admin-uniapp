@@ -1,3 +1,48 @@
+<script lang="ts" setup>
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+
+import { computed, ref } from 'vue'
+
+import { AiPlatformEnum, getImageModelDisabledReason, getImageModelTags } from '@/utils/constants'
+
+const props = defineProps<{
+  modelValue?: number // 选中的模型编号
+  models: AiModelRespVO[] // 绘图模型列表
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: number]
+}>()
+
+const visible = ref(false)
+const selectedModel = computed(() => props.models.find(item => item.id === props.modelValue))
+const groups = computed(() => [
+  {
+    label: '通用模型',
+    models: props.models.filter(item => item.platform !== AiPlatformEnum.BYTEDANCE && item.platform !== AiPlatformEnum.MIDJOURNEY),
+  },
+  { label: 'Seedream', models: props.models.filter(item => item.platform === AiPlatformEnum.BYTEDANCE) },
+  { label: 'Midjourney', models: props.models.filter(item => item.platform === AiPlatformEnum.MIDJOURNEY) },
+].filter(group => group.models.length > 0)) // 模型分组：通用模型 / Seedream / Midjourney
+
+/** 模型项的样式：选中高亮、不可用置灰 */
+function getItemClass(item: AiModelRespVO) {
+  if (getImageModelDisabledReason(item.platform, item.model)) {
+    return 'bg-[#f8f8f8] opacity-60'
+  }
+  return item.id === props.modelValue ? 'bg-[#eef4ff]' : 'bg-[#f8f8f8]'
+}
+
+/** 选择模型：不可用的模型不可选 */
+function handleSelect(item: AiModelRespVO) {
+  if (getImageModelDisabledReason(item.platform, item.model)) {
+    return
+  }
+  emit('update:modelValue', item.id!)
+  visible.value = false
+}
+</script>
+
 <template>
   <!-- 模型选择字段 -->
   <wd-cell title="模型" title-width="170rpx" is-link center @click="visible = true">
@@ -56,46 +101,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { AiModelRespVO } from '@/api/ai1/model/model'
-import { computed, ref } from 'vue'
-import { AiPlatformEnum, getImageModelDisabledReason, getImageModelTags } from '@/utils/constants'
-
-const props = defineProps<{
-  modelValue?: number // 选中的模型编号
-  models: AiModelRespVO[] // 绘图模型列表
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [value: number]
-}>()
-
-const visible = ref(false) // 选择弹窗显示状态
-const selectedModel = computed(() => props.models.find(item => item.id === props.modelValue)) // 当前选中的模型
-const groups = computed(() => [ // 模型分组：通用模型 / Seedream / Midjourney
-  {
-    label: '通用模型',
-    models: props.models.filter(item => item.platform !== AiPlatformEnum.BYTEDANCE && item.platform !== AiPlatformEnum.MIDJOURNEY),
-  },
-  { label: 'Seedream', models: props.models.filter(item => item.platform === AiPlatformEnum.BYTEDANCE) },
-  { label: 'Midjourney', models: props.models.filter(item => item.platform === AiPlatformEnum.MIDJOURNEY) },
-].filter(group => group.models.length > 0))
-
-/** 模型项的样式：选中高亮、不可用置灰 */
-function getItemClass(item: AiModelRespVO) {
-  if (getImageModelDisabledReason(item.platform, item.model)) {
-    return 'bg-[#f8f8f8] opacity-60'
-  }
-  return item.id === props.modelValue ? 'bg-[#eef4ff]' : 'bg-[#f8f8f8]'
-}
-
-/** 选择模型：不可用的模型不可选 */
-function handleSelect(item: AiModelRespVO) {
-  if (getImageModelDisabledReason(item.platform, item.model)) {
-    return
-  }
-  emit('update:modelValue', item.id!)
-  visible.value = false
-}
-</script>

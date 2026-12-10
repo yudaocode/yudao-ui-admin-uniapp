@@ -1,44 +1,7 @@
-<template>
-  <wd-popup v-model="visible" position="bottom" custom-style="max-height: 78vh; overflow: auto;" @close="handleClose">
-    <view class="bg-white">
-      <view class="border-b border-[#eee] p-28rpx text-32rpx font-semibold">
-        {{ title }}
-      </view>
-      <view class="p-24rpx">
-        <wd-cell-group border>
-          <wd-cell title="流程" :value="name || '-'" />
-          <wd-cell title="标识" :value="code || '-'" />
-          <wd-cell title="输入参数">
-            <wd-textarea
-              v-model="input"
-              placeholder="请输入 JSON 对象"
-              :maxlength="4000"
-              show-word-limit
-              clearable
-            />
-          </wd-cell>
-          <wd-cell title="执行结果">
-            <view class="min-h-160rpx whitespace-pre-wrap break-all text-26rpx" :class="error ? 'text-[#f5222d]' : 'text-[#666]'">
-              {{ error || result || '暂无结果' }}
-            </view>
-          </wd-cell>
-        </wd-cell-group>
-        <view v-if="graph" class="mt-12rpx text-22rpx text-[#999]">
-          按当前编辑中的编排 JSON 运行，不会保存；开始节点的必填参数已自动带出
-        </view>
-        <view class="mt-24rpx">
-          <wd-button block type="primary" :loading="testing" @click="handleTest">
-            运行
-          </wd-button>
-        </view>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref, watch } from 'vue'
+
 import { testWorkflow } from '@/api/ai1/workflow'
 import { formatJson } from '@/utils/format'
 
@@ -140,3 +103,41 @@ watch(() => props.modelValue, (value) => {
   }
 }, { immediate: true })
 </script>
+
+<template>
+  <wd-popup v-model="visible" position="bottom" custom-style="max-height: 78vh; overflow: auto;" @close="handleClose">
+    <view class="bg-white">
+      <view class="border-b border-[#eee] p-28rpx text-32rpx font-semibold">
+        {{ title }}
+      </view>
+      <view class="p-24rpx">
+        <wd-cell-group border>
+          <wd-cell title="流程" :value="name || '-'" />
+          <wd-cell title="标识" :value="code || '-'" />
+          <wd-cell title="输入参数">
+            <wd-textarea
+              v-model="input"
+              placeholder="请输入 JSON 对象"
+              :maxlength="4000"
+              show-word-limit
+              clearable
+            />
+          </wd-cell>
+          <wd-cell title="执行结果">
+            <view class="min-h-160rpx whitespace-pre-wrap break-all text-26rpx" :class="error ? 'text-[#f5222d]' : 'text-[#666]'">
+              {{ error || result || '暂无结果' }}
+            </view>
+          </wd-cell>
+        </wd-cell-group>
+        <view v-if="graph" class="mt-12rpx text-22rpx text-[#999]">
+          按当前编辑中的编排 JSON 运行，不会保存；开始节点的必填参数已自动带出
+        </view>
+        <view class="mt-24rpx">
+          <wd-button block type="primary" :loading="testing" @click="handleTest">
+            运行
+          </wd-button>
+        </view>
+      </view>
+    </view>
+  </wd-popup>
+</template>

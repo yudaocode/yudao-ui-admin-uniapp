@@ -1,58 +1,15 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="AI 音乐生成"
-      left-arrow placeholder safe-area-inset-top fixed
-      right-text="市场"
-      @click-left="handleBack"
-      @click-right="handleMarket"
-    />
-
-    <!-- Tab 切换 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" shrink>
-        <wd-tab title="创作" />
-        <wd-tab title="我的作品" />
-      </wd-tabs>
-    </view>
-
-    <!-- 创作面板：切换 Tab 时保留表单内容 -->
-    <scroll-view v-show="tabIndex === 0" scroll-y class="min-h-0 flex-1">
-      <MusicCreatePanel ref="createPanelRef" @submitted="handleSubmitted" />
-    </scroll-view>
-
-    <!-- 我的作品 -->
-    <MusicList
-      v-if="tabIndex === 1"
-      ref="listRef"
-      :current-id="playerState.id"
-      :playing="playerState.playing"
-      @play="handlePlay"
-      @detail="openDetail"
-      @extend="handleExtend"
-      @concat="handleConcat"
-      @edit="openEdit"
-      @delete="handleDelete"
-    />
-
-    <!-- 播放器 -->
-    <MusicPlayer ref="playerRef" @change="playerState = $event" />
-
-    <!-- 详情、编辑 -->
-    <MusicDetailPopup ref="detailRef" @play="handleDetailPlay" />
-    <MusicEditPopup ref="editRef" @success="reloadList" />
-  </view>
-</template>
-
+<!-- 音乐生成页 -->
 <script lang="ts" setup>
 import type { AiMusicRespVO } from '@/api/ai1/music'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
 import { concatMusic, deleteMusicMy } from '@/api/ai1/music'
 import { getMusicTitle } from '@/pages-ai1/utils/format'
 import { navigateBackPlus } from '@/utils'
+
 import MusicCreatePanel from './modules/music-create-panel.vue'
 import MusicDetailPopup from './components/music-detail-popup.vue'
 import MusicEditPopup from './modules/music-edit-popup.vue'
@@ -110,8 +67,8 @@ function handleDetailPlay(item: AiMusicRespVO) {
   playerRef.value?.play(item, [item])
 }
 
-/** 详情 */
-function openDetail(item: AiMusicRespVO) {
+/** 查看音乐详情 */
+function handleDetail(item: AiMusicRespVO) {
   detailRef.value?.open(item.id)
 }
 
@@ -166,3 +123,50 @@ onMounted(() => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="AI 音乐生成"
+      left-arrow placeholder safe-area-inset-top fixed
+      right-text="市场"
+      @click-left="handleBack"
+      @click-right="handleMarket"
+    />
+
+    <!-- Tab 切换 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" shrink>
+        <wd-tab title="创作" />
+        <wd-tab title="我的作品" />
+      </wd-tabs>
+    </view>
+
+    <!-- 创作面板：切换 Tab 时保留表单内容 -->
+    <scroll-view v-show="tabIndex === 0" scroll-y class="min-h-0 flex-1">
+      <MusicCreatePanel ref="createPanelRef" @submitted="handleSubmitted" />
+    </scroll-view>
+
+    <!-- 我的作品 -->
+    <MusicList
+      v-if="tabIndex === 1"
+      ref="listRef"
+      :current-id="playerState.id"
+      :playing="playerState.playing"
+      @play="handlePlay"
+      @detail="handleDetail"
+      @extend="handleExtend"
+      @concat="handleConcat"
+      @edit="openEdit"
+      @delete="handleDelete"
+    />
+
+    <!-- 播放器 -->
+    <MusicPlayer ref="playerRef" @change="playerState = $event" />
+
+    <!-- 详情、编辑 -->
+    <MusicDetailPopup ref="detailRef" @play="handleDetailPlay" />
+    <MusicEditPopup ref="editRef" @success="reloadList" />
+  </view>
+</template>

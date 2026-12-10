@@ -1,24 +1,3 @@
-<template>
-  <!-- 三维数值：X / Y / Z，失焦或点击加减时提交 -->
-  <view class="grid grid-cols-3 w-full gap-8rpx">
-    <view v-for="axis in AXES" :key="axis" class="flex flex-col items-center">
-      <wd-input-number
-        :model-value="value[axis]"
-        :min="min"
-        :max="max"
-        :step="step"
-        :precision="precision"
-        :disabled="disabled"
-        :immediate-change="false"
-        :update-on-init="false"
-        input-width="88rpx"
-        @change="({ value: next }) => handleChange(axis, next)"
-      />
-      <text class="mt-4rpx text-20rpx text-[#999]">{{ AXIS_LABELS[axis] }}</text>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { Vec3 } from '../director'
 
@@ -55,3 +34,24 @@ function handleChange(axis: 0 | 1 | 2, next: number | string) {
   emit('change', value)
 }
 </script>
+
+<template>
+  <!-- 三维数值：X / Y / Z，失焦或点击加减时提交 -->
+  <view class="grid grid-cols-3 w-full gap-8rpx">
+    <view v-for="axis in AXES" :key="axis" class="flex flex-col items-center">
+      <wd-input-number
+        :model-value="value[axis]"
+        :min="min"
+        :max="max"
+        :step="step"
+        :precision="precision"
+        :disabled="disabled"
+        :immediate-change="false"
+        :update-on-init="false"
+        input-width="88rpx"
+        @change="({ value: next }) => handleChange(axis, next)"
+      />
+      <text class="mt-4rpx text-20rpx text-[#999]">{{ AXIS_LABELS[axis] }}</text>
+    </view>
+  </view>
+</template>

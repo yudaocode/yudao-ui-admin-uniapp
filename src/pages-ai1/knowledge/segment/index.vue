@@ -1,3 +1,122 @@
+<!-- 知识库分段列表页 -->
+<script lang="ts" setup>
+import type { KnowledgeSegment } from '@/api/ai1/knowledge/segment'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
+import { getKnowledgeSegmentPage } from '@/api/ai1/knowledge/segment'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+const props = defineProps<{
+  documentId?: number | any
+  knowledgeId?: number | any
+  documentName?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const list = ref<KnowledgeSegment[]>([])
+const queryParams = ref<Record<string, any>>({})
+const pagingRef = ref<ZPagingRef<KnowledgeSegment>>()
+const documentName = computed(() => props.documentName ? decodeURIComponent(props.documentName) : '')
+const navbarTitle = computed(() => documentName.value ? `${documentName.value} · 分段` : '分段')
+
+/** 返回上一页 */
+function handleBack() {
+  const query = [
+    props.knowledgeId ? `knowledgeId=${props.knowledgeId}` : '',
+  ].filter(Boolean).join('&')
+  navigateBackPlus(`/pages-ai1/knowledge/document/index${query ? `?${query}` : ''}`)
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.documentId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const params = {
+      ...queryParams.value,
+      documentId: props.documentId ? parseId(props.documentId) : undefined,
+      pageNo,
+      pageSize,
+    }
+    const data = await getKnowledgeSegmentPage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery(data?: Record<string, any>) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 新增分段 */
+function handleAdd() {
+  if (!props.documentId) {
+    toast.warning('缺少文档编号')
+    return
+  }
+  const query = [
+    `documentId=${props.documentId}`,
+    props.knowledgeId ? `knowledgeId=${props.knowledgeId}` : '',
+  ].filter(Boolean).join('&')
+  uni.navigateTo({ url: `/pages-ai1/knowledge/segment/form/index?${query}` })
+}
+
+/** 查看分段详情 */
+function handleDetail(item: KnowledgeSegment) {
+  const query = [
+    `id=${item.id}`,
+    props.documentId ? `documentId=${props.documentId}` : '',
+    props.knowledgeId ? `knowledgeId=${props.knowledgeId}` : '',
+  ].filter(Boolean).join('&')
+  uni.navigateTo({ url: `/pages-ai1/knowledge/segment/detail/index?${query}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  if (!props.documentId) {
+    toast.warning('缺少文档编号，无法查看分段')
+  }
+  uni.$on('ai1:knowledge-segment:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('ai1:knowledge-segment:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -66,119 +185,3 @@
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { KnowledgeSegment } from '@/api/ai1/knowledge/segment'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
-import { getKnowledgeSegmentPage } from '@/api/ai1/knowledge/segment'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './modules/search-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-const props = defineProps<{
-  documentId?: number | any
-  knowledgeId?: number | any
-  documentName?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const list = ref<KnowledgeSegment[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const pagingRef = ref<any>() // 分页组件引用
-const documentName = computed(() => props.documentName ? decodeURIComponent(props.documentName) : '') // 文档名称
-const navbarTitle = computed(() => documentName.value ? `${documentName.value} · 分段` : '分段')
-
-/** 返回上一页 */
-function handleBack() {
-  const query = [
-    props.knowledgeId ? `knowledgeId=${props.knowledgeId}` : '',
-  ].filter(Boolean).join('&')
-  navigateBackPlus(`/pages-ai1/knowledge/document/index${query ? `?${query}` : ''}`)
-}
-
-/** 查询分段列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.documentId) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const params = {
-      ...queryParams.value,
-      documentId: props.documentId ? parseId(props.documentId) : undefined,
-      pageNo,
-      pageSize,
-    }
-    const data = await getKnowledgeSegmentPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增分段 */
-function handleAdd() {
-  if (!props.documentId) {
-    toast.warning('缺少文档编号')
-    return
-  }
-  const query = [
-    `documentId=${props.documentId}`,
-    props.knowledgeId ? `knowledgeId=${props.knowledgeId}` : '',
-  ].filter(Boolean).join('&')
-  uni.navigateTo({ url: `/pages-ai1/knowledge/segment/form/index?${query}` })
-}
-
-/** 查看分段详情 */
-function handleDetail(item: KnowledgeSegment) {
-  const query = [
-    `id=${item.id}`,
-    props.documentId ? `documentId=${props.documentId}` : '',
-    props.knowledgeId ? `knowledgeId=${props.knowledgeId}` : '',
-  ].filter(Boolean).join('&')
-  uni.navigateTo({ url: `/pages-ai1/knowledge/segment/detail/index?${query}` })
-}
-
-/** 初始化 */
-onMounted(() => {
-  if (!props.documentId) {
-    toast.warning('缺少文档编号，无法查看分段')
-  }
-  uni.$on('ai1:knowledge-segment:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('ai1:knowledge-segment:reload', reload)
-})
-</script>

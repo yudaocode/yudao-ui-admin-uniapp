@@ -1,3 +1,23 @@
+<script lang="ts" setup>
+import type { AiSessionRespVO } from '@/api/ai1/session'
+
+import { formatAgentAvatarText, formatHomeRecentTime } from '@/pages-ai1/utils/format'
+
+import { getAvatarStyle } from '../utils'
+
+defineProps<{
+  sessions: AiSessionRespVO[] // 最近会话
+  total: number // 我的会话总数
+  loading: boolean // 会话加载中
+}>()
+
+const emit = defineEmits<{
+  new: [] // 新建会话
+  more: [] // 全部会话
+  openSession: [session: AiSessionRespVO] // 继续会话
+}>()
+</script>
+
 <template>
   <!-- 继续会话：最近会话，最新一条高亮 -->
   <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
@@ -94,21 +114,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiSessionRespVO } from '@/api/ai1/session'
-import { formatAgentAvatarText, formatHomeRecentTime } from '@/pages-ai1/utils/format'
-import { getAvatarStyle } from '../utils'
-
-defineProps<{
-  sessions: AiSessionRespVO[] // 最近会话
-  total: number // 我的会话总数
-  loading: boolean // 会话加载中
-}>()
-
-const emit = defineEmits<{
-  new: [] // 新建会话
-  more: [] // 全部会话
-  openSession: [session: AiSessionRespVO] // 继续会话
-}>()
-</script>

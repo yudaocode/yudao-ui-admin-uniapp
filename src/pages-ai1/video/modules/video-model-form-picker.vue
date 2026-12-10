@@ -1,3 +1,65 @@
+<script lang="ts" setup>
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+
+import { computed, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { DICT_TYPE } from '@/utils/constants'
+
+const props = defineProps<{
+  modelValue?: number // 选中的模型编号
+  models: AiModelRespVO[] // 当前创作类型可用的模型
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: number | undefined]
+  'change': [] // 用户切换服务商、模型时触发
+}>()
+
+const visible = ref(false)
+const platformVisible = ref(false) // 服务商选择显示状态
+const selectedModel = computed(() => props.models.find(item => item.id === props.modelValue))
+const platform = computed(() => selectedModel.value?.platform) // 当前服务商：取选中模型的服务商
+const modelList = computed(() => props.models.filter(item => item.platform === platform.value)) // 当前服务商的模型
+const platformActions = computed(() => Array.from(new Set(props.models.map(item => item.platform))).map(item => ({
+  name: getPlatformLabel(item),
+  color: item === platform.value ? '#1677ff' : undefined,
+  value: item,
+}))) // 可用的服务商
+
+/** 服务商的展示名 */
+function getPlatformLabel(value?: string) {
+  return getDictLabel(DICT_TYPE.AI_PLATFORM, value) || value || '-'
+}
+
+/** 打开服务商选择 */
+function openPlatformPicker() {
+  if (props.models.length === 0) {
+    return
+  }
+  platformVisible.value = true
+}
+
+/** 选择服务商：选中该服务商的第一个模型 */
+function handlePlatformSelect({ item }: { item: { value: string } }) {
+  if (item.value === platform.value) {
+    return
+  }
+  emit('update:modelValue', props.models.find(model => model.platform === item.value)?.id)
+  emit('change')
+}
+
+/** 选择模型 */
+function handleSelect(item: AiModelRespVO) {
+  visible.value = false
+  if (item.id === props.modelValue) {
+    return
+  }
+  emit('update:modelValue', item.id)
+  emit('change')
+}
+</script>
+
 <template>
   <!-- 服务商：跟随选中的模型；切换时选中该服务商的第一个模型 -->
   <wd-form-item title="服务商" title-width="170rpx" is-link center @click="openPlatformPicker">
@@ -79,63 +141,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { AiModelRespVO } from '@/api/ai1/model/model'
-import { computed, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-
-const props = defineProps<{
-  modelValue?: number // 选中的模型编号
-  models: AiModelRespVO[] // 当前创作类型可用的模型
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [value: number | undefined]
-  'change': [] // 用户切换服务商、模型时触发
-}>()
-
-const visible = ref(false) // 模型选择弹窗显示状态
-const platformVisible = ref(false) // 服务商选择显示状态
-const selectedModel = computed(() => props.models.find(item => item.id === props.modelValue)) // 当前选中的模型
-const platform = computed(() => selectedModel.value?.platform) // 当前服务商：取选中模型的服务商
-const modelList = computed(() => props.models.filter(item => item.platform === platform.value)) // 当前服务商的模型
-const platformActions = computed(() => Array.from(new Set(props.models.map(item => item.platform))).map(item => ({ // 可用的服务商
-  name: getPlatformLabel(item),
-  color: item === platform.value ? '#1677ff' : undefined,
-  value: item,
-})))
-
-/** 服务商的展示名 */
-function getPlatformLabel(value?: string) {
-  return getDictLabel(DICT_TYPE.AI_PLATFORM, value) || value || '-'
-}
-
-/** 打开服务商选择 */
-function openPlatformPicker() {
-  if (props.models.length === 0) {
-    return
-  }
-  platformVisible.value = true
-}
-
-/** 选择服务商：选中该服务商的第一个模型 */
-function handlePlatformSelect({ item }: { item: { value: string } }) {
-  if (item.value === platform.value) {
-    return
-  }
-  emit('update:modelValue', props.models.find(model => model.platform === item.value)?.id)
-  emit('change')
-}
-
-/** 选择模型 */
-function handleSelect(item: AiModelRespVO) {
-  visible.value = false
-  if (item.id === props.modelValue) {
-    return
-  }
-  emit('update:modelValue', item.id)
-  emit('change')
-}
-</script>

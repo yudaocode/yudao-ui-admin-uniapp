@@ -1,57 +1,6 @@
-<template>
-  <!-- 会话列表：置顶、今天、昨天、7 天内、30 天内、更早月份分组，标题下标出所属 Agent -->
-  <wd-popup v-model="visible" position="left" root-portal custom-style="width: 78vw; height: 100vh;">
-    <view class="h-full flex flex-col bg-[#f5f5f5]">
-      <view class="flex items-center px-28rpx pb-18rpx pt-[calc(28rpx+env(safe-area-inset-top))]">
-        <text class="text-34rpx text-[#333] font-semibold">会话</text>
-      </view>
-      <scroll-view scroll-y class="min-h-0 flex-1">
-        <view class="px-20rpx pb-12rpx">
-          <view v-for="group in groups" :key="group.key" class="mb-12rpx">
-            <view class="px-12rpx py-10rpx text-22rpx text-[#999] font-medium">
-              {{ group.label }}
-            </view>
-            <view
-              v-for="item in group.list"
-              :key="item.id"
-              class="mb-8rpx flex items-center gap-12rpx rounded-24rpx px-22rpx py-18rpx"
-              :class="item.id === activeId ? 'bg-[#e6f4ff]' : 'bg-transparent'"
-              @click="emit('select', item)"
-            >
-              <view class="min-w-0 flex-1">
-                <view class="truncate text-28rpx font-medium" :class="item.id === activeId ? 'text-[#1677ff]' : 'text-[#333]'">
-                  {{ item.title }}
-                </view>
-                <view class="mt-6rpx truncate text-22rpx text-[#999]">
-                  {{ item.agentName }}
-                </view>
-              </view>
-              <wd-icon v-if="item.pinned" name="star-fill" size="28rpx" color="#fa8c16" />
-              <view class="h-56rpx w-56rpx flex shrink-0 items-center justify-center" @click.stop="emit('more', item)">
-                <wd-icon name="more" size="30rpx" color="#999" />
-              </view>
-            </view>
-          </view>
-          <view v-if="loading && sessionList.length === 0" class="py-80rpx text-center">
-            <wd-loading />
-          </view>
-          <view v-else-if="sessionList.length === 0" class="py-80rpx text-center text-26rpx text-[#999]">
-            暂无会话
-          </view>
-        </view>
-      </scroll-view>
-      <!-- 新会话 -->
-      <view class="shrink-0 border-t border-t-[#eee] border-t-solid bg-white px-20rpx pb-[calc(20rpx+env(safe-area-inset-bottom))] pt-20rpx">
-        <wd-button block type="primary" @click="emit('create')">
-          新会话
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { AiSessionRespVO } from '@/api/ai1/session'
+
 import dayjs from 'dayjs'
 import { computed } from 'vue'
 
@@ -117,3 +66,55 @@ const groups = computed<SessionGroup[]>(() => {
   return result.filter(group => group.list.length > 0)
 }) // 按置顶、创建时间分组；组内按最近活跃倒序
 </script>
+
+<template>
+  <!-- 会话列表：置顶、今天、昨天、7 天内、30 天内、更早月份分组，标题下标出所属 Agent -->
+  <wd-popup v-model="visible" position="left" root-portal custom-style="width: 78vw; height: 100vh;">
+    <view class="h-full flex flex-col bg-[#f5f5f5]">
+      <view class="flex items-center px-28rpx pb-18rpx pt-[calc(28rpx+env(safe-area-inset-top))]">
+        <text class="text-34rpx text-[#333] font-semibold">会话</text>
+      </view>
+      <scroll-view scroll-y class="min-h-0 flex-1">
+        <view class="px-20rpx pb-12rpx">
+          <view v-for="group in groups" :key="group.key" class="mb-12rpx">
+            <view class="px-12rpx py-10rpx text-22rpx text-[#999] font-medium">
+              {{ group.label }}
+            </view>
+            <view
+              v-for="item in group.list"
+              :key="item.id"
+              class="mb-8rpx flex items-center gap-12rpx rounded-24rpx px-22rpx py-18rpx"
+              :class="item.id === activeId ? 'bg-[#e6f4ff]' : 'bg-transparent'"
+              @click="emit('select', item)"
+            >
+              <view class="min-w-0 flex-1">
+                <view class="truncate text-28rpx font-medium" :class="item.id === activeId ? 'text-[#1677ff]' : 'text-[#333]'">
+                  {{ item.title }}
+                </view>
+                <view class="mt-6rpx truncate text-22rpx text-[#999]">
+                  {{ item.agentName }}
+                </view>
+              </view>
+              <wd-icon v-if="item.pinned" name="star-fill" size="28rpx" color="#fa8c16" />
+              <view class="h-56rpx w-56rpx flex shrink-0 items-center justify-center" @click.stop="emit('more', item)">
+                <wd-icon name="more" size="30rpx" color="#999" />
+              </view>
+            </view>
+          </view>
+          <view v-if="loading && sessionList.length === 0" class="py-80rpx text-center">
+            <wd-loading />
+          </view>
+          <view v-else-if="sessionList.length === 0" class="py-80rpx text-center text-26rpx text-[#999]">
+            暂无会话
+          </view>
+        </view>
+      </scroll-view>
+      <!-- 新会话 -->
+      <view class="shrink-0 border-t border-t-[#eee] border-t-solid bg-white px-20rpx pb-[calc(20rpx+env(safe-area-inset-bottom))] pt-20rpx">
+        <wd-button block type="primary" @click="emit('create')">
+          新会话
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

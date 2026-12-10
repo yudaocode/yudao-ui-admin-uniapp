@@ -4,7 +4,7 @@ import { http } from '@/http/http'
 /** AI MCP 分页 Request VO */
 export interface AiMcpPageReqVO extends PageParam {
   name?: string // 名称，模糊匹配
-  status?: number // 状态
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   publicStatus?: boolean // 是否公开
   userId?: number // 所有者编号；【我的】接口由后端填充，不传
 }
@@ -20,11 +20,11 @@ export interface AiMcpTool {
 export interface AiMcpSaveReqVO {
   id?: number // 编号
   name?: string // 名称
-  transport?: string // 传输方式，参见 AiMcpTransportEnum
+  transport?: string // 传输方式，参见 AiMcpTransportEnum 枚举
   url?: string // 服务地址
   headers?: Record<string, string> // 请求头
   config?: string // MCP 配置
-  status?: number // 状态
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   description?: string // 描述
   requestTimeoutMs?: number // 请求超时时间，单位：毫秒
   allowedTools?: string[] // 允许使用的工具；null 表示不修改，[] 表示清空
@@ -34,11 +34,11 @@ export interface AiMcpSaveReqVO {
 export interface AiMcpRespVO {
   id: number // 编号
   name: string // 名称
-  transport: string // 传输方式，参见 AiMcpTransportEnum
+  transport: string // 传输方式，参见 AiMcpTransportEnum 枚举
   url?: string // 服务地址
   headers?: Record<string, string> // 请求头
   config?: string // MCP 配置
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
   description?: string // 描述
   requestTimeoutMs?: number // 请求超时时间，单位：毫秒
   allowedTools?: string[] // 允许使用的工具，为空表示没有勾选任何工具
@@ -52,7 +52,7 @@ export interface AiMcpRespVO {
 
 /** AI MCP 测试连接 Request VO：只含连接字段 */
 export interface AiMcpTestReqVO {
-  transport: string // 传输方式，参见 AiMcpTransportEnum
+  transport: string // 传输方式，参见 AiMcpTransportEnum 枚举
   url?: string // 服务地址
   headers?: Record<string, string> // 请求头
   config?: string // MCP 配置
@@ -71,37 +71,37 @@ export interface AiMcpConnectRespVO {
   tools?: AiMcpTool[] // 可用工具明细
 }
 
-/** 获得 MCP 分页（控制台）：不含请求头、环境变量 */
+/** 查询 MCP 分页：不含请求头、环境变量 */
 export function getMcpPage(params: AiMcpPageReqVO) {
   return http.get<PageResult<AiMcpRespVO>>('/ai1/mcp/page', params)
 }
 
-/** 获得【我的】MCP 分页 */
+/** 查询【我的】MCP 分页 */
 export function getMcpMyPage(params: AiMcpPageReqVO) {
   return http.get<PageResult<AiMcpRespVO>>('/ai1/mcp/my-page', params)
 }
 
-/** 获得 MCP 市场分页：不含连接配置 */
+/** 查询 MCP 市场分页：不含连接配置 */
 export function getMcpMarketPage(params: AiMcpPageReqVO) {
   return http.get<PageResult<AiMcpRespVO>>('/ai1/mcp/market-page', params)
 }
 
-/** 获得 MCP（控制台）：不含请求头、环境变量 */
+/** 查询 MCP：不含请求头、环境变量 */
 export function getMcp(id: number) {
   return http.get<AiMcpRespVO>(`/ai1/mcp/get?id=${id}`)
 }
 
-/** 获得【我的】MCP */
+/** 查询【我的】MCP */
 export function getMcpMy(id: number) {
   return http.get<AiMcpRespVO>(`/ai1/mcp/get-my?id=${id}`)
 }
 
-/** 获得当前用户可用的 MCP 精简列表 */
+/** 查询可用 MCP 精简列表 */
 export function getSimpleMcpList() {
   return http.get<AiMcpRespVO[]>('/ai1/mcp/simple-list')
 }
 
-/** 创建【我的】MCP */
+/** 新增【我的】MCP */
 export function createMcpMy(data: AiMcpSaveReqVO) {
   return http.post<number>('/ai1/mcp/create-my', data)
 }
@@ -111,7 +111,7 @@ export function updateMcpMy(data: AiMcpSaveReqVO) {
   return http.put<boolean>('/ai1/mcp/update-my', data)
 }
 
-/** 更新 MCP 公开状态（控制台）：上架、下架市场 */
+/** 上架、下架 MCP 市场 */
 export function updateMcpPublicStatus(id: number, publicStatus: boolean) {
   return http.put<boolean>('/ai1/mcp/update-public-status', undefined, { id, publicStatus })
 }

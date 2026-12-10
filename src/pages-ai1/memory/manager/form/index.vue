@@ -1,40 +1,10 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="修改长期记忆"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <wd-form ref="formRef" :model="formData" :schema="formSchema">
-      <wd-cell-group border>
-        <wd-form-item title="记忆内容" title-width="180rpx" prop="content">
-          <wd-textarea
-            v-model="formData.content"
-            :maxlength="2000"
-            show-word-limit
-            auto-height
-            placeholder="请输入记忆内容"
-          />
-        </wd-form-item>
-      </wd-cell-group>
-    </wd-form>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 长期记忆编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
 import { getMemory, updateMemory } from '@/api/ai1/memory'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
@@ -109,3 +79,36 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="修改长期记忆"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <wd-form ref="formRef" :model="formData" :schema="formSchema">
+      <wd-cell-group border>
+        <wd-form-item title="记忆内容" title-width="180rpx" prop="content">
+          <wd-textarea
+            v-model="formData.content"
+            :maxlength="2000"
+            show-word-limit
+            auto-height
+            placeholder="请输入记忆内容"
+          />
+        </wd-form-item>
+      </wd-cell-group>
+    </wd-form>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

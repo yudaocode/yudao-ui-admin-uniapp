@@ -1,3 +1,103 @@
+<!-- 音乐列表页 -->
+<script lang="ts" setup>
+import type { AiMusicRespVO } from '@/api/ai1/music'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+
+import { getMusicPage, updateMusic } from '@/api/ai1/music'
+import { useAccess } from '@/hooks/useAccess'
+import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils/format'
+import { navigateBackPlus } from '@/utils'
+import { AiMusicStatusEnum, DICT_TYPE, isAiMusicRunning } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<AiMusicRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<Record<string, any>>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询音乐列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const params = {
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    }
+    const data = await getMusicPage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: Record<string, any>) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 查看音乐详情 */
+function handleDetail(item: AiMusicRespVO) {
+  uni.navigateTo({
+    url: `/pages-ai1/music/manager/detail/index?id=${item.id}`,
+  })
+}
+
+/** 公开 / 不公开：已公开的作品不论当前状态都可撤回，未公开的作品需生成成功才能公开 */
+async function handlePublicStatus(item: AiMusicRespVO) {
+  const publicStatus = !item.publicStatus
+  try {
+    await dialog.confirm({ title: '提示', msg: `确认要将该音乐设为【${publicStatus ? '公开' : '不公开'}】吗？` })
+  } catch {
+    return
+  }
+  await updateMusic({ id: item.id, publicStatus })
+  toast.success('更新成功')
+  handleRefresh()
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('ai1:music:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('ai1:music:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -85,99 +185,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiMusicRespVO } from '@/api/ai1/music'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { getMusicPage, updateMusic } from '@/api/ai1/music'
-import { useAccess } from '@/hooks/useAccess'
-import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { AiMusicStatusEnum, DICT_TYPE, isAiMusicRunning } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<AiMusicRespVO[]>([]) // 音乐列表
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询音乐列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getMusicPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看音乐详情 */
-function handleDetail(item: AiMusicRespVO) {
-  uni.navigateTo({
-    url: `/pages-ai1/music/manager/detail/index?id=${item.id}`,
-  })
-}
-
-/** 公开 / 不公开：已公开的作品不论当前状态都可撤回，未公开的作品需生成成功才能公开 */
-async function handlePublicStatus(item: AiMusicRespVO) {
-  const publicStatus = !item.publicStatus
-  try {
-    await dialog.confirm({ title: '提示', msg: `确认要将该音乐设为【${publicStatus ? '公开' : '不公开'}】吗？` })
-  } catch {
-    return
-  }
-  await updateMusic({ id: item.id, publicStatus })
-  toast.success('更新成功')
-  reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('ai1:music:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('ai1:music:reload', reload)
-})
-</script>

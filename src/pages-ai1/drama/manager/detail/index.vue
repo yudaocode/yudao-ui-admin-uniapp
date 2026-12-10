@@ -1,3 +1,97 @@
+<!-- 短剧项目详情页 -->
+<script lang="ts" setup>
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { getDramaProjectDetail, updateDramaProjectPublicStatus } from '@/api/ai1/drama/project'
+import { useAccess } from '@/hooks/useAccess'
+import { formatDramaDuration } from '@/pages-ai1/utils/format'
+import { navigateBackPlus } from '@/utils'
+import { AiDramaStatusEnum, AiDramaVisualAssetKindEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const detailData = ref<AiDramaProjectDetailRespVO>()
+const updating = ref(false) // 公开状态修改中
+const tabIndex = ref(0) // 当前 Tab：0 剧本、1 角色、2 场景与道具、3 镜头
+const propList = computed(() =>
+  (detailData.value?.visualAssets || []).filter(item => item.kind === AiDramaVisualAssetKindEnum.PROP && !item.parentId),
+) // 当前的道具：不含关键帧、历史版本
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-ai1/drama/manager/index')
+}
+
+/** 获得选用的候选图：未选用时为空 */
+function getSelectedImageUrl(imageUrls?: string[], selectedIndex?: number) {
+  if (!imageUrls?.length || selectedIndex === undefined || selectedIndex === null) {
+    return undefined
+  }
+  return imageUrls[selectedIndex]
+}
+
+/** 加载项目详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    detailData.value = await getDramaProjectDetail(Number(props.id))
+  } finally {
+    toast.close()
+  }
+}
+
+/** 公开 / 不公开：已公开的项目不论当前状态都可撤回，未公开的项目需成片完成才能公开 */
+async function handlePublicStatus() {
+  if (!detailData.value) {
+    return
+  }
+  const project = detailData.value.project
+  const publicStatus = !project.publicStatus
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确认要将该项目设为【${publicStatus ? '公开' : '不公开'}】吗？`,
+    })
+  } catch {
+    return
+  }
+  updating.value = true
+  try {
+    await updateDramaProjectPublicStatus({ id: project.id, publicStatus })
+    project.publicStatus = publicStatus
+    toast.success('更新成功')
+    uni.$emit('ai1:drama:reload')
+  } finally {
+    updating.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -8,11 +102,11 @@
     />
 
     <!-- 详情内容：管理员只读视角 -->
-    <view v-if="formData" class="pb-160rpx">
+    <view v-if="detailData" class="pb-160rpx">
       <!-- 成片 -->
-      <view v-if="formData.project.composeStatus === AiDramaStatusEnum.SUCCESS && formData.project.composeFileUrl" class="bg-white p-24rpx">
+      <view v-if="detailData.project.composeStatus === AiDramaStatusEnum.SUCCESS && detailData.project.composeFileUrl" class="bg-white p-24rpx">
         <video
-          :src="formData.project.composeFileUrl"
+          :src="detailData.project.composeFileUrl"
           controls
           object-fit="contain"
           class="h-420rpx w-full rounded-8rpx bg-black"
@@ -21,60 +115,60 @@
 
       <!-- 基本信息 -->
       <wd-cell-group border>
-        <wd-cell title="编号" :value="formData.project.id" />
-        <wd-cell title="项目名称" :value="formData.project.name" />
-        <wd-cell title="用户" :value="formData.project.userNickname || formData.project.userId" />
+        <wd-cell title="编号" :value="detailData.project.id" />
+        <wd-cell title="项目名称" :value="detailData.project.name" />
+        <wd-cell title="用户" :value="detailData.project.userNickname || detailData.project.userId" />
         <wd-cell title="画风">
-          <dict-tag v-if="formData.project.style" :type="DICT_TYPE.AI_DRAMA_STYLE" :value="formData.project.style" />
+          <dict-tag v-if="detailData.project.style" :type="DICT_TYPE.AI_DRAMA_STYLE" :value="detailData.project.style" />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="画幅" :value="formData.project.composeAspectRatio || '-'" />
+        <wd-cell title="画幅" :value="detailData.project.composeAspectRatio || '-'" />
         <wd-cell title="项目状态">
-          <dict-tag :type="DICT_TYPE.AI_DRAMA_PROJECT_STATUS" :value="formData.project.status" />
+          <dict-tag :type="DICT_TYPE.AI_DRAMA_PROJECT_STATUS" :value="detailData.project.status" />
         </wd-cell>
         <wd-cell title="故事想法" layout="vertical" value-align="left">
-          <text class="whitespace-pre-wrap break-all">{{ formData.project.idea || '-' }}</text>
+          <text class="whitespace-pre-wrap break-all">{{ detailData.project.idea || '-' }}</text>
         </wd-cell>
         <wd-cell title="成片状态">
-          <dict-tag v-if="formData.project.composeStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="formData.project.composeStatus" />
+          <dict-tag v-if="detailData.project.composeStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="detailData.project.composeStatus" />
           <text v-else>未合成</text>
         </wd-cell>
-        <wd-cell title="成片时长" :value="formatDramaDuration(formData.project.composeDuration)" />
-        <wd-cell title="成片镜头数" :value="formData.project.composeStoryboardCount ? `${formData.project.composeStoryboardCount} 个` : '-'" />
+        <wd-cell title="成片时长" :value="formatDramaDuration(detailData.project.composeDuration)" />
+        <wd-cell title="成片镜头数" :value="detailData.project.composeStoryboardCount ? `${detailData.project.composeStoryboardCount} 个` : '-'" />
         <wd-cell
-          v-if="formData.project.composeStatus === AiDramaStatusEnum.FAIL && formData.project.composeErrorMessage"
+          v-if="detailData.project.composeStatus === AiDramaStatusEnum.FAIL && detailData.project.composeErrorMessage"
           title="合成失败原因"
           layout="vertical"
           value-align="left"
         >
-          <text class="break-all text-[#f5222d]">{{ formData.project.composeErrorMessage }}</text>
+          <text class="break-all text-[#f5222d]">{{ detailData.project.composeErrorMessage }}</text>
         </wd-cell>
-        <wd-cell title="是否公开" :value="formData.project.publicStatus ? '已公开' : '未公开'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData.project.createTime) || '-'" />
-        <wd-cell title="更新时间" :value="formatDateTime(formData.project.updateTime) || '-'" />
+        <wd-cell title="是否公开" :value="detailData.project.publicStatus ? '已公开' : '未公开'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.project.createTime) || '-'" />
+        <wd-cell title="更新时间" :value="formatDateTime(detailData.project.updateTime) || '-'" />
       </wd-cell-group>
 
       <!-- 分类 Tab -->
       <view class="mt-16rpx bg-white">
         <wd-tabs v-model="tabIndex" shrink>
           <wd-tab title="剧本" />
-          <wd-tab :title="`角色（${formData.characters.length}）`" />
-          <wd-tab :title="`场景与道具（${formData.locations.length + propList.length}）`" />
-          <wd-tab :title="`镜头（${formData.storyboards.length}）`" />
+          <wd-tab :title="`角色（${detailData.characters.length}）`" />
+          <wd-tab :title="`场景与道具（${detailData.locations.length + propList.length}）`" />
+          <wd-tab :title="`镜头（${detailData.storyboards.length}）`" />
         </wd-tabs>
       </view>
 
       <!-- 当前剧本 -->
       <view v-if="tabIndex === 0" class="bg-white p-24rpx">
-        <template v-if="formData.script">
+        <template v-if="detailData.script">
           <view class="text-30rpx text-[#333] font-semibold">
-            {{ formData.script.title || '-' }}
+            {{ detailData.script.title || '-' }}
           </view>
           <view class="my-12rpx whitespace-pre-wrap break-all text-24rpx text-[#999]">
-            {{ formData.script.outline }}
+            {{ detailData.script.outline }}
           </view>
           <view class="whitespace-pre-wrap break-all text-28rpx text-[#333] leading-44rpx">
-            {{ formData.script.content }}
+            {{ detailData.script.content }}
           </view>
         </template>
         <view v-else class="py-40rpx text-center text-26rpx text-[#999]">
@@ -84,7 +178,7 @@
 
       <!-- 角色 -->
       <view v-else-if="tabIndex === 1" class="bg-white p-24rpx">
-        <view v-for="character in formData.characters" :key="character.id" class="mb-24rpx">
+        <view v-for="character in detailData.characters" :key="character.id" class="mb-24rpx">
           <view class="text-28rpx text-[#333] font-semibold">
             {{ character.name }}
           </view>
@@ -110,7 +204,7 @@
             </view>
           </view>
         </view>
-        <view v-if="!formData.characters.length" class="py-40rpx text-center text-26rpx text-[#999]">
+        <view v-if="!detailData.characters.length" class="py-40rpx text-center text-26rpx text-[#999]">
           暂无角色
         </view>
       </view>
@@ -118,7 +212,7 @@
       <!-- 场景与道具 -->
       <view v-else-if="tabIndex === 2" class="bg-white p-24rpx">
         <view class="flex flex-wrap gap-20rpx">
-          <view v-for="location in formData.locations" :key="`l${location.id}`" class="w-200rpx">
+          <view v-for="location in detailData.locations" :key="`l${location.id}`" class="w-200rpx">
             <wd-img
               v-if="getSelectedImageUrl(location.imageUrls, location.selectedIndex)"
               :src="getSelectedImageUrl(location.imageUrls, location.selectedIndex)"
@@ -157,7 +251,7 @@
             </view>
           </view>
         </view>
-        <view v-if="!formData.locations.length && !propList.length" class="py-40rpx text-center text-26rpx text-[#999]">
+        <view v-if="!detailData.locations.length && !propList.length" class="py-40rpx text-center text-26rpx text-[#999]">
           暂无场景与道具
         </view>
       </view>
@@ -165,7 +259,7 @@
       <!-- 当前版本镜头 -->
       <view v-else class="p-24rpx">
         <view
-          v-for="item in formData.storyboards"
+          v-for="item in detailData.storyboards"
           :key="item.id"
           class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
         >
@@ -196,114 +290,23 @@
             class="mt-16rpx h-360rpx w-full rounded-8rpx bg-black"
           />
         </view>
-        <view v-if="!formData.storyboards.length" class="py-40rpx text-center text-26rpx text-[#999]">
+        <view v-if="!detailData.storyboards.length" class="py-40rpx text-center text-26rpx text-[#999]">
           暂无镜头
         </view>
       </view>
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="formData && hasAccessByCodes(['ai1:drama:update'])" class="yd-detail-footer">
+    <view v-if="detailData && hasAccessByCodes(['ai1:drama:update'])" class="yd-detail-footer">
       <wd-button
-        :type="formData.project.publicStatus ? 'warning' : 'success'"
+        :type="detailData.project.publicStatus ? 'warning' : 'success'"
         block
-        :disabled="!formData.project.publicStatus && formData.project.composeStatus !== AiDramaStatusEnum.SUCCESS"
+        :disabled="!detailData.project.publicStatus && detailData.project.composeStatus !== AiDramaStatusEnum.SUCCESS"
         :loading="updating"
         @click="handlePublicStatus"
       >
-        {{ formData.project.publicStatus ? '不公开' : '公开' }}
+        {{ detailData.project.publicStatus ? '不公开' : '公开' }}
       </wd-button>
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { getDramaProjectDetail, updateDramaProjectPublicStatus } from '@/api/ai1/drama/project'
-import { useAccess } from '@/hooks/useAccess'
-import { formatDramaDuration } from '@/pages-ai1/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { AiDramaStatusEnum, AiDramaVisualAssetKindEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const formData = ref<AiDramaProjectDetailRespVO>() // 详情数据
-const updating = ref(false) // 公开状态修改中
-const tabIndex = ref(0) // 当前 Tab：0 剧本、1 角色、2 场景与道具、3 镜头
-const propList = computed(() => // 当前的道具：不含关键帧、历史版本
-  (formData.value?.visualAssets || []).filter(item => item.kind === AiDramaVisualAssetKindEnum.PROP && !item.parentId),
-)
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-ai1/drama/manager/index')
-}
-
-/** 获得选用的候选图：未选用时为空 */
-function getSelectedImageUrl(imageUrls?: string[], selectedIndex?: number) {
-  if (!imageUrls?.length || selectedIndex === undefined || selectedIndex === null) {
-    return undefined
-  }
-  return imageUrls[selectedIndex]
-}
-
-/** 加载项目详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  try {
-    toast.loading('加载中...')
-    formData.value = await getDramaProjectDetail(Number(props.id))
-  } finally {
-    toast.close()
-  }
-}
-
-/** 公开 / 不公开：已公开的项目不论当前状态都可撤回，未公开的项目需成片完成才能公开 */
-async function handlePublicStatus() {
-  if (!formData.value) {
-    return
-  }
-  const project = formData.value.project
-  const publicStatus = !project.publicStatus
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确认要将该项目设为【${publicStatus ? '公开' : '不公开'}】吗？`,
-    })
-  } catch {
-    return
-  }
-  updating.value = true
-  try {
-    await updateDramaProjectPublicStatus({ id: project.id, publicStatus })
-    project.publicStatus = publicStatus
-    toast.success('更新成功')
-    uni.$emit('ai1:drama:reload')
-  } finally {
-    updating.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

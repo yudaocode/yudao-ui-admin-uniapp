@@ -1,3 +1,82 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { AiDramaAudioRespVO } from '@/api/ai1/drama/asset'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
+
+import { createDramaAudio, updateDramaAudio } from '@/api/ai1/drama/asset'
+import { AiDramaAudioTypeEnum } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  detail: AiDramaProjectDetailRespVO // 项目详情
+}>()
+
+const emit = defineEmits<{
+  success: [] // 已保存，需要刷新详情
+}>()
+
+const toast = useToast()
+const visible = ref(false)
+const saving = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref({
+  id: undefined as number | undefined,
+  type: AiDramaAudioTypeEnum.BGM as number,
+  name: '',
+  fileUrl: '',
+  storyboardIds: [] as number[],
+  volume: 1,
+  startOffset: 0,
+})
+const formSchema = createFormSchema({
+  fileUrl: [{ required: () => !formData.value.id, message: '音频文件不能为空' }],
+})
+const storyboardColumns = computed(() =>
+  props.detail.storyboards.map(item => ({ label: `#${item.sceneNo} ${item.title || '未命名镜头'}`, value: item.id })),
+) // 可使用的镜头
+
+/** 打开：传入音频时为编辑 */
+function open(audio?: AiDramaAudioRespVO) {
+  visible.value = true
+  formData.value = {
+    id: audio?.id,
+    type: audio?.type ?? AiDramaAudioTypeEnum.BGM,
+    name: audio?.name || '',
+    fileUrl: audio?.fileUrl || '',
+    storyboardIds: [...(audio?.storyboardIds || [])],
+    volume: audio ? audio.volume ?? 0.12 : 1, // 未设置时，合成按默认音量 0.12 混入
+    startOffset: audio?.startOffset ?? 0,
+  }
+}
+
+defineExpose({ open })
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value!.validate()
+  if (!valid) {
+    return
+  }
+  saving.value = true
+  try {
+    const { id, type, name, fileUrl, storyboardIds, volume, startOffset } = formData.value
+    if (id) {
+      await updateDramaAudio({ id, name, storyboardIds, volume, startOffset })
+    } else {
+      await createDramaAudio({ projectId: props.detail.project.id, type, name, fileUrl, storyboardIds })
+    }
+    toast.success('保存成功')
+    visible.value = false
+    emit('success')
+  } finally {
+    saving.value = false
+  }
+}
+</script>
+
 <template>
   <!-- 配乐、参考音频表单：新增时上传文件，编辑时调整使用的镜头、音量、起始偏移 -->
   <wd-popup
@@ -72,80 +151,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AiDramaAudioRespVO } from '@/api/ai1/drama/asset'
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { createDramaAudio, updateDramaAudio } from '@/api/ai1/drama/asset'
-import { AiDramaAudioTypeEnum } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  detail: AiDramaProjectDetailRespVO // 项目详情
-}>()
-
-const emit = defineEmits<{
-  success: [] // 已保存，需要刷新详情
-}>()
-
-const toast = useToast()
-const visible = ref(false)
-const saving = ref(false)
-const formRef = ref<FormInstance>()
-const formData = ref({
-  id: undefined as number | undefined,
-  type: AiDramaAudioTypeEnum.BGM as number,
-  name: '',
-  fileUrl: '',
-  storyboardIds: [] as number[],
-  volume: 1,
-  startOffset: 0,
-})
-const formSchema = createFormSchema({
-  fileUrl: [{ required: () => !formData.value.id, message: '音频文件不能为空' }],
-})
-const storyboardColumns = computed(() =>
-  props.detail.storyboards.map(item => ({ label: `#${item.sceneNo} ${item.title || '未命名镜头'}`, value: item.id })),
-) // 可使用的镜头
-
-/** 打开：传入音频时为编辑 */
-function open(audio?: AiDramaAudioRespVO) {
-  visible.value = true
-  formData.value = {
-    id: audio?.id,
-    type: audio?.type ?? AiDramaAudioTypeEnum.BGM,
-    name: audio?.name || '',
-    fileUrl: audio?.fileUrl || '',
-    storyboardIds: [...(audio?.storyboardIds || [])],
-    volume: audio ? audio.volume ?? 0.12 : 1, // 未设置时，合成按默认音量 0.12 混入
-    startOffset: audio?.startOffset ?? 0,
-  }
-}
-
-defineExpose({ open })
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
-  saving.value = true
-  try {
-    const { id, type, name, fileUrl, storyboardIds, volume, startOffset } = formData.value
-    if (id) {
-      await updateDramaAudio({ id, name, storyboardIds, volume, startOffset })
-    } else {
-      await createDramaAudio({ projectId: props.detail.project.id, type, name, fileUrl, storyboardIds })
-    }
-    toast.success('保存成功')
-    visible.value = false
-    emit('success')
-  } finally {
-    saving.value = false
-  }
-}
-</script>

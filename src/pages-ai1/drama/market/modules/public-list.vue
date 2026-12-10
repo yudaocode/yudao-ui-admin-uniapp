@@ -1,3 +1,59 @@
+<script lang="ts" setup>
+import type { AiDramaPublicRespVO } from '@/api/ai1/drama/project'
+
+import { ref } from 'vue'
+
+import { getDramaProjectMarketPage } from '@/api/ai1/drama/project'
+import { formatDramaDuration } from '@/pages-ai1/utils/format'
+import { AI_DRAMA_ASPECT_RATIOS, AI_DRAMA_DURATION_TYPE_OPTIONS } from '@/utils/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+const emit = defineEmits<{
+  detail: [item: AiDramaPublicRespVO]
+}>()
+
+const list = ref<AiDramaPublicRespVO[]>([])
+const pagingRef = ref<any>()
+const keyword = ref('') // 名称或画风搜索
+const aspectRatio = ref<string>() // 画幅筛选
+const durationType = ref<number>() // 时长筛选
+
+/** 查询公开项目列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getDramaProjectMarketPage({
+      pageNo,
+      pageSize,
+      keyword: keyword.value || undefined,
+      aspectRatio: aspectRatio.value,
+      durationType: durationType.value,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 筛选画幅 */
+function handleAspectRatioClick(value?: string) {
+  aspectRatio.value = value
+  reload()
+}
+
+/** 筛选时长 */
+function handleDurationClick(value?: number) {
+  durationType.value = value
+  reload()
+}
+
+defineExpose({ reload })
+</script>
+
 <template>
   <z-paging
     ref="pagingRef"
@@ -84,57 +140,3 @@
     </view>
   </z-paging>
 </template>
-
-<script lang="ts" setup>
-import type { AiDramaPublicRespVO } from '@/api/ai1/drama/project'
-import { ref } from 'vue'
-import { getDramaProjectMarketPage } from '@/api/ai1/drama/project'
-import { formatDramaDuration } from '@/pages-ai1/utils/format'
-import { AI_DRAMA_ASPECT_RATIOS, AI_DRAMA_DURATION_TYPE_OPTIONS } from '@/utils/constants'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-const emit = defineEmits<{
-  detail: [item: AiDramaPublicRespVO]
-}>()
-
-const list = ref<AiDramaPublicRespVO[]>([]) // 公开项目列表
-const pagingRef = ref<any>() // 分页组件引用
-const keyword = ref('') // 名称或画风搜索
-const aspectRatio = ref<string>() // 画幅筛选
-const durationType = ref<number>() // 时长筛选
-
-/** 查询公开项目列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getDramaProjectMarketPage({
-      pageNo,
-      pageSize,
-      keyword: keyword.value || undefined,
-      aspectRatio: aspectRatio.value,
-      durationType: durationType.value,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 刷新列表 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 筛选画幅 */
-function handleAspectRatioClick(value?: string) {
-  aspectRatio.value = value
-  reload()
-}
-
-/** 筛选时长 */
-function handleDurationClick(value?: number) {
-  durationType.value = value
-  reload()
-}
-
-defineExpose({ reload })
-</script>

@@ -1,8 +1,119 @@
+<!-- 模型供应商新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { AiModelProviderSaveReqVO } from '@/api/ai1/model/provider'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { createModelProvider, getModelProvider, updateModelProvider } from '@/api/ai1/model/provider'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { delay, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => props.id ? '编辑模型供应商' : '新增模型供应商')
+const formLoading = ref(false)
+const formData = ref<AiModelProviderSaveReqVO>({
+  name: '',
+  platform: '',
+  url: '',
+  apiKey: '',
+  status: CommonStatusEnum.ENABLE,
+  remark: '',
+  avatar: '',
+})
+const headerList = ref<{ key: string, value: string }[]>([])
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '模型供应商不能为空' }],
+  platform: [{ required: true, message: '所属平台不能为空' }],
+  apiKey: [{ required: () => !props.id, message: 'API 密钥不能为空' }], // 修改时留空表示保持原密钥
+  status: [{ required: true, message: '状态不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-ai1/model/provider/index')
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  const data = await getModelProvider(Number(props.id))
+  // 仅完整的 ${ENV} 占位符回填，脱敏值和带默认值的占位符均不回填
+  const apiKey = /^\$\{[a-z_][\w.-]*\}$/i.test(data.apiKey || '') ? data.apiKey : ''
+  formData.value = { ...data, apiKey }
+  headerList.value = Object.entries(data.headers || {}).map(([key, value]) => ({ key, value: value as string }))
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  // 校验 Header
+  const headers = headerList.value
+    .map(item => ({ key: String(item.key ?? '').trim(), value: item.value }))
+    .filter(item => item.key || item.value)
+  if (headers.some(item => !item.key)) {
+    toast.warning('Header 名称不能为空')
+    return
+  }
+  const names = headers.map(item => item.key.toLowerCase())
+  if (new Set(names).size !== names.length) {
+    toast.warning('Header 名称不能重复（不区分大小写）')
+    return
+  }
+
+  formLoading.value = true
+  try {
+    // 传空对象，确保能清空 Header；密钥留空时不提交
+    const data: AiModelProviderSaveReqVO = {
+      ...formData.value,
+      apiKey: formData.value.apiKey || undefined,
+      headers: Object.fromEntries(headers.map(({ key, value }) => [key, value])),
+    }
+    if (props.id) {
+      await updateModelProvider(data)
+      toast.success('修改成功')
+    } else {
+      await createModelProvider(data)
+      toast.success('新增成功')
+    }
+    uni.$emit('ai1:model-provider:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -98,111 +209,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AiModelProviderSaveReqVO } from '@/api/ai1/model/provider'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createModelProvider, getModelProvider, updateModelProvider } from '@/api/ai1/model/provider'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑模型供应商' : '新增模型供应商')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<AiModelProviderSaveReqVO>({
-  name: '',
-  platform: '',
-  url: '',
-  apiKey: '',
-  status: CommonStatusEnum.ENABLE,
-  remark: '',
-  avatar: '',
-}) // 表单数据
-const headerList = ref<{ key: string, value: string }[]>([]) // 请求 Header 列表
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '模型供应商不能为空' }],
-  platform: [{ required: true, message: '所属平台不能为空' }],
-  apiKey: [{ required: () => !props.id, message: 'API 密钥不能为空' }], // 修改时留空表示保持原密钥
-  status: [{ required: true, message: '状态不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-ai1/model/provider/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getModelProvider(Number(props.id))
-  // 仅完整的 ${ENV} 占位符回填，脱敏值和带默认值的占位符均不回填
-  const apiKey = /^\$\{[a-z_][\w.-]*\}$/i.test(data.apiKey || '') ? data.apiKey : ''
-  formData.value = { ...data, apiKey }
-  headerList.value = Object.entries(data.headers || {}).map(([key, value]) => ({ key, value: value as string }))
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  // 校验 Header
-  const headers = headerList.value
-    .map(item => ({ key: String(item.key ?? '').trim(), value: item.value }))
-    .filter(item => item.key || item.value)
-  if (headers.some(item => !item.key)) {
-    toast.warning('Header 名称不能为空')
-    return
-  }
-  const names = headers.map(item => item.key.toLowerCase())
-  if (new Set(names).size !== names.length) {
-    toast.warning('Header 名称不能重复（不区分大小写）')
-    return
-  }
-
-  formLoading.value = true
-  try {
-    // 传空对象，确保能清空 Header；密钥留空时不提交
-    const data: AiModelProviderSaveReqVO = {
-      ...formData.value,
-      apiKey: formData.value.apiKey || undefined,
-      headers: Object.fromEntries(headers.map(({ key, value }) => [key, value])),
-    }
-    if (props.id) {
-      await updateModelProvider(data)
-      toast.success('修改成功')
-    } else {
-      await createModelProvider(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('ai1:model-provider:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

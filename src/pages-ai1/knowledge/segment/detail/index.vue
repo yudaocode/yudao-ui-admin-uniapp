@@ -1,68 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="分段详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="编号" :value="formData?.id || '-'" />
-        <wd-cell title="知识库编号" :value="formData?.knowledgeId || '-'" />
-        <wd-cell title="文档编号" :value="formData?.documentId || '-'" />
-        <wd-cell title="向量编号" :value="formData?.vectorId || '-'" />
-        <wd-cell title="分段内容">
-          <view class="whitespace-pre-wrap break-all text-26rpx text-[#666] leading-42rpx">
-            {{ formData?.content || '-' }}
-          </view>
-        </wd-cell>
-        <wd-cell title="字符数" :value="formData?.contentLength ?? '-'" />
-        <wd-cell title="Token 数" :value="formData?.tokens ?? '-'" />
-        <wd-cell title="召回次数" :value="formData?.retrievalCount ?? '-'" />
-        <wd-cell title="状态">
-          <wd-switch
-            v-if="hasAccessByCodes(['ai1:knowledge:update']) && formData"
-            v-model="formData.status"
-            :active-value="CommonStatusEnum.ENABLE"
-            :inactive-value="CommonStatusEnum.DISABLE"
-            @change="handleStatusChange"
-          />
-          <dict-tag v-else-if="formData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="formData.status" />
-          <text v-else>-</text>
-        </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['ai1:knowledge:update'])"
-          class="flex-1" type="warning" @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['ai1:knowledge:delete'])"
-          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 知识库分段详情页 -->
 <script lang="ts" setup>
 import type { KnowledgeSegment } from '@/api/ai1/knowledge/segment'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import {
   deleteKnowledgeSegment,
   getKnowledgeSegment,
@@ -89,13 +33,13 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<KnowledgeSegment>()
+const detailData = ref<KnowledgeSegment>()
 const deleting = ref(false)
 
 /** 返回上一页 */
 function handleBack() {
-  const documentId = formData.value?.documentId || props.documentId
-  const knowledgeId = formData.value?.knowledgeId || props.knowledgeId
+  const documentId = detailData.value?.documentId || props.documentId
+  const knowledgeId = detailData.value?.knowledgeId || props.knowledgeId
   const query = [
     documentId ? `documentId=${documentId}` : '',
     knowledgeId ? `knowledgeId=${knowledgeId}` : '',
@@ -110,7 +54,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getKnowledgeSegment(props.id)
+    detailData.value = await getKnowledgeSegment(props.id)
   } finally {
     toast.close()
   }
@@ -118,17 +62,17 @@ async function getDetail() {
 
 /** 修改分段状态 */
 async function handleStatusChange() {
-  if (!formData.value?.id || formData.value.status == null) {
+  if (!detailData.value?.id || detailData.value.status == null) {
     return
   }
-  const text = formData.value.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
+  const text = detailData.value.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {
     await dialog.confirm({ title: '提示', msg: `确认要${text}该分段吗？` })
-    await updateKnowledgeSegmentStatus({ id: formData.value.id, status: formData.value.status })
+    await updateKnowledgeSegmentStatus({ id: detailData.value.id, status: detailData.value.status })
     toast.success('修改成功')
     uni.$emit('ai1:knowledge-segment:reload')
   } catch {
-    formData.value.status = formData.value.status === CommonStatusEnum.ENABLE
+    detailData.value.status = detailData.value.status === CommonStatusEnum.ENABLE
       ? CommonStatusEnum.DISABLE
       : CommonStatusEnum.ENABLE
   }
@@ -136,8 +80,8 @@ async function handleStatusChange() {
 
 /** 编辑分段 */
 function handleEdit() {
-  const documentId = formData.value?.documentId || props.documentId
-  const knowledgeId = formData.value?.knowledgeId || props.knowledgeId
+  const documentId = detailData.value?.documentId || props.documentId
+  const knowledgeId = detailData.value?.knowledgeId || props.knowledgeId
   uni.navigateTo({
     url: `/pages-ai1/knowledge/segment/form/index?id=${props.id}&documentId=${documentId}&knowledgeId=${knowledgeId}`,
   })
@@ -175,3 +119,62 @@ onUnload(() => {
   uni.$off('ai1:knowledge-segment:detail-reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="分段详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="编号" :value="detailData?.id || '-'" />
+        <wd-cell title="知识库编号" :value="detailData?.knowledgeId || '-'" />
+        <wd-cell title="文档编号" :value="detailData?.documentId || '-'" />
+        <wd-cell title="向量编号" :value="detailData?.vectorId || '-'" />
+        <wd-cell title="分段内容">
+          <view class="whitespace-pre-wrap break-all text-26rpx text-[#666] leading-42rpx">
+            {{ detailData?.content || '-' }}
+          </view>
+        </wd-cell>
+        <wd-cell title="字符数" :value="detailData?.contentLength ?? '-'" />
+        <wd-cell title="Token 数" :value="detailData?.tokens ?? '-'" />
+        <wd-cell title="召回次数" :value="detailData?.retrievalCount ?? '-'" />
+        <wd-cell title="状态">
+          <wd-switch
+            v-if="hasAccessByCodes(['ai1:knowledge:update']) && detailData"
+            v-model="detailData.status"
+            :active-value="CommonStatusEnum.ENABLE"
+            :inactive-value="CommonStatusEnum.DISABLE"
+            @change="handleStatusChange"
+          />
+          <dict-tag v-else-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
+          <text v-else>-</text>
+        </wd-cell>
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['ai1:knowledge:update'])"
+          class="flex-1" type="warning" @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['ai1:knowledge:delete'])"
+          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

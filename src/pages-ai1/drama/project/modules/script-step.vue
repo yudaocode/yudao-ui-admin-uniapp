@@ -1,3 +1,162 @@
+<script lang="ts" setup>
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
+import type { AiDramaScriptRespVO } from '@/api/ai1/drama/script'
+import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref, watch } from 'vue'
+
+import { analyzeDramaAssetList, getDramaScriptList, polishDramaScript, updateDramaScript } from '@/api/ai1/drama/script'
+import { getDramaStoryboardList } from '@/api/ai1/drama/storyboard'
+import { getSimpleModelList } from '@/api/ai1/model/model'
+import { AiDramaProjectStatusEnum, AiDramaStepEnum, AiModelTypeEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  detail: AiDramaProjectDetailRespVO // 项目详情
+}>()
+
+const emit = defineEmits<{
+  refresh: []
+  next: [step: number]
+}>()
+
+const CONTENT_MODES = ['阅读', '编辑'] // 正文的阅读、编辑切换
+
+const toast = useToast()
+const formData = ref({
+  title: '',
+  tone: '',
+  outline: '',
+  worldbuilding: '',
+  sourceMaterial: '',
+  content: '',
+}) // 剧本表单
+const versions = ref<AiDramaScriptRespVO[]>([]) // 剧本版本，新的在前
+const historyVisible = ref(false)
+const versionVisible = ref(false)
+const version = ref<AiDramaScriptRespVO>() // 只读查看的剧本版本
+const versionStoryboards = ref<AiDramaStoryboardRespVO[]>([]) // 只读查看的剧本版本的镜头
+const versionStoryboardLoading = ref(false)
+const chatModelList = ref<AiModelRespVO[]>([])
+const chatModelId = ref<number>() // 打磨、分析使用的对话模型
+const note = ref('') // 修改意见
+const polishVisible = ref(false) // 是否展开打磨的修改意见
+const moreActive = ref<string[]>([]) // 更多剧本信息展开状态
+const contentMode = ref(props.detail.script?.content ? CONTENT_MODES[0] : CONTENT_MODES[1]) // 正文模式：有正文时默认阅读
+const saving = ref(false)
+const polishing = ref(false)
+const analyzing = ref(false)
+const busy = computed(() => saving.value || polishing.value || analyzing.value) // 保存、打磨、分析互斥
+
+/** 剧本内容变化（保存、打磨）时同步到表单；生成中的轮询返回的剧本未变，不覆盖正在编辑的内容 */
+watch(
+  [
+    () => props.detail.script?.title,
+    () => props.detail.script?.tone,
+    () => props.detail.script?.outline,
+    () => props.detail.script?.worldbuilding,
+    () => props.detail.script?.sourceMaterial,
+    () => props.detail.script?.content,
+  ],
+  ([title, tone, outline, worldbuilding, sourceMaterial, content]) => {
+    formData.value = {
+      title: title || '',
+      tone: tone || '',
+      outline: outline || '',
+      worldbuilding: worldbuilding || '',
+      sourceMaterial: sourceMaterial || '',
+      content: content || '',
+    }
+  },
+  { immediate: true },
+)
+
+/** 剧本版本变化（生成、打磨）时重新加载版本列表 */
+watch(
+  () => props.detail.script?.id,
+  async (id) => {
+    versions.value = id ? await getDramaScriptList(props.detail.project.id) : []
+  },
+  { immediate: true },
+)
+
+/** 打开剧本版本：只读查看正文与该版本的镜头 */
+async function openVersion(item: AiDramaScriptRespVO) {
+  version.value = item
+  versionVisible.value = true
+  versionStoryboards.value = []
+  versionStoryboardLoading.value = true
+  try {
+    const list = await getDramaStoryboardList(item.id)
+    // 连续切换版本时，只保留最后打开的版本的结果
+    if (version.value?.id === item.id) {
+      versionStoryboards.value = list
+    }
+  } finally {
+    if (version.value?.id === item.id) {
+      versionStoryboardLoading.value = false
+    }
+  }
+}
+
+/** 保存当前剧本：没有剧本时新增 */
+async function save() {
+  await updateDramaScript({
+    id: props.detail.script?.id,
+    projectId: props.detail.project.id,
+    ...formData.value,
+  })
+}
+
+/** 保存剧本 */
+async function handleSave() {
+  saving.value = true
+  try {
+    await save()
+    toast.success('保存成功')
+    emit('refresh')
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 打磨：先保存当前修改，再按意见重写为新版本，可能需要数十秒；完成后收起修改意见，留在本页阅读新版本 */
+async function handlePolish() {
+  polishing.value = true
+  try {
+    await save()
+    await polishDramaScript(props.detail.project.id, note.value.trim(), chatModelId.value)
+    note.value = ''
+    polishVisible.value = false
+    contentMode.value = CONTENT_MODES[0]
+    toast.success('已生成新版本')
+    emit('refresh')
+  } finally {
+    polishing.value = false
+  }
+}
+
+/** 分析资产：先保存当前修改，再从剧本提取角色、场景、道具，可能需要数十秒；完成后进入资产配置 */
+async function handleAnalyze() {
+  analyzing.value = true
+  try {
+    await save()
+    await analyzeDramaAssetList(props.detail.project.id, chatModelId.value)
+    toast.success('资产分析完成')
+    emit('next', AiDramaStepEnum.ASSET)
+  } finally {
+    analyzing.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  chatModelList.value = await getSimpleModelList(AiModelTypeEnum.CHAT)
+})
+</script>
+
 <template>
   <view class="pb-160rpx">
     <!-- 剧本已修改提示 -->
@@ -230,160 +389,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
-import type { AiDramaScriptRespVO } from '@/api/ai1/drama/script'
-import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
-import type { AiModelRespVO } from '@/api/ai1/model/model'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref, watch } from 'vue'
-import { analyzeDramaAssetList, getDramaScriptList, polishDramaScript, updateDramaScript } from '@/api/ai1/drama/script'
-import { getDramaStoryboardList } from '@/api/ai1/drama/storyboard'
-import { getSimpleModelList } from '@/api/ai1/model/model'
-import { AiDramaProjectStatusEnum, AiDramaStepEnum, AiModelTypeEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  detail: AiDramaProjectDetailRespVO // 项目详情
-}>()
-
-const emit = defineEmits<{
-  refresh: []
-  next: [step: number]
-}>()
-
-const CONTENT_MODES = ['阅读', '编辑'] // 正文的阅读、编辑切换
-
-const toast = useToast()
-const formData = ref({ // 剧本表单
-  title: '',
-  tone: '',
-  outline: '',
-  worldbuilding: '',
-  sourceMaterial: '',
-  content: '',
-})
-const versions = ref<AiDramaScriptRespVO[]>([]) // 剧本版本，新的在前
-const historyVisible = ref(false) // 版本历史弹窗
-const versionVisible = ref(false) // 版本查看弹窗
-const version = ref<AiDramaScriptRespVO>() // 只读查看的剧本版本
-const versionStoryboards = ref<AiDramaStoryboardRespVO[]>([]) // 只读查看的剧本版本的镜头
-const versionStoryboardLoading = ref(false) // 版本镜头加载状态
-const chatModelList = ref<AiModelRespVO[]>([]) // 对话模型
-const chatModelId = ref<number>() // 打磨、分析使用的对话模型
-const note = ref('') // 修改意见
-const polishVisible = ref(false) // 是否展开打磨的修改意见
-const moreActive = ref<string[]>([]) // 更多剧本信息展开状态
-const contentMode = ref(props.detail.script?.content ? CONTENT_MODES[0] : CONTENT_MODES[1]) // 正文模式：有正文时默认阅读
-const saving = ref(false) // 保存状态
-const polishing = ref(false) // 打磨状态
-const analyzing = ref(false) // 分析状态
-const busy = computed(() => saving.value || polishing.value || analyzing.value) // 保存、打磨、分析互斥
-
-/** 剧本内容变化（保存、打磨）时同步到表单；生成中的轮询返回的剧本未变，不覆盖正在编辑的内容 */
-watch(
-  [
-    () => props.detail.script?.title,
-    () => props.detail.script?.tone,
-    () => props.detail.script?.outline,
-    () => props.detail.script?.worldbuilding,
-    () => props.detail.script?.sourceMaterial,
-    () => props.detail.script?.content,
-  ],
-  ([title, tone, outline, worldbuilding, sourceMaterial, content]) => {
-    formData.value = {
-      title: title || '',
-      tone: tone || '',
-      outline: outline || '',
-      worldbuilding: worldbuilding || '',
-      sourceMaterial: sourceMaterial || '',
-      content: content || '',
-    }
-  },
-  { immediate: true },
-)
-
-/** 剧本版本变化（生成、打磨）时重新加载版本列表 */
-watch(
-  () => props.detail.script?.id,
-  async (id) => {
-    versions.value = id ? await getDramaScriptList(props.detail.project.id) : []
-  },
-  { immediate: true },
-)
-
-/** 打开剧本版本：只读查看正文与该版本的镜头 */
-async function openVersion(item: AiDramaScriptRespVO) {
-  version.value = item
-  versionVisible.value = true
-  versionStoryboards.value = []
-  versionStoryboardLoading.value = true
-  try {
-    const list = await getDramaStoryboardList(item.id)
-    // 连续切换版本时，只保留最后打开的版本的结果
-    if (version.value?.id === item.id) {
-      versionStoryboards.value = list
-    }
-  } finally {
-    if (version.value?.id === item.id) {
-      versionStoryboardLoading.value = false
-    }
-  }
-}
-
-/** 保存当前剧本：没有剧本时新增 */
-async function save() {
-  await updateDramaScript({
-    id: props.detail.script?.id,
-    projectId: props.detail.project.id,
-    ...formData.value,
-  })
-}
-
-/** 保存剧本 */
-async function handleSave() {
-  saving.value = true
-  try {
-    await save()
-    toast.success('保存成功')
-    emit('refresh')
-  } finally {
-    saving.value = false
-  }
-}
-
-/** 打磨：先保存当前修改，再按意见重写为新版本，可能需要数十秒；完成后收起修改意见，留在本页阅读新版本 */
-async function handlePolish() {
-  polishing.value = true
-  try {
-    await save()
-    await polishDramaScript(props.detail.project.id, note.value.trim(), chatModelId.value)
-    note.value = ''
-    polishVisible.value = false
-    contentMode.value = CONTENT_MODES[0]
-    toast.success('已生成新版本')
-    emit('refresh')
-  } finally {
-    polishing.value = false
-  }
-}
-
-/** 分析资产：先保存当前修改，再从剧本提取角色、场景、道具，可能需要数十秒；完成后进入资产配置 */
-async function handleAnalyze() {
-  analyzing.value = true
-  try {
-    await save()
-    await analyzeDramaAssetList(props.detail.project.id, chatModelId.value)
-    toast.success('资产分析完成')
-    emit('next', AiDramaStepEnum.ASSET)
-  } finally {
-    analyzing.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  chatModelList.value = await getSimpleModelList(AiModelTypeEnum.CHAT)
-})
-</script>

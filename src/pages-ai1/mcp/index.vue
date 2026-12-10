@@ -1,3 +1,93 @@
+<!-- 我的 MCP 列表页 -->
+<script lang="ts" setup>
+import type { AiMcpPageReqVO, AiMcpRespVO } from '@/api/ai1/mcp'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getMcpMyPage } from '@/api/ai1/mcp'
+import { useAccess } from '@/hooks/useAccess'
+import { formatMcpDisplayUrl, getMcpTransportLabel } from '@/pages-ai1/utils/format'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<AiMcpRespVO[]>([])
+const queryParams = ref<AiMcpPageReqVO>({})
+const pagingRef = ref<ZPagingRef<AiMcpRespVO>>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getMcpMyPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery(data?: AiMcpPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 新增 MCP */
+function handleAdd() {
+  uni.navigateTo({ url: '/pages-ai1/mcp/form/index' })
+}
+
+/** 查看 MCP 详情 */
+function handleDetail(item: AiMcpRespVO) {
+  uni.navigateTo({ url: `/pages-ai1/mcp/detail/index?id=${item.id}` })
+}
+
+/** 打开 MCP 市场 */
+function handleMarket() {
+  uni.navigateTo({ url: '/pages-ai1/mcp/market/index' })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('ai1:mcp:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('ai1:mcp:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -80,89 +170,3 @@
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiMcpRespVO } from '@/api/ai1/mcp'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getMcpMyPage } from '@/api/ai1/mcp'
-import { useAccess } from '@/hooks/useAccess'
-import { formatMcpDisplayUrl, getMcpTransportLabel } from '@/pages-ai1/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<AiMcpRespVO[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询我的 MCP 列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getMcpMyPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增 MCP */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-ai1/mcp/form/index' })
-}
-
-/** 查看 MCP 详情 */
-function handleDetail(item: AiMcpRespVO) {
-  uni.navigateTo({ url: `/pages-ai1/mcp/detail/index?id=${item.id}` })
-}
-
-/** 打开 MCP 市场 */
-function handleMarket() {
-  uni.navigateTo({ url: '/pages-ai1/mcp/market/index' })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('ai1:mcp:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('ai1:mcp:reload', reload)
-})
-</script>

@@ -1,3 +1,18 @@
+<script lang="ts" setup>
+withDefaults(defineProps<{
+  title?: string // 名称
+  description?: string // 简介
+  icon?: string // 图标：没有头像时展示
+  avatar?: string // 头像
+}>(), {
+  icon: 'apps',
+})
+
+const emit = defineEmits<{
+  click: []
+}>()
+</script>
+
 <template>
   <!-- AI 市场卡片：Agent、Skill、MCP、知识库等市场共用 -->
   <view class="rounded-12rpx bg-white p-24rpx shadow-sm" @click="emit('click')">
@@ -29,18 +44,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-withDefaults(defineProps<{
-  title?: string // 名称
-  description?: string // 简介
-  icon?: string // 图标：没有头像时展示
-  avatar?: string // 头像
-}>(), {
-  icon: 'apps',
-})
-
-const emit = defineEmits<{
-  click: []
-}>()
-</script>

@@ -1,51 +1,12 @@
-<template>
-  <view class="yd-page-container pb-160rpx">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="技能详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="技能名称" :value="formData?.name || '-'" />
-        <wd-cell title="技能简介" :value="formData?.description || '-'" />
-        <wd-cell title="版本" :value="formData?.version || '-'" />
-        <wd-cell title="状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData?.status" />
-        </wd-cell>
-        <wd-cell title="文件数" :value="formData?.fileCount ?? '-'" />
-        <wd-cell title="引用 Agent" :value="formData?.agentNames?.length ? formData.agentNames.join('、') : '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-        <wd-cell title="更新时间" :value="formatDateTime(formData?.updateTime) || '-'" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button class="flex-1" type="primary" @click="handleFile">
-          文件管理
-        </wd-button>
-        <wd-button v-if="hasAccessByCodes(['ai1:skill:update'])" class="flex-1" type="warning" @click="handleEdit">
-          编辑
-        </wd-button>
-        <wd-button v-if="hasAccessByCodes(['ai1:skill:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 技能详情页 -->
 <script lang="ts" setup>
 import type { AiSkillRespVO } from '@/api/ai1/skill'
+
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
 import { deleteSkillMy, getSkill } from '@/api/ai1/skill'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
@@ -64,7 +25,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AiSkillRespVO>()
+const detailData = ref<AiSkillRespVO>()
 const deleting = ref(false)
 
 /** 返回上一页 */
@@ -79,7 +40,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getSkill(Number(props.id))
+    detailData.value = await getSkill(Number(props.id))
   } finally {
     toast.close()
   }
@@ -101,7 +62,7 @@ async function handleDelete() {
     return
   }
   // 被 Agent 引用时，提示受影响的 Agent
-  const agentNames = formData.value?.agentNames
+  const agentNames = detailData.value?.agentNames
   const agentTip = agentNames?.length ? `被 Agent【${agentNames.join('、')}】引用，` : ''
   try {
     await dialog.confirm({
@@ -133,3 +94,45 @@ onUnload(() => {
   uni.$off('ai1:skill:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container pb-160rpx">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="技能详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="技能名称" :value="detailData?.name || '-'" />
+        <wd-cell title="技能简介" :value="detailData?.description || '-'" />
+        <wd-cell title="版本" :value="detailData?.version || '-'" />
+        <wd-cell title="状态">
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
+        </wd-cell>
+        <wd-cell title="文件数" :value="detailData?.fileCount ?? '-'" />
+        <wd-cell title="引用 Agent" :value="detailData?.agentNames?.length ? detailData.agentNames.join('、') : '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="更新时间" :value="formatDateTime(detailData?.updateTime) || '-'" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button class="flex-1" type="primary" @click="handleFile">
+          文件管理
+        </wd-button>
+        <wd-button v-if="hasAccessByCodes(['ai1:skill:update'])" class="flex-1" type="warning" @click="handleEdit">
+          编辑
+        </wd-button>
+        <wd-button v-if="hasAccessByCodes(['ai1:skill:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

@@ -1,134 +1,12 @@
-<template>
-  <!-- 预览弹窗：用户侧可修改本页、导出，管理端只读 -->
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    root-portal
-    safe-area-inset-bottom
-    custom-style="max-height: 90vh; border-radius: 32rpx 32rpx 0 0;"
-  >
-    <view class="px-24rpx pb-28rpx pt-24rpx">
-      <view class="mb-20rpx flex items-center justify-between gap-16rpx">
-        <text class="min-w-0 flex-1 truncate text-32rpx text-[#222] font-semibold">
-          {{ ppt ? `${ppt.title} · 预览` : '预览' }}
-        </text>
-        <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
-      </view>
-      <view v-if="loading" class="py-80rpx text-center">
-        <wd-loading />
-      </view>
-      <scroll-view v-else-if="ppt" scroll-y class="max-h-[78vh]">
-        <!-- 状态 -->
-        <view class="flex flex-wrap items-center gap-16rpx text-24rpx text-[#666]">
-          <dict-tag :type="DICT_TYPE.AI_PPT_STATUS" :value="ppt.status" />
-          <text>{{ ppt.finishCount }} / {{ ppt.slideCount }} 页</text>
-          <text v-if="isRunning" class="text-[#999]">每 3 秒刷新 · 已生成的页可先看</text>
-        </view>
-        <!-- 任务失败原因 -->
-        <view
-          v-if="ppt.status === AiPptStatusEnum.FAIL && ppt.errorMessage"
-          class="mt-16rpx rounded-8rpx bg-[#fff1f0] px-20rpx py-12rpx text-24rpx text-[#f5222d] leading-36rpx"
-        >
-          <view>任务已失败：{{ ppt.errorMessage }}</view>
-          <view v-if="!readonly" class="text-22rpx text-[#999]">
-            关闭后在列表点「继续生成」补齐
-          </view>
-        </view>
-
-        <!-- 分镜阶段 -->
-        <view
-          v-if="slides.length === 0"
-          class="mt-20rpx h-395rpx flex flex-col items-center justify-center gap-12rpx rounded-12rpx bg-[#f5f5f5] text-24rpx text-[#999]"
-        >
-          <template v-if="isRunning">
-            <wd-loading size="40rpx" />
-            <text>正在生成分镜…</text>
-          </template>
-          <text v-else>没有分镜</text>
-        </view>
-
-        <template v-else>
-          <!-- 大图：左右滑动翻页 -->
-          <swiper
-            class="mt-20rpx h-395rpx overflow-hidden rounded-12rpx"
-            :current="currentIndex"
-            @change="handleSwiperChange"
-          >
-            <swiper-item v-for="slide in slides" :key="slide.index">
-              <PptSlideImage :slide="slide" :running="isRunning" preview />
-            </swiper-item>
-          </swiper>
-          <view
-            v-if="currentSlide?.status === AiPptStatusEnum.FAIL && currentSlide.errorMessage"
-            class="mt-12rpx text-24rpx text-[#f5222d]"
-          >
-            本页最近一次生成失败：{{ currentSlide.errorMessage }}
-          </view>
-          <!-- 翻页 -->
-          <view class="mt-16rpx flex items-center justify-center gap-32rpx">
-            <wd-button size="small" variant="plain" :disabled="currentIndex <= 0" @click="currentIndex--">
-              <wd-icon name="arrow-left" size="28rpx" />
-            </wd-button>
-            <text class="text-26rpx text-[#333]">第 {{ currentIndex + 1 }} / {{ slides.length }} 页</text>
-            <wd-button size="small" variant="plain" :disabled="currentIndex >= slides.length - 1" @click="currentIndex++">
-              <wd-icon name="arrow-right" size="28rpx" />
-            </wd-button>
-          </view>
-
-          <!-- 操作 -->
-          <view class="mt-20rpx flex flex-wrap items-center justify-end gap-16rpx">
-            <wd-button size="small" variant="plain" @click="showPrompt = !showPrompt">
-              {{ showPrompt ? '隐藏提示词' : '显示提示词' }}
-            </wd-button>
-            <wd-button
-              v-if="!readonly"
-              size="small"
-              type="primary"
-              variant="plain"
-              :disabled="isRunning || !currentSlide?.imageUrl"
-              @click="openEdit"
-            >
-              修改
-            </wd-button>
-            <wd-button v-if="!readonly && ppt.status === AiPptStatusEnum.SUCCESS" size="small" type="primary" @click="emit('export', ppt)">
-              导出
-            </wd-button>
-          </view>
-          <view v-if="showPrompt" class="mt-16rpx whitespace-pre-wrap break-all rounded-12rpx bg-[#f8f8f8] p-20rpx text-24rpx text-[#333] leading-38rpx">
-            {{ currentPrompt }}
-          </view>
-
-          <!-- 缩略图 -->
-          <scroll-view scroll-x class="mt-20rpx whitespace-nowrap" :scroll-into-view="`ppt-thumb-${currentIndex}`">
-            <view
-              v-for="(slide, index) in slides"
-              :id="`ppt-thumb-${index}`"
-              :key="slide.index"
-              class="relative mr-16rpx inline-block h-113rpx w-200rpx overflow-hidden border-4rpx rounded-8rpx border-solid"
-              :class="index === currentIndex ? 'border-[#1677ff]' : 'border-transparent'"
-              @click="currentIndex = index"
-            >
-              <PptSlideImage :slide="slide" :running="isRunning" />
-              <view class="absolute left-6rpx top-6rpx rounded-4rpx bg-black/50 px-8rpx text-20rpx text-white">
-                {{ slide.index }}
-              </view>
-            </view>
-          </scroll-view>
-        </template>
-      </scroll-view>
-    </view>
-  </wd-popup>
-
-  <!-- 修改本页 -->
-  <PptSlideEditPopup v-if="!readonly" ref="editRef" :ppt="ppt" :slide="currentSlide" @success="handleEditSuccess" />
-</template>
-
 <script lang="ts" setup>
 import type { AiPptRespVO } from '@/api/ai1/ppt'
+
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { computed, onUnmounted, ref, watch } from 'vue'
+
 import { getPpt, getPptMy } from '@/api/ai1/ppt'
 import { AiPptStatusEnum, DICT_TYPE } from '@/utils/constants'
+
 import PptSlideEditPopup from './ppt-slide-edit-popup.vue'
 import PptSlideImage from './ppt-slide-image.vue'
 
@@ -286,3 +164,128 @@ onUnmounted(() => {
 
 defineExpose({ open })
 </script>
+
+<template>
+  <!-- 预览弹窗：用户侧可修改本页、导出，管理端只读 -->
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    root-portal
+    safe-area-inset-bottom
+    custom-style="max-height: 90vh; border-radius: 32rpx 32rpx 0 0;"
+  >
+    <view class="px-24rpx pb-28rpx pt-24rpx">
+      <view class="mb-20rpx flex items-center justify-between gap-16rpx">
+        <text class="min-w-0 flex-1 truncate text-32rpx text-[#222] font-semibold">
+          {{ ppt ? `${ppt.title} · 预览` : '预览' }}
+        </text>
+        <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
+      </view>
+      <view v-if="loading" class="py-80rpx text-center">
+        <wd-loading />
+      </view>
+      <scroll-view v-else-if="ppt" scroll-y class="max-h-[78vh]">
+        <!-- 状态 -->
+        <view class="flex flex-wrap items-center gap-16rpx text-24rpx text-[#666]">
+          <dict-tag :type="DICT_TYPE.AI_PPT_STATUS" :value="ppt.status" />
+          <text>{{ ppt.finishCount }} / {{ ppt.slideCount }} 页</text>
+          <text v-if="isRunning" class="text-[#999]">每 3 秒刷新 · 已生成的页可先看</text>
+        </view>
+        <!-- 任务失败原因 -->
+        <view
+          v-if="ppt.status === AiPptStatusEnum.FAIL && ppt.errorMessage"
+          class="mt-16rpx rounded-8rpx bg-[#fff1f0] px-20rpx py-12rpx text-24rpx text-[#f5222d] leading-36rpx"
+        >
+          <view>任务已失败：{{ ppt.errorMessage }}</view>
+          <view v-if="!readonly" class="text-22rpx text-[#999]">
+            关闭后在列表点「继续生成」补齐
+          </view>
+        </view>
+
+        <!-- 分镜阶段 -->
+        <view
+          v-if="slides.length === 0"
+          class="mt-20rpx h-395rpx flex flex-col items-center justify-center gap-12rpx rounded-12rpx bg-[#f5f5f5] text-24rpx text-[#999]"
+        >
+          <template v-if="isRunning">
+            <wd-loading size="40rpx" />
+            <text>正在生成分镜…</text>
+          </template>
+          <text v-else>没有分镜</text>
+        </view>
+
+        <template v-else>
+          <!-- 大图：左右滑动翻页 -->
+          <swiper
+            class="mt-20rpx h-395rpx overflow-hidden rounded-12rpx"
+            :current="currentIndex"
+            @change="handleSwiperChange"
+          >
+            <swiper-item v-for="slide in slides" :key="slide.index">
+              <PptSlideImage :slide="slide" :running="isRunning" preview />
+            </swiper-item>
+          </swiper>
+          <view
+            v-if="currentSlide?.status === AiPptStatusEnum.FAIL && currentSlide.errorMessage"
+            class="mt-12rpx text-24rpx text-[#f5222d]"
+          >
+            本页最近一次生成失败：{{ currentSlide.errorMessage }}
+          </view>
+          <!-- 翻页 -->
+          <view class="mt-16rpx flex items-center justify-center gap-32rpx">
+            <wd-button size="small" variant="plain" :disabled="currentIndex <= 0" @click="currentIndex--">
+              <wd-icon name="arrow-left" size="28rpx" />
+            </wd-button>
+            <text class="text-26rpx text-[#333]">第 {{ currentIndex + 1 }} / {{ slides.length }} 页</text>
+            <wd-button size="small" variant="plain" :disabled="currentIndex >= slides.length - 1" @click="currentIndex++">
+              <wd-icon name="arrow-right" size="28rpx" />
+            </wd-button>
+          </view>
+
+          <!-- 操作 -->
+          <view class="mt-20rpx flex flex-wrap items-center justify-end gap-16rpx">
+            <wd-button size="small" variant="plain" @click="showPrompt = !showPrompt">
+              {{ showPrompt ? '隐藏提示词' : '显示提示词' }}
+            </wd-button>
+            <wd-button
+              v-if="!readonly"
+              size="small"
+              type="primary"
+              variant="plain"
+              :disabled="isRunning || !currentSlide?.imageUrl"
+              @click="openEdit"
+            >
+              修改
+            </wd-button>
+            <wd-button v-if="!readonly && ppt.status === AiPptStatusEnum.SUCCESS" size="small" type="primary" @click="emit('export', ppt)">
+              导出
+            </wd-button>
+          </view>
+          <view v-if="showPrompt" class="mt-16rpx whitespace-pre-wrap break-all rounded-12rpx bg-[#f8f8f8] p-20rpx text-24rpx text-[#333] leading-38rpx">
+            {{ currentPrompt }}
+          </view>
+
+          <!-- 缩略图 -->
+          <scroll-view scroll-x class="mt-20rpx whitespace-nowrap" :scroll-into-view="`ppt-thumb-${currentIndex}`">
+            <view
+              v-for="(slide, index) in slides"
+              :id="`ppt-thumb-${index}`"
+              :key="slide.index"
+              class="relative mr-16rpx inline-block h-113rpx w-200rpx overflow-hidden border-4rpx rounded-8rpx border-solid"
+              :class="index === currentIndex ? 'border-[#1677ff]' : 'border-transparent'"
+              @click="currentIndex = index"
+            >
+              <PptSlideImage :slide="slide" :running="isRunning" />
+              <view class="absolute left-6rpx top-6rpx rounded-4rpx bg-black/50 px-8rpx text-20rpx text-white">
+                {{ slide.index }}
+              </view>
+            </view>
+          </scroll-view>
+        </template>
+      </scroll-view>
+    </view>
+  </wd-popup>
+
+  <!-- 修改本页 -->
+  <PptSlideEditPopup v-if="!readonly" ref="editRef" :ppt="ppt" :slide="currentSlide" @success="handleEditSuccess" />
+</template>

@@ -1,82 +1,10 @@
-<template>
-  <!-- 我的长期记忆 -->
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    root-portal
-    :close-on-click-modal="!editing?.saving && !editing?.clearing"
-    custom-style="border-radius: 24rpx 24rpx 0 0;"
-    @close="handleClose"
-  >
-    <view class="bg-white px-28rpx pb-[calc(24rpx+env(safe-area-inset-bottom))] pt-24rpx">
-      <view class="mb-16rpx flex items-center justify-between">
-        <text class="text-31rpx text-[#333] font-semibold">长期记忆</text>
-        <wd-icon
-          name="close"
-          size="36rpx"
-          :color="editing?.saving || editing?.clearing ? '#ccc' : '#666'"
-          @click="handleClose"
-        />
-      </view>
-      <view class="mb-16rpx rounded-12rpx bg-[#e6f4ff] px-20rpx py-16rpx text-24rpx text-[#1677ff] leading-38rpx">
-        长期记忆由历史对话定期归档生成，对话时会作为背景信息提供给 Agent。你可以修改或清空。
-      </view>
-      <view v-if="!editing || editing.loading" class="py-80rpx text-center">
-        <wd-loading />
-      </view>
-      <view v-else-if="editing.error" class="py-80rpx text-center">
-        <view class="text-26rpx text-[#999]">
-          长期记忆加载失败，请稍后重试
-        </view>
-        <wd-button class="mt-24rpx" size="small" variant="plain" @click="handleRetry">
-          重试
-        </wd-button>
-      </view>
-      <template v-else>
-        <view class="rounded-12rpx bg-[#f7f8fa] p-8rpx">
-          <wd-textarea
-            v-model="editing.content"
-            :maxlength="MEMORY_MAX_LENGTH"
-            :disabled="busy"
-            show-word-limit
-            placeholder="暂无长期记忆，可直接填写，例如：## 用户画像&#10;- 后端工程师"
-            custom-style="--wot-textarea-inner-min-height: 480rpx;"
-          />
-        </view>
-        <view v-if="editing.memory?.updateTime" class="mt-12rpx text-22rpx text-[#999]">
-          最近更新：{{ formatDateTime(editing.memory.updateTime) }}
-        </view>
-      </template>
-      <view class="mt-24rpx flex gap-24rpx">
-        <wd-button
-          class="flex-1"
-          type="danger"
-          variant="plain"
-          :loading="Boolean(editing?.clearing)"
-          :disabled="!canOperate || !editing?.memory"
-          @click="handleClear"
-        >
-          清空
-        </wd-button>
-        <wd-button
-          class="flex-1"
-          type="primary"
-          :loading="Boolean(editing?.saving)"
-          :disabled="!canOperate"
-          @click="handleSave"
-        >
-          保存
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref } from 'vue'
+
 import { clearMemoryMy, getMemoryMy, updateMemoryMy } from '@/api/ai1/memory'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -225,3 +153,77 @@ async function handleClear() {
 
 defineExpose({ open })
 </script>
+
+<template>
+  <!-- 我的长期记忆 -->
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    root-portal
+    :close-on-click-modal="!editing?.saving && !editing?.clearing"
+    custom-style="border-radius: 24rpx 24rpx 0 0;"
+    @close="handleClose"
+  >
+    <view class="bg-white px-28rpx pb-[calc(24rpx+env(safe-area-inset-bottom))] pt-24rpx">
+      <view class="mb-16rpx flex items-center justify-between">
+        <text class="text-31rpx text-[#333] font-semibold">长期记忆</text>
+        <wd-icon
+          name="close"
+          size="36rpx"
+          :color="editing?.saving || editing?.clearing ? '#ccc' : '#666'"
+          @click="handleClose"
+        />
+      </view>
+      <view class="mb-16rpx rounded-12rpx bg-[#e6f4ff] px-20rpx py-16rpx text-24rpx text-[#1677ff] leading-38rpx">
+        长期记忆由历史对话定期归档生成，对话时会作为背景信息提供给 Agent。你可以修改或清空。
+      </view>
+      <view v-if="!editing || editing.loading" class="py-80rpx text-center">
+        <wd-loading />
+      </view>
+      <view v-else-if="editing.error" class="py-80rpx text-center">
+        <view class="text-26rpx text-[#999]">
+          长期记忆加载失败，请稍后重试
+        </view>
+        <wd-button class="mt-24rpx" size="small" variant="plain" @click="handleRetry">
+          重试
+        </wd-button>
+      </view>
+      <template v-else>
+        <view class="rounded-12rpx bg-[#f7f8fa] p-8rpx">
+          <wd-textarea
+            v-model="editing.content"
+            :maxlength="MEMORY_MAX_LENGTH"
+            :disabled="busy"
+            show-word-limit
+            placeholder="暂无长期记忆，可直接填写，例如：## 用户画像&#10;- 后端工程师"
+            custom-style="--wot-textarea-inner-min-height: 480rpx;"
+          />
+        </view>
+        <view v-if="editing.memory?.updateTime" class="mt-12rpx text-22rpx text-[#999]">
+          最近更新：{{ formatDateTime(editing.memory.updateTime) }}
+        </view>
+      </template>
+      <view class="mt-24rpx flex gap-24rpx">
+        <wd-button
+          class="flex-1"
+          type="danger"
+          variant="plain"
+          :loading="Boolean(editing?.clearing)"
+          :disabled="!canOperate || !editing?.memory"
+          @click="handleClear"
+        >
+          清空
+        </wd-button>
+        <wd-button
+          class="flex-1"
+          type="primary"
+          :loading="Boolean(editing?.saving)"
+          :disabled="!canOperate"
+          @click="handleSave"
+        >
+          保存
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

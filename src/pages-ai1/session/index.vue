@@ -1,164 +1,16 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar placeholder safe-area-inset-top fixed>
-      <template #left>
-        <view class="flex items-center gap-12rpx">
-          <view class="h-56rpx w-56rpx flex items-center justify-center" @click.stop="handleBack">
-            <wd-icon name="left" size="40rpx" color="#333" />
-          </view>
-          <view class="h-56rpx w-56rpx flex items-center justify-center" @click.stop="sessionListVisible = true">
-            <wd-icon name="menu-unfold" size="38rpx" color="#333" />
-          </view>
-        </view>
-      </template>
-      <template #title>
-        <!-- 新会话：直接选 Agent；发出首条消息、会话入库后不再提供切换入口 -->
-        <view
-          v-if="!activeSessionId && agentList.length > 0"
-          class="max-w-360rpx flex items-center justify-center gap-8rpx"
-          @click="openAgentPicker"
-        >
-          <AgentAvatar :avatar="activeAgent?.avatar" size="40rpx" />
-          <text class="truncate text-30rpx text-[#333] font-semibold">{{ activeAgent?.name || '选择 Agent' }}</text>
-          <wd-icon name="arrow-down" size="24rpx" color="#999" />
-        </view>
-        <!-- 历史会话：会话标题、原绑定的 Agent 名称 -->
-        <view v-else class="max-w-360rpx flex flex-col items-center leading-tight">
-          <text class="max-w-full truncate text-30rpx text-[#333] font-semibold">{{ activeSession?.title || 'Agent 会话' }}</text>
-          <text v-if="activeSession && (activeSession.agentName || activeAgent)" class="max-w-full truncate text-22rpx text-[#999]">
-            {{ activeSession.agentName || activeAgent?.name }}
-          </text>
-        </view>
-      </template>
-      <template #right>
-        <view class="h-56rpx w-56rpx flex items-center justify-center" @click.stop="menuVisible = true">
-          <wd-icon name="more" size="38rpx" color="#333" />
-        </view>
-      </template>
-    </wd-navbar>
-
-    <!-- 消息列表：聊天记录模式，数据最新在前 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="messageList"
-      use-chat-record-mode
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :auto="false"
-      bg-color="#f7f8fa"
-      bottom-bg-color="#f7f8fa"
-      @query="queryList"
-      @cell-style-change="cellStyle = $event"
-    >
-      <view class="px-28rpx pt-24rpx">
-        <view v-for="item in messageList" :key="item.id" :style="cellStyle">
-          <MessageItem
-            :item="item"
-            :source-ready="isSourceReady(item)"
-            :can-regenerate="canRegenerate(item)"
-            :can-edit="canEdit(item)"
-            @copy="handleCopy"
-            @regenerate="handleRegenerate"
-            @edit-resend="handleEditResend"
-            @toggle-source="handleSourceToggle"
-          />
-        </view>
-      </view>
-
-      <!-- 空状态：没有可用的 Agent，或新会话的欢迎区 -->
-      <template #empty>
-        <view v-if="!agentLoading && agentList.length === 0" class="px-48rpx py-120rpx text-center text-26rpx text-[#999] leading-42rpx">
-          暂无可用的 Agent，请先在「Agent 配置」中创建，或到市场挑选
-        </view>
-        <view v-else-if="activeAgent && !activeSessionId" class="flex flex-col items-center px-40rpx py-80rpx text-center">
-          <AgentAvatar :avatar="activeAgent.avatar" size="112rpx" />
-          <view class="mt-24rpx max-w-full truncate text-40rpx text-[#333] font-semibold">
-            {{ activeAgent.name }}
-          </view>
-          <view class="mt-16rpx whitespace-pre-wrap text-27rpx text-[#999] leading-44rpx">
-            {{ activeAgent.welcomeMessage || DEFAULT_WELCOME_MESSAGE }}
-          </view>
-          <!-- 预设问题：有才展示 -->
-          <view v-if="activeAgent.presetQuestions?.length" class="mt-40rpx w-full flex flex-col gap-18rpx">
-            <view
-              v-for="question in activeAgent.presetQuestions"
-              :key="question"
-              class="rounded-28rpx bg-white px-28rpx py-22rpx text-left text-27rpx text-[#333] shadow-[0_8rpx_32rpx_rgba(0,0,0,0.04)]"
-              @click="sendPresetQuestion(question)"
-            >
-              {{ question }}
-            </view>
-          </view>
-        </view>
-        <view v-else class="py-120rpx text-center text-26rpx text-[#999]">
-          暂无消息
-        </view>
-      </template>
-
-      <!-- 输入区 -->
-      <template #bottom>
-        <MessageInput
-          v-model="prompt"
-          v-model:attachment-urls="attachmentUrls"
-          v-model:web-search="webSearch"
-          v-model:reasoning-level="reasoningLevel"
-          :disabled="!activeAgent"
-          :streaming="streaming"
-          :stop-requested="stopRequested"
-          :web-search-enabled="activeAgent?.webSearchEnabled"
-          :reasoning-levels="reasoningLevels"
-          :model-id="currentModelId"
-          :model-list="chatModelList"
-          @update:model-id="handleModelChange"
-          @send="sendMessage()"
-          @stop="handleStop"
-        />
-      </template>
-    </z-paging>
-
-    <!-- 会话列表 -->
-    <SessionListPopup
-      v-model="sessionListVisible"
-      :session-list="sessionList"
-      :loading="sessionLoading"
-      :active-id="activeSessionId"
-      @create="handleNewSession"
-      @select="handleSessionSelect"
-      @more="handleSessionMore"
-    />
-
-    <!-- 选择 Agent -->
-    <AgentPickerPopup
-      v-model="agentPickerVisible"
-      :agent-list="agentList"
-      :active-id="activeAgentId"
-      @select="handleAgentChange"
-    />
-
-    <!-- 消息来源 -->
-    <MessageSourcesPopup v-model:type="sourceType" :message="sourceMessage" @close="closeSource" />
-
-    <!-- 我的记忆 -->
-    <MemoryPopup ref="memoryRef" :agent-id="activeAgentId" />
-
-    <!-- 右上角菜单：新会话、我的记忆、置顶、删除 -->
-    <wd-action-sheet v-model="menuVisible" :actions="menuActions" @select="handleMenuSelect" />
-    <!-- 会话列表项操作 -->
-    <wd-action-sheet v-model="sessionActionVisible" :actions="sessionActions" @select="handleSessionAction" />
-  </view>
-</template>
-
+<!-- Agent 会话聊天页 -->
 <script lang="ts" setup>
 import type { AiAgentRespVO } from '@/api/ai1/agent'
 import type { AiModelRespVO } from '@/api/ai1/model/model'
 import type { AiSessionRespVO } from '@/api/ai1/session'
 import type { SessionStreamHandlers } from '@/api/ai1/session/message'
 import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai1/utils/session'
+
 import { onShow, onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+
 import { getSimpleAgentList } from '@/api/ai1/agent'
 import { getSimpleModelList } from '@/api/ai1/model/model'
 import {
@@ -188,6 +40,7 @@ import {
 } from '@/utils/constants'
 import { getFileNameFromUrl } from '@/utils/download'
 import { parseId } from '@/utils/id'
+
 import AgentAvatar from './components/agent-avatar.vue'
 import AgentPickerPopup from './modules/agent-picker-popup.vue'
 import MemoryPopup from './components/memory-popup.vue'
@@ -1042,3 +895,154 @@ onUnload(() => {
   stopStream()
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar placeholder safe-area-inset-top fixed>
+      <template #left>
+        <view class="flex items-center gap-12rpx">
+          <view class="h-56rpx w-56rpx flex items-center justify-center" @click.stop="handleBack">
+            <wd-icon name="left" size="40rpx" color="#333" />
+          </view>
+          <view class="h-56rpx w-56rpx flex items-center justify-center" @click.stop="sessionListVisible = true">
+            <wd-icon name="menu-unfold" size="38rpx" color="#333" />
+          </view>
+        </view>
+      </template>
+      <template #title>
+        <!-- 新会话：直接选 Agent；发出首条消息、会话入库后不再提供切换入口 -->
+        <view
+          v-if="!activeSessionId && agentList.length > 0"
+          class="max-w-360rpx flex items-center justify-center gap-8rpx"
+          @click="openAgentPicker"
+        >
+          <AgentAvatar :avatar="activeAgent?.avatar" size="40rpx" />
+          <text class="truncate text-30rpx text-[#333] font-semibold">{{ activeAgent?.name || '选择 Agent' }}</text>
+          <wd-icon name="arrow-down" size="24rpx" color="#999" />
+        </view>
+        <!-- 历史会话：会话标题、原绑定的 Agent 名称 -->
+        <view v-else class="max-w-360rpx flex flex-col items-center leading-tight">
+          <text class="max-w-full truncate text-30rpx text-[#333] font-semibold">{{ activeSession?.title || 'Agent 会话' }}</text>
+          <text v-if="activeSession && (activeSession.agentName || activeAgent)" class="max-w-full truncate text-22rpx text-[#999]">
+            {{ activeSession.agentName || activeAgent?.name }}
+          </text>
+        </view>
+      </template>
+      <template #right>
+        <view class="h-56rpx w-56rpx flex items-center justify-center" @click.stop="menuVisible = true">
+          <wd-icon name="more" size="38rpx" color="#333" />
+        </view>
+      </template>
+    </wd-navbar>
+
+    <!-- 消息列表：聊天记录模式，数据最新在前 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="messageList"
+      use-chat-record-mode
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :auto="false"
+      bg-color="#f7f8fa"
+      bottom-bg-color="#f7f8fa"
+      @query="queryList"
+      @cell-style-change="cellStyle = $event"
+    >
+      <view class="px-28rpx pt-24rpx">
+        <view v-for="item in messageList" :key="item.id" :style="cellStyle">
+          <MessageItem
+            :item="item"
+            :source-ready="isSourceReady(item)"
+            :can-regenerate="canRegenerate(item)"
+            :can-edit="canEdit(item)"
+            @copy="handleCopy"
+            @regenerate="handleRegenerate"
+            @edit-resend="handleEditResend"
+            @toggle-source="handleSourceToggle"
+          />
+        </view>
+      </view>
+
+      <!-- 空状态：没有可用的 Agent，或新会话的欢迎区 -->
+      <template #empty>
+        <view v-if="!agentLoading && agentList.length === 0" class="px-48rpx py-120rpx text-center text-26rpx text-[#999] leading-42rpx">
+          暂无可用的 Agent，请先在「Agent 配置」中创建，或到市场挑选
+        </view>
+        <view v-else-if="activeAgent && !activeSessionId" class="flex flex-col items-center px-40rpx py-80rpx text-center">
+          <AgentAvatar :avatar="activeAgent.avatar" size="112rpx" />
+          <view class="mt-24rpx max-w-full truncate text-40rpx text-[#333] font-semibold">
+            {{ activeAgent.name }}
+          </view>
+          <view class="mt-16rpx whitespace-pre-wrap text-27rpx text-[#999] leading-44rpx">
+            {{ activeAgent.welcomeMessage || DEFAULT_WELCOME_MESSAGE }}
+          </view>
+          <!-- 预设问题：有才展示 -->
+          <view v-if="activeAgent.presetQuestions?.length" class="mt-40rpx w-full flex flex-col gap-18rpx">
+            <view
+              v-for="question in activeAgent.presetQuestions"
+              :key="question"
+              class="rounded-28rpx bg-white px-28rpx py-22rpx text-left text-27rpx text-[#333] shadow-[0_8rpx_32rpx_rgba(0,0,0,0.04)]"
+              @click="sendPresetQuestion(question)"
+            >
+              {{ question }}
+            </view>
+          </view>
+        </view>
+        <view v-else class="py-120rpx text-center text-26rpx text-[#999]">
+          暂无消息
+        </view>
+      </template>
+
+      <!-- 输入区 -->
+      <template #bottom>
+        <MessageInput
+          v-model="prompt"
+          v-model:attachment-urls="attachmentUrls"
+          v-model:web-search="webSearch"
+          v-model:reasoning-level="reasoningLevel"
+          :disabled="!activeAgent"
+          :streaming="streaming"
+          :stop-requested="stopRequested"
+          :web-search-enabled="activeAgent?.webSearchEnabled"
+          :reasoning-levels="reasoningLevels"
+          :model-id="currentModelId"
+          :model-list="chatModelList"
+          @update:model-id="handleModelChange"
+          @send="sendMessage()"
+          @stop="handleStop"
+        />
+      </template>
+    </z-paging>
+
+    <!-- 会话列表 -->
+    <SessionListPopup
+      v-model="sessionListVisible"
+      :session-list="sessionList"
+      :loading="sessionLoading"
+      :active-id="activeSessionId"
+      @create="handleNewSession"
+      @select="handleSessionSelect"
+      @more="handleSessionMore"
+    />
+
+    <!-- 选择 Agent -->
+    <AgentPickerPopup
+      v-model="agentPickerVisible"
+      :agent-list="agentList"
+      :active-id="activeAgentId"
+      @select="handleAgentChange"
+    />
+
+    <!-- 消息来源 -->
+    <MessageSourcesPopup v-model:type="sourceType" :message="sourceMessage" @close="closeSource" />
+
+    <!-- 我的记忆 -->
+    <MemoryPopup ref="memoryRef" :agent-id="activeAgentId" />
+
+    <!-- 右上角菜单：新会话、我的记忆、置顶、删除 -->
+    <wd-action-sheet v-model="menuVisible" :actions="menuActions" @select="handleMenuSelect" />
+    <!-- 会话列表项操作 -->
+    <wd-action-sheet v-model="sessionActionVisible" :actions="sessionActions" @select="handleSessionAction" />
+  </view>
+</template>

@@ -1,3 +1,38 @@
+<script lang="ts" setup>
+import type { AiAgentRespVO } from '@/api/ai1/agent'
+
+import { computed, ref } from 'vue'
+
+import AgentAvatar from '../components/agent-avatar.vue'
+
+const props = defineProps<{
+  agentList: AiAgentRespVO[] // 可用的 Agent
+  activeId?: number // 当前选中的 Agent 编号
+}>()
+
+const emit = defineEmits<{
+  select: [agentId: number] // 选中 Agent
+}>()
+
+const visible = defineModel<boolean>({ default: false })
+const keyword = ref('')
+const filteredList = computed(() => {
+  const value = keyword.value.trim().toLowerCase()
+  if (!value) {
+    return props.agentList
+  }
+  return props.agentList.filter(item => `${item.name}${item.description || ''}`.toLowerCase().includes(value))
+}) // 按名称、描述过滤
+
+/** 选中 Agent */
+function handleSelect(item: AiAgentRespVO) {
+  visible.value = false
+  if (item.id) {
+    emit('select', item.id)
+  }
+}
+</script>
+
 <template>
   <!-- 选择 Agent：新会话发出首条消息后，会话固定使用该 Agent -->
   <wd-popup
@@ -47,36 +82,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { AiAgentRespVO } from '@/api/ai1/agent'
-import { computed, ref } from 'vue'
-import AgentAvatar from '../components/agent-avatar.vue'
-
-const props = defineProps<{
-  agentList: AiAgentRespVO[] // 可用的 Agent
-  activeId?: number // 当前选中的 Agent 编号
-}>()
-
-const emit = defineEmits<{
-  select: [agentId: number] // 选中 Agent
-}>()
-
-const visible = defineModel<boolean>({ default: false }) // 弹窗显示状态
-const keyword = ref('') // 搜索关键字
-const filteredList = computed(() => { // 按名称、描述过滤
-  const value = keyword.value.trim().toLowerCase()
-  if (!value) {
-    return props.agentList
-  }
-  return props.agentList.filter(item => `${item.name}${item.description || ''}`.toLowerCase().includes(value))
-})
-
-/** 选中 Agent */
-function handleSelect(item: AiAgentRespVO) {
-  visible.value = false
-  if (item.id) {
-    emit('select', item.id)
-  }
-}
-</script>

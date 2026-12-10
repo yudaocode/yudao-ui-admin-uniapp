@@ -1,3 +1,116 @@
+<!-- 语音列表页 -->
+<script lang="ts" setup>
+import type { AiSpeechRespVO } from '@/api/ai1/speech'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+
+import { deleteSpeech, getSpeechPage } from '@/api/ai1/speech'
+import { useAccess } from '@/hooks/useAccess'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import {
+  formatSpeechSize,
+  formatSpeechSpeed,
+  getSpeechFormatLabel,
+  getSpeechVoiceLabel,
+} from '@/pages-ai1/utils/format'
+import {
+  AiSpeechStatusEnum,
+  AiSpeechStatusLabels,
+  getSpeechStatusTagType,
+} from '@/pages-ai1/utils/speech'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<AiSpeechRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<Record<string, any>>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询语音列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const params = {
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    }
+    const data = await getSpeechPage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: Record<string, any>) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 查看详情 */
+function handleDetail(item: AiSpeechRespVO) {
+  if (!hasAccessByCodes(['ai1:speech:query'])) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-ai1/speech/manager/detail/index?id=${item.id}` })
+}
+
+/** 删除语音 */
+async function handleDelete(item: AiSpeechRespVO) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定删除该语音吗？',
+    })
+  } catch {
+    return
+  }
+  await deleteSpeech(item.id)
+  toast.success('删除成功')
+  handleRefresh()
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('ai1:speech-manager:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('ai1:speech-manager:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -66,112 +179,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiSpeechRespVO } from '@/api/ai1/speech'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { deleteSpeech, getSpeechPage } from '@/api/ai1/speech'
-import { useAccess } from '@/hooks/useAccess'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-import {
-  formatSpeechSize,
-  formatSpeechSpeed,
-  getSpeechFormatLabel,
-  getSpeechVoiceLabel,
-} from '@/pages-ai1/utils/format'
-import {
-  AiSpeechStatusEnum,
-  AiSpeechStatusLabels,
-  getSpeechStatusTagType,
-} from '@/pages-ai1/utils/speech'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<AiSpeechRespVO[]>([])
-const pagingRef = ref<any>()
-const queryParams = ref<Record<string, any>>({})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询语音列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getSpeechPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看详情 */
-function handleDetail(item: AiSpeechRespVO) {
-  if (!hasAccessByCodes(['ai1:speech:query'])) {
-    return
-  }
-  uni.navigateTo({ url: `/pages-ai1/speech/manager/detail/index?id=${item.id}` })
-}
-
-/** 删除语音 */
-async function handleDelete(item: AiSpeechRespVO) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定删除该语音吗？',
-    })
-  } catch {
-    return
-  }
-  await deleteSpeech(item.id)
-  toast.success('删除成功')
-  reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('ai1:speech-manager:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('ai1:speech-manager:reload', reload)
-})
-</script>

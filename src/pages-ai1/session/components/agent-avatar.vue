@@ -1,3 +1,12 @@
+<script lang="ts" setup>
+withDefaults(defineProps<{
+  avatar?: string // 头像地址
+  size?: string // 尺寸
+}>(), {
+  size: '64rpx',
+})
+</script>
+
 <template>
   <!-- Agent 头像：没有头像时展示机器人图标 -->
   <view
@@ -8,12 +17,3 @@
     <wd-icon v-else name="robot" :size="`calc(${size} / 2)`" color="#1677ff" />
   </view>
 </template>
-
-<script lang="ts" setup>
-withDefaults(defineProps<{
-  avatar?: string // 头像地址
-  size?: string // 尺寸
-}>(), {
-  size: '64rpx',
-})
-</script>

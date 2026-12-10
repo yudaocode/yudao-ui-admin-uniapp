@@ -1,71 +1,10 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="从供应商导入模型"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 按模型标识过滤 -->
-    <wd-search v-model="keyword" placeholder="请输入模型标识" hide-cancel />
-
-    <!-- 远程模型列表 -->
-    <view class="p-24rpx pb-180rpx">
-      <view v-if="loading" class="py-80rpx text-center text-26rpx text-[#999]">
-        远程模型拉取中
-      </view>
-      <view v-else-if="filteredList.length === 0" class="py-80rpx text-center text-26rpx text-[#999]">
-        {{ list.length === 0 ? '远程暂未返回可用模型' : '没有匹配的模型' }}
-      </view>
-      <wd-checkbox-group v-else v-model="checkedModels">
-        <view
-          v-for="item in filteredList"
-          :key="item.model"
-          class="mb-16rpx rounded-12rpx bg-white px-24rpx py-20rpx shadow-sm"
-        >
-          <view class="flex items-center justify-between gap-16rpx">
-            <wd-checkbox :name="item.model" :disabled="item.imported">
-              <text class="break-all text-28rpx text-[#333]">{{ item.model }}</text>
-            </wd-checkbox>
-            <wd-tag v-if="item.imported" type="default">
-              已导入
-            </wd-tag>
-          </view>
-          <!-- 勾选后可更正上下文窗口、输出上限：按供应商返回的元数据预填，导入时两项都必须填写 -->
-          <view v-if="checkedModels.includes(item.model)" class="mt-16rpx flex flex-col gap-12rpx text-24rpx text-[#666]">
-            <view class="flex items-center justify-between gap-16rpx">
-              <text>上下文窗口</text>
-              <wd-input-number :model-value="item.contextTokens ?? ''" allow-null :min="1" :precision="0" placeholder="必填" @update:model-value="value => item.contextTokens = toFiniteNumber(value)" />
-            </view>
-            <view class="flex items-center justify-between gap-16rpx">
-              <text>输出 Token 上限</text>
-              <wd-input-number :model-value="item.maxOutputTokens ?? ''" allow-null :min="1" :precision="0" placeholder="必填" @update:model-value="value => item.maxOutputTokens = toFiniteNumber(value)" />
-            </view>
-          </view>
-        </view>
-      </wd-checkbox-group>
-    </view>
-
-    <!-- 底部导入按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button
-        type="primary"
-        block
-        :loading="submitLoading"
-        :disabled="checkedModels.length === 0"
-        @click="handleSubmit"
-      >
-        导入（{{ checkedModels.length }}）
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 从供应商导入模型页 -->
 <script lang="ts" setup>
 import type { AiModelProviderImportModelsReqVO, AiModelProviderRemoteModelRespVO } from '@/api/ai1/model/provider'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { getImportedModelList, getRemoteModelList, importModelList } from '@/api/ai1/model/provider'
 import { delay, navigateBackPlus } from '@/utils'
 import { toFiniteNumber } from '@/utils/format'
@@ -157,3 +96,67 @@ onMounted(() => {
   getList()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="从供应商导入模型"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 按模型标识过滤 -->
+    <wd-search v-model="keyword" placeholder="请输入模型标识" hide-cancel />
+
+    <!-- 远程模型列表 -->
+    <view class="p-24rpx pb-180rpx">
+      <view v-if="loading" class="py-80rpx text-center text-26rpx text-[#999]">
+        远程模型拉取中
+      </view>
+      <view v-else-if="filteredList.length === 0" class="py-80rpx text-center text-26rpx text-[#999]">
+        {{ list.length === 0 ? '远程暂未返回可用模型' : '没有匹配的模型' }}
+      </view>
+      <wd-checkbox-group v-else v-model="checkedModels">
+        <view
+          v-for="item in filteredList"
+          :key="item.model"
+          class="mb-16rpx rounded-12rpx bg-white px-24rpx py-20rpx shadow-sm"
+        >
+          <view class="flex items-center justify-between gap-16rpx">
+            <wd-checkbox :name="item.model" :disabled="item.imported">
+              <text class="break-all text-28rpx text-[#333]">{{ item.model }}</text>
+            </wd-checkbox>
+            <wd-tag v-if="item.imported" type="default">
+              已导入
+            </wd-tag>
+          </view>
+          <!-- 勾选后可更正上下文窗口、输出上限：按供应商返回的元数据预填，导入时两项都必须填写 -->
+          <view v-if="checkedModels.includes(item.model)" class="mt-16rpx flex flex-col gap-12rpx text-24rpx text-[#666]">
+            <view class="flex items-center justify-between gap-16rpx">
+              <text>上下文窗口</text>
+              <wd-input-number :model-value="item.contextTokens ?? ''" allow-null :min="1" :precision="0" placeholder="必填" @update:model-value="value => item.contextTokens = toFiniteNumber(value)" />
+            </view>
+            <view class="flex items-center justify-between gap-16rpx">
+              <text>输出 Token 上限</text>
+              <wd-input-number :model-value="item.maxOutputTokens ?? ''" allow-null :min="1" :precision="0" placeholder="必填" @update:model-value="value => item.maxOutputTokens = toFiniteNumber(value)" />
+            </view>
+          </view>
+        </view>
+      </wd-checkbox-group>
+    </view>
+
+    <!-- 底部导入按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button
+        type="primary"
+        block
+        :loading="submitLoading"
+        :disabled="checkedModels.length === 0"
+        @click="handleSubmit"
+      >
+        导入（{{ checkedModels.length }}）
+      </wd-button>
+    </view>
+  </view>
+</template>

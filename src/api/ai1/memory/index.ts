@@ -20,7 +20,7 @@ export interface AiAgentMemoryRespVO {
   updateTime: string // 更新时间
 }
 
-/** AI 长期记忆【我的】修改 Request VO */
+/** AI 长期记忆修改【我的】Request VO */
 export interface AiAgentMemoryUpdateMyReqVO {
   agentId: number // Agent 编号
   content: string // 记忆正文
@@ -32,7 +32,7 @@ export interface AiAgentMemoryUpdateReqVO {
   content: string // 记忆正文
 }
 
-/** 获得【我的】长期记忆，不存在时返回空 */
+/** 查询【我的】长期记忆：不存在时返回空 */
 export function getMemoryMy(agentId: number) {
   return http.get<AiAgentMemoryRespVO | undefined>(`/ai1/agent/memory/get-my?agentId=${agentId}`)
 }
@@ -47,22 +47,22 @@ export function clearMemoryMy(agentId: number) {
   return http.delete<boolean>(`/ai1/agent/memory/clear-my?agentId=${agentId}`)
 }
 
-/** 获得长期记忆分页 */
+/** 查询长期记忆分页 */
 export function getMemoryPage(params: AiAgentMemoryPageReqVO) {
   return http.get<PageResult<AiAgentMemoryRespVO>>('/ai1/agent/memory/page', params)
 }
 
-/** 获得长期记忆 */
+/** 查询长期记忆 */
 export function getMemory(id: number) {
   return http.get<AiAgentMemoryRespVO>(`/ai1/agent/memory/get?id=${id}`)
 }
 
-/** 更新长期记忆正文 */
+/** 更新长期记忆 */
 export function updateMemory(data: AiAgentMemoryUpdateReqVO) {
   return http.put<boolean>('/ai1/agent/memory/update', data)
 }
 
-/** 删除长期记忆，之后会根据历史对话重新生成 */
+/** 删除长期记忆：之后会根据历史对话重新生成 */
 export function deleteMemory(id: number) {
   return http.delete<boolean>(`/ai1/agent/memory/delete?id=${id}`)
 }

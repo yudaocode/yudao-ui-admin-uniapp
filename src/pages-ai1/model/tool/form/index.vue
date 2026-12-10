@@ -1,56 +1,11 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="工具名称" title-width="200rpx" prop="name">
-            <wd-input v-model="formData.name" clearable placeholder="请输入工具名称" />
-          </wd-form-item>
-          <wd-form-item title="工具描述" title-width="200rpx" prop="description">
-            <wd-textarea v-model="formData.description" clearable placeholder="请输入工具描述" />
-          </wd-form-item>
-          <wd-form-item title="状态" title-width="200rpx" prop="status" center>
-            <wd-radio-group v-model="formData.status" type="button">
-              <wd-radio
-                v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
-                :key="dict.value"
-                :value="dict.value"
-              >
-                {{ dict.label }}
-              </wd-radio>
-            </wd-radio-group>
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button
-        type="primary"
-        block
-        :loading="formLoading"
-        @click="handleSubmit"
-      >
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 工具新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { Tool } from '@/api/ai1/model/tool'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { createTool, getTool, updateTool } from '@/api/ai1/model/tool'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
@@ -69,7 +24,7 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑工具' : '新增工具')
+const title = computed(() => props.id ? '编辑工具' : '新增工具')
 const formLoading = ref(false)
 const formData = ref<Tool>({
   name: '',
@@ -124,3 +79,51 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="工具名称" title-width="200rpx" prop="name">
+            <wd-input v-model="formData.name" clearable placeholder="请输入工具名称" />
+          </wd-form-item>
+          <wd-form-item title="工具描述" title-width="200rpx" prop="description">
+            <wd-textarea v-model="formData.description" clearable placeholder="请输入工具描述" />
+          </wd-form-item>
+          <wd-form-item title="状态" title-width="200rpx" prop="status" center>
+            <wd-radio-group v-model="formData.status" type="button">
+              <wd-radio
+                v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
+                :key="dict.value"
+                :value="dict.value"
+              >
+                {{ dict.label }}
+              </wd-radio>
+            </wd-radio-group>
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button
+        type="primary"
+        block
+        :loading="formLoading"
+        @click="handleSubmit"
+      >
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

@@ -1,3 +1,136 @@
+<script lang="ts" setup>
+import type { AiMusicRespVO } from '@/api/ai1/music'
+
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+
+import { getMusicDetail, getMusicMarketPage, getMusicMyPage } from '@/api/ai1/music'
+import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils/format'
+import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE, isAiMusicRunning } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+const props = withDefaults(defineProps<{
+  square?: boolean // 是否音乐市场：只读，显示作者
+  currentId?: number // 播放器当前的音乐编号
+  playing?: boolean // 播放器是否播放中
+}>(), {
+  square: false,
+  playing: false,
+})
+
+const emit = defineEmits<{
+  play: [item: AiMusicRespVO, list: AiMusicRespVO[]]
+  detail: [item: AiMusicRespVO]
+  extend: [item: AiMusicRespVO]
+  concat: [item: AiMusicRespVO]
+  edit: [item: AiMusicRespVO]
+  delete: [item: AiMusicRespVO]
+}>()
+
+const pollInterval = 5000 // 有未结束作品时的刷新间隔
+const list = ref<AiMusicRespVO[]>([])
+const pagingRef = ref<any>()
+const title = ref('')
+const runningList = computed(() => list.value.filter(item => isAiMusicRunning(item.status))) // 未结束的作品
+let pollTimer: ReturnType<typeof setInterval> | undefined
+let polling = false // 上一次轮询未返回时不再发起
+
+/** 查询作品列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = props.square
+      ? await getMusicMarketPage({ pageNo, pageSize, title: title.value || undefined })
+      : await getMusicMyPage({ pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 是否可播放：已完成且有音频 */
+function canPlay(item: AiMusicRespVO) {
+  return item.status === AiMusicStatusEnum.SUCCESS && !!item.audioUrl
+}
+
+/** 播放：播放列表为当前列表中可播放的作品 */
+function handlePlay(item: AiMusicRespVO) {
+  if (!canPlay(item)) {
+    return
+  }
+  emit('play', item, list.value.filter(canPlay))
+}
+
+/** 生成模式标签：续写、完整歌曲、用户上传 */
+function getModeTag(item: AiMusicRespVO): { label: string, type: 'primary' | 'success' | 'warning' } | undefined {
+  switch (item.generateMode) {
+    case AiMusicGenerateModeEnum.EXTEND:
+      return { label: '续写', type: 'primary' }
+    case AiMusicGenerateModeEnum.CONCAT:
+      return { label: '完整歌曲', type: 'success' }
+    case AiMusicGenerateModeEnum.UPLOAD:
+      return { label: '用户上传', type: 'warning' }
+    default:
+      return undefined
+  }
+}
+
+/** 描述行：续写来源 / 风格 / 描述；市场附作者 */
+function getDescription(item: AiMusicRespVO) {
+  let text: string
+  if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
+    text = `续写自 #${item.refMusicId}，${formatMusicDuration(item.extendSeconds)} 起`
+  } else if (item.generateMode === AiMusicGenerateModeEnum.CONCAT && item.refMusicId) {
+    text = `合并：#${item.refMusicId} 与原曲`
+  } else {
+    text = item.tags || item.prompt || '-'
+  }
+  if (props.square && item.userNickname) {
+    text += ` · by ${item.userNickname}`
+  }
+  return text
+}
+
+/** 轮询未结束的作品：逐条刷新详情，避免重载分页打断滚动位置 */
+async function pollRunning() {
+  if (props.square || polling || runningList.value.length === 0) {
+    return
+  }
+  polling = true
+  try {
+    await Promise.all(runningList.value.map(async (item) => {
+      const data = await getMusicDetail(item.id)
+      Object.assign(item, data)
+    }))
+  } catch {
+    // 轮询失败不打断页面，等待下一次刷新
+  } finally {
+    polling = false
+  }
+}
+
+/** 初始化：我的作品开启轮询 */
+onMounted(() => {
+  if (!props.square) {
+    pollTimer = setInterval(pollRunning, pollInterval)
+  }
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  if (pollTimer) {
+    clearInterval(pollTimer)
+    pollTimer = undefined
+  }
+})
+
+defineExpose({ reload })
+</script>
+
 <template>
   <z-paging
     ref="pagingRef"
@@ -130,134 +263,3 @@
     </view>
   </z-paging>
 </template>
-
-<script lang="ts" setup>
-import type { AiMusicRespVO } from '@/api/ai1/music'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { getMusicDetail, getMusicMarketPage, getMusicMyPage } from '@/api/ai1/music'
-import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils/format'
-import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE, isAiMusicRunning } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-const props = withDefaults(defineProps<{
-  square?: boolean // 是否音乐市场：只读，显示作者
-  currentId?: number // 播放器当前的音乐编号
-  playing?: boolean // 播放器是否播放中
-}>(), {
-  square: false,
-  playing: false,
-})
-
-const emit = defineEmits<{
-  play: [item: AiMusicRespVO, list: AiMusicRespVO[]]
-  detail: [item: AiMusicRespVO]
-  extend: [item: AiMusicRespVO]
-  concat: [item: AiMusicRespVO]
-  edit: [item: AiMusicRespVO]
-  delete: [item: AiMusicRespVO]
-}>()
-
-const pollInterval = 5000 // 有未结束作品时的刷新间隔
-const list = ref<AiMusicRespVO[]>([]) // 作品列表
-const pagingRef = ref<any>() // 分页组件引用
-const title = ref('') // 音乐市场的名称搜索
-const runningList = computed(() => list.value.filter(item => isAiMusicRunning(item.status))) // 未结束的作品
-let pollTimer: ReturnType<typeof setInterval> | undefined // 轮询定时器
-let polling = false // 上一次轮询未返回时不再发起
-
-/** 查询作品列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = props.square
-      ? await getMusicMarketPage({ pageNo, pageSize, title: title.value || undefined })
-      : await getMusicMyPage({ pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 刷新列表 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 是否可播放：已完成且有音频 */
-function canPlay(item: AiMusicRespVO) {
-  return item.status === AiMusicStatusEnum.SUCCESS && !!item.audioUrl
-}
-
-/** 播放：播放列表为当前列表中可播放的作品 */
-function handlePlay(item: AiMusicRespVO) {
-  if (!canPlay(item)) {
-    return
-  }
-  emit('play', item, list.value.filter(canPlay))
-}
-
-/** 生成模式标签：续写、完整歌曲、用户上传 */
-function getModeTag(item: AiMusicRespVO): { label: string, type: 'primary' | 'success' | 'warning' } | undefined {
-  switch (item.generateMode) {
-    case AiMusicGenerateModeEnum.EXTEND:
-      return { label: '续写', type: 'primary' }
-    case AiMusicGenerateModeEnum.CONCAT:
-      return { label: '完整歌曲', type: 'success' }
-    case AiMusicGenerateModeEnum.UPLOAD:
-      return { label: '用户上传', type: 'warning' }
-    default:
-      return undefined
-  }
-}
-
-/** 描述行：续写来源 / 风格 / 描述；市场附作者 */
-function getDescription(item: AiMusicRespVO) {
-  let text: string
-  if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
-    text = `续写自 #${item.refMusicId}，${formatMusicDuration(item.extendSeconds)} 起`
-  } else if (item.generateMode === AiMusicGenerateModeEnum.CONCAT && item.refMusicId) {
-    text = `合并：#${item.refMusicId} 与原曲`
-  } else {
-    text = item.tags || item.prompt || '-'
-  }
-  if (props.square && item.userNickname) {
-    text += ` · by ${item.userNickname}`
-  }
-  return text
-}
-
-/** 轮询未结束的作品：逐条刷新详情，避免重载分页打断滚动位置 */
-async function pollRunning() {
-  if (props.square || polling || runningList.value.length === 0) {
-    return
-  }
-  polling = true
-  try {
-    await Promise.all(runningList.value.map(async (item) => {
-      const data = await getMusicDetail(item.id)
-      Object.assign(item, data)
-    }))
-  } catch {
-    // 轮询失败不打断页面，等待下一次刷新
-  } finally {
-    polling = false
-  }
-}
-
-/** 初始化：我的作品开启轮询 */
-onMounted(() => {
-  if (!props.square) {
-    pollTimer = setInterval(pollRunning, pollInterval)
-  }
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  if (pollTimer) {
-    clearInterval(pollTimer)
-    pollTimer = undefined
-  }
-})
-
-defineExpose({ reload })
-</script>

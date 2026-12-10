@@ -1,3 +1,57 @@
+<!-- Agent 会话明细页 -->
+<script lang="ts" setup>
+import type { AiSessionMessageRespVO } from '@/api/ai1/session/message'
+
+import { computed, ref } from 'vue'
+
+import { getSessionMessagePage } from '@/api/ai1/session/message'
+import { useAccess } from '@/hooks/useAccess'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { formatSessionMessageExtraText, formatSessionMessageTokens } from '@/pages-ai1/utils/format'
+import { getCurrentManagerSession, getSessionMessageText } from '@/pages-ai1/utils/session'
+import { decodeUrlText, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+
+const props = defineProps<{
+  id?: string // 会话编号
+  title?: string // 会话标题兜底（刷新页面时使用）
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const sessionId = computed(() => parseId(props.id)) // 会话编号：复用 parseId 保留大 Long 字符串语义
+const session = computed(() => getCurrentManagerSession(sessionId.value)) // 当前会话摘要
+const list = ref<AiSessionMessageRespVO[]>([])
+const pagingRef = ref<ZPagingRef<AiSessionMessageRespVO>>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-ai1/session/manager/index')
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!sessionId.value || !hasAccessByCodes(['ai1:session:query-message'])) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = await getSessionMessagePage({ sessionId: sessionId.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -98,54 +152,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiSessionMessageRespVO } from '@/api/ai1/session/message'
-import { computed, ref } from 'vue'
-import { getSessionMessagePage } from '@/api/ai1/session/message'
-import { useAccess } from '@/hooks/useAccess'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-import { formatSessionMessageExtraText, formatSessionMessageTokens } from '@/pages-ai1/utils/format'
-import { getCurrentManagerSession, getSessionMessageText } from '@/pages-ai1/utils/session'
-import { decodeUrlText, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
-
-const props = defineProps<{
-  id?: string // 会话编号
-  title?: string // 会话标题兜底（刷新页面时使用）
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const sessionId = computed(() => parseId(props.id)) // 会话编号：复用 parseId 保留大 Long 字符串语义
-const session = computed(() => getCurrentManagerSession(sessionId.value)) // 当前会话摘要
-const list = ref<AiSessionMessageRespVO[]>([]) // 消息列表
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-ai1/session/manager/index')
-}
-
-/** 查询消息分页 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!sessionId.value || !hasAccessByCodes(['ai1:session:query-message'])) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = await getSessionMessagePage({ sessionId: sessionId.value, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-</script>

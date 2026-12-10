@@ -1,3 +1,104 @@
+<script lang="ts" setup>
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+
+import { computed, ref } from 'vue'
+
+import { getReasoningLevelLabel } from '@/pages-ai1/utils/format'
+import { getFileNameFromUrl } from '@/utils/download'
+
+const props = defineProps<{
+  disabled?: boolean // 是否禁用：没有可用的 Agent
+  streaming?: boolean // 是否正在接收：接收中展示停止按钮，不可发送
+  stopRequested?: boolean // 是否已点击停止，等待服务端终态
+  webSearchEnabled?: boolean // Agent 是否开启联网搜索
+  reasoningLevels: string[] // 生效模型可选的思考档位，为空时不展示
+  modelId?: number // 会话模型，为空时使用 Agent 的默认模型
+  modelList: AiModelRespVO[] // 可选的对话模型
+}>()
+
+const emit = defineEmits<{
+  'send': [] // 发送
+  'stop': [] // 停止生成
+  'update:modelId': [modelId?: number] // 修改会话模型
+}>()
+
+const ATTACHMENT_LIMIT = 5 // 附件数量上限
+const ATTACHMENT_MAX_SIZE = 10 // 单个附件大小上限，单位：MB
+const ATTACHMENT_FILE_TYPES = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'doc', 'docx', 'txt', 'xls', 'xlsx', 'ppt', 'pptx', 'csv', 'md']
+
+const prompt = defineModel<string>({ required: true }) // 输入框内容
+const attachmentUrls = defineModel<string[]>('attachmentUrls', { required: true }) // 本轮附件
+const webSearch = defineModel<boolean>('webSearch', { required: true })
+const reasoningLevel = defineModel<string>('reasoningLevel') // 本轮思考档位
+
+const attachmentVisible = ref(false)
+const modelSheetVisible = ref(false)
+const reasoningSheetVisible = ref(false)
+const canSend = computed(() => !props.disabled && !props.streaming && !!prompt.value.trim())
+const modelName = computed(() => props.modelList.find(item => item.id === props.modelId)?.name || 'Agent 默认模型')
+const modelActions = computed(() => [
+  { name: 'Agent 默认模型', value: undefined, color: props.modelId ? undefined : '#1677ff' },
+  ...props.modelList.map(item => ({
+    name: item.name || item.model || '',
+    value: item.id,
+    color: item.id === props.modelId ? '#1677ff' : undefined,
+  })),
+]) // 模型选项：首项恢复 Agent 默认模型
+const reasoningActions = computed(() => props.reasoningLevels.map(level => ({
+  name: `思考 · ${getReasoningLevelLabel(level)}`,
+  value: level,
+  color: level === reasoningLevel.value ? '#1677ff' : undefined,
+})))
+
+/** 打开模型选择 */
+function openModelSheet() {
+  if (props.disabled || props.streaming) {
+    return
+  }
+  modelSheetVisible.value = true
+}
+
+/** 选择模型 */
+function handleModelSelect({ item }: { item: { value?: number } }) {
+  if (item.value !== props.modelId) {
+    emit('update:modelId', item.value)
+  }
+}
+
+/** 打开思考档位选择 */
+function openReasoningSheet() {
+  if (props.streaming) {
+    return
+  }
+  reasoningSheetVisible.value = true
+}
+
+/** 选择思考档位 */
+function handleReasoningSelect({ item }: { item: { value: string } }) {
+  reasoningLevel.value = item.value
+}
+
+/** 打开附件上传 */
+function openAttachment() {
+  if (props.disabled || props.streaming) {
+    return
+  }
+  attachmentVisible.value = true
+}
+
+/** 移除本轮附件 */
+function handleRemoveAttachment(index: number) {
+  attachmentUrls.value = attachmentUrls.value.filter((_, i) => i !== index)
+}
+
+/** 提交发送 */
+function handleSubmit() {
+  if (canSend.value) {
+    emit('send')
+  }
+}
+</script>
+
 <template>
   <!-- 输入区：消息输入、会话模型、思考档位、联网搜索、附件、发送 / 停止 -->
   <view class="px-24rpx pb-[calc(18rpx+env(safe-area-inset-bottom))] pt-10rpx">
@@ -133,102 +234,3 @@
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiModelRespVO } from '@/api/ai1/model/model'
-import { computed, ref } from 'vue'
-import { getReasoningLevelLabel } from '@/pages-ai1/utils/format'
-import { getFileNameFromUrl } from '@/utils/download'
-
-const props = defineProps<{
-  disabled?: boolean // 是否禁用：没有可用的 Agent
-  streaming?: boolean // 是否正在接收：接收中展示停止按钮，不可发送
-  stopRequested?: boolean // 是否已点击停止，等待服务端终态
-  webSearchEnabled?: boolean // Agent 是否开启联网搜索
-  reasoningLevels: string[] // 生效模型可选的思考档位，为空时不展示
-  modelId?: number // 会话模型，为空时使用 Agent 的默认模型
-  modelList: AiModelRespVO[] // 可选的对话模型
-}>()
-
-const emit = defineEmits<{
-  'send': [] // 发送
-  'stop': [] // 停止生成
-  'update:modelId': [modelId?: number] // 修改会话模型
-}>()
-
-const ATTACHMENT_LIMIT = 5 // 附件数量上限
-const ATTACHMENT_MAX_SIZE = 10 // 单个附件大小上限，单位：MB
-const ATTACHMENT_FILE_TYPES = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'doc', 'docx', 'txt', 'xls', 'xlsx', 'ppt', 'pptx', 'csv', 'md'] // 附件格式
-
-const prompt = defineModel<string>({ required: true }) // 输入框内容
-const attachmentUrls = defineModel<string[]>('attachmentUrls', { required: true }) // 本轮附件
-const webSearch = defineModel<boolean>('webSearch', { required: true }) // 是否联网搜索
-const reasoningLevel = defineModel<string>('reasoningLevel') // 本轮思考档位
-
-const attachmentVisible = ref(false) // 附件弹窗显示状态
-const modelSheetVisible = ref(false) // 模型选择显示状态
-const reasoningSheetVisible = ref(false) // 思考档位选择显示状态
-const canSend = computed(() => !props.disabled && !props.streaming && !!prompt.value.trim()) // 是否可发送
-const modelName = computed(() => props.modelList.find(item => item.id === props.modelId)?.name || 'Agent 默认模型') // 当前模型名称
-const modelActions = computed(() => [ // 模型选项：首项恢复 Agent 默认模型
-  { name: 'Agent 默认模型', value: undefined, color: props.modelId ? undefined : '#1677ff' },
-  ...props.modelList.map(item => ({
-    name: item.name || item.model || '',
-    value: item.id,
-    color: item.id === props.modelId ? '#1677ff' : undefined,
-  })),
-])
-const reasoningActions = computed(() => props.reasoningLevels.map(level => ({ // 思考档位选项
-  name: `思考 · ${getReasoningLevelLabel(level)}`,
-  value: level,
-  color: level === reasoningLevel.value ? '#1677ff' : undefined,
-})))
-
-/** 打开模型选择 */
-function openModelSheet() {
-  if (props.disabled || props.streaming) {
-    return
-  }
-  modelSheetVisible.value = true
-}
-
-/** 选择模型 */
-function handleModelSelect({ item }: { item: { value?: number } }) {
-  if (item.value !== props.modelId) {
-    emit('update:modelId', item.value)
-  }
-}
-
-/** 打开思考档位选择 */
-function openReasoningSheet() {
-  if (props.streaming) {
-    return
-  }
-  reasoningSheetVisible.value = true
-}
-
-/** 选择思考档位 */
-function handleReasoningSelect({ item }: { item: { value: string } }) {
-  reasoningLevel.value = item.value
-}
-
-/** 打开附件上传 */
-function openAttachment() {
-  if (props.disabled || props.streaming) {
-    return
-  }
-  attachmentVisible.value = true
-}
-
-/** 移除本轮附件 */
-function handleRemoveAttachment(index: number) {
-  attachmentUrls.value = attachmentUrls.value.filter((_, i) => i !== index)
-}
-
-/** 提交发送 */
-function handleSubmit() {
-  if (canSend.value) {
-    emit('send')
-  }
-}
-</script>

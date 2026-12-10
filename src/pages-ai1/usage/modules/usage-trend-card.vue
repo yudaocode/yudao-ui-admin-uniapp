@@ -1,262 +1,9 @@
-<template>
-  <!-- 趋势：按日 / 按小时切换，横轴按真实时间比例映射到 2%~98%，缺失值保留为空不画为 0 -->
-  <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-    <!-- 标题与粒度切换 -->
-    <view class="mb-20rpx flex items-center justify-between gap-16rpx">
-      <view class="flex items-center gap-12rpx">
-        <text class="text-30rpx text-[#333] font-semibold">趋势</text>
-        <view v-if="loading && list.length > 0" class="flex items-center gap-6rpx text-22rpx text-[#1677ff]">
-          <wd-loading size="22rpx" />
-          <text>更新中...</text>
-        </view>
-      </view>
-      <view
-        class="flex items-center rounded-full bg-[#f5f5f5] p-4rpx"
-        :class="{ 'opacity-60 pointer-events-none': loading || disabled }"
-      >
-        <view
-          v-for="item in GRANULARITY_OPTIONS"
-          :key="item.value"
-          class="rounded-full px-22rpx py-8rpx text-22rpx transition-all"
-          :class="granularity === item.value ? 'bg-white text-[#1677ff] font-medium shadow-sm' : 'text-[#666]'"
-          @click="handleGranularityChange(item.value)"
-        >
-          {{ item.label }}
-        </view>
-      </view>
-    </view>
-
-    <!-- 趋势分类页签 -->
-    <view class="mb-20rpx flex gap-12rpx border-b border-b-[#f0f0f0] border-b-solid pb-16rpx">
-      <view
-        v-for="tab in TREND_TABS"
-        :key="tab.value"
-        class="rounded-full px-24rpx py-8rpx text-24rpx"
-        :class="trendTab === tab.value ? 'bg-[#ecf5ff] text-[#1677ff] font-medium' : 'bg-[#f7f8fa] text-[#666]'"
-        @click="trendTab = tab.value"
-      >
-        {{ tab.label }}
-      </view>
-    </view>
-
-    <!-- 加载、错误、空态 -->
-    <view v-if="loading && list.length === 0" class="py-80rpx text-center">
-      <wd-loading />
-    </view>
-    <view v-else-if="error" class="py-60rpx text-center text-26rpx text-[#999]" @click="reload">
-      趋势暂不可用，点击稍后重试
-    </view>
-    <view v-else-if="empty" class="py-60rpx text-center text-26rpx text-[#999]">
-      范围内暂无记录，请调整筛选条件
-    </view>
-    <view v-else class="transition-opacity" :class="{ 'opacity-55 pointer-events-none': loading }">
-      <!-- 图例说明 -->
-      <view class="mb-16rpx flex flex-wrap items-center gap-20rpx text-22rpx text-[#666]">
-        <view v-for="legend in currentLegends" :key="legend.label" class="flex items-center gap-8rpx">
-          <view
-            class="h-14rpx w-14rpx shrink-0"
-            :class="legend.dot ? 'rounded-full' : 'rounded-2rpx'"
-            :style="{ backgroundColor: legend.color }"
-          />
-          <text>{{ legend.label }}</text>
-        </view>
-      </view>
-
-      <!-- 当前选中时间点指标摘要（缺失值展示 - / —，不展示为 0） -->
-      <view v-if="activePoint" class="mb-20rpx rounded-10rpx bg-[#f7f8fa] px-20rpx py-14rpx">
-        <view class="text-24rpx text-[#333] font-medium">
-          {{ activePoint.raw.time }}
-        </view>
-        <view class="mt-6rpx flex flex-wrap gap-x-24rpx gap-y-4rpx text-22rpx text-[#666]">
-          <template v-if="trendTab === 'user'">
-            <text>活跃用户：{{ formatUsageCount(activePoint.raw.activeUserCount) }}</text>
-            <text>会话数：{{ formatUsageCount(activePoint.raw.sessionCount) }}</text>
-            <text>消息数：{{ formatUsageCount(activePoint.raw.messageCount) }}</text>
-          </template>
-          <template v-else-if="trendTab === 'token'">
-            <text>输入 Token：{{ formatUsageTokens(activePoint.raw.inputTokens) }}</text>
-            <text>输出 Token：{{ formatUsageTokens(activePoint.raw.outputTokens) }}</text>
-            <text>缓存命中率：{{ formatUsageRate(activePoint.raw.cacheHitRate) }}</text>
-          </template>
-          <template v-else>
-            <text>请求数：{{ formatUsageCount(activePoint.raw.requestCount) }}</text>
-            <text>失败数：{{ formatUsageCount(activePoint.raw.failCount) }}</text>
-          </template>
-        </view>
-      </view>
-
-      <!-- 时间轴图形区：整段按真实时间比映射到 2%~98%，相邻点宽度与真实点距一致 -->
-      <view class="relative h-240rpx border-b border-b-[#e4e7ed] border-b-solid pt-16rpx">
-        <!-- 纵轴参考虚线 -->
-        <view class="pointer-events-none absolute inset-x-0 top-16rpx border-t border-t-[#f0f0f0] border-t-dashed" />
-        <view class="pointer-events-none absolute inset-x-0 top-1/2 border-t border-t-[#f0f0f0] border-t-dashed" />
-
-        <!-- 各时间点柱体 / 命中率圆点 -->
-        <view
-          v-for="point in plottedPoints"
-          :key="point.raw.time"
-          class="absolute bottom-0 top-16rpx flex items-end justify-center -translate-x-1/2"
-          :style="{ left: `${point.xPercent}%`, width: `${slotWidthPercent}%` }"
-          @click="selectedTime = point.raw.time"
-        >
-          <!-- 用户与会话：同一时间桶内各系列保持并排窄柱，不互相遮盖且不越界相邻桶 -->
-          <template v-if="trendTab === 'user'">
-            <view
-              class="h-full flex items-end justify-center"
-              :class="isDense ? 'w-[90%] gap-0' : 'w-4/5 gap-1px'"
-            >
-              <view
-                v-if="point.raw.activeUserCount > 0 || (!isDense && point.hasActivity)"
-                class="max-w-10rpx min-w-0 flex-1 rounded-t-2rpx"
-                :style="{
-                  height: getScaleHeight(point.raw.activeUserCount, maxUserScale),
-                  backgroundColor: point.isActive ? '#2fb38a' : '#2fb38a99',
-                }"
-              />
-              <view
-                v-if="point.raw.sessionCount > 0 || (!isDense && point.hasActivity)"
-                class="max-w-10rpx min-w-0 flex-1 rounded-t-2rpx"
-                :style="{
-                  height: getScaleHeight(point.raw.sessionCount, maxUserScale),
-                  backgroundColor: point.isActive ? '#f0a23a' : '#f0a23a99',
-                }"
-              />
-              <view
-                v-if="point.raw.messageCount > 0 || (!isDense && point.hasActivity)"
-                class="max-w-10rpx min-w-0 flex-1 rounded-t-2rpx"
-                :style="{
-                  height: getScaleHeight(point.raw.messageCount, maxUserScale),
-                  backgroundColor: point.isActive ? '#409eff' : '#409eff99',
-                }"
-              />
-            </view>
-          </template>
-
-          <!-- Token：输入 + 输出堆叠柱（未知或空桶留空不画 0），缓存命中率独立 0~100% 圆点 -->
-          <template v-else-if="trendTab === 'token'">
-            <view
-              v-if="point.hasTokenBar"
-              class="max-w-24rpx min-w-1px w-4/5 flex flex-col justify-end overflow-hidden rounded-t-4rpx"
-              :style="{ height: getScaleHeight(point.tokenSum, maxTokenScale) }"
-            >
-              <view
-                v-if="point.raw.outputTokens != null && point.raw.outputTokens > 0"
-                class="w-full"
-                :style="{
-                  flexGrow: point.raw.outputTokens,
-                  backgroundColor: point.isActive ? '#2fb38a' : '#2fb38ab3',
-                }"
-              />
-              <view
-                v-if="point.raw.inputTokens != null && point.raw.inputTokens > 0"
-                class="w-full"
-                :style="{
-                  flexGrow: point.raw.inputTokens,
-                  backgroundColor: point.isActive ? '#409eff' : '#409effb3',
-                }"
-              />
-              <view
-                v-if="point.tokenSum === 0"
-                class="h-4rpx w-full bg-[#dcdfe6]"
-              />
-            </view>
-            <!-- 缓存命中率：null 时不渲染圆点，显式 0 渲染在底线 0% -->
-            <view
-              v-if="point.raw.cacheHitRate != null && Number.isFinite(point.raw.cacheHitRate)"
-              class="pointer-events-none absolute rounded-full bg-[#f0a23a]"
-              :class="isDense ? 'h-8rpx w-8rpx' : 'h-14rpx w-14rpx border-2rpx border-white border-solid'"
-              :style="{ bottom: `calc(${Math.max(0, Math.min(100, point.raw.cacheHitRate))}% - ${isDense ? '4rpx' : '7rpx'})` }"
-            />
-          </template>
-
-          <!-- 请求：请求数与失败数始终并排，失败数等于请求数时互不遮挡 -->
-          <template v-else>
-            <view
-              class="h-full flex items-end justify-center"
-              :class="isDense ? 'w-[90%] gap-0' : 'w-4/5 gap-1px'"
-            >
-              <view
-                v-if="point.raw.requestCount > 0 || (!isDense && point.hasActivity)"
-                class="max-w-14rpx min-w-0 flex-1 rounded-t-2rpx"
-                :style="{
-                  height: getScaleHeight(point.raw.requestCount, maxRequestScale),
-                  backgroundColor: point.isActive ? '#409eff' : '#409eff99',
-                }"
-              />
-              <view
-                v-if="point.raw.failCount > 0"
-                class="max-w-14rpx min-w-0 flex-1 rounded-t-2rpx"
-                :style="{
-                  height: getScaleHeight(point.raw.failCount, maxRequestScale),
-                  backgroundColor: point.isActive ? '#f5222d' : '#f5222db3',
-                }"
-              />
-            </view>
-          </template>
-
-          <!-- 选中态底标 -->
-          <view
-            v-if="point.isActive"
-            class="pointer-events-none absolute bottom-0 h-4rpx max-w-16rpx w-full rounded-full bg-[#1677ff]"
-          />
-        </view>
-      </view>
-
-      <!-- 横轴真实时间刻度：首、中、尾落在真实日/小时整点边界并按坐标对齐 -->
-      <view class="relative mt-10rpx h-32rpx text-20rpx text-[#999]">
-        <text
-          v-for="(tick, idx) in axisTicks"
-          :key="idx"
-          class="absolute top-0 whitespace-nowrap"
-          :class="{
-            '-translate-x-1/2': tick.align === 'center',
-            '-translate-x-full': tick.align === 'right',
-          }"
-          :style="{
-            left: tick.align === 'left' ? '0%' : tick.align === 'right' ? '100%' : `${tick.xPercent}%`,
-          }"
-        >
-          {{ tick.label }}
-        </text>
-      </view>
-
-      <!-- 时间序列展开列表：仅包含真实有活动的时间点，不含补零空桶 -->
-      <view v-if="activeRows.length > 0" class="mt-20rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx">
-        <view class="flex items-center justify-between text-22rpx text-[#666]" @click="showTable = !showTable">
-          <text>有记录时间点（{{ activeRows.length }} 条）</text>
-          <view class="flex items-center gap-4rpx text-[#1677ff]">
-            <text>{{ showTable ? '收起' : '展开' }}</text>
-            <wd-icon :name="showTable ? 'arrow-up' : 'arrow-down'" size="22rpx" color="#1677ff" />
-          </view>
-        </view>
-        <view v-if="showTable" class="mt-12rpx max-h-380rpx overflow-y-auto">
-          <view
-            v-for="row in activeRows"
-            :key="row.time"
-            class="flex items-center justify-between gap-12rpx border-b border-b-[#f5f5f5] border-b-solid py-12rpx text-22rpx"
-            @click="selectedTime = row.time"
-          >
-            <text class="shrink-0 text-[#333]">{{ row.time }}</text>
-            <text v-if="trendTab === 'user'" class="truncate text-right text-[#666]">
-              用户 {{ formatUsageCount(row.activeUserCount) }} · 会话 {{ formatUsageCount(row.sessionCount) }} · 消息 {{ formatUsageCount(row.messageCount) }}
-            </text>
-            <text v-else-if="trendTab === 'token'" class="truncate text-right text-[#666]">
-              入 {{ formatUsageTokens(row.inputTokens) }} · 出 {{ formatUsageTokens(row.outputTokens) }} · 命中 {{ formatUsageRate(row.cacheHitRate) }}
-            </text>
-            <text v-else class="truncate text-right text-[#666]">
-              请求 {{ formatUsageCount(row.requestCount) }} · 失败 {{ formatUsageCount(row.failCount) }}
-            </text>
-          </view>
-        </view>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { AiUsageReqVO, AiUsageTrendRespVO } from '@/api/ai1/usage'
+
 import dayjs from 'dayjs'
 import { computed, ref, shallowRef } from 'vue'
+
 import { getUsageTrendList } from '@/api/ai1/usage'
 import { formatUsageCount, formatUsageRate, formatUsageTokens } from '@/pages-ai1/utils/format'
 import { AiUsageGranularityEnum } from '@/utils/constants'
@@ -528,3 +275,258 @@ function reload() {
 
 defineExpose({ loadData, loading })
 </script>
+
+<template>
+  <!-- 趋势：按日 / 按小时切换，横轴按真实时间比例映射到 2%~98%，缺失值保留为空不画为 0 -->
+  <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+    <!-- 标题与粒度切换 -->
+    <view class="mb-20rpx flex items-center justify-between gap-16rpx">
+      <view class="flex items-center gap-12rpx">
+        <text class="text-30rpx text-[#333] font-semibold">趋势</text>
+        <view v-if="loading && list.length > 0" class="flex items-center gap-6rpx text-22rpx text-[#1677ff]">
+          <wd-loading size="22rpx" />
+          <text>更新中...</text>
+        </view>
+      </view>
+      <view
+        class="flex items-center rounded-full bg-[#f5f5f5] p-4rpx"
+        :class="{ 'opacity-60 pointer-events-none': loading || disabled }"
+      >
+        <view
+          v-for="item in GRANULARITY_OPTIONS"
+          :key="item.value"
+          class="rounded-full px-22rpx py-8rpx text-22rpx transition-all"
+          :class="granularity === item.value ? 'bg-white text-[#1677ff] font-medium shadow-sm' : 'text-[#666]'"
+          @click="handleGranularityChange(item.value)"
+        >
+          {{ item.label }}
+        </view>
+      </view>
+    </view>
+
+    <!-- 趋势分类页签 -->
+    <view class="mb-20rpx flex gap-12rpx border-b border-b-[#f0f0f0] border-b-solid pb-16rpx">
+      <view
+        v-for="tab in TREND_TABS"
+        :key="tab.value"
+        class="rounded-full px-24rpx py-8rpx text-24rpx"
+        :class="trendTab === tab.value ? 'bg-[#ecf5ff] text-[#1677ff] font-medium' : 'bg-[#f7f8fa] text-[#666]'"
+        @click="trendTab = tab.value"
+      >
+        {{ tab.label }}
+      </view>
+    </view>
+
+    <!-- 加载、错误、空态 -->
+    <view v-if="loading && list.length === 0" class="py-80rpx text-center">
+      <wd-loading />
+    </view>
+    <view v-else-if="error" class="py-60rpx text-center text-26rpx text-[#999]" @click="reload">
+      趋势暂不可用，点击稍后重试
+    </view>
+    <view v-else-if="empty" class="py-60rpx text-center text-26rpx text-[#999]">
+      范围内暂无记录，请调整筛选条件
+    </view>
+    <view v-else class="transition-opacity" :class="{ 'opacity-55 pointer-events-none': loading }">
+      <!-- 图例说明 -->
+      <view class="mb-16rpx flex flex-wrap items-center gap-20rpx text-22rpx text-[#666]">
+        <view v-for="legend in currentLegends" :key="legend.label" class="flex items-center gap-8rpx">
+          <view
+            class="h-14rpx w-14rpx shrink-0"
+            :class="legend.dot ? 'rounded-full' : 'rounded-2rpx'"
+            :style="{ backgroundColor: legend.color }"
+          />
+          <text>{{ legend.label }}</text>
+        </view>
+      </view>
+
+      <!-- 当前选中时间点指标摘要（缺失值展示 - / —，不展示为 0） -->
+      <view v-if="activePoint" class="mb-20rpx rounded-10rpx bg-[#f7f8fa] px-20rpx py-14rpx">
+        <view class="text-24rpx text-[#333] font-medium">
+          {{ activePoint.raw.time }}
+        </view>
+        <view class="mt-6rpx flex flex-wrap gap-x-24rpx gap-y-4rpx text-22rpx text-[#666]">
+          <template v-if="trendTab === 'user'">
+            <text>活跃用户：{{ formatUsageCount(activePoint.raw.activeUserCount) }}</text>
+            <text>会话数：{{ formatUsageCount(activePoint.raw.sessionCount) }}</text>
+            <text>消息数：{{ formatUsageCount(activePoint.raw.messageCount) }}</text>
+          </template>
+          <template v-else-if="trendTab === 'token'">
+            <text>输入 Token：{{ formatUsageTokens(activePoint.raw.inputTokens) }}</text>
+            <text>输出 Token：{{ formatUsageTokens(activePoint.raw.outputTokens) }}</text>
+            <text>缓存命中率：{{ formatUsageRate(activePoint.raw.cacheHitRate) }}</text>
+          </template>
+          <template v-else>
+            <text>请求数：{{ formatUsageCount(activePoint.raw.requestCount) }}</text>
+            <text>失败数：{{ formatUsageCount(activePoint.raw.failCount) }}</text>
+          </template>
+        </view>
+      </view>
+
+      <!-- 时间轴图形区：整段按真实时间比映射到 2%~98%，相邻点宽度与真实点距一致 -->
+      <view class="relative h-240rpx border-b border-b-[#e4e7ed] border-b-solid pt-16rpx">
+        <!-- 纵轴参考虚线 -->
+        <view class="pointer-events-none absolute inset-x-0 top-16rpx border-t border-t-[#f0f0f0] border-t-dashed" />
+        <view class="pointer-events-none absolute inset-x-0 top-1/2 border-t border-t-[#f0f0f0] border-t-dashed" />
+
+        <!-- 各时间点柱体 / 命中率圆点 -->
+        <view
+          v-for="point in plottedPoints"
+          :key="point.raw.time"
+          class="absolute bottom-0 top-16rpx flex items-end justify-center -translate-x-1/2"
+          :style="{ left: `${point.xPercent}%`, width: `${slotWidthPercent}%` }"
+          @click="selectedTime = point.raw.time"
+        >
+          <!-- 用户与会话：同一时间桶内各系列保持并排窄柱，不互相遮盖且不越界相邻桶 -->
+          <template v-if="trendTab === 'user'">
+            <view
+              class="h-full flex items-end justify-center"
+              :class="isDense ? 'w-[90%] gap-0' : 'w-4/5 gap-1px'"
+            >
+              <view
+                v-if="point.raw.activeUserCount > 0 || (!isDense && point.hasActivity)"
+                class="max-w-10rpx min-w-0 flex-1 rounded-t-2rpx"
+                :style="{
+                  height: getScaleHeight(point.raw.activeUserCount, maxUserScale),
+                  backgroundColor: point.isActive ? '#2fb38a' : '#2fb38a99',
+                }"
+              />
+              <view
+                v-if="point.raw.sessionCount > 0 || (!isDense && point.hasActivity)"
+                class="max-w-10rpx min-w-0 flex-1 rounded-t-2rpx"
+                :style="{
+                  height: getScaleHeight(point.raw.sessionCount, maxUserScale),
+                  backgroundColor: point.isActive ? '#f0a23a' : '#f0a23a99',
+                }"
+              />
+              <view
+                v-if="point.raw.messageCount > 0 || (!isDense && point.hasActivity)"
+                class="max-w-10rpx min-w-0 flex-1 rounded-t-2rpx"
+                :style="{
+                  height: getScaleHeight(point.raw.messageCount, maxUserScale),
+                  backgroundColor: point.isActive ? '#409eff' : '#409eff99',
+                }"
+              />
+            </view>
+          </template>
+
+          <!-- Token：输入 + 输出堆叠柱（未知或空桶留空不画 0），缓存命中率独立 0~100% 圆点 -->
+          <template v-else-if="trendTab === 'token'">
+            <view
+              v-if="point.hasTokenBar"
+              class="max-w-24rpx min-w-1px w-4/5 flex flex-col justify-end overflow-hidden rounded-t-4rpx"
+              :style="{ height: getScaleHeight(point.tokenSum, maxTokenScale) }"
+            >
+              <view
+                v-if="point.raw.outputTokens != null && point.raw.outputTokens > 0"
+                class="w-full"
+                :style="{
+                  flexGrow: point.raw.outputTokens,
+                  backgroundColor: point.isActive ? '#2fb38a' : '#2fb38ab3',
+                }"
+              />
+              <view
+                v-if="point.raw.inputTokens != null && point.raw.inputTokens > 0"
+                class="w-full"
+                :style="{
+                  flexGrow: point.raw.inputTokens,
+                  backgroundColor: point.isActive ? '#409eff' : '#409effb3',
+                }"
+              />
+              <view
+                v-if="point.tokenSum === 0"
+                class="h-4rpx w-full bg-[#dcdfe6]"
+              />
+            </view>
+            <!-- 缓存命中率：null 时不渲染圆点，显式 0 渲染在底线 0% -->
+            <view
+              v-if="point.raw.cacheHitRate != null && Number.isFinite(point.raw.cacheHitRate)"
+              class="pointer-events-none absolute rounded-full bg-[#f0a23a]"
+              :class="isDense ? 'h-8rpx w-8rpx' : 'h-14rpx w-14rpx border-2rpx border-white border-solid'"
+              :style="{ bottom: `calc(${Math.max(0, Math.min(100, point.raw.cacheHitRate))}% - ${isDense ? '4rpx' : '7rpx'})` }"
+            />
+          </template>
+
+          <!-- 请求：请求数与失败数始终并排，失败数等于请求数时互不遮挡 -->
+          <template v-else>
+            <view
+              class="h-full flex items-end justify-center"
+              :class="isDense ? 'w-[90%] gap-0' : 'w-4/5 gap-1px'"
+            >
+              <view
+                v-if="point.raw.requestCount > 0 || (!isDense && point.hasActivity)"
+                class="max-w-14rpx min-w-0 flex-1 rounded-t-2rpx"
+                :style="{
+                  height: getScaleHeight(point.raw.requestCount, maxRequestScale),
+                  backgroundColor: point.isActive ? '#409eff' : '#409eff99',
+                }"
+              />
+              <view
+                v-if="point.raw.failCount > 0"
+                class="max-w-14rpx min-w-0 flex-1 rounded-t-2rpx"
+                :style="{
+                  height: getScaleHeight(point.raw.failCount, maxRequestScale),
+                  backgroundColor: point.isActive ? '#f5222d' : '#f5222db3',
+                }"
+              />
+            </view>
+          </template>
+
+          <!-- 选中态底标 -->
+          <view
+            v-if="point.isActive"
+            class="pointer-events-none absolute bottom-0 h-4rpx max-w-16rpx w-full rounded-full bg-[#1677ff]"
+          />
+        </view>
+      </view>
+
+      <!-- 横轴真实时间刻度：首、中、尾落在真实日/小时整点边界并按坐标对齐 -->
+      <view class="relative mt-10rpx h-32rpx text-20rpx text-[#999]">
+        <text
+          v-for="(tick, idx) in axisTicks"
+          :key="idx"
+          class="absolute top-0 whitespace-nowrap"
+          :class="{
+            '-translate-x-1/2': tick.align === 'center',
+            '-translate-x-full': tick.align === 'right',
+          }"
+          :style="{
+            left: tick.align === 'left' ? '0%' : tick.align === 'right' ? '100%' : `${tick.xPercent}%`,
+          }"
+        >
+          {{ tick.label }}
+        </text>
+      </view>
+
+      <!-- 时间序列展开列表：仅包含真实有活动的时间点，不含补零空桶 -->
+      <view v-if="activeRows.length > 0" class="mt-20rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx">
+        <view class="flex items-center justify-between text-22rpx text-[#666]" @click="showTable = !showTable">
+          <text>有记录时间点（{{ activeRows.length }} 条）</text>
+          <view class="flex items-center gap-4rpx text-[#1677ff]">
+            <text>{{ showTable ? '收起' : '展开' }}</text>
+            <wd-icon :name="showTable ? 'arrow-up' : 'arrow-down'" size="22rpx" color="#1677ff" />
+          </view>
+        </view>
+        <view v-if="showTable" class="mt-12rpx max-h-380rpx overflow-y-auto">
+          <view
+            v-for="row in activeRows"
+            :key="row.time"
+            class="flex items-center justify-between gap-12rpx border-b border-b-[#f5f5f5] border-b-solid py-12rpx text-22rpx"
+            @click="selectedTime = row.time"
+          >
+            <text class="shrink-0 text-[#333]">{{ row.time }}</text>
+            <text v-if="trendTab === 'user'" class="truncate text-right text-[#666]">
+              用户 {{ formatUsageCount(row.activeUserCount) }} · 会话 {{ formatUsageCount(row.sessionCount) }} · 消息 {{ formatUsageCount(row.messageCount) }}
+            </text>
+            <text v-else-if="trendTab === 'token'" class="truncate text-right text-[#666]">
+              入 {{ formatUsageTokens(row.inputTokens) }} · 出 {{ formatUsageTokens(row.outputTokens) }} · 命中 {{ formatUsageRate(row.cacheHitRate) }}
+            </text>
+            <text v-else class="truncate text-right text-[#666]">
+              请求 {{ formatUsageCount(row.requestCount) }} · 失败 {{ formatUsageCount(row.failCount) }}
+            </text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</template>

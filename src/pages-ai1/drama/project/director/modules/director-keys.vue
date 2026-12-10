@@ -1,37 +1,3 @@
-<template>
-  <!-- 关键帧：对应 PC 端时间轴上的关键帧点；点击跳转，当前帧的关键帧可移动、复制、删除 -->
-  <view>
-    <view class="mb-12rpx text-26rpx text-[#666]">
-      关键帧（点击跳转）
-    </view>
-    <scroll-view scroll-x class="whitespace-nowrap">
-      <view
-        v-for="item in keys"
-        :key="item.frame"
-        class="mr-12rpx inline-block rounded-full px-20rpx py-6rpx text-24rpx"
-        :class="item.frame === frame ? 'bg-[#1677ff] text-white' : 'bg-[#f2f3f5] text-[#666]'"
-        @click="emit('seek', item.frame)"
-      >
-        {{ item.frame }}
-      </view>
-    </scroll-view>
-    <view class="mt-16rpx flex gap-16rpx">
-      <wd-button class="flex-1" size="small" variant="plain" :disabled="!current || disabled" @click="handleMove(false)">
-        移动到…
-      </wd-button>
-      <wd-button class="flex-1" size="small" variant="plain" :disabled="!current || disabled" @click="handleMove(true)">
-        复制到…
-      </wd-button>
-      <wd-button class="flex-1" size="small" variant="plain" type="danger" :disabled="!frame || disabled" @click="emit('delete')">
-        删除本帧关键帧
-      </wd-button>
-    </view>
-    <view v-if="!current" class="mt-8rpx text-22rpx text-[#999]">
-      当前帧没有关键帧：修改属性或点击「添加关键帧」时记录
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { computed } from 'vue'
@@ -68,3 +34,37 @@ async function handleMove(copy: boolean) {
   emit('move', props.frame, to, copy)
 }
 </script>
+
+<template>
+  <!-- 关键帧：对应 PC 端时间轴上的关键帧点；点击跳转，当前帧的关键帧可移动、复制、删除 -->
+  <view>
+    <view class="mb-12rpx text-26rpx text-[#666]">
+      关键帧（点击跳转）
+    </view>
+    <scroll-view scroll-x class="whitespace-nowrap">
+      <view
+        v-for="item in keys"
+        :key="item.frame"
+        class="mr-12rpx inline-block rounded-full px-20rpx py-6rpx text-24rpx"
+        :class="item.frame === frame ? 'bg-[#1677ff] text-white' : 'bg-[#f2f3f5] text-[#666]'"
+        @click="emit('seek', item.frame)"
+      >
+        {{ item.frame }}
+      </view>
+    </scroll-view>
+    <view class="mt-16rpx flex gap-16rpx">
+      <wd-button class="flex-1" size="small" variant="plain" :disabled="!current || disabled" @click="handleMove(false)">
+        移动到…
+      </wd-button>
+      <wd-button class="flex-1" size="small" variant="plain" :disabled="!current || disabled" @click="handleMove(true)">
+        复制到…
+      </wd-button>
+      <wd-button class="flex-1" size="small" variant="plain" type="danger" :disabled="!frame || disabled" @click="emit('delete')">
+        删除本帧关键帧
+      </wd-button>
+    </view>
+    <view v-if="!current" class="mt-8rpx text-22rpx text-[#999]">
+      当前帧没有关键帧：修改属性或点击「添加关键帧」时记录
+    </view>
+  </view>
+</template>

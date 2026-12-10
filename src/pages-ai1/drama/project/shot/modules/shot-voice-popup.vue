@@ -1,3 +1,101 @@
+<script lang="ts" setup>
+import type { AiDramaCharacterRespVO } from '@/api/ai1/drama/asset'
+import type { AiDramaStoryboardRespVO, AiDramaStoryboardVoiceRespVO } from '@/api/ai1/drama/storyboard'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
+
+import { getDramaStoryboardVoice, updateDramaStoryboardSpeakers } from '@/api/ai1/drama/storyboard'
+
+import AudioPlayButton from '../../components/storyboard/audio-play-button.vue'
+
+const props = defineProps<{
+  characters: AiDramaCharacterRespVO[] // 项目的角色
+}>()
+
+const emit = defineEmits<{
+  success: [] // 已保存，需要刷新详情
+}>()
+
+const MAX_SPEAKERS = 10 // 发言角色上限，与后端一致
+const toast = useToast()
+const visible = ref(false)
+const addVisible = ref(false) // 添加发言角色菜单
+const loading = ref(false)
+const saving = ref(false)
+const storyboard = ref<AiDramaStoryboardRespVO>() // 当前镜头
+const voice = ref<AiDramaStoryboardVoiceRespVO>() // 镜头声音预览
+const speakerIds = ref<number[]>([]) // 手动指定的发言角色，按顺序
+
+const addActions = computed(() =>
+  props.characters
+    .filter(item => !speakerIds.value.includes(item.id))
+    .map(item => ({ name: item.name, value: item.id })),
+) // 还没有选的角色
+
+/** 获得角色名 */
+function getCharacterName(characterId: number) {
+  return props.characters.find(item => item.id === characterId)?.name || `#${characterId}`
+}
+
+/** 加载镜头声音：手动指定时回填发言角色 */
+async function loadVoice() {
+  loading.value = true
+  try {
+    voice.value = await getDramaStoryboardVoice(storyboard.value!.id)
+    speakerIds.value = voice.value.explicit ? voice.value.speakers.map(item => item.characterId) : []
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 打开 */
+async function open(item: AiDramaStoryboardRespVO) {
+  storyboard.value = item
+  voice.value = undefined
+  speakerIds.value = []
+  visible.value = true
+  await loadVoice()
+}
+
+defineExpose({ open })
+
+/** 调整发言顺序 */
+function handleMove(index: number, offset: number) {
+  const [item] = speakerIds.value.splice(index, 1)
+  speakerIds.value.splice(index + offset, 0, item)
+}
+
+/** 添加发言角色 */
+function handleAdd({ item }: { item: { value: number } }) {
+  speakerIds.value.push(item.value)
+}
+
+/** 保存发言角色：为空时按台词自动识别 */
+async function save(characterIds?: number[]) {
+  saving.value = true
+  try {
+    await updateDramaStoryboardSpeakers({ id: storyboard.value!.id, characterIds })
+    toast.success('已保存')
+    emit('success')
+    await loadVoice()
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 保存 */
+function handleSave() {
+  return save(speakerIds.value.length ? speakerIds.value : undefined)
+}
+
+/** 恢复自动识别 */
+function handleAuto() {
+  speakerIds.value = []
+  return save(undefined)
+}
+</script>
+
 <template>
   <!-- 镜头声音：发言角色可手动指定顺序，预览生成视频时带上的样音、参考音频 -->
   <wd-popup
@@ -100,98 +198,3 @@
     @select="handleAdd"
   />
 </template>
-
-<script lang="ts" setup>
-import type { AiDramaCharacterRespVO } from '@/api/ai1/drama/asset'
-import type { AiDramaStoryboardRespVO, AiDramaStoryboardVoiceRespVO } from '@/api/ai1/drama/storyboard'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { getDramaStoryboardVoice, updateDramaStoryboardSpeakers } from '@/api/ai1/drama/storyboard'
-import AudioPlayButton from '../../components/storyboard/audio-play-button.vue'
-
-const props = defineProps<{
-  characters: AiDramaCharacterRespVO[] // 项目的角色
-}>()
-
-const emit = defineEmits<{
-  success: [] // 已保存，需要刷新详情
-}>()
-
-const MAX_SPEAKERS = 10 // 发言角色上限，与后端一致
-const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const addVisible = ref(false) // 添加发言角色菜单
-const loading = ref(false) // 加载状态
-const saving = ref(false) // 保存状态
-const storyboard = ref<AiDramaStoryboardRespVO>() // 当前镜头
-const voice = ref<AiDramaStoryboardVoiceRespVO>() // 镜头声音预览
-const speakerIds = ref<number[]>([]) // 手动指定的发言角色，按顺序
-
-const addActions = computed(() => // 还没有选的角色
-  props.characters
-    .filter(item => !speakerIds.value.includes(item.id))
-    .map(item => ({ name: item.name, value: item.id })),
-)
-
-/** 获得角色名 */
-function getCharacterName(characterId: number) {
-  return props.characters.find(item => item.id === characterId)?.name || `#${characterId}`
-}
-
-/** 加载镜头声音：手动指定时回填发言角色 */
-async function loadVoice() {
-  loading.value = true
-  try {
-    voice.value = await getDramaStoryboardVoice(storyboard.value!.id)
-    speakerIds.value = voice.value.explicit ? voice.value.speakers.map(item => item.characterId) : []
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开 */
-async function open(item: AiDramaStoryboardRespVO) {
-  storyboard.value = item
-  voice.value = undefined
-  speakerIds.value = []
-  visible.value = true
-  await loadVoice()
-}
-
-defineExpose({ open })
-
-/** 调整发言顺序 */
-function handleMove(index: number, offset: number) {
-  const [item] = speakerIds.value.splice(index, 1)
-  speakerIds.value.splice(index + offset, 0, item)
-}
-
-/** 添加发言角色 */
-function handleAdd({ item }: { item: { value: number } }) {
-  speakerIds.value.push(item.value)
-}
-
-/** 保存发言角色：为空时按台词自动识别 */
-async function save(characterIds?: number[]) {
-  saving.value = true
-  try {
-    await updateDramaStoryboardSpeakers({ id: storyboard.value!.id, characterIds })
-    toast.success('已保存')
-    emit('success')
-    await loadVoice()
-  } finally {
-    saving.value = false
-  }
-}
-
-/** 保存 */
-function handleSave() {
-  return save(speakerIds.value.length ? speakerIds.value : undefined)
-}
-
-/** 恢复自动识别 */
-function handleAuto() {
-  speakerIds.value = []
-  return save(undefined)
-}
-</script>

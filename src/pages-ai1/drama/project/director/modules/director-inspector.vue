@@ -1,3 +1,91 @@
+<script lang="ts" setup>
+import type { ActionClip, CameraKey, DirectorAction, DirectorDocument, DirectorJoint, ObjectKey, Vec3 } from '../director'
+
+import { computed, nextTick, ref } from 'vue'
+
+import {
+  cameraAt,
+  directorActions,
+  directorEases,
+  directorJoints,
+  directorKinds,
+  objectAt,
+  totalFrames,
+} from '../director'
+import DirectorKeys from './director-keys.vue'
+import DirectorVector from './director-vector.vue'
+
+const props = defineProps<{
+  document: DirectorDocument // 导演工程
+  selected: string // 选中的对象编号，摄影机为 camera
+  frame: number // 当前帧
+  joint: DirectorJoint // 当前关节
+  selectedClip: string // 选中的动作片段
+  canPaste: boolean // 是否有复制的姿态
+}>()
+
+const emit = defineEmits<{
+  'patch-object': [patch: Record<string, any>] // 修改对象
+  'patch-key': [patch: Partial<ObjectKey>] // 修改对象当前帧
+  'patch-camera': [patch: Partial<CameraKey>] // 修改摄影机当前帧
+  'delete-key': [] // 删除当前帧的关键帧
+  'move-key': [from: number, to: number, copy: boolean] // 移动、复制关键帧
+  'remove': [] // 删除对象
+  'duplicate': [] // 复制对象
+  'joint': [joint: DirectorJoint] // 切换关节
+  'joint-rotation': [joint: DirectorJoint, rotation: Vec3] // 修改关节角度
+  'copy-pose': []
+  'paste-pose': []
+  'mirror-pose': []
+  'add-clip': [action: DirectorAction] // 从当前帧添加动作片段
+  'patch-clip': [id: string, patch: Partial<ActionClip>] // 修改动作片段
+  'remove-clip': [id: string] // 删除动作片段
+  'select-clip': [id: string] // 选择动作片段
+  'follow': [objectId: string] // 摄影机跟随：空为不跟随
+  'patch-follow': [patch: Record<string, any>] // 修改跟随参数
+  'seek': [frame: number] // 跳到某一帧
+}>()
+
+const EASE_COLUMNS = Object.entries(directorEases).map(([value, label]) => ({ label, value }))
+const ACTION_COLUMNS = Object.entries(directorActions).map(([value, label]) => ({ label, value }))
+const JOINT_COLUMNS = Object.entries(directorJoints).map(([value, label]) => ({ label, value }))
+const CLIP_FIELDS: { key: 'start' | 'end' | 'blend' | 'speed' | 'strength', label: string, min: number, max: number, step: number, precision: number }[] = [
+  { key: 'start', label: '开始帧', min: 0, max: 1440, step: 1, precision: 0 },
+  { key: 'end', label: '结束帧', min: 1, max: 1440, step: 1, precision: 0 },
+  { key: 'blend', label: '过渡帧', min: 0, max: 720, step: 1, precision: 0 },
+  { key: 'speed', label: '速度', min: 0.25, max: 3, step: 0.05, precision: 2 },
+  { key: 'strength', label: '幅度', min: 0, max: 1.5, step: 0.05, precision: 2 },
+] // 动作片段的数值字段
+const PALETTE = ['#e9edf3', '#b9c5d5', '#8bafdf', '#4f759d', '#b49878', '#927a63', '#e2b4b4', '#9ccc9c', '#f2d388', '#526577']
+
+const clipAction = ref<DirectorAction>('walk') // 新增动作片段的动作
+const renderKey = ref(0) // 提交后重建输入：校验未通过（工程未变）时回到实际值
+
+const end = computed(() => totalFrames(props.document) - 1)
+const object = computed(() => props.document.objects.find(item => item.id === props.selected))
+const key = computed(() => objectAt(object.value!, props.frame))
+const camera = computed(() => cameraAt(props.document, props.frame))
+const colors = computed(() => object.value && !PALETTE.includes(object.value.color) ? [object.value.color, ...PALETTE] : PALETTE)
+const lookAtColumns = computed(() => [
+  { label: '不注视', value: '' },
+  ...props.document.objects.filter(item => item.id !== props.selected).map(item => ({ label: item.name, value: item.id })),
+])
+const followColumns = computed(() => [
+  { label: '不跟随', value: '' },
+  ...props.document.objects.map(item => ({ label: item.name, value: item.id })),
+])
+
+/** 提交修改：父页面校验并更新工程后，重建输入 */
+function commit(event: any, ...args: any[]) {
+  (emit as any)(event, ...args)
+  nextTick(() => renderKey.value++)
+}
+
+function handleMoveKey(from: number, to: number, copy: boolean) {
+  emit('move-key', from, to, copy)
+}
+</script>
+
 <template>
   <!-- 属性：对应 PC 端右侧属性栏；场景对象（当前帧的位置、动作、姿态、动作片段）或摄影机（机位、跟随） -->
   <view :key="renderKey" class="pb-24rpx">
@@ -294,92 +382,6 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ActionClip, CameraKey, DirectorAction, DirectorDocument, DirectorJoint, ObjectKey, Vec3 } from '../director'
-import { computed, nextTick, ref } from 'vue'
-import {
-  cameraAt,
-  directorActions,
-  directorEases,
-  directorJoints,
-  directorKinds,
-  objectAt,
-  totalFrames,
-} from '../director'
-import DirectorKeys from './director-keys.vue'
-import DirectorVector from './director-vector.vue'
-
-const props = defineProps<{
-  document: DirectorDocument // 导演工程
-  selected: string // 选中的对象编号，摄影机为 camera
-  frame: number // 当前帧
-  joint: DirectorJoint // 当前关节
-  selectedClip: string // 选中的动作片段
-  canPaste: boolean // 是否有复制的姿态
-}>()
-
-const emit = defineEmits<{
-  'patch-object': [patch: Record<string, any>] // 修改对象
-  'patch-key': [patch: Partial<ObjectKey>] // 修改对象当前帧
-  'patch-camera': [patch: Partial<CameraKey>] // 修改摄影机当前帧
-  'delete-key': [] // 删除当前帧的关键帧
-  'move-key': [from: number, to: number, copy: boolean] // 移动、复制关键帧
-  'remove': [] // 删除对象
-  'duplicate': [] // 复制对象
-  'joint': [joint: DirectorJoint] // 切换关节
-  'joint-rotation': [joint: DirectorJoint, rotation: Vec3] // 修改关节角度
-  'copy-pose': []
-  'paste-pose': []
-  'mirror-pose': []
-  'add-clip': [action: DirectorAction] // 从当前帧添加动作片段
-  'patch-clip': [id: string, patch: Partial<ActionClip>] // 修改动作片段
-  'remove-clip': [id: string] // 删除动作片段
-  'select-clip': [id: string] // 选择动作片段
-  'follow': [objectId: string] // 摄影机跟随：空为不跟随
-  'patch-follow': [patch: Record<string, any>] // 修改跟随参数
-  'seek': [frame: number] // 跳到某一帧
-}>()
-
-const EASE_COLUMNS = Object.entries(directorEases).map(([value, label]) => ({ label, value }))
-const ACTION_COLUMNS = Object.entries(directorActions).map(([value, label]) => ({ label, value }))
-const JOINT_COLUMNS = Object.entries(directorJoints).map(([value, label]) => ({ label, value }))
-const CLIP_FIELDS: { key: 'start' | 'end' | 'blend' | 'speed' | 'strength', label: string, min: number, max: number, step: number, precision: number }[] = [ // 动作片段的数值字段
-  { key: 'start', label: '开始帧', min: 0, max: 1440, step: 1, precision: 0 },
-  { key: 'end', label: '结束帧', min: 1, max: 1440, step: 1, precision: 0 },
-  { key: 'blend', label: '过渡帧', min: 0, max: 720, step: 1, precision: 0 },
-  { key: 'speed', label: '速度', min: 0.25, max: 3, step: 0.05, precision: 2 },
-  { key: 'strength', label: '幅度', min: 0, max: 1.5, step: 0.05, precision: 2 },
-]
-const PALETTE = ['#e9edf3', '#b9c5d5', '#8bafdf', '#4f759d', '#b49878', '#927a63', '#e2b4b4', '#9ccc9c', '#f2d388', '#526577'] // 常用颜色
-
-const clipAction = ref<DirectorAction>('walk') // 新增动作片段的动作
-const renderKey = ref(0) // 提交后重建输入：校验未通过（工程未变）时回到实际值
-
-const end = computed(() => totalFrames(props.document) - 1)
-const object = computed(() => props.document.objects.find(item => item.id === props.selected))
-const key = computed(() => objectAt(object.value!, props.frame))
-const camera = computed(() => cameraAt(props.document, props.frame))
-const colors = computed(() => object.value && !PALETTE.includes(object.value.color) ? [object.value.color, ...PALETTE] : PALETTE)
-const lookAtColumns = computed(() => [
-  { label: '不注视', value: '' },
-  ...props.document.objects.filter(item => item.id !== props.selected).map(item => ({ label: item.name, value: item.id })),
-])
-const followColumns = computed(() => [
-  { label: '不跟随', value: '' },
-  ...props.document.objects.map(item => ({ label: item.name, value: item.id })),
-])
-
-/** 提交修改：父页面校验并更新工程后，重建输入 */
-function commit(event: any, ...args: any[]) {
-  (emit as any)(event, ...args)
-  nextTick(() => renderKey.value++)
-}
-
-function handleMoveKey(from: number, to: number, copy: boolean) {
-  emit('move-key', from, to, copy)
-}
-</script>
 
 <style lang="scss" scoped>
 .director-section {

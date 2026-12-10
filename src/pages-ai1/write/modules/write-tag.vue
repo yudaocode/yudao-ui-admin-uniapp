@@ -1,3 +1,16 @@
+<script lang="ts" setup>
+withDefaults(defineProps<{
+  tags?: { label: string, value: any }[] // 选项
+  modelValue?: any // 当前值
+}>(), {
+  tags: () => [],
+})
+
+const emit = defineEmits<{
+  'update:modelValue': [value: any]
+}>()
+</script>
+
 <template>
   <!-- 标签选项：单选 -->
   <view class="flex flex-wrap gap-16rpx">
@@ -12,16 +25,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-withDefaults(defineProps<{
-  tags?: { label: string, value: any }[] // 选项
-  modelValue?: any // 当前值
-}>(), {
-  tags: () => [],
-})
-
-const emit = defineEmits<{
-  'update:modelValue': [value: any]
-}>()
-</script>

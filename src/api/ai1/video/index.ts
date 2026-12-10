@@ -5,7 +5,7 @@ import { http } from '@/http/http'
 export interface AiVideoPageReqVO extends PageParam {
   userId?: number // 用户编号
   type?: number // 创作类型，参见 AiVideoTypeEnum 枚举
-  platform?: string // 平台
+  platform?: string // 平台，参见 AiPlatformEnum 枚举
   status?: number // 状态，参见 AiVideoStatusEnum 枚举
   publicStatus?: boolean // 是否公开
   prompt?: string // 提示词，模糊匹配
@@ -48,7 +48,7 @@ export interface AiVideoGenerateReqVO {
   ratio?: string // 画面比例
   duration?: number // 时长（秒）
   options?: AiVideoOptions // 其它生成参数：随机种子、水印、生成音频等，按模型开放
-  inputUrls?: Record<string, string[]> // 输入文件：键为角色（first_frame、last_frame、reference_image、reference_video、reference_audio、image、audio、video），值为文件地址
+  inputUrls?: Record<string, string[]> // 输入文件：键为角色，参见 AiVideoInputRoleEnum 枚举，值为文件地址
 }
 
 /** AI 视频修改 Request VO */
@@ -64,7 +64,7 @@ export interface AiVideoRespVO {
   userNickname?: string // 用户昵称
   type: number // 创作类型，参见 AiVideoTypeEnum 枚举
   mode?: string // 生成方式，参见 AiVideoModeEnum 枚举
-  platform: string // 平台
+  platform: string // 平台，参见 AiPlatformEnum 枚举
   modelId: number // 模型编号
   model: string // 模型标识
   providerId?: number // 模型供应商编号
@@ -91,17 +91,17 @@ export function generateVideo(data: AiVideoGenerateReqVO) {
   return http.post<number>('/ai1/video/generate', data)
 }
 
-/** 获得【我的】视频分页 */
+/** 查询【我的】视频分页 */
 export function getVideoMyPage(params: AiVideoMyPageReqVO) {
   return http.get<PageResult<AiVideoRespVO>>('/ai1/video/my-page', params)
 }
 
-/** 获得视频市场分页：同租户已公开、已完成的视频 */
+/** 查询视频市场分页：同租户已公开、已完成的视频 */
 export function getVideoMarketPage(params: AiVideoPublicPageReqVO) {
   return http.get<PageResult<AiVideoRespVO>>('/ai1/video/market-page', params)
 }
 
-/** 获得视频详情：本人的视频，或已公开、已完成的视频 */
+/** 查询视频详情：本人的视频，或已公开、已完成的视频 */
 export function getVideoDetail(id: number) {
   return http.get<AiVideoRespVO>(`/ai1/video/get-detail?id=${id}`)
 }
@@ -111,12 +111,12 @@ export function deleteVideoMy(id: number) {
   return http.delete<boolean>(`/ai1/video/delete-my?id=${id}`)
 }
 
-/** 获得视频分页 */
+/** 查询视频分页 */
 export function getVideoPage(params: AiVideoPageReqVO) {
   return http.get<PageResult<AiVideoRespVO>>('/ai1/video/page', params)
 }
 
-/** 获得视频：不存在（例如已删除）时返回空 */
+/** 查询视频：不存在（例如已删除）时返回空 */
 export function getVideo(id: number) {
   return http.get<AiVideoRespVO | null>(`/ai1/video/get?id=${id}`)
 }

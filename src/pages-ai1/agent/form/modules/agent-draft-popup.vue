@@ -1,3 +1,82 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { AiAgentDraftRespVO } from '@/api/ai1/agent'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+
+import { ref } from 'vue'
+
+import { generateAgentDraft } from '@/api/ai1/agent'
+import { getSimpleModelList } from '@/api/ai1/model/model'
+import { AiModelTypeEnum } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+
+const emit = defineEmits<{
+  success: [draft: AiAgentDraftRespVO]
+}>()
+
+const visible = ref(false)
+const formLoading = ref(false)
+const formData = ref({
+  description: '',
+  modelId: undefined as number | undefined, // 生成模型：重新打开时保留上次的选择
+})
+const formSchema = createFormSchema({
+  description: [
+    { required: true, message: '描述不能为空' },
+    { validator: value => !!String(value || '').trim() || '描述不能为空' },
+  ],
+})
+const formRef = ref<FormInstance>()
+const modelList = ref<AiModelRespVO[]>([]) // 对话模型列表
+let requestSeq = 0 // 请求序号：关闭或重新打开后丢弃旧结果
+
+/** 打开弹窗 */
+async function open() {
+  requestSeq++
+  formLoading.value = false
+  formData.value.description = ''
+  visible.value = true
+  if (!modelList.value.length) {
+    modelList.value = await getSimpleModelList(AiModelTypeEnum.CHAT)
+  }
+  // 默认选中第一个对话模型（与服务端默认对话模型一致）
+  if (!formData.value.modelId && modelList.value.length) {
+    formData.value.modelId = modelList.value[0].id
+  }
+}
+
+/** 关闭弹窗：丢弃进行中的请求结果 */
+function handleClose() {
+  requestSeq++
+  formLoading.value = false
+}
+
+/** 生成草稿：整份返回后一次交出；失败由请求层提示，描述保持不变，可直接重试 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value!.validate()
+  if (!valid) return
+  const current = ++requestSeq
+  formLoading.value = true
+  try {
+    // 提交请求
+    const draft = await generateAgentDraft({
+      description: formData.value.description.trim(),
+      modelId: formData.value.modelId,
+    })
+    if (current !== requestSeq) return
+    visible.value = false
+    emit('success', draft)
+  } finally {
+    if (current === requestSeq) {
+      formLoading.value = false
+    }
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <!-- 智能创建：根据描述生成草稿，成功后回填新增表单 -->
   <wd-popup
@@ -49,82 +128,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AiAgentDraftRespVO } from '@/api/ai1/agent'
-import type { AiModelRespVO } from '@/api/ai1/model/model'
-import { ref } from 'vue'
-import { generateAgentDraft } from '@/api/ai1/agent'
-import { getSimpleModelList } from '@/api/ai1/model/model'
-import { AiModelTypeEnum } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const emit = defineEmits<{
-  success: [draft: AiAgentDraftRespVO]
-}>()
-
-const visible = ref(false)
-const formLoading = ref(false)
-const formData = ref({
-  description: '',
-  modelId: undefined as number | undefined, // 生成模型：重新打开时保留上次的选择
-})
-const formSchema = createFormSchema({
-  description: [
-    { required: true, message: '描述不能为空' },
-    { validator: value => !!String(value || '').trim() || '描述不能为空' },
-  ],
-})
-const formRef = ref<FormInstance>()
-const modelList = ref<AiModelRespVO[]>([]) // 对话模型列表
-let requestSeq = 0 // 请求序号：关闭或重新打开后丢弃旧结果
-
-/** 打开弹窗 */
-async function open() {
-  requestSeq++
-  formLoading.value = false
-  formData.value.description = ''
-  visible.value = true
-  if (!modelList.value.length) {
-    modelList.value = await getSimpleModelList(AiModelTypeEnum.CHAT)
-  }
-  // 默认选中第一个对话模型（与服务端默认对话模型一致）
-  if (!formData.value.modelId && modelList.value.length) {
-    formData.value.modelId = modelList.value[0].id
-  }
-}
-
-/** 关闭弹窗：丢弃进行中的请求结果 */
-function handleClose() {
-  requestSeq++
-  formLoading.value = false
-}
-
-/** 生成草稿：整份返回后一次交出；失败由请求层提示，描述保持不变，可直接重试 */
-async function handleSubmit() {
-  const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
-  const current = ++requestSeq
-  formLoading.value = true
-  try {
-    const draft = await generateAgentDraft({
-      description: formData.value.description.trim(),
-      modelId: formData.value.modelId,
-    })
-    if (current !== requestSeq) {
-      return
-    }
-    visible.value = false
-    emit('success', draft)
-  } finally {
-    if (current === requestSeq) {
-      formLoading.value = false
-    }
-  }
-}
-
-defineExpose({ open })
-</script>

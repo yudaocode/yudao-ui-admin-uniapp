@@ -1,3 +1,271 @@
+<!-- 知识库文档列表页 -->
+<script lang="ts" setup>
+import type { AiKnowledgeDocumentPageReqVO, AiKnowledgeDocumentRespVO } from '@/api/ai1/knowledge/document'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import {
+  deleteKnowledgeDocument,
+  deleteKnowledgeDocumentList,
+  getKnowledgeDocumentPage,
+  rechunkKnowledgeDocument,
+  reprocessKnowledgeDocumentList,
+} from '@/api/ai1/knowledge/document'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { openAttachment } from '@/utils/download'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+import {
+  formatKnowledgeDuration,
+  formatKnowledgeFileSize,
+  isKnowledgeDocumentProcessing,
+  isKnowledgeDocumentUnfinished,
+  KnowledgeChunkStrategyEnum,
+  KnowledgeDocumentProcessStatusEnum,
+} from '../constants'
+import DocumentImagesPopup from './components/document-images-popup.vue'
+import DocumentPreviewPopup from './components/document-preview-popup.vue'
+import SearchForm from './modules/search-form.vue'
+
+const props = defineProps<{
+  knowledgeId?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<AiKnowledgeDocumentRespVO[]>([])
+const queryParams = ref<Partial<AiKnowledgeDocumentPageReqVO>>({})
+const pagingRef = ref<ZPagingRef<AiKnowledgeDocumentRespVO>>()
+const selecting = ref(false) // 是否多选模式
+const selectedIds = ref<number[]>([]) // 选中的文档编号
+const actionVisible = ref(false)
+const selectedItem = ref<AiKnowledgeDocumentRespVO>() // 当前操作的文档
+const previewRef = ref<InstanceType<typeof DocumentPreviewPopup>>()
+const imagesRef = ref<InstanceType<typeof DocumentImagesPopup>>()
+let pollingTimer: ReturnType<typeof setTimeout> | undefined // 处理状态轮询
+
+const actions = computed(() => {
+  const item = selectedItem.value
+  if (!item) {
+    return []
+  }
+  const processing = isKnowledgeDocumentProcessing(item)
+  return [
+    { name: '编辑分段规则', value: 'update' },
+    { name: '查看详情', value: 'detail' },
+    { name: '预览原文', value: 'preview' },
+    { name: '下载文档', value: 'download' },
+    { name: '查看图片', value: 'images', disabled: !item.imageCount },
+    { name: '重新解析', value: 'reparse', disabled: processing },
+    { name: '重新分段', value: 'rechunk', disabled: processing },
+    { name: '删除', value: 'delete', color: '#f5222d', disabled: processing },
+  ]
+}) // 更多操作；处理中的文档不能重新解析、重新分段、删除
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-ai1/knowledge/index')
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getKnowledgeDocumentPage({ ...queryParams.value, knowledgeId: props.knowledgeId, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+    clearTimeout(pollingTimer)
+    if (data.list.some(isKnowledgeDocumentUnfinished)) {
+      pollingTimer = setTimeout(() => pagingRef.value?.refresh(), 5000)
+    }
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery(data?: AiKnowledgeDocumentPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 切换多选模式 */
+function toggleSelecting() {
+  selecting.value = !selecting.value
+  selectedIds.value = []
+}
+
+/** 点击文档：多选模式下切换选中，否则查看详情 */
+function handleClickItem(item: AiKnowledgeDocumentRespVO) {
+  if (!selecting.value) {
+    uni.navigateTo({ url: `/pages-ai1/knowledge/document/detail/index?id=${item.id}` })
+    return
+  }
+  const index = selectedIds.value.indexOf(item.id)
+  if (index >= 0) {
+    selectedIds.value.splice(index, 1)
+  } else {
+    selectedIds.value.push(item.id)
+  }
+}
+
+/** 导入文档 */
+function handleCreate() {
+  uni.navigateTo({ url: `/pages-ai1/knowledge/document/form/index?knowledgeId=${props.knowledgeId}` })
+}
+
+/** 查看分段 */
+function handleChunk(item: AiKnowledgeDocumentRespVO) {
+  uni.navigateTo({ url: `/pages-ai1/knowledge/chunk/index?documentId=${item.id}` })
+}
+
+/** 打开更多操作 */
+function handleMore(item: AiKnowledgeDocumentRespVO) {
+  selectedItem.value = item
+  actionVisible.value = true
+}
+
+/** 更多操作 */
+function handleAction({ item }: { item: { value: string } }) {
+  const row = selectedItem.value
+  if (!row) {
+    return
+  }
+  switch (item.value) {
+    case 'update':
+      uni.navigateTo({ url: `/pages-ai1/knowledge/document/form/index?id=${row.id}&knowledgeId=${row.knowledgeId}` })
+      break
+    case 'detail':
+      uni.navigateTo({ url: `/pages-ai1/knowledge/document/detail/index?id=${row.id}` })
+      break
+    case 'preview':
+      previewRef.value?.open(row.id)
+      break
+    case 'download':
+      openAttachment(row.url)
+      break
+    case 'images':
+      imagesRef.value?.open(row)
+      break
+    case 'reparse':
+      handleReparse(row)
+      break
+    case 'rechunk':
+      handleRechunk(row)
+      break
+    case 'delete':
+      handleDelete(row)
+      break
+  }
+}
+
+/** 重新解析 */
+async function handleReparse(row: AiKnowledgeDocumentRespVO) {
+  const tip = row.processErrorMessage ? `上次失败原因：${row.processErrorMessage}。` : ''
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `${tip}将按知识库当前的解析设置重新读取原文，分段规则不变；分段、索引和已提取图片按新结果更新。确认重新解析【${row.name}】吗？`,
+    })
+  } catch {
+    return
+  }
+  await reprocessKnowledgeDocumentList([row.id])
+  toast.success('已开始重新解析')
+  handleRefresh()
+}
+
+/** 重新分段 */
+async function handleRechunk(row: AiKnowledgeDocumentRespVO) {
+  const smartTip = row.chunkStrategy === KnowledgeChunkStrategyEnum.SMART ? '智能分段会重新调用分段模型（会产生模型费用）。' : ''
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `将按该文档保存的分段规则、Token 上限和分段重叠重建正文分段，原件与图片仍可预览。${smartTip}确认重新分段【${row.name}】吗？`,
+    })
+  } catch {
+    return
+  }
+  await rechunkKnowledgeDocument(row.id)
+  toast.success('已开始重新分段')
+  handleRefresh()
+}
+
+/** 批量重新处理：处理中的文档由后端自动跳过 */
+async function handleBatchReprocess() {
+  try {
+    await dialog.confirm({ title: '提示', msg: `确认重新处理选中的 ${selectedIds.value.length} 份文档吗？处理中的文档将自动跳过。` })
+  } catch {
+    return
+  }
+  await reprocessKnowledgeDocumentList(selectedIds.value)
+  toast.success('已开始重新处理')
+  toggleSelecting()
+  handleRefresh()
+}
+
+/** 删除文档 */
+async function handleDelete(row: AiKnowledgeDocumentRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: `删除文档【${row.name}】会一并移除其分段、索引和已提取图片，是否确认？` })
+  } catch {
+    return
+  }
+  await deleteKnowledgeDocument(row.id)
+  toast.success('删除成功')
+  handleRefresh()
+}
+
+/** 批量删除 */
+async function handleBatchDelete() {
+  try {
+    await dialog.confirm({ title: '提示', msg: `将删除选中的 ${selectedIds.value.length} 份文档，并一并移除其分段、索引和已提取图片，是否确认？` })
+  } catch {
+    return
+  }
+  await deleteKnowledgeDocumentList(selectedIds.value)
+  toast.success('删除成功')
+  toggleSelecting()
+  handleRefresh()
+}
+
+/** 初始化 */
+onMounted(() => {
+  // 参数校验
+  if (!props.knowledgeId) {
+    toast.error('知识库 ID 不存在，无法查看文档列表')
+    return
+  }
+  uni.$on('ai1:knowledge-document:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  clearTimeout(pollingTimer)
+  uni.$off('ai1:knowledge-document:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -124,267 +392,3 @@
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiKnowledgeDocumentRespVO } from '@/api/ai1/knowledge/document'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import {
-  deleteKnowledgeDocument,
-  deleteKnowledgeDocumentList,
-  getKnowledgeDocumentPage,
-  rechunkKnowledgeDocument,
-  reprocessKnowledgeDocumentList,
-} from '@/api/ai1/knowledge/document'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { openAttachment } from '@/utils/download'
-import {
-  formatKnowledgeDuration,
-  formatKnowledgeFileSize,
-  isKnowledgeDocumentProcessing,
-  isKnowledgeDocumentUnfinished,
-  KnowledgeChunkStrategyEnum,
-  KnowledgeDocumentProcessStatusEnum,
-} from '../constants'
-import DocumentImagesPopup from './components/document-images-popup.vue'
-import DocumentPreviewPopup from './components/document-preview-popup.vue'
-import SearchForm from './modules/search-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-const props = defineProps<{
-  knowledgeId?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<AiKnowledgeDocumentRespVO[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const pagingRef = ref<any>() // 分页组件引用
-const selecting = ref(false) // 是否多选模式
-const selectedIds = ref<number[]>([]) // 选中的文档编号
-const actionVisible = ref(false) // 更多操作显示状态
-const selectedItem = ref<AiKnowledgeDocumentRespVO>() // 当前操作的文档
-const previewRef = ref<InstanceType<typeof DocumentPreviewPopup>>() // 预览弹窗
-const imagesRef = ref<InstanceType<typeof DocumentImagesPopup>>() // 图片弹窗
-let pollingTimer: ReturnType<typeof setTimeout> | undefined // 处理状态轮询
-
-const actions = computed(() => { // 更多操作；处理中的文档不能重新解析、重新分段、删除
-  const item = selectedItem.value
-  if (!item) {
-    return []
-  }
-  const processing = isKnowledgeDocumentProcessing(item)
-  return [
-    { name: '编辑分段规则', value: 'update' },
-    { name: '查看详情', value: 'detail' },
-    { name: '预览原文', value: 'preview' },
-    { name: '下载文档', value: 'download' },
-    { name: '查看图片', value: 'images', disabled: !item.imageCount },
-    { name: '重新解析', value: 'reparse', disabled: processing },
-    { name: '重新分段', value: 'rechunk', disabled: processing },
-    { name: '删除', value: 'delete', color: '#f5222d', disabled: processing },
-  ]
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-ai1/knowledge/index')
-}
-
-/** 查询文档列表；存在未结束的文档时 5 秒后自动刷新 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getKnowledgeDocumentPage({ ...queryParams.value, knowledgeId: props.knowledgeId, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-    clearTimeout(pollingTimer)
-    if (data.list.some(isKnowledgeDocumentUnfinished)) {
-      pollingTimer = setTimeout(() => pagingRef.value?.refresh(), 5000)
-    }
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 切换多选模式 */
-function toggleSelecting() {
-  selecting.value = !selecting.value
-  selectedIds.value = []
-}
-
-/** 点击文档：多选模式下切换选中，否则查看详情 */
-function handleClickItem(item: AiKnowledgeDocumentRespVO) {
-  if (!selecting.value) {
-    uni.navigateTo({ url: `/pages-ai1/knowledge/document/detail/index?id=${item.id}` })
-    return
-  }
-  const index = selectedIds.value.indexOf(item.id)
-  if (index >= 0) {
-    selectedIds.value.splice(index, 1)
-  } else {
-    selectedIds.value.push(item.id)
-  }
-}
-
-/** 导入文档 */
-function handleCreate() {
-  uni.navigateTo({ url: `/pages-ai1/knowledge/document/form/index?knowledgeId=${props.knowledgeId}` })
-}
-
-/** 查看分段 */
-function handleChunk(item: AiKnowledgeDocumentRespVO) {
-  uni.navigateTo({ url: `/pages-ai1/knowledge/chunk/index?documentId=${item.id}` })
-}
-
-/** 打开更多操作 */
-function handleMore(item: AiKnowledgeDocumentRespVO) {
-  selectedItem.value = item
-  actionVisible.value = true
-}
-
-/** 更多操作 */
-function handleAction({ item }: { item: { value: string } }) {
-  const row = selectedItem.value
-  if (!row) {
-    return
-  }
-  switch (item.value) {
-    case 'update':
-      uni.navigateTo({ url: `/pages-ai1/knowledge/document/form/index?id=${row.id}&knowledgeId=${row.knowledgeId}` })
-      break
-    case 'detail':
-      uni.navigateTo({ url: `/pages-ai1/knowledge/document/detail/index?id=${row.id}` })
-      break
-    case 'preview':
-      previewRef.value?.open(row.id)
-      break
-    case 'download':
-      openAttachment(row.url)
-      break
-    case 'images':
-      imagesRef.value?.open(row)
-      break
-    case 'reparse':
-      handleReparse(row)
-      break
-    case 'rechunk':
-      handleRechunk(row)
-      break
-    case 'delete':
-      handleDelete(row)
-      break
-  }
-}
-
-/** 重新解析 */
-async function handleReparse(row: AiKnowledgeDocumentRespVO) {
-  const tip = row.processErrorMessage ? `上次失败原因：${row.processErrorMessage}。` : ''
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `${tip}将按知识库当前的解析设置重新读取原文，分段规则不变；分段、索引和已提取图片按新结果更新。确认重新解析【${row.name}】吗？`,
-    })
-  } catch {
-    return
-  }
-  await reprocessKnowledgeDocumentList([row.id])
-  toast.success('已开始重新解析')
-  reload()
-}
-
-/** 重新分段 */
-async function handleRechunk(row: AiKnowledgeDocumentRespVO) {
-  const smartTip = row.chunkStrategy === KnowledgeChunkStrategyEnum.SMART ? '智能分段会重新调用分段模型（会产生模型费用）。' : ''
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `将按该文档保存的分段规则、Token 上限和分段重叠重建正文分段，原件与图片仍可预览。${smartTip}确认重新分段【${row.name}】吗？`,
-    })
-  } catch {
-    return
-  }
-  await rechunkKnowledgeDocument(row.id)
-  toast.success('已开始重新分段')
-  reload()
-}
-
-/** 批量重新处理：处理中的文档由后端自动跳过 */
-async function handleBatchReprocess() {
-  try {
-    await dialog.confirm({ title: '提示', msg: `确认重新处理选中的 ${selectedIds.value.length} 份文档吗？处理中的文档将自动跳过。` })
-  } catch {
-    return
-  }
-  await reprocessKnowledgeDocumentList(selectedIds.value)
-  toast.success('已开始重新处理')
-  toggleSelecting()
-  reload()
-}
-
-/** 删除文档 */
-async function handleDelete(row: AiKnowledgeDocumentRespVO) {
-  try {
-    await dialog.confirm({ title: '提示', msg: `删除文档【${row.name}】会一并移除其分段、索引和已提取图片，是否确认？` })
-  } catch {
-    return
-  }
-  await deleteKnowledgeDocument(row.id)
-  toast.success('删除成功')
-  reload()
-}
-
-/** 批量删除 */
-async function handleBatchDelete() {
-  try {
-    await dialog.confirm({ title: '提示', msg: `将删除选中的 ${selectedIds.value.length} 份文档，并一并移除其分段、索引和已提取图片，是否确认？` })
-  } catch {
-    return
-  }
-  await deleteKnowledgeDocumentList(selectedIds.value)
-  toast.success('删除成功')
-  toggleSelecting()
-  reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  // 参数校验
-  if (!props.knowledgeId) {
-    toast.error('知识库 ID 不存在，无法查看文档列表')
-    return
-  }
-  uni.$on('ai1:knowledge-document:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  clearTimeout(pollingTimer)
-  uni.$off('ai1:knowledge-document:reload', reload)
-})
-</script>

@@ -1,3 +1,43 @@
+<script lang="ts" setup>
+import type { WorkflowGraphNode, WorkflowGraphParam, WorkflowRefOption } from '../utils/graph'
+
+import { computed, inject } from 'vue'
+
+import { flattenGraphParams, WORKFLOW_DATA_TYPES, WORKFLOW_GRAPH_EDITOR_KEY, WORKFLOW_REF_TYPES } from '../utils/graph'
+
+const props = withDefaults(defineProps<{
+  node: WorkflowGraphNode // 当前节点
+  dataKey: string // 参数列表所在的 data 字段，如 parameters、outputDefs、headers
+  mode: 'start' | 'input' | 'output' // 开始节点参数 / 输入参数 / 输出参数
+  title: string
+  emptyText?: string
+  refOptions?: WorkflowRefOption[] // 可引用的上游输出
+}>(), {
+  emptyText: '暂无参数',
+  refOptions: () => [],
+})
+
+const editor = inject(WORKFLOW_GRAPH_EDITOR_KEY)
+const rows = computed(() =>
+  props.mode === 'output'
+    ? flattenGraphParams(props.node.data?.[props.dataKey])
+    : ((props.node.data?.[props.dataKey] || []) as WorkflowGraphParam[]).map((param, index) => ({ param, path: [index], depth: 0 })),
+) // 输出参数展开子参数，其余只展示一层
+
+/** 修改参数字段 */
+function setParam(path: number[], field: string, value: unknown) {
+  editor?.setParam(props.node.id, props.dataKey, path, field, value)
+}
+
+/** 引用候选；当前引用不在上游时保留展示 */
+function getRefColumns(current?: string) {
+  if (!current || props.refOptions.some(item => item.value === current)) {
+    return props.refOptions
+  }
+  return [{ label: `${current}（不在上游）`, value: current }, ...props.refOptions]
+}
+</script>
+
 <template>
   <view class="mt-24rpx">
     <view class="mb-12rpx flex items-center justify-between px-8rpx">
@@ -109,41 +149,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { WorkflowGraphNode, WorkflowGraphParam, WorkflowRefOption } from '../utils/graph'
-import { computed, inject } from 'vue'
-import { flattenGraphParams, WORKFLOW_DATA_TYPES, WORKFLOW_GRAPH_EDITOR_KEY, WORKFLOW_REF_TYPES } from '../utils/graph'
-
-const props = withDefaults(defineProps<{
-  node: WorkflowGraphNode // 当前节点
-  dataKey: string // 参数列表所在的 data 字段，如 parameters、outputDefs、headers
-  mode: 'start' | 'input' | 'output' // 开始节点参数 / 输入参数 / 输出参数
-  title: string
-  emptyText?: string
-  refOptions?: WorkflowRefOption[] // 可引用的上游输出
-}>(), {
-  emptyText: '暂无参数',
-  refOptions: () => [],
-})
-
-const editor = inject(WORKFLOW_GRAPH_EDITOR_KEY)
-const rows = computed(() => // 输出参数展开子参数，其余只展示一层
-  props.mode === 'output'
-    ? flattenGraphParams(props.node.data?.[props.dataKey])
-    : ((props.node.data?.[props.dataKey] || []) as WorkflowGraphParam[]).map((param, index) => ({ param, path: [index], depth: 0 })),
-)
-
-/** 修改参数字段 */
-function setParam(path: number[], field: string, value: unknown) {
-  editor?.setParam(props.node.id, props.dataKey, path, field, value)
-}
-
-/** 引用候选；当前引用不在上游时保留展示 */
-function getRefColumns(current?: string) {
-  if (!current || props.refOptions.some(item => item.value === current)) {
-    return props.refOptions
-  }
-  return [{ label: `${current}（不在上游）`, value: current }, ...props.refOptions]
-}
-</script>

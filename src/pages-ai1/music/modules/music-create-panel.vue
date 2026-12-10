@@ -1,150 +1,16 @@
-<template>
-  <view class="p-24rpx">
-    <!-- 续写来源 -->
-    <view v-if="extendSource" class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-      <view class="mb-16rpx flex items-center justify-between">
-        <text class="text-30rpx text-[#333] font-semibold">续写歌曲</text>
-        <view class="flex items-center gap-6rpx text-26rpx text-[#1677ff]" @click="cancelExtend">
-          <wd-icon name="close" size="28rpx" color="#1677ff" />
-          <text>取消续写</text>
-        </view>
-      </view>
-      <view class="flex items-center gap-20rpx rounded-12rpx bg-[#f8f8f8] p-16rpx">
-        <view class="shrink-0">
-          <wd-img v-if="extendSource.coverUrl" :src="extendSource.coverUrl" width="88rpx" height="88rpx" radius="8rpx" mode="aspectFill" />
-          <view v-else class="h-88rpx w-88rpx flex items-center justify-center rounded-8rpx bg-white">
-            <wd-icon name="headset" size="40rpx" color="#bbb" />
-          </view>
-        </view>
-        <view class="min-w-0 flex-1">
-          <view class="truncate text-28rpx text-[#333] font-semibold">
-            {{ getMusicTitle(extendSource.title) }}
-          </view>
-          <view class="mt-6rpx text-24rpx text-[#999]">
-            {{ extendSource.model }} · 时长 {{ formatMusicDuration(extendSource.duration) }}
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <!-- 表单区域 -->
-    <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <template v-if="extendSource">
-            <wd-form-item title="续写起点" title-width="170rpx" prop="extendSeconds" center>
-              <wd-input-number
-                v-model="formData.extendSeconds"
-                :min="0"
-                :max="extendMaxSeconds"
-                :precision="0"
-              />
-            </wd-form-item>
-            <view class="px-32rpx pb-16rpx text-22rpx text-[#999]">
-              单位为秒，默认原曲结尾；模型与渠道沿用原曲
-            </view>
-          </template>
-          <template v-else>
-            <wd-form-item title="创作模式" title-width="170rpx" prop="generateMode" center>
-              <wd-radio-group v-model="formData.generateMode" type="button">
-                <wd-radio :value="AiMusicGenerateModeEnum.INSPIRATION">
-                  灵感模式
-                </wd-radio>
-                <wd-radio :value="AiMusicGenerateModeEnum.CUSTOM">
-                  自定义模式
-                </wd-radio>
-              </wd-radio-group>
-            </wd-form-item>
-            <MusicModelFormPicker v-model="formData.modelId" prop="modelId" />
-            <wd-form-item title="纯音乐" title-width="170rpx" prop="makeInstrumental" center>
-              <view class="flex items-center gap-12rpx">
-                <wd-switch v-model="formData.makeInstrumental" />
-                <text class="text-22rpx text-[#999]">开启后生成不带人声的音乐</text>
-              </view>
-            </wd-form-item>
-          </template>
-
-          <!-- 灵感模式：歌曲描述 -->
-          <wd-form-item v-if="isInspiration" title="歌曲描述" title-width="170rpx" prop="prompt">
-            <wd-textarea
-              v-model="formData.prompt"
-              placeholder="描述想要的歌曲，例如：一首关于夏日海边的轻快流行歌，女声"
-              :maxlength="1024"
-              show-word-limit
-              clearable
-            />
-          </wd-form-item>
-
-          <!-- 自定义、续写：歌词、风格、名称 -->
-          <template v-else>
-            <wd-form-item v-if="!formData.makeInstrumental || extendSource" title="歌词" title-width="170rpx" prop="lyric">
-              <wd-textarea
-                v-model="formData.lyric"
-                :placeholder="extendSource ? '输入续写部分的歌词，可留空' : '输入歌词，或输入一个主题后点「AI 生成歌词」'"
-                :maxlength="1024"
-                show-word-limit
-                clearable
-              />
-            </wd-form-item>
-            <view v-if="!extendSource && !formData.makeInstrumental" class="px-32rpx pb-16rpx">
-              <wd-button size="small" variant="plain" :loading="lyricLoading" @click="handleGenerateLyric">
-                AI 生成歌词
-              </wd-button>
-            </view>
-            <wd-form-item title="音乐风格" title-width="170rpx" prop="tags">
-              <wd-input v-model="formData.tags" :maxlength="120" clearable placeholder="例如：pop, female vocals" />
-            </wd-form-item>
-            <view class="flex flex-wrap gap-12rpx px-32rpx pb-20rpx">
-              <wd-tag
-                v-for="tag in AI_MUSIC_PRESET_TAGS"
-                :key="tag.value"
-                :type="hasTag(tag.value) ? 'primary' : 'default'"
-                :variant="hasTag(tag.value) ? 'dark' : 'plain'"
-                @click="handleTagClick(tag.value)"
-              >
-                {{ tag.label }}
-              </wd-tag>
-            </view>
-            <wd-form-item title="歌曲名称" title-width="170rpx" prop="title">
-              <wd-input v-model="formData.title" :maxlength="100" clearable placeholder="请输入歌曲名称" />
-            </wd-form-item>
-          </template>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 提交按钮 -->
-    <view class="mt-24rpx">
-      <wd-button block type="primary" :loading="submitting" @click="handleSubmit">
-        {{ extendSource ? '续写歌曲' : '开始创作' }}
-      </wd-button>
-    </view>
-
-    <!-- 上传音频：App 端暂不支持选择本地音频 -->
-    <!-- #ifdef H5 || MP-WEIXIN -->
-    <view v-if="!extendSource" class="mt-24rpx">
-      <wd-divider>或</wd-divider>
-      <wd-button block variant="plain" :loading="uploading" @click="handleChooseAudio">
-        上传音乐
-      </wd-button>
-      <view class="mt-12rpx text-22rpx text-[#999] leading-36rpx">
-        支持 mp3 / wav；中转通常要求时长 6–60 秒、不含受版权保护的人声。上传完成后可作为续写来源。需中转支持 /suno/uploads/audio-url 扩展路径（官方 SunoAPI 插件不支持）。
-      </view>
-    </view>
-    <!-- #endif -->
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiMusicRespVO } from '@/api/ai1/music'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
+
 import { extendMusic, generateLyric, generateMusic, uploadMusic } from '@/api/ai1/music'
 import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils/format'
 import { AI_MUSIC_PRESET_TAGS, AiMusicGenerateModeEnum } from '@/utils/constants'
 import { uploadFileFromPath } from '@/utils/uploadFile'
 import { createFormSchema } from '@/utils/wot'
+
 import MusicModelFormPicker from '../components/music-model-form-picker.vue'
 
 const emit = defineEmits<{
@@ -369,3 +235,140 @@ async function handleUpload(filePath: string, name: string, size: number) {
 
 defineExpose({ setExtendSource })
 </script>
+
+<template>
+  <view class="p-24rpx">
+    <!-- 续写来源 -->
+    <view v-if="extendSource" class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+      <view class="mb-16rpx flex items-center justify-between">
+        <text class="text-30rpx text-[#333] font-semibold">续写歌曲</text>
+        <view class="flex items-center gap-6rpx text-26rpx text-[#1677ff]" @click="cancelExtend">
+          <wd-icon name="close" size="28rpx" color="#1677ff" />
+          <text>取消续写</text>
+        </view>
+      </view>
+      <view class="flex items-center gap-20rpx rounded-12rpx bg-[#f8f8f8] p-16rpx">
+        <view class="shrink-0">
+          <wd-img v-if="extendSource.coverUrl" :src="extendSource.coverUrl" width="88rpx" height="88rpx" radius="8rpx" mode="aspectFill" />
+          <view v-else class="h-88rpx w-88rpx flex items-center justify-center rounded-8rpx bg-white">
+            <wd-icon name="headset" size="40rpx" color="#bbb" />
+          </view>
+        </view>
+        <view class="min-w-0 flex-1">
+          <view class="truncate text-28rpx text-[#333] font-semibold">
+            {{ getMusicTitle(extendSource.title) }}
+          </view>
+          <view class="mt-6rpx text-24rpx text-[#999]">
+            {{ extendSource.model }} · 时长 {{ formatMusicDuration(extendSource.duration) }}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 表单区域 -->
+    <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <template v-if="extendSource">
+            <wd-form-item title="续写起点" title-width="170rpx" prop="extendSeconds" center>
+              <wd-input-number
+                v-model="formData.extendSeconds"
+                :min="0"
+                :max="extendMaxSeconds"
+                :precision="0"
+              />
+            </wd-form-item>
+            <view class="px-32rpx pb-16rpx text-22rpx text-[#999]">
+              单位为秒，默认原曲结尾；模型与渠道沿用原曲
+            </view>
+          </template>
+          <template v-else>
+            <wd-form-item title="创作模式" title-width="170rpx" prop="generateMode" center>
+              <wd-radio-group v-model="formData.generateMode" type="button">
+                <wd-radio :value="AiMusicGenerateModeEnum.INSPIRATION">
+                  灵感模式
+                </wd-radio>
+                <wd-radio :value="AiMusicGenerateModeEnum.CUSTOM">
+                  自定义模式
+                </wd-radio>
+              </wd-radio-group>
+            </wd-form-item>
+            <MusicModelFormPicker v-model="formData.modelId" prop="modelId" />
+            <wd-form-item title="纯音乐" title-width="170rpx" prop="makeInstrumental" center>
+              <view class="flex items-center gap-12rpx">
+                <wd-switch v-model="formData.makeInstrumental" />
+                <text class="text-22rpx text-[#999]">开启后生成不带人声的音乐</text>
+              </view>
+            </wd-form-item>
+          </template>
+
+          <!-- 灵感模式：歌曲描述 -->
+          <wd-form-item v-if="isInspiration" title="歌曲描述" title-width="170rpx" prop="prompt">
+            <wd-textarea
+              v-model="formData.prompt"
+              placeholder="描述想要的歌曲，例如：一首关于夏日海边的轻快流行歌，女声"
+              :maxlength="1024"
+              show-word-limit
+              clearable
+            />
+          </wd-form-item>
+
+          <!-- 自定义、续写：歌词、风格、名称 -->
+          <template v-else>
+            <wd-form-item v-if="!formData.makeInstrumental || extendSource" title="歌词" title-width="170rpx" prop="lyric">
+              <wd-textarea
+                v-model="formData.lyric"
+                :placeholder="extendSource ? '输入续写部分的歌词，可留空' : '输入歌词，或输入一个主题后点「AI 生成歌词」'"
+                :maxlength="1024"
+                show-word-limit
+                clearable
+              />
+            </wd-form-item>
+            <view v-if="!extendSource && !formData.makeInstrumental" class="px-32rpx pb-16rpx">
+              <wd-button size="small" variant="plain" :loading="lyricLoading" @click="handleGenerateLyric">
+                AI 生成歌词
+              </wd-button>
+            </view>
+            <wd-form-item title="音乐风格" title-width="170rpx" prop="tags">
+              <wd-input v-model="formData.tags" :maxlength="120" clearable placeholder="例如：pop, female vocals" />
+            </wd-form-item>
+            <view class="flex flex-wrap gap-12rpx px-32rpx pb-20rpx">
+              <wd-tag
+                v-for="tag in AI_MUSIC_PRESET_TAGS"
+                :key="tag.value"
+                :type="hasTag(tag.value) ? 'primary' : 'default'"
+                :variant="hasTag(tag.value) ? 'dark' : 'plain'"
+                @click="handleTagClick(tag.value)"
+              >
+                {{ tag.label }}
+              </wd-tag>
+            </view>
+            <wd-form-item title="歌曲名称" title-width="170rpx" prop="title">
+              <wd-input v-model="formData.title" :maxlength="100" clearable placeholder="请输入歌曲名称" />
+            </wd-form-item>
+          </template>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 提交按钮 -->
+    <view class="mt-24rpx">
+      <wd-button block type="primary" :loading="submitting" @click="handleSubmit">
+        {{ extendSource ? '续写歌曲' : '开始创作' }}
+      </wd-button>
+    </view>
+
+    <!-- 上传音频：App 端暂不支持选择本地音频 -->
+    <!-- #ifdef H5 || MP-WEIXIN -->
+    <view v-if="!extendSource" class="mt-24rpx">
+      <wd-divider>或</wd-divider>
+      <wd-button block variant="plain" :loading="uploading" @click="handleChooseAudio">
+        上传音乐
+      </wd-button>
+      <view class="mt-12rpx text-22rpx text-[#999] leading-36rpx">
+        支持 mp3 / wav；中转通常要求时长 6–60 秒、不含受版权保护的人声。上传完成后可作为续写来源。需中转支持 /suno/uploads/audio-url 扩展路径（官方 SunoAPI 插件不支持）。
+      </view>
+    </view>
+    <!-- #endif -->
+  </view>
+</template>

@@ -1,3 +1,70 @@
+<!-- 我的长期记忆页 -->
+<script lang="ts" setup>
+import type { AiAgentRespVO } from '@/api/ai1/agent'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { getSimpleAgentList } from '@/api/ai1/agent'
+import AgentAvatar from '@/pages-ai1/session/components/agent-avatar.vue'
+import MemoryPopup from '@/pages-ai1/session/components/memory-popup.vue'
+import { navigateBackPlus } from '@/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const loading = ref(false)
+const loadError = ref(false)
+const keyword = ref('')
+const agents = ref<AiAgentRespVO[]>([]) // 已开启记忆的可用 Agent
+const selectedAgentId = ref<number>() // 当前编辑记忆的 Agent 编号
+const memoryRef = ref<InstanceType<typeof MemoryPopup>>()
+
+const filteredAgents = computed(() => {
+  const search = keyword.value.trim().toLowerCase()
+  if (!search) {
+    return agents.value
+  }
+  return agents.value.filter(agent => (agent.name || '').toLowerCase().includes(search))
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载已开启记忆的可用 Agent 列表 */
+async function loadAgents() {
+  if (loading.value) {
+    return
+  }
+  loading.value = true
+  loadError.value = false
+  try {
+    agents.value = (await getSimpleAgentList()).filter(agent => agent.memoryEnabled)
+  } catch {
+    agents.value = []
+    loadError.value = true
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 打开个人记忆编辑弹窗 */
+async function openMemory(agent: AiAgentRespVO) {
+  selectedAgentId.value = agent.id
+  await memoryRef.value?.open(agent.id)
+}
+
+/** 初始化 */
+onMounted(() => {
+  loadAgents()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -66,67 +133,3 @@
     <MemoryPopup ref="memoryRef" :agent-id="selectedAgentId" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiAgentRespVO } from '@/api/ai1/agent'
-import { computed, onMounted, ref } from 'vue'
-import { getSimpleAgentList } from '@/api/ai1/agent'
-import AgentAvatar from '@/pages-ai1/session/components/agent-avatar.vue'
-import MemoryPopup from '@/pages-ai1/session/components/memory-popup.vue'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const loading = ref(false) // 加载中
-const loadError = ref(false) // 是否加载失败
-const keyword = ref('') // Agent 筛选关键词
-const agents = ref<AiAgentRespVO[]>([]) // 已开启记忆的可用 Agent
-const selectedAgentId = ref<number>() // 当前编辑记忆的 Agent 编号
-const memoryRef = ref<InstanceType<typeof MemoryPopup>>() // 记忆编辑弹窗引用
-
-const filteredAgents = computed(() => { // 按关键词筛选后的 Agent
-  const search = keyword.value.trim().toLowerCase()
-  if (!search) {
-    return agents.value
-  }
-  return agents.value.filter(agent => (agent.name || '').toLowerCase().includes(search))
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载已开启记忆的可用 Agent 列表 */
-async function loadAgents() {
-  if (loading.value) {
-    return
-  }
-  loading.value = true
-  loadError.value = false
-  try {
-    agents.value = (await getSimpleAgentList()).filter(agent => agent.memoryEnabled)
-  } catch {
-    agents.value = []
-    loadError.value = true
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开个人记忆编辑弹窗 */
-async function openMemory(agent: AiAgentRespVO) {
-  selectedAgentId.value = agent.id
-  await memoryRef.value?.open(agent.id)
-}
-
-/** 初始化 */
-onMounted(() => {
-  loadAgents()
-})
-</script>

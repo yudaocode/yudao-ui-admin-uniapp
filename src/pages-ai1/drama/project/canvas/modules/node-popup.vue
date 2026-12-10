@@ -1,3 +1,243 @@
+<script lang="ts" setup>
+import type { DramaCanvasData, DramaCanvasDocument, DramaCanvasKind, DramaCanvasNode, DramaImagePurpose } from '../canvas'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref, watch } from 'vue'
+
+import { AiDramaStatusEnum, DICT_TYPE, getVideoModelCapability } from '@/utils/constants'
+import { toFiniteNumber } from '@/utils/format'
+
+import {
+  DRAMA_CANVAS_LABELS,
+  DRAMA_IMAGE_PURPOSES,
+  getDramaCanvasDownstreamKinds,
+  getDramaConnectionIssue,
+  getSelectedImageUrl,
+} from '../canvas'
+
+const props = defineProps<{
+  node?: DramaCanvasNode // 编辑的节点：为空时关闭
+  doc: DramaCanvasDocument // 画布文档
+  detail: AiDramaProjectDetailRespVO // 项目详情
+  imageModels: AiModelRespVO[] // 绘画模型
+  videoModels: AiModelRespVO[] // 视频模型
+  voiceModels: AiModelRespVO[] // 语音模型
+  busy: boolean // 是否执行中
+}>()
+
+const emit = defineEmits<{
+  'close': []
+  'patch': [data: Partial<DramaCanvasData>] // 修改节点数据
+  'sync': [] // 保存到项目
+  'generate': [] // 保存并生成
+  'plan': [] // 拆分分镜
+  'select-image': [index: number] // 选用候选图
+  'remove-edge': [id: string] // 断开连线
+  'add-input': [sourceId: string] // 连接输入节点
+  'add-downstream': [kind: DramaCanvasKind] // 创建下游节点并连线
+  'open-node': [id: string] // 打开另一个节点
+  'open-shot': [storyboardId: number] // 打开镜头编辑
+  'open-director': [] // 打开 3D 导演
+  'clone': [] // 复制节点
+  'remove': [] // 移除节点
+}>()
+
+const CONTENT_LABELS: Record<DramaCanvasKind, string> = {
+  text: '内容',
+  script: '剧本正文',
+  image: '备注',
+  video: '画面描述',
+  audio: '样音文本',
+  previs: '预演说明',
+  group: '',
+}
+const PROMPT_LABELS: Partial<Record<DramaCanvasKind, string>> = {
+  script: '打磨意见',
+  image: '图片描述',
+  video: '视频提示词',
+  audio: '声音描述',
+}
+const GENERATE_LABELS: Partial<Record<DramaCanvasKind, string>> = {
+  script: '保存并打磨',
+  image: '保存并出图',
+  video: '保存并生成视频',
+  audio: '保存并合成样音',
+}
+const BUSINESS_LABELS: Partial<Record<DramaCanvasKind, string>> = {
+  script: '项目剧本',
+  image: '项目资产',
+  video: '项目镜头',
+  audio: '角色声音',
+}
+
+const toast = useToast()
+const SHEET_Z_INDEX = 20 // 选择面板层级：高于节点编辑弹窗（默认 10）
+const inputVisible = ref(false) // 输入节点选择
+const downstreamVisible = ref(false) // 下游节点种类选择
+
+/** 切换编辑的节点、关闭编辑时，一并关闭选择面板，不残留在根节点上 */
+watch(() => props.node?.id, () => {
+  inputVisible.value = false
+  downstreamVisible.value = false
+})
+
+/** 修改节点数据：由画布页写入文档 */
+function patch(data: Partial<DramaCanvasData>) {
+  emit('patch', data)
+}
+
+const generateLabel = computed(() => props.node?.kind === 'video' && props.node.data.business
+  ? '生成新版本'
+  : GENERATE_LABELS[props.node!.kind]) // 执行按钮：已保存为镜头的视频节点，再次生成即生成新版本
+
+const modelOptions = computed(() => {
+  const node = props.node
+  if (node?.kind === 'image' && node.data.purpose !== 'frame') {
+    return props.imageModels
+  }
+  if (node?.kind === 'video') {
+    return props.videoModels
+  }
+  return node?.kind === 'audio' ? props.voiceModels : []
+})
+const modelColumns = computed(() => modelOptions.value.map(item => ({ label: item.name || String(item.id), value: item.id })))
+
+const resolutions = computed(() => {
+  const model = props.videoModels.find(item => item.id === props.node?.data.modelId)
+  return model ? getVideoModelCapability(model.platform, model.model).resolutions : []
+})
+
+const inputs = computed(() => props.doc.edges
+  .filter(edge => edge.target === props.node?.id)
+  .map(edge => ({ edge, node: props.doc.nodes.find(item => item.id === edge.source)! }))
+  .filter(item => item.node))
+const outputs = computed(() => props.doc.edges
+  .filter(edge => edge.source === props.node?.id)
+  .map(edge => ({ edge, node: props.doc.nodes.find(item => item.id === edge.target)! }))
+  .filter(item => item.node))
+const groupChildren = computed(() => props.doc.nodes.filter(item => item.parentId === props.node?.id))
+const acceptsInput = computed(() => !!props.node && !['text', 'group'].includes(props.node.kind))
+
+const inputCandidates = computed(() => props.node
+  ? props.doc.nodes.filter(item => item.kind !== 'group' && !getDramaConnectionIssue(props.doc, item.id, props.node!.id))
+  : []) // 可连接的输入节点：按连线规则校验通过的
+const inputActions = computed(() => inputCandidates.value.map(item => ({
+  name: `${DRAMA_CANVAS_LABELS[item.kind]} · ${item.data.title}`,
+  value: item.id,
+})))
+const downstreamActions = computed(() => props.node
+  ? getDramaCanvasDownstreamKinds(props.node.kind).map(kind => ({ name: DRAMA_CANVAS_LABELS[kind], value: kind }))
+  : [])
+
+function handleOpenInputs() {
+  if (!inputCandidates.value.length) {
+    toast.warning('没有可以连接的输入节点')
+    return
+  }
+  inputVisible.value = true
+}
+
+function handleInputSelect({ item }: { item: { value: string } }) {
+  emit('add-input', item.value)
+}
+
+function handleOpenDownstream() {
+  if (!downstreamActions.value.length) {
+    toast.warning(props.node?.kind === 'previs'
+      ? '预演不直接作为输入：请在 3D 导演中导出视频，加入动作参考后在镜头中选用'
+      : '该节点没有可创建的下游节点')
+    return
+  }
+  downstreamVisible.value = true
+}
+
+function handleDownstreamSelect({ item }: { item: { value: DramaCanvasKind } }) {
+  emit('add-downstream', item.value)
+}
+
+// ========== 关联的业务数据 ==========
+
+const businessImage = computed(() => {
+  const business = props.node?.data.business
+  if (props.node?.kind !== 'image' || !business) {
+    return undefined
+  }
+  if (business.type === 'character') {
+    return props.detail.characters
+      .find(item => item.id === business.id)
+      ?.appearances
+      .find(item => item.id === business.appearanceId)
+  }
+  if (business.type === 'location') {
+    return props.detail.locations.find(item => item.id === business.id)
+  }
+  return undefined
+}) // 关联的角色形象、场景：候选图、选用
+const candidates = computed(() => businessImage.value?.imageUrls || [])
+const selectedIndex = computed(() => businessImage.value?.selectedIndex)
+const storyboard = computed(() => {
+  const business = props.node?.data.business
+  return business?.type === 'storyboard' ? props.detail.storyboards.find(item => item.id === business.id) : undefined
+})
+const propAsset = computed(() => {
+  const business = props.node?.data.business
+  return business?.type === 'prop' ? props.detail.visualAssets.find(item => item.id === business.id) : undefined
+})
+
+const imageUrl = computed(() => {
+  if (businessImage.value) {
+    return getSelectedImageUrl(businessImage.value.imageUrls, businessImage.value.selectedIndex) || props.node?.data.url
+  }
+  return propAsset.value?.imageUrl || props.node?.data.url
+}) // 图片：选用的候选图，其次道具图、节点图片
+
+const businessStatus = computed(() => storyboard.value?.videoStatus ?? businessImage.value?.status ?? propAsset.value?.status) // 关联的业务状态：镜头按视频状态，其它按图片状态
+
+const businessText = computed(() => {
+  const business = props.node?.data.business
+  if (!business) {
+    return props.node && BUSINESS_LABELS[props.node.kind] ? '未保存到项目' : ''
+  }
+  if (business.type === 'script') {
+    return business.id === props.detail.script?.id ? `剧本 #${business.id}（当前版本）` : `剧本 #${business.id}（历史版本）`
+  }
+  if (business.type === 'character') {
+    const character = props.detail.characters.find(item => item.id === business.id)
+    return character ? `角色：${character.name}` : `角色 #${business.id}（已删除）`
+  }
+  if (business.type === 'location') {
+    return `场景 #${business.id}`
+  }
+  if (business.type === 'prop') {
+    return propAsset.value ? `道具：${propAsset.value.title || business.id}` : `道具 #${business.id}（已删除）`
+  }
+  return storyboard.value ? `镜头 #${storyboard.value.sceneNo}` : `镜头 #${business.id}（不在当前剧本版本）`
+}) // 关联说明：未保存到项目时为空
+
+const errorMessage = computed(() => {
+  if (storyboard.value) {
+    return storyboard.value.videoStatus === AiDramaStatusEnum.FAIL ? storyboard.value.errorMessage : undefined
+  }
+  if (propAsset.value) {
+    return propAsset.value.status === AiDramaStatusEnum.FAIL ? propAsset.value.errorMessage : undefined
+  }
+  return businessImage.value?.status === AiDramaStatusEnum.FAIL ? businessImage.value.errorMessage : undefined
+}) // 失败原因：仅关联的任务为已失败时展示
+
+function handleSelectImage(index: number) {
+  if (props.busy || index === selectedIndex.value) {
+    return
+  }
+  emit('select-image', index)
+}
+
+function preview(url: string) {
+  uni.previewImage({ urls: [url] })
+}
+</script>
+
 <template>
   <!-- 节点编辑：对应 PC 端画布右侧的节点编辑，连线改为输入 / 下游列表 -->
   <wd-popup
@@ -264,247 +504,3 @@
     @select="handleDownstreamSelect"
   />
 </template>
-
-<script lang="ts" setup>
-import type { DramaCanvasData, DramaCanvasDocument, DramaCanvasKind, DramaCanvasNode, DramaImagePurpose } from '../canvas'
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
-import type { AiModelRespVO } from '@/api/ai1/model/model'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref, watch } from 'vue'
-import { AiDramaStatusEnum, DICT_TYPE, getVideoModelCapability } from '@/utils/constants'
-import { toFiniteNumber } from '@/utils/format'
-import {
-  DRAMA_CANVAS_LABELS,
-  DRAMA_IMAGE_PURPOSES,
-  getDramaCanvasDownstreamKinds,
-  getDramaConnectionIssue,
-  getSelectedImageUrl,
-} from '../canvas'
-
-const props = defineProps<{
-  node?: DramaCanvasNode // 编辑的节点：为空时关闭
-  doc: DramaCanvasDocument // 画布文档
-  detail: AiDramaProjectDetailRespVO // 项目详情
-  imageModels: AiModelRespVO[] // 绘画模型
-  videoModels: AiModelRespVO[] // 视频模型
-  voiceModels: AiModelRespVO[] // 语音模型
-  busy: boolean // 是否执行中
-}>()
-
-const emit = defineEmits<{
-  'close': []
-  'patch': [data: Partial<DramaCanvasData>] // 修改节点数据
-  'sync': [] // 保存到项目
-  'generate': [] // 保存并生成
-  'plan': [] // 拆分分镜
-  'select-image': [index: number] // 选用候选图
-  'remove-edge': [id: string] // 断开连线
-  'add-input': [sourceId: string] // 连接输入节点
-  'add-downstream': [kind: DramaCanvasKind] // 创建下游节点并连线
-  'open-node': [id: string] // 打开另一个节点
-  'open-shot': [storyboardId: number] // 打开镜头编辑
-  'open-director': [] // 打开 3D 导演
-  'clone': [] // 复制节点
-  'remove': [] // 移除节点
-}>()
-
-const CONTENT_LABELS: Record<DramaCanvasKind, string> = {
-  text: '内容',
-  script: '剧本正文',
-  image: '备注',
-  video: '画面描述',
-  audio: '样音文本',
-  previs: '预演说明',
-  group: '',
-}
-const PROMPT_LABELS: Partial<Record<DramaCanvasKind, string>> = {
-  script: '打磨意见',
-  image: '图片描述',
-  video: '视频提示词',
-  audio: '声音描述',
-}
-const GENERATE_LABELS: Partial<Record<DramaCanvasKind, string>> = {
-  script: '保存并打磨',
-  image: '保存并出图',
-  video: '保存并生成视频',
-  audio: '保存并合成样音',
-}
-const BUSINESS_LABELS: Partial<Record<DramaCanvasKind, string>> = {
-  script: '项目剧本',
-  image: '项目资产',
-  video: '项目镜头',
-  audio: '角色声音',
-}
-
-const toast = useToast()
-const SHEET_Z_INDEX = 20 // 选择面板层级：高于节点编辑弹窗（默认 10）
-const inputVisible = ref(false) // 输入节点选择
-const downstreamVisible = ref(false) // 下游节点种类选择
-
-/** 切换编辑的节点、关闭编辑时，一并关闭选择面板，不残留在根节点上 */
-watch(() => props.node?.id, () => {
-  inputVisible.value = false
-  downstreamVisible.value = false
-})
-
-/** 修改节点数据：由画布页写入文档 */
-function patch(data: Partial<DramaCanvasData>) {
-  emit('patch', data)
-}
-
-/** 执行按钮：已保存为镜头的视频节点，再次生成即生成新版本 */
-const generateLabel = computed(() => props.node?.kind === 'video' && props.node.data.business
-  ? '生成新版本'
-  : GENERATE_LABELS[props.node!.kind])
-
-const modelOptions = computed(() => {
-  const node = props.node
-  if (node?.kind === 'image' && node.data.purpose !== 'frame') {
-    return props.imageModels
-  }
-  if (node?.kind === 'video') {
-    return props.videoModels
-  }
-  return node?.kind === 'audio' ? props.voiceModels : []
-})
-const modelColumns = computed(() => modelOptions.value.map(item => ({ label: item.name || String(item.id), value: item.id })))
-
-const resolutions = computed(() => {
-  const model = props.videoModels.find(item => item.id === props.node?.data.modelId)
-  return model ? getVideoModelCapability(model.platform, model.model).resolutions : []
-})
-
-const inputs = computed(() => props.doc.edges
-  .filter(edge => edge.target === props.node?.id)
-  .map(edge => ({ edge, node: props.doc.nodes.find(item => item.id === edge.source)! }))
-  .filter(item => item.node))
-const outputs = computed(() => props.doc.edges
-  .filter(edge => edge.source === props.node?.id)
-  .map(edge => ({ edge, node: props.doc.nodes.find(item => item.id === edge.target)! }))
-  .filter(item => item.node))
-const groupChildren = computed(() => props.doc.nodes.filter(item => item.parentId === props.node?.id))
-const acceptsInput = computed(() => !!props.node && !['text', 'group'].includes(props.node.kind))
-
-/** 可连接的输入节点：按连线规则校验通过的 */
-const inputCandidates = computed(() => props.node
-  ? props.doc.nodes.filter(item => item.kind !== 'group' && !getDramaConnectionIssue(props.doc, item.id, props.node!.id))
-  : [])
-const inputActions = computed(() => inputCandidates.value.map(item => ({
-  name: `${DRAMA_CANVAS_LABELS[item.kind]} · ${item.data.title}`,
-  value: item.id,
-})))
-const downstreamActions = computed(() => props.node
-  ? getDramaCanvasDownstreamKinds(props.node.kind).map(kind => ({ name: DRAMA_CANVAS_LABELS[kind], value: kind }))
-  : [])
-
-function handleOpenInputs() {
-  if (!inputCandidates.value.length) {
-    toast.warning('没有可以连接的输入节点')
-    return
-  }
-  inputVisible.value = true
-}
-
-function handleInputSelect({ item }: { item: { value: string } }) {
-  emit('add-input', item.value)
-}
-
-function handleOpenDownstream() {
-  if (!downstreamActions.value.length) {
-    toast.warning(props.node?.kind === 'previs'
-      ? '预演不直接作为输入：请在 3D 导演中导出视频，加入动作参考后在镜头中选用'
-      : '该节点没有可创建的下游节点')
-    return
-  }
-  downstreamVisible.value = true
-}
-
-function handleDownstreamSelect({ item }: { item: { value: DramaCanvasKind } }) {
-  emit('add-downstream', item.value)
-}
-
-// ========== 关联的业务数据 ==========
-
-/** 关联的角色形象、场景：候选图、选用 */
-const businessImage = computed(() => {
-  const business = props.node?.data.business
-  if (props.node?.kind !== 'image' || !business) {
-    return undefined
-  }
-  if (business.type === 'character') {
-    return props.detail.characters
-      .find(item => item.id === business.id)
-      ?.appearances
-      .find(item => item.id === business.appearanceId)
-  }
-  if (business.type === 'location') {
-    return props.detail.locations.find(item => item.id === business.id)
-  }
-  return undefined
-})
-const candidates = computed(() => businessImage.value?.imageUrls || [])
-const selectedIndex = computed(() => businessImage.value?.selectedIndex)
-const storyboard = computed(() => {
-  const business = props.node?.data.business
-  return business?.type === 'storyboard' ? props.detail.storyboards.find(item => item.id === business.id) : undefined
-})
-const propAsset = computed(() => {
-  const business = props.node?.data.business
-  return business?.type === 'prop' ? props.detail.visualAssets.find(item => item.id === business.id) : undefined
-})
-
-/** 图片：选用的候选图，其次道具图、节点图片 */
-const imageUrl = computed(() => {
-  if (businessImage.value) {
-    return getSelectedImageUrl(businessImage.value.imageUrls, businessImage.value.selectedIndex) || props.node?.data.url
-  }
-  return propAsset.value?.imageUrl || props.node?.data.url
-})
-
-/** 关联的业务状态：镜头按视频状态，其它按图片状态 */
-const businessStatus = computed(() => storyboard.value?.videoStatus ?? businessImage.value?.status ?? propAsset.value?.status)
-
-/** 关联说明：未保存到项目时为空 */
-const businessText = computed(() => {
-  const business = props.node?.data.business
-  if (!business) {
-    return props.node && BUSINESS_LABELS[props.node.kind] ? '未保存到项目' : ''
-  }
-  if (business.type === 'script') {
-    return business.id === props.detail.script?.id ? `剧本 #${business.id}（当前版本）` : `剧本 #${business.id}（历史版本）`
-  }
-  if (business.type === 'character') {
-    const character = props.detail.characters.find(item => item.id === business.id)
-    return character ? `角色：${character.name}` : `角色 #${business.id}（已删除）`
-  }
-  if (business.type === 'location') {
-    return `场景 #${business.id}`
-  }
-  if (business.type === 'prop') {
-    return propAsset.value ? `道具：${propAsset.value.title || business.id}` : `道具 #${business.id}（已删除）`
-  }
-  return storyboard.value ? `镜头 #${storyboard.value.sceneNo}` : `镜头 #${business.id}（不在当前剧本版本）`
-})
-
-/** 失败原因：仅关联的任务为已失败时展示 */
-const errorMessage = computed(() => {
-  if (storyboard.value) {
-    return storyboard.value.videoStatus === AiDramaStatusEnum.FAIL ? storyboard.value.errorMessage : undefined
-  }
-  if (propAsset.value) {
-    return propAsset.value.status === AiDramaStatusEnum.FAIL ? propAsset.value.errorMessage : undefined
-  }
-  return businessImage.value?.status === AiDramaStatusEnum.FAIL ? businessImage.value.errorMessage : undefined
-})
-
-function handleSelectImage(index: number) {
-  if (props.busy || index === selectedIndex.value) {
-    return
-  }
-  emit('select-image', index)
-}
-
-function preview(url: string) {
-  uni.previewImage({ urls: [url] })
-}
-</script>

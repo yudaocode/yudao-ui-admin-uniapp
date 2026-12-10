@@ -1,90 +1,16 @@
-<template>
-  <!-- 成片 -->
-  <ComposeCard :detail="detail" @refresh="emit('refresh')" />
-
-  <!-- 工具栏 -->
-  <view class="mb-16rpx bg-white p-24rpx">
-    <view v-if="scriptChanged" class="mb-16rpx rounded-12rpx bg-[#fff7e6] p-20rpx text-24rpx text-[#d46b08]">
-      剧本已修改，请重新分析资产并从剧本生成分镜后，再生成关键帧和视频
-    </view>
-    <wd-button type="primary" block @click="planVisible = true">
-      从剧本生成分镜
-    </wd-button>
-    <wd-form :model="{}">
-      <wd-cell-group border>
-        <yd-form-picker
-          v-model="chatModelId"
-          label="对话模型"
-          label-width="180rpx"
-          placeholder="默认对话模型"
-          :columns="toModelColumns(chatModels)"
-          filterable
-          clearable
-        />
-      </wd-cell-group>
-    </wd-form>
-    <view class="mt-16rpx flex gap-16rpx">
-      <wd-button class="min-w-0 flex-1" size="small" variant="plain" @click="modelVisible = true">
-        默认模型
-      </wd-button>
-      <wd-button class="min-w-0 flex-1" size="small" variant="plain" :loading="generatingBatch" @click="batchVisible = true">
-        批量
-      </wd-button>
-      <wd-button class="min-w-0 flex-1" size="small" variant="plain" :loading="!!generatingDetail" @click="moreVisible = true">
-        {{ generatingDetail || '更多' }}
-      </wd-button>
-    </view>
-    <view class="mt-12rpx break-all text-22rpx text-[#999]">
-      默认模型：{{ summary }}
-    </view>
-  </view>
-
-  <!-- 镜头列表 -->
-  <ShotList :storyboards="detail.storyboards" :locations="detail.locations" @open="handleOpenShot" @create="handleCreateShot" />
-
-  <!-- 配乐、参考音频、动作参考 -->
-  <AudioMotionSection :detail="detail" @refresh="emit('refresh')" />
-
-  <!-- 弹窗 -->
-  <PlanPopup v-model="planVisible" :detail="detail" :chat-model-id="chatModelId" @imported="emit('refresh')" />
-  <DefaultModelPopup
-    v-model="modelVisible"
-    v-model:image-model-id="imageModelId"
-    v-model:video-model-id="videoModelId"
-    v-model:resolution="resolution"
-    :image-models="imageModels"
-    :video-models="videoModels"
-    :resolutions="resolutions"
-  />
-  <FrameBatchPopup v-model="frameBatchVisible" :project-id="project.id" :model-id="imageModelId" @success="emit('refresh')" />
-  <wd-action-sheet
-    v-model="batchVisible"
-    :actions="batchActions"
-    title="批量"
-    cancel-text="取消"
-    root-portal
-    @select="handleBatchSelect"
-  />
-  <wd-action-sheet
-    v-model="moreVisible"
-    :actions="moreActions"
-    title="更多"
-    cancel-text="取消"
-    root-portal
-    @select="handleMoreSelect"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
 import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
+
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { generateDramaActingNotes, generateDramaPhotographyRules, planDramaFrameList } from '@/api/ai1/drama/script'
 import { generateDramaStoryboardVideoBatch } from '@/api/ai1/drama/storyboard'
 import { AiDramaProjectStatusEnum } from '@/utils/constants'
+
 import AudioMotionSection from './storyboard/audio-motion-section.vue'
 import ComposeCard from '../components/storyboard/compose-card.vue'
 import DefaultModelPopup from './storyboard/default-model-popup.vue'
@@ -195,3 +121,80 @@ onShow(() => {
   emit('refresh')
 })
 </script>
+
+<template>
+  <!-- 成片 -->
+  <ComposeCard :detail="detail" @refresh="emit('refresh')" />
+
+  <!-- 工具栏 -->
+  <view class="mb-16rpx bg-white p-24rpx">
+    <view v-if="scriptChanged" class="mb-16rpx rounded-12rpx bg-[#fff7e6] p-20rpx text-24rpx text-[#d46b08]">
+      剧本已修改，请重新分析资产并从剧本生成分镜后，再生成关键帧和视频
+    </view>
+    <wd-button type="primary" block @click="planVisible = true">
+      从剧本生成分镜
+    </wd-button>
+    <wd-form :model="{}">
+      <wd-cell-group border>
+        <yd-form-picker
+          v-model="chatModelId"
+          label="对话模型"
+          label-width="180rpx"
+          placeholder="默认对话模型"
+          :columns="toModelColumns(chatModels)"
+          filterable
+          clearable
+        />
+      </wd-cell-group>
+    </wd-form>
+    <view class="mt-16rpx flex gap-16rpx">
+      <wd-button class="min-w-0 flex-1" size="small" variant="plain" @click="modelVisible = true">
+        默认模型
+      </wd-button>
+      <wd-button class="min-w-0 flex-1" size="small" variant="plain" :loading="generatingBatch" @click="batchVisible = true">
+        批量
+      </wd-button>
+      <wd-button class="min-w-0 flex-1" size="small" variant="plain" :loading="!!generatingDetail" @click="moreVisible = true">
+        {{ generatingDetail || '更多' }}
+      </wd-button>
+    </view>
+    <view class="mt-12rpx break-all text-22rpx text-[#999]">
+      默认模型：{{ summary }}
+    </view>
+  </view>
+
+  <!-- 镜头列表 -->
+  <ShotList :storyboards="detail.storyboards" :locations="detail.locations" @open="handleOpenShot" @create="handleCreateShot" />
+
+  <!-- 配乐、参考音频、动作参考 -->
+  <AudioMotionSection :detail="detail" @refresh="emit('refresh')" />
+
+  <!-- 弹窗 -->
+  <PlanPopup v-model="planVisible" :detail="detail" :chat-model-id="chatModelId" @imported="emit('refresh')" />
+  <DefaultModelPopup
+    v-model="modelVisible"
+    v-model:image-model-id="imageModelId"
+    v-model:video-model-id="videoModelId"
+    v-model:resolution="resolution"
+    :image-models="imageModels"
+    :video-models="videoModels"
+    :resolutions="resolutions"
+  />
+  <FrameBatchPopup v-model="frameBatchVisible" :project-id="project.id" :model-id="imageModelId" @success="emit('refresh')" />
+  <wd-action-sheet
+    v-model="batchVisible"
+    :actions="batchActions"
+    title="批量"
+    cancel-text="取消"
+    root-portal
+    @select="handleBatchSelect"
+  />
+  <wd-action-sheet
+    v-model="moreVisible"
+    :actions="moreActions"
+    title="更多"
+    cancel-text="取消"
+    root-portal
+    @select="handleMoreSelect"
+  />
+</template>

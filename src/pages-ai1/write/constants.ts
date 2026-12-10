@@ -1,4 +1,5 @@
 import type { AiWriteGenerateReqVO, AiWriteSceneParams } from '@/api/ai1/write'
+
 import { getDictLabel } from '@/hooks/useDict'
 import { AiWriteOptionEnum, AiWriteTypeEnum, DICT_TYPE } from '@/utils/constants'
 

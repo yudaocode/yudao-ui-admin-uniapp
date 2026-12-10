@@ -1,3 +1,98 @@
+<script lang="ts" setup>
+import type { SessionMessageChunk, SessionMessageWebPage } from '@/api/ai1/session/message'
+import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai1/utils/session'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed } from 'vue'
+
+import { getSessionKnowledgeLabel } from '@/pages-ai1/utils/format'
+import { getSessionWebPages } from '@/pages-ai1/utils/session'
+import { AiSessionSourceTypeEnum } from '@/utils/constants'
+
+/** 知识引用的文档 */
+interface SourceDocument {
+  key: string // 分组标识
+  name?: string // 文档名称
+  chunks: SessionMessageChunk[] // 命中的分段，保持原顺序
+}
+
+/** 知识引用的知识库 */
+interface SourceKnowledge {
+  key: string // 分组标识
+  id?: number // 知识库编号，老记录可能为空
+  documents: SourceDocument[] // 引用的文档
+}
+
+const props = defineProps<{
+  message?: AiSessionMessageItem // 查看来源的消息，为空时不展示
+  type: SessionSourceType // 来源类型
+}>()
+
+const emit = defineEmits<{
+  'update:type': [type: SessionSourceType] // 切换来源类型
+  'close': [] // 关闭
+}>()
+
+const toast = useToast()
+const webPages = computed(() => getSessionWebPages(props.message?.webSearchPages)) // 去重后的网页
+const chunkCount = computed(() => props.message?.chunks?.length || 0) // 知识引用条数
+const webLabel = computed(() => webPages.value.length > 0 ? `${webPages.value.length} 个网页` : '')
+const knowledgeLabel = computed(() => getSessionKnowledgeLabel(props.message?.chunks))
+const tabs = computed<{ label: string, value: SessionSourceType }[]>(() => [
+  { label: webLabel.value, value: AiSessionSourceTypeEnum.WEB },
+  { label: knowledgeLabel.value, value: AiSessionSourceTypeEnum.KNOWLEDGE },
+]) // 来源切换项
+
+const knowledgeGroups = computed(() => {
+  const knowledgeMap = new Map<string, SourceKnowledge>()
+  const documentMap = new Map<string, SourceDocument>()
+  ;(props.message?.chunks || []).forEach((chunk) => {
+    const knowledgeKey = chunk.knowledgeId == null ? 'none' : `id:${chunk.knowledgeId}`
+    let knowledge = knowledgeMap.get(knowledgeKey)
+    if (!knowledge) {
+      knowledge = { key: knowledgeKey, id: chunk.knowledgeId ?? undefined, documents: [] }
+      knowledgeMap.set(knowledgeKey, knowledge)
+    }
+    const documentKey = knowledgeKey + (chunk.documentId == null ? `|name:${chunk.documentName || ''}` : `|id:${chunk.documentId}`)
+    let doc = documentMap.get(documentKey)
+    if (!doc) {
+      doc = { key: documentKey, name: chunk.documentName, chunks: [] }
+      documentMap.set(documentKey, doc)
+      knowledge.documents.push(doc)
+    }
+    doc.chunks.push(chunk)
+  })
+  return Array.from(knowledgeMap.values())
+}) // 知识引用分组：按知识库、文档聚合；缺知识库编号的引用归入同一组，缺文档编号时按文档名称聚合
+
+const activeType = computed<SessionSourceType>(() => {
+  if (props.type === AiSessionSourceTypeEnum.WEB) {
+    return webPages.value.length > 0 || chunkCount.value === 0 ? AiSessionSourceTypeEnum.WEB : AiSessionSourceTypeEnum.KNOWLEDGE
+  }
+  return chunkCount.value > 0 || webPages.value.length === 0 ? AiSessionSourceTypeEnum.KNOWLEDGE : AiSessionSourceTypeEnum.WEB
+}) // 实际展示的来源类型：所选类型没有数据时，展示另一类
+
+/** 网页的可点击地址：只有 http(s) 地址才生成链接 */
+function getWebPageHref(page: SessionMessageWebPage) {
+  const url = (page.url || '').trim()
+  return /^https?:\/\//i.test(url) ? url : undefined
+}
+
+/** 打开网页：H5 新窗口打开；小程序不能打开外部链接，复制地址 */
+function handleOpenWebPage(page: SessionMessageWebPage) {
+  const url = getWebPageHref(page)
+  if (!url) {
+    return
+  }
+  // #ifdef H5
+  window.open(url, '_blank', 'noopener,noreferrer')
+  // #endif
+  // #ifndef H5
+  uni.setClipboardData({ data: url, success: () => toast.success('链接已复制') })
+  // #endif
+}
+</script>
+
 <template>
   <!-- 消息来源：展示单条助手消息的网页、知识引用；整个会话共用一个 -->
   <wd-popup
@@ -100,96 +195,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { SessionMessageChunk, SessionMessageWebPage } from '@/api/ai1/session/message'
-import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai1/utils/session'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed } from 'vue'
-import { getSessionKnowledgeLabel } from '@/pages-ai1/utils/format'
-import { getSessionWebPages } from '@/pages-ai1/utils/session'
-import { AiSessionSourceTypeEnum } from '@/utils/constants'
-
-/** 知识引用的文档 */
-interface SourceDocument {
-  key: string // 分组标识
-  name?: string // 文档名称
-  chunks: SessionMessageChunk[] // 命中的分段，保持原顺序
-}
-
-/** 知识引用的知识库 */
-interface SourceKnowledge {
-  key: string // 分组标识
-  id?: number // 知识库编号，老记录可能为空
-  documents: SourceDocument[] // 引用的文档
-}
-
-const props = defineProps<{
-  message?: AiSessionMessageItem // 查看来源的消息，为空时不展示
-  type: SessionSourceType // 来源类型
-}>()
-
-const emit = defineEmits<{
-  'update:type': [type: SessionSourceType] // 切换来源类型
-  'close': [] // 关闭
-}>()
-
-const toast = useToast()
-const webPages = computed(() => getSessionWebPages(props.message?.webSearchPages)) // 去重后的网页
-const chunkCount = computed(() => props.message?.chunks?.length || 0) // 知识引用条数
-const webLabel = computed(() => webPages.value.length > 0 ? `${webPages.value.length} 个网页` : '') // 网页标签文案
-const knowledgeLabel = computed(() => getSessionKnowledgeLabel(props.message?.chunks)) // 知识引用标签文案
-const tabs = computed<{ label: string, value: SessionSourceType }[]>(() => [ // 来源切换项
-  { label: webLabel.value, value: AiSessionSourceTypeEnum.WEB },
-  { label: knowledgeLabel.value, value: AiSessionSourceTypeEnum.KNOWLEDGE },
-])
-
-const knowledgeGroups = computed(() => { // 知识引用分组：按知识库、文档聚合；缺知识库编号的引用归入同一组，缺文档编号时按文档名称聚合
-  const knowledgeMap = new Map<string, SourceKnowledge>()
-  const documentMap = new Map<string, SourceDocument>()
-  ;(props.message?.chunks || []).forEach((chunk) => {
-    const knowledgeKey = chunk.knowledgeId == null ? 'none' : `id:${chunk.knowledgeId}`
-    let knowledge = knowledgeMap.get(knowledgeKey)
-    if (!knowledge) {
-      knowledge = { key: knowledgeKey, id: chunk.knowledgeId ?? undefined, documents: [] }
-      knowledgeMap.set(knowledgeKey, knowledge)
-    }
-    const documentKey = knowledgeKey + (chunk.documentId == null ? `|name:${chunk.documentName || ''}` : `|id:${chunk.documentId}`)
-    let doc = documentMap.get(documentKey)
-    if (!doc) {
-      doc = { key: documentKey, name: chunk.documentName, chunks: [] }
-      documentMap.set(documentKey, doc)
-      knowledge.documents.push(doc)
-    }
-    doc.chunks.push(chunk)
-  })
-  return Array.from(knowledgeMap.values())
-})
-
-const activeType = computed<SessionSourceType>(() => { // 实际展示的来源类型：所选类型没有数据时，展示另一类
-  if (props.type === AiSessionSourceTypeEnum.WEB) {
-    return webPages.value.length > 0 || chunkCount.value === 0 ? AiSessionSourceTypeEnum.WEB : AiSessionSourceTypeEnum.KNOWLEDGE
-  }
-  return chunkCount.value > 0 || webPages.value.length === 0 ? AiSessionSourceTypeEnum.KNOWLEDGE : AiSessionSourceTypeEnum.WEB
-})
-
-/** 网页的可点击地址：只有 http(s) 地址才生成链接 */
-function getWebPageHref(page: SessionMessageWebPage) {
-  const url = (page.url || '').trim()
-  return /^https?:\/\//i.test(url) ? url : undefined
-}
-
-/** 打开网页：H5 新窗口打开；小程序不能打开外部链接，复制地址 */
-function handleOpenWebPage(page: SessionMessageWebPage) {
-  const url = getWebPageHref(page)
-  if (!url) {
-    return
-  }
-  // #ifdef H5
-  window.open(url, '_blank', 'noopener,noreferrer')
-  // #endif
-  // #ifndef H5
-  uni.setClipboardData({ data: url, success: () => toast.success('链接已复制') })
-  // #endif
-}
-</script>

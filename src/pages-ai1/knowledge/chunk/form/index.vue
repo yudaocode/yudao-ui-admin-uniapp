@@ -1,56 +1,11 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-cell title="所属文档" :value="formData.documentName || (formData.documentId ? `文档#${formData.documentId}` : '-')" />
-          <template v-if="props.id">
-            <wd-cell title="来源">
-              <dict-tag v-if="formData.source != null" :type="DICT_TYPE.AI_KNOWLEDGE_CHUNK_SOURCE" :value="formData.source" />
-              <text v-else>-</text>
-            </wd-cell>
-            <wd-cell title="Token 数" :value="formData.tokens ?? '-'" />
-          </template>
-          <wd-form-item title="分段内容" title-width="200rpx" prop="content">
-            <wd-textarea
-              v-model="formData.content"
-              placeholder="请输入分段内容"
-              :maxlength="-1"
-              auto-height
-              clearable
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button
-        type="primary"
-        block
-        :loading="formLoading"
-        @click="handleSubmit"
-      >
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 知识库分段新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiKnowledgeChunkRespVO } from '@/api/ai1/knowledge/chunk'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { createKnowledgeChunk, getKnowledgeChunk, updateKnowledgeChunk } from '@/api/ai1/knowledge/chunk'
 import { getKnowledgeDocument } from '@/api/ai1/knowledge/document'
 import { delay, navigateBackPlus } from '@/utils'
@@ -71,7 +26,7 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑分段' : '新增分段')
+const title = computed(() => props.id ? '编辑分段' : '新增分段')
 const formLoading = ref(false)
 const formData = ref<Partial<AiKnowledgeChunkRespVO>>({
   id: undefined,
@@ -140,3 +95,51 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-cell title="所属文档" :value="formData.documentName || (formData.documentId ? `文档#${formData.documentId}` : '-')" />
+          <template v-if="props.id">
+            <wd-cell title="来源">
+              <dict-tag v-if="formData.source != null" :type="DICT_TYPE.AI_KNOWLEDGE_CHUNK_SOURCE" :value="formData.source" />
+              <text v-else>-</text>
+            </wd-cell>
+            <wd-cell title="Token 数" :value="formData.tokens ?? '-'" />
+          </template>
+          <wd-form-item title="分段内容" title-width="200rpx" prop="content">
+            <wd-textarea
+              v-model="formData.content"
+              placeholder="请输入分段内容"
+              :maxlength="-1"
+              auto-height
+              clearable
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button
+        type="primary"
+        block
+        :loading="formLoading"
+        @click="handleSubmit"
+      >
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

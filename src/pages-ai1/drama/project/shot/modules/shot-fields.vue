@@ -1,3 +1,77 @@
+<script lang="ts" setup>
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
+import type { ShotForm } from './shot-form'
+
+import { computed, watch } from 'vue'
+
+import { AiDramaVisualAssetKindEnum, DICT_TYPE, getVideoModelCapability } from '@/utils/constants'
+
+import { toModelColumns } from '../../components/storyboard/use-drama-models'
+
+const props = defineProps<{
+  detail: AiDramaProjectDetailRespVO // 项目详情：角色、场景、道具、动作参考
+  videoModels: AiModelRespVO[] // 视频模型：用于取所选模型可选的分辨率
+  defaultModelText: string // 默认模型摘要
+}>()
+
+const formData = defineModel<ShotForm>({ required: true })
+
+const characterColumns = computed(() => props.detail.characters.map(item => ({ label: item.name, value: item.id }))) // 发言人选项
+const locationColumns = computed(() => props.detail.locations.map(item => ({ label: item.name, value: item.id }))) // 场景选项
+const appearanceColumns = computed(() =>
+  props.detail.characters.flatMap(character => (character.appearances || []).map(appearance => ({
+    label: `${character.name} · 形象 ${appearance.appearanceIndex}`,
+    value: appearance.id,
+  }))),
+) // 角色形象选项：按角色分组展开
+const slots = computed(() => props.detail.locations.find(item => item.id === formData.value.locationId)?.availableSlots || []) // 站位：取自所选场景的可站位置
+const propColumns = computed(() =>
+  props.detail.visualAssets
+    .filter(item => item.kind === AiDramaVisualAssetKindEnum.PROP && !item.parentId)
+    .map(item => ({ label: item.title || `#${item.id}`, value: item.id })),
+) // 道具选项：不含历史版本
+const motionColumns = computed(() => {
+  const columns = (props.detail.motionReferences || []).map(item => ({ label: item.name, value: item.fileUrl }))
+  formData.value.referenceVideoUrls.forEach((url) => {
+    if (!columns.some(item => item.value === url)) {
+      columns.push({ label: url, value: url })
+    }
+  })
+  return columns
+}) // 动作参考视频选项：项目的动作参考，加上镜头已有但不在其中的地址
+const videoModel = computed(() => props.videoModels.find(item => item.id === formData.value.videoModelId)) // 单镜指定的视频模型：未指定、模型列表未加载或模型已删除时为空
+const resolutionList = computed(() => videoModel.value ? getVideoModelCapability(videoModel.value.platform, videoModel.value.model).resolutions : []) // 所选视频模型可选的分辨率
+const resolutionColumns = computed(() => resolutionList.value.map(item => ({ label: item, value: item })))
+
+/** 获得站位选项：场景的可站位置，加上已填写但不在其中的站位 */
+function getSlotColumns(current?: string) {
+  const list = current && !slots.value.includes(current) ? [...slots.value, current] : slots.value
+  return list.map(item => ({ label: item, value: item }))
+}
+
+/**
+ * 单镜指定了视频模型时，分辨率只取该模型可选的值：为空（包括历史数据）或不可选时改为该模型的默认分辨率，
+ * 模型没有可选分辨率时清空、不传；未指定模型时跟随项目设置，不处理。
+ * 立即执行：页面在详情、模型都加载后才挂载本组件，挂载时已有的空值也要处理
+ */
+watch(() => [videoModel.value, formData.value.videoResolution] as const, ([model, resolution]) => {
+  if (!model) {
+    return
+  }
+  const list = resolutionList.value
+  if (!list.length) {
+    if (resolution) {
+      formData.value.videoResolution = undefined
+    }
+    return
+  }
+  if (!resolution || !list.includes(resolution)) {
+    formData.value.videoResolution = list[0]
+  }
+}, { immediate: true })
+</script>
+
 <template>
   <!-- 镜头内容 -->
   <view class="mt-16rpx bg-white pt-24rpx">
@@ -242,74 +316,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiModelRespVO } from '@/api/ai1/model/model'
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
-import type { ShotForm } from './shot-form'
-import { computed, watch } from 'vue'
-import { AiDramaVisualAssetKindEnum, DICT_TYPE, getVideoModelCapability } from '@/utils/constants'
-import { toModelColumns } from '../../components/storyboard/use-drama-models'
-
-const props = defineProps<{
-  detail: AiDramaProjectDetailRespVO // 项目详情：角色、场景、道具、动作参考
-  videoModels: AiModelRespVO[] // 视频模型：用于取所选模型可选的分辨率
-  defaultModelText: string // 默认模型摘要
-}>()
-
-const formData = defineModel<ShotForm>({ required: true }) // 镜头编辑表单
-
-const characterColumns = computed(() => props.detail.characters.map(item => ({ label: item.name, value: item.id }))) // 发言人选项
-const locationColumns = computed(() => props.detail.locations.map(item => ({ label: item.name, value: item.id }))) // 场景选项
-const appearanceColumns = computed(() => // 角色形象选项：按角色分组展开
-  props.detail.characters.flatMap(character => (character.appearances || []).map(appearance => ({
-    label: `${character.name} · 形象 ${appearance.appearanceIndex}`,
-    value: appearance.id,
-  }))),
-)
-const slots = computed(() => props.detail.locations.find(item => item.id === formData.value.locationId)?.availableSlots || []) // 站位：取自所选场景的可站位置
-const propColumns = computed(() => // 道具选项：不含历史版本
-  props.detail.visualAssets
-    .filter(item => item.kind === AiDramaVisualAssetKindEnum.PROP && !item.parentId)
-    .map(item => ({ label: item.title || `#${item.id}`, value: item.id })),
-)
-const motionColumns = computed(() => { // 动作参考视频选项：项目的动作参考，加上镜头已有但不在其中的地址
-  const columns = (props.detail.motionReferences || []).map(item => ({ label: item.name, value: item.fileUrl }))
-  formData.value.referenceVideoUrls.forEach((url) => {
-    if (!columns.some(item => item.value === url)) {
-      columns.push({ label: url, value: url })
-    }
-  })
-  return columns
-})
-const videoModel = computed(() => props.videoModels.find(item => item.id === formData.value.videoModelId)) // 单镜指定的视频模型：未指定、模型列表未加载或模型已删除时为空
-const resolutionList = computed(() => videoModel.value ? getVideoModelCapability(videoModel.value.platform, videoModel.value.model).resolutions : []) // 所选视频模型可选的分辨率
-const resolutionColumns = computed(() => resolutionList.value.map(item => ({ label: item, value: item })))
-
-/** 获得站位选项：场景的可站位置，加上已填写但不在其中的站位 */
-function getSlotColumns(current?: string) {
-  const list = current && !slots.value.includes(current) ? [...slots.value, current] : slots.value
-  return list.map(item => ({ label: item, value: item }))
-}
-
-/**
- * 单镜指定了视频模型时，分辨率只取该模型可选的值：为空（包括历史数据）或不可选时改为该模型的默认分辨率，
- * 模型没有可选分辨率时清空、不传；未指定模型时跟随项目设置，不处理。
- * 立即执行：页面在详情、模型都加载后才挂载本组件，挂载时已有的空值也要处理
- */
-watch(() => [videoModel.value, formData.value.videoResolution] as const, ([model, resolution]) => {
-  if (!model) {
-    return
-  }
-  const list = resolutionList.value
-  if (!list.length) {
-    if (resolution) {
-      formData.value.videoResolution = undefined
-    }
-    return
-  }
-  if (!resolution || !list.includes(resolution)) {
-    formData.value.videoResolution = list[0]
-  }
-}, { immediate: true })
-</script>

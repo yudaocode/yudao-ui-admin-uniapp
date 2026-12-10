@@ -1,3 +1,91 @@
+<!-- 思维导图列表页 -->
+<script lang="ts" setup>
+import type { AiMindMapRespVO } from '@/api/ai1/mindmap'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getMindMapPage } from '@/api/ai1/mindmap'
+import { getSimpleUserList } from '@/api/system/user'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const list = ref<AiMindMapRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<Record<string, any>>({})
+const userList = ref<UserSimpleRespVO[]>([])
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询导图列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const params = {
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    }
+    const data = await getMindMapPage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: Record<string, any>) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 查看导图详情 */
+function handleDetail(item: AiMindMapRespVO) {
+  uni.navigateTo({
+    url: `/pages-ai1/mindmap/manager/detail/index?id=${item.id}`,
+  })
+}
+
+/** 获取用户昵称 */
+function getUserName(userId?: number) {
+  return userList.value.find(user => user.id === userId)?.nickname || String(userId || '-')
+}
+
+/** 初始化 */
+onMounted(async () => {
+  uni.$on('ai1:mind-map:reload', handleRefresh)
+  userList.value = await getSimpleUserList().catch(() => [])
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('ai1:mind-map:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -50,87 +138,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiMindMapRespVO } from '@/api/ai1/mindmap'
-import type { UserSimpleRespVO } from '@/api/system/user'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getMindMapPage } from '@/api/ai1/mindmap'
-import { getSimpleUserList } from '@/api/system/user'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const list = ref<AiMindMapRespVO[]>([])
-const pagingRef = ref<any>()
-const queryParams = ref<Record<string, any>>({})
-const userList = ref<UserSimpleRespVO[]>([])
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询导图列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getMindMapPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看导图详情 */
-function handleDetail(item: AiMindMapRespVO) {
-  uni.navigateTo({
-    url: `/pages-ai1/mindmap/manager/detail/index?id=${item.id}`,
-  })
-}
-
-/** 获取用户昵称 */
-function getUserName(userId?: number) {
-  return userList.value.find(user => user.id === userId)?.nickname || String(userId || '-')
-}
-
-/** 初始化 */
-onMounted(async () => {
-  uni.$on('ai1:mind-map:reload', reload)
-  userList.value = await getSimpleUserList().catch(() => [])
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('ai1:mind-map:reload', reload)
-})
-</script>

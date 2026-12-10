@@ -1,3 +1,86 @@
+<!-- Agent 会话管理列表页 -->
+<script lang="ts" setup>
+import type { AiSessionRespVO } from '@/api/ai1/session'
+
+import { nextTick, ref } from 'vue'
+
+import { getSessionPage } from '@/api/ai1/session'
+import { useAccess } from '@/hooks/useAccess'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { setCurrentManagerSession } from '@/pages-ai1/utils/session'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+
+import SearchForm from './modules/search-form.vue'
+
+const props = defineProps<{
+  agentId?: string // 从 Agent 管理跳转时预选
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const initialAgentId = parseId(props.agentId) || undefined // 预选的 Agent 编号
+const list = ref<AiSessionRespVO[]>([])
+const pagingRef = ref<ZPagingRef<AiSessionRespVO>>()
+const queryParams = ref<Record<string, any>>({ agentId: initialAgentId })
+const querying = ref(false) // 查询中（防止筛选切换与分页并发）
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (querying.value) {
+    return
+  }
+  querying.value = true
+  try {
+    const data = await getSessionPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    await pagingRef.value?.completeByTotal(data.list, data.total)
+    await nextTick()
+  } catch {
+    pagingRef.value?.complete(false)?.catch?.(() => {})
+  } finally {
+    querying.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery(data?: Record<string, any>) {
+  if (querying.value) {
+    return
+  }
+  queryParams.value = { ...data }
+  pagingRef.value?.reload()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 查看会话明细 */
+function handleDetail(item: AiSessionRespVO) {
+  setCurrentManagerSession(item)
+  uni.navigateTo({
+    url: `/pages-ai1/session/manager/detail/index?id=${item.id}&title=${encodeURIComponent(item.title || '')}`,
+  })
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -63,82 +146,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiSessionRespVO } from '@/api/ai1/session'
-import { nextTick, ref } from 'vue'
-import { getSessionPage } from '@/api/ai1/session'
-import { useAccess } from '@/hooks/useAccess'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-import { setCurrentManagerSession } from '@/pages-ai1/utils/session'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
-import SearchForm from './modules/search-form.vue'
-
-const props = defineProps<{
-  agentId?: string // 从 Agent 管理跳转时预选
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const initialAgentId = parseId(props.agentId) || undefined // 预选的 Agent 编号
-const list = ref<AiSessionRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ agentId: initialAgentId }) // 查询参数
-const querying = ref(false) // 查询中（防止筛选切换与分页并发）
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询会话列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (querying.value) {
-    return
-  }
-  querying.value = true
-  try {
-    const data = await getSessionPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    await pagingRef.value?.completeByTotal(data.list, data.total)
-    await nextTick()
-  } catch {
-    pagingRef.value?.complete(false)?.catch?.(() => {})
-  } finally {
-    querying.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  if (querying.value) {
-    return
-  }
-  queryParams.value = { ...data }
-  pagingRef.value?.reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 查看会话明细 */
-function handleDetail(item: AiSessionRespVO) {
-  setCurrentManagerSession(item)
-  uni.navigateTo({
-    url: `/pages-ai1/session/manager/detail/index?id=${item.id}&title=${encodeURIComponent(item.title || '')}`,
-  })
-}
-</script>

@@ -1,137 +1,10 @@
-<template>
-  <view class="p-24rpx">
-    <view class="mb-20rpx">
-      <view class="text-32rpx text-[#333] font-semibold">
-        AI 图片识别
-      </view>
-      <view class="mt-6rpx text-24rpx text-[#999]">
-        图片转文字：上传图片，识别后可直接复制
-      </view>
-    </view>
-
-    <!-- 识别服务 -->
-    <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-      <wd-cell
-        title="识别服务"
-        :value="selectedModel?.name || (modelLoaded ? '暂无可用的识别服务' : '加载中...')"
-        is-link
-        center
-        @click="openModelPicker"
-      />
-    </view>
-    <view v-if="modelLoaded && models.length === 0" class="px-8rpx pt-12rpx text-22rpx text-[#fa8c16] leading-34rpx">
-      暂无可用的识别服务，请联系管理员配置
-    </view>
-
-    <!-- 原图 -->
-    <view class="mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-      <view class="mb-16rpx flex items-center justify-between gap-16rpx">
-        <view class="min-w-0 flex items-center gap-12rpx">
-          <text class="shrink-0 text-28rpx text-[#333] font-semibold">原图</text>
-          <text v-if="fileName" class="truncate text-22rpx text-[#999]">{{ fileName }}</text>
-        </view>
-        <wd-button v-if="imageSrc" size="small" variant="plain" :disabled="recognizing" @click="chooseImage">
-          更换图片
-        </wd-button>
-      </view>
-      <view
-        v-if="!imageSrc"
-        class="flex flex-col items-center justify-center gap-12rpx border-2rpx border-[#d9d9d9] rounded-12rpx border-dashed bg-[#fafafa] py-60rpx text-[#999]"
-        @click="chooseImage"
-      >
-        <wd-icon name="camera" size="64rpx" color="#1677ff" />
-        <text class="text-26rpx">点击拍照或从相册选择图片</text>
-      </view>
-      <view v-else class="flex justify-center overflow-hidden rounded-12rpx bg-[#fafafa]" @click="previewImage">
-        <image :src="imageSrc" mode="widthFix" class="block w-full" />
-      </view>
-    </view>
-
-    <!-- 识别 -->
-    <view class="mt-24rpx">
-      <wd-button block type="primary" :loading="recognizing" :disabled="!image || !modelId" @click="recognize">
-        {{ recognizing ? '识别中...' : record || requestError ? '重新识别' : '开始识别' }}
-      </wd-button>
-      <view v-if="imageSrc && !image" class="mt-12rpx text-center text-22rpx text-[#999]">
-        识别记录不含本地图片，请重新选择图片后再识别
-      </view>
-    </view>
-
-    <!-- 识别结果 -->
-    <view class="mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-      <view class="mb-16rpx flex flex-wrap items-center gap-12rpx">
-        <text class="text-28rpx text-[#333] font-semibold">识别结果</text>
-        <text v-if="record && phase === 'success'" class="text-22rpx text-[#999]">{{ resultMeta }}</text>
-      </view>
-
-      <!-- 空状态、待识别 -->
-      <view v-if="phase === 'empty' || phase === 'ready'" class="py-40rpx text-center text-26rpx text-[#999]">
-        {{ phase === 'empty' ? '上传图片后，选择识别服务开始识别' : '图片已就绪，点击「开始识别」' }}
-      </view>
-      <!-- 识别中 -->
-      <view v-else-if="phase === 'recognizing'" class="flex flex-col items-center gap-16rpx py-40rpx text-26rpx text-[#999]">
-        <wd-loading size="48rpx" />
-        <text>正在识别，请稍候…</text>
-      </view>
-      <!-- 识别失败：失败原因按纯文本展示 -->
-      <view v-else-if="phase === 'fail'" class="py-24rpx">
-        <view class="text-center text-28rpx text-[#f5222d] font-semibold">
-          识别失败
-        </view>
-        <view class="mt-12rpx whitespace-pre-wrap break-all rounded-8rpx bg-[#fff1f0] px-20rpx py-12rpx text-24rpx text-[#f5222d] leading-36rpx">
-          {{ record?.errorMessage || requestError }}
-        </view>
-        <view class="mt-20rpx flex justify-center">
-          <wd-button v-if="image" size="small" type="primary" :disabled="!modelId" @click="recognize">
-            重试
-          </wd-button>
-          <wd-button v-else size="small" type="primary" @click="chooseImage">
-            重新选择图片
-          </wd-button>
-        </view>
-      </view>
-      <!-- 识别成功：原文只读展示 -->
-      <template v-else>
-        <view v-if="originalText" class="min-h-320rpx whitespace-pre-wrap break-all text-28rpx text-[#333] leading-44rpx">
-          <text user-select>{{ originalText }}</text>
-        </view>
-        <view v-else class="py-40rpx text-center text-26rpx text-[#999]">
-          图片中没有识别到文字
-        </view>
-        <view class="mt-12rpx flex justify-between text-22rpx text-[#999]">
-          <text>共 {{ originalText.length }} 字</text>
-          <text>重新识别会新增一条记录</text>
-        </view>
-        <view class="mt-20rpx flex flex-wrap justify-end gap-16rpx">
-          <wd-button size="small" type="primary" variant="plain" :disabled="!originalText" @click="handleCopy">
-            复制
-          </wd-button>
-          <!-- #ifdef H5 -->
-          <wd-button size="small" variant="plain" :disabled="!originalText" @click="handleDownload">
-            下载 TXT
-          </wd-button>
-          <!-- #endif -->
-        </view>
-      </template>
-    </view>
-
-    <!-- 识别服务选择 -->
-    <wd-action-sheet
-      v-model="modelPickerVisible"
-      :actions="modelActions"
-      title="选择识别服务"
-      root-portal
-      :z-index="30"
-      @select="handleModelSelect"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { AiModelRespVO } from '@/api/ai1/model/model'
 import type { AiOcrRespVO } from '@/api/ai1/ocr'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { getOcrModelList, recognizeOcr } from '@/api/ai1/ocr'
 import { getDictLabel } from '@/hooks/useDict'
 import { AiOcrStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -341,3 +214,132 @@ onMounted(() => {
 
 defineExpose({ currentId, openRecord, handleDeleted })
 </script>
+
+<template>
+  <view class="p-24rpx">
+    <view class="mb-20rpx">
+      <view class="text-32rpx text-[#333] font-semibold">
+        AI 图片识别
+      </view>
+      <view class="mt-6rpx text-24rpx text-[#999]">
+        图片转文字：上传图片，识别后可直接复制
+      </view>
+    </view>
+
+    <!-- 识别服务 -->
+    <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+      <wd-cell
+        title="识别服务"
+        :value="selectedModel?.name || (modelLoaded ? '暂无可用的识别服务' : '加载中...')"
+        is-link
+        center
+        @click="openModelPicker"
+      />
+    </view>
+    <view v-if="modelLoaded && models.length === 0" class="px-8rpx pt-12rpx text-22rpx text-[#fa8c16] leading-34rpx">
+      暂无可用的识别服务，请联系管理员配置
+    </view>
+
+    <!-- 原图 -->
+    <view class="mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+      <view class="mb-16rpx flex items-center justify-between gap-16rpx">
+        <view class="min-w-0 flex items-center gap-12rpx">
+          <text class="shrink-0 text-28rpx text-[#333] font-semibold">原图</text>
+          <text v-if="fileName" class="truncate text-22rpx text-[#999]">{{ fileName }}</text>
+        </view>
+        <wd-button v-if="imageSrc" size="small" variant="plain" :disabled="recognizing" @click="chooseImage">
+          更换图片
+        </wd-button>
+      </view>
+      <view
+        v-if="!imageSrc"
+        class="flex flex-col items-center justify-center gap-12rpx border-2rpx border-[#d9d9d9] rounded-12rpx border-dashed bg-[#fafafa] py-60rpx text-[#999]"
+        @click="chooseImage"
+      >
+        <wd-icon name="camera" size="64rpx" color="#1677ff" />
+        <text class="text-26rpx">点击拍照或从相册选择图片</text>
+      </view>
+      <view v-else class="flex justify-center overflow-hidden rounded-12rpx bg-[#fafafa]" @click="previewImage">
+        <image :src="imageSrc" mode="widthFix" class="block w-full" />
+      </view>
+    </view>
+
+    <!-- 识别 -->
+    <view class="mt-24rpx">
+      <wd-button block type="primary" :loading="recognizing" :disabled="!image || !modelId" @click="recognize">
+        {{ recognizing ? '识别中...' : record || requestError ? '重新识别' : '开始识别' }}
+      </wd-button>
+      <view v-if="imageSrc && !image" class="mt-12rpx text-center text-22rpx text-[#999]">
+        识别记录不含本地图片，请重新选择图片后再识别
+      </view>
+    </view>
+
+    <!-- 识别结果 -->
+    <view class="mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+      <view class="mb-16rpx flex flex-wrap items-center gap-12rpx">
+        <text class="text-28rpx text-[#333] font-semibold">识别结果</text>
+        <text v-if="record && phase === 'success'" class="text-22rpx text-[#999]">{{ resultMeta }}</text>
+      </view>
+
+      <!-- 空状态、待识别 -->
+      <view v-if="phase === 'empty' || phase === 'ready'" class="py-40rpx text-center text-26rpx text-[#999]">
+        {{ phase === 'empty' ? '上传图片后，选择识别服务开始识别' : '图片已就绪，点击「开始识别」' }}
+      </view>
+      <!-- 识别中 -->
+      <view v-else-if="phase === 'recognizing'" class="flex flex-col items-center gap-16rpx py-40rpx text-26rpx text-[#999]">
+        <wd-loading size="48rpx" />
+        <text>正在识别，请稍候…</text>
+      </view>
+      <!-- 识别失败：失败原因按纯文本展示 -->
+      <view v-else-if="phase === 'fail'" class="py-24rpx">
+        <view class="text-center text-28rpx text-[#f5222d] font-semibold">
+          识别失败
+        </view>
+        <view class="mt-12rpx whitespace-pre-wrap break-all rounded-8rpx bg-[#fff1f0] px-20rpx py-12rpx text-24rpx text-[#f5222d] leading-36rpx">
+          {{ record?.errorMessage || requestError }}
+        </view>
+        <view class="mt-20rpx flex justify-center">
+          <wd-button v-if="image" size="small" type="primary" :disabled="!modelId" @click="recognize">
+            重试
+          </wd-button>
+          <wd-button v-else size="small" type="primary" @click="chooseImage">
+            重新选择图片
+          </wd-button>
+        </view>
+      </view>
+      <!-- 识别成功：原文只读展示 -->
+      <template v-else>
+        <view v-if="originalText" class="min-h-320rpx whitespace-pre-wrap break-all text-28rpx text-[#333] leading-44rpx">
+          <text user-select>{{ originalText }}</text>
+        </view>
+        <view v-else class="py-40rpx text-center text-26rpx text-[#999]">
+          图片中没有识别到文字
+        </view>
+        <view class="mt-12rpx flex justify-between text-22rpx text-[#999]">
+          <text>共 {{ originalText.length }} 字</text>
+          <text>重新识别会新增一条记录</text>
+        </view>
+        <view class="mt-20rpx flex flex-wrap justify-end gap-16rpx">
+          <wd-button size="small" type="primary" variant="plain" :disabled="!originalText" @click="handleCopy">
+            复制
+          </wd-button>
+          <!-- #ifdef H5 -->
+          <wd-button size="small" variant="plain" :disabled="!originalText" @click="handleDownload">
+            下载 TXT
+          </wd-button>
+          <!-- #endif -->
+        </view>
+      </template>
+    </view>
+
+    <!-- 识别服务选择 -->
+    <wd-action-sheet
+      v-model="modelPickerVisible"
+      :actions="modelActions"
+      title="选择识别服务"
+      root-portal
+      :z-index="30"
+      @select="handleModelSelect"
+    />
+  </view>
+</template>

@@ -1,3 +1,51 @@
+<script lang="ts" setup>
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { getSimpleModelList } from '@/api/ai1/model/model'
+import { AI_PPT_IMAGE_PLATFORMS, AiModelTypeEnum } from '@/utils/constants'
+
+const props = withDefaults(defineProps<{
+  modelValue?: number
+  label?: string
+  labelWidth?: string
+  placeholder?: string
+  prop?: string
+}>(), {
+  label: '绘图模型',
+  labelWidth: '170rpx',
+  placeholder: '请选择绘图模型',
+  prop: '',
+})
+
+const emit = defineEmits<{
+  'update:modelValue': [value: number | undefined]
+}>()
+
+const emptyText = '没有可用的绘图模型，请先在「模型配置」启用 OpenAI、硅基流动或通义千问平台的绘图模型' // 无可用模型时的提示
+const visible = ref(false)
+const loaded = ref(false) // 模型列表是否已加载
+const list = ref<AiModelRespVO[]>([])
+const selectedModel = computed(() => list.value.find(item => item.id === props.modelValue))
+
+/** 选择模型 */
+function handleSelect(item: AiModelRespVO) {
+  emit('update:modelValue', item.id)
+  visible.value = false
+}
+
+/** 初始化：只列出支持整页文生图的平台，未选择时默认选中第一个 */
+onMounted(async () => {
+  const data = await getSimpleModelList(AiModelTypeEnum.IMAGE)
+  list.value = data.filter(item => !!item.platform && AI_PPT_IMAGE_PLATFORMS.includes(item.platform))
+  loaded.value = true
+  if (!props.modelValue && list.value.length > 0) {
+    emit('update:modelValue', list.value[0].id)
+  }
+})
+</script>
+
 <template>
   <!-- 表单选择字段：展示所选绘图模型 -->
   <wd-form-item :title="label" :title-width="labelWidth" :prop="prop || undefined" is-link center @click="visible = true">
@@ -61,49 +109,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { AiModelRespVO } from '@/api/ai1/model/model'
-import { computed, onMounted, ref } from 'vue'
-import { getSimpleModelList } from '@/api/ai1/model/model'
-import { AI_PPT_IMAGE_PLATFORMS, AiModelTypeEnum } from '@/utils/constants'
-
-const props = withDefaults(defineProps<{
-  modelValue?: number
-  label?: string
-  labelWidth?: string
-  placeholder?: string
-  prop?: string
-}>(), {
-  label: '绘图模型',
-  labelWidth: '170rpx',
-  placeholder: '请选择绘图模型',
-  prop: '',
-})
-
-const emit = defineEmits<{
-  'update:modelValue': [value: number | undefined]
-}>()
-
-const emptyText = '没有可用的绘图模型，请先在「模型配置」启用 OpenAI、硅基流动或通义千问平台的绘图模型' // 无可用模型时的提示
-const visible = ref(false) // 选择弹窗显示状态
-const loaded = ref(false) // 模型列表是否已加载
-const list = ref<AiModelRespVO[]>([]) // 绘图模型列表
-const selectedModel = computed(() => list.value.find(item => item.id === props.modelValue)) // 当前选中的模型
-
-/** 选择模型 */
-function handleSelect(item: AiModelRespVO) {
-  emit('update:modelValue', item.id)
-  visible.value = false
-}
-
-/** 初始化：只列出支持整页文生图的平台，未选择时默认选中第一个 */
-onMounted(async () => {
-  const data = await getSimpleModelList(AiModelTypeEnum.IMAGE)
-  list.value = data.filter(item => !!item.platform && AI_PPT_IMAGE_PLATFORMS.includes(item.platform))
-  loaded.value = true
-  if (!props.modelValue && list.value.length > 0) {
-    emit('update:modelValue', list.value[0].id)
-  }
-})
-</script>

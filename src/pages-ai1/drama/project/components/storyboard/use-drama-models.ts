@@ -1,5 +1,7 @@
 import type { AiModelRespVO } from '@/api/ai1/model/model'
+
 import { computed, ref, watch } from 'vue'
+
 import { getSimpleModelList } from '@/api/ai1/model/model'
 import { AiModelTypeEnum, AiPlatformEnum, AiVideoTypeEnum, getVideoModelCapability, isVideoModelOfType } from '@/utils/constants'
 

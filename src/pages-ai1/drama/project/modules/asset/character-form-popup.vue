@@ -1,276 +1,12 @@
-<template>
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    root-portal
-    safe-area-inset-bottom
-    custom-style="height: 92vh; border-radius: 32rpx 32rpx 0 0;"
-  >
-    <view class="h-full flex flex-col">
-      <!-- 标题 -->
-      <view class="flex items-center justify-between px-24rpx py-24rpx">
-        <text class="text-32rpx text-[#222] font-semibold">
-          {{ characterId ? `角色：${character?.name || ''}` : '新增角色' }}
-        </text>
-        <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
-      </view>
-
-      <scroll-view scroll-y class="min-h-0 flex-1">
-        <!-- 基本信息 -->
-        <wd-form ref="formRef" :model="formData" :schema="formSchema">
-          <wd-cell-group border>
-            <wd-form-item title="角色名称" title-width="180rpx" prop="name">
-              <wd-input v-model="formData.name" :maxlength="64" clearable placeholder="请输入角色名称" />
-            </wd-form-item>
-            <wd-form-item title="别名" title-width="180rpx">
-              <wd-input v-model="formData.aliases" :maxlength="255" clearable placeholder="多个用逗号分隔" />
-            </wd-form-item>
-            <yd-form-picker
-              v-model="formData.roleLevel"
-              label="角色等级"
-              label-width="180rpx"
-              :dict-type="DICT_TYPE.AI_DRAMA_CHARACTER_ROLE_LEVEL"
-              dict-kind="str"
-              clearable
-            />
-            <yd-form-picker
-              v-model="formData.sex"
-              label="性别"
-              label-width="180rpx"
-              :dict-type="DICT_TYPE.SYSTEM_USER_SEX"
-              clearable
-            />
-            <wd-form-item title="年龄段" title-width="180rpx">
-              <wd-input v-model="formData.ageRange" :maxlength="32" clearable placeholder="例如：25-30 岁" />
-            </wd-form-item>
-            <yd-form-picker
-              v-model="formData.costumeTier"
-              label="服装档次"
-              label-width="180rpx"
-              :dict-type="DICT_TYPE.AI_DRAMA_CHARACTER_COSTUME_TIER"
-              clearable
-            />
-            <wd-form-item title="性格标签" title-width="180rpx">
-              <wd-input v-model="tagsText" clearable placeholder="多个用逗号分隔" />
-            </wd-form-item>
-            <wd-form-item title="角色设定" title-width="180rpx" layout="vertical">
-              <wd-textarea
-                v-model="formData.description"
-                :maxlength="2000"
-                show-word-limit
-                auto-height
-                placeholder="年龄、外貌、性格、服装"
-              />
-            </wd-form-item>
-            <wd-form-item title="出图提示词" title-width="180rpx" layout="vertical">
-              <wd-textarea
-                v-model="formData.prompt"
-                :maxlength="2000"
-                show-word-limit
-                auto-height
-                placeholder="为空时使用角色设定"
-              />
-            </wd-form-item>
-            <wd-form-item title="参考图" title-width="180rpx">
-              <yd-upload-img v-model="formData.referenceImageUrl" :file-size="10" />
-            </wd-form-item>
-            <wd-form-item title="声音描述" title-width="180rpx">
-              <wd-input v-model="formData.voiceDescription" :maxlength="500" clearable placeholder="例如：低沉、沙哑的中年男声" />
-            </wd-form-item>
-            <wd-form-item title="样音文本" title-width="180rpx">
-              <wd-input v-model="formData.sampleText" :maxlength="500" clearable placeholder="生成样音时朗读的文本" />
-            </wd-form-item>
-          </wd-cell-group>
-        </wd-form>
-        <view class="bg-white p-24rpx">
-          <wd-button block type="primary" :loading="saving" @click="handleSave">
-            保存
-          </wd-button>
-        </view>
-
-        <template v-if="character">
-          <!-- 形象版本 -->
-          <view class="px-24rpx pb-12rpx pt-32rpx text-28rpx text-[#333] font-semibold">
-            形象版本
-          </view>
-          <view
-            v-for="appearance in character.appearances"
-            :key="appearance.id"
-            class="mx-24rpx mb-24rpx rounded-12rpx bg-white p-20rpx"
-          >
-            <view class="mb-12rpx flex flex-wrap items-center justify-between gap-8rpx">
-              <text class="text-28rpx text-[#333] font-semibold">形象 {{ appearance.appearanceIndex }}</text>
-              <view class="flex flex-wrap items-center">
-                <wd-button
-                  size="small"
-                  variant="text"
-                  type="primary"
-                  :disabled="!imageModelId || isAiDramaRunning(appearance.status)"
-                  @click="handleGenerateImage(appearance.id)"
-                >
-                  {{ getGenerateText(appearance) }}
-                </wd-button>
-                <wd-button
-                  v-if="appearance.previousImageUrls?.length"
-                  size="small"
-                  variant="text"
-                  type="primary"
-                  :disabled="isAiDramaRunning(appearance.status)"
-                  @click="handleUndoImage(appearance.id)"
-                >
-                  撤销
-                </wd-button>
-                <wd-button size="small" variant="text" type="primary" @click="handleSaveAppearance(appearance)">
-                  保存设定
-                </wd-button>
-                <wd-button size="small" variant="text" type="danger" @click="handleDeleteAppearance(appearance.id)">
-                  删除
-                </wd-button>
-              </view>
-            </view>
-            <wd-input
-              v-if="appearance.appearanceIndex > 0 && appearanceForms[appearance.id]"
-              v-model="appearanceForms[appearance.id].changeReason"
-              :maxlength="255"
-              clearable
-              placeholder="形象变化原因，例如：落水后换装"
-            />
-            <wd-textarea
-              v-if="appearanceForms[appearance.id]"
-              v-model="appearanceForms[appearance.id].description"
-              :maxlength="2000"
-              auto-height
-              placeholder="形象设定，例如：雨夜，湿透的风衣"
-            />
-            <view class="mt-12rpx flex flex-wrap gap-16rpx">
-              <view v-for="(url, index) in appearance.imageUrls || []" :key="`${url}${index}`" class="w-150rpx">
-                <view :class="appearance.selectedIndex === index ? 'outline outline-4 outline-[#1677ff] rounded-8rpx' : ''">
-                  <AssetImage :url="url" size="150rpx" :preview-urls="appearance.imageUrls" />
-                </view>
-                <view class="mt-4rpx flex items-center justify-between">
-                  <text v-if="appearance.selectedIndex === index" class="text-22rpx text-[#1677ff]">已选用</text>
-                  <text v-else class="text-22rpx text-[#1677ff]" @click="handleSelectCandidate(appearance, index)">选用</text>
-                  <text class="text-22rpx text-[#f5222d]" @click="handleDeleteCandidate(appearance, index)">删除</text>
-                </view>
-              </view>
-              <!-- 生成中、已失败：占位 -->
-              <AssetImage
-                v-if="isAiDramaRunning(appearance.status) || appearance.status === AiDramaStatusEnum.FAIL"
-                :status="appearance.status"
-                :error-message="appearance.errorMessage"
-                size="150rpx"
-              />
-              <text v-else-if="!appearance.imageUrls?.length" class="text-24rpx text-[#999]">
-                还没有候选图，选择绘画模型后点击「出图」
-              </text>
-            </view>
-          </view>
-          <view class="px-24rpx">
-            <wd-button block variant="plain" @click="handleCreateAppearance">
-              新增形象
-            </wd-button>
-          </view>
-
-          <!-- 样音 -->
-          <view class="px-24rpx pb-12rpx pt-32rpx text-28rpx text-[#333] font-semibold">
-            样音
-          </view>
-          <view class="px-24rpx pb-12rpx text-22rpx text-[#999]">
-            选用的样音会作为该角色台词的参考音频，用于支持参考音频的视频模型
-          </view>
-          <view
-            v-for="audio in character.audios"
-            :key="audio.id"
-            class="mx-24rpx mb-12rpx flex items-center gap-12rpx rounded-12rpx bg-white p-20rpx"
-          >
-            <view class="min-w-0 flex-1">
-              <AudioPlayer :url="audio.fileUrl" :label="audio.name || audio.text || '样音'" />
-            </view>
-            <text v-if="audio.id === character.sampleAudioId" class="text-24rpx text-[#52c41a]">已选用</text>
-            <wd-button v-else size="small" variant="text" type="primary" @click="handleSelectAudio(audio.id)">
-              选用
-            </wd-button>
-            <wd-button size="small" variant="text" type="danger" @click="handleDeleteAudio(audio.id)">
-              删除
-            </wd-button>
-          </view>
-          <view v-if="!character.audios.length" class="px-24rpx py-12rpx text-24rpx text-[#999]">
-            暂无样音
-          </view>
-
-          <!-- 上传样音：App 端暂不支持选择本地音频 -->
-          <view class="px-24rpx pt-12rpx">
-            <!-- #ifdef H5 || MP-WEIXIN -->
-            <wd-button block variant="plain" :loading="uploading" @click="handleChooseAudio">
-              上传样音
-            </wd-button>
-            <view class="mt-8rpx text-22rpx text-[#999]">
-              支持 mp3、wav、m4a，大小不超过 {{ MAX_AUDIO_MB }}MB
-            </view>
-            <!-- #endif -->
-            <!-- #ifdef APP-PLUS -->
-            <view class="text-22rpx text-[#999]">
-              当前平台暂不支持选择本地音频文件，请使用 H5 或微信小程序上传，也可以直接用语音模型合成样音
-            </view>
-            <!-- #endif -->
-          </view>
-
-          <!-- 合成样音 -->
-          <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white pb-12rpx">
-            <wd-cell-group border>
-              <yd-form-picker
-                v-model="generateForm.modelId"
-                label="语音模型"
-                label-width="180rpx"
-                placeholder="请选择语音模型"
-                :columns="voiceModelList"
-                label-key="name"
-                value-key="id"
-              />
-              <wd-form-item title="音色" title-width="180rpx">
-                <wd-input
-                  v-model="generateForm.voice"
-                  :maxlength="128"
-                  clearable
-                  placeholder="服务商的音色标识，例如 longxiaochun"
-                />
-              </wd-form-item>
-              <wd-form-item title="语速" title-width="180rpx" center>
-                <wd-input-number v-model="generateForm.speed" :min="0.5" :max="2" :step="0.1" :precision="1" />
-              </wd-form-item>
-              <wd-form-item title="文本" title-width="180rpx" layout="vertical">
-                <wd-textarea
-                  v-model="generateForm.text"
-                  :maxlength="2000"
-                  show-word-limit
-                  auto-height
-                  placeholder="合成样音时朗读的文本"
-                />
-              </wd-form-item>
-            </wd-cell-group>
-            <view class="px-24rpx pt-16rpx">
-              <wd-button block type="primary" :loading="generating" :disabled="!canGenerate" @click="handleGenerateAudio">
-                合成样音
-              </wd-button>
-              <view class="mt-8rpx text-22rpx text-[#999]">
-                同步合成，可能需要十几秒
-              </view>
-            </view>
-          </view>
-          <view class="h-48rpx" />
-        </template>
-      </scroll-view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiDramaAppearanceRespVO, AiDramaCharacterRespVO, AiDramaCharacterSaveReqVO } from '@/api/ai1/drama/asset'
 import type { AiModelRespVO } from '@/api/ai1/model/model'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref, watch } from 'vue'
+
 import {
   createDramaAppearance,
   createDramaAudio,
@@ -289,6 +25,7 @@ import { getSimpleModelList } from '@/api/ai1/model/model'
 import { AiDramaAudioTypeEnum, AiDramaStatusEnum, AiModelTypeEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
 import { uploadFileFromPath } from '@/utils/uploadFile'
 import { createFormSchema } from '@/utils/wot'
+
 import AssetImage from './asset-image.vue'
 import AudioPlayer from './audio-player.vue'
 
@@ -576,3 +313,269 @@ async function handleDeleteAudio(id: number) {
   emit('refresh')
 }
 </script>
+
+<template>
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    root-portal
+    safe-area-inset-bottom
+    custom-style="height: 92vh; border-radius: 32rpx 32rpx 0 0;"
+  >
+    <view class="h-full flex flex-col">
+      <!-- 标题 -->
+      <view class="flex items-center justify-between px-24rpx py-24rpx">
+        <text class="text-32rpx text-[#222] font-semibold">
+          {{ characterId ? `角色：${character?.name || ''}` : '新增角色' }}
+        </text>
+        <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
+      </view>
+
+      <scroll-view scroll-y class="min-h-0 flex-1">
+        <!-- 基本信息 -->
+        <wd-form ref="formRef" :model="formData" :schema="formSchema">
+          <wd-cell-group border>
+            <wd-form-item title="角色名称" title-width="180rpx" prop="name">
+              <wd-input v-model="formData.name" :maxlength="64" clearable placeholder="请输入角色名称" />
+            </wd-form-item>
+            <wd-form-item title="别名" title-width="180rpx">
+              <wd-input v-model="formData.aliases" :maxlength="255" clearable placeholder="多个用逗号分隔" />
+            </wd-form-item>
+            <yd-form-picker
+              v-model="formData.roleLevel"
+              label="角色等级"
+              label-width="180rpx"
+              :dict-type="DICT_TYPE.AI_DRAMA_CHARACTER_ROLE_LEVEL"
+              dict-kind="str"
+              clearable
+            />
+            <yd-form-picker
+              v-model="formData.sex"
+              label="性别"
+              label-width="180rpx"
+              :dict-type="DICT_TYPE.SYSTEM_USER_SEX"
+              clearable
+            />
+            <wd-form-item title="年龄段" title-width="180rpx">
+              <wd-input v-model="formData.ageRange" :maxlength="32" clearable placeholder="例如：25-30 岁" />
+            </wd-form-item>
+            <yd-form-picker
+              v-model="formData.costumeTier"
+              label="服装档次"
+              label-width="180rpx"
+              :dict-type="DICT_TYPE.AI_DRAMA_CHARACTER_COSTUME_TIER"
+              clearable
+            />
+            <wd-form-item title="性格标签" title-width="180rpx">
+              <wd-input v-model="tagsText" clearable placeholder="多个用逗号分隔" />
+            </wd-form-item>
+            <wd-form-item title="角色设定" title-width="180rpx" layout="vertical">
+              <wd-textarea
+                v-model="formData.description"
+                :maxlength="2000"
+                show-word-limit
+                auto-height
+                placeholder="年龄、外貌、性格、服装"
+              />
+            </wd-form-item>
+            <wd-form-item title="出图提示词" title-width="180rpx" layout="vertical">
+              <wd-textarea
+                v-model="formData.prompt"
+                :maxlength="2000"
+                show-word-limit
+                auto-height
+                placeholder="为空时使用角色设定"
+              />
+            </wd-form-item>
+            <wd-form-item title="参考图" title-width="180rpx">
+              <yd-upload-img v-model="formData.referenceImageUrl" :file-size="10" />
+            </wd-form-item>
+            <wd-form-item title="声音描述" title-width="180rpx">
+              <wd-input v-model="formData.voiceDescription" :maxlength="500" clearable placeholder="例如：低沉、沙哑的中年男声" />
+            </wd-form-item>
+            <wd-form-item title="样音文本" title-width="180rpx">
+              <wd-input v-model="formData.sampleText" :maxlength="500" clearable placeholder="生成样音时朗读的文本" />
+            </wd-form-item>
+          </wd-cell-group>
+        </wd-form>
+        <view class="bg-white p-24rpx">
+          <wd-button block type="primary" :loading="saving" @click="handleSave">
+            保存
+          </wd-button>
+        </view>
+
+        <template v-if="character">
+          <!-- 形象版本 -->
+          <view class="px-24rpx pb-12rpx pt-32rpx text-28rpx text-[#333] font-semibold">
+            形象版本
+          </view>
+          <view
+            v-for="appearance in character.appearances"
+            :key="appearance.id"
+            class="mx-24rpx mb-24rpx rounded-12rpx bg-white p-20rpx"
+          >
+            <view class="mb-12rpx flex flex-wrap items-center justify-between gap-8rpx">
+              <text class="text-28rpx text-[#333] font-semibold">形象 {{ appearance.appearanceIndex }}</text>
+              <view class="flex flex-wrap items-center">
+                <wd-button
+                  size="small"
+                  variant="text"
+                  type="primary"
+                  :disabled="!imageModelId || isAiDramaRunning(appearance.status)"
+                  @click="handleGenerateImage(appearance.id)"
+                >
+                  {{ getGenerateText(appearance) }}
+                </wd-button>
+                <wd-button
+                  v-if="appearance.previousImageUrls?.length"
+                  size="small"
+                  variant="text"
+                  type="primary"
+                  :disabled="isAiDramaRunning(appearance.status)"
+                  @click="handleUndoImage(appearance.id)"
+                >
+                  撤销
+                </wd-button>
+                <wd-button size="small" variant="text" type="primary" @click="handleSaveAppearance(appearance)">
+                  保存设定
+                </wd-button>
+                <wd-button size="small" variant="text" type="danger" @click="handleDeleteAppearance(appearance.id)">
+                  删除
+                </wd-button>
+              </view>
+            </view>
+            <wd-input
+              v-if="appearance.appearanceIndex > 0 && appearanceForms[appearance.id]"
+              v-model="appearanceForms[appearance.id].changeReason"
+              :maxlength="255"
+              clearable
+              placeholder="形象变化原因，例如：落水后换装"
+            />
+            <wd-textarea
+              v-if="appearanceForms[appearance.id]"
+              v-model="appearanceForms[appearance.id].description"
+              :maxlength="2000"
+              auto-height
+              placeholder="形象设定，例如：雨夜，湿透的风衣"
+            />
+            <view class="mt-12rpx flex flex-wrap gap-16rpx">
+              <view v-for="(url, index) in appearance.imageUrls || []" :key="`${url}${index}`" class="w-150rpx">
+                <view :class="appearance.selectedIndex === index ? 'outline outline-4 outline-[#1677ff] rounded-8rpx' : ''">
+                  <AssetImage :url="url" size="150rpx" :preview-urls="appearance.imageUrls" />
+                </view>
+                <view class="mt-4rpx flex items-center justify-between">
+                  <text v-if="appearance.selectedIndex === index" class="text-22rpx text-[#1677ff]">已选用</text>
+                  <text v-else class="text-22rpx text-[#1677ff]" @click="handleSelectCandidate(appearance, index)">选用</text>
+                  <text class="text-22rpx text-[#f5222d]" @click="handleDeleteCandidate(appearance, index)">删除</text>
+                </view>
+              </view>
+              <!-- 生成中、已失败：占位 -->
+              <AssetImage
+                v-if="isAiDramaRunning(appearance.status) || appearance.status === AiDramaStatusEnum.FAIL"
+                :status="appearance.status"
+                :error-message="appearance.errorMessage"
+                size="150rpx"
+              />
+              <text v-else-if="!appearance.imageUrls?.length" class="text-24rpx text-[#999]">
+                还没有候选图，选择绘画模型后点击「出图」
+              </text>
+            </view>
+          </view>
+          <view class="px-24rpx">
+            <wd-button block variant="plain" @click="handleCreateAppearance">
+              新增形象
+            </wd-button>
+          </view>
+
+          <!-- 样音 -->
+          <view class="px-24rpx pb-12rpx pt-32rpx text-28rpx text-[#333] font-semibold">
+            样音
+          </view>
+          <view class="px-24rpx pb-12rpx text-22rpx text-[#999]">
+            选用的样音会作为该角色台词的参考音频，用于支持参考音频的视频模型
+          </view>
+          <view
+            v-for="audio in character.audios"
+            :key="audio.id"
+            class="mx-24rpx mb-12rpx flex items-center gap-12rpx rounded-12rpx bg-white p-20rpx"
+          >
+            <view class="min-w-0 flex-1">
+              <AudioPlayer :url="audio.fileUrl" :label="audio.name || audio.text || '样音'" />
+            </view>
+            <text v-if="audio.id === character.sampleAudioId" class="text-24rpx text-[#52c41a]">已选用</text>
+            <wd-button v-else size="small" variant="text" type="primary" @click="handleSelectAudio(audio.id)">
+              选用
+            </wd-button>
+            <wd-button size="small" variant="text" type="danger" @click="handleDeleteAudio(audio.id)">
+              删除
+            </wd-button>
+          </view>
+          <view v-if="!character.audios.length" class="px-24rpx py-12rpx text-24rpx text-[#999]">
+            暂无样音
+          </view>
+
+          <!-- 上传样音：App 端暂不支持选择本地音频 -->
+          <view class="px-24rpx pt-12rpx">
+            <!-- #ifdef H5 || MP-WEIXIN -->
+            <wd-button block variant="plain" :loading="uploading" @click="handleChooseAudio">
+              上传样音
+            </wd-button>
+            <view class="mt-8rpx text-22rpx text-[#999]">
+              支持 mp3、wav、m4a，大小不超过 {{ MAX_AUDIO_MB }}MB
+            </view>
+            <!-- #endif -->
+            <!-- #ifdef APP-PLUS -->
+            <view class="text-22rpx text-[#999]">
+              当前平台暂不支持选择本地音频文件，请使用 H5 或微信小程序上传，也可以直接用语音模型合成样音
+            </view>
+            <!-- #endif -->
+          </view>
+
+          <!-- 合成样音 -->
+          <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white pb-12rpx">
+            <wd-cell-group border>
+              <yd-form-picker
+                v-model="generateForm.modelId"
+                label="语音模型"
+                label-width="180rpx"
+                placeholder="请选择语音模型"
+                :columns="voiceModelList"
+                label-key="name"
+                value-key="id"
+              />
+              <wd-form-item title="音色" title-width="180rpx">
+                <wd-input
+                  v-model="generateForm.voice"
+                  :maxlength="128"
+                  clearable
+                  placeholder="服务商的音色标识，例如 longxiaochun"
+                />
+              </wd-form-item>
+              <wd-form-item title="语速" title-width="180rpx" center>
+                <wd-input-number v-model="generateForm.speed" :min="0.5" :max="2" :step="0.1" :precision="1" />
+              </wd-form-item>
+              <wd-form-item title="文本" title-width="180rpx" layout="vertical">
+                <wd-textarea
+                  v-model="generateForm.text"
+                  :maxlength="2000"
+                  show-word-limit
+                  auto-height
+                  placeholder="合成样音时朗读的文本"
+                />
+              </wd-form-item>
+            </wd-cell-group>
+            <view class="px-24rpx pt-16rpx">
+              <wd-button block type="primary" :loading="generating" :disabled="!canGenerate" @click="handleGenerateAudio">
+                合成样音
+              </wd-button>
+              <view class="mt-8rpx text-22rpx text-[#999]">
+                同步合成，可能需要十几秒
+              </view>
+            </view>
+          </view>
+          <view class="h-48rpx" />
+        </template>
+      </scroll-view>
+    </view>
+  </wd-popup>
+</template>

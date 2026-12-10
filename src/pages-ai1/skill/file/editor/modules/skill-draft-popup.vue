@@ -1,3 +1,56 @@
+<script lang="ts" setup>
+import { computed, reactive, ref } from 'vue'
+
+import { generateSkillDraft, optimizeSkillDraft } from '@/api/ai1/skill'
+
+const props = defineProps<{
+  skillId: number // 技能编号
+}>()
+
+const emit = defineEmits<{
+  apply: [content: string] // 确认回填
+}>()
+
+type DraftMode = 'generate' | 'optimize' // generate - 生成；optimize - 优化 / 改写当前内容
+
+const visible = ref(false)
+const mode = ref<DraftMode>('generate') // 方式
+const requirements = reactive<Record<DraftMode, string>>({ generate: '', optimize: '' }) // 各方式的需求说明或优化方向
+const drafts = reactive<Record<DraftMode, string>>({ generate: '', optimize: '' }) // 各方式的草稿
+const generating = ref(false)
+const currentContent = ref('') // 编辑器中的当前内容（含未保存的修改）
+const title = computed(() => mode.value === 'optimize' ? 'AI 优化 / 改写 SKILL.md' : 'AI 生成 SKILL.md')
+
+/** 打开弹窗：按入口预选方式；当前内容为空时只能生成；需求与草稿按方式分别保留 */
+function open(content: string, openMode: DraftMode) {
+  currentContent.value = content
+  mode.value = content.trim() ? openMode : 'generate'
+  visible.value = true
+}
+
+/** 生成草稿：生成不传当前内容，优化 / 改写传当前内容；失败时不清空需求与已有草稿 */
+async function handleGenerate() {
+  const targetMode = mode.value
+  const requirement = requirements[targetMode].trim() || undefined
+  generating.value = true
+  try {
+    drafts[targetMode] = targetMode === 'optimize'
+      ? await optimizeSkillDraft({ skillId: props.skillId, requirement, content: currentContent.value })
+      : await generateSkillDraft({ skillId: props.skillId, requirement })
+  } finally {
+    generating.value = false
+  }
+}
+
+/** 确认回填 */
+function handleApply() {
+  emit('apply', drafts[mode.value])
+  visible.value = false
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <!-- AI 生成、优化 / 改写 SKILL.md 草稿 -->
   <wd-popup
@@ -75,55 +128,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { generateSkillDraft, optimizeSkillDraft } from '@/api/ai1/skill'
-
-const props = defineProps<{
-  skillId: number // 技能编号
-}>()
-
-const emit = defineEmits<{
-  apply: [content: string] // 确认回填
-}>()
-
-type DraftMode = 'generate' | 'optimize' // generate - 生成；optimize - 优化 / 改写当前内容
-
-const visible = ref(false) // 弹窗显示状态
-const mode = ref<DraftMode>('generate') // 方式
-const requirements = reactive<Record<DraftMode, string>>({ generate: '', optimize: '' }) // 各方式的需求说明或优化方向
-const drafts = reactive<Record<DraftMode, string>>({ generate: '', optimize: '' }) // 各方式的草稿
-const generating = ref(false) // 生成中
-const currentContent = ref('') // 编辑器中的当前内容（含未保存的修改）
-const title = computed(() => mode.value === 'optimize' ? 'AI 优化 / 改写 SKILL.md' : 'AI 生成 SKILL.md') // 弹窗标题
-
-/** 打开弹窗：按入口预选方式；当前内容为空时只能生成；需求与草稿按方式分别保留 */
-function open(content: string, openMode: DraftMode) {
-  currentContent.value = content
-  mode.value = content.trim() ? openMode : 'generate'
-  visible.value = true
-}
-
-/** 生成草稿：生成不传当前内容，优化 / 改写传当前内容；失败时不清空需求与已有草稿 */
-async function handleGenerate() {
-  const targetMode = mode.value
-  const requirement = requirements[targetMode].trim() || undefined
-  generating.value = true
-  try {
-    drafts[targetMode] = targetMode === 'optimize'
-      ? await optimizeSkillDraft({ skillId: props.skillId, requirement, content: currentContent.value })
-      : await generateSkillDraft({ skillId: props.skillId, requirement })
-  } finally {
-    generating.value = false
-  }
-}
-
-/** 确认回填 */
-function handleApply() {
-  emit('apply', drafts[mode.value])
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

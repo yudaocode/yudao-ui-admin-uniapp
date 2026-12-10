@@ -1,42 +1,15 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 步骤条 -->
-    <view class="bg-white px-24rpx py-20rpx">
-      <wd-steps :active="currentStep" align-center>
-        <wd-step v-for="step in steps" :key="step.title" :title="step.title" />
-      </wd-steps>
-    </view>
-
-    <!-- 第一步：导入来源 -->
-    <UploadStep v-if="currentStep === 0" v-model="formData" @next="goToNextStep" />
-    <!-- 第二步：导入规则 -->
-    <SplitStep
-      v-else-if="currentStep === 1"
-      v-model="formData"
-      :knowledge="knowledge"
-      @prev="goToPrevStep"
-      @next="goToNextStep"
-    />
-    <!-- 第三步：提交导入 -->
-    <ProcessStep v-else-if="currentStep === 2" :model-value="formData" @complete="handleComplete" />
-  </view>
-</template>
-
+<!-- 知识库文档导入和分段规则修改表单 -->
 <script lang="ts" setup>
 import type { DocumentImportForm } from './modules/types'
 import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge/knowledge'
+
 import { computed, onMounted, ref } from 'vue'
+
 import { getKnowledgeDocument } from '@/api/ai1/knowledge/document'
 import { getKnowledge } from '@/api/ai1/knowledge/knowledge'
 import { navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
+
 import { KnowledgeChunkStrategyEnum } from '../../constants'
 import ProcessStep from './modules/process-step.vue'
 import SplitStep from './modules/split-step.vue'
@@ -57,6 +30,7 @@ definePage({
 const steps = [{ title: '导入来源' }, { title: '导入规则' }, { title: '提交导入' }]
 const currentStep = ref(0)
 const knowledge = ref<AiKnowledgeRespVO>() // 知识库，用于只读展示解析设置
+const title = computed(() => formData.value.id ? '修改文档分段规则' : '导入知识库文档')
 const formData = ref<DocumentImportForm>({
   knowledgeId: props.knowledgeId ? parseId(props.knowledgeId) : undefined, // 知识库编号
   id: undefined, // 修改的文档编号
@@ -70,7 +44,6 @@ const formData = ref<DocumentImportForm>({
   importItems: [], // 提交后每个文件的导入结果
   list: [], // 待导入的文件列表
 })
-const getTitle = computed(() => formData.value.id ? '修改文档分段规则' : '导入知识库文档')
 
 /** 切换到下一步 */
 function goToNextStep() {
@@ -128,3 +101,34 @@ onMounted(() => {
   initData()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 步骤条 -->
+    <view class="bg-white px-24rpx py-20rpx">
+      <wd-steps :active="currentStep" align-center>
+        <wd-step v-for="step in steps" :key="step.title" :title="step.title" />
+      </wd-steps>
+    </view>
+
+    <!-- 第一步：导入来源 -->
+    <UploadStep v-if="currentStep === 0" v-model="formData" @next="goToNextStep" />
+    <!-- 第二步：导入规则 -->
+    <SplitStep
+      v-else-if="currentStep === 1"
+      v-model="formData"
+      :knowledge="knowledge"
+      @prev="goToPrevStep"
+      @next="goToNextStep"
+    />
+    <!-- 第三步：提交导入 -->
+    <ProcessStep v-else-if="currentStep === 2" :model-value="formData" @complete="handleComplete" />
+  </view>
+</template>

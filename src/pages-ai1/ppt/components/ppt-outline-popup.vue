@@ -1,3 +1,40 @@
+<script lang="ts" setup>
+import type { AiPptRespVO } from '@/api/ai1/ppt'
+
+import { computed, ref } from 'vue'
+
+import { getPpt, getPptMy } from '@/api/ai1/ppt'
+import { formatPptLanguage } from '@/pages-ai1/utils/format'
+import { AiPptModeEnum, AiPptSourceEnum } from '@/utils/constants'
+
+const props = withDefaults(defineProps<{
+  readonly?: boolean // 管理端：使用管理端的详情接口
+}>(), {
+  readonly: false,
+})
+
+const visible = ref(false)
+const loading = ref(false)
+const ppt = ref<AiPptRespVO>() // 详情数据
+const slides = computed(() => ppt.value?.slides || []) // 分镜列表
+
+/** 打开弹窗 */
+async function open(id: number) {
+  visible.value = true
+  ppt.value = undefined
+  loading.value = true
+  try {
+    ppt.value = props.readonly ? await getPpt(id) : await getPptMy(id)
+  } catch {
+    visible.value = false // 加载失败时关闭弹窗，错误提示由请求层处理
+  } finally {
+    loading.value = false
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <!-- 查看大纲弹窗（素材 + 分镜），只读 -->
   <wd-popup
@@ -68,38 +105,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { AiPptRespVO } from '@/api/ai1/ppt'
-import { computed, ref } from 'vue'
-import { getPpt, getPptMy } from '@/api/ai1/ppt'
-import { formatPptLanguage } from '@/pages-ai1/utils/format'
-import { AiPptModeEnum, AiPptSourceEnum } from '@/utils/constants'
-
-const props = withDefaults(defineProps<{
-  readonly?: boolean // 管理端：使用管理端的详情接口
-}>(), {
-  readonly: false,
-})
-
-const visible = ref(false) // 弹窗显示状态
-const loading = ref(false) // 加载状态
-const ppt = ref<AiPptRespVO>() // 详情数据
-const slides = computed(() => ppt.value?.slides || []) // 分镜列表
-
-/** 打开弹窗 */
-async function open(id: number) {
-  visible.value = true
-  ppt.value = undefined
-  loading.value = true
-  try {
-    ppt.value = props.readonly ? await getPpt(id) : await getPptMy(id)
-  } catch {
-    visible.value = false // 加载失败时关闭弹窗，错误提示由请求层处理
-  } finally {
-    loading.value = false
-  }
-}
-
-defineExpose({ open })
-</script>

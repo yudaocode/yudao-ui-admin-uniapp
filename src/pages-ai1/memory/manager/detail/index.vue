@@ -1,51 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="长期记忆详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <wd-cell-group border>
-      <wd-cell title="Agent" :value="formData?.agentName || formData?.agentId || '-'" />
-      <wd-cell title="用户" :value="formData?.userNickname || formData?.userId || '-'" />
-      <wd-cell title="已归档消息编号" :value="formData?.lastMessageId ?? '-'" />
-      <wd-cell title="更新时间" :value="formatDateTime(formData?.updateTime) || '-'" />
-    </wd-cell-group>
-
-    <!-- 记忆内容 -->
-    <view class="px-24rpx pb-12rpx pt-24rpx text-28rpx text-[#333] font-semibold">
-      记忆内容
-    </view>
-    <view class="mx-24rpx rounded-12rpx bg-white p-24rpx">
-      <YdMarkdown v-if="formData?.content" :content="formData.content" />
-      <view v-else class="py-40rpx text-center text-26rpx text-[#999]">
-        暂无记忆内容
-      </view>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button v-if="hasAccessByCodes(['ai1:memory:update'])" class="flex-1" type="warning" @click="handleEdit">
-          编辑
-        </wd-button>
-        <wd-button v-if="hasAccessByCodes(['ai1:memory:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 长期记忆详情页 -->
 <script lang="ts" setup>
 import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
+
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
 import { deleteMemory, getMemory } from '@/api/ai1/memory'
 import { useAccess } from '@/hooks/useAccess'
 import YdMarkdown from '@/pages-ai1/components/yd-markdown/yd-markdown.vue'
@@ -64,7 +25,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AiAgentMemoryRespVO>()
+const detailData = ref<AiAgentMemoryRespVO>()
 const deleting = ref(false)
 
 /** 返回上一页 */
@@ -77,7 +38,7 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  formData.value = await getMemory(Number(props.id))
+  detailData.value = await getMemory(Number(props.id))
 }
 
 /** 编辑记忆 */
@@ -120,3 +81,45 @@ onUnload(() => {
   uni.$off('ai1:memory:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="长期记忆详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <wd-cell-group border>
+      <wd-cell title="Agent" :value="detailData?.agentName || detailData?.agentId || '-'" />
+      <wd-cell title="用户" :value="detailData?.userNickname || detailData?.userId || '-'" />
+      <wd-cell title="已归档消息编号" :value="detailData?.lastMessageId ?? '-'" />
+      <wd-cell title="更新时间" :value="formatDateTime(detailData?.updateTime) || '-'" />
+    </wd-cell-group>
+
+    <!-- 记忆内容 -->
+    <view class="px-24rpx pb-12rpx pt-24rpx text-28rpx text-[#333] font-semibold">
+      记忆内容
+    </view>
+    <view class="mx-24rpx rounded-12rpx bg-white p-24rpx">
+      <YdMarkdown v-if="detailData?.content" :content="detailData.content" />
+      <view v-else class="py-40rpx text-center text-26rpx text-[#999]">
+        暂无记忆内容
+      </view>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button v-if="hasAccessByCodes(['ai1:memory:update'])" class="flex-1" type="warning" @click="handleEdit">
+          编辑
+        </wd-button>
+        <wd-button v-if="hasAccessByCodes(['ai1:memory:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

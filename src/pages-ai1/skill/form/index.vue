@@ -1,79 +1,11 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 新增提示 -->
-    <view v-if="!props.id" class="mx-24rpx mt-24rpx rounded-12rpx bg-[#e6f4ff] px-24rpx py-16rpx text-24rpx text-[#1677ff] leading-36rpx">
-      创建后自动生成 SKILL.md 与 scripts/、reference/，可在「文件管理」中编辑
-    </view>
-
-    <!-- 表单区域 -->
-    <view :class="props.id ? '' : 'mt-24rpx'">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="技能名称" title-width="200rpx" prop="name">
-            <wd-input
-              v-model="formData.name"
-              :disabled="!!props.id"
-              :maxlength="100"
-              clearable
-              placeholder="英文字母/数字/中划线，如 order-analysis"
-            />
-          </wd-form-item>
-          <wd-form-item title="技能简介" title-width="200rpx" prop="description">
-            <wd-textarea
-              v-model="formData.description"
-              :maxlength="1024"
-              show-word-limit
-              clearable
-              placeholder="请输入技能简介"
-            />
-            <view class="mt-8rpx text-22rpx text-[#999] leading-32rpx">
-              给人阅读的简介，用于列表与市场展示；模型看到的说明取自 SKILL.md 头信息的 description
-            </view>
-          </wd-form-item>
-          <wd-form-item title="版本" title-width="200rpx" prop="version">
-            <wd-input v-model="formData.version" :maxlength="32" clearable placeholder="请输入版本" />
-          </wd-form-item>
-          <wd-form-item title="状态" title-width="200rpx" prop="status" center>
-            <wd-radio-group v-model="formData.status" type="button">
-              <wd-radio
-                v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
-                :key="dict.value"
-                :value="dict.value"
-              >
-                {{ dict.label }}
-              </wd-radio>
-            </wd-radio-group>
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button
-        type="primary"
-        block
-        :loading="formLoading"
-        @click="handleSubmit"
-      >
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 技能新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiSkillSaveReqVO } from '@/api/ai1/skill'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { createSkillMy, getSkill, updateSkillMy } from '@/api/ai1/skill'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
@@ -92,7 +24,7 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑技能' : '新增技能')
+const title = computed(() => props.id ? '编辑技能' : '新增技能')
 const formLoading = ref(false)
 const formData = ref<AiSkillSaveReqVO>({
   name: '',
@@ -160,3 +92,74 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 新增提示 -->
+    <view v-if="!props.id" class="mx-24rpx mt-24rpx rounded-12rpx bg-[#e6f4ff] px-24rpx py-16rpx text-24rpx text-[#1677ff] leading-36rpx">
+      创建后自动生成 SKILL.md 与 scripts/、reference/，可在「文件管理」中编辑
+    </view>
+
+    <!-- 表单区域 -->
+    <view :class="props.id ? '' : 'mt-24rpx'">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="技能名称" title-width="200rpx" prop="name">
+            <wd-input
+              v-model="formData.name"
+              :disabled="!!props.id"
+              :maxlength="100"
+              clearable
+              placeholder="英文字母/数字/中划线，如 order-analysis"
+            />
+          </wd-form-item>
+          <wd-form-item title="技能简介" title-width="200rpx" prop="description">
+            <wd-textarea
+              v-model="formData.description"
+              :maxlength="1024"
+              show-word-limit
+              clearable
+              placeholder="请输入技能简介"
+            />
+            <view class="mt-8rpx text-22rpx text-[#999] leading-32rpx">
+              给人阅读的简介，用于列表与市场展示；模型看到的说明取自 SKILL.md 头信息的 description
+            </view>
+          </wd-form-item>
+          <wd-form-item title="版本" title-width="200rpx" prop="version">
+            <wd-input v-model="formData.version" :maxlength="32" clearable placeholder="请输入版本" />
+          </wd-form-item>
+          <wd-form-item title="状态" title-width="200rpx" prop="status" center>
+            <wd-radio-group v-model="formData.status" type="button">
+              <wd-radio
+                v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
+                :key="dict.value"
+                :value="dict.value"
+              >
+                {{ dict.label }}
+              </wd-radio>
+            </wd-radio-group>
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button
+        type="primary"
+        block
+        :loading="formLoading"
+        @click="handleSubmit"
+      >
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

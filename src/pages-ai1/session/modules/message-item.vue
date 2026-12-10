@@ -1,3 +1,36 @@
+<script lang="ts" setup>
+import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai1/utils/session'
+
+import { computed } from 'vue'
+
+import { formatTokenCount, getSessionKnowledgeLabel } from '@/pages-ai1/utils/format'
+import { getSessionMessageText, getSessionWebPages } from '@/pages-ai1/utils/session'
+import { AiSessionMessagePartTypeEnum, AiSessionMessageRoleEnum, AiSessionMessageStatusEnum, AiSessionSourceTypeEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import MessageFiles from './message-files.vue'
+import MessageParts from './message-parts.vue'
+
+const props = defineProps<{
+  item: AiSessionMessageItem // 消息
+  sourceReady?: boolean // 来源是否可以展示：本轮已结束，且终态已确认
+  canRegenerate?: boolean // 是否可重新生成
+  canEdit?: boolean // 是否可编辑后重发
+}>()
+
+const emit = defineEmits<{
+  copy: [message: AiSessionMessageItem] // 复制正文
+  regenerate: [message: AiSessionMessageItem] // 重新生成
+  editResend: [message: AiSessionMessageItem] // 编辑后重发
+  toggleSource: [message: AiSessionMessageItem, type: SessionSourceType] // 查看来源
+}>()
+
+const isUser = computed(() => props.item.role === AiSessionMessageRoleEnum.USER)
+const webPageCount = computed(() => getSessionWebPages(props.item.webSearchPages).length) // 去重后的网页数量
+const knowledgeLabel = computed(() => getSessionKnowledgeLabel(props.item.chunks))
+const hasVisiblePart = computed(() => props.item.parts?.some(part => part.type === AiSessionMessagePartTypeEnum.TOOL || !!part.text)) // 是否已有可见内容
+</script>
+
 <template>
   <!-- 单条会话消息 -->
   <view class="mb-24rpx flex flex-col" :class="isUser ? 'items-end' : 'items-start'">
@@ -77,36 +110,6 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai1/utils/session'
-import { computed } from 'vue'
-import { formatTokenCount, getSessionKnowledgeLabel } from '@/pages-ai1/utils/format'
-import { getSessionMessageText, getSessionWebPages } from '@/pages-ai1/utils/session'
-import { AiSessionMessagePartTypeEnum, AiSessionMessageRoleEnum, AiSessionMessageStatusEnum, AiSessionSourceTypeEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import MessageFiles from './message-files.vue'
-import MessageParts from './message-parts.vue'
-
-const props = defineProps<{
-  item: AiSessionMessageItem // 消息
-  sourceReady?: boolean // 来源是否可以展示：本轮已结束，且终态已确认
-  canRegenerate?: boolean // 是否可重新生成
-  canEdit?: boolean // 是否可编辑后重发
-}>()
-
-const emit = defineEmits<{
-  copy: [message: AiSessionMessageItem] // 复制正文
-  regenerate: [message: AiSessionMessageItem] // 重新生成
-  editResend: [message: AiSessionMessageItem] // 编辑后重发
-  toggleSource: [message: AiSessionMessageItem, type: SessionSourceType] // 查看来源
-}>()
-
-const isUser = computed(() => props.item.role === AiSessionMessageRoleEnum.USER) // 是否用户消息
-const webPageCount = computed(() => getSessionWebPages(props.item.webSearchPages).length) // 去重后的网页数量
-const knowledgeLabel = computed(() => getSessionKnowledgeLabel(props.item.chunks)) // 知识引用文案
-const hasVisiblePart = computed(() => props.item.parts?.some(part => part.type === AiSessionMessagePartTypeEnum.TOOL || !!part.text)) // 是否已有可见内容
-</script>
 
 <style lang="scss" scoped>
 .session-notice {

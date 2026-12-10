@@ -1,3 +1,138 @@
+<!-- 我的技能列表页 -->
+<script lang="ts" setup>
+import type { AiSkillPageReqVO, AiSkillRespVO } from '@/api/ai1/skill'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+
+import { getSkillMyPage, importSkillMy } from '@/api/ai1/skill'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const list = ref<AiSkillRespVO[]>([])
+const queryParams = ref<AiSkillPageReqVO>({})
+const pagingRef = ref<ZPagingRef<AiSkillRespVO>>()
+const importing = ref(false) // ZIP 导入中
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getSkillMyPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery(data?: AiSkillPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 新增技能 */
+function handleAdd() {
+  uni.navigateTo({ url: '/pages-ai1/skill/form/index' })
+}
+
+/** 查看技能详情 */
+function handleDetail(item: AiSkillRespVO) {
+  uni.navigateTo({ url: `/pages-ai1/skill/detail/index?id=${item.id}` })
+}
+
+/** 打开 Skills 市场 */
+function handleMarket() {
+  uni.navigateTo({ url: '/pages-ai1/skill/market/index' })
+}
+
+/** ZIP 导入：H5 使用 chooseFile，微信小程序使用 chooseMessageFile */
+function handleImport() {
+  // #ifdef MP-WEIXIN
+  uni.chooseMessageFile({
+    count: 1,
+    type: 'file',
+    extension: ['zip'],
+    success: (res) => {
+      const file = res.tempFiles[0]
+      doImport(file.path, file.name)
+    },
+  })
+  // #endif
+  // #ifndef MP-WEIXIN
+  uni.chooseFile({
+    count: 1,
+    extension: ['.zip'],
+    success: (res) => {
+      const file = (res.tempFiles as any[])[0]
+      doImport(file.path, file.name)
+    },
+  })
+  // #endif
+}
+
+/** 上传 ZIP：单个 ZIP 对应一个技能，根级必须有 SKILL.md；导入后默认私有 */
+async function doImport(filePath: string, name: string) {
+  if (!name?.toLowerCase().endsWith('.zip')) {
+    toast.warning('请选择 .zip 文件')
+    return
+  }
+  importing.value = true
+  try {
+    await importSkillMy(filePath)
+    toast.success('导入成功')
+    handleRefresh()
+  } catch (error: any) {
+    toast.error(error?.message || '导入失败')
+  } finally {
+    importing.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('ai1:skill:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('ai1:skill:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -86,134 +221,3 @@
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiSkillRespVO } from '@/api/ai1/skill'
-import { onUnload } from '@dcloudio/uni-app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { getSkillMyPage, importSkillMy } from '@/api/ai1/skill'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const list = ref<AiSkillRespVO[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const pagingRef = ref<any>() // 分页组件引用
-const importing = ref(false) // ZIP 导入中
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询我的技能列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getSkillMyPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增技能 */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-ai1/skill/form/index' })
-}
-
-/** 查看技能详情 */
-function handleDetail(item: AiSkillRespVO) {
-  uni.navigateTo({ url: `/pages-ai1/skill/detail/index?id=${item.id}` })
-}
-
-/** 打开 Skills 市场 */
-function handleMarket() {
-  uni.navigateTo({ url: '/pages-ai1/skill/market/index' })
-}
-
-/** ZIP 导入：H5 使用 chooseFile，微信小程序使用 chooseMessageFile */
-function handleImport() {
-  // #ifdef MP-WEIXIN
-  uni.chooseMessageFile({
-    count: 1,
-    type: 'file',
-    extension: ['zip'],
-    success: (res) => {
-      const file = res.tempFiles[0]
-      doImport(file.path, file.name)
-    },
-  })
-  // #endif
-  // #ifndef MP-WEIXIN
-  uni.chooseFile({
-    count: 1,
-    extension: ['.zip'],
-    success: (res) => {
-      const file = (res.tempFiles as any[])[0]
-      doImport(file.path, file.name)
-    },
-  })
-  // #endif
-}
-
-/** 上传 ZIP：单个 ZIP 对应一个技能，根级必须有 SKILL.md；导入后默认私有 */
-async function doImport(filePath: string, name: string) {
-  if (!name?.toLowerCase().endsWith('.zip')) {
-    toast.warning('请选择 .zip 文件')
-    return
-  }
-  importing.value = true
-  try {
-    await importSkillMy(filePath)
-    toast.success('导入成功')
-    reload()
-  } catch (error: any) {
-    toast.error(error?.message || '导入失败')
-  } finally {
-    importing.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('ai1:skill:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('ai1:skill:reload', reload)
-})
-</script>

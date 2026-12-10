@@ -1,193 +1,20 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="detail ? `画布 · ${detail.project.name}` : '画布'"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    >
-      <template #right>
-        <wd-icon name="more" size="40rpx" @click="moreVisible = true" />
-      </template>
-    </wd-navbar>
-
-    <!-- 工作流 / 资源关系 -->
-    <view class="bg-white">
-      <wd-tabs v-model="modeIndex" shrink>
-        <wd-tab title="工作流" />
-        <wd-tab title="资源关系" />
-      </wd-tabs>
-    </view>
-    <view v-if="running" class="bg-[#f0f7ff] px-24rpx py-12rpx text-24rpx text-[#1677ff]">
-      生成中，每 5 秒自动刷新
-    </view>
-
-    <view v-if="!loaded || !detail" class="flex justify-center py-80rpx">
-      <wd-loading />
-    </view>
-
-    <!-- 工作流：节点列表 -->
-    <view v-else-if="modeIndex === 0" class="pb-200rpx">
-      <view class="flex items-center justify-between gap-16rpx px-24rpx py-16rpx text-24rpx">
-        <text class="min-w-0 flex-1" :class="autoSavePaused && dirty ? 'text-[#f5222d]' : dirty ? 'text-[#fa8c16]' : 'text-[#999]'">
-          {{ saveStatus }}
-        </text>
-        <wd-checkbox v-model="autoSaveEnabled" size="small">
-          自动保存
-        </wd-checkbox>
-        <text class="text-[#1677ff]" @click="toggleSelectMode">{{ selectMode ? '取消多选' : '多选' }}</text>
-      </view>
-
-      <!-- 种类筛选 -->
-      <scroll-view scroll-x class="whitespace-nowrap px-24rpx">
-        <view
-          v-for="item in kindFilters"
-          :key="item.value"
-          class="mr-12rpx inline-block rounded-full px-24rpx py-8rpx text-24rpx"
-          :class="kindFilter === item.value ? 'bg-[#1677ff] text-white' : 'bg-white text-[#666]'"
-          @click="kindFilter = item.value"
-        >
-          {{ item.label }} {{ item.count }}
-        </view>
-      </scroll-view>
-
-      <!-- 分组 -->
-      <view v-if="groups.length && kindFilter === 'all'" class="mx-24rpx mt-16rpx">
-        <view
-          v-for="group in groups"
-          :key="group.id"
-          class="mb-12rpx flex items-center gap-12rpx rounded-16rpx bg-white px-24rpx py-20rpx"
-          @click="handleCardClick(group.id)"
-        >
-          <wd-checkbox v-if="selectMode" :model-value="selectedIds.includes(group.id)" @click.stop="toggleSelected(group.id)" />
-          <wd-tag type="warning" variant="plain">
-            分组
-          </wd-tag>
-          <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ group.data.title }}</text>
-          <text class="text-24rpx text-[#999]">{{ doc.nodes.filter(item => item.parentId === group.id).length }} 个节点</text>
-        </view>
-      </view>
-
-      <view v-if="!visibleNodes.length" class="py-80rpx text-center text-26rpx text-[#999]">
-        {{ doc.nodes.length ? '没有该种节点' : '画布还是空的，点击下方「添加节点」开始' }}
-      </view>
-
-      <!-- 节点卡片：按连线顺序，上游在前 -->
-      <view
-        v-for="node in visibleNodes"
-        :key="node.id"
-        class="mx-24rpx mt-16rpx rounded-16rpx bg-white p-24rpx"
-        :class="selectedIds.includes(node.id) ? 'border-2rpx border-[#1677ff] border-solid' : ''"
-        @click="handleCardClick(node.id)"
-      >
-        <view class="flex items-center gap-12rpx">
-          <wd-checkbox v-if="selectMode" :model-value="selectedIds.includes(node.id)" @click.stop="toggleSelected(node.id)" />
-          <wd-tag type="primary" variant="plain">
-            {{ DRAMA_CANVAS_LABELS[node.kind] }}
-          </wd-tag>
-          <text class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-semibold">{{ node.data.title || '未命名节点' }}</text>
-          <dict-tag v-if="getBusinessStatus(node)" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="getBusinessStatus(node)" />
-          <text v-else-if="node.data.business" class="text-22rpx text-[#52c41a]">已保存到项目</text>
-        </view>
-        <view class="mt-12rpx flex gap-16rpx">
-          <image
-            v-if="getImageUrl(node)"
-            :src="getImageUrl(node)"
-            mode="aspectFill"
-            class="h-112rpx w-112rpx shrink-0 rounded-8rpx"
-          />
-          <view class="min-w-0 flex-1 text-24rpx text-[#666]">
-            <view class="line-clamp-2 break-all">
-              {{ getSummary(node) }}
-            </view>
-            <view v-if="getInputNames(node)" class="mt-8rpx truncate text-[#999]">
-              ← {{ getInputNames(node) }}
-            </view>
-            <view v-if="getOutputNames(node)" class="mt-4rpx truncate text-[#999]">
-              → {{ getOutputNames(node) }}
-            </view>
-            <view v-if="node.parentId" class="mt-4rpx truncate text-[#fa8c16]">
-              分组：{{ doc.nodes.find(item => item.id === node.parentId)?.data.title }}
-            </view>
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <!-- 资源关系 -->
-    <ResourceList v-else :detail="detail" @refresh="refreshDetail" />
-
-    <!-- 底部操作 -->
-    <view v-if="loaded && detail && modeIndex === 0" class="yd-detail-footer">
-      <view v-if="selectMode" class="yd-detail-footer-actions">
-        <wd-button class="flex-1" variant="plain" :disabled="!selectedIds.length" @click="handleGroup">
-          成组
-        </wd-button>
-        <wd-button class="flex-1" variant="plain" :disabled="!selectedIds.length" @click="handleClone(selectedIds)">
-          复制
-        </wd-button>
-        <wd-button class="flex-1" type="danger" :disabled="!selectedIds.length" @click="handleRemove(selectedIds)">
-          移除 {{ selectedIds.length || '' }}
-        </wd-button>
-      </view>
-      <view v-else class="yd-detail-footer-actions">
-        <wd-button class="flex-1" variant="plain" @click="addVisible = true">
-          添加节点
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :loading="saving" :disabled="!dirty && revision > 0" @click="handleSave">
-          保存画布
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 节点编辑 -->
-    <NodePopup
-      v-if="detail"
-      :node="editingNode"
-      :doc="doc"
-      :detail="detail"
-      :image-models="imageModels"
-      :video-models="videoModels"
-      :voice-models="voiceModels"
-      :busy="execution.busy.value"
-      @close="editingId = ''"
-      @patch="data => patchNode(editingId, data)"
-      @sync="handleRun(() => execution.sync(editingId), '已保存到项目')"
-      @generate="handleRun(() => execution.generate(editingId), '已提交生成，完成后自动刷新')"
-      @plan="handlePlan"
-      @select-image="index => handleRun(() => execution.selectImage(editingId, index), '已选用')"
-      @remove-edge="id => doc.edges = doc.edges.filter(edge => edge.id !== id)"
-      @add-input="handleAddInput"
-      @add-downstream="handleAddDownstream"
-      @open-node="id => editingId = id"
-      @open-shot="handleOpenShot"
-      @open-director="handleOpenDirector(editingId)"
-      @clone="handleClone([editingId])"
-      @remove="handleRemove([editingId])"
-    />
-
-    <!-- 添加节点、更多操作 -->
-    <wd-action-sheet v-model="addVisible" title="添加节点" :actions="addActions" @select="handleAddSelect" />
-    <wd-action-sheet v-model="moreVisible" :actions="moreActions" @select="handleMore" />
-
-    <!-- 按画布中的镜头顺序合成 -->
-    <ComposeCard v-if="detail" ref="composeRef" :detail="detail" hide-card @refresh="refreshDetail" />
-  </view>
-</template>
-
+<!-- 短剧画布页 -->
 <script lang="ts" setup>
 import type { DramaCanvasData, DramaCanvasDocument, DramaCanvasKind, DramaCanvasNode, DramaDirectorSavedEvent } from './canvas'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
 import type { AiModelRespVO } from '@/api/ai1/model/model'
+
 import { onBackPress, onShow, onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { getDramaCanvas, saveDramaCanvas } from '@/api/ai1/drama/canvas'
 import { getDramaProjectDetailMy } from '@/api/ai1/drama/project'
 import { getSimpleModelList } from '@/api/ai1/model/model'
 import { navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, AiPlatformEnum, AiVideoTypeEnum, DICT_TYPE, isAiDramaRunning, isVideoModelOfType } from '@/utils/constants'
+
 import ComposeCard from '../components/storyboard/compose-card.vue'
 import {
   cloneDramaCanvasNodes,
@@ -739,3 +566,180 @@ onUnload(() => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="detail ? `画布 · ${detail.project.name}` : '画布'"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    >
+      <template #right>
+        <wd-icon name="more" size="40rpx" @click="moreVisible = true" />
+      </template>
+    </wd-navbar>
+
+    <!-- 工作流 / 资源关系 -->
+    <view class="bg-white">
+      <wd-tabs v-model="modeIndex" shrink>
+        <wd-tab title="工作流" />
+        <wd-tab title="资源关系" />
+      </wd-tabs>
+    </view>
+    <view v-if="running" class="bg-[#f0f7ff] px-24rpx py-12rpx text-24rpx text-[#1677ff]">
+      生成中，每 5 秒自动刷新
+    </view>
+
+    <view v-if="!loaded || !detail" class="flex justify-center py-80rpx">
+      <wd-loading />
+    </view>
+
+    <!-- 工作流：节点列表 -->
+    <view v-else-if="modeIndex === 0" class="pb-200rpx">
+      <view class="flex items-center justify-between gap-16rpx px-24rpx py-16rpx text-24rpx">
+        <text class="min-w-0 flex-1" :class="autoSavePaused && dirty ? 'text-[#f5222d]' : dirty ? 'text-[#fa8c16]' : 'text-[#999]'">
+          {{ saveStatus }}
+        </text>
+        <wd-checkbox v-model="autoSaveEnabled" size="small">
+          自动保存
+        </wd-checkbox>
+        <text class="text-[#1677ff]" @click="toggleSelectMode">{{ selectMode ? '取消多选' : '多选' }}</text>
+      </view>
+
+      <!-- 种类筛选 -->
+      <scroll-view scroll-x class="whitespace-nowrap px-24rpx">
+        <view
+          v-for="item in kindFilters"
+          :key="item.value"
+          class="mr-12rpx inline-block rounded-full px-24rpx py-8rpx text-24rpx"
+          :class="kindFilter === item.value ? 'bg-[#1677ff] text-white' : 'bg-white text-[#666]'"
+          @click="kindFilter = item.value"
+        >
+          {{ item.label }} {{ item.count }}
+        </view>
+      </scroll-view>
+
+      <!-- 分组 -->
+      <view v-if="groups.length && kindFilter === 'all'" class="mx-24rpx mt-16rpx">
+        <view
+          v-for="group in groups"
+          :key="group.id"
+          class="mb-12rpx flex items-center gap-12rpx rounded-16rpx bg-white px-24rpx py-20rpx"
+          @click="handleCardClick(group.id)"
+        >
+          <wd-checkbox v-if="selectMode" :model-value="selectedIds.includes(group.id)" @click.stop="toggleSelected(group.id)" />
+          <wd-tag type="warning" variant="plain">
+            分组
+          </wd-tag>
+          <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ group.data.title }}</text>
+          <text class="text-24rpx text-[#999]">{{ doc.nodes.filter(item => item.parentId === group.id).length }} 个节点</text>
+        </view>
+      </view>
+
+      <view v-if="!visibleNodes.length" class="py-80rpx text-center text-26rpx text-[#999]">
+        {{ doc.nodes.length ? '没有该种节点' : '画布还是空的，点击下方「添加节点」开始' }}
+      </view>
+
+      <!-- 节点卡片：按连线顺序，上游在前 -->
+      <view
+        v-for="node in visibleNodes"
+        :key="node.id"
+        class="mx-24rpx mt-16rpx rounded-16rpx bg-white p-24rpx"
+        :class="selectedIds.includes(node.id) ? 'border-2rpx border-[#1677ff] border-solid' : ''"
+        @click="handleCardClick(node.id)"
+      >
+        <view class="flex items-center gap-12rpx">
+          <wd-checkbox v-if="selectMode" :model-value="selectedIds.includes(node.id)" @click.stop="toggleSelected(node.id)" />
+          <wd-tag type="primary" variant="plain">
+            {{ DRAMA_CANVAS_LABELS[node.kind] }}
+          </wd-tag>
+          <text class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-semibold">{{ node.data.title || '未命名节点' }}</text>
+          <dict-tag v-if="getBusinessStatus(node)" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="getBusinessStatus(node)" />
+          <text v-else-if="node.data.business" class="text-22rpx text-[#52c41a]">已保存到项目</text>
+        </view>
+        <view class="mt-12rpx flex gap-16rpx">
+          <image
+            v-if="getImageUrl(node)"
+            :src="getImageUrl(node)"
+            mode="aspectFill"
+            class="h-112rpx w-112rpx shrink-0 rounded-8rpx"
+          />
+          <view class="min-w-0 flex-1 text-24rpx text-[#666]">
+            <view class="line-clamp-2 break-all">
+              {{ getSummary(node) }}
+            </view>
+            <view v-if="getInputNames(node)" class="mt-8rpx truncate text-[#999]">
+              ← {{ getInputNames(node) }}
+            </view>
+            <view v-if="getOutputNames(node)" class="mt-4rpx truncate text-[#999]">
+              → {{ getOutputNames(node) }}
+            </view>
+            <view v-if="node.parentId" class="mt-4rpx truncate text-[#fa8c16]">
+              分组：{{ doc.nodes.find(item => item.id === node.parentId)?.data.title }}
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 资源关系 -->
+    <ResourceList v-else :detail="detail" @refresh="refreshDetail" />
+
+    <!-- 底部操作 -->
+    <view v-if="loaded && detail && modeIndex === 0" class="yd-detail-footer">
+      <view v-if="selectMode" class="yd-detail-footer-actions">
+        <wd-button class="flex-1" variant="plain" :disabled="!selectedIds.length" @click="handleGroup">
+          成组
+        </wd-button>
+        <wd-button class="flex-1" variant="plain" :disabled="!selectedIds.length" @click="handleClone(selectedIds)">
+          复制
+        </wd-button>
+        <wd-button class="flex-1" type="danger" :disabled="!selectedIds.length" @click="handleRemove(selectedIds)">
+          移除 {{ selectedIds.length || '' }}
+        </wd-button>
+      </view>
+      <view v-else class="yd-detail-footer-actions">
+        <wd-button class="flex-1" variant="plain" @click="addVisible = true">
+          添加节点
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :loading="saving" :disabled="!dirty && revision > 0" @click="handleSave">
+          保存画布
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 节点编辑 -->
+    <NodePopup
+      v-if="detail"
+      :node="editingNode"
+      :doc="doc"
+      :detail="detail"
+      :image-models="imageModels"
+      :video-models="videoModels"
+      :voice-models="voiceModels"
+      :busy="execution.busy.value"
+      @close="editingId = ''"
+      @patch="data => patchNode(editingId, data)"
+      @sync="handleRun(() => execution.sync(editingId), '已保存到项目')"
+      @generate="handleRun(() => execution.generate(editingId), '已提交生成，完成后自动刷新')"
+      @plan="handlePlan"
+      @select-image="index => handleRun(() => execution.selectImage(editingId, index), '已选用')"
+      @remove-edge="id => doc.edges = doc.edges.filter(edge => edge.id !== id)"
+      @add-input="handleAddInput"
+      @add-downstream="handleAddDownstream"
+      @open-node="id => editingId = id"
+      @open-shot="handleOpenShot"
+      @open-director="handleOpenDirector(editingId)"
+      @clone="handleClone([editingId])"
+      @remove="handleRemove([editingId])"
+    />
+
+    <!-- 添加节点、更多操作 -->
+    <wd-action-sheet v-model="addVisible" title="添加节点" :actions="addActions" @select="handleAddSelect" />
+    <wd-action-sheet v-model="moreVisible" :actions="moreActions" @select="handleMore" />
+
+    <!-- 按画布中的镜头顺序合成 -->
+    <ComposeCard v-if="detail" ref="composeRef" :detail="detail" hide-card @refresh="refreshDetail" />
+  </view>
+</template>

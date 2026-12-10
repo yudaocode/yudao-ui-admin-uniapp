@@ -1,3 +1,93 @@
+<script lang="ts" setup>
+import type { AiKnowledgeDocumentPreviewRespVO } from '@/api/ai1/knowledge/document'
+
+import { computed, ref } from 'vue'
+
+import { previewKnowledgeDocument } from '@/api/ai1/knowledge/document'
+import YdMarkdown from '@/pages-ai1/components/yd-markdown/yd-markdown.vue'
+import { getDictLabel } from '@/hooks/useDict'
+import { AiKnowledgeDocumentPreviewTypeEnum, DICT_TYPE } from '@/utils/constants'
+import { openAttachment } from '@/utils/download'
+
+import { KnowledgeParseEngineEnum } from '../../constants'
+
+const visible = ref(false)
+const loading = ref(false)
+const activeTab = ref<string>(AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL)
+const docId = ref<number>()
+const doc = ref<AiKnowledgeDocumentPreviewRespVO>() // 文档基础信息
+const original = ref<AiKnowledgeDocumentPreviewRespVO>() // 原文
+const markdown = ref<AiKnowledgeDocumentPreviewRespVO>()
+const summaryResp = ref<AiKnowledgeDocumentPreviewRespVO>() // 解析摘要
+const summary = computed(() => summaryResp.value?.summary) // 解析摘要内容
+
+const originType = computed(() => {
+  const ext = (doc.value?.fileType || doc.value?.name?.split('.').pop() || '').toLowerCase()
+  if (ext === 'pdf') {
+    return 'pdf'
+  }
+  if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) {
+    return 'image'
+  }
+  return 'text'
+}) // 原文展示方式
+
+/** 解析引擎名称：内置引擎展示为 Tika */
+function getParseEngineLabel() {
+  const engine = summary.value?.parseSnapshot?.engine
+  if (engine == null) {
+    return '-'
+  }
+  return engine === KnowledgeParseEngineEnum.BUILTIN ? 'Tika' : getDictLabel(DICT_TYPE.AI_KNOWLEDGE_PARSE_ENGINE, engine)
+}
+
+/** 按页签加载对应内容 */
+async function loadTab(type: string) {
+  if (!docId.value) {
+    return
+  }
+  const cache = {
+    [AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL]: original,
+    [AiKnowledgeDocumentPreviewTypeEnum.MARKDOWN]: markdown,
+    [AiKnowledgeDocumentPreviewTypeEnum.SUMMARY]: summaryResp,
+  }[type]
+  if (!cache || cache.value) {
+    return
+  }
+  loading.value = true
+  try {
+    cache.value = await previewKnowledgeDocument(docId.value, type)
+    doc.value = doc.value || cache.value
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 切换页签 */
+function handleTabChange({ name }: { name: string }) {
+  loadTab(name)
+}
+
+/** 打开弹窗 */
+async function open(id: number) {
+  visible.value = true
+  docId.value = id
+  activeTab.value = AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL
+  doc.value = undefined
+  original.value = undefined
+  markdown.value = undefined
+  summaryResp.value = undefined
+  await loadTab(AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL)
+}
+
+/** 打开 / 下载原文：H5 新窗口打开，小程序下载后用系统能力打开 */
+function handleOpenOrigin() {
+  openAttachment(doc.value?.url)
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -82,90 +172,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { AiKnowledgeDocumentPreviewRespVO } from '@/api/ai1/knowledge/document'
-import { computed, ref } from 'vue'
-import { previewKnowledgeDocument } from '@/api/ai1/knowledge/document'
-import YdMarkdown from '@/pages-ai1/components/yd-markdown/yd-markdown.vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { AiKnowledgeDocumentPreviewTypeEnum, DICT_TYPE } from '@/utils/constants'
-import { openAttachment } from '@/utils/download'
-import { KnowledgeParseEngineEnum } from '../../constants'
-
-const visible = ref(false)
-const loading = ref(false)
-const activeTab = ref<string>(AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL)
-const docId = ref<number>()
-const doc = ref<AiKnowledgeDocumentPreviewRespVO>() // 文档基础信息
-const original = ref<AiKnowledgeDocumentPreviewRespVO>() // 原文
-const markdown = ref<AiKnowledgeDocumentPreviewRespVO>()
-const summaryResp = ref<AiKnowledgeDocumentPreviewRespVO>() // 解析摘要
-const summary = computed(() => summaryResp.value?.summary) // 解析摘要内容
-
-const originType = computed(() => {
-  const ext = (doc.value?.fileType || doc.value?.name?.split('.').pop() || '').toLowerCase()
-  if (ext === 'pdf') {
-    return 'pdf'
-  }
-  if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) {
-    return 'image'
-  }
-  return 'text'
-}) // 原文展示方式
-
-/** 解析引擎名称：内置引擎展示为 Tika */
-function getParseEngineLabel() {
-  const engine = summary.value?.parseSnapshot?.engine
-  if (engine == null) {
-    return '-'
-  }
-  return engine === KnowledgeParseEngineEnum.BUILTIN ? 'Tika' : getDictLabel(DICT_TYPE.AI_KNOWLEDGE_PARSE_ENGINE, engine)
-}
-
-/** 按页签加载对应内容 */
-async function loadTab(type: string) {
-  if (!docId.value) {
-    return
-  }
-  const cache = {
-    [AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL]: original,
-    [AiKnowledgeDocumentPreviewTypeEnum.MARKDOWN]: markdown,
-    [AiKnowledgeDocumentPreviewTypeEnum.SUMMARY]: summaryResp,
-  }[type]
-  if (!cache || cache.value) {
-    return
-  }
-  loading.value = true
-  try {
-    cache.value = await previewKnowledgeDocument(docId.value, type)
-    doc.value = doc.value || cache.value
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 切换页签 */
-function handleTabChange({ name }: { name: string }) {
-  loadTab(name)
-}
-
-/** 打开弹窗 */
-async function open(id: number) {
-  visible.value = true
-  docId.value = id
-  activeTab.value = AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL
-  doc.value = undefined
-  original.value = undefined
-  markdown.value = undefined
-  summaryResp.value = undefined
-  await loadTab(AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL)
-}
-
-/** 打开 / 下载原文：H5 新窗口打开，小程序下载后用系统能力打开 */
-function handleOpenOrigin() {
-  openAttachment(doc.value?.url)
-}
-
-defineExpose({ open })
-</script>

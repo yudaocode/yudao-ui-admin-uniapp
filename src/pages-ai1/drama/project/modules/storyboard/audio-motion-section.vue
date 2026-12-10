@@ -1,3 +1,66 @@
+<script lang="ts" setup>
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
+
+import { deleteDramaAudio, deleteDramaMotionReference } from '@/api/ai1/drama/asset'
+import { AiDramaAudioTypeEnum } from '@/utils/constants'
+
+import AudioFormPopup from './audio-form-popup.vue'
+import AudioPlayButton from '../../components/storyboard/audio-play-button.vue'
+import MotionReferencePopup from './motion-reference-popup.vue'
+import MusicPopup from './music-popup.vue'
+
+const props = defineProps<{
+  detail: AiDramaProjectDetailRespVO // 项目详情
+}>()
+
+const emit = defineEmits<{
+  refresh: [] // 数据有变化，需要刷新详情
+}>()
+
+const toast = useToast()
+const dialog = useDialog()
+const audioPopupRef = ref<InstanceType<typeof AudioFormPopup>>() // 音频表单引用
+const musicPopupRef = ref<InstanceType<typeof MusicPopup>>() // AI 配乐弹窗引用
+const motionPopupRef = ref<InstanceType<typeof MotionReferencePopup>>() // 动作参考表单引用
+
+const placementAudios = computed(() =>
+  props.detail.audios.filter(item => item.type === AiDramaAudioTypeEnum.BGM || item.type === AiDramaAudioTypeEnum.REFERENCE),
+) // 配乐、参考音频
+
+/** 获得使用的镜头序号 */
+function getSceneNos(storyboardIds: number[]) {
+  return props.detail.storyboards.filter(item => storyboardIds.includes(item.id)).map(item => `#${item.sceneNo}`).join('、')
+}
+
+/** 删除配乐、参考音频 */
+async function handleDeleteAudio(id: number) {
+  try {
+    await dialog.confirm({ title: '提示', msg: '确认删除该音频吗？' })
+  } catch {
+    return
+  }
+  await deleteDramaAudio(id)
+  toast.success('删除成功')
+  emit('refresh')
+}
+
+/** 删除动作参考视频 */
+async function handleDeleteMotion(id: number) {
+  try {
+    await dialog.confirm({ title: '提示', msg: '删除后，已选用它的镜头仍保留视频地址，是否继续？' })
+  } catch {
+    return
+  }
+  await deleteDramaMotionReference(id)
+  toast.success('删除成功')
+  emit('refresh')
+}
+</script>
+
 <template>
   <!-- 配乐与参考音频：上传、AI 配乐、编辑、删除 -->
   <view class="mt-16rpx bg-white p-24rpx">
@@ -70,63 +133,3 @@
   <MusicPopup ref="musicPopupRef" :detail="detail" @success="emit('refresh')" />
   <MotionReferencePopup ref="motionPopupRef" :project-id="detail.project.id" @success="emit('refresh')" />
 </template>
-
-<script lang="ts" setup>
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { deleteDramaAudio, deleteDramaMotionReference } from '@/api/ai1/drama/asset'
-import { AiDramaAudioTypeEnum } from '@/utils/constants'
-import AudioFormPopup from './audio-form-popup.vue'
-import AudioPlayButton from '../../components/storyboard/audio-play-button.vue'
-import MotionReferencePopup from './motion-reference-popup.vue'
-import MusicPopup from './music-popup.vue'
-
-const props = defineProps<{
-  detail: AiDramaProjectDetailRespVO // 项目详情
-}>()
-
-const emit = defineEmits<{
-  refresh: [] // 数据有变化，需要刷新详情
-}>()
-
-const toast = useToast()
-const dialog = useDialog()
-const audioPopupRef = ref<InstanceType<typeof AudioFormPopup>>() // 音频表单引用
-const musicPopupRef = ref<InstanceType<typeof MusicPopup>>() // AI 配乐弹窗引用
-const motionPopupRef = ref<InstanceType<typeof MotionReferencePopup>>() // 动作参考表单引用
-
-const placementAudios = computed(() => // 配乐、参考音频
-  props.detail.audios.filter(item => item.type === AiDramaAudioTypeEnum.BGM || item.type === AiDramaAudioTypeEnum.REFERENCE),
-)
-
-/** 获得使用的镜头序号 */
-function getSceneNos(storyboardIds: number[]) {
-  return props.detail.storyboards.filter(item => storyboardIds.includes(item.id)).map(item => `#${item.sceneNo}`).join('、')
-}
-
-/** 删除配乐、参考音频 */
-async function handleDeleteAudio(id: number) {
-  try {
-    await dialog.confirm({ title: '提示', msg: '确认删除该音频吗？' })
-  } catch {
-    return
-  }
-  await deleteDramaAudio(id)
-  toast.success('删除成功')
-  emit('refresh')
-}
-
-/** 删除动作参考视频 */
-async function handleDeleteMotion(id: number) {
-  try {
-    await dialog.confirm({ title: '提示', msg: '删除后，已选用它的镜头仍保留视频地址，是否继续？' })
-  } catch {
-    return
-  }
-  await deleteDramaMotionReference(id)
-  toast.success('删除成功')
-  emit('refresh')
-}
-</script>

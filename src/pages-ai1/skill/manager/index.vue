@@ -1,3 +1,91 @@
+<!-- 技能管理列表页 -->
+<script lang="ts" setup>
+import type { AiSkillPageReqVO, AiSkillRespVO } from '@/api/ai1/skill'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { ref } from 'vue'
+
+import { getSkillPage, updateSkillPublicStatus } from '@/api/ai1/skill'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<AiSkillRespVO[]>([])
+const queryParams = ref<AiSkillPageReqVO>({})
+const pagingRef = ref<ZPagingRef<AiSkillRespVO>>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getSkillPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: AiSkillPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 预览：只读查看技能文件，审核权限可查看他人私有技能 */
+function handlePreview(item: AiSkillRespVO) {
+  uni.navigateTo({ url: `/pages-ai1/skill/file/index?skillId=${item.id}&from=manager&readonly=true` })
+}
+
+/** 公开 / 不公开 */
+async function handlePublicStatus(item: AiSkillRespVO) {
+  const publicStatus = !item.publicStatus
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确认要将技能【${item.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？`,
+    })
+  } catch {
+    return
+  }
+  await updateSkillPublicStatus(item.id!, publicStatus)
+  toast.success('操作成功')
+  handleRefresh()
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -74,82 +162,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiSkillRespVO } from '@/api/ai1/skill'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
-import { getSkillPage, updateSkillPublicStatus } from '@/api/ai1/skill'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<AiSkillRespVO[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询技能列表（控制台） */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getSkillPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  pagingRef.value?.reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 预览：只读查看技能文件，审核权限可查看他人私有技能 */
-function handlePreview(item: AiSkillRespVO) {
-  uni.navigateTo({ url: `/pages-ai1/skill/file/index?skillId=${item.id}&from=manager&readonly=true` })
-}
-
-/** 公开 / 不公开 */
-async function handlePublicStatus(item: AiSkillRespVO) {
-  const publicStatus = !item.publicStatus
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确认要将技能【${item.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？`,
-    })
-  } catch {
-    return
-  }
-  await updateSkillPublicStatus(item.id!, publicStatus)
-  toast.success('操作成功')
-  pagingRef.value?.reload()
-}
-</script>

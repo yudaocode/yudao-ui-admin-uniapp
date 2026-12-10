@@ -1,3 +1,24 @@
+<script lang="ts" setup>
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+
+import { computed } from 'vue'
+
+import { toModelColumns } from '../../components/storyboard/use-drama-models'
+
+const props = defineProps<{
+  imageModels: AiModelRespVO[] // 绘画模型
+  videoModels: AiModelRespVO[] // 视频模型
+  resolutions: string[] // 所选视频模型可选的分辨率
+}>()
+
+const visible = defineModel<boolean>({ default: false })
+const imageModelId = defineModel<number | undefined>('imageModelId') // 默认绘画模型
+const videoModelId = defineModel<number | undefined>('videoModelId') // 默认视频模型
+const resolution = defineModel<string | undefined>('resolution') // 默认分辨率
+
+const resolutionColumns = computed(() => props.resolutions.map(item => ({ label: item, value: item })))
+</script>
+
 <template>
   <!-- 默认模型弹窗：未设置视频模型的镜头使用这里的模型 -->
   <wd-popup
@@ -25,22 +46,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { AiModelRespVO } from '@/api/ai1/model/model'
-import { computed } from 'vue'
-import { toModelColumns } from '../../components/storyboard/use-drama-models'
-
-const props = defineProps<{
-  imageModels: AiModelRespVO[] // 绘画模型
-  videoModels: AiModelRespVO[] // 视频模型
-  resolutions: string[] // 所选视频模型可选的分辨率
-}>()
-
-const visible = defineModel<boolean>({ default: false }) // 弹窗显示状态
-const imageModelId = defineModel<number | undefined>('imageModelId') // 默认绘画模型
-const videoModelId = defineModel<number | undefined>('videoModelId') // 默认视频模型
-const resolution = defineModel<string | undefined>('resolution') // 默认分辨率
-
-const resolutionColumns = computed(() => props.resolutions.map(item => ({ label: item, value: item }))) // 分辨率选项
-</script>

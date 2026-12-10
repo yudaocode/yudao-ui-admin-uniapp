@@ -1,3 +1,167 @@
+<script lang="ts" setup>
+import type { AiUsageMyRespVO } from '@/api/ai1/usage'
+
+import dayjs from 'dayjs'
+import { computed, ref } from 'vue'
+
+import { getUsageMy } from '@/api/ai1/usage'
+import { useAccess } from '@/hooks/useAccess'
+import { formatHomeAgentName, formatHomeDelta, formatHomeTokens } from '@/pages-ai1/utils/format'
+import { AI_HOME_USAGE_DAYS } from '@/utils/constants'
+import { formatDateOnly } from '@/utils/date'
+
+import { CHART_COLORS } from '../utils'
+
+const SHARE_TOP_SIZE = 4 // Agent 消息占比单独展示的个数，其余合并为「其他」
+
+const { hasAccessByCodes } = useAccess()
+const usageDays = ref<number>(AI_HOME_USAGE_DAYS[0])
+const usageLoading = ref(false)
+const usageError = ref(false)
+const usage = ref<AiUsageMyRespVO>()
+const selectedTrendIndex = ref<number>() // 当前点击查看的趋势点下标
+
+const trends = computed(() => usage.value?.trends || []) // 按日趋势列表
+
+const trendEmpty = computed(() => {
+  return !usage.value || trends.value.every(item => !item.messageCount)
+})
+
+const maxTrendMessages = computed(() => {
+  return Math.max(0, ...trends.value.map(item => item.messageCount))
+})
+
+const activeTrendIndex = computed(() => {
+  if (selectedTrendIndex.value !== undefined && trends.value[selectedTrendIndex.value]) {
+    return selectedTrendIndex.value
+  }
+  for (let i = trends.value.length - 1; i >= 0; i--) {
+    if (trends.value[i].messageCount > 0) {
+      return i
+    }
+  }
+  return Math.max(0, trends.value.length - 1)
+}) // 当前高亮的趋势点下标，默认取最后一个有消息的日期或今天
+
+const activeTrend = computed(() => trends.value[activeTrendIndex.value]) // 当前查看的趋势点
+
+const usageMetrics = computed(() => {
+  const data = usage.value
+  const days = usageDays.value
+  const agents = data?.agents || []
+  return [
+    {
+      label: '会话数',
+      value: (data?.sessionCount ?? 0).toLocaleString(),
+      tip: `较前 ${days} 天`,
+      delta: formatHomeDelta(data?.sessionCount ?? 0, data?.previousSessionCount ?? 0, false),
+    },
+    {
+      label: '消息数',
+      value: (data?.messageCount ?? 0).toLocaleString(),
+      tip: `较前 ${days} 天`,
+      delta: formatHomeDelta(data?.messageCount ?? 0, data?.previousMessageCount ?? 0, true),
+    },
+    {
+      label: 'Token 合计',
+      value: formatHomeTokens(data?.totalTokens),
+      tip: `输入 ${formatHomeTokens(data?.inputTokens)} / 输出 ${formatHomeTokens(data?.outputTokens)}`,
+    },
+    {
+      label: '使用 Agent',
+      value: agents.length.toLocaleString(),
+      unit: '个',
+      tip: agents.length > 0 ? `最多：${formatHomeAgentName(agents[0].agentName)}` : '暂无使用记录',
+    },
+  ] as { label: string, value: string, unit?: string, tip: string, delta?: string }[]
+})
+
+const agentShares = computed(() => {
+  const agents = usage.value?.agents || []
+  const total = agents.reduce((sum, item) => sum + item.messageCount, 0)
+  if (total <= 0) {
+    return []
+  }
+  const top = agents.slice(0, SHARE_TOP_SIZE).map(item => ({
+    key: String(item.agentId),
+    name: formatHomeAgentName(item.agentName),
+    messageCount: item.messageCount,
+  }))
+  const rest = agents.slice(SHARE_TOP_SIZE)
+  if (rest.length > 0) {
+    top.push({
+      key: 'other',
+      name: `其他 ${rest.length} 个`,
+      messageCount: rest.reduce((sum, item) => sum + item.messageCount, 0),
+    })
+  }
+  return top.map((item, index) => {
+    const ratio = (item.messageCount / total) * 100
+    return {
+      ...item,
+      color: CHART_COLORS[index],
+      ratio,
+      percent: `${ratio.toFixed(1)}%`,
+    }
+  })
+}) // Agent 消息占比：前几个单独展示，其余合并为「其他」
+
+const shareTotal = computed(() => {
+  return agentShares.value.reduce((sum, item) => sum + item.messageCount, 0)
+}) // 占比消息合计
+
+/** 计算趋势柱高度百分比 */
+function getTrendBarHeight(value: number) {
+  if (maxTrendMessages.value <= 0 || value <= 0) {
+    return '6%'
+  }
+  return `${Math.max(10, Math.round((value / maxTrendMessages.value) * 100))}%`
+}
+
+/** 格式化趋势横轴日期文案：今天显示「今天」，其余显示 MM-DD */
+function formatTrendAxisLabel(time?: string) {
+  if (!time) {
+    return ''
+  }
+  const today = dayjs().format('YYYY-MM-DD')
+  return time === today ? '今天' : time.slice(5)
+}
+
+/** 切换统计天数：加载期间禁用切换，保持单次互斥请求 */
+function handleChangeDays(days: number) {
+  if (usageLoading.value || usageDays.value === days) {
+    return
+  }
+  usageDays.value = days
+  selectedTrendIndex.value = undefined
+  getUsage()
+}
+
+/** 打开用量分析页面 */
+function handleOpenUsage() {
+  uni.navigateTo({ url: '/pages-ai1/usage/index' })
+}
+
+/** 加载使用概览 */
+async function getUsage() {
+  if (usageLoading.value) {
+    return
+  }
+  usageLoading.value = true
+  try {
+    usage.value = await getUsageMy(usageDays.value)
+    usageError.value = false
+  } catch {
+    usage.value = undefined
+    usageError.value = true
+  } finally {
+    usageLoading.value = false
+  }
+}
+
+defineExpose({ getUsage })
+</script>
+
 <template>
   <!-- 使用概览：只统计当前登录用户 -->
   <view class="mb-16rpx flex flex-wrap items-center gap-12rpx">
@@ -169,164 +333,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiUsageMyRespVO } from '@/api/ai1/usage'
-import dayjs from 'dayjs'
-import { computed, ref } from 'vue'
-import { getUsageMy } from '@/api/ai1/usage'
-import { useAccess } from '@/hooks/useAccess'
-import { formatHomeAgentName, formatHomeDelta, formatHomeTokens } from '@/pages-ai1/utils/format'
-import { AI_HOME_USAGE_DAYS } from '@/utils/constants'
-import { formatDateOnly } from '@/utils/date'
-import { CHART_COLORS } from '../utils'
-
-const SHARE_TOP_SIZE = 4 // Agent 消息占比单独展示的个数，其余合并为「其他」
-
-const { hasAccessByCodes } = useAccess()
-const usageDays = ref<number>(AI_HOME_USAGE_DAYS[0]) // 统计天数
-const usageLoading = ref(false) // 使用概览加载中
-const usageError = ref(false) // 使用概览是否加载失败
-const usage = ref<AiUsageMyRespVO>() // 使用概览数据
-const selectedTrendIndex = ref<number>() // 当前点击查看的趋势点下标
-
-const trends = computed(() => usage.value?.trends || []) // 按日趋势列表
-
-const trendEmpty = computed(() => { // 趋势是否为空
-  return !usage.value || trends.value.every(item => !item.messageCount)
-})
-
-const maxTrendMessages = computed(() => { // 趋势最大消息数
-  return Math.max(0, ...trends.value.map(item => item.messageCount))
-})
-
-const activeTrendIndex = computed(() => { // 当前高亮的趋势点下标，默认取最后一个有消息的日期或今天
-  if (selectedTrendIndex.value !== undefined && trends.value[selectedTrendIndex.value]) {
-    return selectedTrendIndex.value
-  }
-  for (let i = trends.value.length - 1; i >= 0; i--) {
-    if (trends.value[i].messageCount > 0) {
-      return i
-    }
-  }
-  return Math.max(0, trends.value.length - 1)
-})
-
-const activeTrend = computed(() => trends.value[activeTrendIndex.value]) // 当前查看的趋势点
-
-const usageMetrics = computed(() => { // 核心指标卡片
-  const data = usage.value
-  const days = usageDays.value
-  const agents = data?.agents || []
-  return [
-    {
-      label: '会话数',
-      value: (data?.sessionCount ?? 0).toLocaleString(),
-      tip: `较前 ${days} 天`,
-      delta: formatHomeDelta(data?.sessionCount ?? 0, data?.previousSessionCount ?? 0, false),
-    },
-    {
-      label: '消息数',
-      value: (data?.messageCount ?? 0).toLocaleString(),
-      tip: `较前 ${days} 天`,
-      delta: formatHomeDelta(data?.messageCount ?? 0, data?.previousMessageCount ?? 0, true),
-    },
-    {
-      label: 'Token 合计',
-      value: formatHomeTokens(data?.totalTokens),
-      tip: `输入 ${formatHomeTokens(data?.inputTokens)} / 输出 ${formatHomeTokens(data?.outputTokens)}`,
-    },
-    {
-      label: '使用 Agent',
-      value: agents.length.toLocaleString(),
-      unit: '个',
-      tip: agents.length > 0 ? `最多：${formatHomeAgentName(agents[0].agentName)}` : '暂无使用记录',
-    },
-  ] as { label: string, value: string, unit?: string, tip: string, delta?: string }[]
-})
-
-const agentShares = computed(() => { // Agent 消息占比：前几个单独展示，其余合并为「其他」
-  const agents = usage.value?.agents || []
-  const total = agents.reduce((sum, item) => sum + item.messageCount, 0)
-  if (total <= 0) {
-    return []
-  }
-  const top = agents.slice(0, SHARE_TOP_SIZE).map(item => ({
-    key: String(item.agentId),
-    name: formatHomeAgentName(item.agentName),
-    messageCount: item.messageCount,
-  }))
-  const rest = agents.slice(SHARE_TOP_SIZE)
-  if (rest.length > 0) {
-    top.push({
-      key: 'other',
-      name: `其他 ${rest.length} 个`,
-      messageCount: rest.reduce((sum, item) => sum + item.messageCount, 0),
-    })
-  }
-  return top.map((item, index) => {
-    const ratio = (item.messageCount / total) * 100
-    return {
-      ...item,
-      color: CHART_COLORS[index],
-      ratio,
-      percent: `${ratio.toFixed(1)}%`,
-    }
-  })
-})
-
-const shareTotal = computed(() => { // 占比消息合计
-  return agentShares.value.reduce((sum, item) => sum + item.messageCount, 0)
-})
-
-/** 计算趋势柱高度百分比 */
-function getTrendBarHeight(value: number) {
-  if (maxTrendMessages.value <= 0 || value <= 0) {
-    return '6%'
-  }
-  return `${Math.max(10, Math.round((value / maxTrendMessages.value) * 100))}%`
-}
-
-/** 格式化趋势横轴日期文案：今天显示「今天」，其余显示 MM-DD */
-function formatTrendAxisLabel(time?: string) {
-  if (!time) {
-    return ''
-  }
-  const today = dayjs().format('YYYY-MM-DD')
-  return time === today ? '今天' : time.slice(5)
-}
-
-/** 切换统计天数：加载期间禁用切换，保持单次互斥请求 */
-function handleChangeDays(days: number) {
-  if (usageLoading.value || usageDays.value === days) {
-    return
-  }
-  usageDays.value = days
-  selectedTrendIndex.value = undefined
-  getUsage()
-}
-
-/** 打开用量分析页面 */
-function handleOpenUsage() {
-  uni.navigateTo({ url: '/pages-ai1/usage/index' })
-}
-
-/** 加载使用概览 */
-async function getUsage() {
-  if (usageLoading.value) {
-    return
-  }
-  usageLoading.value = true
-  try {
-    usage.value = await getUsageMy(usageDays.value)
-    usageError.value = false
-  } catch {
-    usage.value = undefined
-    usageError.value = true
-  } finally {
-    usageLoading.value = false
-  }
-}
-
-defineExpose({ getUsage })
-</script>

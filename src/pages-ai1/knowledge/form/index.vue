@@ -1,8 +1,139 @@
+<!-- 知识库新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { AiKnowledgeSaveReqVO } from '@/api/ai1/knowledge/knowledge'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { createKnowledgeMy, getKnowledge, updateKnowledgeMy } from '@/api/ai1/knowledge/knowledge'
+import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
+import ModelFormPicker from '@/pages-ai1/model/model/components/model-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { AiModelTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+
+import {
+  getDefaultDedupConfig,
+  getDefaultParseConfig,
+  getDefaultSearchConfig,
+  KnowledgeDedupStrategyEnum,
+  KnowledgeFusionStrategyEnum,
+  KnowledgeParseEngineEnum,
+  KnowledgeRetrievalModeEnum,
+} from '../constants'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => props.id ? '编辑知识库' : '新增知识库')
+const activeTab = ref('basic')
+const formLoading = ref(false)
+const formData = ref<Partial<AiKnowledgeSaveReqVO>>({
+  id: undefined,
+  avatar: undefined,
+  name: '',
+  description: undefined,
+  status: CommonStatusEnum.ENABLE,
+  embeddingModelId: undefined,
+  rerankModelId: undefined,
+  ocrModelId: undefined,
+  retrievalMode: KnowledgeRetrievalModeEnum.VECTOR,
+  searchConfig: getDefaultSearchConfig(),
+  parseConfig: getDefaultParseConfig(),
+  dedupConfig: getDefaultDedupConfig(),
+})
+const formRef = ref<FormInstance>()
+
+const needOcrModel = computed(() => !!(formData.value.parseConfig?.imageExtractEnabled && formData.value.parseConfig?.imageOcrEnabled))
+const isKeyword = computed(() => formData.value.retrievalMode === KnowledgeRetrievalModeEnum.KEYWORD)
+const isHybrid = computed(() => formData.value.retrievalMode === KnowledgeRetrievalModeEnum.HYBRID)
+const isDocling = computed(() => formData.value.parseConfig?.engine === KnowledgeParseEngineEnum.DOCLING)
+
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '请输入知识库名称' }],
+  status: [{ required: true, message: '请选择状态' }],
+  embeddingModelId: [{ required: true, message: '请选择向量模型' }],
+  ocrModelId: [{ validator: value => !(needOcrModel.value && !value) || '请选择图片 OCR 模型' }],
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-ai1/knowledge/index')
+}
+
+/** 字段所在页签，用于校验失败时自动切换 */
+function getFieldTab(field: string) {
+  if (['embeddingModelId', 'rerankModelId', 'retrievalMode'].includes(field) || field.startsWith('searchConfig')) {
+    return 'search'
+  }
+  if (field === 'ocrModelId' || field.startsWith('parseConfig')) {
+    return 'parse'
+  }
+  return 'basic'
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  const data = await getKnowledge(props.id)
+  // 历史数据的配置可能为空，整体回落到默认值，避免嵌套字段绑定报错
+  formData.value = {
+    ...data,
+    searchConfig: data.searchConfig || getDefaultSearchConfig(),
+    parseConfig: data.parseConfig || getDefaultParseConfig(),
+    dedupConfig: data.dedupConfig || getDefaultDedupConfig(),
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid, errors } = await formRef.value!.validate()
+  if (!valid) {
+    if (errors?.[0]?.prop) {
+      activeTab.value = getFieldTab(errors[0].prop)
+    }
+    return
+  }
+  formLoading.value = true
+  try {
+    if (props.id) {
+      await updateKnowledgeMy(formData.value as AiKnowledgeSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createKnowledgeMy(formData.value as AiKnowledgeSaveReqVO)
+      toast.success('新增成功')
+    }
+    uni.$emit('ai1:knowledge:reload')
+    uni.$emit('ai1:knowledge:detail-reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -196,130 +327,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AiKnowledgeSaveReqVO } from '@/api/ai1/knowledge/knowledge'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createKnowledgeMy, getKnowledge, updateKnowledgeMy } from '@/api/ai1/knowledge/knowledge'
-import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
-import ModelFormPicker from '@/pages-ai1/model/model/components/model-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { AiModelTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-import {
-  getDefaultDedupConfig,
-  getDefaultParseConfig,
-  getDefaultSearchConfig,
-  KnowledgeDedupStrategyEnum,
-  KnowledgeFusionStrategyEnum,
-  KnowledgeParseEngineEnum,
-  KnowledgeRetrievalModeEnum,
-} from '../constants'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑知识库' : '新增知识库')
-const activeTab = ref('basic') // 当前页签
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<AiKnowledgeSaveReqVO>>({
-  id: undefined,
-  avatar: undefined,
-  name: '',
-  description: undefined,
-  status: CommonStatusEnum.ENABLE,
-  embeddingModelId: undefined,
-  rerankModelId: undefined,
-  ocrModelId: undefined,
-  retrievalMode: KnowledgeRetrievalModeEnum.VECTOR,
-  searchConfig: getDefaultSearchConfig(),
-  parseConfig: getDefaultParseConfig(),
-  dedupConfig: getDefaultDedupConfig(),
-}) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
-
-const needOcrModel = computed(() => !!(formData.value.parseConfig?.imageExtractEnabled && formData.value.parseConfig?.imageOcrEnabled)) // 是否需要 OCR 模型
-const isKeyword = computed(() => formData.value.retrievalMode === KnowledgeRetrievalModeEnum.KEYWORD) // 是否关键词检索
-const isHybrid = computed(() => formData.value.retrievalMode === KnowledgeRetrievalModeEnum.HYBRID) // 是否混合检索
-const isDocling = computed(() => formData.value.parseConfig?.engine === KnowledgeParseEngineEnum.DOCLING) // 是否 Docling 解析
-
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '请输入知识库名称' }],
-  status: [{ required: true, message: '请选择状态' }],
-  embeddingModelId: [{ required: true, message: '请选择向量模型' }],
-  ocrModelId: [{ validator: value => !(needOcrModel.value && !value) || '请选择图片 OCR 模型' }],
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-ai1/knowledge/index')
-}
-
-/** 字段所在页签，用于校验失败时自动切换 */
-function getFieldTab(field: string) {
-  if (['embeddingModelId', 'rerankModelId', 'retrievalMode'].includes(field) || field.startsWith('searchConfig')) {
-    return 'search'
-  }
-  if (field === 'ocrModelId' || field.startsWith('parseConfig')) {
-    return 'parse'
-  }
-  return 'basic'
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getKnowledge(props.id)
-  // 历史数据的配置可能为空，整体回落到默认值，避免嵌套字段绑定报错
-  formData.value = {
-    ...data,
-    searchConfig: data.searchConfig || getDefaultSearchConfig(),
-    parseConfig: data.parseConfig || getDefaultParseConfig(),
-    dedupConfig: data.dedupConfig || getDefaultDedupConfig(),
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid, errors } = await formRef.value!.validate()
-  if (!valid) {
-    if (errors?.[0]?.prop) {
-      activeTab.value = getFieldTab(errors[0].prop)
-    }
-    return
-  }
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateKnowledgeMy(formData.value as AiKnowledgeSaveReqVO)
-      toast.success('修改成功')
-    } else {
-      await createKnowledgeMy(formData.value as AiKnowledgeSaveReqVO)
-      toast.success('新增成功')
-    }
-    uni.$emit('ai1:knowledge:reload')
-    uni.$emit('ai1:knowledge:detail-reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

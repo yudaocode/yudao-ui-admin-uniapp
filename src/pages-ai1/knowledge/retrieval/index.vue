@@ -1,3 +1,276 @@
+<!-- 知识库召回测试页 -->
+<script lang="ts" setup>
+import type { AiKnowledgeChunkSearchReqVO, AiKnowledgeChunkSearchRespVO } from '@/api/ai1/knowledge/chunk'
+import type { AiKnowledgeRespVO, AiKnowledgeSearchConfig } from '@/api/ai1/knowledge/knowledge'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, reactive, ref } from 'vue'
+
+import { searchKnowledgeChunk, searchKnowledgeChunkForCompare } from '@/api/ai1/knowledge/chunk'
+import { getKnowledge, updateKnowledgeSearchConfig } from '@/api/ai1/knowledge/knowledge'
+import { getSimpleModelList } from '@/api/ai1/model/model'
+import { getDictLabel } from '@/hooks/useDict'
+import { delay, navigateBackPlus } from '@/utils'
+import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
+import { toFiniteNumber } from '@/utils/format'
+
+import { getDefaultSearchConfig, KnowledgeRetrievalModeEnum } from '../constants'
+
+type SearchItem = AiKnowledgeChunkSearchRespVO['list'][number] // 召回命中结果
+
+const props = defineProps<{
+  knowledgeId?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+/** 对比的一列：未运行 / 检索中 / 失败 / 完成 */
+interface CompareColumn {
+  status: 'idle' | 'loading' | 'error' | 'done'
+  resp?: AiKnowledgeChunkSearchRespVO
+  error?: string
+}
+type CompareMode = 'VECTOR' | 'HYBRID'
+
+const toast = useToast()
+const dialog = useDialog()
+const knowledge = ref<AiKnowledgeRespVO>()
+const rerankModelList = ref<AiModelRespVO[]>([])
+const loading = ref(false)
+const saving = ref(false)
+const searched = ref(false)
+const paramsVisible = ref(false) // 本次测试参数是否展开
+const resp = ref<AiKnowledgeChunkSearchRespVO>() // 检索结果
+const queryContent = ref('') // 测试问题
+const rerankModelId = ref<number>() // 本次重排模型：空表示沿用库配置
+const expanded = reactive<Record<number, boolean>>({}) // 展开的分段
+const overrides = reactive<Record<keyof AiKnowledgeSearchConfig, number | null>>({
+  topK: null,
+  similarityThreshold: null,
+  neighborChunkCount: null,
+  recallCandidateCount: null,
+  fusionStrategy: null,
+  rrfK: null,
+  denseWeight: null,
+  rerankCandidateCount: null,
+}) // 本次参数覆盖：null 表示沿用库配置
+
+/** 库配置：只用于展示与占位，未配置的字段按默认值展示；召回、重排候选数为空时由后端按 Top K 推导 */
+const libConfig = computed<AiKnowledgeSearchConfig>(() => {
+  const config = knowledge.value?.searchConfig || {}
+  return {
+    ...getDefaultSearchConfig(),
+    ...config,
+    recallCandidateCount: config.recallCandidateCount,
+    rerankCandidateCount: config.rerankCandidateCount,
+  }
+})
+const results = computed<SearchItem[]>(() => resp.value?.list || [])
+const modeLabel = computed(() => getDictLabel(DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE, knowledge.value?.retrievalMode))
+const stageCosts = computed(() => {
+  const cost = resp.value?.diagnostics?.costMs || {}
+  const names: Record<string, string> = {
+    embeddingAndVector: '向量化与向量检索',
+    keyword: '全文检索',
+    fusion: '融合',
+    rerank: '重排',
+    neighbor: '相邻上下文',
+    total: '总计',
+  }
+  const data: Record<string, number> = {}
+  Object.entries(cost).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      data[names[key] || key] = value
+    }
+  })
+  return data
+})
+const hasOverrides = computed(() => Object.keys(getEffectiveOverrides()).length > 0 || !!rerankModelId.value)
+
+const compareVisible = ref(false)
+const comparing = ref(false)
+const compareQuery = ref('')
+const compare = reactive<Record<CompareMode, CompareColumn>>({
+  VECTOR: { status: 'idle' },
+  HYBRID: { status: 'idle' },
+}) // 对比的两列
+const compareColumns = computed(() => ([
+  { mode: KnowledgeRetrievalModeEnum.VECTOR, label: '向量检索' },
+  { mode: KnowledgeRetrievalModeEnum.HYBRID, label: '混合检索' },
+] as { mode: CompareMode, label: string }[]).map(column => ({ ...column, state: getCompareState(compare[column.mode]) }))) // 对比列与状态
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-ai1/knowledge/index')
+}
+
+/** 设置覆盖项：清空时回到 null，表示沿用库配置 */
+function setOverride(key: keyof AiKnowledgeSearchConfig, value: unknown) {
+  overrides[key] = toFiniteNumber(value) ?? null
+}
+
+/** 仅保留有值的覆盖项 */
+function getEffectiveOverrides(): AiKnowledgeSearchConfig {
+  const data: Record<string, number> = {}
+  Object.entries(overrides).forEach(([key, value]) => {
+    if (value !== null && value !== undefined) {
+      data[key] = value
+    }
+  })
+  return data as AiKnowledgeSearchConfig
+}
+
+/** 格式化分数 */
+function fmt(score?: number) {
+  return score === undefined || score === null ? '-' : score.toFixed(4)
+}
+
+/** 调用召回测试接口 */
+async function getRetrievalResult() {
+  if (!queryContent.value) {
+    toast.warning('请输入测试问题')
+    return
+  }
+  loading.value = true
+  resp.value = undefined
+  try {
+    resp.value = await searchKnowledgeChunk({
+      knowledgeId: Number(props.knowledgeId),
+      content: queryContent.value,
+      searchConfig: getEffectiveOverrides(),
+      rerankModelId: rerankModelId.value,
+    })
+    searched.value = true
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 对比列的结果 */
+function compareList(mode: CompareMode) {
+  return compare[mode].resp?.list || []
+}
+
+/** 是否两边都命中 */
+function inBothCompareLists(chunkId: number) {
+  return compareList('VECTOR').some(item => item.chunkId === chunkId)
+    && compareList('HYBRID').some(item => item.chunkId === chunkId)
+}
+
+/** 每列的状态标签 */
+function getCompareState(column: CompareColumn): { text: string, type: 'default' | 'danger' | 'warning' | 'success' } {
+  if (column.status === 'idle') {
+    return { text: '未运行', type: 'default' }
+  }
+  if (column.status === 'loading') {
+    return { text: '检索中', type: 'default' }
+  }
+  if (column.status === 'error') {
+    return { text: '失败', type: 'danger' }
+  }
+  const count = column.resp?.list?.length || 0
+  if (column.resp?.degraded) {
+    return { text: `已降级 · ${count} 条`, type: 'warning' }
+  }
+  if (count === 0) {
+    return { text: '无命中', type: 'default' }
+  }
+  return { text: `${count} 条`, type: 'success' }
+}
+
+/** 同一问题、同一组参数并行检索两次，只有检索方式不同；检索方式只随本次请求发送 */
+async function handleCompare() {
+  if (!queryContent.value) {
+    toast.warning('请输入测试问题')
+    return
+  }
+  compareVisible.value = true
+  comparing.value = true
+  compareQuery.value = queryContent.value
+  const req: AiKnowledgeChunkSearchReqVO = {
+    knowledgeId: Number(props.knowledgeId),
+    content: queryContent.value,
+    searchConfig: getEffectiveOverrides(),
+    rerankModelId: rerankModelId.value,
+  }
+  try {
+    await Promise.all((Object.keys(compare) as CompareMode[]).map(async (mode) => {
+      const column = compare[mode]
+      column.status = 'loading'
+      column.resp = undefined
+      column.error = undefined
+      try {
+        const result = await searchKnowledgeChunkForCompare({ ...req, retrievalMode: mode })
+        if ('failed' in result) {
+          column.status = 'error'
+          column.error = result.msg
+        } else {
+          column.status = 'done'
+          column.resp = result
+        }
+      } catch (error) {
+        column.status = 'error'
+        column.error = error instanceof Error ? error.message : '请求失败，请稍后重试'
+      }
+    }))
+  } finally {
+    comparing.value = false
+  }
+}
+
+/** 保存为库配置：searchConfig 由后端与库配置逐字段合并；不改重排模型时沿用库的重排模型 */
+async function handleSaveConfig() {
+  try {
+    await dialog.confirm({ title: '提示', msg: '确认把本次测试参数保存为知识库配置吗？' })
+  } catch {
+    return
+  }
+  saving.value = true
+  try {
+    await updateKnowledgeSearchConfig({
+      id: Number(props.knowledgeId),
+      searchConfig: getEffectiveOverrides(),
+      rerankModelId: rerankModelId.value ?? knowledge.value?.rerankModelId ?? null,
+    })
+    toast.success('已保存为库配置')
+    await loadKnowledge()
+    Object.keys(overrides).forEach(key => (overrides[key as keyof AiKnowledgeSearchConfig] = null))
+    rerankModelId.value = undefined
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 文档名、分段号、页码、章节跳到分段页，按 documentId、chunkId 定位 */
+function goChunk(item: SearchItem) {
+  uni.navigateTo({ url: `/pages-ai1/knowledge/chunk/index?documentId=${item.documentId}&chunkId=${item.chunkId}` })
+}
+
+/** 加载知识库 */
+async function loadKnowledge() {
+  knowledge.value = await getKnowledge(Number(props.knowledgeId))
+}
+
+/** 初始化 */
+onMounted(async () => {
+  // 参数校验
+  if (!props.knowledgeId) {
+    toast.error('知识库 ID 不存在，无法进行召回测试')
+    delay(handleBack)
+    return
+  }
+  rerankModelList.value = await getSimpleModelList(AiModelTypeEnum.RERANK)
+  await loadKnowledge()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -292,272 +565,3 @@
     </scroll-view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiKnowledgeChunkSearchReqVO, AiKnowledgeChunkSearchRespVO } from '@/api/ai1/knowledge/chunk'
-import type { AiKnowledgeRespVO, AiKnowledgeSearchConfig } from '@/api/ai1/knowledge/knowledge'
-import type { AiModelRespVO } from '@/api/ai1/model/model'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, reactive, ref } from 'vue'
-import { searchKnowledgeChunk, searchKnowledgeChunkForCompare } from '@/api/ai1/knowledge/chunk'
-import { getKnowledge, updateKnowledgeSearchConfig } from '@/api/ai1/knowledge/knowledge'
-import { getSimpleModelList } from '@/api/ai1/model/model'
-import { getDictLabel } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
-import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
-import { toFiniteNumber } from '@/utils/format'
-import { getDefaultSearchConfig, KnowledgeRetrievalModeEnum } from '../constants'
-
-type SearchItem = AiKnowledgeChunkSearchRespVO['list'][number] // 召回命中结果
-
-const props = defineProps<{
-  knowledgeId?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-/** 对比的一列：未运行 / 检索中 / 失败 / 完成 */
-interface CompareColumn {
-  status: 'idle' | 'loading' | 'error' | 'done'
-  resp?: AiKnowledgeChunkSearchRespVO
-  error?: string
-}
-type CompareMode = 'VECTOR' | 'HYBRID'
-
-const toast = useToast()
-const dialog = useDialog()
-const knowledge = ref<AiKnowledgeRespVO>() // 知识库
-const rerankModelList = ref<AiModelRespVO[]>([]) // 重排模型列表
-const loading = ref(false) // 检索中
-const saving = ref(false) // 保存配置中
-const searched = ref(false) // 是否已检索过
-const paramsVisible = ref(false) // 本次测试参数是否展开
-const resp = ref<AiKnowledgeChunkSearchRespVO>() // 检索结果
-const queryContent = ref('') // 测试问题
-const rerankModelId = ref<number>() // 本次重排模型：空表示沿用库配置
-const expanded = reactive<Record<number, boolean>>({}) // 展开的分段
-const overrides = reactive<Record<keyof AiKnowledgeSearchConfig, number | null>>({ // 本次参数覆盖：null 表示沿用库配置
-  topK: null,
-  similarityThreshold: null,
-  neighborChunkCount: null,
-  recallCandidateCount: null,
-  fusionStrategy: null,
-  rrfK: null,
-  denseWeight: null,
-  rerankCandidateCount: null,
-})
-
-/** 库配置：只用于展示与占位，未配置的字段按默认值展示；召回、重排候选数为空时由后端按 Top K 推导 */
-const libConfig = computed<AiKnowledgeSearchConfig>(() => {
-  const config = knowledge.value?.searchConfig || {}
-  return {
-    ...getDefaultSearchConfig(),
-    ...config,
-    recallCandidateCount: config.recallCandidateCount,
-    rerankCandidateCount: config.rerankCandidateCount,
-  }
-})
-const results = computed<SearchItem[]>(() => resp.value?.list || []) // 命中结果
-const modeLabel = computed(() => getDictLabel(DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE, knowledge.value?.retrievalMode)) // 检索模式名称
-const stageCosts = computed(() => { // 阶段耗时
-  const cost = resp.value?.diagnostics?.costMs || {}
-  const names: Record<string, string> = {
-    embeddingAndVector: '向量化与向量检索',
-    keyword: '全文检索',
-    fusion: '融合',
-    rerank: '重排',
-    neighbor: '相邻上下文',
-    total: '总计',
-  }
-  const data: Record<string, number> = {}
-  Object.entries(cost).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) {
-      data[names[key] || key] = value
-    }
-  })
-  return data
-})
-const hasOverrides = computed(() => Object.keys(getEffectiveOverrides()).length > 0 || !!rerankModelId.value) // 是否设置了覆盖参数
-
-const compareVisible = ref(false) // 是否展示对比
-const comparing = ref(false) // 对比中
-const compareQuery = ref('') // 对比的问题
-const compare = reactive<Record<CompareMode, CompareColumn>>({ // 对比的两列
-  VECTOR: { status: 'idle' },
-  HYBRID: { status: 'idle' },
-})
-const compareColumns = computed(() => ([ // 对比列与状态
-  { mode: KnowledgeRetrievalModeEnum.VECTOR, label: '向量检索' },
-  { mode: KnowledgeRetrievalModeEnum.HYBRID, label: '混合检索' },
-] as { mode: CompareMode, label: string }[]).map(column => ({ ...column, state: getCompareState(compare[column.mode]) })))
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-ai1/knowledge/index')
-}
-
-/** 设置覆盖项：清空时回到 null，表示沿用库配置 */
-function setOverride(key: keyof AiKnowledgeSearchConfig, value: unknown) {
-  overrides[key] = toFiniteNumber(value) ?? null
-}
-
-/** 仅保留有值的覆盖项 */
-function getEffectiveOverrides(): AiKnowledgeSearchConfig {
-  const data: Record<string, number> = {}
-  Object.entries(overrides).forEach(([key, value]) => {
-    if (value !== null && value !== undefined) {
-      data[key] = value
-    }
-  })
-  return data as AiKnowledgeSearchConfig
-}
-
-/** 格式化分数 */
-function fmt(score?: number) {
-  return score === undefined || score === null ? '-' : score.toFixed(4)
-}
-
-/** 调用召回测试接口 */
-async function getRetrievalResult() {
-  if (!queryContent.value) {
-    toast.warning('请输入测试问题')
-    return
-  }
-  loading.value = true
-  resp.value = undefined
-  try {
-    resp.value = await searchKnowledgeChunk({
-      knowledgeId: Number(props.knowledgeId),
-      content: queryContent.value,
-      searchConfig: getEffectiveOverrides(),
-      rerankModelId: rerankModelId.value,
-    })
-    searched.value = true
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 对比列的结果 */
-function compareList(mode: CompareMode) {
-  return compare[mode].resp?.list || []
-}
-
-/** 是否两边都命中 */
-function inBothCompareLists(chunkId: number) {
-  return compareList('VECTOR').some(item => item.chunkId === chunkId)
-    && compareList('HYBRID').some(item => item.chunkId === chunkId)
-}
-
-/** 每列的状态标签 */
-function getCompareState(column: CompareColumn): { text: string, type: 'default' | 'danger' | 'warning' | 'success' } {
-  if (column.status === 'idle') {
-    return { text: '未运行', type: 'default' }
-  }
-  if (column.status === 'loading') {
-    return { text: '检索中', type: 'default' }
-  }
-  if (column.status === 'error') {
-    return { text: '失败', type: 'danger' }
-  }
-  const count = column.resp?.list?.length || 0
-  if (column.resp?.degraded) {
-    return { text: `已降级 · ${count} 条`, type: 'warning' }
-  }
-  if (count === 0) {
-    return { text: '无命中', type: 'default' }
-  }
-  return { text: `${count} 条`, type: 'success' }
-}
-
-/** 同一问题、同一组参数并行检索两次，只有检索方式不同；检索方式只随本次请求发送 */
-async function handleCompare() {
-  if (!queryContent.value) {
-    toast.warning('请输入测试问题')
-    return
-  }
-  compareVisible.value = true
-  comparing.value = true
-  compareQuery.value = queryContent.value
-  const req: AiKnowledgeChunkSearchReqVO = {
-    knowledgeId: Number(props.knowledgeId),
-    content: queryContent.value,
-    searchConfig: getEffectiveOverrides(),
-    rerankModelId: rerankModelId.value,
-  }
-  try {
-    await Promise.all((Object.keys(compare) as CompareMode[]).map(async (mode) => {
-      const column = compare[mode]
-      column.status = 'loading'
-      column.resp = undefined
-      column.error = undefined
-      try {
-        const result = await searchKnowledgeChunkForCompare({ ...req, retrievalMode: mode })
-        if ('failed' in result) {
-          column.status = 'error'
-          column.error = result.msg
-        } else {
-          column.status = 'done'
-          column.resp = result
-        }
-      } catch (error) {
-        column.status = 'error'
-        column.error = error instanceof Error ? error.message : '请求失败，请稍后重试'
-      }
-    }))
-  } finally {
-    comparing.value = false
-  }
-}
-
-/** 保存为库配置：searchConfig 由后端与库配置逐字段合并；不改重排模型时沿用库的重排模型 */
-async function handleSaveConfig() {
-  try {
-    await dialog.confirm({ title: '提示', msg: '确认把本次测试参数保存为知识库配置吗？' })
-  } catch {
-    return
-  }
-  saving.value = true
-  try {
-    await updateKnowledgeSearchConfig({
-      id: Number(props.knowledgeId),
-      searchConfig: getEffectiveOverrides(),
-      rerankModelId: rerankModelId.value ?? knowledge.value?.rerankModelId ?? null,
-    })
-    toast.success('已保存为库配置')
-    await loadKnowledge()
-    Object.keys(overrides).forEach(key => (overrides[key as keyof AiKnowledgeSearchConfig] = null))
-    rerankModelId.value = undefined
-  } finally {
-    saving.value = false
-  }
-}
-
-/** 文档名、分段号、页码、章节跳到分段页，按 documentId、chunkId 定位 */
-function goChunk(item: SearchItem) {
-  uni.navigateTo({ url: `/pages-ai1/knowledge/chunk/index?documentId=${item.documentId}&chunkId=${item.chunkId}` })
-}
-
-/** 加载知识库 */
-async function loadKnowledge() {
-  knowledge.value = await getKnowledge(Number(props.knowledgeId))
-}
-
-/** 初始化 */
-onMounted(async () => {
-  // 参数校验
-  if (!props.knowledgeId) {
-    toast.error('知识库 ID 不存在，无法进行召回测试')
-    delay(handleBack)
-    return
-  }
-  rerankModelList.value = await getSimpleModelList(AiModelTypeEnum.RERANK)
-  await loadKnowledge()
-})
-</script>

@@ -1,3 +1,56 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { ref } from 'vue'
+
+import { createDramaMotionReference } from '@/api/ai1/drama/asset'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  projectId: number // 项目编号
+}>()
+
+const emit = defineEmits<{
+  success: [] // 已添加，需要刷新详情
+}>()
+
+const toast = useToast()
+const visible = ref(false)
+const saving = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref({ name: '', fileUrl: '' })
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '名称不能为空' }],
+  fileUrl: [{ required: true, message: '请上传视频' }],
+})
+
+/** 打开 */
+function open() {
+  formData.value = { name: '', fileUrl: '' }
+  visible.value = true
+}
+
+defineExpose({ open })
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value!.validate()
+  if (!valid) {
+    return
+  }
+  saving.value = true
+  try {
+    await createDramaMotionReference({ projectId: props.projectId, ...formData.value })
+    toast.success('已添加')
+    visible.value = false
+    emit('success')
+  } finally {
+    saving.value = false
+  }
+}
+</script>
+
 <template>
   <!-- 添加动作参考视频：可在镜头的动作参考视频中选用 -->
   <wd-popup
@@ -46,54 +99,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
-import { createDramaMotionReference } from '@/api/ai1/drama/asset'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  projectId: number // 项目编号
-}>()
-
-const emit = defineEmits<{
-  success: [] // 已添加，需要刷新详情
-}>()
-
-const toast = useToast()
-const visible = ref(false)
-const saving = ref(false)
-const formRef = ref<FormInstance>()
-const formData = ref({ name: '', fileUrl: '' })
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '名称不能为空' }],
-  fileUrl: [{ required: true, message: '请上传视频' }],
-})
-
-/** 打开 */
-function open() {
-  formData.value = { name: '', fileUrl: '' }
-  visible.value = true
-}
-
-defineExpose({ open })
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
-  saving.value = true
-  try {
-    await createDramaMotionReference({ projectId: props.projectId, ...formData.value })
-    toast.success('已添加')
-    visible.value = false
-    emit('success')
-  } finally {
-    saving.value = false
-  }
-}
-</script>

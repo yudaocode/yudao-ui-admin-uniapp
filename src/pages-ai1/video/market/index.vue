@@ -1,24 +1,11 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="视频市场"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 公开作品列表：提示词搜索、类型筛选 -->
-    <VideoList square @detail="openDetail" @same="handleSame" />
-
-    <!-- 详情 -->
-    <VideoDetailPopup ref="detailRef" @same="handleSame" />
-  </view>
-</template>
-
+<!-- 视频市场页 -->
 <script lang="ts" setup>
 import type { AiVideoRespVO } from '@/api/ai1/video'
+
 import { ref } from 'vue'
+
 import { navigateBackPlus } from '@/utils'
+
 import VideoDetailPopup from '../components/video-detail-popup.vue'
 import VideoList from '../components/video-list.vue'
 
@@ -36,8 +23,8 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 详情 */
-function openDetail(item: AiVideoRespVO) {
+/** 查看视频详情 */
+function handleDetail(item: AiVideoRespVO) {
   detailRef.value?.open(item.id)
 }
 
@@ -52,3 +39,20 @@ function handleSame(item: AiVideoRespVO) {
   uni.redirectTo({ url: `/pages-ai1/video/index?sameId=${item.id}` })
 }
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="视频市场"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 公开作品列表：提示词搜索、类型筛选 -->
+    <VideoList square @detail="handleDetail" @same="handleSame" />
+
+    <!-- 详情 -->
+    <VideoDetailPopup ref="detailRef" @same="handleSame" />
+  </view>
+</template>

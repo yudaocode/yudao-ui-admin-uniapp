@@ -1,3 +1,63 @@
+<script lang="ts" setup>
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+import type { AiMindMapGenerateReqVO } from '@/api/ai1/mindmap'
+
+import { onMounted, reactive, ref } from 'vue'
+
+import { getSimpleModelList } from '@/api/ai1/model/model'
+import ModelFormPicker from '@/pages-ai1/model/model/components/model-form-picker.vue'
+import { AiModelTypeEnum, MindMapContentExample } from '@/utils/constants'
+
+defineProps<{
+  generating: boolean // 是否正在生成
+}>()
+
+const emit = defineEmits<{
+  submit: [data: AiMindMapGenerateReqVO] // AI 生成
+  directGenerate: [content: string] // 直接渲染已有 Markdown
+}>()
+
+const activeTab = ref<'ai' | 'markdown'>('ai') // 当前创作方式
+const models = ref<AiModelRespVO[]>([]) // 可用的对话模型
+const formData = reactive({
+  modelId: undefined as number | undefined,
+  prompt: '',
+}) // AI 生成表单
+const promptError = ref('') // 需求输入框下方的错误
+const markdown = ref(MindMapContentExample) // 已有 Markdown：首次进入为内置示例，只在当前页面内存
+
+/** 加载对话模型：未选择时选中第一个（列表与系统默认模型同排序，首个即系统默认） */
+async function getModelList() {
+  models.value = await getSimpleModelList(AiModelTypeEnum.CHAT)
+  formData.modelId ??= models.value[0]?.id
+}
+
+/** AI 生成：判空，不截断 */
+function handleSubmit() {
+  if (!formData.modelId) {
+    return
+  }
+  if (!formData.prompt.trim()) {
+    promptError.value = '请输入你的需求'
+    return
+  }
+  promptError.value = ''
+  emit('submit', { prompt: formData.prompt, modelId: formData.modelId })
+}
+
+/** 设置“已有 Markdown”：AI 生成成功时回填 */
+function setMarkdown(content: string) {
+  markdown.value = content
+}
+
+/** 初始化 */
+onMounted(() => {
+  getModelList()
+})
+
+defineExpose({ setMarkdown })
+</script>
+
 <template>
   <!-- 思维导图创作中心：AI 生成、已有 Markdown -->
   <view class="overflow-hidden rounded-16rpx bg-white shadow-sm">
@@ -80,61 +140,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiModelRespVO } from '@/api/ai1/model/model'
-import type { AiMindMapGenerateReqVO } from '@/api/ai1/mindmap'
-import { onMounted, reactive, ref } from 'vue'
-import { getSimpleModelList } from '@/api/ai1/model/model'
-import ModelFormPicker from '@/pages-ai1/model/model/components/model-form-picker.vue'
-import { AiModelTypeEnum, MindMapContentExample } from '@/utils/constants'
-
-defineProps<{
-  generating: boolean // 是否正在生成
-}>()
-
-const emit = defineEmits<{
-  submit: [data: AiMindMapGenerateReqVO] // AI 生成
-  directGenerate: [content: string] // 直接渲染已有 Markdown
-}>()
-
-const activeTab = ref<'ai' | 'markdown'>('ai') // 当前创作方式
-const models = ref<AiModelRespVO[]>([]) // 可用的对话模型
-const formData = reactive({
-  modelId: undefined as number | undefined,
-  prompt: '',
-}) // AI 生成表单
-const promptError = ref('') // 需求输入框下方的错误
-const markdown = ref(MindMapContentExample) // 已有 Markdown：首次进入为内置示例，只在当前页面内存
-
-/** 加载对话模型：未选择时选中第一个（列表与系统默认模型同排序，首个即系统默认） */
-async function getModelList() {
-  models.value = await getSimpleModelList(AiModelTypeEnum.CHAT)
-  formData.modelId ??= models.value[0]?.id
-}
-
-/** AI 生成：判空，不截断 */
-function handleSubmit() {
-  if (!formData.modelId) {
-    return
-  }
-  if (!formData.prompt.trim()) {
-    promptError.value = '请输入你的需求'
-    return
-  }
-  promptError.value = ''
-  emit('submit', { prompt: formData.prompt, modelId: formData.modelId })
-}
-
-/** 设置“已有 Markdown”：AI 生成成功时回填 */
-function setMarkdown(content: string) {
-  markdown.value = content
-}
-
-/** 初始化 */
-onMounted(() => {
-  getModelList()
-})
-
-defineExpose({ setMarkdown })
-</script>

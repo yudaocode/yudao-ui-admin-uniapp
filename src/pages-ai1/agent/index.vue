@@ -1,3 +1,120 @@
+<!-- 我的 Agent 列表页 -->
+<script lang="ts" setup>
+import type { AiAgentPageReqVO, AiAgentRespVO } from '@/api/ai1/agent'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+
+import { deleteAgentMy, getAgentMyPage } from '@/api/ai1/agent'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './components/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<AiAgentRespVO[]>([])
+const queryParams = ref<AiAgentPageReqVO>({})
+const pagingRef = ref<ZPagingRef<AiAgentRespVO>>()
+const addVisible = ref(false) // 新增方式面板显示状态
+const addActions = [
+  { name: '新增', value: 'create' },
+  { name: '智能创建', value: 'draft' },
+] // 新增方式：普通表单；智能创建先生成草稿再回填表单
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getAgentMyPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: AiAgentPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 选择新增方式 */
+function handleAddSelect({ item }: { item: { value: string } }) {
+  uni.navigateTo({ url: item.value === 'draft' ? '/pages-ai1/agent/form/index?draft=1' : '/pages-ai1/agent/form/index' })
+}
+
+/** 编辑 Agent */
+function handleEdit(item: AiAgentRespVO) {
+  uni.navigateTo({ url: `/pages-ai1/agent/form/index?id=${item.id}` })
+}
+
+/** 删除 Agent */
+async function handleDelete(item: AiAgentRespVO) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定删除此 Agent？已有会话、消息和长期记忆会保留。',
+    })
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteAgentMy(item.id!)
+  toast.success('删除成功')
+  handleRefresh()
+}
+
+/** 打开 Agent 市场 */
+function handleMarket() {
+  uni.navigateTo({ url: '/pages-ai1/agent/market/index' })
+}
+
+/** 开始对话 */
+function handleChat(item: AiAgentRespVO) {
+  uni.navigateTo({ url: `/pages-ai1/session/index?agentId=${item.id}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('ai1:agent:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('ai1:agent:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -87,115 +204,3 @@
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiAgentRespVO } from '@/api/ai1/agent'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { deleteAgentMy, getAgentMyPage } from '@/api/ai1/agent'
-import { navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<AiAgentRespVO[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const pagingRef = ref<any>() // 分页组件引用
-const addVisible = ref(false) // 新增方式面板显示状态
-const addActions = [ // 新增方式：普通表单；智能创建先生成草稿再回填表单
-  { name: '新增', value: 'create' },
-  { name: '智能创建', value: 'draft' },
-]
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询我的 Agent 列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getAgentMyPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 打开 Agent 市场 */
-function handleMarket() {
-  uni.navigateTo({ url: '/pages-ai1/agent/market/index' })
-}
-
-/** 选择新增方式 */
-function handleAddSelect({ item }: { item: { value: string } }) {
-  uni.navigateTo({ url: item.value === 'draft' ? '/pages-ai1/agent/form/index?draft=1' : '/pages-ai1/agent/form/index' })
-}
-
-/** 编辑 Agent */
-function handleEdit(item: AiAgentRespVO) {
-  uni.navigateTo({ url: `/pages-ai1/agent/form/index?id=${item.id}` })
-}
-
-/** 开始对话 */
-function handleChat(item: AiAgentRespVO) {
-  uni.navigateTo({ url: `/pages-ai1/session/index?agentId=${item.id}` })
-}
-
-/** 删除 Agent */
-async function handleDelete(item: AiAgentRespVO) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定删除此 Agent？已有会话、消息和长期记忆会保留。',
-    })
-  } catch {
-    return
-  }
-  await deleteAgentMy(item.id!)
-  toast.success('删除成功')
-  reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('ai1:agent:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('ai1:agent:reload', reload)
-})
-</script>

@@ -1,38 +1,7 @@
-<template>
-  <!-- 搜索框入口 -->
-  <view @click="!disabled && (visible = true)">
-    <wd-search :placeholder="placeholder" hide-cancel disabled />
-  </view>
-
-  <!-- 搜索弹窗 -->
-  <wd-popup
-    v-model="visible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-    :lazy-render="false"
-    @close="visible = false"
-  >
-    <view class="yd-search-form-container">
-      <yd-search-date-range v-model="formData.beginTime" label="时间范围" />
-      <AgentSearchPicker ref="agentPickerRef" v-model="formData.agentId" label="Agent" ignore-load-error />
-      <ModelSearchPicker ref="modelPickerRef" v-model="formData.modelId" label="模型" />
-      <UserSearchPicker ref="userPickerRef" v-model="formData.userId" label="用户" placeholder="请选择用户" />
-      <view class="yd-search-form-actions">
-        <wd-button class="flex-1" variant="plain" :disabled="disabled" @click="handleReset">
-          重置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :disabled="disabled" @click="handleSearch">
-          搜索
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref } from 'vue'
+
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
 import AgentSearchPicker from '@/pages-ai1/agent/components/agent-search-picker.vue'
 import ModelSearchPicker from '@/pages-ai1/model/model/components/model-search-picker.vue'
@@ -115,3 +84,35 @@ function handleReset() {
   emit('reset')
 }
 </script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="!disabled && (visible = true)">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    :lazy-render="false"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <yd-search-date-range v-model="formData.beginTime" label="时间范围" />
+      <AgentSearchPicker ref="agentPickerRef" v-model="formData.agentId" label="Agent" ignore-load-error />
+      <ModelSearchPicker ref="modelPickerRef" v-model="formData.modelId" label="模型" />
+      <UserSearchPicker ref="userPickerRef" v-model="formData.userId" label="用户" placeholder="请选择用户" />
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" :disabled="disabled" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :disabled="disabled" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

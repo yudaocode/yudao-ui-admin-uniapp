@@ -1,3 +1,76 @@
+<script lang="ts" setup>
+import type { DocumentImportForm } from './types'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { reactive, ref, watch } from 'vue'
+
+import { KnowledgeDocumentSourceEnum, KnowledgeMaxFileSize, KnowledgeSupportedFileTypes } from '../../../constants'
+
+const emit = defineEmits<{
+  next: []
+}>()
+
+const formData = defineModel<DocumentImportForm>({ required: true })
+const toast = useToast()
+const allowedExtensions = KnowledgeSupportedFileTypes.map(ext => ext.toLowerCase()) // 小写的扩展名列表
+const sourceType = ref(KnowledgeDocumentSourceEnum.UPLOAD)
+const uploadUrls = ref<string[]>(formData.value.list
+  .filter(file => file.source === KnowledgeDocumentSourceEnum.UPLOAD)
+  .map(file => file.url))
+const urlForm = reactive({ url: '', name: '' }) // 远程链接表单
+
+/** 上传组件中删除文件时，同步移除导入列表 */
+watch(uploadUrls, (urls) => {
+  formData.value.list = formData.value.list.filter(file => file.source !== KnowledgeDocumentSourceEnum.UPLOAD || urls.includes(file.url))
+})
+
+/** 文件上传成功：原文件字节数随文档保存 */
+function handleUploaded(url: string, name?: string, size?: number) {
+  formData.value.list.push({
+    name: name || url.split('/').pop() || '未命名文档',
+    url,
+    source: KnowledgeDocumentSourceEnum.UPLOAD,
+    fileSize: size,
+  })
+}
+
+/** 添加远程链接 */
+function addUrl() {
+  if (!urlForm.url) {
+    toast.warning('请输入文档链接')
+    return
+  }
+  if (!/^https?:\/\//i.test(urlForm.url)) {
+    toast.warning('链接需以 http:// 或 https:// 开头')
+    return
+  }
+  if (!urlForm.name) {
+    toast.warning('请输入文档名称')
+    return
+  }
+  formData.value.list.push({ name: urlForm.name, url: urlForm.url, source: KnowledgeDocumentSourceEnum.URL })
+  urlForm.url = ''
+  urlForm.name = ''
+}
+
+/** 从列表中移除文件 */
+function removeFile(index: number) {
+  const [file] = formData.value.list.splice(index, 1)
+  if (file?.source === KnowledgeDocumentSourceEnum.UPLOAD) {
+    uploadUrls.value = uploadUrls.value.filter(url => url !== file.url)
+  }
+}
+
+/** 下一步 */
+function handleNextStep() {
+  if (!formData.value.list.length) {
+    toast.warning('请添加至少一个文件')
+    return
+  }
+  emit('next')
+}
+</script>
+
 <template>
   <view class="p-24rpx">
     <!-- 来源 -->
@@ -70,74 +143,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { DocumentImportForm } from './types'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { reactive, ref, watch } from 'vue'
-import { KnowledgeDocumentSourceEnum, KnowledgeMaxFileSize, KnowledgeSupportedFileTypes } from '../../../constants'
-
-const emit = defineEmits<{
-  next: []
-}>()
-
-const formData = defineModel<DocumentImportForm>({ required: true }) // 导入表单
-const toast = useToast()
-const allowedExtensions = KnowledgeSupportedFileTypes.map(ext => ext.toLowerCase()) // 小写的扩展名列表
-const sourceType = ref(KnowledgeDocumentSourceEnum.UPLOAD) // 来源
-const uploadUrls = ref<string[]>(formData.value.list // 已上传的本地文件地址
-  .filter(file => file.source === KnowledgeDocumentSourceEnum.UPLOAD)
-  .map(file => file.url))
-const urlForm = reactive({ url: '', name: '' }) // 远程链接表单
-
-/** 上传组件中删除文件时，同步移除导入列表 */
-watch(uploadUrls, (urls) => {
-  formData.value.list = formData.value.list.filter(file => file.source !== KnowledgeDocumentSourceEnum.UPLOAD || urls.includes(file.url))
-})
-
-/** 文件上传成功：原文件字节数随文档保存 */
-function handleUploaded(url: string, name?: string, size?: number) {
-  formData.value.list.push({
-    name: name || url.split('/').pop() || '未命名文档',
-    url,
-    source: KnowledgeDocumentSourceEnum.UPLOAD,
-    fileSize: size,
-  })
-}
-
-/** 添加远程链接 */
-function addUrl() {
-  if (!urlForm.url) {
-    toast.warning('请输入文档链接')
-    return
-  }
-  if (!/^https?:\/\//i.test(urlForm.url)) {
-    toast.warning('链接需以 http:// 或 https:// 开头')
-    return
-  }
-  if (!urlForm.name) {
-    toast.warning('请输入文档名称')
-    return
-  }
-  formData.value.list.push({ name: urlForm.name, url: urlForm.url, source: KnowledgeDocumentSourceEnum.URL })
-  urlForm.url = ''
-  urlForm.name = ''
-}
-
-/** 从列表中移除文件 */
-function removeFile(index: number) {
-  const [file] = formData.value.list.splice(index, 1)
-  if (file?.source === KnowledgeDocumentSourceEnum.UPLOAD) {
-    uploadUrls.value = uploadUrls.value.filter(url => url !== file.url)
-  }
-}
-
-/** 下一步 */
-function handleNextStep() {
-  if (!formData.value.list.length) {
-    toast.warning('请添加至少一个文件')
-    return
-  }
-  emit('next')
-}
-</script>

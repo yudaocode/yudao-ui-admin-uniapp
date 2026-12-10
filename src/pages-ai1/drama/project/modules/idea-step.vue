@@ -1,191 +1,14 @@
-<template>
-  <view class="pb-160rpx">
-    <!-- 新建生成中：进度与实时正文，成功后进入剧本审阅，失败时回到表单并保留输入 -->
-    <view v-if="creating" class="m-24rpx rounded-12rpx bg-white p-24rpx">
-      <view class="mb-12rpx flex items-center gap-12rpx">
-        <text class="text-30rpx text-[#333] font-semibold">正在生成剧本</text>
-        <wd-loading size="32rpx" />
-      </view>
-      <view class="mb-12rpx text-24rpx text-[#999] leading-36rpx">
-        已用时 {{ formatSeconds(createElapsed) }} · 已接收 {{ createContent.length }} 字
-        <text v-if="createLastTime"> · 最近输出 {{ createIdle }} 秒前</text>
-        · 完成后创建项目并打开剧本审阅
-      </view>
-      <view v-if="createIdle >= 30 || (!createLastTime && createElapsed >= 30)" class="mb-12rpx rounded-8rpx bg-[#f0f7ff] p-16rpx text-24rpx text-[#1677ff]">
-        仍在等待模型输出
-      </view>
-      <view class="text-26rpx text-[#333] leading-44rpx">
-        <view v-if="createTitle">
-          <text class="font-semibold">剧名：</text>{{ createTitle }}
-        </view>
-        <view v-if="createTone">
-          <text class="font-semibold">叙事基调：</text>{{ createTone }}
-        </view>
-        <view v-if="createOutline" class="whitespace-pre-wrap break-all">
-          <text class="font-semibold">剧情大纲：</text>{{ createOutline }}
-        </view>
-        <view v-if="createContent" class="mt-16rpx border-t border-[#eee] border-t-solid pt-16rpx">
-          <view class="mb-8rpx text-24rpx text-[#999]">
-            剧本正文 · 实时追加
-          </view>
-          <view class="whitespace-pre-wrap break-all">
-            {{ createContent }}
-          </view>
-        </view>
-        <view v-if="!createTitle && !createContent" class="text-[#999]">
-          正在生成剧名、叙事基调与大纲…
-        </view>
-      </view>
-      <wd-button class="mt-24rpx" block variant="plain" @click="handleCancelCreate">
-        取消生成
-      </wd-button>
-    </view>
-
-    <!-- 表单区域 -->
-    <template v-else>
-      <view v-if="createError" class="m-24rpx rounded-12rpx bg-[#fff1f0] p-24rpx text-26rpx leading-40rpx" :class="createInterrupted ? 'text-[#fa8c16]' : 'text-[#f5222d]'">
-        <view class="font-semibold">
-          {{ createStopped ? '已停止接收' : createInterrupted ? '连接已中断' : `生成失败：${createError}` }}
-        </view>
-        <view class="mt-8rpx text-24rpx">
-          {{ createInterrupted ? createError : '没有创建项目，已保留填写的内容，可修改后重新生成' }}
-        </view>
-      </view>
-
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="项目名称" title-width="180rpx" prop="name">
-            <wd-input
-              v-model="formData.name"
-              :maxlength="64"
-              clearable
-              :placeholder="detail ? '请输入项目名称' : '生成时选填，留空使用生成的剧名'"
-            />
-          </wd-form-item>
-          <wd-form-item title="故事想法" title-width="180rpx" prop="idea" layout="vertical">
-            <wd-textarea
-              v-model="formData.idea"
-              :maxlength="5000"
-              show-word-limit
-              clearable
-              auto-height
-              placeholder="一句话或一段话描述故事：人物、冲突、结局"
-            />
-          </wd-form-item>
-        </wd-cell-group>
-
-        <!-- 高级设置：默认折叠 -->
-        <wd-collapse v-model="advancedActive" class="mt-16rpx">
-          <wd-collapse-item name="advanced">
-            <template #title>
-              <view class="min-w-0">
-                <text class="text-28rpx text-[#333] font-semibold">高级设置</text>
-                <view class="truncate text-22rpx text-[#999]">
-                  {{ advancedSummary }}
-                </view>
-              </view>
-            </template>
-            <wd-cell-group border>
-              <yd-form-picker
-                v-model="chatModelId"
-                label="对话模型"
-                label-width="180rpx"
-                placeholder="默认对话模型"
-                :columns="chatModelList"
-                label-key="name"
-                value-key="id"
-                clearable
-              />
-              <wd-form-item title="项目简介" title-width="180rpx">
-                <wd-input v-model="formData.description" :maxlength="500" clearable placeholder="请输入项目简介" />
-              </wd-form-item>
-              <yd-form-picker
-                v-model="formData.style"
-                label="画风"
-                label-width="180rpx"
-                :dict-type="DICT_TYPE.AI_DRAMA_STYLE"
-              />
-              <wd-form-item title="画幅" title-width="180rpx" center>
-                <wd-radio-group v-model="formData.composeAspectRatio" type="button">
-                  <wd-radio v-for="item in AI_DRAMA_ASPECT_RATIOS" :key="item" :value="item">
-                    {{ item }}
-                  </wd-radio>
-                </wd-radio-group>
-              </wd-form-item>
-              <yd-form-picker
-                v-model="formData.aestheticSkillId"
-                label="美学技能"
-                label-width="180rpx"
-                placeholder="不使用"
-                :columns="skillList"
-                label-key="name"
-                value-key="id"
-                clearable
-              />
-              <yd-form-picker
-                v-model="formData.directorSkillId"
-                label="导演技能"
-                label-width="180rpx"
-                placeholder="不使用"
-                :columns="skillList"
-                label-key="name"
-                value-key="id"
-                clearable
-              />
-              <yd-form-picker
-                v-model="formData.storyboardSkillIds"
-                label="分镜技能"
-                label-width="180rpx"
-                placeholder="不使用"
-                :columns="skillList"
-                label-key="name"
-                value-key="id"
-                type="checkbox"
-                clearable
-              />
-            </wd-cell-group>
-          </wd-collapse-item>
-        </wd-collapse>
-      </wd-form>
-    </template>
-
-    <!-- 底部操作按钮：保存、生成互斥，新建时两者都会创建项目，避免重复创建 -->
-    <view v-if="!creating" class="yd-detail-footer">
-      <view class="w-full flex items-center gap-16rpx">
-        <wd-button
-          class="flex-1"
-          variant="plain"
-          block
-          :loading="saving"
-          :disabled="generating"
-          @click="handleSave"
-        >
-          保存想法
-        </wd-button>
-        <wd-button
-          class="flex-1"
-          type="primary"
-          block
-          :loading="generating"
-          :disabled="saving"
-          @click="handleGenerate"
-        >
-          {{ generateText }}
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
 import type { AiDramaScriptCreateReqVO } from '@/api/ai1/drama/script'
 import type { AiModelRespVO } from '@/api/ai1/model/model'
 import type { AiSkillRespVO } from '@/api/ai1/skill'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
 import { createDramaProject, updateDramaProjectMy } from '@/api/ai1/drama/project'
 import { createDramaProjectStream, generateDramaScript } from '@/api/ai1/drama/script'
 import { getSimpleModelList } from '@/api/ai1/model/model'
@@ -493,3 +316,182 @@ onBeforeUnmount(() => {
   finishCreate()
 })
 </script>
+
+<template>
+  <view class="pb-160rpx">
+    <!-- 新建生成中：进度与实时正文，成功后进入剧本审阅，失败时回到表单并保留输入 -->
+    <view v-if="creating" class="m-24rpx rounded-12rpx bg-white p-24rpx">
+      <view class="mb-12rpx flex items-center gap-12rpx">
+        <text class="text-30rpx text-[#333] font-semibold">正在生成剧本</text>
+        <wd-loading size="32rpx" />
+      </view>
+      <view class="mb-12rpx text-24rpx text-[#999] leading-36rpx">
+        已用时 {{ formatSeconds(createElapsed) }} · 已接收 {{ createContent.length }} 字
+        <text v-if="createLastTime"> · 最近输出 {{ createIdle }} 秒前</text>
+        · 完成后创建项目并打开剧本审阅
+      </view>
+      <view v-if="createIdle >= 30 || (!createLastTime && createElapsed >= 30)" class="mb-12rpx rounded-8rpx bg-[#f0f7ff] p-16rpx text-24rpx text-[#1677ff]">
+        仍在等待模型输出
+      </view>
+      <view class="text-26rpx text-[#333] leading-44rpx">
+        <view v-if="createTitle">
+          <text class="font-semibold">剧名：</text>{{ createTitle }}
+        </view>
+        <view v-if="createTone">
+          <text class="font-semibold">叙事基调：</text>{{ createTone }}
+        </view>
+        <view v-if="createOutline" class="whitespace-pre-wrap break-all">
+          <text class="font-semibold">剧情大纲：</text>{{ createOutline }}
+        </view>
+        <view v-if="createContent" class="mt-16rpx border-t border-[#eee] border-t-solid pt-16rpx">
+          <view class="mb-8rpx text-24rpx text-[#999]">
+            剧本正文 · 实时追加
+          </view>
+          <view class="whitespace-pre-wrap break-all">
+            {{ createContent }}
+          </view>
+        </view>
+        <view v-if="!createTitle && !createContent" class="text-[#999]">
+          正在生成剧名、叙事基调与大纲…
+        </view>
+      </view>
+      <wd-button class="mt-24rpx" block variant="plain" @click="handleCancelCreate">
+        取消生成
+      </wd-button>
+    </view>
+
+    <!-- 表单区域 -->
+    <template v-else>
+      <view v-if="createError" class="m-24rpx rounded-12rpx bg-[#fff1f0] p-24rpx text-26rpx leading-40rpx" :class="createInterrupted ? 'text-[#fa8c16]' : 'text-[#f5222d]'">
+        <view class="font-semibold">
+          {{ createStopped ? '已停止接收' : createInterrupted ? '连接已中断' : `生成失败：${createError}` }}
+        </view>
+        <view class="mt-8rpx text-24rpx">
+          {{ createInterrupted ? createError : '没有创建项目，已保留填写的内容，可修改后重新生成' }}
+        </view>
+      </view>
+
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="项目名称" title-width="180rpx" prop="name">
+            <wd-input
+              v-model="formData.name"
+              :maxlength="64"
+              clearable
+              :placeholder="detail ? '请输入项目名称' : '生成时选填，留空使用生成的剧名'"
+            />
+          </wd-form-item>
+          <wd-form-item title="故事想法" title-width="180rpx" prop="idea" layout="vertical">
+            <wd-textarea
+              v-model="formData.idea"
+              :maxlength="5000"
+              show-word-limit
+              clearable
+              auto-height
+              placeholder="一句话或一段话描述故事：人物、冲突、结局"
+            />
+          </wd-form-item>
+        </wd-cell-group>
+
+        <!-- 高级设置：默认折叠 -->
+        <wd-collapse v-model="advancedActive" class="mt-16rpx">
+          <wd-collapse-item name="advanced">
+            <template #title>
+              <view class="min-w-0">
+                <text class="text-28rpx text-[#333] font-semibold">高级设置</text>
+                <view class="truncate text-22rpx text-[#999]">
+                  {{ advancedSummary }}
+                </view>
+              </view>
+            </template>
+            <wd-cell-group border>
+              <yd-form-picker
+                v-model="chatModelId"
+                label="对话模型"
+                label-width="180rpx"
+                placeholder="默认对话模型"
+                :columns="chatModelList"
+                label-key="name"
+                value-key="id"
+                clearable
+              />
+              <wd-form-item title="项目简介" title-width="180rpx">
+                <wd-input v-model="formData.description" :maxlength="500" clearable placeholder="请输入项目简介" />
+              </wd-form-item>
+              <yd-form-picker
+                v-model="formData.style"
+                label="画风"
+                label-width="180rpx"
+                :dict-type="DICT_TYPE.AI_DRAMA_STYLE"
+              />
+              <wd-form-item title="画幅" title-width="180rpx" center>
+                <wd-radio-group v-model="formData.composeAspectRatio" type="button">
+                  <wd-radio v-for="item in AI_DRAMA_ASPECT_RATIOS" :key="item" :value="item">
+                    {{ item }}
+                  </wd-radio>
+                </wd-radio-group>
+              </wd-form-item>
+              <yd-form-picker
+                v-model="formData.aestheticSkillId"
+                label="美学技能"
+                label-width="180rpx"
+                placeholder="不使用"
+                :columns="skillList"
+                label-key="name"
+                value-key="id"
+                clearable
+              />
+              <yd-form-picker
+                v-model="formData.directorSkillId"
+                label="导演技能"
+                label-width="180rpx"
+                placeholder="不使用"
+                :columns="skillList"
+                label-key="name"
+                value-key="id"
+                clearable
+              />
+              <yd-form-picker
+                v-model="formData.storyboardSkillIds"
+                label="分镜技能"
+                label-width="180rpx"
+                placeholder="不使用"
+                :columns="skillList"
+                label-key="name"
+                value-key="id"
+                type="checkbox"
+                clearable
+              />
+            </wd-cell-group>
+          </wd-collapse-item>
+        </wd-collapse>
+      </wd-form>
+    </template>
+
+    <!-- 底部操作按钮：保存、生成互斥，新建时两者都会创建项目，避免重复创建 -->
+    <view v-if="!creating" class="yd-detail-footer">
+      <view class="w-full flex items-center gap-16rpx">
+        <wd-button
+          class="flex-1"
+          variant="plain"
+          block
+          :loading="saving"
+          :disabled="generating"
+          @click="handleSave"
+        >
+          保存想法
+        </wd-button>
+        <wd-button
+          class="flex-1"
+          type="primary"
+          block
+          :loading="generating"
+          :disabled="saving"
+          @click="handleGenerate"
+        >
+          {{ generateText }}
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

@@ -1,78 +1,15 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    >
-      <!-- 画布：已有项目进入画布；新建时从空白画布开始 -->
-      <template #right>
-        <text v-if="!isCreate" class="text-28rpx text-[#1677ff]" @click="handleOpenCanvas">画布</text>
-        <text v-else class="text-28rpx text-[#1677ff]" @click="handleCreateCanvas">空白画布</text>
-      </template>
-    </wd-navbar>
-
-    <!-- 步骤 -->
-    <view class="bg-white">
-      <wd-tabs v-model="stepIndex" shrink @change="handleStepChange">
-        <wd-tab
-          v-for="(item, index) in STEPS"
-          :key="item.value"
-          :title="item.label"
-          :disabled="isCreate && index > 0"
-        />
-      </wd-tabs>
-    </view>
-    <view v-if="running" class="bg-[#f0f7ff] px-24rpx py-12rpx text-24rpx text-[#1677ff]">
-      生成中，每 5 秒自动刷新
-    </view>
-
-    <!-- 新建：只有故事想法，保存或生成后进入该项目 -->
-    <IdeaStep v-if="isCreate" @created="handleCreated" />
-
-    <!-- 加载中 -->
-    <view v-else-if="!detail" class="flex justify-center py-80rpx">
-      <wd-loading />
-    </view>
-
-    <!-- 项目步骤 -->
-    <template v-else>
-      <IdeaStep
-        v-if="step === AiDramaStepEnum.IDEA"
-        :detail="detail"
-        @refresh="loadDetail"
-        @next="goStep"
-      />
-      <ScriptStep
-        v-else-if="step === AiDramaStepEnum.SCRIPT"
-        :detail="detail"
-        @refresh="loadDetail"
-        @next="goStep"
-      />
-      <AssetStep
-        v-else-if="step === AiDramaStepEnum.ASSET"
-        :detail="detail"
-        @refresh="loadDetail"
-        @next="goStep"
-      />
-      <StoryboardStep
-        v-else
-        :detail="detail"
-        @refresh="loadDetail"
-      />
-    </template>
-  </view>
-</template>
-
+<!-- 短剧项目编辑页 -->
 <script lang="ts" setup>
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
+
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { createDramaProject, getDramaProjectDetailMy } from '@/api/ai1/drama/project'
 import { navigateBackPlus } from '@/utils'
 import { AiDramaProjectStatusEnum, AiDramaStepEnum, isAiDramaRunning } from '@/utils/constants'
+
 import AssetStep from './modules/asset-step.vue'
 import IdeaStep from './modules/idea-step.vue'
 import ScriptStep from './modules/script-step.vue'
@@ -89,20 +26,20 @@ definePage({
   },
 })
 
-const STEPS = [ // 步骤：故事想法 → 剧本审阅 → 资产配置 → 分镜与成片
+const STEPS = [
   { label: '故事想法', value: AiDramaStepEnum.IDEA },
   { label: '剧本审阅', value: AiDramaStepEnum.SCRIPT },
   { label: '资产配置', value: AiDramaStepEnum.ASSET },
   { label: '分镜与成片', value: AiDramaStepEnum.STORYBOARD },
-]
+] // 步骤：故事想法 → 剧本审阅 → 资产配置 → 分镜与成片
 const POLL_INTERVAL = 5000 // 生成中的轮询间隔（毫秒）
 
 const dialog = useDialog()
 const isCreate = computed(() => !props.id)
+const title = computed(() => isCreate.value ? '新建短剧' : detail.value?.project.name || '加载中') // 标题：新建，或项目名称
 const detail = ref<AiDramaProjectDetailRespVO>()
 const stepIndex = ref(0)
 const step = computed(() => STEPS[stepIndex.value].value)
-const getTitle = computed(() => isCreate.value ? '新建短剧' : detail.value?.project.name || '加载中') // 标题
 const running = computed(() => hasDramaRunning(detail.value)) // 是否有生成中的任务
 let timer: ReturnType<typeof setInterval> | undefined // 轮询定时器
 let polling = false // 本轮轮询是否在请求中
@@ -231,8 +168,9 @@ onMounted(() => {
   }
 })
 
-/** 页面重新显示：从画布、镜头等页面返回时静默刷新详情，并恢复轮询 */
 let shown = false
+
+/** 页面重新显示：从画布、镜头等页面返回时静默刷新详情，并恢复轮询 */
 onShow(() => {
   if (shown && detail.value) {
     pollDetail()
@@ -247,3 +185,70 @@ onHide(stopPolling)
 /** 页面卸载：停止轮询 */
 onUnload(stopPolling)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    >
+      <!-- 画布：已有项目进入画布；新建时从空白画布开始 -->
+      <template #right>
+        <text v-if="!isCreate" class="text-28rpx text-[#1677ff]" @click="handleOpenCanvas">画布</text>
+        <text v-else class="text-28rpx text-[#1677ff]" @click="handleCreateCanvas">空白画布</text>
+      </template>
+    </wd-navbar>
+
+    <!-- 步骤 -->
+    <view class="bg-white">
+      <wd-tabs v-model="stepIndex" shrink @change="handleStepChange">
+        <wd-tab
+          v-for="(item, index) in STEPS"
+          :key="item.value"
+          :title="item.label"
+          :disabled="isCreate && index > 0"
+        />
+      </wd-tabs>
+    </view>
+    <view v-if="running" class="bg-[#f0f7ff] px-24rpx py-12rpx text-24rpx text-[#1677ff]">
+      生成中，每 5 秒自动刷新
+    </view>
+
+    <!-- 新建：只有故事想法，保存或生成后进入该项目 -->
+    <IdeaStep v-if="isCreate" @created="handleCreated" />
+
+    <!-- 加载中 -->
+    <view v-else-if="!detail" class="flex justify-center py-80rpx">
+      <wd-loading />
+    </view>
+
+    <!-- 项目步骤 -->
+    <template v-else>
+      <IdeaStep
+        v-if="step === AiDramaStepEnum.IDEA"
+        :detail="detail"
+        @refresh="loadDetail"
+        @next="goStep"
+      />
+      <ScriptStep
+        v-else-if="step === AiDramaStepEnum.SCRIPT"
+        :detail="detail"
+        @refresh="loadDetail"
+        @next="goStep"
+      />
+      <AssetStep
+        v-else-if="step === AiDramaStepEnum.ASSET"
+        :detail="detail"
+        @refresh="loadDetail"
+        @next="goStep"
+      />
+      <StoryboardStep
+        v-else
+        :detail="detail"
+        @refresh="loadDetail"
+      />
+    </template>
+  </view>
+</template>

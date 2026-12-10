@@ -1,33 +1,11 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="音乐市场"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 公开作品列表：名称搜索 -->
-    <MusicList
-      square
-      :current-id="playerState.id"
-      :playing="playerState.playing"
-      @play="handlePlay"
-      @detail="openDetail"
-    />
-
-    <!-- 播放器 -->
-    <MusicPlayer ref="playerRef" @change="playerState = $event" />
-
-    <!-- 详情 -->
-    <MusicDetailPopup ref="detailRef" @play="handleDetailPlay" />
-  </view>
-</template>
-
+<!-- 音乐市场页 -->
 <script lang="ts" setup>
 import type { AiMusicRespVO } from '@/api/ai1/music'
+
 import { onMounted, ref } from 'vue'
+
 import { navigateBackPlus } from '@/utils'
+
 import MusicDetailPopup from '../components/music-detail-popup.vue'
 import MusicList from '../components/music-list.vue'
 import MusicPlayer from '../components/music-player.vue'
@@ -62,8 +40,8 @@ function handleDetailPlay(item: AiMusicRespVO) {
   playerRef.value?.play(item, [item])
 }
 
-/** 详情 */
-function openDetail(item: AiMusicRespVO) {
+/** 查看音乐详情 */
+function handleDetail(item: AiMusicRespVO) {
   detailRef.value?.open(item.id)
 }
 
@@ -74,3 +52,29 @@ onMounted(() => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="音乐市场"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 公开作品列表：名称搜索 -->
+    <MusicList
+      square
+      :current-id="playerState.id"
+      :playing="playerState.playing"
+      @play="handlePlay"
+      @detail="handleDetail"
+    />
+
+    <!-- 播放器 -->
+    <MusicPlayer ref="playerRef" @change="playerState = $event" />
+
+    <!-- 详情 -->
+    <MusicDetailPopup ref="detailRef" @play="handleDetailPlay" />
+  </view>
+</template>

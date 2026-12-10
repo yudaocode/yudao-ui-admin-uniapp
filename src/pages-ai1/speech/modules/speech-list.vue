@@ -1,90 +1,10 @@
-<template>
-  <z-paging
-    ref="pagingRef"
-    v-model="list"
-    :fixed="false"
-    class="min-h-0 flex-1"
-    :default-page-size="10"
-    :refresher-enabled="true"
-    :inside-more="true"
-    :loading-more-default-as-loading="true"
-    empty-view-text="暂无语音"
-    :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
-    :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
-    :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
-    @query="queryList"
-  >
-    <template #top>
-      <view v-if="hasRunning" class="bg-[#e8f3ff] px-24rpx py-12rpx text-22rpx text-[#1677ff]">
-        有生成中的语音，自动刷新中
-      </view>
-    </template>
-    <view class="p-24rpx">
-      <view
-        v-for="item in list"
-        :key="item.id"
-        class="mb-24rpx border-2rpx rounded-12rpx border-solid bg-white p-24rpx shadow-sm"
-        :class="item.id === currentId ? 'border-[#1677ff]' : 'border-transparent'"
-      >
-        <view class="flex gap-20rpx" @click="emit('detail', item)">
-          <!-- 播放按钮 -->
-          <view
-            class="h-96rpx w-96rpx flex shrink-0 items-center justify-center rounded-8rpx"
-            :class="canPlaySpeech(item) ? 'bg-[#e8f3ff]' : 'bg-[#f5f5f5]'"
-            @click.stop="handlePlay(item)"
-          >
-            <wd-loading v-if="isSpeechRunning(item)" size="40rpx" />
-            <wd-icon
-              v-else
-              :name="item.id === currentId && playing ? 'pause-circle' : 'play-circle'"
-              size="52rpx"
-              :color="canPlaySpeech(item) ? '#1677ff' : '#bbb'"
-            />
-          </view>
-          <!-- 基本信息 -->
-          <view class="min-w-0 flex-1">
-            <view class="flex items-center justify-between gap-12rpx">
-              <text class="truncate text-26rpx text-[#999]">
-                {{ getSpeechVoiceLabel(item) }} · {{ getSpeechFormatLabel(item.format) }} · {{ formatSpeechSpeed(item.speed) }}
-              </text>
-              <wd-tag :type="getSpeechStatusTagType(item.status)" class="shrink-0">
-                {{ AiSpeechStatusLabels[item.status] || '-' }}
-              </wd-tag>
-            </view>
-            <view class="line-clamp-2 mt-8rpx break-all text-28rpx text-[#333]">
-              {{ item.inputText }}
-            </view>
-            <view
-              v-if="item.status === AiSpeechStatusEnum.FAIL"
-              class="line-clamp-2 mt-8rpx break-all text-24rpx text-[#f5222d]"
-            >
-              {{ item.errorMessage || '生成失败' }}
-            </view>
-            <view class="mt-8rpx text-22rpx text-[#999]">
-              {{ formatDateTime(item.createTime) }} · {{ item.model }}
-            </view>
-          </view>
-        </view>
-
-        <!-- 操作 -->
-        <view class="mt-16rpx flex items-center justify-end gap-16rpx">
-          <wd-button size="small" variant="plain" @click="emit('again', item)">
-            再次生成
-          </wd-button>
-          <wd-button size="small" type="danger" variant="plain" @click="handleDelete(item)">
-            删除
-          </wd-button>
-        </view>
-      </view>
-    </view>
-  </z-paging>
-</template>
-
 <script lang="ts" setup>
 import type { AiSpeechRespVO } from '@/api/ai1/speech'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
 import { deleteSpeechMy, getSpeechMy, getSpeechMyPage } from '@/api/ai1/speech'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 import {
@@ -231,3 +151,85 @@ onBeforeUnmount(() => {
 
 defineExpose({ reload, stopPlay })
 </script>
+
+<template>
+  <z-paging
+    ref="pagingRef"
+    v-model="list"
+    :fixed="false"
+    class="min-h-0 flex-1"
+    :default-page-size="10"
+    :refresher-enabled="true"
+    :inside-more="true"
+    :loading-more-default-as-loading="true"
+    empty-view-text="暂无语音"
+    :loading-more-custom-style="AI_LIST_LOADING_MORE.style"
+    :loading-more-title-custom-style="AI_LIST_LOADING_MORE.titleStyle"
+    :loading-more-no-more-line-custom-style="AI_LIST_LOADING_MORE.lineStyle"
+    @query="queryList"
+  >
+    <template #top>
+      <view v-if="hasRunning" class="bg-[#e8f3ff] px-24rpx py-12rpx text-22rpx text-[#1677ff]">
+        有生成中的语音，自动刷新中
+      </view>
+    </template>
+    <view class="p-24rpx">
+      <view
+        v-for="item in list"
+        :key="item.id"
+        class="mb-24rpx border-2rpx rounded-12rpx border-solid bg-white p-24rpx shadow-sm"
+        :class="item.id === currentId ? 'border-[#1677ff]' : 'border-transparent'"
+      >
+        <view class="flex gap-20rpx" @click="emit('detail', item)">
+          <!-- 播放按钮 -->
+          <view
+            class="h-96rpx w-96rpx flex shrink-0 items-center justify-center rounded-8rpx"
+            :class="canPlaySpeech(item) ? 'bg-[#e8f3ff]' : 'bg-[#f5f5f5]'"
+            @click.stop="handlePlay(item)"
+          >
+            <wd-loading v-if="isSpeechRunning(item)" size="40rpx" />
+            <wd-icon
+              v-else
+              :name="item.id === currentId && playing ? 'pause-circle' : 'play-circle'"
+              size="52rpx"
+              :color="canPlaySpeech(item) ? '#1677ff' : '#bbb'"
+            />
+          </view>
+          <!-- 基本信息 -->
+          <view class="min-w-0 flex-1">
+            <view class="flex items-center justify-between gap-12rpx">
+              <text class="truncate text-26rpx text-[#999]">
+                {{ getSpeechVoiceLabel(item) }} · {{ getSpeechFormatLabel(item.format) }} · {{ formatSpeechSpeed(item.speed) }}
+              </text>
+              <wd-tag :type="getSpeechStatusTagType(item.status)" class="shrink-0">
+                {{ AiSpeechStatusLabels[item.status] || '-' }}
+              </wd-tag>
+            </view>
+            <view class="line-clamp-2 mt-8rpx break-all text-28rpx text-[#333]">
+              {{ item.inputText }}
+            </view>
+            <view
+              v-if="item.status === AiSpeechStatusEnum.FAIL"
+              class="line-clamp-2 mt-8rpx break-all text-24rpx text-[#f5222d]"
+            >
+              {{ item.errorMessage || '生成失败' }}
+            </view>
+            <view class="mt-8rpx text-22rpx text-[#999]">
+              {{ formatDateTime(item.createTime) }} · {{ item.model }}
+            </view>
+          </view>
+        </view>
+
+        <!-- 操作 -->
+        <view class="mt-16rpx flex items-center justify-end gap-16rpx">
+          <wd-button size="small" variant="plain" @click="emit('again', item)">
+            再次生成
+          </wd-button>
+          <wd-button size="small" type="danger" variant="plain" @click="handleDelete(item)">
+            删除
+          </wd-button>
+        </view>
+      </view>
+    </view>
+  </z-paging>
+</template>

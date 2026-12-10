@@ -1,3 +1,44 @@
+<script lang="ts" setup>
+import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { ref } from 'vue'
+
+import { importDramaStoryboardVideo } from '@/api/ai1/drama/storyboard'
+
+const emit = defineEmits<{
+  success: [] // 已导入，需要刷新详情
+}>()
+
+const toast = useToast()
+const visible = ref(false)
+const saving = ref(false)
+const storyboard = ref<AiDramaStoryboardRespVO>() // 当前镜头
+const fileUrl = ref('') // 已上传的视频地址
+
+/** 打开 */
+function open(item: AiDramaStoryboardRespVO) {
+  storyboard.value = item
+  fileUrl.value = ''
+  visible.value = true
+}
+
+defineExpose({ open })
+
+/** 提交导入 */
+async function handleSubmit() {
+  saving.value = true
+  try {
+    await importDramaStoryboardVideo({ id: storyboard.value!.id, fileUrl: fileUrl.value })
+    toast.success('已导入')
+    visible.value = false
+    emit('success')
+  } finally {
+    saving.value = false
+  }
+}
+</script>
+
 <template>
   <!-- 导入视频：外部视频直接作为已完成的镜头视频 -->
   <wd-popup
@@ -35,42 +76,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
-import { importDramaStoryboardVideo } from '@/api/ai1/drama/storyboard'
-
-const emit = defineEmits<{
-  success: [] // 已导入，需要刷新详情
-}>()
-
-const toast = useToast()
-const visible = ref(false)
-const saving = ref(false)
-const storyboard = ref<AiDramaStoryboardRespVO>() // 当前镜头
-const fileUrl = ref('') // 已上传的视频地址
-
-/** 打开 */
-function open(item: AiDramaStoryboardRespVO) {
-  storyboard.value = item
-  fileUrl.value = ''
-  visible.value = true
-}
-
-defineExpose({ open })
-
-/** 提交导入 */
-async function handleSubmit() {
-  saving.value = true
-  try {
-    await importDramaStoryboardVideo({ id: storyboard.value!.id, fileUrl: fileUrl.value })
-    toast.success('已导入')
-    visible.value = false
-    emit('success')
-  } finally {
-    saving.value = false
-  }
-}
-</script>

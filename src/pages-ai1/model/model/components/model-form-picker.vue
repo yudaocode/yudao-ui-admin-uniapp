@@ -1,25 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :filterable="filterable"
-    :columns="pickerOptions"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { AiModelRespVO } from '@/api/ai1/model/model'
+
 import { computed, ref, watch } from 'vue'
+
 import { getSimpleModelList } from '@/api/ai1/model/model'
 
 const props = withDefaults(defineProps<{
@@ -87,3 +70,22 @@ function handleClear() {
 
 watch(() => props.modelType, loadOptions, { immediate: true })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :filterable="filterable"
+    :columns="pickerOptions"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

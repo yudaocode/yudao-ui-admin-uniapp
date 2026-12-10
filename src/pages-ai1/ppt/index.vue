@@ -1,60 +1,15 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="AI PPT 生成"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- Tab 切换 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" shrink>
-        <wd-tab title="创建" />
-        <wd-tab title="我的 PPT" />
-      </wd-tabs>
-    </view>
-
-    <!-- 创建表单：切换 Tab 时保留表单内容 -->
-    <scroll-view v-show="tabIndex === 0" scroll-y class="min-h-0 flex-1">
-      <PptCreatePanel @submitted="handleSubmitted" />
-    </scroll-view>
-
-    <!-- 我的 PPT -->
-    <PptList
-      v-if="tabIndex === 1"
-      ref="listRef"
-      @preview="openPreview"
-      @outline="openOutline"
-      @prompt="handlePrompt"
-      @resume="handleResume"
-      @export="openExport"
-      @delete="handleDelete"
-    />
-
-    <!-- 预览、大纲 -->
-    <PptPreviewPopup ref="previewRef" @change="handlePreviewChange" @export="openExport" />
-    <PptOutlinePopup ref="outlineRef" />
-
-    <!-- 导出格式 -->
-    <wd-action-sheet
-      v-model="exportVisible"
-      :actions="AI_PPT_EXPORT_ACTIONS"
-      root-portal
-      :z-index="30"
-      @select="handleExport"
-    />
-  </view>
-</template>
-
+<!-- PPT 生成页 -->
 <script lang="ts" setup>
 import type { AiPptRespVO } from '@/api/ai1/ppt'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
 import { deletePptMy, exportPptMy, getPptMy, resumePptMy } from '@/api/ai1/ppt'
 import { navigateBackPlus } from '@/utils'
 import { AI_PPT_EXPORT_ACTIONS } from '@/utils/constants'
+
 import PptCreatePanel from './modules/ppt-create-panel.vue'
 import PptList from './modules/ppt-list.vue'
 import PptOutlinePopup from './components/ppt-outline-popup.vue'
@@ -153,3 +108,52 @@ async function handleDelete(item: AiPptRespVO) {
   listRef.value?.reload()
 }
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="AI PPT 生成"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- Tab 切换 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" shrink>
+        <wd-tab title="创建" />
+        <wd-tab title="我的 PPT" />
+      </wd-tabs>
+    </view>
+
+    <!-- 创建表单：切换 Tab 时保留表单内容 -->
+    <scroll-view v-show="tabIndex === 0" scroll-y class="min-h-0 flex-1">
+      <PptCreatePanel @submitted="handleSubmitted" />
+    </scroll-view>
+
+    <!-- 我的 PPT -->
+    <PptList
+      v-if="tabIndex === 1"
+      ref="listRef"
+      @preview="openPreview"
+      @outline="openOutline"
+      @prompt="handlePrompt"
+      @resume="handleResume"
+      @export="openExport"
+      @delete="handleDelete"
+    />
+
+    <!-- 预览、大纲 -->
+    <PptPreviewPopup ref="previewRef" @change="handlePreviewChange" @export="openExport" />
+    <PptOutlinePopup ref="outlineRef" />
+
+    <!-- 导出格式 -->
+    <wd-action-sheet
+      v-model="exportVisible"
+      :actions="AI_PPT_EXPORT_ACTIONS"
+      root-portal
+      :z-index="30"
+      @select="handleExport"
+    />
+  </view>
+</template>

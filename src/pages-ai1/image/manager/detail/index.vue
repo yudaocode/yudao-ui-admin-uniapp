@@ -1,46 +1,18 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="绘图详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容：管理员视角 -->
-    <view v-if="formData" class="pb-160rpx">
-      <wd-cell-group border>
-        <wd-cell title="用户" :value="getUserName(formData.userId)" />
-      </wd-cell-group>
-      <ImageDetail :image="formData" scope="admin" @open="handleOpen" />
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="formData && hasAccessByCodes(['ai1:image:update'])" class="yd-detail-footer">
-      <wd-button
-        :type="formData.publicStatus ? 'warning' : 'success'"
-        block
-        :disabled="!formData.publicStatus && formData.status !== AiImageStatusEnum.SUCCESS"
-        :loading="updating"
-        @click="handlePublicStatus"
-      >
-        {{ formData.publicStatus ? '不公开' : '公开' }}
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 绘图详情页 -->
 <script lang="ts" setup>
 import type { AiImageRespVO } from '@/api/ai1/image'
 import type { UserSimpleRespVO } from '@/api/system/user'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
 import { getImage, updateImage } from '@/api/ai1/image'
 import { getSimpleUserList } from '@/api/system/user'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AiImageStatusEnum } from '@/utils/constants'
+
 import ImageDetail from '../../components/image-detail.vue'
 
 const props = defineProps<{
@@ -57,7 +29,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AiImageRespVO>() // 详情数据
+const detailData = ref<AiImageRespVO>()
 const updating = ref(false) // 公开状态修改中
 const userList = ref<UserSimpleRespVO[]>([])
 
@@ -73,7 +45,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getImage(Number(props.id))
+    detailData.value = await getImage(Number(props.id))
   } finally {
     toast.close()
   }
@@ -86,10 +58,10 @@ function handleOpen(id: number) {
 
 /** 公开 / 不公开 */
 async function handlePublicStatus() {
-  if (!formData.value) {
+  if (!detailData.value) {
     return
   }
-  const publicStatus = !formData.value.publicStatus
+  const publicStatus = !detailData.value.publicStatus
   try {
     await dialog.confirm({
       title: '提示',
@@ -100,8 +72,8 @@ async function handlePublicStatus() {
   }
   updating.value = true
   try {
-    await updateImage({ id: formData.value.id, publicStatus })
-    formData.value.publicStatus = publicStatus
+    await updateImage({ id: detailData.value.id, publicStatus })
+    detailData.value.publicStatus = publicStatus
     toast.success('操作成功')
     uni.$emit('ai1:image:reload')
   } finally {
@@ -122,3 +94,35 @@ onMounted(async () => {
   ])
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="绘图详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容：管理员视角 -->
+    <view v-if="detailData" class="pb-160rpx">
+      <wd-cell-group border>
+        <wd-cell title="用户" :value="getUserName(detailData.userId)" />
+      </wd-cell-group>
+      <ImageDetail :image="detailData" scope="admin" @open="handleOpen" />
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view v-if="detailData && hasAccessByCodes(['ai1:image:update'])" class="yd-detail-footer">
+      <wd-button
+        :type="detailData.publicStatus ? 'warning' : 'success'"
+        block
+        :disabled="!detailData.publicStatus && detailData.status !== AiImageStatusEnum.SUCCESS"
+        :loading="updating"
+        @click="handlePublicStatus"
+      >
+        {{ detailData.publicStatus ? '不公开' : '公开' }}
+      </wd-button>
+    </view>
+  </view>
+</template>

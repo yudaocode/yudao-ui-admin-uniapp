@@ -1,3 +1,160 @@
+<!-- 长期记忆管理列表页 -->
+<script lang="ts" setup>
+import type { AiAgentMemoryPageReqVO, AiAgentMemoryRespVO } from '@/api/ai1/memory'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+
+import { deleteMemory, deleteMemoryList, getMemoryPage } from '@/api/ai1/memory'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<AiAgentMemoryRespVO[]>([])
+const queryParams = ref<AiAgentMemoryPageReqVO>({})
+const pagingRef = ref<ZPagingRef<AiAgentMemoryRespVO>>()
+const selecting = ref(false) // 是否处于批量选择模式
+const checkedIds = ref<number[]>([])
+const deleting = ref(false) // 批量删除状态
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getMemoryPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery(data?: AiAgentMemoryPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 刷新列表：同时清空勾选 */
+function handleRefresh() {
+  checkedIds.value = []
+  pagingRef.value?.reload()
+}
+
+/** 切换批量选择模式 */
+function toggleSelecting() {
+  if (!hasAccessByCodes(['ai1:memory:delete'])) {
+    return
+  }
+  selecting.value = !selecting.value
+  checkedIds.value = []
+}
+
+/** 勾选 / 取消勾选 */
+function toggleChecked(id: number) {
+  const index = checkedIds.value.indexOf(id)
+  if (index >= 0) {
+    checkedIds.value.splice(index, 1)
+  } else {
+    checkedIds.value.push(id)
+  }
+}
+
+/** 点击卡片：选择模式下勾选，否则查看详情 */
+function handleItemClick(item: AiAgentMemoryRespVO) {
+  if (selecting.value) {
+    toggleChecked(item.id)
+    return
+  }
+  if (hasAccessByCodes(['ai1:memory:query'])) {
+    handleDetail(item)
+  }
+}
+
+/** 查看详情 */
+function handleDetail(item: AiAgentMemoryRespVO) {
+  uni.navigateTo({ url: `/pages-ai1/memory/manager/detail/index?id=${item.id}` })
+}
+
+/** 编辑记忆 */
+function handleEdit(item: AiAgentMemoryRespVO) {
+  uni.navigateTo({ url: `/pages-ai1/memory/manager/form/index?id=${item.id}` })
+}
+
+/** 删除记忆 */
+async function handleDelete(item: AiAgentMemoryRespVO) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '删除后将根据历史对话重新生成该记忆，是否确认删除？',
+    })
+  } catch {
+    return
+  }
+  await deleteMemory(item.id)
+  toast.success('删除成功')
+  handleRefresh()
+}
+
+/** 批量删除 */
+async function handleDeleteBatch() {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '删除后将根据历史对话重新生成所选记忆，是否确认删除？',
+    })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    await deleteMemoryList(checkedIds.value)
+    toast.success('删除成功')
+    selecting.value = false
+    handleRefresh()
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('ai1:memory:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('ai1:memory:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -83,156 +240,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { deleteMemory, deleteMemoryList, getMemoryPage } from '@/api/ai1/memory'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<AiAgentMemoryRespVO[]>([])
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const pagingRef = ref<any>() // 分页组件引用
-const selecting = ref(false) // 是否处于批量选择模式
-const checkedIds = ref<number[]>([])
-const deleting = ref(false) // 批量删除状态
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询长期记忆列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getMemoryPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载：清空勾选 */
-function reload() {
-  checkedIds.value = []
-  pagingRef.value?.reload()
-}
-
-/** 切换批量选择模式 */
-function toggleSelecting() {
-  if (!hasAccessByCodes(['ai1:memory:delete'])) {
-    return
-  }
-  selecting.value = !selecting.value
-  checkedIds.value = []
-}
-
-/** 勾选 / 取消勾选 */
-function toggleChecked(id: number) {
-  const index = checkedIds.value.indexOf(id)
-  if (index >= 0) {
-    checkedIds.value.splice(index, 1)
-  } else {
-    checkedIds.value.push(id)
-  }
-}
-
-/** 点击卡片：选择模式下勾选，否则查看详情 */
-function handleItemClick(item: AiAgentMemoryRespVO) {
-  if (selecting.value) {
-    toggleChecked(item.id)
-    return
-  }
-  if (hasAccessByCodes(['ai1:memory:query'])) {
-    handleDetail(item)
-  }
-}
-
-/** 查看详情 */
-function handleDetail(item: AiAgentMemoryRespVO) {
-  uni.navigateTo({ url: `/pages-ai1/memory/manager/detail/index?id=${item.id}` })
-}
-
-/** 编辑记忆 */
-function handleEdit(item: AiAgentMemoryRespVO) {
-  uni.navigateTo({ url: `/pages-ai1/memory/manager/form/index?id=${item.id}` })
-}
-
-/** 删除记忆 */
-async function handleDelete(item: AiAgentMemoryRespVO) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '删除后将根据历史对话重新生成该记忆，是否确认删除？',
-    })
-  } catch {
-    return
-  }
-  await deleteMemory(item.id)
-  toast.success('删除成功')
-  reload()
-}
-
-/** 批量删除 */
-async function handleDeleteBatch() {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '删除后将根据历史对话重新生成所选记忆，是否确认删除？',
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteMemoryList(checkedIds.value)
-    toast.success('删除成功')
-    selecting.value = false
-    reload()
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('ai1:memory:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('ai1:memory:reload', reload)
-})
-</script>

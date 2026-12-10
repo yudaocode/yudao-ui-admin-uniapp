@@ -47,9 +47,9 @@ export interface SessionMessageWebPage {
 export interface AiSessionMessageRespVO {
   id: number // 编号；助手消息的编号同时作为续传的结果流标识
   sessionId: number // 会话编号
-  role: string // 角色，参见 AiSessionMessageRoleEnum
+  role: string // 角色，参见 AiSessionMessageRoleEnum 枚举
   parts: SessionMessagePart[] // 消息片段
-  status: number // 状态：0 生成中；1 完成；2 失败；3 已停止
+  status: number // 状态，参见 AiSessionMessageStatusEnum 枚举
   modelId?: number // 实际使用的模型编号
   model?: string // 实际使用的模型标识
   requestId?: string // 请求编号，对应请求日志
@@ -119,22 +119,22 @@ function openSessionStream(url: string, body: object | undefined, controller: Ab
 
 const pendingStops = new Map<number, Promise<unknown>>() // 进行中的停止请求，key 为会话编号；停止按会话定位生成中的消息，迟到的请求会停掉同会话的下一条回复
 
-/** 获得【我的】会话消息列表 */
+/** 查询【我的】会话消息列表 */
 export function getSessionMessageMyList(sessionId: number) {
   return http.get<AiSessionMessageRespVO[]>(`/ai1/session/message/my-list?sessionId=${sessionId}`)
 }
 
-/** 获得会话消息列表（管理端） */
+/** 查询会话消息列表 */
 export function getSessionMessageList(sessionId: number) {
   return http.get<AiSessionMessageRespVO[]>(`/ai1/session/message/list?sessionId=${sessionId}`)
 }
 
-/** 获得会话消息分页（管理端） */
+/** 查询会话消息分页 */
 export function getSessionMessagePage(params: AiSessionMessagePageReqVO) {
   return http.get<PageResult<AiSessionMessageRespVO>>('/ai1/session/message/page', params)
 }
 
-/** 停止【我的】会话中正在生成的消息 */
+/** 停止【我的】会话生成 */
 export async function stopSessionMessageMy(sessionId: number) {
   const promise = http.post<boolean>(`/ai1/session/message/stop-my?sessionId=${sessionId}`)
   // 与同会话之前的停止请求合并等待，结束后才允许发送
@@ -160,7 +160,7 @@ export async function sendSessionMessageStream(data: AiSessionMessageSendReqVO, 
   return await openSessionStream('/ai1/session/message/send-stream', data, controller, handlers)
 }
 
-/** 续传消息（流式） */
+/** 断线续传（流式） */
 export function resumeSessionMessageStream(messageId: number, lastEventId: string | undefined, controller: AbortController, handlers: SessionStreamHandlers) {
   const query = [
     `messageId=${messageId}`,

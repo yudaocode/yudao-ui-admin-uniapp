@@ -1,3 +1,82 @@
+<script lang="ts" setup>
+import type { AiPptRespVO } from '@/api/ai1/ppt'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
+
+import { redrawSlideMy, updateSlideImageMy } from '@/api/ai1/ppt'
+import { AiPptStatusEnum } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+
+import PptSlideImage from './ppt-slide-image.vue'
+
+type Slide = NonNullable<AiPptRespVO['slides']>[number] // 幻灯片
+type SlideImageVersion = NonNullable<Slide['images']>[number] // 幻灯片的一个图片版本
+
+const props = defineProps<{
+  ppt?: AiPptRespVO // 当前 PPT
+  slide?: Slide // 当前页
+}>()
+
+const emit = defineEmits<{
+  success: [] // 已提交重绘或切换版本，用于刷新详情
+}>()
+
+const toast = useToast()
+const visible = ref(false)
+const prompt = ref('') // 生图提示词
+const redrawing = ref(false)
+const isRunning = computed(() => props.ppt?.status === AiPptStatusEnum.IN_PROGRESS)
+const isSlideRedrawing = computed(() => isRunning.value && props.slide?.status === AiPptStatusEnum.IN_PROGRESS) // 本页是否重绘中
+
+/** 打开弹窗：带入本页当前版本的完整提示词 */
+function open(currentPrompt: string) {
+  prompt.value = currentPrompt
+  visible.value = true
+}
+
+/** 关闭弹窗 */
+function close() {
+  visible.value = false
+}
+
+/** 重新生成：异步重绘，任务回到生成中 */
+async function handleRedraw() {
+  if (!props.ppt || !props.slide) {
+    return
+  }
+  const text = prompt.value.trim()
+  if (!text) {
+    toast.warning('请输入生图提示词')
+    return
+  }
+  redrawing.value = true
+  try {
+    await redrawSlideMy({ id: props.ppt.id, slideIndex: props.slide.index, prompt: text })
+    toast.success('已提交重绘')
+    emit('success')
+  } finally {
+    redrawing.value = false
+  }
+}
+
+/** 切换历史版本：立即设为当前，不重新生成 */
+async function handleSwitchImage(image: SlideImageVersion) {
+  if (!props.ppt || !props.slide || image.url === props.slide.imageUrl) {
+    return
+  }
+  if (isRunning.value) {
+    toast.warning('任务生成中，请稍后再切换')
+    return
+  }
+  await updateSlideImageMy({ id: props.ppt.id, slideIndex: props.slide.index, imageUrl: image.url })
+  toast.success('已设为当前版本')
+  emit('success')
+}
+
+defineExpose({ open, close })
+</script>
+
 <template>
   <!-- 修改本页弹窗：修改提示词重绘、切换历史版本 -->
   <wd-popup
@@ -73,79 +152,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { AiPptRespVO } from '@/api/ai1/ppt'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { redrawSlideMy, updateSlideImageMy } from '@/api/ai1/ppt'
-import { AiPptStatusEnum } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import PptSlideImage from './ppt-slide-image.vue'
-
-type Slide = NonNullable<AiPptRespVO['slides']>[number] // 幻灯片
-type SlideImageVersion = NonNullable<Slide['images']>[number] // 幻灯片的一个图片版本
-
-const props = defineProps<{
-  ppt?: AiPptRespVO // 当前 PPT
-  slide?: Slide // 当前页
-}>()
-
-const emit = defineEmits<{
-  success: [] // 已提交重绘或切换版本，用于刷新详情
-}>()
-
-const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const prompt = ref('') // 生图提示词
-const redrawing = ref(false) // 重绘提交状态
-const isRunning = computed(() => props.ppt?.status === AiPptStatusEnum.IN_PROGRESS) // 任务是否生成中
-const isSlideRedrawing = computed(() => isRunning.value && props.slide?.status === AiPptStatusEnum.IN_PROGRESS) // 本页是否重绘中
-
-/** 打开弹窗：带入本页当前版本的完整提示词 */
-function open(currentPrompt: string) {
-  prompt.value = currentPrompt
-  visible.value = true
-}
-
-/** 关闭弹窗 */
-function close() {
-  visible.value = false
-}
-
-/** 重新生成：异步重绘，任务回到生成中 */
-async function handleRedraw() {
-  if (!props.ppt || !props.slide) {
-    return
-  }
-  const text = prompt.value.trim()
-  if (!text) {
-    toast.warning('请输入生图提示词')
-    return
-  }
-  redrawing.value = true
-  try {
-    await redrawSlideMy({ id: props.ppt.id, slideIndex: props.slide.index, prompt: text })
-    toast.success('已提交重绘')
-    emit('success')
-  } finally {
-    redrawing.value = false
-  }
-}
-
-/** 切换历史版本：立即设为当前，不重新生成 */
-async function handleSwitchImage(image: SlideImageVersion) {
-  if (!props.ppt || !props.slide || image.url === props.slide.imageUrl) {
-    return
-  }
-  if (isRunning.value) {
-    toast.warning('任务生成中，请稍后再切换')
-    return
-  }
-  await updateSlideImageMy({ id: props.ppt.id, slideIndex: props.slide.index, imageUrl: image.url })
-  toast.success('已设为当前版本')
-  emit('success')
-}
-
-defineExpose({ open, close })
-</script>

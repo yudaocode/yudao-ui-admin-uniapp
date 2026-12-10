@@ -1,3 +1,45 @@
+<script lang="ts" setup>
+import type { SessionMessageToolCall } from '@/api/ai1/session/message'
+
+import { computed, ref, watch } from 'vue'
+
+import { AiToolCallStatusEnum } from '@/utils/constants'
+
+const props = defineProps<{
+  toolCall: SessionMessageToolCall // 工具调用
+}>()
+
+const expanded = ref(props.toolCall.status === AiToolCallStatusEnum.RUNNING) // 是否展开入参与结果；历史消息默认收起
+
+/** 执行结束时，自动收起一次 */
+watch(() => props.toolCall.status, (_, oldStatus) => {
+  if (oldStatus === AiToolCallStatusEnum.RUNNING) {
+    expanded.value = false
+  }
+})
+
+const statusInfo = computed(() => {
+  switch (props.toolCall.status) {
+    case AiToolCallStatusEnum.SUCCESS:
+      return undefined
+    case AiToolCallStatusEnum.RUNNING:
+      return { label: '执行中', color: '#1677ff' }
+    case AiToolCallStatusEnum.FAILED:
+      return { label: '失败', color: '#f5222d' }
+    default:
+      return { label: '结果未知', color: '#fa8c16' }
+  }
+}) // 状态展示：成功时不展示
+const inputText = computed(() => JSON.stringify(props.toolCall.input ?? {}, null, 2))
+const costText = computed(() => {
+  const { startTime, endTime } = props.toolCall
+  if (!startTime || !endTime) {
+    return ''
+  }
+  return `${((endTime - startTime) / 1000).toFixed(2)} s`
+})
+</script>
+
 <template>
   <!-- 工具调用：执行时展开，结束后自动收起一次，之后由用户点击切换 -->
   <view>
@@ -38,46 +80,6 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { SessionMessageToolCall } from '@/api/ai1/session/message'
-import { computed, ref, watch } from 'vue'
-import { AiToolCallStatusEnum } from '@/utils/constants'
-
-const props = defineProps<{
-  toolCall: SessionMessageToolCall // 工具调用
-}>()
-
-const expanded = ref(props.toolCall.status === AiToolCallStatusEnum.RUNNING) // 是否展开入参与结果；历史消息默认收起
-
-/** 执行结束时，自动收起一次 */
-watch(() => props.toolCall.status, (_, oldStatus) => {
-  if (oldStatus === AiToolCallStatusEnum.RUNNING) {
-    expanded.value = false
-  }
-})
-
-const statusInfo = computed(() => { // 状态展示：成功时不展示
-  switch (props.toolCall.status) {
-    case AiToolCallStatusEnum.SUCCESS:
-      return undefined
-    case AiToolCallStatusEnum.RUNNING:
-      return { label: '执行中', color: '#1677ff' }
-    case AiToolCallStatusEnum.FAILED:
-      return { label: '失败', color: '#f5222d' }
-    default:
-      return { label: '结果未知', color: '#fa8c16' }
-  }
-})
-const inputText = computed(() => JSON.stringify(props.toolCall.input ?? {}, null, 2)) // 入参文本
-const costText = computed(() => { // 耗时文本
-  const { startTime, endTime } = props.toolCall
-  if (!startTime || !endTime) {
-    return ''
-  }
-  return `${((endTime - startTime) / 1000).toFixed(2)} s`
-})
-</script>
 
 <style lang="scss" scoped>
 .tool-pre {

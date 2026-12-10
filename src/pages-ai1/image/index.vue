@@ -1,88 +1,15 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="AI 图片生成"
-      right-text="市场"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-      @click-right="handleMarket"
-    />
-
-    <!-- Tab 切换 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" shrink>
-        <wd-tab title="创作" />
-        <wd-tab title="我的作品" />
-      </wd-tabs>
-    </view>
-
-    <!-- 创作：切换 Tab 时保留表单内容；参数区单独滚动，生成按钮在下方独占一行 -->
-    <view v-show="tabIndex === 0" class="min-h-0 flex flex-1 flex-col">
-      <scroll-view scroll-y class="min-h-0 flex-1">
-        <view class="p-24rpx">
-          <!-- 模型 -->
-          <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-            <wd-cell-group border>
-              <ImageModelFormPicker v-model="modelId" :models="models" />
-            </wd-cell-group>
-            <view v-if="modelsLoadFailed" class="px-32rpx pb-16rpx text-22rpx text-[#f5222d]" @click="loadModels">
-              模型列表加载失败，点击重试
-            </view>
-            <view v-else-if="modelsLoaded && models.length === 0" class="px-32rpx pb-16rpx text-22rpx text-[#fa8c16] leading-34rpx">
-              没有可用的绘图模型，请先在「模型配置」启用绘图模型
-            </view>
-          </view>
-
-          <!-- 创作表单：按模型能力显示参数 -->
-          <view v-if="selectedModel && isMidjourney" class="mt-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
-            <ImageMidjourneyForm ref="midjourneyFormRef" :model="selectedModel" />
-          </view>
-          <view v-else-if="selectedModel && selectedCapability" class="mt-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
-            <ImageDrawForm
-              ref="drawFormRef"
-              :key="selectedModel.id"
-              :model="selectedModel"
-              :capability="selectedCapability"
-            />
-          </view>
-        </view>
-      </scroll-view>
-
-      <!-- 底部生成按钮 -->
-      <view class="shrink-0 bg-white px-24rpx pb-[calc(16rpx+env(safe-area-inset-bottom))] pt-16rpx">
-        <wd-button block type="primary" :loading="submitting" :disabled="!selectedModel" @click="handleSubmit">
-          {{ submitting ? '提交中...' : '生成图片' }}
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 我的作品：公开作品在独立的「图片市场」 -->
-    <ImageList
-      v-if="tabIndex === 1"
-      ref="listRef"
-      scope="mine"
-      @detail="handleDetail"
-      @regenerate="handleRegenerate"
-      @inpaint="handleInpaint"
-    />
-
-    <!-- 详情 -->
-    <ImageDetailPopup ref="detailRef" />
-
-    <!-- 局部重绘 -->
-    <ImageMaskPopup ref="maskRef" @success="listRef?.reload()" />
-  </view>
-</template>
-
+<!-- 图片生成页 -->
 <script lang="ts" setup>
 import type { AiImageRespVO } from '@/api/ai1/image'
 import type { AiModelRespVO } from '@/api/ai1/model/model'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, ref } from 'vue'
+
 import { getSimpleModelList } from '@/api/ai1/model/model'
 import { navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, AiPlatformEnum, getImageModelCapability, getImageModelDisabledReason, isImagePlatform } from '@/utils/constants'
+
 import ImageDetailPopup from './components/image-detail-popup.vue'
 import ImageDrawForm from './modules/image-draw-form.vue'
 import ImageList from './components/image-list.vue'
@@ -189,3 +116,80 @@ onMounted(() => {
   loadModels()
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="AI 图片生成"
+      right-text="市场"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+      @click-right="handleMarket"
+    />
+
+    <!-- Tab 切换 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" shrink>
+        <wd-tab title="创作" />
+        <wd-tab title="我的作品" />
+      </wd-tabs>
+    </view>
+
+    <!-- 创作：切换 Tab 时保留表单内容；参数区单独滚动，生成按钮在下方独占一行 -->
+    <view v-show="tabIndex === 0" class="min-h-0 flex flex-1 flex-col">
+      <scroll-view scroll-y class="min-h-0 flex-1">
+        <view class="p-24rpx">
+          <!-- 模型 -->
+          <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+            <wd-cell-group border>
+              <ImageModelFormPicker v-model="modelId" :models="models" />
+            </wd-cell-group>
+            <view v-if="modelsLoadFailed" class="px-32rpx pb-16rpx text-22rpx text-[#f5222d]" @click="loadModels">
+              模型列表加载失败，点击重试
+            </view>
+            <view v-else-if="modelsLoaded && models.length === 0" class="px-32rpx pb-16rpx text-22rpx text-[#fa8c16] leading-34rpx">
+              没有可用的绘图模型，请先在「模型配置」启用绘图模型
+            </view>
+          </view>
+
+          <!-- 创作表单：按模型能力显示参数 -->
+          <view v-if="selectedModel && isMidjourney" class="mt-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
+            <ImageMidjourneyForm ref="midjourneyFormRef" :model="selectedModel" />
+          </view>
+          <view v-else-if="selectedModel && selectedCapability" class="mt-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
+            <ImageDrawForm
+              ref="drawFormRef"
+              :key="selectedModel.id"
+              :model="selectedModel"
+              :capability="selectedCapability"
+            />
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 底部生成按钮 -->
+      <view class="shrink-0 bg-white px-24rpx pb-[calc(16rpx+env(safe-area-inset-bottom))] pt-16rpx">
+        <wd-button block type="primary" :loading="submitting" :disabled="!selectedModel" @click="handleSubmit">
+          {{ submitting ? '提交中...' : '生成图片' }}
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 我的作品：公开作品在独立的「图片市场」 -->
+    <ImageList
+      v-if="tabIndex === 1"
+      ref="listRef"
+      scope="mine"
+      @detail="handleDetail"
+      @regenerate="handleRegenerate"
+      @inpaint="handleInpaint"
+    />
+
+    <!-- 详情 -->
+    <ImageDetailPopup ref="detailRef" />
+
+    <!-- 局部重绘 -->
+    <ImageMaskPopup ref="maskRef" @success="listRef?.reload()" />
+  </view>
+</template>

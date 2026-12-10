@@ -1,24 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :type="type"
-    :filterable="filterable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { AiSkillRespVO } from '@/api/ai1/skill'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleSkillList } from '@/api/ai1/skill'
 
 const props = withDefaults(defineProps<{
@@ -61,3 +45,21 @@ onMounted(async () => {
   options.value = await getSimpleSkillList()
 })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :type="type"
+    :filterable="filterable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+  />
+</template>

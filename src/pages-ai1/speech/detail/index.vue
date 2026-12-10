@@ -1,32 +1,14 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="语音详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <SpeechDetailContent :detail="formData">
-        <template #actions>
-          <wd-button class="flex-1" variant="plain" :disabled="!formData.id" @click="handleAgain">
-            再次生成
-          </wd-button>
-        </template>
-      </SpeechDetailContent>
-    </scroll-view>
-  </view>
-</template>
-
+<!-- 语音详情页 -->
 <script lang="ts" setup>
 import type { AiSpeechRespVO } from '@/api/ai1/speech'
+
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { getSpeechMy } from '@/api/ai1/speech'
 import { isSpeechRunning } from '@/pages-ai1/utils/speech'
 import { navigateBackPlus } from '@/utils'
+
 import SpeechDetailContent from '../components/speech-detail-content.vue'
 
 const props = defineProps<{
@@ -42,7 +24,7 @@ definePage({
 
 const POLL_INTERVAL = 3000 // 生成中时的刷新间隔
 
-const formData = ref<AiSpeechRespVO>({} as AiSpeechRespVO) // 详情数据
+const detailData = ref<AiSpeechRespVO>({} as AiSpeechRespVO)
 let pollTimer: ReturnType<typeof setTimeout> | undefined
 
 /** 返回上一页 */
@@ -55,15 +37,15 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getSpeechMy(Number(props.id))
-  if (isSpeechRunning(formData.value)) {
+  detailData.value = await getSpeechMy(Number(props.id))
+  if (isSpeechRunning(detailData.value)) {
     pollTimer = setTimeout(getDetail, POLL_INTERVAL)
   }
 }
 
 /** 再次生成：回到合成页并带入参数 */
 function handleAgain() {
-  uni.$emit('ai1:speech:again', formData.value)
+  uni.$emit('ai1:speech:again', detailData.value)
   handleBack()
 }
 
@@ -79,3 +61,25 @@ onUnload(() => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="语音详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <SpeechDetailContent :detail="detailData">
+        <template #actions>
+          <wd-button class="flex-1" variant="plain" :disabled="!detailData.id" @click="handleAgain">
+            再次生成
+          </wd-button>
+        </template>
+      </SpeechDetailContent>
+    </scroll-view>
+  </view>
+</template>

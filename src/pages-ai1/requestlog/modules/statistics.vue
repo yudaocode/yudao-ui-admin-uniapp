@@ -1,3 +1,32 @@
+<script lang="ts" setup>
+import type { AiRequestLogStatisticsRespVO } from '@/api/ai1/request-log'
+
+import { ref } from 'vue'
+
+import { getRequestLogStatistics } from '@/api/ai1/request-log'
+import { formatTokenCount } from '@/pages-ai1/utils/format'
+import { formatNumber } from '@/utils/format'
+
+const loading = ref(false)
+const statistics = ref<AiRequestLogStatisticsRespVO>() // 筛选结果统计；未加载或加载失败时为空，不展示 0
+
+/** 查询筛选结果统计 */
+async function getStatistics(params: Record<string, any>) {
+  if (loading.value) {
+    return
+  }
+  loading.value = true
+  statistics.value = undefined
+  try {
+    statistics.value = await getRequestLogStatistics({ ...params }).catch(() => undefined)
+  } finally {
+    loading.value = false
+  }
+}
+
+defineExpose({ getStatistics, loading })
+</script>
+
 <template>
   <!-- 统计：后端按同一筛选条件统计全部匹配记录 -->
   <view class="grid grid-cols-2 mb-24rpx gap-16rpx">
@@ -51,30 +80,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiRequestLogStatisticsRespVO } from '@/api/ai1/requestlog'
-import { ref } from 'vue'
-import { getRequestLogStatistics } from '@/api/ai1/requestlog'
-import { formatTokenCount } from '@/pages-ai1/utils/format'
-import { formatNumber } from '@/utils/format'
-
-const loading = ref(false) // 统计加载状态
-const statistics = ref<AiRequestLogStatisticsRespVO>() // 筛选结果统计；未加载或加载失败时为空，不展示 0
-
-/** 查询筛选结果统计 */
-async function getStatistics(params: Record<string, any>) {
-  if (loading.value) {
-    return
-  }
-  loading.value = true
-  statistics.value = undefined
-  try {
-    statistics.value = await getRequestLogStatistics({ ...params }).catch(() => undefined)
-  } finally {
-    loading.value = false
-  }
-}
-
-defineExpose({ getStatistics, loading })
-</script>

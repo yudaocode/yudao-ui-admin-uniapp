@@ -1,43 +1,14 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="AI 图片识别"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- Tab 切换 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" shrink>
-        <wd-tab title="识别" />
-        <wd-tab title="识别记录" />
-      </wd-tabs>
-    </view>
-
-    <!-- 识别：切换 Tab 时保留图片和结果 -->
-    <scroll-view v-show="tabIndex === 0" scroll-y class="min-h-0 flex-1">
-      <OcrRecognizePanel ref="panelRef" />
-    </scroll-view>
-
-    <!-- 识别记录 -->
-    <OcrList
-      v-if="tabIndex === 1"
-      ref="listRef"
-      :current-id="panelRef?.currentId"
-      @open="handleOpen"
-      @delete="handleDelete"
-    />
-  </view>
-</template>
-
+<!-- 图片识别页 -->
 <script lang="ts" setup>
 import type { AiOcrRespVO } from '@/api/ai1/ocr'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
 import { deleteOcrMy } from '@/api/ai1/ocr'
 import { navigateBackPlus } from '@/utils'
+
 import OcrList from './modules/ocr-list.vue'
 import OcrRecognizePanel from './modules/ocr-recognize-panel.vue'
 
@@ -81,3 +52,36 @@ async function handleDelete(item: AiOcrRespVO) {
   listRef.value?.reload()
 }
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="AI 图片识别"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- Tab 切换 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" shrink>
+        <wd-tab title="识别" />
+        <wd-tab title="识别记录" />
+      </wd-tabs>
+    </view>
+
+    <!-- 识别：切换 Tab 时保留图片和结果 -->
+    <scroll-view v-show="tabIndex === 0" scroll-y class="min-h-0 flex-1">
+      <OcrRecognizePanel ref="panelRef" />
+    </scroll-view>
+
+    <!-- 识别记录 -->
+    <OcrList
+      v-if="tabIndex === 1"
+      ref="listRef"
+      :current-id="panelRef?.currentId"
+      @open="handleOpen"
+      @delete="handleDelete"
+    />
+  </view>
+</template>

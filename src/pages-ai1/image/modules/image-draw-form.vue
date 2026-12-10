@@ -1,3 +1,191 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { AiImageDrawReqVO, AiImageOptions, AiImageRespVO } from '@/api/ai1/image'
+import type { AiModelRespVO } from '@/api/ai1/model/model'
+import type { ImageAdvancedField, ImageModelCapability } from '@/utils/constants'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { ref } from 'vue'
+
+import { drawImage, optimizePrompt } from '@/api/ai1/image'
+import { AiImageInputRoleEnum, getImageSizeRatio, ImageHotWords, parseImageSize } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  model: AiModelRespVO // 当前模型
+  capability: ImageModelCapability // 当前模型的能力
+}>()
+
+const toast = useToast()
+const negativePromptMax = 2000 // 与 AiImageDrawReqVO.negativePrompt 上限一致
+const formRef = ref<FormInstance>()
+const formData = ref<Record<string, any>>(buildInitialFormData()) // 表单数据：高级参数按模型能力动态出现
+const customSize = ref(false)
+const optimizing = ref(false) // 生成专业绘画指令状态
+const activeNames = ref<string[]>([]) // 展开的折叠面板
+const formSchema = createFormSchema(() => ({
+  prompt: [{ required: true, message: '请输入画面描述' }],
+  width: [
+    { required: () => customSize.value, message: '请输入宽度' },
+    { validator: value => !customSize.value || isCustomStep(value) || `宽度需为 ${props.capability.custom!.step} 的倍数` },
+  ],
+  height: [
+    { required: () => customSize.value, message: '请输入高度' },
+    { validator: value => !customSize.value || isCustomStep(value) || `高度需为 ${props.capability.custom!.step} 的倍数` },
+  ],
+}))
+
+/** 表单的初始值：取模型能力的第一项、高级参数的默认值 */
+function buildInitialFormData() {
+  const data: Record<string, any> = {
+    prompt: '',
+    negativePrompt: '',
+    referenceImageUrls: [],
+    size: props.capability.sizes?.[0],
+    width: undefined,
+    height: undefined,
+    sizeLevel: props.capability.tiers?.[0],
+    quality: props.capability.qualities?.[0],
+  }
+  props.capability.advanced?.forEach((field) => {
+    data[field.key] = field.default
+  })
+  if (data.size) {
+    Object.assign(data, parseImageSize(data.size))
+  }
+  return data
+}
+
+/** 获得高级参数的配置；为空表示当前模型不开放 */
+function getAdvanced(key: ImageAdvancedField['key']) {
+  return props.capability.advanced?.find(field => field.key === key)
+}
+
+/** 尺寸卡片的样式 */
+function getChipClass(active: boolean) {
+  return active ? 'border-[#1677ff] bg-[#eef4ff]' : 'border-[#e5e5e5]'
+}
+
+/** 尺寸换算的比例文案 */
+function getRatioText(size: string) {
+  const { width, height } = parseImageSize(size)
+  return getImageSizeRatio(width, height)
+}
+
+/** 自定义宽高是否为步长的倍数 */
+function isCustomStep(value: unknown) {
+  return Number(value) % props.capability.custom!.step === 0
+}
+
+/** 数字输入的值：空值为 undefined；小数输入可能是字符串，转为数字 */
+function toNumber(value: unknown) {
+  return value === '' || value === null || value === undefined ? undefined : Number(value)
+}
+
+/** 选择尺寸 */
+function handleSizeClick(size: string) {
+  customSize.value = false
+  formData.value.size = size
+  Object.assign(formData.value, parseImageSize(size))
+}
+
+/** 随机热词 */
+function handleRandomHotWord() {
+  formData.value.prompt = ImageHotWords[Math.floor(Math.random() * ImageHotWords.length)]
+}
+
+/** 生成专业绘画指令 */
+async function handleOptimizePrompt() {
+  if (!formData.value.prompt?.trim()) {
+    toast.warning('请先输入画面描述')
+    return
+  }
+  optimizing.value = true
+  try {
+    const prompt = await optimizePrompt(formData.value.prompt)
+    formData.value.prompt = prompt.slice(0, props.capability.promptMax)
+  } finally {
+    optimizing.value = false
+  }
+}
+
+/** 提交：校验通过并提交成功时返回 true；loading 由父页面的生成按钮承接 */
+async function submit() {
+  const { valid } = await formRef.value!.validate()
+  if (!valid) {
+    return false
+  }
+  const data = formData.value
+  const capability = props.capability
+  const isTier = capability.sizeMode === 'tier'
+  const width = isTier ? undefined : toNumber(data.width)
+  const height = isTier ? undefined : toNumber(data.height)
+  const reqData: AiImageDrawReqVO = {
+    modelId: props.model.id!,
+    prompt: data.prompt,
+    negativePrompt: capability.negativePrompt ? data.negativePrompt || undefined : undefined,
+    referenceImageUrls: capability.reference.max > 0 ? data.referenceImageUrls : undefined,
+    width,
+    height,
+    sizeLevel: isTier ? data.sizeLevel : undefined,
+    aspectRatio: isTier ? undefined : getImageSizeRatio(width, height) || undefined,
+    quality: capability.qualities?.length ? data.quality : undefined,
+    seed: getAdvanced('seed') ? toNumber(data.seed) : undefined,
+    steps: getAdvanced('steps') ? toNumber(data.steps) : undefined,
+    cfgScale: getAdvanced('cfgScale') ? toNumber(data.cfgScale) : undefined,
+    sampler: getAdvanced('sampler') ? data.sampler || undefined : undefined,
+    stylePreset: getAdvanced('stylePreset') ? data.stylePreset || undefined : undefined,
+    clipGuidancePreset: getAdvanced('clipGuidancePreset') ? data.clipGuidancePreset || undefined : undefined,
+  }
+  await drawImage(reqData)
+  return true
+}
+
+/** 重新生成：回填参数；不在当前模型能力内的值不回填 */
+function setValues(image: AiImageRespVO) {
+  const capability = props.capability
+  const data = buildInitialFormData()
+  data.prompt = image.prompt
+  if (capability.negativePrompt) {
+    data.negativePrompt = image.negativePrompt || ''
+  }
+  if (capability.reference.max > 0) {
+    data.referenceImageUrls = (image.inputImages || [])
+      .filter(item => item.role === AiImageInputRoleEnum.REFERENCE)
+      .map(item => item.url)
+      .slice(0, capability.reference.max)
+  }
+  customSize.value = false
+  if (capability.sizeMode === 'tier') {
+    const size = image.seedreamOptions?.size
+    if (size && capability.tiers?.includes(size)) {
+      data.sizeLevel = size
+    }
+  } else if (image.width && image.height) {
+    const size = `${image.width}x${image.height}`
+    if (capability.sizes?.includes(size)) {
+      Object.assign(data, { size, width: image.width, height: image.height })
+    } else if (capability.custom) {
+      Object.assign(data, { size: undefined, width: image.width, height: image.height })
+      customSize.value = true
+    }
+  }
+  const options: AiImageOptions = image.options || {}
+  if (options.quality && capability.qualities?.includes(options.quality)) {
+    data.quality = options.quality
+  }
+  capability.advanced?.forEach((field) => {
+    const value = options[field.key]
+    if (value !== undefined && value !== null) {
+      data[field.key] = value
+    }
+  })
+  formData.value = data
+}
+
+defineExpose({ submit, setValues })
+</script>
+
 <template>
   <!-- 通用模型、Seedream 的创作表单：字段按模型能力显示 -->
   <wd-form ref="formRef" :model="formData" :schema="formSchema">
@@ -195,189 +383,3 @@
     </wd-collapse>
   </wd-form>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AiImageDrawReqVO, AiImageOptions, AiImageRespVO } from '@/api/ai1/image'
-import type { AiModelRespVO } from '@/api/ai1/model/model'
-import type { ImageAdvancedField, ImageModelCapability } from '@/utils/constants'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
-import { drawImage, optimizePrompt } from '@/api/ai1/image'
-import { AiImageInputRoleEnum, getImageSizeRatio, ImageHotWords, parseImageSize } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  model: AiModelRespVO // 当前模型
-  capability: ImageModelCapability // 当前模型的能力
-}>()
-
-const toast = useToast()
-const negativePromptMax = 2000 // 与 AiImageDrawReqVO.negativePrompt 上限一致
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<Record<string, any>>(buildInitialFormData()) // 表单数据：高级参数按模型能力动态出现
-const customSize = ref(false) // 是否自定义宽高
-const optimizing = ref(false) // 生成专业绘画指令状态
-const activeNames = ref<string[]>([]) // 展开的折叠面板
-const formSchema = createFormSchema(() => ({
-  prompt: [{ required: true, message: '请输入画面描述' }],
-  width: [
-    { required: () => customSize.value, message: '请输入宽度' },
-    { validator: value => !customSize.value || isCustomStep(value) || `宽度需为 ${props.capability.custom!.step} 的倍数` },
-  ],
-  height: [
-    { required: () => customSize.value, message: '请输入高度' },
-    { validator: value => !customSize.value || isCustomStep(value) || `高度需为 ${props.capability.custom!.step} 的倍数` },
-  ],
-}))
-
-/** 表单的初始值：取模型能力的第一项、高级参数的默认值 */
-function buildInitialFormData() {
-  const data: Record<string, any> = {
-    prompt: '',
-    negativePrompt: '',
-    referenceImageUrls: [],
-    size: props.capability.sizes?.[0],
-    width: undefined,
-    height: undefined,
-    sizeLevel: props.capability.tiers?.[0],
-    quality: props.capability.qualities?.[0],
-  }
-  props.capability.advanced?.forEach((field) => {
-    data[field.key] = field.default
-  })
-  if (data.size) {
-    Object.assign(data, parseImageSize(data.size))
-  }
-  return data
-}
-
-/** 获得高级参数的配置；为空表示当前模型不开放 */
-function getAdvanced(key: ImageAdvancedField['key']) {
-  return props.capability.advanced?.find(field => field.key === key)
-}
-
-/** 尺寸卡片的样式 */
-function getChipClass(active: boolean) {
-  return active ? 'border-[#1677ff] bg-[#eef4ff]' : 'border-[#e5e5e5]'
-}
-
-/** 尺寸换算的比例文案 */
-function getRatioText(size: string) {
-  const { width, height } = parseImageSize(size)
-  return getImageSizeRatio(width, height)
-}
-
-/** 自定义宽高是否为步长的倍数 */
-function isCustomStep(value: unknown) {
-  return Number(value) % props.capability.custom!.step === 0
-}
-
-/** 数字输入的值：空值为 undefined；小数输入可能是字符串，转为数字 */
-function toNumber(value: unknown) {
-  return value === '' || value === null || value === undefined ? undefined : Number(value)
-}
-
-/** 选择尺寸 */
-function handleSizeClick(size: string) {
-  customSize.value = false
-  formData.value.size = size
-  Object.assign(formData.value, parseImageSize(size))
-}
-
-/** 随机热词 */
-function handleRandomHotWord() {
-  formData.value.prompt = ImageHotWords[Math.floor(Math.random() * ImageHotWords.length)]
-}
-
-/** 生成专业绘画指令 */
-async function handleOptimizePrompt() {
-  if (!formData.value.prompt?.trim()) {
-    toast.warning('请先输入画面描述')
-    return
-  }
-  optimizing.value = true
-  try {
-    const prompt = await optimizePrompt(formData.value.prompt)
-    formData.value.prompt = prompt.slice(0, props.capability.promptMax)
-  } finally {
-    optimizing.value = false
-  }
-}
-
-/** 提交：校验通过并提交成功时返回 true；loading 由父页面的生成按钮承接 */
-async function submit() {
-  const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return false
-  }
-  const data = formData.value
-  const capability = props.capability
-  const isTier = capability.sizeMode === 'tier'
-  const width = isTier ? undefined : toNumber(data.width)
-  const height = isTier ? undefined : toNumber(data.height)
-  const reqData: AiImageDrawReqVO = {
-    modelId: props.model.id!,
-    prompt: data.prompt,
-    negativePrompt: capability.negativePrompt ? data.negativePrompt || undefined : undefined,
-    referenceImageUrls: capability.reference.max > 0 ? data.referenceImageUrls : undefined,
-    width,
-    height,
-    sizeLevel: isTier ? data.sizeLevel : undefined,
-    aspectRatio: isTier ? undefined : getImageSizeRatio(width, height) || undefined,
-    quality: capability.qualities?.length ? data.quality : undefined,
-    seed: getAdvanced('seed') ? toNumber(data.seed) : undefined,
-    steps: getAdvanced('steps') ? toNumber(data.steps) : undefined,
-    cfgScale: getAdvanced('cfgScale') ? toNumber(data.cfgScale) : undefined,
-    sampler: getAdvanced('sampler') ? data.sampler || undefined : undefined,
-    stylePreset: getAdvanced('stylePreset') ? data.stylePreset || undefined : undefined,
-    clipGuidancePreset: getAdvanced('clipGuidancePreset') ? data.clipGuidancePreset || undefined : undefined,
-  }
-  await drawImage(reqData)
-  return true
-}
-
-/** 重新生成：回填参数；不在当前模型能力内的值不回填 */
-function setValues(image: AiImageRespVO) {
-  const capability = props.capability
-  const data = buildInitialFormData()
-  data.prompt = image.prompt
-  if (capability.negativePrompt) {
-    data.negativePrompt = image.negativePrompt || ''
-  }
-  if (capability.reference.max > 0) {
-    data.referenceImageUrls = (image.inputImages || [])
-      .filter(item => item.role === AiImageInputRoleEnum.REFERENCE)
-      .map(item => item.url)
-      .slice(0, capability.reference.max)
-  }
-  customSize.value = false
-  if (capability.sizeMode === 'tier') {
-    const size = image.seedreamOptions?.size
-    if (size && capability.tiers?.includes(size)) {
-      data.sizeLevel = size
-    }
-  } else if (image.width && image.height) {
-    const size = `${image.width}x${image.height}`
-    if (capability.sizes?.includes(size)) {
-      Object.assign(data, { size, width: image.width, height: image.height })
-    } else if (capability.custom) {
-      Object.assign(data, { size: undefined, width: image.width, height: image.height })
-      customSize.value = true
-    }
-  }
-  const options: AiImageOptions = image.options || {}
-  if (options.quality && capability.qualities?.includes(options.quality)) {
-    data.quality = options.quality
-  }
-  capability.advanced?.forEach((field) => {
-    const value = options[field.key]
-    if (value !== undefined && value !== null) {
-      data[field.key] = value
-    }
-  })
-  formData.value = data
-}
-
-defineExpose({ submit, setValues })
-</script>

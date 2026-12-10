@@ -1,89 +1,19 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="工作流详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="编号" :value="formData?.id || '-'" />
-        <wd-cell title="流程标识" :value="formData?.code || '-'" />
-        <wd-cell title="流程名称" :value="formData?.name || '-'" />
-        <wd-cell title="状态">
-          <dict-tag v-if="formData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="formData.status" />
-          <text v-else>-</text>
-        </wd-cell>
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-        <wd-cell title="编排概览" />
-        <view class="bg-[#f5f6f7]">
-          <GraphEditor :model-value="formData?.graph" readonly />
-        </view>
-        <wd-cell title="编排 JSON">
-          <view class="whitespace-pre-wrap break-all text-26rpx text-[#666]">
-            {{ formatGraph(formData?.graph) }}
-          </view>
-        </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['ai1:workflow:update'])"
-          class="flex-1"
-          type="warning"
-          @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['ai1:workflow:test'])"
-          class="flex-1"
-          type="primary"
-          @click="testVisible = true"
-        >
-          测试
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['ai1:workflow:delete'])"
-          class="flex-1"
-          type="danger"
-          :loading="deleting"
-          @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 工作流测试 -->
-    <TestForm
-      v-model="testVisible"
-      :workflow-id="formData?.id"
-      :name="formData?.name"
-      :code="formData?.code"
-    />
-  </view>
-</template>
-
+<!-- 工作流详情页 -->
 <script lang="ts" setup>
 import type { AiWorkflowRespVO } from '@/api/ai1/workflow'
+
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
 import { deleteWorkflow, getWorkflow } from '@/api/ai1/workflow'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { formatJson } from '@/utils/format'
+
 import GraphEditor from '../components/graph-editor.vue'
 import TestForm from '../components/test-form.vue'
 
@@ -101,7 +31,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AiWorkflowRespVO>()
+const detailData = ref<AiWorkflowRespVO>()
 const deleting = ref(false)
 const testVisible = ref(false)
 
@@ -117,7 +47,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getWorkflow(props.id)
+    detailData.value = await getWorkflow(props.id)
   } finally {
     toast.close()
   }
@@ -177,3 +107,77 @@ onUnload(() => {
   uni.$off('ai1:workflow:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="工作流详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="编号" :value="detailData?.id || '-'" />
+        <wd-cell title="流程标识" :value="detailData?.code || '-'" />
+        <wd-cell title="流程名称" :value="detailData?.name || '-'" />
+        <wd-cell title="状态">
+          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
+          <text v-else>-</text>
+        </wd-cell>
+        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="编排概览" />
+        <view class="bg-[#f5f6f7]">
+          <GraphEditor :model-value="detailData?.graph" readonly />
+        </view>
+        <wd-cell title="编排 JSON">
+          <view class="whitespace-pre-wrap break-all text-26rpx text-[#666]">
+            {{ formatGraph(detailData?.graph) }}
+          </view>
+        </wd-cell>
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['ai1:workflow:update'])"
+          class="flex-1"
+          type="warning"
+          @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['ai1:workflow:test'])"
+          class="flex-1"
+          type="primary"
+          @click="testVisible = true"
+        >
+          测试
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['ai1:workflow:delete'])"
+          class="flex-1"
+          type="danger"
+          :loading="deleting"
+          @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 工作流测试 -->
+    <TestForm
+      v-model="testVisible"
+      :workflow-id="detailData?.id"
+      :name="detailData?.name"
+      :code="detailData?.code"
+    />
+  </view>
+</template>

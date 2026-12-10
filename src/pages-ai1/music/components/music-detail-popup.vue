@@ -1,3 +1,64 @@
+<script lang="ts" setup>
+import type { AiMusicRespVO } from '@/api/ai1/music'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
+
+import { getMusicDetail } from '@/api/ai1/music'
+import { getDictLabel } from '@/hooks/useDict'
+import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils/format'
+import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const emit = defineEmits<{
+  play: [item: AiMusicRespVO]
+}>()
+
+const toast = useToast()
+const visible = ref(false)
+const loading = ref(false)
+const detail = ref<AiMusicRespVO>()
+const canPlay = computed(() => detail.value?.status === AiMusicStatusEnum.SUCCESS && !!detail.value?.audioUrl)
+const sourceText = computed(() => {
+  const item = detail.value
+  if (!item) {
+    return ''
+  }
+  const mode = getDictLabel(DICT_TYPE.AI_GENERATE_MODE, item.generateMode) || '-'
+  if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
+    return `${mode} · 续写自 #${item.refMusicId}，从 ${formatMusicDuration(item.extendSeconds)} 起`
+  }
+  if (item.generateMode === AiMusicGenerateModeEnum.CONCAT && item.refMusicId) {
+    return `${mode} · 由续写作品 #${item.refMusicId} 与原曲合并`
+  }
+  return mode
+})
+
+/** 打开：本人或已公开的作品；无权查看时后端返回“音乐不存在” */
+async function open(id: number) {
+  visible.value = true
+  detail.value = undefined
+  loading.value = true
+  try {
+    detail.value = await getMusicDetail(id)
+  } catch {
+    visible.value = false
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 复制地址 */
+function handleCopy(url: string) {
+  uni.setClipboardData({
+    data: url,
+    success: () => toast.success('已复制地址'),
+  })
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <!-- 作品详情弹窗 -->
   <wd-popup
@@ -80,62 +141,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { AiMusicRespVO } from '@/api/ai1/music'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { getMusicDetail } from '@/api/ai1/music'
-import { getDictLabel } from '@/hooks/useDict'
-import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils/format'
-import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const emit = defineEmits<{
-  play: [item: AiMusicRespVO]
-}>()
-
-const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const loading = ref(false) // 加载状态
-const detail = ref<AiMusicRespVO>() // 详情数据
-const canPlay = computed(() => detail.value?.status === AiMusicStatusEnum.SUCCESS && !!detail.value?.audioUrl) // 是否可播放
-const sourceText = computed(() => { // 来源文案
-  const item = detail.value
-  if (!item) {
-    return ''
-  }
-  const mode = getDictLabel(DICT_TYPE.AI_GENERATE_MODE, item.generateMode) || '-'
-  if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
-    return `${mode} · 续写自 #${item.refMusicId}，从 ${formatMusicDuration(item.extendSeconds)} 起`
-  }
-  if (item.generateMode === AiMusicGenerateModeEnum.CONCAT && item.refMusicId) {
-    return `${mode} · 由续写作品 #${item.refMusicId} 与原曲合并`
-  }
-  return mode
-})
-
-/** 打开：本人或已公开的作品；无权查看时后端返回“音乐不存在” */
-async function open(id: number) {
-  visible.value = true
-  detail.value = undefined
-  loading.value = true
-  try {
-    detail.value = await getMusicDetail(id)
-  } catch {
-    visible.value = false
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 复制地址 */
-function handleCopy(url: string) {
-  uni.setClipboardData({
-    data: url,
-    success: () => toast.success('已复制地址'),
-  })
-}
-
-defineExpose({ open })
-</script>

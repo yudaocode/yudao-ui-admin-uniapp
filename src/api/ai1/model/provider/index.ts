@@ -4,19 +4,19 @@ import { http } from '@/http/http'
 /** AI 模型供应商分页 Request VO */
 export interface AiModelProviderPageReqVO extends PageParam {
   name?: string // 名称，模糊匹配
-  platform?: string // 平台，参见字典 ai1_platform
-  status?: number // 状态
+  platform?: string // 平台，参见 AiPlatformEnum 枚举，对应 ai1_platform 字典
+  status?: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** AI 模型供应商新增/修改 Request VO */
 export interface AiModelProviderSaveReqVO {
   id?: number // 编号
   name: string // 名称
-  platform: string // 平台，参见字典 ai1_platform
+  platform: string // 平台，参见 AiPlatformEnum 枚举，对应 ai1_platform 字典
   apiKey?: string // API 密钥；修改时留空表示不变
   url?: string // 自定义 API 地址
   headers?: Record<string, string> // 请求 Header
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
   remark?: string // 备注
   avatar?: string // 头像
 }
@@ -25,11 +25,11 @@ export interface AiModelProviderSaveReqVO {
 export interface AiModelProviderRespVO {
   id: number // 编号
   name: string // 名称
-  platform: string // 平台，参见字典 ai1_platform
+  platform: string // 平台，参见 AiPlatformEnum 枚举，对应 ai1_platform 字典
   apiKey: string // API 密钥（脱敏）
   url?: string // 自定义 API 地址
   headers?: Record<string, string> // 请求 Header
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
   remark?: string // 备注
   avatar?: string // 头像
   createTime?: string // 创建时间
@@ -50,7 +50,7 @@ export interface AiModelProviderRemoteModelRespVO {
   maxOutputTokens?: number // 输出 Token 上限
 }
 
-/** AI 模型供应商导入模型 Request VO */
+/** AI 模型供应商导入远程模型 Request VO */
 export interface AiModelProviderImportModelsReqVO {
   providerId: number // 模型供应商编号
   models: {
@@ -60,22 +60,22 @@ export interface AiModelProviderImportModelsReqVO {
   }[] // 待导入的模型
 }
 
-/** 获得模型供应商分页 */
+/** 查询模型供应商分页 */
 export function getModelProviderPage(params: AiModelProviderPageReqVO) {
   return http.get<PageResult<AiModelProviderRespVO>>('/ai1/model-provider/page', params)
 }
 
-/** 获得模型供应商精简列表：包含禁用的供应商，不含密钥、地址、请求头 */
+/** 查询模型供应商精简列表：包含禁用的供应商，不含密钥、地址、请求头 */
 export function getSimpleModelProviderList() {
   return http.get<AiModelProviderRespVO[]>('/ai1/model-provider/simple-list')
 }
 
-/** 获得模型供应商 */
+/** 查询模型供应商 */
 export function getModelProvider(id: number) {
   return http.get<AiModelProviderRespVO>(`/ai1/model-provider/get?id=${id}`)
 }
 
-/** 创建模型供应商 */
+/** 新增模型供应商 */
 export function createModelProvider(data: AiModelProviderSaveReqVO) {
   return http.post<number>('/ai1/model-provider/create', data)
 }
@@ -90,22 +90,22 @@ export function deleteModelProvider(id: number) {
   return http.delete<boolean>(`/ai1/model-provider/delete?id=${id}`)
 }
 
-/** 测试模型供应商连通 */
+/** 测试模型供应商连通性 */
 export function testModelProvider(id: number) {
   return http.post<AiModelProviderConnectRespVO>(`/ai1/model-provider/test?id=${id}`)
 }
 
-/** 获得供应商的远程模型列表：上下文窗口、输出 Token 上限按供应商返回的元数据解析，用于导入时预填 */
+/** 查询模型供应商的远程模型列表：上下文窗口、输出 Token 上限按供应商返回的元数据解析，用于导入时预填 */
 export function getRemoteModelList(id: number) {
   return http.get<AiModelProviderRemoteModelRespVO[]>(`/ai1/model-provider/remote-model-list?id=${id}`)
 }
 
-/** 获得供应商已导入的模型标识列表，含已停用的模型 */
+/** 查询模型供应商已导入的模型标识列表：含已停用的模型 */
 export function getImportedModelList(id: number) {
   return http.get<string[]>(`/ai1/model-provider/imported-model-list?id=${id}`)
 }
 
-/** 导入远程模型，返回导入数量；每个模型必须带上下文窗口、输出 Token 上限 */
+/** 导入远程模型：返回导入数量；每个模型必须带上下文窗口、输出 Token 上限 */
 export function importModelList(data: AiModelProviderImportModelsReqVO) {
   return http.post<number>('/ai1/model-provider/import-model-list', data)
 }

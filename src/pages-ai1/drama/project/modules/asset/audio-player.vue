@@ -1,11 +1,3 @@
-<template>
-  <!-- 样音播放：点击播放、暂停 -->
-  <view class="min-w-0 flex items-center gap-12rpx" @click="handleToggle">
-    <wd-icon :name="playing ? 'pause-circle' : 'play-circle'" size="44rpx" color="#1677ff" />
-    <text class="truncate text-24rpx text-[#666]">{{ label || (playing ? '播放中' : '播放') }}</text>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onBeforeUnmount, ref, watch } from 'vue'
@@ -60,3 +52,11 @@ onBeforeUnmount(() => {
   audio = undefined
 })
 </script>
+
+<template>
+  <!-- 样音播放：点击播放、暂停 -->
+  <view class="min-w-0 flex items-center gap-12rpx" @click="handleToggle">
+    <wd-icon :name="playing ? 'pause-circle' : 'play-circle'" size="44rpx" color="#1677ff" />
+    <text class="truncate text-24rpx text-[#666]">{{ label || (playing ? '播放中' : '播放') }}</text>
+  </view>
+</template>

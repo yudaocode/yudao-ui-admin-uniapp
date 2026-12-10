@@ -1,245 +1,11 @@
-<template>
-  <!-- Midjourney 的创作表单：五种模式；参数按版本门禁 -->
-  <wd-form ref="formRef" :model="formData" :schema="formSchema">
-    <wd-cell-group border>
-      <!-- 模式 -->
-      <wd-form-item title="模式" layout="vertical">
-        <wd-radio-group v-model="mode" type="button">
-          <wd-radio v-for="item in MJ_MODES" :key="item.mode" :value="item.mode">
-            {{ item.name }}
-          </wd-radio>
-        </wd-radio-group>
-      </wd-form-item>
-
-      <!-- 融图 -->
-      <template v-if="mode === AiImageModeEnum.MIDJOURNEY_BLEND">
-        <wd-form-item title="融图图片（2–5 张）" prop="blendImageUrls" layout="vertical">
-          <yd-upload-imgs
-            v-model="formData.blendImageUrls"
-            :limit="5"
-            :file-size="MJ_IMAGE_MAX_MB"
-            :file-type="MJ_IMAGE_ACCEPT"
-          />
-        </wd-form-item>
-        <wd-form-item title="尺寸" layout="vertical">
-          <wd-radio-group v-model="formData.dimensions" type="button">
-            <wd-radio v-for="item in MJ_BLEND_DIMENSIONS" :key="item.value" :value="item.value">
-              {{ item.label }}
-            </wd-radio>
-          </wd-radio-group>
-        </wd-form-item>
-      </template>
-
-      <!-- 换脸 -->
-      <template v-else-if="mode === AiImageModeEnum.MIDJOURNEY_SWAP_FACE">
-        <wd-form-item title="来源脸" prop="swapSourceUrl" layout="vertical">
-          <yd-upload-img v-model="formData.swapSourceUrl" :file-size="MJ_IMAGE_MAX_MB" :file-type="MJ_IMAGE_ACCEPT" />
-        </wd-form-item>
-        <wd-form-item title="目标图" prop="swapTargetUrl" layout="vertical">
-          <yd-upload-img v-model="formData.swapTargetUrl" :file-size="MJ_IMAGE_MAX_MB" :file-type="MJ_IMAGE_ACCEPT" />
-        </wd-form-item>
-        <view class="px-32rpx pb-20rpx text-22rpx text-[#999]">
-          把来源脸换到目标图上；换脸结果没有 U / V 按钮
-        </view>
-      </template>
-
-      <!-- 文生图、图生图、一致性 -->
-      <template v-else>
-        <wd-form-item title="画面描述" prop="prompt" layout="vertical">
-          <wd-textarea
-            v-model="formData.prompt"
-            :maxlength="promptMax"
-            show-word-limit
-            clearable
-            placeholder="例如：a cinematic shot of an ancient Chinese city at night"
-          />
-        </wd-form-item>
-        <view class="flex flex-wrap items-center gap-12rpx px-32rpx pb-20rpx">
-          <wd-button size="small" variant="plain" :loading="optimizing" @click="handleOptimizePrompt">
-            生成专业绘画指令
-          </wd-button>
-          <wd-button size="small" variant="plain" @click="handleRandomHotWord">
-            随机热词
-          </wd-button>
-          <wd-tag v-for="hotWord in ImageHotEnglishWords" :key="hotWord" variant="plain" @click="formData.prompt = hotWord">
-            {{ hotWord }}
-          </wd-tag>
-        </view>
-        <wd-form-item title="不希望出现的内容（--no）" prop="negativePrompt" layout="vertical">
-          <wd-textarea
-            v-model="formData.negativePrompt"
-            :maxlength="negativePromptMax"
-            show-word-limit
-            clearable
-            placeholder="例如：text, watermark"
-          />
-        </wd-form-item>
-
-        <!-- 图生图：参考图 -->
-        <wd-form-item v-if="mode === AiImageModeEnum.MIDJOURNEY_IMAGE" title="参考图（1–5 张）" prop="referenceImageUrls" layout="vertical">
-          <yd-upload-imgs
-            v-model="formData.referenceImageUrls"
-            :limit="5"
-            :file-size="MJ_IMAGE_MAX_MB"
-            :file-type="MJ_IMAGE_ACCEPT"
-          />
-        </wd-form-item>
-
-        <!-- 版本 -->
-        <wd-form-item title="版本" layout="vertical">
-          <view class="grid grid-cols-2 w-full gap-16rpx">
-            <view
-              v-for="item in MJ_VERSIONS"
-              :key="item.key"
-              class="border-2rpx rounded-12rpx border-solid px-20rpx py-12rpx"
-              :class="getChipClass(versionKey === item.key)"
-              @click="handleVersionChange(item.key)"
-            >
-              <view class="text-26rpx text-[#333] font-semibold">
-                {{ item.name }}
-              </view>
-              <view class="mt-4rpx text-22rpx text-[#999]">
-                {{ item.badge }}
-              </view>
-            </view>
-          </view>
-        </wd-form-item>
-
-        <!-- 比例 -->
-        <wd-form-item title="比例" layout="vertical">
-          <view class="grid grid-cols-5 w-full gap-12rpx">
-            <view
-              v-for="ratio in MJ_RATIOS"
-              :key="ratio"
-              class="border-2rpx rounded-12rpx border-solid py-12rpx text-center text-24rpx text-[#333]"
-              :class="getChipClass(formData.aspectRatio === ratio)"
-              @click="formData.aspectRatio = ratio"
-            >
-              {{ ratio }}
-            </view>
-          </view>
-        </wd-form-item>
-
-        <!-- 图生图：图片权重 -->
-        <template v-if="mode === AiImageModeEnum.MIDJOURNEY_IMAGE">
-          <wd-form-item v-if="version.iw" title="图片权重 --iw" title-width="220rpx" center>
-            <wd-input-number
-              v-model="formData.imageWeight"
-              :min="version.iw.min"
-              :max="version.iw.max"
-              :step="0.1"
-              :precision="1"
-              input-type="number"
-            />
-          </wd-form-item>
-          <view v-else class="px-32rpx py-16rpx text-22rpx text-[#999]">
-            {{ version.why?.iw }}
-          </view>
-        </template>
-
-        <!-- 一致性：角色参考、风格参考 -->
-        <template v-if="mode === AiImageModeEnum.MIDJOURNEY_CONSISTENCY">
-          <wd-form-item title="角色参考 --cref" layout="vertical">
-            <template v-if="version.cref">
-              <yd-upload-img v-model="formData.crefUrl" :file-size="MJ_IMAGE_MAX_MB" :file-type="MJ_IMAGE_ACCEPT" />
-            </template>
-            <view v-else class="text-22rpx text-[#999]">
-              {{ version.why?.cref || '--cref 是旧版角色参考，仅 V6.1、Niji 6 可用' }}
-            </view>
-          </wd-form-item>
-          <wd-form-item v-if="version.cref" title="角色权重 --cw" title-width="220rpx" center>
-            <wd-input-number v-model="formData.characterWeight" :min="0" :max="100" />
-          </wd-form-item>
-          <wd-form-item title="风格参考 --sref" prop="srefUrl" layout="vertical">
-            <yd-upload-img v-model="formData.srefUrl" :file-size="MJ_IMAGE_MAX_MB" :file-type="MJ_IMAGE_ACCEPT" />
-          </wd-form-item>
-          <wd-form-item title="风格权重 --sw" title-width="220rpx" center>
-            <wd-input-number v-model="formData.styleWeight" :min="0" :max="1000" />
-          </wd-form-item>
-          <template v-if="version.sv">
-            <wd-form-item
-              :title="version.sv.min === version.sv.max ? `附加 --sv ${version.sv.min}` : '风格版本 --sv'"
-              title-width="220rpx"
-              center
-            >
-              <wd-switch v-model="styleVersionEnabled" />
-            </wd-form-item>
-            <wd-form-item v-if="styleVersionEnabled && version.sv.min !== version.sv.max" title="--sv 取值" title-width="220rpx" center>
-              <wd-input-number v-model="formData.styleVersion" :min="version.sv.min" :max="version.sv.max" />
-            </wd-form-item>
-          </template>
-          <!-- 官方新能力：中转未适配，禁用并说明 -->
-          <view v-if="version.omni" class="mx-32rpx my-12rpx border-2rpx border-[#e5e5e5] rounded-12rpx border-dashed p-20rpx text-22rpx text-[#999] leading-34rpx">
-            <view class="text-[#666] font-semibold">
-              Omni Reference（--oref / --ow）· 暂不可用
-            </view>
-            {{ MJ_ADAPTER.omniReference.reason }}
-          </view>
-          <view v-if="version.edit" class="mx-32rpx my-12rpx border-2rpx border-[#e5e5e5] rounded-12rpx border-dashed p-20rpx text-22rpx text-[#999] leading-34rpx">
-            <view class="text-[#666] font-semibold">
-              V8 Edit（--edit）· 暂不可用
-            </view>
-            {{ MJ_ADAPTER.edit.reason }}
-          </view>
-        </template>
-      </template>
-    </wd-cell-group>
-
-    <!-- 按版本的参数、提交预览：融图、换脸不需要 -->
-    <template v-if="isImagineMode">
-      <wd-collapse v-model="activeNames" custom-class="mt-24rpx">
-        <wd-collapse-item title="更多参数" name="more">
-          <wd-form-item v-if="version.quality.length" title="画质 --q" layout="vertical">
-            <wd-radio-group v-model="formData.quality" type="button">
-              <wd-radio :value="0">
-                默认
-              </wd-radio>
-              <wd-radio v-for="quality in version.quality" :key="quality" :value="quality">
-                {{ quality }}
-              </wd-radio>
-            </wd-radio-group>
-          </wd-form-item>
-          <wd-form-item title="平铺 --tile" title-width="220rpx" center>
-            <wd-switch v-model="formData.tile" />
-          </wd-form-item>
-          <wd-form-item v-if="version.raw" title="RAW --raw" title-width="220rpx" center>
-            <wd-switch v-model="formData.raw" />
-          </wd-form-item>
-          <wd-form-item v-if="version.hd" title="HD --hd" title-width="220rpx" center>
-            <wd-switch v-model="formData.hd" />
-          </wd-form-item>
-          <wd-form-item title="创意度 --c" title-width="220rpx" center>
-            <wd-input-number v-model="formData.chaos" :min="0" :max="100" allow-null placeholder="默认" />
-          </wd-form-item>
-          <wd-form-item title="风格化 --s" title-width="220rpx" center>
-            <wd-input-number v-model="formData.stylize" :min="0" :max="1000" allow-null placeholder="默认" />
-          </wd-form-item>
-          <wd-form-item title="随机种子 --seed" title-width="220rpx" center>
-            <wd-input-number v-model="formData.seed" :min="0" :max="4294967295" allow-null placeholder="留空随机" />
-          </wd-form-item>
-          <view v-if="version.why" class="text-22rpx text-[#999] leading-34rpx">
-            <view v-for="(reason, key) in version.why" :key="key">
-              {{ reason }}
-            </view>
-          </view>
-        </wd-collapse-item>
-      </wd-collapse>
-      <view class="mt-24rpx break-all rounded-12rpx bg-white p-24rpx text-22rpx text-[#666] leading-34rpx">
-        <view class="mb-8rpx text-[#999]">
-          提交预览
-        </view>
-        {{ finalPrompt }}
-      </view>
-    </template>
-  </wd-form>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiImageMidjourneyOptions, AiImageRespVO, AiMidjourneyImagineReqVO } from '@/api/ai1/image'
 import type { AiModelRespVO } from '@/api/ai1/model/model'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
+
 import { midjourneyBlend, midjourneyImagine, midjourneySwapFace, optimizePrompt } from '@/api/ai1/image'
 import {
   AiImageInputRoleEnum,
@@ -525,3 +291,239 @@ function setValues(image: AiImageRespVO) {
 
 defineExpose({ submit, setValues })
 </script>
+
+<template>
+  <!-- Midjourney 的创作表单：五种模式；参数按版本门禁 -->
+  <wd-form ref="formRef" :model="formData" :schema="formSchema">
+    <wd-cell-group border>
+      <!-- 模式 -->
+      <wd-form-item title="模式" layout="vertical">
+        <wd-radio-group v-model="mode" type="button">
+          <wd-radio v-for="item in MJ_MODES" :key="item.mode" :value="item.mode">
+            {{ item.name }}
+          </wd-radio>
+        </wd-radio-group>
+      </wd-form-item>
+
+      <!-- 融图 -->
+      <template v-if="mode === AiImageModeEnum.MIDJOURNEY_BLEND">
+        <wd-form-item title="融图图片（2–5 张）" prop="blendImageUrls" layout="vertical">
+          <yd-upload-imgs
+            v-model="formData.blendImageUrls"
+            :limit="5"
+            :file-size="MJ_IMAGE_MAX_MB"
+            :file-type="MJ_IMAGE_ACCEPT"
+          />
+        </wd-form-item>
+        <wd-form-item title="尺寸" layout="vertical">
+          <wd-radio-group v-model="formData.dimensions" type="button">
+            <wd-radio v-for="item in MJ_BLEND_DIMENSIONS" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </wd-radio>
+          </wd-radio-group>
+        </wd-form-item>
+      </template>
+
+      <!-- 换脸 -->
+      <template v-else-if="mode === AiImageModeEnum.MIDJOURNEY_SWAP_FACE">
+        <wd-form-item title="来源脸" prop="swapSourceUrl" layout="vertical">
+          <yd-upload-img v-model="formData.swapSourceUrl" :file-size="MJ_IMAGE_MAX_MB" :file-type="MJ_IMAGE_ACCEPT" />
+        </wd-form-item>
+        <wd-form-item title="目标图" prop="swapTargetUrl" layout="vertical">
+          <yd-upload-img v-model="formData.swapTargetUrl" :file-size="MJ_IMAGE_MAX_MB" :file-type="MJ_IMAGE_ACCEPT" />
+        </wd-form-item>
+        <view class="px-32rpx pb-20rpx text-22rpx text-[#999]">
+          把来源脸换到目标图上；换脸结果没有 U / V 按钮
+        </view>
+      </template>
+
+      <!-- 文生图、图生图、一致性 -->
+      <template v-else>
+        <wd-form-item title="画面描述" prop="prompt" layout="vertical">
+          <wd-textarea
+            v-model="formData.prompt"
+            :maxlength="promptMax"
+            show-word-limit
+            clearable
+            placeholder="例如：a cinematic shot of an ancient Chinese city at night"
+          />
+        </wd-form-item>
+        <view class="flex flex-wrap items-center gap-12rpx px-32rpx pb-20rpx">
+          <wd-button size="small" variant="plain" :loading="optimizing" @click="handleOptimizePrompt">
+            生成专业绘画指令
+          </wd-button>
+          <wd-button size="small" variant="plain" @click="handleRandomHotWord">
+            随机热词
+          </wd-button>
+          <wd-tag v-for="hotWord in ImageHotEnglishWords" :key="hotWord" variant="plain" @click="formData.prompt = hotWord">
+            {{ hotWord }}
+          </wd-tag>
+        </view>
+        <wd-form-item title="不希望出现的内容（--no）" prop="negativePrompt" layout="vertical">
+          <wd-textarea
+            v-model="formData.negativePrompt"
+            :maxlength="negativePromptMax"
+            show-word-limit
+            clearable
+            placeholder="例如：text, watermark"
+          />
+        </wd-form-item>
+
+        <!-- 图生图：参考图 -->
+        <wd-form-item v-if="mode === AiImageModeEnum.MIDJOURNEY_IMAGE" title="参考图（1–5 张）" prop="referenceImageUrls" layout="vertical">
+          <yd-upload-imgs
+            v-model="formData.referenceImageUrls"
+            :limit="5"
+            :file-size="MJ_IMAGE_MAX_MB"
+            :file-type="MJ_IMAGE_ACCEPT"
+          />
+        </wd-form-item>
+
+        <!-- 版本 -->
+        <wd-form-item title="版本" layout="vertical">
+          <view class="grid grid-cols-2 w-full gap-16rpx">
+            <view
+              v-for="item in MJ_VERSIONS"
+              :key="item.key"
+              class="border-2rpx rounded-12rpx border-solid px-20rpx py-12rpx"
+              :class="getChipClass(versionKey === item.key)"
+              @click="handleVersionChange(item.key)"
+            >
+              <view class="text-26rpx text-[#333] font-semibold">
+                {{ item.name }}
+              </view>
+              <view class="mt-4rpx text-22rpx text-[#999]">
+                {{ item.badge }}
+              </view>
+            </view>
+          </view>
+        </wd-form-item>
+
+        <!-- 比例 -->
+        <wd-form-item title="比例" layout="vertical">
+          <view class="grid grid-cols-5 w-full gap-12rpx">
+            <view
+              v-for="ratio in MJ_RATIOS"
+              :key="ratio"
+              class="border-2rpx rounded-12rpx border-solid py-12rpx text-center text-24rpx text-[#333]"
+              :class="getChipClass(formData.aspectRatio === ratio)"
+              @click="formData.aspectRatio = ratio"
+            >
+              {{ ratio }}
+            </view>
+          </view>
+        </wd-form-item>
+
+        <!-- 图生图：图片权重 -->
+        <template v-if="mode === AiImageModeEnum.MIDJOURNEY_IMAGE">
+          <wd-form-item v-if="version.iw" title="图片权重 --iw" title-width="220rpx" center>
+            <wd-input-number
+              v-model="formData.imageWeight"
+              :min="version.iw.min"
+              :max="version.iw.max"
+              :step="0.1"
+              :precision="1"
+              input-type="number"
+            />
+          </wd-form-item>
+          <view v-else class="px-32rpx py-16rpx text-22rpx text-[#999]">
+            {{ version.why?.iw }}
+          </view>
+        </template>
+
+        <!-- 一致性：角色参考、风格参考 -->
+        <template v-if="mode === AiImageModeEnum.MIDJOURNEY_CONSISTENCY">
+          <wd-form-item title="角色参考 --cref" layout="vertical">
+            <template v-if="version.cref">
+              <yd-upload-img v-model="formData.crefUrl" :file-size="MJ_IMAGE_MAX_MB" :file-type="MJ_IMAGE_ACCEPT" />
+            </template>
+            <view v-else class="text-22rpx text-[#999]">
+              {{ version.why?.cref || '--cref 是旧版角色参考，仅 V6.1、Niji 6 可用' }}
+            </view>
+          </wd-form-item>
+          <wd-form-item v-if="version.cref" title="角色权重 --cw" title-width="220rpx" center>
+            <wd-input-number v-model="formData.characterWeight" :min="0" :max="100" />
+          </wd-form-item>
+          <wd-form-item title="风格参考 --sref" prop="srefUrl" layout="vertical">
+            <yd-upload-img v-model="formData.srefUrl" :file-size="MJ_IMAGE_MAX_MB" :file-type="MJ_IMAGE_ACCEPT" />
+          </wd-form-item>
+          <wd-form-item title="风格权重 --sw" title-width="220rpx" center>
+            <wd-input-number v-model="formData.styleWeight" :min="0" :max="1000" />
+          </wd-form-item>
+          <template v-if="version.sv">
+            <wd-form-item
+              :title="version.sv.min === version.sv.max ? `附加 --sv ${version.sv.min}` : '风格版本 --sv'"
+              title-width="220rpx"
+              center
+            >
+              <wd-switch v-model="styleVersionEnabled" />
+            </wd-form-item>
+            <wd-form-item v-if="styleVersionEnabled && version.sv.min !== version.sv.max" title="--sv 取值" title-width="220rpx" center>
+              <wd-input-number v-model="formData.styleVersion" :min="version.sv.min" :max="version.sv.max" />
+            </wd-form-item>
+          </template>
+          <!-- 官方新能力：中转未适配，禁用并说明 -->
+          <view v-if="version.omni" class="mx-32rpx my-12rpx border-2rpx border-[#e5e5e5] rounded-12rpx border-dashed p-20rpx text-22rpx text-[#999] leading-34rpx">
+            <view class="text-[#666] font-semibold">
+              Omni Reference（--oref / --ow）· 暂不可用
+            </view>
+            {{ MJ_ADAPTER.omniReference.reason }}
+          </view>
+          <view v-if="version.edit" class="mx-32rpx my-12rpx border-2rpx border-[#e5e5e5] rounded-12rpx border-dashed p-20rpx text-22rpx text-[#999] leading-34rpx">
+            <view class="text-[#666] font-semibold">
+              V8 Edit（--edit）· 暂不可用
+            </view>
+            {{ MJ_ADAPTER.edit.reason }}
+          </view>
+        </template>
+      </template>
+    </wd-cell-group>
+
+    <!-- 按版本的参数、提交预览：融图、换脸不需要 -->
+    <template v-if="isImagineMode">
+      <wd-collapse v-model="activeNames" custom-class="mt-24rpx">
+        <wd-collapse-item title="更多参数" name="more">
+          <wd-form-item v-if="version.quality.length" title="画质 --q" layout="vertical">
+            <wd-radio-group v-model="formData.quality" type="button">
+              <wd-radio :value="0">
+                默认
+              </wd-radio>
+              <wd-radio v-for="quality in version.quality" :key="quality" :value="quality">
+                {{ quality }}
+              </wd-radio>
+            </wd-radio-group>
+          </wd-form-item>
+          <wd-form-item title="平铺 --tile" title-width="220rpx" center>
+            <wd-switch v-model="formData.tile" />
+          </wd-form-item>
+          <wd-form-item v-if="version.raw" title="RAW --raw" title-width="220rpx" center>
+            <wd-switch v-model="formData.raw" />
+          </wd-form-item>
+          <wd-form-item v-if="version.hd" title="HD --hd" title-width="220rpx" center>
+            <wd-switch v-model="formData.hd" />
+          </wd-form-item>
+          <wd-form-item title="创意度 --c" title-width="220rpx" center>
+            <wd-input-number v-model="formData.chaos" :min="0" :max="100" allow-null placeholder="默认" />
+          </wd-form-item>
+          <wd-form-item title="风格化 --s" title-width="220rpx" center>
+            <wd-input-number v-model="formData.stylize" :min="0" :max="1000" allow-null placeholder="默认" />
+          </wd-form-item>
+          <wd-form-item title="随机种子 --seed" title-width="220rpx" center>
+            <wd-input-number v-model="formData.seed" :min="0" :max="4294967295" allow-null placeholder="留空随机" />
+          </wd-form-item>
+          <view v-if="version.why" class="text-22rpx text-[#999] leading-34rpx">
+            <view v-for="(reason, key) in version.why" :key="key">
+              {{ reason }}
+            </view>
+          </view>
+        </wd-collapse-item>
+      </wd-collapse>
+      <view class="mt-24rpx break-all rounded-12rpx bg-white p-24rpx text-22rpx text-[#666] leading-34rpx">
+        <view class="mb-8rpx text-[#999]">
+          提交预览
+        </view>
+        {{ finalPrompt }}
+      </view>
+    </template>
+  </wd-form>
+</template>

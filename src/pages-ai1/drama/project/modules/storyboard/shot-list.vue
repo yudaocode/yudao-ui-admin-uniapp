@@ -1,3 +1,43 @@
+<script lang="ts" setup>
+import type { AiDramaLocationRespVO } from '@/api/ai1/drama/asset'
+import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
+
+import { computed, ref } from 'vue'
+
+import { AiDramaStatusEnum, DICT_TYPE } from '@/utils/constants'
+
+const props = defineProps<{
+  storyboards: AiDramaStoryboardRespVO[] // 当前剧本的镜头
+  locations: AiDramaLocationRespVO[] // 场景：用于场次名称
+}>()
+
+const emit = defineEmits<{
+  open: [item: AiDramaStoryboardRespVO] // 点击镜头
+  create: [] // 新增镜头
+}>()
+
+const sceneFilter = ref<string>() // 筛选的场次；为空表示全部
+
+const successCount = computed(() => props.storyboards.filter(item => item.videoStatus === AiDramaStatusEnum.SUCCESS && item.videoUrl).length) // 视频已完成的镜头数
+const groups = computed(() => {
+  const result: { key: string, label: string, items: AiDramaStoryboardRespVO[] }[] = []
+  props.storyboards.forEach((item) => {
+    const sceneNumber = item.continuity?.sceneNumber
+    const key = sceneNumber ? `scene-${sceneNumber}` : 'none'
+    let group = result.find(group => group.key === key)
+    if (!group) {
+      const location = props.locations.find(location => location.id === item.locationId)
+      const label = sceneNumber ? `场 ${sceneNumber}${location ? ` · ${location.name}` : ''}` : '未分场'
+      group = { key, label, items: [] }
+      result.push(group)
+    }
+    group.items.push(item)
+  })
+  return result
+}) // 按原文场次分组：取规划时记录的场次，没有场次的镜头归入「未分场」
+const visibleGroups = computed(() => sceneFilter.value ? groups.value.filter(group => group.key === sceneFilter.value) : groups.value) // 筛选后的分组
+</script>
+
 <template>
   <!-- 镜头列表：按原文场次分组，可筛选场次 -->
   <view class="bg-white p-24rpx">
@@ -58,41 +98,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AiDramaLocationRespVO } from '@/api/ai1/drama/asset'
-import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
-import { computed, ref } from 'vue'
-import { AiDramaStatusEnum, DICT_TYPE } from '@/utils/constants'
-
-const props = defineProps<{
-  storyboards: AiDramaStoryboardRespVO[] // 当前剧本的镜头
-  locations: AiDramaLocationRespVO[] // 场景：用于场次名称
-}>()
-
-const emit = defineEmits<{
-  open: [item: AiDramaStoryboardRespVO] // 点击镜头
-  create: [] // 新增镜头
-}>()
-
-const sceneFilter = ref<string>() // 筛选的场次；为空表示全部
-
-const successCount = computed(() => props.storyboards.filter(item => item.videoStatus === AiDramaStatusEnum.SUCCESS && item.videoUrl).length) // 视频已完成的镜头数
-const groups = computed(() => { // 按原文场次分组：取规划时记录的场次，没有场次的镜头归入「未分场」
-  const result: { key: string, label: string, items: AiDramaStoryboardRespVO[] }[] = []
-  props.storyboards.forEach((item) => {
-    const sceneNumber = item.continuity?.sceneNumber
-    const key = sceneNumber ? `scene-${sceneNumber}` : 'none'
-    let group = result.find(group => group.key === key)
-    if (!group) {
-      const location = props.locations.find(location => location.id === item.locationId)
-      const label = sceneNumber ? `场 ${sceneNumber}${location ? ` · ${location.name}` : ''}` : '未分场'
-      group = { key, label, items: [] }
-      result.push(group)
-    }
-    group.items.push(item)
-  })
-  return result
-})
-const visibleGroups = computed(() => sceneFilter.value ? groups.value.filter(group => group.key === sceneFilter.value) : groups.value) // 筛选后的分组
-</script>
