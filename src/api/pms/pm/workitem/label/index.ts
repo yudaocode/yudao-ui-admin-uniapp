@@ -25,7 +25,7 @@ export function createWorkItemLabel(data: PmsWorkItemLabelSaveReqVO) {
   return http.post<number>('/pms/pm/work-item-label/create', data)
 }
 
-/** 修改工作项标签 */
+/** 更新工作项标签 */
 export function updateWorkItemLabel(data: PmsWorkItemLabelSaveReqVO) {
   return http.put<boolean>('/pms/pm/work-item-label/update', data)
 }

@@ -1,3 +1,119 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
+import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import {
+  deleteProjectMember,
+  getProjectMemberList,
+  updateProjectMemberList,
+} from '@/api/pms/pm/project/member'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { useAccess } from '@/hooks/useAccess'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { PmsProjectMemberLevel } from '@/pages-pms/pm/utils/constants'
+import { formatProjectMemberLevel } from '@/pages-pms/pm/utils/format'
+import { DICT_TYPE } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  project: PmsProjectRespVO
+  editable: boolean
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<PmsProjectMemberRespVO[]>([])
+const formVisible = ref(false)
+const formLoading = ref(false)
+const currentMember = ref<PmsProjectMemberRespVO>() // 当前编辑成员
+const formData = ref({
+  userIds: [] as number[],
+  level: PmsProjectMemberLevel.WRITE as number,
+})
+const formSchema = createFormSchema({
+  userIds: [
+    { required: () => !currentMember.value, message: '请选择项目成员' },
+  ],
+  level: [{ required: true, message: '请选择权限级别' }],
+})
+const formRef = ref<FormInstance>()
+
+const assignableLevelOptions = getIntDictOptions(
+  DICT_TYPE.PMS_PROJECT_MEMBER_LEVEL,
+)
+  .filter(option => option.value !== PmsProjectMemberLevel.OWNER)
+  .map(option => ({ ...option })) // 可以分配的成员权限级别
+const existingUserIds = computed(() => list.value.map(item => item.userId)) // 已加入项目的用户编号
+
+/** 加载项目成员列表 */
+async function getList() {
+  list.value = await getProjectMemberList(props.project.id)
+}
+
+/** 新增成员 */
+function handleAdd() {
+  currentMember.value = undefined
+  formData.value = { userIds: [], level: PmsProjectMemberLevel.WRITE }
+  formVisible.value = true
+}
+
+/** 修改成员 */
+function handleEdit(item: PmsProjectMemberRespVO) {
+  currentMember.value = item
+  formData.value = { userIds: [item.userId], level: item.level }
+  formVisible.value = true
+}
+
+/** 提交成员表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    await updateProjectMemberList(
+      props.project.id,
+      formData.value.userIds.map(userId => ({
+        userId,
+        level: formData.value.level,
+      })),
+    )
+    toast.success(currentMember.value ? '成员修改成功' : '成员添加成功')
+    formVisible.value = false
+    await getList()
+    uni.$emit('pms:pm:project:reload')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除项目成员 */
+async function handleDelete(item: PmsProjectMemberRespVO) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确认将“${item.nickname}”移出项目吗？`,
+    })
+  } catch {
+    return
+  }
+  await deleteProjectMember(props.project.id, item.userId)
+  toast.success('成员已移出项目')
+  await getList()
+  uni.$emit('pms:pm:project:reload')
+}
+
+/** 初始化 */
+onMounted(() => {
+  getList()
+})
+</script>
+
 <template>
   <scroll-view scroll-y class="min-h-0 flex-1">
     <view class="p-24rpx pb-60rpx">
@@ -135,118 +251,3 @@
     </wd-popup>
   </scroll-view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PmsProjectRespVO } from '@/api/pms/pm/project'
-import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  deleteProjectMember,
-  getProjectMemberList,
-  updateProjectMemberList,
-} from '@/api/pms/pm/project/member'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { useAccess } from '@/hooks/useAccess'
-import { PmsProjectMemberLevel } from '@/pages-pms/pm/utils/constants'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatProjectMemberLevel } from '@/pages-pms/pm/utils/format'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  project: PmsProjectRespVO
-  editable: boolean
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<PmsProjectMemberRespVO[]>([]) // 成员列表
-const formVisible = ref(false) // 成员表单弹窗显示状态
-const formLoading = ref(false) // 表单提交中
-const currentMember = ref<PmsProjectMemberRespVO>() // 当前编辑成员
-const formData = ref({
-  userIds: [] as number[],
-  level: PmsProjectMemberLevel.WRITE as number,
-}) // 成员表单数据
-const formSchema = createFormSchema({
-  userIds: [
-    { required: () => !currentMember.value, message: '请选择项目成员' },
-  ],
-  level: [{ required: true, message: '请选择权限级别' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-const assignableLevelOptions = getIntDictOptions(
-  DICT_TYPE.PMS_PROJECT_MEMBER_LEVEL,
-)
-  .filter(option => option.value !== PmsProjectMemberLevel.OWNER)
-  .map(option => ({ ...option })) // 可以分配的成员权限级别
-const existingUserIds = computed(() => list.value.map(item => item.userId)) // 已加入项目的用户编号
-
-/** 查询项目成员列表 */
-async function getList() {
-  list.value = await getProjectMemberList(props.project.id)
-}
-
-/** 新增成员 */
-function handleAdd() {
-  currentMember.value = undefined
-  formData.value = { userIds: [], level: PmsProjectMemberLevel.WRITE }
-  formVisible.value = true
-}
-
-/** 修改成员 */
-function handleEdit(item: PmsProjectMemberRespVO) {
-  currentMember.value = item
-  formData.value = { userIds: [item.userId], level: item.level }
-  formVisible.value = true
-}
-
-/** 提交成员表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    await updateProjectMemberList(
-      props.project.id,
-      formData.value.userIds.map(userId => ({
-        userId,
-        level: formData.value.level,
-      })),
-    )
-    toast.success(currentMember.value ? '成员修改成功' : '成员添加成功')
-    formVisible.value = false
-    await getList()
-    uni.$emit('pms:pm:project:reload')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 删除项目成员 */
-async function handleDelete(item: PmsProjectMemberRespVO) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确认将“${item.nickname}”移出项目吗？`,
-    })
-  } catch {
-    return
-  }
-  await deleteProjectMember(props.project.id, item.userId)
-  toast.success('成员已移出项目')
-  await getList()
-  uni.$emit('pms:pm:project:reload')
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

@@ -1,148 +1,13 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="我的项目" placeholder safe-area-inset-top fixed>
-      <template #left>
-        <view class="flex items-center gap-24rpx pl-4rpx">
-          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
-          <wd-icon
-            v-if="hasAccessByCodes(['pms:pm:project-group:query'])"
-            name="menu-fold" size="38rpx" color="#333"
-            @click="handleGroupManage"
-          />
-        </view>
-      </template>
-    </wd-navbar>
-
-    <!-- 星标项目 -->
-    <view v-if="favoriteList.length > 0" class="bg-white pb-16rpx">
-      <view class="p-24rpx pb-8rpx text-28rpx text-[#333] font-semibold">
-        星标项目
-      </view>
-      <scroll-view scroll-x class="whitespace-nowrap px-24rpx">
-        <view
-          v-for="item in favoriteList"
-          :key="item.id"
-          class="mr-16rpx inline-block w-280rpx rounded-12rpx bg-[#f7f8fa] p-20rpx align-top"
-          @click="handleDetail(item)"
-        >
-          <view class="mb-8rpx flex items-center justify-between gap-8rpx">
-            <text class="min-w-0 flex-1 truncate text-28rpx text-[#1677ff]">{{ item.name }}</text>
-            <wd-icon name="star-fill" size="32rpx" color="#fa8c16" @click.stop="handleCollect(item)" />
-          </view>
-          <view class="mb-8rpx truncate text-24rpx text-[#999]">
-            {{ formatProjectTypeShort(item.type) }} · {{ item.description || '暂无项目描述' }}
-          </view>
-          <wd-progress :percentage="formatProjectCompletionRate(item)" hide-text />
-          <TrendBars
-            v-if="item.completedTrends?.length"
-            :values="item.completedTrends.map(point => point.count)"
-            height="60rpx"
-            class="mt-8rpx"
-          />
-        </view>
-      </scroll-view>
-    </view>
-
-    <!-- 项目范围页签 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" slidable="always" @change="handleSceneChange">
-        <wd-tab
-          v-for="tab in sceneTabs"
-          :key="tab.value"
-          :title="tab.label"
-        />
-      </wd-tabs>
-    </view>
-
-    <!-- 搜索组件 -->
-    <SearchForm
-      :is-participated-scene="isParticipatedScene"
-      :groups="groupList"
-      @search="handleQuery"
-      @reset="handleReset"
-    />
-
-    <!-- 项目列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :refresher-enabled="true"
-      empty-view-text="暂无项目"
-      @query="queryList"
-    >
-      <view class="p-24rpx">
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-          @click="handleDetail(item)"
-        >
-          <view class="mb-16rpx flex items-start justify-between gap-16rpx">
-            <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-              {{ item.name }}
-            </view>
-            <view class="flex shrink-0 items-center gap-12rpx">
-              <wd-tag type="primary" plain>
-                {{ formatProjectTypeShort(item.type) }}
-              </wd-tag>
-              <wd-icon
-                :name="item.favoriteStatus ? 'star-fill' : 'star'" size="36rpx"
-                :color="item.favoriteStatus ? '#fa8c16' : '#999'"
-                @click.stop="handleCollect(item)"
-              />
-              <wd-icon name="more-vertical" size="36rpx" color="#666" @click.stop="handleMore(item)" />
-            </view>
-          </view>
-          <view class="mb-12rpx flex items-center gap-16rpx">
-            <wd-progress class="flex-1" :percentage="formatProjectCompletionRate(item)" hide-text />
-            <text class="shrink-0 text-24rpx text-[#999]">
-              {{ item.completedWorkItemCount }}/{{ item.pendingWorkItemCount }}/{{ item.processingWorkItemCount }}
-            </text>
-          </view>
-          <view class="flex items-center justify-between text-28rpx text-[#666]">
-            <text class="min-w-0 flex-1 truncate">
-              <text class="mr-8rpx text-[#999]">管理员：</text>{{ item.adminNames.join('、') || '-' }}
-            </text>
-            <text class="shrink-0 text-[#999]">
-              {{ item.endTime ? `${formatDate(item.endTime)} 截止` : `创建于 ${formatDate(item.createTime) || '-'}` }}
-            </text>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 新增按钮 -->
-    <wd-fab
-      v-if="hasAccessByCodes(['pms:pm:project:create'])"
-      position="right-bottom"
-      type="primary"
-      :expandable="false"
-      @click="handleAdd"
-    />
-
-    <!-- 更多操作 -->
-    <wd-action-sheet
-      v-model="actionVisible"
-      :actions="actionList"
-      @select="handleActionSelect"
-    />
-
-    <!-- 移动到分组 -->
-    <wd-action-sheet
-      v-model="groupVisible"
-      :actions="groupActions"
-      @select="handleGroupSelect"
-    />
-  </view>
-</template>
-
+<!-- 项目列表页 -->
 <script lang="ts" setup>
 import type { PmsProjectOverviewTrendPointRespVO, PmsProjectPageReqVO, PmsProjectRespVO } from '@/api/pms/pm/project'
 import type { PmsProjectGroupRespVO } from '@/api/pms/pm/project/group'
+
 import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
 import {
   archiveProject,
   getFavoriteProjectList,
@@ -154,6 +19,7 @@ import { createProjectFavorite, deleteProjectFavorite } from '@/api/pms/pm/proje
 import { getProjectGroupList, moveProjectToGroup } from '@/api/pms/pm/project/group'
 import { exitProject } from '@/api/pms/pm/project/member'
 import { useAccess } from '@/hooks/useAccess'
+import TrendBars from '@/pages-pms/pm/components/trend-bars.vue'
 import {
   PmsProjectGroupType,
   PmsProjectSceneType,
@@ -163,10 +29,8 @@ import {
 } from '@/pages-pms/pm/utils/constants'
 import { formatProjectCompletionRate, formatProjectTypeShort } from '@/pages-pms/pm/utils/format'
 import { navigateBackPlus } from '@/utils'
-import TrendBars from '@/pages-pms/pm/components/trend-bars.vue'
 import { formatDate } from '@/utils/date'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+
 import SearchForm from './modules/search-form.vue'
 
 /** 星标项目（叠加完成趋势） */
@@ -185,15 +49,15 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const tabIndex = ref(2) // 当前项目范围页签下标，默认「我参与的」
-const sceneTabs = [ // 项目范围页签
+const sceneTabs = [
   { label: '全部项目', value: PmsProjectSceneType.ALL },
   { label: '我负责的', value: PmsProjectSceneType.MANAGED },
   { label: '我参与的', value: PmsProjectSceneType.PARTICIPATED },
-]
-const list = ref<PmsProjectRespVO[]>([]) // 列表数据
+] // 项目范围页签
+const list = ref<PmsProjectRespVO[]>([])
 const favoriteList = ref<FavoriteProject[]>([]) // 星标项目列表
 const groupList = ref<PmsProjectGroupRespVO[]>([]) // 个人项目分组列表
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<ZPagingRef<PmsProjectRespVO>>()
 const queryParams = ref<PmsProjectPageReqVO>({ sortType: PmsProjectSortType.ACCESS_TIME })
 const actionVisible = ref(false)
 const groupVisible = ref(false)
@@ -231,7 +95,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询项目分页 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getProjectPage({
@@ -247,7 +111,7 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
-/** 查询星标项目列表（并行补齐各项目完成趋势，对齐 PC） */
+/** 加载星标项目列表（并行补齐各项目完成趋势） */
 async function getFavoriteList() {
   const projects = await getFavoriteProjectList()
   favoriteList.value = await Promise.all(
@@ -258,7 +122,7 @@ async function getFavoriteList() {
   )
 }
 
-/** 查询个人项目分组 */
+/** 加载个人项目分组 */
 async function getGroupList() {
   if (!hasAccessByCodes(['pms:pm:project-group:query'])) {
     groupList.value = []
@@ -267,30 +131,35 @@ async function getGroupList() {
   groupList.value = await getProjectGroupList()
 }
 
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
 /** 切换项目范围 */
 function handleSceneChange() {
-  pagingRef.value?.reload()
+  handleRefresh()
 }
 
-/** 搜索按钮操作 */
+/** 搜索列表 */
 function handleQuery(data: PmsProjectPageReqVO) {
   queryParams.value = { ...data }
-  pagingRef.value?.reload()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
+/** 重置搜索条件 */
 function handleReset() {
   handleQuery({ sortType: PmsProjectSortType.ACCESS_TIME })
 }
 
-/** 查看项目详情（敏捷项目默认落「待规划」页签，对齐 PC） */
+/** 查看项目详情（敏捷项目默认落「待规划」页签） */
 function handleDetail(item: PmsProjectRespVO) {
   const query = item.type === PmsProjectType.AGILE ? '&tabs=planning' : ''
   uni.navigateTo({ url: `/pages-pms/pm/project/detail/index?id=${item.id}${query}` })
 }
 
-/** 新建项目 */
-function handleAdd() {
+/** 新增项目 */
+function handleForm() {
   uni.navigateTo({ url: '/pages-pms/pm/project/form/index' })
 }
 
@@ -395,3 +264,144 @@ onUnload(() => {
   uni.$off('pms:pm:project-group:reload', getGroupList)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar title="我的项目" placeholder safe-area-inset-top fixed>
+      <template #left>
+        <view class="flex items-center gap-24rpx pl-4rpx">
+          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
+          <wd-icon
+            v-if="hasAccessByCodes(['pms:pm:project-group:query'])"
+            name="menu-fold" size="38rpx" color="#333"
+            @click="handleGroupManage"
+          />
+        </view>
+      </template>
+    </wd-navbar>
+
+    <!-- 星标项目 -->
+    <view v-if="favoriteList.length > 0" class="bg-white pb-16rpx">
+      <view class="p-24rpx pb-8rpx text-28rpx text-[#333] font-semibold">
+        星标项目
+      </view>
+      <scroll-view scroll-x class="whitespace-nowrap px-24rpx">
+        <view
+          v-for="item in favoriteList"
+          :key="item.id"
+          class="mr-16rpx inline-block w-280rpx rounded-12rpx bg-[#f7f8fa] p-20rpx align-top"
+          @click="handleDetail(item)"
+        >
+          <view class="mb-8rpx flex items-center justify-between gap-8rpx">
+            <text class="min-w-0 flex-1 truncate text-28rpx text-[#1677ff]">{{ item.name }}</text>
+            <wd-icon name="star-fill" size="32rpx" color="#fa8c16" @click.stop="handleCollect(item)" />
+          </view>
+          <view class="mb-8rpx truncate text-24rpx text-[#999]">
+            {{ formatProjectTypeShort(item.type) }} · {{ item.description || '暂无项目描述' }}
+          </view>
+          <wd-progress :percentage="formatProjectCompletionRate(item)" hide-text />
+          <TrendBars
+            v-if="item.completedTrends?.length"
+            :values="item.completedTrends.map(point => point.count)"
+            height="60rpx"
+            class="mt-8rpx"
+          />
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 项目范围页签 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" slidable="always" @change="handleSceneChange">
+        <wd-tab
+          v-for="tab in sceneTabs"
+          :key="tab.value"
+          :title="tab.label"
+        />
+      </wd-tabs>
+    </view>
+
+    <!-- 搜索 -->
+    <SearchForm
+      :is-participated-scene="isParticipatedScene"
+      :groups="groupList"
+      @search="handleQuery"
+      @reset="handleReset"
+    />
+
+    <!-- 列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :refresher-enabled="true"
+      empty-view-text="暂无项目"
+      @query="queryList"
+    >
+      <view class="p-24rpx">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+          @click="handleDetail(item)"
+        >
+          <view class="mb-16rpx flex items-start justify-between gap-16rpx">
+            <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
+              {{ item.name }}
+            </view>
+            <view class="flex shrink-0 items-center gap-12rpx">
+              <wd-tag type="primary" plain>
+                {{ formatProjectTypeShort(item.type) }}
+              </wd-tag>
+              <wd-icon
+                :name="item.favoriteStatus ? 'star-fill' : 'star'" size="36rpx"
+                :color="item.favoriteStatus ? '#fa8c16' : '#999'"
+                @click.stop="handleCollect(item)"
+              />
+              <wd-icon name="more-vertical" size="36rpx" color="#666" @click.stop="handleMore(item)" />
+            </view>
+          </view>
+          <view class="mb-12rpx flex items-center gap-16rpx">
+            <wd-progress class="flex-1" :percentage="formatProjectCompletionRate(item)" hide-text />
+            <text class="shrink-0 text-24rpx text-[#999]">
+              {{ item.completedWorkItemCount }}/{{ item.pendingWorkItemCount }}/{{ item.processingWorkItemCount }}
+            </text>
+          </view>
+          <view class="flex items-center justify-between text-28rpx text-[#666]">
+            <text class="min-w-0 flex-1 truncate">
+              <text class="mr-8rpx text-[#999]">管理员：</text>{{ item.adminNames.join('、') || '-' }}
+            </text>
+            <text class="shrink-0 text-[#999]">
+              {{ item.endTime ? `${formatDate(item.endTime)} 截止` : `创建于 ${formatDate(item.createTime) || '-'}` }}
+            </text>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 新增按钮 -->
+    <wd-fab
+      v-if="hasAccessByCodes(['pms:pm:project:create'])"
+      position="right-bottom"
+      type="primary"
+      :expandable="false"
+      @click="handleForm"
+    />
+
+    <!-- 更多操作 -->
+    <wd-action-sheet
+      v-model="actionVisible"
+      :actions="actionList"
+      @select="handleActionSelect"
+    />
+
+    <!-- 移动到分组 -->
+    <wd-action-sheet
+      v-model="groupVisible"
+      :actions="groupActions"
+      @select="handleGroupSelect"
+    />
+  </view>
+</template>

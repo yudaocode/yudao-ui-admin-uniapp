@@ -1,6 +1,202 @@
+<!-- 文档详情页 -->
+<script lang="ts" setup>
+import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
+import type { PmsKnowledgeDocumentLabelRespVO } from '@/api/pms/kb/content/document/label'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { deleteKnowledgeDocument, getKnowledgeDocument } from '@/api/pms/kb/content/document'
+import { getKnowledgeDocumentLabelList } from '@/api/pms/kb/content/document/label'
+import { createKnowledgeFavorite, deleteKnowledgeFavorite } from '@/api/pms/kb/interaction/favorite'
+import { createKnowledgeDocumentLike, deleteKnowledgeDocumentLike } from '@/api/pms/kb/interaction/like'
+import { useAccess } from '@/hooks/useAccess'
+import {
+  PmsKnowledgeContentLevel,
+  PmsKnowledgeDocumentStatus,
+  PmsKnowledgeDocumentType,
+} from '@/pages-pms/kb/utils/constants'
+import { formatKnowledgeFileSize, getKnowledgeDocumentStatusName } from '@/pages-pms/kb/utils/format'
+import { canDeleteKnowledgeContent, canEditKnowledgeContent } from '@/pages-pms/kb/utils/permission'
+import { useUserStore } from '@/store/user'
+import { navigateBackPlus } from '@/utils'
+import { formatDate } from '@/utils/date'
+import { openAttachment, openFile } from '@/utils/download'
+import { isHtmlContent, sanitizeRichText } from '@/utils/format'
+
+import DocumentComment from './modules/comment.vue'
+import DocumentSharePopup from './modules/share-popup.vue'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const document = ref<PmsKnowledgeDocumentRespVO>()
+const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([])
+const moreVisible = ref(false)
+const sharePopupRef = ref<InstanceType<typeof DocumentSharePopup>>()
+
+const labels = computed(() => {
+  const labelIds = new Set(document.value?.labelIds ?? [])
+  return labelList.value.filter(item => labelIds.has(item.id))
+}) // 当前文档标签
+const canEdit = computed(() => canEditKnowledgeContent(document.value?.currentUserLevel))
+const canManage = computed(() => document.value?.currentUserLevel === PmsKnowledgeContentLevel.MANAGE) // 是否可管理协作权限
+const moreActions = computed(() => {
+  if (!document.value) {
+    return []
+  }
+  const actions: Array<{ name: string }> = []
+  // 文档支持树形层级：可编辑时提供新建子文档/上传子文件（parentId 为当前文档）
+  if (canEdit.value && hasAccessByCodes(['pms:kb:library:update'])) {
+    actions.push({ name: '新建子文档' }, { name: '上传子文件' })
+  }
+  if (canManage.value && hasAccessByCodes(['pms:kb:library:update'])) {
+    actions.push({ name: '协作权限' }, { name: '移动' })
+  }
+  if (hasAccessByCodes(['pms:kb:library:delete']) && canDeleteKnowledgeContent(document.value.currentUserLevel)) {
+    actions.push({ name: '删除' })
+  }
+  return actions
+})
+const likeSummary = computed(() => {
+  if (!document.value) {
+    return ''
+  }
+  const likeUsers = document.value.likeUsers.filter(user => user.nickname)
+  const loginUserId = useUserStore().userInfo.userId
+  if (document.value.likeStatus) {
+    const otherCount = likeUsers.filter(user => user.id !== loginUserId).length
+    return otherCount > 0 ? `您和其他 ${otherCount} 人` : '您赞了该文档'
+  }
+  return likeUsers.length > 0 ? `${likeUsers.length} 人赞了该文档` : ''
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载文档详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  const [documentData, labels] = await Promise.all([
+    getKnowledgeDocument(props.id, true),
+    getKnowledgeDocumentLabelList(),
+  ])
+  document.value = documentData
+  labelList.value = labels
+}
+
+/** 关注或取消关注文档 */
+async function handleCollect() {
+  if (!document.value) {
+    return
+  }
+  if (document.value.favoriteStatus) {
+    await deleteKnowledgeFavorite(document.value.type, document.value.id)
+    toast.success('已取消关注')
+  } else {
+    await createKnowledgeFavorite({ type: document.value.type, entityId: document.value.id })
+    toast.success('关注成功')
+  }
+  document.value.favoriteStatus = !document.value.favoriteStatus
+}
+
+/** 点赞或取消点赞文档 */
+async function handleLike() {
+  if (!document.value) {
+    return
+  }
+  if (document.value.likeStatus) {
+    await deleteKnowledgeDocumentLike(document.value.id)
+  } else {
+    await createKnowledgeDocumentLike(document.value.id)
+  }
+  document.value = await getKnowledgeDocument(document.value.id)
+}
+
+/** 在线预览文件 */
+function handlePreview() {
+  if (!document.value) {
+    return
+  }
+  openFile(document.value.previewUrl || document.value.content)
+}
+
+/** 下载文件 */
+function handleDownload() {
+  if (!document.value) {
+    return
+  }
+  openAttachment(document.value.content)
+}
+
+/** 编辑文档 */
+function handleEdit() {
+  uni.navigateTo({ url: `/pages-pms/kb/library/document/form/index?id=${document.value?.id}` })
+}
+
+/** 更多操作选择 */
+async function handleMoreSelect({ item: action }: { item: { name: string } }) {
+  if (!document.value) {
+    return
+  }
+  // 新建子内容：以当前文档为父级（parentId），落在同一知识库、不归属文件夹
+  if (action.name === '新建子文档') {
+    uni.navigateTo({ url: `/pages-pms/kb/library/document/form/index?libraryId=${document.value.libraryId}&parentId=${document.value.id}` })
+    return
+  }
+  if (action.name === '上传子文件') {
+    uni.navigateTo({ url: `/pages-pms/kb/library/document/upload/index?libraryId=${document.value.libraryId}&parentId=${document.value.id}` })
+    return
+  }
+  if (action.name === '协作权限') {
+    uni.navigateTo({ url: `/pages-pms/kb/library/permission/index?id=${document.value.permissionId}` })
+    return
+  }
+  if (action.name === '移动') {
+    uni.navigateTo({ url: `/pages-pms/kb/library/move/index?kind=document&id=${document.value.id}` })
+    return
+  }
+  try {
+    await dialog.confirm({ title: '提示', msg: `确认删除文档“${document.value.title}”及其子文档吗？` })
+    await deleteKnowledgeDocument(document.value.id)
+    toast.success('删除成功')
+    uni.$emit('pms:kb:content:reload')
+    handleBack()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+  uni.$on('pms:kb:document:reload', getDetail)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('pms:kb:document:reload', getDetail)
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar :title="document?.title || '文档详情'" placeholder safe-area-inset-top fixed>
       <template #left>
         <view class="flex items-center gap-24rpx pl-4rpx">
@@ -147,194 +343,3 @@
     <DocumentSharePopup ref="sharePopupRef" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
-import type { PmsKnowledgeDocumentLabelRespVO } from '@/api/pms/kb/content/document/label'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { deleteKnowledgeDocument, getKnowledgeDocument } from '@/api/pms/kb/content/document'
-import { getKnowledgeDocumentLabelList } from '@/api/pms/kb/content/document/label'
-import { createKnowledgeFavorite, deleteKnowledgeFavorite } from '@/api/pms/kb/interaction/favorite'
-import { createKnowledgeDocumentLike, deleteKnowledgeDocumentLike } from '@/api/pms/kb/interaction/like'
-import { useAccess } from '@/hooks/useAccess'
-import {
-  PmsKnowledgeContentLevel,
-  PmsKnowledgeDocumentStatus,
-  PmsKnowledgeDocumentType,
-} from '@/pages-pms/kb/utils/constants'
-import { formatKnowledgeFileSize, getKnowledgeDocumentStatusName } from '@/pages-pms/kb/utils/format'
-import { canDeleteKnowledgeContent, canEditKnowledgeContent } from '@/pages-pms/kb/utils/permission'
-import { navigateBackPlus } from '@/utils'
-import { formatDate } from '@/utils/date'
-import { isHtmlContent, sanitizeRichText } from '@/utils/format'
-import { openAttachment, openFile } from '@/utils/download'
-import { useUserStore } from '@/store/user'
-import DocumentComment from './modules/comment.vue'
-import DocumentSharePopup from './modules/share-popup.vue'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const document = ref<PmsKnowledgeDocumentRespVO>()
-const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([])
-const moreVisible = ref(false)
-const sharePopupRef = ref<InstanceType<typeof DocumentSharePopup>>()
-
-const labels = computed(() => {
-  const labelIds = new Set(document.value?.labelIds ?? [])
-  return labelList.value.filter(item => labelIds.has(item.id))
-}) // 当前文档标签
-const canEdit = computed(() => canEditKnowledgeContent(document.value?.currentUserLevel))
-const canManage = computed(() => document.value?.currentUserLevel === PmsKnowledgeContentLevel.MANAGE) // 是否可管理协作权限
-const moreActions = computed(() => {
-  if (!document.value) {
-    return []
-  }
-  const actions: Array<{ name: string }> = []
-  // 文档支持树形层级：可编辑时提供新建子文档/上传子文件（parentId 为当前文档）
-  if (canEdit.value && hasAccessByCodes(['pms:kb:library:update'])) {
-    actions.push({ name: '新建子文档' }, { name: '上传子文件' })
-  }
-  if (canManage.value && hasAccessByCodes(['pms:kb:library:update'])) {
-    actions.push({ name: '协作权限' }, { name: '移动' })
-  }
-  if (hasAccessByCodes(['pms:kb:library:delete']) && canDeleteKnowledgeContent(document.value.currentUserLevel)) {
-    actions.push({ name: '删除' })
-  }
-  return actions
-})
-const likeSummary = computed(() => {
-  if (!document.value) {
-    return ''
-  }
-  const likeUsers = document.value.likeUsers.filter(user => user.nickname)
-  const loginUserId = useUserStore().userInfo.userId
-  if (document.value.likeStatus) {
-    const otherCount = likeUsers.filter(user => user.id !== loginUserId).length
-    return otherCount > 0 ? `您和其他 ${otherCount} 人` : '您赞了该文档'
-  }
-  return likeUsers.length > 0 ? `${likeUsers.length} 人赞了该文档` : ''
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const [documentData, labels] = await Promise.all([
-    getKnowledgeDocument(props.id, true),
-    getKnowledgeDocumentLabelList(),
-  ])
-  document.value = documentData
-  labelList.value = labels
-}
-
-/** 关注或取消关注文档 */
-async function handleCollect() {
-  if (!document.value) {
-    return
-  }
-  if (document.value.favoriteStatus) {
-    await deleteKnowledgeFavorite(document.value.type, document.value.id)
-    toast.success('已取消关注')
-  } else {
-    await createKnowledgeFavorite({ type: document.value.type, entityId: document.value.id })
-    toast.success('关注成功')
-  }
-  document.value.favoriteStatus = !document.value.favoriteStatus
-}
-
-/** 点赞或取消点赞文档 */
-async function handleLike() {
-  if (!document.value) {
-    return
-  }
-  if (document.value.likeStatus) {
-    await deleteKnowledgeDocumentLike(document.value.id)
-  } else {
-    await createKnowledgeDocumentLike(document.value.id)
-  }
-  document.value = await getKnowledgeDocument(document.value.id)
-}
-
-/** 在线预览文件 */
-function handlePreview() {
-  if (!document.value) {
-    return
-  }
-  openFile(document.value.previewUrl || document.value.content)
-}
-
-/** 下载文件 */
-function handleDownload() {
-  if (!document.value) {
-    return
-  }
-  openAttachment(document.value.content)
-}
-
-/** 编辑文档 */
-function handleEdit() {
-  uni.navigateTo({ url: `/pages-pms/kb/library/document/form/index?id=${document.value?.id}` })
-}
-
-/** 更多操作选择 */
-async function handleMoreSelect({ item: action }: { item: { name: string } }) {
-  if (!document.value) {
-    return
-  }
-  // 新建子内容：以当前文档为父级（parentId），落在同一知识库、不归属文件夹
-  if (action.name === '新建子文档') {
-    uni.navigateTo({ url: `/pages-pms/kb/library/document/form/index?libraryId=${document.value.libraryId}&parentId=${document.value.id}` })
-    return
-  }
-  if (action.name === '上传子文件') {
-    uni.navigateTo({ url: `/pages-pms/kb/library/document/upload/index?libraryId=${document.value.libraryId}&parentId=${document.value.id}` })
-    return
-  }
-  if (action.name === '协作权限') {
-    uni.navigateTo({ url: `/pages-pms/kb/library/permission/index?id=${document.value.permissionId}` })
-    return
-  }
-  if (action.name === '移动') {
-    uni.navigateTo({ url: `/pages-pms/kb/library/move/index?kind=document&id=${document.value.id}` })
-    return
-  }
-  try {
-    await dialog.confirm({ title: '提示', msg: `确认删除文档“${document.value.title}”及其子文档吗？` })
-    await deleteKnowledgeDocument(document.value.id)
-    toast.success('删除成功')
-    uni.$emit('pms:kb:content:reload')
-    handleBack()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-  uni.$on('pms:kb:document:reload', getDetail)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('pms:kb:document:reload', getDetail)
-})
-</script>

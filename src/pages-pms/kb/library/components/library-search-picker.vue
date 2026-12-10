@@ -1,18 +1,8 @@
-<template>
-  <yd-search-picker
-    :model-value="modelValue"
-    label="知识库"
-    :columns="columns"
-    :all-option="allOption"
-    all-label="全部知识库"
-    placeholder="请选择知识库"
-    filterable
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
+
+import { computed, onMounted, ref } from 'vue'
+
 import { getKnowledgeLibraryPage } from '@/api/pms/kb/library'
 import { getAllPageItems } from '@/utils/page'
 
@@ -43,3 +33,16 @@ onMounted(async () => {
   libraries.value = await getAllPageItems((pageNo, pageSize) => getKnowledgeLibraryPage({ pageNo, pageSize }))
 })
 </script>
+
+<template>
+  <yd-search-picker
+    :model-value="modelValue"
+    label="知识库"
+    :columns="columns"
+    :all-option="allOption"
+    all-label="全部知识库"
+    placeholder="请选择知识库"
+    filterable
+    @update:model-value="handleUpdate"
+  />
+</template>

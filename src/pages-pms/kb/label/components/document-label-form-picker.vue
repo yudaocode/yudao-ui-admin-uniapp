@@ -1,20 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :columns="columns"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    type="checkbox"
-    filterable
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { PmsKnowledgeDocumentLabelRespVO } from '@/api/pms/kb/content/document/label'
+
+import { computed, onMounted, ref } from 'vue'
+
 import { getKnowledgeDocumentLabelList } from '@/api/pms/kb/content/document/label'
 
 withDefaults(defineProps<{
@@ -50,3 +38,18 @@ onMounted(async () => {
   labels.value = await getKnowledgeDocumentLabelList()
 })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :columns="columns"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    type="checkbox"
+    filterable
+    @update:model-value="handleUpdate"
+  />
+</template>

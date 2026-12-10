@@ -1,70 +1,5 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="`移动${isFolder ? '文件夹' : '文档'}`"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <wd-cell-group border>
-        <wd-cell title="当前内容" title-width="220rpx" :value="contentTitle" />
-        <LibraryFormPicker
-          v-model="formData.targetLibraryId"
-          label="目标知识库"
-          prop="targetLibraryId"
-          @change="handleLibraryChange"
-        />
-        <wd-cell title="目标位置" title-width="220rpx" is-link :value="targetLabel" placeholder="请选择目标位置" @click="targetVisible = true" />
-      </wd-cell-group>
-    </scroll-view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="loading" @click="handleSubmit">
-        确定
-      </wd-button>
-    </view>
-
-    <!-- 目标位置选择 -->
-    <wd-popup v-model="targetVisible" position="bottom" root-portal custom-style="border-radius: 24rpx 24rpx 0 0;">
-      <view class="flex flex-col" :style="{ maxHeight: '70vh' }">
-        <view class="p-32rpx pb-16rpx text-center text-32rpx text-[#333] font-semibold">
-          选择目标位置
-        </view>
-        <scroll-view scroll-y class="min-h-0 flex-1 px-32rpx">
-          <view
-            v-for="option in targetOptions"
-            :key="option.value"
-            class="flex items-center gap-12rpx py-20rpx"
-            :class="option.disabled ? 'opacity-40' : ''"
-            :style="{ paddingLeft: `${option.depth * 32}rpx` }"
-            @click="handleTargetSelect(option)"
-          >
-            <wd-icon
-              :name="option.kind === 'folder' ? 'folder' : option.kind === 'root' ? 'book' : 'textarea'"
-              size="32rpx"
-              :color="option.kind === 'document' ? '#1677ff' : '#fa8c16'"
-            />
-            <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ option.label }}</text>
-            <wd-icon v-if="formData.targetKey === option.value" name="check" size="32rpx" color="#1677ff" />
-          </view>
-          <wd-empty v-if="!targetOptions.length" description="暂无可移动位置" />
-        </scroll-view>
-        <view class="p-32rpx pt-16rpx">
-          <wd-button block variant="plain" @click="targetVisible = false">
-            取消
-          </wd-button>
-        </view>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
+<!-- 知识库内容移动页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
 import type {
   PmsKnowledgeFolderRespVO,
@@ -72,12 +7,17 @@ import type {
   PmsKnowledgeTreeFolderNodeRespVO,
   PmsKnowledgeTreeRespVO,
 } from '@/api/pms/kb/content/folder'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, reactive, ref } from 'vue'
+
 import { getKnowledgeDocument, moveKnowledgeDocument } from '@/api/pms/kb/content/document'
 import { getKnowledgeFolder, getKnowledgeTree, moveKnowledgeFolder } from '@/api/pms/kb/content/folder'
 import { PmsKnowledgeRootId } from '@/pages-pms/kb/utils/constants'
 import { canManageKnowledgeContent } from '@/pages-pms/kb/utils/permission'
 import { navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
+
 import LibraryFormPicker from './modules/library-form-picker.vue'
 
 interface TargetOption {
@@ -343,3 +283,67 @@ onMounted(async () => {
   await loadTargetTree()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="`移动${isFolder ? '文件夹' : '文档'}`"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <wd-cell-group border>
+        <wd-cell title="当前内容" title-width="220rpx" :value="contentTitle" />
+        <LibraryFormPicker
+          v-model="formData.targetLibraryId"
+          label="目标知识库"
+          prop="targetLibraryId"
+          @change="handleLibraryChange"
+        />
+        <wd-cell title="目标位置" title-width="220rpx" is-link :value="targetLabel" placeholder="请选择目标位置" @click="targetVisible = true" />
+      </wd-cell-group>
+    </scroll-view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="loading" @click="handleSubmit">
+        确定
+      </wd-button>
+    </view>
+
+    <!-- 目标位置选择 -->
+    <wd-popup v-model="targetVisible" position="bottom" root-portal custom-style="border-radius: 24rpx 24rpx 0 0;">
+      <view class="flex flex-col" :style="{ maxHeight: '70vh' }">
+        <view class="p-32rpx pb-16rpx text-center text-32rpx text-[#333] font-semibold">
+          选择目标位置
+        </view>
+        <scroll-view scroll-y class="min-h-0 flex-1 px-32rpx">
+          <view
+            v-for="option in targetOptions"
+            :key="option.value"
+            class="flex items-center gap-12rpx py-20rpx"
+            :class="option.disabled ? 'opacity-40' : ''"
+            :style="{ paddingLeft: `${option.depth * 32}rpx` }"
+            @click="handleTargetSelect(option)"
+          >
+            <wd-icon
+              :name="option.kind === 'folder' ? 'folder' : option.kind === 'root' ? 'book' : 'textarea'"
+              size="32rpx"
+              :color="option.kind === 'document' ? '#1677ff' : '#fa8c16'"
+            />
+            <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ option.label }}</text>
+            <wd-icon v-if="formData.targetKey === option.value" name="check" size="32rpx" color="#1677ff" />
+          </view>
+          <wd-empty v-if="!targetOptions.length" description="暂无可移动位置" />
+        </scroll-view>
+        <view class="p-32rpx pt-16rpx">
+          <wd-button block variant="plain" @click="targetVisible = false">
+            取消
+          </wd-button>
+        </view>
+      </view>
+    </wd-popup>
+  </view>
+</template>

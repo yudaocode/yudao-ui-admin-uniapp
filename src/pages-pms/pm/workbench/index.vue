@@ -1,13 +1,167 @@
+<!-- 工作台页 -->
+<script lang="ts" setup>
+import type {
+  PmsWorkbenchCountRespVO,
+  PmsWorkbenchIterationRespVO,
+  PmsWorkbenchPageReqVO,
+  PmsWorkbenchWorkItemRespVO,
+} from '@/api/pms/pm/workbench'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
+import { getWorkbenchCount, getWorkbenchIterationPage, getWorkbenchWorkItemPage } from '@/api/pms/pm/workbench'
+import { useAccess } from '@/hooks/useAccess'
+import {
+  PmsIterationStatus,
+  PmsWorkbenchTab,
+  PmsWorkbenchTabOptions,
+  PmsWorkItemType,
+} from '@/pages-pms/pm/utils/constants'
+import {
+  getIterationStatusName,
+  getPriorityColor,
+  getPriorityName,
+  getWorkItemTypeName,
+} from '@/pages-pms/pm/utils/format'
+import { navigateBackPlus } from '@/utils'
+import { formatDate } from '@/utils/date'
+
+import QuickEditForm from './modules/quick-edit-form.vue'
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const tabIndex = ref(0) // 当前事项页签下标
+const tabs = PmsWorkbenchTabOptions // 工作台事项页签
+const countData = ref<PmsWorkbenchCountRespVO>({
+  requirementCount: 0,
+  taskCount: 0,
+  defectCount: 0,
+  iterationCount: 0,
+}) // 各事项数量
+const displayCountData = computed<Record<string, number>>(() => ({
+  ...countData.value,
+  allCount: countData.value.requirementCount + countData.value.taskCount + countData.value.defectCount,
+})) // 「全部」页签只汇总工作项，不包含独立的迭代页签
+const list = ref<(PmsWorkbenchWorkItemRespVO | PmsWorkbenchIterationRespVO)[]>([])
+const pagingRef = ref<ZPagingRef<PmsWorkbenchWorkItemRespVO | PmsWorkbenchIterationRespVO>>()
+const queryParams = ref<PmsWorkbenchPageReqVO>({})
+const { hasAccessByCodes } = useAccess()
+const quickEditRef = ref<InstanceType<typeof QuickEditForm>>()
+
+const activeTab = computed(() => tabs[tabIndex.value].value) // 当前事项类型
+const isIterationTab = computed(() => activeTab.value === PmsWorkbenchTab.ITERATION)
+
+/** 获得页签标题（带数量） */
+function getTabTitle(tab: (typeof tabs)[number]) {
+  const count = displayCountData.value[tab.countKey] || 0
+  return count > 0 ? `${tab.label}(${count})` : tab.label
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 获得当前页签的工作项类型 */
+function getWorkItemType() {
+  return {
+    [PmsWorkbenchTab.REQUIREMENT]: PmsWorkItemType.REQUIREMENT,
+    [PmsWorkbenchTab.TASK]: PmsWorkItemType.TASK,
+    [PmsWorkbenchTab.DEFECT]: PmsWorkItemType.DEFECT,
+  }[activeTab.value]
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const params = { ...queryParams.value, pageNo, pageSize, type: getWorkItemType() }
+    const data = isIterationTab.value
+      ? await getWorkbenchIterationPage(params)
+      : await getWorkbenchWorkItemPage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 加载各页签数量 */
+async function getCount() {
+  countData.value = await getWorkbenchCount(queryParams.value)
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data: PmsWorkbenchPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+  getCount()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery({})
+}
+
+/** 切换页签 */
+function handleTabChange() {
+  handleRefresh()
+}
+
+/** 查看工作项详情 */
+function handleWorkItemDetail(item: PmsWorkbenchWorkItemRespVO) {
+  uni.navigateTo({ url: `/pages-pms/pm/workitem/detail/index?id=${item.id}` })
+}
+
+/** 查看迭代详情 */
+function handleIterationDetail(item: PmsWorkbenchIterationRespVO) {
+  uni.navigateTo({ url: `/pages-pms/pm/iteration/detail/index?id=${item.id}` })
+}
+
+/** 快捷编辑保存成功：刷新列表与页签数量 */
+function handleQuickEditSuccess() {
+  handleRefresh()
+  getCount()
+}
+
+/** 工作项详情变更后刷新列表与数量 */
+function handleWorkItemReload() {
+  handleRefresh()
+  getCount()
+}
+
+/** 初始化 */
+onMounted(() => {
+  getCount()
+  uni.$on('pms:pm:workitem:reload', handleWorkItemReload)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('pms:pm:workitem:reload', handleWorkItemReload)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="工作台"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 事项页签 -->
@@ -21,7 +175,7 @@
       </wd-tabs>
     </view>
 
-    <!-- 分页列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -103,148 +257,3 @@
     <QuickEditForm ref="quickEditRef" @success="handleQuickEditSuccess" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type {
-  PmsWorkbenchCountRespVO,
-  PmsWorkbenchIterationRespVO,
-  PmsWorkbenchPageReqVO,
-  PmsWorkbenchWorkItemRespVO,
-} from '@/api/pms/pm/workbench'
-import { computed, ref } from 'vue'
-import { onUnload } from '@dcloudio/uni-app'
-import { getWorkbenchCount, getWorkbenchIterationPage, getWorkbenchWorkItemPage } from '@/api/pms/pm/workbench'
-import {
-  PmsIterationStatus,
-  PmsWorkbenchTab,
-  PmsWorkbenchTabOptions,
-  PmsWorkItemType,
-} from '@/pages-pms/pm/utils/constants'
-import {
-  getIterationStatusName,
-  getPriorityColor,
-  getPriorityName,
-  getWorkItemTypeName,
-} from '@/pages-pms/pm/utils/format'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { formatDate } from '@/utils/date'
-import QuickEditForm from './modules/quick-edit-form.vue'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const tabIndex = ref(0) // 当前事项页签下标
-const tabs = PmsWorkbenchTabOptions // 工作台事项页签
-const countData = ref<PmsWorkbenchCountRespVO>({
-  requirementCount: 0,
-  taskCount: 0,
-  defectCount: 0,
-  iterationCount: 0,
-}) // 各事项数量
-const displayCountData = computed<Record<string, number>>(() => ({
-  ...countData.value,
-  allCount: countData.value.requirementCount + countData.value.taskCount + countData.value.defectCount,
-})) // 「全部」页签只汇总工作项，不包含独立的迭代页签
-const list = ref<(PmsWorkbenchWorkItemRespVO | PmsWorkbenchIterationRespVO)[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<PmsWorkbenchPageReqVO>({}) // 查询参数
-const { hasAccessByCodes } = useAccess()
-const quickEditRef = ref<InstanceType<typeof QuickEditForm>>() // 快捷编辑弹窗引用
-
-const activeTab = computed(() => tabs[tabIndex.value].value) // 当前事项类型
-const isIterationTab = computed(() => activeTab.value === PmsWorkbenchTab.ITERATION) // 是否迭代页签
-
-/** 获得页签标题（带数量） */
-function getTabTitle(tab: (typeof tabs)[number]) {
-  const count = displayCountData.value[tab.countKey] || 0
-  return count > 0 ? `${tab.label}(${count})` : tab.label
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 获得当前页签的工作项类型 */
-function getWorkItemType() {
-  return {
-    [PmsWorkbenchTab.REQUIREMENT]: PmsWorkItemType.REQUIREMENT,
-    [PmsWorkbenchTab.TASK]: PmsWorkItemType.TASK,
-    [PmsWorkbenchTab.DEFECT]: PmsWorkItemType.DEFECT,
-  }[activeTab.value]
-}
-
-/** 查询工作台列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = { ...queryParams.value, pageNo, pageSize, type: getWorkItemType() }
-    const data = isIterationTab.value
-      ? await getWorkbenchIterationPage(params)
-      : await getWorkbenchWorkItemPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 查询各页签数量 */
-async function getCount() {
-  countData.value = await getWorkbenchCount(queryParams.value)
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data: PmsWorkbenchPageReqVO) {
-  queryParams.value = { ...data }
-  pagingRef.value?.reload()
-  getCount()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery({})
-}
-
-/** 切换页签 */
-function handleTabChange() {
-  pagingRef.value?.reload()
-}
-
-/** 查看工作项详情 */
-function handleWorkItemDetail(item: PmsWorkbenchWorkItemRespVO) {
-  uni.navigateTo({ url: `/pages-pms/pm/workitem/detail/index?id=${item.id}` })
-}
-
-/** 查看迭代详情 */
-function handleIterationDetail(item: PmsWorkbenchIterationRespVO) {
-  uni.navigateTo({ url: `/pages-pms/pm/iteration/detail/index?id=${item.id}` })
-}
-
-/** 快捷编辑保存成功：刷新列表与页签数量 */
-function handleQuickEditSuccess() {
-  pagingRef.value?.reload()
-  getCount()
-}
-
-/** 初始化 */
-onMounted(() => {
-  getCount()
-  uni.$on('pms:pm:workitem:reload', handleWorkItemReload)
-})
-
-/** 工作项详情变更后刷新列表与数量 */
-function handleWorkItemReload() {
-  pagingRef.value?.reload()
-  getCount()
-}
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('pms:pm:workitem:reload', handleWorkItemReload)
-})
-</script>

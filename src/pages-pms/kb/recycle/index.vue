@@ -1,6 +1,172 @@
+<!-- 知识库回收站列表页 -->
+<script lang="ts" setup>
+import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
+import type {
+  PmsKnowledgeRecycleDetailRespVO,
+  PmsKnowledgeRecyclePreviewRespVO,
+  PmsKnowledgeRecycleRespVO,
+} from '@/api/pms/kb/recycle'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { getKnowledgeLibraryPage } from '@/api/pms/kb/library'
+import {
+  getKnowledgeContentRecycleDetail,
+  getKnowledgeContentRecycleList,
+  getKnowledgeContentRecyclePreview,
+  getKnowledgeLibraryRecycleList,
+  permanentDeleteKnowledgeRecycle,
+  restoreKnowledgeRecycle,
+} from '@/api/pms/kb/recycle'
+import LibrarySearchPicker from '@/pages-pms/kb/library/components/library-search-picker.vue'
+import { PmsKnowledgeObjectType } from '@/pages-pms/kb/utils/constants'
+import { formatKnowledgeFileSize, getKnowledgeObjectTypeName } from '@/pages-pms/kb/utils/format'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+import { openFile } from '@/utils/download'
+import { isHtmlContent, sanitizeRichText } from '@/utils/format'
+import { parseId } from '@/utils/id'
+
+const props = defineProps<{
+  libraryId?: number | any // 从知识库主页进入时锁定内容回收站
+  tab?: string // 初始页签
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const dialog = useDialog()
+const tabIndex = ref(0) // 当前类型页签下标
+const tabs = [
+  { key: 'library', title: '知识库', type: PmsKnowledgeObjectType.LIBRARY },
+  { key: 'document', title: '文档', type: PmsKnowledgeObjectType.DOCUMENT },
+  { key: 'folder', title: '文件夹', type: PmsKnowledgeObjectType.FOLDER },
+  { key: 'file', title: '文件', type: PmsKnowledgeObjectType.FILE },
+] // 对象类型页签
+const libraryList = ref<PmsKnowledgeRecycleRespVO[]>([]) // 知识库回收站列表
+const contentList = ref<PmsKnowledgeRecycleRespVO[]>([]) // 内容回收站列表
+const contentLibraryId = ref<number>() // 内容回收站的知识库编号
+const detailVisible = ref(false)
+const previewVisible = ref(false)
+const detail = ref<PmsKnowledgeRecycleDetailRespVO>()
+const preview = ref<PmsKnowledgeRecyclePreviewRespVO>() // 回收站内容预览
+
+const tabsWithCount = computed(() =>
+  tabs.map(tab => ({
+    ...tab,
+    title: tab.key === 'library'
+      ? `${tab.title}(${libraryList.value.length})`
+      : `${tab.title}(${contentList.value.filter(item => item.type === tab.type).length})`,
+  })),
+)
+const activeTab = computed(() => tabs[tabIndex.value].key)
+const displayList = computed(() => {
+  if (activeTab.value === 'library') {
+    return libraryList.value
+  }
+  const type = tabs[tabIndex.value].type
+  return contentList.value.filter(item => item.type === type)
+}) // 当前页签的回收站记录
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载知识库回收站列表 */
+async function getLibraryList() {
+  libraryList.value = await getKnowledgeLibraryRecycleList()
+}
+
+/** 加载内容回收站列表 */
+async function getContentList() {
+  if (!contentLibraryId.value) {
+    contentList.value = []
+    return
+  }
+  contentList.value = await getKnowledgeContentRecycleList(contentLibraryId.value)
+}
+
+/** 刷新回收站列表 */
+async function handleRefresh() {
+  await Promise.all([getLibraryList(), getContentList()])
+}
+
+/** 切换内容回收站知识库 */
+function handleContentLibraryChange(_item?: PmsKnowledgeLibraryRespVO) {
+  getContentList()
+}
+
+/** 查看本次删除对象的级联内容 */
+async function handleDetail(item: PmsKnowledgeRecycleRespVO) {
+  if (activeTab.value === 'library') {
+    return
+  }
+  detail.value = await getKnowledgeContentRecycleDetail(item.id)
+  detailVisible.value = true
+}
+
+/** 预览回收站内容 */
+async function handlePreview(entityId: number) {
+  if (!detail.value) {
+    return
+  }
+  preview.value = await getKnowledgeContentRecyclePreview(detail.value.root.id, entityId)
+  previewVisible.value = true
+}
+
+/** 恢复回收站记录 */
+async function handleRestore(item: PmsKnowledgeRecycleRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: `确认恢复“${item.name}”吗？` })
+  } catch {
+    return
+  }
+  await restoreKnowledgeRecycle(item.id)
+  toast.success('恢复成功')
+  detailVisible.value = false
+  await handleRefresh()
+}
+
+/** 彻底删除回收站记录 */
+async function handlePermanentDelete(item: PmsKnowledgeRecycleRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: `彻底删除后不可恢复，确认删除“${item.name}”吗？` })
+  } catch {
+    return
+  }
+  await permanentDeleteKnowledgeRecycle(item.id)
+  toast.success('彻底删除成功')
+  detailVisible.value = false
+  await handleRefresh()
+}
+
+/** 初始化 */
+onMounted(async () => {
+  if (props.tab === 'content') {
+    tabIndex.value = 1
+  }
+  if (props.libraryId) {
+    contentLibraryId.value = parseId(props.libraryId)
+  } else {
+    // 默认选中第一个可访问的知识库
+    const page = await getKnowledgeLibraryPage({ pageNo: 1, pageSize: 1 })
+    contentLibraryId.value = page.list[0]?.id
+  }
+  await handleRefresh()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="回收站"
       left-arrow placeholder safe-area-inset-top fixed
@@ -28,7 +194,7 @@
       />
     </view>
 
-    <!-- 回收站列表 -->
+    <!-- 列表 -->
     <scroll-view scroll-y class="min-h-0 flex-1">
       <view class="p-24rpx pb-200rpx">
         <view v-if="!displayList.length" class="py-80rpx text-center text-28rpx text-[#999]">
@@ -153,166 +319,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
-import type {
-  PmsKnowledgeRecycleDetailRespVO,
-  PmsKnowledgeRecyclePreviewRespVO,
-  PmsKnowledgeRecycleRespVO,
-} from '@/api/pms/kb/recycle'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { getKnowledgeLibraryPage } from '@/api/pms/kb/library'
-import {
-  getKnowledgeContentRecycleDetail,
-  getKnowledgeContentRecycleList,
-  getKnowledgeContentRecyclePreview,
-  getKnowledgeLibraryRecycleList,
-  permanentDeleteKnowledgeRecycle,
-  restoreKnowledgeRecycle,
-} from '@/api/pms/kb/recycle'
-import LibrarySearchPicker from '@/pages-pms/kb/library/components/library-search-picker.vue'
-import { PmsKnowledgeObjectType } from '@/pages-pms/kb/utils/constants'
-import { formatKnowledgeFileSize, getKnowledgeObjectTypeName } from '@/pages-pms/kb/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { isHtmlContent, sanitizeRichText } from '@/utils/format'
-import { openFile } from '@/utils/download'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  libraryId?: number | any // 从知识库主页进入时锁定内容回收站
-  tab?: string // 初始页签
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const dialog = useDialog()
-const tabIndex = ref(0) // 当前类型页签下标
-const tabs = [ // 对象类型页签
-  { key: 'library', title: '知识库', type: PmsKnowledgeObjectType.LIBRARY },
-  { key: 'document', title: '文档', type: PmsKnowledgeObjectType.DOCUMENT },
-  { key: 'folder', title: '文件夹', type: PmsKnowledgeObjectType.FOLDER },
-  { key: 'file', title: '文件', type: PmsKnowledgeObjectType.FILE },
-]
-const libraryList = ref<PmsKnowledgeRecycleRespVO[]>([]) // 知识库回收站列表
-const contentList = ref<PmsKnowledgeRecycleRespVO[]>([]) // 内容回收站列表
-const contentLibraryId = ref<number>() // 内容回收站的知识库编号
-const detailVisible = ref(false) // 详情弹窗显示状态
-const previewVisible = ref(false) // 预览弹窗显示状态
-const detail = ref<PmsKnowledgeRecycleDetailRespVO>() // 回收站详情
-const preview = ref<PmsKnowledgeRecyclePreviewRespVO>() // 回收站内容预览
-
-const tabsWithCount = computed(() => // 带数量徽标的页签
-  tabs.map(tab => ({
-    ...tab,
-    title: tab.key === 'library'
-      ? `${tab.title}(${libraryList.value.length})`
-      : `${tab.title}(${contentList.value.filter(item => item.type === tab.type).length})`,
-  })),
-)
-const activeTab = computed(() => tabs[tabIndex.value].key) // 当前页签
-const displayList = computed(() => {
-  if (activeTab.value === 'library') {
-    return libraryList.value
-  }
-  const type = tabs[tabIndex.value].type
-  return contentList.value.filter(item => item.type === type)
-}) // 当前页签的回收站记录
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询知识库回收站列表 */
-async function getLibraryList() {
-  libraryList.value = await getKnowledgeLibraryRecycleList()
-}
-
-/** 查询内容回收站列表 */
-async function getContentList() {
-  if (!contentLibraryId.value) {
-    contentList.value = []
-    return
-  }
-  contentList.value = await getKnowledgeContentRecycleList(contentLibraryId.value)
-}
-
-/** 切换内容回收站知识库 */
-function handleContentLibraryChange(_item?: PmsKnowledgeLibraryRespVO) {
-  getContentList()
-}
-
-/** 查看本次删除对象的级联内容 */
-async function handleDetail(item: PmsKnowledgeRecycleRespVO) {
-  if (activeTab.value === 'library') {
-    return
-  }
-  detail.value = await getKnowledgeContentRecycleDetail(item.id)
-  detailVisible.value = true
-}
-
-/** 预览回收站内容 */
-async function handlePreview(entityId: number) {
-  if (!detail.value) {
-    return
-  }
-  preview.value = await getKnowledgeContentRecyclePreview(detail.value.root.id, entityId)
-  previewVisible.value = true
-}
-
-/** 恢复回收站记录 */
-async function handleRestore(item: PmsKnowledgeRecycleRespVO) {
-  try {
-    await dialog.confirm({ title: '提示', msg: `确认恢复“${item.name}”吗？` })
-  } catch {
-    return
-  }
-  await restoreKnowledgeRecycle(item.id)
-  toast.success('恢复成功')
-  detailVisible.value = false
-  await reload()
-}
-
-/** 彻底删除回收站记录 */
-async function handlePermanentDelete(item: PmsKnowledgeRecycleRespVO) {
-  try {
-    await dialog.confirm({ title: '提示', msg: `彻底删除后不可恢复，确认删除“${item.name}”吗？` })
-  } catch {
-    return
-  }
-  await permanentDeleteKnowledgeRecycle(item.id)
-  toast.success('彻底删除成功')
-  detailVisible.value = false
-  await reload()
-}
-
-/** 刷新当前页签列表 */
-async function reload() {
-  await Promise.all([getLibraryList(), getContentList()])
-}
-
-/** 初始化 */
-onMounted(async () => {
-  if (props.tab === 'content') {
-    tabIndex.value = 1
-  }
-  if (props.libraryId) {
-    contentLibraryId.value = parseId(props.libraryId)
-  } else {
-    // 默认选中第一个可访问的知识库
-    const page = await getKnowledgeLibraryPage({ pageNo: 1, pageSize: 1 })
-    contentLibraryId.value = page.list[0]?.id
-  }
-  await reload()
-})
-</script>

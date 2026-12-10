@@ -1,3 +1,56 @@
+<script lang="ts" setup>
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { archiveProject, recycleProject } from '@/api/pms/pm/project'
+import { useAccess } from '@/hooks/useAccess'
+import { formatProjectOpenStatus, formatProjectType } from '@/pages-pms/pm/utils/format'
+import { navigateBackPlus } from '@/utils'
+import { formatDate } from '@/utils/date'
+
+const props = defineProps<{
+  project: PmsProjectRespVO
+  editable: boolean
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+
+/** 编辑项目 */
+function handleEdit() {
+  uni.navigateTo({ url: `/pages-pms/pm/project/form/index?id=${props.project.id}` })
+}
+
+/** 归档项目 */
+async function handleArchive() {
+  try {
+    await dialog.confirm({ title: '提示', msg: '归档后将不能继续操作项目中的数据，确认归档该项目吗？' })
+  } catch {
+    return
+  }
+  await archiveProject(props.project.id)
+  toast.success('项目已归档')
+  uni.$emit('pms:pm:project:reload')
+  navigateBackPlus('/pages-pms/pm/project/archive/index')
+}
+
+/** 将项目移入回收站 */
+async function handleRecycle() {
+  try {
+    await dialog.confirm({ title: '提示', msg: '确认将该项目移入回收站吗？' })
+  } catch {
+    return
+  }
+  await recycleProject(props.project.id)
+  toast.success('项目已移入回收站')
+  uni.$emit('pms:pm:project:reload')
+  navigateBackPlus('/pages-pms/pm/project/recycle/index')
+}
+</script>
+
 <template>
   <scroll-view scroll-y class="min-h-0 flex-1">
     <view class="p-24rpx pb-60rpx">
@@ -55,54 +108,3 @@
     </view>
   </scroll-view>
 </template>
-
-<script lang="ts" setup>
-import type { PmsProjectRespVO } from '@/api/pms/pm/project'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { archiveProject, recycleProject } from '@/api/pms/pm/project'
-import { useAccess } from '@/hooks/useAccess'
-import { formatProjectOpenStatus, formatProjectType } from '@/pages-pms/pm/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { formatDate } from '@/utils/date'
-
-const props = defineProps<{
-  project: PmsProjectRespVO
-  editable: boolean
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-
-/** 编辑项目 */
-function handleEdit() {
-  uni.navigateTo({ url: `/pages-pms/pm/project/form/index?id=${props.project.id}` })
-}
-
-/** 归档项目 */
-async function handleArchive() {
-  try {
-    await dialog.confirm({ title: '提示', msg: '归档后将不能继续操作项目中的数据，确认归档该项目吗？' })
-  } catch {
-    return
-  }
-  await archiveProject(props.project.id)
-  toast.success('项目已归档')
-  uni.$emit('pms:pm:project:reload')
-  navigateBackPlus('/pages-pms/pm/project/archive/index')
-}
-
-/** 将项目移入回收站 */
-async function handleRecycle() {
-  try {
-    await dialog.confirm({ title: '提示', msg: '确认将该项目移入回收站吗？' })
-  } catch {
-    return
-  }
-  await recycleProject(props.project.id)
-  toast.success('项目已移入回收站')
-  uni.$emit('pms:pm:project:reload')
-  navigateBackPlus('/pages-pms/pm/project/recycle/index')
-}
-</script>

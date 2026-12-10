@@ -1,3 +1,70 @@
+<script lang="ts" setup>
+import type { PmsProjectWorkLogReportRespVO } from '@/api/pms/pm/workitem/worklog'
+
+import dayjs from 'dayjs'
+import { onMounted, reactive, ref } from 'vue'
+
+import { getProjectWorkItemWorkLogReport } from '@/api/pms/pm/workitem/worklog'
+import { formatDateWithWeekday } from '@/pages-pms/pm/utils/format'
+import { formatDateRange } from '@/utils/date'
+
+const props = defineProps<{
+  projectId: number
+  projectType: number
+  editable: boolean
+}>()
+
+const dateRange = ref<[number | undefined, number | undefined]>([
+  dayjs().startOf('month').valueOf(),
+  dayjs().endOf('day').valueOf(),
+]) // 日期范围，默认本月初至今天
+const queryParams = reactive({
+  iterationName: '',
+})
+const report = ref<PmsProjectWorkLogReportRespVO>({ dates: [], totalHours: 0, groups: [] }) // 工时统计报表
+const expandedIds = ref<Set<number>>(new Set()) // 展开每日明细的工作项编号
+
+/** 加载工时统计报表 */
+async function getReport() {
+  const createTime = formatDateRange(dateRange.value) as [string, string] | undefined
+  if (!createTime) {
+    return
+  }
+  report.value = await getProjectWorkItemWorkLogReport({
+    projectId: props.projectId,
+    createTime,
+    iterationName: queryParams.iterationName || undefined,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.iterationName = ''
+  dateRange.value = [dayjs().startOf('month').valueOf(), dayjs().endOf('day').valueOf()]
+  getReport()
+}
+
+/** 展开或收起工作项的每日工时 */
+function toggleItem(workItemId: number) {
+  if (expandedIds.value.has(workItemId)) {
+    expandedIds.value.delete(workItemId)
+  } else {
+    expandedIds.value.add(workItemId)
+  }
+  expandedIds.value = new Set(expandedIds.value)
+}
+
+/** 查看工作项详情 */
+function handleWorkItemDetail(workItemId: number) {
+  uni.navigateTo({ url: `/pages-pms/pm/workitem/detail/index?id=${workItemId}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  getReport()
+})
+</script>
+
 <template>
   <view class="h-full flex flex-col">
     <!-- 搜索区域 -->
@@ -68,68 +135,3 @@
     </scroll-view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { PmsProjectWorkLogReportRespVO } from '@/api/pms/pm/workitem/worklog'
-import { reactive, ref } from 'vue'
-import { getProjectWorkItemWorkLogReport } from '@/api/pms/pm/workitem/worklog'
-import { formatDateWithWeekday } from '@/pages-pms/pm/utils/format'
-import { formatDateRange } from '@/utils/date'
-import dayjs from 'dayjs'
-
-const props = defineProps<{
-  projectId: number
-  projectType: number
-  editable: boolean
-}>()
-
-const dateRange = ref<[number | undefined, number | undefined]>([
-  dayjs().startOf('month').valueOf(),
-  dayjs().endOf('day').valueOf(),
-]) // 日期范围，默认本月初至今天
-const queryParams = reactive({
-  iterationName: '',
-}) // 查询参数
-const report = ref<PmsProjectWorkLogReportRespVO>({ dates: [], totalHours: 0, groups: [] }) // 工时统计报表
-const expandedIds = ref<Set<number>>(new Set()) // 展开每日明细的工作项编号
-
-/** 查询工时统计报表 */
-async function getReport() {
-  const createTime = formatDateRange(dateRange.value) as [string, string] | undefined
-  if (!createTime) {
-    return
-  }
-  report.value = await getProjectWorkItemWorkLogReport({
-    projectId: props.projectId,
-    createTime,
-    iterationName: queryParams.iterationName || undefined,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.iterationName = ''
-  dateRange.value = [dayjs().startOf('month').valueOf(), dayjs().endOf('day').valueOf()]
-  getReport()
-}
-
-/** 展开或收起工作项的每日工时 */
-function toggleItem(workItemId: number) {
-  if (expandedIds.value.has(workItemId)) {
-    expandedIds.value.delete(workItemId)
-  } else {
-    expandedIds.value.add(workItemId)
-  }
-  expandedIds.value = new Set(expandedIds.value)
-}
-
-/** 查看工作项详情 */
-function handleWorkItemDetail(workItemId: number) {
-  uni.navigateTo({ url: `/pages-pms/pm/workitem/detail/index?id=${workItemId}` })
-}
-
-/** 初始化 */
-onMounted(() => {
-  getReport()
-})
-</script>

@@ -1,68 +1,10 @@
-<template>
-  <!-- 分享文档弹窗 -->
-  <wd-popup v-model="visible" position="bottom" root-portal custom-style="border-radius: 24rpx 24rpx 0 0;">
-    <view class="p-32rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        分享文档
-      </view>
-
-      <!-- 公开链接 -->
-      <view class="mb-24rpx">
-        <view class="mb-12rpx text-28rpx text-[#666]">
-          公开链接
-        </view>
-        <view v-if="share" class="rounded-8rpx bg-[#f7f8fa] p-20rpx">
-          <view class="mb-12rpx break-all text-26rpx text-[#333]">
-            {{ shareUrl }}
-          </view>
-          <wd-button size="small" variant="plain" @click="copyShareUrl">
-            复制链接
-          </wd-button>
-          <!-- 分享二维码（H5 生成，对齐 PC） -->
-          <view v-if="qrCodeDataUrl" class="mt-20rpx flex items-center gap-20rpx">
-            <wd-img :src="qrCodeDataUrl" width="240rpx" height="240rpx" radius="8rpx" />
-            <view class="text-24rpx text-[#999]">
-              扫码即可查看当前文档
-            </view>
-          </view>
-        </view>
-        <view v-else class="text-26rpx text-[#999]">
-          开启后，任何获得链接的人都可以查看当前文档。
-        </view>
-      </view>
-
-      <!-- 分享给成员 -->
-      <view class="mb-24rpx">
-        <view class="mb-12rpx text-28rpx text-[#666]">
-          分享给成员
-        </view>
-        <UserFormPicker
-          v-model="shareUserIds"
-          type="checkbox"
-          label=""
-          placeholder="请选择内部分享成员"
-        />
-      </view>
-
-      <view class="flex gap-24rpx">
-        <wd-button v-if="share" type="danger" variant="plain" :loading="loading" @click="handleCloseShare">
-          关闭分享
-        </wd-button>
-        <wd-button class="flex-1" variant="plain" @click="visible = false">
-          取消
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :loading="loading" @click="handleSubmit">
-          {{ share ? '保存成员' : '开启分享' }}
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { PmsKnowledgeDocumentShareRespVO } from '@/api/pms/kb/interaction/share'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
+
 import {
   closeKnowledgeDocumentShare,
   getKnowledgeDocumentShare,
@@ -195,3 +137,64 @@ async function copyShareUrl() {
 
 defineExpose({ open })
 </script>
+
+<template>
+  <!-- 分享文档弹窗 -->
+  <wd-popup v-model="visible" position="bottom" root-portal custom-style="border-radius: 24rpx 24rpx 0 0;">
+    <view class="p-32rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        分享文档
+      </view>
+
+      <!-- 公开链接 -->
+      <view class="mb-24rpx">
+        <view class="mb-12rpx text-28rpx text-[#666]">
+          公开链接
+        </view>
+        <view v-if="share" class="rounded-8rpx bg-[#f7f8fa] p-20rpx">
+          <view class="mb-12rpx break-all text-26rpx text-[#333]">
+            {{ shareUrl }}
+          </view>
+          <wd-button size="small" variant="plain" @click="copyShareUrl">
+            复制链接
+          </wd-button>
+          <!-- 分享二维码（H5 生成，对齐 PC） -->
+          <view v-if="qrCodeDataUrl" class="mt-20rpx flex items-center gap-20rpx">
+            <wd-img :src="qrCodeDataUrl" width="240rpx" height="240rpx" radius="8rpx" />
+            <view class="text-24rpx text-[#999]">
+              扫码即可查看当前文档
+            </view>
+          </view>
+        </view>
+        <view v-else class="text-26rpx text-[#999]">
+          开启后，任何获得链接的人都可以查看当前文档。
+        </view>
+      </view>
+
+      <!-- 分享给成员 -->
+      <view class="mb-24rpx">
+        <view class="mb-12rpx text-28rpx text-[#666]">
+          分享给成员
+        </view>
+        <UserFormPicker
+          v-model="shareUserIds"
+          type="checkbox"
+          label=""
+          placeholder="请选择内部分享成员"
+        />
+      </view>
+
+      <view class="flex gap-24rpx">
+        <wd-button v-if="share" type="danger" variant="plain" :loading="loading" @click="handleCloseShare">
+          关闭分享
+        </wd-button>
+        <wd-button class="flex-1" variant="plain" @click="visible = false">
+          取消
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :loading="loading" @click="handleSubmit">
+          {{ share ? '保存成员' : '开启分享' }}
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

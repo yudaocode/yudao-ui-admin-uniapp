@@ -5,7 +5,7 @@ export interface PmsKnowledgeGroupRespVO {
   id: number // 知识库分组编号
   name: string // 分组名称
   sort: number // 显示顺序
-  type: number // 分组类型
+  type: number // 分组类型，参见 PmsKnowledgeGroupTypeEnum 枚举
   libraryCount: number // 分组内知识库数量
   createTime: number // 创建时间
 }
@@ -33,12 +33,12 @@ export interface PmsKnowledgeLibraryMoveGroupReqVO {
   groupId?: number // 目标分组编号；为空表示移出分组
 }
 
-/** 查询当前用户的知识库分组列表 */
+/** 查询知识库分组列表 */
 export function getKnowledgeGroupList() {
   return http.get<PmsKnowledgeGroupRespVO[]>('/pms/kb/group/list')
 }
 
-/** 查询知识库分组详情 */
+/** 查询知识库分组 */
 export function getKnowledgeGroup(id: number) {
   return http.get<PmsKnowledgeGroupRespVO>('/pms/kb/group/get', { id })
 }
@@ -48,12 +48,12 @@ export function createKnowledgeGroup(data: PmsKnowledgeGroupSaveReqVO) {
   return http.post<number>('/pms/kb/group/create', data)
 }
 
-/** 修改知识库分组 */
+/** 更新知识库分组 */
 export function updateKnowledgeGroup(data: PmsKnowledgeGroupSaveReqVO) {
   return http.put<boolean>('/pms/kb/group/update', data)
 }
 
-/** 修改知识库分组排序 */
+/** 更新知识库分组排序 */
 export function updateKnowledgeGroupSort(items: PmsKnowledgeGroupSortItemReqVO[]) {
   const data: PmsKnowledgeGroupSortReqVO = { items }
   return http.put<boolean>('/pms/kb/group/update-sort', data)

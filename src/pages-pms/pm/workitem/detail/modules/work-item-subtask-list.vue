@@ -1,71 +1,11 @@
-<template>
-  <view>
-    <!-- 快速创建 -->
-    <view
-      v-if="editable && !composing"
-      class="mb-24rpx rounded-12rpx bg-white p-24rpx text-26rpx text-[#999] shadow-sm"
-      @click="composing = true"
-    >
-      添加子工作项…
-    </view>
-    <view v-else-if="editable" class="mb-24rpx">
-      <view class="flex items-center gap-16rpx">
-        <wd-input
-          v-model="newSubtaskName"
-          class="flex-1"
-          placeholder="输入子工作项标题"
-          :maxlength="100"
-          clearable
-        />
-        <wd-button size="small" type="primary" :loading="creating" @click="handleCreate">
-          添加
-        </wd-button>
-      </view>
-      <view class="mt-12rpx text-right">
-        <text class="text-26rpx text-[#999]" @click="composing = false">取消</text>
-      </view>
-    </view>
-
-    <!-- 子工作项列表 -->
-    <view v-if="!subtaskList.length" class="py-60rpx text-center text-28rpx text-[#999]">
-      暂无子工作项
-    </view>
-    <view
-      v-for="item in subtaskList"
-      :key="item.id"
-      class="mb-16rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-    >
-      <view class="mb-8rpx flex items-center gap-16rpx">
-        <wd-checkbox
-          :model-value="item.status === PmsWorkItemStatusType.COMPLETED"
-          :disabled="!editable || statusSavingId === item.id"
-          @change="handleStatusChange(item, $event)"
-        />
-        <view v-if="editingId === item.id" class="min-w-0 flex flex-1 items-center gap-12rpx">
-          <wd-input v-model="editingName" class="flex-1" :maxlength="100" />
-          <text class="shrink-0 text-26rpx text-[#1677ff]" @click="handleRename(item)">保存</text>
-          <text class="shrink-0 text-26rpx text-[#999]" @click="editingId = undefined">取消</text>
-        </view>
-        <text v-else class="min-w-0 flex-1 truncate text-28rpx text-[#333]">
-          {{ item.name }}
-        </text>
-      </view>
-      <view class="flex items-center justify-between pl-56rpx text-26rpx text-[#666]">
-        <text>状态：{{ item.statusName || '-' }} · 负责人：{{ item.assigneeUserName || '未分配' }}</text>
-        <view v-if="editable" class="flex shrink-0 gap-16rpx">
-          <text class="text-[#1677ff]" @click="startRename(item)">改名</text>
-          <text class="text-[#f5222d]" @click="handleRecycle(item)">删除</text>
-        </view>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
 import type { PmsWorkItemStatusRespVO } from '@/api/pms/pm/workitem/status'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { ref, watch } from 'vue'
+
 import {
   createWorkItem,
   getWorkItemPage,
@@ -94,7 +34,7 @@ const newSubtaskName = ref('')
 const editingId = ref<number>() // 正在改名的子工作项编号
 const editingName = ref('') // 正在编辑的子工作项标题
 
-/** 查询子工作项列表 */
+/** 加载子工作项列表 */
 async function getList() {
   const params = {
     projectId: props.parentWorkItem.projectId,
@@ -110,7 +50,7 @@ async function getList() {
   statusList.value = statuses
 }
 
-/** 创建子工作项 */
+/** 新增子工作项 */
 async function handleCreate() {
   const name = newSubtaskName.value.trim()
   if (!name) {
@@ -199,3 +139,66 @@ async function handleRecycle(item: PmsWorkItemRespVO) {
 /** 父工作项变化时刷新子工作项 */
 watch(() => props.parentWorkItem.id, getList, { immediate: true })
 </script>
+
+<template>
+  <view>
+    <!-- 快速创建 -->
+    <view
+      v-if="editable && !composing"
+      class="mb-24rpx rounded-12rpx bg-white p-24rpx text-26rpx text-[#999] shadow-sm"
+      @click="composing = true"
+    >
+      添加子工作项…
+    </view>
+    <view v-else-if="editable" class="mb-24rpx">
+      <view class="flex items-center gap-16rpx">
+        <wd-input
+          v-model="newSubtaskName"
+          class="flex-1"
+          placeholder="输入子工作项标题"
+          :maxlength="100"
+          clearable
+        />
+        <wd-button size="small" type="primary" :loading="creating" @click="handleCreate">
+          添加
+        </wd-button>
+      </view>
+      <view class="mt-12rpx text-right">
+        <text class="text-26rpx text-[#999]" @click="composing = false">取消</text>
+      </view>
+    </view>
+
+    <!-- 子工作项列表 -->
+    <view v-if="!subtaskList.length" class="py-60rpx text-center text-28rpx text-[#999]">
+      暂无子工作项
+    </view>
+    <view
+      v-for="item in subtaskList"
+      :key="item.id"
+      class="mb-16rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+    >
+      <view class="mb-8rpx flex items-center gap-16rpx">
+        <wd-checkbox
+          :model-value="item.status === PmsWorkItemStatusType.COMPLETED"
+          :disabled="!editable || statusSavingId === item.id"
+          @change="handleStatusChange(item, $event)"
+        />
+        <view v-if="editingId === item.id" class="min-w-0 flex flex-1 items-center gap-12rpx">
+          <wd-input v-model="editingName" class="flex-1" :maxlength="100" />
+          <text class="shrink-0 text-26rpx text-[#1677ff]" @click="handleRename(item)">保存</text>
+          <text class="shrink-0 text-26rpx text-[#999]" @click="editingId = undefined">取消</text>
+        </view>
+        <text v-else class="min-w-0 flex-1 truncate text-28rpx text-[#333]">
+          {{ item.name }}
+        </text>
+      </view>
+      <view class="flex items-center justify-between pl-56rpx text-26rpx text-[#666]">
+        <text>状态：{{ item.statusName || '-' }} · 负责人：{{ item.assigneeUserName || '未分配' }}</text>
+        <view v-if="editable" class="flex shrink-0 gap-16rpx">
+          <text class="text-[#1677ff]" @click="startRename(item)">改名</text>
+          <text class="text-[#f5222d]" @click="handleRecycle(item)">删除</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</template>

@@ -1,3 +1,100 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { PmsProjectAnnouncementRespVO, PmsProjectAnnouncementSaveReqVO } from '@/api/pms/pm/project/announcement'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+
+import {
+  createProjectAnnouncement,
+  deleteProjectAnnouncement,
+  getProjectAnnouncement,
+  getProjectAnnouncementList,
+  updateProjectAnnouncement,
+} from '@/api/pms/pm/project/announcement'
+import { useAccess } from '@/hooks/useAccess'
+import { formatDateTime } from '@/utils/date'
+import { openAttachment } from '@/utils/download'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  projectId: number
+  editable: boolean
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<PmsProjectAnnouncementRespVO[]>([])
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref<Omit<PmsProjectAnnouncementSaveReqVO, 'projectId'>>({
+  id: undefined,
+  content: '',
+  fileUrls: [],
+})
+const formSchema = createFormSchema({
+  content: [{ required: true, message: '公告内容不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 加载公告列表 */
+async function getList() {
+  list.value = await getProjectAnnouncementList(props.projectId)
+}
+
+/** 发布公告 */
+function handleAdd() {
+  formData.value = { id: undefined, content: '', fileUrls: [] }
+  formVisible.value = true
+}
+
+/** 编辑公告 */
+async function handleEdit(item: PmsProjectAnnouncementRespVO) {
+  const data = await getProjectAnnouncement(item.id)
+  formData.value = { id: data.id, content: data.content, fileUrls: data.fileUrls || [] }
+  formVisible.value = true
+}
+
+/** 提交公告表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    if (formData.value.id) {
+      await updateProjectAnnouncement({ ...formData.value, projectId: props.projectId })
+      toast.success('修改成功')
+    } else {
+      await createProjectAnnouncement({ ...formData.value, projectId: props.projectId })
+      toast.success('新增成功')
+    }
+    formVisible.value = false
+    await getList()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除公告 */
+async function handleDelete(item: PmsProjectAnnouncementRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: '确认删除这条公告吗？' })
+  } catch {
+    return
+  }
+  await deleteProjectAnnouncement(item.id)
+  toast.success('删除成功')
+  await getList()
+}
+
+/** 初始化 */
+onMounted(() => {
+  getList()
+})
+</script>
+
 <template>
   <scroll-view scroll-y class="min-h-0 flex-1">
     <view class="p-24rpx pb-60rpx">
@@ -76,99 +173,3 @@
     </wd-popup>
   </scroll-view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PmsProjectAnnouncementRespVO, PmsProjectAnnouncementSaveReqVO } from '@/api/pms/pm/project/announcement'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  createProjectAnnouncement,
-  deleteProjectAnnouncement,
-  getProjectAnnouncement,
-  getProjectAnnouncementList,
-  updateProjectAnnouncement,
-} from '@/api/pms/pm/project/announcement'
-import { useAccess } from '@/hooks/useAccess'
-import { formatDateTime } from '@/utils/date'
-import { openAttachment } from '@/utils/download'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  projectId: number
-  editable: boolean
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<PmsProjectAnnouncementRespVO[]>([])
-const formVisible = ref(false)
-const formLoading = ref(false)
-const formData = ref<Omit<PmsProjectAnnouncementSaveReqVO, 'projectId'>>({
-  id: undefined,
-  content: '',
-  fileUrls: [],
-})
-const formSchema = createFormSchema({
-  content: [{ required: true, message: '公告内容不能为空' }],
-})
-const formRef = ref<FormInstance>()
-
-/** 查询公告列表 */
-async function getList() {
-  list.value = await getProjectAnnouncementList(props.projectId)
-}
-
-/** 发布公告 */
-function handleAdd() {
-  formData.value = { id: undefined, content: '', fileUrls: [] }
-  formVisible.value = true
-}
-
-/** 编辑公告 */
-async function handleEdit(item: PmsProjectAnnouncementRespVO) {
-  const data = await getProjectAnnouncement(item.id)
-  formData.value = { id: data.id, content: data.content, fileUrls: data.fileUrls || [] }
-  formVisible.value = true
-}
-
-/** 提交公告表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    if (formData.value.id) {
-      await updateProjectAnnouncement({ ...formData.value, projectId: props.projectId })
-      toast.success('修改成功')
-    } else {
-      await createProjectAnnouncement({ ...formData.value, projectId: props.projectId })
-      toast.success('新增成功')
-    }
-    formVisible.value = false
-    await getList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 删除公告 */
-async function handleDelete(item: PmsProjectAnnouncementRespVO) {
-  try {
-    await dialog.confirm({ title: '提示', msg: '确认删除这条公告吗？' })
-  } catch {
-    return
-  }
-  await deleteProjectAnnouncement(item.id)
-  toast.success('删除成功')
-  await getList()
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

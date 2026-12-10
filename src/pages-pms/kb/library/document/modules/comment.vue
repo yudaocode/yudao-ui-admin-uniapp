@@ -1,3 +1,111 @@
+<script lang="ts" setup>
+import type { PmsKnowledgeDocumentCommentRespVO } from '@/api/pms/kb/interaction/comment'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref, watch } from 'vue'
+
+import {
+  createKnowledgeDocumentComment,
+  deleteKnowledgeDocumentComment,
+  getKnowledgeDocumentCommentList,
+} from '@/api/pms/kb/interaction/comment'
+import { useUserStore } from '@/store/user'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  documentId: number
+}>()
+
+const toast = useToast()
+const dialog = useDialog()
+const loginUserId = computed(() => useUserStore().userInfo.userId)
+const submitting = ref(false)
+const composing = ref(false) // 是否展开评论输入区
+const comments = ref<PmsKnowledgeDocumentCommentRespVO[]>([])
+const newContent = ref('')
+const replyMainId = ref<number>() // 当前回复的主评论编号
+const replyUserId = ref<number>()
+const replyUserName = ref('')
+const replyContent = ref('')
+
+/** 加载评论列表 */
+async function getList() {
+  comments.value = await getKnowledgeDocumentCommentList(props.documentId)
+}
+
+/** 发表评论 */
+async function submitRootComment() {
+  if (!newContent.value.trim()) {
+    toast.warning('请输入评论内容')
+    return
+  }
+  submitting.value = true
+  try {
+    await createKnowledgeDocumentComment({ documentId: props.documentId, content: newContent.value })
+    toast.success('评论成功')
+    newContent.value = ''
+    composing.value = false
+    await getList()
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 开始回复评论 */
+function startReply(mainComment: PmsKnowledgeDocumentCommentRespVO, targetComment: PmsKnowledgeDocumentCommentRespVO) {
+  replyMainId.value = mainComment.id
+  replyUserId.value = targetComment.userId
+  replyUserName.value = targetComment.userName || ''
+  replyContent.value = ''
+}
+
+/** 取消回复评论 */
+function cancelReply() {
+  replyMainId.value = undefined
+  replyUserId.value = undefined
+  replyUserName.value = ''
+  replyContent.value = ''
+}
+
+/** 提交评论回复 */
+async function submitReply() {
+  if (!replyContent.value.trim() || !replyMainId.value) {
+    toast.warning('请输入回复内容')
+    return
+  }
+  submitting.value = true
+  try {
+    await createKnowledgeDocumentComment({
+      documentId: props.documentId,
+      mainId: replyMainId.value,
+      replyUserId: replyUserId.value,
+      content: replyContent.value,
+    })
+    toast.success('回复成功')
+    cancelReply()
+    await getList()
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 删除评论 */
+async function handleDelete(comment: PmsKnowledgeDocumentCommentRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: '确认删除这条评论吗？' })
+  } catch {
+    return
+  }
+  await deleteKnowledgeDocumentComment(comment.id)
+  toast.success('删除成功')
+  await getList()
+}
+
+/** 文档变化时刷新评论 */
+watch(() => props.documentId, getList, { immediate: true })
+</script>
+
 <template>
   <view>
     <!-- 发表评论 -->
@@ -93,108 +201,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { PmsKnowledgeDocumentCommentRespVO } from '@/api/pms/kb/interaction/comment'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  createKnowledgeDocumentComment,
-  deleteKnowledgeDocumentComment,
-  getKnowledgeDocumentCommentList,
-} from '@/api/pms/kb/interaction/comment'
-import { formatDateTime } from '@/utils/date'
-import { useUserStore } from '@/store/user'
-
-const props = defineProps<{
-  documentId: number
-}>()
-
-const toast = useToast()
-const dialog = useDialog()
-const loginUserId = computed(() => useUserStore().userInfo.userId)
-const submitting = ref(false)
-const composing = ref(false) // 是否展开评论输入区
-const comments = ref<PmsKnowledgeDocumentCommentRespVO[]>([])
-const newContent = ref('')
-const replyMainId = ref<number>() // 当前回复的主评论编号
-const replyUserId = ref<number>()
-const replyUserName = ref('')
-const replyContent = ref('')
-
-/** 查询评论列表 */
-async function getList() {
-  comments.value = await getKnowledgeDocumentCommentList(props.documentId)
-}
-
-/** 发表评论 */
-async function submitRootComment() {
-  if (!newContent.value.trim()) {
-    toast.warning('请输入评论内容')
-    return
-  }
-  submitting.value = true
-  try {
-    await createKnowledgeDocumentComment({ documentId: props.documentId, content: newContent.value })
-    toast.success('评论成功')
-    newContent.value = ''
-    composing.value = false
-    await getList()
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 开始回复评论 */
-function startReply(mainComment: PmsKnowledgeDocumentCommentRespVO, targetComment: PmsKnowledgeDocumentCommentRespVO) {
-  replyMainId.value = mainComment.id
-  replyUserId.value = targetComment.userId
-  replyUserName.value = targetComment.userName || ''
-  replyContent.value = ''
-}
-
-/** 取消回复评论 */
-function cancelReply() {
-  replyMainId.value = undefined
-  replyUserId.value = undefined
-  replyUserName.value = ''
-  replyContent.value = ''
-}
-
-/** 提交评论回复 */
-async function submitReply() {
-  if (!replyContent.value.trim() || !replyMainId.value) {
-    toast.warning('请输入回复内容')
-    return
-  }
-  submitting.value = true
-  try {
-    await createKnowledgeDocumentComment({
-      documentId: props.documentId,
-      mainId: replyMainId.value,
-      replyUserId: replyUserId.value,
-      content: replyContent.value,
-    })
-    toast.success('回复成功')
-    cancelReply()
-    await getList()
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 删除评论 */
-async function handleDelete(comment: PmsKnowledgeDocumentCommentRespVO) {
-  try {
-    await dialog.confirm({ title: '提示', msg: '确认删除这条评论吗？' })
-  } catch {
-    return
-  }
-  await deleteKnowledgeDocumentComment(comment.id)
-  toast.success('删除成功')
-  await getList()
-}
-
-/** 文档变化时刷新评论 */
-watch(() => props.documentId, getList, { immediate: true })
-</script>

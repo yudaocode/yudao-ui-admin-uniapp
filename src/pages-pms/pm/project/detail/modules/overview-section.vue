@@ -1,3 +1,106 @@
+<script lang="ts" setup>
+import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
+import type { PmsProjectOverviewRespVO, PmsProjectRespVO } from '@/api/pms/pm/project'
+import type { PmsProjectAnnouncementRespVO } from '@/api/pms/pm/project/announcement'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { getIterationPage } from '@/api/pms/pm/iteration'
+import { getProjectOverview } from '@/api/pms/pm/project'
+import { getProjectAnnouncementList } from '@/api/pms/pm/project/announcement'
+import TrendBars from '@/pages-pms/pm/components/trend-bars.vue'
+import { PmsIterationStatus, PmsProjectType } from '@/pages-pms/pm/utils/constants'
+import {
+  formatProjectCompletionRate,
+  getIterationStatusName,
+  getWorkItemTypeName,
+} from '@/pages-pms/pm/utils/format'
+import { useUserStore } from '@/store/user'
+import { formatDate } from '@/utils/date'
+import { getAllPageItems } from '@/utils/page'
+
+const props = defineProps<{
+  project: PmsProjectRespVO
+  editable: boolean
+}>()
+const emit = defineEmits<{
+  'open-tab': [tab: string, assigneeUserId?: number] // 请求父级切换详情页签（可带负责人预选）
+}>()
+
+const announcements = ref<PmsProjectAnnouncementRespVO[]>([])
+const iterations = ref<PmsIterationRespVO[]>([]) // 敏捷项目未完成迭代
+const overview = ref<PmsProjectOverviewRespVO>({
+  totalCount: 0,
+  pendingCount: 0,
+  processingCount: 0,
+  completedCount: 0,
+  typeCountMap: {},
+  completedTrends: [],
+  assignedWorkItems: [],
+}) // 项目概况
+
+const latestAnnouncement = computed(() => announcements.value[0])
+const isAgileProject = computed(() => props.project.type === PmsProjectType.AGILE)
+const cards = computed(() => [
+  { label: '总事项', value: overview.value.totalCount },
+  { label: '未开始', value: overview.value.pendingCount },
+  { label: '进行中', value: overview.value.processingCount },
+  { label: '已完成', value: overview.value.completedCount },
+])
+const trendValues = computed(() => overview.value.completedTrends.map(point => point.count)) // 近 14 日完成数量
+const trendTotal = computed(() => trendValues.value.reduce((total, count) => total + count, 0)) // 近 14 日完成总数
+const trendDateRange = computed(() => {
+  const trends = overview.value.completedTrends
+  if (!trends.length) {
+    return []
+  }
+  return [trends[0].date.slice(5), trends[trends.length - 1].date.slice(5)]
+}) // 趋势起止日期（MM-DD）
+
+/** 加载项目概况 */
+async function getOverview() {
+  const iterationPromise = isAgileProject.value
+    ? getAllPageItems((pageNo, pageSize) =>
+        getIterationPage({ pageNo, pageSize, projectId: props.project.id }))
+    : Promise.resolve([] as PmsIterationRespVO[])
+  const [currentOverview, currentAnnouncements, currentIterations] = await Promise.all([
+    getProjectOverview(props.project.id),
+    getProjectAnnouncementList(props.project.id),
+    iterationPromise,
+  ])
+  overview.value = currentOverview
+  announcements.value = currentAnnouncements
+  iterations.value = currentIterations.filter(item => item.status !== PmsIterationStatus.COMPLETED)
+}
+
+/** 进入全部事项并预选当前用户负责的事项 */
+function handleOpenAssigned() {
+  emit('open-tab', isAgileProject.value ? 'all' : 'task', useUserStore().userInfo.userId)
+}
+
+/** 打开项目公告管理 */
+function handleOpenAnnouncement() {
+  uni.navigateTo({ url: `/pages-pms/pm/project/config/index?id=${props.project.id}&tabs=announcement` })
+}
+
+/** 查看迭代详情 */
+function handleIterationDetail(item: PmsIterationRespVO) {
+  uni.navigateTo({ url: `/pages-pms/pm/iteration/detail/index?id=${item.id}` })
+}
+
+/** 查看工作项详情 */
+function handleWorkItemDetail(id: number) {
+  uni.navigateTo({ url: `/pages-pms/pm/workitem/detail/index?id=${id}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  getOverview()
+})
+
+defineExpose({ reload: getOverview })
+</script>
+
 <template>
   <scroll-view scroll-y class="min-h-0 flex-1">
     <view class="p-24rpx pb-200rpx">
@@ -21,7 +124,7 @@
       <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
         <view class="mb-16rpx flex items-center justify-between">
           <text class="text-30rpx text-[#333] font-semibold">项目公告</text>
-          <!-- 对齐 PC：概况新建公告只要求可编辑 -->
+          <!-- 概况新建公告只要求可编辑 -->
           <text
             v-if="editable"
             class="text-28rpx text-[#1677ff]"
@@ -139,104 +242,3 @@
     </view>
   </scroll-view>
 </template>
-
-<script lang="ts" setup>
-import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
-import type { PmsProjectOverviewRespVO, PmsProjectRespVO } from '@/api/pms/pm/project'
-import type { PmsProjectAnnouncementRespVO } from '@/api/pms/pm/project/announcement'
-import { computed, ref } from 'vue'
-import { getIterationPage } from '@/api/pms/pm/iteration'
-import { getProjectOverview } from '@/api/pms/pm/project'
-import { getProjectAnnouncementList } from '@/api/pms/pm/project/announcement'
-import { PmsIterationStatus, PmsProjectType } from '@/pages-pms/pm/utils/constants'
-import {
-  formatProjectCompletionRate,
-  getIterationStatusName,
-  getWorkItemTypeName,
-} from '@/pages-pms/pm/utils/format'
-import TrendBars from '@/pages-pms/pm/components/trend-bars.vue'
-import { formatDate } from '@/utils/date'
-import { useUserStore } from '@/store/user'
-import { getAllPageItems } from '@/utils/page'
-
-const props = defineProps<{
-  project: PmsProjectRespVO
-  editable: boolean
-}>()
-const emit = defineEmits<{
-  'open-tab': [tab: string, assigneeUserId?: number] // 请求父级切换详情页签（可带负责人预选）
-}>()
-
-const announcements = ref<PmsProjectAnnouncementRespVO[]>([]) // 项目公告
-const iterations = ref<PmsIterationRespVO[]>([]) // 敏捷项目未完成迭代
-const overview = ref<PmsProjectOverviewRespVO>({
-  totalCount: 0,
-  pendingCount: 0,
-  processingCount: 0,
-  completedCount: 0,
-  typeCountMap: {},
-  completedTrends: [],
-  assignedWorkItems: [],
-}) // 项目概况
-
-const latestAnnouncement = computed(() => announcements.value[0]) // 最新项目公告
-const isAgileProject = computed(() => props.project.type === PmsProjectType.AGILE) // 是否敏捷项目
-const cards = computed(() => [ // 核心指标卡片
-  { label: '总事项', value: overview.value.totalCount },
-  { label: '未开始', value: overview.value.pendingCount },
-  { label: '进行中', value: overview.value.processingCount },
-  { label: '已完成', value: overview.value.completedCount },
-])
-const trendValues = computed(() => overview.value.completedTrends.map(point => point.count)) // 近 14 日完成数量
-const trendTotal = computed(() => trendValues.value.reduce((total, count) => total + count, 0)) // 近 14 日完成总数
-const trendDateRange = computed(() => { // 趋势起止日期（MM-DD）
-  const trends = overview.value.completedTrends
-  if (!trends.length) {
-    return []
-  }
-  return [trends[0].date.slice(5), trends[trends.length - 1].date.slice(5)]
-})
-
-/** 查询项目概况 */
-async function getOverview() {
-  const iterationPromise = isAgileProject.value
-    ? getAllPageItems((pageNo, pageSize) =>
-        getIterationPage({ pageNo, pageSize, projectId: props.project.id }))
-    : Promise.resolve([] as PmsIterationRespVO[])
-  const [currentOverview, currentAnnouncements, currentIterations] = await Promise.all([
-    getProjectOverview(props.project.id),
-    getProjectAnnouncementList(props.project.id),
-    iterationPromise,
-  ])
-  overview.value = currentOverview
-  announcements.value = currentAnnouncements
-  iterations.value = currentIterations.filter(item => item.status !== PmsIterationStatus.COMPLETED)
-}
-
-/** 进入全部事项并预选当前用户负责的事项（对齐 PC 深链） */
-function handleOpenAssigned() {
-  emit('open-tab', isAgileProject.value ? 'all' : 'task', useUserStore().userInfo.userId)
-}
-
-/** 打开项目公告管理 */
-function handleOpenAnnouncement() {
-  uni.navigateTo({ url: `/pages-pms/pm/project/config/index?id=${props.project.id}&tabs=announcement` })
-}
-
-/** 查看迭代详情 */
-function handleIterationDetail(item: PmsIterationRespVO) {
-  uni.navigateTo({ url: `/pages-pms/pm/iteration/detail/index?id=${item.id}` })
-}
-
-/** 查看工作项详情 */
-function handleWorkItemDetail(id: number) {
-  uni.navigateTo({ url: `/pages-pms/pm/workitem/detail/index?id=${id}` })
-}
-
-defineExpose({ reload: getOverview })
-
-/** 初始化 */
-onMounted(() => {
-  getOverview()
-})
-</script>

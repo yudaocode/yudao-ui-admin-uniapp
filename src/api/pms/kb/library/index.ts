@@ -1,5 +1,4 @@
 import type { PageParam, PageResult } from '@/http/types'
-import type { PmsKnowledgeLibraryTemplateRespVO } from './template'
 import { http } from '@/http/http'
 
 /** 知识库 Response VO */
@@ -49,17 +48,12 @@ export function getKnowledgeLibrary(id: number) {
   return http.get<PmsKnowledgeLibraryRespVO>('/pms/kb/library/get', { id })
 }
 
-/** 查询知识库模板列表 */
-export function getKnowledgeLibraryTemplateList() {
-  return http.get<PmsKnowledgeLibraryTemplateRespVO[]>('/pms/kb/library-template/simple-list')
-}
-
 /** 新增知识库 */
 export function createKnowledgeLibrary(data: PmsKnowledgeLibrarySaveReqVO) {
   return http.post<number>('/pms/kb/library/create', data)
 }
 
-/** 修改知识库 */
+/** 更新知识库 */
 export function updateKnowledgeLibrary(data: PmsKnowledgeLibrarySaveReqVO) {
   return http.put<boolean>('/pms/kb/library/update', data)
 }

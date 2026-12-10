@@ -1,6 +1,170 @@
+<!-- 项目分组列表页 -->
+<script lang="ts" setup>
+import type { PmsProjectGroupRespVO, PmsProjectGroupSaveReqVO } from '@/api/pms/pm/project/group'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
+
+import {
+  createProjectGroup,
+  deleteProjectGroup,
+  getProjectGroupList,
+  updateProjectGroup,
+  updateProjectGroupSort,
+} from '@/api/pms/pm/project/group'
+import { useAccess } from '@/hooks/useAccess'
+import { PmsProjectGroupType } from '@/pages-pms/pm/utils/constants'
+import { getProjectGroupTypeName } from '@/pages-pms/pm/utils/format'
+import { navigateBackPlus } from '@/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+let groupSortable: { destroy: () => void } | undefined
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<PmsProjectGroupRespVO[]>([])
+const sortChanged = ref(false)
+const sortLoading = ref(false)
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref<PmsProjectGroupSaveReqVO>({ name: '' })
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 初始化分组拖拽（仅 H5；上移/下移按钮作为通用兜底保留） */
+async function initGroupSortable() {
+  groupSortable?.destroy()
+  groupSortable = undefined
+  // #ifdef H5
+  if (!hasAccessByCodes(['pms:pm:project-group:update'])) {
+    return
+  }
+  const Sortable = (await import('sortablejs')).default
+  const el = document.querySelector('.group-sort-list')
+  if (el) {
+    groupSortable = Sortable.create(el as HTMLElement, {
+      animation: 150,
+      onEnd: ({ oldIndex, newIndex }) => {
+        if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) {
+          return
+        }
+        const [item] = list.value.splice(oldIndex, 1)
+        list.value.splice(newIndex, 0, item)
+        sortChanged.value = true
+      },
+    })
+  }
+  // #endif
+}
+
+/** 加载项目分组列表 */
+async function getList() {
+  list.value = await getProjectGroupList()
+  sortChanged.value = false
+  await nextTick()
+  initGroupSortable()
+}
+
+/** 本地调整分组顺序 */
+function handleMove(index: number, offset: number) {
+  const target = index + offset
+  const [item] = list.value.splice(index, 1)
+  list.value.splice(target, 0, item)
+  sortChanged.value = true
+}
+
+/** 保存分组排序 */
+async function handleSaveSort() {
+  sortLoading.value = true
+  try {
+    await updateProjectGroupSort(list.value.map((item, index) => ({ id: item.id, sort: index })))
+    toast.success('保存排序成功')
+    sortChanged.value = false
+    emitReload()
+  } finally {
+    sortLoading.value = false
+  }
+}
+
+/** 新增分组 */
+function handleAdd() {
+  formData.value = { name: '' }
+  formVisible.value = true
+}
+
+/** 编辑分组 */
+function handleEdit(item: PmsProjectGroupRespVO) {
+  formData.value = { id: item.id, name: item.name }
+  formVisible.value = true
+}
+
+/** 提交分组表单 */
+async function handleSubmit() {
+  const name = formData.value.name?.trim()
+  if (!name) {
+    toast.warning('分组名称不能为空')
+    return
+  }
+  formLoading.value = true
+  try {
+    if (formData.value.id) {
+      await updateProjectGroup({ id: formData.value.id, name })
+      toast.success('修改成功')
+    } else {
+      await createProjectGroup({ name })
+      toast.success('新增成功')
+    }
+    formVisible.value = false
+    await getList()
+    emitReload()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除分组 */
+async function handleDelete(item: PmsProjectGroupRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: `确认删除分组“${item.name}”吗？` })
+  } catch {
+    return
+  }
+  await deleteProjectGroup(item.id)
+  toast.success('删除成功')
+  await getList()
+  emitReload()
+}
+
+/** 通知项目列表页刷新分组 */
+function emitReload() {
+  uni.$emit('pms:pm:project-group:reload')
+}
+
+/** 初始化 */
+onMounted(() => {
+  getList()
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  groupSortable?.destroy()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="项目分组"
       left-arrow placeholder safe-area-inset-top fixed
@@ -110,163 +274,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { PmsProjectGroupRespVO, PmsProjectGroupSaveReqVO } from '@/api/pms/pm/project/group'
-import {
-  createProjectGroup,
-  deleteProjectGroup,
-  getProjectGroupList,
-  updateProjectGroup,
-  updateProjectGroupSort,
-} from '@/api/pms/pm/project/group'
-import { useAccess } from '@/hooks/useAccess'
-import { PmsProjectGroupType } from '@/pages-pms/pm/utils/constants'
-import { getProjectGroupTypeName } from '@/pages-pms/pm/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-let groupSortable: { destroy: () => void } | undefined
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<PmsProjectGroupRespVO[]>([])
-const sortChanged = ref(false)
-const sortLoading = ref(false)
-const formVisible = ref(false)
-const formLoading = ref(false)
-const formData = ref<PmsProjectGroupSaveReqVO>({ name: '' })
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 初始化分组拖拽（仅 H5；上移/下移按钮作为通用兜底保留） */
-async function initGroupSortable() {
-  groupSortable?.destroy()
-  groupSortable = undefined
-  // #ifdef H5
-  if (!hasAccessByCodes(['pms:pm:project-group:update'])) {
-    return
-  }
-  const Sortable = (await import('sortablejs')).default
-  const el = document.querySelector('.group-sort-list')
-  if (el) {
-    groupSortable = Sortable.create(el as HTMLElement, {
-      animation: 150,
-      onEnd: ({ oldIndex, newIndex }) => {
-        if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) {
-          return
-        }
-        const [item] = list.value.splice(oldIndex, 1)
-        list.value.splice(newIndex, 0, item)
-        sortChanged.value = true
-      },
-    })
-  }
-  // #endif
-}
-
-/** 查询项目分组列表 */
-async function getList() {
-  list.value = await getProjectGroupList()
-  sortChanged.value = false
-  await nextTick()
-  initGroupSortable()
-}
-
-/** 本地调整分组顺序 */
-function handleMove(index: number, offset: number) {
-  const target = index + offset
-  const [item] = list.value.splice(index, 1)
-  list.value.splice(target, 0, item)
-  sortChanged.value = true
-}
-
-/** 保存排序按钮操作 */
-async function handleSaveSort() {
-  sortLoading.value = true
-  try {
-    await updateProjectGroupSort(list.value.map((item, index) => ({ id: item.id, sort: index })))
-    toast.success('保存排序成功')
-    sortChanged.value = false
-    emitReload()
-  } finally {
-    sortLoading.value = false
-  }
-}
-
-/** 新增分组 */
-function handleAdd() {
-  formData.value = { name: '' }
-  formVisible.value = true
-}
-
-/** 编辑分组 */
-function handleEdit(item: PmsProjectGroupRespVO) {
-  formData.value = { id: item.id, name: item.name }
-  formVisible.value = true
-}
-
-/** 提交分组表单 */
-async function handleSubmit() {
-  const name = formData.value.name?.trim()
-  if (!name) {
-    toast.warning('分组名称不能为空')
-    return
-  }
-  formLoading.value = true
-  try {
-    if (formData.value.id) {
-      await updateProjectGroup({ id: formData.value.id, name })
-      toast.success('修改成功')
-    } else {
-      await createProjectGroup({ name })
-      toast.success('新增成功')
-    }
-    formVisible.value = false
-    await getList()
-    emitReload()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 删除分组 */
-async function handleDelete(item: PmsProjectGroupRespVO) {
-  try {
-    await dialog.confirm({ title: '提示', msg: `确认删除分组“${item.name}”吗？` })
-  } catch {
-    return
-  }
-  await deleteProjectGroup(item.id)
-  toast.success('删除成功')
-  await getList()
-  emitReload()
-}
-
-/** 通知项目列表页刷新分组 */
-function emitReload() {
-  uni.$emit('pms:pm:project-group:reload')
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  groupSortable?.destroy()
-})
-</script>

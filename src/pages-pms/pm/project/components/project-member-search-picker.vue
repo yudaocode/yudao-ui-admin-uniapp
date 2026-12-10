@@ -1,19 +1,8 @@
-<template>
-  <yd-search-picker
-    :model-value="modelValue"
-    :label="label"
-    :columns="columns"
-    all-option
-    :all-label="allLabel"
-    :placeholder="placeholder"
-    :type="type"
-    filterable
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
+
+import { computed, ref, watch } from 'vue'
+
 import { getProjectMemberList } from '@/api/pms/pm/project/member'
 
 const props = withDefaults(defineProps<{
@@ -37,7 +26,6 @@ const emit = defineEmits<{
 }>()
 
 const members = ref<PmsProjectMemberRespVO[]>([]) // 项目成员选项来源
-
 const columns = computed(() => members.value.map(item => ({ label: item.nickname, value: item.userId }))) // 项目成员选项
 
 /** 更新选中值 */
@@ -51,3 +39,17 @@ watch(() => props.projectId, async (projectId) => {
   members.value = projectId ? await getProjectMemberList(projectId) : []
 }, { immediate: true })
 </script>
+
+<template>
+  <yd-search-picker
+    :model-value="modelValue"
+    :label="label"
+    :columns="columns"
+    all-option
+    :all-label="allLabel"
+    :placeholder="placeholder"
+    :type="type"
+    filterable
+    @update:model-value="handleUpdate"
+  />
+</template>

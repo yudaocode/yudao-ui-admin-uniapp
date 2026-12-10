@@ -1,33 +1,9 @@
-<template>
-  <!-- 文件夹表单弹窗 -->
-  <wd-popup v-model="visible" position="bottom" root-portal>
-    <view class="p-32rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        {{ formData.id ? '编辑文件夹' : '新建文件夹' }}
-      </view>
-      <wd-input
-        v-model.trim="formData.title"
-        label="文件夹名称"
-        label-width="180rpx"
-        placeholder="请输入文件夹名称"
-        clearable
-        :maxlength="255"
-      />
-      <view class="mt-32rpx flex gap-24rpx">
-        <wd-button class="flex-1" variant="plain" @click="visible = false">
-          取消
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :loading="loading" @click="handleSubmit">
-          确定
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { PmsKnowledgeFolderSaveReqVO } from '@/api/pms/kb/content/folder'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { ref } from 'vue'
+
 import { createKnowledgeFolder, getKnowledgeFolder, updateKnowledgeFolder } from '@/api/pms/kb/content/folder'
 import { PmsKnowledgeRootId } from '@/pages-pms/kb/utils/constants'
 
@@ -83,3 +59,30 @@ async function handleSubmit() {
 
 defineExpose({ open })
 </script>
+
+<template>
+  <!-- 文件夹表单弹窗 -->
+  <wd-popup v-model="visible" position="bottom" root-portal>
+    <view class="p-32rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        {{ formData.id ? '编辑文件夹' : '新建文件夹' }}
+      </view>
+      <wd-input
+        v-model.trim="formData.title"
+        label="文件夹名称"
+        label-width="180rpx"
+        placeholder="请输入文件夹名称"
+        clearable
+        :maxlength="255"
+      />
+      <view class="mt-32rpx flex gap-24rpx">
+        <wd-button class="flex-1" variant="plain" @click="visible = false">
+          取消
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :loading="loading" @click="handleSubmit">
+          确定
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

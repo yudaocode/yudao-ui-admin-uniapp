@@ -1,16 +1,110 @@
+<!-- 项目回收站列表页 -->
+<script lang="ts" setup>
+import type { PmsProjectPageReqVO, PmsProjectRespVO } from '@/api/pms/pm/project'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { ref } from 'vue'
+
+import { deleteProject, getProjectPage, restoreProject } from '@/api/pms/pm/project'
+import { useAccess } from '@/hooks/useAccess'
+import { PmsProjectSceneType, PmsProjectSortType, PmsProjectStatus } from '@/pages-pms/pm/utils/constants'
+import { formatProjectTypeShort } from '@/pages-pms/pm/utils/format'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<PmsProjectRespVO[]>([])
+const pagingRef = ref<ZPagingRef<PmsProjectRespVO>>()
+const queryParams = ref<PmsProjectPageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getProjectPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+      sceneType: PmsProjectSceneType.ALL,
+      status: PmsProjectStatus.RECYCLED,
+      sortType: PmsProjectSortType.ACCESS_TIME,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data: PmsProjectPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery({})
+}
+
+/** 恢复回收站项目 */
+async function handleRestore(item: PmsProjectRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: `确认恢复项目“${item.name}”吗？` })
+  } catch {
+    return
+  }
+  await restoreProject(item.id)
+  toast.success('项目已恢复')
+  handleRefresh()
+}
+
+/** 彻底删除回收站项目 */
+async function handleDelete(item: PmsProjectRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: `彻底删除后不可恢复，确认删除项目“${item.name}”吗？` })
+  } catch {
+    return
+  }
+  await deleteProject(item.id)
+  toast.success('项目已彻底删除')
+  handleRefresh()
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="项目回收站"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
-    <ProjectNameSearchForm @search="handleQuery" @reset="handleReset" />
+    <!-- 搜索 -->
+    <SearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 项目列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -58,87 +152,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { PmsProjectPageReqVO, PmsProjectRespVO } from '@/api/pms/pm/project'
-import { deleteProject, getProjectPage, restoreProject } from '@/api/pms/pm/project'
-import { useAccess } from '@/hooks/useAccess'
-import { PmsProjectSceneType, PmsProjectSortType, PmsProjectStatus } from '@/pages-pms/pm/utils/constants'
-import { formatProjectTypeShort } from '@/pages-pms/pm/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import ProjectNameSearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<PmsProjectRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<PmsProjectPageReqVO>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询回收站项目分页 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getProjectPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-      sceneType: PmsProjectSceneType.ALL,
-      status: PmsProjectStatus.RECYCLED,
-      sortType: PmsProjectSortType.ACCESS_TIME,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data: PmsProjectPageReqVO) {
-  queryParams.value = { ...data }
-  pagingRef.value?.reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery({})
-}
-
-/** 恢复回收站项目 */
-async function handleRestore(item: PmsProjectRespVO) {
-  try {
-    await dialog.confirm({ title: '提示', msg: `确认恢复项目“${item.name}”吗？` })
-  } catch {
-    return
-  }
-  await restoreProject(item.id)
-  toast.success('项目已恢复')
-  pagingRef.value?.reload()
-}
-
-/** 彻底删除回收站项目 */
-async function handleDelete(item: PmsProjectRespVO) {
-  try {
-    await dialog.confirm({ title: '提示', msg: `彻底删除后不可恢复，确认删除项目“${item.name}”吗？` })
-  } catch {
-    return
-  }
-  await deleteProject(item.id)
-  toast.success('项目已彻底删除')
-  pagingRef.value?.reload()
-}
-</script>

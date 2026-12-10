@@ -1,3 +1,516 @@
+<script lang="ts" setup>
+import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
+import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
+
+import {
+  completeIteration,
+  createIteration,
+  deleteIteration,
+  getIterationPage,
+} from '@/api/pms/pm/iteration'
+import {
+  createWorkItem,
+  getWorkItemPage,
+  recycleWorkItem,
+  updateWorkItemIteration,
+  updateWorkItemPlanningSort,
+} from '@/api/pms/pm/workitem'
+import { useAccess } from '@/hooks/useAccess'
+import { getIntDictOptions } from '@/hooks/useDict'
+import IterationStartPopup from '@/pages-pms/pm/iteration/components/iteration-start-popup.vue'
+import {
+  PmsIterationStatus,
+  PmsProjectType,
+  PmsWorkItemDefectType,
+  PmsWorkItemPriority,
+  PmsWorkItemType,
+} from '@/pages-pms/pm/utils/constants'
+import {
+  getIterationStatusName,
+  getPriorityColor,
+  getPriorityName,
+  getWorkItemTypeName,
+} from '@/pages-pms/pm/utils/format'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { getAllPageItems } from '@/utils/page'
+
+interface PlanningIteration extends PmsIterationRespVO {
+  expanded: boolean // 是否展开
+  list: PmsWorkItemRespVO[] // 迭代内工作项
+}
+interface QuickWorkItemDraft {
+  name: string
+  type: number
+}
+
+const props = defineProps<{
+  projectId: number
+  projectType: number
+  editable: boolean
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const creatingKey = ref('') // 快速创建中的区域标识
+const backlogComposing = ref(false) // Backlog 快速创建输入区展开状态
+const iterationComposing = reactive<Record<number, boolean>>({}) // 各迭代快速创建输入区展开状态
+const iterationComposingKey = ref(false) // 快速创建迭代输入区展开状态
+const searchKeyword = ref('') // 事项搜索关键字
+const workItemActionVisible = ref(false)
+const iterationActionVisible = ref(false)
+const moveVisible = ref(false) // 规划到迭代弹窗显示状态
+const backlogTypeVisible = ref(false)
+const iterationTypeVisible = ref(false)
+const startPopupRef = ref<InstanceType<typeof IterationStartPopup>>()
+const typeDraftIterationId = ref(0) // 正在选择事项类型的迭代编号
+const currentWorkItem = ref<PmsWorkItemRespVO>()
+const currentIteration = ref<PlanningIteration>()
+const iterationList = ref<PlanningIteration[]>([]) // 规划中的迭代列表
+const unplannedWorkItems = ref<PmsWorkItemRespVO[]>([])
+const backlogDraft = reactive<QuickWorkItemDraft>({
+  name: '',
+  type: PmsWorkItemType.TASK,
+})
+const iterationDrafts = reactive<Record<number, QuickWorkItemDraft>>({}) // 各迭代快速创建草稿
+const quickIterationName = ref('')
+
+const planningSaving = ref(false) // 拖拽规划保存中
+let planningSortables: Array<{ destroy: () => void }> = [] // 规划拖拽实例
+
+const typeActions = computed(() =>
+  // 事项类型操作项：通用项目只有任务
+  getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE)
+    .filter(
+      item =>
+        props.projectType === PmsProjectType.AGILE
+        || item.value === PmsWorkItemType.TASK,
+    )
+    .map(item => ({ name: item.label })),
+)
+const moveActions = computed(() => {
+  // 规划目标操作项：待规划 + 进行中/未开始的迭代
+  const actions: Array<{ name: string }> = []
+  if (currentWorkItem.value && currentIteration.value) {
+    actions.push({ name: '移回待规划' })
+  }
+  iterationList.value
+    .filter(item => item.id !== currentIteration.value?.id)
+    .forEach(item => actions.push({ name: item.name }))
+  return actions
+})
+const workItemActions = computed(() => {
+  // 工作项更多操作项
+  const actions: Array<{ name: string }> = []
+  if (hasAccessByCodes(['pms:pm:work-item:update'])) {
+    actions.push({ name: '编辑事项' })
+    if (iterationList.value.length > 0 || currentIteration.value) {
+      actions.push({
+        name: currentIteration.value ? '移动到其他迭代' : '规划到迭代',
+      })
+    }
+  }
+  if (hasAccessByCodes(['pms:pm:work-item:update'])) {
+    actions.push({ name: '移入回收站' })
+  }
+  return actions
+})
+const iterationActions = computed(() => {
+  // 迭代更多操作项
+  const item = currentIteration.value
+  if (!item) {
+    return []
+  }
+  const actions: Array<{ name: string }> = []
+  if (
+    item.status === PmsIterationStatus.PLANNED
+    && hasAccessByCodes(['pms:pm:iteration:update'])
+  ) {
+    actions.push({ name: '开始迭代' })
+  }
+  if (
+    item.status === PmsIterationStatus.ACTIVE
+    && hasAccessByCodes(['pms:pm:iteration:update'])
+  ) {
+    actions.push({ name: '完成迭代' })
+  }
+  if (hasAccessByCodes(['pms:pm:iteration:update'])) {
+    actions.push({ name: '编辑迭代' })
+  }
+  if (hasAccessByCodes(['pms:pm:iteration:delete'])) {
+    actions.push({ name: '删除迭代' })
+  }
+  return actions
+})
+
+/** 加载迭代规划数据 */
+async function getPlanningData() {
+  const keyword = searchKeyword.value.trim() || undefined
+  const [plannedIterations, activeIterations, fetchedUnplannedWorkItems]
+    = await Promise.all([
+      getIterationList(PmsIterationStatus.PLANNED),
+      getIterationList(PmsIterationStatus.ACTIVE),
+      getWorkItemList({ unplannedOnly: true, name: keyword }),
+    ])
+  // 逐个加载迭代内工作项，并初始化快速创建草稿
+  const projectIterations = [...activeIterations, ...plannedIterations]
+  const expandedIds = new Set(
+    iterationList.value.filter(item => item.expanded).map(item => item.id),
+  )
+  iterationList.value = await Promise.all(
+    projectIterations.map(async (iteration) => {
+      const iterationId = iteration.id!
+      iterationDrafts[iterationId] ||= { name: '', type: PmsWorkItemType.TASK }
+      return {
+        ...iteration,
+        expanded: expandedIds.has(iterationId),
+        list: await getWorkItemList({ iterationId, name: keyword }),
+      }
+    }),
+  )
+  unplannedWorkItems.value = fetchedUnplannedWorkItems
+  await nextTick()
+  initPlanningSortable()
+}
+
+/** 加载指定状态的迭代列表 */
+async function getIterationList(status: number) {
+  return getAllPageItems((pageNo, pageSize) =>
+    getIterationPage({ pageNo, pageSize, projectId: props.projectId, status }),
+  )
+}
+
+/** 加载规划视图的工作项列表 */
+async function getWorkItemList(params: {
+  iterationId?: number
+  unplannedOnly?: boolean
+  name?: string
+}) {
+  return getAllPageItems((pageNo, pageSize) =>
+    getWorkItemPage({
+      ...params,
+      planningOnly: true,
+      projectId: props.projectId,
+      pageNo,
+      pageSize,
+    }),
+  )
+}
+
+/** 收集投放区当前工作项编号顺序 */
+function collectPlanningIds(el: Element) {
+  return Array.from(el.querySelectorAll('[data-work-item-id]')).map(node =>
+    parseId((node as HTMLElement).dataset.workItemId) as number,
+  )
+}
+
+/** 初始化规划拖拽（仅 H5；小程序/App 保留操作菜单移动） */
+async function initPlanningSortable() {
+  planningSortables.forEach(instance => instance.destroy())
+  planningSortables = []
+  // #ifdef H5
+  if (!props.editable || searchKeyword.value.trim()) {
+    return
+  }
+  const Sortable = (await import('sortablejs')).default
+  document.querySelectorAll('.planning-drop').forEach((el) => {
+    planningSortables.push(
+      Sortable.create(el as HTMLElement, {
+        group: 'pms-planning',
+        animation: 150,
+        delay: 120,
+        disabled: planningSaving.value,
+        onEnd: (event) => {
+          void handlePlanningDragEnd(event)
+        },
+      }),
+    )
+  })
+  // #endif
+}
+
+/** 规划拖拽结束：跨区域变更所属迭代并持久化目标区域顺序 */
+async function handlePlanningDragEnd(event: {
+  item: HTMLElement
+  from: Element
+  to: Element
+  oldIndex?: number
+  newIndex?: number
+}) {
+  if (
+    planningSaving.value
+    || (event.oldIndex === event.newIndex && event.from === event.to)
+  ) {
+    return
+  }
+  const workItemId = parseId(event.item.dataset.workItemId)
+  const rawIterationId = (event.to as HTMLElement).dataset.iterationId
+  const targetIterationId = rawIterationId ? parseId(rawIterationId) : undefined
+  if (!workItemId) {
+    return
+  }
+  planningSaving.value = true
+  try {
+    if (event.from !== event.to) {
+      await updateWorkItemIteration(workItemId, targetIterationId)
+    }
+    await updateWorkItemPlanningSort(
+      props.projectId,
+      targetIterationId,
+      collectPlanningIds(event.to),
+    )
+    toast.success(targetIterationId ? '已规划到迭代' : '已移回待规划')
+  } finally {
+    await getPlanningData()
+    planningSaving.value = false
+  }
+}
+
+/** 展开或折叠迭代 */
+function toggleIteration(iteration: PlanningIteration) {
+  iteration.expanded = !iteration.expanded
+}
+
+/** 查看工作项详情 */
+function handleWorkItemDetail(item: PmsWorkItemRespVO) {
+  uni.navigateTo({ url: `/pages-pms/pm/workitem/detail/index?id=${item.id}` })
+}
+
+/** 打开工作项更多操作 */
+function handleWorkItemMore(
+  item: PmsWorkItemRespVO,
+  iteration: PlanningIteration | undefined,
+) {
+  currentWorkItem.value = item
+  currentIteration.value = iteration
+  workItemActionVisible.value = true
+}
+
+/** 工作项更多操作选择 */
+async function handleWorkItemActionSelect({
+  item: action,
+}: {
+  item: { name: string }
+}) {
+  const item = currentWorkItem.value
+  if (!item?.id) {
+    return
+  }
+  if (action.name === '编辑事项') {
+    uni.navigateTo({ url: `/pages-pms/pm/workitem/form/index?id=${item.id}` })
+    return
+  }
+  if (action.name === '规划到迭代' || action.name === '移动到其他迭代') {
+    moveVisible.value = true
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确认将事项“${item.name}”移入回收站吗？`,
+    })
+    await recycleWorkItem(item.id)
+    toast.success('已移入回收站')
+    await getPlanningData()
+  } catch {}
+}
+
+/** 规划工作项到迭代 */
+async function handleMoveSelect({ index }: { index: number }) {
+  const item = currentWorkItem.value
+  if (!item?.id) {
+    return
+  }
+  const targets: Array<{ id?: number, name: string }> = []
+  if (currentIteration.value) {
+    targets.push({ id: undefined, name: '移回待规划' })
+  }
+  iterationList.value
+    .filter(iteration => iteration.id !== currentIteration.value?.id)
+    .forEach(iteration =>
+      targets.push({ id: iteration.id, name: iteration.name }),
+    )
+  const target = targets[index]
+  if (!target) {
+    return
+  }
+  await updateWorkItemIteration(item.id, target.id)
+  // 同步持久化目标区域的规划顺序：移动到末尾
+  const targetItems
+    = target.id === undefined
+      ? unplannedWorkItems.value
+      : iterationList.value.find(iteration => iteration.id === target.id)
+        ?.list
+  if (targetItems) {
+    await updateWorkItemPlanningSort(props.projectId, target.id, [
+      ...targetItems
+        .map(targetItem => targetItem.id!)
+        .filter(id => id !== item.id),
+      item.id,
+    ])
+  }
+  toast.success(target.id ? `已规划到“${target.name}”` : '已移回待规划')
+  await getPlanningData()
+}
+
+/** 打开迭代更多操作 */
+function handleIterationMore(iteration: PlanningIteration) {
+  currentIteration.value = iteration
+  iterationActionVisible.value = true
+}
+
+/** 迭代更多操作选择 */
+async function handleIterationActionSelect({
+  item: action,
+}: {
+  item: { name: string }
+}) {
+  const iteration = currentIteration.value
+  if (!iteration?.id) {
+    return
+  }
+  if (action.name === '开始迭代') {
+    startPopupRef.value?.open(iteration)
+    return
+  }
+  if (action.name === '编辑迭代') {
+    uni.navigateTo({
+      url: `/pages-pms/pm/iteration/form/index?id=${iteration.id}&projectId=${props.projectId}`,
+    })
+    return
+  }
+  try {
+    if (action.name === '完成迭代') {
+      await dialog.confirm({
+        title: '提示',
+        msg: `确认完成迭代“${iteration.name}”吗？`,
+      })
+      await completeIteration(iteration.id)
+      toast.success('迭代已完成')
+    } else if (action.name === '删除迭代') {
+      await dialog.confirm({
+        title: '提示',
+        msg: `确认删除迭代“${iteration.name}”吗？`,
+      })
+      await deleteIteration(iteration.id)
+      toast.success('删除成功')
+    }
+    await getPlanningData()
+  } catch {}
+}
+
+/** 打开迭代事项类型选择 */
+function openIterationTypeSheet(iterationId: number) {
+  typeDraftIterationId.value = iterationId
+  iterationTypeVisible.value = true
+}
+
+/** Backlog 事项类型选择 */
+function handleBacklogTypeSelect({ index }: { index: number }) {
+  const option = getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE).filter(
+    item =>
+      props.projectType === PmsProjectType.AGILE
+      || item.value === PmsWorkItemType.TASK,
+  )[index]
+  if (option) {
+    backlogDraft.type = option.value
+  }
+}
+
+/** 迭代事项类型选择 */
+function handleIterationTypeSelect({ index }: { index: number }) {
+  const option = getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE).filter(
+    item =>
+      props.projectType === PmsProjectType.AGILE
+      || item.value === PmsWorkItemType.TASK,
+  )[index]
+  if (option && iterationDrafts[typeDraftIterationId.value]) {
+    iterationDrafts[typeDraftIterationId.value].type = option.value
+  }
+}
+
+/** 快速新增工作项 */
+async function handleCreateWorkItem(
+  draft: QuickWorkItemDraft,
+  iterationId?: number,
+) {
+  const name = draft.name.trim()
+  if (!name) {
+    toast.warning('请输入事项标题')
+    return
+  }
+  creatingKey.value = iterationId ? `iteration-${iterationId}` : 'backlog'
+  try {
+    await createWorkItem({
+      projectId: props.projectId,
+      type: draft.type,
+      name,
+      priority: PmsWorkItemPriority.MEDIUM,
+      memberUserIds: [],
+      progress: 0,
+      defectType:
+        draft.type === PmsWorkItemType.DEFECT
+          ? PmsWorkItemDefectType.FUNCTION
+          : undefined,
+      iterationId,
+      fileUrls: [],
+      labelIds: [],
+    })
+    draft.name = ''
+    backlogComposing.value = false
+    if (iterationId) {
+      iterationComposing[iterationId] = false
+    }
+    toast.success('事项创建成功')
+    await getPlanningData()
+  } finally {
+    creatingKey.value = ''
+  }
+}
+
+/** 快速新增迭代 */
+async function handleCreateIteration() {
+  const name = quickIterationName.value.trim()
+  if (!name) {
+    toast.warning('请输入迭代名称')
+    return
+  }
+  creatingKey.value = 'iteration'
+  try {
+    await createIteration({ projectId: props.projectId, name })
+    quickIterationName.value = ''
+    iterationComposingKey.value = false
+    toast.success('迭代创建成功')
+    await getPlanningData()
+  } finally {
+    creatingKey.value = ''
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getPlanningData()
+  uni.$on('pms:pm:workitem:reload', getPlanningData)
+  uni.$on('pms:pm:iteration:reload', getPlanningData)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('pms:pm:workitem:reload', getPlanningData)
+  uni.$off('pms:pm:iteration:reload', getPlanningData)
+  planningSortables.forEach(instance => instance.destroy())
+  planningSortables = []
+})
+
+defineExpose({ reload: getPlanningData })
+</script>
+
 <template>
   <scroll-view scroll-y class="min-h-0 flex-1">
     <view class="p-24rpx pb-200rpx">
@@ -92,7 +605,7 @@
               size="small"
               type="primary"
               :loading="creatingKey === 'backlog'"
-              @click="createQuickWorkItem(backlogDraft)"
+              @click="handleCreateWorkItem(backlogDraft)"
             >
               创建
             </wd-button>
@@ -254,7 +767,7 @@
                 type="primary"
                 :loading="creatingKey === `iteration-${iteration.id}`"
                 @click="
-                  createQuickWorkItem(
+                  handleCreateWorkItem(
                     iterationDrafts[iteration.id],
                     iteration.id,
                   )
@@ -302,7 +815,7 @@
             size="small"
             type="primary"
             :loading="creatingKey === 'iteration'"
-            @click="createQuickIteration"
+            @click="handleCreateIteration"
           >
             创建迭代
           </wd-button>
@@ -355,515 +868,3 @@
     <IterationStartPopup ref="startPopupRef" @success="getPlanningData" />
   </scroll-view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
-import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
-import { computed, reactive, ref } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  completeIteration,
-  createIteration,
-  deleteIteration,
-  getIterationPage,
-} from '@/api/pms/pm/iteration'
-import {
-  createWorkItem,
-  getWorkItemPage,
-  recycleWorkItem,
-  updateWorkItemIteration,
-  updateWorkItemPlanningSort,
-} from '@/api/pms/pm/workitem'
-import { useAccess } from '@/hooks/useAccess'
-import {
-  PmsIterationStatus,
-  PmsProjectType,
-  PmsWorkItemDefectType,
-  PmsWorkItemPriority,
-  PmsWorkItemType,
-} from '@/pages-pms/pm/utils/constants'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-import {
-  getIterationStatusName,
-  getPriorityColor,
-  getPriorityName,
-  getWorkItemTypeName,
-} from '@/pages-pms/pm/utils/format'
-import { formatDate } from '@/utils/date'
-import { getAllPageItems } from '@/utils/page'
-import IterationStartPopup from '@/pages-pms/pm/iteration/components/iteration-start-popup.vue'
-
-interface PlanningIteration extends PmsIterationRespVO {
-  expanded: boolean // 是否展开
-  list: PmsWorkItemRespVO[] // 迭代内工作项
-}
-interface QuickWorkItemDraft {
-  name: string
-  type: number
-}
-
-const props = defineProps<{
-  projectId: number
-  projectType: number
-  editable: boolean
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const creatingKey = ref('') // 快速创建中的区域标识
-const backlogComposing = ref(false) // Backlog 快速创建输入区展开状态
-const iterationComposing = reactive<Record<number, boolean>>({}) // 各迭代快速创建输入区展开状态
-const iterationComposingKey = ref(false) // 快速创建迭代输入区展开状态
-const searchKeyword = ref('') // 事项搜索关键字
-const workItemActionVisible = ref(false)
-const iterationActionVisible = ref(false)
-const moveVisible = ref(false) // 规划到迭代弹窗显示状态
-const backlogTypeVisible = ref(false)
-const iterationTypeVisible = ref(false)
-const startPopupRef = ref<InstanceType<typeof IterationStartPopup>>()
-const typeDraftIterationId = ref(0) // 正在选择事项类型的迭代编号
-const currentWorkItem = ref<PmsWorkItemRespVO>()
-const currentIteration = ref<PlanningIteration>()
-const iterationList = ref<PlanningIteration[]>([]) // 规划中的迭代列表
-const unplannedWorkItems = ref<PmsWorkItemRespVO[]>([])
-const backlogDraft = reactive<QuickWorkItemDraft>({
-  name: '',
-  type: PmsWorkItemType.TASK,
-})
-const iterationDrafts = reactive<Record<number, QuickWorkItemDraft>>({}) // 各迭代快速创建草稿
-const quickIterationName = ref('')
-
-const planningSaving = ref(false) // 拖拽规划保存中
-let planningSortables: Array<{ destroy: () => void }> = [] // 规划拖拽实例
-
-const typeActions = computed(() =>
-  // 事项类型操作项：通用项目只有任务
-  getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE)
-    .filter(
-      item =>
-        props.projectType === PmsProjectType.AGILE
-        || item.value === PmsWorkItemType.TASK,
-    )
-    .map(item => ({ name: item.label })),
-)
-const moveActions = computed(() => {
-  // 规划目标操作项：待规划 + 进行中/未开始的迭代
-  const actions: Array<{ name: string }> = []
-  if (currentWorkItem.value && currentIteration.value) {
-    actions.push({ name: '移回待规划' })
-  }
-  iterationList.value
-    .filter(item => item.id !== currentIteration.value?.id)
-    .forEach(item => actions.push({ name: item.name }))
-  return actions
-})
-const workItemActions = computed(() => {
-  // 工作项更多操作项
-  const actions: Array<{ name: string }> = []
-  if (hasAccessByCodes(['pms:pm:work-item:update'])) {
-    actions.push({ name: '编辑事项' })
-    if (iterationList.value.length > 0 || currentIteration.value) {
-      actions.push({
-        name: currentIteration.value ? '移动到其他迭代' : '规划到迭代',
-      })
-    }
-  }
-  if (hasAccessByCodes(['pms:pm:work-item:update'])) {
-    actions.push({ name: '移入回收站' })
-  }
-  return actions
-})
-const iterationActions = computed(() => {
-  // 迭代更多操作项
-  const item = currentIteration.value
-  if (!item) {
-    return []
-  }
-  const actions: Array<{ name: string }> = []
-  if (
-    item.status === PmsIterationStatus.PLANNED
-    && hasAccessByCodes(['pms:pm:iteration:update'])
-  ) {
-    actions.push({ name: '开始迭代' })
-  }
-  if (
-    item.status === PmsIterationStatus.ACTIVE
-    && hasAccessByCodes(['pms:pm:iteration:update'])
-  ) {
-    actions.push({ name: '完成迭代' })
-  }
-  if (hasAccessByCodes(['pms:pm:iteration:update'])) {
-    actions.push({ name: '编辑迭代' })
-  }
-  if (hasAccessByCodes(['pms:pm:iteration:delete'])) {
-    actions.push({ name: '删除迭代' })
-  }
-  return actions
-})
-
-/** 查询迭代规划数据 */
-async function getPlanningData() {
-  const keyword = searchKeyword.value.trim() || undefined
-  const [plannedIterations, activeIterations, fetchedUnplannedWorkItems]
-    = await Promise.all([
-      getIterationList(PmsIterationStatus.PLANNED),
-      getIterationList(PmsIterationStatus.ACTIVE),
-      getWorkItemList({ unplannedOnly: true, name: keyword }),
-    ])
-  // 逐个加载迭代内工作项，并初始化快速创建草稿
-  const projectIterations = [...activeIterations, ...plannedIterations]
-  const expandedIds = new Set(
-    iterationList.value.filter(item => item.expanded).map(item => item.id),
-  )
-  iterationList.value = await Promise.all(
-    projectIterations.map(async (iteration) => {
-      const iterationId = iteration.id!
-      iterationDrafts[iterationId] ||= { name: '', type: PmsWorkItemType.TASK }
-      return {
-        ...iteration,
-        expanded: expandedIds.has(iterationId),
-        list: await getWorkItemList({ iterationId, name: keyword }),
-      }
-    }),
-  )
-  unplannedWorkItems.value = fetchedUnplannedWorkItems
-  await nextTick()
-  initPlanningSortable()
-}
-
-/** 查询指定状态的迭代列表 */
-async function getIterationList(status: number) {
-  return getAllPageItems((pageNo, pageSize) =>
-    getIterationPage({ pageNo, pageSize, projectId: props.projectId, status }),
-  )
-}
-
-/** 查询规划视图的工作项列表 */
-async function getWorkItemList(params: {
-  iterationId?: number
-  unplannedOnly?: boolean
-  name?: string
-}) {
-  return getAllPageItems((pageNo, pageSize) =>
-    getWorkItemPage({
-      ...params,
-      planningOnly: true,
-      projectId: props.projectId,
-      pageNo,
-      pageSize,
-    }),
-  )
-}
-
-/** 收集投放区当前工作项编号顺序 */
-function collectPlanningIds(el: Element) {
-  return Array.from(el.querySelectorAll('[data-work-item-id]')).map(node =>
-    parseId((node as HTMLElement).dataset.workItemId) as number,
-  )
-}
-
-/** 初始化规划拖拽（仅 H5；小程序/App 保留操作菜单移动） */
-async function initPlanningSortable() {
-  planningSortables.forEach(instance => instance.destroy())
-  planningSortables = []
-  // #ifdef H5
-  if (!props.editable || searchKeyword.value.trim()) {
-    return
-  }
-  const Sortable = (await import('sortablejs')).default
-  document.querySelectorAll('.planning-drop').forEach((el) => {
-    planningSortables.push(
-      Sortable.create(el as HTMLElement, {
-        group: 'pms-planning',
-        animation: 150,
-        delay: 120,
-        disabled: planningSaving.value,
-        onEnd: (event) => {
-          void handlePlanningDragEnd(event)
-        },
-      }),
-    )
-  })
-  // #endif
-}
-
-/** 规划拖拽结束：跨区域变更所属迭代并持久化目标区域顺序 */
-async function handlePlanningDragEnd(event: {
-  item: HTMLElement
-  from: Element
-  to: Element
-  oldIndex?: number
-  newIndex?: number
-}) {
-  if (
-    planningSaving.value
-    || (event.oldIndex === event.newIndex && event.from === event.to)
-  ) {
-    return
-  }
-  const workItemId = parseId(event.item.dataset.workItemId)
-  const rawIterationId = (event.to as HTMLElement).dataset.iterationId
-  const targetIterationId = rawIterationId ? parseId(rawIterationId) : undefined
-  if (!workItemId) {
-    return
-  }
-  planningSaving.value = true
-  try {
-    if (event.from !== event.to) {
-      await updateWorkItemIteration(workItemId, targetIterationId)
-    }
-    await updateWorkItemPlanningSort(
-      props.projectId,
-      targetIterationId,
-      collectPlanningIds(event.to),
-    )
-    toast.success(targetIterationId ? '已规划到迭代' : '已移回待规划')
-  } finally {
-    await getPlanningData()
-    planningSaving.value = false
-  }
-}
-
-/** 展开或折叠迭代 */
-function toggleIteration(iteration: PlanningIteration) {
-  iteration.expanded = !iteration.expanded
-}
-
-/** 查看工作项详情 */
-function handleWorkItemDetail(item: PmsWorkItemRespVO) {
-  uni.navigateTo({ url: `/pages-pms/pm/workitem/detail/index?id=${item.id}` })
-}
-
-/** 打开工作项更多操作 */
-function handleWorkItemMore(
-  item: PmsWorkItemRespVO,
-  iteration: PlanningIteration | undefined,
-) {
-  currentWorkItem.value = item
-  currentIteration.value = iteration
-  workItemActionVisible.value = true
-}
-
-/** 工作项更多操作选择 */
-async function handleWorkItemActionSelect({
-  item: action,
-}: {
-  item: { name: string }
-}) {
-  const item = currentWorkItem.value
-  if (!item?.id) {
-    return
-  }
-  if (action.name === '编辑事项') {
-    uni.navigateTo({ url: `/pages-pms/pm/workitem/form/index?id=${item.id}` })
-    return
-  }
-  if (action.name === '规划到迭代' || action.name === '移动到其他迭代') {
-    moveVisible.value = true
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确认将事项“${item.name}”移入回收站吗？`,
-    })
-    await recycleWorkItem(item.id)
-    toast.success('已移入回收站')
-    await getPlanningData()
-  } catch {}
-}
-
-/** 规划工作项到迭代 */
-async function handleMoveSelect({ index }: { index: number }) {
-  const item = currentWorkItem.value
-  if (!item?.id) {
-    return
-  }
-  const targets: Array<{ id?: number, name: string }> = []
-  if (currentIteration.value) {
-    targets.push({ id: undefined, name: '移回待规划' })
-  }
-  iterationList.value
-    .filter(iteration => iteration.id !== currentIteration.value?.id)
-    .forEach(iteration =>
-      targets.push({ id: iteration.id, name: iteration.name }),
-    )
-  const target = targets[index]
-  if (!target) {
-    return
-  }
-  await updateWorkItemIteration(item.id, target.id)
-  // 同步持久化目标区域的规划顺序：移动到末尾（对齐 PC 拖入末尾的语义）
-  const targetItems
-    = target.id === undefined
-      ? unplannedWorkItems.value
-      : iterationList.value.find(iteration => iteration.id === target.id)
-        ?.list
-  if (targetItems) {
-    await updateWorkItemPlanningSort(props.projectId, target.id, [
-      ...targetItems
-        .map(targetItem => targetItem.id!)
-        .filter(id => id !== item.id),
-      item.id,
-    ])
-  }
-  toast.success(target.id ? `已规划到“${target.name}”` : '已移回待规划')
-  await getPlanningData()
-}
-
-/** 打开迭代更多操作 */
-function handleIterationMore(iteration: PlanningIteration) {
-  currentIteration.value = iteration
-  iterationActionVisible.value = true
-}
-
-/** 迭代更多操作选择 */
-async function handleIterationActionSelect({
-  item: action,
-}: {
-  item: { name: string }
-}) {
-  const iteration = currentIteration.value
-  if (!iteration?.id) {
-    return
-  }
-  if (action.name === '开始迭代') {
-    startPopupRef.value?.open(iteration)
-    return
-  }
-  if (action.name === '编辑迭代') {
-    uni.navigateTo({
-      url: `/pages-pms/pm/iteration/form/index?id=${iteration.id}&projectId=${props.projectId}`,
-    })
-    return
-  }
-  try {
-    if (action.name === '完成迭代') {
-      await dialog.confirm({
-        title: '提示',
-        msg: `确认完成迭代“${iteration.name}”吗？`,
-      })
-      await completeIteration(iteration.id)
-      toast.success('迭代已完成')
-    } else if (action.name === '删除迭代') {
-      await dialog.confirm({
-        title: '提示',
-        msg: `确认删除迭代“${iteration.name}”吗？`,
-      })
-      await deleteIteration(iteration.id)
-      toast.success('删除成功')
-    }
-    await getPlanningData()
-  } catch {}
-}
-
-/** 打开迭代事项类型选择 */
-function openIterationTypeSheet(iterationId: number) {
-  typeDraftIterationId.value = iterationId
-  iterationTypeVisible.value = true
-}
-
-/** Backlog 事项类型选择 */
-function handleBacklogTypeSelect({ index }: { index: number }) {
-  const option = getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE).filter(
-    item =>
-      props.projectType === PmsProjectType.AGILE
-      || item.value === PmsWorkItemType.TASK,
-  )[index]
-  if (option) {
-    backlogDraft.type = option.value
-  }
-}
-
-/** 迭代事项类型选择 */
-function handleIterationTypeSelect({ index }: { index: number }) {
-  const option = getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE).filter(
-    item =>
-      props.projectType === PmsProjectType.AGILE
-      || item.value === PmsWorkItemType.TASK,
-  )[index]
-  if (option && iterationDrafts[typeDraftIterationId.value]) {
-    iterationDrafts[typeDraftIterationId.value].type = option.value
-  }
-}
-
-/** 快速创建工作项 */
-async function createQuickWorkItem(
-  draft: QuickWorkItemDraft,
-  iterationId?: number,
-) {
-  const name = draft.name.trim()
-  if (!name) {
-    toast.warning('请输入事项标题')
-    return
-  }
-  creatingKey.value = iterationId ? `iteration-${iterationId}` : 'backlog'
-  try {
-    await createWorkItem({
-      projectId: props.projectId,
-      type: draft.type,
-      name,
-      priority: PmsWorkItemPriority.MEDIUM,
-      memberUserIds: [],
-      progress: 0,
-      defectType:
-        draft.type === PmsWorkItemType.DEFECT
-          ? PmsWorkItemDefectType.FUNCTION
-          : undefined,
-      iterationId,
-      fileUrls: [],
-      labelIds: [],
-    })
-    draft.name = ''
-    backlogComposing.value = false
-    if (iterationId) {
-      iterationComposing[iterationId] = false
-    }
-    toast.success('事项创建成功')
-    await getPlanningData()
-  } finally {
-    creatingKey.value = ''
-  }
-}
-
-/** 快速创建迭代 */
-async function createQuickIteration() {
-  const name = quickIterationName.value.trim()
-  if (!name) {
-    toast.warning('请输入迭代名称')
-    return
-  }
-  creatingKey.value = 'iteration'
-  try {
-    await createIteration({ projectId: props.projectId, name })
-    quickIterationName.value = ''
-    iterationComposingKey.value = false
-    toast.success('迭代创建成功')
-    await getPlanningData()
-  } finally {
-    creatingKey.value = ''
-  }
-}
-
-defineExpose({ reload: getPlanningData })
-
-/** 初始化 */
-onMounted(() => {
-  getPlanningData()
-  uni.$on('pms:pm:workitem:reload', getPlanningData)
-  uni.$on('pms:pm:iteration:reload', getPlanningData)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('pms:pm:workitem:reload', getPlanningData)
-  uni.$off('pms:pm:iteration:reload', getPlanningData)
-  planningSortables.forEach(instance => instance.destroy())
-  planningSortables = []
-})
-</script>

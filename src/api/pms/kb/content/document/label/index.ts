@@ -22,7 +22,7 @@ export interface PmsKnowledgeDocumentLabelPageReqVO extends PageParam {
   labelId: number // 文档标签编号
 }
 
-/** 查询文档标签详情 */
+/** 查询文档标签 */
 export function getKnowledgeDocumentLabel(id: number) {
   return http.get<PmsKnowledgeDocumentLabelRespVO>('/pms/kb/document-label/get', { id })
 }
@@ -37,7 +37,7 @@ export function createKnowledgeDocumentLabel(data: PmsKnowledgeDocumentLabelSave
   return http.post<number>('/pms/kb/document-label/create', data)
 }
 
-/** 修改文档标签 */
+/** 更新文档标签 */
 export function updateKnowledgeDocumentLabel(data: PmsKnowledgeDocumentLabelSaveReqVO) {
   return http.put<boolean>('/pms/kb/document-label/update', data)
 }
@@ -47,7 +47,7 @@ export function deleteKnowledgeDocumentLabel(id: number) {
   return http.delete<boolean>('/pms/kb/document-label/delete', undefined, { id })
 }
 
-/** 查询标签下的文档分页 */
+/** 查询指定标签的文档分页 */
 export function getKnowledgeDocumentPageByLabel(params: PmsKnowledgeDocumentLabelPageReqVO) {
   return http.get<PageResult<PmsKnowledgeDocumentRespVO>>(
     '/pms/kb/document-label/document-page',

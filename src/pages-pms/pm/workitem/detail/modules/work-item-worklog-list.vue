@@ -1,3 +1,95 @@
+<script lang="ts" setup>
+import type {
+  PmsWorkItemWorkLogRespVO,
+  PmsWorkItemWorkLogSaveReqVO,
+  PmsWorkItemWorkLogSummaryRespVO,
+} from '@/api/pms/pm/workitem/worklog'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { ref, watch } from 'vue'
+
+import {
+  createWorkItemWorkLog,
+  getWorkItemWorkLog,
+  getWorkItemWorkLogSummary,
+  updateWorkItemWorkLog,
+} from '@/api/pms/pm/workitem/worklog'
+import { useAccess } from '@/hooks/useAccess'
+import { formatWorkHours } from '@/pages-pms/pm/utils/format'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  workItemId: number
+  editable: boolean
+}>()
+const emit = defineEmits<{ changed: [] }>()
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const summary = ref<PmsWorkItemWorkLogSummaryRespVO>({ actualHours: 0, records: [] }) // 工时汇总
+const formVisible = ref(false)
+const formLoading = ref(false)
+const currentRemainingHours = ref(0) // 打开表单时工作项的剩余工时
+const formData = ref<Partial<PmsWorkItemWorkLogSaveReqVO>>({ actualHours: 1, remainingHours: 0, description: '' })
+
+/** 加载工时汇总 */
+async function getSummary() {
+  summary.value = await getWorkItemWorkLogSummary(props.workItemId)
+}
+
+/** 登记工时 */
+function handleAdd() {
+  formData.value = {
+    workItemId: props.workItemId,
+    actualHours: 1,
+    remainingHours: Math.max((summary.value.remainingHours ?? 0) - 1, 0),
+    description: '',
+  }
+  currentRemainingHours.value = summary.value.remainingHours ?? 0
+  formVisible.value = true
+}
+
+/** 编辑工时 */
+async function handleEdit(item: PmsWorkItemWorkLogRespVO) {
+  formData.value = await getWorkItemWorkLog(item.id)
+  formVisible.value = true
+}
+
+/** 根据投入工时建议剩余工时 */
+function handleActualHoursChange() {
+  if (formData.value.id) {
+    return
+  }
+  formData.value.remainingHours = Math.max(currentRemainingHours.value - (formData.value.actualHours ?? 0), 0)
+}
+
+/** 提交工时表单 */
+async function handleSubmit() {
+  if (!formData.value.actualHours) {
+    toast.warning('请输入投入工时')
+    return
+  }
+  formLoading.value = true
+  try {
+    if (formData.value.id) {
+      await updateWorkItemWorkLog(formData.value as PmsWorkItemWorkLogSaveReqVO)
+      toast.success('更新成功')
+    } else {
+      await createWorkItemWorkLog(formData.value as PmsWorkItemWorkLogSaveReqVO)
+      toast.success('登记成功')
+    }
+    formVisible.value = false
+    await getSummary()
+    emit('changed')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 工作项变化时刷新工时汇总 */
+watch(() => props.workItemId, getSummary, { immediate: true })
+</script>
+
 <template>
   <view>
     <!-- 工时汇总 -->
@@ -83,92 +175,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type {
-  PmsWorkItemWorkLogRespVO,
-  PmsWorkItemWorkLogSaveReqVO,
-  PmsWorkItemWorkLogSummaryRespVO,
-} from '@/api/pms/pm/workitem/worklog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  createWorkItemWorkLog,
-  getWorkItemWorkLog,
-  getWorkItemWorkLogSummary,
-  updateWorkItemWorkLog,
-} from '@/api/pms/pm/workitem/worklog'
-import { useAccess } from '@/hooks/useAccess'
-import { formatWorkHours } from '@/pages-pms/pm/utils/format'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  workItemId: number
-  editable: boolean
-}>()
-const emit = defineEmits<{ changed: [] }>()
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const summary = ref<PmsWorkItemWorkLogSummaryRespVO>({ actualHours: 0, records: [] }) // 工时汇总
-const formVisible = ref(false)
-const formLoading = ref(false)
-const currentRemainingHours = ref(0) // 打开表单时工作项的剩余工时
-const formData = ref<Partial<PmsWorkItemWorkLogSaveReqVO>>({ actualHours: 1, remainingHours: 0, description: '' })
-
-/** 查询工时汇总 */
-async function getSummary() {
-  summary.value = await getWorkItemWorkLogSummary(props.workItemId)
-}
-
-/** 登记工时 */
-function handleAdd() {
-  formData.value = {
-    workItemId: props.workItemId,
-    actualHours: 1,
-    remainingHours: Math.max((summary.value.remainingHours ?? 0) - 1, 0),
-    description: '',
-  }
-  currentRemainingHours.value = summary.value.remainingHours ?? 0
-  formVisible.value = true
-}
-
-/** 编辑工时 */
-async function handleEdit(item: PmsWorkItemWorkLogRespVO) {
-  formData.value = await getWorkItemWorkLog(item.id)
-  formVisible.value = true
-}
-
-/** 根据投入工时建议剩余工时 */
-function handleActualHoursChange() {
-  if (formData.value.id) {
-    return
-  }
-  formData.value.remainingHours = Math.max(currentRemainingHours.value - (formData.value.actualHours ?? 0), 0)
-}
-
-/** 提交工时表单 */
-async function handleSubmit() {
-  if (!formData.value.actualHours) {
-    toast.warning('请输入投入工时')
-    return
-  }
-  formLoading.value = true
-  try {
-    if (formData.value.id) {
-      await updateWorkItemWorkLog(formData.value as PmsWorkItemWorkLogSaveReqVO)
-      toast.success('更新成功')
-    } else {
-      await createWorkItemWorkLog(formData.value as PmsWorkItemWorkLogSaveReqVO)
-      toast.success('登记成功')
-    }
-    formVisible.value = false
-    await getSummary()
-    emit('changed')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 工作项变化时刷新工时汇总 */
-watch(() => props.workItemId, getSummary, { immediate: true })
-</script>

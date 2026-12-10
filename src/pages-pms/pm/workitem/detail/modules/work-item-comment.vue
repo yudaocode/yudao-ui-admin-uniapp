@@ -1,3 +1,150 @@
+<script lang="ts" setup>
+import type { PmsWorkItemCommentRespVO } from '@/api/pms/pm/workitem/comment'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref, watch } from 'vue'
+
+import {
+  createWorkItemComment,
+  deleteWorkItemComment,
+  getWorkItemCommentList,
+  updateWorkItemComment,
+} from '@/api/pms/pm/workitem/comment'
+import { useUserStore } from '@/store/user'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  workItemId: number
+  editable: boolean
+}>()
+const emit = defineEmits<{ changed: [] }>()
+
+const toast = useToast()
+const dialog = useDialog()
+const loginUserId = computed(() => useUserStore().userInfo.userId)
+const loginAvatar = computed(() => useUserStore().userInfo.avatar)
+const loginNickname = computed(() => useUserStore().userInfo.nickname || '')
+const submitting = ref(false)
+const composing = ref(false) // 是否展开评论输入区
+const commentList = ref<PmsWorkItemCommentRespVO[]>([])
+const newContent = ref('')
+const replyMainId = ref<number>() // 当前回复的主评论编号
+const replyUserId = ref<number>()
+const replyUserName = ref('')
+const replyContent = ref('')
+const editingId = ref<number>() // 当前编辑的评论编号
+const editingContent = ref('')
+
+/** 加载工作项评论列表 */
+async function getList() {
+  commentList.value = await getWorkItemCommentList(props.workItemId)
+}
+
+/** 发表评论 */
+async function submitRootComment() {
+  if (!newContent.value.trim()) {
+    toast.warning('请输入评论内容')
+    return
+  }
+  submitting.value = true
+  try {
+    await createWorkItemComment({ workItemId: props.workItemId, content: newContent.value })
+    toast.success('评论成功')
+    newContent.value = ''
+    composing.value = false
+    await getList()
+    emit('changed')
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 开始回复评论 */
+function startReply(mainComment: PmsWorkItemCommentRespVO, targetComment: PmsWorkItemCommentRespVO) {
+  replyMainId.value = mainComment.id
+  replyUserId.value = targetComment.userId
+  replyUserName.value = targetComment.userName || '-'
+  replyContent.value = ''
+}
+
+/** 取消回复评论 */
+function cancelReply() {
+  replyMainId.value = undefined
+  replyUserId.value = undefined
+  replyUserName.value = ''
+  replyContent.value = ''
+}
+
+/** 提交评论回复 */
+async function submitReply() {
+  if (!replyContent.value.trim() || !replyMainId.value) {
+    toast.warning('请输入回复内容')
+    return
+  }
+  submitting.value = true
+  try {
+    await createWorkItemComment({
+      workItemId: props.workItemId,
+      mainId: replyMainId.value,
+      replyUserId: replyUserId.value,
+      content: replyContent.value,
+    })
+    toast.success('回复成功')
+    cancelReply()
+    await getList()
+    emit('changed')
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 开始编辑评论 */
+function startEdit(comment: PmsWorkItemCommentRespVO) {
+  editingId.value = comment.id
+  editingContent.value = comment.content
+}
+
+/** 取消编辑评论 */
+function cancelEdit() {
+  editingId.value = undefined
+  editingContent.value = ''
+}
+
+/** 提交评论修改 */
+async function submitEdit(comment: PmsWorkItemCommentRespVO) {
+  if (!editingContent.value.trim()) {
+    toast.warning('请输入评论内容')
+    return
+  }
+  await updateWorkItemComment({
+    id: comment.id,
+    workItemId: props.workItemId,
+    content: editingContent.value,
+  })
+  toast.success('更新成功')
+  cancelEdit()
+  await getList()
+  emit('changed')
+}
+
+/** 删除评论 */
+async function handleDelete(comment: PmsWorkItemCommentRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: '确认删除这条评论吗？' })
+  } catch {
+    return
+  }
+  await deleteWorkItemComment(comment.id!)
+  toast.success('删除成功')
+  await getList()
+  emit('changed')
+}
+
+/** 工作项变化时刷新评论 */
+watch(() => props.workItemId, getList, { immediate: true })
+</script>
+
 <template>
   <view>
     <!-- 发表评论 -->
@@ -128,147 +275,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { PmsWorkItemCommentRespVO } from '@/api/pms/pm/workitem/comment'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  createWorkItemComment,
-  deleteWorkItemComment,
-  getWorkItemCommentList,
-  updateWorkItemComment,
-} from '@/api/pms/pm/workitem/comment'
-import { useUserStore } from '@/store/user'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  workItemId: number
-  editable: boolean
-}>()
-const emit = defineEmits<{ changed: [] }>()
-
-const toast = useToast()
-const dialog = useDialog()
-const loginUserId = computed(() => useUserStore().userInfo.userId)
-const loginAvatar = computed(() => useUserStore().userInfo.avatar)
-const loginNickname = computed(() => useUserStore().userInfo.nickname || '')
-const submitting = ref(false)
-const composing = ref(false) // 是否展开评论输入区
-const commentList = ref<PmsWorkItemCommentRespVO[]>([])
-const newContent = ref('')
-const replyMainId = ref<number>() // 当前回复的主评论编号
-const replyUserId = ref<number>()
-const replyUserName = ref('')
-const replyContent = ref('')
-const editingId = ref<number>() // 当前编辑的评论编号
-const editingContent = ref('')
-
-/** 查询工作项评论列表 */
-async function getList() {
-  commentList.value = await getWorkItemCommentList(props.workItemId)
-}
-
-/** 发表评论 */
-async function submitRootComment() {
-  if (!newContent.value.trim()) {
-    toast.warning('请输入评论内容')
-    return
-  }
-  submitting.value = true
-  try {
-    await createWorkItemComment({ workItemId: props.workItemId, content: newContent.value })
-    toast.success('评论成功')
-    newContent.value = ''
-    composing.value = false
-    await getList()
-    emit('changed')
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 开始回复评论 */
-function startReply(mainComment: PmsWorkItemCommentRespVO, targetComment: PmsWorkItemCommentRespVO) {
-  replyMainId.value = mainComment.id
-  replyUserId.value = targetComment.userId
-  replyUserName.value = targetComment.userName || '-'
-  replyContent.value = ''
-}
-
-/** 取消回复评论 */
-function cancelReply() {
-  replyMainId.value = undefined
-  replyUserId.value = undefined
-  replyUserName.value = ''
-  replyContent.value = ''
-}
-
-/** 提交评论回复 */
-async function submitReply() {
-  if (!replyContent.value.trim() || !replyMainId.value) {
-    toast.warning('请输入回复内容')
-    return
-  }
-  submitting.value = true
-  try {
-    await createWorkItemComment({
-      workItemId: props.workItemId,
-      mainId: replyMainId.value,
-      replyUserId: replyUserId.value,
-      content: replyContent.value,
-    })
-    toast.success('回复成功')
-    cancelReply()
-    await getList()
-    emit('changed')
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 开始编辑评论 */
-function startEdit(comment: PmsWorkItemCommentRespVO) {
-  editingId.value = comment.id
-  editingContent.value = comment.content
-}
-
-/** 取消编辑评论 */
-function cancelEdit() {
-  editingId.value = undefined
-  editingContent.value = ''
-}
-
-/** 提交评论修改 */
-async function submitEdit(comment: PmsWorkItemCommentRespVO) {
-  if (!editingContent.value.trim()) {
-    toast.warning('请输入评论内容')
-    return
-  }
-  await updateWorkItemComment({
-    id: comment.id,
-    workItemId: props.workItemId,
-    content: editingContent.value,
-  })
-  toast.success('更新成功')
-  cancelEdit()
-  await getList()
-  emit('changed')
-}
-
-/** 删除评论 */
-async function handleDelete(comment: PmsWorkItemCommentRespVO) {
-  try {
-    await dialog.confirm({ title: '提示', msg: '确认删除这条评论吗？' })
-  } catch {
-    return
-  }
-  await deleteWorkItemComment(comment.id!)
-  toast.success('删除成功')
-  await getList()
-  emit('changed')
-}
-
-/** 工作项变化时刷新评论 */
-watch(() => props.workItemId, getList, { immediate: true })
-</script>

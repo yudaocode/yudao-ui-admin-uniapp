@@ -1,3 +1,42 @@
+<script lang="ts" setup>
+import type { PmsProjectPageReqVO } from '@/api/pms/pm/project'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+
+const props = withDefaults(defineProps<{
+  placeholderText?: string // 默认搜索提示
+}>(), {
+  placeholderText: '搜索项目名称',
+})
+
+const emit = defineEmits<{
+  search: [data: PmsProjectPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive({
+  name: undefined as string | undefined,
+})
+
+const placeholder = computed(() => formData.name ? `项目名称:${formData.name}` : props.placeholderText)
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', { name: formData.name || undefined })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.name = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -30,40 +69,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { PmsProjectPageReqVO } from '@/api/pms/pm/project'
-import { computed, reactive, ref } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-
-const props = withDefaults(defineProps<{
-  placeholderText?: string // 默认搜索提示
-}>(), {
-  placeholderText: '搜索项目名称',
-})
-
-const emit = defineEmits<{
-  search: [data: PmsProjectPageReqVO]
-  reset: []
-}>()
-
-const visible = ref(false)
-const formData = reactive({
-  name: undefined as string | undefined,
-})
-
-const placeholder = computed(() => formData.name ? `项目名称:${formData.name}` : props.placeholderText)
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', { name: formData.name || undefined })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.name = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

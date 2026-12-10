@@ -25,7 +25,7 @@ export function getProjectAnnouncementList(projectId: number) {
   return http.get<PmsProjectAnnouncementRespVO[]>('/pms/pm/project-announcement/list', { projectId })
 }
 
-/** 查询项目公告详情 */
+/** 查询项目公告 */
 export function getProjectAnnouncement(id: number) {
   return http.get<PmsProjectAnnouncementRespVO>('/pms/pm/project-announcement/get', { id })
 }
@@ -35,7 +35,7 @@ export function createProjectAnnouncement(data: PmsProjectAnnouncementSaveReqVO)
   return http.post<number>('/pms/pm/project-announcement/create', data)
 }
 
-/** 修改项目公告 */
+/** 更新项目公告 */
 export function updateProjectAnnouncement(data: PmsProjectAnnouncementSaveReqVO) {
   return http.put<boolean>('/pms/pm/project-announcement/update', data)
 }

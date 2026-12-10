@@ -1,3 +1,65 @@
+<script lang="ts" setup>
+import type { PmsProjectTemplatePageReqVO } from '@/api/pms/pm/project/template'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { PmsProjectType } from '@/pages-pms/pm/utils/constants'
+import { formatProjectType } from '@/pages-pms/pm/utils/format'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  search: [data: PmsProjectTemplatePageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive({
+  name: undefined as string | undefined,
+  projectType: undefined as number | undefined,
+  status: undefined as number | undefined,
+})
+
+const projectTypeOptions = [
+  { label: '通用项目', value: PmsProjectType.GENERAL },
+  { label: '敏捷开发项目', value: PmsProjectType.AGILE },
+]
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.name) {
+    conditions.push(`模板名称:${formData.name}`)
+  }
+  if (formData.projectType !== undefined) {
+    conditions.push(`类型:${formatProjectType(formData.projectType)}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索模板名称'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    name: formData.name || undefined,
+    projectType: formData.projectType,
+    status: formData.status,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.name = undefined
+  formData.projectType = undefined
+  formData.status = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -44,63 +106,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { PmsProjectTemplatePageReqVO } from '@/api/pms/pm/project/template'
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { PmsProjectType } from '@/pages-pms/pm/utils/constants'
-import { formatProjectType } from '@/pages-pms/pm/utils/format'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{
-  search: [data: PmsProjectTemplatePageReqVO]
-  reset: []
-}>()
-
-const visible = ref(false)
-const formData = reactive({
-  name: undefined as string | undefined,
-  projectType: undefined as number | undefined,
-  status: undefined as number | undefined,
-})
-
-const projectTypeOptions = [
-  { label: '通用项目', value: PmsProjectType.GENERAL },
-  { label: '敏捷开发项目', value: PmsProjectType.AGILE },
-]
-
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.name) {
-    conditions.push(`模板名称:${formData.name}`)
-  }
-  if (formData.projectType !== undefined) {
-    conditions.push(`类型:${formatProjectType(formData.projectType)}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索模板名称'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    name: formData.name || undefined,
-    projectType: formData.projectType,
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.name = undefined
-  formData.projectType = undefined
-  formData.status = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

@@ -1,13 +1,184 @@
+<script lang="ts" setup>
+import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+
+import {
+  completeIteration,
+  deleteIteration,
+  getIterationPage,
+} from '@/api/pms/pm/iteration'
+import { useAccess } from '@/hooks/useAccess'
+import IterationStartPopup from '@/pages-pms/pm/iteration/components/iteration-start-popup.vue'
+import { PmsIterationStatus } from '@/pages-pms/pm/utils/constants'
+import { getIterationStatusName } from '@/pages-pms/pm/utils/format'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { formatDate } from '@/utils/date'
+
+const props = defineProps<{
+  projectId: number
+  editable: boolean // 是否允许编辑项目业务数据
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<PmsIterationRespVO[]>([])
+const pagingRef = ref<ZPagingRef<PmsIterationRespVO>>()
+const searchVisible = ref(false)
+const actionVisible = ref(false)
+const startPopupRef = ref<InstanceType<typeof IterationStartPopup>>()
+const currentItem = ref<PmsIterationRespVO>() // 当前操作的迭代
+const searchData = reactive({
+  name: undefined as string | undefined,
+  status: undefined as number | undefined,
+})
+
+const statusOptions = [
+  { label: '未开始', value: PmsIterationStatus.PLANNED },
+  { label: '进行中', value: PmsIterationStatus.ACTIVE },
+  { label: '已完成', value: PmsIterationStatus.COMPLETED },
+]
+const searchPlaceholder = computed(() => {
+  const conditions: string[] = []
+  if (searchData.name) {
+    conditions.push(`名称:${searchData.name}`)
+  }
+  if (searchData.status !== undefined) {
+    conditions.push(`状态:${getIterationStatusName(searchData.status)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索迭代'
+})
+const actionList = computed(() => {
+  const item = currentItem.value
+  if (!item) {
+    return []
+  }
+  const actions: Array<{ name: string }> = []
+  if (item.status === PmsIterationStatus.PLANNED && hasAccessByCodes(['pms:pm:iteration:update'])) {
+    actions.push({ name: '开始迭代' })
+  }
+  if (item.status === PmsIterationStatus.ACTIVE && hasAccessByCodes(['pms:pm:iteration:update'])) {
+    actions.push({ name: '完成迭代' })
+  }
+  if (hasAccessByCodes(['pms:pm:iteration:update'])) {
+    actions.push({ name: '编辑迭代' })
+  }
+  if (hasAccessByCodes(['pms:pm:iteration:delete'])) {
+    actions.push({ name: '删除迭代' })
+  }
+  return actions
+})
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getIterationPage({
+      pageNo,
+      pageSize,
+      projectId: props.projectId,
+      name: searchData.name || undefined,
+      status: searchData.status,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  searchVisible.value = false
+  pagingRef.value?.reload()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  searchData.name = undefined
+  searchData.status = undefined
+  searchVisible.value = false
+  pagingRef.value?.reload()
+}
+
+/** 查看迭代详情 */
+function handleDetail(item: PmsIterationRespVO) {
+  uni.navigateTo({ url: `/pages-pms/pm/iteration/detail/index?id=${item.id}` })
+}
+
+/** 新增迭代 */
+function handleForm() {
+  uni.navigateTo({ url: `/pages-pms/pm/iteration/form/index?projectId=${props.projectId}` })
+}
+
+/** 打开更多操作 */
+function handleMore(item: PmsIterationRespVO) {
+  currentItem.value = item
+  actionVisible.value = true
+}
+
+/** 更多操作选择 */
+async function handleActionSelect({ item: action }: { item: { name: string } }) {
+  const item = currentItem.value
+  if (!item?.id) {
+    return
+  }
+  if (action.name === '开始迭代') {
+    startPopupRef.value?.open(item)
+    return
+  }
+  if (action.name === '编辑迭代') {
+    uni.navigateTo({ url: `/pages-pms/pm/iteration/form/index?id=${item.id}&projectId=${props.projectId}` })
+    return
+  }
+  try {
+    if (action.name === '完成迭代') {
+      await dialog.confirm({ title: '提示', msg: `确认完成迭代“${item.name}”吗？` })
+      await completeIteration(item.id)
+      toast.success('迭代已完成')
+    } else if (action.name === '删除迭代') {
+      await dialog.confirm({ title: '提示', msg: `确认删除迭代“${item.name}”吗？` })
+      await deleteIteration(item.id)
+      toast.success('删除成功')
+    }
+    pagingRef.value?.reload()
+  } catch {}
+}
+
+/** 开始迭代成功 */
+function handleStartSuccess() {
+  pagingRef.value?.reload()
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('pms:pm:iteration:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('pms:pm:iteration:reload', handleRefresh)
+})
+
+defineExpose({ reload: () => pagingRef.value?.reload() })
+</script>
+
 <template>
   <view class="h-full flex flex-col">
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <view class="bg-white px-24rpx pb-16rpx">
       <view @click="searchVisible = true">
         <wd-search :placeholder="searchPlaceholder" hide-cancel disabled />
       </view>
     </view>
 
-    <!-- 迭代列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -53,13 +224,13 @@
       </view>
     </z-paging>
 
-    <!-- 新建按钮 -->
+    <!-- 新增按钮 -->
     <wd-fab
       v-if="editable && hasAccessByCodes(['pms:pm:iteration:create'])"
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
 
     <!-- 搜索弹窗 -->
@@ -106,172 +277,3 @@
     <IterationStartPopup ref="startPopupRef" @success="handleStartSuccess" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
-import IterationStartPopup from '@/pages-pms/pm/iteration/components/iteration-start-popup.vue'
-import { computed, reactive, ref } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  completeIteration,
-  deleteIteration,
-  getIterationPage,
-} from '@/api/pms/pm/iteration'
-import { useAccess } from '@/hooks/useAccess'
-import { PmsIterationStatus } from '@/pages-pms/pm/utils/constants'
-import { getIterationStatusName } from '@/pages-pms/pm/utils/format'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { formatDate } from '@/utils/date'
-
-const props = defineProps<{
-  projectId: number
-  editable: boolean // 是否允许编辑项目业务数据
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<PmsIterationRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const searchVisible = ref(false) // 搜索弹窗显示状态
-const actionVisible = ref(false) // 更多操作弹窗显示状态
-const startPopupRef = ref<InstanceType<typeof IterationStartPopup>>() // 开始迭代弹窗引用
-const currentItem = ref<PmsIterationRespVO>() // 当前操作的迭代
-const searchData = reactive({
-  name: undefined as string | undefined,
-  status: undefined as number | undefined,
-}) // 搜索表单数据
-
-const statusOptions = [ // 迭代状态选项
-  { label: '未开始', value: PmsIterationStatus.PLANNED },
-  { label: '进行中', value: PmsIterationStatus.ACTIVE },
-  { label: '已完成', value: PmsIterationStatus.COMPLETED },
-]
-const searchPlaceholder = computed(() => { // 搜索条件 placeholder 拼接
-  const conditions: string[] = []
-  if (searchData.name) {
-    conditions.push(`名称:${searchData.name}`)
-  }
-  if (searchData.status !== undefined) {
-    conditions.push(`状态:${getIterationStatusName(searchData.status)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索迭代'
-})
-const actionList = computed(() => { // 当前迭代的更多操作项
-  const item = currentItem.value
-  if (!item) {
-    return []
-  }
-  const actions: Array<{ name: string }> = []
-  if (item.status === PmsIterationStatus.PLANNED && hasAccessByCodes(['pms:pm:iteration:update'])) {
-    actions.push({ name: '开始迭代' })
-  }
-  if (item.status === PmsIterationStatus.ACTIVE && hasAccessByCodes(['pms:pm:iteration:update'])) {
-    actions.push({ name: '完成迭代' })
-  }
-  if (hasAccessByCodes(['pms:pm:iteration:update'])) {
-    actions.push({ name: '编辑迭代' })
-  }
-  if (hasAccessByCodes(['pms:pm:iteration:delete'])) {
-    actions.push({ name: '删除迭代' })
-  }
-  return actions
-})
-
-/** 查询迭代分页 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getIterationPage({
-      pageNo,
-      pageSize,
-      projectId: props.projectId,
-      name: searchData.name || undefined,
-      status: searchData.status,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  searchVisible.value = false
-  pagingRef.value?.reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  searchData.name = undefined
-  searchData.status = undefined
-  searchVisible.value = false
-  pagingRef.value?.reload()
-}
-
-/** 查看迭代详情 */
-function handleDetail(item: PmsIterationRespVO) {
-  uni.navigateTo({ url: `/pages-pms/pm/iteration/detail/index?id=${item.id}` })
-}
-
-/** 新建迭代 */
-function handleAdd() {
-  uni.navigateTo({ url: `/pages-pms/pm/iteration/form/index?projectId=${props.projectId}` })
-}
-
-/** 打开更多操作 */
-function handleMore(item: PmsIterationRespVO) {
-  currentItem.value = item
-  actionVisible.value = true
-}
-
-/** 更多操作选择 */
-async function handleActionSelect({ item: action }: { item: { name: string } }) {
-  const item = currentItem.value
-  if (!item?.id) {
-    return
-  }
-  if (action.name === '开始迭代') {
-    startPopupRef.value?.open(item)
-    return
-  }
-  if (action.name === '编辑迭代') {
-    uni.navigateTo({ url: `/pages-pms/pm/iteration/form/index?id=${item.id}&projectId=${props.projectId}` })
-    return
-  }
-  try {
-    if (action.name === '完成迭代') {
-      await dialog.confirm({ title: '提示', msg: `确认完成迭代“${item.name}”吗？` })
-      await completeIteration(item.id)
-      toast.success('迭代已完成')
-    } else if (action.name === '删除迭代') {
-      await dialog.confirm({ title: '提示', msg: `确认删除迭代“${item.name}”吗？` })
-      await deleteIteration(item.id)
-      toast.success('删除成功')
-    }
-    pagingRef.value?.reload()
-  } catch {}
-}
-
-/** 开始迭代成功 */
-function handleStartSuccess() {
-  pagingRef.value?.reload()
-}
-
-defineExpose({ reload: () => pagingRef.value?.reload() })
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('pms:pm:iteration:reload', handleReload)
-})
-
-/** 重新加载 */
-function handleReload() {
-  pagingRef.value?.reload()
-}
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('pms:pm:iteration:reload', handleReload)
-})
-</script>

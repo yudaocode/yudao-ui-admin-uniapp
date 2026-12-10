@@ -1,127 +1,17 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="library?.name || '知识库'" placeholder safe-area-inset-top fixed>
-      <template #left>
-        <view class="flex items-center gap-24rpx pl-4rpx">
-          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
-          <wd-icon name="search-line" size="38rpx" color="#333" @click="handleSearch" />
-          <wd-icon
-            v-if="library"
-            :name="library.favoriteStatus ? 'star-fill' : 'star'"
-            size="38rpx"
-            :color="library.favoriteStatus ? '#fa8c16' : '#333'"
-            @click="handleCollect"
-          />
-          <wd-icon name="more-vertical" size="38rpx" color="#333" @click="moreVisible = true" />
-        </view>
-      </template>
-    </wd-navbar>
-
-    <!-- 知识库简介 -->
-    <view v-if="library" class="bg-white p-24rpx">
-      <view class="rounded-8rpx bg-[#f7f8fa] p-20rpx text-26rpx text-[#666] leading-40rpx">
-        {{ library.description || '暂无简介' }}
-      </view>
-    </view>
-
-    <!-- 内容页签 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" @change="handleTabChange">
-        <wd-tab title="全部文档" />
-        <wd-tab title="我关注的" />
-      </wd-tabs>
-    </view>
-
-    <!-- 目录树 -->
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <view class="p-24rpx pb-200rpx">
-        <template v-if="tabIndex === 0">
-          <view v-if="!treeData.length" class="py-80rpx text-center text-28rpx text-[#999]">
-            暂无目录或文档
-          </view>
-          <TreeNode
-            v-for="node in treeData"
-            :key="node.key"
-            :node="node"
-            :level="0"
-            :expanded-keys="expandedKeys"
-            :manageable="Boolean(tree?.writeStatus)"
-            @select="handleNodeTap"
-            @toggle="handleNodeToggle"
-            @more="handleNodeMore"
-          />
-        </template>
-        <template v-else>
-          <view v-if="!favoriteNodes.length" class="py-80rpx text-center text-28rpx text-[#999]">
-            暂无关注内容
-          </view>
-          <view
-            v-for="node in favoriteNodes"
-            :key="node.key"
-            class="mb-12rpx flex items-center gap-12rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-            @click="handleNodeTap(node)"
-          >
-            <wd-icon
-              :name="node.kind === 'folder' ? 'folder' : node.type === PmsKnowledgeDocumentType.FILE ? 'file' : 'textarea'"
-              size="32rpx"
-              :color="node.kind === 'folder' ? '#fa8c16' : '#1677ff'"
-              class="shrink-0"
-            />
-            <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ node.label }}</text>
-            <text class="shrink-0 text-24rpx text-[#999]">{{ getKnowledgeTreeNodeTypeName(node) }}</text>
-          </view>
-        </template>
-      </view>
-    </scroll-view>
-
-    <!-- 新建按钮 -->
-    <wd-fab
-      v-if="tree?.writeStatus"
-      position="right-bottom"
-      type="primary"
-      :expandable="false"
-      @click="createVisible = true"
-    />
-
-    <!-- 知识库更多操作 -->
-    <wd-action-sheet
-      v-model="moreVisible"
-      :actions="moreActions"
-      @select="handleMoreSelect"
-    />
-
-    <!-- 新建命令 -->
-    <wd-action-sheet
-      v-model="createVisible"
-      :actions="createActions"
-      @select="handleCreateSelect"
-    />
-
-    <!-- 目录节点更多操作 -->
-    <wd-action-sheet
-      v-model="nodeActionVisible"
-      :actions="nodeActions"
-      @select="handleNodeActionSelect"
-    />
-
-    <!-- 文件夹表单 -->
-    <FolderFormPopup ref="folderFormRef" @success="getTree" />
-  </view>
-</template>
-
+<!-- 知识库首页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { PmsKnowledgeTreeRespVO } from '@/api/pms/kb/content/folder'
 import type { PmsKnowledgeInteractionItemRespVO } from '@/api/pms/kb/interaction/types'
 import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
 import type { KnowledgeTreeNode } from '@/pages-pms/kb/utils/tree'
+
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { deleteKnowledgeFolder, getKnowledgeFolder, getKnowledgeTree } from '@/api/pms/kb/content/folder'
+import { computed, onMounted, ref } from 'vue'
+
 import { deleteKnowledgeDocument } from '@/api/pms/kb/content/document'
+import { deleteKnowledgeFolder, getKnowledgeFolder, getKnowledgeTree } from '@/api/pms/kb/content/folder'
 import { createKnowledgeFavorite, deleteKnowledgeFavorite, getKnowledgeFavoriteList } from '@/api/pms/kb/interaction/favorite'
 import { getKnowledgeLibrary } from '@/api/pms/kb/library'
 import { exitKnowledgeLibrary } from '@/api/pms/kb/library/member'
@@ -134,6 +24,8 @@ import {
 } from '@/pages-pms/kb/utils/permission'
 import { buildDocumentNode, buildFolderNode, getKnowledgeTreeNodeTypeName } from '@/pages-pms/kb/utils/tree'
 import { navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
+
 import FolderFormPopup from '../components/folder-form-popup.vue'
 import TreeNode from './modules/tree-node.vue'
 
@@ -233,7 +125,7 @@ function handleBack() {
   navigateBackPlus('/pages-pms/kb/library/index')
 }
 
-/** 查询页面数据 */
+/** 加载知识库详情和目录树 */
 async function getPageData() {
   const [libraryData, treeDataValue] = await Promise.all([
     getKnowledgeLibrary(libraryId.value),
@@ -243,12 +135,12 @@ async function getPageData() {
   tree.value = treeDataValue
 }
 
-/** 查询目录树 */
+/** 加载目录树 */
 async function getTree() {
   tree.value = await getKnowledgeTree(libraryId.value)
 }
 
-/** 查询当前知识库的关注内容 */
+/** 加载当前知识库的关注内容 */
 async function getFavoriteItems() {
   favoriteItems.value = await getKnowledgeFavoriteList(libraryId.value)
 }
@@ -400,3 +292,115 @@ onUnload(() => {
   uni.$off('pms:kb:content:reload', getTree)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar :title="library?.name || '知识库'" placeholder safe-area-inset-top fixed>
+      <template #left>
+        <view class="flex items-center gap-24rpx pl-4rpx">
+          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
+          <wd-icon name="search-line" size="38rpx" color="#333" @click="handleSearch" />
+          <wd-icon
+            v-if="library"
+            :name="library.favoriteStatus ? 'star-fill' : 'star'"
+            size="38rpx"
+            :color="library.favoriteStatus ? '#fa8c16' : '#333'"
+            @click="handleCollect"
+          />
+          <wd-icon name="more-vertical" size="38rpx" color="#333" @click="moreVisible = true" />
+        </view>
+      </template>
+    </wd-navbar>
+
+    <!-- 知识库简介 -->
+    <view v-if="library" class="bg-white p-24rpx">
+      <view class="rounded-8rpx bg-[#f7f8fa] p-20rpx text-26rpx text-[#666] leading-40rpx">
+        {{ library.description || '暂无简介' }}
+      </view>
+    </view>
+
+    <!-- 内容页签 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" @change="handleTabChange">
+        <wd-tab title="全部文档" />
+        <wd-tab title="我关注的" />
+      </wd-tabs>
+    </view>
+
+    <!-- 目录树 -->
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <view class="p-24rpx pb-200rpx">
+        <template v-if="tabIndex === 0">
+          <view v-if="!treeData.length" class="py-80rpx text-center text-28rpx text-[#999]">
+            暂无目录或文档
+          </view>
+          <TreeNode
+            v-for="node in treeData"
+            :key="node.key"
+            :node="node"
+            :level="0"
+            :expanded-keys="expandedKeys"
+            :manageable="Boolean(tree?.writeStatus)"
+            @select="handleNodeTap"
+            @toggle="handleNodeToggle"
+            @more="handleNodeMore"
+          />
+        </template>
+        <template v-else>
+          <view v-if="!favoriteNodes.length" class="py-80rpx text-center text-28rpx text-[#999]">
+            暂无关注内容
+          </view>
+          <view
+            v-for="node in favoriteNodes"
+            :key="node.key"
+            class="mb-12rpx flex items-center gap-12rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+            @click="handleNodeTap(node)"
+          >
+            <wd-icon
+              :name="node.kind === 'folder' ? 'folder' : node.type === PmsKnowledgeDocumentType.FILE ? 'file' : 'textarea'"
+              size="32rpx"
+              :color="node.kind === 'folder' ? '#fa8c16' : '#1677ff'"
+              class="shrink-0"
+            />
+            <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ node.label }}</text>
+            <text class="shrink-0 text-24rpx text-[#999]">{{ getKnowledgeTreeNodeTypeName(node) }}</text>
+          </view>
+        </template>
+      </view>
+    </scroll-view>
+
+    <!-- 新增按钮 -->
+    <wd-fab
+      v-if="tree?.writeStatus"
+      position="right-bottom"
+      type="primary"
+      :expandable="false"
+      @click="createVisible = true"
+    />
+
+    <!-- 知识库更多操作 -->
+    <wd-action-sheet
+      v-model="moreVisible"
+      :actions="moreActions"
+      @select="handleMoreSelect"
+    />
+
+    <!-- 新建命令 -->
+    <wd-action-sheet
+      v-model="createVisible"
+      :actions="createActions"
+      @select="handleCreateSelect"
+    />
+
+    <!-- 目录节点更多操作 -->
+    <wd-action-sheet
+      v-model="nodeActionVisible"
+      :actions="nodeActions"
+      @select="handleNodeActionSelect"
+    />
+
+    <!-- 文件夹表单 -->
+    <FolderFormPopup ref="folderFormRef" @success="getTree" />
+  </view>
+</template>

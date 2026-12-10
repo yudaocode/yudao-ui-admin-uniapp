@@ -1,3 +1,27 @@
+<script lang="ts" setup>
+import { computed } from 'vue'
+
+import { useAccess } from '@/hooks/useAccess'
+import { PmsWorkItemConfigurationOptions } from '@/pages-pms/pm/utils/constants'
+
+const props = defineProps<{
+  projectId: number
+  projectType: number
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const configurationList = computed(() =>
+  PmsWorkItemConfigurationOptions.filter(option =>
+    option.projectTypes.includes(props.projectType),
+  ),
+) // 当前项目可配置的事项类型
+
+/** 打开状态设置 */
+function handleStatusConfig(type: number) {
+  uni.navigateTo({ url: `/pages-pms/pm/workitem/status/index?projectId=${props.projectId}&type=${type}` })
+}
+</script>
+
 <template>
   <scroll-view scroll-y class="min-h-0 flex-1">
     <view class="p-24rpx pb-60rpx">
@@ -26,26 +50,3 @@
     </view>
   </scroll-view>
 </template>
-
-<script lang="ts" setup>
-import { computed } from 'vue'
-import { useAccess } from '@/hooks/useAccess'
-import { PmsWorkItemConfigurationOptions } from '@/pages-pms/pm/utils/constants'
-
-const props = defineProps<{
-  projectId: number
-  projectType: number
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const configurationList = computed(() =>
-  PmsWorkItemConfigurationOptions.filter(option =>
-    option.projectTypes.includes(props.projectType),
-  ),
-) // 当前项目可配置的事项类型
-
-/** 打开状态设置 */
-function handleStatusConfig(type: number) {
-  uni.navigateTo({ url: `/pages-pms/pm/workitem/status/index?projectId=${props.projectId}&type=${type}` })
-}
-</script>

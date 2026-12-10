@@ -1,3 +1,37 @@
+<script lang="ts" setup>
+import type { KnowledgeTreeNode } from '@/pages-pms/kb/utils/tree'
+
+import { computed } from 'vue'
+
+import { PmsKnowledgeDocumentType } from '@/pages-pms/kb/utils/constants'
+
+import TreeNode from './tree-node.vue'
+
+const props = defineProps<{
+  node: KnowledgeTreeNode
+  level: number // 缩进层级
+  expandedKeys: Set<string> // 已展开节点标识
+  manageable: boolean // 当前用户是否可操作目录
+}>()
+
+const emit = defineEmits<{
+  select: [node: KnowledgeTreeNode]
+  toggle: [key: string]
+  more: [node: KnowledgeTreeNode]
+}>()
+
+const expanded = computed(() => props.expandedKeys.has(props.node.key))
+const showMore = computed(() => props.manageable || props.node.currentUserLevel !== undefined)
+
+/** 点击节点：文件夹展开/折叠并进入，文档直接进入；事件名用 select，避开 uni 原生 tap 保留名 */
+function handleTap() {
+  if (props.node.kind === 'folder') {
+    emit('toggle', props.node.key)
+  }
+  emit('select', props.node)
+}
+</script>
+
 <template>
   <view>
     <view
@@ -42,34 +76,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { KnowledgeTreeNode } from '@/pages-pms/kb/utils/tree'
-import { computed } from 'vue'
-import { PmsKnowledgeDocumentType } from '@/pages-pms/kb/utils/constants'
-import TreeNode from './tree-node.vue'
-
-const props = defineProps<{
-  node: KnowledgeTreeNode
-  level: number // 缩进层级
-  expandedKeys: Set<string> // 已展开节点标识
-  manageable: boolean // 当前用户是否可操作目录
-}>()
-
-const emit = defineEmits<{
-  select: [node: KnowledgeTreeNode]
-  toggle: [key: string]
-  more: [node: KnowledgeTreeNode]
-}>()
-
-const expanded = computed(() => props.expandedKeys.has(props.node.key)) // 是否展开
-const showMore = computed(() => props.manageable || props.node.currentUserLevel !== undefined) // 是否展示更多操作
-
-/** 点击节点：文件夹展开/折叠并进入，文档直接进入；事件名用 select，避开 uni 原生 tap 保留名 */
-function handleTap() {
-  if (props.node.kind === 'folder') {
-    emit('toggle', props.node.key)
-  }
-  emit('select', props.node)
-}
-</script>

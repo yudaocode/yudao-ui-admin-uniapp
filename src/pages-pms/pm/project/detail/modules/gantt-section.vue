@@ -1,140 +1,15 @@
-<template>
-  <view class="h-full flex flex-col">
-    <!-- 筛选与时间轴设置 -->
-    <view class="bg-white p-24rpx pb-16rpx">
-      <view class="mb-16rpx">
-        <wd-search v-model="keyword" placeholder="搜索工作项" hide-cancel @search="buildRowCache" @clear="buildRowCache" />
-      </view>
-      <view class="flex items-center gap-16rpx">
-        <view class="flex-1" @click="rangeVisible = true">
-          <view class="flex items-center justify-between rounded-12rpx bg-[#f7f8fa] p-20rpx">
-            <text class="text-26rpx" :class="dateRangeText ? 'text-[#333]' : 'text-[#999]'">
-              {{ dateRangeText || '自定义时间轴范围' }}
-            </text>
-            <wd-icon name="arrow-right" size="28rpx" color="#666" />
-          </view>
-        </view>
-        <view class="w-200rpx shrink-0" @click="viewModeVisible = true">
-          <view class="flex items-center justify-between rounded-12rpx bg-[#f7f8fa] p-20rpx">
-            <text class="text-26rpx text-[#333]">{{ viewModeLabel }}</text>
-            <wd-icon name="arrow-right" size="28rpx" color="#666" />
-          </view>
-        </view>
-        <wd-button size="small" variant="plain" @click="resetRange">
-          重置
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 甘特图时间轴 -->
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <view v-if="!datedRows.length" class="py-80rpx text-center text-28rpx text-[#999]">
-        暂无符合条件且已设置时间范围的工作项
-      </view>
-      <scroll-view v-else scroll-x :scroll-left="scrollLeft" class="gantt-scroll whitespace-nowrap">
-        <view class="inline-block align-top" :style="{ width: `${leftWidth + timelineWidth}rpx` }">
-          <!-- 表头 -->
-          <view class="gantt-row flex" :style="{ width: `${leftWidth + timelineWidth}rpx` }">
-            <view class="gantt-left flex shrink-0" :style="{ width: `${leftWidth}rpx` }">
-              <text class="gantt-cell-name">名称</text>
-              <text class="gantt-cell-date">开始日期</text>
-              <text class="gantt-cell-date">结束日期</text>
-            </view>
-            <view class="relative flex-1" :style="{ width: `${timelineWidth}rpx`, height: '72rpx' }">
-              <text
-                v-for="tick in timelineTicks"
-                :key="tick.time"
-                class="absolute border-l b-[#f0f0f0] b-solid pl-8rpx text-22rpx text-[#999]"
-                :style="{ left: `${tick.left}%` }"
-              >
-                {{ tick.label }}
-              </text>
-            </view>
-          </view>
-          <!-- 数据行 -->
-          <view
-            v-for="row in datedRows"
-            :key="row.key"
-            class="gantt-row flex"
-            :class="{ 'bg-[#f7f8fa]': row.group }"
-            :style="{ width: `${leftWidth + timelineWidth}rpx` }"
-          >
-            <view class="gantt-left flex shrink-0 bg-white" :class="{ '!bg-[#f7f8fa]': row.group }" :style="{ width: `${leftWidth}rpx` }">
-              <view class="gantt-cell-name flex items-center" :style="{ paddingLeft: `${12 + row.depth * 24}rpx` }">
-                <wd-icon
-                  v-if="hasChildren(row.key)"
-                  :name="collapsedKeys.has(row.key) ? 'arrow-right' : 'arrow-down'"
-                  size="28rpx" color="#666"
-                  class="mr-8rpx shrink-0"
-                  @click.stop="toggleRow(row.key)"
-                />
-                <text
-                  v-if="row.item"
-                  class="truncate text-26rpx text-[#1677ff]"
-                  @click="openWorkItem(row.item)"
-                >
-                  #{{ row.item.serialNumber }} {{ row.name }}
-                </text>
-                <text v-else class="truncate text-26rpx text-[#333] font-semibold">{{ row.name }}</text>
-              </view>
-              <text class="gantt-cell-date">{{ formatDate(row.startTime) }}</text>
-              <text class="gantt-cell-date">{{ formatDate(row.endTime) }}</text>
-            </view>
-            <view class="gantt-timeline relative flex-1" :style="{ width: `${timelineWidth}rpx` }">
-              <!-- 今日线 -->
-              <view class="absolute top-0 z-1 h-full w-2rpx bg-[#f5222d]" :style="{ left: `${todayPosition}%` }" />
-              <!-- 甘特条 -->
-              <view
-                class="absolute h-40rpx min-w-24rpx flex items-center justify-center overflow-hidden rounded-8rpx text-22rpx text-white"
-                :class="row.group ? 'bg-[#52c41a] !h-32rpx' : 'bg-[#1677ff]'"
-                :style="{ left: `${getBarLeft(row)}%`, width: `${getBarWidth(row)}%` }"
-                @click="row.item && openWorkItem(row.item)"
-              >
-                <text>{{ row.group ? '' : `${row.progress}%` }}</text>
-              </view>
-            </view>
-          </view>
-        </view>
-      </scroll-view>
-    </scroll-view>
-
-    <!-- 时间轴范围弹窗 -->
-    <wd-popup v-model="rangeVisible" position="bottom" root-portal custom-style="border-radius: 24rpx 24rpx 0 0;">
-      <view class="p-32rpx">
-        <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-          时间轴范围
-        </view>
-        <yd-search-date-range v-model="dateRange" label="日期范围" />
-        <view class="mt-32rpx flex gap-24rpx">
-          <wd-button class="flex-1" variant="plain" @click="dateRange = [undefined, undefined]">
-            清除
-          </wd-button>
-          <wd-button class="flex-1" type="primary" @click="rangeVisible = false">
-            确定
-          </wd-button>
-        </view>
-      </view>
-    </wd-popup>
-
-    <!-- 视图模式弹窗 -->
-    <wd-action-sheet
-      v-model="viewModeVisible"
-      :actions="viewModeActions"
-      @select="handleViewModeSelect"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
 import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
-import { computed, reactive, ref } from 'vue'
+
+import dayjs from 'dayjs'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+
 import { getIterationPage } from '@/api/pms/pm/iteration'
 import { getWorkItemPage } from '@/api/pms/pm/workitem'
 import { PmsProjectType } from '@/pages-pms/pm/utils/constants'
 import { formatDate } from '@/utils/date'
 import { getAllPageItems } from '@/utils/page'
-import dayjs from 'dayjs'
 
 interface GanttRow {
   key: string
@@ -148,13 +23,13 @@ interface GanttRow {
   item?: PmsWorkItemRespVO
 }
 
+type ViewMode = 'Day' | 'Week' | 'Month' | 'Year'
+
 const props = defineProps<{
   projectId: number
   projectType: number
   editable: boolean
 }>()
-
-type ViewMode = 'Day' | 'Week' | 'Month' | 'Year'
 
 const items = ref<PmsWorkItemRespVO[]>([])
 const iterationList = ref<PmsIterationRespVO[]>([])
@@ -238,7 +113,7 @@ const dateRangeText = computed(() =>
 const viewModeLabel = computed(() => viewModeOptions.find(item => item.value === viewMode.value)?.label)
 const viewModeActions = computed(() => viewModeOptions.map(item => ({ name: item.label })))
 
-/** 查询甘特图数据 */
+/** 加载甘特图数据 */
 async function getGanttData() {
   const [workItems, projectIterations] = await Promise.all([
     getAllPageItems((pageNo, pageSize) =>
@@ -376,12 +251,10 @@ function handleViewModeSelect({ index }: { index: number }) {
   viewMode.value = viewModeOptions[index].value as ViewMode
 }
 
-/** 打开工作项详情 */
-function openWorkItem(item: PmsWorkItemRespVO) {
+/** 查看工作项详情 */
+function handleDetail(item: PmsWorkItemRespVO) {
   uni.navigateTo({ url: `/pages-pms/pm/workitem/detail/index?id=${item.id}` })
 }
-
-defineExpose({ reload: getGanttData })
 
 /** 初始化 */
 onMounted(() => {
@@ -393,7 +266,136 @@ onMounted(() => {
 onUnmounted(() => {
   uni.$off('pms:pm:workitem:reload', getGanttData)
 })
+
+defineExpose({ reload: getGanttData })
 </script>
+
+<template>
+  <view class="h-full flex flex-col">
+    <!-- 筛选与时间轴设置 -->
+    <view class="bg-white p-24rpx pb-16rpx">
+      <view class="mb-16rpx">
+        <wd-search v-model="keyword" placeholder="搜索工作项" hide-cancel @search="buildRowCache" @clear="buildRowCache" />
+      </view>
+      <view class="flex items-center gap-16rpx">
+        <view class="flex-1" @click="rangeVisible = true">
+          <view class="flex items-center justify-between rounded-12rpx bg-[#f7f8fa] p-20rpx">
+            <text class="text-26rpx" :class="dateRangeText ? 'text-[#333]' : 'text-[#999]'">
+              {{ dateRangeText || '自定义时间轴范围' }}
+            </text>
+            <wd-icon name="arrow-right" size="28rpx" color="#666" />
+          </view>
+        </view>
+        <view class="w-200rpx shrink-0" @click="viewModeVisible = true">
+          <view class="flex items-center justify-between rounded-12rpx bg-[#f7f8fa] p-20rpx">
+            <text class="text-26rpx text-[#333]">{{ viewModeLabel }}</text>
+            <wd-icon name="arrow-right" size="28rpx" color="#666" />
+          </view>
+        </view>
+        <wd-button size="small" variant="plain" @click="resetRange">
+          重置
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 甘特图时间轴 -->
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <view v-if="!datedRows.length" class="py-80rpx text-center text-28rpx text-[#999]">
+        暂无符合条件且已设置时间范围的工作项
+      </view>
+      <scroll-view v-else scroll-x :scroll-left="scrollLeft" class="gantt-scroll whitespace-nowrap">
+        <view class="inline-block align-top" :style="{ width: `${leftWidth + timelineWidth}rpx` }">
+          <!-- 表头 -->
+          <view class="gantt-row flex" :style="{ width: `${leftWidth + timelineWidth}rpx` }">
+            <view class="gantt-left flex shrink-0" :style="{ width: `${leftWidth}rpx` }">
+              <text class="gantt-cell-name">名称</text>
+              <text class="gantt-cell-date">开始日期</text>
+              <text class="gantt-cell-date">结束日期</text>
+            </view>
+            <view class="relative flex-1" :style="{ width: `${timelineWidth}rpx`, height: '72rpx' }">
+              <text
+                v-for="tick in timelineTicks"
+                :key="tick.time"
+                class="absolute border-l b-[#f0f0f0] b-solid pl-8rpx text-22rpx text-[#999]"
+                :style="{ left: `${tick.left}%` }"
+              >
+                {{ tick.label }}
+              </text>
+            </view>
+          </view>
+          <!-- 数据行 -->
+          <view
+            v-for="row in datedRows"
+            :key="row.key"
+            class="gantt-row flex"
+            :class="{ 'bg-[#f7f8fa]': row.group }"
+            :style="{ width: `${leftWidth + timelineWidth}rpx` }"
+          >
+            <view class="gantt-left flex shrink-0 bg-white" :class="{ '!bg-[#f7f8fa]': row.group }" :style="{ width: `${leftWidth}rpx` }">
+              <view class="gantt-cell-name flex items-center" :style="{ paddingLeft: `${12 + row.depth * 24}rpx` }">
+                <wd-icon
+                  v-if="hasChildren(row.key)"
+                  :name="collapsedKeys.has(row.key) ? 'arrow-right' : 'arrow-down'"
+                  size="28rpx" color="#666"
+                  class="mr-8rpx shrink-0"
+                  @click.stop="toggleRow(row.key)"
+                />
+                <text
+                  v-if="row.item"
+                  class="truncate text-26rpx text-[#1677ff]"
+                  @click="handleDetail(row.item)"
+                >
+                  #{{ row.item.serialNumber }} {{ row.name }}
+                </text>
+                <text v-else class="truncate text-26rpx text-[#333] font-semibold">{{ row.name }}</text>
+              </view>
+              <text class="gantt-cell-date">{{ formatDate(row.startTime) }}</text>
+              <text class="gantt-cell-date">{{ formatDate(row.endTime) }}</text>
+            </view>
+            <view class="gantt-timeline relative flex-1" :style="{ width: `${timelineWidth}rpx` }">
+              <!-- 今日线 -->
+              <view class="absolute top-0 z-1 h-full w-2rpx bg-[#f5222d]" :style="{ left: `${todayPosition}%` }" />
+              <!-- 甘特条 -->
+              <view
+                class="absolute h-40rpx min-w-24rpx flex items-center justify-center overflow-hidden rounded-8rpx text-22rpx text-white"
+                :class="row.group ? 'bg-[#52c41a] !h-32rpx' : 'bg-[#1677ff]'"
+                :style="{ left: `${getBarLeft(row)}%`, width: `${getBarWidth(row)}%` }"
+                @click="row.item && handleDetail(row.item)"
+              >
+                <text>{{ row.group ? '' : `${row.progress}%` }}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </scroll-view>
+
+    <!-- 时间轴范围弹窗 -->
+    <wd-popup v-model="rangeVisible" position="bottom" root-portal custom-style="border-radius: 24rpx 24rpx 0 0;">
+      <view class="p-32rpx">
+        <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+          时间轴范围
+        </view>
+        <yd-search-date-range v-model="dateRange" label="日期范围" />
+        <view class="mt-32rpx flex gap-24rpx">
+          <wd-button class="flex-1" variant="plain" @click="dateRange = [undefined, undefined]">
+            清除
+          </wd-button>
+          <wd-button class="flex-1" type="primary" @click="rangeVisible = false">
+            确定
+          </wd-button>
+        </view>
+      </view>
+    </wd-popup>
+
+    <!-- 视图模式弹窗 -->
+    <wd-action-sheet
+      v-model="viewModeVisible"
+      :actions="viewModeActions"
+      @select="handleViewModeSelect"
+    />
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .gantt-scroll {

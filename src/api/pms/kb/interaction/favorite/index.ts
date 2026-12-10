@@ -4,12 +4,12 @@ import { http } from '@/http/http'
 
 /** 知识收藏（关注）分页 Request VO */
 export interface PmsKnowledgeFavoritePageReqVO extends PageParam {
-  type?: number // 对象类型
+  type?: number // 对象类型，参见 PmsKnowledgeObjectTypeEnum 枚举
 }
 
 /** 知识收藏（关注）保存 Request VO */
 export interface PmsKnowledgeFavoriteSaveReqVO {
-  type: number // 对象类型
+  type: number // 对象类型，参见 PmsKnowledgeObjectTypeEnum 枚举
   entityId: number // 对象编号
 }
 
@@ -23,12 +23,12 @@ export function deleteKnowledgeFavorite(type: number, entityId: number) {
   return http.delete<boolean>('/pms/kb/favorite/delete', undefined, { type, entityId })
 }
 
-/** 查询关注列表分页 */
+/** 查询我的关注分页 */
 export function getKnowledgeFavoritePage(params: PmsKnowledgeFavoritePageReqVO) {
   return http.get<PageResult<PmsKnowledgeInteractionItemRespVO>>('/pms/kb/favorite/page', params)
 }
 
-/** 查询指定知识库内的关注内容 */
+/** 查询知识库内我的关注列表 */
 export function getKnowledgeFavoriteList(libraryId: number) {
   return http.get<PmsKnowledgeInteractionItemRespVO[]>('/pms/kb/favorite/list', { libraryId })
 }

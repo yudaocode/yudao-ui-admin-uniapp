@@ -1,13 +1,114 @@
+<!-- 迭代新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { PmsIterationSaveReqVO } from '@/api/pms/pm/iteration'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { createIteration, getIteration, updateIteration } from '@/api/pms/pm/iteration'
+import ProjectMemberFormPicker from '@/pages-pms/pm/project/components/project-member-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { formatDateTime, toTimestamp } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+  projectId?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新建'}迭代`)
+const formLoading = ref(false)
+const startTime = ref<number | ''>('') // 开始时间选择器值，空字符串承接未选择
+const endTime = ref<number | ''>('') // 结束时间选择器值，空字符串承接未选择
+const startTimeVisible = ref(false) // 开始时间选择器显示状态
+const endTimeVisible = ref(false) // 结束时间选择器显示状态
+const formData = ref<PmsIterationSaveReqVO>({
+  id: undefined,
+  projectId: parseId(props.projectId) as number,
+  name: '',
+})
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '迭代名称不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载迭代详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  const iteration = await getIteration(props.id)
+  formData.value = iteration
+  // 后端返回日期字符串，转毫秒时间戳供 picker 回显
+  startTime.value = iteration.startTime ? toTimestamp(iteration.startTime) : ''
+  endTime.value = iteration.endTime ? toTimestamp(iteration.endTime) : ''
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  // 迭代周期校验：开始时间必须早于结束时间
+  if (startTime.value && endTime.value && Number(startTime.value) >= Number(endTime.value)) {
+    toast.warning('迭代开始时间必须早于结束时间')
+    return
+  }
+
+  formLoading.value = true
+  try {
+    const data = {
+      ...formData.value,
+      startTime: startTime.value || undefined,
+      endTime: endTime.value || undefined,
+    }
+    if (props.id) {
+      await updateIteration(data)
+      toast.success('更新成功')
+    } else {
+      await createIteration(data)
+      toast.success('创建成功')
+    }
+    uni.$emit('pms:pm:iteration:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view scroll-y class="min-h-0 flex-1">
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -68,7 +169,7 @@
       <wd-datetime-picker v-model="endTime" v-model:visible="endTimeVisible" type="datetime" title="结束时间" />
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
         保存
@@ -76,100 +177,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PmsIterationSaveReqVO } from '@/api/pms/pm/iteration'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createIteration, getIteration, updateIteration } from '@/api/pms/pm/iteration'
-import ProjectMemberFormPicker from '@/pages-pms/pm/project/components/project-member-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { formatDateTime, toTimestamp } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-  projectId?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑迭代' : '新建迭代')
-const formLoading = ref(false) // 表单提交状态
-const startTime = ref<number | ''>('') // 开始时间选择器值，空字符串承接未选择
-const endTime = ref<number | ''>('') // 结束时间选择器值，空字符串承接未选择
-const startTimeVisible = ref(false) // 开始时间选择器显示状态
-const endTimeVisible = ref(false) // 结束时间选择器显示状态
-const formData = ref<PmsIterationSaveReqVO>({ // 表单数据
-  id: undefined,
-  projectId: parseId(props.projectId) as number,
-  name: '',
-})
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '迭代名称不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const iteration = await getIteration(props.id)
-  formData.value = iteration
-  // 后端返回日期字符串，转毫秒时间戳供 picker 回显
-  startTime.value = iteration.startTime ? toTimestamp(iteration.startTime) : ''
-  endTime.value = iteration.endTime ? toTimestamp(iteration.endTime) : ''
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  // 迭代周期校验：开始时间必须早于结束时间
-  if (startTime.value && endTime.value && Number(startTime.value) >= Number(endTime.value)) {
-    toast.warning('迭代开始时间必须早于结束时间')
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data = {
-      ...formData.value,
-      startTime: startTime.value || undefined,
-      endTime: endTime.value || undefined,
-    }
-    if (props.id) {
-      await updateIteration(data)
-      toast.success('更新成功')
-    } else {
-      await createIteration(data)
-      toast.success('创建成功')
-    }
-    uni.$emit('pms:pm:iteration:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

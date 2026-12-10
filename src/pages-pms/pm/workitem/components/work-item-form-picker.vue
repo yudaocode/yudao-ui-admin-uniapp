@@ -1,21 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :columns="columns"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    :clearable="clearable"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
+
+import { computed, watch } from 'vue'
+
 import { getWorkItemPage } from '@/api/pms/pm/workitem'
 import { getAllPageItems } from '@/utils/page'
 
@@ -79,3 +66,19 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :columns="columns"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    :clearable="clearable"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+  />
+</template>

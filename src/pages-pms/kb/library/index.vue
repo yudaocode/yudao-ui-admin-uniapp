@@ -1,160 +1,22 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="知识库" placeholder safe-area-inset-top fixed>
-      <template #left>
-        <view class="flex items-center gap-24rpx pl-4rpx">
-          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
-          <wd-icon
-            v-if="hasAccessByCodes(['pms:kb:library:update'])"
-            name="menu-fold" size="38rpx" color="#333"
-            @click="handleGroupManage"
-          />
-        </view>
-      </template>
-    </wd-navbar>
-
-    <!-- 分组页签 -->
-    <view v-if="groupList.length > 0" class="bg-white">
-      <wd-tabs v-model="tabIndex" slidable="always" @change="handleGroupChange">
-        <wd-tab
-          v-for="group in groupList"
-          :key="group.id"
-          :title="`${group.name}(${group.libraryCount ?? 0})`"
-        />
-      </wd-tabs>
-    </view>
-
-    <!-- 搜索组件 -->
-    <view class="bg-white px-24rpx pb-16rpx">
-      <view @click="searchVisible = true">
-        <wd-search :placeholder="searchPlaceholder" hide-cancel disabled />
-      </view>
-    </view>
-
-    <!-- 知识库列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :refresher-enabled="true"
-      empty-view-text="暂无知识库"
-      @query="queryList"
-    >
-      <view class="p-24rpx">
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-          @click="handleDetail(item)"
-        >
-          <view class="mb-16rpx flex items-start gap-16rpx">
-            <view class="h-88rpx w-120rpx flex shrink-0 items-center justify-center overflow-hidden rounded-8rpx bg-[#e6f4ff]">
-              <wd-img
-                v-if="item.coverUrl"
-                :src="item.coverUrl"
-                width="120rpx"
-                height="88rpx"
-                mode="aspectFill"
-              />
-              <wd-icon v-else name="book" size="44rpx" color="#1677ff" />
-            </view>
-            <view class="min-w-0 flex-1">
-              <view class="flex items-center justify-between gap-12rpx">
-                <text class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">{{ item.name }}</text>
-                <view class="flex shrink-0 items-center gap-12rpx">
-                  <wd-tag :type="item.openStatus ? 'success' : 'default'" plain>
-                    {{ item.openStatus ? '公开' : '私有' }}
-                  </wd-tag>
-                  <wd-icon
-                    :name="item.favoriteStatus ? 'star-fill' : 'star'"
-                    size="36rpx"
-                    :color="item.favoriteStatus ? '#fa8c16' : '#999'"
-                    @click.stop="handleFavorite(item)"
-                  />
-                  <wd-icon name="more-vertical" size="36rpx" color="#666" @click.stop="handleMore(item)" />
-                </view>
-              </view>
-              <view class="mt-8rpx truncate text-24rpx text-[#999]">
-                {{ item.description || '暂无简介' }}
-              </view>
-            </view>
-          </view>
-          <view class="flex items-center justify-between text-26rpx text-[#666]">
-            <text>成员 {{ item.memberCount ?? 0 }} · 文档 {{ item.documentCount ?? 0 }} · 文件 {{ item.fileCount ?? 0 }}</text>
-            <text class="shrink-0 text-24rpx text-[#999]">{{ formatDate(item.createTime) }}</text>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 新增按钮 -->
-    <wd-fab
-      v-if="hasAccessByCodes(['pms:kb:library:create'])"
-      position="right-bottom"
-      type="primary"
-      :expandable="false"
-      @click="handleAdd"
-    />
-
-    <!-- 搜索弹窗 -->
-    <wd-popup
-      v-model="searchVisible"
-      position="top"
-      :custom-style="getTopPopupStyle()"
-      :modal-style="getTopPopupModalStyle()"
-      @close="searchVisible = false"
-    >
-      <view class="yd-search-form-container">
-        <view class="yd-search-form-item">
-          <view class="yd-search-form-label">
-            知识库名称
-          </view>
-          <wd-input v-model="queryName" placeholder="请输入知识库名称" clearable />
-        </view>
-        <view class="yd-search-form-actions">
-          <wd-button class="flex-1" variant="plain" @click="handleReset">
-            重置
-          </wd-button>
-          <wd-button class="flex-1" type="primary" @click="handleQuery">
-            搜索
-          </wd-button>
-        </view>
-      </view>
-    </wd-popup>
-
-    <!-- 更多操作 -->
-    <wd-action-sheet
-      v-model="actionVisible"
-      :actions="actionList"
-      @select="handleActionSelect"
-    />
-
-    <!-- 移动到分组 -->
-    <wd-action-sheet
-      v-model="groupVisible"
-      :actions="groupActions"
-      @select="handleGroupSelect"
-    />
-  </view>
-</template>
-
+<!-- 知识库列表页 -->
 <script lang="ts" setup>
 import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
 import type { PmsKnowledgeGroupRespVO } from '@/api/pms/kb/library/group'
+
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
 import { createKnowledgeFavorite, deleteKnowledgeFavorite } from '@/api/pms/kb/interaction/favorite'
 import { deleteKnowledgeLibrary, getKnowledgeLibraryPage } from '@/api/pms/kb/library'
 import { getKnowledgeGroupList, moveKnowledgeLibraryToGroup } from '@/api/pms/kb/library/group'
 import { exitKnowledgeLibrary } from '@/api/pms/kb/library/member'
 import { useAccess } from '@/hooks/useAccess'
 import { PmsKnowledgeGroupType, PmsKnowledgeObjectType } from '@/pages-pms/kb/utils/constants'
+import { useUserStore } from '@/store/user'
 import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
-import { useUserStore } from '@/store/user'
 
 definePage({
   style: {
@@ -169,7 +31,7 @@ const dialog = useDialog()
 const tabIndex = ref(0) // 当前分组页签下标
 const list = ref<PmsKnowledgeLibraryRespVO[]>([])
 const groupList = ref<PmsKnowledgeGroupRespVO[]>([]) // 知识库分组列表
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<ZPagingRef<PmsKnowledgeLibraryRespVO>>()
 const queryName = ref<string>() // 搜索关键字
 const searchVisible = ref(false)
 const actionVisible = ref(false)
@@ -208,7 +70,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询知识库分页 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getKnowledgeLibraryPage({
@@ -223,7 +85,7 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
-/** 查询知识库分组 */
+/** 加载知识库分组 */
 async function getGroupList() {
   groupList.value = await getKnowledgeGroupList()
 }
@@ -233,13 +95,13 @@ function handleGroupChange() {
   pagingRef.value?.reload()
 }
 
-/** 搜索按钮操作 */
+/** 搜索列表 */
 function handleQuery() {
   searchVisible.value = false
   pagingRef.value?.reload()
 }
 
-/** 重置按钮操作 */
+/** 重置搜索条件 */
 function handleReset() {
   queryName.value = undefined
   searchVisible.value = false
@@ -252,7 +114,7 @@ function handleDetail(item: PmsKnowledgeLibraryRespVO) {
 }
 
 /** 新建知识库 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({ url: '/pages-pms/kb/library/form/index' })
 }
 
@@ -323,20 +185,162 @@ async function handleGroupSelect({ index }: { index: number }) {
   await Promise.all([getGroupList(), pagingRef.value?.reload()])
 }
 
-/** 初始化 */
-onMounted(() => {
-  getGroupList()
-  uni.$on('pms:kb:library:reload', handleReload)
-})
-
-/** 重新加载 */
-function handleReload() {
+/** 刷新列表 */
+function handleRefresh() {
   getGroupList()
   pagingRef.value?.reload()
 }
 
+/** 初始化 */
+onMounted(() => {
+  getGroupList()
+  uni.$on('pms:kb:library:reload', handleRefresh)
+})
+
 /** 卸载 */
 onUnload(() => {
-  uni.$off('pms:kb:library:reload', handleReload)
+  uni.$off('pms:kb:library:reload', handleRefresh)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar title="知识库" placeholder safe-area-inset-top fixed>
+      <template #left>
+        <view class="flex items-center gap-24rpx pl-4rpx">
+          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
+          <wd-icon
+            v-if="hasAccessByCodes(['pms:kb:library:update'])"
+            name="menu-fold" size="38rpx" color="#333"
+            @click="handleGroupManage"
+          />
+        </view>
+      </template>
+    </wd-navbar>
+
+    <!-- 分组页签 -->
+    <view v-if="groupList.length > 0" class="bg-white">
+      <wd-tabs v-model="tabIndex" slidable="always" @change="handleGroupChange">
+        <wd-tab
+          v-for="group in groupList"
+          :key="group.id"
+          :title="`${group.name}(${group.libraryCount ?? 0})`"
+        />
+      </wd-tabs>
+    </view>
+
+    <!-- 搜索 -->
+    <view class="bg-white px-24rpx pb-16rpx">
+      <view @click="searchVisible = true">
+        <wd-search :placeholder="searchPlaceholder" hide-cancel disabled />
+      </view>
+    </view>
+
+    <!-- 列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :refresher-enabled="true"
+      empty-view-text="暂无知识库"
+      @query="queryList"
+    >
+      <view class="p-24rpx">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+          @click="handleDetail(item)"
+        >
+          <view class="mb-16rpx flex items-start gap-16rpx">
+            <view class="h-88rpx w-120rpx flex shrink-0 items-center justify-center overflow-hidden rounded-8rpx bg-[#e6f4ff]">
+              <wd-img
+                v-if="item.coverUrl"
+                :src="item.coverUrl"
+                width="120rpx"
+                height="88rpx"
+                mode="aspectFill"
+              />
+              <wd-icon v-else name="book" size="44rpx" color="#1677ff" />
+            </view>
+            <view class="min-w-0 flex-1">
+              <view class="flex items-center justify-between gap-12rpx">
+                <text class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">{{ item.name }}</text>
+                <view class="flex shrink-0 items-center gap-12rpx">
+                  <wd-tag :type="item.openStatus ? 'success' : 'default'" plain>
+                    {{ item.openStatus ? '公开' : '私有' }}
+                  </wd-tag>
+                  <wd-icon
+                    :name="item.favoriteStatus ? 'star-fill' : 'star'"
+                    size="36rpx"
+                    :color="item.favoriteStatus ? '#fa8c16' : '#999'"
+                    @click.stop="handleFavorite(item)"
+                  />
+                  <wd-icon name="more-vertical" size="36rpx" color="#666" @click.stop="handleMore(item)" />
+                </view>
+              </view>
+              <view class="mt-8rpx truncate text-24rpx text-[#999]">
+                {{ item.description || '暂无简介' }}
+              </view>
+            </view>
+          </view>
+          <view class="flex items-center justify-between text-26rpx text-[#666]">
+            <text>成员 {{ item.memberCount ?? 0 }} · 文档 {{ item.documentCount ?? 0 }} · 文件 {{ item.fileCount ?? 0 }}</text>
+            <text class="shrink-0 text-24rpx text-[#999]">{{ formatDate(item.createTime) }}</text>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 新增按钮 -->
+    <wd-fab
+      v-if="hasAccessByCodes(['pms:kb:library:create'])"
+      position="right-bottom"
+      type="primary"
+      :expandable="false"
+      @click="handleForm"
+    />
+
+    <!-- 搜索弹窗 -->
+    <wd-popup
+      v-model="searchVisible"
+      position="top"
+      :custom-style="getTopPopupStyle()"
+      :modal-style="getTopPopupModalStyle()"
+      @close="searchVisible = false"
+    >
+      <view class="yd-search-form-container">
+        <view class="yd-search-form-item">
+          <view class="yd-search-form-label">
+            知识库名称
+          </view>
+          <wd-input v-model="queryName" placeholder="请输入知识库名称" clearable />
+        </view>
+        <view class="yd-search-form-actions">
+          <wd-button class="flex-1" variant="plain" @click="handleReset">
+            重置
+          </wd-button>
+          <wd-button class="flex-1" type="primary" @click="handleQuery">
+            搜索
+          </wd-button>
+        </view>
+      </view>
+    </wd-popup>
+
+    <!-- 更多操作 -->
+    <wd-action-sheet
+      v-model="actionVisible"
+      :actions="actionList"
+      @select="handleActionSelect"
+    />
+
+    <!-- 移动到分组 -->
+    <wd-action-sheet
+      v-model="groupVisible"
+      :actions="groupActions"
+      @select="handleGroupSelect"
+    />
+  </view>
+</template>

@@ -1,20 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :columns="columns"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    type="checkbox"
-    filterable
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { PmsWorkItemLabelRespVO } from '@/api/pms/pm/workitem/label'
+
+import { computed, onMounted } from 'vue'
+
 import { getWorkItemLabelList } from '@/api/pms/pm/workitem/label'
 
 withDefaults(defineProps<{
@@ -50,8 +38,23 @@ async function reload() {
   labels.value = await getWorkItemLabelList()
 }
 
-defineExpose({ reload })
-
 /** 初始化 */
 onMounted(reload)
+
+defineExpose({ reload })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :columns="columns"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    type="checkbox"
+    filterable
+    @update:model-value="handleUpdate"
+  />
+</template>

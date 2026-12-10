@@ -33,7 +33,7 @@ export function createWorkItemComment(data: PmsWorkItemCommentSaveReqVO) {
   return http.post<number>('/pms/pm/work-item-comment/create', data)
 }
 
-/** 修改工作项评论 */
+/** 更新工作项评论 */
 export function updateWorkItemComment(data: PmsWorkItemCommentSaveReqVO) {
   return http.put<boolean>('/pms/pm/work-item-comment/update', data)
 }

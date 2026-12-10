@@ -1,20 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :columns="columns"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
+
+import { computed, onMounted, ref } from 'vue'
+
 import { getKnowledgeLibraryPage } from '@/api/pms/kb/library'
 import { getAllPageItems } from '@/utils/page'
 
@@ -57,3 +45,18 @@ onMounted(async () => {
   libraries.value = await getAllPageItems((pageNo, pageSize) => getKnowledgeLibraryPage({ pageNo, pageSize }))
 })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :columns="columns"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+  />
+</template>

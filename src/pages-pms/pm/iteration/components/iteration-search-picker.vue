@@ -1,22 +1,11 @@
-<template>
-  <yd-search-picker
-    :model-value="modelValue"
-    label="迭代"
-    :columns="columns"
-    all-option
-    all-label="全部迭代"
-    placeholder="请选择迭代"
-    filterable
-    :before-open="beforeOpen"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, watch } from 'vue'
+
 import { getIterationPage } from '@/api/pms/pm/iteration'
 import { getAllPageItems } from '@/utils/page'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 const props = defineProps<{
   modelValue?: number
@@ -54,3 +43,17 @@ watch(() => props.projectId, async (projectId) => {
     : []
 }, { immediate: true })
 </script>
+
+<template>
+  <yd-search-picker
+    :model-value="modelValue"
+    label="迭代"
+    :columns="columns"
+    all-option
+    all-label="全部迭代"
+    placeholder="请选择迭代"
+    filterable
+    :before-open="beforeOpen"
+    @update:model-value="handleUpdate"
+  />
+</template>

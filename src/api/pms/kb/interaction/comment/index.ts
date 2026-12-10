@@ -22,19 +22,19 @@ export interface PmsKnowledgeDocumentCommentSaveReqVO {
   content: string // 评论内容
 }
 
-/** 查询文档评论列表 */
+/** 查询知识库文档评论列表 */
 export function getKnowledgeDocumentCommentList(documentId: number) {
   return http.get<PmsKnowledgeDocumentCommentRespVO[]>('/pms/kb/document-comment/list', {
     documentId,
   })
 }
 
-/** 新增文档评论 */
+/** 新增知识库文档评论 */
 export function createKnowledgeDocumentComment(data: PmsKnowledgeDocumentCommentSaveReqVO) {
   return http.post<number>('/pms/kb/document-comment/create', data)
 }
 
-/** 删除文档评论 */
+/** 删除知识库文档评论 */
 export function deleteKnowledgeDocumentComment(id: number) {
   return http.delete<boolean>('/pms/kb/document-comment/delete', undefined, { id })
 }

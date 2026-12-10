@@ -1,3 +1,28 @@
+<script lang="ts" setup>
+import type { PmsWorkItemActivityRespVO } from '@/api/pms/pm/workitem/activity'
+
+import { watch } from 'vue'
+
+import { getWorkItemActivityList } from '@/api/pms/pm/workitem/activity'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  workItemId: number
+}>()
+
+const activityList = ref<PmsWorkItemActivityRespVO[]>([])
+
+/** 加载工作项动态列表 */
+async function getList() {
+  activityList.value = await getWorkItemActivityList(props.workItemId)
+}
+
+/** 工作项变化时刷新动态 */
+watch(() => props.workItemId, getList, { immediate: true })
+
+defineExpose({ reload: getList })
+</script>
+
 <template>
   <view>
     <view v-if="!activityList.length" class="py-60rpx text-center text-28rpx text-[#999]">
@@ -30,25 +55,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { PmsWorkItemActivityRespVO } from '@/api/pms/pm/workitem/activity'
-import { getWorkItemActivityList } from '@/api/pms/pm/workitem/activity'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  workItemId: number
-}>()
-
-const activityList = ref<PmsWorkItemActivityRespVO[]>([]) // 动态列表
-
-/** 查询工作项动态列表 */
-async function getList() {
-  activityList.value = await getWorkItemActivityList(props.workItemId)
-}
-
-defineExpose({ reload: getList })
-
-/** 工作项变化时刷新动态 */
-watch(() => props.workItemId, getList, { immediate: true })
-</script>

@@ -1,8 +1,153 @@
+<!-- 知识库新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { PmsKnowledgeLibrarySaveReqVO } from '@/api/pms/kb/library'
+import type { PmsKnowledgeLibraryTemplateRespVO } from '@/api/pms/kb/library/template'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import {
+  createKnowledgeLibrary,
+  getKnowledgeLibrary,
+  updateKnowledgeLibrary,
+} from '@/api/pms/kb/library'
+import { getSimpleKnowledgeLibraryTemplateList } from '@/api/pms/kb/library/template'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { useUserStore } from '@/store/user'
+import { delay, navigateBackPlus } from '@/utils'
+import { createFormSchema } from '@/utils/wot'
+
+/** 知识库表单数据（编辑时带出创建人，用于限制可见范围调整） */
+type LibraryFormData = PmsKnowledgeLibrarySaveReqVO & {
+  creatorUserId?: number // 创建人用户编号
+}
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const templateSelecting = ref(false)
+const title = computed(() => {
+  if (templateSelecting.value) return '选择知识库模板'
+  return `${props.id ? '编辑' : '新建'}知识库`
+})
+const currentUserId = computed(() => useUserStore().userInfo.userId)
+const templateList = ref<PmsKnowledgeLibraryTemplateRespVO[]>([])
+const selectedTemplateId = ref(0) // 0 表示空白知识库
+const formLoading = ref(false)
+const initialAdminUserIds = ref<number[]>([]) // 创建时的初始管理员
+const initialMemberUserIds = ref<number[]>([]) // 创建时的普通成员
+const formData = ref<LibraryFormData>({
+  name: '',
+  description: '',
+  openStatus: false,
+  coverUrl: undefined,
+})
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '请输入知识库名称' }],
+  openStatus: [{ required: true, message: '请选择可见范围' }],
+})
+const formRef = ref<FormInstance>()
+
+const openStatusDisabled = computed(() =>
+  Boolean(props.id && formData.value.creatorUserId && formData.value.creatorUserId !== currentUserId.value),
+) // 编辑时仅创建人可以调整可见范围
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-pms/kb/library/index')
+}
+
+/** 加载知识库详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  const library = await getKnowledgeLibrary(props.id)
+  formData.value = {
+    ...library,
+    adminUserIds: [],
+    memberUserIds: [],
+    templateId: undefined,
+  }
+}
+
+/** 进入知识库基本信息表单 */
+function handleTemplateNext() {
+  const selected = templateList.value.find(item => item.id === selectedTemplateId.value)
+  if (selected) {
+    formData.value = {
+      ...formData.value,
+      name: selected.name,
+      description: selected.description,
+      coverUrl: selected.coverUrl,
+      templateId: selected.id,
+    }
+  }
+  templateSelecting.value = false
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  // 校验初始管理员和普通成员不能重复
+  if (!props.id) {
+    const memberUserIdSet = new Set(initialMemberUserIds.value)
+    if (initialAdminUserIds.value.some(userId => memberUserIdSet.has(userId))) {
+      toast.warning('同一用户不能同时设置为初始管理员和普通成员')
+      return
+    }
+  }
+
+  formLoading.value = true
+  try {
+    if (props.id) {
+      await updateKnowledgeLibrary(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createKnowledgeLibrary({
+        ...formData.value,
+        adminUserIds: [...initialAdminUserIds.value],
+        memberUserIds: [...initialMemberUserIds.value],
+      })
+      toast.success('新增成功')
+    }
+    uni.$emit('pms:kb:library:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  if (props.id) {
+    await getDetail()
+    return
+  }
+  templateSelecting.value = true
+  templateList.value = await getSimpleKnowledgeLibraryTemplateList()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="templateSelecting ? '选择知识库模板' : getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -53,7 +198,7 @@
       </view>
     </scroll-view>
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view v-else scroll-y class="min-h-0 flex-1">
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -134,140 +279,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PmsKnowledgeLibrarySaveReqVO } from '@/api/pms/kb/library'
-import type { PmsKnowledgeLibraryTemplateRespVO } from '@/api/pms/kb/library/template'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  createKnowledgeLibrary,
-  getKnowledgeLibrary,
-  getKnowledgeLibraryTemplateList,
-  updateKnowledgeLibrary,
-} from '@/api/pms/kb/library'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-import { useUserStore } from '@/store/user'
-
-/** 知识库表单数据（编辑时带出创建人，用于限制可见范围调整） */
-type LibraryFormData = PmsKnowledgeLibrarySaveReqVO & {
-  creatorUserId?: number // 创建人用户编号
-}
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑知识库' : '新建知识库')
-const currentUserId = computed(() => useUserStore().userInfo.userId) // 当前登录用户编号
-const templateSelecting = ref(false) // 是否正在选择知识库模板
-const templateList = ref<PmsKnowledgeLibraryTemplateRespVO[]>([]) // 知识库模板列表
-const selectedTemplateId = ref(0) // 0 表示空白知识库
-const formLoading = ref(false) // 表单提交状态
-const initialAdminUserIds = ref<number[]>([]) // 创建时的初始管理员
-const initialMemberUserIds = ref<number[]>([]) // 创建时的普通成员
-const formData = ref<LibraryFormData>({ // 表单数据
-  name: '',
-  description: '',
-  openStatus: false,
-  coverUrl: undefined,
-})
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '请输入知识库名称' }],
-  openStatus: [{ required: true, message: '请选择可见范围' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-const openStatusDisabled = computed(() =>
-  Boolean(props.id && formData.value.creatorUserId && formData.value.creatorUserId !== currentUserId.value),
-) // 编辑时仅创建人可以调整可见范围
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-pms/kb/library/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const library = await getKnowledgeLibrary(props.id)
-  formData.value = {
-    ...library,
-    adminUserIds: [],
-    memberUserIds: [],
-    templateId: undefined,
-  }
-}
-
-/** 进入知识库基本信息表单 */
-function handleTemplateNext() {
-  const selected = templateList.value.find(item => item.id === selectedTemplateId.value)
-  if (selected) {
-    formData.value = {
-      ...formData.value,
-      name: selected.name,
-      description: selected.description,
-      coverUrl: selected.coverUrl,
-      templateId: selected.id,
-    }
-  }
-  templateSelecting.value = false
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  // 校验初始管理员和普通成员不能重复
-  if (!props.id) {
-    const memberUserIdSet = new Set(initialMemberUserIds.value)
-    if (initialAdminUserIds.value.some(userId => memberUserIdSet.has(userId))) {
-      toast.warning('同一用户不能同时设置为初始管理员和普通成员')
-      return
-    }
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateKnowledgeLibrary(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createKnowledgeLibrary({
-        ...formData.value,
-        adminUserIds: [...initialAdminUserIds.value],
-        memberUserIds: [...initialMemberUserIds.value],
-      })
-      toast.success('新增成功')
-    }
-    uni.$emit('pms:kb:library:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  if (props.id) {
-    await getDetail()
-    return
-  }
-  templateSelecting.value = true
-  templateList.value = await getKnowledgeLibraryTemplateList()
-})
-</script>
