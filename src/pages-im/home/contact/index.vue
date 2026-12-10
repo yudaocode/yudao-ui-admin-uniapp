@@ -1,31 +1,10 @@
-<template>
-  <view class="yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="通讯录"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 联系人列表 -->
-    <view class="min-h-0 flex-1">
-      <FriendList @add="handleAdd" />
-    </view>
-
-    <!-- 底部导航栏 -->
-    <ImTabbar active="contact" />
-
-    <!-- 新增操作菜单 -->
-    <wd-action-sheet v-model="addActionVisible" :actions="addActions" @select="handleAddAction" />
-  </view>
-</template>
-
+<!-- IM 通讯录页 -->
 <script lang="ts" setup>
 import { onShow } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import { navigateBackPlus } from '@/utils'
 import ImTabbar from '../components/im-tabbar.vue'
-import { useImRuntimeStore } from '../store/runtimeStore'
+import { useImRuntimeStore } from '../store/runtime-store'
 import FriendList from './modules/friend-list.vue'
 
 definePage({
@@ -60,9 +39,31 @@ function handleAddAction({ item }: { item: { value: string } }) {
   })
 }
 
-/** 进入页面时确保 IM 运行时已启动 */
+/** 初始化 */
 onShow(() => {
   void useImRuntimeStore().ensure().catch(error =>
     console.warn('[IM contact] 运行时预热失败', error))
 })
 </script>
+
+<template>
+  <view class="yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="通讯录"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 联系人列表 -->
+    <view class="min-h-0 flex-1">
+      <FriendList @add="handleAdd" />
+    </view>
+
+    <!-- 底部导航栏 -->
+    <ImTabbar active="contact" />
+
+    <!-- 新增操作菜单 -->
+    <wd-action-sheet v-model="addActionVisible" :actions="addActions" @select="handleAddAction" />
+  </view>
+</template>

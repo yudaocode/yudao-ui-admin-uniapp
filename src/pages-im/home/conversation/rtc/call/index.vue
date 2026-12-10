@@ -1,7 +1,4 @@
-<template>
-  <RtcCallContainer ref="containerRef" @ended="handleEnded" />
-</template>
-
+<!-- IM 音视频通话页 -->
 <script lang="ts" setup>
 import { onUnload } from '@dcloudio/uni-app'
 import { ref } from 'vue'
@@ -40,3 +37,7 @@ onUnload(() => {
   void containerRef.value?.teardown()
 })
 </script>
+
+<template>
+  <RtcCallContainer ref="containerRef" @ended="handleEnded" />
+</template>

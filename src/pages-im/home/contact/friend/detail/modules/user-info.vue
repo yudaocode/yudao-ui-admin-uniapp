@@ -1,76 +1,16 @@
-<template>
-  <view v-if="user" class="min-h-full bg-[#ededed]">
-    <!-- 用户资料 -->
-    <view class="flex items-center gap-28rpx bg-white px-32rpx py-44rpx">
-      <ImAvatar :src="user.avatar" :name="user.nickname" :round="false" size="128rpx" />
-      <view class="min-w-0 flex-1">
-        <view class="flex items-center gap-12rpx">
-          <text class="line-clamp-1 min-w-0 text-40rpx text-[#1f1f1f] font-medium">{{ resolvedDisplayName }}</text>
-          <dict-tag v-if="user.sex != null" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="user.sex" />
-        </view>
-        <view class="mt-12rpx text-26rpx text-[#999]">
-          账号：{{ user.id ?? '-' }}
-        </view>
-        <view v-if="friend?.displayName" class="mt-6rpx text-26rpx text-[#999]">
-          昵称：{{ user.nickname || '-' }}
-        </view>
-        <view class="mt-6rpx text-26rpx text-[#999]">
-          部门：{{ user.deptName || '-' }}
-        </view>
-      </view>
-    </view>
-
-    <!-- 好友资料与关系操作 -->
-    <view v-if="relation === 'friend'" class="mt-20rpx">
-      <wd-cell-group border>
-        <wd-cell title="备注" :value="friend?.displayName || '未设置'" is-link center @click="editRemark" />
-        <wd-cell v-if="friend?.addSource != null" title="来源" center>
-          <dict-tag :type="DICT_TYPE.IM_FRIEND_ADD_SOURCE" :value="friend.addSource" />
-        </wd-cell>
-        <wd-cell v-if="friend?.addTime" title="添加时间" :value="formatDate(friend.addTime, 'YYYY-MM-DD')" center />
-        <wd-cell title="把他推荐给朋友" is-link center @click="recommendVisible = true" />
-        <wd-cell title="加入黑名单" center>
-          <wd-switch v-model="blocked" size="40rpx" @change="onBlockedChange" />
-        </wd-cell>
-      </wd-cell-group>
-    </view>
-
-    <!-- 主操作 -->
-    <view v-if="relation !== 'self'" class="mt-20rpx bg-white">
-      <view v-if="relation === 'friend'" class="flex items-center justify-center gap-12rpx py-30rpx text-32rpx text-[#576b95]" @click="emit('chat', user)">
-        <wd-icon name="message" size="40rpx" />
-        发消息
-      </view>
-      <view v-else class="flex items-center justify-center gap-12rpx py-30rpx text-32rpx text-[#576b95]" @click="emitAddFriend">
-        <wd-icon name="plus" size="40rpx" />
-        添加朋友
-      </view>
-    </view>
-
-    <!-- 删除好友 -->
-    <view v-if="relation === 'friend'" class="mt-20rpx bg-white">
-      <view class="py-30rpx text-center text-32rpx text-[#fa5151]" @click="handleDelete">
-        删除好友
-      </view>
-    </view>
-
-    <RecommendCardPicker v-if="friendCard" v-model="recommendVisible" :card="friendCard" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { UserSimpleRespVO } from '@/api/system/user'
 import type { Friend } from '../../../../types'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
+import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import { ImFriendAddSource } from '@/pages-im/utils/constants'
 import { toUserCardTarget } from '@/pages-im/utils/message'
 import { getFriendDisplayName } from '@/pages-im/utils/user'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import { useFriendStore } from '../../../../store/friendStore'
-import ImAvatar from '@/pages-im/components/im-avatar.vue'
+import { useFriendStore } from '../../../../store/friend-store'
 import RecommendCardPicker from '../../../../components/user/recommend-card-picker.vue'
 
 export type UserInfoRelation = 'friend' | 'stranger' | 'self'
@@ -181,3 +121,63 @@ function emitAddFriend() {
 
 watch(() => friend.value?.blocked, value => blocked.value = !!value, { immediate: true })
 </script>
+
+<template>
+  <view v-if="user" class="min-h-full bg-[#ededed]">
+    <!-- 用户资料 -->
+    <view class="flex items-center gap-28rpx bg-white px-32rpx py-44rpx">
+      <ImAvatar :src="user.avatar" :name="user.nickname" :round="false" size="128rpx" />
+      <view class="min-w-0 flex-1">
+        <view class="flex items-center gap-12rpx">
+          <text class="line-clamp-1 min-w-0 text-40rpx text-[#1f1f1f] font-medium">{{ resolvedDisplayName }}</text>
+          <dict-tag v-if="user.sex != null" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="user.sex" />
+        </view>
+        <view class="mt-12rpx text-26rpx text-[#999]">
+          账号：{{ user.id ?? '-' }}
+        </view>
+        <view v-if="friend?.displayName" class="mt-6rpx text-26rpx text-[#999]">
+          昵称：{{ user.nickname || '-' }}
+        </view>
+        <view class="mt-6rpx text-26rpx text-[#999]">
+          部门：{{ user.deptName || '-' }}
+        </view>
+      </view>
+    </view>
+
+    <!-- 好友资料与关系操作 -->
+    <view v-if="relation === 'friend'" class="mt-20rpx">
+      <wd-cell-group border>
+        <wd-cell title="备注" :value="friend?.displayName || '未设置'" is-link center @click="editRemark" />
+        <wd-cell v-if="friend?.addSource != null" title="来源" center>
+          <dict-tag :type="DICT_TYPE.IM_FRIEND_ADD_SOURCE" :value="friend.addSource" />
+        </wd-cell>
+        <wd-cell v-if="friend?.addTime" title="添加时间" :value="formatDate(friend.addTime, 'YYYY-MM-DD')" center />
+        <wd-cell title="把他推荐给朋友" is-link center @click="recommendVisible = true" />
+        <wd-cell title="加入黑名单" center>
+          <wd-switch v-model="blocked" size="40rpx" @change="onBlockedChange" />
+        </wd-cell>
+      </wd-cell-group>
+    </view>
+
+    <!-- 主操作 -->
+    <view v-if="relation !== 'self'" class="mt-20rpx bg-white">
+      <view v-if="relation === 'friend'" class="flex items-center justify-center gap-12rpx py-30rpx text-32rpx text-[#576b95]" @click="emit('chat', user)">
+        <wd-icon name="message" size="40rpx" />
+        发消息
+      </view>
+      <view v-else class="flex items-center justify-center gap-12rpx py-30rpx text-32rpx text-[#576b95]" @click="emitAddFriend">
+        <wd-icon name="plus" size="40rpx" />
+        添加朋友
+      </view>
+    </view>
+
+    <!-- 删除好友 -->
+    <view v-if="relation === 'friend'" class="mt-20rpx bg-white">
+      <view class="py-30rpx text-center text-32rpx text-[#fa5151]" @click="handleDelete">
+        删除好友
+      </view>
+    </view>
+
+    <RecommendCardPicker v-if="friendCard" v-model="recommendVisible" :card="friendCard" />
+  </view>
+</template>

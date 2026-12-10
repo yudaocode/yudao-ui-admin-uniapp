@@ -1,67 +1,3 @@
-<template>
-  <text class="whitespace-nowrap" @click.stop="open">{{ label }}</text>
-
-  <wd-popup
-    v-if="visible"
-    v-model="visible"
-    position="bottom"
-    root-portal
-    custom-style="height: 60vh; border-radius: 24rpx 24rpx 0 0;"
-    @after-enter="resetLocalPaging"
-  >
-    <view class="h-full flex flex-col bg-white">
-      <view class="flex items-center justify-between border-b border-b-[#f2f3f5] px-24rpx py-20rpx">
-        <view class="text-32rpx text-[#333] font-semibold">
-          消息已读情况
-        </view>
-        <wd-button size="small" variant="plain" @click="visible = false">
-          关闭
-        </wd-button>
-      </view>
-
-      <wd-tabs v-model="tab" line-theme="text">
-        <wd-tab :title="`已读 ${readMembers.length}`" />
-        <wd-tab :title="`未读 ${unreadMembers.length}`" />
-      </wd-tabs>
-
-      <z-paging
-        ref="pagingRef"
-        v-model="pagedMembers"
-        :fixed="false"
-        :auto="false"
-        class="min-h-0 flex-1"
-        :default-page-size="20"
-        :refresher-enabled="false"
-        :show-loading-more-no-more-view="false"
-        @query="queryList"
-      >
-        <view v-if="loading" class="flex justify-center py-80rpx">
-          <wd-loading />
-        </view>
-        <template v-else>
-          <view
-            v-for="member in pagedMembers"
-            :key="member.userId"
-            class="flex items-center gap-20rpx px-24rpx py-16rpx"
-          >
-            <ImAvatar :src="member.avatar" :name="member.nickname" :round="false" size="76rpx" />
-            <text class="min-w-0 flex-1 truncate text-30rpx text-[#333]">
-              {{ getMemberDisplayName(member) }}
-            </text>
-          </view>
-        </template>
-        <template #empty>
-          <wd-empty
-            v-if="!loading"
-            icon="user"
-            :tip="tab === 0 ? '暂无已读成员' : '全部已读'"
-          />
-        </template>
-      </z-paging>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { GroupMember, Message } from '../../../types'
 import { computed, nextTick, ref, watch } from 'vue'
@@ -166,3 +102,67 @@ async function loadReadUsers() {
   }
 }
 </script>
+
+<template>
+  <text class="whitespace-nowrap" @click.stop="open">{{ label }}</text>
+
+  <wd-popup
+    v-if="visible"
+    v-model="visible"
+    position="bottom"
+    root-portal
+    custom-style="height: 60vh; border-radius: 24rpx 24rpx 0 0;"
+    @after-enter="resetLocalPaging"
+  >
+    <view class="h-full flex flex-col bg-white">
+      <view class="flex items-center justify-between border-b border-b-[#f2f3f5] px-24rpx py-20rpx">
+        <view class="text-32rpx text-[#333] font-semibold">
+          消息已读情况
+        </view>
+        <wd-button size="small" variant="plain" @click="visible = false">
+          关闭
+        </wd-button>
+      </view>
+
+      <wd-tabs v-model="tab" line-theme="text">
+        <wd-tab :title="`已读 ${readMembers.length}`" />
+        <wd-tab :title="`未读 ${unreadMembers.length}`" />
+      </wd-tabs>
+
+      <z-paging
+        ref="pagingRef"
+        v-model="pagedMembers"
+        :fixed="false"
+        :auto="false"
+        class="min-h-0 flex-1"
+        :default-page-size="20"
+        :refresher-enabled="false"
+        :show-loading-more-no-more-view="false"
+        @query="queryList"
+      >
+        <view v-if="loading" class="flex justify-center py-80rpx">
+          <wd-loading />
+        </view>
+        <template v-else>
+          <view
+            v-for="member in pagedMembers"
+            :key="member.userId"
+            class="flex items-center gap-20rpx px-24rpx py-16rpx"
+          >
+            <ImAvatar :src="member.avatar" :name="member.nickname" :round="false" size="76rpx" />
+            <text class="min-w-0 flex-1 truncate text-30rpx text-[#333]">
+              {{ getMemberDisplayName(member) }}
+            </text>
+          </view>
+        </template>
+        <template #empty>
+          <wd-empty
+            v-if="!loading"
+            icon="user"
+            :tip="tab === 0 ? '暂无已读成员' : '全部已读'"
+          />
+        </template>
+      </z-paging>
+    </view>
+  </wd-popup>
+</template>

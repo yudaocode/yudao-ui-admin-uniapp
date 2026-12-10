@@ -1,3 +1,20 @@
+<script lang="ts" setup>
+import type { Group } from '../../../../types'
+import { computed } from 'vue'
+import { getGroupDisplayName } from '@/pages-im/utils/user'
+import GroupAvatar from '../../components/group-avatar.vue'
+
+const props = defineProps<{
+  group: Group // 群聊数据
+}>()
+
+const emit = defineEmits<{
+  open: [group: Group] // 打开群聊
+}>()
+
+const groupName = computed(() => getGroupDisplayName(props.group)) // 群聊展示名称
+</script>
+
 <template>
   <view class="flex items-center gap-20rpx px-24rpx active:bg-[#f5f5f5]" @click="emit('open', group)">
     <view class="py-16rpx">
@@ -19,20 +36,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { Group } from '../../../../types'
-import { computed } from 'vue'
-import { getGroupDisplayName } from '@/pages-im/utils/user'
-import GroupAvatar from '../../../../components/group-avatar.vue'
-
-const props = defineProps<{
-  group: Group // 群聊数据
-}>()
-
-const emit = defineEmits<{
-  open: [group: Group] // 打开群聊
-}>()
-
-const groupName = computed(() => getGroupDisplayName(props.group)) // 群聊展示名称
-</script>

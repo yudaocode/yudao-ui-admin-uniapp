@@ -1,3 +1,68 @@
+<script lang="ts" setup>
+import type { ImChannelMaterialPageReqVO } from '@/api/im/manager/channel/material'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+import ChannelSearchPicker from '../../components/channel-search-picker.vue'
+
+const emit = defineEmits<{
+  search: [data: ImChannelMaterialPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const channelPickerRef = ref<InstanceType<typeof ChannelSearchPicker>>()
+const formData = reactive({
+  channelId: undefined as number | undefined,
+  title: undefined as string | undefined,
+  type: undefined as number | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.channelId !== undefined) {
+    conditions.push(`频道:${channelPickerRef.value?.format(formData.channelId) || formData.channelId}`)
+  }
+  if (formData.title) {
+    conditions.push(`标题:${formData.title}`)
+  }
+  if (formData.type !== undefined) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.IM_CHANNEL_MATERIAL_TYPE, formData.type)}`)
+  }
+  if (formData.createTime?.[0] && formData.createTime?.[1]) {
+    conditions.push(`创建时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索素材'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    channelId: formData.channelId,
+    title: formData.title || undefined,
+    type: formData.type,
+    createTime: formatDateRange(formData.createTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.channelId = undefined
+  formData.title = undefined
+  formData.type = undefined
+  formData.createTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -33,66 +98,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { ImChannelMaterialPageReqVO } from '@/api/im/manager/channel/material'
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
-import ChannelSearchPicker from '../../components/channel-search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: ImChannelMaterialPageReqVO]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const channelPickerRef = ref<InstanceType<typeof ChannelSearchPicker>>() // 频道选择器
-const formData = reactive({
-  channelId: undefined as number | undefined,
-  title: undefined as string | undefined,
-  type: undefined as number | undefined,
-  createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.channelId !== undefined) {
-    conditions.push(`频道:${channelPickerRef.value?.format(formData.channelId) || formData.channelId}`)
-  }
-  if (formData.title) {
-    conditions.push(`标题:${formData.title}`)
-  }
-  if (formData.type !== undefined) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.IM_CHANNEL_MATERIAL_TYPE, formData.type)}`)
-  }
-  if (formData.createTime?.[0] && formData.createTime?.[1]) {
-    conditions.push(`创建时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索素材'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    channelId: formData.channelId,
-    title: formData.title || undefined,
-    type: formData.type,
-    createTime: formatDateRange(formData.createTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.channelId = undefined
-  formData.title = undefined
-  formData.type = undefined
-  formData.createTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

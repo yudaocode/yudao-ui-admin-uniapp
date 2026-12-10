@@ -1,3 +1,20 @@
+<script lang="ts" setup>
+import { computed } from 'vue'
+
+const props = defineProps<{
+  accepting: boolean // 是否正在接听
+  rejecting: boolean // 是否正在拒绝
+}>()
+
+const emit = defineEmits<{
+  accept: [] // 接听通话
+  reject: [] // 拒绝通话
+}>()
+
+const acceptDisabled = computed(() => props.accepting || props.rejecting)
+const rejectDisabled = computed(() => props.rejecting || props.accepting)
+</script>
+
 <template>
   <view class="relative z-2 grid grid-cols-2 gap-100rpx px-100rpx pb-[calc(100rpx+env(safe-area-inset-bottom))]">
     <view
@@ -22,23 +39,6 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { computed } from 'vue'
-
-const props = defineProps<{
-  accepting: boolean // 是否正在接听
-  rejecting: boolean // 是否正在拒绝
-}>()
-
-const emit = defineEmits<{
-  accept: [] // 接听通话
-  reject: [] // 拒绝通话
-}>()
-
-const acceptDisabled = computed(() => props.accepting || props.rejecting) // 接听按钮禁用状态
-const rejectDisabled = computed(() => props.rejecting || props.accepting) // 拒绝按钮禁用状态
-</script>
 
 <style scoped>
 .rtc-call-action {

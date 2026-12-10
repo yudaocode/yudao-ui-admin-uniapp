@@ -1,133 +1,3 @@
-<template>
-  <view class="shrink-0 border-t border-t-[#ddd] bg-[#f7f7f7] px-12rpx py-16rpx pb-[calc(16rpx+env(safe-area-inset-bottom))]">
-    <!-- 禁言 / 退群 / 封禁提示 -->
-    <view v-if="disabledTip" class="py-20rpx text-center text-27rpx text-[#999]">
-      {{ disabledTip }}
-    </view>
-    <template v-else>
-      <!-- 回复预览 -->
-      <ReplyPreview
-        v-if="replyTarget"
-        :quote="replyTarget"
-        :sender-name="replySenderName"
-        :recalled="replyRecalled"
-        closable
-        class="mb-14rpx"
-        @close="emit('clear-reply')"
-      />
-      <!-- 回执消息提示 -->
-      <ReplyPreview
-        v-if="receiptMode"
-        title="已开启消息回执，发送后可查看群成员已读情况"
-        closable
-        class="mb-14rpx"
-        @close="receiptMode = false"
-      />
-      <!-- 输入栏（微信式：输入框占主，图标在两侧） -->
-      <view class="flex items-end gap-12rpx">
-        <view
-          class="h-75rpx w-48rpx flex shrink-0 items-center justify-center"
-          @click="voiceMode = !voiceMode"
-        >
-          <view class="h-48rpx w-48rpx flex items-center justify-center border-3rpx border-[#333] rounded-full border-solid">
-            <view
-              class="h-32rpx w-32rpx text-[#333]"
-              :class="voiceMode ? 'i-carbon-keyboard' : 'i-carbon-volume-up-filled'"
-            />
-          </view>
-        </view>
-        <view
-          class="max-h-225rpx min-h-75rpx min-w-0 w-0 flex flex-1 items-center overflow-hidden rounded-8rpx bg-white"
-        >
-          <!-- 两种输入组件保持常驻，避免模式切换中断录音落盘或上传 -->
-          <wd-textarea
-            v-show="!voiceMode"
-            v-model="inputContent"
-            placeholder=""
-            :maxlength="1000"
-            :focus="inputFocused"
-            :cursor="inputCursor"
-            auto-height
-            compact
-            disable-default-padding
-            custom-class="!w-full !box-border !px-24rpx !py-18rpx"
-            custom-textarea-class="!max-h-189rpx !min-h-39rpx !overflow-y-auto !text-30rpx !leading-39rpx !text-[#181818]"
-            @input="handleTextInput"
-          />
-          <VoiceRecorder v-show="voiceMode" @send="handleSendVoice" />
-        </view>
-        <view class="h-75rpx w-48rpx flex shrink-0 items-center justify-center" @click="faceVisible = true">
-          <view class="i-carbon-face-satisfied h-48rpx w-48rpx text-[#333]" />
-        </view>
-        <view
-          v-if="voiceMode || !inputContent.trim()"
-          class="h-75rpx w-48rpx flex shrink-0 items-center justify-center"
-          @click="moreVisible = true"
-        >
-          <view class="i-carbon-add-alt h-48rpx w-48rpx text-[#333]" />
-        </view>
-        <wd-button v-else class="shrink-0" type="primary" size="small" @click="handleSendText()">
-          发送
-        </wd-button>
-      </view>
-
-      <!-- 更多发送方式 -->
-      <wd-popup v-model="moreVisible" position="bottom" root-portal custom-style="border-radius: 24rpx 24rpx 0 0;">
-        <view class="grid grid-cols-4 gap-x-18rpx gap-y-30rpx bg-[#f5f5f5] p-28rpx pb-[calc(32rpx+env(safe-area-inset-bottom))]">
-          <view class="im-tool-item" @click="handleSendImage(['album'])">
-            <view class="im-tool-icon">
-              <wd-icon name="image" size="52rpx" color="#555" />
-            </view>
-            <text>照片</text>
-          </view>
-          <view class="im-tool-item" @click="handleSendImage(['camera'])">
-            <view class="im-tool-icon">
-              <wd-icon name="camera" size="52rpx" color="#555" />
-            </view>
-            <text>拍摄</text>
-          </view>
-          <view class="im-tool-item" @click="handleSendVideo">
-            <view class="im-tool-icon">
-              <wd-icon name="video-camera" size="52rpx" color="#555" />
-            </view>
-            <text>{{ videoSending ? '发送中' : '视频' }}</text>
-          </view>
-          <view class="im-tool-item" @click="handleSendFile">
-            <view class="im-tool-icon">
-              <wd-icon name="folder" size="52rpx" color="#555" />
-            </view>
-            <text>{{ fileSending ? '发送中' : '文件' }}</text>
-          </view>
-          <view v-if="isGroup" class="im-tool-item" @click="openMentionPicker">
-            <view class="im-tool-icon">
-              <wd-icon name="user-add" size="52rpx" color="#555" />
-            </view>
-            <text>@成员</text>
-          </view>
-          <view v-if="isGroup && MESSAGE_GROUP_READ_ENABLED" class="im-tool-item" @click="enableReceiptMode">
-            <view class="im-tool-icon">
-              <wd-icon name="check-circle" size="52rpx" color="#555" />
-            </view>
-            <text>回执消息</text>
-          </view>
-        </view>
-      </wd-popup>
-
-      <!-- 表情面板 -->
-      <FacePicker v-model="faceVisible" @select="handleSelectFace" @select-emoji="handleSelectEmoji" />
-
-      <!-- @ 成员面板 -->
-      <MentionPicker
-        v-model="mentionVisible"
-        :members="mentionMembers"
-        :can-mention-all="canMentionAll"
-        @select="handleSelectMention"
-        @select-all="handleSelectMentionAll"
-      />
-    </template>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { ImFacePackUserItemRespVO } from '@/api/im/face/pack'
 import type { ImFaceUserItemRespVO } from '@/api/im/face/user-item'
@@ -140,7 +10,7 @@ import type {
   QuoteMessage,
   VideoMessage,
 } from '@/pages-im/utils/message'
-import type { UploadMessageData } from '../../../composables/useMessageSender'
+import type { UploadMessageData } from '../../../composables/use-message-sender'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
@@ -148,7 +18,7 @@ import {
   MESSAGE_GROUP_READ_ENABLED,
   MESSAGE_MEDIA_MAX_BYTES,
 } from '@/pages-im/utils/config'
-import { getMemberDisplayName } from '@/pages-im/utils/user'
+import { generateClientMessageId } from '@/pages-im/utils/message'
 import {
   CommonStatusEnum,
   IM_AT_ALL_NICKNAME,
@@ -157,8 +27,8 @@ import {
   ImGroupMemberRole,
   ImMessageType,
 } from '@/pages-im/utils/constants'
-import { useMediaUploader } from '../../../composables/useMediaUploader'
-import { generateClientMessageId } from '@/pages-im/utils/message'
+import { getMemberDisplayName } from '@/pages-im/utils/user'
+import { useMediaUploader } from '../../../composables/use-media-uploader'
 import FacePicker from './face-picker.vue'
 import MentionPicker from './mention-picker.vue'
 import ReplyPreview from './reply-preview.vue'
@@ -666,6 +536,136 @@ onUnmounted(() => {
   // #endif
 })
 </script>
+
+<template>
+  <view class="shrink-0 border-t border-t-[#ddd] bg-[#f7f7f7] px-12rpx py-16rpx pb-[calc(16rpx+env(safe-area-inset-bottom))]">
+    <!-- 禁言 / 退群 / 封禁提示 -->
+    <view v-if="disabledTip" class="py-20rpx text-center text-27rpx text-[#999]">
+      {{ disabledTip }}
+    </view>
+    <template v-else>
+      <!-- 回复预览 -->
+      <ReplyPreview
+        v-if="replyTarget"
+        :quote="replyTarget"
+        :sender-name="replySenderName"
+        :recalled="replyRecalled"
+        closable
+        class="mb-14rpx"
+        @close="emit('clear-reply')"
+      />
+      <!-- 回执消息提示 -->
+      <ReplyPreview
+        v-if="receiptMode"
+        title="已开启消息回执，发送后可查看群成员已读情况"
+        closable
+        class="mb-14rpx"
+        @close="receiptMode = false"
+      />
+      <!-- 输入栏（微信式：输入框占主，图标在两侧） -->
+      <view class="flex items-end gap-12rpx">
+        <view
+          class="h-75rpx w-48rpx flex shrink-0 items-center justify-center"
+          @click="voiceMode = !voiceMode"
+        >
+          <view class="h-48rpx w-48rpx flex items-center justify-center border-3rpx border-[#333] rounded-full border-solid">
+            <view
+              class="h-32rpx w-32rpx text-[#333]"
+              :class="voiceMode ? 'i-carbon-keyboard' : 'i-carbon-volume-up-filled'"
+            />
+          </view>
+        </view>
+        <view
+          class="max-h-225rpx min-h-75rpx min-w-0 w-0 flex flex-1 items-center overflow-hidden rounded-8rpx bg-white"
+        >
+          <!-- 两种输入组件保持常驻，避免模式切换中断录音落盘或上传 -->
+          <wd-textarea
+            v-show="!voiceMode"
+            v-model="inputContent"
+            placeholder=""
+            :maxlength="1000"
+            :focus="inputFocused"
+            :cursor="inputCursor"
+            auto-height
+            compact
+            disable-default-padding
+            custom-class="!w-full !box-border !px-24rpx !py-18rpx"
+            custom-textarea-class="!max-h-189rpx !min-h-39rpx !overflow-y-auto !text-30rpx !leading-39rpx !text-[#181818]"
+            @input="handleTextInput"
+          />
+          <VoiceRecorder v-show="voiceMode" @send="handleSendVoice" />
+        </view>
+        <view class="h-75rpx w-48rpx flex shrink-0 items-center justify-center" @click="faceVisible = true">
+          <view class="i-carbon-face-satisfied h-48rpx w-48rpx text-[#333]" />
+        </view>
+        <view
+          v-if="voiceMode || !inputContent.trim()"
+          class="h-75rpx w-48rpx flex shrink-0 items-center justify-center"
+          @click="moreVisible = true"
+        >
+          <view class="i-carbon-add-alt h-48rpx w-48rpx text-[#333]" />
+        </view>
+        <wd-button v-else class="shrink-0" type="primary" size="small" @click="handleSendText()">
+          发送
+        </wd-button>
+      </view>
+
+      <!-- 更多发送方式 -->
+      <wd-popup v-model="moreVisible" position="bottom" root-portal custom-style="border-radius: 24rpx 24rpx 0 0;">
+        <view class="grid grid-cols-4 gap-x-18rpx gap-y-30rpx bg-[#f5f5f5] p-28rpx pb-[calc(32rpx+env(safe-area-inset-bottom))]">
+          <view class="im-tool-item" @click="handleSendImage(['album'])">
+            <view class="im-tool-icon">
+              <wd-icon name="image" size="52rpx" color="#555" />
+            </view>
+            <text>照片</text>
+          </view>
+          <view class="im-tool-item" @click="handleSendImage(['camera'])">
+            <view class="im-tool-icon">
+              <wd-icon name="camera" size="52rpx" color="#555" />
+            </view>
+            <text>拍摄</text>
+          </view>
+          <view class="im-tool-item" @click="handleSendVideo">
+            <view class="im-tool-icon">
+              <wd-icon name="video-camera" size="52rpx" color="#555" />
+            </view>
+            <text>{{ videoSending ? '发送中' : '视频' }}</text>
+          </view>
+          <view class="im-tool-item" @click="handleSendFile">
+            <view class="im-tool-icon">
+              <wd-icon name="folder" size="52rpx" color="#555" />
+            </view>
+            <text>{{ fileSending ? '发送中' : '文件' }}</text>
+          </view>
+          <view v-if="isGroup" class="im-tool-item" @click="openMentionPicker">
+            <view class="im-tool-icon">
+              <wd-icon name="user-add" size="52rpx" color="#555" />
+            </view>
+            <text>@成员</text>
+          </view>
+          <view v-if="isGroup && MESSAGE_GROUP_READ_ENABLED" class="im-tool-item" @click="enableReceiptMode">
+            <view class="im-tool-icon">
+              <wd-icon name="check-circle" size="52rpx" color="#555" />
+            </view>
+            <text>回执消息</text>
+          </view>
+        </view>
+      </wd-popup>
+
+      <!-- 表情面板 -->
+      <FacePicker v-model="faceVisible" @select="handleSelectFace" @select-emoji="handleSelectEmoji" />
+
+      <!-- @ 成员面板 -->
+      <MentionPicker
+        v-model="mentionVisible"
+        :members="mentionMembers"
+        :can-mention-all="canMentionAll"
+        @select="handleSelectMention"
+        @select-all="handleSelectMentionAll"
+      />
+    </template>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .im-tool-item {

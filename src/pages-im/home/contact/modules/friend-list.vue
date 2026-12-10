@@ -1,3 +1,73 @@
+<script lang="ts" setup>
+import type { FriendLite } from '../../types'
+import { storeToRefs } from 'pinia'
+import { computed, nextTick, onMounted, ref } from 'vue'
+import { useFriendBuckets } from '../../composables/use-friend-buckets'
+import { useFriendStore } from '../../store/friend-store'
+import { useImRuntimeStore } from '../../store/runtime-store'
+import FriendItem from './friend-item.vue'
+
+const emit = defineEmits<{
+  add: []
+}>()
+
+const keyword = ref('')
+const scrollTarget = ref('')
+const friendStore = useFriendStore()
+const { getActiveFriendLiteList: friendItems, loading } = storeToRefs(friendStore)
+
+const { filtered: filteredFriends, buckets } = useFriendBuckets(friendItems, keyword)
+const displayGroups = computed(() => keyword.value
+  ? [{ letter: '', list: filteredFriends.value }]
+  : buckets.value) // 搜索态不展示分桶标题
+
+const indexLetters = computed(() => displayGroups.value.map(group => group.letter).filter(Boolean))
+
+const totalCount = computed(() => filteredFriends.value.length)
+
+/** 打开新增操作 */
+function handleAdd() {
+  emit('add')
+}
+
+/** 打开新的朋友页 */
+function goRequests() {
+  uni.navigateTo({ url: '/pages-im/home/contact/request/index?tab=friend' })
+}
+
+/** 打开群聊列表页 */
+function goGroupList() {
+  uni.navigateTo({ url: '/pages-im/home/contact/group/list/index' })
+}
+
+/** 打开好友资料页 */
+function openProfile(item: FriendLite) {
+  uni.navigateTo({
+    url: `/pages-im/home/contact/friend/detail/index?friendUserId=${item.id}`,
+  })
+}
+
+/** 滚动到字母分组 */
+function scrollTo(letter: string) {
+  scrollTarget.value = ''
+  nextTick(() => {
+    scrollTarget.value = `fl-${letter}`
+  })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  try {
+    if (!await useImRuntimeStore().ensure()) {
+      return
+    }
+    await friendStore.fetchFriendList()
+  } catch (error) {
+    console.warn('[IM friend list] 加载失败', error)
+  }
+})
+</script>
+
 <template>
   <view class="h-full flex flex-col bg-white">
     <!-- 搜索 -->
@@ -71,78 +141,6 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FriendLite } from '../../types'
-import { storeToRefs } from 'pinia'
-import { computed, nextTick, onMounted, ref } from 'vue'
-import { useFriendBuckets } from '../../composables/useFriendBuckets'
-import { useFriendStore } from '../../store/friendStore'
-import { useImRuntimeStore } from '../../store/runtimeStore'
-import FriendItem from './friend-item.vue'
-
-const emit = defineEmits<{
-  add: []
-}>()
-
-const keyword = ref('') // 搜索关键词
-const scrollTarget = ref('') // 滚动锚点
-const friendStore = useFriendStore()
-const { getActiveFriendLiteList: friendItems, loading } = storeToRefs(friendStore)
-
-const { filtered: filteredFriends, buckets } = useFriendBuckets(friendItems, keyword)
-const displayGroups = computed(() => keyword.value
-  ? [{ letter: '', list: filteredFriends.value }]
-  : buckets.value) // 搜索态不展示分桶标题
-
-/** 索引条字母 */
-const indexLetters = computed(() => displayGroups.value.map(group => group.letter).filter(Boolean))
-
-/** 好友总数 */
-const totalCount = computed(() => filteredFriends.value.length)
-
-/** 打开新增操作 */
-function handleAdd() {
-  emit('add')
-}
-
-/** 新的朋友 */
-function goRequests() {
-  uni.navigateTo({ url: '/pages-im/home/contact/request/index?tab=friend' })
-}
-
-/** 群聊列表 */
-function goGroupList() {
-  uni.navigateTo({ url: '/pages-im/home/contact/group/list/index' })
-}
-
-/** 打开好友资料页 */
-function openProfile(item: FriendLite) {
-  uni.navigateTo({
-    url: `/pages-im/home/contact/friend/detail/index?friendUserId=${item.id}`,
-  })
-}
-
-/** 滚动到字母分组 */
-function scrollTo(letter: string) {
-  scrollTarget.value = ''
-  nextTick(() => {
-    scrollTarget.value = `fl-${letter}`
-  })
-}
-
-/** 加载联系人 */
-onMounted(async () => {
-  try {
-    if (!await useImRuntimeStore().ensure()) {
-      return
-    }
-    await friendStore.fetchFriendList()
-  } catch (error) {
-    console.warn('[IM friend list] 加载失败', error)
-  }
-})
-</script>
 
 <style lang="scss" scoped>
 .friend-search-wrap {

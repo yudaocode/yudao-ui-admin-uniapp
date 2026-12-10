@@ -34,7 +34,7 @@ import {
   enqueueConversationWrites,
   isMessageTerminated,
   mergeMessageState,
-} from '@/pages-im/utils/messageSync'
+} from '@/pages-im/utils/message-sync'
 import { toTimestamp } from '@/pages-im/utils/time'
 import {
   ImConversationType,
@@ -45,8 +45,8 @@ import {
   isFriendNotification,
 } from '@/pages-im/utils/constants'
 import { isGroupQuit, tryGetSenderDisplayName } from '@/pages-im/utils/user'
-import { useGroupStore } from './groupStore'
-import { useConversationStore } from './conversationStore'
+import { useGroupStore } from './group-store'
+import { useConversationStore } from './conversation-store'
 
 /** 本地数据库消息转前端消息 */
 export function buildMessageFromDO(message: MessageDO): Message {

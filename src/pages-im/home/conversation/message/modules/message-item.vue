@@ -1,120 +1,4 @@
-<template>
-  <view
-    class="mb-28rpx"
-    :class="selectMode && canMultiSelect ? 'flex items-start gap-12rpx px-8rpx' : ''"
-    @click="onRootClick"
-  >
-    <!-- 多选勾选框 -->
-    <view v-if="selectMode && canMultiSelect" class="shrink-0" :style="{ paddingTop: showTime ? '62rpx' : '6rpx' }">
-      <wd-icon
-        :name="selected ? 'check-circle-fill' : 'check-circle'"
-        size="44rpx"
-        :color="selected ? '#07c160' : '#ccc'"
-      />
-    </view>
-    <view :class="selectMode && canMultiSelect ? 'min-w-0 flex-1' : ''">
-      <!-- 时间分隔 -->
-      <view v-if="showTime" class="mb-12rpx text-center text-22rpx text-[#aaa]">
-        {{ formatTimeTip(toTimestamp(message.sendTime)) }}
-      </view>
-      <!-- 私聊通话记录：保留一键重拨能力 -->
-      <view
-        v-if="privateRtcCallPayload"
-        class="flex items-start gap-16rpx"
-        :class="isSelf ? 'flex-row-reverse' : ''"
-      >
-        <view @click.stop="onAvatarClick">
-          <ImAvatar :src="senderAvatar" :name="senderRealNickname" size="80rpx" :round="false" />
-        </view>
-        <view
-          class="flex items-center gap-12rpx rounded-8rpx px-24rpx py-18rpx text-28rpx"
-          :class="isSelf ? 'bg-[#95ec69] text-[#222]' : 'bg-white text-[#333]'"
-          @click.stop="onRtcRedial"
-        >
-          <wd-icon name="phone" size="34rpx" />
-          <text>{{ privateRtcCallText }}</text>
-        </view>
-      </view>
-      <!-- 系统提示（撤回 / 群通知 / 好友提示 / 群通话）：居中灰条 -->
-      <view v-else-if="isSystemTip" class="py-6rpx text-center text-22rpx text-[#999]">
-        <MessageTipSegments
-          v-if="systemTipSegments.length"
-          :segments="systemTipSegments"
-          @mention-click="onMentionClick"
-        />
-        <text v-else>{{ systemTipText }}</text>
-      </view>
-      <!-- 普通消息 -->
-      <view
-        v-else
-        class="flex items-start gap-16rpx"
-        :class="isChannelMaterial ? 'justify-center px-16rpx' : isSelf ? 'flex-row-reverse' : ''"
-      >
-        <view v-if="!isChannelMaterial" @click.stop="onAvatarClick">
-          <ImAvatar :src="senderAvatar" :name="senderRealNickname" size="80rpx" :round="false" />
-        </view>
-        <view
-          class="max-w-[560rpx] flex flex-col"
-          :class="isChannelMaterial ? 'items-center' : isSelf ? 'items-end' : 'items-start'"
-        >
-          <!-- 群聊对方昵称 -->
-          <view v-if="showSenderName" class="mb-8rpx text-22rpx text-[#999]">
-            {{ senderName }}
-          </view>
-          <!-- 引用消息与气泡 -->
-          <view @longpress="onBubbleLongpress">
-            <ReplyPreview
-              v-if="quote"
-              :quote="quote"
-              :sender-name="quoteSenderName"
-              :recalled="quoteRecalled"
-              clickable
-              :mirrored="isSelf"
-              class="mb-12rpx"
-              @locate="emit('scroll-to-quote', $event)"
-            />
-            <MessageBubble
-              :type="message.type"
-              :content="message.content"
-              :self-send="isSelf"
-              :conversation-type="conversationType"
-              :mentions="mentionCandidates"
-              :upload-progress="message.uploadProgress"
-              :centered="isChannelMaterial"
-              @material-click="emit('material-click', $event)"
-              @open-merge="emit('merge-click', $event)"
-              @click-card="emit('card-click', $event)"
-              @mention-click="onMentionClick"
-            />
-          </view>
-          <!-- 发送状态 -->
-          <view
-            v-if="statusText || showGroupReadStatus || isAtMe"
-            class="mt-8rpx text-22rpx text-[#bbb]"
-            :class="isSelf ? 'text-right' : 'text-left'"
-            @click="onStatusClick"
-          >
-            <MessageReadStatus
-              v-if="showGroupReadStatus"
-              :message="message"
-              :group-id="targetId"
-              :group-members="groupMembers"
-              @receipt="onReceipt"
-            />
-            <text v-else-if="statusText">{{ statusText }}</text>
-            <text v-if="isAtMe" class="border border-[#fa5151] rounded-5rpx px-8rpx py-2rpx text-[#fa5151]">
-              @我
-            </text>
-          </view>
-        </view>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
-import { compareId } from '@/utils/id'
-
 import type {
   CardMessage,
   MaterialMessage,
@@ -151,8 +35,9 @@ import { MESSAGE_GROUP_READ_ENABLED, MESSAGE_PRIVATE_READ_ENABLED } from '@/page
 import { formatTimeTip, toTimestamp } from '@/pages-im/utils/time'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import MessageBubble from '@/pages-im/components/message-bubble.vue'
-import MessageReadStatus from './message-read-status.vue'
 import MessageTipSegments from '@/pages-im/components/message-tip-segments.vue'
+import { compareId } from '@/utils/id'
+import MessageReadStatus from './message-read-status.vue'
 import ReplyPreview from './reply-preview.vue'
 
 const props = defineProps<{
@@ -190,7 +75,7 @@ const canMultiSelect = computed(() => !!props.message.id
   && isNormalMessage(props.message.type)
   && props.message.status !== ImMessageStatus.RECALL)
 
-/** 点击发送状态：群聊自己消息查看已读成员 */
+/** 点击发送状态：发送失败时重试 */
 function onStatusClick() {
   if (props.selectMode) {
     return
@@ -402,3 +287,117 @@ const statusText = computed(() => {
   return ''
 })
 </script>
+
+<template>
+  <view
+    class="mb-28rpx"
+    :class="selectMode && canMultiSelect ? 'flex items-start gap-12rpx px-8rpx' : ''"
+    @click="onRootClick"
+  >
+    <!-- 多选勾选框 -->
+    <view v-if="selectMode && canMultiSelect" class="shrink-0" :style="{ paddingTop: showTime ? '62rpx' : '6rpx' }">
+      <wd-icon
+        :name="selected ? 'check-circle-fill' : 'check-circle'"
+        size="44rpx"
+        :color="selected ? '#07c160' : '#ccc'"
+      />
+    </view>
+    <view :class="selectMode && canMultiSelect ? 'min-w-0 flex-1' : ''">
+      <!-- 时间分隔 -->
+      <view v-if="showTime" class="mb-12rpx text-center text-22rpx text-[#aaa]">
+        {{ formatTimeTip(toTimestamp(message.sendTime)) }}
+      </view>
+      <!-- 私聊通话记录：保留一键重拨能力 -->
+      <view
+        v-if="privateRtcCallPayload"
+        class="flex items-start gap-16rpx"
+        :class="isSelf ? 'flex-row-reverse' : ''"
+      >
+        <view @click.stop="onAvatarClick">
+          <ImAvatar :src="senderAvatar" :name="senderRealNickname" size="80rpx" :round="false" />
+        </view>
+        <view
+          class="flex items-center gap-12rpx rounded-8rpx px-24rpx py-18rpx text-28rpx"
+          :class="isSelf ? 'bg-[#95ec69] text-[#222]' : 'bg-white text-[#333]'"
+          @click.stop="onRtcRedial"
+        >
+          <wd-icon name="phone" size="34rpx" />
+          <text>{{ privateRtcCallText }}</text>
+        </view>
+      </view>
+      <!-- 系统提示（撤回 / 群通知 / 好友提示 / 群通话）：居中灰条 -->
+      <view v-else-if="isSystemTip" class="py-6rpx text-center text-22rpx text-[#999]">
+        <MessageTipSegments
+          v-if="systemTipSegments.length"
+          :segments="systemTipSegments"
+          @mention-click="onMentionClick"
+        />
+        <text v-else>{{ systemTipText }}</text>
+      </view>
+      <!-- 普通消息 -->
+      <view
+        v-else
+        class="flex items-start gap-16rpx"
+        :class="isChannelMaterial ? 'justify-center px-16rpx' : isSelf ? 'flex-row-reverse' : ''"
+      >
+        <view v-if="!isChannelMaterial" @click.stop="onAvatarClick">
+          <ImAvatar :src="senderAvatar" :name="senderRealNickname" size="80rpx" :round="false" />
+        </view>
+        <view
+          class="max-w-[560rpx] flex flex-col"
+          :class="isChannelMaterial ? 'items-center' : isSelf ? 'items-end' : 'items-start'"
+        >
+          <!-- 群聊对方昵称 -->
+          <view v-if="showSenderName" class="mb-8rpx text-22rpx text-[#999]">
+            {{ senderName }}
+          </view>
+          <!-- 引用消息与气泡 -->
+          <view @longpress="onBubbleLongpress">
+            <ReplyPreview
+              v-if="quote"
+              :quote="quote"
+              :sender-name="quoteSenderName"
+              :recalled="quoteRecalled"
+              clickable
+              :mirrored="isSelf"
+              class="mb-12rpx"
+              @locate="emit('scroll-to-quote', $event)"
+            />
+            <MessageBubble
+              :type="message.type"
+              :content="message.content"
+              :self-send="isSelf"
+              :conversation-type="conversationType"
+              :mentions="mentionCandidates"
+              :upload-progress="message.uploadProgress"
+              :centered="isChannelMaterial"
+              @material-click="emit('material-click', $event)"
+              @open-merge="emit('merge-click', $event)"
+              @click-card="emit('card-click', $event)"
+              @mention-click="onMentionClick"
+            />
+          </view>
+          <!-- 发送状态 -->
+          <view
+            v-if="statusText || showGroupReadStatus || isAtMe"
+            class="mt-8rpx text-22rpx text-[#bbb]"
+            :class="isSelf ? 'text-right' : 'text-left'"
+            @click="onStatusClick"
+          >
+            <MessageReadStatus
+              v-if="showGroupReadStatus"
+              :message="message"
+              :group-id="targetId"
+              :group-members="groupMembers"
+              @receipt="onReceipt"
+            />
+            <text v-else-if="statusText">{{ statusText }}</text>
+            <text v-if="isAtMe" class="border border-[#fa5151] rounded-5rpx px-8rpx py-2rpx text-[#fa5151]">
+              @我
+            </text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</template>

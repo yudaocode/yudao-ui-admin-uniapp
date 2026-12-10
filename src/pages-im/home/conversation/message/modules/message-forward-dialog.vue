@@ -1,33 +1,3 @@
-<template>
-  <ForwardPicker
-    v-model="visible"
-    allow-create-group
-    @confirm="handleConfirm"
-    @create-group="createGroupAndForward"
-  >
-    <template #footer>
-      <view class="shrink-0 border-t border-t-[#e5e7eb] bg-white px-24rpx pb-[calc(16rpx+env(safe-area-inset-bottom))] pt-16rpx">
-        <view class="line-clamp-2 mb-12rpx text-24rpx text-[#999] leading-34rpx">
-          {{ forwardPreview }}
-        </view>
-        <view class="flex items-center gap-12rpx rounded-12rpx bg-[#f5f6f7] px-20rpx py-16rpx">
-          <wd-icon name="edit" size="30rpx" color="#9ca3af" />
-          <wd-input
-            v-model="leaveMessage"
-            custom-class="min-w-0 flex-1"
-            :maxlength="100"
-            placeholder="给朋友留言（选填）"
-            compact
-            clearable
-          />
-          <wd-icon name="face-smile-fill" size="34rpx" color="#576b95" @click="emojiVisible = true" />
-        </view>
-      </view>
-    </template>
-  </ForwardPicker>
-  <FacePicker v-model="emojiVisible" mode="emoji" @select-emoji="handleEmoji" />
-</template>
-
 <script lang="ts" setup>
 import type { ConversationDO } from '@/pages-im/utils/db'
 import type { Message } from '../../../types'
@@ -41,9 +11,9 @@ import {
   serializeMessage,
 } from '@/pages-im/utils/message'
 import { ImConversationType, ImMessageType } from '@/pages-im/utils/constants'
-import { useConversationStore } from '../../../store/conversationStore'
-import { sendMessageToConversation } from '../../../composables/useMessageSender'
-import { useMessageMultiSelect } from '../../../composables/useMessageMultiSelect'
+import { useConversationStore } from '../../../store/conversation-store'
+import { sendMessageToConversation } from '../../../composables/use-message-sender'
+import { useMessageMultiSelect } from '../../../composables/use-message-multi-select'
 import FacePicker from './face-picker.vue'
 import ForwardPicker from '../../../components/forward-picker.vue'
 
@@ -69,7 +39,7 @@ const messages = ref<Message[]>([]) // 待转发消息
 const mode = ref<MessageForwardMode>('single') // 转发方式
 const leaveMessage = ref('') // 转发留言
 const sending = ref(false)
-const creatingGroup = ref(false) // 是否正在新建群聊后续转
+const creatingGroup = ref(false) // 是否正在新建群聊后继续转发
 let sourceConversation: ConversationDO | undefined // 来源会话快照
 
 const forwardPreview = computed(() => {
@@ -221,8 +191,38 @@ watch(visible, (value) => {
   }
 })
 
-/** 卸载时取消当前任务 */
+/** 卸载 */
 onUnmounted(reset)
 
 defineExpose({ open })
 </script>
+
+<template>
+  <ForwardPicker
+    v-model="visible"
+    allow-create-group
+    @confirm="handleConfirm"
+    @create-group="createGroupAndForward"
+  >
+    <template #footer>
+      <view class="shrink-0 border-t border-t-[#e5e7eb] bg-white px-24rpx pb-[calc(16rpx+env(safe-area-inset-bottom))] pt-16rpx">
+        <view class="line-clamp-2 mb-12rpx text-24rpx text-[#999] leading-34rpx">
+          {{ forwardPreview }}
+        </view>
+        <view class="flex items-center gap-12rpx rounded-12rpx bg-[#f5f6f7] px-20rpx py-16rpx">
+          <wd-icon name="edit" size="30rpx" color="#9ca3af" />
+          <wd-input
+            v-model="leaveMessage"
+            custom-class="min-w-0 flex-1"
+            :maxlength="100"
+            placeholder="给朋友留言（选填）"
+            compact
+            clearable
+          />
+          <wd-icon name="face-smile-fill" size="34rpx" color="#576b95" @click="emojiVisible = true" />
+        </view>
+      </view>
+    </template>
+  </ForwardPicker>
+  <FacePicker v-model="emojiVisible" mode="emoji" @select-emoji="handleEmoji" />
+</template>

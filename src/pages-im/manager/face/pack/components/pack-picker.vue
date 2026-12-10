@@ -1,3 +1,94 @@
+<script lang="ts" setup>
+import type { ImFacePackPageReqVO, ImFacePackRespVO } from '@/api/im/manager/face/pack'
+
+import { ref } from 'vue'
+
+import { getManagerFacePackPage } from '@/api/im/manager/face/pack'
+import { DICT_TYPE } from '@/utils/constants'
+
+const props = withDefaults(defineProps<{
+  title?: string
+}>(), {
+  title: '选择表情包',
+})
+
+const emit = defineEmits<{
+  confirm: [pack: ImFacePackRespVO]
+}>()
+
+const visible = ref(false)
+const list = ref<ImFacePackRespVO[]>([])
+const tempSelected = ref<ImFacePackRespVO>() // 临时选中表情包
+const pagingRef = ref<ZPagingRef<ImFacePackRespVO>>()
+const queryParams = ref<ImFacePackPageReqVO>({
+  name: '',
+})
+
+/** 查询表情包列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getManagerFacePackPage({
+      pageNo,
+      pageSize,
+      name: queryParams.value.name || undefined,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 打开选择器 */
+function open(selected?: ImFacePackRespVO) {
+  visible.value = true
+  tempSelected.value = selected
+  queryParams.value = {
+    name: '',
+  }
+  pagingRef.value?.reload()
+}
+
+/** 选择表情包 */
+function handleSelect(item: ImFacePackRespVO) {
+  tempSelected.value = item
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  pagingRef.value?.reload()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.value = {
+    name: '',
+  }
+  pagingRef.value?.reload()
+}
+
+/** 取消 */
+function handleCancel() {
+  visible.value = false
+}
+
+/** 关闭时清理 */
+function handleClose() {
+  tempSelected.value = undefined
+  queryParams.value = {
+    name: '',
+  }
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  if (!tempSelected.value) return
+  emit('confirm', tempSelected.value)
+  visible.value = false
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -85,94 +176,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { ImFacePackPageReqVO, ImFacePackRespVO } from '@/api/im/manager/face/pack'
-import { ref } from 'vue'
-import { getManagerFacePackPage } from '@/api/im/manager/face/pack'
-import { DICT_TYPE } from '@/utils/constants'
-
-const props = withDefaults(defineProps<{
-  title?: string
-}>(), {
-  title: '选择表情包',
-})
-
-const emit = defineEmits<{
-  confirm: [pack: ImFacePackRespVO]
-}>()
-
-const visible = ref(false) // 弹窗显示状态
-const list = ref<ImFacePackRespVO[]>([]) // 表情包列表
-const tempSelected = ref<ImFacePackRespVO>() // 临时选中表情包
-const pagingRef = ref<ZPagingRef<ImFacePackRespVO>>() // 分页组件引用
-const queryParams = ref<ImFacePackPageReqVO>({ // 查询参数
-  name: '',
-})
-
-/** 查询表情包列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getManagerFacePackPage({
-      pageNo,
-      pageSize,
-      name: queryParams.value.name || undefined,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 打开选择器 */
-function open(selected?: ImFacePackRespVO) {
-  visible.value = true
-  tempSelected.value = selected
-  queryParams.value = {
-    name: '',
-  }
-  pagingRef.value?.reload()
-}
-
-/** 选择表情包 */
-function handleSelect(item: ImFacePackRespVO) {
-  tempSelected.value = item
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  pagingRef.value?.reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.value = {
-    name: '',
-  }
-  pagingRef.value?.reload()
-}
-
-/** 取消 */
-function handleCancel() {
-  visible.value = false
-}
-
-/** 关闭时清理 */
-function handleClose() {
-  tempSelected.value = undefined
-  queryParams.value = {
-    name: '',
-  }
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  if (!tempSelected.value) {
-    return
-  }
-  emit('confirm', tempSelected.value)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

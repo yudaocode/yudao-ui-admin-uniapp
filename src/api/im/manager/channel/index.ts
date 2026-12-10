@@ -5,7 +5,7 @@ import { http } from '@/http/http'
 export interface ImChannelPageReqVO extends PageParam {
   code?: string // 频道业务码
   name?: string // 频道名称
-  status?: number // 状态，参见 CommonStatusEnum 枚举类
+  status?: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 管理后台 - IM 频道新增 / 修改 Request VO */
@@ -15,7 +15,7 @@ export interface ImChannelSaveReqVO {
   name: string // 频道名称
   avatar?: string // 频道头像
   sort: number // 排序
-  status: number // 状态，参见 CommonStatusEnum 枚举类（0 启用 / 1 禁用）
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 管理后台 - IM 频道 Response VO */
@@ -25,16 +25,16 @@ export interface ImChannelRespVO {
   name: string // 频道名称
   avatar?: string // 频道头像
   sort: number // 排序
-  status: number // 状态，参见 CommonStatusEnum 枚举类
+  status: number // 状态，参见 CommonStatusEnum 枚举
   createTime: string // 创建时间
 }
 
-/** 获取频道分页 */
+/** 查询频道分页 */
 export function getManagerChannelPage(params: ImChannelPageReqVO) {
   return http.get<PageResult<ImChannelRespVO>>('/im/manager/channel/page', params)
 }
 
-/** 获取频道详情 */
+/** 查询频道 */
 export function getManagerChannel(id: number) {
   return http.get<ImChannelRespVO>('/im/manager/channel/get', { id })
 }
@@ -44,7 +44,7 @@ export function createManagerChannel(data: ImChannelSaveReqVO) {
   return http.post<number>('/im/manager/channel/create', data)
 }
 
-/** 修改频道 */
+/** 更新频道 */
 export function updateManagerChannel(data: ImChannelSaveReqVO) {
   return http.put<boolean>('/im/manager/channel/update', data)
 }
@@ -54,7 +54,7 @@ export function deleteManagerChannel(id: number) {
   return http.delete<boolean>('/im/manager/channel/delete', undefined, { id })
 }
 
-/** 获取启用的频道精简列表 */
+/** 查询频道精简列表 */
 export function getSimpleChannelList() {
   return http.get<ImChannelRespVO[]>('/im/manager/channel/simple-list')
 }

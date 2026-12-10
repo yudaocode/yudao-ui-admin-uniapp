@@ -2,7 +2,7 @@ import type {
   ImRtcCallNotification,
   ImRtcParticipantConnectedNotification,
   ImRtcParticipantDisconnectedNotification,
-} from '../store/rtcStore'
+} from '../store/rtc-store'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { storeToRefs } from 'pinia'
 import { getCurrentInstance } from 'vue'
@@ -24,9 +24,9 @@ import {
   ImRtcCallStatus,
   ImRtcParticipantStatus,
 } from '@/pages-im/utils/constants'
-import { requestRtcPermissions } from '@/pages-im/utils/rtcPermission'
+import { requestRtcPermissions } from '@/pages-im/utils/rtc-permission'
 import { useUserStore } from '@/store/user'
-import { useRtcStore } from '../store/rtcStore'
+import { useRtcStore } from '../store/rtc-store'
 
 let openingPage = false // 通话页是否正在入栈
 let startCallTask: Promise<boolean> | undefined // 发起通话 single-flight

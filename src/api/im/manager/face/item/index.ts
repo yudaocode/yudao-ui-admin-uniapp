@@ -5,7 +5,7 @@ import { http } from '@/http/http'
 export interface ImFacePackItemPageReqVO extends PageParam {
   packId?: number // 所属表情包编号
   name?: string // 表情名，模糊匹配
-  status?: number // 状态，参见 CommonStatusEnum 枚举类
+  status?: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 管理后台 - IM 表情包项新增 / 修改 Request VO */
@@ -17,7 +17,7 @@ export interface ImFacePackItemSaveReqVO {
   width: number // 渲染宽度（像素）
   height: number // 渲染高度（像素）
   sort: number // 排序
-  status: number // 状态，参见 CommonStatusEnum 枚举类（0 启用 / 1 禁用）
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 管理后台 - IM 表情包项 Response VO */
@@ -29,16 +29,16 @@ export interface ImFacePackItemRespVO {
   width: number // 渲染宽度（像素）
   height: number // 渲染高度（像素）
   sort: number // 排序
-  status: number // 状态，参见 CommonStatusEnum 枚举类
+  status: number // 状态，参见 CommonStatusEnum 枚举
   createTime: string // 创建时间
 }
 
-/** 获取表情分页 */
+/** 查询表情分页 */
 export function getManagerFacePackItemPage(params: ImFacePackItemPageReqVO) {
   return http.get<PageResult<ImFacePackItemRespVO>>('/im/manager/face-pack-item/page', params)
 }
 
-/** 获取表情详情 */
+/** 查询表情 */
 export function getManagerFacePackItem(id: number) {
   return http.get<ImFacePackItemRespVO>('/im/manager/face-pack-item/get', { id })
 }
@@ -48,7 +48,7 @@ export function createManagerFacePackItem(data: ImFacePackItemSaveReqVO) {
   return http.post<number>('/im/manager/face-pack-item/create', data)
 }
 
-/** 修改表情 */
+/** 更新表情 */
 export function updateManagerFacePackItem(data: ImFacePackItemSaveReqVO) {
   return http.put<boolean>('/im/manager/face-pack-item/update', data)
 }

@@ -1,93 +1,14 @@
-<template>
-  <scroll-view class="min-h-0 flex-1" scroll-y>
-    <view class="p-24rpx">
-      <view
-        v-for="item in friendRequests"
-        :key="item.id"
-        class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-      >
-        <view class="flex items-start gap-20rpx">
-          <view
-            class="shrink-0"
-            :class="canOpenFriendDetail(item) ? 'active:opacity-70' : ''"
-            @click.stop="openFriendDetail(item)"
-          >
-            <ImAvatar :src="getRequestAvatar(item)" :name="getPeerName(item)" />
-          </view>
-          <view class="min-w-0 flex-1">
-            <view class="flex items-center justify-between gap-12rpx">
-              <view class="truncate text-30rpx text-[#333] font-semibold">
-                {{ getRequestTitle(item) }}
-              </view>
-              <dict-tag :type="DICT_TYPE.IM_FRIEND_REQUEST_HANDLE_RESULT" :value="item.handleResult" />
-            </view>
-            <view class="mt-8rpx text-26rpx text-[#666]">
-              {{ item.applyContent || '申请添加好友' }}
-            </view>
-            <view v-if="item.handleContent" class="mt-8rpx text-24rpx text-[#999]">
-              拒绝理由：{{ item.handleContent }}
-            </view>
-            <view v-if="item.addSource != null" class="mt-8rpx flex items-center gap-8rpx text-24rpx text-[#999]">
-              <text>来源：</text>
-              <dict-tag :type="DICT_TYPE.IM_FRIEND_ADD_SOURCE" :value="item.addSource" />
-            </view>
-            <view class="mt-8rpx text-24rpx text-[#999]">
-              {{ formatDateTime(item.createTime) }}
-            </view>
-            <view v-if="canHandle(item)" class="mt-20rpx flex gap-16rpx">
-              <wd-button
-                class="flex-1"
-                size="small"
-                type="primary"
-                :loading="actingId === item.id && actingAction === 'agree'"
-                :disabled="actingId != null"
-                @click.stop="handleAgree(item)"
-              >
-                同意
-              </wd-button>
-              <wd-button
-                class="flex-1"
-                size="small"
-                type="danger"
-                variant="plain"
-                :loading="actingId === item.id && actingAction === 'refuse'"
-                :disabled="actingId != null"
-                @click.stop="handleRefuse(item)"
-              >
-                拒绝
-              </wd-button>
-            </view>
-          </view>
-        </view>
-      </view>
-      <wd-empty v-if="!loading && friendRequests.length === 0" icon="content" tip="暂无好友申请" />
-      <view v-if="friendRequests.length > 0" class="pb-24rpx pt-8rpx text-center">
-        <wd-button
-          v-if="hasMore"
-          size="small"
-          variant="plain"
-          :loading="loadingMore"
-          @click="loadMore"
-        >
-          加载更多
-        </wd-button>
-        <text v-else class="text-24rpx text-[#aaa]">没有更早的申请了</text>
-      </view>
-    </view>
-  </scroll-view>
-</template>
-
 <script lang="ts" setup>
 import type { FriendRequest } from '../../../types'
 import { ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import { DICT_TYPE, ImFriendRequestHandleResult } from '@/pages-im/utils/constants'
 import { useUserStore } from '@/store/user'
 import { formatDateTime } from '@/utils/date'
-import { useFriendStore } from '../../../store/friendStore'
-import ImAvatar from '@/pages-im/components/im-avatar.vue'
+import { useFriendStore } from '../../../store/friend-store'
 
 const userStore = useUserStore()
 const friendStore = useFriendStore()
@@ -204,3 +125,82 @@ function loadMore() {
 
 defineExpose({ load })
 </script>
+
+<template>
+  <scroll-view class="min-h-0 flex-1" scroll-y>
+    <view class="p-24rpx">
+      <view
+        v-for="item in friendRequests"
+        :key="item.id"
+        class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+      >
+        <view class="flex items-start gap-20rpx">
+          <view
+            class="shrink-0"
+            :class="canOpenFriendDetail(item) ? 'active:opacity-70' : ''"
+            @click.stop="openFriendDetail(item)"
+          >
+            <ImAvatar :src="getRequestAvatar(item)" :name="getPeerName(item)" />
+          </view>
+          <view class="min-w-0 flex-1">
+            <view class="flex items-center justify-between gap-12rpx">
+              <view class="truncate text-30rpx text-[#333] font-semibold">
+                {{ getRequestTitle(item) }}
+              </view>
+              <dict-tag :type="DICT_TYPE.IM_FRIEND_REQUEST_HANDLE_RESULT" :value="item.handleResult" />
+            </view>
+            <view class="mt-8rpx text-26rpx text-[#666]">
+              {{ item.applyContent || '申请添加好友' }}
+            </view>
+            <view v-if="item.handleContent" class="mt-8rpx text-24rpx text-[#999]">
+              拒绝理由：{{ item.handleContent }}
+            </view>
+            <view v-if="item.addSource != null" class="mt-8rpx flex items-center gap-8rpx text-24rpx text-[#999]">
+              <text>来源：</text>
+              <dict-tag :type="DICT_TYPE.IM_FRIEND_ADD_SOURCE" :value="item.addSource" />
+            </view>
+            <view class="mt-8rpx text-24rpx text-[#999]">
+              {{ formatDateTime(item.createTime) }}
+            </view>
+            <view v-if="canHandle(item)" class="mt-20rpx flex gap-16rpx">
+              <wd-button
+                class="flex-1"
+                size="small"
+                type="primary"
+                :loading="actingId === item.id && actingAction === 'agree'"
+                :disabled="actingId != null"
+                @click.stop="handleAgree(item)"
+              >
+                同意
+              </wd-button>
+              <wd-button
+                class="flex-1"
+                size="small"
+                type="danger"
+                variant="plain"
+                :loading="actingId === item.id && actingAction === 'refuse'"
+                :disabled="actingId != null"
+                @click.stop="handleRefuse(item)"
+              >
+                拒绝
+              </wd-button>
+            </view>
+          </view>
+        </view>
+      </view>
+      <wd-empty v-if="!loading && friendRequests.length === 0" icon="content" tip="暂无好友申请" />
+      <view v-if="friendRequests.length > 0" class="pb-24rpx pt-8rpx text-center">
+        <wd-button
+          v-if="hasMore"
+          size="small"
+          variant="plain"
+          :loading="loadingMore"
+          @click="loadMore"
+        >
+          加载更多
+        </wd-button>
+        <text v-else class="text-24rpx text-[#aaa]">没有更早的申请了</text>
+      </view>
+    </view>
+  </scroll-view>
+</template>

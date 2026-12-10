@@ -34,32 +34,32 @@ export function applyJoinGroup(data: ImGroupRequestApplyReqVO) {
   return http.post<number | null>('/im/group-request/apply', data)
 }
 
-/** 同意加群申请 */
+/** 同意加群申请（仅群主 / 管理员） */
 export function agreeGroupRequest(id: number | string) {
   return http.put<boolean>('/im/group-request/agree', undefined, { id })
 }
 
-/** 拒绝加群申请 */
+/** 拒绝加群申请（仅群主 / 管理员） */
 export function refuseGroupRequest(id: number | string, handleContent?: string) {
   return http.put<boolean>('/im/group-request/refuse', undefined, { id, handleContent })
 }
 
-/** 查询我管理群的未处理加群申请 */
+/** 查询我管理的群下未处理的加群申请列表 */
 export function getUnhandledRequestList() {
   return http.get<ImGroupRequestRespVO[]>('/im/group-request/unhandled-list')
 }
 
-/** 查询指定群下的全部加群申请 */
+/** 查询指定群的加群申请列表（含已处理，仅群主 / 管理员） */
 export function getGroupRequestListByGroupId(groupId: number) {
   return http.get<ImGroupRequestRespVO[]>('/im/group-request/list-by-group', { groupId })
 }
 
-/** 获得我相关的加群申请详情 */
+/** 查询加群申请（仅申请人、邀请人、群主 / 管理员可见） */
 export function getMyGroupRequest(id: number) {
   return http.get<ImGroupRequestRespVO | null>('/im/group-request/get', { id })
 }
 
-/** 增量拉取当前用户管理群的加群申请 */
+/** 增量拉取「我管理的群」下的加群申请（重连 / 离线补偿） */
 export function pullMyGroupRequestList(params: { lastUpdateTime?: number, lastId?: number, limit: number }) {
   return http.get<ImGroupRequestRespVO[]>('/im/group-request/pull', params)
 }

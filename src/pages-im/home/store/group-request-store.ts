@@ -20,20 +20,20 @@ import {
   ResourceRequestMode,
   ResourceWriteKey,
   runResourceRequest,
-} from '@/pages-im/utils/resourceRequest'
+} from '@/pages-im/utils/resource-request'
 
 /** IM 加群申请 Store */
 export const useGroupRequestStore = defineStore('imGroupRequestStore', () => {
   const unhandledList = ref<ImGroupRequestRespVO[]>([]) // 当前未处理加群申请
   const loading = ref(false) // 移动端申请列表加载状态
 
-  const getUnhandledGroupRequestCountMap = computed(() => { // 各群未处理申请数量
+  const getUnhandledGroupRequestCountMap = computed(() => {
     const map = new Map<number, number>()
     for (const request of unhandledList.value) {
       map.set(request.groupId, (map.get(request.groupId) ?? 0) + 1)
     }
     return map
-  })
+  }) // 各群未处理申请数量
 
   /** 获取指定群的未处理申请数量 */
   function getUnhandledGroupRequestCount(groupId: number) {

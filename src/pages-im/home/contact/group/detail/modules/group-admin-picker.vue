@@ -1,18 +1,3 @@
-<template>
-  <GroupMemberPicker
-    ref="pickerRef"
-    v-model="selectedIds"
-    title="设置群管理员"
-    :members="members"
-    :hide-ids="ownerUserIds"
-    :max-size="GROUP_ADMIN_MAX_COUNT"
-    allow-empty
-    :loading="submitting"
-    :close-on-confirm="false"
-    @confirm="confirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { GroupMember } from '../../../../types'
 import { computed, ref } from 'vue'
@@ -81,3 +66,18 @@ async function confirm(nextIds: number[]) {
 
 defineExpose({ open })
 </script>
+
+<template>
+  <GroupMemberPicker
+    ref="pickerRef"
+    v-model="selectedIds"
+    title="设置群管理员"
+    :members="members"
+    :hide-ids="ownerUserIds"
+    :max-size="GROUP_ADMIN_MAX_COUNT"
+    allow-empty
+    :loading="submitting"
+    :close-on-confirm="false"
+    @confirm="confirm"
+  />
+</template>

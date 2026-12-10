@@ -1,3 +1,56 @@
+<script lang="ts" setup>
+import type { GroupCardPreviewOptions } from '../../../composables/use-message-content-actions'
+import type { MergeMessage } from '@/pages-im/utils/message'
+import { computed, ref } from 'vue'
+import ImAvatar from '@/pages-im/components/im-avatar.vue'
+import MessageBubble from '@/pages-im/components/message-bubble.vue'
+import { parseMessage } from '@/pages-im/utils/message'
+import { formatMergeItemTime } from '@/pages-im/utils/time'
+import { useUserStore } from '@/store/user'
+import { useMessageContentActions } from '../../../composables/use-message-content-actions'
+
+const props = defineProps<{
+  conversationType: number // 当前会话类型
+  targetId: number // 当前会话目标编号
+  openGroupCardPreview: (options: GroupCardPreviewOptions) => void // 打开群名片资料
+}>()
+
+const visible = ref(false)
+const selfUserId = computed(() => useUserStore().userInfo.userId)
+const stack = ref<MergeMessage[]>([]) // 嵌套合并消息栈
+const currentPayload = computed(() => stack.value[stack.value.length - 1]) // 当前展示的合并消息
+const messages = computed(() => currentPayload.value?.messages || []) // 当前层消息列表
+const { handleMaterialClick, handleCardClick } = useMessageContentActions({
+  conversationType: computed(() => props.conversationType),
+  targetId: computed(() => props.targetId),
+  openGroupCardPreview: props.openGroupCardPreview,
+})
+
+/** 打开合并消息详情 */
+function open(content: string) {
+  const payload = parseMessage<MergeMessage>(content)
+  stack.value = payload ? [payload] : []
+  visible.value = true
+}
+
+/** 打开嵌套合并消息 */
+function handleNestedOpen(content: string) {
+  const payload = parseMessage<MergeMessage>(content)
+  if (payload) {
+    stack.value.push(payload)
+  }
+}
+
+/** 返回上一层合并消息 */
+function handleBack() {
+  if (stack.value.length > 1) {
+    stack.value.pop()
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup v-model="visible" position="bottom" root-portal custom-style="height: 80vh; border-radius: 24rpx 24rpx 0 0;">
     <view class="h-full flex flex-col bg-white">
@@ -45,56 +98,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { GroupCardPreviewOptions } from '../../../composables/useMessageContentActions'
-import type { MergeMessage } from '@/pages-im/utils/message'
-import { computed, ref } from 'vue'
-import { useUserStore } from '@/store/user'
-import { parseMessage } from '@/pages-im/utils/message'
-import { formatMergeItemTime } from '@/pages-im/utils/time'
-import { useMessageContentActions } from '../../../composables/useMessageContentActions'
-import ImAvatar from '@/pages-im/components/im-avatar.vue'
-import MessageBubble from '@/pages-im/components/message-bubble.vue'
-
-const props = defineProps<{
-  conversationType: number // 当前会话类型
-  targetId: number // 当前会话目标编号
-  openGroupCardPreview: (options: GroupCardPreviewOptions) => void // 打开群名片资料
-}>()
-
-const visible = ref(false)
-const selfUserId = computed(() => useUserStore().userInfo.userId)
-const stack = ref<MergeMessage[]>([]) // 嵌套合并消息栈
-const currentPayload = computed(() => stack.value[stack.value.length - 1]) // 当前展示的合并消息
-const messages = computed(() => currentPayload.value?.messages || []) // 当前层消息列表
-const { handleMaterialClick, handleCardClick } = useMessageContentActions({
-  conversationType: computed(() => props.conversationType),
-  targetId: computed(() => props.targetId),
-  openGroupCardPreview: props.openGroupCardPreview,
-})
-
-/** 打开合并消息详情 */
-function open(content: string) {
-  const payload = parseMessage<MergeMessage>(content)
-  stack.value = payload ? [payload] : []
-  visible.value = true
-}
-
-/** 打开嵌套合并消息 */
-function handleNestedOpen(content: string) {
-  const payload = parseMessage<MergeMessage>(content)
-  if (payload) {
-    stack.value.push(payload)
-  }
-}
-
-/** 返回上一层合并消息 */
-function handleBack() {
-  if (stack.value.length > 1) {
-    stack.value.pop()
-  }
-}
-
-defineExpose({ open })
-</script>

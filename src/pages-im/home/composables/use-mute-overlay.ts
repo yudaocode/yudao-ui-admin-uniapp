@@ -5,8 +5,8 @@ import { ImConversationType, ImGroupMemberRole } from '@/pages-im/utils/constant
 import { formatDate } from '@/utils/date'
 import { toTimestamp } from '@/pages-im/utils/time'
 import { isGroupQuit } from '@/pages-im/utils/user'
-import { useConversationStore } from '../store/conversationStore'
-import { useGroupStore } from '../store/groupStore'
+import { useConversationStore } from '../store/conversation-store'
+import { useGroupStore } from '../store/group-store'
 
 export interface MuteOverlayInfo {
   text: string

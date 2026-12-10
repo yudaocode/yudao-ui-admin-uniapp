@@ -1,3 +1,16 @@
+<script lang="ts" setup>
+import type { FriendLite } from '../../types'
+import ImAvatar from '@/pages-im/components/im-avatar.vue'
+
+defineProps<{
+  friend: FriendLite // 好友数据
+}>()
+
+const emit = defineEmits<{
+  open: [friend: FriendLite] // 打开好友资料
+}>()
+</script>
+
 <template>
   <view class="flex items-center gap-20rpx px-24rpx active:bg-[#f5f5f5]" @click="emit('open', friend)">
     <view class="py-16rpx">
@@ -13,16 +26,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FriendLite } from '../../types'
-import ImAvatar from '@/pages-im/components/im-avatar.vue'
-
-defineProps<{
-  friend: FriendLite // 好友数据
-}>()
-
-const emit = defineEmits<{
-  open: [friend: FriendLite] // 打开好友资料
-}>()
-</script>

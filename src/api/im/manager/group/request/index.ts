@@ -6,8 +6,8 @@ export interface ImGroupRequestManagerPageReqVO extends PageParam {
   groupId?: number // 群编号
   userId?: number // 申请人 / 被邀请人用户编号
   inviterUserId?: number // 邀请人用户编号
-  handleResult?: number // 处理结果，参见 ImGroupRequestHandleResultEnum 枚举类
-  addSource?: number // 加入来源，参见 ImGroupAddSourceEnum 枚举类
+  handleResult?: number // 处理结果，参见 ImGroupRequestHandleResultEnum 枚举
+  addSource?: number // 加入来源，参见 ImGroupAddSourceEnum 枚举
   createTime?: string[] // 创建时间
 }
 
@@ -21,8 +21,8 @@ export interface ImGroupRequestManagerRespVO {
   inviterUserId?: number // 邀请人用户编号；NULL 表示用户主动申请
   inviterNickname?: string // 邀请人昵称
   applyContent?: string // 申请理由
-  addSource?: number // 加入来源，参见 ImGroupAddSourceEnum 枚举类
-  handleResult: number // 处理结果，参见 ImGroupRequestHandleResultEnum 枚举类
+  addSource?: number // 加入来源，参见 ImGroupAddSourceEnum 枚举
+  handleResult: number // 处理结果，参见 ImGroupRequestHandleResultEnum 枚举
   handleUserId?: number // 处理人用户编号
   handleNickname?: string // 处理人昵称
   handleContent?: string // 处理理由
@@ -30,7 +30,7 @@ export interface ImGroupRequestManagerRespVO {
   createTime: string // 创建时间
 }
 
-/** 获取加群申请分页 */
+/** 查询加群申请分页 */
 export function getManagerGroupRequestPage(params: ImGroupRequestManagerPageReqVO) {
   return http.get<PageResult<ImGroupRequestManagerRespVO>>('/im/manager/group-request/page', params)
 }

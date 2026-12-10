@@ -23,7 +23,7 @@ export interface ImStatisticsManagerTrendRespVO {
 
 /** 管理后台 - IM 数据看板内容类型分布项 Response VO */
 export interface ImStatisticsManagerMessageTypeRespVO {
-  type: number // 消息类型，参见 ImContentTypeEnum 枚举类
+  type: number // 消息类型，参见 ImContentTypeEnum 枚举
   value: number // 消息数
 }
 
@@ -40,32 +40,32 @@ export interface ImStatisticsManagerTopSenderRespVO {
   messageCount: number // 消息数
 }
 
-/** 获取 KPI 概览 */
+/** 查询数据概览 */
 export function getStatisticsOverview() {
   return http.get<ImStatisticsManagerOverviewRespVO>('/im/manager/statistics/overview')
 }
 
-/** 获取消息趋势 */
+/** 查询消息趋势（私聊 / 群聊双线） */
 export function getMessageTrend(days: number) {
   return http.get<ImStatisticsManagerTrendRespVO>('/im/manager/statistics/message-trend', { days })
 }
 
-/** 获取用户趋势 */
+/** 查询用户趋势（新增注册 / 日活双线） */
 export function getUserTrend(days: number) {
   return http.get<ImStatisticsManagerTrendRespVO>('/im/manager/statistics/user-trend', { days })
 }
 
-/** 获取消息类型分布 */
+/** 查询内容类型分布（最近 30 天） */
 export function getMessageTypeDistribution() {
   return http.get<ImStatisticsManagerMessageTypeRespVO[]>('/im/manager/statistics/message-type-distribution')
 }
 
-/** 获取群规模分布 */
+/** 查询群规模分布 */
 export function getGroupSizeDistribution() {
   return http.get<ImStatisticsManagerGroupSizeRespVO[]>('/im/manager/statistics/group-size-distribution')
 }
 
-/** 获取消息 TOP 发送者 */
+/** 查询消息 TOP 发送者（最近 30 天） */
 export function getTopSenders() {
   return http.get<ImStatisticsManagerTopSenderRespVO[]>('/im/manager/statistics/top-senders')
 }

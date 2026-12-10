@@ -1,3 +1,85 @@
+<script lang="ts" setup>
+import type { ImPrivateMessageManagerPageReqVO } from '@/api/im/manager/message/private'
+
+import { computed, reactive, ref } from 'vue'
+
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const props = defineProps<{
+  senderId?: number
+  receiverId?: number
+}>()
+
+const emit = defineEmits<{
+  search: [data: ImPrivateMessageManagerPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const senderPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
+const receiverPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
+const formData = reactive({
+  senderId: props.senderId,
+  receiverId: props.receiverId,
+  type: undefined as number | undefined,
+  status: undefined as number | undefined,
+  content: undefined as string | undefined,
+  sendTime: [undefined, undefined] as [number | undefined, number | undefined],
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.senderId) {
+    conditions.push(`发送人:${senderPickerRef.value?.format(formData.senderId) || formData.senderId}`)
+  }
+  if (formData.receiverId) {
+    conditions.push(`接收人:${receiverPickerRef.value?.format(formData.receiverId) || formData.receiverId}`)
+  }
+  if (formData.type !== undefined) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.IM_CONTENT_TYPE, formData.type)}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.IM_MESSAGE_STATUS, formData.status)}`)
+  }
+  if (formData.content) {
+    conditions.push(`内容:${formData.content}`)
+  }
+  if (formData.sendTime?.[0] && formData.sendTime?.[1]) {
+    conditions.push(`发送时间:${formatDate(formData.sendTime[0])}~${formatDate(formData.sendTime[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索私聊消息'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    senderId: formData.senderId,
+    receiverId: formData.receiverId,
+    type: formData.type,
+    status: formData.status,
+    content: formData.content || undefined,
+    sendTime: formatDateRange(formData.sendTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.senderId = props.senderId
+  formData.receiverId = props.receiverId
+  formData.type = undefined
+  formData.status = undefined
+  formData.content = undefined
+  formData.sendTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -35,84 +117,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { ImPrivateMessageManagerPageReqVO } from '@/api/im/manager/message/private'
-import { computed, reactive, ref } from 'vue'
-import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
-
-const props = defineProps<{
-  senderId?: number
-  receiverId?: number
-}>()
-
-const emit = defineEmits<{
-  search: [data: ImPrivateMessageManagerPageReqVO]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const senderPickerRef = ref<any>() // 发送人选择器引用
-const receiverPickerRef = ref<any>() // 接收人选择器引用
-const formData = reactive({
-  senderId: props.senderId,
-  receiverId: props.receiverId,
-  type: undefined as number | undefined,
-  status: undefined as number | undefined,
-  content: undefined as string | undefined,
-  sendTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.senderId) {
-    conditions.push(`发送人:${senderPickerRef.value?.format(formData.senderId) || formData.senderId}`)
-  }
-  if (formData.receiverId) {
-    conditions.push(`接收人:${receiverPickerRef.value?.format(formData.receiverId) || formData.receiverId}`)
-  }
-  if (formData.type !== undefined) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.IM_CONTENT_TYPE, formData.type)}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.IM_MESSAGE_STATUS, formData.status)}`)
-  }
-  if (formData.content) {
-    conditions.push(`内容:${formData.content}`)
-  }
-  if (formData.sendTime?.[0] && formData.sendTime?.[1]) {
-    conditions.push(`发送时间:${formatDate(formData.sendTime[0])}~${formatDate(formData.sendTime[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索私聊消息'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    senderId: formData.senderId,
-    receiverId: formData.receiverId,
-    type: formData.type,
-    status: formData.status,
-    content: formData.content || undefined,
-    sendTime: formatDateRange(formData.sendTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.senderId = props.senderId
-  formData.receiverId = props.receiverId
-  formData.type = undefined
-  formData.status = undefined
-  formData.content = undefined
-  formData.sendTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

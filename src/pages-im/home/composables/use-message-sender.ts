@@ -30,12 +30,12 @@ import {
   ImMessageStatus,
 } from '@/pages-im/utils/constants'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { useConversationStore } from '../store/conversationStore'
+import { useConversationStore } from '../store/conversation-store'
 import {
   buildMessageDO,
   buildMessageFromDO,
   useMessageStore,
-} from '../store/messageStore'
+} from '../store/message-store'
 import { MESSAGE_GROUP_READ_ENABLED, MESSAGE_PRIVATE_READ_ENABLED } from '@/pages-im/utils/config'
 
 /** 消息发送扩展选项 */

@@ -1,32 +1,3 @@
-<template>
-  <view
-    class="min-w-0 flex items-center gap-12rpx rounded-8rpx bg-black/5 px-16rpx py-10rpx text-24rpx text-[#666] leading-34rpx"
-    :class="[
-      mirrored ? 'flex-row-reverse text-right' : '',
-      clickable && !recalled ? 'active:bg-black/10' : '',
-    ]"
-    @click.stop="handleClick"
-  >
-    <text v-if="senderName" class="shrink-0">{{ senderName }}：</text>
-    <text v-if="recalled" class="min-w-0 flex-1 italic">原消息已撤回</text>
-    <template v-else-if="quote">
-      <wd-img
-        v-if="thumbnailUrl"
-        :src="thumbnailUrl"
-        width="52rpx"
-        height="52rpx"
-        radius="6rpx"
-        mode="aspectFill"
-      />
-      <wd-icon v-else-if="quote.type === ImMessageType.FILE" name="folder" size="30rpx" />
-      <wd-icon v-else-if="quote.type === ImMessageType.VOICE" name="sound" size="30rpx" />
-      <text selectable class="line-clamp-2 min-w-0 flex-1 break-all">{{ previewText }}</text>
-    </template>
-    <text v-else selectable class="line-clamp-2 min-w-0 flex-1 break-all">{{ title }}</text>
-    <wd-icon v-if="closable" name="close" size="28rpx" @click.stop="emit('close')" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type {
   AudioMessage,
@@ -117,3 +88,32 @@ function handleClick() {
   }
 }
 </script>
+
+<template>
+  <view
+    class="min-w-0 flex items-center gap-12rpx rounded-8rpx bg-black/5 px-16rpx py-10rpx text-24rpx text-[#666] leading-34rpx"
+    :class="[
+      mirrored ? 'flex-row-reverse text-right' : '',
+      clickable && !recalled ? 'active:bg-black/10' : '',
+    ]"
+    @click.stop="handleClick"
+  >
+    <text v-if="senderName" class="shrink-0">{{ senderName }}：</text>
+    <text v-if="recalled" class="min-w-0 flex-1 italic">原消息已撤回</text>
+    <template v-else-if="quote">
+      <wd-img
+        v-if="thumbnailUrl"
+        :src="thumbnailUrl"
+        width="52rpx"
+        height="52rpx"
+        radius="6rpx"
+        mode="aspectFill"
+      />
+      <wd-icon v-else-if="quote.type === ImMessageType.FILE" name="folder" size="30rpx" />
+      <wd-icon v-else-if="quote.type === ImMessageType.VOICE" name="sound" size="30rpx" />
+      <text selectable class="line-clamp-2 min-w-0 flex-1 break-all">{{ previewText }}</text>
+    </template>
+    <text v-else selectable class="line-clamp-2 min-w-0 flex-1 break-all">{{ title }}</text>
+    <wd-icon v-if="closable" name="close" size="28rpx" @click.stop="emit('close')" />
+  </view>
+</template>

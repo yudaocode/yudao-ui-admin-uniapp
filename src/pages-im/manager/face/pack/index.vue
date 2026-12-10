@@ -1,3 +1,89 @@
+<!-- 表情包列表页 -->
+<script lang="ts" setup>
+import type { ImFacePackPageReqVO, ImFacePackRespVO } from '@/api/im/manager/face/pack'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getManagerFacePackPage } from '@/api/im/manager/face/pack'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<ImFacePackRespVO[]>([])
+const pagingRef = ref<ZPagingRef<ImFacePackRespVO>>()
+const queryParams = ref<ImFacePackPageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询表情包列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getManagerFacePackPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: ImFacePackPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增表情包 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-im/manager/face/pack/form/index',
+  })
+}
+
+/** 查看表情包详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-im/manager/face/pack/detail/index?id=${id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('im:manager:face-pack:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('im:manager:face-pack:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -28,7 +114,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="flex items-center gap-20rpx p-24rpx">
             <wd-img
@@ -62,89 +148,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ImFacePackPageReqVO, ImFacePackRespVO } from '@/api/im/manager/face/pack'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getManagerFacePackPage } from '@/api/im/manager/face/pack'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<ImFacePackRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<ImFacePackPageReqVO>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询表情包列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getManagerFacePackPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: ImFacePackPageReqVO) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增表情包 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-im/manager/face/pack/form/index',
-  })
-}
-
-/** 查看表情包详情 */
-function handleDetail(item: ImFacePackRespVO) {
-  uni.navigateTo({
-    url: `/pages-im/manager/face/pack/detail/index?id=${item.id}`,
-  })
-}
-
-/** 注册表情包变更监听 */
-onMounted(() => {
-  uni.$on('im:manager:face-pack:reload', reload)
-})
-
-/** 移除表情包变更监听 */
-onUnload(() => {
-  uni.$off('im:manager:face-pack:reload', reload)
-})
-</script>

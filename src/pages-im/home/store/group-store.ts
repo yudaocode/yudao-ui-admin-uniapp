@@ -26,21 +26,21 @@ import {
   ImMessageStatus,
   ImMessageType,
 } from '@/pages-im/utils/constants'
-import { useConversationStore } from './conversationStore'
-import { useGroupRequestStore } from './groupRequestStore'
+import { useConversationStore } from './conversation-store'
+import { useGroupRequestStore } from './group-request-store'
 import {
   isResourceRequestPending,
   ResourceRequestKey,
   ResourceRequestMode,
   runResourceRequest,
-} from '@/pages-im/utils/resourceRequest'
+} from '@/pages-im/utils/resource-request'
 import {
   enqueueConversationWrite,
   enqueueConversationWrites,
   isRelationTerminated,
   markRelationTerminated,
   reopenRelation,
-} from '@/pages-im/utils/messageSync'
+} from '@/pages-im/utils/message-sync'
 
 /** IM 群聊 Store */
 export const useGroupStore = defineStore('imGroupStore', () => {

@@ -1,94 +1,25 @@
-<template>
-  <view class="rtc-page">
-    <!-- 视频画面 -->
-    <view
-      id="rtc-media-stage"
-      class="rtc-media-stage"
-      :data-tile-count="mediaParticipants.length"
-    >
-      <RtcCallParticipantTile
-        v-for="participant in mediaParticipants"
-        :key="participant.userId"
-        :member="participant"
-        :is-local="participant.isLocal"
-        :video-track="participant.videoTrack"
-        :video-visible="participant.videoVisible"
-        :media-state="participant.mediaState"
-        :audio-track="participant.audioTrack"
-        :speaker-enabled="speakerEnabled"
-      />
-    </view>
-
-    <!-- #ifdef APP-PLUS -->
-    <RtcLiveKitBridge />
-    <!-- #endif -->
-
-    <!-- 通话信息 -->
-    <view class="relative z-2 flex flex-1 flex-col items-center px-48rpx pt-[calc(100rpx+env(safe-area-inset-top))]">
-      <ImAvatar :src="peerAvatar" :name="peerNickname" size="168rpx" />
-      <view class="line-clamp-1 mt-30rpx max-w-560rpx text-40rpx text-white font-medium">
-        {{ peerNickname || '音视频通话' }}
-      </view>
-      <view class="mt-16rpx text-28rpx text-white/70">
-        {{ statusText }}
-      </view>
-      <view v-if="reconnecting" class="mt-16rpx rounded-full bg-black/30 px-24rpx py-10rpx text-24rpx text-white">
-        网络重连中…
-      </view>
-    </view>
-
-    <!-- 来电操作 -->
-    <RtcCallIncoming
-      v-if="stage === ImRtcCallStage.INCOMING"
-      :accepting="accepting"
-      :rejecting="rejecting"
-      @accept="handleAccept"
-      @reject="handleReject"
-    />
-
-    <!-- 呼叫中 / 通话中操作 -->
-    <RtcCallControls
-      v-else
-      :stage="stage"
-      :is-group="isGroup"
-      :is-video="isVideo"
-      :mic-enabled="micEnabled"
-      :camera-enabled="cameraEnabled"
-      :speaker-enabled="speakerEnabled"
-      :screen-share-enabled="screenShareEnabled"
-      :invite-candidates="inviteCandidates"
-      @hangup="handleHangup"
-      @invite="handleInvite"
-      @toggle-mic="toggleMic"
-      @toggle-camera="toggleCamera"
-      @toggle-speaker="toggleSpeaker"
-      @toggle-screen-share="toggleScreenShare"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { GroupMember } from '../../../../types'
-import type { RtcConnectFailedReason, RtcParticipantTracks } from '../../../../composables/useLiveKitRoom'
+import type { RtcConnectFailedReason, RtcParticipantTracks } from '../../../../composables/use-livekit-room'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { noAnswerCallCheck } from '@/api/im/rtc'
+import ImAvatar from '@/pages-im/components/im-avatar.vue'
+import { RTC_NO_ANSWER_CALL_CHECK_INTERVAL_MS } from '@/pages-im/utils/config'
+import { CommonStatusEnum, ImConversationType, ImRtcCallMediaType, ImRtcCallStage } from '@/pages-im/utils/constants'
+import { formatCallDuration } from '@/pages-im/utils/time'
 import {
   getMemberDisplayName as getMemberName,
   getSenderAvatar,
   getSenderDisplayName,
 } from '@/pages-im/utils/user'
-import { RTC_NO_ANSWER_CALL_CHECK_INTERVAL_MS } from '@/pages-im/utils/config'
-import { formatCallDuration } from '@/pages-im/utils/time'
-import { noAnswerCallCheck } from '@/api/im/rtc'
 import { useUserStore } from '@/store/user'
-import { useImRtc } from '../../../../composables/useImRtc'
-import { useLiveKitRoom } from '../../../../composables/useLiveKitRoom'
-import { useGroupCallMembers } from '../../../../composables/useGroupCallMembers'
-import { useGroupStore } from '../../../../store/groupStore'
-import { useRtcStore } from '../../../../store/rtcStore'
-import { useImRuntimeStore } from '../../../../store/runtimeStore'
-import { CommonStatusEnum, ImConversationType, ImRtcCallMediaType, ImRtcCallStage } from '@/pages-im/utils/constants'
-import ImAvatar from '@/pages-im/components/im-avatar.vue'
+import { useImRtc } from '../../../../composables/use-im-rtc'
+import { useLiveKitRoom } from '../../../../composables/use-livekit-room'
+import { useGroupCallMembers } from '../../../../composables/use-group-call-members'
+import { useGroupStore } from '../../../../store/group-store'
+import { useRtcStore } from '../../../../store/rtc-store'
+import { useImRuntimeStore } from '../../../../store/runtime-store'
 import RtcCallControls from './rtc-call-controls.vue'
 import RtcCallIncoming from './rtc-call-incoming.vue'
 import RtcCallParticipantTile from './rtc-call-participant-tile.vue'
@@ -394,14 +325,17 @@ function checkNoAnswer() {
   void noAnswerCallCheck(source.room).catch(() => undefined)
 }
 
+/** 通话凭证变化且运行时就绪后连接房间 */
 watch(() => call.value?.token, () => {
   if (runtimeReady) {
     void connectRoom()
   }
 })
+
+/** 群编号变化时加载群通话成员 */
 watch(groupId, loadGroupMembers, { immediate: true })
 
-/** 初始化通话页 */
+/** 初始化 */
 onMounted(async () => {
   try {
     if (!await useImRuntimeStore().ensure()) {
@@ -433,13 +367,82 @@ function teardown() {
   return finishCall('page-unload')
 }
 
-/** 组件卸载时执行同一套幂等清理 */
+/** 卸载 */
 onUnmounted(() => {
   void finishCall('page-unload')
 })
 
 defineExpose({ teardown })
 </script>
+
+<template>
+  <view class="rtc-page">
+    <!-- 视频画面 -->
+    <view
+      id="rtc-media-stage"
+      class="rtc-media-stage"
+      :data-tile-count="mediaParticipants.length"
+    >
+      <RtcCallParticipantTile
+        v-for="participant in mediaParticipants"
+        :key="participant.userId"
+        :member="participant"
+        :is-local="participant.isLocal"
+        :video-track="participant.videoTrack"
+        :video-visible="participant.videoVisible"
+        :media-state="participant.mediaState"
+        :audio-track="participant.audioTrack"
+        :speaker-enabled="speakerEnabled"
+      />
+    </view>
+
+    <!-- #ifdef APP-PLUS -->
+    <RtcLiveKitBridge />
+    <!-- #endif -->
+
+    <!-- 通话信息 -->
+    <view class="relative z-2 flex flex-1 flex-col items-center px-48rpx pt-[calc(100rpx+env(safe-area-inset-top))]">
+      <ImAvatar :src="peerAvatar" :name="peerNickname" size="168rpx" />
+      <view class="line-clamp-1 mt-30rpx max-w-560rpx text-40rpx text-white font-medium">
+        {{ peerNickname || '音视频通话' }}
+      </view>
+      <view class="mt-16rpx text-28rpx text-white/70">
+        {{ statusText }}
+      </view>
+      <view v-if="reconnecting" class="mt-16rpx rounded-full bg-black/30 px-24rpx py-10rpx text-24rpx text-white">
+        网络重连中…
+      </view>
+    </view>
+
+    <!-- 来电操作 -->
+    <RtcCallIncoming
+      v-if="stage === ImRtcCallStage.INCOMING"
+      :accepting="accepting"
+      :rejecting="rejecting"
+      @accept="handleAccept"
+      @reject="handleReject"
+    />
+
+    <!-- 呼叫中 / 通话中操作 -->
+    <RtcCallControls
+      v-else
+      :stage="stage"
+      :is-group="isGroup"
+      :is-video="isVideo"
+      :mic-enabled="micEnabled"
+      :camera-enabled="cameraEnabled"
+      :speaker-enabled="speakerEnabled"
+      :screen-share-enabled="screenShareEnabled"
+      :invite-candidates="inviteCandidates"
+      @hangup="handleHangup"
+      @invite="handleInvite"
+      @toggle-mic="toggleMic"
+      @toggle-camera="toggleCamera"
+      @toggle-speaker="toggleSpeaker"
+      @toggle-screen-share="toggleScreenShare"
+    />
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .rtc-page {

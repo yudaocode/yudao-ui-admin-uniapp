@@ -11,8 +11,7 @@ const state = reactive({
   selectedClientMessageIds: [] as string[], // 已选客户端消息编号，按选中顺序保序
 })
 
-/** 已选 clientMessageId 集合 */
-const selectedIdSet = computed(() => new Set(state.selectedClientMessageIds))
+const selectedIdSet = computed(() => new Set(state.selectedClientMessageIds)) // 已选 clientMessageId 集合
 
 /** 进入多选模式，可附带初始勾选项 */
 function enter(initialMessage?: Message) {

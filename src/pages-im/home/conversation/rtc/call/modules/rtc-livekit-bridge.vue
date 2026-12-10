@@ -1,16 +1,7 @@
-<template>
-  <!-- App 通话媒体桥：逻辑层只下发目标状态，LiveKit 在 renderjs 视图层运行 -->
-  <!-- `livekit` 是 renderjs 模块名，由 uni 编译器解析为视图层方法；Volar 按组件实例属性检查，无法识别该绑定 -->
-  <!-- @vue-expect-error renderjs 模块绑定不属于组件实例类型 -->
-  <view class="hidden" :prop="state" :change:prop="livekit.applyState">
-    <view id="rtc-livekit-audio-host" />
-  </view>
-</template>
-
 <script lang="ts">
-import type { RtcLiveKitBridgeEvent, RtcLiveKitBridgeState } from '../../../../composables/useLiveKitAppRoom'
+import type { RtcLiveKitBridgeEvent, RtcLiveKitBridgeState } from '../../../../composables/use-livekit-app-room'
 import { computed, defineComponent, inject } from 'vue'
-import { RTC_LIVEKIT_BRIDGE_KEY } from '../../../../composables/useLiveKitAppRoom'
+import { RTC_LIVEKIT_BRIDGE_KEY } from '../../../../composables/use-livekit-app-room'
 
 const IDLE_STATE: RtcLiveKitBridgeState = {
   livekitUrl: '',
@@ -43,6 +34,7 @@ export default defineComponent({
 
 <script module="livekit" lang="renderjs">
 import { parseId } from '@/utils/id'
+
 const AUDIO_HOST_ID = 'rtc-livekit-audio-host' // 远端音频元素容器
 const VIDEO_HOST_PREFIX = 'rtc-video-host-' // 与 rtc-call-participant-tile 的视频容器 id 保持一致
 const VIDEO_HOST_RETRY_FRAMES = 30 // 等待 Tile 视频容器渲染的最多帧数
@@ -428,3 +420,12 @@ export default {
   },
 }
 </script>
+
+<template>
+  <!-- App 通话媒体桥：逻辑层只下发目标状态，LiveKit 在 renderjs 视图层运行 -->
+  <!-- `livekit` 是 renderjs 模块名，由 uni 编译器解析为视图层方法；Volar 按组件实例属性检查，无法识别该绑定 -->
+  <!-- @vue-expect-error renderjs 模块绑定不属于组件实例类型 -->
+  <view class="hidden" :prop="state" :change:prop="livekit.applyState">
+    <view id="rtc-livekit-audio-host" />
+  </view>
+</template>

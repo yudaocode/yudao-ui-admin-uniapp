@@ -13,8 +13,8 @@ import {
 } from '@/pages-im/utils/constants'
 import { useUserStore } from '@/store/user'
 import { isSameArray } from '@/utils/is'
-import { useFriendStore } from './friendStore'
-import { useGroupStore } from './groupStore'
+import { useFriendStore } from './friend-store'
+import { useGroupStore } from './group-store'
 
 /** RTC_CALL 通话信令载荷 */
 export interface ImRtcCallNotification {
@@ -74,7 +74,7 @@ export const useRtcStore = defineStore('imRtc', () => {
   const leftUserIdsByRoom = ref<Map<string, Set<number>>>(new Map()) // 各房间已退出或拒绝的参与者
 
   const isActive = computed(() => stage.value !== ImRtcCallStage.IDLE) // 是否处于通话阶段
-  const peerNickname = computed(() => { // 对端或群聊显示名
+  const peerNickname = computed(() => {
     if (stage.value === ImRtcCallStage.INCOMING) {
       return incomingPayload.value?.inviterNickname || ''
     }
@@ -87,8 +87,8 @@ export const useRtcStore = defineStore('imRtc', () => {
     }
     const peerUserId = resolvePrivatePeerUserId(currentCall)
     return (peerUserId && useFriendStore().getFriend(peerUserId)?.nickname) || ''
-  })
-  const peerAvatar = computed(() => { // 对端或群聊头像
+  }) // 对端或群聊显示名
+  const peerAvatar = computed(() => {
     if (stage.value === ImRtcCallStage.INCOMING) {
       return incomingPayload.value?.inviterAvatar || ''
     }
@@ -101,7 +101,7 @@ export const useRtcStore = defineStore('imRtc', () => {
     }
     const peerUserId = resolvePrivatePeerUserId(currentCall)
     return (peerUserId && useFriendStore().getFriend(peerUserId)?.avatar) || ''
-  })
+  }) // 对端或群聊头像
 
   /** 获取私聊对端用户编号 */
   function resolvePrivatePeerUserId(currentCall: ImRtcCallRespVO): number | undefined {

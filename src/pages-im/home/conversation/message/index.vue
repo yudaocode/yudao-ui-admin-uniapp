@@ -1,21 +1,10 @@
-<template>
-  <MessagePanel
-    v-if="isTargetValid"
-    :conversation-type="conversationType"
-    :target-id="targetId"
-    :locate-message-id="locateMessageId"
-    :mention-message-id="mentionMessageId"
-    :active="active"
-  />
-</template>
-
+<!-- IM 聊天消息页 -->
 <script lang="ts" setup>
-import { isPositiveId, parseId } from '@/utils/id'
-
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
-import { computed, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
 import { ImConversationType } from '@/pages-im/utils/constants'
+import { isPositiveId, parseId } from '@/utils/id'
 import MessagePanel from './modules/message-panel.vue'
 
 const props = defineProps<{
@@ -41,7 +30,7 @@ const isTargetValid = computed(() => isPositiveId(targetId.value))
 const locateMessageId = computed(() => props.locateMessageId ? parseId(props.locateMessageId) : undefined)
 const mentionMessageId = computed(() => props.mentionMessageId ? parseId(props.mentionMessageId) : undefined)
 
-/** 进入页面 */
+/** 初始化 */
 onShow(() => {
   active.value = true
   if (!isTargetValid.value && !invalidTargetPrompted.value) {
@@ -50,13 +39,24 @@ onShow(() => {
   }
 })
 
-/** 离开页面 */
+/** 页面隐藏 */
 onHide(() => {
   active.value = false
 })
 
-/** 卸载页面 */
+/** 卸载 */
 onUnload(() => {
   active.value = false
 })
 </script>
+
+<template>
+  <MessagePanel
+    v-if="isTargetValid"
+    :conversation-type="conversationType"
+    :target-id="targetId"
+    :locate-message-id="locateMessageId"
+    :mention-message-id="mentionMessageId"
+    :active="active"
+  />
+</template>

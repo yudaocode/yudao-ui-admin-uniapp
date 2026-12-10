@@ -18,8 +18,8 @@ import {
 import type { ImConversationTypeValue } from './constants'
 import { MESSAGE_RECALL_WINDOW_MS } from './config'
 import { formatCallDuration, toTimestamp } from './time'
-import { useFriendStore } from '@/pages-im/home/store/friendStore'
-import { useGroupStore } from '@/pages-im/home/store/groupStore'
+import { useFriendStore } from '@/pages-im/home/store/friend-store'
+import { useGroupStore } from '@/pages-im/home/store/group-store'
 
 export type { QuoteMessage } from '@/pages-im/home/types'
 

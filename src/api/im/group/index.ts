@@ -12,13 +12,13 @@ export interface ImGroupRespVO {
   mutedAll?: boolean // 是否全群禁言
   joinApproval?: boolean // 进群是否需群主 / 管理员审批
   bannedTime?: string // 封禁时间
-  status: number // 群状态
+  status: number // 群状态，参见 CommonStatusEnum 枚举（0 正常 / 1 已解散）
   dissolvedTime?: string // 解散时间
   createTime?: string // 创建时间
-  pinnedMessages?: ImGroupMessageRespVO[] // 群置顶消息列表，按 pin 顺序（最先置顶的在前）；非该群有效成员时为空
-  joinStatus?: number // 当前登录用户在该群的成员状态：在群 / 已退群（历史退群群仍返回，供前端展示离线消息的群名 / 头像），参见 CommonStatusEnum 枚举
+  joinStatus?: number // 当前登录用户在该群的成员状态，参见 CommonStatusEnum 枚举（0 在群 / 1 已退群）
   groupRemark?: string // 当前登录用户对该群的备注
   silent?: boolean // 当前登录用户是否免打扰
+  pinnedMessages?: ImGroupMessageRespVO[] // 群置顶消息列表，按 pin 顺序（最先置顶的在前）；非该群有效成员时为空
 }
 
 /** 群创建 Request VO */
@@ -80,12 +80,12 @@ export interface ImGroupCancelMuteMemberReqVO {
   userId: number // 被取消禁言的用户编号
 }
 
-/** 获得当前登录用户的群列表 */
+/** 查询当前登录用户的群列表（含已退出、已解散、已封禁的群） */
 export function getMyGroupList() {
   return http.get<ImGroupRespVO[]>('/im/group/list')
 }
 
-/** 获得群详情 */
+/** 查询群 */
 export function getGroup(id: number | string) {
   return http.get<ImGroupRespVO>('/im/group/get', { id })
 }
@@ -105,42 +105,42 @@ export function dissolveGroup(id: number | string) {
   return http.delete<boolean>('/im/group/dissolve', undefined, { id })
 }
 
-/** 添加群管理员 */
+/** 添加群管理员（仅群主） */
 export function addGroupAdmin(data: ImGroupAdminAddReqVO) {
   return http.put<boolean>('/im/group/add-admin', data)
 }
 
-/** 撤销群管理员 */
+/** 撤销群管理员（仅群主） */
 export function removeGroupAdmin(data: ImGroupAdminRemoveReqVO) {
   return http.put<boolean>('/im/group/remove-admin', data)
 }
 
-/** 转让群主 */
+/** 转让群主（仅群主） */
 export function transferGroupOwner(data: ImGroupTransferOwnerReqVO) {
   return http.put<boolean>('/im/group/transfer-owner', data)
 }
 
-/** 置顶群消息 */
+/** 置顶群消息（仅群主 / 管理员） */
 export function pinGroupMessage(data: ImGroupMessagePinReqVO) {
   return http.put<boolean>('/im/group/pin-message', data)
 }
 
-/** 取消置顶群消息 */
+/** 取消置顶群消息（仅群主 / 管理员） */
 export function unpinGroupMessage(data: ImGroupMessagePinReqVO) {
   return http.put<boolean>('/im/group/unpin-message', data)
 }
 
-/** 全群禁言 */
+/** 全群禁言 / 取消（仅群主 / 管理员） */
 export function muteAll(data: ImGroupMuteAllReqVO) {
   return http.put<boolean>('/im/group/mute-all', data)
 }
 
-/** 禁言成员 */
+/** 禁言成员（仅群主 / 管理员） */
 export function muteMember(data: ImGroupMuteMemberReqVO) {
   return http.put<boolean>('/im/group/mute-member', data)
 }
 
-/** 取消成员禁言 */
+/** 取消成员禁言（仅群主 / 管理员） */
 export function cancelMuteMember(data: ImGroupCancelMuteMemberReqVO) {
   return http.put<boolean>('/im/group/cancel-mute-member', data)
 }

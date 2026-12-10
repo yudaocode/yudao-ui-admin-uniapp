@@ -1,12 +1,3 @@
-<template>
-  <wd-action-sheet v-model="visible" :actions="actions" @select="handleSelect" />
-  <GroupMemberMutePicker
-    ref="mutePickerRef"
-    :group-id="group?.id || 0"
-    @success="emit('reload-group-members')"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { GroupMember, Message } from '../../../types'
 import type { FileMessage, TextMessage } from '@/pages-im/utils/message'
@@ -30,9 +21,9 @@ import {
 import { toTimestamp } from '@/pages-im/utils/time'
 import { getMemberDisplayName } from '@/pages-im/utils/user'
 import { useUserStore } from '@/store/user'
-import { useMediaUploader } from '../../../composables/useMediaUploader'
-import { useFaceStore } from '../../../store/faceStore'
-import { useGroupStore } from '../../../store/groupStore'
+import { useMediaUploader } from '../../../composables/use-media-uploader'
+import { useFaceStore } from '../../../store/face-store'
+import { useGroupStore } from '../../../store/group-store'
 import GroupMemberMutePicker from '../../../contact/group/components/group-member-mute-picker.vue'
 
 interface MessageAction {
@@ -286,3 +277,12 @@ async function recall(item: Message) {
 
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-action-sheet v-model="visible" :actions="actions" @select="handleSelect" />
+  <GroupMemberMutePicker
+    ref="mutePickerRef"
+    :group-id="group?.id || 0"
+    @success="emit('reload-group-members')"
+  />
+</template>

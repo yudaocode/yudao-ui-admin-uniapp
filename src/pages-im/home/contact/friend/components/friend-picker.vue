@@ -1,90 +1,12 @@
-<template>
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    root-portal
-    :custom-style="popupStyle"
-    @after-enter="resetLocalPaging"
-  >
-    <view
-      class="h-full flex flex-col overflow-hidden bg-[#f5f5f5]"
-      :class="fullScreen ? 'pb-[env(safe-area-inset-bottom)]' : ''"
-    >
-      <view
-        class="flex items-center justify-between bg-white px-24rpx"
-        :class="fullScreen ? 'pb-20rpx pt-[calc(20rpx+env(safe-area-inset-top))]' : 'py-20rpx'"
-      >
-        <wd-button size="small" variant="plain" @click="visible = false">
-          取消
-        </wd-button>
-        <text class="text-30rpx text-[#333] font-semibold">选择好友</text>
-        <wd-button size="small" type="primary" @click="confirm">
-          确定
-        </wd-button>
-      </view>
-      <view class="bg-white px-20rpx pb-16rpx">
-        <wd-search v-model="keyword" placeholder="搜索好友" hide-cancel />
-        <view class="px-8rpx pt-8rpx text-24rpx text-[#999]">
-          已选择 {{ selectedCount }} 人
-        </view>
-      </view>
-      <z-paging
-        ref="pagingRef"
-        v-model="pagedFriends"
-        :fixed="false"
-        :auto="false"
-        class="min-h-0 flex-1"
-        :default-page-size="30"
-        :refresher-enabled="false"
-        :show-loading-more-no-more-view="false"
-        @query="queryList"
-      >
-        <view
-          v-for="item in pagedFriends"
-          :key="item.id"
-          class="flex items-center gap-20rpx border-b border-[#eee] bg-white px-28rpx py-20rpx"
-          :class="isDisabled(item.id) ? 'opacity-55' : ''"
-          @click="toggle(item.id)"
-        >
-          <view
-            class="h-40rpx w-40rpx flex shrink-0 items-center justify-center border rounded-full"
-            :class="isSelected(item.id) ? 'border-[#07c160] bg-[#07c160]' : 'border-[#c8c9cc] bg-white'"
-          >
-            <wd-icon v-if="isSelected(item.id)" name="check" size="28rpx" color="#fff" />
-          </view>
-          <ImAvatar :src="item.avatar" :name="item.nickname" size="76rpx" />
-          <view class="min-w-0 flex-1">
-            <view class="truncate text-28rpx text-[#333]">
-              {{ item.displayName || item.nickname }}
-            </view>
-            <view v-if="isLocked(item.id)" class="mt-4rpx text-22rpx text-[#999]">
-              已固定
-            </view>
-            <view v-else-if="isDisabled(item.id)" class="mt-4rpx text-22rpx text-[#999]">
-              已在群聊
-            </view>
-          </view>
-        </view>
-        <template #empty>
-          <wd-empty
-            icon="search"
-            :tip="keyword ? '没有匹配的好友' : '暂无好友'"
-          />
-        </template>
-      </z-paging>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
-import type { FriendLite } from '../../types'
+import type { FriendLite } from '../../../types'
 import { computed, nextTick, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { useFriendBuckets } from '../../composables/useFriendBuckets'
-import { useSelectedItems } from '../../composables/useSelectedItems'
-import { useFriendStore } from '../../store/friendStore'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
+import { useFriendBuckets } from '../../../composables/use-friend-buckets'
+import { useSelectedItems } from '../../../composables/use-selected-items'
+import { useFriendStore } from '../../../store/friend-store'
 
 const props = withDefaults(defineProps<{
   modelValue: number[]
@@ -203,3 +125,81 @@ function confirm() {
 
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    root-portal
+    :custom-style="popupStyle"
+    @after-enter="resetLocalPaging"
+  >
+    <view
+      class="h-full flex flex-col overflow-hidden bg-[#f5f5f5]"
+      :class="fullScreen ? 'pb-[env(safe-area-inset-bottom)]' : ''"
+    >
+      <view
+        class="flex items-center justify-between bg-white px-24rpx"
+        :class="fullScreen ? 'pb-20rpx pt-[calc(20rpx+env(safe-area-inset-top))]' : 'py-20rpx'"
+      >
+        <wd-button size="small" variant="plain" @click="visible = false">
+          取消
+        </wd-button>
+        <text class="text-30rpx text-[#333] font-semibold">选择好友</text>
+        <wd-button size="small" type="primary" @click="confirm">
+          确定
+        </wd-button>
+      </view>
+      <view class="bg-white px-20rpx pb-16rpx">
+        <wd-search v-model="keyword" placeholder="搜索好友" hide-cancel />
+        <view class="px-8rpx pt-8rpx text-24rpx text-[#999]">
+          已选择 {{ selectedCount }} 人
+        </view>
+      </view>
+      <z-paging
+        ref="pagingRef"
+        v-model="pagedFriends"
+        :fixed="false"
+        :auto="false"
+        class="min-h-0 flex-1"
+        :default-page-size="30"
+        :refresher-enabled="false"
+        :show-loading-more-no-more-view="false"
+        @query="queryList"
+      >
+        <view
+          v-for="item in pagedFriends"
+          :key="item.id"
+          class="flex items-center gap-20rpx border-b border-[#eee] bg-white px-28rpx py-20rpx"
+          :class="isDisabled(item.id) ? 'opacity-55' : ''"
+          @click="toggle(item.id)"
+        >
+          <view
+            class="h-40rpx w-40rpx flex shrink-0 items-center justify-center border rounded-full"
+            :class="isSelected(item.id) ? 'border-[#07c160] bg-[#07c160]' : 'border-[#c8c9cc] bg-white'"
+          >
+            <wd-icon v-if="isSelected(item.id)" name="check" size="28rpx" color="#fff" />
+          </view>
+          <ImAvatar :src="item.avatar" :name="item.nickname" size="76rpx" />
+          <view class="min-w-0 flex-1">
+            <view class="truncate text-28rpx text-[#333]">
+              {{ item.displayName || item.nickname }}
+            </view>
+            <view v-if="isLocked(item.id)" class="mt-4rpx text-22rpx text-[#999]">
+              已固定
+            </view>
+            <view v-else-if="isDisabled(item.id)" class="mt-4rpx text-22rpx text-[#999]">
+              已在群聊
+            </view>
+          </view>
+        </view>
+        <template #empty>
+          <wd-empty
+            icon="search"
+            :tip="keyword ? '没有匹配的好友' : '暂无好友'"
+          />
+        </template>
+      </z-paging>
+    </view>
+  </wd-popup>
+</template>

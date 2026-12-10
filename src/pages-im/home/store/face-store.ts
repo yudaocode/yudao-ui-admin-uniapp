@@ -12,7 +12,7 @@ import {
   ResourceRequestKey,
   ResourceRequestMode,
   runResourceRequest,
-} from '@/pages-im/utils/resourceRequest'
+} from '@/pages-im/utils/resource-request'
 
 /** IM 表情 Store */
 export const useFaceStore = defineStore('imFace', () => {

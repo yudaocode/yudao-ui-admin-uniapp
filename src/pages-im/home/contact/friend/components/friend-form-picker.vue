@@ -1,22 +1,8 @@
-<template>
-  <wd-cell :title="label" :value="displayValue" is-link center @click="pickerRef?.open()" />
-  <FriendPicker
-    ref="pickerRef"
-    v-model="modelValue"
-    :locked-ids="lockedIds"
-    :disabled-ids="disabledIds"
-    :hide-ids="hideIds"
-    :max-size="maxSize"
-    :full-screen="fullScreen"
-    @confirm="emit('confirm', $event)"
-  />
-</template>
-
 <script lang="ts" setup>
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
-import { useSelectedItems } from '../../composables/useSelectedItems'
-import { useFriendStore } from '../../store/friendStore'
+import { useSelectedItems } from '../../../composables/use-selected-items'
+import { useFriendStore } from '../../../store/friend-store'
 import FriendPicker from './friend-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -63,3 +49,17 @@ const displayValue = computed(() => selectedCount.value > 0
 
 defineExpose({ open: () => pickerRef.value?.open() })
 </script>
+
+<template>
+  <wd-cell :title="label" :value="displayValue" is-link center @click="pickerRef?.open()" />
+  <FriendPicker
+    ref="pickerRef"
+    v-model="modelValue"
+    :locked-ids="lockedIds"
+    :disabled-ids="disabledIds"
+    :hide-ids="hideIds"
+    :max-size="maxSize"
+    :full-screen="fullScreen"
+    @confirm="emit('confirm', $event)"
+  />
+</template>

@@ -1,7 +1,7 @@
 import type { MentionCandidate } from './message'
 import type { Conversation, Friend, Group } from '@/pages-im/home/types'
-import { useFriendStore } from '@/pages-im/home/store/friendStore'
-import { useGroupStore } from '@/pages-im/home/store/groupStore'
+import { useFriendStore } from '@/pages-im/home/store/friend-store'
+import { useGroupStore } from '@/pages-im/home/store/group-store'
 import { useUserStore } from '@/store/user'
 import {
   CommonStatusEnum,

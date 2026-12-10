@@ -1,141 +1,9 @@
-<template>
-  <view class="h-full min-h-0 flex flex-col">
-    <!-- 搜索与类型筛选 -->
-    <view class="shrink-0 bg-white px-20rpx pb-16rpx">
-      <wd-search v-model="keyword" placeholder="搜索聊天记录" hide-cancel />
-      <scroll-view scroll-x class="whitespace-nowrap">
-        <view class="inline-flex gap-16rpx px-4rpx">
-          <view
-            v-for="item in filterTabs"
-            :key="item.value"
-            class="rounded-full px-24rpx py-10rpx text-25rpx"
-            :class="messageType === item.value && (!activeDate && !selectedMemberId) ? 'bg-[#07c160] text-white' : 'bg-[#f5f5f5] text-[#666]'"
-            @click="setMessageType(item.value)"
-          >
-            {{ item.label }}
-          </view>
-          <view
-            class="rounded-full px-24rpx py-10rpx text-25rpx"
-            :class="activeDate ? 'bg-[#07c160] text-white' : 'bg-[#f5f5f5] text-[#666]'"
-            @click="dateVisible = true"
-          >
-            {{ activeDate ? formatDate(activeDate) : '日期' }}
-          </view>
-          <view
-            v-if="conversationType === ImConversationType.GROUP"
-            class="rounded-full px-24rpx py-10rpx text-25rpx"
-            :class="selectedMemberId ? 'bg-[#07c160] text-white' : 'bg-[#f5f5f5] text-[#666]'"
-            @click="memberVisible = true"
-          >
-            {{ selectedMemberName || '群成员' }}
-          </view>
-        </view>
-      </scroll-view>
-    </view>
-
-    <!-- 历史消息 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1 bg-[#f5f5f5]"
-      :default-page-size="PAGE_SIZE"
-      :inside-more="false"
-      :to-bottom-loading-more-enabled="false"
-      empty-view-text="暂无匹配的聊天记录"
-      @query="queryList"
-    >
-      <template v-for="item in list" :key="item.id">
-        <view
-          v-if="isSystemTip(item)"
-          class="border-b border-b-[#eee] bg-white px-32rpx py-24rpx text-center active:bg-[#f5f5f5]"
-          @click="locateMessage(item)"
-        >
-          <view class="text-24rpx text-[#999]">
-            {{ getHistorySummary(item) }}
-          </view>
-          <view class="mt-8rpx text-21rpx text-[#bbb]">
-            {{ formatHistoryTime(item.sendTime) }}
-          </view>
-        </view>
-        <view
-          v-else
-          class="flex gap-20rpx border-b border-b-[#eee] bg-white px-24rpx py-22rpx active:bg-[#f5f5f5]"
-          @click="locateMessage(item)"
-        >
-          <ImAvatar :src="getSenderAvatar(item)" :name="getSenderRealName(item)" :round="false" size="76rpx" />
-          <view class="min-w-0 flex-1">
-            <view class="flex items-center justify-between gap-16rpx">
-              <text class="truncate text-27rpx text-[#333]">{{ getSenderName(item) }}</text>
-              <text class="shrink-0 text-22rpx text-[#aaa]">
-                {{ formatHistoryTime(item.sendTime) }}
-              </text>
-            </view>
-            <view class="line-clamp-2 mt-8rpx text-26rpx text-[#777] leading-38rpx">
-              {{ getHistorySummary(item) || '[消息]' }}
-            </view>
-          </view>
-        </view>
-      </template>
-
-      <template #loadingMoreDefault>
-        <view v-if="!serverNoMore" class="py-28rpx text-center text-25rpx text-[#576b95]" @click="loadMore">
-          加载更多聊天记录
-        </view>
-      </template>
-      <template #loadingMoreFail>
-        <view class="py-28rpx text-center text-25rpx text-[#fa5151]" @click="loadMore">
-          加载失败，点击重试
-        </view>
-      </template>
-    </z-paging>
-
-    <!-- 日期筛选 -->
-    <wd-datetime-picker
-      v-model="dateValue"
-      v-model:visible="dateVisible"
-      title="选择发送日期"
-      type="date"
-      @confirm="confirmDate"
-    />
-
-    <!-- 群成员筛选 -->
-    <wd-popup v-model="memberVisible" root-portal position="bottom" custom-style="height: 70vh; border-radius: 24rpx 24rpx 0 0;">
-      <view class="h-full flex flex-col overflow-hidden bg-[#f5f5f5]">
-        <view class="shrink-0 bg-white px-24rpx pb-16rpx pt-20rpx">
-          <view class="flex items-center justify-between pb-12rpx">
-            <text class="text-30rpx text-[#333] font-semibold">选择群成员</text>
-            <wd-icon name="close" size="36rpx" color="#999" @click="memberVisible = false" />
-          </view>
-          <wd-search v-model="memberKeyword" placeholder="搜索群成员" hide-cancel />
-        </view>
-        <scroll-view scroll-y class="min-h-0 flex-1">
-          <view
-            v-for="member in filteredMembers"
-            :key="member.userId"
-            class="flex items-center gap-18rpx border-b border-b-[#eee] bg-white px-24rpx py-18rpx"
-            @click="selectMember(member)"
-          >
-            <ImAvatar :src="member.avatar" :name="member.nickname" size="72rpx" />
-            <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ getMemberDisplayName(member) }}</text>
-          </view>
-          <wd-empty v-if="filteredMembers.length === 0" icon="search" tip="没有匹配的群成员" />
-        </scroll-view>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
 <script lang="ts" setup>
-import { compareId, parseId } from '@/utils/id'
-
 import type { GroupMember, Message } from '../../../types'
 import { computed, onMounted, ref, watch } from 'vue'
 import { getGroupMessageList } from '@/api/im/message/group'
 import { getPrivateMessageList } from '@/api/im/message/private'
-import { getClientConversationId } from '@/pages-im/utils/db'
-import { useUserStore } from '@/store/user'
-import { formatDate } from '@/utils/date'
+import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import {
   CommonStatusEnum,
   ImConversationType,
@@ -146,6 +14,7 @@ import {
   isRtcCallTip,
 } from '@/pages-im/utils/constants'
 import { buildRecallTip, getMessageSummary } from '@/pages-im/utils/conversation'
+import { getClientConversationId } from '@/pages-im/utils/db'
 import { parseRecallMessageId } from '@/pages-im/utils/message'
 import { formatHistoryTime } from '@/pages-im/utils/time'
 import {
@@ -156,12 +25,14 @@ import {
   getSenderRealNickname,
   getSenderAvatar as resolveSenderAvatar,
 } from '@/pages-im/utils/user'
-import { useFriendStore } from '../../../store/friendStore'
-import { useGroupStore } from '../../../store/groupStore'
-import { useImRuntimeStore } from '../../../store/runtimeStore'
-import { useMessagePuller } from '../../../composables/useMessagePuller'
-import { useMessageStore } from '../../../store/messageStore'
-import ImAvatar from '@/pages-im/components/im-avatar.vue'
+import { useUserStore } from '@/store/user'
+import { formatDate } from '@/utils/date'
+import { compareId, parseId } from '@/utils/id'
+import { useFriendStore } from '../../../store/friend-store'
+import { useGroupStore } from '../../../store/group-store'
+import { useImRuntimeStore } from '../../../store/runtime-store'
+import { useMessagePuller } from '../../../composables/use-message-puller'
+import { useMessageStore } from '../../../store/message-store'
 
 const props = defineProps<{
   targetId?: number | string
@@ -425,3 +296,131 @@ onMounted(async () => {
   }
 })
 </script>
+
+<template>
+  <view class="h-full min-h-0 flex flex-col">
+    <!-- 搜索与类型筛选 -->
+    <view class="shrink-0 bg-white px-20rpx pb-16rpx">
+      <wd-search v-model="keyword" placeholder="搜索聊天记录" hide-cancel />
+      <scroll-view scroll-x class="whitespace-nowrap">
+        <view class="inline-flex gap-16rpx px-4rpx">
+          <view
+            v-for="item in filterTabs"
+            :key="item.value"
+            class="rounded-full px-24rpx py-10rpx text-25rpx"
+            :class="messageType === item.value && (!activeDate && !selectedMemberId) ? 'bg-[#07c160] text-white' : 'bg-[#f5f5f5] text-[#666]'"
+            @click="setMessageType(item.value)"
+          >
+            {{ item.label }}
+          </view>
+          <view
+            class="rounded-full px-24rpx py-10rpx text-25rpx"
+            :class="activeDate ? 'bg-[#07c160] text-white' : 'bg-[#f5f5f5] text-[#666]'"
+            @click="dateVisible = true"
+          >
+            {{ activeDate ? formatDate(activeDate) : '日期' }}
+          </view>
+          <view
+            v-if="conversationType === ImConversationType.GROUP"
+            class="rounded-full px-24rpx py-10rpx text-25rpx"
+            :class="selectedMemberId ? 'bg-[#07c160] text-white' : 'bg-[#f5f5f5] text-[#666]'"
+            @click="memberVisible = true"
+          >
+            {{ selectedMemberName || '群成员' }}
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 历史消息 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1 bg-[#f5f5f5]"
+      :default-page-size="PAGE_SIZE"
+      :inside-more="false"
+      :to-bottom-loading-more-enabled="false"
+      empty-view-text="暂无匹配的聊天记录"
+      @query="queryList"
+    >
+      <template v-for="item in list" :key="item.id">
+        <view
+          v-if="isSystemTip(item)"
+          class="border-b border-b-[#eee] bg-white px-32rpx py-24rpx text-center active:bg-[#f5f5f5]"
+          @click="locateMessage(item)"
+        >
+          <view class="text-24rpx text-[#999]">
+            {{ getHistorySummary(item) }}
+          </view>
+          <view class="mt-8rpx text-21rpx text-[#bbb]">
+            {{ formatHistoryTime(item.sendTime) }}
+          </view>
+        </view>
+        <view
+          v-else
+          class="flex gap-20rpx border-b border-b-[#eee] bg-white px-24rpx py-22rpx active:bg-[#f5f5f5]"
+          @click="locateMessage(item)"
+        >
+          <ImAvatar :src="getSenderAvatar(item)" :name="getSenderRealName(item)" :round="false" size="76rpx" />
+          <view class="min-w-0 flex-1">
+            <view class="flex items-center justify-between gap-16rpx">
+              <text class="truncate text-27rpx text-[#333]">{{ getSenderName(item) }}</text>
+              <text class="shrink-0 text-22rpx text-[#aaa]">
+                {{ formatHistoryTime(item.sendTime) }}
+              </text>
+            </view>
+            <view class="line-clamp-2 mt-8rpx text-26rpx text-[#777] leading-38rpx">
+              {{ getHistorySummary(item) || '[消息]' }}
+            </view>
+          </view>
+        </view>
+      </template>
+
+      <template #loadingMoreDefault>
+        <view v-if="!serverNoMore" class="py-28rpx text-center text-25rpx text-[#576b95]" @click="loadMore">
+          加载更多聊天记录
+        </view>
+      </template>
+      <template #loadingMoreFail>
+        <view class="py-28rpx text-center text-25rpx text-[#fa5151]" @click="loadMore">
+          加载失败，点击重试
+        </view>
+      </template>
+    </z-paging>
+
+    <!-- 日期筛选 -->
+    <wd-datetime-picker
+      v-model="dateValue"
+      v-model:visible="dateVisible"
+      title="选择发送日期"
+      type="date"
+      @confirm="confirmDate"
+    />
+
+    <!-- 群成员筛选 -->
+    <wd-popup v-model="memberVisible" root-portal position="bottom" custom-style="height: 70vh; border-radius: 24rpx 24rpx 0 0;">
+      <view class="h-full flex flex-col overflow-hidden bg-[#f5f5f5]">
+        <view class="shrink-0 bg-white px-24rpx pb-16rpx pt-20rpx">
+          <view class="flex items-center justify-between pb-12rpx">
+            <text class="text-30rpx text-[#333] font-semibold">选择群成员</text>
+            <wd-icon name="close" size="36rpx" color="#999" @click="memberVisible = false" />
+          </view>
+          <wd-search v-model="memberKeyword" placeholder="搜索群成员" hide-cancel />
+        </view>
+        <scroll-view scroll-y class="min-h-0 flex-1">
+          <view
+            v-for="member in filteredMembers"
+            :key="member.userId"
+            class="flex items-center gap-18rpx border-b border-b-[#eee] bg-white px-24rpx py-18rpx"
+            @click="selectMember(member)"
+          >
+            <ImAvatar :src="member.avatar" :name="member.nickname" size="72rpx" />
+            <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ getMemberDisplayName(member) }}</text>
+          </view>
+          <wd-empty v-if="filteredMembers.length === 0" icon="search" tip="没有匹配的群成员" />
+        </scroll-view>
+      </view>
+    </wd-popup>
+  </view>
+</template>

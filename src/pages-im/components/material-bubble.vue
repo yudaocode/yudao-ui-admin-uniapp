@@ -1,3 +1,24 @@
+<script lang="ts" setup>
+import type { MaterialMessage } from '@/pages-im/utils/message'
+import { computed } from 'vue'
+import { ImConversationType } from '@/pages-im/utils/constants'
+import { useChannelStore } from '@/pages-im/home/store/channel-store'
+
+const props = defineProps<{
+  material: MaterialMessage // 素材消息数据
+  conversationType?: number // 当前会话类型
+}>()
+
+const emit = defineEmits<{
+  click: [payload: MaterialMessage] // 点击素材
+}>()
+
+const channelStore = useChannelStore()
+const sourceChannel = computed(() => props.material.channelId
+  ? channelStore.getChannel(props.material.channelId)
+  : undefined)
+</script>
+
 <template>
   <view class="w-460rpx" @click="emit('click', props.material)">
     <template v-if="props.conversationType === ImConversationType.CHANNEL">
@@ -49,24 +70,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MaterialMessage } from '@/pages-im/utils/message'
-import { computed } from 'vue'
-import { ImConversationType } from '@/pages-im/utils/constants'
-import { useChannelStore } from '@/pages-im/home/store/channelStore'
-
-const props = defineProps<{
-  material: MaterialMessage // 素材消息数据
-  conversationType?: number // 当前会话类型
-}>()
-
-const emit = defineEmits<{
-  click: [payload: MaterialMessage] // 点击素材
-}>()
-
-const channelStore = useChannelStore()
-const sourceChannel = computed(() => props.material.channelId
-  ? channelStore.getChannel(props.material.channelId)
-  : undefined) // 素材来源频道
-</script>

@@ -1,52 +1,10 @@
-<template>
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    root-portal
-    custom-style="border-radius: 24rpx 24rpx 0 0;"
-  >
-    <view class="bg-white px-28rpx pb-[calc(28rpx+env(safe-area-inset-bottom))] pt-28rpx">
-      <view class="flex items-center justify-between">
-        <text class="text-32rpx text-[#333] font-semibold">设置禁言</text>
-        <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
-      </view>
-      <view class="mt-28rpx flex items-center gap-20rpx rounded-12rpx bg-[#f7f7f7] px-20rpx py-18rpx">
-        <ImAvatar :src="member?.avatar" :name="member?.nickname" size="72rpx" />
-        <view class="min-w-0 flex-1">
-          <view class="text-24rpx text-[#999]">
-            禁言成员
-          </view>
-          <view class="mt-4rpx truncate text-28rpx text-[#333]">
-            {{ memberName }}
-          </view>
-        </view>
-      </view>
-      <view class="mt-28rpx text-26rpx text-[#666]">
-        禁言时长
-      </view>
-      <wd-radio-group v-model="selectedSeconds" type="button" custom-class="mt-16rpx flex flex-wrap gap-16rpx">
-        <wd-radio
-          v-for="item in mutePresets"
-          :key="item.value"
-          :value="item.value"
-        >
-          {{ item.label }}
-        </wd-radio>
-      </wd-radio-group>
-      <wd-button block type="primary" :loading="submitting" custom-class="mt-32rpx" @click="confirm">
-        确定
-      </wd-button>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { GroupMember } from '../../../types'
 import { computed, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { muteMember } from '@/api/im/group'
-import { getMemberDisplayName } from '@/pages-im/utils/user'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
+import { getMemberDisplayName } from '@/pages-im/utils/user'
 
 const props = defineProps<{
   groupId: number // 当前群编号
@@ -102,3 +60,45 @@ async function confirm() {
 
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    root-portal
+    custom-style="border-radius: 24rpx 24rpx 0 0;"
+  >
+    <view class="bg-white px-28rpx pb-[calc(28rpx+env(safe-area-inset-bottom))] pt-28rpx">
+      <view class="flex items-center justify-between">
+        <text class="text-32rpx text-[#333] font-semibold">设置禁言</text>
+        <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
+      </view>
+      <view class="mt-28rpx flex items-center gap-20rpx rounded-12rpx bg-[#f7f7f7] px-20rpx py-18rpx">
+        <ImAvatar :src="member?.avatar" :name="member?.nickname" size="72rpx" />
+        <view class="min-w-0 flex-1">
+          <view class="text-24rpx text-[#999]">
+            禁言成员
+          </view>
+          <view class="mt-4rpx truncate text-28rpx text-[#333]">
+            {{ memberName }}
+          </view>
+        </view>
+      </view>
+      <view class="mt-28rpx text-26rpx text-[#666]">
+        禁言时长
+      </view>
+      <wd-radio-group v-model="selectedSeconds" type="button" custom-class="mt-16rpx flex flex-wrap gap-16rpx">
+        <wd-radio
+          v-for="item in mutePresets"
+          :key="item.value"
+          :value="item.value"
+        >
+          {{ item.label }}
+        </wd-radio>
+      </wd-radio-group>
+      <wd-button block type="primary" :loading="submitting" custom-class="mt-32rpx" @click="confirm">
+        确定
+      </wd-button>
+    </view>
+  </wd-popup>
+</template>

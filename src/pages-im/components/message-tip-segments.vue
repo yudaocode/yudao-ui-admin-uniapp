@@ -1,15 +1,3 @@
-<template>
-  <template v-for="(segment, index) in segments" :key="index">
-    <text
-      :class="segment.type !== 'text' ? 'text-[#576b95]' : ''"
-      :selectable="selectable"
-      @tap.stop="handleSegmentTap(segment)"
-    >
-      {{ segment.text }}
-    </text>
-  </template>
-</template>
-
 <script lang="ts" setup>
 import type { TipSegment } from '@/pages-im/utils/message'
 import { IM_AT_ALL_USER_ID } from '@/pages-im/utils/constants'
@@ -35,3 +23,15 @@ function handleSegmentTap(segment: TipSegment) {
   }
 }
 </script>
+
+<template>
+  <template v-for="(segment, index) in segments" :key="index">
+    <text
+      :class="segment.type !== 'text' ? 'text-[#576b95]' : ''"
+      :selectable="selectable"
+      @tap.stop="handleSegmentTap(segment)"
+    >
+      {{ segment.text }}
+    </text>
+  </template>
+</template>

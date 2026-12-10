@@ -1,59 +1,3 @@
-<template>
-  <wd-popup v-model="visible" position="bottom" root-portal custom-style="height: 50vh; border-radius: 24rpx 24rpx 0 0;">
-    <view class="h-full flex flex-col bg-white">
-      <view class="flex items-center justify-between border-b border-b-[#f2f3f5] px-24rpx py-20rpx">
-        <view class="text-32rpx text-[#333] font-semibold">
-          选择表情
-        </view>
-        <wd-button size="small" variant="plain" @click="visible = false">
-          关闭
-        </wd-button>
-      </view>
-      <wd-tabs v-if="mode === 'full'" v-model="activeTab" line-theme="text" slidable="always">
-        <wd-tab title="表情" name="emoji" />
-        <wd-tab title="收藏" name="user" />
-        <wd-tab
-          v-for="pack in facePacks"
-          :key="pack.id"
-          :title="pack.name"
-          :name="String(pack.id)"
-        />
-      </wd-tabs>
-      <scroll-view class="min-h-0 flex-1" scroll-y>
-        <view v-if="mode === 'emoji' || activeTab === 'emoji'" class="grid grid-cols-8 gap-y-22rpx p-24rpx">
-          <view
-            v-for="emoji in IM_EMOJI_LIST"
-            :key="emoji"
-            class="text-center text-48rpx"
-            @click="emit('select-emoji', emoji)"
-          >
-            {{ emoji }}
-          </view>
-        </view>
-        <view v-else class="grid grid-cols-5 gap-20rpx p-24rpx">
-          <view
-            v-if="activeTab === 'user'"
-            class="h-104rpx flex items-center justify-center border border-[#ddd] rounded-12rpx border-dashed"
-            @click="handleUpload"
-          >
-            <wd-icon name="plus" size="48rpx" color="#999" />
-          </view>
-          <view
-            v-for="item in currentItems"
-            :key="`${activeTab}-${item.id}`"
-            class="h-104rpx flex items-center justify-center rounded-12rpx bg-[#f7f8fa]"
-            @click="emit('select', item)"
-            @longpress="handleDelete(item)"
-          >
-            <wd-img :src="item.url" width="84rpx" height="84rpx" mode="aspectFit" />
-          </view>
-        </view>
-        <wd-empty v-if="mode === 'full' && activeTab !== 'emoji' && !loading && currentItems.length === 0" icon="content" tip="暂无表情" />
-      </scroll-view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { ImFacePackUserItemRespVO } from '@/api/im/face/pack'
 import type { ImFaceUserItemRespVO } from '@/api/im/face/user-item'
@@ -62,8 +6,8 @@ import { computed, ref, watch } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { IM_EMOJI_LIST } from '@/pages-im/utils/emoji'
-import { useMediaUploader } from '../../../composables/useMediaUploader'
-import { useFaceStore } from '../../../store/faceStore'
+import { useMediaUploader } from '../../../composables/use-media-uploader'
+import { useFaceStore } from '../../../store/face-store'
 
 const props = withDefaults(defineProps<{
   modelValue: boolean // 是否显示
@@ -164,3 +108,59 @@ watch(visible, async (value) => {
   ])
 })
 </script>
+
+<template>
+  <wd-popup v-model="visible" position="bottom" root-portal custom-style="height: 50vh; border-radius: 24rpx 24rpx 0 0;">
+    <view class="h-full flex flex-col bg-white">
+      <view class="flex items-center justify-between border-b border-b-[#f2f3f5] px-24rpx py-20rpx">
+        <view class="text-32rpx text-[#333] font-semibold">
+          选择表情
+        </view>
+        <wd-button size="small" variant="plain" @click="visible = false">
+          关闭
+        </wd-button>
+      </view>
+      <wd-tabs v-if="mode === 'full'" v-model="activeTab" line-theme="text" slidable="always">
+        <wd-tab title="表情" name="emoji" />
+        <wd-tab title="收藏" name="user" />
+        <wd-tab
+          v-for="pack in facePacks"
+          :key="pack.id"
+          :title="pack.name"
+          :name="String(pack.id)"
+        />
+      </wd-tabs>
+      <scroll-view class="min-h-0 flex-1" scroll-y>
+        <view v-if="mode === 'emoji' || activeTab === 'emoji'" class="grid grid-cols-8 gap-y-22rpx p-24rpx">
+          <view
+            v-for="emoji in IM_EMOJI_LIST"
+            :key="emoji"
+            class="text-center text-48rpx"
+            @click="emit('select-emoji', emoji)"
+          >
+            {{ emoji }}
+          </view>
+        </view>
+        <view v-else class="grid grid-cols-5 gap-20rpx p-24rpx">
+          <view
+            v-if="activeTab === 'user'"
+            class="h-104rpx flex items-center justify-center border border-[#ddd] rounded-12rpx border-dashed"
+            @click="handleUpload"
+          >
+            <wd-icon name="plus" size="48rpx" color="#999" />
+          </view>
+          <view
+            v-for="item in currentItems"
+            :key="`${activeTab}-${item.id}`"
+            class="h-104rpx flex items-center justify-center rounded-12rpx bg-[#f7f8fa]"
+            @click="emit('select', item)"
+            @longpress="handleDelete(item)"
+          >
+            <wd-img :src="item.url" width="84rpx" height="84rpx" mode="aspectFit" />
+          </view>
+        </view>
+        <wd-empty v-if="mode === 'full' && activeTab !== 'emoji' && !loading && currentItems.length === 0" icon="content" tip="暂无表情" />
+      </scroll-view>
+    </view>
+  </wd-popup>
+</template>

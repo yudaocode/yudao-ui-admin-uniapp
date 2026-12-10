@@ -1,3 +1,41 @@
+<script lang="ts" setup>
+import type { GroupMember } from '../../../types'
+import { computed, ref, watch } from 'vue'
+import ImAvatar from '@/pages-im/components/im-avatar.vue'
+import { IM_AT_ALL_NICKNAME } from '@/pages-im/utils/constants'
+import { getMemberDisplayName } from '@/pages-im/utils/user'
+
+const props = defineProps<{
+  modelValue: boolean // 是否显示
+  members: GroupMember[] // 可 @ 成员（已过滤自己/退群）
+  canMentionAll: boolean // 是否可 @ 所有人
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+  'select': [member: GroupMember] // 选中成员
+  'select-all': [] // 选中 @ 所有人
+}>()
+
+const visible = computed({
+  get: () => props.modelValue,
+  set: value => emit('update:modelValue', value),
+})
+const keyword = ref('')
+const normalizedKeyword = computed(() => keyword.value.trim()) // 去除首尾空格的搜索词
+const showMentionAll = computed(() => props.canMentionAll
+  && IM_AT_ALL_NICKNAME.startsWith(normalizedKeyword.value)) // 是否展示 @所有人
+const filteredMembers = computed(() => props.members.filter(item =>
+  getMemberDisplayName(item).startsWith(normalizedKeyword.value)))
+
+/** 每次打开时重置搜索词 */
+watch(visible, (value) => {
+  if (value) {
+    keyword.value = ''
+  }
+})
+</script>
+
 <template>
   <wd-popup v-model="visible" position="bottom" root-portal custom-style="height: 60vh; border-radius: 24rpx 24rpx 0 0;">
     <view class="h-full flex flex-col bg-white">
@@ -51,44 +89,6 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { GroupMember } from '../../../types'
-import { getMemberDisplayName } from '@/pages-im/utils/user'
-import { computed, ref, watch } from 'vue'
-import { IM_AT_ALL_NICKNAME } from '@/pages-im/utils/constants'
-import ImAvatar from '@/pages-im/components/im-avatar.vue'
-
-const props = defineProps<{
-  modelValue: boolean // 是否显示
-  members: GroupMember[] // 可 @ 成员（已过滤自己/退群）
-  canMentionAll: boolean // 是否可 @ 所有人
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [value: boolean]
-  'select': [member: GroupMember] // 选中成员
-  'select-all': [] // 选中 @ 所有人
-}>()
-
-const visible = computed({
-  get: () => props.modelValue,
-  set: value => emit('update:modelValue', value),
-})
-const keyword = ref('') // 成员搜索关键词
-const normalizedKeyword = computed(() => keyword.value.trim()) // 去除首尾空格的搜索词
-const showMentionAll = computed(() => props.canMentionAll
-  && IM_AT_ALL_NICKNAME.startsWith(normalizedKeyword.value)) // 是否展示 @所有人
-const filteredMembers = computed(() => props.members.filter(item =>
-  getMemberDisplayName(item).startsWith(normalizedKeyword.value))) // 匹配的群成员
-
-/** 每次打开时重置搜索词 */
-watch(visible, (value) => {
-  if (value) {
-    keyword.value = ''
-  }
-})
-</script>
 
 <style lang="scss" scoped>
 .mention-member {

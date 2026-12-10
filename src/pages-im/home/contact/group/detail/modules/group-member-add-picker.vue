@@ -1,18 +1,8 @@
-<template>
-  <FriendPicker
-    ref="pickerRef"
-    v-model="selectedUserIds"
-    :disabled-ids="memberUserIds"
-    :max-size="maxSize"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import { inviteGroupMember } from '@/api/im/group/member'
-import FriendPicker from '../../../components/friend-picker.vue'
+import FriendPicker from '../../../friend/components/friend-picker.vue'
 
 const props = defineProps<{
   groupId: number // 当前群编号
@@ -58,3 +48,13 @@ async function handleConfirm(memberUserIds: number[]) {
 
 defineExpose({ open })
 </script>
+
+<template>
+  <FriendPicker
+    ref="pickerRef"
+    v-model="selectedUserIds"
+    :disabled-ids="memberUserIds"
+    :max-size="maxSize"
+    @confirm="handleConfirm"
+  />
+</template>

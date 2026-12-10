@@ -1,18 +1,3 @@
-<template>
-  <MessageBubble
-    :type="type ?? -1"
-    :content="content"
-    :conversation-type="conversationType"
-    :mentions="mentions"
-    :upload-progress="uploadProgress"
-    embedded
-    @material-click="emit('material-click', $event)"
-    @open-merge="emit('merge-click', $event)"
-    @click-card="emit('card-click', $event)"
-    @mention-click="emit('mention-click', $event)"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { CardMessage, MaterialMessage, MentionCandidate } from '@/pages-im/utils/message'
 import MessageBubble from './message-bubble.vue'
@@ -32,3 +17,18 @@ const emit = defineEmits<{
   'mention-click': [userId: number] // 点击 @ 用户
 }>()
 </script>
+
+<template>
+  <MessageBubble
+    :type="type ?? -1"
+    :content="content"
+    :conversation-type="conversationType"
+    :mentions="mentions"
+    :upload-progress="uploadProgress"
+    embedded
+    @material-click="emit('material-click', $event)"
+    @open-merge="emit('merge-click', $event)"
+    @click-card="emit('card-click', $event)"
+    @mention-click="emit('mention-click', $event)"
+  />
+</template>

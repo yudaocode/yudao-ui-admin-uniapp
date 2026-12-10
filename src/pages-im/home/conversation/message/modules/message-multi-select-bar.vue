@@ -1,37 +1,8 @@
-<template>
-  <view
-    class="flex shrink-0 items-center justify-around border-t border-t-[#eee] bg-white py-24rpx pb-[calc(24rpx+env(safe-area-inset-bottom))]"
-  >
-    <text class="text-28rpx text-[#666]" @click="multiSelect.exit()">取消</text>
-    <text
-      class="text-28rpx"
-      :class="selectedCount ? 'text-[#1677ff]' : 'text-[#ccc]'"
-      @click="handleForward"
-    >
-      转发{{ selectedCount ? `(${selectedCount})` : '' }}
-    </text>
-    <text
-      class="text-28rpx"
-      :class="selectedCount ? 'text-[#fa5151]' : 'text-[#ccc]'"
-      @click="handleDelete"
-    >
-      删除
-    </text>
-  </view>
-
-  <wd-action-sheet
-    v-model="forwardActionVisible"
-    root-portal
-    :actions="forwardActions"
-    @select="handleForwardAction"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { Message } from '../../../types'
 import { computed, ref } from 'vue'
 import { ImForwardMode, isNormalMessage } from '@/pages-im/utils/constants'
-import { useMessageMultiSelect } from '../../../composables/useMessageMultiSelect'
+import { useMessageMultiSelect } from '../../../composables/use-message-multi-select'
 
 const props = defineProps<{
   messages: Message[] // 当前会话消息，最新消息在前
@@ -87,3 +58,32 @@ function handleDelete() {
   }
 }
 </script>
+
+<template>
+  <view
+    class="flex shrink-0 items-center justify-around border-t border-t-[#eee] bg-white py-24rpx pb-[calc(24rpx+env(safe-area-inset-bottom))]"
+  >
+    <text class="text-28rpx text-[#666]" @click="multiSelect.exit()">取消</text>
+    <text
+      class="text-28rpx"
+      :class="selectedCount ? 'text-[#1677ff]' : 'text-[#ccc]'"
+      @click="handleForward"
+    >
+      转发{{ selectedCount ? `(${selectedCount})` : '' }}
+    </text>
+    <text
+      class="text-28rpx"
+      :class="selectedCount ? 'text-[#fa5151]' : 'text-[#ccc]'"
+      @click="handleDelete"
+    >
+      删除
+    </text>
+  </view>
+
+  <wd-action-sheet
+    v-model="forwardActionVisible"
+    root-portal
+    :actions="forwardActions"
+    @select="handleForwardAction"
+  />
+</template>

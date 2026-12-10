@@ -1,40 +1,14 @@
-<template>
-  <scroll-view class="h-full bg-[#ededed]" scroll-y>
-    <!-- 会话设置 -->
-    <view class="mt-20rpx">
-      <wd-cell-group border>
-        <wd-cell title="编辑备注" :value="friend?.displayName || '未设置'" is-link center @click="editRemark" />
-        <wd-cell title="消息免打扰" center>
-          <wd-switch v-model="silent" size="40rpx" @change="onSilentChange" />
-        </wd-cell>
-        <wd-cell title="置顶聊天" center>
-          <wd-switch v-model="pinned" size="40rpx" :disabled="pinPending" @change="onPinnedChange" />
-        </wd-cell>
-      </wd-cell-group>
-    </view>
-    <!-- 会话操作 -->
-    <view class="mt-20rpx">
-      <wd-cell-group border>
-        <wd-cell title="查找聊天内容" is-link center @click="emit('history', friendUserId, displayName)" />
-        <wd-cell title="创建群聊" is-link center @click="emit('create-group', friendUserId)" />
-        <wd-cell title="清空聊天记录" is-link center @click="clearHistory" />
-      </wd-cell-group>
-    </view>
-  </scroll-view>
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
 import { getClientConversationId } from '@/pages-im/utils/db'
 import { getFriendDisplayName } from '@/pages-im/utils/user'
 import { ImConversationType } from '@/pages-im/utils/constants'
-import { useConversationStore } from '../../../../store/conversationStore'
-import { useFriendStore } from '../../../../store/friendStore'
-import { useImRuntimeStore } from '../../../../store/runtimeStore'
+import { parseId } from '@/utils/id'
+import { useConversationStore } from '../../../../store/conversation-store'
+import { useFriendStore } from '../../../../store/friend-store'
+import { useImRuntimeStore } from '../../../../store/runtime-store'
 
 const props = defineProps<{
   friendUserId?: number | string
@@ -144,6 +118,7 @@ async function clearHistory() {
   toast.success('聊天记录已清空')
 }
 
+/** 同步免打扰和置顶状态 */
 watch(
   () => [friend.value?.silent, getConversation()?.top] as const,
   ([nextSilent, nextPinned]) => {
@@ -171,3 +146,28 @@ watch(() => props.active, (active) => {
   })().catch(error => console.warn('[IM friend detail] 加载失败', error))
 }, { immediate: true })
 </script>
+
+<template>
+  <scroll-view class="h-full bg-[#ededed]" scroll-y>
+    <!-- 会话设置 -->
+    <view class="mt-20rpx">
+      <wd-cell-group border>
+        <wd-cell title="编辑备注" :value="friend?.displayName || '未设置'" is-link center @click="editRemark" />
+        <wd-cell title="消息免打扰" center>
+          <wd-switch v-model="silent" size="40rpx" @change="onSilentChange" />
+        </wd-cell>
+        <wd-cell title="置顶聊天" center>
+          <wd-switch v-model="pinned" size="40rpx" :disabled="pinPending" @change="onPinnedChange" />
+        </wd-cell>
+      </wd-cell-group>
+    </view>
+    <!-- 会话操作 -->
+    <view class="mt-20rpx">
+      <wd-cell-group border>
+        <wd-cell title="查找聊天内容" is-link center @click="emit('history', friendUserId, displayName)" />
+        <wd-cell title="创建群聊" is-link center @click="emit('create-group', friendUserId)" />
+        <wd-cell title="清空聊天记录" is-link center @click="clearHistory" />
+      </wd-cell-group>
+    </view>
+  </scroll-view>
+</template>

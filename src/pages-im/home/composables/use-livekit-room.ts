@@ -10,13 +10,13 @@ import { Room, RoomEvent, Track } from 'livekit-client'
 // #endif
 // App 端 LiveKit 运行在通话页 renderjs 视图层，逻辑层不加载 SDK
 // #ifdef APP-PLUS
-import { useLiveKitAppRoom } from './useLiveKitAppRoom'
+import { useLiveKitAppRoom } from './use-livekit-app-room'
 // #endif
 // 微信小程序无 WebRTC，经 RTMP 网关接入同一 LiveKit 房间
 // #ifdef MP-WEIXIN
-import { useMpGatewayRoom } from './useMpGatewayRoom'
+import { useMpGatewayRoom } from './use-mp-gateway-room'
 // #endif
-import { useImRtc } from './useImRtc'
+import { useImRtc } from './use-im-rtc'
 
 /** 小程序网关下远端媒体转发状态；unavailable 为本地原生播放器重启后仍失败 */
 export type RtcMediaState = 'ready' | 'starting' | 'waiting' | 'overflow' | 'capacity' | 'failed' | 'unavailable'

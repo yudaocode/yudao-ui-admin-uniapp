@@ -32,7 +32,7 @@ import {
   ImConversationType,
   ImFriendRequestHandleResult,
 } from '@/pages-im/utils/constants'
-import { useConversationStore } from './conversationStore'
+import { useConversationStore } from './conversation-store'
 import {
   enqueueResourceWrite,
   isResourceRequestPending,
@@ -40,7 +40,7 @@ import {
   ResourceRequestMode,
   ResourceWriteKey,
   runResourceRequest,
-} from '@/pages-im/utils/resourceRequest'
+} from '@/pages-im/utils/resource-request'
 
 /** 好友关系通知内容；字段对齐后端 BaseFriendNotification 子类 */
 export interface FriendNotificationPayload {
@@ -74,19 +74,19 @@ export const useFriendStore = defineStore('imFriendStore', () => {
 
   const getActiveFriendList = computed(() => friends.value.filter(friend => friend.status !== CommonStatusEnum.DISABLE)) // 当前有效好友
   const getFriendMap = computed(() => new Map(friends.value.map(friend => [friend.friendUserId, friend]))) // 好友编号索引
-  const getActiveFriendLiteList = computed<FriendLite[]>(() => getActiveFriendList.value.map(friend => ({ // 当前有效好友精简列表
+  const getActiveFriendLiteList = computed<FriendLite[]>(() => getActiveFriendList.value.map(friend => ({
     id: friend.friendUserId,
     nickname: friend.nickname,
     nicknamePinyin: friend.nicknamePinyin,
     avatar: friend.avatar,
     displayName: friend.displayName,
     displayNamePinyin: friend.displayNamePinyin,
-  })))
-  const getUnhandledRequestCount = computed(() => { // 当前收到的未处理好友申请数
+  }))) // 当前有效好友精简列表
+  const getUnhandledRequestCount = computed(() => {
     const userId = useUserStore().userInfo.userId
     return friendRequests.value.filter(request =>
       request.handleResult === ImFriendRequestHandleResult.UNHANDLED && request.toUserId === userId).length
-  })
+  }) // 当前收到的未处理好友申请数
 
   /** 从本地库恢复好友和好友申请 */
   async function loadFriendData(): Promise<void> {

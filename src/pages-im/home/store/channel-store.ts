@@ -6,12 +6,12 @@ import { ref } from 'vue'
 import { getSimpleChannelList } from '@/api/im/manager/channel'
 import { initDb } from '@/pages-im/utils/db'
 import { ImConversationType } from '@/pages-im/utils/constants'
-import { useConversationStore } from './conversationStore'
+import { useConversationStore } from './conversation-store'
 import {
   ResourceRequestKey,
   ResourceRequestMode,
   runResourceRequest,
-} from '@/pages-im/utils/resourceRequest'
+} from '@/pages-im/utils/resource-request'
 
 /** IM 频道 Store */
 export const useChannelStore = defineStore('imChannelStore', () => {

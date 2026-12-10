@@ -1,224 +1,13 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="navbarTitle" placeholder safe-area-inset-top fixed>
-      <template #left>
-        <view class="flex items-center gap-26rpx pl-4rpx">
-          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
-          <!-- #ifndef MP-WEIXIN -->
-          <wd-icon v-if="!isChannel && !isQuitGroupConversation" name="phone" size="40rpx" color="#333" @click="openCallMenu" />
-          <!-- #endif -->
-          <wd-icon v-if="!isChannel" name="more" size="42rpx" color="#333" @click="openSetting" />
-        </view>
-      </template>
-    </wd-navbar>
-
-    <!-- 私聊非好友提示 -->
-    <view
-      v-if="conversationType === ImConversationType.PRIVATE && friendLoaded && !isFriend"
-      class="flex items-center gap-16rpx border-b border-b-[#eee] bg-[#fff8e8] px-24rpx py-18rpx"
-    >
-      <wd-icon name="exclamation-circle" size="32rpx" color="#d48806" />
-      <text class="min-w-0 flex-1 text-26rpx text-[#8f5b00]">对方还不是你的朋友</text>
-      <text class="text-26rpx text-[#576b95]" @click="openFriendProfile">添加朋友</text>
-    </view>
-
-    <!-- 群聊置顶与通话横幅 -->
-    <!-- #ifdef H5 -->
-    <RtcGroupCallBanner
-      v-if="conversationType === ImConversationType.GROUP && !isQuitGroupConversation"
-      :group-id="targetId"
-    />
-    <!-- #endif -->
-    <GroupPinnedMessage
-      v-if="!firstPageLoading && conversationType === ImConversationType.GROUP"
-      :group-id="targetId"
-      :can-manage="canManageGroup"
-      @locate="scrollToPinnedMessage"
-    />
-    <GroupRequestPending
-      v-if="conversationType === ImConversationType.GROUP"
-      :group-id="targetId"
-      :can-manage="canManageGroup"
-    />
-
-    <!-- 消息列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="messageList"
-      use-chat-record-mode
-      :fixed="false"
-      class="min-h-0 flex-1 bg-[#ededed]"
-      :default-page-size="MESSAGE_CHAT_PAGE_SIZE"
-      bg-color="#ededed"
-      bottom-bg-color="#fff"
-      :hide-empty-view="historyLoadFailed"
-      empty-view-text="暂无消息"
-      @query="queryList"
-      @scroll="handleChatScroll"
-      @cell-style-change="cellStyle = $event"
-    >
-      <view class="px-24rpx py-20rpx">
-        <view
-          v-for="(item, index) in messageList"
-          :id="`msg-${item.id || item.clientMessageId || index}`"
-          :key="item.id || item.clientMessageId || index"
-          :style="cellStyle"
-          :class="highlightMessageId === item.id ? 'rounded-12rpx bg-[#fff1a8]' : ''"
-        >
-          <MessageItem
-            :message="item"
-            :conversation-type="conversationType"
-            :target-id="targetId"
-            :self-user-id="userStore.userInfo.userId"
-            :self-name="userStore.userInfo.nickname"
-            :self-avatar="userStore.userInfo.avatar"
-            :peer-name="pageTitle"
-            :peer-avatar="privateFriend?.avatar"
-            :group-members="groupMembers"
-            :message-map="messageMap"
-            :private-max-read-message-id="privateMaxReadMessageId"
-            :show-time="shouldShowTime(index)"
-            :select-mode="selectMode"
-            :selected="selectedIdSet.has(messageKey(item))"
-            @longpress="messageActionRef?.open($event)"
-            @scroll-to-quote="scrollToQuote"
-            @material-click="handleMaterialClick"
-            @merge-click="handleMergeClick"
-            @card-click="handleCardClick"
-            @mention-click="handleAvatarClick"
-            @rtc-redial="handleRtcRedial"
-            @toggle-select="toggleSelect"
-            @receipt="updateMessageReceipt"
-            @retry="handleRetryMessage"
-            @avatar-click="handleAvatarClick"
-          />
-        </view>
-        <!-- 历史消息重试 -->
-        <view v-if="historyLoadFailed" :style="cellStyle" class="py-24rpx text-center">
-          <wd-button size="small" variant="plain" @click="loadOlderMessagesAfterClear">
-            重新加载历史消息
-          </wd-button>
-        </view>
-      </view>
-
-      <!-- 输入区域 -->
-      <template #bottom>
-        <MessageInput
-          v-if="!selectMode && !isChannel"
-          v-model="draftContent"
-          :conversation-type="conversationType"
-          :target-id="targetId"
-          :group-members="groupMembers"
-          :self-user-id="userStore.userInfo.userId"
-          :active="active"
-          :reply-target="replyTarget"
-          :reply-sender-name="replySenderName"
-          :reply-recalled="replyRecalled"
-          :disabled-tip="inputDisabledTip"
-          @send="handleSend"
-          @clear-reply="clearReplyTarget"
-          @upload-start="handleUploadStart"
-          @upload-progress="handleUploadProgress"
-          @upload-complete="handleUploadComplete"
-          @upload-failed="handleUploadFailed"
-        />
-        <MessageMultiSelectBar
-          v-else-if="selectMode && !isChannel"
-          :messages="messageList"
-          @forward="openForward"
-          @delete="confirmDelete"
-        />
-      </template>
-    </z-paging>
-
-    <!-- @ 提醒与新消息浮层 -->
-    <view class="fixed bottom-190rpx right-24rpx z-20 flex flex-col items-end gap-16rpx">
-      <view
-        v-if="mentionPromptVisible"
-        class="rounded-full bg-white px-24rpx py-14rpx text-25rpx text-[#fa5151] shadow-lg"
-        @click="locateMentionMessage"
-      >
-        有人@我
-      </view>
-      <view
-        v-if="newMessageCount > 0"
-        class="rounded-full bg-white px-24rpx py-14rpx text-25rpx text-[#576b95] shadow-lg"
-        @click="backToLatest"
-      >
-        {{ newMessageCount }} 条新消息
-      </view>
-    </view>
-
-    <!-- 合并转发详情弹窗 -->
-    <MessageMergeDetailDialog
-      ref="mergeDetailDialogRef"
-      :conversation-type="conversationType"
-      :target-id="targetId"
-      :open-group-card-preview="openGroupCardPreview"
-    />
-
-    <!-- 群名片资料 -->
-    <GroupCardPreview ref="groupCardPreviewRef" />
-
-    <!-- 消息转发弹窗 -->
-    <MessageForwardDialog
-      ref="forwardDialogRef"
-      :conversation-type="conversationType"
-      :target-id="targetId"
-    />
-
-    <!-- 通话方式菜单 -->
-    <wd-action-sheet v-model="callActionVisible" :actions="callActions" @select="handleCallAction" />
-
-    <!-- 消息操作菜单 -->
-    <MessageActionSheet
-      ref="messageActionRef"
-      :conversation-type="conversationType"
-      :target-id="targetId"
-      :group-members="groupMembers"
-      :recall-message="recall"
-      @reply="handleReplyMessage"
-      @forward="openForward"
-      @enter-select="enterSelectMode"
-      @delete="confirmDelete"
-      @recalled="markMessageRecalled"
-      @reload-group-members="refreshGroupMembers"
-      @reload-group-state="refreshGroup"
-    />
-
-    <!-- 发起群通话成员选择 -->
-    <GroupMemberPicker
-      ref="callMemberPickerRef"
-      v-model="callInviteUserIds"
-      title="选择通话成员"
-      :members="groupMembers"
-      :hide-ids="[userStore.userInfo.userId]"
-      @confirm="handleCallMemberConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { MessageDO } from '@/pages-im/utils/db'
 import type { Message } from '../../../types'
 import type { QuoteMessage } from '@/pages-im/utils/message'
-import type { GroupCardPreviewOptions } from '../../../composables/useMessageContentActions'
-import type { UploadMessageData } from '../../../composables/useMessageSender'
-import {
-  buildQuoteFromMessage,
-  parseRecallMessageId,
-} from '@/pages-im/utils/message'
-import { MESSAGE_CHAT_PAGE_SIZE } from '@/pages-im/utils/config'
-import { getMemberDisplayName } from '@/pages-im/utils/user'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+import type { GroupCardPreviewOptions } from '../../../composables/use-message-content-actions'
+import type { UploadMessageData } from '../../../composables/use-message-sender'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { getClientConversationId } from '@/pages-im/utils/db'
-import { useUserStore } from '@/store/user'
-import { navigateBackPlus } from '@/utils'
+import { MESSAGE_CHAT_PAGE_SIZE } from '@/pages-im/utils/config'
 import {
   CommonStatusEnum,
   ImConversationType,
@@ -226,21 +15,30 @@ import {
   ImMessageType,
   ImRtcCallMediaType,
 } from '@/pages-im/utils/constants'
-import { useImRtc } from '../../../composables/useImRtc'
-import { useMessageMultiSelect } from '../../../composables/useMessageMultiSelect'
-import { useMessageList } from '../../../composables/useMessageList'
-import { useMessagePuller } from '../../../composables/useMessagePuller'
-import { useMessageSender } from '../../../composables/useMessageSender'
-import { useConversationContext } from '../../../composables/useConversationContext'
-import { useMessageContentActions } from '../../../composables/useMessageContentActions'
-import { useConversationStore } from '../../../store/conversationStore'
-import { useMessageStore } from '../../../store/messageStore'
-import MessageInput from './message-input.vue'
+import { getClientConversationId } from '@/pages-im/utils/db'
+import {
+  buildQuoteFromMessage,
+  parseRecallMessageId,
+} from '@/pages-im/utils/message'
+import { getMemberDisplayName } from '@/pages-im/utils/user'
+import { useUserStore } from '@/store/user'
+import { navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
+import { useImRtc } from '../../../composables/use-im-rtc'
+import { useMessageMultiSelect } from '../../../composables/use-message-multi-select'
+import { useMessageList } from '../../../composables/use-message-list'
+import { useMessagePuller } from '../../../composables/use-message-puller'
+import { useMessageSender } from '../../../composables/use-message-sender'
+import { useConversationContext } from '../../../composables/use-conversation-context'
+import { useMessageContentActions } from '../../../composables/use-message-content-actions'
+import { useConversationStore } from '../../../store/conversation-store'
+import { useMessageStore } from '../../../store/message-store'
 import GroupCardPreview from './group-card-preview.vue'
 import GroupPinnedMessage from './group-pinned-message.vue'
 import GroupRequestPending from './group-request-pending.vue'
 import MessageActionSheet from './message-action-sheet.vue'
 import MessageForwardDialog from './message-forward-dialog.vue'
+import MessageInput from './message-input.vue'
 import MessageItem from './message-item.vue'
 import MessageMergeDetailDialog from './message-merge-detail-dialog.vue'
 import MessageMultiSelectBar from './message-multi-select-bar.vue'
@@ -765,3 +563,204 @@ onUnmounted(() => {
   ).catch(() => undefined)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar :title="navbarTitle" placeholder safe-area-inset-top fixed>
+      <template #left>
+        <view class="flex items-center gap-26rpx pl-4rpx">
+          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
+          <!-- #ifndef MP-WEIXIN -->
+          <wd-icon v-if="!isChannel && !isQuitGroupConversation" name="phone" size="40rpx" color="#333" @click="openCallMenu" />
+          <!-- #endif -->
+          <wd-icon v-if="!isChannel" name="more" size="42rpx" color="#333" @click="openSetting" />
+        </view>
+      </template>
+    </wd-navbar>
+
+    <!-- 私聊非好友提示 -->
+    <view
+      v-if="conversationType === ImConversationType.PRIVATE && friendLoaded && !isFriend"
+      class="flex items-center gap-16rpx border-b border-b-[#eee] bg-[#fff8e8] px-24rpx py-18rpx"
+    >
+      <wd-icon name="exclamation-circle" size="32rpx" color="#d48806" />
+      <text class="min-w-0 flex-1 text-26rpx text-[#8f5b00]">对方还不是你的朋友</text>
+      <text class="text-26rpx text-[#576b95]" @click="openFriendProfile">添加朋友</text>
+    </view>
+
+    <!-- 群聊置顶与通话横幅 -->
+    <!-- #ifdef H5 -->
+    <RtcGroupCallBanner
+      v-if="conversationType === ImConversationType.GROUP && !isQuitGroupConversation"
+      :group-id="targetId"
+    />
+    <!-- #endif -->
+    <GroupPinnedMessage
+      v-if="!firstPageLoading && conversationType === ImConversationType.GROUP"
+      :group-id="targetId"
+      :can-manage="canManageGroup"
+      @locate="scrollToPinnedMessage"
+    />
+    <GroupRequestPending
+      v-if="conversationType === ImConversationType.GROUP"
+      :group-id="targetId"
+      :can-manage="canManageGroup"
+    />
+
+    <!-- 消息列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="messageList"
+      use-chat-record-mode
+      :fixed="false"
+      class="min-h-0 flex-1 bg-[#ededed]"
+      :default-page-size="MESSAGE_CHAT_PAGE_SIZE"
+      bg-color="#ededed"
+      bottom-bg-color="#fff"
+      :hide-empty-view="historyLoadFailed"
+      empty-view-text="暂无消息"
+      @query="queryList"
+      @scroll="handleChatScroll"
+      @cell-style-change="cellStyle = $event"
+    >
+      <view class="px-24rpx py-20rpx">
+        <view
+          v-for="(item, index) in messageList"
+          :id="`msg-${item.id || item.clientMessageId || index}`"
+          :key="item.id || item.clientMessageId || index"
+          :style="cellStyle"
+          :class="highlightMessageId === item.id ? 'rounded-12rpx bg-[#fff1a8]' : ''"
+        >
+          <MessageItem
+            :message="item"
+            :conversation-type="conversationType"
+            :target-id="targetId"
+            :self-user-id="userStore.userInfo.userId"
+            :self-name="userStore.userInfo.nickname"
+            :self-avatar="userStore.userInfo.avatar"
+            :peer-name="pageTitle"
+            :peer-avatar="privateFriend?.avatar"
+            :group-members="groupMembers"
+            :message-map="messageMap"
+            :private-max-read-message-id="privateMaxReadMessageId"
+            :show-time="shouldShowTime(index)"
+            :select-mode="selectMode"
+            :selected="selectedIdSet.has(messageKey(item))"
+            @longpress="messageActionRef?.open($event)"
+            @scroll-to-quote="scrollToQuote"
+            @material-click="handleMaterialClick"
+            @merge-click="handleMergeClick"
+            @card-click="handleCardClick"
+            @mention-click="handleAvatarClick"
+            @rtc-redial="handleRtcRedial"
+            @toggle-select="toggleSelect"
+            @receipt="updateMessageReceipt"
+            @retry="handleRetryMessage"
+            @avatar-click="handleAvatarClick"
+          />
+        </view>
+        <!-- 历史消息重试 -->
+        <view v-if="historyLoadFailed" :style="cellStyle" class="py-24rpx text-center">
+          <wd-button size="small" variant="plain" @click="loadOlderMessagesAfterClear">
+            重新加载历史消息
+          </wd-button>
+        </view>
+      </view>
+
+      <!-- 输入区域 -->
+      <template #bottom>
+        <MessageInput
+          v-if="!selectMode && !isChannel"
+          v-model="draftContent"
+          :conversation-type="conversationType"
+          :target-id="targetId"
+          :group-members="groupMembers"
+          :self-user-id="userStore.userInfo.userId"
+          :active="active"
+          :reply-target="replyTarget"
+          :reply-sender-name="replySenderName"
+          :reply-recalled="replyRecalled"
+          :disabled-tip="inputDisabledTip"
+          @send="handleSend"
+          @clear-reply="clearReplyTarget"
+          @upload-start="handleUploadStart"
+          @upload-progress="handleUploadProgress"
+          @upload-complete="handleUploadComplete"
+          @upload-failed="handleUploadFailed"
+        />
+        <MessageMultiSelectBar
+          v-else-if="selectMode && !isChannel"
+          :messages="messageList"
+          @forward="openForward"
+          @delete="confirmDelete"
+        />
+      </template>
+    </z-paging>
+
+    <!-- @ 提醒与新消息浮层 -->
+    <view class="fixed bottom-190rpx right-24rpx z-20 flex flex-col items-end gap-16rpx">
+      <view
+        v-if="mentionPromptVisible"
+        class="rounded-full bg-white px-24rpx py-14rpx text-25rpx text-[#fa5151] shadow-lg"
+        @click="locateMentionMessage"
+      >
+        有人@我
+      </view>
+      <view
+        v-if="newMessageCount > 0"
+        class="rounded-full bg-white px-24rpx py-14rpx text-25rpx text-[#576b95] shadow-lg"
+        @click="backToLatest"
+      >
+        {{ newMessageCount }} 条新消息
+      </view>
+    </view>
+
+    <!-- 合并转发详情弹窗 -->
+    <MessageMergeDetailDialog
+      ref="mergeDetailDialogRef"
+      :conversation-type="conversationType"
+      :target-id="targetId"
+      :open-group-card-preview="openGroupCardPreview"
+    />
+
+    <!-- 群名片资料 -->
+    <GroupCardPreview ref="groupCardPreviewRef" />
+
+    <!-- 消息转发弹窗 -->
+    <MessageForwardDialog
+      ref="forwardDialogRef"
+      :conversation-type="conversationType"
+      :target-id="targetId"
+    />
+
+    <!-- 通话方式菜单 -->
+    <wd-action-sheet v-model="callActionVisible" :actions="callActions" @select="handleCallAction" />
+
+    <!-- 消息操作菜单 -->
+    <MessageActionSheet
+      ref="messageActionRef"
+      :conversation-type="conversationType"
+      :target-id="targetId"
+      :group-members="groupMembers"
+      :recall-message="recall"
+      @reply="handleReplyMessage"
+      @forward="openForward"
+      @enter-select="enterSelectMode"
+      @delete="confirmDelete"
+      @recalled="markMessageRecalled"
+      @reload-group-members="refreshGroupMembers"
+      @reload-group-state="refreshGroup"
+    />
+
+    <!-- 发起群通话成员选择 -->
+    <GroupMemberPicker
+      ref="callMemberPickerRef"
+      v-model="callInviteUserIds"
+      title="选择通话成员"
+      :members="groupMembers"
+      :hide-ids="[userStore.userInfo.userId]"
+      @confirm="handleCallMemberConfirm"
+    />
+  </view>
+</template>

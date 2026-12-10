@@ -1,33 +1,9 @@
-<template>
-  <view
-    class="grid flex-shrink-0 overflow-hidden bg-[#d8d8d8]"
-    :class="round ? 'rounded-full' : 'rounded-12rpx'"
-    :style="avatarStyle"
-  >
-    <wd-img v-if="src" :src="src" width="100%" height="100%" mode="aspectFill" />
-    <template v-else-if="members.length">
-      <view
-        v-for="member in members"
-        :key="member.userId"
-        class="min-h-0 min-w-0 flex items-center justify-center overflow-hidden"
-        :style="getMemberStyle(member.nickname)"
-      >
-        <wd-img v-if="member.avatar" :src="member.avatar" width="100%" height="100%" mode="aspectFill" />
-        <text v-else>{{ getAvatarText(member.nickname) }}</text>
-      </view>
-    </template>
-    <view v-else class="flex items-center justify-center" :style="fallbackStyle">
-      {{ getAvatarText(name) }}
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { computed, watch } from 'vue'
 import { CommonStatusEnum } from '@/pages-im/utils/constants'
 import { getGroupAvatarGridColumns } from '@/pages-im/utils/group'
 import { getAvatarBgColor, getAvatarText } from '@/pages-im/utils/user'
-import { useGroupStore } from '../store/groupStore'
+import { useGroupStore } from '../../../store/group-store'
 
 const props = withDefaults(defineProps<{
   groupId?: number
@@ -82,3 +58,27 @@ watch(() => [props.groupId, props.src] as const, ([groupId, src]) => {
   }
 }, { immediate: true })
 </script>
+
+<template>
+  <view
+    class="grid flex-shrink-0 overflow-hidden bg-[#d8d8d8]"
+    :class="round ? 'rounded-full' : 'rounded-12rpx'"
+    :style="avatarStyle"
+  >
+    <wd-img v-if="src" :src="src" width="100%" height="100%" mode="aspectFill" />
+    <template v-else-if="members.length">
+      <view
+        v-for="member in members"
+        :key="member.userId"
+        class="min-h-0 min-w-0 flex items-center justify-center overflow-hidden"
+        :style="getMemberStyle(member.nickname)"
+      >
+        <wd-img v-if="member.avatar" :src="member.avatar" width="100%" height="100%" mode="aspectFill" />
+        <text v-else>{{ getAvatarText(member.nickname) }}</text>
+      </view>
+    </template>
+    <view v-else class="flex items-center justify-center" :style="fallbackStyle">
+      {{ getAvatarText(name) }}
+    </view>
+  </view>
+</template>

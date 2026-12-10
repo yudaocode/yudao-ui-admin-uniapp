@@ -4,7 +4,7 @@ import { http } from '@/http/http'
 /** 管理后台 - IM 频道素材分页 Request VO */
 export interface ImChannelMaterialPageReqVO extends PageParam {
   channelId?: number // 频道编号
-  type?: number // 内容类型，参见 ImChannelMaterialTypeEnum 枚举类
+  type?: number // 内容类型，参见 ImChannelMaterialTypeEnum 枚举
   title?: string // 标题
   createTime?: string[] // 创建时间
 }
@@ -13,7 +13,7 @@ export interface ImChannelMaterialPageReqVO extends PageParam {
 export interface ImChannelMaterialSaveReqVO {
   id?: number // 编号（修改时必填）
   channelId: number // 频道编号
-  type: number // 内容类型，参见 ImChannelMaterialTypeEnum 枚举类
+  type: number // 内容类型，参见 ImChannelMaterialTypeEnum 枚举
   title: string // 标题
   coverUrl?: string // 封面图
   summary?: string // 摘要
@@ -26,7 +26,7 @@ export interface ImChannelMaterialRespVO {
   id: number // 编号
   channelId: number // 频道编号
   channelName?: string // 频道名称（关联查询填充）
-  type: number // 内容类型，参见 ImChannelMaterialTypeEnum 枚举类
+  type: number // 内容类型，参见 ImChannelMaterialTypeEnum 枚举
   title: string // 标题
   coverUrl?: string // 封面图
   summary?: string // 摘要
@@ -35,17 +35,17 @@ export interface ImChannelMaterialRespVO {
   createTime: string // 创建时间
 }
 
-/** 获取素材分页 */
+/** 查询素材分页 */
 export function getManagerChannelMaterialPage(params: ImChannelMaterialPageReqVO) {
   return http.get<PageResult<ImChannelMaterialRespVO>>('/im/manager/channel-material/page', params)
 }
 
-/** 获取指定频道下的素材精简列表 */
+/** 查询指定频道下的素材精简列表 */
 export function getSimpleManagerChannelMaterialList(channelId: number) {
   return http.get<ImChannelMaterialRespVO[]>('/im/manager/channel-material/simple-list', { channelId })
 }
 
-/** 获取素材详情 */
+/** 查询素材 */
 export function getManagerChannelMaterial(id: number) {
   return http.get<ImChannelMaterialRespVO>('/im/manager/channel-material/get', { id })
 }
@@ -55,7 +55,7 @@ export function createManagerChannelMaterial(data: ImChannelMaterialSaveReqVO) {
   return http.post<number>('/im/manager/channel-material/create', data)
 }
 
-/** 修改素材 */
+/** 更新素材 */
 export function updateManagerChannelMaterial(data: ImChannelMaterialSaveReqVO) {
   return http.put<boolean>('/im/manager/channel-material/update', data)
 }

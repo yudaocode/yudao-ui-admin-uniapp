@@ -1,29 +1,9 @@
-<template>
-  <wd-tabbar
-    v-model="currentTab"
-    :active-color="activeColor"
-    inactive-color="#8a8a8a"
-    safe-area-inset-bottom
-    bordered
-  >
-    <wd-tabbar-item
-      v-for="tab in tabs"
-      :key="tab.key"
-      :name="tab.key"
-      :title="tab.title"
-      :icon="tab.icon"
-      :value="tab.key === 'conversation' ? messageBadge : contactBadge"
-      @click="handleTabClick(tab.key)"
-    />
-  </wd-tabbar>
-</template>
-
 <script lang="ts" setup>
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useConversationStore } from '../store/conversationStore'
-import { useImRuntimeStore } from '../store/runtimeStore'
-import { useImUiStore } from '../store/uiStore'
+import { useConversationStore } from '../store/conversation-store'
+import { useImRuntimeStore } from '../store/runtime-store'
+import { useImUiStore } from '../store/ui-store'
 
 type ImHomeTab = 'conversation' | 'contact'
 
@@ -85,3 +65,23 @@ onUnmounted(() => {
 })
 // #endif
 </script>
+
+<template>
+  <wd-tabbar
+    v-model="currentTab"
+    :active-color="activeColor"
+    inactive-color="#8a8a8a"
+    safe-area-inset-bottom
+    bordered
+  >
+    <wd-tabbar-item
+      v-for="tab in tabs"
+      :key="tab.key"
+      :name="tab.key"
+      :title="tab.title"
+      :icon="tab.icon"
+      :value="tab.key === 'conversation' ? messageBadge : contactBadge"
+      @click="handleTabClick(tab.key)"
+    />
+  </wd-tabbar>
+</template>

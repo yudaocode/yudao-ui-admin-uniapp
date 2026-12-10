@@ -1,18 +1,3 @@
-<template>
-  <GroupMemberPicker
-    ref="pickerRef"
-    v-model="selectedIds"
-    title="移出群成员"
-    confirm-text="移出"
-    :members="members"
-    :max-size="maxSize"
-    :loading="submitting"
-    :close-on-confirm="false"
-    empty-tip="暂无可移出的群成员"
-    @confirm="confirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { GroupMember } from '../../../../types'
 import { ref } from 'vue'
@@ -71,3 +56,18 @@ async function confirm(memberUserIds: number[]) {
 
 defineExpose({ open })
 </script>
+
+<template>
+  <GroupMemberPicker
+    ref="pickerRef"
+    v-model="selectedIds"
+    title="移出群成员"
+    confirm-text="移出"
+    :members="members"
+    :max-size="maxSize"
+    :loading="submitting"
+    :close-on-confirm="false"
+    empty-tip="暂无可移出的群成员"
+    @confirm="confirm"
+  />
+</template>

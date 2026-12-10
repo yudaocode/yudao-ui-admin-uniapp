@@ -20,7 +20,7 @@ import {
 import { toTimestamp } from '@/pages-im/utils/time'
 import { ImConversationType, ImMessageStatus, ImMessageType } from '@/pages-im/utils/constants'
 import { getClientConversationId, initDb } from '@/pages-im/utils/db'
-import { buildMessageFromDO, useMessageStore } from '../store/messageStore'
+import { buildMessageFromDO, useMessageStore } from '../store/message-store'
 
 /** 管理聊天消息列表、历史分页、定位与首屏实时消息合并 */
 export function useMessageList(options: {

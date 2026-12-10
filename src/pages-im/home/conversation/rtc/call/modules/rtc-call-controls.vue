@@ -1,3 +1,55 @@
+<script lang="ts" setup>
+import type { GroupMember } from '../../../../types'
+import type { ImRtcCallStageValue } from '@/pages-im/utils/constants'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { ref } from 'vue'
+import { ImRtcCallStage } from '@/pages-im/utils/constants'
+import GroupMemberPicker from '../../../../contact/group/components/group-member-picker.vue'
+
+const props = defineProps<{
+  stage: ImRtcCallStageValue // 通话阶段
+  isGroup: boolean // 是否群通话
+  isVideo: boolean // 是否视频通话
+  micEnabled: boolean // 麦克风是否开启
+  cameraEnabled: boolean // 摄像头是否开启
+  speakerEnabled: boolean // 扬声器是否开启
+  screenShareEnabled: boolean // 是否共享屏幕
+  inviteCandidates: Array<GroupMember & { displayUserName: string }> // 可邀请成员
+}>()
+
+const emit = defineEmits<{
+  'hangup': [] // 结束通话
+  'invite': [userIds: number[]] // 邀请群成员
+  'toggle-mic': [] // 切换麦克风
+  'toggle-camera': [] // 切换摄像头
+  'toggle-speaker': [] // 切换扬声器
+  'toggle-screen-share': [] // 切换屏幕共享
+}>()
+
+const toast = useToast()
+const invitePickerRef = ref<InstanceType<typeof GroupMemberPicker>>()
+const inviteUserIds = ref<number[]>([]) // 当前追加邀请成员编号
+
+/** 打开追加邀请选择器 */
+function openInvitePicker() {
+  if (props.inviteCandidates.length === 0) {
+    toast.show('暂无可邀请成员')
+    return
+  }
+  inviteUserIds.value = []
+  invitePickerRef.value?.open([])
+}
+
+/** 确认追加邀请 */
+function handleInviteConfirm(userIds: number[]) {
+  if (userIds.length === 0) {
+    toast.show('请选择成员')
+    return
+  }
+  emit('invite', userIds)
+}
+</script>
+
 <template>
   <view class="relative z-2 pb-[calc(72rpx+env(safe-area-inset-bottom))]">
     <view class="mb-56rpx flex flex-wrap justify-center gap-x-40rpx gap-y-28rpx px-32rpx">
@@ -58,58 +110,6 @@
     @confirm="handleInviteConfirm"
   />
 </template>
-
-<script lang="ts" setup>
-import type { GroupMember } from '../../../../types'
-import type { ImRtcCallStageValue } from '@/pages-im/utils/constants'
-import { ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ImRtcCallStage } from '@/pages-im/utils/constants'
-import GroupMemberPicker from '../../../../contact/group/components/group-member-picker.vue'
-
-const props = defineProps<{
-  stage: ImRtcCallStageValue // 通话阶段
-  isGroup: boolean // 是否群通话
-  isVideo: boolean // 是否视频通话
-  micEnabled: boolean // 麦克风是否开启
-  cameraEnabled: boolean // 摄像头是否开启
-  speakerEnabled: boolean // 扬声器是否开启
-  screenShareEnabled: boolean // 是否共享屏幕
-  inviteCandidates: Array<GroupMember & { displayUserName: string }> // 可邀请成员
-}>()
-
-const emit = defineEmits<{
-  'hangup': [] // 结束通话
-  'invite': [userIds: number[]] // 邀请群成员
-  'toggle-mic': [] // 切换麦克风
-  'toggle-camera': [] // 切换摄像头
-  'toggle-speaker': [] // 切换扬声器
-  'toggle-screen-share': [] // 切换屏幕共享
-}>()
-
-const toast = useToast()
-const invitePickerRef = ref<InstanceType<typeof GroupMemberPicker>>() // 邀请成员选择器
-const inviteUserIds = ref<number[]>([]) // 当前追加邀请成员编号
-
-/** 打开追加邀请选择器 */
-function openInvitePicker() {
-  if (props.inviteCandidates.length === 0) {
-    toast.show('暂无可邀请成员')
-    return
-  }
-  inviteUserIds.value = []
-  invitePickerRef.value?.open([])
-}
-
-/** 确认追加邀请 */
-function handleInviteConfirm(userIds: number[]) {
-  if (userIds.length === 0) {
-    toast.show('请选择成员')
-    return
-  }
-  emit('invite', userIds)
-}
-</script>
 
 <style scoped>
 .rtc-call-action {

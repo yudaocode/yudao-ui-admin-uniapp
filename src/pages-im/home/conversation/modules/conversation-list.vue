@@ -1,56 +1,3 @@
-<template>
-  <view class="h-full flex flex-col bg-[#f5f5f5]">
-    <!-- 搜索 -->
-    <view class="conversation-search-wrap">
-      <wd-search
-        v-model="keyword"
-        variant="filled"
-        custom-class="conversation-search"
-        placeholder="搜索"
-        hide-cancel
-      />
-      <view class="search-add-button" @click="handleAdd">
-        <wd-icon name="plus" size="40rpx" color="#333" />
-      </view>
-    </view>
-
-    <scroll-view
-      class="min-h-0 flex-1 bg-white"
-      scroll-y
-      refresher-enabled
-      :refresher-triggered="refreshing"
-      @refresherrefresh="onRefresh"
-    >
-      <view v-if="!loading && displayConversations.length === 0" class="py-160rpx">
-        <wd-empty icon="message" :tip="keyword ? '无匹配会话' : '暂无会话'" />
-      </view>
-
-      <!-- 置顶会话分组 -->
-      <view
-        v-if="showTopToggle"
-        class="top-conversation-bar"
-        @click="toggleTopCollapsed"
-      >
-        <wd-icon name="list" size="34rpx" color="#888" />
-        <text class="flex-1">
-          {{ topCollapsed ? `${hiddenTopConversationCount} 个置顶聊天` : '折叠置顶聊天' }}
-        </text>
-        <wd-icon :name="topCollapsed ? 'arrow-down' : 'arrow-up'" size="28rpx" color="#aaa" />
-      </view>
-
-      <ConversationItem
-        v-for="item in displayConversations"
-        :key="item.clientConversationId"
-        :conversation="item"
-        @longpress="handleLongPress(item)"
-      />
-    </scroll-view>
-
-    <!-- 会话操作菜单 -->
-    <wd-action-sheet v-model="actionVisible" :actions="conversationActions" @select="handleConversationAction" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { ConversationDO } from '@/pages-im/utils/db'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -59,10 +6,10 @@ import { storeToRefs } from 'pinia'
 import { filterConversationsByKeyword } from '@/pages-im/utils/conversation'
 import { StorageKeys } from '@/pages-im/utils/db'
 import { ImConversationType } from '@/pages-im/utils/constants'
-import { useConversationStore } from '../../store/conversationStore'
-import { useFriendStore } from '../../store/friendStore'
-import { useGroupStore } from '../../store/groupStore'
-import { useImRuntimeStore } from '../../store/runtimeStore'
+import { useConversationStore } from '../../store/conversation-store'
+import { useFriendStore } from '../../store/friend-store'
+import { useGroupStore } from '../../store/group-store'
+import { useImRuntimeStore } from '../../store/runtime-store'
 import ConversationItem from './conversation-item.vue'
 
 const emit = defineEmits<{
@@ -174,6 +121,59 @@ async function onRefresh() {
   }
 }
 </script>
+
+<template>
+  <view class="h-full flex flex-col bg-[#f5f5f5]">
+    <!-- 搜索 -->
+    <view class="conversation-search-wrap">
+      <wd-search
+        v-model="keyword"
+        variant="filled"
+        custom-class="conversation-search"
+        placeholder="搜索"
+        hide-cancel
+      />
+      <view class="search-add-button" @click="handleAdd">
+        <wd-icon name="plus" size="40rpx" color="#333" />
+      </view>
+    </view>
+
+    <scroll-view
+      class="min-h-0 flex-1 bg-white"
+      scroll-y
+      refresher-enabled
+      :refresher-triggered="refreshing"
+      @refresherrefresh="onRefresh"
+    >
+      <view v-if="!loading && displayConversations.length === 0" class="py-160rpx">
+        <wd-empty icon="message" :tip="keyword ? '无匹配会话' : '暂无会话'" />
+      </view>
+
+      <!-- 置顶会话分组 -->
+      <view
+        v-if="showTopToggle"
+        class="top-conversation-bar"
+        @click="toggleTopCollapsed"
+      >
+        <wd-icon name="list" size="34rpx" color="#888" />
+        <text class="flex-1">
+          {{ topCollapsed ? `${hiddenTopConversationCount} 个置顶聊天` : '折叠置顶聊天' }}
+        </text>
+        <wd-icon :name="topCollapsed ? 'arrow-down' : 'arrow-up'" size="28rpx" color="#aaa" />
+      </view>
+
+      <ConversationItem
+        v-for="item in displayConversations"
+        :key="item.clientConversationId"
+        :conversation="item"
+        @longpress="handleLongPress(item)"
+      />
+    </scroll-view>
+
+    <!-- 会话操作菜单 -->
+    <wd-action-sheet v-model="actionVisible" :actions="conversationActions" @select="handleConversationAction" />
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .conversation-search-wrap {

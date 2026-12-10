@@ -1,3 +1,61 @@
+<!-- 群聊封禁表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { ref } from 'vue'
+
+import { banManagerGroup } from '@/api/im/manager/group'
+import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | string
+  name?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const formLoading = ref(false)
+const groupName = ref(props.name ? decodeURIComponent(props.name) : '')
+const formData = ref({
+  reason: '',
+})
+const formSchema = createFormSchema({
+  reason: [{ required: true, message: '封禁原因不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  if (!props.id) return
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+
+  formLoading.value = true
+  try {
+    await banManagerGroup({ id: parseId(props.id) as number, reason: formData.value.reason })
+    toast.success('封禁成功')
+    uni.$emit('im:manager:group:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -33,63 +91,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
-import { banManagerGroup } from '@/api/im/manager/group'
-import { delay, navigateBackPlus } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | string
-  name?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const formLoading = ref(false)
-const groupName = ref(props.name ? decodeURIComponent(props.name) : '')
-const formData = ref({
-  reason: '',
-})
-const formSchema = createFormSchema({
-  reason: [{ required: true, message: '封禁原因不能为空' }],
-})
-const formRef = ref<FormInstance>()
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  if (!props.id) {
-    return
-  }
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    await banManagerGroup({ id: parseId(props.id) as number, reason: formData.value.reason })
-    toast.success('封禁成功')
-    uni.$emit('im:manager:group:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-</script>

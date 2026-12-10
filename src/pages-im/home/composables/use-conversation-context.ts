@@ -13,14 +13,14 @@ import {
   getGroupDisplayName,
   isGroupQuit,
 } from '@/pages-im/utils/user'
-import { useChannelStore } from '../store/channelStore'
-import { useConversationStore } from '../store/conversationStore'
-import { useFriendStore } from '../store/friendStore'
-import { useGroupRequestStore } from '../store/groupRequestStore'
-import { useGroupStore } from '../store/groupStore'
-import { useImRuntimeStore } from '../store/runtimeStore'
-import { useRtcStore } from '../store/rtcStore'
-import { useMuteOverlay } from './useMuteOverlay'
+import { useChannelStore } from '../store/channel-store'
+import { useConversationStore } from '../store/conversation-store'
+import { useFriendStore } from '../store/friend-store'
+import { useGroupRequestStore } from '../store/group-request-store'
+import { useGroupStore } from '../store/group-store'
+import { useImRuntimeStore } from '../store/runtime-store'
+import { useRtcStore } from '../store/rtc-store'
+import { useMuteOverlay } from './use-mute-overlay'
 
 /** 管理当前聊天页的会话资料、权限与激活状态 */
 export function useConversationContext(options: {
@@ -44,10 +44,10 @@ export function useConversationContext(options: {
     options.conversationType.value,
     options.targetId.value,
   )) // 当前会话
-  const privateFriend = computed(() => { // 当前有效私聊好友
+  const privateFriend = computed(() => {
     const friend = friendStore.getFriend(options.targetId.value)
     return friend && friendStore.isActiveFriend(options.targetId.value) ? friend : undefined
-  })
+  }) // 当前有效私聊好友
   const isFriend = computed(() => friendStore.isActiveFriend(options.targetId.value)) // 是否有效好友
   const group = computed(() => options.conversationType.value === ImConversationType.GROUP
     ? groupStore.getGroup(options.targetId.value)
@@ -58,7 +58,7 @@ export function useConversationContext(options: {
   const isChannel = computed(() => options.conversationType.value === ImConversationType.CHANNEL) // 是否频道会话
   const isQuitGroup = computed(() => options.conversationType.value === ImConversationType.GROUP
     && isGroupQuit(group.value)) // 是否历史退群群聊
-  const pageTitle = computed(() => { // 页面标题
+  const pageTitle = computed(() => {
     if (options.conversationType.value === ImConversationType.GROUP && group.value) {
       return getGroupDisplayName(group.value) || '群聊'
     }
@@ -69,7 +69,7 @@ export function useConversationContext(options: {
       return channel.value?.name || '频道'
     }
     return conversation.value?.name || '聊天'
-  })
+  }) // 页面标题
   const navbarTitle = computed(() => options.conversationType.value === ImConversationType.GROUP
     && groupMembers.value.length
     ? `${pageTitle.value} (${groupMembers.value.filter(item => item.status !== CommonStatusEnum.DISABLE).length})`
@@ -83,7 +83,7 @@ export function useConversationContext(options: {
     && (currentGroupMember.value?.role === ImGroupMemberRole.OWNER
       || currentGroupMember.value?.role === ImGroupMemberRole.ADMIN)) // 是否可管理当前群
   const muteOverlay = useMuteOverlay()
-  const inputDisabledTip = computed(() => { // 当前不可发送原因
+  const inputDisabledTip = computed(() => {
     if (options.active.value
       && !conversationStore.isActiveConversation(
         options.conversationType.value,
@@ -92,7 +92,7 @@ export function useConversationContext(options: {
       return '当前会话已失效'
     }
     return muteOverlay.value?.text || ''
-  })
+  }) // 当前不可发送原因
 
   /** 同步群资料到会话列表 */
   async function syncGroupConversation(

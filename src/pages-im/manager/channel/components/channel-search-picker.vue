@@ -1,21 +1,9 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    all-option
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { ImChannelRespVO } from '@/api/im/manager/channel'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleChannelList } from '@/api/im/manager/channel'
 
 withDefaults(defineProps<{
@@ -57,8 +45,22 @@ function format(value?: number) {
 
 defineExpose({ format })
 
-/** 初始化频道选项 */
+/** 初始化 */
 onMounted(() => {
   loadOptions()
 })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    all-option
+    @update:model-value="handleUpdate"
+  />
+</template>

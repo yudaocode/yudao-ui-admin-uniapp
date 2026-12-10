@@ -1,72 +1,9 @@
-<template>
-  <view
-    class="box-border h-75rpx w-full flex touch-none select-none items-center justify-center text-center text-30rpx font-medium active:bg-[#ededed]"
-    @contextmenu.prevent
-    @touchstart.stop.prevent="handlePressStart"
-    @touchmove.stop.prevent="handlePressMove"
-    @touchend.stop.prevent="handlePressEnd"
-    @touchcancel.stop.prevent="handlePressCancel"
-  >
-    {{ buttonText }}
-
-    <!-- 录音反馈浮层 -->
-    <wd-root-portal>
-      <view
-        v-if="pressing"
-        class="pointer-events-none fixed inset-0 z-[90] overflow-hidden bg-[rgba(0,0,0,0.64)]"
-      >
-        <!-- 录音波形 -->
-        <view
-          class="absolute left-1/2 top-[46%] h-140rpx w-280rpx flex items-center justify-center rounded-24rpx transition-colors duration-150 -translate-x-1/2 -translate-y-1/2"
-          :class="cancelPending ? 'bg-[#fa5151]' : 'bg-[#95ec69]'"
-        >
-          <view class="relative z-1 h-58rpx flex items-center gap-6rpx">
-            <view
-              v-for="(heightClass, index) in voiceWaveHeights"
-              :key="index"
-              class="w-5rpx animate-pulse rounded-full transition-colors duration-150"
-              :class="[heightClass, cancelPending ? 'bg-white opacity-90' : 'bg-[#237a48] opacity-75']"
-            />
-          </view>
-          <view
-            class="absolute bottom-[-8rpx] left-1/2 h-20rpx w-20rpx rotate-45 transition-colors duration-150 -translate-x-1/2"
-            :class="cancelPending ? 'bg-[#fa5151]' : 'bg-[#95ec69]'"
-          />
-        </view>
-
-        <!-- 仅保留上滑取消，不提供转文字入口 -->
-        <view
-          class="absolute bottom-270rpx left-1/2 whitespace-nowrap rounded-999rpx px-38rpx py-18rpx text-28rpx text-white transition-colors duration-150 -translate-x-1/2"
-          :class="cancelPending ? 'bg-[#fa5151]' : 'bg-[rgba(0,0,0,0.28)]'"
-        >
-          {{ cancelPending ? '松开取消' : '上滑取消' }}
-        </view>
-
-        <!-- 底部发送弧面 -->
-        <view class="absolute inset-x-0 bottom-0 h-260rpx overflow-hidden">
-          <view
-            class="absolute bottom-[-80rpx] left-[-15vw] h-320rpx w-[130vw] rounded-t-[50%] transition-colors duration-150"
-            :class="cancelPending ? 'bg-[#fff0f0]' : 'bg-[#f7f7f7]'"
-          >
-            <text
-              class="absolute left-1/2 top-70rpx whitespace-nowrap text-30rpx font-medium -translate-x-1/2"
-              :class="cancelPending ? 'text-[#e64340]' : 'text-[#333]'"
-            >
-              {{ cancelPending ? '松开 取消' : '松开 发送' }}
-            </text>
-          </view>
-        </view>
-      </view>
-    </wd-root-portal>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { AudioMessage } from '@/pages-im/utils/message'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onUnmounted, ref } from 'vue'
 import { MESSAGE_VOICE_MAX_BYTES } from '@/pages-im/utils/config'
-import { useMediaUploader } from '../../../composables/useMediaUploader'
+import { useMediaUploader } from '../../../composables/use-media-uploader'
 // #ifndef H5
 import { createNativeRecorderClient } from './native-recorder-manager'
 // #endif
@@ -404,7 +341,7 @@ async function startH5Recording(sessionId: number) {
   }
 }
 
-/** 卸载时停止录音并释放麦克风 */
+/** 卸载 */
 onUnmounted(() => {
   disposed = true
   recordingSessionId += 1
@@ -420,3 +357,66 @@ onUnmounted(() => {
   releaseH5Stream()
 })
 </script>
+
+<template>
+  <view
+    class="box-border h-75rpx w-full flex touch-none select-none items-center justify-center text-center text-30rpx font-medium active:bg-[#ededed]"
+    @contextmenu.prevent
+    @touchstart.stop.prevent="handlePressStart"
+    @touchmove.stop.prevent="handlePressMove"
+    @touchend.stop.prevent="handlePressEnd"
+    @touchcancel.stop.prevent="handlePressCancel"
+  >
+    {{ buttonText }}
+
+    <!-- 录音反馈浮层 -->
+    <wd-root-portal>
+      <view
+        v-if="pressing"
+        class="pointer-events-none fixed inset-0 z-[90] overflow-hidden bg-[rgba(0,0,0,0.64)]"
+      >
+        <!-- 录音波形 -->
+        <view
+          class="absolute left-1/2 top-[46%] h-140rpx w-280rpx flex items-center justify-center rounded-24rpx transition-colors duration-150 -translate-x-1/2 -translate-y-1/2"
+          :class="cancelPending ? 'bg-[#fa5151]' : 'bg-[#95ec69]'"
+        >
+          <view class="relative z-1 h-58rpx flex items-center gap-6rpx">
+            <view
+              v-for="(heightClass, index) in voiceWaveHeights"
+              :key="index"
+              class="w-5rpx animate-pulse rounded-full transition-colors duration-150"
+              :class="[heightClass, cancelPending ? 'bg-white opacity-90' : 'bg-[#237a48] opacity-75']"
+            />
+          </view>
+          <view
+            class="absolute bottom-[-8rpx] left-1/2 h-20rpx w-20rpx rotate-45 transition-colors duration-150 -translate-x-1/2"
+            :class="cancelPending ? 'bg-[#fa5151]' : 'bg-[#95ec69]'"
+          />
+        </view>
+
+        <!-- 仅保留上滑取消，不提供转文字入口 -->
+        <view
+          class="absolute bottom-270rpx left-1/2 whitespace-nowrap rounded-999rpx px-38rpx py-18rpx text-28rpx text-white transition-colors duration-150 -translate-x-1/2"
+          :class="cancelPending ? 'bg-[#fa5151]' : 'bg-[rgba(0,0,0,0.28)]'"
+        >
+          {{ cancelPending ? '松开取消' : '上滑取消' }}
+        </view>
+
+        <!-- 底部发送弧面 -->
+        <view class="absolute inset-x-0 bottom-0 h-260rpx overflow-hidden">
+          <view
+            class="absolute bottom-[-80rpx] left-[-15vw] h-320rpx w-[130vw] rounded-t-[50%] transition-colors duration-150"
+            :class="cancelPending ? 'bg-[#fff0f0]' : 'bg-[#f7f7f7]'"
+          >
+            <text
+              class="absolute left-1/2 top-70rpx whitespace-nowrap text-30rpx font-medium -translate-x-1/2"
+              :class="cancelPending ? 'text-[#e64340]' : 'text-[#333]'"
+            >
+              {{ cancelPending ? '松开 取消' : '松开 发送' }}
+            </text>
+          </view>
+        </view>
+      </view>
+    </wd-root-portal>
+  </view>
+</template>

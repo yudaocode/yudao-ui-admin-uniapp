@@ -20,7 +20,7 @@ export interface ImFaceUserItemManagerRespVO {
   createTime: string // 添加时间
 }
 
-/** 获取用户表情分页 */
+/** 查询用户表情分页 */
 export function getManagerFaceUserItemPage(params: ImFaceUserItemManagerPageReqVO) {
   return http.get<PageResult<ImFaceUserItemManagerRespVO>>('/im/manager/face-user-item/page', params)
 }

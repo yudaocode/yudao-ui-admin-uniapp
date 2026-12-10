@@ -1,21 +1,4 @@
-<template>
-  <view class="yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-    <!-- 群聊设置 -->
-    <ConversationGroupSide
-      :id="id"
-      :active="active"
-      @close="handleBack"
-      @edit="openEdit"
-      @history="openHistory"
-      @requests="openRequests"
-      @member-profile="openMemberProfile"
-      @loaded="handleLoaded"
-    />
-  </view>
-</template>
-
+<!-- IM 群聊设置页 -->
 <script lang="ts" setup>
 import type { Group, GroupMember } from '../../../types'
 import { onHide, onShow } from '@dcloudio/uni-app'
@@ -72,11 +55,31 @@ function handleLoaded(_group: Group, memberCount: number) {
   title.value = `聊天信息(${memberCount})`
 }
 
+/** 初始化 */
 onShow(() => {
   active.value = true
 })
 
+/** 页面隐藏 */
 onHide(() => {
   active.value = false
 })
 </script>
+
+<template>
+  <view class="yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+    <!-- 群聊设置 -->
+    <ConversationGroupSide
+      :id="id"
+      :active="active"
+      @close="handleBack"
+      @edit="openEdit"
+      @history="openHistory"
+      @requests="openRequests"
+      @member-profile="openMemberProfile"
+      @loaded="handleLoaded"
+    />
+  </view>
+</template>

@@ -1,42 +1,7 @@
-<template>
-  <view class="rtc-participant-tile">
-    <!-- #ifdef H5 -->
-    <view ref="videoHostRef" class="absolute inset-0" />
-    <view ref="audioHostRef" class="hidden" />
-    <!-- #endif -->
-    <!-- App 视频由 rtc-livekit-bridge 在视图层按 id 挂载 -->
-    <!-- #ifdef APP-PLUS -->
-    <view :id="`rtc-video-host-${member.userId}`" class="absolute inset-0" />
-    <!-- #endif -->
-    <!-- 小程序由原生 live-pusher / live-player 经网关推拉流 -->
-    <!-- #ifdef MP-WEIXIN -->
-    <RtcMpStream :user-id="member.userId" :is-local="isLocal" :video-visible="!!videoVisible" />
-    <!-- #endif -->
-
-    <view v-if="!videoTrack && !videoVisible" class="flex flex-1 flex-col items-center justify-center">
-      <ImAvatar :src="member.avatar" :name="member.nickname" size="128rpx" />
-      <!-- 小程序网关的远端媒体状态；绿色圆点只表示已加入通话，不代表音视频已转发成功 -->
-      <text v-if="mediaHint" class="mt-16rpx px-20rpx text-center text-22rpx text-white/75">
-        {{ mediaHint }}
-      </text>
-    </view>
-
-    <view class="absolute bottom-20rpx left-20rpx max-w-[calc(100%-40rpx)] flex items-center gap-10rpx rounded-full bg-black/45 px-14rpx py-8rpx">
-      <view
-        class="h-14rpx w-14rpx flex-shrink-0 rounded-full"
-        :class="member.pending ? 'bg-[#f0ad4e]' : 'bg-[#07c160]'"
-      />
-      <text class="truncate text-22rpx text-white">
-        {{ member.nickname }}{{ isLocal ? '（我）' : '' }}{{ member.pending ? ' · 接入中' : '' }}
-      </text>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { Track } from 'livekit-client'
-import type { GroupCallMember } from '../../../../composables/useGroupCallMembers'
-import type { RtcMediaState } from '../../../../composables/useLiveKitRoom'
+import type { GroupCallMember } from '../../../../composables/use-group-call-members'
+import type { RtcMediaState } from '../../../../composables/use-livekit-room'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
 // #ifdef MP-WEIXIN
@@ -120,6 +85,41 @@ onBeforeUnmount(() => {
   detachElement(props.audioTrack, audioElement)
 })
 </script>
+
+<template>
+  <view class="rtc-participant-tile">
+    <!-- #ifdef H5 -->
+    <view ref="videoHostRef" class="absolute inset-0" />
+    <view ref="audioHostRef" class="hidden" />
+    <!-- #endif -->
+    <!-- App 视频由 rtc-livekit-bridge 在视图层按 id 挂载 -->
+    <!-- #ifdef APP-PLUS -->
+    <view :id="`rtc-video-host-${member.userId}`" class="absolute inset-0" />
+    <!-- #endif -->
+    <!-- 小程序由原生 live-pusher / live-player 经网关推拉流 -->
+    <!-- #ifdef MP-WEIXIN -->
+    <RtcMpStream :user-id="member.userId" :is-local="isLocal" :video-visible="!!videoVisible" />
+    <!-- #endif -->
+
+    <view v-if="!videoTrack && !videoVisible" class="flex flex-1 flex-col items-center justify-center">
+      <ImAvatar :src="member.avatar" :name="member.nickname" size="128rpx" />
+      <!-- 小程序网关的远端媒体状态；绿色圆点只表示已加入通话，不代表音视频已转发成功 -->
+      <text v-if="mediaHint" class="mt-16rpx px-20rpx text-center text-22rpx text-white/75">
+        {{ mediaHint }}
+      </text>
+    </view>
+
+    <view class="absolute bottom-20rpx left-20rpx max-w-[calc(100%-40rpx)] flex items-center gap-10rpx rounded-full bg-black/45 px-14rpx py-8rpx">
+      <view
+        class="h-14rpx w-14rpx flex-shrink-0 rounded-full"
+        :class="member.pending ? 'bg-[#f0ad4e]' : 'bg-[#07c160]'"
+      />
+      <text class="truncate text-22rpx text-white">
+        {{ member.nickname }}{{ isLocal ? '（我）' : '' }}{{ member.pending ? ' · 接入中' : '' }}
+      </text>
+    </view>
+  </view>
+</template>
 
 <style scoped>
 .rtc-participant-tile {

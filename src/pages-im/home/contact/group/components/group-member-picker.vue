@@ -1,97 +1,11 @@
-<template>
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    root-portal
-    custom-style="height: 76vh; border-radius: 24rpx 24rpx 0 0;"
-    @after-enter="resetLocalPaging"
-  >
-    <view class="h-full flex flex-col overflow-hidden bg-[#f5f5f5]">
-      <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
-        <wd-button size="small" variant="plain" @click="close">
-          取消
-        </wd-button>
-        <text class="text-30rpx text-[#333] font-semibold">{{ title }}</text>
-        <wd-button
-          size="small"
-          type="primary"
-          :disabled="!allowEmpty && selectedCount === 0"
-          :loading="loading"
-          @click="confirm"
-        >
-          {{ confirmText }}
-        </wd-button>
-      </view>
-      <view class="bg-white px-20rpx pb-16rpx">
-        <wd-search v-model="keyword" placeholder="搜索群成员" hide-cancel />
-        <view class="px-8rpx pt-8rpx text-24rpx text-[#999]">
-          {{ selectionSummary }}
-        </view>
-      </view>
-      <z-paging
-        ref="pagingRef"
-        v-model="pagedMembers"
-        :fixed="false"
-        :auto="false"
-        class="min-h-0 flex-1"
-        :default-page-size="30"
-        :refresher-enabled="false"
-        :show-loading-more-no-more-view="false"
-        @query="queryList"
-      >
-        <view
-          v-for="item in pagedMembers"
-          :key="item.userId"
-          class="flex items-center gap-20rpx border-b border-[#eee] bg-white px-28rpx py-20rpx"
-          :class="isDisabled(item.userId) ? 'opacity-55' : ''"
-          @click="toggle(item.userId)"
-        >
-          <view
-            class="h-40rpx w-40rpx flex shrink-0 items-center justify-center border rounded-full"
-            :class="isSelected(item.userId) ? 'border-[#07c160] bg-[#07c160]' : 'border-[#c8c9cc] bg-white'"
-          >
-            <wd-icon v-if="isSelected(item.userId)" name="check" size="28rpx" color="#fff" />
-          </view>
-          <ImAvatar :src="item.avatar" :name="item.nickname" size="76rpx" />
-          <view class="min-w-0 flex-1">
-            <view class="flex items-center gap-12rpx">
-              <text class="min-w-0 truncate text-28rpx text-[#333]">
-                {{ getMemberDisplayName(item) }}
-              </text>
-              <text
-                v-if="getGroupMemberRoleLabel(item.role)"
-                class="shrink-0 rounded-6rpx bg-[#edf5ff] px-10rpx py-2rpx text-20rpx text-[#4d80f0]"
-              >
-                {{ getGroupMemberRoleLabel(item.role) }}
-              </text>
-            </view>
-            <view v-if="isLocked(item.userId)" class="mt-4rpx text-22rpx text-[#999]">
-              已固定
-            </view>
-            <view v-else-if="isDisabled(item.userId)" class="mt-4rpx text-22rpx text-[#999]">
-              不可选择
-            </view>
-          </view>
-        </view>
-        <template #empty>
-          <wd-empty
-            icon="search"
-            :tip="keyword ? '没有匹配的群成员' : emptyTip"
-          />
-        </template>
-      </z-paging>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { GroupMember } from '../../../types'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import { CommonStatusEnum } from '@/pages-im/utils/constants'
 import { getGroupMemberRoleLabel, getMemberDisplayName } from '@/pages-im/utils/user'
-import { useSelectedItems } from '../../../composables/useSelectedItems'
-import ImAvatar from '@/pages-im/components/im-avatar.vue'
+import { useSelectedItems } from '../../../composables/use-selected-items'
 
 const props = withDefaults(defineProps<{
   modelValue: number[] // 已选择成员编号
@@ -231,3 +145,89 @@ function confirm() {
 
 defineExpose({ open, close })
 </script>
+
+<template>
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    root-portal
+    custom-style="height: 76vh; border-radius: 24rpx 24rpx 0 0;"
+    @after-enter="resetLocalPaging"
+  >
+    <view class="h-full flex flex-col overflow-hidden bg-[#f5f5f5]">
+      <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
+        <wd-button size="small" variant="plain" @click="close">
+          取消
+        </wd-button>
+        <text class="text-30rpx text-[#333] font-semibold">{{ title }}</text>
+        <wd-button
+          size="small"
+          type="primary"
+          :disabled="!allowEmpty && selectedCount === 0"
+          :loading="loading"
+          @click="confirm"
+        >
+          {{ confirmText }}
+        </wd-button>
+      </view>
+      <view class="bg-white px-20rpx pb-16rpx">
+        <wd-search v-model="keyword" placeholder="搜索群成员" hide-cancel />
+        <view class="px-8rpx pt-8rpx text-24rpx text-[#999]">
+          {{ selectionSummary }}
+        </view>
+      </view>
+      <z-paging
+        ref="pagingRef"
+        v-model="pagedMembers"
+        :fixed="false"
+        :auto="false"
+        class="min-h-0 flex-1"
+        :default-page-size="30"
+        :refresher-enabled="false"
+        :show-loading-more-no-more-view="false"
+        @query="queryList"
+      >
+        <view
+          v-for="item in pagedMembers"
+          :key="item.userId"
+          class="flex items-center gap-20rpx border-b border-[#eee] bg-white px-28rpx py-20rpx"
+          :class="isDisabled(item.userId) ? 'opacity-55' : ''"
+          @click="toggle(item.userId)"
+        >
+          <view
+            class="h-40rpx w-40rpx flex shrink-0 items-center justify-center border rounded-full"
+            :class="isSelected(item.userId) ? 'border-[#07c160] bg-[#07c160]' : 'border-[#c8c9cc] bg-white'"
+          >
+            <wd-icon v-if="isSelected(item.userId)" name="check" size="28rpx" color="#fff" />
+          </view>
+          <ImAvatar :src="item.avatar" :name="item.nickname" size="76rpx" />
+          <view class="min-w-0 flex-1">
+            <view class="flex items-center gap-12rpx">
+              <text class="min-w-0 truncate text-28rpx text-[#333]">
+                {{ getMemberDisplayName(item) }}
+              </text>
+              <text
+                v-if="getGroupMemberRoleLabel(item.role)"
+                class="shrink-0 rounded-6rpx bg-[#edf5ff] px-10rpx py-2rpx text-20rpx text-[#4d80f0]"
+              >
+                {{ getGroupMemberRoleLabel(item.role) }}
+              </text>
+            </view>
+            <view v-if="isLocked(item.userId)" class="mt-4rpx text-22rpx text-[#999]">
+              已固定
+            </view>
+            <view v-else-if="isDisabled(item.userId)" class="mt-4rpx text-22rpx text-[#999]">
+              不可选择
+            </view>
+          </view>
+        </view>
+        <template #empty>
+          <wd-empty
+            icon="search"
+            :tip="keyword ? '没有匹配的群成员' : emptyTip"
+          />
+        </template>
+      </z-paging>
+    </view>
+  </wd-popup>
+</template>

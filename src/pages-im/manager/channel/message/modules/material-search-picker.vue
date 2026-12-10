@@ -1,22 +1,9 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="title"
-    value-key="id"
-    :placeholder="channelId ? placeholder : '请先选择频道'"
-    :disabled="!channelId"
-    all-option
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { ImChannelMaterialRespVO } from '@/api/im/manager/channel/material'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
+
 import { ref, watch } from 'vue'
+
 import { getSimpleManagerChannelMaterialList } from '@/api/im/manager/channel/material'
 
 const props = withDefaults(defineProps<{
@@ -61,3 +48,18 @@ watch(() => props.channelId, loadOptions, { immediate: true })
 
 defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="title"
+    value-key="id"
+    :placeholder="channelId ? placeholder : '请先选择频道'"
+    :disabled="!channelId"
+    all-option
+    @update:model-value="handleUpdate"
+  />
+</template>

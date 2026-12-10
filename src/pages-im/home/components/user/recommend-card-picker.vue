@@ -1,29 +1,3 @@
-<template>
-  <ForwardPicker
-    v-model="visible"
-    :excluded-keys="excludedKeys"
-    allow-create-group
-    @confirm="handleConfirm"
-    @create-group="createGroupAndRecommend"
-  >
-    <template #footer>
-      <view class="shrink-0 border-t border-t-[#e5e7eb] bg-white px-24rpx pb-[calc(16rpx+env(safe-area-inset-bottom))] pt-16rpx">
-        <view class="flex items-center gap-12rpx rounded-12rpx bg-[#f5f6f7] px-20rpx py-16rpx">
-          <wd-icon name="edit" size="30rpx" color="#9ca3af" />
-          <wd-input
-            v-model="leaveMessage"
-            custom-class="min-w-0 flex-1"
-            :maxlength="100"
-            placeholder="给朋友留言（选填）"
-            compact
-            clearable
-          />
-        </view>
-      </view>
-    </template>
-  </ForwardPicker>
-</template>
-
 <script lang="ts" setup>
 import type { ConversationDO } from '@/pages-im/utils/db'
 import type { CardMessage } from '@/pages-im/utils/message'
@@ -32,8 +6,8 @@ import { computed, ref, watch } from 'vue'
 import { serializeMessage } from '@/pages-im/utils/message'
 import { ImConversationType, ImMessageType } from '@/pages-im/utils/constants'
 import { getClientConversationId } from '@/pages-im/utils/db'
-import { useConversationStore } from '../../store/conversationStore'
-import { sendMessageToConversation } from '../../composables/useMessageSender'
+import { useConversationStore } from '../../store/conversation-store'
+import { sendMessageToConversation } from '../../composables/use-message-sender'
 import ForwardPicker from '../forward-picker.vue'
 
 const props = defineProps<{
@@ -134,3 +108,29 @@ watch(visible, (value) => {
   }
 })
 </script>
+
+<template>
+  <ForwardPicker
+    v-model="visible"
+    :excluded-keys="excludedKeys"
+    allow-create-group
+    @confirm="handleConfirm"
+    @create-group="createGroupAndRecommend"
+  >
+    <template #footer>
+      <view class="shrink-0 border-t border-t-[#e5e7eb] bg-white px-24rpx pb-[calc(16rpx+env(safe-area-inset-bottom))] pt-16rpx">
+        <view class="flex items-center gap-12rpx rounded-12rpx bg-[#f5f6f7] px-20rpx py-16rpx">
+          <wd-icon name="edit" size="30rpx" color="#9ca3af" />
+          <wd-input
+            v-model="leaveMessage"
+            custom-class="min-w-0 flex-1"
+            :maxlength="100"
+            placeholder="给朋友留言（选填）"
+            compact
+            clearable
+          />
+        </view>
+      </view>
+    </template>
+  </ForwardPicker>
+</template>

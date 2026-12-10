@@ -1,39 +1,6 @@
-<template>
-  <!-- 本地：live-pusher 推流；摄像头关闭时缩到最小继续推送声音，露出头像 -->
-  <!-- 微信 live-pusher 支持 mode="RTC"、aspect="3:4"；当前 uni-helper 类型的 mode 只有 SD/HD/FHD，aspect 误定义为 number -->
-  <!-- @vue-expect-error 旧版 live-pusher 类型不含 RTC 模式与字符串宽高比 -->
-  <live-pusher
-    v-if="isLocal && pushUrl"
-    :url="pushUrl"
-    mode="RTC"
-    :autopush="true"
-    :muted="!micEnabled"
-    :enable-camera="cameraEnabled"
-    aspect="3:4"
-    :class="cameraEnabled ? 'rtc-mp-stream' : 'rtc-mp-stream rtc-mp-stream--hidden'"
-    @statechange="handlePusherState"
-    @error="handlePusherError"
-  />
-  <!-- 远端：仅在网关确认 SRS 已收到流后拉流，地址变化时重建播放器 -->
-  <live-player
-    v-else-if="!isLocal && playUrl"
-    :id="playerId"
-    :key="playUrl"
-    :src="playUrl"
-    mode="RTC"
-    :autoplay="true"
-    :muted="!speakerEnabled"
-    :min-cache="0.2"
-    :max-cache="0.8"
-    object-fit="fillCrop"
-    :class="videoVisible ? 'rtc-mp-stream' : 'rtc-mp-stream rtc-mp-stream--hidden'"
-    @statechange="handlePlayerState"
-  />
-</template>
-
 <script lang="ts" setup>
 import { computed, getCurrentInstance, inject, onBeforeUnmount } from 'vue'
-import { RTC_MP_STREAM_KEY } from '../../../../composables/useMpGatewayRoom'
+import { RTC_MP_STREAM_KEY } from '../../../../composables/use-mp-gateway-room'
 
 const props = defineProps<{
   userId: number // 参与者编号
@@ -103,10 +70,44 @@ function handlePlayerState(event: { detail: { code: number } }) {
   // #endif
 }
 
+/** 卸载前标记组件失效 */
 onBeforeUnmount(() => {
   unmounted = true
 })
 </script>
+
+<template>
+  <!-- 本地：live-pusher 推流；摄像头关闭时缩到最小继续推送声音，露出头像 -->
+  <!-- 微信 live-pusher 支持 mode="RTC"、aspect="3:4"；当前 uni-helper 类型的 mode 只有 SD/HD/FHD，aspect 误定义为 number -->
+  <!-- @vue-expect-error 旧版 live-pusher 类型不含 RTC 模式与字符串宽高比 -->
+  <live-pusher
+    v-if="isLocal && pushUrl"
+    :url="pushUrl"
+    mode="RTC"
+    :autopush="true"
+    :muted="!micEnabled"
+    :enable-camera="cameraEnabled"
+    aspect="3:4"
+    :class="cameraEnabled ? 'rtc-mp-stream' : 'rtc-mp-stream rtc-mp-stream--hidden'"
+    @statechange="handlePusherState"
+    @error="handlePusherError"
+  />
+  <!-- 远端：仅在网关确认 SRS 已收到流后拉流，地址变化时重建播放器 -->
+  <live-player
+    v-else-if="!isLocal && playUrl"
+    :id="playerId"
+    :key="playUrl"
+    :src="playUrl"
+    mode="RTC"
+    :autoplay="true"
+    :muted="!speakerEnabled"
+    :min-cache="0.2"
+    :max-cache="0.8"
+    object-fit="fillCrop"
+    :class="videoVisible ? 'rtc-mp-stream' : 'rtc-mp-stream rtc-mp-stream--hidden'"
+    @statechange="handlePlayerState"
+  />
+</template>
 
 <style scoped>
 .rtc-mp-stream {

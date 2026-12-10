@@ -1,3 +1,54 @@
+<script lang="ts" setup>
+import type { CardMessage } from '@/pages-im/utils/message'
+import type { GroupCardPreviewOptions } from '../../../composables/use-message-content-actions'
+import { ref } from 'vue'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { applyJoinGroup } from '@/api/im/group/request'
+import ImAvatar from '@/pages-im/components/im-avatar.vue'
+import { ImGroupAddSource } from '@/pages-im/utils/constants'
+
+const dialog = useDialog()
+const toast = useToast()
+const visible = ref(false)
+const card = ref<CardMessage>() // 群名片快照
+const canApply = ref(true)
+
+/** 打开群名片资料 */
+function open(options: GroupCardPreviewOptions) {
+  card.value = { ...options.card }
+  canApply.value = options.canApply
+  visible.value = true
+}
+
+/** 申请加入群聊 */
+async function handleApply() {
+  if (!card.value) {
+    return
+  }
+  visible.value = false
+  let value: string | number | undefined
+  try {
+    const result = await dialog.prompt({
+      title: card.value.name || '申请加入群聊',
+      inputValue: '你好，我想加入群聊',
+      inputProps: { placeholder: '请输入申请理由' },
+    })
+    value = result.value
+  } catch {
+    return
+  }
+  await applyJoinGroup({
+    groupId: card.value.targetId,
+    applyContent: String(value || '你好，我想加入群聊'),
+    addSource: ImGroupAddSource.SHARE_LINK,
+  })
+  toast.success('申请已发送')
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -40,54 +91,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { CardMessage } from '@/pages-im/utils/message'
-import type { GroupCardPreviewOptions } from '../../../composables/useMessageContentActions'
-import { ref } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { applyJoinGroup } from '@/api/im/group/request'
-import { ImGroupAddSource } from '@/pages-im/utils/constants'
-import ImAvatar from '@/pages-im/components/im-avatar.vue'
-
-const dialog = useDialog()
-const toast = useToast()
-const visible = ref(false)
-const card = ref<CardMessage>() // 群名片快照
-const canApply = ref(true)
-
-/** 打开群名片资料 */
-function open(options: GroupCardPreviewOptions) {
-  card.value = { ...options.card }
-  canApply.value = options.canApply
-  visible.value = true
-}
-
-/** 申请加入群聊 */
-async function handleApply() {
-  if (!card.value) {
-    return
-  }
-  visible.value = false
-  let value: string | number | undefined
-  try {
-    const result = await dialog.prompt({
-      title: card.value.name || '申请加入群聊',
-      inputValue: '你好，我想加入群聊',
-      inputProps: { placeholder: '请输入申请理由' },
-    })
-    value = result.value
-  } catch {
-    return
-  }
-  await applyJoinGroup({
-    groupId: card.value.targetId,
-    applyContent: String(value || '你好，我想加入群聊'),
-    addSource: ImGroupAddSource.SHARE_LINK,
-  })
-  toast.success('申请已发送')
-}
-
-defineExpose({ open })
-</script>

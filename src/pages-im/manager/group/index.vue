@@ -1,3 +1,80 @@
+<!-- 群聊列表页 -->
+<script lang="ts" setup>
+import type { ImGroupManagerPageReqVO, ImGroupManagerRespVO } from '@/api/im/manager/group'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getManagerGroupPage } from '@/api/im/manager/group'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const list = ref<ImGroupManagerRespVO[]>([])
+const pagingRef = ref<ZPagingRef<ImGroupManagerRespVO>>()
+const queryParams = ref<ImGroupManagerPageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询群组列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getManagerGroupPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: ImGroupManagerPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 查看群聊详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-im/manager/group/detail/index?id=${id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('im:manager:group:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('im:manager:group:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -28,7 +105,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="flex gap-20rpx p-24rpx">
             <wd-img
@@ -61,76 +138,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ImGroupManagerPageReqVO, ImGroupManagerRespVO } from '@/api/im/manager/group'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getManagerGroupPage } from '@/api/im/manager/group'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const list = ref<ImGroupManagerRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<ImGroupManagerPageReqVO>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询群组列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getManagerGroupPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: ImGroupManagerPageReqVO) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看群聊详情 */
-function handleDetail(item: ImGroupManagerRespVO) {
-  uni.navigateTo({
-    url: `/pages-im/manager/group/detail/index?id=${item.id}`,
-  })
-}
-
-/** 注册群聊变更监听 */
-onMounted(() => {
-  uni.$on('im:manager:group:reload', reload)
-})
-
-/** 移除群聊变更监听 */
-onUnload(() => {
-  uni.$off('im:manager:group:reload', reload)
-})
-</script>

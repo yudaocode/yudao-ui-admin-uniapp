@@ -8,7 +8,7 @@ export interface ImGroupMemberRespVO {
   displayUserName?: string // 组内显示名
   groupRemark?: string // 群备注
   silent?: boolean // 是否免打扰
-  status?: number // 成员状态
+  status?: number // 成员状态，参见 CommonStatusEnum 枚举
   role?: number // 成员角色，参见 ImGroupMemberRoleEnum 枚举
   joinTime?: string // 入群时间
   quitTime?: string // 退群时间
@@ -53,12 +53,12 @@ export function removeGroupMember(data: ImGroupMemberRemoveReqVO) {
   return http.delete<boolean>('/im/group/kicking', data)
 }
 
-/** 获得群成员详情 */
+/** 查询群成员 */
 export function getGroupMember(groupId: number, userId: number) {
   return http.get<ImGroupMemberRespVO>('/im/group-member/get', { groupId, userId })
 }
 
-/** 获得指定群的成员列表 */
+/** 查询群成员列表（含已退群成员） */
 export function getGroupMemberList(groupId: number | string) {
   return http.get<ImGroupMemberRespVO[]>('/im/group-member/list', { groupId })
 }

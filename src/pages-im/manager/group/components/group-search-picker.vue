@@ -1,77 +1,8 @@
-<template>
-  <view class="yd-search-form-item">
-    <!-- 群聊搜索选择入口 -->
-    <view class="yd-search-form-label">
-      {{ label }}
-    </view>
-    <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx" @click="open">
-      <text class="min-w-0 flex-1 truncate" :class="displayValue ? 'text-[#333]' : 'text-[#999]'">
-        {{ displayValue || placeholder }}
-      </text>
-      <wd-icon
-        v-if="clearable && modelValue"
-        name="close-circle"
-        size="30rpx"
-        custom-style="color: #c0c4cc;"
-        @click.stop="handleClear"
-      />
-      <wd-icon v-else name="arrow-right" size="28rpx" color="#c0c4cc" />
-    </view>
-
-    <!-- 群聊选择弹窗 -->
-    <wd-popup v-model="visible" position="bottom" root-portal custom-style="height: 76vh; border-radius: 24rpx 24rpx 0 0;">
-      <view class="h-full flex flex-col overflow-hidden bg-[#f5f5f5]">
-        <!-- 弹窗标题栏 -->
-        <view class="flex items-center justify-between bg-white px-28rpx py-24rpx">
-          <text class="text-28rpx text-[#666]" @click="visible = false">取消</text>
-          <text class="text-32rpx text-[#222] font-medium">选择群聊</text>
-          <text class="text-28rpx text-[#07c160]" @click="handleConfirm">确定</text>
-        </view>
-        <!-- 群聊搜索栏 -->
-        <view class="bg-white px-20rpx pb-16rpx">
-          <wd-search v-model="keyword" placeholder="搜索群名称" hide-cancel @search="reload" @clear="reload" />
-        </view>
-        <!-- 群聊分页列表 -->
-        <z-paging
-          ref="pagingRef"
-          v-model="list"
-          :fixed="false"
-          class="min-h-0 flex-1"
-          :default-page-size="20"
-          empty-view-text="暂无群聊"
-          @query="queryList"
-        >
-          <view class="px-24rpx py-16rpx">
-            <view
-              v-for="item in list"
-              :key="item.id"
-              class="mb-16rpx flex items-center gap-20rpx rounded-12rpx bg-white p-22rpx"
-              @click="selected = item"
-            >
-              <wd-img v-if="item.avatar" :src="item.avatar" width="72rpx" height="72rpx" radius="10rpx" />
-              <view v-else class="h-72rpx w-72rpx flex items-center justify-center rounded-10rpx bg-[#e8eaed] text-24rpx text-[#999]">
-                群
-              </view>
-              <view class="min-w-0 flex-1">
-                <view class="truncate text-30rpx text-[#222]">
-                  {{ item.name }}
-                </view>
-                <view class="mt-6rpx text-23rpx text-[#999]">
-                  {{ item.memberCount ?? 0 }} 人 · 群号 {{ item.id }}
-                </view>
-              </view>
-              <wd-icon :name="selected?.id === item.id ? 'check-circle-fill' : 'check-circle'" size="36rpx" :color="selected?.id === item.id ? '#07c160' : '#c8c9cc'" />
-            </view>
-          </view>
-        </z-paging>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { ImGroupManagerRespVO } from '@/api/im/manager/group'
+
 import { onMounted, ref, watch } from 'vue'
+
 import { getManagerGroup, getManagerGroupPage } from '@/api/im/manager/group'
 
 const props = withDefaults(defineProps<{
@@ -93,7 +24,7 @@ const emit = defineEmits<{
 const visible = ref(false)
 const keyword = ref('') // 群名称关键字
 const list = ref<ImGroupManagerRespVO[]>([])
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<ZPagingRef<ImGroupManagerRespVO>>()
 const selected = ref<ImGroupManagerRespVO>()
 const displayValue = ref('') // 已选群名称
 
@@ -126,8 +57,8 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
-/** 按关键字重新查询 */
-function reload() {
+/** 搜索群聊 */
+function handleQuery() {
   pagingRef.value?.reload()
 }
 
@@ -171,8 +102,79 @@ function format(value?: number) {
 /** 监听群聊编号变化 */
 watch(() => props.modelValue, loadSelected)
 
-defineExpose({ format })
-
-/** 初始化已选群聊 */
+/** 初始化 */
 onMounted(loadSelected)
+
+defineExpose({ format })
 </script>
+
+<template>
+  <view class="yd-search-form-item">
+    <!-- 群聊搜索选择入口 -->
+    <view class="yd-search-form-label">
+      {{ label }}
+    </view>
+    <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx" @click="open">
+      <text class="min-w-0 flex-1 truncate" :class="displayValue ? 'text-[#333]' : 'text-[#999]'">
+        {{ displayValue || placeholder }}
+      </text>
+      <wd-icon
+        v-if="clearable && modelValue"
+        name="close-circle"
+        size="30rpx"
+        custom-style="color: #c0c4cc;"
+        @click.stop="handleClear"
+      />
+      <wd-icon v-else name="arrow-right" size="28rpx" color="#c0c4cc" />
+    </view>
+
+    <!-- 群聊选择弹窗 -->
+    <wd-popup v-model="visible" position="bottom" root-portal custom-style="height: 76vh; border-radius: 24rpx 24rpx 0 0;">
+      <view class="h-full flex flex-col overflow-hidden bg-[#f5f5f5]">
+        <!-- 弹窗标题栏 -->
+        <view class="flex items-center justify-between bg-white px-28rpx py-24rpx">
+          <text class="text-28rpx text-[#666]" @click="visible = false">取消</text>
+          <text class="text-32rpx text-[#222] font-medium">选择群聊</text>
+          <text class="text-28rpx text-[#07c160]" @click="handleConfirm">确定</text>
+        </view>
+        <!-- 群聊搜索栏 -->
+        <view class="bg-white px-20rpx pb-16rpx">
+          <wd-search v-model="keyword" placeholder="搜索群名称" hide-cancel @search="handleQuery" @clear="handleQuery" />
+        </view>
+        <!-- 群聊分页列表 -->
+        <z-paging
+          ref="pagingRef"
+          v-model="list"
+          :fixed="false"
+          class="min-h-0 flex-1"
+          :default-page-size="20"
+          empty-view-text="暂无群聊"
+          @query="queryList"
+        >
+          <view class="px-24rpx py-16rpx">
+            <view
+              v-for="item in list"
+              :key="item.id"
+              class="mb-16rpx flex items-center gap-20rpx rounded-12rpx bg-white p-22rpx"
+              @click="selected = item"
+            >
+              <wd-img v-if="item.avatar" :src="item.avatar" width="72rpx" height="72rpx" radius="10rpx" />
+              <view v-else class="h-72rpx w-72rpx flex items-center justify-center rounded-10rpx bg-[#e8eaed] text-24rpx text-[#999]">
+                群
+              </view>
+              <view class="min-w-0 flex-1">
+                <view class="truncate text-30rpx text-[#222]">
+                  {{ item.name }}
+                </view>
+                <view class="mt-6rpx text-23rpx text-[#999]">
+                  {{ item.memberCount ?? 0 }} 人 · 群号 {{ item.id }}
+                </view>
+              </view>
+              <wd-icon :name="selected?.id === item.id ? 'check-circle-fill' : 'check-circle'" size="36rpx" :color="selected?.id === item.id ? '#07c160' : '#c8c9cc'" />
+            </view>
+          </view>
+        </z-paging>
+      </view>
+    </wd-popup>
+  </view>
+</template>

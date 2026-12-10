@@ -41,9 +41,9 @@ import {
   isMessageTerminated,
   isRelationTerminated,
   mergeMessageState,
-} from '@/pages-im/utils/messageSync'
-import { useMessagePuller } from '../composables/useMessagePuller'
-import { useMessageStore } from './messageStore'
+} from '@/pages-im/utils/message-sync'
+import { useMessagePuller } from '../composables/use-message-puller'
+import { useMessageStore } from './message-store'
 
 /** 本地消息保留顺序：服务端消息按 id，本地待发送消息排在其后并按时间排序 */
 function compareMessageRetentionOrder(left: MessageDO, right: MessageDO): number {

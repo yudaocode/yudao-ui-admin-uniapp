@@ -1,3 +1,89 @@
+<!-- 频道素材列表页 -->
+<script lang="ts" setup>
+import type { ImChannelMaterialPageReqVO, ImChannelMaterialRespVO } from '@/api/im/manager/channel/material'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getManagerChannelMaterialPage } from '@/api/im/manager/channel/material'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<ImChannelMaterialRespVO[]>([])
+const pagingRef = ref<ZPagingRef<ImChannelMaterialRespVO>>()
+const queryParams = ref<ImChannelMaterialPageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询素材列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getManagerChannelMaterialPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: ImChannelMaterialPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增素材 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-im/manager/channel/material/form/index',
+  })
+}
+
+/** 查看频道素材详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-im/manager/channel/material/detail/index?id=${id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('im:manager:channel-material:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('im:manager:channel-material:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -28,7 +114,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="flex gap-20rpx p-24rpx">
             <wd-img
@@ -65,89 +151,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ImChannelMaterialPageReqVO, ImChannelMaterialRespVO } from '@/api/im/manager/channel/material'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getManagerChannelMaterialPage } from '@/api/im/manager/channel/material'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<ImChannelMaterialRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<ImChannelMaterialPageReqVO>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询素材列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getManagerChannelMaterialPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: ImChannelMaterialPageReqVO) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增素材 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-im/manager/channel/material/form/index',
-  })
-}
-
-/** 查看频道素材详情 */
-function handleDetail(item: ImChannelMaterialRespVO) {
-  uni.navigateTo({
-    url: `/pages-im/manager/channel/material/detail/index?id=${item.id}`,
-  })
-}
-
-/** 注册频道素材变更监听 */
-onMounted(() => {
-  uni.$on('im:manager:channel-material:reload', reload)
-})
-
-/** 移除频道素材变更监听 */
-onUnload(() => {
-  uni.$off('im:manager:channel-material:reload', reload)
-})
-</script>

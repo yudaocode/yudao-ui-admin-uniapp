@@ -1,8 +1,100 @@
+<!-- 频道素材新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { ImChannelMaterialSaveReqVO } from '@/api/im/manager/channel/material'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import {
+  createManagerChannelMaterial,
+  getManagerChannelMaterial,
+  updateManagerChannelMaterial,
+} from '@/api/im/manager/channel/material'
+import ChannelFormPicker from '@/pages-im/manager/channel/components/channel-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, ImChannelMaterialType } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}频道素材`)
+const formLoading = ref(false)
+const formData = ref<ImChannelMaterialSaveReqVO>({
+  id: undefined,
+  channelId: undefined,
+  type: ImChannelMaterialType.CONTENT,
+  title: '',
+  coverUrl: '',
+  summary: '',
+  content: '',
+  url: '',
+})
+const formSchema = createFormSchema({
+  channelId: [{ required: true, message: '所属频道不能为空' }],
+  type: [{ required: true, message: '内容类型不能为空' }],
+  title: [{ required: true, message: '标题不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-im/manager/channel/material/index')
+}
+
+/** 加载频道素材详情 */
+async function getDetail() {
+  if (!props.id) return
+  formData.value = await getManagerChannelMaterial(parseId(props.id) as number)
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    if (formData.value.type === ImChannelMaterialType.CONTENT) {
+      formData.value.url = ''
+    } else {
+      formData.value.content = ''
+    }
+    if (props.id) {
+      await updateManagerChannelMaterial(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createManagerChannelMaterial(formData.value)
+      toast.success('新增成功')
+    }
+    uni.$emit('im:manager:channel-material:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -73,97 +165,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ImChannelMaterialSaveReqVO } from '@/api/im/manager/channel/material'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import {
-  createManagerChannelMaterial,
-  getManagerChannelMaterial,
-  updateManagerChannelMaterial,
-} from '@/api/im/manager/channel/material'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, ImChannelMaterialType } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-import ChannelFormPicker from '@/pages-im/manager/channel/components/channel-form-picker.vue'
-
-const props = defineProps<{
-  id?: number | string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑频道素材' : '新增频道素材') // 表单标题
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<ImChannelMaterialSaveReqVO>({
-  id: undefined,
-  channelId: undefined,
-  type: ImChannelMaterialType.CONTENT,
-  title: '',
-  coverUrl: '',
-  summary: '',
-  content: '',
-  url: '',
-}) // 表单数据
-const formSchema = createFormSchema({
-  channelId: [{ required: true, message: '所属频道不能为空' }],
-  type: [{ required: true, message: '内容类型不能为空' }],
-  title: [{ required: true, message: '标题不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-im/manager/channel/material/index')
-}
-
-/** 加载频道素材详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getManagerChannelMaterial(parseId(props.id) as number)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    if (formData.value.type === ImChannelMaterialType.CONTENT) {
-      formData.value.url = ''
-    } else {
-      formData.value.content = ''
-    }
-    if (props.id) {
-      await updateManagerChannelMaterial(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createManagerChannelMaterial(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('im:manager:channel-material:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化频道素材表单 */
-onMounted(() => {
-  getDetail()
-})
-</script>

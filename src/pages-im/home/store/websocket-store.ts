@@ -1,10 +1,10 @@
 import { isIdType, parseId } from '@/utils/id'
-import type { FriendNotificationPayload } from './friendStore'
+import type { FriendNotificationPayload } from './friend-store'
 import type { ImNotificationWebSocketDTO, WebSocketFrame } from '../types'
 import type { ImPrivateMessageRespVO } from '@/api/im/message/private'
 import type { ImGroupMessageRespVO } from '@/api/im/message/group'
 import type { ImChannelMessagePullRespVO } from '@/api/im/message/channel'
-import type { ImRtcCallNotification } from './rtcStore'
+import type { ImRtcCallNotification } from './rtc-store'
 import { useTokenStore } from '@/store/token'
 import { useUserStore } from '@/store/user'
 import { defineStore } from 'pinia'
@@ -24,13 +24,13 @@ import {
   isRtcCallTip,
 } from '@/pages-im/utils/constants'
 import { parseRtcCallPayload } from '@/pages-im/utils/message'
-import { useConversationStore } from './conversationStore'
-import { useFriendStore } from './friendStore'
-import { useGroupRequestStore } from './groupRequestStore'
-import { useGroupStore } from './groupStore'
-import { useMessageStore } from './messageStore'
-import { useRtcStore } from './rtcStore'
-import { useImRtc } from '../composables/useImRtc'
+import { useConversationStore } from './conversation-store'
+import { useFriendStore } from './friend-store'
+import { useGroupRequestStore } from './group-request-store'
+import { useGroupStore } from './group-store'
+import { useMessageStore } from './message-store'
+import { useRtcStore } from './rtc-store'
+import { useImRtc } from '../composables/use-im-rtc'
 import {
   MESSAGE_GROUP_READ_ENABLED,
   MESSAGE_PRIVATE_READ_ENABLED,

@@ -1,3 +1,67 @@
+<script lang="ts" setup>
+import type { ImFacePackItemRespVO } from '@/api/im/manager/face/item'
+
+import { onMounted, onUnmounted, ref } from 'vue'
+
+import { getManagerFacePackItemPage } from '@/api/im/manager/face/item'
+import { useAccess } from '@/hooks/useAccess'
+import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+
+const props = defineProps<{
+  packId?: number | string
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<ImFacePackItemRespVO[]>([])
+const pagingRef = ref<ZPagingRef<ImFacePackItemRespVO>>()
+const total = ref(0)
+
+/** 查询表情列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.packId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getManagerFacePackItemPage({
+      packId: parseId(props.packId) as number,
+      pageNo,
+      pageSize,
+    })
+    total.value = data.total
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 添加表情 */
+function handleForm() {
+  uni.navigateTo({ url: `/pages-im/manager/face/item/form/index?packId=${props.packId}` })
+}
+
+/** 查看表情详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({ url: `/pages-im/manager/face/item/detail/index?id=${id}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('im:manager:face-pack-item:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('im:manager:face-pack-item:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view>
     <!-- 表情列表标题 -->
@@ -8,7 +72,7 @@
         size="small"
         type="primary"
         variant="plain"
-        @click="handleAdd"
+        @click="handleForm"
       >
         添加表情
       </wd-button>
@@ -33,7 +97,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-16rpx flex items-center gap-20rpx rounded-12rpx bg-white p-20rpx shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <wd-img
             v-if="item.url"
@@ -57,66 +121,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { ImFacePackItemRespVO } from '@/api/im/manager/face/item'
-import { onMounted, onUnmounted, ref } from 'vue'
-import { getManagerFacePackItemPage } from '@/api/im/manager/face/item'
-import { useAccess } from '@/hooks/useAccess'
-import { DICT_TYPE } from '@/utils/constants'
-
-const props = defineProps<{
-  packId?: number | string
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<ImFacePackItemRespVO[]>([]) // 表情列表
-const pagingRef = ref<any>() // 分页组件引用
-const total = ref(0) // 表情总数
-
-/** 查询表情列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.packId) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getManagerFacePackItemPage({
-      packId: parseId(props.packId) as number,
-      pageNo,
-      pageSize,
-    })
-    total.value = data.total
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载表情列表 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 添加表情 */
-function handleAdd() {
-  uni.navigateTo({ url: `/pages-im/manager/face/item/form/index?packId=${props.packId}` })
-}
-
-/** 查看表情详情 */
-function handleDetail(item: ImFacePackItemRespVO) {
-  uni.navigateTo({ url: `/pages-im/manager/face/item/detail/index?id=${item.id}` })
-}
-
-/** 注册表情变更监听 */
-onMounted(() => {
-  uni.$on('im:manager:face-pack-item:reload', reload)
-})
-
-/** 移除表情变更监听 */
-onUnmounted(() => {
-  uni.$off('im:manager:face-pack-item:reload', reload)
-})
-</script>

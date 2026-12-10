@@ -1,66 +1,16 @@
-<template>
-  <view
-    class="conversation-row"
-    :class="conversation.top ? 'is-top' : ''"
-    @click="openChat"
-    @longpress="emit('longpress', conversation)"
-  >
-    <view class="relative py-22rpx">
-      <GroupAvatar
-        v-if="isGroup"
-        :group-id="conversation.targetId"
-        :src="conversation.avatar"
-        :name="conversation.name"
-        size="96rpx"
-      />
-      <ImAvatar v-else :src="conversation.avatar" :name="conversation.name" :round="false" size="96rpx" />
-      <view
-        v-if="conversation.unreadCount > 0"
-        class="unread-badge"
-        :class="conversation.silent ? 'is-dot' : ''"
-      >
-        {{ conversation.silent ? '' : conversation.unreadCount > 99 ? '99+' : conversation.unreadCount }}
-      </view>
-    </view>
-    <view class="conversation-content">
-      <view class="min-w-0 flex items-center justify-between">
-        <view class="min-w-0 flex flex-1 items-center gap-8rpx">
-          <text class="conversation-name">{{ conversation.name || '未命名' }}</text>
-          <text v-if="isGroup" class="group-tag">群</text>
-        </view>
-        <text class="conversation-time">{{ formatConversationTime(conversation.lastSendTime) }}</text>
-      </view>
-      <view class="mt-7rpx flex items-center gap-8rpx">
-        <view class="line-clamp-1 min-w-0 flex-1 text-27rpx text-[#999]">
-          <text v-if="groupRequestText" class="text-[#fa5151]">{{ groupRequestText }} </text>
-          <text v-if="hasDraft" class="text-[#fa5151]">[草稿] </text>
-          <template v-else>
-            <text v-if="conversation.atMe" class="text-[#fa5151]">[有人@我] </text>
-            <text v-else-if="conversation.atAll" class="text-[#fa5151]">[@全体成员] </text>
-            <text v-if="mutedUnreadText">{{ mutedUnreadText }} </text>
-            <text v-if="lastSenderText">{{ lastSenderText }}: </text>
-          </template>
-          <text v-if="hasDraft && mutedUnreadText">{{ mutedUnreadText }} </text>{{ contentText || ' ' }}
-        </view>
-        <wd-icon v-if="conversation.silent" name="notification-close" size="27rpx" color="#b2b2b2" />
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { ConversationDO } from '@/pages-im/utils/db'
 import { computed } from 'vue'
+import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import { buildConversationMessageUrl } from '@/pages-im/utils/conversation'
 import { ImConversationType, ImMessageType, isNormalMessage } from '@/pages-im/utils/constants'
 import { formatConversationTime } from '@/pages-im/utils/time'
 import { getFriendDisplayName, getMemberDisplayName } from '@/pages-im/utils/user'
 import { useUserStore } from '@/store/user'
-import { useFriendStore } from '../../store/friendStore'
-import { useGroupRequestStore } from '../../store/groupRequestStore'
-import { useGroupStore } from '../../store/groupStore'
-import ImAvatar from '@/pages-im/components/im-avatar.vue'
-import GroupAvatar from '../../components/group-avatar.vue'
+import { useFriendStore } from '../../store/friend-store'
+import { useGroupRequestStore } from '../../store/group-request-store'
+import { useGroupStore } from '../../store/group-store'
+import GroupAvatar from '../../contact/group/components/group-avatar.vue'
 
 const props = defineProps<{
   conversation: ConversationDO // 当前会话
@@ -144,6 +94,56 @@ function openChat() {
   })
 }
 </script>
+
+<template>
+  <view
+    class="conversation-row"
+    :class="conversation.top ? 'is-top' : ''"
+    @click="openChat"
+    @longpress="emit('longpress', conversation)"
+  >
+    <view class="relative py-22rpx">
+      <GroupAvatar
+        v-if="isGroup"
+        :group-id="conversation.targetId"
+        :src="conversation.avatar"
+        :name="conversation.name"
+        size="96rpx"
+      />
+      <ImAvatar v-else :src="conversation.avatar" :name="conversation.name" :round="false" size="96rpx" />
+      <view
+        v-if="conversation.unreadCount > 0"
+        class="unread-badge"
+        :class="conversation.silent ? 'is-dot' : ''"
+      >
+        {{ conversation.silent ? '' : conversation.unreadCount > 99 ? '99+' : conversation.unreadCount }}
+      </view>
+    </view>
+    <view class="conversation-content">
+      <view class="min-w-0 flex items-center justify-between">
+        <view class="min-w-0 flex flex-1 items-center gap-8rpx">
+          <text class="conversation-name">{{ conversation.name || '未命名' }}</text>
+          <text v-if="isGroup" class="group-tag">群</text>
+        </view>
+        <text class="conversation-time">{{ formatConversationTime(conversation.lastSendTime) }}</text>
+      </view>
+      <view class="mt-7rpx flex items-center gap-8rpx">
+        <view class="line-clamp-1 min-w-0 flex-1 text-27rpx text-[#999]">
+          <text v-if="groupRequestText" class="text-[#fa5151]">{{ groupRequestText }} </text>
+          <text v-if="hasDraft" class="text-[#fa5151]">[草稿] </text>
+          <template v-else>
+            <text v-if="conversation.atMe" class="text-[#fa5151]">[有人@我] </text>
+            <text v-else-if="conversation.atAll" class="text-[#fa5151]">[@全体成员] </text>
+            <text v-if="mutedUnreadText">{{ mutedUnreadText }} </text>
+            <text v-if="lastSenderText">{{ lastSenderText }}: </text>
+          </template>
+          <text v-if="hasDraft && mutedUnreadText">{{ mutedUnreadText }} </text>{{ contentText || ' ' }}
+        </view>
+        <wd-icon v-if="conversation.silent" name="notification-close" size="27rpx" color="#b2b2b2" />
+      </view>
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .conversation-row {

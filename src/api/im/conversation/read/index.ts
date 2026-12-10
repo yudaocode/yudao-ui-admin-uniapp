@@ -9,7 +9,7 @@ export interface ImConversationReadRespVO {
   updateTime?: number // 最近更新时间（增量拉取游标用）
 }
 
-/** 增量拉取当前用户的会话读位置 */
+/** 增量拉取当前用户的会话读位置（重连 / 离线补偿） */
 export function pullMyConversationReadList(params: {
   lastUpdateTime?: number
   lastId?: number

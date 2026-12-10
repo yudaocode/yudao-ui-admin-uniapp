@@ -1,176 +1,25 @@
-<template>
-  <view class="h-full min-h-0 flex flex-col">
-    <scroll-view class="min-h-0 flex-1 bg-[#ededed]" scroll-y>
-      <!-- 群成员九宫格 -->
-      <ConversationGroupMemberSection
-        :members="currentMembers"
-        :can-invite="!isQuitGroupDetail"
-        :can-manage="removableMembers.length > 0"
-        @member-click="onMemberTap"
-        @member-longpress="onMemberLongpress"
-        @invite="openInvitePicker"
-        @manage="openMemberManage"
-      />
-
-      <!-- 群信息 -->
-      <view class="mt-20rpx">
-        <wd-cell-group border>
-          <wd-cell title="群聊名称" :value="formData?.name || '-'" :is-link="isOwner" center @click="editGroupInfo" />
-          <wd-cell title="群公告" :value="formData?.notice || '未设置'" :is-link="isOwner" center @click="editGroupInfo" />
-          <wd-cell
-            title="我在本群的昵称"
-            :value="myGroupNick || '未设置'"
-            :is-link="!isQuitGroupDetail"
-            center
-            @click="editMyNick"
-          />
-          <wd-cell
-            title="群聊备注"
-            :value="myGroupRemark || '未设置'"
-            :is-link="!isQuitGroupDetail"
-            center
-            @click="editGroupRemark"
-          />
-        </wd-cell-group>
-      </view>
-
-      <!-- 聊天记录与推荐 -->
-      <view class="mt-20rpx">
-        <wd-cell-group border>
-          <wd-cell title="查找聊天内容" is-link center @click="goHistory" />
-          <wd-cell v-if="!isQuitGroupDetail" title="推荐群聊给朋友" is-link center @click="recommendVisible = true" />
-          <wd-cell title="清空聊天记录" is-link center @click="clearHistory" />
-        </wd-cell-group>
-      </view>
-
-      <!-- 群管理（群主 / 管理员） -->
-      <view v-if="canManageGroup" class="mt-20rpx">
-        <wd-cell-group border>
-          <wd-cell title="全员禁言" center>
-            <wd-switch v-model="mutedAll" size="40rpx" @change="onMuteAllChange" />
-          </wd-cell>
-          <wd-cell v-if="isOwner" title="进群需审批" center>
-            <wd-switch v-model="joinApproval" size="40rpx" @change="onJoinApprovalChange" />
-          </wd-cell>
-          <wd-cell v-if="joinApproval" title="进群申请" is-link center @click="goGroupRequests" />
-        </wd-cell-group>
-      </view>
-
-      <!-- 群主操作 -->
-      <view v-if="isOwner" class="mt-20rpx">
-        <wd-cell-group border>
-          <wd-cell title="群管理员设置" is-link center @click="openAdminPicker" />
-          <wd-cell title="转让群主" is-link center @click="openOwnerTransferPicker" />
-        </wd-cell-group>
-      </view>
-
-      <!-- 个人设置 -->
-      <view v-if="!isQuitGroupDetail" class="mt-20rpx">
-        <wd-cell-group border>
-          <wd-cell title="置顶聊天" center>
-            <wd-switch
-              v-model="pinned"
-              size="40rpx"
-              :disabled="pinPending"
-              @change="onPinnedChange"
-            />
-          </wd-cell>
-          <wd-cell title="消息免打扰" center>
-            <wd-switch v-model="mySilent" size="40rpx" @change="onSilentChange" />
-          </wd-cell>
-        </wd-cell-group>
-      </view>
-
-      <!-- 退出 / 解散 -->
-      <view v-if="!isQuitGroupDetail" class="mt-20rpx">
-        <wd-cell-group>
-          <wd-cell
-            clickable
-            center
-            value-align="center"
-            custom-class="!h-94rpx"
-            custom-value-class="!text-32rpx !text-[#fa5151]"
-            @click="isOwner ? handleDissolve() : handleQuit()"
-          >
-            {{ isOwner ? '解散群聊' : '退出群聊' }}
-          </wd-cell>
-        </wd-cell-group>
-      </view>
-      <view class="h-40rpx" />
-    </scroll-view>
-
-    <!-- 邀请成员 -->
-    <GroupMemberAddPicker
-      ref="invitePickerRef"
-      :group-id="formData?.id || 0"
-      :member-user-ids="currentMemberUserIds"
-      :max-size="remainingMemberCount"
-      :approval-required="joinApproval && currentMember?.role === ImGroupMemberRole.NORMAL"
-      @reload="getDetail"
-    />
-
-    <!-- 推荐群名片 -->
-    <RecommendCardPicker v-if="groupCard" v-model="recommendVisible" :card="groupCard" />
-
-    <!-- 成员管理菜单 -->
-    <GroupMemberActionSheet
-      ref="memberActionRef"
-      :group-id="formData?.id || 0"
-      :members="currentMembers"
-      :is-owner="isOwner"
-      @reload="getDetail"
-    />
-
-    <!-- 批量移出成员 -->
-    <GroupMemberRemovePicker
-      ref="memberRemovePickerRef"
-      :group-id="formData?.id || 0"
-      :members="removableMembers"
-      @success="getDetail"
-    />
-
-    <!-- 设置群管理员 -->
-    <GroupAdminPicker
-      ref="adminPickerRef"
-      :group-id="formData?.id || 0"
-      :members="currentMembers"
-      @success="getDetail"
-    />
-
-    <!-- 转让群主 -->
-    <GroupOwnerTransferPicker
-      ref="ownerTransferPickerRef"
-      :group-id="formData?.id || 0"
-      :members="currentMembers"
-      :current-user-id="userStore.userInfo.userId"
-      @success="getDetail"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
-import { compareId, isIdType, parseId } from '@/utils/id'
-
 import type { Group, GroupMember } from '../../../../types'
-import { toGroupCardTarget } from '@/pages-im/utils/message'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { muteAll, updateGroup } from '@/api/im/group'
 import { getClientConversationId } from '@/pages-im/utils/db'
 import { GROUP_MAX_MEMBER } from '@/pages-im/utils/config'
-import { isGroupQuit } from '@/pages-im/utils/user'
-import { useUserStore } from '@/store/user'
-import { delay } from '@/utils'
 import {
   CommonStatusEnum,
   ImConversationType,
   ImGroupMemberRole,
   ImMessageType,
 } from '@/pages-im/utils/constants'
-import { useConversationStore } from '../../../../store/conversationStore'
-import { useGroupStore } from '../../../../store/groupStore'
-import { useImRuntimeStore } from '../../../../store/runtimeStore'
+import { toGroupCardTarget } from '@/pages-im/utils/message'
+import { isGroupQuit } from '@/pages-im/utils/user'
+import { useUserStore } from '@/store/user'
+import { delay } from '@/utils'
+import { compareId, isIdType, parseId } from '@/utils/id'
+import { useConversationStore } from '../../../../store/conversation-store'
+import { useGroupStore } from '../../../../store/group-store'
+import { useImRuntimeStore } from '../../../../store/runtime-store'
 import RecommendCardPicker from '../../../../components/user/recommend-card-picker.vue'
 import GroupMemberActionSheet from './group-member-action-sheet.vue'
 import ConversationGroupMemberSection from './conversation-group-member-section.vue'
@@ -220,7 +69,6 @@ const {
   setConversationTop,
 } = conversationStore
 
-/** 当前用户群成员 */
 const currentMembers = computed(() => members.value.filter(
   member => member.status !== CommonStatusEnum.DISABLE,
 ).sort((left, right) => {
@@ -228,7 +76,7 @@ const currentMembers = computed(() => members.value.filter(
   const rightRole = right.role ?? ImGroupMemberRole.NORMAL
   return leftRole !== rightRole ? leftRole - rightRole : compareId(left.userId, right.userId)
 })) // 当前有效群成员
-const currentMember = computed(() => currentMembers.value.find(item => item.userId === userStore.userInfo.userId))
+const currentMember = computed(() => currentMembers.value.find(item => item.userId === userStore.userInfo.userId)) // 当前用户群成员
 const currentMemberUserIds = computed(() => currentMembers.value.map(item => item.userId))
 const remainingMemberCount = computed(() => Math.max(0, GROUP_MAX_MEMBER - currentMembers.value.length)) // 剩余可邀请人数
 const isQuitGroupDetail = computed(() => groupRelationInvalid.value
@@ -563,7 +411,7 @@ watch(
   { immediate: true },
 )
 
-/** 账号、群聊或显示状态变化时刷新群资料 */
+/** 群聊或显示状态变化时刷新群资料 */
 watch(
   () => [props.active !== false, parseId(props.id) as number] as const,
   ([active, groupId], previous) => {
@@ -635,9 +483,159 @@ function handleImEvent(data: { conversationType?: number, contentType?: number, 
   void getDetail().catch(() => undefined)
 }
 
-/** 订阅群详情实时变化 */
+/** 初始化 */
 onMounted(() => uni.$on('im:event', handleImEvent))
 
-/** 释放群详情订阅 */
+/** 卸载 */
 onUnmounted(() => uni.$off('im:event', handleImEvent))
 </script>
+
+<template>
+  <view class="h-full min-h-0 flex flex-col">
+    <scroll-view class="min-h-0 flex-1 bg-[#ededed]" scroll-y>
+      <!-- 群成员九宫格 -->
+      <ConversationGroupMemberSection
+        :members="currentMembers"
+        :can-invite="!isQuitGroupDetail"
+        :can-manage="removableMembers.length > 0"
+        @member-click="onMemberTap"
+        @member-longpress="onMemberLongpress"
+        @invite="openInvitePicker"
+        @manage="openMemberManage"
+      />
+
+      <!-- 群信息 -->
+      <view class="mt-20rpx">
+        <wd-cell-group border>
+          <wd-cell title="群聊名称" :value="formData?.name || '-'" :is-link="isOwner" center @click="editGroupInfo" />
+          <wd-cell title="群公告" :value="formData?.notice || '未设置'" :is-link="isOwner" center @click="editGroupInfo" />
+          <wd-cell
+            title="我在本群的昵称"
+            :value="myGroupNick || '未设置'"
+            :is-link="!isQuitGroupDetail"
+            center
+            @click="editMyNick"
+          />
+          <wd-cell
+            title="群聊备注"
+            :value="myGroupRemark || '未设置'"
+            :is-link="!isQuitGroupDetail"
+            center
+            @click="editGroupRemark"
+          />
+        </wd-cell-group>
+      </view>
+
+      <!-- 聊天记录与推荐 -->
+      <view class="mt-20rpx">
+        <wd-cell-group border>
+          <wd-cell title="查找聊天内容" is-link center @click="goHistory" />
+          <wd-cell v-if="!isQuitGroupDetail" title="推荐群聊给朋友" is-link center @click="recommendVisible = true" />
+          <wd-cell title="清空聊天记录" is-link center @click="clearHistory" />
+        </wd-cell-group>
+      </view>
+
+      <!-- 群管理（群主 / 管理员） -->
+      <view v-if="canManageGroup" class="mt-20rpx">
+        <wd-cell-group border>
+          <wd-cell title="全员禁言" center>
+            <wd-switch v-model="mutedAll" size="40rpx" @change="onMuteAllChange" />
+          </wd-cell>
+          <wd-cell v-if="isOwner" title="进群需审批" center>
+            <wd-switch v-model="joinApproval" size="40rpx" @change="onJoinApprovalChange" />
+          </wd-cell>
+          <wd-cell v-if="joinApproval" title="进群申请" is-link center @click="goGroupRequests" />
+        </wd-cell-group>
+      </view>
+
+      <!-- 群主操作 -->
+      <view v-if="isOwner" class="mt-20rpx">
+        <wd-cell-group border>
+          <wd-cell title="群管理员设置" is-link center @click="openAdminPicker" />
+          <wd-cell title="转让群主" is-link center @click="openOwnerTransferPicker" />
+        </wd-cell-group>
+      </view>
+
+      <!-- 个人设置 -->
+      <view v-if="!isQuitGroupDetail" class="mt-20rpx">
+        <wd-cell-group border>
+          <wd-cell title="置顶聊天" center>
+            <wd-switch
+              v-model="pinned"
+              size="40rpx"
+              :disabled="pinPending"
+              @change="onPinnedChange"
+            />
+          </wd-cell>
+          <wd-cell title="消息免打扰" center>
+            <wd-switch v-model="mySilent" size="40rpx" @change="onSilentChange" />
+          </wd-cell>
+        </wd-cell-group>
+      </view>
+
+      <!-- 退出 / 解散 -->
+      <view v-if="!isQuitGroupDetail" class="mt-20rpx">
+        <wd-cell-group>
+          <wd-cell
+            clickable
+            center
+            value-align="center"
+            custom-class="!h-94rpx"
+            custom-value-class="!text-32rpx !text-[#fa5151]"
+            @click="isOwner ? handleDissolve() : handleQuit()"
+          >
+            {{ isOwner ? '解散群聊' : '退出群聊' }}
+          </wd-cell>
+        </wd-cell-group>
+      </view>
+      <view class="h-40rpx" />
+    </scroll-view>
+
+    <!-- 邀请成员 -->
+    <GroupMemberAddPicker
+      ref="invitePickerRef"
+      :group-id="formData?.id || 0"
+      :member-user-ids="currentMemberUserIds"
+      :max-size="remainingMemberCount"
+      :approval-required="joinApproval && currentMember?.role === ImGroupMemberRole.NORMAL"
+      @reload="getDetail"
+    />
+
+    <!-- 推荐群名片 -->
+    <RecommendCardPicker v-if="groupCard" v-model="recommendVisible" :card="groupCard" />
+
+    <!-- 成员管理菜单 -->
+    <GroupMemberActionSheet
+      ref="memberActionRef"
+      :group-id="formData?.id || 0"
+      :members="currentMembers"
+      :is-owner="isOwner"
+      @reload="getDetail"
+    />
+
+    <!-- 批量移出成员 -->
+    <GroupMemberRemovePicker
+      ref="memberRemovePickerRef"
+      :group-id="formData?.id || 0"
+      :members="removableMembers"
+      @success="getDetail"
+    />
+
+    <!-- 设置群管理员 -->
+    <GroupAdminPicker
+      ref="adminPickerRef"
+      :group-id="formData?.id || 0"
+      :members="currentMembers"
+      @success="getDetail"
+    />
+
+    <!-- 转让群主 -->
+    <GroupOwnerTransferPicker
+      ref="ownerTransferPickerRef"
+      :group-id="formData?.id || 0"
+      :members="currentMembers"
+      :current-user-id="userStore.userInfo.userId"
+      @success="getDetail"
+    />
+  </view>
+</template>

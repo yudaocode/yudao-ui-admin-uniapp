@@ -1,3 +1,87 @@
+<script lang="ts" setup>
+import type { ConversationDO } from '@/pages-im/utils/db'
+import { computed, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
+import ImAvatar from '@/pages-im/components/im-avatar.vue'
+import { ImConversationType } from '@/pages-im/utils/constants'
+import { filterConversationsByKeyword } from '@/pages-im/utils/conversation'
+import { useConversationStore } from '../store/conversation-store'
+
+const props = defineProps<{
+  modelValue: boolean // 是否显示
+  allowCreateGroup?: boolean // 是否允许新建群后转发
+  excludedKeys?: string[] // 不允许选择的会话主键
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+  'confirm': [targets: ConversationDO[]] // 确认转发目标
+  'create-group': [] // 新建群并转发
+}>()
+
+const conversationStore = useConversationStore()
+const { conversations, recentForwardConversationKeys } = storeToRefs(conversationStore)
+const { loadConversationList, isLoaded, removeRecentForwardConversationKey } = conversationStore
+
+const visible = computed({
+  get: () => props.modelValue,
+  set: value => emit('update:modelValue', value),
+})
+
+const keyword = ref('')
+const selectedIds = ref<string[]>([]) // 已选会话主键
+
+const forwardCandidates = computed(() => conversations.value.filter(item =>
+  (item.type === ImConversationType.PRIVATE || item.type === ImConversationType.GROUP)
+  && !props.excludedKeys?.includes(item.clientConversationId))) // 支持转发的私聊和有效群聊
+const recentForwardConversations = computed(() => recentForwardConversationKeys.value
+  .map(key => forwardCandidates.value.find(item => item.clientConversationId === key))
+  .filter((item): item is ConversationDO => !!item))
+
+const filteredConversations = computed(() => {
+  return filterConversationsByKeyword(forwardCandidates.value, keyword.value)
+})
+
+/** 切换选中 */
+function toggle(item: ConversationDO) {
+  const index = selectedIds.value.indexOf(item.clientConversationId)
+  if (index >= 0) {
+    selectedIds.value.splice(index, 1)
+  } else {
+    selectedIds.value.push(item.clientConversationId)
+  }
+}
+
+/** 确认转发 */
+function confirm() {
+  if (selectedIds.value.length === 0) {
+    return
+  }
+  const targets = selectedIds.value
+    .map(id => forwardCandidates.value.find(item => item.clientConversationId === id))
+    .filter((item): item is ConversationDO => !!item)
+  emit('confirm', targets)
+  selectedIds.value = []
+  visible.value = false
+}
+
+/** 新建群聊后继续转发 */
+function createGroup() {
+  visible.value = false
+  emit('create-group')
+}
+
+/** 打开时确保会话已加载 */
+watch(visible, (value) => {
+  if (value) {
+    selectedIds.value = []
+    if (!isLoaded()) {
+      loadConversationList()
+    }
+  }
+})
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -91,89 +175,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { ConversationDO } from '@/pages-im/utils/db'
-import { computed, ref, watch } from 'vue'
-import { storeToRefs } from 'pinia'
-import { ImConversationType } from '@/pages-im/utils/constants'
-import { filterConversationsByKeyword } from '@/pages-im/utils/conversation'
-import { useConversationStore } from '../store/conversationStore'
-import ImAvatar from '@/pages-im/components/im-avatar.vue'
-
-const props = defineProps<{
-  modelValue: boolean // 是否显示
-  allowCreateGroup?: boolean // 是否允许新建群后转发
-  excludedKeys?: string[] // 不允许选择的会话主键
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [value: boolean]
-  'confirm': [targets: ConversationDO[]] // 确认转发目标
-  'create-group': [] // 新建群并转发
-}>()
-
-const conversationStore = useConversationStore()
-const { conversations, recentForwardConversationKeys } = storeToRefs(conversationStore)
-const { loadConversationList, isLoaded, removeRecentForwardConversationKey } = conversationStore
-
-const visible = computed({
-  get: () => props.modelValue,
-  set: value => emit('update:modelValue', value),
-})
-
-const keyword = ref('') // 搜索关键词
-const selectedIds = ref<string[]>([]) // 已选会话主键
-
-/** 支持转发的私聊和有效群聊 */
-const forwardCandidates = computed(() => conversations.value.filter(item =>
-  (item.type === ImConversationType.PRIVATE || item.type === ImConversationType.GROUP)
-  && !props.excludedKeys?.includes(item.clientConversationId)))
-const recentForwardConversations = computed(() => recentForwardConversationKeys.value
-  .map(key => forwardCandidates.value.find(item => item.clientConversationId === key))
-  .filter((item): item is ConversationDO => !!item)) // 最近转发会话
-
-/** 会话过滤列表 */
-const filteredConversations = computed(() => {
-  return filterConversationsByKeyword(forwardCandidates.value, keyword.value)
-})
-
-/** 切换选中 */
-function toggle(item: ConversationDO) {
-  const index = selectedIds.value.indexOf(item.clientConversationId)
-  if (index >= 0) {
-    selectedIds.value.splice(index, 1)
-  } else {
-    selectedIds.value.push(item.clientConversationId)
-  }
-}
-
-/** 确认转发 */
-function confirm() {
-  if (selectedIds.value.length === 0) {
-    return
-  }
-  const targets = selectedIds.value
-    .map(id => forwardCandidates.value.find(item => item.clientConversationId === id))
-    .filter((item): item is ConversationDO => !!item)
-  emit('confirm', targets)
-  selectedIds.value = []
-  visible.value = false
-}
-
-/** 新建群聊后继续转发 */
-function createGroup() {
-  visible.value = false
-  emit('create-group')
-}
-
-/** 打开时确保会话已加载 */
-watch(visible, (value) => {
-  if (value) {
-    selectedIds.value = []
-    if (!isLoaded()) {
-      loadConversationList()
-    }
-  }
-})
-</script>

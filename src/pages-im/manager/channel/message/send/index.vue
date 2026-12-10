@@ -1,72 +1,19 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="推送频道消息"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <ChannelFormPicker v-model="formData.channelId" prop="channelId" @change="handleChannelChange" />
-          <yd-form-picker
-            v-model="formData.materialId"
-            label="素材"
-            label-width="180rpx"
-            prop="materialId"
-            :columns="materialOptions"
-            placeholder="请选择素材"
-            :before-open="handleOpenMaterialPicker"
-          />
-          <yd-form-picker
-            v-model="formData.receiverUserType"
-            label="受众"
-            label-width="180rpx"
-            prop="receiverUserType"
-            :columns="receiverTypeOptions"
-          />
-          <UserFormPicker
-            v-if="formData.receiverUserType === ImChannelMessageReceiverType.USERS"
-            v-model="formData.receiverUserIds"
-            label="接收用户"
-            prop="receiverUserIds"
-            placeholder="请选择接收用户"
-            type="checkbox"
-          />
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button
-        type="primary"
-        block
-        :loading="formLoading"
-        @click="handleSubmit"
-      >
-        确认推送
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 频道消息推送表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ImChannelRespVO } from '@/api/im/manager/channel'
 import type { ImChannelMessageReceiverTypeValue } from '@/utils/constants'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
 import { getSimpleManagerChannelMaterialList } from '@/api/im/manager/channel/material'
 import { sendManagerChannelMessage } from '@/api/im/manager/channel/message'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import ChannelFormPicker from '@/pages-im/manager/channel/components/channel-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { ImChannelMessageReceiverType } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import ChannelFormPicker from '@/pages-im/manager/channel/components/channel-form-picker.vue'
 
 definePage({
   style: {
@@ -133,9 +80,7 @@ function handleOpenMaterialPicker() {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid || !formData.value.materialId) {
-    return
-  }
+  if (!valid || !formData.value.materialId) return
   formLoading.value = true
   try {
     await sendManagerChannelMessage({
@@ -152,3 +97,59 @@ async function handleSubmit() {
   }
 }
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="推送频道消息"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <ChannelFormPicker v-model="formData.channelId" prop="channelId" @change="handleChannelChange" />
+          <yd-form-picker
+            v-model="formData.materialId"
+            label="素材"
+            label-width="180rpx"
+            prop="materialId"
+            :columns="materialOptions"
+            placeholder="请选择素材"
+            :before-open="handleOpenMaterialPicker"
+          />
+          <yd-form-picker
+            v-model="formData.receiverUserType"
+            label="受众"
+            label-width="180rpx"
+            prop="receiverUserType"
+            :columns="receiverTypeOptions"
+          />
+          <UserFormPicker
+            v-if="formData.receiverUserType === ImChannelMessageReceiverType.USERS"
+            v-model="formData.receiverUserIds"
+            label="接收用户"
+            prop="receiverUserIds"
+            placeholder="请选择接收用户"
+            type="checkbox"
+          />
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button
+        type="primary"
+        block
+        :loading="formLoading"
+        @click="handleSubmit"
+      >
+        确认推送
+      </wd-button>
+    </view>
+  </view>
+</template>

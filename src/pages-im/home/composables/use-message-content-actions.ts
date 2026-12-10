@@ -7,7 +7,7 @@ import {
   ImFriendAddSource,
 } from '@/pages-im/utils/constants'
 import { isGroupQuit } from '@/pages-im/utils/user'
-import { useGroupStore } from '../store/groupStore'
+import { useGroupStore } from '../store/group-store'
 
 export interface GroupCardPreviewOptions {
   card: CardMessage // 群名片快照

@@ -1,3 +1,118 @@
+<!-- 群聊详情页 -->
+<script lang="ts" setup>
+import type { ImGroupManagerRespVO, ImGroupMemberManagerRespVO } from '@/api/im/manager/group'
+
+import { onShow } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
+
+import {
+  dissolveManagerGroup,
+  getManagerGroup,
+  getManagerGroupMemberList,
+  unbanManagerGroup,
+} from '@/api/im/manager/group'
+import { useAccess } from '@/hooks/useAccess'
+import { delay, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+
+const props = defineProps<{
+  id?: number | string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const detailData = ref<ImGroupManagerRespVO>()
+const members = ref<ImGroupMemberManagerRespVO[]>([])
+const memberScope = ref<'current' | 'all'>('current')
+const processing = ref(false)
+const currentMembers = computed(() => members.value.filter(
+  item => !item.quitTime && item.status !== CommonStatusEnum.DISABLE,
+))
+const filteredMembers = computed(() => memberScope.value === 'current'
+  ? currentMembers.value
+  : members.value) // 当前展示成员
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-im/manager/group/index')
+}
+
+/** 加载群详情 */
+async function getDetail() {
+  if (!props.id) return
+  const id = parseId(props.id) as number
+  detailData.value = await getManagerGroup(id)
+  members.value = await getManagerGroupMemberList(id)
+}
+
+/** 查看对话 */
+function handleViewChat() {
+  uni.navigateTo({
+    url: `/pages-im/manager/message/group/index?groupId=${props.id}`,
+  })
+}
+
+/** 封禁群 */
+function handleBan() {
+  uni.navigateTo({
+    url: `/pages-im/manager/group/ban-form/index?id=${props.id}&name=${encodeURIComponent(detailData.value?.name || '')}`,
+  })
+}
+
+/** 解封群 */
+async function handleUnban() {
+  try {
+    await dialog.confirm({ title: '提示', msg: '确定要解封该群吗？' })
+  } catch {
+    return
+  }
+  processing.value = true
+  try {
+    await unbanManagerGroup(parseId(props.id) as number)
+    toast.success('解封成功')
+    uni.$emit('im:manager:group:reload')
+    await getDetail()
+  } finally {
+    processing.value = false
+  }
+}
+
+/** 解散群 */
+async function handleDissolve() {
+  try {
+    await dialog.confirm({ title: '提示', msg: `确定要解散“${detailData.value?.name}”吗？` })
+  } catch {
+    return
+  }
+  processing.value = true
+  try {
+    await dissolveManagerGroup(parseId(props.id) as number)
+    toast.success('解散成功')
+    uni.$emit('im:manager:group:reload')
+    delay(handleBack)
+  } finally {
+    processing.value = false
+  }
+}
+
+/** 初始化 */
+onShow(() => {
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -13,8 +128,8 @@
       <wd-cell-group border>
         <wd-cell title="群头像" center>
           <wd-img
-            v-if="formData?.avatar"
-            :src="formData.avatar"
+            v-if="detailData?.avatar"
+            :src="detailData.avatar"
             width="96rpx"
             height="96rpx"
             radius="12rpx"
@@ -23,18 +138,18 @@
           />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="群名称" :value="formData?.name || '-'" />
-        <wd-cell title="群主" :value="formData?.ownerNickname || (formData ? `用户 ${formData.ownerUserId}` : '-')" />
+        <wd-cell title="群名称" :value="detailData?.name || '-'" />
+        <wd-cell title="群主" :value="detailData?.ownerNickname || (detailData ? `用户 ${detailData.ownerUserId}` : '-')" />
         <wd-cell title="成员数" :value="`${currentMembers.length} 人`" />
         <wd-cell title="群状态">
-          <dict-tag v-if="formData?.status != null" :type="DICT_TYPE.IM_GROUP_STATUS" :value="formData.status" />
+          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.IM_GROUP_STATUS" :value="detailData.status" />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="封禁状态" :value="formData?.banned ? '已封禁' : '未封禁'" />
-        <wd-cell v-if="formData?.banned && formData?.bannedReason" title="封禁原因" :value="formData.bannedReason" />
-        <wd-cell title="全员禁言" :value="formData?.mutedAll ? '是' : '否'" />
-        <wd-cell title="群公告" :value="formData?.notice || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
+        <wd-cell title="封禁状态" :value="detailData?.banned ? '已封禁' : '未封禁'" />
+        <wd-cell v-if="detailData?.banned && detailData?.bannedReason" title="封禁原因" :value="detailData.bannedReason" />
+        <wd-cell title="全员禁言" :value="detailData?.mutedAll ? '是' : '否'" />
+        <wd-cell title="群公告" :value="detailData?.notice || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
       </wd-cell-group>
 
       <!-- 群成员 -->
@@ -116,19 +231,19 @@
           查看对话
         </wd-button>
         <wd-button
-          v-if="formData && !formData.banned && hasAccessByCodes(['im:manager:group:ban'])"
+          v-if="detailData && !detailData.banned && hasAccessByCodes(['im:manager:group:ban'])"
           class="flex-1" type="warning" @click="handleBan"
         >
           封禁
         </wd-button>
         <wd-button
-          v-if="formData?.banned && hasAccessByCodes(['im:manager:group:ban'])"
+          v-if="detailData?.banned && hasAccessByCodes(['im:manager:group:ban'])"
           class="flex-1" type="success" :loading="processing" @click="handleUnban"
         >
           解封
         </wd-button>
         <wd-button
-          v-if="formData && !formData.dissolvedTime && hasAccessByCodes(['im:manager:group:dissolve'])"
+          v-if="detailData && !detailData.dissolvedTime && hasAccessByCodes(['im:manager:group:dissolve'])"
           class="flex-1" type="danger" :loading="processing" @click="handleDissolve"
         >
           解散
@@ -137,118 +252,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { ImGroupManagerRespVO, ImGroupMemberManagerRespVO } from '@/api/im/manager/group'
-import { onShow } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import {
-  dissolveManagerGroup,
-  getManagerGroup,
-  getManagerGroupMemberList,
-  unbanManagerGroup,
-} from '@/api/im/manager/group'
-import { useAccess } from '@/hooks/useAccess'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  id?: number | string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const formData = ref<ImGroupManagerRespVO>() // 详情数据
-const members = ref<ImGroupMemberManagerRespVO[]>([]) // 群成员
-const memberScope = ref<'current' | 'all'>('current') // 成员查看范围
-const processing = ref(false) // 操作中状态
-const currentMembers = computed(() => members.value.filter(
-  item => !item.quitTime && item.status !== CommonStatusEnum.DISABLE,
-)) // 当前群成员
-const filteredMembers = computed(() => memberScope.value === 'current'
-  ? currentMembers.value
-  : members.value) // 当前展示成员
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-im/manager/group/index')
-}
-
-/** 加载群详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const id = parseId(props.id) as number
-  formData.value = await getManagerGroup(id)
-  members.value = await getManagerGroupMemberList(id)
-}
-
-/** 查看对话 */
-function handleViewChat() {
-  uni.navigateTo({
-    url: `/pages-im/manager/message/group/index?groupId=${props.id}`,
-  })
-}
-
-/** 封禁群 */
-function handleBan() {
-  uni.navigateTo({
-    url: `/pages-im/manager/group/ban-form/index?id=${props.id}&name=${encodeURIComponent(formData.value?.name || '')}`,
-  })
-}
-
-/** 解封群 */
-async function handleUnban() {
-  try {
-    await dialog.confirm({ title: '提示', msg: '确定要解封该群吗？' })
-  } catch {
-    return
-  }
-  processing.value = true
-  try {
-    await unbanManagerGroup(parseId(props.id) as number)
-    toast.success('解封成功')
-    uni.$emit('im:manager:group:reload')
-    await getDetail()
-  } finally {
-    processing.value = false
-  }
-}
-
-/** 解散群 */
-async function handleDissolve() {
-  try {
-    await dialog.confirm({ title: '提示', msg: `确定要解散“${formData.value?.name}”吗？` })
-  } catch {
-    return
-  }
-  processing.value = true
-  try {
-    await dissolveManagerGroup(parseId(props.id) as number)
-    toast.success('解散成功')
-    uni.$emit('im:manager:group:reload')
-    delay(handleBack)
-  } finally {
-    processing.value = false
-  }
-}
-
-/** 初始化（每次显示刷新，便于封禁返回后更新） */
-onShow(() => {
-  getDetail()
-})
-</script>

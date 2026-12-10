@@ -1,12 +1,3 @@
-<template>
-  <wd-action-sheet v-model="visible" :actions="actions" @select="handleSelect" />
-  <GroupMemberMutePicker
-    ref="mutePickerRef"
-    :group-id="groupId"
-    @success="emit('reload')"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { GroupMember } from '../../../../types'
 import { ref } from 'vue'
@@ -114,3 +105,12 @@ async function handleSelect({ item: action }: { item: MemberAction }) {
 
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-action-sheet v-model="visible" :actions="actions" @select="handleSelect" />
+  <GroupMemberMutePicker
+    ref="mutePickerRef"
+    :group-id="groupId"
+    @success="emit('reload')"
+  />
+</template>

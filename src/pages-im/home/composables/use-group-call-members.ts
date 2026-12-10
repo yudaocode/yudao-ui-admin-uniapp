@@ -3,7 +3,7 @@ import type { GroupMember } from '../types'
 import { computed } from 'vue'
 import { ImConversationType } from '@/pages-im/utils/constants'
 import { getMemberDisplayName, getSenderAvatar, getSenderDisplayName } from '@/pages-im/utils/user'
-import { useRtcStore } from '../store/rtcStore'
+import { useRtcStore } from '../store/rtc-store'
 
 /** 群通话成员视图模型：已加入 + 接入中；pending 头像 UI 半透明，joined 不透明 */
 export interface GroupCallMember {

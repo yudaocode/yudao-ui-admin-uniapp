@@ -1,25 +1,4 @@
-<template>
-  <view class="yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="消息"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 会话列表 -->
-    <view class="min-h-0 flex-1">
-      <ConversationList @add="handleAdd" />
-    </view>
-
-    <!-- 底部导航栏 -->
-    <ImTabbar active="conversation" />
-
-    <!-- 新增操作菜单 -->
-    <wd-action-sheet v-model="addActionVisible" :actions="addActions" @select="handleAddAction" />
-  </view>
-</template>
-
+<!-- IM 会话列表页 -->
 <script lang="ts" setup>
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -30,10 +9,10 @@ import { ImConversationType } from '@/pages-im/utils/constants'
 import { buildConversationMessageUrl, getConversationKey } from '@/pages-im/utils/conversation'
 import { getGroupDisplayName } from '@/pages-im/utils/user'
 import ImTabbar from '../components/im-tabbar.vue'
-import { useConversationStore } from '../store/conversationStore'
-import { useGroupStore } from '../store/groupStore'
-import { useImRuntimeStore } from '../store/runtimeStore'
-import { useImUiStore } from '../store/uiStore'
+import { useConversationStore } from '../store/conversation-store'
+import { useGroupStore } from '../store/group-store'
+import { useImRuntimeStore } from '../store/runtime-store'
+import { useImUiStore } from '../store/ui-store'
 import ConversationList from './modules/conversation-list.vue'
 
 definePage({
@@ -171,9 +150,10 @@ function openNextUnread() {
 }
 
 const { nextUnreadJumpNonce } = storeToRefs(useImUiStore())
+/** 再次点击消息入口时跳转下一条未读会话 */
 watch(nextUnreadJumpNonce, openNextUnread)
 
-/** 进入页面时确保 IM 运行时已启动 */
+/** 初始化 */
 onShow(() => {
   pageVisible = true
   const runtimeReady = useImRuntimeStore().ensure()
@@ -189,3 +169,25 @@ onHide(() => {
   pageVisible = false
 })
 </script>
+
+<template>
+  <view class="yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="消息"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 会话列表 -->
+    <view class="min-h-0 flex-1">
+      <ConversationList @add="handleAdd" />
+    </view>
+
+    <!-- 底部导航栏 -->
+    <ImTabbar active="conversation" />
+
+    <!-- 新增操作菜单 -->
+    <wd-action-sheet v-model="addActionVisible" :actions="addActions" @select="handleAddAction" />
+  </view>
+</template>
