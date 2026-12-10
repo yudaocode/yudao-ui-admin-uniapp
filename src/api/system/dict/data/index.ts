@@ -5,7 +5,7 @@ import { http } from '@/http/http'
 export interface DictDataPageReqVO extends PageParam {
   label?: string // 字典标签
   dictType?: string // 字典类型，模糊匹配
-  status?: number // 展示状态，参见 CommonStatusEnum 枚举类
+  status?: number // 展示状态，参见 CommonStatusEnum 枚举
 }
 
 /** 字典数据创建/修改 Request VO */
@@ -15,7 +15,7 @@ export interface DictDataSaveReqVO {
   label: string // 字典标签
   value: string // 字典值
   dictType: string // 字典类型
-  status: number // 状态，见 CommonStatusEnum 枚举
+  status: number // 状态，参见 CommonStatusEnum 枚举
   colorType?: string // 颜色类型，default、primary、success、info、warning、danger
   cssClass?: string // css 样式
   remark?: string // 备注
@@ -28,14 +28,14 @@ export interface DictDataRespVO {
   label: string // 字典标签
   value: string // 字典值
   dictType: string // 字典类型
-  status: number // 状态，见 CommonStatusEnum 枚举
+  status: number // 状态，参见 CommonStatusEnum 枚举
   colorType?: string // 颜色类型，default、primary、success、info、warning、danger
   cssClass?: string // css 样式
   remark?: string // 备注
   createTime: string // 创建时间
 }
 
-/** 数据字典精简 Response VO */
+/** 字典数据精简 Response VO */
 export interface DictDataSimpleRespVO {
   dictType: string // 字典类型
   value: string // 字典键值
