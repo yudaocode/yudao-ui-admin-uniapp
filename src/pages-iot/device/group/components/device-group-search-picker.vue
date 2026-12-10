@@ -1,20 +1,9 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { IotDeviceGroupRespVO } from '@/api/iot/device/group'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleDeviceGroupList } from '@/api/iot/device/group'
 
 const props = withDefaults(defineProps<{
@@ -28,11 +17,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Pick<IotDeviceGroupRespVO, 'id' | 'name'> | undefined]
+  'change': [item: IotDeviceGroupRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>()
-const options = ref<Pick<IotDeviceGroupRespVO, 'id' | 'name'>[]>([]) // 设备分组选项
+const options = ref<IotDeviceGroupRespVO[]>([])
 
 /** 更新设备分组 */
 function handleUpdate(value?: number) {
@@ -52,3 +41,16 @@ onMounted(async () => {
   options.value = await getSimpleDeviceGroupList()
 })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+  />
+</template>

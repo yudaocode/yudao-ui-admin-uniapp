@@ -1,3 +1,50 @@
+<script lang="ts" setup>
+import type { IotDeviceGroupPageReqVO } from '@/api/iot/device/group'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: IotDeviceGroupPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive({
+  name: undefined as string | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+})
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.name) {
+    conditions.push(`分组名字:${formData.name}`)
+  }
+  if (formData.createTime?.[0] && formData.createTime?.[1]) {
+    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索设备分组'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    name: formData.name || undefined,
+    createTime: formatDateRange(formData.createTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.name = undefined
+  formData.createTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -31,47 +78,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { formatDate, formatDateRange } from '@/utils/date'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false)
-const formData = reactive({
-  name: undefined as string | undefined,
-  createTime: [undefined, undefined] as [number | undefined, number | undefined],
-})
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.name) {
-    conditions.push(`分组名字:${formData.name}`)
-  }
-  if (formData.createTime?.[0] && formData.createTime?.[1]) {
-    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索设备分组'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    name: formData.name || undefined,
-    createTime: formatDateRange(formData.createTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.name = undefined
-  formData.createTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

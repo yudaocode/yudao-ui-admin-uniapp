@@ -1,20 +1,9 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
 
 const props = withDefaults(defineProps<{
@@ -28,11 +17,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Pick<IotAlertConfigRespVO, 'id' | 'name'> | undefined]
+  'change': [item: IotAlertConfigRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>()
-const options = ref<Pick<IotAlertConfigRespVO, 'id' | 'name'>[]>([]) // 告警配置选项
+const options = ref<IotAlertConfigRespVO[]>([])
 
 /** 更新告警配置 */
 function handleUpdate(value?: number) {
@@ -52,3 +41,16 @@ onMounted(async () => {
   options.value = await getSimpleAlertConfigList()
 })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+  />
+</template>

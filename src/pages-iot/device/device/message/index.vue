@@ -1,129 +1,10 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="设备消息" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 搜索组件 -->
-    <view class="p-24rpx pb-0" @click="visible = true">
-      <wd-search :placeholder="placeholder" hide-cancel disabled />
-    </view>
-
-    <!-- 刷新工具栏 -->
-    <view class="mx-24rpx mt-16rpx flex justify-end">
-      <view class="flex items-center gap-8rpx rounded-12rpx bg-white px-20rpx py-12rpx">
-        <text class="text-24rpx text-[#666]">定时刷新</text>
-        <wd-switch v-model="autoRefresh" size="20px" />
-      </view>
-    </view>
-
-    <!-- 搜索弹窗 -->
-    <wd-popup
-      v-model="visible"
-      position="top"
-      :custom-style="getTopPopupStyle()"
-      :modal-style="getTopPopupModalStyle()"
-      @close="visible = false"
-    >
-      <view class="yd-search-form-container">
-        <yd-search-picker
-          v-model="formData.method"
-          label="消息方法"
-          :columns="methodOptions"
-          placeholder="请选择消息方法"
-        />
-        <yd-search-picker
-          v-model="formData.upstream"
-          label="消息方向"
-          :columns="directionOptions"
-          all-option
-        />
-        <yd-search-picker
-          v-model="formData.reply"
-          label="是否回复"
-          :columns="replyOptions"
-          all-option
-        />
-        <yd-search-picker
-          v-model="formData.raw"
-          label="原始帧"
-          :columns="rawOptions"
-          all-option
-        />
-        <view class="yd-search-form-item">
-          <view class="yd-search-form-label">
-            标识符
-          </view>
-          <wd-input v-model="formData.identifier" placeholder="请输入标识符" clearable />
-        </view>
-        <yd-search-date-range v-model="formData.times" label="时间范围" />
-        <view class="yd-search-form-actions">
-          <wd-button class="flex-1" variant="plain" @click="handleReset">
-            重置
-          </wd-button>
-          <wd-button class="flex-1" type="primary" @click="handleSearch">
-            搜索
-          </wd-button>
-        </view>
-      </view>
-    </wd-popup>
-
-    <!-- 消息列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="10"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      empty-view-text="暂无设备消息"
-      @query="queryList"
-    >
-      <view class="p-24rpx">
-        <view v-for="item in list" :key="item.id || item.requestId" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-          <view class="mb-16rpx flex items-center justify-between gap-16rpx">
-            <view class="min-w-0 flex-1 text-30rpx text-[#333] font-semibold">
-              {{ getMethodLabel(item.method) || item.method || '-' }}
-            </view>
-            <view class="shrink-0 rounded-6rpx px-12rpx py-4rpx text-24rpx" :class="item.upstream ? 'bg-[#e6f4ff] text-[#1677ff]' : 'bg-[#f6ffed] text-[#52c41a]'">
-              {{ item.upstream ? '上行' : '下行' }}
-            </view>
-          </view>
-          <view class="mb-12rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">请求编号：</text>{{ item.requestId || '-' }}
-          </view>
-          <view class="mb-12rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">是否回复：</text>{{ item.reply ? '是' : '否' }}
-          </view>
-          <view class="mb-12rpx break-all rounded-8rpx bg-[#f7f8fa] p-16rpx text-24rpx text-[#666]">
-            {{ formatPayload(item) }}
-          </view>
-          <!-- 原始帧：与设备实际收发的原始字节，没有时不展示 -->
-          <view v-if="item.raw" class="mb-12rpx">
-            <view class="mb-8rpx flex items-center justify-between gap-16rpx">
-              <text class="text-24rpx text-[#999]">原始帧（HEX）</text>
-              <wd-button size="small" type="primary" variant="plain" @click="handleCopyRaw(item.raw)">
-                复制
-              </wd-button>
-            </view>
-            <view class="break-all rounded-8rpx bg-[#f7f8fa] p-16rpx text-24rpx text-[#666] font-mono">
-              {{ formatRawPreview(item.raw) }}
-            </view>
-          </view>
-          <view class="text-24rpx text-[#999]">
-            {{ formatDateTime(item.ts || item.reportTime) || '-' }}
-          </view>
-        </view>
-      </view>
-    </z-paging>
-  </view>
-</template>
-
+<!-- 设备消息页 -->
 <script lang="ts" setup>
 import type { IotDeviceMessageRespVO } from '@/api/iot/device/device'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
+
 import { getDeviceMessagePage } from '@/api/iot/device/device'
 import { base64ToHex, getRawMethodLabel, IotRawMessageMethodEnum } from '@/pages-iot/utils/raw'
 import { getDeviceMessageMethodLabel, getDeviceMessageMethodOptions } from '@/utils/constants'
@@ -304,3 +185,125 @@ onBeforeUnmount(() => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar title="设备消息" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 搜索组件 -->
+    <view class="p-24rpx pb-0" @click="visible = true">
+      <wd-search :placeholder="placeholder" hide-cancel disabled />
+    </view>
+
+    <!-- 刷新工具栏 -->
+    <view class="mx-24rpx mt-16rpx flex justify-end">
+      <view class="flex items-center gap-8rpx rounded-12rpx bg-white px-20rpx py-12rpx">
+        <text class="text-24rpx text-[#666]">定时刷新</text>
+        <wd-switch v-model="autoRefresh" size="20px" />
+      </view>
+    </view>
+
+    <!-- 搜索弹窗 -->
+    <wd-popup
+      v-model="visible"
+      position="top"
+      :custom-style="getTopPopupStyle()"
+      :modal-style="getTopPopupModalStyle()"
+      @close="visible = false"
+    >
+      <view class="yd-search-form-container">
+        <yd-search-picker
+          v-model="formData.method"
+          label="消息方法"
+          :columns="methodOptions"
+          placeholder="请选择消息方法"
+        />
+        <yd-search-picker
+          v-model="formData.upstream"
+          label="消息方向"
+          :columns="directionOptions"
+          all-option
+        />
+        <yd-search-picker
+          v-model="formData.reply"
+          label="是否回复"
+          :columns="replyOptions"
+          all-option
+        />
+        <yd-search-picker
+          v-model="formData.raw"
+          label="原始帧"
+          :columns="rawOptions"
+          all-option
+        />
+        <view class="yd-search-form-item">
+          <view class="yd-search-form-label">
+            标识符
+          </view>
+          <wd-input v-model="formData.identifier" placeholder="请输入标识符" clearable />
+        </view>
+        <yd-search-date-range v-model="formData.times" label="时间范围" />
+        <view class="yd-search-form-actions">
+          <wd-button class="flex-1" variant="plain" @click="handleReset">
+            重置
+          </wd-button>
+          <wd-button class="flex-1" type="primary" @click="handleSearch">
+            搜索
+          </wd-button>
+        </view>
+      </view>
+    </wd-popup>
+
+    <!-- 消息列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无设备消息"
+      @query="queryList"
+    >
+      <view class="p-24rpx">
+        <view v-for="item in list" :key="item.id || item.requestId" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+          <view class="mb-16rpx flex items-center justify-between gap-16rpx">
+            <view class="min-w-0 flex-1 text-30rpx text-[#333] font-semibold">
+              {{ getMethodLabel(item.method) || item.method || '-' }}
+            </view>
+            <view class="shrink-0 rounded-6rpx px-12rpx py-4rpx text-24rpx" :class="item.upstream ? 'bg-[#e6f4ff] text-[#1677ff]' : 'bg-[#f6ffed] text-[#52c41a]'">
+              {{ item.upstream ? '上行' : '下行' }}
+            </view>
+          </view>
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">请求编号：</text>{{ item.requestId || '-' }}
+          </view>
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">是否回复：</text>{{ item.reply ? '是' : '否' }}
+          </view>
+          <view class="mb-12rpx break-all rounded-8rpx bg-[#f7f8fa] p-16rpx text-24rpx text-[#666]">
+            {{ formatPayload(item) }}
+          </view>
+          <!-- 原始帧：与设备实际收发的原始字节，没有时不展示 -->
+          <view v-if="item.raw" class="mb-12rpx">
+            <view class="mb-8rpx flex items-center justify-between gap-16rpx">
+              <text class="text-24rpx text-[#999]">原始帧（HEX）</text>
+              <wd-button size="small" type="primary" variant="plain" @click="handleCopyRaw(item.raw)">
+                复制
+              </wd-button>
+            </view>
+            <view class="break-all rounded-8rpx bg-[#f7f8fa] p-16rpx text-24rpx text-[#666] font-mono">
+              {{ formatRawPreview(item.raw) }}
+            </view>
+          </view>
+          <view class="text-24rpx text-[#999]">
+            {{ formatDateTime(item.ts || item.reportTime) || '-' }}
+          </view>
+        </view>
+      </view>
+    </z-paging>
+  </view>
+</template>

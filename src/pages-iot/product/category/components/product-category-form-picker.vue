@@ -1,23 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    :before-open="ensureOptions"
-    filterable
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { IotProductCategoryRespVO } from '@/api/iot/product/category'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleProductCategoryList } from '@/api/iot/product/category'
 
 withDefaults(defineProps<{
@@ -39,7 +24,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const options = ref<Pick<IotProductCategoryRespVO, 'id' | 'name'>[]>([]) // 产品分类选项
+const options = ref<IotProductCategoryRespVO[]>([])
 
 /** 加载产品分类选项 */
 async function loadOptions() {
@@ -67,3 +52,20 @@ onMounted(() => {
   loadOptions()
 })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    :before-open="ensureOptions"
+    filterable
+    @update:model-value="handleUpdate"
+  />
+</template>

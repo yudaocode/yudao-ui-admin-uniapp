@@ -1,136 +1,24 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 表单区域 -->
-    <view class="pb-180rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <ProductFormPicker v-model="formData.productId" label="所属产品" label-width="220rpx" prop="productId" :disabled="!!props.id || !!props.productId" @change="handleProductChange" />
-          <wd-form-item title="功能类型" title-width="220rpx" center prop="type">
-            <wd-radio-group v-model="formData.type" type="button" :disabled="!!props.id">
-              <wd-radio
-                v-for="dict in getIntDictOptions(DICT_TYPE.IOT_THING_MODEL_TYPE)"
-                :key="dict.value"
-                :name="dict.value"
-                :value="dict.value"
-              >
-                {{ dict.label }}
-              </wd-radio>
-            </wd-radio-group>
-          </wd-form-item>
-          <wd-form-item title="功能名称" title-width="220rpx" prop="name">
-            <wd-input v-model="formData.name" placeholder="请输入功能名称" clearable />
-          </wd-form-item>
-          <wd-form-item title="标识符" title-width="220rpx" prop="identifier">
-            <wd-input v-model="formData.identifier" placeholder="请输入标识符" :disabled="!!props.id" clearable />
-          </wd-form-item>
-
-          <!-- 属性配置 -->
-          <template v-if="formData.type === IoTThingModelTypeEnum.PROPERTY">
-            <yd-form-picker
-              v-model="property.dataType"
-              label="数据类型"
-              :columns="dataTypeOptions"
-              placeholder="请选择数据类型"
-              label-width="220rpx"
-              @confirm="onPropertyDataTypeChange"
-            />
-            <DataSpecsForm :target="property" title-width="220rpx" @update:target="assignPropertyTarget" />
-            <wd-form-item title="读写类型" title-width="220rpx" center>
-              <wd-radio-group v-model="property.accessMode" type="button">
-                <wd-radio
-                  v-for="opt in accessModeOptions"
-                  :key="opt.value"
-                  :name="opt.value"
-                  :value="opt.value"
-                >
-                  {{ opt.label }}
-                </wd-radio>
-              </wd-radio-group>
-            </wd-form-item>
-          </template>
-
-          <!-- 服务配置 -->
-          <wd-form-item v-else-if="formData.type === IoTThingModelTypeEnum.SERVICE" title="调用方式" title-width="220rpx" center>
-            <wd-radio-group v-model="callType" type="button">
-              <wd-radio
-                v-for="opt in callTypeOptions"
-                :key="opt.value"
-                :name="opt.value"
-                :value="opt.value"
-              >
-                {{ opt.label }}
-              </wd-radio>
-            </wd-radio-group>
-          </wd-form-item>
-
-          <!-- 事件配置 -->
-          <wd-form-item v-else-if="formData.type === IoTThingModelTypeEnum.EVENT" title="事件类型" title-width="220rpx" center>
-            <wd-radio-group v-model="eventType" type="button">
-              <wd-radio
-                v-for="opt in eventTypeOptions"
-                :key="opt.value"
-                :name="opt.value"
-                :value="opt.value"
-              >
-                {{ opt.label }}
-              </wd-radio>
-            </wd-radio-group>
-          </wd-form-item>
-
-          <wd-form-item title="是否必选" title-width="220rpx" center>
-            <wd-switch v-model="required" />
-          </wd-form-item>
-          <wd-form-item title="功能描述" title-width="220rpx" prop="description">
-            <wd-textarea v-model="formData.description" placeholder="请输入功能描述" :maxlength="300" show-word-limit />
-          </wd-form-item>
-        </wd-cell-group>
-
-        <!-- 服务：输入 / 输出参数 -->
-        <template v-if="formData.type === IoTThingModelTypeEnum.SERVICE">
-          <view class="mt-20rpx">
-            <ParamList v-model="inputParams" direction="input" title="输入参数" />
-          </view>
-          <view class="mt-20rpx">
-            <ParamList v-model="outputParams" direction="output" title="输出参数" />
-          </view>
-        </template>
-        <!-- 事件：输出参数 -->
-        <view v-else-if="formData.type === IoTThingModelTypeEnum.EVENT" class="mt-20rpx">
-          <ParamList v-model="outputParams" direction="output" title="输出参数" />
-        </view>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 物模型新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { IotProductRespVO } from '@/api/iot/product/product'
-import type { IotThingModelSaveReqVO, ThingModelParam } from '@/api/iot/thingmodel'
+import type { IotThingModelSaveReqVO, ThingModelParam } from '@/api/iot/thing-model'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
+
 import { getProduct } from '@/api/iot/product/product'
-import { createThingModel, getThingModel, updateThingModel } from '@/api/iot/thingmodel'
+import { createThingModel, getThingModel, updateThingModel } from '@/api/iot/thing-model'
 import { getIntDictOptions } from '@/hooks/useDict'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
+import { seedDataSpecs, validateThingModelDataSpecs, validateThingModelParamList } from '@/pages-iot/thingmodel/utils/thing-model'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, getDataTypeOptions, IoTDataSpecsDataTypeEnum, IoTThingModelAccessModeEnum, IoTThingModelEventTypeEnum, IoTThingModelServiceCallTypeEnum, IoTThingModelTypeEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
+
 import DataSpecsForm from './modules/data-specs-form.vue'
 import ParamList from './modules/param-list.vue'
-import { seedDataSpecs, validateThingModelDataSpecs, validateThingModelParamList } from '@/pages-iot/thingmodel/utils/thing-model'
 
 const props = defineProps<{ id?: number | string, productId?: number | string }>()
 definePage({
@@ -143,8 +31,8 @@ definePage({
 const RESERVED_IDENTIFIERS = ['set', 'get', 'post', 'property', 'event', 'time', 'value'] // 标识符保留字
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑物模型' : '新增物模型')
-const formLoading = ref(false) // 表单提交状态
+const title = computed(() => `${props.id ? '编辑' : '新增'}物模型`)
+const formLoading = ref(false)
 const selectedProduct = ref<IotProductRespVO>()
 const dataTypeOptions = getDataTypeOptions()
 const accessModeOptions = Object.values(IoTThingModelAccessModeEnum)
@@ -185,7 +73,7 @@ const formSchema = createFormSchema({
     { validator: value => !RESERVED_IDENTIFIERS.includes(String(value)), message: '标识符不能使用系统保留字' },
   ],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {
@@ -363,3 +251,118 @@ onMounted(async () => {
   await loadSelectedProduct(formData.value.productId)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 表单区域 -->
+    <view class="pb-180rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <ProductFormPicker v-model="formData.productId" label="所属产品" label-width="220rpx" prop="productId" :disabled="!!props.id || !!props.productId" @change="handleProductChange" />
+          <wd-form-item title="功能类型" title-width="220rpx" center prop="type">
+            <wd-radio-group v-model="formData.type" type="button" :disabled="!!props.id">
+              <wd-radio
+                v-for="dict in getIntDictOptions(DICT_TYPE.IOT_THING_MODEL_TYPE)"
+                :key="dict.value"
+                :name="dict.value"
+                :value="dict.value"
+              >
+                {{ dict.label }}
+              </wd-radio>
+            </wd-radio-group>
+          </wd-form-item>
+          <wd-form-item title="功能名称" title-width="220rpx" prop="name">
+            <wd-input v-model="formData.name" placeholder="请输入功能名称" clearable />
+          </wd-form-item>
+          <wd-form-item title="标识符" title-width="220rpx" prop="identifier">
+            <wd-input v-model="formData.identifier" placeholder="请输入标识符" :disabled="!!props.id" clearable />
+          </wd-form-item>
+
+          <!-- 属性配置 -->
+          <template v-if="formData.type === IoTThingModelTypeEnum.PROPERTY">
+            <yd-form-picker
+              v-model="property.dataType"
+              label="数据类型"
+              :columns="dataTypeOptions"
+              placeholder="请选择数据类型"
+              label-width="220rpx"
+              @confirm="onPropertyDataTypeChange"
+            />
+            <DataSpecsForm :target="property" title-width="220rpx" @update:target="assignPropertyTarget" />
+            <wd-form-item title="读写类型" title-width="220rpx" center>
+              <wd-radio-group v-model="property.accessMode" type="button">
+                <wd-radio
+                  v-for="opt in accessModeOptions"
+                  :key="opt.value"
+                  :name="opt.value"
+                  :value="opt.value"
+                >
+                  {{ opt.label }}
+                </wd-radio>
+              </wd-radio-group>
+            </wd-form-item>
+          </template>
+
+          <!-- 服务配置 -->
+          <wd-form-item v-else-if="formData.type === IoTThingModelTypeEnum.SERVICE" title="调用方式" title-width="220rpx" center>
+            <wd-radio-group v-model="callType" type="button">
+              <wd-radio
+                v-for="opt in callTypeOptions"
+                :key="opt.value"
+                :name="opt.value"
+                :value="opt.value"
+              >
+                {{ opt.label }}
+              </wd-radio>
+            </wd-radio-group>
+          </wd-form-item>
+
+          <!-- 事件配置 -->
+          <wd-form-item v-else-if="formData.type === IoTThingModelTypeEnum.EVENT" title="事件类型" title-width="220rpx" center>
+            <wd-radio-group v-model="eventType" type="button">
+              <wd-radio
+                v-for="opt in eventTypeOptions"
+                :key="opt.value"
+                :name="opt.value"
+                :value="opt.value"
+              >
+                {{ opt.label }}
+              </wd-radio>
+            </wd-radio-group>
+          </wd-form-item>
+
+          <wd-form-item title="是否必选" title-width="220rpx" center>
+            <wd-switch v-model="required" />
+          </wd-form-item>
+          <wd-form-item title="功能描述" title-width="220rpx" prop="description">
+            <wd-textarea v-model="formData.description" placeholder="请输入功能描述" :maxlength="300" show-word-limit />
+          </wd-form-item>
+        </wd-cell-group>
+
+        <!-- 服务：输入 / 输出参数 -->
+        <template v-if="formData.type === IoTThingModelTypeEnum.SERVICE">
+          <view class="mt-20rpx">
+            <ParamList v-model="inputParams" direction="input" title="输入参数" />
+          </view>
+          <view class="mt-20rpx">
+            <ParamList v-model="outputParams" direction="output" title="输出参数" />
+          </view>
+        </template>
+        <!-- 事件：输出参数 -->
+        <view v-else-if="formData.type === IoTThingModelTypeEnum.EVENT" class="mt-20rpx">
+          <ParamList v-model="outputParams" direction="output" title="输出参数" />
+        </view>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

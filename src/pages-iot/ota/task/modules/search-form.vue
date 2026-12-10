@@ -1,3 +1,31 @@
+<script lang="ts" setup>
+import type { IotOtaTaskPageReqVO } from '@/api/iot/ota/task'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+
+const emit = defineEmits<{ search: [data: IotOtaTaskPageReqVO], reset: [] }>()
+const visible = ref(false)
+const formData = reactive({
+  name: undefined as string | undefined,
+})
+const placeholder = computed(() => formData.name ? `任务名称:${formData.name}` : '搜索升级任务')
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', { name: formData.name || undefined })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.name = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -30,28 +58,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-
-const emit = defineEmits<{ search: [data: Record<string, any>], reset: [] }>()
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  name: undefined as string | undefined,
-}) // 搜索表单数据
-const placeholder = computed(() => formData.name ? `任务名称:${formData.name}` : '搜索升级任务')
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', { name: formData.name || undefined })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.name = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

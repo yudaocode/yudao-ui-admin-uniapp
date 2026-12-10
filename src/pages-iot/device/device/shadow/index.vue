@@ -1,205 +1,15 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="设备影子" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 影子内容 -->
-    <view class="min-h-0 flex-1 overflow-y-auto p-24rpx pb-180rpx">
-      <view v-if="!hasAccessByCodes(['iot:device:shadow-query'])" class="py-80rpx text-center text-28rpx text-[#999]">
-        暂无设备影子查询权限
-      </view>
-      <wd-loading v-else-if="loading" />
-      <view v-else-if="loaded">
-        <!-- 影子概览 -->
-        <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-          <view class="mb-16rpx flex items-center justify-between">
-            <text class="text-30rpx text-[#333] font-semibold">影子概览</text>
-            <wd-button size="small" variant="plain" @click="loadShadow">
-              刷新
-            </wd-button>
-          </view>
-          <view class="mb-12rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">版本号：</text>{{ shadow.version ?? 0 }}
-          </view>
-          <view class="mb-12rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">最后更新：</text>{{ formatTime(shadow.shadowTime) }}
-          </view>
-          <view class="flex items-center justify-between text-26rpx">
-            <text class="text-[#999]">影子开关</text>
-            <wd-switch
-              :model-value="shadow.status"
-              :active-value="CommonStatusEnum.ENABLE"
-              :inactive-value="CommonStatusEnum.DISABLE"
-              :loading="statusUpdating"
-              :disabled="!hasAccessByCodes(['iot:device:shadow-update'])"
-              :before-change="handleBeforeStatusChange"
-            />
-          </view>
-        </view>
-
-        <!-- 属性对比 -->
-        <view class="mb-24rpx">
-          <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-            属性对比
-          </view>
-          <view v-if="shadow.properties.length === 0" class="rounded-12rpx bg-white py-60rpx text-center text-26rpx text-[#999] shadow-sm">
-            暂无属性数据
-          </view>
-          <view
-            v-for="item in shadow.properties"
-            :key="item.identifier"
-            class="mb-16rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-            :class="isDelta(item) ? 'border-2rpx border-[#ffd591] border-solid' : ''"
-          >
-            <view class="mb-8rpx flex items-center justify-between gap-16rpx">
-              <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-semibold">
-                {{ item.name || item.identifier }}
-              </view>
-              <view v-if="isDelta(item)" class="shrink-0 rounded-6rpx bg-[#fff7e6] px-12rpx py-4rpx text-22rpx text-[#fa8c16]">
-                待同步
-              </view>
-              <view class="shrink-0 rounded-6rpx bg-[#f0f5ff] px-12rpx py-4rpx text-22rpx text-[#2f54eb]">
-                {{ item.dataType || '-' }}
-              </view>
-            </view>
-            <view class="mb-16rpx text-24rpx text-[#999]">
-              标识符：{{ item.identifier }}
-            </view>
-            <view class="flex gap-16rpx">
-              <view class="min-w-0 flex-1 rounded-8rpx bg-[#f7f8fa] p-16rpx">
-                <view class="mb-8rpx text-22rpx text-[#999]">
-                  期望值 (desired)
-                </view>
-                <view class="break-all text-26rpx" :class="isDelta(item) ? 'text-[#fa8c16] font-semibold' : 'text-[#333]'">
-                  {{ formatValue(item.desiredValue) }}
-                </view>
-                <view class="mt-8rpx text-22rpx text-[#999]">
-                  {{ formatTime(item.desiredTime) }}
-                </view>
-              </view>
-              <view class="min-w-0 flex-1 rounded-8rpx bg-[#f7f8fa] p-16rpx">
-                <view class="mb-8rpx text-22rpx text-[#999]">
-                  上报值 (reported)
-                </view>
-                <view class="break-all text-26rpx" :class="isDelta(item) ? 'text-[#fa8c16] font-semibold' : 'text-[#333]'">
-                  {{ formatValue(item.reportedValue) }}
-                </view>
-                <view class="mt-8rpx text-22rpx text-[#999]">
-                  {{ formatTime(item.reportedTime) }}
-                </view>
-              </view>
-            </view>
-          </view>
-        </view>
-
-        <!-- 下发期望 -->
-        <view v-if="hasAccessByCodes(['iot:device:shadow-update'])" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-          <view class="mb-16rpx flex items-center justify-between">
-            <text class="text-28rpx text-[#333] font-semibold">下发期望 (desired)</text>
-            <wd-button size="small" variant="plain" @click="handleClearDesired">
-              清空
-            </wd-button>
-          </view>
-          <view v-if="isDisabled" class="mb-16rpx">
-            <wd-notice-bar type="warning" wrapable :scrollable="false" text="影子已关闭，暂不能下发期望状态；查看和重置影子不受影响。" />
-          </view>
-          <view class="mb-16rpx text-24rpx text-[#999]">
-            仅列出可写属性，只下发已填写的属性。
-          </view>
-          <view v-if="writableProperties.length === 0" class="py-40rpx text-center text-26rpx text-[#999]">
-            暂无可写属性
-          </view>
-          <wd-form v-else :model="desiredForm">
-            <wd-cell-group border>
-              <template v-for="item in writableProperties" :key="item.identifier">
-                <yd-form-picker
-                  v-if="getDesiredInputType(item) === 'select'"
-                  v-model="desiredForm[item.identifier]"
-                  :label="item.name || item.identifier"
-                  label-width="220rpx"
-                  :columns="getSelectOptions(item)"
-                  placeholder="不修改"
-                  clearable
-                />
-                <wd-form-item
-                  v-else-if="getDesiredInputType(item) === 'date'"
-                  :title="item.name || item.identifier"
-                  title-width="220rpx"
-                  is-link
-                  :value="formatDesiredTime(desiredForm[item.identifier])"
-                  placeholder="不修改"
-                  @click="openDatePicker(item.identifier)"
-                />
-                <wd-form-item v-else :title="item.name || item.identifier" title-width="220rpx">
-                  <wd-input-number
-                    v-if="getDesiredInputType(item) === 'number'"
-                    :model-value="desiredForm[item.identifier] ?? ''"
-                    allow-null
-                    :min="NUMBER_MIN"
-                    :precision="0"
-                    :update-on-init="false"
-                    placeholder="不修改"
-                    @update:model-value="desiredForm[item.identifier] = $event"
-                  />
-                  <wd-input
-                    v-else-if="getDesiredInputType(item) === 'decimal'"
-                    v-model="desiredForm[item.identifier]"
-                    placeholder="不修改，支持小数和负数"
-                    clearable
-                  />
-                  <wd-textarea
-                    v-else-if="getDesiredInputType(item) === 'json'"
-                    v-model="desiredForm[item.identifier]"
-                    :placeholder="item.property?.dataType === IoTDataSpecsDataTypeEnum.ARRAY ? '请输入 JSON 数组' : '请输入 JSON 对象'"
-                    :maxlength="4000"
-                    auto-height
-                  />
-                  <wd-input v-else v-model="desiredForm[item.identifier]" placeholder="不修改" clearable />
-                </wd-form-item>
-              </template>
-            </wd-cell-group>
-          </wd-form>
-        </view>
-
-        <!-- 原始影子文档 -->
-        <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-          <wd-collapse v-model="activeNames">
-            <wd-collapse-item name="raw" title="原始影子文档 (JSON)">
-              <view class="max-h-[760rpx] overflow-y-auto rounded-8rpx bg-[#f7f8fa] p-20rpx">
-                <text class="whitespace-pre-wrap break-all text-24rpx text-[#333]">{{ rawJson }}</text>
-              </view>
-            </wd-collapse-item>
-          </wd-collapse>
-        </view>
-      </view>
-    </view>
-
-    <!-- 期望时间选择器 -->
-    <wd-datetime-picker v-model="dateValue" v-model:visible="dateVisible" title="请选择期望时间" type="datetime" :min-date="0" @confirm="handleDateConfirm" />
-
-    <!-- 底部操作按钮 -->
-    <view v-if="loaded && hasAccessByCodes(['iot:device:shadow-update'])" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button class="flex-1" type="danger" variant="plain" :loading="resetting" @click="handleReset">
-          重置影子
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :disabled="isDisabled || writableProperties.length === 0" :loading="updating" @click="handleUpdateDesired">
-          下发期望
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 设备影子页 -->
 <script lang="ts" setup>
 import type { IotDeviceShadowPropertyRespVO, IotDeviceShadowRespVO } from '@/api/iot/device/shadow'
-import type { DataSpecsEnumOrBoolData, IotThingModelRespVO } from '@/api/iot/thingmodel'
+import type { DataSpecsEnumOrBoolData, IotThingModelRespVO } from '@/api/iot/thing-model'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { getDevice } from '@/api/iot/device/device'
 import { getDeviceShadow, resetDeviceShadow, updateDeviceShadowDesired, updateDeviceShadowStatus } from '@/api/iot/device/shadow'
-import { getThingModelList } from '@/api/iot/thingmodel'
+import { getThingModelList } from '@/api/iot/thing-model'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, IoTDataSpecsDataTypeEnum, IoTThingModelAccessModeEnum, IoTThingModelTypeEnum } from '@/utils/constants'
@@ -517,3 +327,196 @@ onMounted(() => {
   loadThingModelList()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar title="设备影子" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 影子内容 -->
+    <view class="min-h-0 flex-1 overflow-y-auto p-24rpx pb-180rpx">
+      <view v-if="!hasAccessByCodes(['iot:device:shadow-query'])" class="py-80rpx text-center text-28rpx text-[#999]">
+        暂无设备影子查询权限
+      </view>
+      <wd-loading v-else-if="loading" />
+      <view v-else-if="loaded">
+        <!-- 影子概览 -->
+        <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+          <view class="mb-16rpx flex items-center justify-between">
+            <text class="text-30rpx text-[#333] font-semibold">影子概览</text>
+            <wd-button size="small" variant="plain" @click="loadShadow">
+              刷新
+            </wd-button>
+          </view>
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">版本号：</text>{{ shadow.version ?? 0 }}
+          </view>
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">最后更新：</text>{{ formatTime(shadow.shadowTime) }}
+          </view>
+          <view class="flex items-center justify-between text-26rpx">
+            <text class="text-[#999]">影子开关</text>
+            <wd-switch
+              :model-value="shadow.status"
+              :active-value="CommonStatusEnum.ENABLE"
+              :inactive-value="CommonStatusEnum.DISABLE"
+              :loading="statusUpdating"
+              :disabled="!hasAccessByCodes(['iot:device:shadow-update'])"
+              :before-change="handleBeforeStatusChange"
+            />
+          </view>
+        </view>
+
+        <!-- 属性对比 -->
+        <view class="mb-24rpx">
+          <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
+            属性对比
+          </view>
+          <view v-if="shadow.properties.length === 0" class="rounded-12rpx bg-white py-60rpx text-center text-26rpx text-[#999] shadow-sm">
+            暂无属性数据
+          </view>
+          <view
+            v-for="item in shadow.properties"
+            :key="item.identifier"
+            class="mb-16rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+            :class="isDelta(item) ? 'border-2rpx border-[#ffd591] border-solid' : ''"
+          >
+            <view class="mb-8rpx flex items-center justify-between gap-16rpx">
+              <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-semibold">
+                {{ item.name || item.identifier }}
+              </view>
+              <view v-if="isDelta(item)" class="shrink-0 rounded-6rpx bg-[#fff7e6] px-12rpx py-4rpx text-22rpx text-[#fa8c16]">
+                待同步
+              </view>
+              <view class="shrink-0 rounded-6rpx bg-[#f0f5ff] px-12rpx py-4rpx text-22rpx text-[#2f54eb]">
+                {{ item.dataType || '-' }}
+              </view>
+            </view>
+            <view class="mb-16rpx text-24rpx text-[#999]">
+              标识符：{{ item.identifier }}
+            </view>
+            <view class="flex gap-16rpx">
+              <view class="min-w-0 flex-1 rounded-8rpx bg-[#f7f8fa] p-16rpx">
+                <view class="mb-8rpx text-22rpx text-[#999]">
+                  期望值 (desired)
+                </view>
+                <view class="break-all text-26rpx" :class="isDelta(item) ? 'text-[#fa8c16] font-semibold' : 'text-[#333]'">
+                  {{ formatValue(item.desiredValue) }}
+                </view>
+                <view class="mt-8rpx text-22rpx text-[#999]">
+                  {{ formatTime(item.desiredTime) }}
+                </view>
+              </view>
+              <view class="min-w-0 flex-1 rounded-8rpx bg-[#f7f8fa] p-16rpx">
+                <view class="mb-8rpx text-22rpx text-[#999]">
+                  上报值 (reported)
+                </view>
+                <view class="break-all text-26rpx" :class="isDelta(item) ? 'text-[#fa8c16] font-semibold' : 'text-[#333]'">
+                  {{ formatValue(item.reportedValue) }}
+                </view>
+                <view class="mt-8rpx text-22rpx text-[#999]">
+                  {{ formatTime(item.reportedTime) }}
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 下发期望 -->
+        <view v-if="hasAccessByCodes(['iot:device:shadow-update'])" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+          <view class="mb-16rpx flex items-center justify-between">
+            <text class="text-28rpx text-[#333] font-semibold">下发期望 (desired)</text>
+            <wd-button size="small" variant="plain" @click="handleClearDesired">
+              清空
+            </wd-button>
+          </view>
+          <view v-if="isDisabled" class="mb-16rpx">
+            <wd-notice-bar type="warning" wrapable :scrollable="false" text="影子已关闭，暂不能下发期望状态；查看和重置影子不受影响。" />
+          </view>
+          <view class="mb-16rpx text-24rpx text-[#999]">
+            仅列出可写属性，只下发已填写的属性。
+          </view>
+          <view v-if="writableProperties.length === 0" class="py-40rpx text-center text-26rpx text-[#999]">
+            暂无可写属性
+          </view>
+          <wd-form v-else :model="desiredForm">
+            <wd-cell-group border>
+              <template v-for="item in writableProperties" :key="item.identifier">
+                <yd-form-picker
+                  v-if="getDesiredInputType(item) === 'select'"
+                  v-model="desiredForm[item.identifier]"
+                  :label="item.name || item.identifier"
+                  label-width="220rpx"
+                  :columns="getSelectOptions(item)"
+                  placeholder="不修改"
+                  clearable
+                />
+                <wd-form-item
+                  v-else-if="getDesiredInputType(item) === 'date'"
+                  :title="item.name || item.identifier"
+                  title-width="220rpx"
+                  is-link
+                  :value="formatDesiredTime(desiredForm[item.identifier])"
+                  placeholder="不修改"
+                  @click="openDatePicker(item.identifier)"
+                />
+                <wd-form-item v-else :title="item.name || item.identifier" title-width="220rpx">
+                  <wd-input-number
+                    v-if="getDesiredInputType(item) === 'number'"
+                    :model-value="desiredForm[item.identifier] ?? ''"
+                    allow-null
+                    :min="NUMBER_MIN"
+                    :precision="0"
+                    :update-on-init="false"
+                    placeholder="不修改"
+                    @update:model-value="desiredForm[item.identifier] = $event"
+                  />
+                  <wd-input
+                    v-else-if="getDesiredInputType(item) === 'decimal'"
+                    v-model="desiredForm[item.identifier]"
+                    placeholder="不修改，支持小数和负数"
+                    clearable
+                  />
+                  <wd-textarea
+                    v-else-if="getDesiredInputType(item) === 'json'"
+                    v-model="desiredForm[item.identifier]"
+                    :placeholder="item.property?.dataType === IoTDataSpecsDataTypeEnum.ARRAY ? '请输入 JSON 数组' : '请输入 JSON 对象'"
+                    :maxlength="4000"
+                    auto-height
+                  />
+                  <wd-input v-else v-model="desiredForm[item.identifier]" placeholder="不修改" clearable />
+                </wd-form-item>
+              </template>
+            </wd-cell-group>
+          </wd-form>
+        </view>
+
+        <!-- 原始影子文档 -->
+        <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+          <wd-collapse v-model="activeNames">
+            <wd-collapse-item name="raw" title="原始影子文档 (JSON)">
+              <view class="max-h-[760rpx] overflow-y-auto rounded-8rpx bg-[#f7f8fa] p-20rpx">
+                <text class="whitespace-pre-wrap break-all text-24rpx text-[#333]">{{ rawJson }}</text>
+              </view>
+            </wd-collapse-item>
+          </wd-collapse>
+        </view>
+      </view>
+    </view>
+
+    <!-- 期望时间选择器 -->
+    <wd-datetime-picker v-model="dateValue" v-model:visible="dateVisible" title="请选择期望时间" type="datetime" :min-date="0" @confirm="handleDateConfirm" />
+
+    <!-- 底部操作按钮 -->
+    <view v-if="loaded && hasAccessByCodes(['iot:device:shadow-update'])" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button class="flex-1" type="danger" variant="plain" :loading="resetting" @click="handleReset">
+          重置影子
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :disabled="isDisabled || writableProperties.length === 0" :loading="updating" @click="handleUpdateDesired">
+          下发期望
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

@@ -1,3 +1,93 @@
+<script lang="ts" setup>
+import type { IotProductRespVO } from '@/api/iot/product/product'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref, watch } from 'vue'
+
+import { updateProductScript } from '@/api/iot/product/product'
+import { useAccess } from '@/hooks/useAccess'
+import { getScriptShortHash } from '@/pages-iot/utils/raw'
+
+import ScriptDebugPopup from './script-debug-popup.vue'
+
+const props = defineProps<{ product: IotProductRespVO }>()
+const emit = defineEmits<{ refresh: [] }>()
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const draft = ref('') // 编辑中的脚本内容，只保留在当前页面
+const saving = ref(false)
+const toggling = ref(false) // 启停状态
+const debugVisible = ref(false)
+const savedContent = computed(() => props.product.scriptContent || '')
+const dirty = computed(() => draft.value !== savedContent.value) // 是否有未保存的修改
+const shortHash = computed(() => getScriptShortHash(savedContent.value))
+
+/** 已保存内容变化时，未修改的编辑区同步为最新内容 */
+watch(savedContent, (value, oldValue) => {
+  if (draft.value === (oldValue ?? '')) {
+    draft.value = value
+  }
+}, { immediate: true })
+
+/** 保存并生效：只保存内容，不改变启用状态 */
+async function handleSave() {
+  if (!props.product.id || saving.value) return
+  if (!draft.value && props.product.scriptEnabled) {
+    toast.warning('请先停用脚本，再清空内容')
+    return
+  }
+  try {
+    await dialog.confirm({ title: '保存并生效', msg: '保存后，连接健康时通常一个刷新周期内对该产品的全部设备生效' })
+  } catch {
+    return
+  }
+  saving.value = true
+  try {
+    await updateProductScript({ id: props.product.id, scriptContent: draft.value })
+    toast.success('保存成功')
+    emit('refresh')
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 启用 / 停用：只改变启用状态，使用已保存的内容 */
+async function handleToggleEnabled() {
+  if (!props.product.id || toggling.value) return
+  const enabled = !props.product.scriptEnabled
+  const actionName = enabled ? '启用' : '停用'
+  const msg = enabled && dirty.value
+    ? '启用的是已保存内容，未保存的修改不会生效。连接健康时通常一个刷新周期内对该产品的全部设备生效'
+    : `确定要${actionName}数据解析脚本吗？连接健康时通常一个刷新周期内对该产品的全部设备生效`
+  try {
+    await dialog.confirm({ title: '提示', msg })
+  } catch {
+    return
+  }
+  toggling.value = true
+  try {
+    await updateProductScript({ id: props.product.id, scriptEnabled: enabled })
+    toast.success(`${actionName}成功`)
+    emit('refresh')
+  } finally {
+    toggling.value = false
+  }
+}
+
+/** 恢复为已保存内容 */
+async function handleRestore() {
+  try {
+    await dialog.confirm({ title: '提示', msg: '确定放弃未保存的修改，恢复为已保存内容吗？' })
+  } catch {
+    return
+  }
+  draft.value = savedContent.value
+}
+</script>
+
 <template>
   <view class="pb-200rpx">
     <!-- 脚本状态 -->
@@ -68,94 +158,3 @@
     <ScriptDebugPopup v-model="debugVisible" :product-id="product.id" :content="draft" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { IotProductRespVO } from '@/api/iot/product/product'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref, watch } from 'vue'
-import { updateProductScript } from '@/api/iot/product/product'
-import { useAccess } from '@/hooks/useAccess'
-import { getScriptShortHash } from '@/pages-iot/utils/raw'
-import ScriptDebugPopup from './script-debug-popup.vue'
-
-const props = defineProps<{ product: IotProductRespVO }>()
-const emit = defineEmits<{ refresh: [] }>()
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const draft = ref('') // 编辑中的脚本内容，只保留在当前页面
-const saving = ref(false) // 保存状态
-const toggling = ref(false) // 启停状态
-const debugVisible = ref(false) // 调试弹窗显示状态
-const savedContent = computed(() => props.product.scriptContent || '') // 已保存的脚本内容
-const dirty = computed(() => draft.value !== savedContent.value) // 是否有未保存的修改
-const shortHash = computed(() => getScriptShortHash(savedContent.value)) // 已保存内容的 hash 短码
-
-/** 已保存内容变化时，未修改的编辑区同步为最新内容 */
-watch(savedContent, (value, oldValue) => {
-  if (draft.value === (oldValue ?? '')) {
-    draft.value = value
-  }
-}, { immediate: true })
-
-/** 保存并生效：只保存内容，不改变启用状态 */
-async function handleSave() {
-  if (!props.product.id || saving.value) {
-    return
-  }
-  if (!draft.value && props.product.scriptEnabled) {
-    toast.warning('请先停用脚本，再清空内容')
-    return
-  }
-  try {
-    await dialog.confirm({ title: '保存并生效', msg: '保存后，连接健康时通常一个刷新周期内对该产品的全部设备生效' })
-  } catch {
-    return
-  }
-  saving.value = true
-  try {
-    await updateProductScript({ id: props.product.id, scriptContent: draft.value })
-    toast.success('保存成功')
-    emit('refresh')
-  } finally {
-    saving.value = false
-  }
-}
-
-/** 启用 / 停用：只改变启用状态，使用已保存的内容 */
-async function handleToggleEnabled() {
-  if (!props.product.id || toggling.value) {
-    return
-  }
-  const enabled = !props.product.scriptEnabled
-  const actionName = enabled ? '启用' : '停用'
-  const msg = enabled && dirty.value
-    ? '启用的是已保存内容，未保存的修改不会生效。连接健康时通常一个刷新周期内对该产品的全部设备生效'
-    : `确定要${actionName}数据解析脚本吗？连接健康时通常一个刷新周期内对该产品的全部设备生效`
-  try {
-    await dialog.confirm({ title: '提示', msg })
-  } catch {
-    return
-  }
-  toggling.value = true
-  try {
-    await updateProductScript({ id: props.product.id, scriptEnabled: enabled })
-    toast.success(`${actionName}成功`)
-    emit('refresh')
-  } finally {
-    toggling.value = false
-  }
-}
-
-/** 恢复为已保存内容 */
-async function handleRestore() {
-  try {
-    await dialog.confirm({ title: '提示', msg: '确定放弃未保存的修改，恢复为已保存内容吗？' })
-  } catch {
-    return
-  }
-  draft.value = savedContent.value
-}
-</script>

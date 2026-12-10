@@ -1,55 +1,13 @@
-<template>
-  <!-- 搜索框入口 -->
-  <view @click="visible = true">
-    <wd-search :placeholder="placeholder" hide-cancel disabled />
-  </view>
-
-  <!-- 搜索弹窗 -->
-  <wd-popup
-    v-model="visible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-    @close="visible = false"
-  >
-    <view class="yd-search-form-container">
-      <AlertConfigSearchPicker ref="configPickerRef" v-model="formData.configId" />
-      <yd-search-picker
-        v-model="formData.configLevel"
-        label="告警级别"
-        :dict-type="DICT_TYPE.IOT_ALERT_LEVEL"
-        all-option
-      />
-      <ProductSearchPicker ref="productPickerRef" v-model="formData.productId" />
-      <DeviceSearchPicker ref="devicePickerRef" v-model="formData.deviceId" :product-id="formData.productId" />
-      <yd-search-picker
-        v-model="formData.processStatus"
-        label="是否处理"
-        :columns="processStatusOptions"
-        all-option
-      />
-      <yd-search-date-range v-model="formData.createTime" label="创建时间" />
-      <view class="yd-search-form-actions">
-        <wd-button class="flex-1" variant="plain" @click="handleReset">
-          重置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" @click="handleSearch">
-          搜索
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import { computed, reactive, ref, watch } from 'vue'
+
 import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
 import AlertConfigSearchPicker from '@/pages-iot/alert/config/components/alert-config-search-picker.vue'
 import DeviceSearchPicker from '@/pages-iot/device/device/components/device-search-picker.vue'
 import ProductSearchPicker from '@/pages-iot/product/product/components/product-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
   search: [data: Record<string, any>]
@@ -100,7 +58,7 @@ watch(() => formData.productId, () => {
   formData.deviceId = undefined
 })
 
-/** 搜索按钮操作 */
+/** 提交搜索条件 */
 function handleSearch() {
   visible.value = false
   emit('search', {
@@ -113,7 +71,7 @@ function handleSearch() {
   })
 }
 
-/** 重置按钮操作 */
+/** 重置搜索条件 */
 function handleReset() {
   formData.configId = undefined
   formData.configLevel = undefined
@@ -125,3 +83,46 @@ function handleReset() {
   emit('reset')
 }
 </script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="visible = true">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <AlertConfigSearchPicker ref="configPickerRef" v-model="formData.configId" />
+      <yd-search-picker
+        v-model="formData.configLevel"
+        label="告警级别"
+        :dict-type="DICT_TYPE.IOT_ALERT_LEVEL"
+        all-option
+      />
+      <ProductSearchPicker ref="productPickerRef" v-model="formData.productId" />
+      <DeviceSearchPicker ref="devicePickerRef" v-model="formData.deviceId" :product-id="formData.productId" />
+      <yd-search-picker
+        v-model="formData.processStatus"
+        label="是否处理"
+        :columns="processStatusOptions"
+        all-option
+      />
+      <yd-search-date-range v-model="formData.createTime" label="创建时间" />
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

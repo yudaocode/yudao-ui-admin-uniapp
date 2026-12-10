@@ -1,33 +1,9 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    is-link
-    :value="selectedLabel"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <wd-select-picker
-    ref="pickerRef"
-    v-model="selectedValue"
-    :title="label"
-    :columns="resolvedColumns"
-    value-key="id"
-    label-key="name"
-    :type="type"
-    filterable
-    root-portal
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { IotSceneRuleRespVO } from '@/api/iot/rule/scene'
+
 import { computed, ref, watch } from 'vue'
+
 import { getSimpleSceneRuleList } from '@/api/iot/rule/scene'
 
 type PickerValue = number | string | number[]
@@ -50,14 +26,14 @@ const props = withDefaults(defineProps<{
   disabled: false,
 })
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: number | number[] | string | undefined): void
+  'update:modelValue': [value: number | number[] | string | undefined]
 }>()
 
-const ruleOptions = ref<Pick<IotSceneRuleRespVO, 'id' | 'name'>[]>([]) // 场景规则选项
+const ruleOptions = ref<IotSceneRuleRespVO[]>([])
 const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '')
 const pickerRef = ref<SelectPickerInstance>()
 const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? ruleOptions.value)
-const selectedLabel = computed(() => { // 当前选中展示文本
+const selectedLabel = computed(() => {
   if (Array.isArray(selectedValue.value)) {
     return selectedValue.value.map(value => findLabel(value)).filter(Boolean).join('、')
   }
@@ -74,7 +50,7 @@ watch(
   { immediate: true },
 )
 
-/** 加载场景规则选项 */
+/** 加载场景联动选项 */
 async function loadOptions() {
   if (props.columns !== undefined) {
     return
@@ -105,3 +81,29 @@ function handleConfirm({ value }: { value: PickerValue }) {
 
 watch(() => props.columns, loadOptions, { immediate: true })
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    is-link
+    :value="selectedLabel"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <wd-select-picker
+    ref="pickerRef"
+    v-model="selectedValue"
+    :title="label"
+    :columns="resolvedColumns"
+    value-key="id"
+    label-key="name"
+    :type="type"
+    filterable
+    root-portal
+    @confirm="handleConfirm"
+  />
+</template>

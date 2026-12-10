@@ -4,7 +4,7 @@ import { http } from '@/http/http'
 /** IoT 告警记录分页 Request VO */
 export interface IotAlertRecordPageReqVO extends PageParam {
   configId?: number // 告警配置编号
-  configLevel?: number // 告警级别
+  configLevel?: number // 告警级别，参见 iot_alert_level 字典
   productId?: number // 产品编号
   deviceId?: number // 设备编号
   processStatus?: boolean // 是否处理
@@ -22,7 +22,7 @@ export interface IotAlertRecordRespVO {
   id: number // 记录编号
   configId: number // 告警配置编号
   configName: string // 告警名称
-  configLevel: number // 告警级别
+  configLevel: number // 告警级别，参见 iot_alert_level 字典
   productId?: number // 产品编号
   deviceId?: number // 设备编号
   deviceMessage?: any // 触发的设备消息
@@ -36,7 +36,7 @@ export function getAlertRecordPage(params: IotAlertRecordPageReqVO) {
   return http.get<PageResult<IotAlertRecordRespVO>>('/iot/alert-record/page', params)
 }
 
-/** 查询告警记录详情 */
+/** 查询告警记录 */
 export function getAlertRecord(id: number) {
   return http.get<IotAlertRecordRespVO>(`/iot/alert-record/get?id=${id}`)
 }

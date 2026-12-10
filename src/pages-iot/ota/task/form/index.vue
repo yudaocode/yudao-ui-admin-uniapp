@@ -1,80 +1,13 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="创建 OTA 任务"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="任务名称" title-width="220rpx" prop="name">
-            <wd-input v-model="formData.name" placeholder="请输入任务名称" clearable />
-          </wd-form-item>
-          <FirmwareFormPicker
-            v-model="formData.firmwareId"
-            label="升级固件"
-            label-width="220rpx"
-            prop="firmwareId"
-            placeholder="请选择升级固件"
-            :disabled="Boolean(firmwareId)"
-            @change="handleFirmwareChange"
-          />
-          <wd-form-item title="升级范围" title-width="220rpx" center prop="deviceScope">
-            <wd-radio-group v-model="formData.deviceScope" type="button">
-              <wd-radio
-                v-for="dict in getIntDictOptions(DICT_TYPE.IOT_OTA_TASK_DEVICE_SCOPE)"
-                :key="dict.value"
-                :name="dict.value"
-                :value="dict.value"
-              >
-                {{ dict.label }}
-              </wd-radio>
-            </wd-radio-group>
-          </wd-form-item>
-          <DeviceFormPicker
-            v-if="formData.deviceScope === IoTOtaTaskDeviceScopeEnum.SELECT.value"
-            v-model="formData.deviceIds"
-            label="指定设备"
-            label-width="220rpx"
-            prop="deviceIds"
-            placeholder="请选择设备"
-            :columns="deviceOptions"
-            type="checkbox"
-          />
-          <wd-form-item title="任务描述" title-width="220rpx" prop="description">
-            <wd-textarea
-              v-model="formData.description"
-              placeholder="请输入任务描述"
-              :maxlength="300"
-              show-word-limit
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部创建按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        创建
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- OTA 升级任务新增表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
 import type { IotOtaTaskCreateReqVO } from '@/api/iot/ota/task'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
 import { getDeviceListByProductId } from '@/api/iot/device/device'
 import { getOtaFirmware } from '@/api/iot/ota/firmware'
 import { createOtaTask } from '@/api/iot/ota/task'
@@ -83,6 +16,7 @@ import DeviceFormPicker from '@/pages-iot/device/device/components/device-form-p
 import FirmwareFormPicker from '@/pages-iot/ota/firmware/components/firmware-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, IoTOtaTaskDeviceScopeEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -152,13 +86,12 @@ async function handleFirmwareChange(item?: IotOtaFirmwareRespVO) {
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
+  if (!valid) return
   formLoading.value = true
   try {
+    // 提交请求
     await createOtaTask(formData.value)
     toast.success('创建成功')
     uni.$emit('iot:ota-task:reload')
@@ -178,3 +111,71 @@ onMounted(async () => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar
+      title="创建 OTA 任务"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="任务名称" title-width="220rpx" prop="name">
+            <wd-input v-model="formData.name" placeholder="请输入任务名称" clearable />
+          </wd-form-item>
+          <FirmwareFormPicker
+            v-model="formData.firmwareId"
+            label="升级固件"
+            label-width="220rpx"
+            prop="firmwareId"
+            placeholder="请选择升级固件"
+            :disabled="Boolean(firmwareId)"
+            @change="handleFirmwareChange"
+          />
+          <wd-form-item title="升级范围" title-width="220rpx" center prop="deviceScope">
+            <wd-radio-group v-model="formData.deviceScope" type="button">
+              <wd-radio
+                v-for="dict in getIntDictOptions(DICT_TYPE.IOT_OTA_TASK_DEVICE_SCOPE)"
+                :key="dict.value"
+                :name="dict.value"
+                :value="dict.value"
+              >
+                {{ dict.label }}
+              </wd-radio>
+            </wd-radio-group>
+          </wd-form-item>
+          <DeviceFormPicker
+            v-if="formData.deviceScope === IoTOtaTaskDeviceScopeEnum.SELECT.value"
+            v-model="formData.deviceIds"
+            label="指定设备"
+            label-width="220rpx"
+            prop="deviceIds"
+            placeholder="请选择设备"
+            :columns="deviceOptions"
+            type="checkbox"
+          />
+          <wd-form-item title="任务描述" title-width="220rpx" prop="description">
+            <wd-textarea
+              v-model="formData.description"
+              placeholder="请输入任务描述"
+              :maxlength="300"
+              show-word-limit
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部创建按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        创建
+      </wd-button>
+    </view>
+  </view>
+</template>

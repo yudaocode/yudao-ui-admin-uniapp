@@ -1,16 +1,3 @@
-<template>
-  <view v-if="isRangeOperator(operator)" class="flex items-center gap-12rpx">
-    <view class="min-w-0 flex-1">
-      <wd-input v-model="rangeStart" placeholder="请输入起始值" />
-    </view>
-    <text class="text-[#999]">至</text>
-    <view class="min-w-0 flex-1">
-      <wd-input v-model="rangeEnd" placeholder="请输入结束值" />
-    </view>
-  </view>
-  <wd-input v-else :model-value="modelValue ?? ''" placeholder="请输入比较值" @update:model-value="emit('update:modelValue', $event)" />
-</template>
-
 <script lang="ts" setup>
 import { computed } from 'vue'
 import { isRangeOperator } from '@/pages-iot/rule/scene/utils/scene-rule'
@@ -36,3 +23,16 @@ function updateRange(index: number, value: string) {
   emit('update:modelValue', parts.join(','))
 }
 </script>
+
+<template>
+  <view v-if="isRangeOperator(operator)" class="flex items-center gap-12rpx">
+    <view class="min-w-0 flex-1">
+      <wd-input v-model="rangeStart" placeholder="请输入起始值" />
+    </view>
+    <text class="text-[#999]">至</text>
+    <view class="min-w-0 flex-1">
+      <wd-input v-model="rangeEnd" placeholder="请输入结束值" />
+    </view>
+  </view>
+  <wd-input v-else :model-value="modelValue ?? ''" placeholder="请输入比较值" @update:model-value="emit('update:modelValue', $event)" />
+</template>

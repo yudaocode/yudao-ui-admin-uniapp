@@ -1,3 +1,82 @@
+<!-- 设备分组列表页 -->
+<script lang="ts" setup>
+import type { IotDeviceGroupPageReqVO, IotDeviceGroupRespVO } from '@/api/iot/device/group'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getDeviceGroupPage } from '@/api/iot/device/group'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<IotDeviceGroupRespVO[]>([])
+const pagingRef = ref<ZPagingRef<IotDeviceGroupRespVO>>()
+const queryParams = ref<IotDeviceGroupPageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询设备分组列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getDeviceGroupPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: IotDeviceGroupPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增设备分组 */
+function handleForm() {
+  uni.navigateTo({ url: '/pages-iot/device/group/form/index' })
+}
+
+/** 查看设备分组详情 */
+function handleDetail(item: IotDeviceGroupRespVO) {
+  uni.navigateTo({ url: `/pages-iot/device/group/detail/index?id=${item.id}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('iot:device-group:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('iot:device-group:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -55,82 +134,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { IotDeviceGroupRespVO } from '@/api/iot/device/group'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getDeviceGroupPage } from '@/api/iot/device/group'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<IotDeviceGroupRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询设备分组列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getDeviceGroupPage({ ...queryParams.value, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增设备分组 */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-iot/device/group/form/index' })
-}
-
-/** 查看详情 */
-function handleDetail(item: IotDeviceGroupRespVO) {
-  uni.navigateTo({ url: `/pages-iot/device/group/detail/index?id=${item.id}` })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('iot:device-group:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('iot:device-group:reload', reload)
-})
-</script>

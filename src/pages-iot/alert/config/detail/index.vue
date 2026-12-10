@@ -1,68 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="告警配置详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="配置编号" :value="String(formData?.id || '-')" />
-        <wd-cell title="配置名称" :value="formData?.name || '-'" />
-        <wd-cell title="告警级别">
-          <dict-tag :type="DICT_TYPE.IOT_ALERT_LEVEL" :value="formData?.level" />
-        </wd-cell>
-        <wd-cell title="配置状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData?.status" />
-        </wd-cell>
-        <wd-cell title="接收人" :value="formatReceiveUserNames(formData?.receiveUserNames)" />
-        <wd-cell title="场景规则" :value="`${String(formData?.sceneRuleIds?.length || 0)} 条`" />
-        <wd-cell title="接收类型">
-          <view class="flex flex-wrap justify-end gap-8rpx">
-            <dict-tag
-              v-for="receiveType in formData?.receiveTypes"
-              :key="receiveType"
-              :type="DICT_TYPE.IOT_ALERT_RECEIVE_TYPE"
-              :value="receiveType"
-            />
-            <text v-if="!formData?.receiveTypes?.length">-</text>
-          </view>
-        </wd-cell>
-        <wd-cell title="配置描述" :value="formData?.description || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['iot:alert-config:update'])"
-          class="flex-1"
-          type="warning"
-          @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['iot:alert-config:delete'])"
-          class="flex-1"
-          type="danger"
-          :loading="deleting"
-          @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 告警配置详情页 -->
 <script lang="ts" setup>
 import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
+
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
 import { deleteAlertConfig, getAlertConfig } from '@/api/iot/alert/config'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
@@ -79,7 +23,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<IotAlertConfigRespVO>() // 详情数据
+const detailData = ref<IotAlertConfigRespVO>()
 const deleting = ref(false)
 
 /** 返回上一页 */
@@ -90,7 +34,7 @@ function handleBack() {
 /** 加载告警配置详情 */
 async function getDetail() {
   if (props.id && !deleting.value) {
-    formData.value = await getAlertConfig(props.id)
+    detailData.value = await getAlertConfig(props.id)
   }
 }
 
@@ -130,3 +74,62 @@ onShow(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar title="告警配置详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="配置编号" :value="String(detailData?.id || '-')" />
+        <wd-cell title="配置名称" :value="detailData?.name || '-'" />
+        <wd-cell title="告警级别">
+          <dict-tag :type="DICT_TYPE.IOT_ALERT_LEVEL" :value="detailData?.level" />
+        </wd-cell>
+        <wd-cell title="配置状态">
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
+        </wd-cell>
+        <wd-cell title="接收人" :value="formatReceiveUserNames(detailData?.receiveUserNames)" />
+        <wd-cell title="场景规则" :value="`${String(detailData?.sceneRuleIds?.length || 0)} 条`" />
+        <wd-cell title="接收类型">
+          <view class="flex flex-wrap justify-end gap-8rpx">
+            <dict-tag
+              v-for="receiveType in detailData?.receiveTypes"
+              :key="receiveType"
+              :type="DICT_TYPE.IOT_ALERT_RECEIVE_TYPE"
+              :value="receiveType"
+            />
+            <text v-if="!detailData?.receiveTypes?.length">-</text>
+          </view>
+        </wd-cell>
+        <wd-cell title="配置描述" :value="detailData?.description || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['iot:alert-config:update'])"
+          class="flex-1"
+          type="warning"
+          @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['iot:alert-config:delete'])"
+          class="flex-1"
+          type="danger"
+          :loading="deleting"
+          @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

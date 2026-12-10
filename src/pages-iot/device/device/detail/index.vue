@@ -1,143 +1,20 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="设备详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="设备图片">
-          <wd-img
-            v-if="formData?.picUrl"
-            :src="formData.picUrl"
-            width="160rpx"
-            height="120rpx"
-            radius="12rpx"
-            mode="aspectFill"
-            enable-preview
-          />
-          <text v-else>-</text>
-        </wd-cell>
-        <wd-cell title="设备编号" :value="String(formData?.id || '-')" />
-        <wd-cell title="DeviceName" :value="formData?.deviceName || '-'" />
-        <wd-cell title="备注名称" :value="formData?.nickname || '-'" />
-        <wd-cell title="所属产品" :value="productLabel" />
-        <wd-cell title="ProductKey" :value="productKeyLabel" />
-        <wd-cell title="设备类型">
-          <dict-tag :type="DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE" :value="formData?.deviceType" />
-        </wd-cell>
-        <wd-cell title="设备状态">
-          <dict-tag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="formData?.state" />
-        </wd-cell>
-        <wd-cell title="设备序列号" :value="formData?.serialNumber || '-'" />
-        <wd-cell title="设备位置" :value="locationText" />
-        <wd-cell title="激活时间" :value="formatDateTime(formData?.activeTime) || '-'" />
-        <wd-cell title="上线时间" :value="formatDateTime(formData?.onlineTime) || '-'" />
-        <wd-cell title="离线时间" :value="formatDateTime(formData?.offlineTime) || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button v-if="hasAccessByCodes(['iot:device:update'])" class="flex-1" type="warning" @click="handleEdit">
-          编辑
-        </wd-button>
-        <wd-button v-if="hasAccessByCodes(['iot:device:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
-          删除
-        </wd-button>
-        <wd-button v-if="moreActions.length > 0" class="flex-1" type="info" :disabled="deleting || authLoading" @click="moreActionVisible = true">
-          更多
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 更多操作菜单 -->
-    <wd-action-sheet v-model="moreActionVisible" :actions="moreActions" @select="handleMoreAction" />
-
-    <!-- 认证信息弹窗 -->
-    <wd-popup v-model="authVisible" position="bottom" custom-style="border-radius: 24rpx 24rpx 0 0;">
-      <view class="p-24rpx">
-        <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-          设备认证信息
-        </view>
-        <wd-cell-group border>
-          <wd-cell title="ClientId">
-            <view class="flex items-center justify-end gap-12rpx">
-              <text class="min-w-0 flex-1 break-all text-right">{{ authInfo?.clientId || '-' }}</text>
-              <wd-button
-                v-if="authInfo?.clientId"
-                size="small"
-                type="primary"
-                variant="plain"
-                @click="handleCopy(authInfo?.clientId)"
-              >
-                复制
-              </wd-button>
-            </view>
-          </wd-cell>
-          <wd-cell title="Username">
-            <view class="flex items-center justify-end gap-12rpx">
-              <text class="min-w-0 flex-1 break-all text-right">{{ authInfo?.username || '-' }}</text>
-              <wd-button
-                v-if="authInfo?.username"
-                size="small"
-                type="primary"
-                variant="plain"
-                @click="handleCopy(authInfo?.username)"
-              >
-                复制
-              </wd-button>
-            </view>
-          </wd-cell>
-          <wd-cell title="Password">
-            <view class="flex items-center justify-end gap-12rpx">
-              <text class="min-w-0 flex-1 break-all text-right">{{ authPasswordText }}</text>
-              <wd-button
-                v-if="authInfo?.password"
-                size="small"
-                type="primary"
-                variant="plain"
-                @click="authPasswordVisible = !authPasswordVisible"
-              >
-                {{ authPasswordVisible ? '隐藏' : '显示' }}
-              </wd-button>
-              <wd-button
-                v-if="authPasswordVisible && authInfo?.password"
-                size="small"
-                type="primary"
-                variant="plain"
-                @click="handleCopy(authInfo?.password)"
-              >
-                复制
-              </wd-button>
-            </view>
-          </wd-cell>
-        </wd-cell-group>
-        <wd-button class="mt-24rpx" block @click="authVisible = false">
-          关闭
-        </wd-button>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
+<!-- 设备详情页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { IotDeviceAuthInfoRespVO, IotDeviceRespVO } from '@/api/iot/device/device'
 import type { IotProductRespVO } from '@/api/iot/product/product'
+
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
+
 import { deleteDevice, getDevice, getDeviceAuthInfo } from '@/api/iot/device/device'
 import { DeviceTypeEnum, getProduct, ProtocolTypeEnum } from '@/api/iot/product/product'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | any }>()
 
@@ -151,7 +28,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<IotDeviceRespVO>() // 详情数据
+const detailData = ref<IotDeviceRespVO>()
 const productData = ref<IotProductRespVO>()
 const deleting = ref(false)
 const authVisible = ref(false)
@@ -159,18 +36,18 @@ const authLoading = ref(false)
 const authInfo = ref<IotDeviceAuthInfoRespVO>()
 const authPasswordVisible = ref(false)
 const moreActionVisible = ref(false)
-const isGateway = computed(() => formData.value?.deviceType === DeviceTypeEnum.GATEWAY) // 是否网关设备
+const isGateway = computed(() => detailData.value?.deviceType === DeviceTypeEnum.GATEWAY)
 const isModbusProduct = computed(() => {
   return [ProtocolTypeEnum.MODBUS_TCP_CLIENT, ProtocolTypeEnum.MODBUS_TCP_SERVER].includes(productData.value?.protocolType as ProtocolTypeEnum)
 })
 const locationText = computed(() => {
-  if (formData.value?.longitude == null || formData.value?.latitude == null) {
+  if (detailData.value?.longitude == null || detailData.value?.latitude == null) {
     return '-'
   }
-  return `${formData.value.longitude}, ${formData.value.latitude}`
+  return `${detailData.value.longitude}, ${detailData.value.latitude}`
 })
-const productLabel = computed(() => productData.value?.name || formData.value?.productName || String(formData.value?.productId || '-')) // 产品名称
-const productKeyLabel = computed(() => productData.value?.productKey || formData.value?.productKey || '-') // 产品标识
+const productLabel = computed(() => productData.value?.name || detailData.value?.productName || String(detailData.value?.productId || '-'))
+const productKeyLabel = computed(() => productData.value?.productKey || detailData.value?.productKey || '-')
 const authPasswordText = computed(() => {
   if (!authInfo.value?.password) {
     return '-'
@@ -207,9 +84,9 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  formData.value = await getDevice(props.id)
-  if (formData.value.productId) {
-    productData.value = await getProduct(parseId(formData.value.productId) as number)
+  detailData.value = await getDevice(props.id)
+  if (detailData.value.productId) {
+    productData.value = await getProduct(parseId(detailData.value.productId) as number)
   }
 }
 
@@ -338,3 +215,128 @@ onShow(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar title="设备详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="设备图片">
+          <wd-img
+            v-if="detailData?.picUrl"
+            :src="detailData.picUrl"
+            width="160rpx"
+            height="120rpx"
+            radius="12rpx"
+            mode="aspectFill"
+            enable-preview
+          />
+          <text v-else>-</text>
+        </wd-cell>
+        <wd-cell title="设备编号" :value="String(detailData?.id || '-')" />
+        <wd-cell title="DeviceName" :value="detailData?.deviceName || '-'" />
+        <wd-cell title="备注名称" :value="detailData?.nickname || '-'" />
+        <wd-cell title="所属产品" :value="productLabel" />
+        <wd-cell title="ProductKey" :value="productKeyLabel" />
+        <wd-cell title="设备类型">
+          <dict-tag :type="DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE" :value="detailData?.deviceType" />
+        </wd-cell>
+        <wd-cell title="设备状态">
+          <dict-tag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="detailData?.state" />
+        </wd-cell>
+        <wd-cell title="设备序列号" :value="detailData?.serialNumber || '-'" />
+        <wd-cell title="设备位置" :value="locationText" />
+        <wd-cell title="激活时间" :value="formatDateTime(detailData?.activeTime) || '-'" />
+        <wd-cell title="上线时间" :value="formatDateTime(detailData?.onlineTime) || '-'" />
+        <wd-cell title="离线时间" :value="formatDateTime(detailData?.offlineTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button v-if="hasAccessByCodes(['iot:device:update'])" class="flex-1" type="warning" @click="handleEdit">
+          编辑
+        </wd-button>
+        <wd-button v-if="hasAccessByCodes(['iot:device:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
+          删除
+        </wd-button>
+        <wd-button v-if="moreActions.length > 0" class="flex-1" type="info" :disabled="deleting || authLoading" @click="moreActionVisible = true">
+          更多
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 更多操作菜单 -->
+    <wd-action-sheet v-model="moreActionVisible" :actions="moreActions" @select="handleMoreAction" />
+
+    <!-- 认证信息弹窗 -->
+    <wd-popup v-model="authVisible" position="bottom" custom-style="border-radius: 24rpx 24rpx 0 0;">
+      <view class="p-24rpx">
+        <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+          设备认证信息
+        </view>
+        <wd-cell-group border>
+          <wd-cell title="ClientId">
+            <view class="flex items-center justify-end gap-12rpx">
+              <text class="min-w-0 flex-1 break-all text-right">{{ authInfo?.clientId || '-' }}</text>
+              <wd-button
+                v-if="authInfo?.clientId"
+                size="small"
+                type="primary"
+                variant="plain"
+                @click="handleCopy(authInfo?.clientId)"
+              >
+                复制
+              </wd-button>
+            </view>
+          </wd-cell>
+          <wd-cell title="Username">
+            <view class="flex items-center justify-end gap-12rpx">
+              <text class="min-w-0 flex-1 break-all text-right">{{ authInfo?.username || '-' }}</text>
+              <wd-button
+                v-if="authInfo?.username"
+                size="small"
+                type="primary"
+                variant="plain"
+                @click="handleCopy(authInfo?.username)"
+              >
+                复制
+              </wd-button>
+            </view>
+          </wd-cell>
+          <wd-cell title="Password">
+            <view class="flex items-center justify-end gap-12rpx">
+              <text class="min-w-0 flex-1 break-all text-right">{{ authPasswordText }}</text>
+              <wd-button
+                v-if="authInfo?.password"
+                size="small"
+                type="primary"
+                variant="plain"
+                @click="authPasswordVisible = !authPasswordVisible"
+              >
+                {{ authPasswordVisible ? '隐藏' : '显示' }}
+              </wd-button>
+              <wd-button
+                v-if="authPasswordVisible && authInfo?.password"
+                size="small"
+                type="primary"
+                variant="plain"
+                @click="handleCopy(authInfo?.password)"
+              >
+                复制
+              </wd-button>
+            </view>
+          </wd-cell>
+        </wd-cell-group>
+        <wd-button class="mt-24rpx" block @click="authVisible = false">
+          关闭
+        </wd-button>
+      </view>
+    </wd-popup>
+  </view>
+</template>

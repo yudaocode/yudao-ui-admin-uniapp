@@ -1,292 +1,27 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="Modbus 配置" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 连接配置 -->
-    <view class="p-24rpx pb-0">
-      <view class="mb-16rpx flex items-center justify-between">
-        <view class="text-30rpx text-[#333] font-semibold">
-          连接配置
-        </view>
-        <wd-button v-if="hasAccessByCodes(['iot:device:update'])" size="small" variant="plain" @click="handleEditConfig">
-          编辑
-        </wd-button>
-      </view>
-      <wd-cell-group border>
-        <wd-cell title="协议类型" :value="productData?.protocolType || '-'" />
-        <template v-if="isClient">
-          <wd-cell title="IP 地址" :value="modbusConfig?.ip || '-'" />
-          <wd-cell title="端口" :value="String(modbusConfig?.port || '-')" />
-          <wd-cell title="连接超时" :value="modbusConfig?.timeout ? `${modbusConfig.timeout} ms` : '-'" />
-          <wd-cell title="重试间隔" :value="modbusConfig?.retryInterval ? `${modbusConfig.retryInterval} ms` : '-'" />
-        </template>
-        <wd-cell title="从站地址" :value="String(modbusConfig?.slaveId || '-')" />
-        <template v-if="isServer">
-          <wd-cell title="工作模式">
-            <dict-tag :type="DICT_TYPE.IOT_MODBUS_MODE" :value="modbusConfig?.mode" />
-          </wd-cell>
-          <wd-cell title="帧格式">
-            <dict-tag :type="DICT_TYPE.IOT_MODBUS_FRAME_FORMAT" :value="modbusConfig?.frameFormat" />
-          </wd-cell>
-        </template>
-        <wd-cell title="状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="modbusConfig?.status" />
-        </wd-cell>
-      </wd-cell-group>
-    </view>
-
-    <!-- 点位操作 -->
-    <view class="flex items-center gap-16rpx p-24rpx pb-0">
-      <view class="flex-1" @click="visible = true">
-        <wd-search :placeholder="placeholder" hide-cancel disabled />
-      </view>
-      <wd-button v-if="hasAccessByCodes(['iot:device:update'])" size="small" type="primary" @click="handleCreatePoint">
-        新增点位
-      </wd-button>
-    </view>
-
-    <!-- 搜索弹窗 -->
-    <wd-popup v-model="visible" position="top" :custom-style="getTopPopupStyle()" :modal-style="getTopPopupModalStyle()" @close="visible = false">
-      <view class="yd-search-form-container">
-        <view class="yd-search-form-item">
-          <view class="yd-search-form-label">
-            属性名称
-          </view>
-          <wd-input v-model="formData.name" placeholder="请输入属性名称" clearable />
-        </view>
-        <view class="yd-search-form-item">
-          <view class="yd-search-form-label">
-            标识符
-          </view>
-          <wd-input v-model="formData.identifier" placeholder="请输入标识符" clearable />
-        </view>
-        <yd-search-picker
-          ref="functionCodeSearchPickerRef"
-          v-model="formData.functionCode"
-          label="功能码"
-          :columns="ModbusFunctionCodeOptions"
-          all-option
-        />
-        <yd-search-picker
-          ref="statusSearchPickerRef"
-          v-model="formData.status"
-          label="状态"
-          :dict-type="DICT_TYPE.COMMON_STATUS"
-          all-option
-        />
-        <view class="yd-search-form-actions">
-          <wd-button class="flex-1" variant="plain" @click="handleReset">
-            重置
-          </wd-button>
-          <wd-button class="flex-1" type="primary" @click="handleSearch">
-            搜索
-          </wd-button>
-        </view>
-      </view>
-    </wd-popup>
-
-    <!-- 点位列表 -->
-    <z-paging ref="pagingRef" v-model="pointList" :fixed="false" class="min-h-0 flex-1" :default-page-size="10" :refresher-enabled="true" :inside-more="true" :loading-more-default-as-loading="true" empty-view-text="暂无 Modbus 点位" @query="queryPointList">
-      <view class="p-24rpx">
-        <view v-for="item in pointList" :key="item.id" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-          <view class="mb-16rpx flex items-center justify-between gap-16rpx">
-            <view class="min-w-0 flex-1 text-32rpx text-[#333] font-semibold">
-              {{ item.name || item.identifier }}
-            </view>
-            <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
-          </view>
-          <view class="mb-12rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.identifier || '-' }}
-          </view>
-          <view class="mb-12rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">功能码：</text>{{ getModbusFunctionCodeLabel(item.functionCode) }}
-          </view>
-          <view class="mb-12rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">寄存器地址：</text>{{ formatRegisterAddress(item.registerAddress, item.bitIndex) }}
-          </view>
-          <view class="mb-12rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">数据类型：</text>{{ item.rawDataType || '-' }} / {{ item.byteOrder || '-' }}
-          </view>
-          <view class="mb-16rpx text-24rpx text-[#999]">
-            轮询间隔：{{ item.pollInterval ? `${item.pollInterval} ms` : '-' }}
-          </view>
-          <view v-if="hasAccessByCodes(['iot:device:update'])" class="flex justify-end gap-16rpx">
-            <wd-button size="small" type="primary" variant="plain" @click="handleEditPoint(item)">
-              编辑
-            </wd-button>
-            <wd-button size="small" type="danger" variant="plain" @click="handleDeletePoint(item)">
-              删除
-            </wd-button>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 连接配置表单弹窗 -->
-    <wd-popup v-model="configVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0;">
-      <view class="bg-white pb-32rpx">
-        <view class="flex items-center justify-between border-b border-[#f5f5f5] px-24rpx py-24rpx">
-          <view class="text-32rpx text-[#333] font-semibold">
-            编辑连接配置
-          </view>
-          <wd-icon name="close" size="36rpx" @click="configVisible = false" />
-        </view>
-        <scroll-view scroll-y class="max-h-60vh">
-          <wd-form ref="configFormRef" :model="configFormData" :schema="configFormSchema">
-            <wd-cell-group border>
-              <template v-if="isClient">
-                <wd-form-item title="IP 地址" title-width="200rpx" prop="ip">
-                  <wd-input v-model="configFormData.ip" clearable placeholder="请输入服务器 IP 地址" />
-                </wd-form-item>
-                <wd-form-item title="端口" title-width="200rpx" prop="port">
-                  <wd-input-number v-model="configFormData.port" :min="1" :max="65535" />
-                </wd-form-item>
-              </template>
-              <wd-form-item title="从站地址" title-width="200rpx" prop="slaveId">
-                <wd-input-number v-model="configFormData.slaveId" :min="1" :max="247" />
-              </wd-form-item>
-              <template v-if="isClient">
-                <wd-form-item title="连接超时(ms)" title-width="200rpx" prop="timeout">
-                  <wd-input-number v-model="configFormData.timeout" :min="1000" :step="1000" />
-                </wd-form-item>
-                <wd-form-item title="重试间隔(ms)" title-width="200rpx" prop="retryInterval">
-                  <wd-input-number v-model="configFormData.retryInterval" :min="1000" :step="1000" />
-                </wd-form-item>
-              </template>
-              <template v-if="isServer">
-                <wd-form-item title="工作模式" title-width="200rpx" center prop="mode">
-                  <wd-radio-group v-model="configFormData.mode" type="button">
-                    <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.IOT_MODBUS_MODE)" :key="dict.value" :name="dict.value" :value="dict.value">
-                      {{ dict.label }}
-                    </wd-radio>
-                  </wd-radio-group>
-                </wd-form-item>
-                <wd-form-item title="帧格式" title-width="200rpx" center prop="frameFormat">
-                  <wd-radio-group v-model="configFormData.frameFormat" type="button">
-                    <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.IOT_MODBUS_FRAME_FORMAT)" :key="dict.value" :name="dict.value" :value="dict.value">
-                      {{ dict.label }}
-                    </wd-radio>
-                  </wd-radio-group>
-                </wd-form-item>
-              </template>
-              <wd-form-item title="状态" title-width="200rpx" center prop="status">
-                <wd-radio-group v-model="configFormData.status" type="button">
-                  <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)" :key="dict.value" :name="dict.value" :value="dict.value">
-                    {{ dict.label }}
-                  </wd-radio>
-                </wd-radio-group>
-              </wd-form-item>
-            </wd-cell-group>
-          </wd-form>
-        </scroll-view>
-        <view class="p-24rpx">
-          <wd-button type="primary" block :loading="configLoading" @click="handleConfigSubmit">
-            保存
-          </wd-button>
-        </view>
-      </view>
-    </wd-popup>
-
-    <!-- 点位表单弹窗 -->
-    <wd-popup v-model="pointVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0;">
-      <view class="bg-white pb-32rpx">
-        <view class="flex items-center justify-between border-b border-[#f5f5f5] px-24rpx py-24rpx">
-          <view class="text-32rpx text-[#333] font-semibold">
-            {{ pointTitle }}
-          </view>
-          <wd-icon name="close" size="36rpx" @click="pointVisible = false" />
-        </view>
-        <scroll-view scroll-y class="max-h-60vh">
-          <wd-form ref="pointFormRef" :model="pointFormData" :schema="pointFormSchema">
-            <wd-cell-group border>
-              <yd-form-picker
-                v-model="pointFormData.thingModelId"
-                label="物模型属性" label-width="200rpx" prop="thingModelId"
-                :columns="propertyOptions" label-key="label" value-key="id"
-                filterable placeholder="请选择物模型属性"
-                @confirm="handleThingModelConfirm"
-              />
-              <yd-form-picker
-                v-model="pointFormData.functionCode"
-                label="功能码" label-width="200rpx" prop="functionCode"
-                :columns="ModbusFunctionCodeOptions" placeholder="请选择功能码"
-              />
-              <wd-form-item title="寄存器地址" title-width="200rpx" prop="registerAddress">
-                <wd-input v-model.number="pointFormData.registerAddress" type="number" clearable placeholder="请输入寄存器地址">
-                  <template #suffix>
-                    <text class="text-[#999]">{{ registerAddressHex }}</text>
-                  </template>
-                </wd-input>
-              </wd-form-item>
-              <wd-form-item title="寄存器数量" title-width="200rpx" prop="registerCount">
-                <wd-input-number v-model="pointFormData.registerCount" :min="1" :max="125" />
-              </wd-form-item>
-              <wd-form-item v-if="showBitIndex" title="位索引" title-width="200rpx" prop="bitIndex">
-                <wd-input-number v-model="pointFormData.bitIndex" :min="0" :max="15" :precision="0" allow-null placeholder="留空表示整个寄存器非 0 即 true" />
-                <view class="mt-8rpx text-22rpx text-[#999]">
-                  0 为最低位；位点位忽略缩放因子和字节序
-                </view>
-              </wd-form-item>
-              <yd-form-picker
-                v-model="pointFormData.rawDataType"
-                label="原始数据类型" label-width="200rpx" prop="rawDataType"
-                :columns="rawDataTypeColumns" placeholder="请选择数据类型"
-                @confirm="handleRawDataTypeConfirm"
-              />
-              <yd-form-picker
-                v-model="pointFormData.byteOrder"
-                label="字节序" label-width="200rpx" prop="byteOrder"
-                :columns="byteOrderColumns" placeholder="请选择字节序"
-              />
-              <wd-form-item title="缩放因子" title-width="200rpx" prop="scale">
-                <wd-input-number v-model="pointFormData.scale" :precision="6" :step="0.1" />
-              </wd-form-item>
-              <wd-form-item title="轮询间隔(ms)" title-width="200rpx" prop="pollInterval">
-                <wd-input-number v-model="pointFormData.pollInterval" :min="100" :step="1000" />
-              </wd-form-item>
-              <wd-form-item title="状态" title-width="200rpx" center prop="status">
-                <wd-radio-group v-model="pointFormData.status" type="button">
-                  <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)" :key="dict.value" :name="dict.value" :value="dict.value">
-                    {{ dict.label }}
-                  </wd-radio>
-                </wd-radio-group>
-              </wd-form-item>
-            </wd-cell-group>
-          </wd-form>
-        </scroll-view>
-        <view class="p-24rpx">
-          <wd-button type="primary" block :loading="pointLoading" @click="handlePointSubmit">
-            保存
-          </wd-button>
-        </view>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
+<!-- 设备 Modbus 配置页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import type { IotDeviceModbusConfigRespVO } from '@/api/iot/device/modbus/config'
 import type { IotDeviceModbusPointRespVO } from '@/api/iot/device/modbus/point'
 import type { IotProductRespVO } from '@/api/iot/product/product'
-import type { IotThingModelRespVO } from '@/api/iot/thingmodel'
+import type { IotThingModelRespVO } from '@/api/iot/thing-model'
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
+
 import { getDevice } from '@/api/iot/device/device'
 import { getDeviceModbusConfig, saveDeviceModbusConfig } from '@/api/iot/device/modbus/config'
 import { createDeviceModbusPoint, deleteDeviceModbusPoint, getDeviceModbusPoint, getDeviceModbusPointPage, updateDeviceModbusPoint } from '@/api/iot/device/modbus/point'
 import { getProduct, ProtocolTypeEnum } from '@/api/iot/product/product'
-import { getThingModelList } from '@/api/iot/thingmodel'
+import { getThingModelList } from '@/api/iot/thing-model'
 import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, getByteOrderOptions, getModbusFunctionCodeLabel, IoTThingModelTypeEnum, ModbusFunctionCodeEnum, ModbusFunctionCodeOptions, ModbusRawDataTypeEnum, ModbusRawDataTypeOptions } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ deviceId?: number | any }>()
@@ -613,3 +348,270 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar title="Modbus 配置" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 连接配置 -->
+    <view class="p-24rpx pb-0">
+      <view class="mb-16rpx flex items-center justify-between">
+        <view class="text-30rpx text-[#333] font-semibold">
+          连接配置
+        </view>
+        <wd-button v-if="hasAccessByCodes(['iot:device:update'])" size="small" variant="plain" @click="handleEditConfig">
+          编辑
+        </wd-button>
+      </view>
+      <wd-cell-group border>
+        <wd-cell title="协议类型" :value="productData?.protocolType || '-'" />
+        <template v-if="isClient">
+          <wd-cell title="IP 地址" :value="modbusConfig?.ip || '-'" />
+          <wd-cell title="端口" :value="String(modbusConfig?.port || '-')" />
+          <wd-cell title="连接超时" :value="modbusConfig?.timeout ? `${modbusConfig.timeout} ms` : '-'" />
+          <wd-cell title="重试间隔" :value="modbusConfig?.retryInterval ? `${modbusConfig.retryInterval} ms` : '-'" />
+        </template>
+        <wd-cell title="从站地址" :value="String(modbusConfig?.slaveId || '-')" />
+        <template v-if="isServer">
+          <wd-cell title="工作模式">
+            <dict-tag :type="DICT_TYPE.IOT_MODBUS_MODE" :value="modbusConfig?.mode" />
+          </wd-cell>
+          <wd-cell title="帧格式">
+            <dict-tag :type="DICT_TYPE.IOT_MODBUS_FRAME_FORMAT" :value="modbusConfig?.frameFormat" />
+          </wd-cell>
+        </template>
+        <wd-cell title="状态">
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="modbusConfig?.status" />
+        </wd-cell>
+      </wd-cell-group>
+    </view>
+
+    <!-- 点位操作 -->
+    <view class="flex items-center gap-16rpx p-24rpx pb-0">
+      <view class="flex-1" @click="visible = true">
+        <wd-search :placeholder="placeholder" hide-cancel disabled />
+      </view>
+      <wd-button v-if="hasAccessByCodes(['iot:device:update'])" size="small" type="primary" @click="handleCreatePoint">
+        新增点位
+      </wd-button>
+    </view>
+
+    <!-- 搜索弹窗 -->
+    <wd-popup v-model="visible" position="top" :custom-style="getTopPopupStyle()" :modal-style="getTopPopupModalStyle()" @close="visible = false">
+      <view class="yd-search-form-container">
+        <view class="yd-search-form-item">
+          <view class="yd-search-form-label">
+            属性名称
+          </view>
+          <wd-input v-model="formData.name" placeholder="请输入属性名称" clearable />
+        </view>
+        <view class="yd-search-form-item">
+          <view class="yd-search-form-label">
+            标识符
+          </view>
+          <wd-input v-model="formData.identifier" placeholder="请输入标识符" clearable />
+        </view>
+        <yd-search-picker
+          ref="functionCodeSearchPickerRef"
+          v-model="formData.functionCode"
+          label="功能码"
+          :columns="ModbusFunctionCodeOptions"
+          all-option
+        />
+        <yd-search-picker
+          ref="statusSearchPickerRef"
+          v-model="formData.status"
+          label="状态"
+          :dict-type="DICT_TYPE.COMMON_STATUS"
+          all-option
+        />
+        <view class="yd-search-form-actions">
+          <wd-button class="flex-1" variant="plain" @click="handleReset">
+            重置
+          </wd-button>
+          <wd-button class="flex-1" type="primary" @click="handleSearch">
+            搜索
+          </wd-button>
+        </view>
+      </view>
+    </wd-popup>
+
+    <!-- 点位列表 -->
+    <z-paging ref="pagingRef" v-model="pointList" :fixed="false" class="min-h-0 flex-1" :default-page-size="10" :refresher-enabled="true" :inside-more="true" :loading-more-default-as-loading="true" empty-view-text="暂无 Modbus 点位" @query="queryPointList">
+      <view class="p-24rpx">
+        <view v-for="item in pointList" :key="item.id" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+          <view class="mb-16rpx flex items-center justify-between gap-16rpx">
+            <view class="min-w-0 flex-1 text-32rpx text-[#333] font-semibold">
+              {{ item.name || item.identifier }}
+            </view>
+            <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
+          </view>
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.identifier || '-' }}
+          </view>
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">功能码：</text>{{ getModbusFunctionCodeLabel(item.functionCode) }}
+          </view>
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">寄存器地址：</text>{{ formatRegisterAddress(item.registerAddress, item.bitIndex) }}
+          </view>
+          <view class="mb-12rpx text-26rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">数据类型：</text>{{ item.rawDataType || '-' }} / {{ item.byteOrder || '-' }}
+          </view>
+          <view class="mb-16rpx text-24rpx text-[#999]">
+            轮询间隔：{{ item.pollInterval ? `${item.pollInterval} ms` : '-' }}
+          </view>
+          <view v-if="hasAccessByCodes(['iot:device:update'])" class="flex justify-end gap-16rpx">
+            <wd-button size="small" type="primary" variant="plain" @click="handleEditPoint(item)">
+              编辑
+            </wd-button>
+            <wd-button size="small" type="danger" variant="plain" @click="handleDeletePoint(item)">
+              删除
+            </wd-button>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 连接配置表单弹窗 -->
+    <wd-popup v-model="configVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0;">
+      <view class="bg-white pb-32rpx">
+        <view class="flex items-center justify-between border-b border-[#f5f5f5] px-24rpx py-24rpx">
+          <view class="text-32rpx text-[#333] font-semibold">
+            编辑连接配置
+          </view>
+          <wd-icon name="close" size="36rpx" @click="configVisible = false" />
+        </view>
+        <scroll-view scroll-y class="max-h-60vh">
+          <wd-form ref="configFormRef" :model="configFormData" :schema="configFormSchema">
+            <wd-cell-group border>
+              <template v-if="isClient">
+                <wd-form-item title="IP 地址" title-width="200rpx" prop="ip">
+                  <wd-input v-model="configFormData.ip" clearable placeholder="请输入服务器 IP 地址" />
+                </wd-form-item>
+                <wd-form-item title="端口" title-width="200rpx" prop="port">
+                  <wd-input-number v-model="configFormData.port" :min="1" :max="65535" />
+                </wd-form-item>
+              </template>
+              <wd-form-item title="从站地址" title-width="200rpx" prop="slaveId">
+                <wd-input-number v-model="configFormData.slaveId" :min="1" :max="247" />
+              </wd-form-item>
+              <template v-if="isClient">
+                <wd-form-item title="连接超时(ms)" title-width="200rpx" prop="timeout">
+                  <wd-input-number v-model="configFormData.timeout" :min="1000" :step="1000" />
+                </wd-form-item>
+                <wd-form-item title="重试间隔(ms)" title-width="200rpx" prop="retryInterval">
+                  <wd-input-number v-model="configFormData.retryInterval" :min="1000" :step="1000" />
+                </wd-form-item>
+              </template>
+              <template v-if="isServer">
+                <wd-form-item title="工作模式" title-width="200rpx" center prop="mode">
+                  <wd-radio-group v-model="configFormData.mode" type="button">
+                    <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.IOT_MODBUS_MODE)" :key="dict.value" :name="dict.value" :value="dict.value">
+                      {{ dict.label }}
+                    </wd-radio>
+                  </wd-radio-group>
+                </wd-form-item>
+                <wd-form-item title="帧格式" title-width="200rpx" center prop="frameFormat">
+                  <wd-radio-group v-model="configFormData.frameFormat" type="button">
+                    <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.IOT_MODBUS_FRAME_FORMAT)" :key="dict.value" :name="dict.value" :value="dict.value">
+                      {{ dict.label }}
+                    </wd-radio>
+                  </wd-radio-group>
+                </wd-form-item>
+              </template>
+              <wd-form-item title="状态" title-width="200rpx" center prop="status">
+                <wd-radio-group v-model="configFormData.status" type="button">
+                  <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)" :key="dict.value" :name="dict.value" :value="dict.value">
+                    {{ dict.label }}
+                  </wd-radio>
+                </wd-radio-group>
+              </wd-form-item>
+            </wd-cell-group>
+          </wd-form>
+        </scroll-view>
+        <view class="p-24rpx">
+          <wd-button type="primary" block :loading="configLoading" @click="handleConfigSubmit">
+            保存
+          </wd-button>
+        </view>
+      </view>
+    </wd-popup>
+
+    <!-- 点位表单弹窗 -->
+    <wd-popup v-model="pointVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0;">
+      <view class="bg-white pb-32rpx">
+        <view class="flex items-center justify-between border-b border-[#f5f5f5] px-24rpx py-24rpx">
+          <view class="text-32rpx text-[#333] font-semibold">
+            {{ pointTitle }}
+          </view>
+          <wd-icon name="close" size="36rpx" @click="pointVisible = false" />
+        </view>
+        <scroll-view scroll-y class="max-h-60vh">
+          <wd-form ref="pointFormRef" :model="pointFormData" :schema="pointFormSchema">
+            <wd-cell-group border>
+              <yd-form-picker
+                v-model="pointFormData.thingModelId"
+                label="物模型属性" label-width="200rpx" prop="thingModelId"
+                :columns="propertyOptions" label-key="label" value-key="id"
+                filterable placeholder="请选择物模型属性"
+                @confirm="handleThingModelConfirm"
+              />
+              <yd-form-picker
+                v-model="pointFormData.functionCode"
+                label="功能码" label-width="200rpx" prop="functionCode"
+                :columns="ModbusFunctionCodeOptions" placeholder="请选择功能码"
+              />
+              <wd-form-item title="寄存器地址" title-width="200rpx" prop="registerAddress">
+                <wd-input v-model.number="pointFormData.registerAddress" type="number" clearable placeholder="请输入寄存器地址">
+                  <template #suffix>
+                    <text class="text-[#999]">{{ registerAddressHex }}</text>
+                  </template>
+                </wd-input>
+              </wd-form-item>
+              <wd-form-item title="寄存器数量" title-width="200rpx" prop="registerCount">
+                <wd-input-number v-model="pointFormData.registerCount" :min="1" :max="125" />
+              </wd-form-item>
+              <wd-form-item v-if="showBitIndex" title="位索引" title-width="200rpx" prop="bitIndex">
+                <wd-input-number v-model="pointFormData.bitIndex" :min="0" :max="15" :precision="0" allow-null placeholder="留空表示整个寄存器非 0 即 true" />
+                <view class="mt-8rpx text-22rpx text-[#999]">
+                  0 为最低位；位点位忽略缩放因子和字节序
+                </view>
+              </wd-form-item>
+              <yd-form-picker
+                v-model="pointFormData.rawDataType"
+                label="原始数据类型" label-width="200rpx" prop="rawDataType"
+                :columns="rawDataTypeColumns" placeholder="请选择数据类型"
+                @confirm="handleRawDataTypeConfirm"
+              />
+              <yd-form-picker
+                v-model="pointFormData.byteOrder"
+                label="字节序" label-width="200rpx" prop="byteOrder"
+                :columns="byteOrderColumns" placeholder="请选择字节序"
+              />
+              <wd-form-item title="缩放因子" title-width="200rpx" prop="scale">
+                <wd-input-number v-model="pointFormData.scale" :precision="6" :step="0.1" />
+              </wd-form-item>
+              <wd-form-item title="轮询间隔(ms)" title-width="200rpx" prop="pollInterval">
+                <wd-input-number v-model="pointFormData.pollInterval" :min="100" :step="1000" />
+              </wd-form-item>
+              <wd-form-item title="状态" title-width="200rpx" center prop="status">
+                <wd-radio-group v-model="pointFormData.status" type="button">
+                  <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)" :key="dict.value" :name="dict.value" :value="dict.value">
+                    {{ dict.label }}
+                  </wd-radio>
+                </wd-radio-group>
+              </wd-form-item>
+            </wd-cell-group>
+          </wd-form>
+        </scroll-view>
+        <view class="p-24rpx">
+          <wd-button type="primary" block :loading="pointLoading" @click="handlePointSubmit">
+            保存
+          </wd-button>
+        </view>
+      </view>
+    </wd-popup>
+  </view>
+</template>

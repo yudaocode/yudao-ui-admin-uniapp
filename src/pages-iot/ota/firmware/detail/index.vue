@@ -1,3 +1,170 @@
+<!-- 固件详情页 -->
+<script lang="ts" setup>
+import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
+
+import { onShow } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
+
+import { deleteOtaFirmware, getOtaFirmware } from '@/api/iot/ota/firmware'
+import { getOtaTaskRecordStatusStatistics } from '@/api/iot/ota/task/record'
+import { useAccess } from '@/hooks/useAccess'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, IoTOtaTaskRecordStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { formatFileSize } from '@/utils/download'
+
+const props = defineProps<{ id?: number | any }>()
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const detailData = ref<IotOtaFirmwareRespVO>()
+const statistics = ref<Record<string, number>>({}) // 升级统计
+const deleting = ref(false)
+const moreActionVisible = ref(false)
+const mainStatisticsStatuses: number[] = [
+  IoTOtaTaskRecordStatusEnum.UPGRADING.value,
+  IoTOtaTaskRecordStatusEnum.SUCCESS.value,
+  IoTOtaTaskRecordStatusEnum.FAILURE.value,
+] // 核心升级状态
+const minorStatisticsStatuses: number[] = [
+  IoTOtaTaskRecordStatusEnum.PENDING.value,
+  IoTOtaTaskRecordStatusEnum.PUSHED.value,
+  IoTOtaTaskRecordStatusEnum.CANCELED.value,
+] // 次要升级状态
+const statisticsStatusColors: Record<number, string> = {
+  [IoTOtaTaskRecordStatusEnum.PENDING.value]: 'text-[#999]',
+  [IoTOtaTaskRecordStatusEnum.PUSHED.value]: 'text-[#4d80f0]',
+  [IoTOtaTaskRecordStatusEnum.UPGRADING.value]: 'text-[#f59e0b]',
+  [IoTOtaTaskRecordStatusEnum.SUCCESS.value]: 'text-[#16a34a]',
+  [IoTOtaTaskRecordStatusEnum.FAILURE.value]: 'text-[#ef4444]',
+  [IoTOtaTaskRecordStatusEnum.CANCELED.value]: 'text-[#999]',
+}
+const statisticsCards = computed(() => {
+  const dictOptions = getIntDictOptions(DICT_TYPE.IOT_OTA_TASK_RECORD_STATUS)
+  return Object.values(IoTOtaTaskRecordStatusEnum).map((status) => {
+    const dict = dictOptions.find(item => item.value === status.value)
+    return {
+      key: status.value,
+      label: dict?.label || status.label,
+      count: getStatisticsCount(status.value),
+      color: statisticsStatusColors[status.value] || 'text-[#333]',
+    }
+  })
+})
+const statisticsTotal = computed(() => statisticsCards.value.reduce((sum, item) => sum + item.count, 0)) // 升级设备总数
+const mainStatisticsCards = computed(() => statisticsCards.value.filter(item => mainStatisticsStatuses.includes(item.key)))
+const minorStatisticsCards = computed(() => statisticsCards.value.filter(item => minorStatisticsStatuses.includes(item.key)))
+const moreActions = computed(() => {
+  const actions: Array<{ name: string, value: string }> = []
+  if (hasAccessByCodes(['iot:ota-firmware:update'])) {
+    actions.push({ name: '编辑', value: 'edit' })
+  }
+  if (hasAccessByCodes(['iot:ota-firmware:delete'])) {
+    actions.push({ name: '删除', value: 'delete' })
+  }
+  return actions
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-iot/ota/firmware/index')
+}
+
+/** 加载固件详情 */
+async function getDetail() {
+  if (props.id && !deleting.value) {
+    detailData.value = await getOtaFirmware(props.id)
+  }
+}
+
+/** 加载升级统计 */
+async function getStatistics() {
+  if (!props.id) {
+    return
+  }
+  statistics.value = await getOtaTaskRecordStatusStatistics(props.id)
+}
+
+/** 获取统计数量 */
+function getStatisticsCount(status: number) {
+  return statistics.value[String(status)] || statistics.value[status] || 0
+}
+
+/** 编辑固件 */
+function handleEdit() {
+  uni.navigateTo({ url: `/pages-iot/ota/firmware/form/index?id=${props.id}` })
+}
+
+/** 创建升级任务 */
+function handleCreateTask() {
+  uni.navigateTo({ url: buildTaskQueryUrl('/pages-iot/ota/task/form/index') })
+}
+
+/** 查看升级任务 */
+function handleTaskList() {
+  uni.navigateTo({ url: buildTaskQueryUrl('/pages-iot/ota/task/index') })
+}
+
+/** 构建任务页面参数 */
+function buildTaskQueryUrl(baseUrl: string) {
+  const query = [
+    props.id ? `firmwareId=${props.id}` : '',
+    detailData.value?.productId ? `productId=${detailData.value.productId}` : '',
+  ].filter(Boolean).join('&')
+  return `${baseUrl}${query ? `?${query}` : ''}`
+}
+
+/** 更多操作 */
+function handleMoreAction({ item }: { item: { value: string } }) {
+  if (deleting.value) {
+    return
+  }
+  if (item.value === 'edit') {
+    handleEdit()
+  }
+  if (item.value === 'delete') {
+    handleDelete()
+  }
+}
+
+/** 删除固件 */
+async function handleDelete() {
+  if (!props.id || deleting.value) {
+    return
+  }
+  try {
+    await dialog.confirm({ title: '提示', msg: '确定要删除该固件吗？' })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    await deleteOtaFirmware(props.id)
+    toast.success('删除成功')
+    uni.$emit('iot:ota-firmware:reload')
+    delay(handleBack)
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 初始化 */
+onShow(() => {
+  getDetail()
+  getStatistics()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -6,24 +173,24 @@
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <!-- 基本信息 -->
       <wd-cell-group border>
-        <wd-cell title="固件编号" :value="String(formData?.id || '-')" />
-        <wd-cell title="固件名称" :value="formData?.name || '-'" />
-        <wd-cell title="所属产品" :value="formData?.productName || String(formData?.productId || '-')" />
-        <wd-cell title="版本号" :value="formData?.version || '-'" />
+        <wd-cell title="固件编号" :value="String(detailData?.id || '-')" />
+        <wd-cell title="固件名称" :value="detailData?.name || '-'" />
+        <wd-cell title="所属产品" :value="detailData?.productName || String(detailData?.productId || '-')" />
+        <wd-cell title="版本号" :value="detailData?.version || '-'" />
         <wd-cell title="文件地址">
           <view class="break-all text-right text-26rpx text-[#666]">
-            {{ formData?.fileUrl || '-' }}
+            {{ detailData?.fileUrl || '-' }}
           </view>
         </wd-cell>
-        <wd-cell title="文件大小" :value="formatFileSize(formData?.fileSize)" />
-        <wd-cell title="签名算法" :value="formData?.fileDigestAlgorithm || '-'" />
+        <wd-cell title="文件大小" :value="formatFileSize(detailData?.fileSize)" />
+        <wd-cell title="签名算法" :value="detailData?.fileDigestAlgorithm || '-'" />
         <wd-cell title="签名结果">
           <view class="break-all text-right text-26rpx text-[#666]">
-            {{ formData?.fileDigestValue || '-' }}
+            {{ detailData?.fileDigestValue || '-' }}
           </view>
         </wd-cell>
-        <wd-cell title="固件描述" :value="formData?.description || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
+        <wd-cell title="固件描述" :value="detailData?.description || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
       </wd-cell-group>
 
       <!-- 升级概览 -->
@@ -112,167 +279,3 @@
     <wd-action-sheet v-model="moreActionVisible" :actions="moreActions" @select="handleMoreAction" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
-import { onShow } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { deleteOtaFirmware, getOtaFirmware } from '@/api/iot/ota/firmware'
-import { getOtaTaskRecordStatusStatistics } from '@/api/iot/ota/task/record'
-import { useAccess } from '@/hooks/useAccess'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, IoTOtaTaskRecordStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { formatFileSize } from '@/utils/download'
-
-const props = defineProps<{ id?: number | any }>()
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const formData = ref<IotOtaFirmwareRespVO>() // 详情数据
-const statistics = ref<Record<string, number>>({}) // 升级统计
-const deleting = ref(false) // 删除状态
-const moreActionVisible = ref(false) // 更多操作菜单
-const mainStatisticsStatuses: number[] = [ // 核心升级状态
-  IoTOtaTaskRecordStatusEnum.UPGRADING.value,
-  IoTOtaTaskRecordStatusEnum.SUCCESS.value,
-  IoTOtaTaskRecordStatusEnum.FAILURE.value,
-]
-const minorStatisticsStatuses: number[] = [ // 次要升级状态
-  IoTOtaTaskRecordStatusEnum.PENDING.value,
-  IoTOtaTaskRecordStatusEnum.PUSHED.value,
-  IoTOtaTaskRecordStatusEnum.CANCELED.value,
-]
-const statisticsStatusColors: Record<number, string> = { // 升级状态数字颜色
-  [IoTOtaTaskRecordStatusEnum.PENDING.value]: 'text-[#999]',
-  [IoTOtaTaskRecordStatusEnum.PUSHED.value]: 'text-[#4d80f0]',
-  [IoTOtaTaskRecordStatusEnum.UPGRADING.value]: 'text-[#f59e0b]',
-  [IoTOtaTaskRecordStatusEnum.SUCCESS.value]: 'text-[#16a34a]',
-  [IoTOtaTaskRecordStatusEnum.FAILURE.value]: 'text-[#ef4444]',
-  [IoTOtaTaskRecordStatusEnum.CANCELED.value]: 'text-[#999]',
-}
-const statisticsCards = computed(() => { // 升级状态统计卡片
-  const dictOptions = getIntDictOptions(DICT_TYPE.IOT_OTA_TASK_RECORD_STATUS)
-  return Object.values(IoTOtaTaskRecordStatusEnum).map((status) => {
-    const dict = dictOptions.find(item => item.value === status.value)
-    return {
-      key: status.value,
-      label: dict?.label || status.label,
-      count: getStatisticsCount(status.value),
-      color: statisticsStatusColors[status.value] || 'text-[#333]',
-    }
-  })
-})
-const statisticsTotal = computed(() => statisticsCards.value.reduce((sum, item) => sum + item.count, 0)) // 升级设备总数
-const mainStatisticsCards = computed(() => statisticsCards.value.filter(item => mainStatisticsStatuses.includes(item.key))) // 核心升级状态卡片
-const minorStatisticsCards = computed(() => statisticsCards.value.filter(item => minorStatisticsStatuses.includes(item.key))) // 次要升级状态卡片
-const moreActions = computed(() => { // 更多操作
-  const actions: Array<{ name: string, value: string }> = []
-  if (hasAccessByCodes(['iot:ota-firmware:update'])) {
-    actions.push({ name: '编辑', value: 'edit' })
-  }
-  if (hasAccessByCodes(['iot:ota-firmware:delete'])) {
-    actions.push({ name: '删除', value: 'delete' })
-  }
-  return actions
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-iot/ota/firmware/index')
-}
-
-/** 加载固件详情 */
-async function getDetail() {
-  if (props.id && !deleting.value) {
-    formData.value = await getOtaFirmware(props.id)
-  }
-}
-
-/** 加载升级统计 */
-async function getStatistics() {
-  if (!props.id) {
-    return
-  }
-  statistics.value = await getOtaTaskRecordStatusStatistics(props.id)
-}
-
-/** 获取统计数量 */
-function getStatisticsCount(status: number) {
-  return statistics.value[String(status)] || statistics.value[status] || 0
-}
-
-/** 编辑固件 */
-function handleEdit() {
-  uni.navigateTo({ url: `/pages-iot/ota/firmware/form/index?id=${props.id}` })
-}
-
-/** 创建升级任务 */
-function handleCreateTask() {
-  uni.navigateTo({ url: buildTaskQueryUrl('/pages-iot/ota/task/form/index') })
-}
-
-/** 查看升级任务 */
-function handleTaskList() {
-  uni.navigateTo({ url: buildTaskQueryUrl('/pages-iot/ota/task/index') })
-}
-
-/** 构建任务页面参数 */
-function buildTaskQueryUrl(baseUrl: string) {
-  const query = [
-    props.id ? `firmwareId=${props.id}` : '',
-    formData.value?.productId ? `productId=${formData.value.productId}` : '',
-  ].filter(Boolean).join('&')
-  return `${baseUrl}${query ? `?${query}` : ''}`
-}
-
-/** 更多操作 */
-function handleMoreAction({ item }: { item: { value: string } }) {
-  if (deleting.value) {
-    return
-  }
-  if (item.value === 'edit') {
-    handleEdit()
-  }
-  if (item.value === 'delete') {
-    handleDelete()
-  }
-}
-
-/** 删除固件 */
-async function handleDelete() {
-  if (!props.id || deleting.value) {
-    return
-  }
-  try {
-    await dialog.confirm({ title: '提示', msg: '确定要删除该固件吗？' })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteOtaFirmware(props.id)
-    toast.success('删除成功')
-    uni.$emit('iot:ota-firmware:reload')
-    delay(handleBack)
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 初始化 */
-onShow(() => {
-  getDetail()
-  getStatistics()
-})
-</script>

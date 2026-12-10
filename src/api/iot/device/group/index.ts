@@ -11,7 +11,7 @@ export interface IotDeviceGroupPageReqVO extends PageParam {
 export interface IotDeviceGroupSaveReqVO {
   id?: number // 分组 ID
   name: string // 分组名字
-  status: number // 分组状态
+  status: number // 分组状态，参见 CommonStatusEnum 枚举
   description?: string // 分组描述
 }
 
@@ -19,23 +19,23 @@ export interface IotDeviceGroupSaveReqVO {
 export interface IotDeviceGroupRespVO {
   id?: number // 分组 ID
   name: string // 分组名字
-  status: number // 分组状态
+  status: number // 分组状态，参见 CommonStatusEnum 枚举
   description?: string // 分组描述
   createTime?: Date // 创建时间
   deviceCount?: number // 设备数量
 }
 
-/** 获取设备分组分页 */
+/** 查询设备分组分页 */
 export function getDeviceGroupPage(params: IotDeviceGroupPageReqVO) {
   return http.get<PageResult<IotDeviceGroupRespVO>>('/iot/device-group/page', params)
 }
 
-/** 获取设备分组详情 */
+/** 查询设备分组 */
 export function getDeviceGroup(id: number) {
   return http.get<IotDeviceGroupRespVO>(`/iot/device-group/get?id=${id}`)
 }
 
-/** 创建设备分组 */
+/** 新增设备分组 */
 export function createDeviceGroup(data: IotDeviceGroupSaveReqVO) {
   return http.post<number>('/iot/device-group/create', data)
 }
@@ -50,7 +50,7 @@ export function deleteDeviceGroup(id: number) {
   return http.delete<boolean>(`/iot/device-group/delete?id=${id}`)
 }
 
-/** 获取设备分组精简列表 */
+/** 查询设备分组精简列表 */
 export function getSimpleDeviceGroupList() {
-  return http.get<Pick<IotDeviceGroupRespVO, 'id' | 'name'>[]>('/iot/device-group/simple-list')
+  return http.get<IotDeviceGroupRespVO[]>('/iot/device-group/simple-list')
 }

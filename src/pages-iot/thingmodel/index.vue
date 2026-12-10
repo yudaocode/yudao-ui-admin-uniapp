@@ -1,3 +1,108 @@
+<!-- 物模型列表页 -->
+<script lang="ts" setup>
+import type { IotThingModelPageReqVO, IotThingModelRespVO } from '@/api/iot/thing-model'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
+import { getThingModelPage, getThingModelTSLByProductId } from '@/api/iot/thing-model'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE, getDataTypeOptionsLabel } from '@/utils/constants'
+import { formatJson } from '@/utils/format'
+import { parseId } from '@/utils/id'
+
+import SearchForm from './modules/search-form.vue'
+
+const props = defineProps<{ productId?: number | any }>()
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<IotThingModelRespVO[]>([])
+const pagingRef = ref<ZPagingRef<IotThingModelRespVO>>()
+const defaultProductId = props.productId ? parseId(props.productId) : undefined // 入口预置的产品编号
+const queryParams = ref<IotThingModelPageReqVO>({ productId: defaultProductId || -1 })
+const canCreate = computed(() => (parseId(queryParams.value.productId) as number) > 0) // 选定产品后才允许新增
+const showTsl = computed(() => (parseId(queryParams.value.productId) as number) > 0 && hasAccessByCodes(['iot:thing-model:query']))
+const tslVisible = ref(false)
+const tslJson = ref('')
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询物模型列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getThingModelPage({ ...queryParams.value, productId: queryParams.value.productId, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery(data?: Record<string, any>) {
+  queryParams.value = {
+    ...data,
+    productId: data?.productId ?? defaultProductId ?? -1,
+  }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 新增物模型 */
+function handleForm() {
+  uni.navigateTo({ url: `/pages-iot/thingmodel/form/index${queryParams.value.productId ? `?productId=${queryParams.value.productId}` : ''}` })
+}
+
+/** 查看物模型详情 */
+function handleDetail(id?: number) {
+  uni.navigateTo({ url: `/pages-iot/thingmodel/detail/index?id=${id}` })
+}
+
+/** 获取数据类型展示 */
+function getThingModelDataTypeLabel(item: IotThingModelRespVO) {
+  return getDataTypeOptionsLabel(item.property?.dataType) || '-'
+}
+
+/** 查看物模型 TSL */
+async function handleTsl() {
+  const productId = parseId(queryParams.value.productId) as number
+  if (!(productId > 0)) {
+    return
+  }
+  const tsl = await getThingModelTSLByProductId(productId)
+  tslJson.value = formatJson(tsl, '{}')
+  tslVisible.value = true
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('iot:thingmodel:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('iot:thingmodel:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -27,7 +132,7 @@
       @query="queryList"
     >
       <view class="p-24rpx">
-        <view v-for="item in list" :key="item.id" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm" @click="handleDetail(item)">
+        <view v-for="item in list" :key="item.id" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm" @click="handleDetail(item.id)">
           <view class="mb-16rpx flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
               {{ item.name }}
@@ -55,7 +160,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
 
     <!-- 物模型 TSL 弹窗 -->
@@ -74,105 +179,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { IotThingModelRespVO } from '@/api/iot/thingmodel'
-import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
-import { getThingModelPage, getThingModelTSLByProductId } from '@/api/iot/thingmodel'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE, getDataTypeOptionsLabel } from '@/utils/constants'
-import { formatJson } from '@/utils/format'
-import SearchForm from './modules/search-form.vue'
-
-const props = defineProps<{ productId?: number | any }>()
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<IotThingModelRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const defaultProductId = props.productId ? parseId(props.productId) : undefined // 入口预置产品
-const queryParams = ref<Record<string, any>>({ productId: defaultProductId || -1 }) // 查询参数
-const canCreate = computed(() => (parseId(queryParams.value.productId) as number) > 0) // 是否允许新增功能
-const showTsl = computed(() => (parseId(queryParams.value.productId) as number) > 0 && hasAccessByCodes(['iot:thing-model:query'])) // 是否展示 TSL 入口
-const tslVisible = ref(false) // TSL 弹窗显示状态
-const tslJson = ref('') // TSL JSON 文本
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询物模型列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getThingModelPage({ ...queryParams.value, productId: queryParams.value.productId, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = {
-    ...data,
-    productId: data?.productId ?? defaultProductId ?? -1,
-  }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增物模型 */
-function handleAdd() {
-  uni.navigateTo({ url: `/pages-iot/thingmodel/form/index${queryParams.value.productId ? `?productId=${queryParams.value.productId}` : ''}` })
-}
-
-/** 查看详情 */
-function handleDetail(item: IotThingModelRespVO) {
-  uni.navigateTo({ url: `/pages-iot/thingmodel/detail/index?id=${item.id}` })
-}
-
-/** 获取数据类型展示 */
-function getThingModelDataTypeLabel(item: IotThingModelRespVO) {
-  return getDataTypeOptionsLabel(item.property?.dataType) || '-'
-}
-
-/** 查看物模型 TSL */
-async function handleTsl() {
-  const productId = parseId(queryParams.value.productId) as number
-  if (!(productId > 0)) {
-    return
-  }
-  const tsl = await getThingModelTSLByProductId(productId)
-  tslJson.value = formatJson(tsl, '{}')
-  tslVisible.value = true
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('iot:thingmodel:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('iot:thingmodel:reload', reload)
-})
-</script>

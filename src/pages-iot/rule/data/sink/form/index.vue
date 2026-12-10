@@ -1,7 +1,303 @@
+<!-- 数据目的新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { DataSinkConfig, IotDataSinkRespVO, IotDataSinkSaveReqVO } from '@/api/iot/rule/data/sink'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { createDataSink, getDataSink, IotDataSinkTypeEnum, updateDataSink } from '@/api/iot/rule/data/sink'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { delay, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE, IOT_REDIS_DATA_STRUCTURE_OPTIONS, IotRedisDataStructureEnum } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{ id?: number | string }>()
+
+interface KeyValueRow {
+  key: string
+  value: string
+}
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}数据目的`)
+const formLoading = ref(false)
+const formData = ref<Omit<IotDataSinkSaveReqVO, 'config'> & Pick<IotDataSinkRespVO, 'config'>>({
+  id: undefined,
+  name: '',
+  description: '',
+  status: CommonStatusEnum.ENABLE,
+  type: IotDataSinkTypeEnum.HTTP,
+  config: createDefaultConfig(IotDataSinkTypeEnum.HTTP),
+})
+const httpHeaderRows = ref<KeyValueRow[]>([])
+const httpQueryRows = ref<KeyValueRow[]>([])
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '目的名称不能为空' }],
+  type: [{ required: true, message: '目的类型不能为空' }],
+  status: [{ required: true, message: '目的状态不能为空' }],
+})
+const formRef = ref<FormInstance>()
+const requestMethodOptions = [
+  { label: 'GET', value: 'GET' },
+  { label: 'POST', value: 'POST' },
+  { label: 'PUT', value: 'PUT' },
+  { label: 'DELETE', value: 'DELETE' },
+]
+const dataFormatOptions = [
+  { label: 'JSON', value: 'JSON' },
+  { label: 'BINARY', value: 'BINARY' },
+]
+const webSocketDataFormatOptions = [
+  { label: 'JSON', value: 'JSON' },
+  { label: 'TEXT', value: 'TEXT' },
+]
+const config = computed<DataSinkConfig>(() => formData.value.config || createDefaultConfig(formData.value.type))
+
+/** 创建默认配置 */
+function createDefaultConfig(type: number = IotDataSinkTypeEnum.HTTP): DataSinkConfig {
+  const base = { type: String(type) }
+  switch (type) {
+    case IotDataSinkTypeEnum.TCP:
+      return { ...base, host: '', port: 8080, connectTimeoutMs: 5000, readTimeoutMs: 10000, ssl: false, sslCertPath: '', dataFormat: 'JSON', heartbeatIntervalMs: 30000, reconnectIntervalMs: 5000, maxReconnectAttempts: 3 }
+    case IotDataSinkTypeEnum.WEBSOCKET:
+      return { ...base, serverUrl: '', connectTimeoutMs: 5000, sendTimeoutMs: 10000, heartbeatIntervalMs: 30000, heartbeatMessage: '{"type":"heartbeat"}', subprotocols: '', customHeaders: '', verifySslCert: true, dataFormat: 'JSON', reconnectIntervalMs: 5000, maxReconnectAttempts: 3, enableCompression: false, sendRetryCount: 1, sendRetryIntervalMs: 1000 }
+    case IotDataSinkTypeEnum.MQTT:
+      return { ...base, url: '', username: '', password: '', clientId: '', topic: '' }
+    case IotDataSinkTypeEnum.DATABASE:
+      return { ...base, jdbcUrl: '', username: '', password: '', tableName: 'iot_device_message_sink' }
+    case IotDataSinkTypeEnum.REDIS_STREAM:
+      return { ...base, host: '', port: 6379, password: '', database: 0, topic: '', dataStructure: IotRedisDataStructureEnum.STREAM }
+    case IotDataSinkTypeEnum.ROCKETMQ:
+      return { ...base, nameServer: '', accessKey: '', secretKey: '', group: '', topic: '', tags: '' }
+    case IotDataSinkTypeEnum.RABBITMQ:
+      return { ...base, host: '', port: 5672, virtualHost: '/', username: '', password: '', exchange: '', routingKey: '', queue: '' }
+    case IotDataSinkTypeEnum.KAFKA:
+      return { ...base, bootstrapServers: '', username: '', password: '', ssl: false, topic: '' }
+    case IotDataSinkTypeEnum.HTTP:
+    default:
+      return { ...base, url: '', method: 'POST', headers: {}, query: {}, body: '' }
+  }
+}
+
+/** 合并默认配置 */
+function normalizeConfig(type?: number, source?: DataSinkConfig) {
+  const currentType = type || IotDataSinkTypeEnum.HTTP
+  const normalized = { ...createDefaultConfig(currentType), ...(source || {}), type: String(currentType) }
+  if (currentType === IotDataSinkTypeEnum.REDIS_STREAM) {
+    normalized.dataStructure ??= IotRedisDataStructureEnum.STREAM
+  }
+  return normalized
+}
+
+/** 对象转换为 Key/Value 行 */
+function objectToKeyValueRows(data?: unknown): KeyValueRow[] {
+  if (!data || Array.isArray(data) || typeof data !== 'object') {
+    return []
+  }
+  return Object.entries(data as Record<string, any>).map(([key, value]) => ({
+    key,
+    value: value === undefined || value === null ? '' : String(value),
+  }))
+}
+
+/** 同步 HTTP Key/Value 行 */
+function syncHttpConfigRows() {
+  if (formData.value.type !== IotDataSinkTypeEnum.HTTP) {
+    return
+  }
+  httpHeaderRows.value = objectToKeyValueRows(config.value.headers)
+  httpQueryRows.value = objectToKeyValueRows(config.value.query)
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-iot/rule/data/sink/index')
+}
+
+/** 加载数据目的详情 */
+async function getDetail() {
+  if (!props.id) return
+  formData.value = await getDataSink(props.id as number)
+  formData.value.type = formData.value.type || IotDataSinkTypeEnum.HTTP
+  formData.value.config = normalizeConfig(formData.value.type, formData.value.config)
+  syncHttpConfigRows()
+}
+
+/** 类型变更时重置配置 */
+function handleTypeChange() {
+  formData.value.config = createDefaultConfig(formData.value.type)
+  syncHttpConfigRows()
+}
+
+/** 添加 HTTP 请求头 */
+function handleHttpHeaderAdd() {
+  httpHeaderRows.value.push({ key: '', value: '' })
+}
+
+/** 移除 HTTP 请求头 */
+function handleHttpHeaderRemove(index: number) {
+  httpHeaderRows.value.splice(index, 1)
+}
+
+/** 添加 HTTP 请求参数 */
+function handleHttpQueryAdd() {
+  httpQueryRows.value.push({ key: '', value: '' })
+}
+
+/** 移除 HTTP 请求参数 */
+function handleHttpQueryRemove(index: number) {
+  httpQueryRows.value.splice(index, 1)
+}
+
+/** 判断字段为空 */
+function isBlank(value: unknown) {
+  return value === undefined || value === null || value === ''
+}
+
+/** 校验必填配置 */
+function validateRequired(fields: Array<{ key: string, label: string }>) {
+  const missing = fields.find(item => isBlank(config.value[item.key]))
+  if (missing) {
+    toast.warning(`${missing.label}不能为空`)
+    return false
+  }
+  return true
+}
+
+/** 构建 Key/Value 对象 */
+function buildKeyValueObject(rows: KeyValueRow[], label: string) {
+  const data: Record<string, string> = {}
+  for (let index = 0; index < rows.length; index += 1) {
+    const row = rows[index]
+    const key = String(row.key ?? '').trim()
+    const value = String(row.value ?? '')
+    if (!key && !value.trim()) {
+      continue
+    }
+    if (!key) {
+      toast.warning(`${label}第 ${index + 1} 行名称不能为空`)
+      return undefined
+    }
+    if (data[key] !== undefined) {
+      toast.warning(`${label}「${key}」不能重复`)
+      return undefined
+    }
+    data[key] = value
+  }
+  return data
+}
+
+/** 构建提交配置 */
+function buildSubmitConfig() {
+  switch (formData.value.type) {
+    case IotDataSinkTypeEnum.HTTP: {
+      if (!validateRequired([{ key: 'url', label: '请求地址' }, { key: 'method', label: '请求方法' }])) {
+        return undefined
+      }
+      const headers = buildKeyValueObject(httpHeaderRows.value, '请求头')
+      if (headers === undefined) {
+        return undefined
+      }
+      const query = buildKeyValueObject(httpQueryRows.value, '请求参数')
+      if (query === undefined) {
+        return undefined
+      }
+      return { ...config.value, headers, query }
+    }
+    case IotDataSinkTypeEnum.TCP:
+      if (!validateRequired([{ key: 'host', label: '服务器地址' }, { key: 'port', label: '端口' }, { key: 'connectTimeoutMs', label: '连接超时' }, { key: 'readTimeoutMs', label: '读取超时' }, { key: 'dataFormat', label: '数据格式' }])) {
+        return undefined
+      }
+      return { ...config.value }
+    case IotDataSinkTypeEnum.WEBSOCKET:
+      if (!validateRequired([{ key: 'serverUrl', label: '服务器地址' }, { key: 'connectTimeoutMs', label: '连接超时' }, { key: 'sendTimeoutMs', label: '发送超时' }, { key: 'dataFormat', label: '数据格式' }])) {
+        return undefined
+      }
+      return { ...config.value }
+    case IotDataSinkTypeEnum.MQTT:
+      if (!validateRequired([{ key: 'url', label: '服务地址' }, { key: 'username', label: '用户名' }, { key: 'password', label: '密码' }, { key: 'clientId', label: '客户端 ID' }, { key: 'topic', label: '主题' }])) {
+        return undefined
+      }
+      return { ...config.value }
+    case IotDataSinkTypeEnum.DATABASE:
+      if (!validateRequired([{ key: 'jdbcUrl', label: 'JDBC 地址' }, { key: 'tableName', label: '目标表名' }])) {
+        return undefined
+      }
+      return { ...config.value }
+    case IotDataSinkTypeEnum.ROCKETMQ:
+      if (!validateRequired([{ key: 'nameServer', label: 'NameServer' }, { key: 'accessKey', label: 'AccessKey' }, { key: 'secretKey', label: 'SecretKey' }, { key: 'group', label: '消费组' }, { key: 'topic', label: '主题' }])) {
+        return undefined
+      }
+      return { ...config.value }
+    case IotDataSinkTypeEnum.KAFKA:
+      if (!validateRequired([{ key: 'bootstrapServers', label: '服务地址' }, { key: 'topic', label: '主题' }])) {
+        return undefined
+      }
+      return { ...config.value }
+    case IotDataSinkTypeEnum.RABBITMQ:
+      if (!validateRequired([{ key: 'host', label: '主机地址' }, { key: 'port', label: '端口' }, { key: 'virtualHost', label: '虚拟主机' }, { key: 'exchange', label: '交换机' }, { key: 'routingKey', label: '路由键' }, { key: 'queue', label: '队列' }])) {
+        return undefined
+      }
+      return { ...config.value }
+    case IotDataSinkTypeEnum.REDIS_STREAM:
+      if (!validateRequired([{ key: 'host', label: '主机地址' }, { key: 'port', label: '端口' }, { key: 'database', label: '数据库' }, { key: 'topic', label: '主题' }, { key: 'dataStructure', label: '数据结构' }])) {
+        return undefined
+      }
+      if (!IOT_REDIS_DATA_STRUCTURE_OPTIONS.some(item => item.value === config.value.dataStructure)) {
+        toast.warning('请选择有效的数据结构')
+        return undefined
+      }
+      return { ...config.value }
+    default:
+      toast.warning('请选择目的类型')
+      return undefined
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+  const submitConfig = buildSubmitConfig()
+  if (!submitConfig) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = { ...formData.value, config: submitConfig }
+    if (props.id) {
+      await updateDataSink(data)
+      toast.success('修改成功')
+    } else {
+      await createDataSink(data)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('iot:data-sink:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
-    <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
     <!-- 表单区域 -->
     <view>
@@ -59,7 +355,7 @@
             <view class="border-t border-[#f2f3f5] px-24rpx py-20rpx">
               <view class="mb-16rpx flex items-center justify-between">
                 <text class="text-28rpx text-[#333]">请求头</text>
-                <wd-button size="small" type="primary" variant="plain" @click="addHttpHeader">
+                <wd-button size="small" type="primary" variant="plain" @click="handleHttpHeaderAdd">
                   新增
                 </wd-button>
               </view>
@@ -74,7 +370,7 @@
                 <wd-input v-model="item.key" class="mb-12rpx" placeholder="请输入请求头名称" clearable />
                 <view class="flex items-center gap-12rpx">
                   <wd-input v-model="item.value" class="min-w-0 flex-1" placeholder="请输入请求头值" clearable />
-                  <wd-button size="small" type="danger" variant="plain" @click="removeHttpHeader(index)">
+                  <wd-button size="small" type="danger" variant="plain" @click="handleHttpHeaderRemove(index)">
                     删除
                   </wd-button>
                 </view>
@@ -83,7 +379,7 @@
             <view class="border-t border-[#f2f3f5] px-24rpx py-20rpx">
               <view class="mb-16rpx flex items-center justify-between">
                 <text class="text-28rpx text-[#333]">请求参数</text>
-                <wd-button size="small" type="primary" variant="plain" @click="addHttpQuery">
+                <wd-button size="small" type="primary" variant="plain" @click="handleHttpQueryAdd">
                   新增
                 </wd-button>
               </view>
@@ -98,7 +394,7 @@
                 <wd-input v-model="item.key" class="mb-12rpx" placeholder="请输入参数名称" clearable />
                 <view class="flex items-center gap-12rpx">
                   <wd-input v-model="item.value" class="min-w-0 flex-1" placeholder="请输入参数值" clearable />
-                  <wd-button size="small" type="danger" variant="plain" @click="removeHttpQuery(index)">
+                  <wd-button size="small" type="danger" variant="plain" @click="handleHttpQueryRemove(index)">
                     删除
                   </wd-button>
                 </view>
@@ -348,301 +644,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DataSinkConfig, IotDataSinkRespVO, IotDataSinkSaveReqVO } from '@/api/iot/rule/data/sink'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createDataSink, getDataSink, IotDataSinkTypeEnum, updateDataSink } from '@/api/iot/rule/data/sink'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE, IOT_REDIS_DATA_STRUCTURE_OPTIONS, IotRedisDataStructureEnum } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{ id?: number | string }>()
-
-interface KeyValueRow {
-  key: string
-  value: string
-}
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑数据目的' : '新增数据目的')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Omit<IotDataSinkSaveReqVO, 'config'> & Pick<IotDataSinkRespVO, 'config'>>({
-  id: undefined,
-  name: '',
-  description: '',
-  status: CommonStatusEnum.ENABLE,
-  type: IotDataSinkTypeEnum.HTTP,
-  config: createDefaultConfig(IotDataSinkTypeEnum.HTTP),
-}) // 表单数据
-const httpHeaderRows = ref<KeyValueRow[]>([]) // HTTP 请求头
-const httpQueryRows = ref<KeyValueRow[]>([]) // HTTP 请求参数
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '目的名称不能为空' }],
-  type: [{ required: true, message: '目的类型不能为空' }],
-  status: [{ required: true, message: '目的状态不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const requestMethodOptions = [
-  { label: 'GET', value: 'GET' },
-  { label: 'POST', value: 'POST' },
-  { label: 'PUT', value: 'PUT' },
-  { label: 'DELETE', value: 'DELETE' },
-]
-const dataFormatOptions = [
-  { label: 'JSON', value: 'JSON' },
-  { label: 'BINARY', value: 'BINARY' },
-]
-const webSocketDataFormatOptions = [
-  { label: 'JSON', value: 'JSON' },
-  { label: 'TEXT', value: 'TEXT' },
-]
-const config = computed<DataSinkConfig>(() => formData.value.config || createDefaultConfig(formData.value.type)) // 目的配置
-
-/** 创建默认配置 */
-function createDefaultConfig(type: number = IotDataSinkTypeEnum.HTTP): DataSinkConfig {
-  const base = { type: String(type) }
-  switch (type) {
-    case IotDataSinkTypeEnum.TCP:
-      return { ...base, host: '', port: 8080, connectTimeoutMs: 5000, readTimeoutMs: 10000, ssl: false, sslCertPath: '', dataFormat: 'JSON', heartbeatIntervalMs: 30000, reconnectIntervalMs: 5000, maxReconnectAttempts: 3 }
-    case IotDataSinkTypeEnum.WEBSOCKET:
-      return { ...base, serverUrl: '', connectTimeoutMs: 5000, sendTimeoutMs: 10000, heartbeatIntervalMs: 30000, heartbeatMessage: '{"type":"heartbeat"}', subprotocols: '', customHeaders: '', verifySslCert: true, dataFormat: 'JSON', reconnectIntervalMs: 5000, maxReconnectAttempts: 3, enableCompression: false, sendRetryCount: 1, sendRetryIntervalMs: 1000 }
-    case IotDataSinkTypeEnum.MQTT:
-      return { ...base, url: '', username: '', password: '', clientId: '', topic: '' }
-    case IotDataSinkTypeEnum.DATABASE:
-      return { ...base, jdbcUrl: '', username: '', password: '', tableName: 'iot_device_message_sink' }
-    case IotDataSinkTypeEnum.REDIS_STREAM:
-      return { ...base, host: '', port: 6379, password: '', database: 0, topic: '', dataStructure: IotRedisDataStructureEnum.STREAM }
-    case IotDataSinkTypeEnum.ROCKETMQ:
-      return { ...base, nameServer: '', accessKey: '', secretKey: '', group: '', topic: '', tags: '' }
-    case IotDataSinkTypeEnum.RABBITMQ:
-      return { ...base, host: '', port: 5672, virtualHost: '/', username: '', password: '', exchange: '', routingKey: '', queue: '' }
-    case IotDataSinkTypeEnum.KAFKA:
-      return { ...base, bootstrapServers: '', username: '', password: '', ssl: false, topic: '' }
-    case IotDataSinkTypeEnum.HTTP:
-    default:
-      return { ...base, url: '', method: 'POST', headers: {}, query: {}, body: '' }
-  }
-}
-
-/** 合并默认配置 */
-function normalizeConfig(type?: number, source?: DataSinkConfig) {
-  const currentType = type || IotDataSinkTypeEnum.HTTP
-  const normalized = { ...createDefaultConfig(currentType), ...(source || {}), type: String(currentType) }
-  if (currentType === IotDataSinkTypeEnum.REDIS_STREAM) {
-    normalized.dataStructure ??= IotRedisDataStructureEnum.STREAM
-  }
-  return normalized
-}
-
-/** 对象转换为 Key/Value 行 */
-function objectToKeyValueRows(data?: unknown): KeyValueRow[] {
-  if (!data || Array.isArray(data) || typeof data !== 'object') {
-    return []
-  }
-  return Object.entries(data as Record<string, any>).map(([key, value]) => ({
-    key,
-    value: value === undefined || value === null ? '' : String(value),
-  }))
-}
-
-/** 同步 HTTP Key/Value 行 */
-function syncHttpConfigRows() {
-  if (formData.value.type !== IotDataSinkTypeEnum.HTTP) {
-    return
-  }
-  httpHeaderRows.value = objectToKeyValueRows(config.value.headers)
-  httpQueryRows.value = objectToKeyValueRows(config.value.query)
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-iot/rule/data/sink/index')
-}
-
-/** 加载数据目的详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getDataSink(props.id as number)
-  formData.value.type = formData.value.type || IotDataSinkTypeEnum.HTTP
-  formData.value.config = normalizeConfig(formData.value.type, formData.value.config)
-  syncHttpConfigRows()
-}
-
-/** 类型变更时重置配置 */
-function handleTypeChange() {
-  formData.value.config = createDefaultConfig(formData.value.type)
-  syncHttpConfigRows()
-}
-
-/** 新增 HTTP 请求头 */
-function addHttpHeader() {
-  httpHeaderRows.value.push({ key: '', value: '' })
-}
-
-/** 删除 HTTP 请求头 */
-function removeHttpHeader(index: number) {
-  httpHeaderRows.value.splice(index, 1)
-}
-
-/** 新增 HTTP 请求参数 */
-function addHttpQuery() {
-  httpQueryRows.value.push({ key: '', value: '' })
-}
-
-/** 删除 HTTP 请求参数 */
-function removeHttpQuery(index: number) {
-  httpQueryRows.value.splice(index, 1)
-}
-
-/** 判断字段为空 */
-function isBlank(value: unknown) {
-  return value === undefined || value === null || value === ''
-}
-
-/** 校验必填配置 */
-function validateRequired(fields: Array<{ key: string, label: string }>) {
-  const missing = fields.find(item => isBlank(config.value[item.key]))
-  if (missing) {
-    toast.warning(`${missing.label}不能为空`)
-    return false
-  }
-  return true
-}
-
-/** 构建 Key/Value 对象 */
-function buildKeyValueObject(rows: KeyValueRow[], label: string) {
-  const data: Record<string, string> = {}
-  for (let index = 0; index < rows.length; index += 1) {
-    const row = rows[index]
-    const key = String(row.key ?? '').trim()
-    const value = String(row.value ?? '')
-    if (!key && !value.trim()) {
-      continue
-    }
-    if (!key) {
-      toast.warning(`${label}第 ${index + 1} 行名称不能为空`)
-      return undefined
-    }
-    if (data[key] !== undefined) {
-      toast.warning(`${label}「${key}」不能重复`)
-      return undefined
-    }
-    data[key] = value
-  }
-  return data
-}
-
-/** 构建提交配置 */
-function buildSubmitConfig() {
-  switch (formData.value.type) {
-    case IotDataSinkTypeEnum.HTTP: {
-      if (!validateRequired([{ key: 'url', label: '请求地址' }, { key: 'method', label: '请求方法' }])) {
-        return undefined
-      }
-      const headers = buildKeyValueObject(httpHeaderRows.value, '请求头')
-      if (headers === undefined) {
-        return undefined
-      }
-      const query = buildKeyValueObject(httpQueryRows.value, '请求参数')
-      if (query === undefined) {
-        return undefined
-      }
-      return { ...config.value, headers, query }
-    }
-    case IotDataSinkTypeEnum.TCP:
-      if (!validateRequired([{ key: 'host', label: '服务器地址' }, { key: 'port', label: '端口' }, { key: 'connectTimeoutMs', label: '连接超时' }, { key: 'readTimeoutMs', label: '读取超时' }, { key: 'dataFormat', label: '数据格式' }])) {
-        return undefined
-      }
-      return { ...config.value }
-    case IotDataSinkTypeEnum.WEBSOCKET:
-      if (!validateRequired([{ key: 'serverUrl', label: '服务器地址' }, { key: 'connectTimeoutMs', label: '连接超时' }, { key: 'sendTimeoutMs', label: '发送超时' }, { key: 'dataFormat', label: '数据格式' }])) {
-        return undefined
-      }
-      return { ...config.value }
-    case IotDataSinkTypeEnum.MQTT:
-      if (!validateRequired([{ key: 'url', label: '服务地址' }, { key: 'username', label: '用户名' }, { key: 'password', label: '密码' }, { key: 'clientId', label: '客户端 ID' }, { key: 'topic', label: '主题' }])) {
-        return undefined
-      }
-      return { ...config.value }
-    case IotDataSinkTypeEnum.DATABASE:
-      if (!validateRequired([{ key: 'jdbcUrl', label: 'JDBC 地址' }, { key: 'tableName', label: '目标表名' }])) {
-        return undefined
-      }
-      return { ...config.value }
-    case IotDataSinkTypeEnum.ROCKETMQ:
-      if (!validateRequired([{ key: 'nameServer', label: 'NameServer' }, { key: 'accessKey', label: 'AccessKey' }, { key: 'secretKey', label: 'SecretKey' }, { key: 'group', label: '消费组' }, { key: 'topic', label: '主题' }])) {
-        return undefined
-      }
-      return { ...config.value }
-    case IotDataSinkTypeEnum.KAFKA:
-      if (!validateRequired([{ key: 'bootstrapServers', label: '服务地址' }, { key: 'topic', label: '主题' }])) {
-        return undefined
-      }
-      return { ...config.value }
-    case IotDataSinkTypeEnum.RABBITMQ:
-      if (!validateRequired([{ key: 'host', label: '主机地址' }, { key: 'port', label: '端口' }, { key: 'virtualHost', label: '虚拟主机' }, { key: 'exchange', label: '交换机' }, { key: 'routingKey', label: '路由键' }, { key: 'queue', label: '队列' }])) {
-        return undefined
-      }
-      return { ...config.value }
-    case IotDataSinkTypeEnum.REDIS_STREAM:
-      if (!validateRequired([{ key: 'host', label: '主机地址' }, { key: 'port', label: '端口' }, { key: 'database', label: '数据库' }, { key: 'topic', label: '主题' }, { key: 'dataStructure', label: '数据结构' }])) {
-        return undefined
-      }
-      if (!IOT_REDIS_DATA_STRUCTURE_OPTIONS.some(item => item.value === config.value.dataStructure)) {
-        toast.warning('请选择有效的数据结构')
-        return undefined
-      }
-      return { ...config.value }
-    default:
-      toast.warning('请选择目的类型')
-      return undefined
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  const submitConfig = buildSubmitConfig()
-  if (!submitConfig) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data = { ...formData.value, config: submitConfig }
-    if (props.id) {
-      await updateDataSink(data)
-      toast.success('修改成功')
-    } else {
-      await createDataSink(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('iot:data-sink:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

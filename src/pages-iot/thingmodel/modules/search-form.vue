@@ -1,3 +1,64 @@
+<script lang="ts" setup>
+import { computed, reactive, ref } from 'vue'
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import ProductSearchPicker from '@/pages-iot/product/product/components/product-search-picker.vue'
+
+const props = defineProps<{ defaultProductId?: number | any }>()
+const emit = defineEmits<{
+  search: [data: Record<string, any>]
+  reset: []
+}>()
+const visible = ref(false)
+const productPickerRef = ref<InstanceType<typeof ProductSearchPicker>>()
+const defaultProductId = props.defaultProductId ? parseId(props.defaultProductId) : undefined // 入口预置产品
+const formData = reactive({
+  productId: defaultProductId,
+  identifier: undefined as string | undefined,
+  name: undefined as string | undefined,
+  type: undefined as number | undefined,
+})
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.productId) {
+    conditions.push(`产品:${productPickerRef.value?.format(formData.productId) || formData.productId}`)
+  }
+  if (formData.identifier) {
+    conditions.push(`标识:${formData.identifier}`)
+  }
+  if (formData.name) {
+    conditions.push(`名称:${formData.name}`)
+  }
+  if (formData.type !== undefined) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.IOT_THING_MODEL_TYPE, formData.type)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索物模型'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    productId: formData.productId,
+    identifier: formData.identifier || undefined,
+    name: formData.name || undefined,
+    type: formData.type,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.productId = defaultProductId
+  formData.identifier = undefined
+  formData.name = undefined
+  formData.type = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -43,65 +104,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import ProductSearchPicker from '@/pages-iot/product/product/components/product-search-picker.vue'
-
-const props = defineProps<{ defaultProductId?: number | any }>()
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-const visible = ref(false)
-const productPickerRef = ref<InstanceType<typeof ProductSearchPicker>>()
-const defaultProductId = props.defaultProductId ? parseId(props.defaultProductId) : undefined // 入口预置产品
-const formData = reactive({
-  productId: defaultProductId,
-  identifier: undefined as string | undefined,
-  name: undefined as string | undefined,
-  type: undefined as number | undefined,
-})
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.productId) {
-    conditions.push(`产品:${productPickerRef.value?.format(formData.productId) || formData.productId}`)
-  }
-  if (formData.identifier) {
-    conditions.push(`标识:${formData.identifier}`)
-  }
-  if (formData.name) {
-    conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.type !== undefined) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.IOT_THING_MODEL_TYPE, formData.type)}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索物模型'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    productId: formData.productId,
-    identifier: formData.identifier || undefined,
-    name: formData.name || undefined,
-    type: formData.type,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.productId = defaultProductId
-  formData.identifier = undefined
-  formData.name = undefined
-  formData.type = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

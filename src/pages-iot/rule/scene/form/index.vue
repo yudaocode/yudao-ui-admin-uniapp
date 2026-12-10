@@ -1,89 +1,13 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <scroll-view scroll-y class="min-h-0 w-full flex-1 pb-180rpx">
-      <!-- 基础信息 -->
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="规则名称" title-width="200rpx" prop="name">
-            <wd-input v-model="formData.name" placeholder="请输入规则名称" clearable />
-          </wd-form-item>
-          <wd-form-item title="规则状态" title-width="200rpx" center prop="status">
-            <wd-radio-group v-model="formData.status" type="button">
-              <wd-radio
-                v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
-                :key="dict.value"
-                :name="dict.value"
-                :value="dict.value"
-              >
-                {{ dict.label }}
-              </wd-radio>
-            </wd-radio-group>
-          </wd-form-item>
-          <wd-form-item title="规则描述" title-width="200rpx" prop="description">
-            <wd-textarea v-model="formData.description" placeholder="请输入规则描述" :maxlength="200" show-word-limit />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-
-      <!-- 触发器（满足任一即触发） -->
-      <view class="mt-20rpx px-24rpx">
-        <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
-          触发器（满足任一即触发）
-        </view>
-        <TriggerItem
-          v-for="(trigger, index) in formData.triggers"
-          :key="index"
-          :trigger="trigger"
-          :product-options="productOptions"
-          :index="index"
-          @update:trigger="updateTrigger(index, $event)"
-          @remove="removeTrigger(index)"
-        />
-        <wd-button size="small" type="primary" variant="plain" @click="addTrigger">
-          + 添加触发器
-        </wd-button>
-      </view>
-
-      <!-- 执行器 -->
-      <view class="mt-24rpx px-24rpx">
-        <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
-          执行器
-        </view>
-        <ActionItem
-          v-for="(action, index) in formData.actions"
-          :key="index"
-          :action="action"
-          :product-options="productOptions"
-          :alert-config-options="alertConfigOptions"
-          :index="index"
-          @update:action="updateAction(index, $event)"
-          @remove="removeAction(index)"
-        />
-        <wd-button size="small" type="primary" variant="plain" @click="addAction">
-          + 添加执行器
-        </wd-button>
-      </view>
-    </scroll-view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 场景联动新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
 import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotSceneRuleAction, IotSceneRuleSaveReqVO, IotSceneRuleTrigger } from '@/api/iot/rule/scene'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
 import { getSimpleProductList } from '@/api/iot/product/product'
 import { createSceneRule, getSceneRule, updateSceneRule } from '@/api/iot/rule/scene'
@@ -92,6 +16,7 @@ import { validateActionItem, validateTriggerItem } from '@/pages-iot/rule/scene/
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, IotRuleSceneActionTypeEnum, IotRuleSceneTriggerTypeEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
+
 import ActionItem from './modules/action-item.vue'
 import TriggerItem from './modules/trigger-item.vue'
 
@@ -104,10 +29,10 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑场景联动' : '新增场景联动')
-const formLoading = ref(false) // 表单提交状态
+const title = computed(() => `${props.id ? '编辑' : '新增'}场景联动`)
+const formLoading = ref(false)
 const productOptions = ref<IotProductRespVO[]>([])
-const alertConfigOptions = ref<Pick<IotAlertConfigRespVO, 'id' | 'name'>[]>([]) // 告警配置选项
+const alertConfigOptions = ref<IotAlertConfigRespVO[]>([])
 const formData = ref<IotSceneRuleSaveReqVO>({
   id: undefined,
   name: '',
@@ -115,12 +40,12 @@ const formData = ref<IotSceneRuleSaveReqVO>({
   status: CommonStatusEnum.ENABLE,
   triggers: [createTrigger()],
   actions: [],
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   name: [{ required: true, message: '规则名称不能为空' }],
   status: [{ required: true, message: '规则状态不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 创建默认触发器 */
 function createTrigger(): IotSceneRuleTrigger {
@@ -154,12 +79,12 @@ function handleBack() {
 }
 
 /** 添加触发器 */
-function addTrigger() {
+function handleTriggerAdd() {
   formData.value.triggers?.push(createTrigger())
 }
 
-/** 删除触发器 */
-function removeTrigger(index: number) {
+/** 移除触发器 */
+function handleTriggerRemove(index: number) {
   formData.value.triggers?.splice(index, 1)
 }
 
@@ -171,12 +96,12 @@ function updateTrigger(index: number, trigger: IotSceneRuleTrigger) {
 }
 
 /** 添加执行器 */
-function addAction() {
+function handleActionAdd() {
   formData.value.actions?.push(createAction())
 }
 
-/** 删除执行器 */
-function removeAction(index: number) {
+/** 移除执行器 */
+function handleActionRemove(index: number) {
   formData.value.actions?.splice(index, 1)
 }
 
@@ -255,3 +180,82 @@ onMounted(async () => {
   await getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <scroll-view scroll-y class="min-h-0 w-full flex-1 pb-180rpx">
+      <!-- 基础信息 -->
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="规则名称" title-width="200rpx" prop="name">
+            <wd-input v-model="formData.name" placeholder="请输入规则名称" clearable />
+          </wd-form-item>
+          <wd-form-item title="规则状态" title-width="200rpx" center prop="status">
+            <wd-radio-group v-model="formData.status" type="button">
+              <wd-radio
+                v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
+                :key="dict.value"
+                :name="dict.value"
+                :value="dict.value"
+              >
+                {{ dict.label }}
+              </wd-radio>
+            </wd-radio-group>
+          </wd-form-item>
+          <wd-form-item title="规则描述" title-width="200rpx" prop="description">
+            <wd-textarea v-model="formData.description" placeholder="请输入规则描述" :maxlength="200" show-word-limit />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+
+      <!-- 触发器（满足任一即触发） -->
+      <view class="mt-20rpx px-24rpx">
+        <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
+          触发器（满足任一即触发）
+        </view>
+        <TriggerItem
+          v-for="(trigger, index) in formData.triggers"
+          :key="index"
+          :trigger="trigger"
+          :product-options="productOptions"
+          :index="index"
+          @update:trigger="updateTrigger(index, $event)"
+          @remove="handleTriggerRemove(index)"
+        />
+        <wd-button size="small" type="primary" variant="plain" @click="handleTriggerAdd">
+          + 添加触发器
+        </wd-button>
+      </view>
+
+      <!-- 执行器 -->
+      <view class="mt-24rpx px-24rpx">
+        <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
+          执行器
+        </view>
+        <ActionItem
+          v-for="(action, index) in formData.actions"
+          :key="index"
+          :action="action"
+          :product-options="productOptions"
+          :alert-config-options="alertConfigOptions"
+          :index="index"
+          @update:action="updateAction(index, $event)"
+          @remove="handleActionRemove(index)"
+        />
+        <wd-button size="small" type="primary" variant="plain" @click="handleActionAdd">
+          + 添加执行器
+        </wd-button>
+      </view>
+    </scroll-view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

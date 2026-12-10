@@ -1,70 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <ProductFormPicker v-model="formData.productId" label="所属产品" label-width="220rpx" prop="productId" :disabled="!!props.id" @change="handleProductChange" />
-          <wd-form-item title="DeviceName" title-width="220rpx" prop="deviceName">
-            <wd-input v-model="formData.deviceName" placeholder="请输入 DeviceName" :disabled="!!props.id" clearable />
-          </wd-form-item>
-          <wd-form-item title="备注名称" title-width="220rpx" prop="nickname">
-            <wd-input v-model="formData.nickname" placeholder="请输入备注名称" clearable />
-          </wd-form-item>
-          <wd-form-item title="设备图片" title-width="220rpx" prop="picUrl">
-            <yd-upload-img v-model="formData.picUrl" directory="iot/device" />
-          </wd-form-item>
-          <DeviceGroupFormPicker
-            v-model="formData.groupIds"
-            label-width="220rpx"
-          />
-          <wd-form-item title="设备序列号" title-width="220rpx" prop="serialNumber">
-            <wd-input v-model="formData.serialNumber" placeholder="请输入设备序列号" clearable />
-          </wd-form-item>
-          <wd-form-item title="经度" title-width="220rpx" prop="longitude" center>
-            <wd-input-number
-              v-model="longitudeModel"
-              :min="-180"
-              :max="180"
-              :step="0.000001"
-              :precision="6"
-              input-width="280rpx"
-              allow-null
-            />
-          </wd-form-item>
-          <wd-form-item title="纬度" title-width="220rpx" prop="latitude" center>
-            <wd-input-number
-              v-model="latitudeModel"
-              :min="-90"
-              :max="90"
-              :step="0.000001"
-              :precision="6"
-              input-width="280rpx"
-              allow-null
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 设备新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import type { IotProductRespVO } from '@/api/iot/product/product'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { createDevice, getDevice, updateDevice } from '@/api/iot/device/device'
 import DeviceGroupFormPicker from '@/pages-iot/device/group/components/device-group-form-picker.vue'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
@@ -72,6 +14,11 @@ import { delay, navigateBackPlus } from '@/utils'
 import { toFiniteNumber } from '@/utils/format'
 import { isEmptyValue } from '@/utils/is'
 import { createFormSchema } from '@/utils/wot'
+
+type DeviceFormData = Omit<IotDeviceRespVO, 'longitude' | 'latitude'> & {
+  longitude?: number | string
+  latitude?: number | string
+}
 
 const props = defineProps<{ id?: number | any }>()
 
@@ -83,11 +30,7 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑设备' : '新增设备')
-type DeviceFormData = Omit<IotDeviceRespVO, 'longitude' | 'latitude'> & {
-  longitude?: number | string
-  latitude?: number | string
-}
+const title = computed(() => `${props.id ? '编辑' : '新增'}设备`)
 const formLoading = ref(false)
 const formData = ref<DeviceFormData>({
   id: undefined,
@@ -184,13 +127,12 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
+  if (!valid) return
   formLoading.value = true
   try {
+    // 提交请求
     const data: IotDeviceRespVO = {
       ...formData.value,
       longitude: toFiniteNumber(formData.value.longitude),
@@ -215,3 +157,64 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <ProductFormPicker v-model="formData.productId" label="所属产品" label-width="220rpx" prop="productId" :disabled="!!props.id" @change="handleProductChange" />
+          <wd-form-item title="DeviceName" title-width="220rpx" prop="deviceName">
+            <wd-input v-model="formData.deviceName" placeholder="请输入 DeviceName" :disabled="!!props.id" clearable />
+          </wd-form-item>
+          <wd-form-item title="备注名称" title-width="220rpx" prop="nickname">
+            <wd-input v-model="formData.nickname" placeholder="请输入备注名称" clearable />
+          </wd-form-item>
+          <wd-form-item title="设备图片" title-width="220rpx" prop="picUrl">
+            <yd-upload-img v-model="formData.picUrl" directory="iot/device" />
+          </wd-form-item>
+          <DeviceGroupFormPicker
+            v-model="formData.groupIds"
+            label-width="220rpx"
+          />
+          <wd-form-item title="设备序列号" title-width="220rpx" prop="serialNumber">
+            <wd-input v-model="formData.serialNumber" placeholder="请输入设备序列号" clearable />
+          </wd-form-item>
+          <wd-form-item title="经度" title-width="220rpx" prop="longitude" center>
+            <wd-input-number
+              v-model="longitudeModel"
+              :min="-180"
+              :max="180"
+              :step="0.000001"
+              :precision="6"
+              input-width="280rpx"
+              allow-null
+            />
+          </wd-form-item>
+          <wd-form-item title="纬度" title-width="220rpx" prop="latitude" center>
+            <wd-input-number
+              v-model="latitudeModel"
+              :min="-90"
+              :max="90"
+              :step="0.000001"
+              :precision="6"
+              input-width="280rpx"
+              allow-null
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

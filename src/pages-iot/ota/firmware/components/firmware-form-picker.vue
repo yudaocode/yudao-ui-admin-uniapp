@@ -1,26 +1,10 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <FirmwarePicker
-    ref="pickerRef"
-    :clearable="clearable"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
+
 import { computed, ref, watch } from 'vue'
+
 import { getOtaFirmware } from '@/api/iot/ota/firmware'
+
 import FirmwarePicker from './firmware-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -127,3 +111,22 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <FirmwarePicker
+    ref="pickerRef"
+    :clearable="clearable"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

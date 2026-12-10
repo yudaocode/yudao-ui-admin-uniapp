@@ -1,34 +1,8 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    is-link
-    :value="selectedLabel"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <wd-select-picker
-    ref="pickerRef"
-    v-model="selectedValue"
-    :title="label"
-    :columns="resolvedColumns"
-    :label-key="labelKey"
-    :value-key="valueKey"
-    :type="type"
-    filterable
-    root-portal
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { IotThingModelRespVO } from '@/api/iot/thingmodel'
+import type { IotThingModelRespVO } from '@/api/iot/thing-model'
 import { computed, ref, watch } from 'vue'
-import { getThingModelList } from '@/api/iot/thingmodel'
+import { getThingModelList } from '@/api/iot/thing-model'
 
 type PickerValue = number | string | number[]
 
@@ -124,3 +98,29 @@ function handleConfirm({ value }: { value: PickerValue }) {
 
 watch(() => [props.productId, props.thingModelType], loadOptions, { immediate: true })
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    is-link
+    :value="selectedLabel"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <wd-select-picker
+    ref="pickerRef"
+    v-model="selectedValue"
+    :title="label"
+    :columns="resolvedColumns"
+    :label-key="labelKey"
+    :value-key="valueKey"
+    :type="type"
+    filterable
+    root-portal
+    @confirm="handleConfirm"
+  />
+</template>

@@ -1,244 +1,12 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="物模型数据" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 物模型运行态分类 -->
-    <view class="bg-white">
-      <wd-tabs v-model="activeTab" line-theme="text" @change="handleTabChange">
-        <wd-tab title="属性" :name="0" />
-        <wd-tab title="事件" :name="1" />
-        <wd-tab title="服务" :name="2" />
-      </wd-tabs>
-    </view>
-
-    <!-- 属性 -->
-    <template v-if="activeTab === 0">
-      <!-- 搜索组件 -->
-      <view class="p-24rpx pb-0" @click="visible = true">
-        <wd-search :placeholder="placeholder" hide-cancel disabled />
-      </view>
-
-      <!-- 刷新工具栏 -->
-      <view class="mx-24rpx mt-16rpx flex justify-end">
-        <view class="flex items-center gap-8rpx rounded-12rpx bg-white px-20rpx py-12rpx">
-          <text class="text-24rpx text-[#666]">定时刷新</text>
-          <wd-switch v-model="autoRefresh" size="20px" />
-        </view>
-      </view>
-
-      <!-- 搜索弹窗 -->
-      <wd-popup
-        v-model="visible"
-        position="top"
-        :custom-style="getTopPopupStyle()"
-        :modal-style="getTopPopupModalStyle()"
-        @close="visible = false"
-      >
-        <view class="yd-search-form-container">
-          <view class="yd-search-form-item">
-            <view class="yd-search-form-label">
-              属性关键字
-            </view>
-            <wd-input v-model="formData.keyword" placeholder="请输入属性名称或标识符" clearable />
-          </view>
-          <view class="yd-search-form-actions">
-            <wd-button class="flex-1" variant="plain" @click="handleReset">
-              重置
-            </wd-button>
-            <wd-button class="flex-1" type="primary" @click="handleSearch">
-              搜索
-            </wd-button>
-          </view>
-        </view>
-      </wd-popup>
-
-      <!-- 属性列表 -->
-      <view class="min-h-0 flex-1 overflow-y-auto p-24rpx">
-        <wd-loading v-if="loading" />
-        <view v-else-if="list.length === 0" class="py-80rpx text-center text-28rpx text-[#999]">
-          暂无物模型属性数据
-        </view>
-        <view v-else>
-          <view v-for="item in list" :key="item.identifier" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-            <view class="mb-16rpx flex items-start justify-between gap-16rpx">
-              <view class="min-w-0 flex-1 break-all text-32rpx text-[#333] font-semibold leading-40rpx">
-                {{ item.name || item.identifier }}
-              </view>
-              <view class="shrink-0 rounded-6rpx bg-[#f0f5ff] px-12rpx py-4rpx text-24rpx text-[#2f54eb]">
-                {{ item.dataType || '-' }}
-              </view>
-            </view>
-            <view class="mb-12rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.identifier || '-' }}
-            </view>
-            <view class="mb-12rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">属性值：</text><text class="break-all">{{ formatValueWithUnit(item) }}</text>
-            </view>
-            <view class="mb-16rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">更新时间：</text>{{ formatDateTime(item.updateTime) || '-' }}
-            </view>
-            <view class="flex justify-end">
-              <wd-button size="small" type="primary" variant="plain" @click="handleHistory(item)">
-                查看历史
-              </wd-button>
-            </view>
-          </view>
-        </view>
-      </view>
-    </template>
-
-    <!-- 事件 -->
-    <view v-else-if="activeTab === 1" class="min-h-0 flex flex-1 flex-col">
-      <view class="p-24rpx pb-0" @click="openMessageSearch">
-        <wd-search :placeholder="eventPlaceholder" hide-cancel disabled />
-      </view>
-      <z-paging
-        ref="eventPagingRef"
-        v-model="eventList"
-        :fixed="false"
-        class="min-h-0 flex-1"
-        :default-page-size="10"
-        :refresher-enabled="true"
-        :inside-more="true"
-        :loading-more-default-as-loading="true"
-        empty-view-text="暂无事件上报数据"
-        @query="queryEventList"
-      >
-        <view class="p-24rpx">
-          <view v-for="(item, index) in eventList" :key="index" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-            <view class="mb-16rpx flex items-start justify-between gap-16rpx">
-              <view class="min-w-0 flex-1 break-all text-32rpx text-[#333] font-semibold leading-40rpx">
-                {{ getEventName(item.request?.identifier) }}
-              </view>
-              <view class="shrink-0 rounded-6rpx bg-[#f0f5ff] px-12rpx py-4rpx text-24rpx text-[#2f54eb]">
-                {{ getEventType(item.request?.identifier) }}
-              </view>
-            </view>
-            <view class="mb-12rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.request?.identifier || '-' }}
-            </view>
-            <view class="mb-12rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">输入参数：</text><text class="break-all">{{ parseParams(item.request?.params) }}</text>
-            </view>
-            <view class="text-24rpx text-[#999]">
-              <text class="mr-8rpx">上报时间：</text>{{ formatDateTime(item.request?.reportTime) || '-' }}
-            </view>
-          </view>
-        </view>
-      </z-paging>
-    </view>
-
-    <!-- 服务 -->
-    <view v-else class="min-h-0 flex flex-1 flex-col">
-      <view class="p-24rpx pb-0" @click="openMessageSearch">
-        <wd-search :placeholder="servicePlaceholder" hide-cancel disabled />
-      </view>
-      <z-paging
-        ref="servicePagingRef"
-        v-model="serviceList"
-        :fixed="false"
-        class="min-h-0 flex-1"
-        :default-page-size="10"
-        :refresher-enabled="true"
-        :inside-more="true"
-        :loading-more-default-as-loading="true"
-        empty-view-text="暂无服务调用数据"
-        @query="queryServiceList"
-      >
-        <view class="p-24rpx">
-          <view v-for="(item, index) in serviceList" :key="index" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-            <view class="mb-16rpx flex items-start justify-between gap-16rpx">
-              <view class="min-w-0 flex-1 break-all text-32rpx text-[#333] font-semibold leading-40rpx">
-                {{ getServiceName(item.request?.identifier) }}
-              </view>
-              <view class="shrink-0 rounded-6rpx bg-[#f0f5ff] px-12rpx py-4rpx text-24rpx text-[#2f54eb]">
-                {{ getCallType(item.request?.identifier) }}
-              </view>
-            </view>
-            <view class="mb-12rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.request?.identifier || '-' }}
-            </view>
-            <view class="mb-12rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">输入参数：</text><text class="break-all">{{ parseParams(item.request?.params) }}</text>
-            </view>
-            <view class="mb-12rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">输出参数：</text><text class="break-all">{{ formatReply(item.reply) }}</text>
-            </view>
-            <view class="mb-8rpx text-24rpx text-[#999]">
-              <text class="mr-8rpx">调用时间：</text>{{ formatDateTime(item.request?.reportTime) || '-' }}
-            </view>
-            <view class="text-24rpx text-[#999]">
-              <text class="mr-8rpx">响应时间：</text>{{ formatDateTime(item.reply?.reportTime) || '-' }}
-            </view>
-          </view>
-        </view>
-      </z-paging>
-    </view>
-
-    <!-- 事件/服务搜索弹窗 -->
-    <wd-popup
-      v-model="messageSearchVisible"
-      position="top"
-      :custom-style="getTopPopupStyle()"
-      :modal-style="getTopPopupModalStyle()"
-      @close="messageSearchVisible = false"
-    >
-      <view class="yd-search-form-container">
-        <yd-search-picker
-          v-model="messageSearchData.identifier"
-          :label="activeTab === 1 ? '事件标识符' : '服务标识符'"
-          :columns="currentMessageIdentifierOptions"
-          all-option
-        />
-        <yd-search-date-range v-model="messageSearchData.times" label="时间范围" />
-        <view class="yd-search-form-actions">
-          <wd-button class="flex-1" variant="plain" @click="handleMessageReset">
-            重置
-          </wd-button>
-          <wd-button class="flex-1" type="primary" @click="handleMessageSearch">
-            搜索
-          </wd-button>
-        </view>
-      </view>
-    </wd-popup>
-
-    <!-- 历史数据弹窗 -->
-    <wd-popup v-model="historyVisible" position="bottom" custom-style="border-radius: 24rpx 24rpx 0 0;">
-      <view class="max-h-[70vh] p-24rpx">
-        <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-          {{ currentProperty?.name || currentProperty?.identifier || '属性历史' }}
-        </view>
-        <view v-if="historyLoading" class="py-60rpx text-center">
-          <wd-loading />
-        </view>
-        <view v-else-if="historyList.length === 0" class="py-60rpx text-center text-28rpx text-[#999]">
-          最近 7 天暂无历史数据
-        </view>
-        <scroll-view v-else scroll-y class="max-h-[48vh]">
-          <view v-for="item in historyList" :key="String(item.updateTime) + String(item.value)" class="mb-16rpx rounded-8rpx bg-[#f7f8fa] p-16rpx">
-            <view class="break-all text-28rpx text-[#333]">
-              {{ formatJson(item.value, '-') }}
-            </view>
-            <view class="mt-8rpx text-24rpx text-[#999]">
-              {{ formatDateTime(item.updateTime) || '-' }}
-            </view>
-          </view>
-        </scroll-view>
-        <wd-button class="mt-24rpx" block @click="historyVisible = false">
-          关闭
-        </wd-button>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
+<!-- 设备物模型数据页 -->
 <script lang="ts" setup>
 import type { IotDeviceMessageRespPairVO, IotDevicePropertyDetailRespVO, IotDevicePropertyRespVO } from '@/api/iot/device/device'
-import type { IotThingModelRespVO } from '@/api/iot/thingmodel'
+import type { IotThingModelRespVO } from '@/api/iot/thing-model'
+
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+
 import { getDevice, getDeviceMessagePairPage, getHistoryDevicePropertyList, getLatestDeviceProperties } from '@/api/iot/device/device'
-import { getThingModelList } from '@/api/iot/thingmodel'
+import { getThingModelList } from '@/api/iot/thing-model'
 import { getIotOptionLabel, IotDeviceMessageMethodEnum, IoTThingModelEventTypeEnum, IoTThingModelServiceCallTypeEnum, IoTThingModelTypeEnum } from '@/utils/constants'
 import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
 import { formatDateRange, formatDateTime } from '@/utils/date'
@@ -589,3 +357,238 @@ onMounted(() => {
   getList()
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar title="物模型数据" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 物模型运行态分类 -->
+    <view class="bg-white">
+      <wd-tabs v-model="activeTab" line-theme="text" @change="handleTabChange">
+        <wd-tab title="属性" :name="0" />
+        <wd-tab title="事件" :name="1" />
+        <wd-tab title="服务" :name="2" />
+      </wd-tabs>
+    </view>
+
+    <!-- 属性 -->
+    <template v-if="activeTab === 0">
+      <!-- 搜索组件 -->
+      <view class="p-24rpx pb-0" @click="visible = true">
+        <wd-search :placeholder="placeholder" hide-cancel disabled />
+      </view>
+
+      <!-- 刷新工具栏 -->
+      <view class="mx-24rpx mt-16rpx flex justify-end">
+        <view class="flex items-center gap-8rpx rounded-12rpx bg-white px-20rpx py-12rpx">
+          <text class="text-24rpx text-[#666]">定时刷新</text>
+          <wd-switch v-model="autoRefresh" size="20px" />
+        </view>
+      </view>
+
+      <!-- 搜索弹窗 -->
+      <wd-popup
+        v-model="visible"
+        position="top"
+        :custom-style="getTopPopupStyle()"
+        :modal-style="getTopPopupModalStyle()"
+        @close="visible = false"
+      >
+        <view class="yd-search-form-container">
+          <view class="yd-search-form-item">
+            <view class="yd-search-form-label">
+              属性关键字
+            </view>
+            <wd-input v-model="formData.keyword" placeholder="请输入属性名称或标识符" clearable />
+          </view>
+          <view class="yd-search-form-actions">
+            <wd-button class="flex-1" variant="plain" @click="handleReset">
+              重置
+            </wd-button>
+            <wd-button class="flex-1" type="primary" @click="handleSearch">
+              搜索
+            </wd-button>
+          </view>
+        </view>
+      </wd-popup>
+
+      <!-- 属性列表 -->
+      <view class="min-h-0 flex-1 overflow-y-auto p-24rpx">
+        <wd-loading v-if="loading" />
+        <view v-else-if="list.length === 0" class="py-80rpx text-center text-28rpx text-[#999]">
+          暂无物模型属性数据
+        </view>
+        <view v-else>
+          <view v-for="item in list" :key="item.identifier" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+            <view class="mb-16rpx flex items-start justify-between gap-16rpx">
+              <view class="min-w-0 flex-1 break-all text-32rpx text-[#333] font-semibold leading-40rpx">
+                {{ item.name || item.identifier }}
+              </view>
+              <view class="shrink-0 rounded-6rpx bg-[#f0f5ff] px-12rpx py-4rpx text-24rpx text-[#2f54eb]">
+                {{ item.dataType || '-' }}
+              </view>
+            </view>
+            <view class="mb-12rpx text-26rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.identifier || '-' }}
+            </view>
+            <view class="mb-12rpx text-26rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">属性值：</text><text class="break-all">{{ formatValueWithUnit(item) }}</text>
+            </view>
+            <view class="mb-16rpx text-26rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">更新时间：</text>{{ formatDateTime(item.updateTime) || '-' }}
+            </view>
+            <view class="flex justify-end">
+              <wd-button size="small" type="primary" variant="plain" @click="handleHistory(item)">
+                查看历史
+              </wd-button>
+            </view>
+          </view>
+        </view>
+      </view>
+    </template>
+
+    <!-- 事件 -->
+    <view v-else-if="activeTab === 1" class="min-h-0 flex flex-1 flex-col">
+      <view class="p-24rpx pb-0" @click="openMessageSearch">
+        <wd-search :placeholder="eventPlaceholder" hide-cancel disabled />
+      </view>
+      <z-paging
+        ref="eventPagingRef"
+        v-model="eventList"
+        :fixed="false"
+        class="min-h-0 flex-1"
+        :default-page-size="10"
+        :refresher-enabled="true"
+        :inside-more="true"
+        :loading-more-default-as-loading="true"
+        empty-view-text="暂无事件上报数据"
+        @query="queryEventList"
+      >
+        <view class="p-24rpx">
+          <view v-for="(item, index) in eventList" :key="index" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+            <view class="mb-16rpx flex items-start justify-between gap-16rpx">
+              <view class="min-w-0 flex-1 break-all text-32rpx text-[#333] font-semibold leading-40rpx">
+                {{ getEventName(item.request?.identifier) }}
+              </view>
+              <view class="shrink-0 rounded-6rpx bg-[#f0f5ff] px-12rpx py-4rpx text-24rpx text-[#2f54eb]">
+                {{ getEventType(item.request?.identifier) }}
+              </view>
+            </view>
+            <view class="mb-12rpx text-26rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.request?.identifier || '-' }}
+            </view>
+            <view class="mb-12rpx text-26rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">输入参数：</text><text class="break-all">{{ parseParams(item.request?.params) }}</text>
+            </view>
+            <view class="text-24rpx text-[#999]">
+              <text class="mr-8rpx">上报时间：</text>{{ formatDateTime(item.request?.reportTime) || '-' }}
+            </view>
+          </view>
+        </view>
+      </z-paging>
+    </view>
+
+    <!-- 服务 -->
+    <view v-else class="min-h-0 flex flex-1 flex-col">
+      <view class="p-24rpx pb-0" @click="openMessageSearch">
+        <wd-search :placeholder="servicePlaceholder" hide-cancel disabled />
+      </view>
+      <z-paging
+        ref="servicePagingRef"
+        v-model="serviceList"
+        :fixed="false"
+        class="min-h-0 flex-1"
+        :default-page-size="10"
+        :refresher-enabled="true"
+        :inside-more="true"
+        :loading-more-default-as-loading="true"
+        empty-view-text="暂无服务调用数据"
+        @query="queryServiceList"
+      >
+        <view class="p-24rpx">
+          <view v-for="(item, index) in serviceList" :key="index" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+            <view class="mb-16rpx flex items-start justify-between gap-16rpx">
+              <view class="min-w-0 flex-1 break-all text-32rpx text-[#333] font-semibold leading-40rpx">
+                {{ getServiceName(item.request?.identifier) }}
+              </view>
+              <view class="shrink-0 rounded-6rpx bg-[#f0f5ff] px-12rpx py-4rpx text-24rpx text-[#2f54eb]">
+                {{ getCallType(item.request?.identifier) }}
+              </view>
+            </view>
+            <view class="mb-12rpx text-26rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.request?.identifier || '-' }}
+            </view>
+            <view class="mb-12rpx text-26rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">输入参数：</text><text class="break-all">{{ parseParams(item.request?.params) }}</text>
+            </view>
+            <view class="mb-12rpx text-26rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">输出参数：</text><text class="break-all">{{ formatReply(item.reply) }}</text>
+            </view>
+            <view class="mb-8rpx text-24rpx text-[#999]">
+              <text class="mr-8rpx">调用时间：</text>{{ formatDateTime(item.request?.reportTime) || '-' }}
+            </view>
+            <view class="text-24rpx text-[#999]">
+              <text class="mr-8rpx">响应时间：</text>{{ formatDateTime(item.reply?.reportTime) || '-' }}
+            </view>
+          </view>
+        </view>
+      </z-paging>
+    </view>
+
+    <!-- 事件/服务搜索弹窗 -->
+    <wd-popup
+      v-model="messageSearchVisible"
+      position="top"
+      :custom-style="getTopPopupStyle()"
+      :modal-style="getTopPopupModalStyle()"
+      @close="messageSearchVisible = false"
+    >
+      <view class="yd-search-form-container">
+        <yd-search-picker
+          v-model="messageSearchData.identifier"
+          :label="activeTab === 1 ? '事件标识符' : '服务标识符'"
+          :columns="currentMessageIdentifierOptions"
+          all-option
+        />
+        <yd-search-date-range v-model="messageSearchData.times" label="时间范围" />
+        <view class="yd-search-form-actions">
+          <wd-button class="flex-1" variant="plain" @click="handleMessageReset">
+            重置
+          </wd-button>
+          <wd-button class="flex-1" type="primary" @click="handleMessageSearch">
+            搜索
+          </wd-button>
+        </view>
+      </view>
+    </wd-popup>
+
+    <!-- 历史数据弹窗 -->
+    <wd-popup v-model="historyVisible" position="bottom" custom-style="border-radius: 24rpx 24rpx 0 0;">
+      <view class="max-h-[70vh] p-24rpx">
+        <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+          {{ currentProperty?.name || currentProperty?.identifier || '属性历史' }}
+        </view>
+        <view v-if="historyLoading" class="py-60rpx text-center">
+          <wd-loading />
+        </view>
+        <view v-else-if="historyList.length === 0" class="py-60rpx text-center text-28rpx text-[#999]">
+          最近 7 天暂无历史数据
+        </view>
+        <scroll-view v-else scroll-y class="max-h-[48vh]">
+          <view v-for="item in historyList" :key="String(item.updateTime) + String(item.value)" class="mb-16rpx rounded-8rpx bg-[#f7f8fa] p-16rpx">
+            <view class="break-all text-28rpx text-[#333]">
+              {{ formatJson(item.value, '-') }}
+            </view>
+            <view class="mt-8rpx text-24rpx text-[#999]">
+              {{ formatDateTime(item.updateTime) || '-' }}
+            </view>
+          </view>
+        </scroll-view>
+        <wd-button class="mt-24rpx" block @click="historyVisible = false">
+          关闭
+        </wd-button>
+      </view>
+    </wd-popup>
+  </view>
+</template>

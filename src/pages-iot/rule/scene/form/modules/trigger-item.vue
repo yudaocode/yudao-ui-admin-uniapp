@@ -1,90 +1,9 @@
-<template>
-  <view class="mb-20rpx rounded-12rpx bg-white">
-    <view class="flex items-center justify-between px-24rpx py-16rpx">
-      <text class="text-28rpx text-[#333] font-semibold">触发器 {{ index + 1 }}</text>
-      <text class="text-26rpx text-[#fa4350]" @click="emit('remove')">删除</text>
-    </view>
-    <wd-cell-group border>
-      <yd-form-picker
-        v-model="triggerData.type"
-        label="触发方式"
-        :columns="triggerTypeOptions"
-        label-key="label"
-        value-key="value"
-        placeholder="请选择触发方式"
-        label-width="200rpx"
-        @update:model-value="onTypeChange"
-      />
-      <!-- 设备类触发 -->
-      <template v-if="isDevice">
-        <ProductFormPicker
-          v-model="triggerData.productId"
-          label="产品"
-          label-width="200rpx"
-          placeholder="请选择产品"
-          :columns="productOptions"
-          @update:model-value="onProductChange"
-        />
-        <DeviceFormPicker
-          v-model="triggerData.deviceId"
-          label="设备"
-          label-width="200rpx"
-          placeholder="请选择设备"
-          :columns="deviceOptions"
-        />
-        <ThingModelPicker
-          v-if="showIdentifier"
-          v-model="triggerData.identifier"
-          label="监控项"
-          :columns="identifierOptions"
-          label-key="name"
-          value-key="identifier"
-          placeholder="请选择监控项"
-          label-width="200rpx"
-        />
-        <template v-if="showOperatorValue">
-          <yd-form-picker
-            :model-value="triggerData.operator"
-            label="操作符"
-            :columns="operatorOptions"
-            label-key="label"
-            value-key="value"
-            placeholder="请选择操作符"
-            label-width="200rpx"
-            @update:model-value="onOperatorChange"
-          />
-          <yd-form-picker
-            v-if="isStateUpdate"
-            v-model="triggerData.value"
-            label="设备状态"
-            :columns="deviceStatusOptions"
-            label-key="label"
-            value-key="value"
-            placeholder="请选择设备状态"
-            label-width="200rpx"
-          />
-          <wd-form-item v-else title="比较值" title-width="200rpx">
-            <ValueInput v-model="triggerData.value" :operator="triggerData.operator" />
-          </wd-form-item>
-        </template>
-      </template>
-      <!-- 定时触发 -->
-      <wd-form-item v-else title="CRON 表达式" title-width="200rpx">
-        <wd-input v-model="triggerData.cronExpression" placeholder="如 0 0 12 * * ?" />
-      </wd-form-item>
-    </wd-cell-group>
-
-    <!-- 附加条件组 -->
-    <ConditionGroupEditor v-model="triggerData.conditionGroups" :product-options="productOptions" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotSceneRuleTrigger } from '@/api/iot/rule/scene'
 import { computed, ref, watch } from 'vue'
 import { getDeviceListByProductId } from '@/api/iot/device/device'
-import { getThingModelList } from '@/api/iot/thingmodel'
+import { getThingModelList } from '@/api/iot/thing-model'
 import DeviceFormPicker from '@/pages-iot/device/device/components/device-form-picker.vue'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
 import ThingModelPicker from '@/pages-iot/thingmodel/components/thing-model-picker.vue'
@@ -183,3 +102,84 @@ function onProductChange() {
   triggerData.value.identifier = undefined
 }
 </script>
+
+<template>
+  <view class="mb-20rpx rounded-12rpx bg-white">
+    <view class="flex items-center justify-between px-24rpx py-16rpx">
+      <text class="text-28rpx text-[#333] font-semibold">触发器 {{ index + 1 }}</text>
+      <text class="text-26rpx text-[#fa4350]" @click="emit('remove')">删除</text>
+    </view>
+    <wd-cell-group border>
+      <yd-form-picker
+        v-model="triggerData.type"
+        label="触发方式"
+        :columns="triggerTypeOptions"
+        label-key="label"
+        value-key="value"
+        placeholder="请选择触发方式"
+        label-width="200rpx"
+        @update:model-value="onTypeChange"
+      />
+      <!-- 设备类触发 -->
+      <template v-if="isDevice">
+        <ProductFormPicker
+          v-model="triggerData.productId"
+          label="产品"
+          label-width="200rpx"
+          placeholder="请选择产品"
+          :columns="productOptions"
+          @update:model-value="onProductChange"
+        />
+        <DeviceFormPicker
+          v-model="triggerData.deviceId"
+          label="设备"
+          label-width="200rpx"
+          placeholder="请选择设备"
+          :columns="deviceOptions"
+        />
+        <ThingModelPicker
+          v-if="showIdentifier"
+          v-model="triggerData.identifier"
+          label="监控项"
+          :columns="identifierOptions"
+          label-key="name"
+          value-key="identifier"
+          placeholder="请选择监控项"
+          label-width="200rpx"
+        />
+        <template v-if="showOperatorValue">
+          <yd-form-picker
+            :model-value="triggerData.operator"
+            label="操作符"
+            :columns="operatorOptions"
+            label-key="label"
+            value-key="value"
+            placeholder="请选择操作符"
+            label-width="200rpx"
+            @update:model-value="onOperatorChange"
+          />
+          <yd-form-picker
+            v-if="isStateUpdate"
+            v-model="triggerData.value"
+            label="设备状态"
+            :columns="deviceStatusOptions"
+            label-key="label"
+            value-key="value"
+            placeholder="请选择设备状态"
+            label-width="200rpx"
+          />
+          <wd-form-item v-else title="比较值" title-width="200rpx">
+            <ValueInput v-model="triggerData.value" :operator="triggerData.operator" />
+          </wd-form-item>
+        </template>
+      </template>
+      <!-- 定时触发 -->
+      <wd-form-item v-else title="CRON 表达式" title-width="200rpx">
+        <wd-input v-model="triggerData.cronExpression" placeholder="如 0 0 12 * * ?" />
+      </wd-form-item>
+    </wd-cell-group>
+
+    <!-- 附加条件组 -->
+    <ConditionGroupEditor v-model="triggerData.conditionGroups" :product-options="productOptions" />
+  </view>
+</template>

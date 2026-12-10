@@ -1,101 +1,13 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="物模型详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="功能编号" :value="String(formData?.id || '-')" />
-        <wd-cell title="产品编号" :value="String(formData?.productId || '-')" />
-        <wd-cell title="功能类型">
-          <dict-tag :type="DICT_TYPE.IOT_THING_MODEL_TYPE" :value="formData?.type" />
-        </wd-cell>
-        <wd-cell title="功能名称" :value="formData?.name || '-'" />
-        <wd-cell title="标识符" :value="formData?.identifier || '-'" />
-        <wd-cell title="功能描述" :value="formData?.description || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-      </wd-cell-group>
-
-      <!-- 功能定义 -->
-      <view class="mt-20rpx">
-        <wd-cell-group border>
-          <!-- 属性 -->
-          <template v-if="isProperty">
-            <wd-cell title="数据类型" :value="getDataTypeOptionsLabel(property?.dataType) || '-'" />
-            <wd-cell title="读写类型" :value="optionLabel(accessModeOptions, property?.accessMode)" />
-            <template v-if="isNumberType">
-              <wd-cell title="取值范围" :value="`${formatSpecValue(numberDataSpecs?.min)} ~ ${formatSpecValue(numberDataSpecs?.max)}`" />
-              <wd-cell title="步长" :value="formatSpecValue(numberDataSpecs?.step)" />
-              <wd-cell title="单位" :value="formatSpecValue(numberDataSpecs?.unitName)" />
-            </template>
-            <wd-cell v-else-if="isTextType" title="数据长度" :value="formatSpecValue(textDataSpecs?.length)" />
-            <template v-else-if="isEnumOrBool">
-              <wd-cell
-                v-for="item in enumOrBoolSpecs"
-                :key="String(item.value)"
-                :title="`${isBoolType ? '布尔值' : '枚举值'} ${item.value}`"
-                :value="item.name || '-'"
-              />
-            </template>
-            <template v-else-if="isArrayType">
-              <wd-cell title="元素类型" :value="formatDataType(arrayDataSpecs?.childDataType)" />
-              <wd-cell title="元素个数" :value="formatSpecValue(arrayDataSpecs?.size)" />
-              <wd-cell
-                v-if="arrayDataSpecs?.childDataType === IoTDataSpecsDataTypeEnum.STRUCT"
-                title="结构体字段"
-                :value="structFieldsText(arrayDataSpecs?.dataSpecsList)"
-              />
-            </template>
-            <wd-cell v-else-if="isStructType" title="结构体字段" :value="structFieldsText(property?.dataSpecsList)" />
-          </template>
-          <!-- 服务 -->
-          <template v-else-if="isService">
-            <wd-cell title="调用方式" :value="optionLabel(callTypeOptions, service?.callType)" />
-            <wd-cell title="输入参数" :value="paramsText(service?.inputParams)" />
-            <wd-cell title="输出参数" :value="paramsText(service?.outputParams)" />
-          </template>
-          <!-- 事件 -->
-          <template v-else-if="isEvent">
-            <wd-cell title="事件类型" :value="optionLabel(eventTypeOptions, event?.type)" />
-            <wd-cell title="输出参数" :value="paramsText(event?.outputParams)" />
-          </template>
-        </wd-cell-group>
-      </view>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['iot:thing-model:update'])"
-          class="flex-1"
-          type="warning"
-          @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['iot:thing-model:delete'])"
-          class="flex-1"
-          type="danger"
-          :loading="deleting"
-          @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 物模型详情页 -->
 <script lang="ts" setup>
-import type { DataSpecsEnumOrBoolData, DataSpecsNumberData, IotThingModelRespVO, ThingModelArrayDataSpecs, ThingModelDataSpecs, ThingModelDateOrTextDataSpecs, ThingModelParam, ThingModelStructDataSpecs } from '@/api/iot/thingmodel'
+import type { DataSpecsEnumOrBoolData, DataSpecsNumberData, IotThingModelRespVO, ThingModelArrayDataSpecs, ThingModelDataSpecs, ThingModelDateOrTextDataSpecs, ThingModelParam, ThingModelStructDataSpecs } from '@/api/iot/thing-model'
+
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
-import { deleteThingModel, getThingModel } from '@/api/iot/thingmodel'
+
+import { deleteThingModel, getThingModel } from '@/api/iot/thing-model'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, getDataTypeOptionsLabel, IoTDataSpecsDataTypeEnum, IoTThingModelAccessModeEnum, IoTThingModelEventTypeEnum, IoTThingModelServiceCallTypeEnum, IoTThingModelTypeEnum } from '@/utils/constants'
@@ -111,18 +23,18 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<IotThingModelRespVO>() // 详情数据
-const deleting = ref(false) // 删除状态
+const detailData = ref<IotThingModelRespVO>()
+const deleting = ref(false) // 删除中，期间不再加载详情
 
 const accessModeOptions = Object.values(IoTThingModelAccessModeEnum)
 const callTypeOptions = Object.values(IoTThingModelServiceCallTypeEnum)
 const eventTypeOptions = Object.values(IoTThingModelEventTypeEnum)
-const property = computed(() => formData.value?.property) // 属性定义
-const service = computed(() => formData.value?.service) // 服务定义
-const event = computed(() => formData.value?.event) // 事件定义
-const isProperty = computed(() => formData.value?.type === IoTThingModelTypeEnum.PROPERTY)
-const isService = computed(() => formData.value?.type === IoTThingModelTypeEnum.SERVICE)
-const isEvent = computed(() => formData.value?.type === IoTThingModelTypeEnum.EVENT)
+const property = computed(() => detailData.value?.property)
+const service = computed(() => detailData.value?.service)
+const event = computed(() => detailData.value?.event) // 事件定义
+const isProperty = computed(() => detailData.value?.type === IoTThingModelTypeEnum.PROPERTY)
+const isService = computed(() => detailData.value?.type === IoTThingModelTypeEnum.SERVICE)
+const isEvent = computed(() => detailData.value?.type === IoTThingModelTypeEnum.EVENT)
 const numberDataTypes = [IoTDataSpecsDataTypeEnum.INT, IoTDataSpecsDataTypeEnum.FLOAT, IoTDataSpecsDataTypeEnum.DOUBLE] as string[]
 const enumOrBoolDataTypes = [IoTDataSpecsDataTypeEnum.ENUM, IoTDataSpecsDataTypeEnum.BOOL] as string[] // 枚举/布尔 dataType
 const textOrDateDataTypes = [IoTDataSpecsDataTypeEnum.TEXT, IoTDataSpecsDataTypeEnum.DATE] as string[] // 文本/时间 dataType
@@ -213,13 +125,13 @@ function formatSpecValue(value?: string | number) {
 
 /** 返回上一页 */
 function handleBack() {
-  navigateBackPlus(`/pages-iot/thingmodel/index${formData.value?.productId ? `?productId=${formData.value.productId}` : ''}`)
+  navigateBackPlus(`/pages-iot/thingmodel/index${detailData.value?.productId ? `?productId=${detailData.value.productId}` : ''}`)
 }
 
 /** 加载物模型详情 */
 async function getDetail() {
   if (props.id && !deleting.value) {
-    formData.value = await getThingModel(props.id as number)
+    detailData.value = await getThingModel(props.id as number)
   }
 }
 
@@ -254,3 +166,94 @@ onShow(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar title="物模型详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="功能编号" :value="String(detailData?.id || '-')" />
+        <wd-cell title="产品编号" :value="String(detailData?.productId || '-')" />
+        <wd-cell title="功能类型">
+          <dict-tag :type="DICT_TYPE.IOT_THING_MODEL_TYPE" :value="detailData?.type" />
+        </wd-cell>
+        <wd-cell title="功能名称" :value="detailData?.name || '-'" />
+        <wd-cell title="标识符" :value="detailData?.identifier || '-'" />
+        <wd-cell title="功能描述" :value="detailData?.description || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+      </wd-cell-group>
+
+      <!-- 功能定义 -->
+      <view class="mt-20rpx">
+        <wd-cell-group border>
+          <!-- 属性 -->
+          <template v-if="isProperty">
+            <wd-cell title="数据类型" :value="getDataTypeOptionsLabel(property?.dataType) || '-'" />
+            <wd-cell title="读写类型" :value="optionLabel(accessModeOptions, property?.accessMode)" />
+            <template v-if="isNumberType">
+              <wd-cell title="取值范围" :value="`${formatSpecValue(numberDataSpecs?.min)} ~ ${formatSpecValue(numberDataSpecs?.max)}`" />
+              <wd-cell title="步长" :value="formatSpecValue(numberDataSpecs?.step)" />
+              <wd-cell title="单位" :value="formatSpecValue(numberDataSpecs?.unitName)" />
+            </template>
+            <wd-cell v-else-if="isTextType" title="数据长度" :value="formatSpecValue(textDataSpecs?.length)" />
+            <template v-else-if="isEnumOrBool">
+              <wd-cell
+                v-for="item in enumOrBoolSpecs"
+                :key="String(item.value)"
+                :title="`${isBoolType ? '布尔值' : '枚举值'} ${item.value}`"
+                :value="item.name || '-'"
+              />
+            </template>
+            <template v-else-if="isArrayType">
+              <wd-cell title="元素类型" :value="formatDataType(arrayDataSpecs?.childDataType)" />
+              <wd-cell title="元素个数" :value="formatSpecValue(arrayDataSpecs?.size)" />
+              <wd-cell
+                v-if="arrayDataSpecs?.childDataType === IoTDataSpecsDataTypeEnum.STRUCT"
+                title="结构体字段"
+                :value="structFieldsText(arrayDataSpecs?.dataSpecsList)"
+              />
+            </template>
+            <wd-cell v-else-if="isStructType" title="结构体字段" :value="structFieldsText(property?.dataSpecsList)" />
+          </template>
+          <!-- 服务 -->
+          <template v-else-if="isService">
+            <wd-cell title="调用方式" :value="optionLabel(callTypeOptions, service?.callType)" />
+            <wd-cell title="输入参数" :value="paramsText(service?.inputParams)" />
+            <wd-cell title="输出参数" :value="paramsText(service?.outputParams)" />
+          </template>
+          <!-- 事件 -->
+          <template v-else-if="isEvent">
+            <wd-cell title="事件类型" :value="optionLabel(eventTypeOptions, event?.type)" />
+            <wd-cell title="输出参数" :value="paramsText(event?.outputParams)" />
+          </template>
+        </wd-cell-group>
+      </view>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['iot:thing-model:update'])"
+          class="flex-1"
+          type="warning"
+          @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['iot:thing-model:delete'])"
+          class="flex-1"
+          type="danger"
+          :loading="deleting"
+          @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

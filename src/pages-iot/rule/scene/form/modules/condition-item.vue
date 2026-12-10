@@ -1,119 +1,9 @@
-<template>
-  <view class="mb-16rpx rounded-8rpx bg-[#f7f8fa]">
-    <view class="flex items-center justify-between px-20rpx py-14rpx">
-      <text class="text-26rpx text-[#333] font-medium">条件 {{ index + 1 }}</text>
-      <text class="text-26rpx text-[#fa4350]" @click="emit('remove')">删除</text>
-    </view>
-    <wd-cell-group border>
-      <yd-form-picker
-        v-model="conditionData.type"
-        label="条件类型"
-        :columns="conditionTypeOptions"
-        label-key="label"
-        value-key="value"
-        placeholder="请选择条件类型"
-        label-width="200rpx"
-        @update:model-value="onConditionTypeChange"
-      />
-
-      <!-- 设备类条件 -->
-      <template v-if="isDeviceCondition">
-        <ProductFormPicker
-          v-model="conditionData.productId"
-          label="产品"
-          label-width="200rpx"
-          placeholder="请选择产品"
-          :columns="productOptions"
-          @update:model-value="onProductChange"
-        />
-        <DeviceFormPicker
-          v-model="conditionData.deviceId"
-          label="设备"
-          label-width="200rpx"
-          placeholder="请选择设备"
-          :columns="deviceOptions"
-        />
-      </template>
-
-      <!-- 设备状态条件 -->
-      <template v-if="isDeviceStatus">
-        <yd-form-picker
-          v-model="conditionData.operator"
-          label="操作符"
-          :columns="statusOperatorOptions"
-          label-key="label"
-          value-key="value"
-          placeholder="请选择操作符"
-          label-width="200rpx"
-        />
-        <yd-form-picker
-          v-model="conditionData.param"
-          label="设备状态"
-          :columns="deviceStatusOptions"
-          label-key="label"
-          value-key="value"
-          placeholder="请选择设备状态"
-          label-width="200rpx"
-        />
-      </template>
-
-      <!-- 设备属性条件 -->
-      <template v-else-if="isDeviceProperty">
-        <ThingModelPicker
-          v-model="conditionData.identifier"
-          label="监控项"
-          :columns="propertyOptions"
-          label-key="name"
-          value-key="identifier"
-          placeholder="请选择监控项"
-          label-width="200rpx"
-        />
-        <yd-form-picker
-          :model-value="conditionData.operator"
-          label="操作符"
-          :columns="operatorOptions"
-          label-key="label"
-          value-key="value"
-          placeholder="请选择操作符"
-          label-width="200rpx"
-          @update:model-value="onOperatorChange"
-        />
-        <wd-form-item title="比较值" title-width="200rpx">
-          <ValueInput v-model="conditionData.param" :operator="conditionData.operator" />
-        </wd-form-item>
-      </template>
-
-      <!-- 当前时间条件 -->
-      <template v-else-if="isCurrentTime">
-        <yd-form-picker
-          v-model="conditionData.operator"
-          label="时间条件"
-          :columns="timeOperatorOptions"
-          label-key="label"
-          value-key="value"
-          placeholder="请选择时间条件"
-          label-width="200rpx"
-          @update:model-value="onTimeOperatorChange"
-        />
-        <template v-if="needsTimeInput">
-          <wd-form-item title="时间值" title-width="200rpx">
-            <wd-input v-model="timeValue" placeholder="HH:mm:ss" />
-          </wd-form-item>
-          <wd-form-item v-if="needsSecondTimeInput" title="结束时间" title-width="200rpx">
-            <wd-input v-model="timeValue2" placeholder="HH:mm:ss" />
-          </wd-form-item>
-        </template>
-      </template>
-    </wd-cell-group>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotSceneRuleTriggerCondition } from '@/api/iot/rule/scene'
 import { computed, ref, watch } from 'vue'
 import { getDeviceListByProductId } from '@/api/iot/device/device'
-import { getThingModelList } from '@/api/iot/thingmodel'
+import { getThingModelList } from '@/api/iot/thing-model'
 import DeviceFormPicker from '@/pages-iot/device/device/components/device-form-picker.vue'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
 import ThingModelPicker from '@/pages-iot/thingmodel/components/thing-model-picker.vue'
@@ -244,3 +134,113 @@ function setTimePart(index: number, value: string) {
   conditionData.value.param = needsSecondTimeInput.value ? parts.slice(0, 2).join(',') : parts[0]
 }
 </script>
+
+<template>
+  <view class="mb-16rpx rounded-8rpx bg-[#f7f8fa]">
+    <view class="flex items-center justify-between px-20rpx py-14rpx">
+      <text class="text-26rpx text-[#333] font-medium">条件 {{ index + 1 }}</text>
+      <text class="text-26rpx text-[#fa4350]" @click="emit('remove')">删除</text>
+    </view>
+    <wd-cell-group border>
+      <yd-form-picker
+        v-model="conditionData.type"
+        label="条件类型"
+        :columns="conditionTypeOptions"
+        label-key="label"
+        value-key="value"
+        placeholder="请选择条件类型"
+        label-width="200rpx"
+        @update:model-value="onConditionTypeChange"
+      />
+
+      <!-- 设备类条件 -->
+      <template v-if="isDeviceCondition">
+        <ProductFormPicker
+          v-model="conditionData.productId"
+          label="产品"
+          label-width="200rpx"
+          placeholder="请选择产品"
+          :columns="productOptions"
+          @update:model-value="onProductChange"
+        />
+        <DeviceFormPicker
+          v-model="conditionData.deviceId"
+          label="设备"
+          label-width="200rpx"
+          placeholder="请选择设备"
+          :columns="deviceOptions"
+        />
+      </template>
+
+      <!-- 设备状态条件 -->
+      <template v-if="isDeviceStatus">
+        <yd-form-picker
+          v-model="conditionData.operator"
+          label="操作符"
+          :columns="statusOperatorOptions"
+          label-key="label"
+          value-key="value"
+          placeholder="请选择操作符"
+          label-width="200rpx"
+        />
+        <yd-form-picker
+          v-model="conditionData.param"
+          label="设备状态"
+          :columns="deviceStatusOptions"
+          label-key="label"
+          value-key="value"
+          placeholder="请选择设备状态"
+          label-width="200rpx"
+        />
+      </template>
+
+      <!-- 设备属性条件 -->
+      <template v-else-if="isDeviceProperty">
+        <ThingModelPicker
+          v-model="conditionData.identifier"
+          label="监控项"
+          :columns="propertyOptions"
+          label-key="name"
+          value-key="identifier"
+          placeholder="请选择监控项"
+          label-width="200rpx"
+        />
+        <yd-form-picker
+          :model-value="conditionData.operator"
+          label="操作符"
+          :columns="operatorOptions"
+          label-key="label"
+          value-key="value"
+          placeholder="请选择操作符"
+          label-width="200rpx"
+          @update:model-value="onOperatorChange"
+        />
+        <wd-form-item title="比较值" title-width="200rpx">
+          <ValueInput v-model="conditionData.param" :operator="conditionData.operator" />
+        </wd-form-item>
+      </template>
+
+      <!-- 当前时间条件 -->
+      <template v-else-if="isCurrentTime">
+        <yd-form-picker
+          v-model="conditionData.operator"
+          label="时间条件"
+          :columns="timeOperatorOptions"
+          label-key="label"
+          value-key="value"
+          placeholder="请选择时间条件"
+          label-width="200rpx"
+          @update:model-value="onTimeOperatorChange"
+        />
+        <template v-if="needsTimeInput">
+          <wd-form-item title="时间值" title-width="200rpx">
+            <wd-input v-model="timeValue" placeholder="HH:mm:ss" />
+          </wd-form-item>
+          <wd-form-item v-if="needsSecondTimeInput" title="结束时间" title-width="200rpx">
+            <wd-input v-model="timeValue2" placeholder="HH:mm:ss" />
+          </wd-form-item>
+        </template>
+      </template>
+    </wd-cell-group>
+  </view>
+</template>

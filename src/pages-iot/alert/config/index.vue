@@ -1,3 +1,87 @@
+<!-- 告警配置列表页 -->
+<script lang="ts" setup>
+import type { IotAlertConfigPageReqVO, IotAlertConfigRespVO } from '@/api/iot/alert/config'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getAlertConfigPage } from '@/api/iot/alert/config'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<IotAlertConfigRespVO[]>([])
+const pagingRef = ref<ZPagingRef<IotAlertConfigRespVO>>()
+const queryParams = ref<IotAlertConfigPageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询告警配置列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getAlertConfigPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: IotAlertConfigPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增告警配置 */
+function handleForm() {
+  uni.navigateTo({ url: '/pages-iot/alert/config/form/index' })
+}
+
+/** 查看告警配置详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({ url: `/pages-iot/alert/config/detail/index?id=${id}` })
+}
+
+/** 格式化接收人 */
+function formatReceiveUserNames(names?: string[]) {
+  return names?.length ? names.join('、') : '-'
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('iot:alert-config:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('iot:alert-config:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -24,7 +108,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="mb-16rpx flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
@@ -71,87 +155,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getAlertConfigPage } from '@/api/iot/alert/config'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<IotAlertConfigRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询告警配置列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getAlertConfigPage({ ...queryParams.value, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增告警配置 */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-iot/alert/config/form/index' })
-}
-
-/** 查看详情 */
-function handleDetail(item: IotAlertConfigRespVO) {
-  uni.navigateTo({ url: `/pages-iot/alert/config/detail/index?id=${item.id}` })
-}
-
-/** 格式化接收人 */
-function formatReceiveUserNames(names?: string[]) {
-  return names?.length ? names.join('、') : '-'
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('iot:alert-config:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('iot:alert-config:reload', reload)
-})
-</script>

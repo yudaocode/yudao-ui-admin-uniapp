@@ -1,3 +1,107 @@
+<!-- 数据目的详情页 -->
+<script lang="ts" setup>
+import type { DataSinkConfig, IotDataSinkRespVO } from '@/api/iot/rule/data/sink'
+
+import { onShow } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
+
+import { deleteDataSink, getDataSink, IotDataSinkTypeEnum } from '@/api/iot/rule/data/sink'
+import { useAccess } from '@/hooks/useAccess'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{ id?: number | any }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const detailData = ref<IotDataSinkRespVO>()
+const deleting = ref(false)
+const config = computed<DataSinkConfig>(() => detailData.value?.config || {})
+const sinkType = computed(() => detailData.value?.type)
+
+/** 格式化标量值，空值兜底 - */
+function formatValue(value: any) {
+  return value === undefined || value === null || value === '' ? '-' : String(value)
+}
+
+/** 格式化敏感配置，详情页不直接展示凭据 */
+function formatSecret(value: any) {
+  return value ? '******' : '-'
+}
+
+/** 格式化布尔值为是/否 */
+function formatBool(value: any) {
+  if (value === undefined || value === null) {
+    return '-'
+  }
+  return value ? '是' : '否'
+}
+
+/** 格式化对象字段为 JSON 文本 */
+function formatObject(value: any) {
+  if (!value || typeof value !== 'object') {
+    return '-'
+  }
+  if (!Object.keys(value).length) {
+    return '-'
+  }
+  return JSON.stringify(value)
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-iot/rule/data/sink/index')
+}
+
+/** 加载数据目的详情 */
+async function getDetail() {
+  if (!props.id || deleting.value) return
+  detailData.value = await getDataSink(props.id)
+}
+
+/** 编辑数据目的 */
+function handleEdit() {
+  uni.navigateTo({ url: `/pages-iot/rule/data/sink/form/index?id=${props.id}` })
+}
+
+/** 删除数据目的 */
+async function handleDelete() {
+  if (!props.id) return
+  try {
+    await dialog.confirm({ title: '提示', msg: '确定要删除该数据目的吗？' })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    // 发起删除
+    await deleteDataSink(props.id)
+    toast.success('删除成功')
+    // 通知列表刷新并返回
+    uni.$emit('iot:data-sink:reload')
+    delay(handleBack)
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 初始化 */
+onShow(() => {
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -6,16 +110,16 @@
     <!-- 基本信息 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="目的编号" :value="String(formData?.id || '-')" />
-        <wd-cell title="目的名称" :value="formData?.name || '-'" />
+        <wd-cell title="目的编号" :value="String(detailData?.id || '-')" />
+        <wd-cell title="目的名称" :value="detailData?.name || '-'" />
         <wd-cell title="目的状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData?.status" />
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
         <wd-cell title="目的类型">
-          <dict-tag :type="DICT_TYPE.IOT_DATA_SINK_TYPE_ENUM" :value="formData?.type" />
+          <dict-tag :type="DICT_TYPE.IOT_DATA_SINK_TYPE_ENUM" :value="detailData?.type" />
         </wd-cell>
-        <wd-cell title="目的描述" :value="formData?.description || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
+        <wd-cell title="目的描述" :value="detailData?.description || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
       </wd-cell-group>
 
       <!-- 配置信息：按目的类型逐字段展示 -->
@@ -144,106 +248,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { DataSinkConfig, IotDataSinkRespVO } from '@/api/iot/rule/data/sink'
-import { onShow } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { deleteDataSink, getDataSink, IotDataSinkTypeEnum } from '@/api/iot/rule/data/sink'
-import { useAccess } from '@/hooks/useAccess'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{ id?: number | any }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const formData = ref<IotDataSinkRespVO>() // 详情数据
-const deleting = ref(false) // 删除状态
-const config = computed<DataSinkConfig>(() => formData.value?.config || {}) // 目的配置
-const sinkType = computed(() => formData.value?.type) // 目的类型
-
-/** 格式化标量值，空值兜底 - */
-function formatValue(value: any) {
-  return value === undefined || value === null || value === '' ? '-' : String(value)
-}
-
-/** 格式化敏感配置，详情页不直接展示凭据 */
-function formatSecret(value: any) {
-  return value ? '******' : '-'
-}
-
-/** 格式化布尔值为是/否 */
-function formatBool(value: any) {
-  if (value === undefined || value === null) {
-    return '-'
-  }
-  return value ? '是' : '否'
-}
-
-/** 格式化对象字段为 JSON 文本 */
-function formatObject(value: any) {
-  if (!value || typeof value !== 'object') {
-    return '-'
-  }
-  if (!Object.keys(value).length) {
-    return '-'
-  }
-  return JSON.stringify(value)
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-iot/rule/data/sink/index')
-}
-
-/** 加载数据目的详情 */
-async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
-  formData.value = await getDataSink(props.id)
-}
-
-/** 编辑数据目的 */
-function handleEdit() {
-  uni.navigateTo({ url: `/pages-iot/rule/data/sink/form/index?id=${props.id}` })
-}
-
-/** 删除数据目的 */
-async function handleDelete() {
-  if (!props.id) {
-    return
-  }
-  try {
-    await dialog.confirm({ title: '提示', msg: '确定要删除该数据目的吗？' })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteDataSink(props.id)
-    toast.success('删除成功')
-    uni.$emit('iot:data-sink:reload')
-    delay(handleBack)
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 初始化 */
-onShow(() => {
-  getDetail()
-})
-</script>

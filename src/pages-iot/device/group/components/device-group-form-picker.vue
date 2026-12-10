@@ -1,33 +1,9 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    is-link
-    :value="selectedLabel"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <wd-select-picker
-    ref="pickerRef"
-    v-model="selectedValue"
-    :title="label"
-    :columns="resolvedColumns"
-    value-key="id"
-    label-key="name"
-    :type="type"
-    filterable
-    root-portal
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { IotDeviceGroupRespVO } from '@/api/iot/device/group'
+
 import { computed, ref, watch } from 'vue'
+
 import { getSimpleDeviceGroupList } from '@/api/iot/device/group'
 
 type PickerValue = number | string | number[]
@@ -50,10 +26,10 @@ const props = withDefaults(defineProps<{
   disabled: false,
 })
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: number | number[] | string | undefined): void
+  'update:modelValue': [value: number | number[] | string | undefined]
 }>()
 
-const groupOptions = ref<Pick<IotDeviceGroupRespVO, 'id' | 'name'>[]>([]) // 设备分组选项
+const groupOptions = ref<IotDeviceGroupRespVO[]>([])
 const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '')
 const pickerRef = ref<SelectPickerInstance>()
 const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? groupOptions.value)
@@ -105,3 +81,29 @@ function handleConfirm({ value }: { value: PickerValue }) {
 
 watch(() => props.columns, loadOptions, { immediate: true })
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    is-link
+    :value="selectedLabel"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <wd-select-picker
+    ref="pickerRef"
+    v-model="selectedValue"
+    :title="label"
+    :columns="resolvedColumns"
+    value-key="id"
+    label-key="name"
+    :type="type"
+    filterable
+    root-portal
+    @confirm="handleConfirm"
+  />
+</template>

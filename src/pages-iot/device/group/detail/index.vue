@@ -1,53 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="设备分组详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="分组编号" :value="String(formData?.id || '-')" />
-        <wd-cell title="分组名字" :value="formData?.name || '-'" />
-        <wd-cell title="分组状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData?.status" />
-        </wd-cell>
-        <wd-cell title="设备数量" :value="String(formData?.deviceCount || 0)" />
-        <wd-cell title="分组描述" :value="formData?.description || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['iot:device-group:update'])"
-          class="flex-1"
-          type="warning"
-          @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['iot:device-group:delete'])"
-          class="flex-1"
-          type="danger"
-          :loading="deleting"
-          @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 设备分组详情页 -->
 <script lang="ts" setup>
 import type { IotDeviceGroupRespVO } from '@/api/iot/device/group'
+
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
 import { deleteDeviceGroup, getDeviceGroup } from '@/api/iot/device/group'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
@@ -66,7 +25,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<IotDeviceGroupRespVO>() // 详情数据
+const detailData = ref<IotDeviceGroupRespVO>()
 const deleting = ref(false)
 
 /** 返回上一页 */
@@ -76,10 +35,8 @@ function handleBack() {
 
 /** 加载设备分组详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
-  formData.value = await getDeviceGroup(props.id)
+  if (!props.id || deleting.value) return
+  detailData.value = await getDeviceGroup(props.id)
 }
 
 /** 编辑设备分组 */
@@ -113,3 +70,47 @@ onShow(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 顶部导航栏 -->
+    <wd-navbar title="设备分组详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="分组编号" :value="String(detailData?.id || '-')" />
+        <wd-cell title="分组名字" :value="detailData?.name || '-'" />
+        <wd-cell title="分组状态">
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
+        </wd-cell>
+        <wd-cell title="设备数量" :value="String(detailData?.deviceCount || 0)" />
+        <wd-cell title="分组描述" :value="detailData?.description || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['iot:device-group:update'])"
+          class="flex-1"
+          type="warning"
+          @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['iot:device-group:delete'])"
+          class="flex-1"
+          type="danger"
+          :loading="deleting"
+          @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

@@ -1,3 +1,57 @@
+<!-- 数据流转入口页 -->
+<script lang="ts" setup>
+import { computed, onMounted } from 'vue'
+
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const entryList = computed(() => {
+  const items: Array<{ key: string, title: string, description: string, url: string }> = []
+  if (hasAccessByCodes(['iot:data-sink:query'])) {
+    items.push({
+      key: 'sink',
+      title: '数据目的',
+      description: '维护 TDengine、MQTT、HTTP 等数据流转目的',
+      url: '/pages-iot/rule/data/sink/index',
+    })
+  }
+  if (hasAccessByCodes(['iot:data-rule:query'])) {
+    items.push({
+      key: 'rule',
+      title: '数据规则',
+      description: '配置设备消息的数据流转规则',
+      url: '/pages-iot/rule/data/rule/index',
+    })
+  }
+  return items
+}) // 数据流转入口；双权限展示入口，单权限自动跳转
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 进入数据流转功能 */
+function handleEntry(url: string) {
+  uni.redirectTo({ url })
+}
+
+/** 初始化 */
+onMounted(() => {
+  if (entryList.value.length === 1) {
+    handleEntry(entryList.value[0].url)
+  }
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -31,55 +85,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { computed, onMounted } from 'vue'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const entryList = computed(() => { // 数据流转入口；双权限展示入口，单权限自动跳转
-  const items: Array<{ key: string, title: string, description: string, url: string }> = []
-  if (hasAccessByCodes(['iot:data-sink:query'])) {
-    items.push({
-      key: 'sink',
-      title: '数据目的',
-      description: '维护 TDengine、MQTT、HTTP 等数据流转目的',
-      url: '/pages-iot/rule/data/sink/index',
-    })
-  }
-  if (hasAccessByCodes(['iot:data-rule:query'])) {
-    items.push({
-      key: 'rule',
-      title: '数据规则',
-      description: '配置设备消息的数据流转规则',
-      url: '/pages-iot/rule/data/rule/index',
-    })
-  }
-  return items
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 进入数据流转功能 */
-function handleEntry(url: string) {
-  uni.redirectTo({ url })
-}
-
-/** 初始化 */
-onMounted(() => {
-  if (entryList.value.length === 1) {
-    handleEntry(entryList.value[0].url)
-  }
-})
-</script>

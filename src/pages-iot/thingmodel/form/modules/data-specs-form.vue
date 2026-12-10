@@ -1,39 +1,3 @@
-<template>
-  <SimpleDataSpecsForm
-    v-if="isSimple"
-    :target="targetData"
-    :title-width="titleWidth"
-    @update:target="assignTarget"
-  />
-
-  <!-- 数组型：元素类型 / 元素个数 / 结构体字段 -->
-  <template v-else-if="isArray">
-    <yd-form-picker
-      v-model="targetData.dataSpecs.childDataType"
-      label="元素类型"
-      :columns="arrayChildDataTypeOptions"
-      label-key="label"
-      value-key="value"
-      placeholder="请选择元素类型"
-      :label-width="titleWidth"
-      @update:model-value="onArrayChildTypeChange"
-    />
-    <wd-form-item title="元素个数" :title-width="titleWidth">
-      <wd-input v-model="targetData.dataSpecs.size" placeholder="请输入数组中的元素个数" />
-    </wd-form-item>
-    <StructSpecList
-      v-if="targetData.dataSpecs.childDataType === IoTDataSpecsDataTypeEnum.STRUCT"
-      v-model="targetData.dataSpecs.dataSpecsList"
-    />
-  </template>
-
-  <!-- 结构体：字段列表 -->
-  <StructSpecList
-    v-else-if="isStruct"
-    v-model="targetData.dataSpecsList"
-  />
-</template>
-
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
 import { getDataTypeOptions, IoTDataSpecsDataTypeEnum } from '@/utils/constants'
@@ -116,3 +80,39 @@ watch(
   { deep: true },
 )
 </script>
+
+<template>
+  <SimpleDataSpecsForm
+    v-if="isSimple"
+    :target="targetData"
+    :title-width="titleWidth"
+    @update:target="assignTarget"
+  />
+
+  <!-- 数组型：元素类型 / 元素个数 / 结构体字段 -->
+  <template v-else-if="isArray">
+    <yd-form-picker
+      v-model="targetData.dataSpecs.childDataType"
+      label="元素类型"
+      :columns="arrayChildDataTypeOptions"
+      label-key="label"
+      value-key="value"
+      placeholder="请选择元素类型"
+      :label-width="titleWidth"
+      @update:model-value="onArrayChildTypeChange"
+    />
+    <wd-form-item title="元素个数" :title-width="titleWidth">
+      <wd-input v-model="targetData.dataSpecs.size" placeholder="请输入数组中的元素个数" />
+    </wd-form-item>
+    <StructSpecList
+      v-if="targetData.dataSpecs.childDataType === IoTDataSpecsDataTypeEnum.STRUCT"
+      v-model="targetData.dataSpecs.dataSpecsList"
+    />
+  </template>
+
+  <!-- 结构体：字段列表 -->
+  <StructSpecList
+    v-else-if="isStruct"
+    v-model="targetData.dataSpecsList"
+  />
+</template>

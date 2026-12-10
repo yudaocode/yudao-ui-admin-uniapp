@@ -1,33 +1,9 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    is-link
-    :value="selectedLabel"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <wd-select-picker
-    ref="pickerRef"
-    v-model="selectedValue"
-    :title="label"
-    :columns="resolvedColumns"
-    value-key="id"
-    label-key="deviceName"
-    :type="type"
-    filterable
-    root-portal
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { IotDeviceRespVO } from '@/api/iot/device/device'
+
 import { computed, ref, watch } from 'vue'
+
 import { getSimpleDeviceList } from '@/api/iot/device/device'
 
 type PickerValue = number | string | number[]
@@ -52,7 +28,7 @@ const props = withDefaults(defineProps<{
   disabled: false,
 })
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: number | number[] | string | undefined): void
+  'update:modelValue': [value: number | number[] | string | undefined]
 }>()
 
 const deviceOptions = ref<IotDeviceRespVO[]>([])
@@ -107,3 +83,29 @@ function handleConfirm({ value }: { value: PickerValue }) {
 
 watch(() => [props.deviceType, props.productId], loadOptions, { immediate: true })
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    is-link
+    :value="selectedLabel"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <wd-select-picker
+    ref="pickerRef"
+    v-model="selectedValue"
+    :title="label"
+    :columns="resolvedColumns"
+    value-key="id"
+    label-key="deviceName"
+    :type="type"
+    filterable
+    root-portal
+    @confirm="handleConfirm"
+  />
+</template>

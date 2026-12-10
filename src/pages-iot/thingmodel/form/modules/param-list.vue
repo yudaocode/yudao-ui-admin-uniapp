@@ -1,59 +1,3 @@
-<template>
-  <view class="bg-white">
-    <view class="px-32rpx py-16rpx text-26rpx text-[#999]">
-      {{ title }}
-    </view>
-    <view v-for="(item, index) in list" :key="index" class="flex items-center justify-between border-t border-[#f2f3f5] px-32rpx py-20rpx">
-      <text class="text-28rpx text-[#333]">{{ item.name || item.identifier }}<text class="ml-8rpx text-24rpx text-[#999]">({{ item.dataType }})</text></text>
-      <view class="flex items-center gap-24rpx">
-        <text class="text-26rpx text-[#2f54eb]" @click="openForm(item, index)">编辑</text>
-        <text class="text-26rpx text-[#fa4350]" @click="removeParam(index)">删除</text>
-      </view>
-    </view>
-    <view class="border-t border-[#f2f3f5] px-32rpx py-20rpx">
-      <wd-button size="small" type="primary" variant="plain" @click="openForm()">
-        + 新增参数
-      </wd-button>
-    </view>
-
-    <!-- 参数表单弹窗 -->
-    <wd-popup v-model="visible" position="bottom" custom-style="border-radius: 24rpx 24rpx 0 0;">
-      <view class="max-h-[80vh] overflow-y-auto p-24rpx">
-        <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-          {{ editIndex >= 0 ? '编辑参数' : '新增参数' }}
-        </view>
-        <wd-form ref="formRef" :model="form" :schema="formSchema">
-          <wd-cell-group border>
-            <wd-form-item title="参数名称" title-width="200rpx" prop="name">
-              <wd-input v-model="form.name" placeholder="请输入参数名称" />
-            </wd-form-item>
-            <wd-form-item title="标识符" title-width="200rpx" prop="identifier">
-              <wd-input v-model="form.identifier" placeholder="请输入标识符" />
-            </wd-form-item>
-            <yd-form-picker
-              v-model="form.dataType"
-              label="数据类型"
-              :columns="dataTypeOptions"
-              placeholder="请选择数据类型"
-              label-width="200rpx"
-              @confirm="onDataTypeChange"
-            />
-            <DataSpecsForm :target="form" @update:target="assignFormTarget" />
-          </wd-cell-group>
-        </wd-form>
-        <view class="mt-24rpx flex gap-16rpx">
-          <wd-button class="flex-1" @click="visible = false">
-            取消
-          </wd-button>
-          <wd-button class="flex-1" type="primary" @click="handleConfirm">
-            确定
-          </wd-button>
-        </view>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -93,8 +37,8 @@ function assignFormTarget(target: Record<string, any>) {
   Object.assign(form, target)
 }
 
-/** 打开参数表单 */
-function openForm(item?: any, index = -1) {
+/** 新增或编辑参数 */
+function handleParamForm(item?: any, index = -1) {
   editIndex.value = index
   if (item) {
     form.identifier = item.identifier
@@ -110,8 +54,8 @@ function openForm(item?: any, index = -1) {
   visible.value = true
 }
 
-/** 删除参数 */
-function removeParam(index: number) {
+/** 移除参数 */
+function handleParamRemove(index: number) {
   list.value.splice(index, 1)
   emitParamList()
 }
@@ -157,3 +101,59 @@ function emitParamList() {
   emit('update:modelValue', list.value)
 }
 </script>
+
+<template>
+  <view class="bg-white">
+    <view class="px-32rpx py-16rpx text-26rpx text-[#999]">
+      {{ title }}
+    </view>
+    <view v-for="(item, index) in list" :key="index" class="flex items-center justify-between border-t border-[#f2f3f5] px-32rpx py-20rpx">
+      <text class="text-28rpx text-[#333]">{{ item.name || item.identifier }}<text class="ml-8rpx text-24rpx text-[#999]">({{ item.dataType }})</text></text>
+      <view class="flex items-center gap-24rpx">
+        <text class="text-26rpx text-[#2f54eb]" @click="handleParamForm(item, index)">编辑</text>
+        <text class="text-26rpx text-[#fa4350]" @click="handleParamRemove(index)">删除</text>
+      </view>
+    </view>
+    <view class="border-t border-[#f2f3f5] px-32rpx py-20rpx">
+      <wd-button size="small" type="primary" variant="plain" @click="handleParamForm()">
+        + 新增参数
+      </wd-button>
+    </view>
+
+    <!-- 参数表单弹窗 -->
+    <wd-popup v-model="visible" position="bottom" custom-style="border-radius: 24rpx 24rpx 0 0;">
+      <view class="max-h-[80vh] overflow-y-auto p-24rpx">
+        <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+          {{ editIndex >= 0 ? '编辑参数' : '新增参数' }}
+        </view>
+        <wd-form ref="formRef" :model="form" :schema="formSchema">
+          <wd-cell-group border>
+            <wd-form-item title="参数名称" title-width="200rpx" prop="name">
+              <wd-input v-model="form.name" placeholder="请输入参数名称" />
+            </wd-form-item>
+            <wd-form-item title="标识符" title-width="200rpx" prop="identifier">
+              <wd-input v-model="form.identifier" placeholder="请输入标识符" />
+            </wd-form-item>
+            <yd-form-picker
+              v-model="form.dataType"
+              label="数据类型"
+              :columns="dataTypeOptions"
+              placeholder="请选择数据类型"
+              label-width="200rpx"
+              @confirm="onDataTypeChange"
+            />
+            <DataSpecsForm :target="form" @update:target="assignFormTarget" />
+          </wd-cell-group>
+        </wd-form>
+        <view class="mt-24rpx flex gap-16rpx">
+          <wd-button class="flex-1" @click="visible = false">
+            取消
+          </wd-button>
+          <wd-button class="flex-1" type="primary" @click="handleConfirm">
+            确定
+          </wd-button>
+        </view>
+      </view>
+    </wd-popup>
+  </view>
+</template>

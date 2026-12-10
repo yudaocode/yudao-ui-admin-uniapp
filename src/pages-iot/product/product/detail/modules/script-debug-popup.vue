@@ -1,3 +1,99 @@
+<script lang="ts" setup>
+import type { IotProductScriptDebugReqVO, IotProductScriptDebugRespVO } from '@/api/iot/product/product'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref, watch } from 'vue'
+
+import { debugProductScript } from '@/api/iot/product/product'
+import { formatHex, parseHex } from '@/pages-iot/utils/raw'
+
+const props = defineProps<{ productId?: number, content: string }>()
+const visible = defineModel<boolean>({ default: false })
+
+const JSON_PLACEHOLDER = '输入 JSON 消息，例如 {"method":"thing.property.set","params":{}}' // 下行编码输入提示
+
+const toast = useToast()
+const direction = ref<'decode' | 'encode'>('decode') // 调试方向
+const inputHex = ref('') // 上行解码输入 HEX
+const inputJson = ref('') // 下行编码输入 JSON 消息
+const debugging = ref(false)
+const result = ref<IotProductScriptDebugRespVO>() // 调试结果
+let debugSeq = 0 // 调试请求序号：切换方向或重新调试时递增，用于丢弃迟到的旧结果
+const errorTypeLabels: Record<string, string> = {
+  ERROR: '执行错误',
+  TIMEOUT: '执行超时',
+  REJECTED: '执行被拒绝',
+  OUTPUT_INVALID: '输出非法',
+  ENCODE_EMPTY: '编码结果为空',
+}
+const messageJson = computed(() => result.value?.message ? JSON.stringify(result.value.message, null, 2) : '无业务消息（实际上报时记录为透传上报）')
+
+/** 切换调试方向时清空上次结果，并作废进行中的调试请求 */
+watch(direction, () => {
+  debugSeq++
+  result.value = undefined
+})
+
+/** 获取错误类型名称 */
+function getErrorTypeLabel(type?: string) {
+  return (type && errorTypeLabels[type]) || type || '-'
+}
+
+/** 构建调试请求；输入不合法时提示并返回 undefined */
+function buildDebugReq(): IotProductScriptDebugReqVO | undefined {
+  const data: IotProductScriptDebugReqVO = {
+    id: props.productId as number,
+    scriptContent: props.content,
+    direction: direction.value,
+  }
+  if (direction.value === 'decode') {
+    const hex = parseHex(inputHex.value)
+    if (!hex) {
+      toast.warning('请输入合法的 HEX')
+      return undefined
+    }
+    data.inputHex = hex
+    return data
+  }
+  let message: any
+  try {
+    message = JSON.parse(inputJson.value)
+  } catch {
+    message = undefined
+  }
+  if (!message || typeof message !== 'object' || Array.isArray(message) || typeof message.method !== 'string') {
+    toast.warning('请输入合法的 JSON 消息，并包含 method')
+    return undefined
+  }
+  data.message = message
+  return data
+}
+
+/** 执行调试 */
+async function handleDebug() {
+  if (!props.productId || debugging.value) return
+  if (!props.content.trim()) {
+    toast.warning('脚本内容为空')
+    return
+  }
+  const data = buildDebugReq()
+  if (!data) return
+  const seq = ++debugSeq
+  debugging.value = true
+  result.value = undefined
+  try {
+    const resp = await debugProductScript(data)
+    // 请求期间切换过方向时丢弃结果，旧方向的结果不能按新方向渲染
+    if (seq !== debugSeq || data.direction !== direction.value) {
+      return
+    }
+    result.value = resp
+  } finally {
+    debugging.value = false
+  }
+}
+</script>
+
 <template>
   <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0;">
     <view class="bg-white p-24rpx">
@@ -83,101 +179,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { IotProductScriptDebugReqVO, IotProductScriptDebugRespVO } from '@/api/iot/product/product'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref, watch } from 'vue'
-import { debugProductScript } from '@/api/iot/product/product'
-import { formatHex, parseHex } from '@/pages-iot/utils/raw'
-
-const props = defineProps<{ productId?: number, content: string }>()
-const visible = defineModel<boolean>({ default: false })
-
-const JSON_PLACEHOLDER = '输入 JSON 消息，例如 {"method":"thing.property.set","params":{}}' // 下行编码输入提示
-
-const toast = useToast()
-const direction = ref<'decode' | 'encode'>('decode') // 调试方向
-const inputHex = ref('') // 上行解码输入 HEX
-const inputJson = ref('') // 下行编码输入 JSON 消息
-const debugging = ref(false) // 调试执行状态
-const result = ref<IotProductScriptDebugRespVO>() // 调试结果
-let debugSeq = 0 // 调试请求序号：切换方向或重新调试时递增，用于丢弃迟到的旧结果
-const errorTypeLabels: Record<string, string> = { // 调试错误类型
-  ERROR: '执行错误',
-  TIMEOUT: '执行超时',
-  REJECTED: '执行被拒绝',
-  OUTPUT_INVALID: '输出非法',
-  ENCODE_EMPTY: '编码结果为空',
-}
-const messageJson = computed(() => result.value?.message ? JSON.stringify(result.value.message, null, 2) : '无业务消息（实际上报时记录为透传上报）') // 解析消息 JSON
-
-/** 切换调试方向时清空上次结果，并作废进行中的调试请求 */
-watch(direction, () => {
-  debugSeq++
-  result.value = undefined
-})
-
-/** 获取错误类型名称 */
-function getErrorTypeLabel(type?: string) {
-  return (type && errorTypeLabels[type]) || type || '-'
-}
-
-/** 构建调试请求；输入不合法时提示并返回 undefined */
-function buildDebugReq(): IotProductScriptDebugReqVO | undefined {
-  const data: IotProductScriptDebugReqVO = {
-    id: props.productId as number,
-    scriptContent: props.content,
-    direction: direction.value,
-  }
-  if (direction.value === 'decode') {
-    const hex = parseHex(inputHex.value)
-    if (!hex) {
-      toast.warning('请输入合法的 HEX')
-      return undefined
-    }
-    data.inputHex = hex
-    return data
-  }
-  let message: any
-  try {
-    message = JSON.parse(inputJson.value)
-  } catch {
-    message = undefined
-  }
-  if (!message || typeof message !== 'object' || Array.isArray(message) || typeof message.method !== 'string') {
-    toast.warning('请输入合法的 JSON 消息，并包含 method')
-    return undefined
-  }
-  data.message = message
-  return data
-}
-
-/** 执行调试 */
-async function handleDebug() {
-  if (!props.productId || debugging.value) {
-    return
-  }
-  if (!props.content.trim()) {
-    toast.warning('脚本内容为空')
-    return
-  }
-  const data = buildDebugReq()
-  if (!data) {
-    return
-  }
-  const seq = ++debugSeq
-  debugging.value = true
-  result.value = undefined
-  try {
-    const resp = await debugProductScript(data)
-    // 请求期间切换过方向时丢弃结果，旧方向的结果不能按新方向渲染
-    if (seq !== debugSeq || data.direction !== direction.value) {
-      return
-    }
-    result.value = resp
-  } finally {
-    debugging.value = false
-  }
-}
-</script>

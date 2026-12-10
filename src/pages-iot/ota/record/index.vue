@@ -1,93 +1,11 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="OTA 记录" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 统计信息 -->
-    <view class="p-24rpx pb-0">
-      <view class="grid grid-cols-3 gap-16rpx">
-        <view v-for="item in statusOptions" :key="item.value" class="rounded-12rpx bg-white p-16rpx text-center shadow-sm" @click="handleStatus(item.value)">
-          <view class="text-34rpx text-[#1677ff] font-semibold">
-            {{ statistics[item.value] || 0 }}
-          </view>
-          <view class="mt-4rpx text-22rpx text-[#666]">
-            {{ item.label }}
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <!-- 状态标签 -->
-    <view class="px-24rpx py-16rpx">
-      <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-        <wd-tabs v-model="statusTabIndex" slidable="always" line-theme="text" @change="handleStatusChange">
-          <wd-tab
-            v-for="item in statusTabs"
-            :key="item.value"
-            :title="item.label"
-          />
-        </wd-tabs>
-      </view>
-    </view>
-
-    <!-- 分页列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="10"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      :empty-view-text="listSupported ? '暂无升级记录数据' : '固件维度暂不支持记录列表'"
-      @query="queryList"
-    >
-      <view class="p-24rpx">
-        <view v-for="item in list" :key="item.id" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-          <view class="mb-16rpx flex items-center justify-between gap-16rpx">
-            <view class="min-w-0 flex-1 text-32rpx text-[#333] font-semibold">
-              {{ item.deviceName || item.deviceId }}
-            </view>
-            <dict-tag :type="DICT_TYPE.IOT_OTA_TASK_RECORD_STATUS" :value="item.status" />
-          </view>
-          <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">当前版本：</text>{{ item.fromFirmwareVersion || '-' }}
-          </view>
-          <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">目标固件：</text>{{ item.firmwareId || '-' }}
-          </view>
-          <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">升级进度：</text>{{ item.progress || 0 }}%
-          </view>
-          <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">状态描述：</text>{{ item.description || '-' }}
-          </view>
-          <view class="flex items-center justify-between gap-16rpx">
-            <text class="text-24rpx text-[#999]">{{ formatDateTime(item.updateTime) || '-' }}</text>
-            <wd-button
-              v-if="canCancel(item)"
-              size="small"
-              type="danger"
-              variant="plain"
-              :loading="cancelingId === item.id"
-              :disabled="!!cancelingId"
-              @click="handleCancel(item)"
-            >
-              取消
-            </wd-button>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-  </view>
-</template>
-
+<!-- OTA 升级记录列表页 -->
 <script lang="ts" setup>
 import type { IotOtaTaskRecordRespVO } from '@/api/iot/ota/task/record'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { cancelOtaTaskRecord, getOtaTaskRecordPage, getOtaTaskRecordStatusStatistics } from '@/api/iot/ota/task/record'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
@@ -107,7 +25,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const list = ref<IotOtaTaskRecordRespVO[]>([])
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<ZPagingRef<IotOtaTaskRecordRespVO>>()
 const statistics = ref<Record<string, number>>({}) // 状态统计
 const statusTabIndex = ref(0)
 const cancelingId = ref<number>()
@@ -197,3 +115,88 @@ onMounted(() => {
   getStatistics()
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 顶部导航栏 -->
+    <wd-navbar title="OTA 记录" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 统计信息 -->
+    <view class="p-24rpx pb-0">
+      <view class="grid grid-cols-3 gap-16rpx">
+        <view v-for="item in statusOptions" :key="item.value" class="rounded-12rpx bg-white p-16rpx text-center shadow-sm" @click="handleStatus(item.value)">
+          <view class="text-34rpx text-[#1677ff] font-semibold">
+            {{ statistics[item.value] || 0 }}
+          </view>
+          <view class="mt-4rpx text-22rpx text-[#666]">
+            {{ item.label }}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 状态标签 -->
+    <view class="px-24rpx py-16rpx">
+      <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+        <wd-tabs v-model="statusTabIndex" slidable="always" line-theme="text" @change="handleStatusChange">
+          <wd-tab
+            v-for="item in statusTabs"
+            :key="item.value"
+            :title="item.label"
+          />
+        </wd-tabs>
+      </view>
+    </view>
+
+    <!-- 分页列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      :empty-view-text="listSupported ? '暂无升级记录数据' : '固件维度暂不支持记录列表'"
+      @query="queryList"
+    >
+      <view class="p-24rpx">
+        <view v-for="item in list" :key="item.id" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+          <view class="mb-16rpx flex items-center justify-between gap-16rpx">
+            <view class="min-w-0 flex-1 text-32rpx text-[#333] font-semibold">
+              {{ item.deviceName || item.deviceId }}
+            </view>
+            <dict-tag :type="DICT_TYPE.IOT_OTA_TASK_RECORD_STATUS" :value="item.status" />
+          </view>
+          <view class="mb-12rpx text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">当前版本：</text>{{ item.fromFirmwareVersion || '-' }}
+          </view>
+          <view class="mb-12rpx text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">目标固件：</text>{{ item.firmwareId || '-' }}
+          </view>
+          <view class="mb-12rpx text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">升级进度：</text>{{ item.progress || 0 }}%
+          </view>
+          <view class="mb-12rpx text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">状态描述：</text>{{ item.description || '-' }}
+          </view>
+          <view class="flex items-center justify-between gap-16rpx">
+            <text class="text-24rpx text-[#999]">{{ formatDateTime(item.updateTime) || '-' }}</text>
+            <wd-button
+              v-if="canCancel(item)"
+              size="small"
+              type="danger"
+              variant="plain"
+              :loading="cancelingId === item.id"
+              :disabled="!!cancelingId"
+              @click="handleCancel(item)"
+            >
+              取消
+            </wd-button>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+  </view>
+</template>

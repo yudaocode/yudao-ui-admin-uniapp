@@ -1,4 +1,4 @@
-import type { ThingModelDataSpecs } from '@/api/iot/thingmodel'
+import type { ThingModelDataSpecs } from '@/api/iot/thing-model'
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
@@ -7,8 +7,8 @@ export interface IotDevicePageReqVO extends PageParam {
   deviceName?: string // 设备名称
   nickname?: string // 备注名称
   productId?: number // 产品编号
-  deviceType?: number // 设备类型
-  status?: number // 设备状态
+  deviceType?: number // 设备类型，参见 IotProductDeviceTypeEnum 枚举
+  status?: number // 设备状态，参见 IotDeviceStateEnum 枚举
   groupId?: number // 设备分组编号
   gatewayId?: number // 网关设备 ID
 }
@@ -39,9 +39,9 @@ export interface IotDeviceRespVO {
   productId?: number // 产品编号
   productName?: string // 产品名称
   productKey?: string // 产品标识
-  deviceType?: number // 设备类型
+  deviceType?: number // 设备类型，参见 IotProductDeviceTypeEnum 枚举
   gatewayId?: number // 网关设备 ID
-  state?: number // 设备状态
+  state?: number // 设备状态，参见 IotDeviceStateEnum 枚举
   onlineTime?: string | Date // 最后上线时间
   offlineTime?: string | Date // 最后离线时间
   activeTime?: string | Date // 设备激活时间
@@ -81,7 +81,7 @@ export interface IotDevicePropertyRespVO {
 /** IoT 设备属性详细 Response VO */
 export interface IotDevicePropertyDetailRespVO extends IotDevicePropertyRespVO {
   name: string // 属性名称
-  dataType: string // 数据类型
+  dataType: string // 数据类型，参见 IotDataSpecsDataTypeEnum 枚举
   dataSpecs?: ThingModelDataSpecs // 数据定义
   dataSpecsList?: ThingModelDataSpecs[] // 数据定义列表
 }
@@ -96,7 +96,7 @@ export interface IotDevicePropertyHistoryListReqVO {
 /** IoT 设备消息分页 Request VO */
 export interface IotDeviceMessagePageReqVO extends PageParam {
   deviceId: number // 设备编号
-  method?: string // 消息类型
+  method?: string // 消息类型，参见 IotDeviceMessageMethodEnum 枚举
   upstream?: boolean // 是否上行
   reply?: boolean // 是否回复
   identifier?: string // 标识符
@@ -115,7 +115,7 @@ export interface IotDeviceMessageRespVO {
   reply?: boolean // 是否回复消息
   identifier?: string // 标识符
   requestId?: string // 请求编号
-  method?: string // 请求方法
+  method?: string // 请求方法，参见 IotDeviceMessageMethodEnum 枚举
   params?: any // 请求参数
   data?: any // 响应结果
   code?: number // 响应错误码
@@ -129,24 +129,24 @@ export interface IotDeviceMessageRespPairVO {
   reply?: IotDeviceMessageRespVO // 响应消息
 }
 
-/** IoT 设备发送消息 Request VO */
+/** IoT 设备消息发送 Request VO */
 export interface IotDeviceMessageSendReqVO {
   deviceId: number // 设备编号
-  method: string // 请求方法
+  method: string // 请求方法，参见 IotDeviceMessageMethodEnum 枚举
   params?: any // 请求参数
 }
 
-/** 获取设备分页 */
+/** 查询设备分页 */
 export function getDevicePage(params: IotDevicePageReqVO) {
   return http.get<PageResult<IotDeviceRespVO>>('/iot/device/page', params)
 }
 
-/** 获取设备详情 */
+/** 查询设备 */
 export function getDevice(id: number) {
   return http.get<IotDeviceRespVO>(`/iot/device/get?id=${id}`)
 }
 
-/** 创建设备 */
+/** 新增设备 */
 export function createDevice(data: IotDeviceSaveReqVO) {
   return http.post<number>('/iot/device/create', data)
 }
@@ -166,37 +166,37 @@ export function deleteDeviceList(ids: number[]) {
   return http.delete<boolean>('/iot/device/delete-list', undefined, { ids: ids.join(',') })
 }
 
-/** 获取设备数量 */
+/** 查询设备数量 */
 export function getDeviceCount(productId: number) {
   return http.get<number>(`/iot/device/count?productId=${productId}`)
 }
 
-/** 获取设备精简列表 */
+/** 查询设备精简列表 */
 export function getSimpleDeviceList(deviceType?: number, productId?: number) {
-  return http.get<Pick<IotDeviceRespVO, 'id' | 'deviceName' | 'productId' | 'state'>[]>('/iot/device/simple-list', { deviceType, productId })
+  return http.get<IotDeviceRespVO[]>('/iot/device/simple-list', { deviceType, productId })
 }
 
-/** 根据产品编号获取设备精简列表 */
+/** 按产品查询设备精简列表 */
 export function getDeviceListByProductId(productId: number) {
-  return http.get<Pick<IotDeviceRespVO, 'id' | 'deviceName' | 'productId' | 'state'>[]>('/iot/device/simple-list', { productId })
+  return http.get<IotDeviceRespVO[]>('/iot/device/simple-list', { productId })
 }
 
-/** 获取设备位置列表 */
+/** 查询设备位置列表 */
 export function getDeviceLocationList() {
   return http.get<IotDeviceRespVO[]>('/iot/device/location-list')
 }
 
-/** 获取设备属性最新数据 */
+/** 查询设备最新属性列表 */
 export function getLatestDeviceProperties(params: { deviceId: number }) {
   return http.get<IotDevicePropertyDetailRespVO[]>('/iot/device/property/get-latest', params)
 }
 
-/** 获取设备属性历史数据 */
+/** 查询设备属性历史数据列表 */
 export function getHistoryDevicePropertyList(params: IotDevicePropertyHistoryListReqVO) {
   return http.get<IotDevicePropertyRespVO[]>('/iot/device/property/history-list', params)
 }
 
-/** 获取设备认证信息 */
+/** 查询设备连接信息 */
 export function getDeviceAuthInfo(id: number) {
   return http.get<IotDeviceAuthInfoRespVO>('/iot/device/get-auth-info', { id })
 }
@@ -226,12 +226,12 @@ export function unbindDeviceGateway(data: IotDeviceUnbindGatewayReqVO) {
   return http.put<boolean>('/iot/device/unbind-gateway', data)
 }
 
-/** 获取网关的子设备列表 */
+/** 查询网关的子设备列表 */
 export function getSubDeviceList(gatewayId: number) {
   return http.get<IotDeviceRespVO[]>('/iot/device/sub-device-list', { gatewayId })
 }
 
-/** 获取未绑定网关的子设备分页 */
+/** 查询未绑定网关的子设备分页 */
 export function getUnboundSubDevicePage(params: IotDevicePageReqVO) {
   return http.get<PageResult<IotDeviceRespVO>>('/iot/device/unbound-sub-device-page', params)
 }
