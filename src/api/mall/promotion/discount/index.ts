@@ -48,17 +48,17 @@ export interface DiscountActivityUpdateReqVO {
   products: DiscountActivityProductVO[]
 }
 
-/** 获得限时折扣活动分页 */
+/** 查询限时折扣活动分页 */
 export function getDiscountActivityPage(params: DiscountActivityPageReqVO) {
   return http.get<PageResult<DiscountActivityRespVO>>('/promotion/discount-activity/page', params)
 }
 
-/** 获得限时折扣活动 */
+/** 查询限时折扣活动 */
 export function getDiscountActivity(id: number) {
   return http.get<DiscountActivityRespVO>(`/promotion/discount-activity/get?id=${id}`)
 }
 
-/** 创建限时折扣活动 */
+/** 新增限时折扣活动 */
 export function createDiscountActivity(data: DiscountActivityCreateReqVO) {
   return http.post<number>('/promotion/discount-activity/create', data)
 }

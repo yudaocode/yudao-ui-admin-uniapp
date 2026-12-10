@@ -1,28 +1,8 @@
-<template>
-  <!-- 商品分类多级级联选择（搜索筛选样式，对标 yd-search-picker） -->
-  <view class="yd-search-form-item">
-    <view class="yd-search-form-label">
-      {{ label }}
-    </view>
-    <view class="flex items-center justify-between rounded-12rpx bg-[#f7f8fa] p-24rpx" @click="visible = true">
-      <text class="text-28rpx" :class="displayText ? 'text-[#333]' : 'text-[#999]'">
-        {{ displayText || placeholder }}
-      </text>
-      <wd-icon name="arrow-right" size="32rpx" color="#666" />
-    </view>
-    <wd-cascader
-      v-model="innerValue"
-      v-model:visible="visible"
-      :options="options"
-      :title="label"
-      @confirm="handleConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { CascaderOption } from '@wot-ui/ui/components/wd-cascader/types'
+
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { getCategoryList } from '@/api/mall/product/category'
 
 const props = withDefaults(defineProps<{
@@ -91,3 +71,25 @@ watch(() => props.modelValue, (val) => {
 
 onMounted(loadCategories)
 </script>
+
+<template>
+  <!-- 商品分类多级级联选择（搜索筛选样式，对标 yd-search-picker） -->
+  <view class="yd-search-form-item">
+    <view class="yd-search-form-label">
+      {{ label }}
+    </view>
+    <view class="flex items-center justify-between rounded-12rpx bg-[#f7f8fa] p-24rpx" @click="visible = true">
+      <text class="text-28rpx" :class="displayText ? 'text-[#333]' : 'text-[#999]'">
+        {{ displayText || placeholder }}
+      </text>
+      <wd-icon name="arrow-right" size="32rpx" color="#666" />
+    </view>
+    <wd-cascader
+      v-model="innerValue"
+      v-model:visible="visible"
+      :options="options"
+      :title="label"
+      @confirm="handleConfirm"
+    />
+  </view>
+</template>

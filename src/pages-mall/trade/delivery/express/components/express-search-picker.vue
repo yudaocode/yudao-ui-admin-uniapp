@@ -1,21 +1,9 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    all-option
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/express'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 
 const props = withDefaults(defineProps<{
@@ -53,3 +41,17 @@ onMounted(async () => {
   options.value = await getSimpleDeliveryExpressList()
 })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    all-option
+    @update:model-value="handleUpdate"
+  />
+</template>

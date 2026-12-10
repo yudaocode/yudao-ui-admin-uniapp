@@ -1,3 +1,45 @@
+<script lang="ts" setup>
+import type { PointActivityPageReqVO } from '@/api/mall/promotion/point'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  search: [data: PointActivityPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive({
+  status: undefined as number | undefined,
+})
+
+const placeholder = computed(() => {
+  if (formData.status !== undefined) {
+    return `状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`
+  }
+  return '搜索积分商城活动'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    status: formData.status,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.status = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -25,43 +67,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  status: undefined as number | undefined,
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  if (formData.status !== undefined) {
-    return `状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`
-  }
-  return '搜索积分商城活动'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.status = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

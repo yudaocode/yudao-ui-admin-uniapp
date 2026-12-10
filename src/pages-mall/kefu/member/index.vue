@@ -1,6 +1,114 @@
+<!-- 会员资料页 -->
+<script lang="ts" setup>
+import type { PageParam } from '@/http/types'
+import type { MemberUserRespVO } from '@/api/member/user'
+import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
+import type { TradeOrderDetailRespVO } from '@/api/mall/trade/order'
+
+import { computed, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
+import { getUser } from '@/api/member/user'
+import { getWallet } from '@/api/pay/wallet/balance'
+import { getBrowseHistoryPage } from '@/api/mall/product/browse-history'
+import { getSpuList } from '@/api/mall/product/spu'
+import { getOrderPage } from '@/api/mall/trade/order'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { fenToYuan } from '@/utils/format'
+import { formatDate } from '@/utils/date'
+
+const props = defineProps<{ userId?: number | any }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const userId = computed(() => props.userId != null && props.userId !== '' ? parseId(props.userId) : undefined) // 会员编号
+const activeTab = ref(0)
+
+const member = ref<MemberUserRespVO>({} as MemberUserRespVO)
+const wallet = ref<PayWalletRespVO>({} as PayWalletRespVO)
+
+interface BrowseRow { id?: number, spuId?: number, spuName?: string, picUrl?: string, price: string, createTime?: string }
+const browseList = ref<BrowseRow[]>([]) // 最近浏览
+const browsePaging = ref<any>() // 最近浏览分页引用
+const orderList = ref<TradeOrderDetailRespVO[]>([])
+const orderPaging = ref<any>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载会员信息 + 钱包 */
+async function loadMember() {
+  if (!userId.value) return
+  const [memberRes, walletRes] = await Promise.allSettled([
+    getUser(userId.value),
+    getWallet({ userId: userId.value }),
+  ])
+  if (memberRes.status === 'fulfilled') {
+    member.value = memberRes.value || ({} as MemberUserRespVO)
+  }
+  if (walletRes.status === 'fulfilled') {
+    wallet.value = walletRes.value || ({} as PayWalletRespVO)
+  }
+}
+
+/** 最近浏览分页查询（浏览记录仅含 spuId，按 ids 批量取商品详情补全图/名/价） */
+async function queryBrowse(pageNo: number, pageSize: number) {
+  if (!userId.value) {
+    browsePaging.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getBrowseHistoryPage({ pageNo, pageSize, userId: userId.value, userDeleted: false })
+    const records = data.list || []
+    const spuIds = Array.from(new Set(records.map(item => item.spuId).filter(Boolean))) as number[]
+    const spus = spuIds.length ? await getSpuList(spuIds) : []
+    const spuMap = new Map(spus.map(spu => [spu.id, spu]))
+    const rows: BrowseRow[] = records.map((record) => {
+      const spu = spuMap.get(record.spuId)
+      return {
+        id: record.id,
+        spuId: record.spuId,
+        spuName: spu?.name,
+        picUrl: spu?.picUrl,
+        price: fenToYuan(spu?.price).toFixed(2),
+        createTime: (record as { createTime?: string }).createTime, // 后端浏览记录 VO 未声明 createTime，沿用原展示逻辑
+      }
+    })
+    browsePaging.value?.completeByTotal(rows, data.total)
+  } catch {
+    browsePaging.value?.complete(false)
+  }
+}
+
+/** 交易订单分页查询 */
+async function queryOrder(pageNo: number, pageSize: number) {
+  if (!userId.value) {
+    orderPaging.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const query: Record<string, any> = { userId: userId.value }
+    const data = await getOrderPage({ ...query, pageNo, pageSize } as PageParam)
+    orderPaging.value?.completeByTotal(data.list, data.total)
+  } catch {
+    orderPaging.value?.complete(false)
+  }
+}
+
+loadMember()
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="会员资料"
       left-arrow placeholder safe-area-inset-top fixed
@@ -149,111 +257,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { PageParam } from '@/http/types'
-import type { MemberUserRespVO } from '@/api/member/user'
-import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
-import type { TradeOrderDetailRespVO } from '@/api/mall/trade/order'
-import { computed, ref } from 'vue'
-import { getUser } from '@/api/member/user'
-import { getWallet } from '@/api/pay/wallet/balance'
-import { getBrowseHistoryPage } from '@/api/mall/product/browse-history'
-import { getSpuList } from '@/api/mall/product/spu'
-import { getOrderPage } from '@/api/mall/trade/order'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { fenToYuan } from '@/utils/format'
-import { formatDate } from '@/utils/date'
-
-const props = defineProps<{ userId?: number | any }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const userId = computed(() => props.userId != null && props.userId !== '' ? parseId(props.userId) : undefined) // 会员编号
-const activeTab = ref(0) // 当前 tab
-
-const member = ref<MemberUserRespVO>({} as MemberUserRespVO) // 会员信息
-const wallet = ref<PayWalletRespVO>({} as PayWalletRespVO) // 钱包信息
-
-interface BrowseRow { id?: number, spuId?: number, spuName?: string, picUrl?: string, price: string, createTime?: string }
-const browseList = ref<BrowseRow[]>([]) // 最近浏览
-const browsePaging = ref<any>() // 最近浏览分页引用
-const orderList = ref<TradeOrderDetailRespVO[]>([]) // 交易订单
-const orderPaging = ref<any>() // 交易订单分页引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载会员信息 + 钱包 */
-async function loadMember() {
-  if (!userId.value) {
-    return
-  }
-  const [memberRes, walletRes] = await Promise.allSettled([
-    getUser(userId.value),
-    getWallet({ userId: userId.value }),
-  ])
-  if (memberRes.status === 'fulfilled') {
-    member.value = memberRes.value || ({} as MemberUserRespVO)
-  }
-  if (walletRes.status === 'fulfilled') {
-    wallet.value = walletRes.value || ({} as PayWalletRespVO)
-  }
-}
-
-/** 最近浏览分页查询（浏览记录仅含 spuId，按 ids 批量取商品详情补全图/名/价） */
-async function queryBrowse(pageNo: number, pageSize: number) {
-  if (!userId.value) {
-    browsePaging.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getBrowseHistoryPage({ pageNo, pageSize, userId: userId.value, userDeleted: false })
-    const records = data.list || []
-    const spuIds = Array.from(new Set(records.map(item => item.spuId).filter(Boolean))) as number[]
-    const spus = spuIds.length ? await getSpuList(spuIds) : []
-    const spuMap = new Map(spus.map(spu => [spu.id, spu]))
-    const rows: BrowseRow[] = records.map((record) => {
-      const spu = spuMap.get(record.spuId)
-      return {
-        id: record.id,
-        spuId: record.spuId,
-        spuName: spu?.name,
-        picUrl: spu?.picUrl,
-        price: fenToYuan(spu?.price).toFixed(2),
-        createTime: (record as { createTime?: string }).createTime, // 后端浏览记录 VO 未声明 createTime，沿用原展示逻辑
-      }
-    })
-    browsePaging.value?.completeByTotal(rows, data.total)
-  } catch {
-    browsePaging.value?.complete(false)
-  }
-}
-
-/** 交易订单分页查询 */
-async function queryOrder(pageNo: number, pageSize: number) {
-  if (!userId.value) {
-    orderPaging.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const query: Record<string, any> = { userId: userId.value }
-    const data = await getOrderPage({ ...query, pageNo, pageSize } as PageParam)
-    orderPaging.value?.completeByTotal(data.list, data.total)
-  } catch {
-    orderPaging.value?.complete(false)
-  }
-}
-
-loadMember()
-</script>

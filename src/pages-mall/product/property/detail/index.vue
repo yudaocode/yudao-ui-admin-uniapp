@@ -1,39 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="属性详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <wd-cell-group border>
-      <wd-cell title="属性名称" :value="formData.name || '-'" />
-      <wd-cell title="备注" :value="formData.remark || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
-    </wd-cell-group>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="hasAccessByCodes(['product:property:update', 'product:property:delete'])" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button v-if="hasAccessByCodes(['product:property:update'])" class="flex-1" type="warning" @click="handleEdit">
-          编辑
-        </wd-button>
-        <wd-button v-if="hasAccessByCodes(['product:property:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 商品属性详情页 -->
 <script lang="ts" setup>
 import type { ProductPropertyRespVO } from '@/api/mall/product/property'
+
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
 import { deleteProperty, getProperty } from '@/api/mall/product/property'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
@@ -51,7 +24,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ProductPropertyRespVO>({} as ProductPropertyRespVO) // 详情数据
+const detailData = ref<ProductPropertyRespVO>({} as ProductPropertyRespVO)
 const deleting = ref(false)
 
 /** 返回上一页 */
@@ -61,12 +34,10 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   try {
     toast.loading('加载中...')
-    formData.value = await getProperty(props.id)
+    detailData.value = await getProperty(props.id)
   } finally {
     toast.close()
   }
@@ -79,9 +50,7 @@ function handleEdit() {
 
 /** 删除 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该属性吗？' })
   } catch {
@@ -89,8 +58,10 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
+    // 发起删除
     await deleteProperty(props.id)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('mall:product-property:reload')
     delay(handleBack)
   } finally {
@@ -109,3 +80,33 @@ onUnload(() => {
   uni.$off('mall:product-property:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="属性详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <wd-cell-group border>
+      <wd-cell title="属性名称" :value="detailData.name || '-'" />
+      <wd-cell title="备注" :value="detailData.remark || '-'" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+    </wd-cell-group>
+
+    <!-- 底部操作 -->
+    <view v-if="hasAccessByCodes(['product:property:update', 'product:property:delete'])" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button v-if="hasAccessByCodes(['product:property:update'])" class="flex-1" type="warning" @click="handleEdit">
+          编辑
+        </wd-button>
+        <wd-button v-if="hasAccessByCodes(['product:property:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

@@ -1,6 +1,125 @@
+<!-- 客服会话列表页 -->
+<script lang="ts" setup>
+import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+
+import { deleteConversation, getConversationList, updateConversationPinned } from '@/api/mall/promotion/kefu/conversation'
+import { navigateBackPlus } from '@/utils'
+import { formatChatTime } from '@/utils/date'
+
+import { connectKefuWebSocket, disconnectKefuWebSocket } from './composables/useKefuWebSocket'
+import { kefuLastMessagePreview } from './composables/message'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const conversations = ref<KeFuConversationRespVO[]>([])
+const actionVisible = ref(false)
+const actionConversation = ref<KeFuConversationRespVO>()
+const conversationActions = ref<Array<{ name: string, value: 'pin' | 'delete', color?: string }>>([])
+const sortedConversations = computed(() => [...conversations.value].sort((a, b) => {
+  if (!!a.adminPinned !== !!b.adminPinned) {
+    return a.adminPinned ? -1 : 1
+  }
+  return (b.lastMessageTime || '').localeCompare(a.lastMessageTime || '')
+})) // 置顶优先 + 最近消息时间倒序
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载会话列表 */
+async function loadConversations() {
+  conversations.value = await getConversationList()
+}
+
+/** 长按会话：置顶 / 删除 */
+function handleLongPress(item: KeFuConversationRespVO) {
+  actionConversation.value = item
+  conversationActions.value = [
+    { name: item.adminPinned ? '取消置顶' : '置顶', value: 'pin' },
+    { name: '删除会话', value: 'delete', color: '#fa5151' },
+  ]
+  actionVisible.value = true
+}
+
+/** 处理会话操作 */
+function handleConversationAction({ item }: { item: { value: 'pin' | 'delete' } }) {
+  if (!actionConversation.value) return
+  if (item.value === 'pin') {
+    togglePin(actionConversation.value)
+  } else {
+    confirmDelete(actionConversation.value)
+  }
+}
+
+/** 切换会话置顶状态 */
+async function togglePin(item: KeFuConversationRespVO) {
+  await updateConversationPinned({ id: item.id, adminPinned: !item.adminPinned })
+  toast.success(item.adminPinned ? '已取消置顶' : '已置顶')
+  await loadConversations()
+}
+
+/** 删除会话（二次确认） */
+function confirmDelete(item: KeFuConversationRespVO) {
+  uni.showModal({
+    title: '提示',
+    content: '确定删除该会话吗？',
+    success: async ({ confirm }) => {
+      if (!confirm) return
+      await deleteConversation(item.id!)
+      toast.success('删除成功')
+      await loadConversations()
+    },
+  })
+}
+
+/** 打开会话详情 */
+function handleOpen(item: KeFuConversationRespVO) {
+  const query = [
+    `id=${item.id}`,
+    item.userId != null ? `userId=${item.userId}` : '',
+    item.userNickname ? `nickname=${encodeURIComponent(item.userNickname)}` : '',
+  ].filter(Boolean).join('&')
+  uni.navigateTo({ url: `/pages-mall/kefu/chat/index?${query}` })
+}
+
+/** 收到新消息 / 已读回执：刷新会话列表 */
+function handleWsRefresh() {
+  loadConversations()
+}
+
+/** 初始化：加载会话 + 建立 WebSocket + 监听 */
+onMounted(() => {
+  loadConversations()
+  connectKefuWebSocket()
+  uni.$on('mall:kefu:message', handleWsRefresh)
+  uni.$on('mall:kefu:read', handleWsRefresh)
+})
+
+/** 卸载：断开 WebSocket 与移除监听 */
+function cleanup() {
+  uni.$off('mall:kefu:message', handleWsRefresh)
+  uni.$off('mall:kefu:read', handleWsRefresh)
+  disconnectKefuWebSocket()
+}
+
+onUnmounted(cleanup)
+onUnload(cleanup)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="客服会话"
       left-arrow placeholder safe-area-inset-top fixed
@@ -63,122 +182,3 @@
     <wd-action-sheet v-model="actionVisible" :actions="conversationActions" @select="handleConversationAction" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { deleteConversation, getConversationList, updateConversationPinned } from '@/api/mall/promotion/kefu/conversation'
-import { navigateBackPlus } from '@/utils'
-import { formatChatTime } from '@/utils/date'
-import { connectKefuWebSocket, disconnectKefuWebSocket } from './composables/useKefuWebSocket'
-import { kefuLastMessagePreview } from './composables/message'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const conversations = ref<KeFuConversationRespVO[]>([])
-const actionVisible = ref(false)
-const actionConversation = ref<KeFuConversationRespVO>()
-const conversationActions = ref<Array<{ name: string, value: 'pin' | 'delete', color?: string }>>([])
-const sortedConversations = computed(() => [...conversations.value].sort((a, b) => {
-  if (!!a.adminPinned !== !!b.adminPinned) {
-    return a.adminPinned ? -1 : 1
-  }
-  return (b.lastMessageTime || '').localeCompare(a.lastMessageTime || '')
-})) // 置顶优先 + 最近消息时间倒序
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载会话列表 */
-async function loadConversations() {
-  conversations.value = await getConversationList()
-}
-
-/** 长按会话：置顶 / 删除 */
-function handleLongPress(item: KeFuConversationRespVO) {
-  actionConversation.value = item
-  conversationActions.value = [
-    { name: item.adminPinned ? '取消置顶' : '置顶', value: 'pin' },
-    { name: '删除会话', value: 'delete', color: '#fa5151' },
-  ]
-  actionVisible.value = true
-}
-
-/** 处理会话操作 */
-function handleConversationAction({ item }: { item: { value: 'pin' | 'delete' } }) {
-  if (!actionConversation.value) {
-    return
-  }
-  if (item.value === 'pin') {
-    togglePin(actionConversation.value)
-  } else {
-    confirmDelete(actionConversation.value)
-  }
-}
-
-/** 切换会话置顶状态 */
-async function togglePin(item: KeFuConversationRespVO) {
-  await updateConversationPinned({ id: item.id, adminPinned: !item.adminPinned })
-  toast.success(item.adminPinned ? '已取消置顶' : '已置顶')
-  await loadConversations()
-}
-
-/** 删除会话（二次确认） */
-function confirmDelete(item: KeFuConversationRespVO) {
-  uni.showModal({
-    title: '提示',
-    content: '确定删除该会话吗？',
-    success: async ({ confirm }) => {
-      if (!confirm) {
-        return
-      }
-      await deleteConversation(item.id!)
-      toast.success('删除成功')
-      await loadConversations()
-    },
-  })
-}
-
-/** 打开会话详情 */
-function handleOpen(item: KeFuConversationRespVO) {
-  const query = [
-    `id=${item.id}`,
-    item.userId != null ? `userId=${item.userId}` : '',
-    item.userNickname ? `nickname=${encodeURIComponent(item.userNickname)}` : '',
-  ].filter(Boolean).join('&')
-  uni.navigateTo({ url: `/pages-mall/kefu/chat/index?${query}` })
-}
-
-/** 收到新消息 / 已读回执：刷新会话列表 */
-function handleWsRefresh() {
-  loadConversations()
-}
-
-/** 初始化：加载会话 + 建立 WebSocket + 监听 */
-onMounted(() => {
-  loadConversations()
-  connectKefuWebSocket()
-  uni.$on('mall:kefu:message', handleWsRefresh)
-  uni.$on('mall:kefu:read', handleWsRefresh)
-})
-
-/** 卸载：断开 WebSocket 与移除监听 */
-function cleanup() {
-  uni.$off('mall:kefu:message', handleWsRefresh)
-  uni.$off('mall:kefu:read', handleWsRefresh)
-  disconnectKefuWebSocket()
-}
-
-onUnmounted(cleanup)
-onUnload(cleanup)
-</script>

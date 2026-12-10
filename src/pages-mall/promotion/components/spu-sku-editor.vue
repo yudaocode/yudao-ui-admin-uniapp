@@ -1,4 +1,117 @@
 <!-- 商品与 SKU 选择器：促销活动复用，负责加载商品 SKU 并把配置行回写给父组件 -->
+<script lang="ts" setup>
+import type { ProductSkuRespVO, ProductSpuRespVO, ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
+
+import { getSimpleSpuList, getSpuDetail } from '@/api/mall/product/spu'
+import { fenToYuan, formatDisplayMoney } from '@/utils/format'
+
+/** SKU 行：合并 SKU 基础信息与活动配置，money 字段已转为元 */
+export interface SpuSkuRow extends Record<string, any> {
+  skuId: number
+  skuName?: string
+  picUrl?: string
+  price?: number
+  marketPrice?: number
+  stock?: number
+}
+
+const props = defineProps<{
+  modelValue: SpuSkuRow[] // 当前 SKU 配置行
+  spuId?: number // 当前选中的 SPU 编号
+  // 单选模式：只取第一个 SKU（砍价活动）
+  single?: boolean
+  disabled?: boolean
+  // 创建每个 SKU 的活动配置默认值（元）；row 提供 sku 基础信息
+  createConfig: (sku: ProductSkuRespVO) => Record<string, any>
+  // 加载详情时，把后端 product（分）合并进配置（自行 fenToYuan 需要的字段）
+  mergeConfig?: (config: Record<string, any>, product: Record<string, any>) => Record<string, any>
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [rows: SpuSkuRow[]]
+  'update:spuId': [spuId: number | undefined]
+}>()
+
+const toast = useToast()
+const pickerVisible = ref(false) // 商品选择弹窗
+const keyword = ref('')
+const spuList = ref<(ProductSpuSimpleRespVO & Partial<Pick<ProductSpuRespVO, 'picUrl'>>)[]>([]) // 商品精简列表（精简 VO 不含 picUrl，沿用原模板展示）
+const spu = ref<ProductSpuRespVO>()
+const skuRows = computed(() => props.modelValue || [])
+
+const filteredSpuList = computed(() => {
+  const word = keyword.value.trim()
+  if (!word) {
+    return spuList.value
+  }
+  return spuList.value.filter(item => (item.name || '').includes(word))
+})
+
+/** 打开商品选择弹窗 */
+async function openPicker() {
+  if (!spuList.value.length) {
+    spuList.value = await getSimpleSpuList()
+  }
+  pickerVisible.value = true
+}
+
+/** 选中商品 */
+async function handleSelectSpu(item: ProductSpuSimpleRespVO) {
+  pickerVisible.value = false
+  await loadSpuDetail(item.id!)
+}
+
+/** 加载 SPU 详情并构造 SKU 行 */
+async function loadSpuDetail(spuId: number, products?: Record<string, any>[]) {
+  toast.loading('加载商品...')
+  try {
+    const detail = await getSpuDetail(spuId)
+    spu.value = detail
+    let skus = detail.skus || []
+    if (props.single && skus.length) {
+      // 砍价等单选场景：只保留与传入 product 匹配的 SKU（编辑回显），否则取第一个
+      if (products?.length) {
+        const matched = skus.filter(sku => products.some(p => p.skuId === sku.id))
+        skus = matched.length ? matched : [skus[0]]
+      } else {
+        skus = [skus[0]]
+      }
+    }
+    const rows: SpuSkuRow[] = skus.map((sku) => {
+      let config = props.createConfig(sku)
+      const product = products?.find(p => p.skuId === sku.id)
+      if (product && props.mergeConfig) {
+        config = props.mergeConfig(config, product)
+      }
+      return {
+        ...config,
+        skuId: sku.id!,
+        spuId: detail.id!,
+        skuName: sku.name || (sku.properties || []).map(p => p.valueName).filter(Boolean).join(' ') || `SKU #${sku.id}`,
+        picUrl: sku.picUrl || detail.picUrl,
+        price: Number(sku.price) || 0,
+        marketPrice: Number(sku.marketPrice) || 0,
+        stock: sku.stock,
+      }
+    })
+    emit('update:modelValue', rows)
+    emit('update:spuId', detail.id)
+  } finally {
+    toast.close()
+  }
+}
+
+/** 编辑回显：根据 spuId + 后端 products 重建 SKU 行 */
+async function setFromDetail(spuId: number, products?: Record<string, any>[]) {
+  await loadSpuDetail(spuId, products)
+}
+
+defineExpose({ setFromDetail, fenToYuan })
+</script>
+
 <template>
   <view>
     <!-- 已选商品 -->
@@ -86,114 +199,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ProductSkuRespVO, ProductSpuRespVO, ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { getSpuDetail, getSpuSimpleList } from '@/api/mall/product/spu'
-import { fenToYuan, formatDisplayMoney } from '@/utils/format'
-
-/** SKU 行：合并 SKU 基础信息与活动配置，money 字段已转为元 */
-export interface SpuSkuRow extends Record<string, any> {
-  skuId: number
-  skuName?: string
-  picUrl?: string
-  price?: number
-  marketPrice?: number
-  stock?: number
-}
-
-const props = defineProps<{
-  modelValue: SpuSkuRow[] // 当前 SKU 配置行
-  spuId?: number // 当前选中的 SPU 编号
-  // 单选模式：只取第一个 SKU（砍价活动）
-  single?: boolean
-  disabled?: boolean
-  // 创建每个 SKU 的活动配置默认值（元）；row 提供 sku 基础信息
-  createConfig: (sku: ProductSkuRespVO) => Record<string, any>
-  // 加载详情时，把后端 product（分）合并进配置（自行 fenToYuan 需要的字段）
-  mergeConfig?: (config: Record<string, any>, product: Record<string, any>) => Record<string, any>
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [rows: SpuSkuRow[]]
-  'update:spuId': [spuId: number | undefined]
-}>()
-
-const toast = useToast()
-const pickerVisible = ref(false) // 商品选择弹窗
-const keyword = ref('')
-const spuList = ref<(ProductSpuSimpleRespVO & Partial<Pick<ProductSpuRespVO, 'picUrl'>>)[]>([]) // 商品精简列表（精简 VO 不含 picUrl，沿用原模板展示）
-const spu = ref<ProductSpuRespVO>()
-const skuRows = computed(() => props.modelValue || [])
-
-const filteredSpuList = computed(() => {
-  const word = keyword.value.trim()
-  if (!word) {
-    return spuList.value
-  }
-  return spuList.value.filter(item => (item.name || '').includes(word))
-})
-
-/** 打开商品选择弹窗 */
-async function openPicker() {
-  if (!spuList.value.length) {
-    spuList.value = await getSpuSimpleList()
-  }
-  pickerVisible.value = true
-}
-
-/** 选中商品 */
-async function handleSelectSpu(item: ProductSpuSimpleRespVO) {
-  pickerVisible.value = false
-  await loadSpuDetail(item.id!)
-}
-
-/** 加载 SPU 详情并构造 SKU 行 */
-async function loadSpuDetail(spuId: number, products?: Record<string, any>[]) {
-  toast.loading('加载商品...')
-  try {
-    const detail = await getSpuDetail(spuId)
-    spu.value = detail
-    let skus = detail.skus || []
-    if (props.single && skus.length) {
-      // 砍价等单选场景：只保留与传入 product 匹配的 SKU（编辑回显），否则取第一个
-      if (products?.length) {
-        const matched = skus.filter(sku => products.some(p => p.skuId === sku.id))
-        skus = matched.length ? matched : [skus[0]]
-      } else {
-        skus = [skus[0]]
-      }
-    }
-    const rows: SpuSkuRow[] = skus.map((sku) => {
-      let config = props.createConfig(sku)
-      const product = products?.find(p => p.skuId === sku.id)
-      if (product && props.mergeConfig) {
-        config = props.mergeConfig(config, product)
-      }
-      return {
-        ...config,
-        skuId: sku.id!,
-        spuId: detail.id!,
-        skuName: sku.name || (sku.properties || []).map(p => p.valueName).filter(Boolean).join(' ') || `SKU #${sku.id}`,
-        picUrl: sku.picUrl || detail.picUrl,
-        price: Number(sku.price) || 0,
-        marketPrice: Number(sku.marketPrice) || 0,
-        stock: sku.stock,
-      }
-    })
-    emit('update:modelValue', rows)
-    emit('update:spuId', detail.id)
-  } finally {
-    toast.close()
-  }
-}
-
-/** 编辑回显：根据 spuId + 后端 products 重建 SKU 行 */
-async function setFromDetail(spuId: number, products?: Record<string, any>[]) {
-  await loadSpuDetail(spuId, products)
-}
-
-defineExpose({ setFromDetail, fenToYuan })
-</script>

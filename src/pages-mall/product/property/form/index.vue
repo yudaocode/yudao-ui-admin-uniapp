@@ -1,45 +1,11 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="属性名称" title-width="220rpx" prop="name">
-            <wd-input v-model="formData.name" clearable placeholder="请输入属性名称" />
-          </wd-form-item>
-          <wd-form-item title="备注" title-width="220rpx" prop="remark">
-            <wd-textarea v-model="formData.remark" clearable :maxlength="500" placeholder="请输入备注" />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button
-        type="primary"
-        block
-        :loading="formLoading"
-        @click="handleSubmit"
-      >
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 商品属性新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ProductPropertySaveReqVO } from '@/api/mall/product/property'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
 import { createProperty, getProperty, updateProperty } from '@/api/mall/product/property'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
@@ -56,7 +22,7 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑属性' : '新增属性')
+const title = computed(() => `${props.id ? '编辑' : '新增'}属性`)
 const formLoading = ref(false)
 const formData = ref<Partial<ProductPropertySaveReqVO>>({
   id: undefined,
@@ -75,21 +41,18 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   formData.value = await getProperty(props.id)
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
+  if (!valid) return
   formLoading.value = true
   try {
+    // 提交请求
     const data = { ...formData.value } as ProductPropertySaveReqVO
     if (props.id) {
       await updateProperty(data as ProductPropertySaveReqVO)
@@ -98,6 +61,7 @@ async function handleSubmit() {
       await createProperty(data as ProductPropertySaveReqVO)
       toast.success('新增成功')
     }
+    // 通知列表刷新并返回
     uni.$emit('mall:product-property:reload')
     delay(handleBack)
   } finally {
@@ -110,3 +74,40 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="属性名称" title-width="220rpx" prop="name">
+            <wd-input v-model="formData.name" clearable placeholder="请输入属性名称" />
+          </wd-form-item>
+          <wd-form-item title="备注" title-width="220rpx" prop="remark">
+            <wd-textarea v-model="formData.remark" clearable :maxlength="500" placeholder="请输入备注" />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <wd-button
+        type="primary"
+        block
+        :loading="formLoading"
+        @click="handleSubmit"
+      >
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

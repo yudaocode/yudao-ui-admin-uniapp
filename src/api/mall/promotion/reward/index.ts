@@ -28,7 +28,7 @@ export interface RewardActivityRuleVO {
   discountPrice: number // 优惠价格
   freeDelivery: boolean // 是否包邮
   point: number // 赠送的积分
-  giveCouponTemplateCounts?: Record<number, number> // 赠送的优惠劵编号的数组
+  giveCouponTemplateCounts?: Record<number, number> // 赠送的优惠券编号的数组
 }
 
 /** 满减送活动创建 Request VO */
@@ -56,17 +56,17 @@ export interface RewardActivityUpdateReqVO {
   id: number // 活动编号
 }
 
-/** 获得满减送活动分页 */
+/** 查询满减送活动分页 */
 export function getRewardActivityPage(params: RewardActivityPageReqVO) {
   return http.get<PageResult<RewardActivityRespVO>>('/promotion/reward-activity/page', params)
 }
 
-/** 获得满减送活动 */
+/** 查询满减送活动 */
 export function getRewardActivity(id: number) {
   return http.get<RewardActivityRespVO>(`/promotion/reward-activity/get?id=${id}`)
 }
 
-/** 创建满减送活动 */
+/** 新增满减送活动 */
 export function createRewardActivity(data: RewardActivityCreateReqVO) {
   return http.post<number>('/promotion/reward-activity/create', data)
 }

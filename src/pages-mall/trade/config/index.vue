@@ -1,6 +1,164 @@
+<!-- 交易配置页 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+
+import { getConfig, updateConfig } from '@/api/mall/trade/config'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { fenToYuan, yuanToFen } from '@/utils/format'
+import { navigateBackPlus, trimArray } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+
+interface TradeConfigForm {
+  afterSaleRefundReasons: string[]
+  afterSaleReturnReasons: string[]
+  deliveryExpressFreeEnabled: boolean
+  deliveryExpressFreePrice: number
+  deliveryPickUpEnabled: boolean
+  brokerageEnabled: boolean
+  brokerageEnabledCondition?: number
+  brokerageBindMode?: number
+  brokerageFirstPercent: number
+  brokerageSecondPercent: number
+  brokerageFrozenDays: number
+  brokerageWithdrawMinPrice: number
+  brokerageWithdrawFeePercent: number
+  brokerageWithdrawTypes: number[]
+  brokeragePosterUrls: string[]
+}
+
+const CONFIG_TABS = ['售后', '配送', '分销'] // 分组 tab
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const formRef = ref<FormInstance>()
+const formLoading = ref(false)
+const activeTab = ref(0) // 当前分组 tab 下标
+const formData = ref<TradeConfigForm>({
+  afterSaleRefundReasons: [],
+  afterSaleReturnReasons: [],
+  deliveryExpressFreeEnabled: false,
+  deliveryExpressFreePrice: 0,
+  deliveryPickUpEnabled: false,
+  brokerageEnabled: false,
+  brokerageEnabledCondition: 1,
+  brokerageBindMode: 1,
+  brokerageFirstPercent: 0,
+  brokerageSecondPercent: 0,
+  brokerageFrozenDays: 0,
+  brokerageWithdrawMinPrice: 0,
+  brokerageWithdrawFeePercent: 0,
+  brokerageWithdrawTypes: [],
+  brokeragePosterUrls: [],
+})
+const formSchema = createFormSchema({
+  deliveryExpressFreePrice: [{ required: true, message: '满额包邮不能为空' }],
+  brokerageEnabledCondition: [{ required: true, message: '分佣模式不能为空' }],
+  brokerageBindMode: [{ required: true, message: '绑定模式不能为空' }],
+  brokerageFirstPercent: [{ required: true, message: '一级返佣比例不能为空' }],
+  brokerageSecondPercent: [{ required: true, message: '二级返佣比例不能为空' }],
+  brokerageFrozenDays: [{ required: true, message: '佣金冻结天数不能为空' }],
+  brokerageWithdrawMinPrice: [{ required: true, message: '提现门槛不能为空' }],
+  brokerageWithdrawFeePercent: [{ required: true, message: '提现手续费不能为空' }],
+  brokerageWithdrawTypes: [{ required: true, message: '提现方式不能为空' }],
+})
+
+const PROP_TAB: Record<string, number> = {
+  deliveryExpressFreePrice: 1,
+  brokerageEnabledCondition: 2,
+  brokerageBindMode: 2,
+  brokerageFirstPercent: 2,
+  brokerageSecondPercent: 2,
+  brokerageFrozenDays: 2,
+  brokerageWithdrawMinPrice: 2,
+  brokerageWithdrawFeePercent: 2,
+  brokerageWithdrawTypes: 2,
+} // 字段 → tab 映射（校验失败时切到对应 tab）
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-statistics/mall/home/index')
+}
+
+/** 加载配置 */
+async function loadConfig() {
+  const data = await getConfig()
+  if (!data) return
+  formData.value = {
+    ...data,
+    afterSaleRefundReasons: data.afterSaleRefundReasons || [],
+    afterSaleReturnReasons: data.afterSaleReturnReasons || [],
+    deliveryExpressFreeEnabled: !!data.deliveryExpressFreeEnabled,
+    deliveryExpressFreePrice: fenToYuan(data.deliveryExpressFreePrice),
+    deliveryPickUpEnabled: !!data.deliveryPickUpEnabled,
+    brokerageEnabled: !!data.brokerageEnabled,
+    brokerageEnabledCondition: data.brokerageEnabledCondition ?? 1,
+    brokerageBindMode: data.brokerageBindMode ?? 1,
+    brokerageFirstPercent: data.brokerageFirstPercent ?? 0,
+    brokerageSecondPercent: data.brokerageSecondPercent ?? 0,
+    brokerageFrozenDays: data.brokerageFrozenDays ?? 0,
+    brokerageWithdrawMinPrice: fenToYuan(data.brokerageWithdrawMinPrice),
+    brokerageWithdrawFeePercent: data.brokerageWithdrawFeePercent ?? 0,
+    brokerageWithdrawTypes: data.brokerageWithdrawTypes || [],
+    brokeragePosterUrls: data.brokeragePosterUrls || [],
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const result = await formRef.value.validate()
+  if (!result?.valid) {
+    // 校验失败时切到首个错误字段所在的 tab
+    const prop = result?.errors?.[0]?.prop
+    if (prop != null && PROP_TAB[prop] != null) {
+      activeTab.value = PROP_TAB[prop]
+    }
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    await updateConfig({
+      afterSaleRefundReasons: trimArray(formData.value.afterSaleRefundReasons),
+      afterSaleReturnReasons: trimArray(formData.value.afterSaleReturnReasons),
+      deliveryExpressFreeEnabled: formData.value.deliveryExpressFreeEnabled,
+      deliveryExpressFreePrice: yuanToFen(formData.value.deliveryExpressFreePrice),
+      deliveryPickUpEnabled: formData.value.deliveryPickUpEnabled,
+      brokerageEnabled: formData.value.brokerageEnabled,
+      brokerageEnabledCondition: formData.value.brokerageEnabledCondition,
+      brokerageBindMode: formData.value.brokerageBindMode,
+      brokerageFirstPercent: formData.value.brokerageFirstPercent,
+      brokerageSecondPercent: formData.value.brokerageSecondPercent,
+      brokerageFrozenDays: formData.value.brokerageFrozenDays,
+      brokerageWithdrawMinPrice: yuanToFen(formData.value.brokerageWithdrawMinPrice),
+      brokerageWithdrawFeePercent: formData.value.brokerageWithdrawFeePercent,
+      brokerageWithdrawTypes: formData.value.brokerageWithdrawTypes,
+      brokeragePosterUrls: formData.value.brokeragePosterUrls,
+    })
+    toast.success('保存成功')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  loadConfig()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="交易配置"
       left-arrow placeholder safe-area-inset-top fixed
@@ -14,7 +172,7 @@
       </wd-tabs>
     </view>
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <view class="p-24rpx">
@@ -124,7 +282,7 @@
       </wd-form>
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
         保存
@@ -132,159 +290,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { getConfig, updateConfig } from '@/api/mall/trade/config'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { fenToYuan, yuanToFen } from '@/utils/format'
-import { navigateBackPlus, trimArray } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-interface TradeConfigForm {
-  afterSaleRefundReasons: string[]
-  afterSaleReturnReasons: string[]
-  deliveryExpressFreeEnabled: boolean
-  deliveryExpressFreePrice: number
-  deliveryPickUpEnabled: boolean
-  brokerageEnabled: boolean
-  brokerageEnabledCondition?: number
-  brokerageBindMode?: number
-  brokerageFirstPercent: number
-  brokerageSecondPercent: number
-  brokerageFrozenDays: number
-  brokerageWithdrawMinPrice: number
-  brokerageWithdrawFeePercent: number
-  brokerageWithdrawTypes: number[]
-  brokeragePosterUrls: string[]
-}
-
-const CONFIG_TABS = ['售后', '配送', '分销'] // 分组 tab
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const formRef = ref<FormInstance>()
-const formLoading = ref(false)
-const activeTab = ref(0) // 当前分组 tab 下标
-const formData = ref<TradeConfigForm>({
-  afterSaleRefundReasons: [],
-  afterSaleReturnReasons: [],
-  deliveryExpressFreeEnabled: false,
-  deliveryExpressFreePrice: 0,
-  deliveryPickUpEnabled: false,
-  brokerageEnabled: false,
-  brokerageEnabledCondition: 1,
-  brokerageBindMode: 1,
-  brokerageFirstPercent: 0,
-  brokerageSecondPercent: 0,
-  brokerageFrozenDays: 0,
-  brokerageWithdrawMinPrice: 0,
-  brokerageWithdrawFeePercent: 0,
-  brokerageWithdrawTypes: [],
-  brokeragePosterUrls: [],
-})
-const formSchema = createFormSchema({
-  deliveryExpressFreePrice: [{ required: true, message: '满额包邮不能为空' }],
-  brokerageEnabledCondition: [{ required: true, message: '分佣模式不能为空' }],
-  brokerageBindMode: [{ required: true, message: '绑定模式不能为空' }],
-  brokerageFirstPercent: [{ required: true, message: '一级返佣比例不能为空' }],
-  brokerageSecondPercent: [{ required: true, message: '二级返佣比例不能为空' }],
-  brokerageFrozenDays: [{ required: true, message: '佣金冻结天数不能为空' }],
-  brokerageWithdrawMinPrice: [{ required: true, message: '提现门槛不能为空' }],
-  brokerageWithdrawFeePercent: [{ required: true, message: '提现手续费不能为空' }],
-  brokerageWithdrawTypes: [{ required: true, message: '提现方式不能为空' }],
-})
-
-const PROP_TAB: Record<string, number> = {
-  deliveryExpressFreePrice: 1,
-  brokerageEnabledCondition: 2,
-  brokerageBindMode: 2,
-  brokerageFirstPercent: 2,
-  brokerageSecondPercent: 2,
-  brokerageFrozenDays: 2,
-  brokerageWithdrawMinPrice: 2,
-  brokerageWithdrawFeePercent: 2,
-  brokerageWithdrawTypes: 2,
-} // 字段 → tab 映射（校验失败时切到对应 tab）
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-statistics/mall/home/index')
-}
-
-/** 加载配置 */
-async function loadConfig() {
-  const data = await getConfig()
-  if (!data) {
-    return
-  }
-  formData.value = {
-    ...data,
-    afterSaleRefundReasons: data.afterSaleRefundReasons || [],
-    afterSaleReturnReasons: data.afterSaleReturnReasons || [],
-    deliveryExpressFreeEnabled: !!data.deliveryExpressFreeEnabled,
-    deliveryExpressFreePrice: fenToYuan(data.deliveryExpressFreePrice),
-    deliveryPickUpEnabled: !!data.deliveryPickUpEnabled,
-    brokerageEnabled: !!data.brokerageEnabled,
-    brokerageEnabledCondition: data.brokerageEnabledCondition ?? 1,
-    brokerageBindMode: data.brokerageBindMode ?? 1,
-    brokerageFirstPercent: data.brokerageFirstPercent ?? 0,
-    brokerageSecondPercent: data.brokerageSecondPercent ?? 0,
-    brokerageFrozenDays: data.brokerageFrozenDays ?? 0,
-    brokerageWithdrawMinPrice: fenToYuan(data.brokerageWithdrawMinPrice),
-    brokerageWithdrawFeePercent: data.brokerageWithdrawFeePercent ?? 0,
-    brokerageWithdrawTypes: data.brokerageWithdrawTypes || [],
-    brokeragePosterUrls: data.brokeragePosterUrls || [],
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const result = await formRef.value.validate()
-  if (!result?.valid) {
-    // 校验失败时切到首个错误字段所在的 tab
-    const prop = result?.errors?.[0]?.prop
-    if (prop != null && PROP_TAB[prop] != null) {
-      activeTab.value = PROP_TAB[prop]
-    }
-    return
-  }
-  formLoading.value = true
-  try {
-    await updateConfig({
-      afterSaleRefundReasons: trimArray(formData.value.afterSaleRefundReasons),
-      afterSaleReturnReasons: trimArray(formData.value.afterSaleReturnReasons),
-      deliveryExpressFreeEnabled: formData.value.deliveryExpressFreeEnabled,
-      deliveryExpressFreePrice: yuanToFen(formData.value.deliveryExpressFreePrice),
-      deliveryPickUpEnabled: formData.value.deliveryPickUpEnabled,
-      brokerageEnabled: formData.value.brokerageEnabled,
-      brokerageEnabledCondition: formData.value.brokerageEnabledCondition,
-      brokerageBindMode: formData.value.brokerageBindMode,
-      brokerageFirstPercent: formData.value.brokerageFirstPercent,
-      brokerageSecondPercent: formData.value.brokerageSecondPercent,
-      brokerageFrozenDays: formData.value.brokerageFrozenDays,
-      brokerageWithdrawMinPrice: yuanToFen(formData.value.brokerageWithdrawMinPrice),
-      brokerageWithdrawFeePercent: formData.value.brokerageWithdrawFeePercent,
-      brokerageWithdrawTypes: formData.value.brokerageWithdrawTypes,
-      brokeragePosterUrls: formData.value.brokeragePosterUrls,
-    })
-    toast.success('保存成功')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  loadConfig()
-})
-</script>

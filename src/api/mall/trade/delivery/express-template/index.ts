@@ -69,22 +69,22 @@ export interface DeliveryExpressTemplateUpdateReqVO {
   frees?: DeliveryExpressTemplateFreeBaseVO[] // 包邮区域列表
 }
 
-/** 获得快递运费模板分页 */
+/** 查询快递运费模板分页 */
 export function getDeliveryExpressTemplatePage(params: DeliveryExpressTemplatePageReqVO) {
   return http.get<PageResult<DeliveryExpressTemplateRespVO>>('/trade/delivery/express-template/page', params)
 }
 
-/** 获得快递运费模板 */
+/** 查询快递运费模板 */
 export function getDeliveryExpressTemplate(id: number) {
   return http.get<DeliveryExpressTemplateDetailRespVO>(`/trade/delivery/express-template/get?id=${id}`)
 }
 
-/** 获取快递模版精简信息列表 */
-export function getSimpleTemplateList() {
+/** 查询快递运费模板精简列表 */
+export function getSimpleDeliveryExpressTemplateList() {
   return http.get<DeliveryExpressTemplateSimpleRespVO[]>('/trade/delivery/express-template/list-all-simple')
 }
 
-/** 创建快递运费模板 */
+/** 新增快递运费模板 */
 export function createDeliveryExpressTemplate(data: DeliveryExpressTemplateCreateReqVO) {
   return http.post<number>('/trade/delivery/express-template/create', data)
 }

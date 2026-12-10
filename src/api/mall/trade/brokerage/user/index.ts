@@ -52,22 +52,22 @@ export interface BrokerageUserUpdateBrokerageEnabledReqVO {
   enabled: boolean // 推广资格
 }
 
-/** 获得分销用户分页 */
+/** 查询分销用户分页 */
 export function getBrokerageUserPage(params: BrokerageUserPageReqVO) {
   return http.get<PageResult<BrokerageUserRespVO>>('/trade/brokerage-user/page', params)
 }
 
-/** 获得分销用户 */
+/** 查询分销用户 */
 export function getBrokerageUser(id: number) {
   return http.get<BrokerageUserRespVO>(`/trade/brokerage-user/get?id=${id}`)
 }
 
-/** 创建分销用户 */
+/** 新增分销用户 */
 export function createBrokerageUser(data: BrokerageUserCreateReqVO) {
   return http.post<number>('/trade/brokerage-user/create', data)
 }
 
-/** 修改推广员 */
+/** 更新推广员 */
 export function updateBindUser(data: BrokerageUserUpdateBrokerageUserReqVO) {
   return http.put<boolean>('/trade/brokerage-user/update-bind-user', data)
 }
@@ -77,7 +77,7 @@ export function clearBindUser(id: number) {
   return http.put<boolean>('/trade/brokerage-user/clear-bind-user', { id })
 }
 
-/** 修改推广资格 */
+/** 更新推广资格 */
 export function updateBrokerageEnabled(data: BrokerageUserUpdateBrokerageEnabledReqVO) {
   return http.put<boolean>('/trade/brokerage-user/update-brokerage-enable', data)
 }

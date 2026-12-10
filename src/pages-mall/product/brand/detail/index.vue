@@ -1,48 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="品牌详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <wd-cell-group border>
-      <wd-cell title="品牌名称" :value="formData.name || '-'" />
-      <wd-cell title="品牌图片">
-        <wd-img v-if="formData.picUrl" :src="formData.picUrl" width="112rpx" height="112rpx" radius="8rpx" mode="aspectFill" enable-preview />
-        <text v-else>-</text>
-      </wd-cell>
-      <wd-cell title="品牌排序" :value="formData.sort != null ? String(formData.sort) : '-'" />
-      <wd-cell title="品牌状态">
-        <dict-tag v-if="formData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="formData.status" />
-        <text v-else>-</text>
-      </wd-cell>
-      <wd-cell title="品牌描述" :value="formData.description || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
-    </wd-cell-group>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="hasAccessByCodes(['product:brand:update', 'product:brand:delete'])" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button v-if="hasAccessByCodes(['product:brand:update'])" class="flex-1" type="warning" @click="handleEdit">
-          编辑
-        </wd-button>
-        <wd-button v-if="hasAccessByCodes(['product:brand:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 商品品牌详情页 -->
 <script lang="ts" setup>
 import type { ProductBrandRespVO } from '@/api/mall/product/brand'
+
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
 import { deleteBrand, getBrand } from '@/api/mall/product/brand'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
@@ -61,7 +25,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ProductBrandRespVO>({} as ProductBrandRespVO) // 详情数据
+const detailData = ref<ProductBrandRespVO>({} as ProductBrandRespVO)
 const deleting = ref(false)
 
 /** 返回上一页 */
@@ -71,12 +35,10 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   try {
     toast.loading('加载中...')
-    formData.value = await getBrand(props.id)
+    detailData.value = await getBrand(props.id)
   } finally {
     toast.close()
   }
@@ -89,9 +51,7 @@ function handleEdit() {
 
 /** 删除 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该品牌吗？' })
   } catch {
@@ -99,8 +59,10 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
+    // 发起删除
     await deleteBrand(props.id)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('mall:product-brand:reload')
     delay(handleBack)
   } finally {
@@ -119,3 +81,42 @@ onUnload(() => {
   uni.$off('mall:product-brand:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="品牌详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <wd-cell-group border>
+      <wd-cell title="品牌名称" :value="detailData.name || '-'" />
+      <wd-cell title="品牌图片">
+        <wd-img v-if="detailData.picUrl" :src="detailData.picUrl" width="112rpx" height="112rpx" radius="8rpx" mode="aspectFill" enable-preview />
+        <text v-else>-</text>
+      </wd-cell>
+      <wd-cell title="品牌排序" :value="detailData.sort != null ? String(detailData.sort) : '-'" />
+      <wd-cell title="品牌状态">
+        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
+        <text v-else>-</text>
+      </wd-cell>
+      <wd-cell title="品牌描述" :value="detailData.description || '-'" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+    </wd-cell-group>
+
+    <!-- 底部操作 -->
+    <view v-if="hasAccessByCodes(['product:brand:update', 'product:brand:delete'])" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button v-if="hasAccessByCodes(['product:brand:update'])" class="flex-1" type="warning" @click="handleEdit">
+          编辑
+        </wd-button>
+        <wd-button v-if="hasAccessByCodes(['product:brand:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

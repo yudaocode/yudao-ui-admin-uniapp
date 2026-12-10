@@ -1,3 +1,84 @@
+<script lang="ts" setup>
+import type { BrokerageWithdrawPageReqVO } from '@/api/mall/trade/brokerage/withdraw'
+
+import { computed, reactive, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
+import { getDictLabel, getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: BrokerageWithdrawPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive({
+  userId: undefined as string | undefined,
+  userAccount: undefined as string | undefined,
+  userName: undefined as string | undefined,
+  type: -1,
+  bankName: '',
+  status: undefined as number | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.userId) {
+    conditions.push(`用户:${formData.userId}`)
+  }
+  if (formData.userAccount) {
+    conditions.push(`账号:${formData.userAccount}`)
+  }
+  if (formData.userName) {
+    conditions.push(`姓名:${formData.userName}`)
+  }
+  if (formData.type !== -1) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.BROKERAGE_WITHDRAW_TYPE, formData.type)}`)
+  }
+  if (formData.bankName) {
+    conditions.push(`银行:${getDictLabel(DICT_TYPE.BROKERAGE_BANK_NAME, formData.bankName)}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.BROKERAGE_WITHDRAW_STATUS, formData.status)}`)
+  }
+  if (formData.createTime?.[0] && formData.createTime?.[1]) {
+    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索佣金提现'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    userId: formData.userId ? parseId(formData.userId) : undefined,
+    userAccount: formData.userAccount || undefined,
+    userName: formData.userName || undefined,
+    type: formData.type === -1 ? undefined : formData.type,
+    bankName: formData.bankName || undefined,
+    status: formData.status,
+    createTime: formatDateRange(formData.createTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.userId = undefined
+  formData.userAccount = undefined
+  formData.userName = undefined
+  formData.type = -1
+  formData.bankName = ''
+  formData.status = undefined
+  formData.createTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -78,83 +159,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel, getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  userId: undefined as string | undefined,
-  userAccount: undefined as string | undefined,
-  userName: undefined as string | undefined,
-  type: -1,
-  bankName: '',
-  status: undefined as number | undefined,
-  createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.userId) {
-    conditions.push(`用户:${formData.userId}`)
-  }
-  if (formData.userAccount) {
-    conditions.push(`账号:${formData.userAccount}`)
-  }
-  if (formData.userName) {
-    conditions.push(`姓名:${formData.userName}`)
-  }
-  if (formData.type !== -1) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.BROKERAGE_WITHDRAW_TYPE, formData.type)}`)
-  }
-  if (formData.bankName) {
-    conditions.push(`银行:${getDictLabel(DICT_TYPE.BROKERAGE_BANK_NAME, formData.bankName)}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.BROKERAGE_WITHDRAW_STATUS, formData.status)}`)
-  }
-  if (formData.createTime?.[0] && formData.createTime?.[1]) {
-    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索佣金提现'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    userId: formData.userId ? parseId(formData.userId) : undefined,
-    userAccount: formData.userAccount || undefined,
-    userName: formData.userName || undefined,
-    type: formData.type === -1 ? undefined : formData.type,
-    bankName: formData.bankName || undefined,
-    status: formData.status,
-    createTime: formatDateRange(formData.createTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.userId = undefined
-  formData.userAccount = undefined
-  formData.userName = undefined
-  formData.type = -1
-  formData.bankName = ''
-  formData.status = undefined
-  formData.createTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

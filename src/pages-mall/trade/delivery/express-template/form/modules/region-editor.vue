@@ -1,3 +1,48 @@
+<script lang="ts" setup>
+import type { AreaNodeRespVO } from '@/api/system/area'
+
+import { computed } from 'vue'
+
+import { DeliveryExpressChargeModeEnum } from '@/utils/constants'
+
+const props = defineProps<{
+  modelValue: Record<string, any>[] // 区域规则（金额单位元）
+  mode: 'charge' | 'free' // 计费区域 / 包邮区域
+  areaTree: AreaNodeRespVO[] // 地区树
+  chargeMode?: number // 计费方式：1 件数、2 重量、3 体积
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [rules: Record<string, any>[]]
+}>()
+
+const rules = computed(() => props.modelValue || []) // 区域规则（直接编辑元素）
+const unitLabel = computed(() => ({ [DeliveryExpressChargeModeEnum.COUNT]: '件', [DeliveryExpressChargeModeEnum.WEIGHT]: '重量(kg)', [DeliveryExpressChargeModeEnum.VOLUME]: '体积(m³)' } as Record<number, string>)[props.chargeMode ?? DeliveryExpressChargeModeEnum.COUNT] || '件')
+const isCountMode = computed(() => (props.chargeMode ?? DeliveryExpressChargeModeEnum.COUNT) === DeliveryExpressChargeModeEnum.COUNT) // 是否按件数计费
+const countPrecision = computed(() => isCountMode.value ? 0 : 2) // 件数整数，重量/体积保留 2 位小数
+const countStep = computed(() => isCountMode.value ? 1 : 0.01)
+
+/** 通知父级变化 */
+function emitChange() {
+  emit('update:modelValue', [...rules.value])
+}
+
+/** 新增区域规则 */
+function handleAdd() {
+  const rule = props.mode === 'charge'
+    ? { areaIds: [], startCount: 0, startPrice: 0, extraCount: 0, extraPrice: 0 }
+    : { areaIds: [], freeCount: 0, freePrice: 0 }
+  emit('update:modelValue', [...rules.value, rule])
+}
+
+/** 删除区域规则 */
+function handleRemove(index: number) {
+  const next = [...rules.value]
+  next.splice(index, 1)
+  emit('update:modelValue', next)
+}
+</script>
+
 <template>
   <view>
     <view
@@ -61,46 +106,3 @@
     </wd-button>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AreaNodeRespVO } from '@/api/system/area'
-import { computed } from 'vue'
-import { DeliveryExpressChargeModeEnum } from '@/utils/constants'
-
-const props = defineProps<{
-  modelValue: Record<string, any>[] // 区域规则（金额单位元）
-  mode: 'charge' | 'free' // 计费区域 / 包邮区域
-  areaTree: AreaNodeRespVO[] // 地区树
-  chargeMode?: number // 计费方式：1 件数、2 重量、3 体积
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [rules: Record<string, any>[]]
-}>()
-
-const rules = computed(() => props.modelValue || []) // 区域规则（直接编辑元素）
-const unitLabel = computed(() => ({ [DeliveryExpressChargeModeEnum.COUNT]: '件', [DeliveryExpressChargeModeEnum.WEIGHT]: '重量(kg)', [DeliveryExpressChargeModeEnum.VOLUME]: '体积(m³)' } as Record<number, string>)[props.chargeMode ?? DeliveryExpressChargeModeEnum.COUNT] || '件') // 计量单位文案
-const isCountMode = computed(() => (props.chargeMode ?? DeliveryExpressChargeModeEnum.COUNT) === DeliveryExpressChargeModeEnum.COUNT) // 是否按件数计费
-const countPrecision = computed(() => isCountMode.value ? 0 : 2) // 件数整数，重量/体积保留 2 位小数
-const countStep = computed(() => isCountMode.value ? 1 : 0.01) // 计量步长
-
-/** 通知父级变化 */
-function emitChange() {
-  emit('update:modelValue', [...rules.value])
-}
-
-/** 新增区域规则 */
-function handleAdd() {
-  const rule = props.mode === 'charge'
-    ? { areaIds: [], startCount: 0, startPrice: 0, extraCount: 0, extraPrice: 0 }
-    : { areaIds: [], freeCount: 0, freePrice: 0 }
-  emit('update:modelValue', [...rules.value, rule])
-}
-
-/** 删除区域规则 */
-function handleRemove(index: number) {
-  const next = [...rules.value]
-  next.splice(index, 1)
-  emit('update:modelValue', next)
-}
-</script>

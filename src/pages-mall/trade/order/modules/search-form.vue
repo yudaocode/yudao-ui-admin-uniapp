@@ -1,3 +1,119 @@
+<script lang="ts" setup>
+import type { TradeOrderPageReqVO } from '@/api/mall/trade/order'
+
+import { computed, reactive, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
+import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+import ExpressSearchPicker from '../../delivery/express/components/express-search-picker.vue'
+import PickUpStoreSearchPicker from '../../delivery/pick-up-store/components/pick-up-store-search-picker.vue'
+
+const emit = defineEmits<{
+  search: [data: TradeOrderPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const expressSearchPickerRef = ref<InstanceType<typeof ExpressSearchPicker>>()
+const pickUpStoreSearchPickerRef = ref<InstanceType<typeof PickUpStoreSearchPicker>>()
+const formData = reactive({
+  no: undefined as string | undefined,
+  userId: undefined as string | undefined,
+  userNickname: undefined as string | undefined,
+  userMobile: undefined as string | undefined,
+  status: undefined as number | undefined,
+  type: -1,
+  deliveryType: -1,
+  payChannelCode: undefined as string | undefined,
+  terminal: undefined as number | undefined,
+  logisticsId: undefined as number | undefined,
+  pickUpStoreId: undefined as number | undefined, // 单选自提门店，提交时转 pickUpStoreIds 数组
+  pickUpVerifyCode: undefined as string | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.no) {
+    conditions.push(`订单号:${formData.no}`)
+  }
+  if (formData.userNickname) {
+    conditions.push(`昵称:${formData.userNickname}`)
+  }
+  if (formData.userMobile) {
+    conditions.push(`手机:${formData.userMobile}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.TRADE_ORDER_STATUS, formData.status)}`)
+  }
+  if (formData.type !== -1) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.TRADE_ORDER_TYPE, formData.type)}`)
+  }
+  if (formData.deliveryType !== -1) {
+    conditions.push(`配送:${getDictLabel(DICT_TYPE.TRADE_DELIVERY_TYPE, formData.deliveryType)}`)
+  }
+  if (formData.payChannelCode !== undefined) {
+    conditions.push(`支付:${getDictLabel(DICT_TYPE.PAY_CHANNEL_CODE, formData.payChannelCode)}`)
+  }
+  if (formData.terminal !== undefined) {
+    conditions.push(`来源:${getDictLabel(DICT_TYPE.TERMINAL, formData.terminal)}`)
+  }
+  if (formData.logisticsId !== undefined) {
+    conditions.push(`快递:${expressSearchPickerRef.value?.format(formData.logisticsId) || formData.logisticsId}`)
+  }
+  if (formData.pickUpStoreId !== undefined) {
+    conditions.push(`门店:${pickUpStoreSearchPickerRef.value?.format(formData.pickUpStoreId) || formData.pickUpStoreId}`)
+  }
+  if (formData.createTime?.[0] && formData.createTime?.[1]) {
+    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索订单'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    no: formData.no || undefined,
+    userId: formData.userId ? parseId(formData.userId) : undefined,
+    userNickname: formData.userNickname || undefined,
+    userMobile: formData.userMobile || undefined,
+    status: formData.status,
+    type: formData.type === -1 ? undefined : formData.type,
+    deliveryType: formData.deliveryType === -1 ? undefined : formData.deliveryType,
+    payChannelCode: formData.payChannelCode,
+    terminal: formData.terminal,
+    logisticsId: formData.logisticsId,
+    pickUpStoreIds: formData.pickUpStoreId === undefined ? undefined : [formData.pickUpStoreId],
+    pickUpVerifyCode: formData.pickUpVerifyCode || undefined,
+    createTime: formatDateRange(formData.createTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.no = undefined
+  formData.userId = undefined
+  formData.userNickname = undefined
+  formData.userMobile = undefined
+  formData.status = undefined
+  formData.type = -1
+  formData.deliveryType = -1
+  formData.payChannelCode = undefined
+  formData.terminal = undefined
+  formData.logisticsId = undefined
+  formData.pickUpStoreId = undefined
+  formData.pickUpVerifyCode = undefined
+  formData.createTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -94,117 +210,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
-import ExpressSearchPicker from '../../delivery/express/components/express-search-picker.vue'
-import PickUpStoreSearchPicker from '../../delivery/pick-up-store/components/pick-up-store-search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const expressSearchPickerRef = ref<InstanceType<typeof ExpressSearchPicker>>() // 快递公司搜索选择器
-const pickUpStoreSearchPickerRef = ref<InstanceType<typeof PickUpStoreSearchPicker>>() // 自提门店搜索选择器
-const formData = reactive({
-  no: undefined as string | undefined,
-  userId: undefined as string | undefined,
-  userNickname: undefined as string | undefined,
-  userMobile: undefined as string | undefined,
-  status: undefined as number | undefined,
-  type: -1,
-  deliveryType: -1,
-  payChannelCode: undefined as string | undefined,
-  terminal: undefined as number | undefined,
-  logisticsId: undefined as number | undefined,
-  pickUpStoreId: undefined as number | undefined, // 单选自提门店，提交时转 pickUpStoreIds 数组
-  pickUpVerifyCode: undefined as string | undefined,
-  createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.no) {
-    conditions.push(`订单号:${formData.no}`)
-  }
-  if (formData.userNickname) {
-    conditions.push(`昵称:${formData.userNickname}`)
-  }
-  if (formData.userMobile) {
-    conditions.push(`手机:${formData.userMobile}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${getDictLabel(DICT_TYPE.TRADE_ORDER_STATUS, formData.status)}`)
-  }
-  if (formData.type !== -1) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.TRADE_ORDER_TYPE, formData.type)}`)
-  }
-  if (formData.deliveryType !== -1) {
-    conditions.push(`配送:${getDictLabel(DICT_TYPE.TRADE_DELIVERY_TYPE, formData.deliveryType)}`)
-  }
-  if (formData.payChannelCode !== undefined) {
-    conditions.push(`支付:${getDictLabel(DICT_TYPE.PAY_CHANNEL_CODE, formData.payChannelCode)}`)
-  }
-  if (formData.terminal !== undefined) {
-    conditions.push(`来源:${getDictLabel(DICT_TYPE.TERMINAL, formData.terminal)}`)
-  }
-  if (formData.logisticsId !== undefined) {
-    conditions.push(`快递:${expressSearchPickerRef.value?.format(formData.logisticsId) || formData.logisticsId}`)
-  }
-  if (formData.pickUpStoreId !== undefined) {
-    conditions.push(`门店:${pickUpStoreSearchPickerRef.value?.format(formData.pickUpStoreId) || formData.pickUpStoreId}`)
-  }
-  if (formData.createTime?.[0] && formData.createTime?.[1]) {
-    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索订单'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    no: formData.no || undefined,
-    userId: formData.userId ? parseId(formData.userId) : undefined,
-    userNickname: formData.userNickname || undefined,
-    userMobile: formData.userMobile || undefined,
-    status: formData.status,
-    type: formData.type === -1 ? undefined : formData.type,
-    deliveryType: formData.deliveryType === -1 ? undefined : formData.deliveryType,
-    payChannelCode: formData.payChannelCode,
-    terminal: formData.terminal,
-    logisticsId: formData.logisticsId,
-    pickUpStoreIds: formData.pickUpStoreId === undefined ? undefined : [formData.pickUpStoreId],
-    pickUpVerifyCode: formData.pickUpVerifyCode || undefined,
-    createTime: formatDateRange(formData.createTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.no = undefined
-  formData.userId = undefined
-  formData.userNickname = undefined
-  formData.userMobile = undefined
-  formData.status = undefined
-  formData.type = -1
-  formData.deliveryType = -1
-  formData.payChannelCode = undefined
-  formData.terminal = undefined
-  formData.logisticsId = undefined
-  formData.pickUpStoreId = undefined
-  formData.pickUpVerifyCode = undefined
-  formData.createTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

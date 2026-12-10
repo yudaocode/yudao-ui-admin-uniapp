@@ -1,4 +1,80 @@
 <!-- 商品选择器：单选，搜索商品名称，回写 spuId 给父组件 -->
+<script lang="ts" setup>
+import type { ProductSpuRespVO, ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
+
+import { computed, ref, watch } from 'vue'
+
+import { getSimpleSpuList } from '@/api/mall/product/spu'
+import { formatDisplayMoney } from '@/utils/format'
+
+const props = withDefaults(defineProps<{
+  modelValue?: number // 已选商品编号
+  label?: string // 字段标题
+  labelWidth?: string // 标题宽度
+  prop?: string // wd-form 校验字段名
+  placeholder?: string // 未选择时占位
+  disabled?: boolean // 是否禁用
+}>(), {
+  label: '',
+  labelWidth: '200rpx',
+  prop: '',
+  placeholder: '请选择商品',
+  disabled: false,
+})
+
+const emit = defineEmits<{
+  'update:modelValue': [value: number | undefined]
+  'confirm': [spu: SpuOption]
+}>()
+
+/** 精简 VO 不含 picUrl，沿用原模板的图片展示（后端未返回时不显示） */
+type SpuOption = ProductSpuSimpleRespVO & Partial<Pick<ProductSpuRespVO, 'picUrl'>>
+
+const pickerVisible = ref(false)
+const keyword = ref('')
+const spuList = ref<SpuOption[]>([])
+
+const selectedName = computed(() => spuList.value.find(item => item.id === props.modelValue)?.name || (props.modelValue ? `商品 #${props.modelValue}` : ''))
+
+const filteredSpuList = computed(() => {
+  const word = keyword.value.trim()
+  if (!word) {
+    return spuList.value
+  }
+  return spuList.value.filter(item => (item.name || '').includes(word))
+})
+
+/** 加载商品精简列表（仅一次） */
+async function ensureSpuList() {
+  if (!spuList.value.length) {
+    spuList.value = await getSimpleSpuList()
+  }
+}
+
+/** 打开弹窗 */
+async function openPicker() {
+  if (props.disabled) {
+    return
+  }
+  await ensureSpuList()
+  pickerVisible.value = true
+}
+
+/** 选中商品 */
+function handleSelect(item: SpuOption) {
+  emit('update:modelValue', item.id)
+  emit('confirm', item)
+  pickerVisible.value = false
+}
+
+/** 回显：存在已选编号时预加载列表，触发器即显示商品名而非编号 */
+watch(() => props.modelValue, (value) => {
+  if (value) {
+    ensureSpuList()
+  }
+}, { immediate: true })
+</script>
+
 <template>
   <view>
     <wd-form-item
@@ -52,77 +128,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ProductSpuRespVO, ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
-import { computed, ref, watch } from 'vue'
-import { getSpuSimpleList } from '@/api/mall/product/spu'
-import { formatDisplayMoney } from '@/utils/format'
-
-const props = withDefaults(defineProps<{
-  modelValue?: number // 已选商品编号
-  label?: string // 字段标题
-  labelWidth?: string // 标题宽度
-  prop?: string // wd-form 校验字段名
-  placeholder?: string // 未选择时占位
-  disabled?: boolean // 是否禁用
-}>(), {
-  label: '',
-  labelWidth: '200rpx',
-  prop: '',
-  placeholder: '请选择商品',
-  disabled: false,
-})
-
-const emit = defineEmits<{
-  'update:modelValue': [value: number | undefined]
-  'confirm': [spu: SpuOption]
-}>()
-
-/** 精简 VO 不含 picUrl，沿用原模板的图片展示（后端未返回时不显示） */
-type SpuOption = ProductSpuSimpleRespVO & Partial<Pick<ProductSpuRespVO, 'picUrl'>>
-
-const pickerVisible = ref(false)
-const keyword = ref('')
-const spuList = ref<SpuOption[]>([])
-
-const selectedName = computed(() => spuList.value.find(item => item.id === props.modelValue)?.name || (props.modelValue ? `商品 #${props.modelValue}` : ''))
-
-const filteredSpuList = computed(() => {
-  const word = keyword.value.trim()
-  if (!word) {
-    return spuList.value
-  }
-  return spuList.value.filter(item => (item.name || '').includes(word))
-})
-
-/** 加载商品精简列表（仅一次） */
-async function ensureSpuList() {
-  if (!spuList.value.length) {
-    spuList.value = await getSpuSimpleList()
-  }
-}
-
-/** 打开弹窗 */
-async function openPicker() {
-  if (props.disabled) {
-    return
-  }
-  await ensureSpuList()
-  pickerVisible.value = true
-}
-
-/** 选中商品 */
-function handleSelect(item: SpuOption) {
-  emit('update:modelValue', item.id)
-  emit('confirm', item)
-  pickerVisible.value = false
-}
-
-/** 回显：存在已选编号时预加载列表，触发器即显示商品名而非编号 */
-watch(() => props.modelValue, (value) => {
-  if (value) {
-    ensureSpuList()
-  }
-}, { immediate: true })
-</script>

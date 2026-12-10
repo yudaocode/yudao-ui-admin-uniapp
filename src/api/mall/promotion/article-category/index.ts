@@ -41,22 +41,22 @@ export interface ArticleCategoryUpdateReqVO {
   id: number // 文章分类编号
 }
 
-/** 获得文章分类分页 */
+/** 查询文章分类分页 */
 export function getArticleCategoryPage(params: ArticleCategoryPageReqVO) {
   return http.get<PageResult<ArticleCategoryRespVO>>('/promotion/article-category/page', params)
 }
 
-/** 获取文章分类精简信息列表 */
+/** 查询文章分类精简列表 */
 export function getSimpleArticleCategoryList() {
   return http.get<ArticleCategorySimpleRespVO[]>('/promotion/article-category/list-all-simple')
 }
 
-/** 获得文章分类 */
+/** 查询文章分类 */
 export function getArticleCategory(id: number) {
   return http.get<ArticleCategoryRespVO>(`/promotion/article-category/get?id=${id}`)
 }
 
-/** 创建文章分类 */
+/** 新增文章分类 */
 export function createArticleCategory(data: ArticleCategoryCreateReqVO) {
   return http.post<number>('/promotion/article-category/create', data)
 }

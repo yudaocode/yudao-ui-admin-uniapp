@@ -1,61 +1,11 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="秒杀时段详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <wd-cell-group border>
-      <wd-cell title="时段名称" :value="formData.name || '-'" />
-      <wd-cell title="开始时间" :value="formData.startTime || '-'" />
-      <wd-cell title="结束时间" :value="formData.endTime || '-'" />
-      <wd-cell title="轮播图">
-        <view v-if="formData.sliderPicUrls?.length" class="flex flex-wrap gap-12rpx">
-          <wd-img
-            v-for="(pic, index) in formData.sliderPicUrls"
-            :key="index"
-            :src="pic"
-            width="112rpx"
-            height="112rpx"
-            radius="8rpx"
-            mode="aspectFill"
-            enable-preview
-          />
-        </view>
-        <text v-else>-</text>
-      </wd-cell>
-      <wd-cell title="开启状态">
-        <dict-tag v-if="formData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="formData.status" />
-        <text v-else>-</text>
-      </wd-cell>
-      <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
-    </wd-cell-group>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="hasAccessByCodes(['promotion:seckill-config:update', 'promotion:seckill-config:delete'])" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button v-if="hasAccessByCodes(['promotion:seckill-config:update'])" class="flex-1" type="warning" @click="handleEdit">
-          编辑
-        </wd-button>
-        <wd-button v-if="hasAccessByCodes(['promotion:seckill-config:update'])" class="flex-1" type="info" :loading="submitting" @click="handleToggle">
-          {{ formData.status === CommonStatusEnum.ENABLE ? '禁用' : '启用' }}
-        </wd-button>
-        <wd-button v-if="hasAccessByCodes(['promotion:seckill-config:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 秒杀时段详情页 -->
 <script lang="ts" setup>
 import type { SeckillConfigRespVO } from '@/api/mall/promotion/seckill'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
 import { deleteSeckillConfig, getSeckillConfig, updateSeckillConfigStatus } from '@/api/mall/promotion/seckill'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
@@ -74,7 +24,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<SeckillConfigRespVO>({} as SeckillConfigRespVO) // 详情数据
+const detailData = ref<SeckillConfigRespVO>({} as SeckillConfigRespVO)
 const deleting = ref(false)
 const submitting = ref(false)
 
@@ -83,27 +33,25 @@ function handleBack() {
   navigateBackPlus('/pages-mall/promotion/seckill/config/index')
 }
 
-/** 加载详情 */
+/** 加载秒杀时段详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   try {
     toast.loading('加载中...')
-    formData.value = await getSeckillConfig(props.id)
+    detailData.value = await getSeckillConfig(props.id)
   } finally {
     toast.close()
   }
 }
 
-/** 编辑 */
+/** 编辑秒杀时段 */
 function handleEdit() {
   uni.navigateTo({ url: `/pages-mall/promotion/seckill/config/form/index?id=${props.id}` })
 }
 
 /** 切换状态 */
 async function handleToggle() {
-  const status = formData.value.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+  const status = detailData.value.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
   try {
     await dialog.confirm({ title: '提示', msg: '确定要切换该秒杀时段状态吗？' })
   } catch {
@@ -120,7 +68,7 @@ async function handleToggle() {
   }
 }
 
-/** 删除 */
+/** 删除秒杀时段 */
 async function handleDelete() {
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该秒杀时段吗？' })
@@ -129,8 +77,10 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
+    // 发起删除
     await deleteSeckillConfig(props.id)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('mall:promotion-seckill-config:reload')
     delay(handleBack)
   } finally {
@@ -143,3 +93,56 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="秒杀时段详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <wd-cell-group border>
+      <wd-cell title="时段名称" :value="detailData.name || '-'" />
+      <wd-cell title="开始时间" :value="detailData.startTime || '-'" />
+      <wd-cell title="结束时间" :value="detailData.endTime || '-'" />
+      <wd-cell title="轮播图">
+        <view v-if="detailData.sliderPicUrls?.length" class="flex flex-wrap gap-12rpx">
+          <wd-img
+            v-for="(pic, index) in detailData.sliderPicUrls"
+            :key="index"
+            :src="pic"
+            width="112rpx"
+            height="112rpx"
+            radius="8rpx"
+            mode="aspectFill"
+            enable-preview
+          />
+        </view>
+        <text v-else>-</text>
+      </wd-cell>
+      <wd-cell title="开启状态">
+        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
+        <text v-else>-</text>
+      </wd-cell>
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+    </wd-cell-group>
+
+    <!-- 底部操作 -->
+    <view v-if="hasAccessByCodes(['promotion:seckill-config:update', 'promotion:seckill-config:delete'])" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button v-if="hasAccessByCodes(['promotion:seckill-config:update'])" class="flex-1" type="warning" @click="handleEdit">
+          编辑
+        </wd-button>
+        <wd-button v-if="hasAccessByCodes(['promotion:seckill-config:update'])" class="flex-1" type="info" :loading="submitting" @click="handleToggle">
+          {{ detailData.status === CommonStatusEnum.ENABLE ? '禁用' : '启用' }}
+        </wd-button>
+        <wd-button v-if="hasAccessByCodes(['promotion:seckill-config:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

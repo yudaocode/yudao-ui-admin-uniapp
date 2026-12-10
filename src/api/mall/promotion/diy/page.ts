@@ -50,17 +50,17 @@ export interface DiyPagePropertyUpdateRequestVO {
   property: string // 页面属性，JSON 格式
 }
 
-/** 获得装修页面分页 */
+/** 查询装修页面分页 */
 export function getDiyPagePage(params: DiyPagePageReqVO) {
   return http.get<PageResult<DiyPageRespVO>>('/promotion/diy-page/page', params)
 }
 
-/** 获得装修页面 */
+/** 查询装修页面 */
 export function getDiyPage(id: number) {
   return http.get<DiyPageRespVO>(`/promotion/diy-page/get?id=${id}`)
 }
 
-/** 创建装修页面 */
+/** 新增装修页面 */
 export function createDiyPage(data: DiyPageCreateReqVO) {
   return http.post<number>('/promotion/diy-page/create', data)
 }
@@ -75,7 +75,7 @@ export function deleteDiyPage(id: number) {
   return http.delete<boolean>(`/promotion/diy-page/delete?id=${id}`)
 }
 
-/** 获得装修页面属性 */
+/** 查询装修页面属性 */
 export function getDiyPageProperty(id: number) {
   return http.get<DiyPagePropertyRespVO>(`/promotion/diy-page/get-property?id=${id}`)
 }

@@ -32,9 +32,9 @@ export interface CombinationActivityPageItemRespVO {
 
 /** 拼团商品 Response VO */
 export interface CombinationProductRespVO {
-  spuId: number // 商品 spuId
-  skuId: number // 商品 skuId
-  combinationPrice: number // 拼团价格，单位分
+  spuId: number // 商品 SPU 编号
+  skuId: number // 商品 SKU 编号
+  combinationPrice: number // 拼团价格，单位：分
   id: number // 编号
   createTime: string // 创建时间
 }
@@ -75,9 +75,9 @@ export interface CombinationActivityCreateReqVO {
 
 /** CombinationProductBaseVO */
 export interface CombinationProductBaseVO {
-  spuId: number // 商品 spuId
-  skuId: number // 商品 skuId
-  combinationPrice: number // 拼团价格，单位分
+  spuId: number // 商品 SPU 编号
+  skuId: number // 商品 SKU 编号
+  combinationPrice: number // 拼团价格，单位：分
 }
 
 /** 拼团活动更新 Request VO */
@@ -132,17 +132,17 @@ export interface CombinationRecordSummaryVO {
   virtualGroupCount: number // 虚拟成团记录
 }
 
-/** 获得拼团活动分页 */
+/** 查询拼团活动分页 */
 export function getCombinationActivityPage(params: CombinationActivityPageReqVO) {
   return http.get<PageResult<CombinationActivityPageItemRespVO>>('/promotion/combination-activity/page', params)
 }
 
-/** 获得拼团活动 */
+/** 查询拼团活动 */
 export function getCombinationActivity(id: number) {
   return http.get<CombinationActivityRespVO>(`/promotion/combination-activity/get?id=${id}`)
 }
 
-/** 创建拼团活动 */
+/** 新增拼团活动 */
 export function createCombinationActivity(data: CombinationActivityCreateReqVO) {
   return http.post<number>('/promotion/combination-activity/create', data)
 }
@@ -162,17 +162,17 @@ export function deleteCombinationActivity(id: number) {
   return http.delete<boolean>(`/promotion/combination-activity/delete?id=${id}`)
 }
 
-/** 获得拼团活动列表，基于活动编号数组 */
+/** 查询指定编号的拼团活动列表 */
 export function getCombinationActivityListByIds(ids: number[]) {
   return http.get<CombinationActivityRespVO[]>(`/promotion/combination-activity/list-by-ids?ids=${ids.join(',')}`)
 }
 
-/** 获得拼团记录分页 */
+/** 查询拼团记录分页 */
 export function getCombinationRecordPage(params: CombinationRecordReqPageVO) {
   return http.get<PageResult<CombinationRecordPageItemRespVO>>('/promotion/combination-record/page', params)
 }
 
-/** 获得拼团记录的概要信息 */
+/** 查询拼团记录概要 */
 export function getCombinationRecordSummary() {
   return http.get<CombinationRecordSummaryVO>('/promotion/combination-record/get-summary')
 }

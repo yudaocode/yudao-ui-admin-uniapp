@@ -1,3 +1,65 @@
+<script lang="ts" setup>
+import type { ProductSpuPageReqVO } from '@/api/mall/product/spu'
+
+import { computed, reactive, ref, watch } from 'vue'
+
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { formatDate, formatDateRange } from '@/utils/date'
+import CategoryCascader from '@/pages-mall/product/category/components/category-cascader.vue'
+
+const props = defineProps<{ initialCategoryId?: number }>()
+
+const emit = defineEmits<{
+  search: [data: ProductSpuPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive({
+  name: undefined as string | undefined,
+  categoryId: undefined as number | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.name) {
+    conditions.push(`商品:${formData.name}`)
+  }
+  if (formData.categoryId != null) {
+    conditions.push('已选分类')
+  }
+  if (formData.createTime?.[0] && formData.createTime?.[1]) {
+    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索商品'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    name: formData.name || undefined,
+    categoryId: formData.categoryId ?? undefined,
+    createTime: formatDateRange(formData.createTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.name = undefined
+  formData.categoryId = undefined
+  formData.createTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+
+/** 同步路由深链传入的初始分类（分类模块「查看商品」） */
+watch(() => props.initialCategoryId, (val) => {
+  formData.categoryId = val ?? undefined
+}, { immediate: true })
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -32,63 +94,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref, watch } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { formatDate, formatDateRange } from '@/utils/date'
-import CategoryCascader from '@/pages-mall/product/category/components/category-cascader.vue'
-
-const props = defineProps<{ initialCategoryId?: number }>()
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  name: undefined as string | undefined,
-  categoryId: undefined as number | undefined,
-  createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.name) {
-    conditions.push(`商品:${formData.name}`)
-  }
-  if (formData.categoryId != null) {
-    conditions.push('已选分类')
-  }
-  if (formData.createTime?.[0] && formData.createTime?.[1]) {
-    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索商品'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    name: formData.name || undefined,
-    categoryId: formData.categoryId ?? undefined,
-    createTime: formatDateRange(formData.createTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.name = undefined
-  formData.categoryId = undefined
-  formData.createTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-
-/** 同步路由深链传入的初始分类（分类模块「查看商品」） */
-watch(() => props.initialCategoryId, (val) => {
-  formData.categoryId = val ?? undefined
-}, { immediate: true })
-</script>

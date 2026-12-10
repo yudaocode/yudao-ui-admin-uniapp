@@ -41,22 +41,22 @@ export interface BrokerageWithdrawRejectReqVO {
   auditReason: string // 审核驳回原因
 }
 
-/** 获得佣金提现分页 */
+/** 查询佣金提现分页 */
 export function getBrokerageWithdrawPage(params: BrokerageWithdrawPageReqVO) {
   return http.get<PageResult<BrokerageWithdrawRespVO>>('/trade/brokerage-withdraw/page', params)
 }
 
-/** 获得佣金提现 */
+/** 查询佣金提现 */
 export function getBrokerageWithdraw(id: number) {
   return http.get<BrokerageWithdrawRespVO>(`/trade/brokerage-withdraw/get?id=${id}`)
 }
 
-/** 通过申请 */
+/** 通过佣金提现申请 */
 export function approveBrokerageWithdraw(id: number) {
   return http.put<boolean>(`/trade/brokerage-withdraw/approve?id=${id}`)
 }
 
-/** 驳回申请 */
+/** 驳回佣金提现申请 */
 export function rejectBrokerageWithdraw(data: BrokerageWithdrawRejectReqVO) {
   return http.put<boolean>('/trade/brokerage-withdraw/reject', data)
 }

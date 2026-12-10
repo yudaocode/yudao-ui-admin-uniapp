@@ -59,17 +59,17 @@ export interface PointProductSaveReqVO {
   activityStatus: number // 积分商城商品状态
 }
 
-/** 获得积分商城活动分页 */
+/** 查询积分商城活动分页 */
 export function getPointActivityPage(params: PointActivityPageReqVO) {
   return http.get<PageResult<PointActivityRespVO>>('/promotion/point-activity/page', params)
 }
 
-/** 获得积分商城活动 */
+/** 查询积分商城活动 */
 export function getPointActivity(id: number) {
   return http.get<PointActivityRespVO>(`/promotion/point-activity/get?id=${id}`)
 }
 
-/** 创建积分商城活动 */
+/** 新增积分商城活动 */
 export function createPointActivity(data: PointActivitySaveReqVO) {
   return http.post<number>('/promotion/point-activity/create', data)
 }
@@ -89,7 +89,7 @@ export function deletePointActivity(id: number) {
   return http.delete<boolean>(`/promotion/point-activity/delete?id=${id}`)
 }
 
-/** 获得积分商城活动列表，基于活动编号数组 */
+/** 查询指定编号的积分商城活动列表 */
 export function getPointActivityListByIds(ids: number[]) {
   return http.get<PointActivityRespVO[]>(`/promotion/point-activity/list-by-ids?ids=${ids.join(',')}`)
 }

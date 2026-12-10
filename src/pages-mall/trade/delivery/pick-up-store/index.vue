@@ -1,16 +1,94 @@
+<!-- 自提门店列表页 -->
+<script lang="ts" setup>
+import type { DeliveryPickUpStorePageReqVO, DeliveryPickUpStoreRespVO } from '@/api/mall/trade/delivery/pick-up-store'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getDeliveryPickUpStorePage } from '@/api/mall/trade/delivery/pick-up-store'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<DeliveryPickUpStoreRespVO[]>([])
+const pagingRef = ref<ZPagingRef<DeliveryPickUpStoreRespVO>>()
+const queryParams = ref<DeliveryPickUpStorePageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getDeliveryPickUpStorePage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: DeliveryPickUpStorePageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增自提门店 */
+function handleForm() {
+  uni.navigateTo({ url: '/pages-mall/trade/delivery/pick-up-store/form/index' })
+}
+
+/** 查看自提门店详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({ url: `/pages-mall/trade/delivery/pick-up-store/detail/index?id=${id}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mall:delivery-pick-up-store:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('mall:delivery-pick-up-store:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="自提门店"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 分页列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -28,7 +106,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white p-24rpx shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
@@ -59,81 +137,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { DeliveryPickUpStoreRespVO } from '@/api/mall/trade/delivery/pick-up-store'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getDeliveryPickUpStorePage } from '@/api/mall/trade/delivery/pick-up-store'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<DeliveryPickUpStoreRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询自提门店列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getDeliveryPickUpStorePage({ ...queryParams.value, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增自提门店 */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-mall/trade/delivery/pick-up-store/form/index' })
-}
-
-/** 查看详情 */
-function handleDetail(item: DeliveryPickUpStoreRespVO) {
-  uni.navigateTo({ url: `/pages-mall/trade/delivery/pick-up-store/detail/index?id=${item.id}` })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mall:delivery-pick-up-store:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('mall:delivery-pick-up-store:reload', reload)
-})
-</script>

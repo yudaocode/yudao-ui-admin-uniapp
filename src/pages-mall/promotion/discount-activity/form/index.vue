@@ -1,13 +1,148 @@
+<!-- 限时折扣活动新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { ProductSkuRespVO } from '@/api/mall/product/spu'
+import type { DiscountActivityUpdateReqVO } from '@/api/mall/promotion/discount'
+import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { createDiscountActivity, getDiscountActivity, updateDiscountActivity } from '@/api/mall/promotion/discount'
+import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
+import { fenToYuan, yuanToFen } from '@/utils/format'
+import { delay, navigateBackPlus } from '@/utils'
+import { PromotionDiscountTypeEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{ id?: number | any }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}限时折扣`)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const editorRef = ref<InstanceType<typeof SpuSkuEditor>>()
+const pickerVisible = ref<Record<string, boolean>>({})
+const spuId = ref<number>()
+const products = ref<SpuSkuRow[]>([]) // 每个 SKU 的优惠配置（金额为元）
+const formData = ref<Partial<DiscountActivityUpdateReqVO>>({
+  id: undefined,
+  name: '',
+  startTime: undefined,
+  endTime: undefined,
+  remark: '',
+})
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '活动名称不能为空' }],
+  startTime: [{ required: true, message: '开始时间不能为空' }],
+  endTime: [{ required: true, message: '结束时间不能为空' }],
+})
+
+/** 创建单个 SKU 的优惠配置默认值 */
+function createConfig(_sku: ProductSkuRespVO) {
+  return { discountType: PromotionDiscountTypeEnum.PRICE, discountPrice: 0, discountPercent: 0 }
+}
+
+/** 编辑回显：后端 product（分）→ 配置（元） */
+function mergeConfig(_config: Record<string, any>, product: Record<string, any>) {
+  return {
+    discountType: product.discountType ?? PromotionDiscountTypeEnum.PRICE,
+    discountPrice: fenToYuan(product.discountPrice),
+    discountPercent: fenToYuan(product.discountPercent),
+  }
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mall/promotion/discount-activity/index')
+}
+
+/** 加载限时折扣活动详情 */
+async function getDetail() {
+  if (!props.id) return
+  const data = await getDiscountActivity(props.id)
+  formData.value = {
+    ...data,
+  }
+  // 回显商品与每个 SKU 的优惠配置
+  if (data.products?.length) {
+    spuId.value = data.products[0].spuId
+    await editorRef.value?.setFromDetail(data.products[0].spuId!, data.products)
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const result = await formRef.value?.validate()
+  if (!result?.valid) return
+  if (!spuId.value || !products.value.length) {
+    toast.warning('请选择活动商品')
+    return
+  }
+  // 折扣百分比须 < 100
+  if (products.value.some(row => Number(row.discountPercent) >= 100)) {
+    toast.warning('折扣百分比需小于 100%')
+    return
+  }
+  // 根据当前编辑的优惠类型，自动判定每个 SKU 的 discountType；金额元转分
+  const submitProducts = products.value.map((row) => {
+    const discountPercent = yuanToFen(Number(row.discountPercent) || 0)
+    const discountType = discountPercent > 0 ? PromotionDiscountTypeEnum.PERCENT : PromotionDiscountTypeEnum.PRICE
+    return {
+      spuId: spuId.value,
+      skuId: row.skuId,
+      discountType,
+      discountPrice: yuanToFen(row.discountPrice),
+      discountPercent,
+    }
+  })
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data: Partial<DiscountActivityUpdateReqVO> = {
+      ...formData.value,
+      products: submitProducts, // 后端 DiscountActivity Save VO 无顶层 spuId，商品编号随 products 提交
+    }
+    if (props.id) {
+      await updateDiscountActivity(data as DiscountActivityUpdateReqVO)
+      toast.success('修改成功')
+    } else {
+      await createDiscountActivity(data as DiscountActivityUpdateReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('mall:promotion-discount-activity:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <view class="p-24rpx">
@@ -58,7 +193,7 @@
       </wd-form>
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
         保存
@@ -66,136 +201,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductSkuRespVO } from '@/api/mall/product/spu'
-import type { DiscountActivityUpdateReqVO } from '@/api/mall/promotion/discount'
-import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createDiscountActivity, getDiscountActivity, updateDiscountActivity } from '@/api/mall/promotion/discount'
-import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
-import { fenToYuan, yuanToFen } from '@/utils/format'
-import { delay, navigateBackPlus } from '@/utils'
-import { PromotionDiscountTypeEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{ id?: number | any }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑限时折扣' : '新增限时折扣')
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const editorRef = ref<InstanceType<typeof SpuSkuEditor>>() // 商品编辑器引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const spuId = ref<number>() // 选中的 SPU 编号
-const products = ref<SpuSkuRow[]>([]) // 每个 SKU 的优惠配置（金额为元）
-const formData = ref<Partial<DiscountActivityUpdateReqVO>>({
-  id: undefined,
-  name: '',
-  startTime: undefined,
-  endTime: undefined,
-  remark: '',
-}) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '活动名称不能为空' }],
-  startTime: [{ required: true, message: '开始时间不能为空' }],
-  endTime: [{ required: true, message: '结束时间不能为空' }],
-})
-
-/** 创建单个 SKU 的优惠配置默认值 */
-function createConfig(_sku: ProductSkuRespVO) {
-  return { discountType: PromotionDiscountTypeEnum.PRICE, discountPrice: 0, discountPercent: 0 }
-}
-
-/** 编辑回显：后端 product（分）→ 配置（元） */
-function mergeConfig(_config: Record<string, any>, product: Record<string, any>) {
-  return {
-    discountType: product.discountType ?? PromotionDiscountTypeEnum.PRICE,
-    discountPrice: fenToYuan(product.discountPrice),
-    discountPercent: fenToYuan(product.discountPercent),
-  }
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mall/promotion/discount-activity/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getDiscountActivity(props.id)
-  formData.value = {
-    ...data,
-  }
-  // 回显商品与每个 SKU 的优惠配置
-  if (data.products?.length) {
-    spuId.value = data.products[0].spuId
-    await editorRef.value?.setFromDetail(data.products[0].spuId!, data.products)
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const result = await formRef.value?.validate()
-  if (!result?.valid) {
-    return
-  }
-  if (!spuId.value || !products.value.length) {
-    toast.warning('请选择活动商品')
-    return
-  }
-  // 折扣百分比须 < 100
-  if (products.value.some(row => Number(row.discountPercent) >= 100)) {
-    toast.warning('折扣百分比需小于 100%')
-    return
-  }
-  // 根据当前编辑的优惠类型，自动判定每个 SKU 的 discountType；金额元转分
-  const submitProducts = products.value.map((row) => {
-    const discountPercent = yuanToFen(Number(row.discountPercent) || 0)
-    const discountType = discountPercent > 0 ? PromotionDiscountTypeEnum.PERCENT : PromotionDiscountTypeEnum.PRICE
-    return {
-      spuId: spuId.value,
-      skuId: row.skuId,
-      discountType,
-      discountPrice: yuanToFen(row.discountPrice),
-      discountPercent,
-    }
-  })
-  formLoading.value = true
-  try {
-    const data: Partial<DiscountActivityUpdateReqVO> = {
-      ...formData.value,
-      products: submitProducts, // 后端 DiscountActivity Save VO 无顶层 spuId，商品编号随 products 提交
-    }
-    if (props.id) {
-      await updateDiscountActivity(data as DiscountActivityUpdateReqVO)
-      toast.success('修改成功')
-    } else {
-      await createDiscountActivity(data as DiscountActivityUpdateReqVO)
-      toast.success('新增成功')
-    }
-    uni.$emit('mall:promotion-discount-activity:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

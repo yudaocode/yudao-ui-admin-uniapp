@@ -52,17 +52,17 @@ export interface DiyTemplatePropertyUpdateRequestVO {
   property: string // 模板属性，JSON 格式
 }
 
-/** 获得装修模板分页 */
+/** 查询装修模板分页 */
 export function getDiyTemplatePage(params: DiyTemplatePageReqVO) {
   return http.get<PageResult<DiyTemplateRespVO>>('/promotion/diy-template/page', params)
 }
 
-/** 获得装修模板 */
+/** 查询装修模板 */
 export function getDiyTemplate(id: number) {
   return http.get<DiyTemplateRespVO>(`/promotion/diy-template/get?id=${id}`)
 }
 
-/** 创建装修模板 */
+/** 新增装修模板 */
 export function createDiyTemplate(data: DiyTemplateCreateReqVO) {
   return http.post<number>('/promotion/diy-template/create', data)
 }
@@ -82,7 +82,7 @@ export function useDiyTemplate(id: number) {
   return http.put<boolean>(`/promotion/diy-template/use?id=${id}`)
 }
 
-/** 获得装修模板属性 */
+/** 查询装修模板属性 */
 export function getDiyTemplateProperty(id: number) {
   return http.get<DiyTemplatePropertyRespVO>(`/promotion/diy-template/get-property?id=${id}`)
 }

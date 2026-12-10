@@ -31,17 +31,17 @@ export interface ProductCategorySaveReqVO {
   description?: string // 分类描述
 }
 
-/** 获得商品分类列表 */
+/** 查询商品分类列表 */
 export function getCategoryList(params: ProductCategoryListReqVO) {
   return http.get<ProductCategoryRespVO[]>('/product/category/list', params)
 }
 
-/** 获得商品分类 */
+/** 查询商品分类 */
 export function getCategory(id: number) {
   return http.get<ProductCategoryRespVO>(`/product/category/get?id=${id}`)
 }
 
-/** 创建商品分类 */
+/** 新增商品分类 */
 export function createCategory(data: ProductCategorySaveReqVO) {
   return http.post<number>('/product/category/create', data)
 }

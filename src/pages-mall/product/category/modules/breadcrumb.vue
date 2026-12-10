@@ -1,21 +1,3 @@
-<template>
-  <view class="bg-white px-24rpx py-16rpx">
-    <scroll-view scroll-x class="whitespace-nowrap">
-      <view class="inline-flex items-center text-28rpx">
-        <template v-for="(item, index) in breadcrumbItems" :key="item.id">
-          <text v-if="index > 0" class="mx-8rpx text-[#999]">/</text>
-          <text
-            :class="index === breadcrumbItems.length - 1 ? 'text-[#333]' : 'text-[#1890ff]'"
-            @click="handleClick(index)"
-          >
-            {{ item.name }}
-          </text>
-        </template>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
 
@@ -101,3 +83,21 @@ defineExpose({
   breadcrumbs,
 })
 </script>
+
+<template>
+  <view class="bg-white px-24rpx py-16rpx">
+    <scroll-view scroll-x class="whitespace-nowrap">
+      <view class="inline-flex items-center text-28rpx">
+        <template v-for="(item, index) in breadcrumbItems" :key="item.id">
+          <text v-if="index > 0" class="mx-8rpx text-[#999]">/</text>
+          <text
+            :class="index === breadcrumbItems.length - 1 ? 'text-[#333]' : 'text-[#1890ff]'"
+            @click="handleClick(index)"
+          >
+            {{ item.name }}
+          </text>
+        </template>
+      </view>
+    </scroll-view>
+  </view>
+</template>

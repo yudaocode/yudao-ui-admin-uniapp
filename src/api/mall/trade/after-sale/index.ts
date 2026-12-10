@@ -125,8 +125,8 @@ export interface TradeOrderBaseVO {
   receiverDetailAddress: string // 收件人详细地址
   afterSaleStatus?: number // 售后状态
   refundPrice: number // 退款金额
-  couponId?: number // 优惠劵编号
-  couponPrice: number // 优惠劵减免金额
+  couponId?: number // 优惠券编号
+  couponPrice: number // 优惠券减免金额
   pointPrice: number // 积分抵扣的金额
   vipPrice: number // VIP 减免金额
   brokerageUserId?: number // 推广人编号
@@ -175,12 +175,12 @@ export interface AfterSaleRefuseReqVO {
   refuseMemo: string // 收货备注
 }
 
-/** 获得售后订单分页 */
+/** 查询售后订单分页 */
 export function getAfterSalePage(params: AfterSalePageReqVO) {
   return http.get<PageResult<AfterSaleRespPageItemVO>>('/trade/after-sale/page', params)
 }
 
-/** 获得售后订单详情 */
+/** 查询售后订单详情 */
 export function getAfterSaleDetail(id: number) {
   return http.get<AfterSaleDetailRespVO>(`/trade/after-sale/get-detail?id=${id}`)
 }

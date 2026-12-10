@@ -1,65 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <scroll-view class="min-h-0 flex-1" scroll-y>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="页面名称" title-width="200rpx" prop="name">
-            <wd-input v-model="formData.name" clearable placeholder="请输入页面名称" />
-          </wd-form-item>
-          <wd-form-item title="模板编号" title-width="200rpx" prop="templateId" center>
-            <wd-input-number v-model="formData.templateId" :min="0" />
-          </wd-form-item>
-          <wd-form-item title="预览图" title-width="200rpx" prop="previewPicUrls">
-            <yd-upload-imgs v-model="formData.previewPicUrls" :limit="9" />
-          </wd-form-item>
-          <wd-form-item title="备注" title-width="200rpx" prop="remark">
-            <wd-textarea v-model="formData.remark" clearable :maxlength="500" placeholder="请输入备注" />
-          </wd-form-item>
-          <wd-form-item v-if="isEdit" title="装修属性" title-width="200rpx" prop="property">
-            <wd-textarea
-              v-model="formData.property"
-              clearable
-              placeholder="请输入装修属性 JSON"
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-
-      <!-- 装修属性说明 -->
-      <view class="px-24rpx py-18rpx text-24rpx text-[#999]">
-        移动端仅维护页面基础信息与 JSON 装修属性，可视化拖拽装修请前往 PC 端。
-      </view>
-    </scroll-view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button
-        type="primary"
-        block
-        :loading="formLoading"
-        @click="handleSubmit"
-      >
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 装修页面新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { DiyPagePropertyRespVO } from '@/api/mall/promotion/diy/page'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
 import { createDiyPage, getDiyPage, getDiyPageProperty, updateDiyPage, updateDiyPageProperty } from '@/api/mall/promotion/diy/page'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatJson } from '@/utils/format'
@@ -87,7 +34,7 @@ definePage({
 
 const toast = useToast()
 const isEdit = computed(() => !!props.id)
-const getTitle = computed(() => props.id ? '编辑装修页面' : '新增装修页面')
+const title = computed(() => `${props.id ? '编辑' : '新增'}装修页面`)
 const formLoading = ref(false)
 const formData = ref<DiyPageFormData>({
   id: undefined,
@@ -121,11 +68,9 @@ function handleBack() {
   navigateBackPlus('/pages-mall/promotion/diy/page/index')
 }
 
-/** 加载详情 */
+/** 加载装修页面详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const detail = await getDiyPage(props.id)
   const property = await getDiyPageProperty(props.id)
   formData.value = {
@@ -140,13 +85,12 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
+  if (!valid) return
   formLoading.value = true
   try {
+    // 提交请求
     const baseData = {
       id: formData.value.id,
       templateId: formData.value.templateId,
@@ -166,6 +110,7 @@ async function handleSubmit() {
       await createDiyPage(baseData)
       toast.success('新增成功')
     }
+    // 通知列表刷新并返回
     uni.$emit('mall:promotion-diy-page:reload')
     delay(handleBack)
   } finally {
@@ -178,3 +123,58 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单 -->
+    <scroll-view class="min-h-0 flex-1" scroll-y>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="页面名称" title-width="200rpx" prop="name">
+            <wd-input v-model="formData.name" clearable placeholder="请输入页面名称" />
+          </wd-form-item>
+          <wd-form-item title="模板编号" title-width="200rpx" prop="templateId" center>
+            <wd-input-number v-model="formData.templateId" :min="0" />
+          </wd-form-item>
+          <wd-form-item title="预览图" title-width="200rpx" prop="previewPicUrls">
+            <yd-upload-imgs v-model="formData.previewPicUrls" :limit="9" />
+          </wd-form-item>
+          <wd-form-item title="备注" title-width="200rpx" prop="remark">
+            <wd-textarea v-model="formData.remark" clearable :maxlength="500" placeholder="请输入备注" />
+          </wd-form-item>
+          <wd-form-item v-if="isEdit" title="装修属性" title-width="200rpx" prop="property">
+            <wd-textarea
+              v-model="formData.property"
+              clearable
+              placeholder="请输入装修属性 JSON"
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+
+      <!-- 装修属性说明 -->
+      <view class="px-24rpx py-18rpx text-24rpx text-[#999]">
+        移动端仅维护页面基础信息与 JSON 装修属性，可视化拖拽装修请前往 PC 端。
+      </view>
+    </scroll-view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <wd-button
+        type="primary"
+        block
+        :loading="formLoading"
+        @click="handleSubmit"
+      >
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

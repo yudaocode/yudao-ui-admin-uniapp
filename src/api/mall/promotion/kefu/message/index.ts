@@ -41,7 +41,7 @@ export function updateKeFuMessageReadStatus(conversationId: number) {
   return http.put<boolean>(`/promotion/kefu-message/update-read-status?conversationId=${conversationId}`)
 }
 
-/** 获得客服消息列表 */
+/** 查询客服消息列表 */
 export function getKeFuMessageList(params: KeFuMessageListReqVO) {
   return http.get<KeFuMessageRespVO[]>('/promotion/kefu-message/list', params)
 }

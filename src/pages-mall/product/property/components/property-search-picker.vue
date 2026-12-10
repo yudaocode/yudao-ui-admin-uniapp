@@ -1,21 +1,10 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { ProductPropertyRespVO } from '@/api/mall/product/property'
+
 import { onMounted, ref } from 'vue'
-import { getPropertySimpleList } from '@/api/mall/product/property'
+
+import { getSimplePropertyList } from '@/api/mall/product/property'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -49,6 +38,19 @@ defineExpose({ format })
 
 /** 初始化 */
 onMounted(async () => {
-  options.value = await getPropertySimpleList()
+  options.value = await getSimplePropertyList()
 })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+  />
+</template>

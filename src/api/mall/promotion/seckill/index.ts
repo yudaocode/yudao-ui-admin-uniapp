@@ -19,7 +19,7 @@ export interface SeckillActivityRespVO {
   sort: number // 排序
   configIds: number[] // 秒杀时段 id
   totalLimitCount: number // 总限购数量
-  singleLimitCount: number // 单次限够数量
+  singleLimitCount: number // 单次限购数量
   id: number // 秒杀活动 id
   products: SeckillProductRespVO[] // 秒杀商品
   status: number // 活动状态
@@ -37,7 +37,7 @@ export interface SeckillActivityRespVO {
 
 /** 秒杀参与商品 Response VO */
 export interface SeckillProductRespVO {
-  skuId: number // 商品sku_id
+  skuId: number // 商品 SKU 编号
   seckillPrice: number // 秒杀金额，单位：分
   stock: number // 秒杀库存
   id: number // 秒杀参与商品编号
@@ -54,7 +54,7 @@ export interface SeckillActivityDetailRespVO {
   sort: number // 排序
   configIds: number[] // 秒杀时段 id
   totalLimitCount: number // 总限购数量
-  singleLimitCount: number // 单次限够数量
+  singleLimitCount: number // 单次限购数量
   id: number // 秒杀活动id
   products: SeckillProductRespVO[] // 秒杀商品
 }
@@ -69,13 +69,13 @@ export interface SeckillActivityCreateReqVO {
   sort: number // 排序
   configIds: number[] // 秒杀时段 id
   totalLimitCount?: number // 总限购数量
-  singleLimitCount?: number // 单次限够数量
+  singleLimitCount?: number // 单次限购数量
   products?: SeckillProductBaseVO[] // 秒杀商品
 }
 
 /** SeckillProductBaseVO */
 export interface SeckillProductBaseVO {
-  skuId: number // 商品sku_id
+  skuId: number // 商品 SKU 编号
   seckillPrice: number // 秒杀金额，单位：分
   stock: number // 秒杀库存
 }
@@ -90,7 +90,7 @@ export interface SeckillActivityUpdateReqVO {
   sort: number // 排序
   configIds: number[] // 秒杀时段 id
   totalLimitCount?: number // 总限购数量
-  singleLimitCount?: number // 单次限够数量
+  singleLimitCount?: number // 单次限购数量
   id?: number // 秒杀活动id
   products?: SeckillProductBaseVO[] // 秒杀商品
 }
@@ -132,23 +132,23 @@ export interface SeckillConfigUpdateReqVO {
   id: number // 编号
 }
 
-/** 修改时段配置状态 Request VO */
-export interface SeckillConfigUpdateStatusReqVo {
+/** 秒杀时段更新状态 Request VO */
+export interface SeckillConfigUpdateStatusReqVO {
   id: number // 时段配置编号
   status: number // 状态，见 CommonStatusEnum 枚举
 }
 
-/** 获得秒杀活动分页 */
+/** 查询秒杀活动分页 */
 export function getSeckillActivityPage(params: SeckillActivityPageReqVO) {
   return http.get<PageResult<SeckillActivityRespVO>>('/promotion/seckill-activity/page', params)
 }
 
-/** 获得秒杀活动 */
+/** 查询秒杀活动 */
 export function getSeckillActivity(id: number) {
   return http.get<SeckillActivityDetailRespVO>(`/promotion/seckill-activity/get?id=${id}`)
 }
 
-/** 创建秒杀活动 */
+/** 新增秒杀活动 */
 export function createSeckillActivity(data: SeckillActivityCreateReqVO) {
   return http.post<number>('/promotion/seckill-activity/create', data)
 }
@@ -168,27 +168,27 @@ export function deleteSeckillActivity(id: number) {
   return http.delete<boolean>(`/promotion/seckill-activity/delete?id=${id}`)
 }
 
-/** 获得秒杀活动列表，基于活动编号数组 */
+/** 查询指定编号的秒杀活动列表 */
 export function getSeckillActivityListByIds(ids: number[]) {
   return http.get<SeckillActivityRespVO[]>(`/promotion/seckill-activity/list-by-ids?ids=${ids.join(',')}`)
 }
 
-/** 获得秒杀时间段分页 */
+/** 查询秒杀时段分页 */
 export function getSeckillConfigPage(params: SeckillConfigPageReqVO) {
   return http.get<PageResult<SeckillConfigRespVO>>('/promotion/seckill-config/page', params)
 }
 
-/** 获得所有秒杀时段列表 */
+/** 查询秒杀时段列表 */
 export function getSeckillConfigList() {
   return http.get<SeckillConfigRespVO[]>('/promotion/seckill-config/list')
 }
 
-/** 获得秒杀时段 */
+/** 查询秒杀时段 */
 export function getSeckillConfig(id: number) {
   return http.get<SeckillConfigRespVO>(`/promotion/seckill-config/get?id=${id}`)
 }
 
-/** 创建秒杀时段 */
+/** 新增秒杀时段 */
 export function createSeckillConfig(data: SeckillConfigCreateReqVO) {
   return http.post<number>('/promotion/seckill-config/create', data)
 }
@@ -198,8 +198,8 @@ export function updateSeckillConfig(data: SeckillConfigUpdateReqVO) {
   return http.put<boolean>('/promotion/seckill-config/update', data)
 }
 
-/** 修改时段配置状态 */
-export function updateSeckillConfigStatus(data: SeckillConfigUpdateStatusReqVo) {
+/** 更新秒杀时段状态 */
+export function updateSeckillConfigStatus(data: SeckillConfigUpdateStatusReqVO) {
   return http.put<boolean>('/promotion/seckill-config/update-status', data)
 }
 

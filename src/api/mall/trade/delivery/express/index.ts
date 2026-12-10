@@ -45,22 +45,22 @@ export interface DeliveryExpressUpdateReqVO {
   id: number // 编号
 }
 
-/** 获得快递公司分页 */
+/** 查询快递公司分页 */
 export function getDeliveryExpressPage(params: DeliveryExpressPageReqVO) {
   return http.get<PageResult<DeliveryExpressRespVO>>('/trade/delivery/express/page', params)
 }
 
-/** 获得快递公司 */
+/** 查询快递公司 */
 export function getDeliveryExpress(id: number) {
   return http.get<DeliveryExpressRespVO>(`/trade/delivery/express/get?id=${id}`)
 }
 
-/** 获取快递公司精简信息列表 */
+/** 查询快递公司精简列表 */
 export function getSimpleDeliveryExpressList() {
   return http.get<DeliveryExpressSimpleRespVO[]>('/trade/delivery/express/list-all-simple')
 }
 
-/** 创建快递公司 */
+/** 新增快递公司 */
 export function createDeliveryExpress(data: DeliveryExpressCreateReqVO) {
   return http.post<number>('/trade/delivery/express/create', data)
 }

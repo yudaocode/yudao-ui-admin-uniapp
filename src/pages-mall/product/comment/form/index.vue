@@ -1,74 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="添加虚拟评论"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <ProductSpuFormPicker
-            v-model="formData.spuId"
-            prop="spuId"
-            @change="handleSpuConfirm"
-          />
-          <yd-form-picker
-            v-if="formData.spuId"
-            v-model="formData.skuId"
-            label="商品规格"
-            label-width="220rpx"
-            prop="skuId"
-            :columns="skuOptions"
-            placeholder="请选择商品规格"
-            :before-open="handleOpenSku"
-          />
-          <wd-form-item title="用户头像" title-width="220rpx" prop="userAvatar">
-            <yd-upload-img v-model="formData.userAvatar" />
-          </wd-form-item>
-          <wd-form-item title="用户名称" title-width="220rpx" prop="userNickname">
-            <wd-input v-model="formData.userNickname" clearable placeholder="请输入用户名称" />
-          </wd-form-item>
-          <wd-form-item title="评论内容" title-width="220rpx" prop="content">
-            <wd-textarea v-model="formData.content" clearable :maxlength="500" placeholder="请输入评论内容" />
-          </wd-form-item>
-          <wd-form-item title="描述星级" title-width="220rpx" prop="descriptionScores" center>
-            <wd-rate v-model="formData.descriptionScores" />
-          </wd-form-item>
-          <wd-form-item title="服务星级" title-width="220rpx" prop="benefitScores" center>
-            <wd-rate v-model="formData.benefitScores" />
-          </wd-form-item>
-          <wd-form-item title="评论图片" title-width="220rpx" prop="picUrls">
-            <yd-upload-imgs v-model="formData.picUrls" :limit="9" />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button
-        type="primary"
-        block
-        :loading="formLoading"
-        @click="handleSubmit"
-      >
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 商品评论新增表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ProductSkuRespVO, ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
 import { createComment } from '@/api/mall/product/comment'
 import { getSpuDetail } from '@/api/mall/product/spu'
 import ProductSpuFormPicker from '@/pages-mall/product/spu/components/product-spu-form-picker.vue'
@@ -120,9 +58,7 @@ function handleBack() {
 async function handleSpuConfirm(spu?: ProductSpuSimpleRespVO) {
   formData.value.skuId = undefined
   skuList.value = []
-  if (!spu?.id) {
-    return
-  }
+  if (!spu?.id) return
   try {
     toast.loading('加载规格...')
     const detail = await getSpuDetail(spu.id)
@@ -143,14 +79,12 @@ function handleOpenSku() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
+  if (!valid) return
   formLoading.value = true
   try {
-    // 后端 ProductCommentCreateReqVO 仅接收 skuId/星级/内容等，不含 spuId
+    // 提交请求：后端 ProductCommentCreateReqVO 仅接收 skuId/星级/内容等，不含 spuId
     await createComment({
       skuId: formData.value.skuId,
       userAvatar: formData.value.userAvatar,
@@ -161,6 +95,7 @@ async function handleSubmit() {
       picUrls: formData.value.picUrls,
     })
     toast.success('新增成功')
+    // 通知列表刷新并返回
     uni.$emit('mall:product-comment:reload')
     delay(handleBack)
   } finally {
@@ -168,3 +103,67 @@ async function handleSubmit() {
   }
 }
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="添加虚拟评论"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <ProductSpuFormPicker
+            v-model="formData.spuId"
+            prop="spuId"
+            @change="handleSpuConfirm"
+          />
+          <yd-form-picker
+            v-if="formData.spuId"
+            v-model="formData.skuId"
+            label="商品规格"
+            label-width="220rpx"
+            prop="skuId"
+            :columns="skuOptions"
+            placeholder="请选择商品规格"
+            :before-open="handleOpenSku"
+          />
+          <wd-form-item title="用户头像" title-width="220rpx" prop="userAvatar">
+            <yd-upload-img v-model="formData.userAvatar" />
+          </wd-form-item>
+          <wd-form-item title="用户名称" title-width="220rpx" prop="userNickname">
+            <wd-input v-model="formData.userNickname" clearable placeholder="请输入用户名称" />
+          </wd-form-item>
+          <wd-form-item title="评论内容" title-width="220rpx" prop="content">
+            <wd-textarea v-model="formData.content" clearable :maxlength="500" placeholder="请输入评论内容" />
+          </wd-form-item>
+          <wd-form-item title="描述星级" title-width="220rpx" prop="descriptionScores" center>
+            <wd-rate v-model="formData.descriptionScores" />
+          </wd-form-item>
+          <wd-form-item title="服务星级" title-width="220rpx" prop="benefitScores" center>
+            <wd-rate v-model="formData.benefitScores" />
+          </wd-form-item>
+          <wd-form-item title="评论图片" title-width="220rpx" prop="picUrls">
+            <yd-upload-imgs v-model="formData.picUrls" :limit="9" />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <wd-button
+        type="primary"
+        block
+        :loading="formLoading"
+        @click="handleSubmit"
+      >
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

@@ -29,7 +29,7 @@ export interface MemberCountRespVO {
 
 /** 支付统计 Response VO */
 export interface PaySummaryRespVO {
-  rechargePrice: number // 充值金额，单位分
+  rechargePrice: number // 充值金额，单位：分
 }
 
 /** 会员统计 Response VO */
@@ -152,87 +152,87 @@ export interface ProductStatisticsRespVO {
   browseConvertPercent: number // 访客支付转化率（百分比）
 }
 
-/** 获得交易订单数量 */
+/** 查询交易订单支付对照 */
 export function getOrderComparison() {
   return http.get<DataComparisonRespVO<TradeOrderSummaryRespVO>>('/statistics/trade/order-comparison')
 }
 
-/** 获得交易订单数量 */
+/** 查询交易订单数量 */
 export function getOrderCount() {
   return http.get<TradeOrderCountRespVO>('/statistics/trade/order-count')
 }
 
-/** 获得用户数量对照 */
+/** 查询会员数量对照 */
 export function getUserCountComparison() {
   return http.get<DataComparisonRespVO<MemberCountRespVO>>('/statistics/member/user-count-comparison')
 }
 
-/** 获取充值金额 */
+/** 查询充值金额 */
 export function getWalletRechargePrice() {
   return http.get<PaySummaryRespVO>('/statistics/pay/summary')
 }
 
-/** 获得会员统计（实时统计） */
+/** 查询会员统计（实时统计） */
 export function getMemberSummary() {
   return http.get<MemberSummaryRespVO>('/statistics/member/summary')
 }
 
-/** 获得会员分析数据 */
+/** 查询会员分析数据 */
 export function getMemberAnalyse(params: MemberAnalyseReqVO) {
   return http.get<MemberAnalyseRespVO>('/statistics/member/analyse', params)
 }
 
-/** 按照省份，获得会员统计列表 */
+/** 查询会员统计列表（按省份） */
 export function getMemberAreaStatisticsList() {
   return http.get<MemberAreaStatisticsRespVO[]>('/statistics/member/area-statistics-list')
 }
 
-/** 按照性别，获得会员统计列表 */
+/** 查询会员统计列表（按性别） */
 export function getMemberSexStatisticsList() {
   return http.get<MemberSexStatisticsRespVO[]>('/statistics/member/sex-statistics-list')
 }
 
-/** 按照终端，获得会员统计列表 */
+/** 查询会员统计列表（按终端） */
 export function getMemberTerminalStatisticsList() {
   return http.get<MemberTerminalStatisticsRespVO[]>('/statistics/member/terminal-statistics-list')
 }
 
-/** 获得会员注册数量列表 */
+/** 查询会员注册数量列表 */
 export function getMemberRegisterCountList(params: MemberAnalyseReqVO) {
   return http.get<MemberRegisterCountRespVO[]>('/statistics/member/register-count-list', params)
 }
 
-/** 获得交易统计 */
+/** 查询交易统计 */
 export function getTradeSummaryComparison() {
   return http.get<DataComparisonRespVO<TradeSummaryRespVO>>('/statistics/trade/summary')
 }
 
-/** 获得交易状况统计 */
+/** 查询交易状况统计 */
 export function getTradeStatisticsAnalyse(params: TradeTrendReqVO) {
   return http.get<DataComparisonRespVO<TradeTrendSummaryRespVO>>('/statistics/trade/analyse', params)
 }
 
-/** 获得交易状况明细 */
+/** 查询交易状况明细 */
 export function getTradeStatisticsList(params: TradeTrendReqVO) {
   return http.get<TradeTrendSummaryRespVO[]>('/statistics/trade/list', params)
 }
 
-/** 获得订单量趋势统计 */
+/** 查询订单量趋势统计 */
 export function getOrderCountTrendComparison(params: TradeOrderTrendReqVO) {
   return http.get<DataComparisonRespVO<TradeOrderTrendRespVO>[]>('/statistics/trade/order-count-trend', params)
 }
 
-/** 获得商品统计分析 */
+/** 查询商品统计分析 */
 export function getProductStatisticsAnalyse(params: ProductStatisticsReqVO) {
   return http.get<DataComparisonRespVO<ProductStatisticsRespVO>>('/statistics/product/analyse', params)
 }
 
-/** 获得商品统计明细（日期维度） */
+/** 查询商品统计明细（日期维度） */
 export function getProductStatisticsList(params: ProductStatisticsReqVO) {
   return http.get<ProductStatisticsRespVO[]>('/statistics/product/list', params)
 }
 
-/** 获得商品统计排行榜分页（商品维度） */
+/** 查询商品统计排行榜分页（商品维度） */
 export function getProductStatisticsRankPage(params: Record<string, any>) {
   return http.get<PageResult<ProductStatisticsRespVO>>('/statistics/product/rank-page', params)
 }

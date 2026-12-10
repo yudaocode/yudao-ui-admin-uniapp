@@ -1,13 +1,134 @@
+<!-- 商品列表页 -->
+<script lang="ts" setup>
+import type { ProductSpuPageReqVO, ProductSpuRespVO } from '@/api/mall/product/spu'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
+import { getSpuCount, getSpuPage } from '@/api/mall/product/spu'
+import { useAccess } from '@/hooks/useAccess'
+import { formatDisplayMoney } from '@/utils/format'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+const props = defineProps<{ categoryId?: number | any }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const SPU_TABS = [
+  { label: '出售中', value: 0 },
+  { label: '仓库中', value: 1 },
+  { label: '已售罄', value: 2 },
+  { label: '警戒库存', value: 3 },
+  { label: '回收站', value: 4 },
+] // 商品状态 tab（value 即后端 tabType；count 由 get-count 返回）
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<ProductSpuRespVO[]>([])
+const pagingRef = ref<ZPagingRef<ProductSpuRespVO>>()
+const tabIndex = ref(0)
+const tabCounts = ref<Record<number, number>>({}) // 各 tab 商品数量（key 为 tabType）
+const queryParams = ref<ProductSpuPageReqVO>({}) // 查询参数（搜索表单部分：name）
+const categoryId = ref<number | undefined>(props.categoryId ? parseId(props.categoryId) : undefined) // 分类筛选（路由深链 + 搜索表单共用）
+const tabType = computed(() => SPU_TABS[tabIndex.value].value)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getSpuPage({
+      ...queryParams.value,
+      tabType: tabType.value,
+      categoryId: categoryId.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 加载各 tab 数量（带上当前筛选条件，与列表口径一致） */
+async function loadTabCounts() {
+  const res = await getSpuCount({ ...queryParams.value, categoryId: categoryId.value })
+  const counts: Record<number, number> = {}
+  Object.keys(res || {}).forEach((key) => {
+    counts[Number(key)] = Number(res[key]) || 0
+  })
+  tabCounts.value = counts
+}
+
+/** 刷新列表和各 tab 数量 */
+function handleRefresh() {
+  loadTabCounts()
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data: ProductSpuPageReqVO = {}) {
+  // categoryId 单独维护（与路由深链共用），其余进 queryParams
+  const { categoryId: cid, ...rest } = data
+  categoryId.value = cid
+  queryParams.value = { ...rest }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** tab 切换 */
+function handleTabChange({ index }: { index: number }) {
+  tabIndex.value = index
+  handleRefresh()
+}
+
+/** 新增商品 */
+function handleForm() {
+  uni.navigateTo({ url: '/pages-mall/product/spu/form/index' })
+}
+
+/** 查看商品详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({ url: `/pages-mall/product/spu/detail/index?id=${id}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  loadTabCounts()
+  uni.$on('mall:product-spu:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('mall:product-spu:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="商品管理"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm :initial-category-id="categoryId" @search="handleQuery" @reset="handleReset" />
 
     <!-- 商品状态 tab -->
@@ -21,7 +142,7 @@
       </wd-tabs>
     </view>
 
-    <!-- 分页列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -39,7 +160,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white p-24rpx shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="flex items-start gap-20rpx">
             <view v-if="item.picUrl" class="shrink-0">
@@ -71,125 +192,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { ProductSpuRespVO } from '@/api/mall/product/spu'
-import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
-import { getSpuCount, getSpuPage } from '@/api/mall/product/spu'
-import { useAccess } from '@/hooks/useAccess'
-import { formatDisplayMoney } from '@/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './modules/search-form.vue'
-
-const props = defineProps<{ categoryId?: number | any }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const SPU_TABS = [ // 商品状态 tab（value 即后端 tabType；count 由 get-count 返回）
-  { label: '出售中', value: 0 },
-  { label: '仓库中', value: 1 },
-  { label: '已售罄', value: 2 },
-  { label: '警戒库存', value: 3 },
-  { label: '回收站', value: 4 },
-]
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<ProductSpuRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const tabIndex = ref(0) // 当前 tab 下标
-const tabCounts = ref<Record<number, number>>({}) // 各 tab 商品数量（key 为 tabType）
-const queryParams = ref<Record<string, any>>({}) // 查询参数（搜索表单部分：name）
-const categoryId = ref<number | undefined>(props.categoryId ? parseId(props.categoryId) : undefined) // 分类筛选（路由深链 + 搜索表单共用）
-const tabType = computed(() => SPU_TABS[tabIndex.value].value) // 当前 tabType
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询商品列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getSpuPage({
-      ...queryParams.value,
-      tabType: tabType.value,
-      categoryId: categoryId.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 加载各 tab 数量（带上当前筛选条件，与列表口径一致） */
-async function loadTabCounts() {
-  const res = await getSpuCount({ ...queryParams.value, categoryId: categoryId.value })
-  const counts: Record<number, number> = {}
-  Object.keys(res || {}).forEach((key) => {
-    counts[Number(key)] = Number(res[key]) || 0
-  })
-  tabCounts.value = counts
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data: Record<string, any> = {}) {
-  // categoryId 单独维护（与路由深链共用），其余进 queryParams
-  const { categoryId: cid, ...rest } = data
-  categoryId.value = cid
-  queryParams.value = { ...rest }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** tab 切换 */
-function handleTabChange({ index }: { index: number }) {
-  tabIndex.value = index
-  reload()
-}
-
-/** 重新加载（同时刷新数量） */
-function reload() {
-  loadTabCounts()
-  pagingRef.value?.reload()
-}
-
-/** 新增商品 */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-mall/product/spu/form/index' })
-}
-
-/** 查看详情 */
-function handleDetail(item: ProductSpuRespVO) {
-  uni.navigateTo({ url: `/pages-mall/product/spu/detail/index?id=${item.id}` })
-}
-
-/** 初始化 */
-onMounted(() => {
-  loadTabCounts()
-  uni.$on('mall:product-spu:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('mall:product-spu:reload', reload)
-})
-</script>

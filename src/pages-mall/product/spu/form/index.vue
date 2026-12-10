@@ -1,155 +1,18 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 分组 tab：基础设置/价格库存/物流设置/商品详情/其它设置 -->
-    <view class="bg-white">
-      <wd-tabs v-model="activeTab" slidable="always">
-        <wd-tab v-for="(tab, index) in SPU_FORM_TABS" :key="index" :title="tab" />
-      </wd-tabs>
-    </view>
-
-    <!-- 表单区域 -->
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <view class="p-24rpx">
-          <!-- 基础设置 -->
-          <view v-show="activeTab === 0" class="mb-160rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
-            <wd-cell-group border>
-              <wd-form-item title="商品名称" title-width="200rpx" prop="name">
-                <wd-input v-model="formData.name" clearable placeholder="请输入商品名称" />
-              </wd-form-item>
-              <CategorySelect v-model="formData.categoryId" label="商品分类" label-width="200rpx" prop="categoryId" />
-              <BrandSelect v-model="formData.brandId" label="商品品牌" label-width="200rpx" prop="brandId" />
-              <wd-form-item title="关键字" title-width="200rpx" prop="keyword">
-                <wd-input v-model="formData.keyword" clearable placeholder="请输入关键字" />
-              </wd-form-item>
-              <wd-form-item title="商品简介" title-width="200rpx" prop="introduction">
-                <wd-textarea v-model="formData.introduction" clearable :maxlength="500" placeholder="请输入商品简介" />
-              </wd-form-item>
-              <wd-form-item title="商品封面" title-width="200rpx" prop="picUrl">
-                <yd-upload-img v-model="formData.picUrl" />
-              </wd-form-item>
-              <wd-form-item title="轮播图" title-width="200rpx" prop="sliderPicUrls">
-                <yd-upload-imgs v-model="formData.sliderPicUrls" :limit="9" />
-              </wd-form-item>
-            </wd-cell-group>
-          </view>
-
-          <!-- 价格库存 -->
-          <view v-show="activeTab === 1" class="mb-160rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
-            <wd-cell-group border>
-              <wd-form-item title="多规格" title-width="200rpx" prop="specType" center>
-                <wd-radio-group v-model="formData.specType" type="button">
-                  <wd-radio :value="false">
-                    单规格
-                  </wd-radio>
-                  <wd-radio :value="true">
-                    多规格
-                  </wd-radio>
-                </wd-radio-group>
-              </wd-form-item>
-              <wd-form-item title="单独分佣" title-width="200rpx" prop="subCommissionType" center>
-                <wd-radio-group v-model="formData.subCommissionType" type="button">
-                  <wd-radio :value="false">
-                    否
-                  </wd-radio>
-                  <wd-radio :value="true">
-                    是
-                  </wd-radio>
-                </wd-radio-group>
-              </wd-form-item>
-            </wd-cell-group>
-            <view class="px-24rpx py-20rpx">
-              <view class="mb-16rpx text-28rpx text-[#333] font-medium">
-                SKU 规格与价格
-              </view>
-              <SkuEditor
-                v-model="skus"
-                :spec-type="formData.specType"
-                :sub-commission-type="formData.subCommissionType"
-              />
-            </view>
-          </view>
-
-          <!-- 物流设置 -->
-          <view v-show="activeTab === 2" class="mb-160rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
-            <wd-cell-group border>
-              <wd-form-item title="配送方式" title-width="200rpx" prop="deliveryTypes" center>
-                <wd-checkbox-group v-model="formData.deliveryTypes" type="button">
-                  <wd-checkbox
-                    v-for="dict in getIntDictOptions(DICT_TYPE.TRADE_DELIVERY_TYPE)"
-                    :key="dict.value"
-                    :name="dict.value"
-                  >
-                    {{ dict.label }}
-                  </wd-checkbox>
-                </wd-checkbox-group>
-              </wd-form-item>
-              <TemplateSelect
-                v-if="formData.deliveryTypes?.includes(DeliveryTypeEnum.EXPRESS)"
-                v-model="formData.deliveryTemplateId"
-                label="运费模板"
-                label-width="200rpx"
-                prop="deliveryTemplateId"
-              />
-            </wd-cell-group>
-          </view>
-
-          <!-- 商品详情 -->
-          <view v-show="activeTab === 3" class="mb-160rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
-            <wd-cell-group border>
-              <wd-form-item title="详情内容" title-width="200rpx" prop="description">
-                <wd-textarea v-model="formData.description" clearable :maxlength="10000" placeholder="请输入商品详情 HTML 或文本" />
-              </wd-form-item>
-            </wd-cell-group>
-          </view>
-
-          <!-- 其它设置 -->
-          <view v-show="activeTab === 4" class="mb-160rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
-            <wd-cell-group border>
-              <wd-form-item title="排序" title-width="200rpx" prop="sort">
-                <wd-input-number v-model="formData.sort" :min="0" />
-              </wd-form-item>
-              <wd-form-item title="赠送积分" title-width="200rpx">
-                <wd-input-number v-model="formData.giveIntegral" :min="0" />
-              </wd-form-item>
-              <wd-form-item title="虚拟销量" title-width="200rpx">
-                <wd-input-number v-model="formData.virtualSalesCount" :min="0" />
-              </wd-form-item>
-            </wd-cell-group>
-          </view>
-        </view>
-      </wd-form>
-    </scroll-view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 商品新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ProductSkuRespVO, ProductSkuSaveReqVO, ProductSpuSaveReqVO } from '@/api/mall/product/spu'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
 import { createSpu, getSpuDetail, updateSpu } from '@/api/mall/product/spu'
 import { delay, navigateBackPlus } from '@/utils'
 import { DeliveryTypeEnum, DICT_TYPE } from '@/utils/constants'
 import BrandSelect from '@/pages-mall/product/brand/components/brand-select.vue'
 import CategorySelect from '@/pages-mall/product/category/components/category-select.vue'
-import SkuEditor from '@/pages-mall/product/spu/modules/sku-editor.vue'
+import SkuEditor from '@/pages-mall/product/spu/form/modules/sku-editor.vue'
 import TemplateSelect from '@/pages-mall/trade/delivery/express-template/components/template-select.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { fenToYuan, yuanToFen } from '@/utils/format'
@@ -170,7 +33,7 @@ const formLoading = ref(false)
 const formId = computed(() => props.id != null && props.id !== '' ? parseId(props.id) : undefined) // 商品编号（路由透传）
 const activeTab = ref(0) // 当前分组 tab 下标
 const SPU_FORM_TABS = ['基础设置', '价格库存', '物流设置', '商品详情', '其它设置']
-const getTitle = computed(() => `${formId.value ? '编辑' : '新增'}商品`)
+const title = computed(() => `${formId.value ? '编辑' : '新增'}商品`)
 const formData = ref<Partial<ProductSpuSaveReqVO>>({
   name: '',
   categoryId: undefined,
@@ -308,6 +171,7 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
+    // 提交请求
     if (formId.value) {
       await updateSpu(data)
       toast.success('修改成功')
@@ -315,6 +179,7 @@ async function handleSubmit() {
       await createSpu(data)
       toast.success('新增成功')
     }
+    // 通知列表刷新并返回
     uni.$emit('mall:product-spu:reload')
     delay(handleBack)
   } finally {
@@ -327,3 +192,142 @@ onMounted(() => {
   loadDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 分组 tab：基础设置/价格库存/物流设置/商品详情/其它设置 -->
+    <view class="bg-white">
+      <wd-tabs v-model="activeTab" slidable="always">
+        <wd-tab v-for="(tab, index) in SPU_FORM_TABS" :key="index" :title="tab" />
+      </wd-tabs>
+    </view>
+
+    <!-- 表单 -->
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <view class="p-24rpx">
+          <!-- 基础设置 -->
+          <view v-show="activeTab === 0" class="mb-160rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
+            <wd-cell-group border>
+              <wd-form-item title="商品名称" title-width="200rpx" prop="name">
+                <wd-input v-model="formData.name" clearable placeholder="请输入商品名称" />
+              </wd-form-item>
+              <CategorySelect v-model="formData.categoryId" label="商品分类" label-width="200rpx" prop="categoryId" />
+              <BrandSelect v-model="formData.brandId" label="商品品牌" label-width="200rpx" prop="brandId" />
+              <wd-form-item title="关键字" title-width="200rpx" prop="keyword">
+                <wd-input v-model="formData.keyword" clearable placeholder="请输入关键字" />
+              </wd-form-item>
+              <wd-form-item title="商品简介" title-width="200rpx" prop="introduction">
+                <wd-textarea v-model="formData.introduction" clearable :maxlength="500" placeholder="请输入商品简介" />
+              </wd-form-item>
+              <wd-form-item title="商品封面" title-width="200rpx" prop="picUrl">
+                <yd-upload-img v-model="formData.picUrl" />
+              </wd-form-item>
+              <wd-form-item title="轮播图" title-width="200rpx" prop="sliderPicUrls">
+                <yd-upload-imgs v-model="formData.sliderPicUrls" :limit="9" />
+              </wd-form-item>
+            </wd-cell-group>
+          </view>
+
+          <!-- 价格库存 -->
+          <view v-show="activeTab === 1" class="mb-160rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
+            <wd-cell-group border>
+              <wd-form-item title="多规格" title-width="200rpx" prop="specType" center>
+                <wd-radio-group v-model="formData.specType" type="button">
+                  <wd-radio :value="false">
+                    单规格
+                  </wd-radio>
+                  <wd-radio :value="true">
+                    多规格
+                  </wd-radio>
+                </wd-radio-group>
+              </wd-form-item>
+              <wd-form-item title="单独分佣" title-width="200rpx" prop="subCommissionType" center>
+                <wd-radio-group v-model="formData.subCommissionType" type="button">
+                  <wd-radio :value="false">
+                    否
+                  </wd-radio>
+                  <wd-radio :value="true">
+                    是
+                  </wd-radio>
+                </wd-radio-group>
+              </wd-form-item>
+            </wd-cell-group>
+            <view class="px-24rpx py-20rpx">
+              <view class="mb-16rpx text-28rpx text-[#333] font-medium">
+                SKU 规格与价格
+              </view>
+              <SkuEditor
+                v-model="skus"
+                :spec-type="formData.specType"
+                :sub-commission-type="formData.subCommissionType"
+              />
+            </view>
+          </view>
+
+          <!-- 物流设置 -->
+          <view v-show="activeTab === 2" class="mb-160rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
+            <wd-cell-group border>
+              <wd-form-item title="配送方式" title-width="200rpx" prop="deliveryTypes" center>
+                <wd-checkbox-group v-model="formData.deliveryTypes" type="button">
+                  <wd-checkbox
+                    v-for="dict in getIntDictOptions(DICT_TYPE.TRADE_DELIVERY_TYPE)"
+                    :key="dict.value"
+                    :name="dict.value"
+                  >
+                    {{ dict.label }}
+                  </wd-checkbox>
+                </wd-checkbox-group>
+              </wd-form-item>
+              <TemplateSelect
+                v-if="formData.deliveryTypes?.includes(DeliveryTypeEnum.EXPRESS)"
+                v-model="formData.deliveryTemplateId"
+                label="运费模板"
+                label-width="200rpx"
+                prop="deliveryTemplateId"
+              />
+            </wd-cell-group>
+          </view>
+
+          <!-- 商品详情 -->
+          <view v-show="activeTab === 3" class="mb-160rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
+            <wd-cell-group border>
+              <wd-form-item title="详情内容" title-width="200rpx" prop="description">
+                <wd-textarea v-model="formData.description" clearable :maxlength="10000" placeholder="请输入商品详情 HTML 或文本" />
+              </wd-form-item>
+            </wd-cell-group>
+          </view>
+
+          <!-- 其它设置 -->
+          <view v-show="activeTab === 4" class="mb-160rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
+            <wd-cell-group border>
+              <wd-form-item title="排序" title-width="200rpx" prop="sort">
+                <wd-input-number v-model="formData.sort" :min="0" />
+              </wd-form-item>
+              <wd-form-item title="赠送积分" title-width="200rpx">
+                <wd-input-number v-model="formData.giveIntegral" :min="0" />
+              </wd-form-item>
+              <wd-form-item title="虚拟销量" title-width="200rpx">
+                <wd-input-number v-model="formData.virtualSalesCount" :min="0" />
+              </wd-form-item>
+            </wd-cell-group>
+          </view>
+        </view>
+      </wd-form>
+    </scroll-view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

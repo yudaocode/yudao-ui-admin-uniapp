@@ -11,7 +11,7 @@ export interface BargainActivityPageReqVO extends PageParam {
 export interface BargainActivityPageItemRespVO {
   name: string // 砍价活动名称
   spuId?: number // 商品 SPU 编号
-  skuId: number // 商品 skuId
+  skuId: number // 商品 SKU 编号
   bargainFirstPrice: number // 砍价起始价格
   bargainMinPrice: number // 砍价底价
   stock: number // 活动库存
@@ -37,7 +37,7 @@ export interface BargainActivityPageItemRespVO {
 export interface BargainActivityRespVO {
   name: string // 砍价活动名称
   spuId?: number // 商品 SPU 编号
-  skuId: number // 商品 skuId
+  skuId: number // 商品 SKU 编号
   bargainFirstPrice: number // 砍价起始价格
   bargainMinPrice: number // 砍价底价
   stock: number // 活动库存
@@ -57,7 +57,7 @@ export interface BargainActivityRespVO {
 export interface BargainActivityCreateReqVO {
   name: string // 砍价活动名称
   spuId: number // 商品 SPU 编号
-  skuId: number // 商品 skuId
+  skuId: number // 商品 SKU 编号
   bargainFirstPrice: number // 砍价起始价格
   bargainMinPrice: number // 砍价底价
   stock: number // 活动库存
@@ -74,7 +74,7 @@ export interface BargainActivityCreateReqVO {
 export interface BargainActivityUpdateReqVO {
   name: string // 砍价活动名称
   spuId: number // 商品 SPU 编号
-  skuId: number // 商品 skuId
+  skuId: number // 商品 SKU 编号
   bargainFirstPrice: number // 砍价起始价格
   bargainMinPrice: number // 砍价底价
   stock: number // 活动库存
@@ -96,7 +96,7 @@ export interface BargainRecordPageReqVO extends PageParam {
 
 /** 砍价记录的分页项 Response VO */
 export interface BargainRecordPageItemRespVO {
-  activityId: number // 砍价活动名称
+  activityId: number // 砍价活动编号
   userId: number // 用户编号
   spuId: number // 商品 SPU 编号
   skuId: number // 商品 SKU 编号
@@ -121,7 +121,7 @@ export interface BargainHelpPageReqVO extends PageParam {
 /** 砍价助力 Response VO */
 export interface BargainHelpRespVO {
   userId: number // 用户编号
-  activityId: number // 砍价活动名称
+  activityId: number // 砍价活动编号
   recordId: number // 砍价记录编号
   reducePrice: number // 减少砍价，单位：分
   id: number // 砍价助力编号
@@ -130,17 +130,17 @@ export interface BargainHelpRespVO {
   avatar: string // 用户头像
 }
 
-/** 获得砍价活动分页 */
+/** 查询砍价活动分页 */
 export function getBargainActivityPage(params: BargainActivityPageReqVO) {
   return http.get<PageResult<BargainActivityPageItemRespVO>>('/promotion/bargain-activity/page', params)
 }
 
-/** 获得砍价活动 */
+/** 查询砍价活动 */
 export function getBargainActivity(id: number) {
   return http.get<BargainActivityRespVO>(`/promotion/bargain-activity/get?id=${id}`)
 }
 
-/** 创建砍价活动 */
+/** 新增砍价活动 */
 export function createBargainActivity(data: BargainActivityCreateReqVO) {
   return http.post<number>('/promotion/bargain-activity/create', data)
 }
@@ -160,12 +160,12 @@ export function deleteBargainActivity(id: number) {
   return http.delete<boolean>(`/promotion/bargain-activity/delete?id=${id}`)
 }
 
-/** 获得砍价记录分页 */
+/** 查询砍价记录分页 */
 export function getBargainRecordPage(params: BargainRecordPageReqVO) {
   return http.get<PageResult<BargainRecordPageItemRespVO>>('/promotion/bargain-record/page', params)
 }
 
-/** 获得砍价助力分页 */
+/** 查询砍价助力分页 */
 export function getBargainHelpPage(params: BargainHelpPageReqVO) {
   return http.get<PageResult<BargainHelpRespVO>>('/promotion/bargain-help/page', params)
 }

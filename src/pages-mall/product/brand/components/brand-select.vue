@@ -1,21 +1,8 @@
 <!-- 商品品牌选择器：单选，自加载品牌列表，回写 brandId 给父组件 -->
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :columns="options"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    @update:model-value="value => emit('update:modelValue', parseId(value))"
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import { onMounted, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
 import { getSimpleBrandList } from '@/api/mall/product/brand'
 
 withDefaults(defineProps<{
@@ -45,3 +32,16 @@ onMounted(async () => {
   options.value = list.map(item => ({ label: item.name || String(item.id), value: parseId(item.id) as number }))
 })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :columns="options"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    @update:model-value="value => emit('update:modelValue', parseId(value))"
+  />
+</template>

@@ -78,22 +78,22 @@ export interface DeliveryPickUpBindReqVO {
   verifyUserIds: number[] // 绑定用户编号组数
 }
 
-/** 获得自提门店分页 */
+/** 查询自提门店分页 */
 export function getDeliveryPickUpStorePage(params: DeliveryPickUpStorePageReqVO) {
   return http.get<PageResult<DeliveryPickUpStoreRespVO>>('/trade/delivery/pick-up-store/page', params)
 }
 
-/** 获得自提门店 */
+/** 查询自提门店 */
 export function getDeliveryPickUpStore(id: number) {
   return http.get<DeliveryPickUpStoreRespVO>(`/trade/delivery/pick-up-store/get?id=${id}`)
 }
 
-/** 获得自提门店精简信息列表 */
+/** 查询自提门店精简列表 */
 export function getSimpleDeliveryPickUpStoreList() {
   return http.get<DeliveryPickUpStoreSimpleRespVO[]>('/trade/delivery/pick-up-store/simple-list')
 }
 
-/** 创建自提门店 */
+/** 新增自提门店 */
 export function createDeliveryPickUpStore(data: DeliveryPickUpStoreCreateReqVO) {
   return http.post<number>('/trade/delivery/pick-up-store/create', data)
 }
