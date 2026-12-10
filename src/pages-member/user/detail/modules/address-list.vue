@@ -1,3 +1,46 @@
+<script lang="ts" setup>
+import type { AddressRespVO } from '@/api/member/address'
+
+import { onMounted, ref, watch } from 'vue'
+
+import { getAddressList } from '@/api/member/address'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  userId?: number | any
+}>()
+
+const list = ref<AddressRespVO[]>([])
+const loading = ref(false)
+
+/** 刷新列表 */
+async function handleRefresh() {
+  if (!props.userId) {
+    list.value = []
+    return
+  }
+  loading.value = true
+  try {
+    list.value = await getAddressList({ userId: props.userId })
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 监听会员变化，重新加载列表 */
+watch(
+  () => props.userId,
+  () => {
+    handleRefresh()
+  },
+)
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+})
+</script>
+
 <template>
   <!-- 收货地址列表 -->
   <view class="p-24rpx">
@@ -27,44 +70,3 @@
     <wd-empty v-if="!loading && list.length === 0" icon="content" tip="暂无收货地址" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AddressRespVO } from '@/api/member/address'
-import { onMounted, ref, watch } from 'vue'
-import { getAddressList } from '@/api/member/address'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  userId?: number | any
-}>()
-
-const list = ref<AddressRespVO[]>([])
-const loading = ref(false)
-
-/** 查询收货地址 */
-async function getList() {
-  if (!props.userId) {
-    list.value = []
-    return
-  }
-  loading.value = true
-  try {
-    list.value = await getAddressList({ userId: props.userId })
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 监听会员变化，重新加载列表 */
-watch(
-  () => props.userId,
-  () => {
-    getList()
-  },
-)
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

@@ -12,7 +12,7 @@ export interface AddressRespVO {
   createTime: string // 创建时间
 }
 
-/** 获得用户收件地址列表 */
+/** 查询用户收件地址列表 */
 export function getAddressList(params: { userId: number }) {
   return http.get<AddressRespVO[]>('/member/address/list', params)
 }

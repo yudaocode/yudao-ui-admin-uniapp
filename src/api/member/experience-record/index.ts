@@ -5,7 +5,7 @@ import { http } from '@/http/http'
 export interface MemberExperienceRecordPageReqVO extends PageParam {
   userId?: number // 用户编号
   bizId?: string // 业务编号
-  bizType?: number // 业务类型
+  bizType?: number // 业务类型，参见 MemberExperienceBizTypeEnum 枚举
   title?: string // 标题
   createTime?: string[] // 创建时间
 }
@@ -15,7 +15,7 @@ export interface MemberExperienceRecordRespVO {
   id: number // 编号
   userId: number // 用户编号
   bizId: string // 业务编号
-  bizType: number // 业务类型
+  bizType: number // 业务类型，参见 MemberExperienceBizTypeEnum 枚举
   title: string // 标题
   experience: number // 经验
   totalExperience: number // 变更后的经验
@@ -23,7 +23,7 @@ export interface MemberExperienceRecordRespVO {
   createTime: string // 创建时间
 }
 
-/** 获得会员经验记录分页 */
+/** 查询会员经验记录分页 */
 export function getExperienceRecordPage(params: MemberExperienceRecordPageReqVO) {
   return http.get<PageResult<MemberExperienceRecordRespVO>>('/member/experience-record/page', params)
 }

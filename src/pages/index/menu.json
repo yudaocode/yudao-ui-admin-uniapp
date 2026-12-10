@@ -695,7 +695,7 @@
             },
             {
               "key": "memberSignInConfig",
-              "name": "签到配置",
+              "name": "签到规则",
               "icon": "calendar-line",
               "iconColor": "#2f54eb",
               "url": "/pages-member/signin/config/index",

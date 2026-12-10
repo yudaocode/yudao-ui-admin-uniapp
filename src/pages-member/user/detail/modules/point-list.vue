@@ -1,3 +1,74 @@
+<script lang="ts" setup>
+import type { MemberPointRecordPageReqVO, MemberPointRecordRespVO } from '@/api/member/point/record'
+
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { getPointRecordPage } from '@/api/member/point/record'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from '../../../point/record/components/search-form.vue'
+
+const props = defineProps<{
+  userId?: number | any
+}>()
+
+const list = ref<MemberPointRecordRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MemberPointRecordRespVO>>()
+const queryParams = ref<MemberPointRecordPageReqVO>({})
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.userId) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = await getPointRecordPage({
+      ...queryParams.value,
+      userId: props.userId,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: MemberPointRecordPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 监听会员变化，重新加载列表 */
+watch(
+  () => props.userId,
+  () => handleRefresh(),
+)
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('member:user:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('member:user:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
     <!-- 搜索组件 -->
@@ -49,71 +120,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MemberPointRecordRespVO } from '@/api/member/point/record'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { getPointRecordPage } from '@/api/member/point/record'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from '../../../point/record/components/search-form.vue'
-
-const props = defineProps<{
-  userId?: number | any
-}>()
-
-const list = ref<MemberPointRecordRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MemberPointRecordRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 查询积分记录 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.userId) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = await getPointRecordPage({
-      ...queryParams.value,
-      userId: props.userId,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 监听会员变化，重新加载列表 */
-watch(
-  () => props.userId,
-  () => reload(),
-)
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('member:user:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('member:user:reload', reload)
-})
-</script>

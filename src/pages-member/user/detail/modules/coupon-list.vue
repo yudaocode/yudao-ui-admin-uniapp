@@ -1,3 +1,94 @@
+<script lang="ts" setup>
+import type { CouponPageItemRespVO, CouponPageReqVO } from '@/api/mall/promotion/coupon/coupon'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { deleteCoupon, getCouponPage } from '@/api/mall/promotion/coupon/coupon'
+import { useAccess } from '@/hooks/useAccess'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import CouponSearchForm from './coupon-search-form.vue'
+
+const props = defineProps<{
+  userId?: number | any
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const list = ref<CouponPageItemRespVO[]>([])
+const pagingRef = ref<ZPagingRef<CouponPageItemRespVO>>()
+const queryParams = ref<CouponPageReqVO>({})
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.userId) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = await getCouponPage({
+      ...queryParams.value,
+      userIds: props.userId,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: CouponPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 回收优惠券 */
+async function handleDelete(item: CouponPageItemRespVO) {
+  try {
+    const { confirm } = await uni.showModal({
+      title: '确认回收',
+      content: '回收将收回会员领取的待使用优惠券，已使用的无法回收，确认继续吗？',
+    })
+    if (!confirm) {
+      return
+    }
+    await deleteCoupon(item.id!)
+    toast.success('回收成功')
+    handleRefresh()
+  } catch {}
+}
+
+/** 监听会员变化，重新加载列表 */
+watch(
+  () => props.userId,
+  () => handleRefresh(),
+)
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('member:user:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('member:user:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
     <!-- 搜索组件 -->
@@ -58,91 +149,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { CouponPageItemRespVO } from '@/api/mall/promotion/coupon/coupon'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { deleteCoupon, getCouponPage } from '@/api/mall/promotion/coupon/coupon'
-import { useAccess } from '@/hooks/useAccess'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import CouponSearchForm from './coupon-search-form.vue'
-
-const props = defineProps<{
-  userId?: number | any
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const list = ref<CouponPageItemRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<CouponPageItemRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 查询优惠券 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.userId) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = await getCouponPage({
-      ...queryParams.value,
-      userIds: props.userId,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 回收优惠券 */
-async function handleDelete(item: CouponPageItemRespVO) {
-  try {
-    const { confirm } = await uni.showModal({
-      title: '确认回收',
-      content: '回收将收回会员领取的待使用优惠券，已使用的无法回收，确认继续吗？',
-    })
-    if (!confirm) {
-      return
-    }
-    await deleteCoupon(item.id!)
-    toast.success('回收成功')
-    reload()
-  } catch {}
-}
-
-/** 监听会员变化，重新加载列表 */
-watch(
-  () => props.userId,
-  () => reload(),
-)
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('member:user:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('member:user:reload', reload)
-})
-</script>

@@ -1,25 +1,11 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    type="checkbox"
-    filterable
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import { isIdType, parseId } from '@/utils/id'
-
-import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { MemberTagRespVO } from '@/api/member/tag'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleTagList } from '@/api/member/tag'
+import { isIdType, parseId } from '@/utils/id'
 
 const props = withDefaults(defineProps<{
   modelValue?: number[]
@@ -54,3 +40,18 @@ onMounted(async () => {
   options.value = await getSimpleTagList()
 })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    type="checkbox"
+    filterable
+    @update:model-value="handleUpdate"
+  />
+</template>

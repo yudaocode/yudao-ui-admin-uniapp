@@ -1,3 +1,89 @@
+<script lang="ts" setup>
+import type { MemberUserPageReqVO } from '@/api/member/user'
+
+import { computed, reactive, ref } from 'vue'
+
+import GroupSearchPicker from '@/pages-member/group/components/group-search-picker.vue'
+import LevelSearchPicker from '@/pages-member/level/components/level-search-picker.vue'
+import TagSearchPicker from '@/pages-member/tag/components/tag-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: MemberUserPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const tagPickerRef = ref<InstanceType<typeof TagSearchPicker>>()
+const levelPickerRef = ref<InstanceType<typeof LevelSearchPicker>>()
+const groupPickerRef = ref<InstanceType<typeof GroupSearchPicker>>()
+const formData = reactive({
+  nickname: undefined as string | undefined,
+  mobile: undefined as string | undefined,
+  email: undefined as string | undefined,
+  tagIds: [] as number[],
+  levelId: undefined as number | undefined,
+  groupId: undefined as number | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+  loginDate: [undefined, undefined] as [number | undefined, number | undefined],
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.nickname) {
+    conditions.push(`昵称:${formData.nickname}`)
+  }
+  if (formData.mobile) {
+    conditions.push(`手机号:${formData.mobile}`)
+  }
+  if (formData.email) {
+    conditions.push(`邮箱:${formData.email}`)
+  }
+  if (formData.tagIds.length > 0) {
+    conditions.push(`标签:${tagPickerRef.value?.format(formData.tagIds) || `${formData.tagIds.length}个`}`)
+  }
+  if (formData.levelId) {
+    conditions.push(`等级:${levelPickerRef.value?.format(formData.levelId) || formData.levelId}`)
+  }
+  if (formData.groupId) {
+    conditions.push(`分组:${groupPickerRef.value?.format(formData.groupId) || formData.groupId}`)
+  }
+  if (formData.createTime[0] && formData.createTime[1]) {
+    conditions.push(`注册:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
+  }
+  if (formData.loginDate[0] && formData.loginDate[1]) {
+    conditions.push(`登录:${formatDate(formData.loginDate[0])}~${formatDate(formData.loginDate[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索会员用户'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    ...formData,
+    tagIds: formData.tagIds.length > 0 ? formData.tagIds : undefined,
+    createTime: formatDateRange(formData.createTime),
+    loginDate: formatDateRange(formData.loginDate),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.nickname = undefined
+  formData.mobile = undefined
+  formData.email = undefined
+  formData.tagIds = []
+  formData.levelId = undefined
+  formData.groupId = undefined
+  formData.createTime = [undefined, undefined]
+  formData.loginDate = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -59,87 +145,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { formatDate, formatDateRange } from '@/utils/date'
-import GroupSearchPicker from '@/pages-member/group/components/group-search-picker.vue'
-import LevelSearchPicker from '@/pages-member/level/components/level-search-picker.vue'
-import TagSearchPicker from '@/pages-member/tag/components/tag-search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const tagPickerRef = ref<InstanceType<typeof TagSearchPicker>>()
-const levelPickerRef = ref<InstanceType<typeof LevelSearchPicker>>()
-const groupPickerRef = ref<InstanceType<typeof GroupSearchPicker>>()
-const formData = reactive({
-  nickname: undefined as string | undefined,
-  mobile: undefined as string | undefined,
-  email: undefined as string | undefined,
-  tagIds: [] as number[],
-  levelId: undefined as number | undefined,
-  groupId: undefined as number | undefined,
-  createTime: [undefined, undefined] as [number | undefined, number | undefined],
-  loginDate: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.nickname) {
-    conditions.push(`昵称:${formData.nickname}`)
-  }
-  if (formData.mobile) {
-    conditions.push(`手机号:${formData.mobile}`)
-  }
-  if (formData.email) {
-    conditions.push(`邮箱:${formData.email}`)
-  }
-  if (formData.tagIds.length > 0) {
-    conditions.push(`标签:${tagPickerRef.value?.format(formData.tagIds) || `${formData.tagIds.length}个`}`)
-  }
-  if (formData.levelId) {
-    conditions.push(`等级:${levelPickerRef.value?.format(formData.levelId) || formData.levelId}`)
-  }
-  if (formData.groupId) {
-    conditions.push(`分组:${groupPickerRef.value?.format(formData.groupId) || formData.groupId}`)
-  }
-  if (formData.createTime[0] && formData.createTime[1]) {
-    conditions.push(`注册:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
-  }
-  if (formData.loginDate[0] && formData.loginDate[1]) {
-    conditions.push(`登录:${formatDate(formData.loginDate[0])}~${formatDate(formData.loginDate[1])}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索会员用户'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    ...formData,
-    tagIds: formData.tagIds.length > 0 ? formData.tagIds : undefined,
-    createTime: formatDateRange(formData.createTime),
-    loginDate: formatDateRange(formData.loginDate),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.nickname = undefined
-  formData.mobile = undefined
-  formData.email = undefined
-  formData.tagIds = []
-  formData.levelId = undefined
-  formData.groupId = undefined
-  formData.createTime = [undefined, undefined]
-  formData.loginDate = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

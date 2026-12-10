@@ -1,20 +1,9 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { MemberGroupSimpleRespVO } from '@/api/member/group'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleGroupList } from '@/api/member/group'
 
 const props = withDefaults(defineProps<{
@@ -52,3 +41,16 @@ onMounted(async () => {
   options.value = await getSimpleGroupList()
 })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+  />
+</template>

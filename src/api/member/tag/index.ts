@@ -25,7 +25,7 @@ export interface MemberTagRespVO {
   createTime: string // 创建时间
 }
 
-/** 创建会员标签 */
+/** 新增会员标签 */
 export function createTag(data: MemberTagCreateReqVO) {
   return http.post<number>('/member/tag/create', data)
 }
@@ -40,17 +40,17 @@ export function deleteTag(id: number) {
   return http.delete<boolean>(`/member/tag/delete?id=${id}`)
 }
 
-/** 获得会员标签 */
+/** 查询会员标签 */
 export function getMemberTag(id: number) {
   return http.get<MemberTagRespVO>(`/member/tag/get?id=${id}`)
 }
 
-/** 获取会员标签精简信息列表 */
+/** 查询会员标签精简列表 */
 export function getSimpleTagList() {
   return http.get<MemberTagRespVO[]>('/member/tag/list-all-simple')
 }
 
-/** 获得会员标签分页 */
+/** 查询会员标签分页 */
 export function getTagPage(params: MemberTagPageReqVO) {
   return http.get<PageResult<MemberTagRespVO>>('/member/tag/page', params)
 }

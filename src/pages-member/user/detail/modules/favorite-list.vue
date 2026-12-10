@@ -1,3 +1,54 @@
+<script lang="ts" setup>
+import type { ProductFavoriteRespVO } from '@/api/mall/product/favorite'
+
+import { ref, watch } from 'vue'
+
+import { getFavoritePage } from '@/api/mall/product/favorite'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  userId?: number | any
+}>()
+
+const list = ref<ProductFavoriteRespVO[]>([])
+const pagingRef = ref<ZPagingRef<ProductFavoriteRespVO>>()
+
+/** 金额分转元展示 */
+function formatAmount(value?: number | string) {
+  return `￥${(Number(value || 0) / 100).toFixed(2)}`
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.userId) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = await getFavoritePage({
+      userId: props.userId,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 监听会员变化，重新加载列表 */
+watch(
+  () => props.userId,
+  () => handleRefresh(),
+)
+</script>
+
 <template>
   <!-- 收藏记录列表 -->
   <z-paging
@@ -51,52 +102,3 @@
     </view>
   </z-paging>
 </template>
-
-<script lang="ts" setup>
-import type { ProductFavoriteRespVO } from '@/api/mall/product/favorite'
-import { ref, watch } from 'vue'
-import { getFavoritePage } from '@/api/mall/product/favorite'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  userId?: number | any
-}>()
-
-const list = ref<ProductFavoriteRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<ProductFavoriteRespVO>>() // 分页组件引用
-
-/** 金额分转元展示 */
-function formatAmount(value?: number | string) {
-  return `￥${(Number(value || 0) / 100).toFixed(2)}`
-}
-
-/** 查询收藏记录 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.userId) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = await getFavoritePage({
-      userId: props.userId,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 监听会员变化，重新加载列表 */
-watch(
-  () => props.userId,
-  () => reload(),
-)
-</script>

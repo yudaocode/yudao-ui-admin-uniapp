@@ -3,7 +3,7 @@ import { http } from '@/http/http'
 /** 会员等级列表筛选 Request VO */
 export interface MemberLevelListReqVO {
   name?: string // 等级名称
-  status?: number // 状态
+  status?: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 会员等级创建 Request VO */
@@ -49,7 +49,7 @@ export interface MemberLevelSimpleRespVO {
   icon?: string // 等级图标
 }
 
-/** 创建会员等级 */
+/** 新增会员等级 */
 export function createLevel(data: MemberLevelCreateReqVO) {
   return http.post<number>('/member/level/create', data)
 }
@@ -64,17 +64,17 @@ export function deleteLevel(id: number) {
   return http.delete<boolean>(`/member/level/delete?id=${id}`)
 }
 
-/** 获得会员等级 */
+/** 查询会员等级 */
 export function getLevel(id: number) {
   return http.get<MemberLevelRespVO>(`/member/level/get?id=${id}`)
 }
 
-/** 获取会员等级精简信息列表，只包含被开启的会员等级 */
+/** 查询会员等级精简列表，只包含被开启的会员等级 */
 export function getSimpleLevelList() {
   return http.get<MemberLevelSimpleRespVO[]>('/member/level/list-all-simple')
 }
 
-/** 获得会员等级列表 */
+/** 查询会员等级列表 */
 export function getLevelList(params?: MemberLevelListReqVO) {
   return http.get<MemberLevelRespVO[]>('/member/level/list', params)
 }

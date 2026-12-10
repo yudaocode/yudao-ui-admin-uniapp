@@ -1,3 +1,149 @@
+<!-- 会员用户列表页 -->
+<script lang="ts" setup>
+import type { MemberUserPageReqVO, MemberUserRespVO } from '@/api/member/user'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+
+import { getUserPage } from '@/api/member/user'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import CouponSendForm from './components/coupon-send-form.vue'
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const list = ref<MemberUserRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MemberUserRespVO>>()
+const queryParams = ref<MemberUserPageReqVO>({})
+const selectMode = ref(false) // 批量选择状态
+const selectedIds = ref<number[]>([]) // 已选用户编号
+const couponSendVisible = ref(false)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (pageNo === 1) {
+    selectedIds.value = []
+  }
+  try {
+    const data = await getUserPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: MemberUserPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 是否已选择 */
+function isSelected(item: MemberUserRespVO) {
+  return !!item.id && selectedIds.value.includes(item.id)
+}
+
+/** 切换选择状态 */
+function toggleSelect(item: MemberUserRespVO) {
+  if (!item.id) {
+    return
+  }
+  const id = item.id
+  if (selectedIds.value.includes(id)) {
+    selectedIds.value = selectedIds.value.filter(selectedId => selectedId !== id)
+    return
+  }
+  selectedIds.value = [...selectedIds.value, id]
+}
+
+/** 切换批量选择 */
+function handleToggleSelectMode() {
+  if (selectMode.value) {
+    handleCancelSelect()
+    return
+  }
+  selectMode.value = true
+}
+
+/** 取消批量选择 */
+function handleCancelSelect() {
+  selectMode.value = false
+  selectedIds.value = []
+}
+
+/** 查看会员详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-member/user/detail/index?id=${id}`,
+  })
+}
+
+/** 点击会员卡片 */
+function handleCardClick(item: MemberUserRespVO) {
+  if (selectMode.value) {
+    toggleSelect(item)
+    return
+  }
+  handleDetail(item.id)
+}
+
+/** 发送优惠券 */
+function handleSendCoupon() {
+  if (selectedIds.value.length === 0) {
+    toast.warning('请选择要发送优惠券的用户')
+    return
+  }
+  couponSendVisible.value = true
+}
+
+/** 发券成功 */
+function handleCouponSendSuccess() {
+  handleCancelSelect()
+  handleRefresh()
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('member:user:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('member:user:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging" :class="{ 'pb-[140rpx]': selectMode }">
     <!-- 顶部导航栏 -->
@@ -11,7 +157,7 @@
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 批量操作 -->
-    <view v-if="hasCouponSendAccess" class="bg-white px-24rpx py-16rpx">
+    <view v-if="hasAccessByCodes(['promotion:coupon:send'])" class="bg-white px-24rpx py-16rpx">
       <view class="flex items-center justify-between gap-16rpx">
         <text v-if="selectMode" class="text-26rpx text-[#666]">
           已选 {{ selectedIds.length }} 人
@@ -129,7 +275,7 @@
         <wd-button class="flex-1" type="info" variant="plain" @click="handleCancelSelect">
           取消
         </wd-button>
-        <wd-button class="flex-1" type="primary" @click="handleOpenCouponSend">
+        <wd-button class="flex-1" type="primary" @click="handleSendCoupon">
           发送优惠券({{ selectedIds.length }})
         </wd-button>
       </view>
@@ -139,146 +285,3 @@
     <CouponSendForm v-model="couponSendVisible" :user-ids="selectedIds" @success="handleCouponSendSuccess" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MemberUserRespVO } from '@/api/member/user'
-import { onUnload } from '@dcloudio/uni-app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { getUserPage } from '@/api/member/user'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-import CouponSendForm from './components/coupon-send-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const list = ref<MemberUserRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const selectMode = ref(false) // 批量选择状态
-const selectedIds = ref<number[]>([]) // 已选用户编号
-const couponSendVisible = ref(false) // 发券弹窗
-const hasCouponSendAccess = computed(() => hasAccessByCodes(['promotion:coupon:send']))
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询会员列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (pageNo === 1) {
-    selectedIds.value = []
-  }
-  try {
-    const data = await getUserPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 是否已选择 */
-function isSelected(item: MemberUserRespVO) {
-  return !!item.id && selectedIds.value.includes(item.id)
-}
-
-/** 切换选择状态 */
-function toggleSelect(item: MemberUserRespVO) {
-  if (!item.id) {
-    return
-  }
-  const id = item.id
-  if (selectedIds.value.includes(id)) {
-    selectedIds.value = selectedIds.value.filter(selectedId => selectedId !== id)
-    return
-  }
-  selectedIds.value = [...selectedIds.value, id]
-}
-
-/** 切换批量选择 */
-function handleToggleSelectMode() {
-  if (selectMode.value) {
-    handleCancelSelect()
-    return
-  }
-  selectMode.value = true
-}
-
-/** 取消批量选择 */
-function handleCancelSelect() {
-  selectMode.value = false
-  selectedIds.value = []
-}
-
-/** 查看详情 */
-function handleDetail(item: MemberUserRespVO) {
-  uni.navigateTo({
-    url: `/pages-member/user/detail/index?id=${item.id}`,
-  })
-}
-
-/** 点击会员卡片 */
-function handleCardClick(item: MemberUserRespVO) {
-  if (selectMode.value) {
-    toggleSelect(item)
-    return
-  }
-  handleDetail(item)
-}
-
-/** 打开发券弹窗 */
-function handleOpenCouponSend() {
-  if (selectedIds.value.length === 0) {
-    toast.warning('请选择要发送优惠券的用户')
-    return
-  }
-  couponSendVisible.value = true
-}
-
-/** 发券成功 */
-function handleCouponSendSuccess() {
-  handleCancelSelect()
-  reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('member:user:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('member:user:reload', reload)
-})
-</script>

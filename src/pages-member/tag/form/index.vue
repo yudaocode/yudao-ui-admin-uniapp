@@ -1,8 +1,81 @@
+<!-- 会员标签新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MemberTagUpdateReqVO } from '@/api/member/tag'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+
+import { createTag, getMemberTag, updateTag } from '@/api/member/tag'
+import { delay, navigateBackPlus } from '@/utils'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}会员标签`)
+const formLoading = ref(false)
+const formData = ref<MemberTagUpdateReqVO>({
+  id: undefined,
+  name: '',
+})
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '标签名称不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-member/tag/index')
+}
+
+/** 加载会员标签详情 */
+async function getDetail() {
+  if (!props.id) return
+  formData.value = await getMemberTag(props.id)
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateTag(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createTag(formData.value)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('member:tag:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -26,77 +99,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MemberTagUpdateReqVO } from '@/api/member/tag'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createTag, getMemberTag, updateTag } from '@/api/member/tag'
-import { delay, navigateBackPlus } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑会员标签' : '新增会员标签')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<MemberTagUpdateReqVO>({
-  id: undefined,
-  name: '',
-}) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '标签名称不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-member/tag/index')
-}
-
-/** 加载标签详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getMemberTag(props.id)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateTag(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createTag(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('member:tag:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

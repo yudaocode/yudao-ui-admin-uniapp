@@ -1,3 +1,108 @@
+<!-- 会员用户编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MemberUserUpdateReqVO } from '@/api/member/user'
+import type { AreaNodeRespVO } from '@/api/system/area'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+
+import { getUser, updateUser } from '@/api/member/user'
+import { getAreaTree } from '@/api/system/area'
+import { getIntDictOptions } from '@/hooks/useDict'
+import GroupFormPicker from '@/pages-member/group/components/group-form-picker.vue'
+import TagFormPicker from '@/pages-member/tag/components/tag-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const formLoading = ref(false)
+const birthdayVisible = ref(false)
+const areaList = ref<AreaNodeRespVO[]>([]) // 地区树
+const formData = ref<MemberUserUpdateReqVO>({
+  id: undefined,
+  mobile: '',
+  email: '',
+  status: CommonStatusEnum.ENABLE,
+  nickname: '',
+  avatar: '',
+  name: '',
+  sex: undefined,
+  areaId: undefined,
+  birthday: '',
+  mark: '',
+  tagIds: [],
+  groupId: undefined,
+})
+const formSchema = createFormSchema({
+  mobile: [{ required: true, message: '手机号不能为空' }],
+  email: [{ type: 'email', message: '请输入正确的邮箱地址' }],
+  status: [{ required: true, message: '状态不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-member/user/index')
+}
+
+/** 加载会员详情 */
+async function getDetail() {
+  if (!props.id) return
+  const data = await getUser(props.id)
+  formData.value = {
+    ...data,
+    birthday: data.birthday || '',
+    tagIds: data.tagIds || [],
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = {
+      ...formData.value,
+      birthday: formData.value.birthday || undefined,
+    }
+    await updateUser(data)
+    toast.success('修改成功')
+    // 通知列表刷新并返回
+    uni.$emit('member:user:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await Promise.all([
+    getDetail(),
+    getAreaTree().then((list) => {
+      areaList.value = list
+    }),
+  ])
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -115,107 +220,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MemberUserUpdateReqVO } from '@/api/member/user'
-import type { AreaNodeRespVO } from '@/api/system/area'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { getUser, updateUser } from '@/api/member/user'
-import { getAreaTree } from '@/api/system/area'
-import { getIntDictOptions } from '@/hooks/useDict'
-import GroupFormPicker from '@/pages-member/group/components/group-form-picker.vue'
-import TagFormPicker from '@/pages-member/tag/components/tag-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const formLoading = ref(false) // 表单提交状态
-const birthdayVisible = ref(false) // 出生日期选择器状态
-const areaList = ref<AreaNodeRespVO[]>([]) // 地区树
-const formData = ref<MemberUserUpdateReqVO>({
-  id: undefined,
-  mobile: '',
-  email: '',
-  status: CommonStatusEnum.ENABLE,
-  nickname: '',
-  avatar: '',
-  name: '',
-  sex: undefined,
-  areaId: undefined,
-  birthday: '',
-  mark: '',
-  tagIds: [],
-  groupId: undefined,
-}) // 表单数据
-const formSchema = createFormSchema({
-  mobile: [{ required: true, message: '手机号不能为空' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址' }],
-  status: [{ required: true, message: '状态不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-member/user/index')
-}
-
-/** 加载会员详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getUser(props.id)
-  formData.value = {
-    ...data,
-    birthday: data.birthday || '',
-    tagIds: data.tagIds || [],
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data = {
-      ...formData.value,
-      birthday: formData.value.birthday || undefined,
-    }
-    await updateUser(data)
-    toast.success('修改成功')
-    uni.$emit('member:user:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await Promise.all([
-    getDetail(),
-    getAreaTree().then((list) => {
-      areaList.value = list
-    }),
-  ])
-})
-</script>

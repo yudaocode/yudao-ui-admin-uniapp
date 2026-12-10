@@ -1,50 +1,9 @@
-<template>
-  <wd-popup v-model="visible" position="bottom" custom-style="border-radius: 24rpx 24rpx 0 0;" @close="handleClose">
-    <view class="p-32rpx">
-      <view class="mb-24rpx flex items-center justify-between">
-        <text class="text-32rpx text-[#333] font-semibold">修改用户余额</text>
-        <wd-icon name="close" size="20px" @click="handleClose" />
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-form-item title="用户编号" title-width="210rpx" prop="id">
-          <wd-input v-model="formData.id" disabled />
-        </wd-form-item>
-        <wd-form-item title="用户昵称" title-width="210rpx" prop="nickname">
-          <wd-input v-model="formData.nickname" disabled />
-        </wd-form-item>
-        <wd-form-item title="变动前余额" title-width="210rpx">
-          <text>{{ formatAmount(formData.balance) }}</text>
-        </wd-form-item>
-        <wd-form-item title="变动类型" title-width="210rpx" prop="changeType" center>
-          <wd-radio-group v-model="formData.changeType" type="button">
-            <wd-radio :value="1">
-              增加
-            </wd-radio>
-            <wd-radio :value="-1">
-              减少
-            </wd-radio>
-          </wd-radio-group>
-        </wd-form-item>
-        <wd-form-item title="变动余额" title-width="210rpx" prop="changeBalance">
-          <wd-input-number v-model="formData.changeBalance" :min="0" :step="0.01" :precision="2" />
-        </wd-form-item>
-        <wd-form-item title="变动后余额" title-width="210rpx">
-          <text>{{ formatAmount(balanceResult) }}</text>
-        </wd-form-item>
-      </wd-form>
-      <view class="mt-32rpx">
-        <wd-button type="primary" block :loading="loading" @click="handleConfirm">
-          确定
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
+
 import { getUser } from '@/api/member/user'
 import { getWallet, updateWalletBalance } from '@/api/pay/wallet/balance'
 import { createFormSchema } from '@/utils/wot'
@@ -122,24 +81,26 @@ async function loadUser() {
 
 /** 提交表单 */
 async function handleConfirm() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   loading.value = true
   try {
+    // 提交请求
     await updateWalletBalance({
       userId: formData.value.id,
       balance: yuanToFen(formData.value.changeBalance) * formData.value.changeType,
     })
     toast.success('修改成功')
     handleClose()
+    // 发送操作成功的事件
     emit('success')
   } finally {
     loading.value = false
   }
 }
 
+/** 监听弹窗打开，加载会员钱包 */
 watch(
   () => props.modelValue,
   (value) => {
@@ -149,3 +110,46 @@ watch(
   },
 )
 </script>
+
+<template>
+  <wd-popup v-model="visible" position="bottom" custom-style="border-radius: 24rpx 24rpx 0 0;" @close="handleClose">
+    <view class="p-32rpx">
+      <view class="mb-24rpx flex items-center justify-between">
+        <text class="text-32rpx text-[#333] font-semibold">修改用户余额</text>
+        <wd-icon name="close" size="20px" @click="handleClose" />
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-form-item title="用户编号" title-width="210rpx" prop="id">
+          <wd-input v-model="formData.id" disabled />
+        </wd-form-item>
+        <wd-form-item title="用户昵称" title-width="210rpx" prop="nickname">
+          <wd-input v-model="formData.nickname" disabled />
+        </wd-form-item>
+        <wd-form-item title="变动前余额" title-width="210rpx">
+          <text>{{ formatAmount(formData.balance) }}</text>
+        </wd-form-item>
+        <wd-form-item title="变动类型" title-width="210rpx" prop="changeType" center>
+          <wd-radio-group v-model="formData.changeType" type="button">
+            <wd-radio :value="1">
+              增加
+            </wd-radio>
+            <wd-radio :value="-1">
+              减少
+            </wd-radio>
+          </wd-radio-group>
+        </wd-form-item>
+        <wd-form-item title="变动余额" title-width="210rpx" prop="changeBalance">
+          <wd-input-number v-model="formData.changeBalance" :min="0" :step="0.01" :precision="2" />
+        </wd-form-item>
+        <wd-form-item title="变动后余额" title-width="210rpx">
+          <text>{{ formatAmount(balanceResult) }}</text>
+        </wd-form-item>
+      </wd-form>
+      <view class="mt-32rpx">
+        <wd-button type="primary" block :loading="loading" @click="handleConfirm">
+          确定
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

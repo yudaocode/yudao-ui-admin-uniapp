@@ -1,3 +1,85 @@
+<!-- 用户分组详情页 -->
+<script lang="ts" setup>
+import type { MemberGroupRespVO } from '@/api/member/group'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+
+import { deleteGroup, getGroup } from '@/api/member/group'
+import { useAccess } from '@/hooks/useAccess'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const detailData = ref<MemberGroupRespVO>()
+const deleting = ref(false)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-member/group/index')
+}
+
+/** 加载用户分组详情 */
+async function getDetail() {
+  if (!props.id) return
+  try {
+    toast.loading('加载中...')
+    detailData.value = await getGroup(props.id)
+  } finally {
+    toast.close()
+  }
+}
+
+/** 编辑用户分组 */
+function handleEdit() {
+  uni.navigateTo({
+    url: `/pages-member/group/form/index?id=${props.id}`,
+  })
+}
+
+/** 删除用户分组 */
+async function handleDelete() {
+  if (!props.id) return
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要删除该用户分组吗？',
+    })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    // 发起删除
+    await deleteGroup(props.id)
+    toast.success('删除成功')
+    // 通知列表刷新并返回
+    uni.$emit('member:group:reload')
+    delay(handleBack)
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
@@ -10,13 +92,13 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="编号" :value="formData?.id" />
-        <wd-cell title="名称" :value="formData?.name || '-'" />
+        <wd-cell title="编号" :value="detailData?.id" />
+        <wd-cell title="名称" :value="detailData?.name || '-'" />
         <wd-cell title="状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData?.status" />
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
       </wd-cell-group>
     </view>
 
@@ -39,86 +121,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MemberGroupRespVO } from '@/api/member/group'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { deleteGroup, getGroup } from '@/api/member/group'
-import { useAccess } from '@/hooks/useAccess'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const formData = ref<MemberGroupRespVO>() // 详情数据
-const deleting = ref(false) // 删除状态
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-member/group/index')
-}
-
-/** 加载分组详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  try {
-    toast.loading('加载中...')
-    formData.value = await getGroup(props.id)
-  } finally {
-    toast.close()
-  }
-}
-
-/** 编辑分组 */
-function handleEdit() {
-  uni.navigateTo({
-    url: `/pages-member/group/form/index?id=${props.id}`,
-  })
-}
-
-/** 删除分组 */
-async function handleDelete() {
-  if (!props.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要删除该用户分组吗？',
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteGroup(props.id)
-    toast.success('删除成功')
-    uni.$emit('member:group:reload')
-    delay(handleBack)
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

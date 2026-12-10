@@ -1,26 +1,10 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    type="checkbox"
-    filterable
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import { isIdType, parseId } from '@/utils/id'
-
 import type { MemberTagRespVO } from '@/api/member/tag'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleTagList } from '@/api/member/tag'
+import { isIdType, parseId } from '@/utils/id'
 
 const props = withDefaults(defineProps<{
   modelValue?: number[]
@@ -61,3 +45,20 @@ onMounted(() => {
   loadOptions()
 })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    type="checkbox"
+    filterable
+    @update:model-value="handleUpdate"
+  />
+</template>

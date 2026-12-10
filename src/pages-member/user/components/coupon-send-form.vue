@@ -1,3 +1,127 @@
+<script lang="ts" setup>
+import type { CouponTemplatePageReqVO, CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref, watch } from 'vue'
+
+import { sendCoupon } from '@/api/mall/promotion/coupon/coupon'
+import { getCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
+import { useAccess } from '@/hooks/useAccess'
+import { isIdType, parseId } from '@/utils/id'
+
+const props = defineProps<{
+  modelValue: boolean
+  userId?: number | any
+  userIds?: number[]
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+  'success': []
+}>()
+
+const toast = useToast()
+const { hasAccessByCodes } = useAccess()
+const visible = computed({
+  get: () => props.modelValue,
+  set: val => emit('update:modelValue', val),
+})
+const queryParams = ref<CouponTemplatePageReqVO>({ name: '' })
+const list = ref<CouponTemplateRespVO[]>([])
+const pagingRef = ref<ZPagingRef<CouponTemplateRespVO>>()
+const sendingId = ref<number>()
+const targetUserIds = computed(() => {
+  if (props.userIds?.length) {
+    return props.userIds.map(parseId).filter(isIdType)
+  }
+  return props.userId ? [parseId(props.userId) as number] : []
+}) // 发券用户编号
+
+/** 金额分转元展示 */
+function formatAmount(value?: number | string) {
+  return `￥${(Number(value || 0) / 100).toFixed(2)}`
+}
+
+/** 优惠信息展示 */
+function formatDiscount(item: CouponTemplateRespVO) {
+  if (item.discountType === 1) {
+    return formatAmount(item.discountPrice)
+  }
+  if (item.discountType === 2) {
+    return `${item.discountPercent || 0}%`
+  }
+  return '-'
+}
+
+/** 剩余数量展示 */
+function formatRemainCount(item: CouponTemplateRespVO) {
+  if (item.totalCount === -1) {
+    return '不限'
+  }
+  return Math.max((item.totalCount || 0) - (item.takeCount || 0), 0)
+}
+
+/** 关闭弹窗 */
+function handleClose() {
+  visible.value = false
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getCouponTemplatePage({
+      pageNo,
+      pageSize,
+      name: queryParams.value.name || undefined,
+      canTakeTypes: [2],
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  handleRefresh()
+}
+
+/** 发送优惠券 */
+async function handleSend(item: CouponTemplateRespVO) {
+  if (targetUserIds.value.length === 0 || !item.id) {
+    return
+  }
+  sendingId.value = item.id
+  try {
+    await sendCoupon({
+      templateId: item.id,
+      userIds: targetUserIds.value,
+    })
+    toast.success('发送成功')
+    handleClose()
+    emit('success')
+  } finally {
+    sendingId.value = undefined
+  }
+}
+
+/** 监听弹窗打开，重新加载列表 */
+watch(
+  () => props.modelValue,
+  (value) => {
+    if (value) {
+      queryParams.value = { name: '' }
+      handleRefresh()
+    }
+  },
+)
+</script>
+
 <template>
   <!-- 发送优惠券弹窗 -->
   <wd-popup
@@ -65,126 +189,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { isIdType, parseId } from '@/utils/id'
-
-import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref, watch } from 'vue'
-import { sendCoupon } from '@/api/mall/promotion/coupon/coupon'
-import { getCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
-import { useAccess } from '@/hooks/useAccess'
-
-const props = defineProps<{
-  modelValue: boolean
-  userId?: number | any
-  userIds?: number[]
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [value: boolean]
-  'success': []
-}>()
-
-const toast = useToast()
-const { hasAccessByCodes } = useAccess()
-const visible = computed({ // 弹窗显示状态
-  get: () => props.modelValue,
-  set: val => emit('update:modelValue', val),
-})
-const queryParams = ref<Record<string, any>>({ name: '' }) // 查询参数
-const list = ref<CouponTemplateRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<CouponTemplateRespVO>>() // 分页组件引用
-const sendingId = ref<number>() // 发送中的模板编号
-const targetUserIds = computed(() => { // 发券用户编号
-  if (props.userIds?.length) {
-    return props.userIds.map(parseId).filter(isIdType)
-  }
-  return props.userId ? [parseId(props.userId) as number] : []
-})
-
-/** 金额分转元展示 */
-function formatAmount(value?: number | string) {
-  return `￥${(Number(value || 0) / 100).toFixed(2)}`
-}
-
-/** 优惠信息展示 */
-function formatDiscount(item: CouponTemplateRespVO) {
-  if (item.discountType === 1) {
-    return formatAmount(item.discountPrice)
-  }
-  if (item.discountType === 2) {
-    return `${item.discountPercent || 0}%`
-  }
-  return '-'
-}
-
-/** 剩余数量展示 */
-function formatRemainCount(item: CouponTemplateRespVO) {
-  if (item.totalCount === -1) {
-    return '不限'
-  }
-  return Math.max((item.totalCount || 0) - (item.takeCount || 0), 0)
-}
-
-/** 关闭弹窗 */
-function handleClose() {
-  visible.value = false
-}
-
-/** 查询优惠券模板 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getCouponTemplatePage({
-      pageNo,
-      pageSize,
-      name: queryParams.value.name || undefined,
-      canTakeTypes: [2],
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  reload()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 发送优惠券 */
-async function handleSend(item: CouponTemplateRespVO) {
-  if (targetUserIds.value.length === 0 || !item.id) {
-    return
-  }
-  sendingId.value = item.id
-  try {
-    await sendCoupon({
-      templateId: item.id,
-      userIds: targetUserIds.value,
-    })
-    toast.success('发送成功')
-    handleClose()
-    emit('success')
-  } finally {
-    sendingId.value = undefined
-  }
-}
-
-/** 监听弹窗打开，重新加载列表 */
-watch(
-  () => props.modelValue,
-  (value) => {
-    if (value) {
-      queryParams.value = { name: '' }
-      reload()
-    }
-  },
-)
-</script>

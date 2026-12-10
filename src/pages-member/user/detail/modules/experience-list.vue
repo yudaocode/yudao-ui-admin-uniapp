@@ -1,3 +1,64 @@
+<script lang="ts" setup>
+import type { MemberExperienceRecordPageReqVO, MemberExperienceRecordRespVO } from '@/api/member/experience-record'
+
+import { ref, watch } from 'vue'
+
+import { getExperienceRecordPage } from '@/api/member/experience-record'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import ExperienceSearchForm from './experience-search-form.vue'
+
+const props = defineProps<{
+  userId?: number | any
+}>()
+
+const list = ref<MemberExperienceRecordRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MemberExperienceRecordRespVO>>()
+const queryParams = ref<MemberExperienceRecordPageReqVO>({})
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.userId) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = await getExperienceRecordPage({
+      ...queryParams.value,
+      userId: props.userId,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: MemberExperienceRecordPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 监听会员变化，重新加载列表 */
+watch(
+  () => props.userId,
+  () => handleRefresh(),
+)
+</script>
+
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
     <!-- 搜索组件 -->
@@ -49,61 +110,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MemberExperienceRecordRespVO } from '@/api/member/experience-record'
-import { ref, watch } from 'vue'
-import { getExperienceRecordPage } from '@/api/member/experience-record'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import ExperienceSearchForm from './experience-search-form.vue'
-
-const props = defineProps<{
-  userId?: number | any
-}>()
-
-const list = ref<MemberExperienceRecordRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<MemberExperienceRecordRespVO>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 查询成长值记录 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.userId) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = await getExperienceRecordPage({
-      ...queryParams.value,
-      userId: props.userId,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 监听会员变化，重新加载列表 */
-watch(
-  () => props.userId,
-  () => reload(),
-)
-</script>

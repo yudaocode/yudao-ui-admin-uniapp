@@ -19,7 +19,7 @@ export interface MemberSignInRecordRespVO {
   createTime: string // 签到时间
 }
 
-/** 获得签到记录分页 */
+/** 查询签到记录分页 */
 export function getSignInRecordPage(params: MemberSignInRecordPageReqVO) {
   return http.get<PageResult<MemberSignInRecordRespVO>>('/member/sign-in/record/page', params)
 }

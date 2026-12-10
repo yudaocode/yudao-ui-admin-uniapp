@@ -1,3 +1,70 @@
+<script lang="ts" setup>
+import type { PayWalletTransactionRespVO } from '@/api/pay/wallet/transaction'
+
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { getWalletTransactionPage } from '@/api/pay/wallet/transaction'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  walletId?: number
+}>()
+
+const list = ref<PayWalletTransactionRespVO[]>([])
+const pagingRef = ref<ZPagingRef<PayWalletTransactionRespVO>>()
+
+/** 金额分转元展示 */
+function formatAmount(value?: number | string) {
+  return `￥${(Number(value || 0) / 100).toFixed(2)}`
+}
+
+/** 变动金额展示 */
+function formatSignedAmount(value?: number | string) {
+  const amount = Number(value || 0)
+  const sign = amount > 0 ? '+' : ''
+  return `${sign}${formatAmount(amount)}`
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.walletId) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = await getWalletTransactionPage({
+      walletId: props.walletId,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 监听钱包变化，重新加载列表 */
+watch(
+  () => props.walletId,
+  () => handleRefresh(),
+)
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('member:user:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('member:user:reload', handleRefresh)
+})
+</script>
+
 <template>
   <!-- 余额流水列表 -->
   <z-paging
@@ -37,68 +104,3 @@
     </view>
   </z-paging>
 </template>
-
-<script lang="ts" setup>
-import type { PayWalletTransactionRespVO } from '@/api/pay/wallet/transaction'
-import { getWalletTransactionPage } from '@/api/pay/wallet/transaction'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  walletId?: number
-}>()
-
-const list = ref<PayWalletTransactionRespVO[]>([])
-const pagingRef = ref<ZPagingRef<PayWalletTransactionRespVO>>()
-
-/** 金额分转元展示 */
-function formatAmount(value?: number | string) {
-  return `￥${(Number(value || 0) / 100).toFixed(2)}`
-}
-
-/** 变动金额展示 */
-function formatSignedAmount(value?: number | string) {
-  const amount = Number(value || 0)
-  const sign = amount > 0 ? '+' : ''
-  return `${sign}${formatAmount(amount)}`
-}
-
-/** 查询余额流水 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.walletId) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = await getWalletTransactionPage({
-      walletId: props.walletId,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 监听钱包变化，重新加载列表 */
-watch(
-  () => props.walletId,
-  () => reload(),
-)
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('member:user:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('member:user:reload', reload)
-})
-</script>
