@@ -1,7 +1,7 @@
 <!-- 保养记录新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/checkplan'
+import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/check-plan'
 import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
 import type { MesDvMaintenRecordRespVO, MesDvMaintenRecordSaveReqVO } from '@/api/mes/dv/mainten-record'
 

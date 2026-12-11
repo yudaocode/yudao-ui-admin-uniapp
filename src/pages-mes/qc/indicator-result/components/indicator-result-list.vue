@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesQcIndicatorResultRespVO, MesQcIndicatorResultSaveReqVO, QcIndicatorResultDetail } from '@/api/mes/qc/indicatorresult'
+import type { MesQcIndicatorResultRespVO, MesQcIndicatorResultSaveReqVO, QcIndicatorResultDetail } from '@/api/mes/qc/indicator-result'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
-import { createIndicatorResult, deleteIndicatorResult, getIndicatorResultDetail, getIndicatorResultPage, updateIndicatorResult } from '@/api/mes/qc/indicatorresult'
+import { createIndicatorResult, deleteIndicatorResult, getIndicatorResultDetail, getIndicatorResultPage, updateIndicatorResult } from '@/api/mes/qc/indicator-result'
 import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel, getStrDictOptions } from '@/hooks/useDict'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesQcResultValueTypeEnum, MesQcTypeEnum } from '@/utils/constants'

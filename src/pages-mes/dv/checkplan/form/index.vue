@@ -1,12 +1,12 @@
 <!-- 点检方案新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesDvCheckPlanRespVO, MesDvCheckPlanSaveReqVO } from '@/api/mes/dv/checkplan'
+import type { MesDvCheckPlanRespVO, MesDvCheckPlanSaveReqVO } from '@/api/mes/dv/check-plan'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 
-import { createCheckPlan, getCheckPlan, updateCheckPlan } from '@/api/mes/dv/checkplan'
+import { createCheckPlan, getCheckPlan, updateCheckPlan } from '@/api/mes/dv/check-plan'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesDvCheckPlanStatusEnum } from '@/utils/constants'

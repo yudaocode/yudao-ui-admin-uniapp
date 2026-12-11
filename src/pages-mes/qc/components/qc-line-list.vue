@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesQcDefectRecordRespVO, MesQcDefectRecordSaveReqVO } from '@/api/mes/qc/defectrecord'
+import type { MesQcDefectRecordRespVO, MesQcDefectRecordSaveReqVO } from '@/api/mes/qc/defect-record'
 import type { MesQcIpqcLineRespVO } from '@/api/mes/qc/ipqc/line'
 import type { MesQcIqcLineRespVO } from '@/api/mes/qc/iqc/line'
 import type { MesQcOqcLineRespVO } from '@/api/mes/qc/oqc/line'
@@ -10,7 +10,7 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
-import { createDefectRecord, deleteDefectRecord, getDefectRecordPage, updateDefectRecord } from '@/api/mes/qc/defectrecord'
+import { createDefectRecord, deleteDefectRecord, getDefectRecordPage, updateDefectRecord } from '@/api/mes/qc/defect-record'
 import { getIpqcLinePage } from '@/api/mes/qc/ipqc/line'
 import { getIqcLinePage } from '@/api/mes/qc/iqc/line'
 import { getOqcLinePage } from '@/api/mes/qc/oqc/line'

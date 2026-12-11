@@ -2,7 +2,7 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MesMdProductBomRespVO } from '@/api/mes/md/item/product-bom'
 import type { MesProRouteProcessRespVO } from '@/api/mes/pro/route/process'
-import type { MesProRouteProductBomRespVO, MesProRouteProductBomSaveReqVO } from '@/api/mes/pro/route/productbom'
+import type { MesProRouteProductBomRespVO, MesProRouteProductBomSaveReqVO } from '@/api/mes/pro/route/product-bom'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -14,7 +14,7 @@ import {
   deleteRouteProductBom,
   getRouteProductBomList,
   updateRouteProductBom,
-} from '@/api/mes/pro/route/productbom'
+} from '@/api/mes/pro/route/product-bom'
 import ProductBomPicker from '@/pages-mes/md/item/components/product-bom-picker.vue'
 import { formatDecimalValue } from '@/utils/format'
 import { parseId } from '@/utils/id'

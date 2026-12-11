@@ -1,7 +1,7 @@
 <!-- 点检记录新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/checkplan'
+import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/check-plan'
 import type { MesDvCheckRecordRespVO, MesDvCheckRecordSaveReqVO } from '@/api/mes/dv/check-record'
 import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
 

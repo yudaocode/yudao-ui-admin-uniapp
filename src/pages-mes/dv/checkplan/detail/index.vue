@@ -1,13 +1,13 @@
 <!-- 点检方案详情页 -->
 <script lang="ts" setup>
-import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/checkplan'
+import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/check-plan'
 
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 
-import { deleteCheckPlan, disableCheckPlan, enableCheckPlan, getCheckPlan } from '@/api/mes/dv/checkplan'
+import { deleteCheckPlan, disableCheckPlan, enableCheckPlan, getCheckPlan } from '@/api/mes/dv/check-plan'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesDvCheckPlanStatusEnum } from '@/utils/constants'

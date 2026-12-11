@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import type { MesWmItemConsumeLineRespVO } from '@/api/mes/wm/itemconsume/line'
+import type { MesWmItemConsumeLineRespVO } from '@/api/mes/wm/item-consume/line'
 
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
-import { getItemConsumeLinePage } from '@/api/mes/wm/itemconsume/line'
+import { getItemConsumeLinePage } from '@/api/mes/wm/item-consume/line'
 
 const props = withDefaults(defineProps<{
   feedbackId?: number

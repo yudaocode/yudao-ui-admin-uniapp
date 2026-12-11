@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/checkplan'
+import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/check-plan'
 
 import { ref } from 'vue'
 
-import { getCheckPlanPage } from '@/api/mes/dv/checkplan'
+import { getCheckPlanPage } from '@/api/mes/dv/check-plan'
 import { getDictLabel } from '@/hooks/useDict'
 import { DICT_TYPE, MesDvCheckPlanStatusEnum, MesDvSubjectTypeEnum } from '@/utils/constants'
 

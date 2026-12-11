@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import type { MesWmProductProduceLineRespVO } from '@/api/mes/wm/productproduce/line'
+import type { MesWmProductProduceLineRespVO } from '@/api/mes/wm/product-produce/line'
 
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
-import { getProductProduceLinePage } from '@/api/mes/wm/productproduce/line'
+import { getProductProduceLinePage } from '@/api/mes/wm/product-produce/line'
 import { DICT_TYPE } from '@/utils/constants'
 
 const props = withDefaults(defineProps<{

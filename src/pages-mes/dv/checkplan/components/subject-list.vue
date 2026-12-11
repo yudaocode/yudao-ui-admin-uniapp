@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesDvCheckPlanSubjectRespVO } from '@/api/mes/dv/checkplan/subject'
+import type { MesDvCheckPlanSubjectRespVO } from '@/api/mes/dv/check-plan/subject'
 import type { MesDvSubjectRespVO } from '@/api/mes/dv/subject'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
-import { createCheckPlanSubject, deleteCheckPlanSubject, getCheckPlanSubjectListByPlan } from '@/api/mes/dv/checkplan/subject'
+import { createCheckPlanSubject, deleteCheckPlanSubject, getCheckPlanSubjectListByPlan } from '@/api/mes/dv/check-plan/subject'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE, MesDvSubjectTypeEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'

@@ -15,7 +15,7 @@ import { formatDateTime } from '@/utils/date'
 import { formatDisplayPercent, formatDisplayValue } from '@/utils/format'
 
 import QcLineList from '../../components/qc-line-list.vue'
-import IndicatorResultList from '../../indicatorresult/components/indicator-result-list.vue'
+import IndicatorResultList from '../../indicator-result/components/indicator-result-list.vue'
 
 const props = defineProps<{
   id?: number | string

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/checkplan'
+import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/check-plan'
 import type { MesDvCheckRecordPageReqVO } from '@/api/mes/dv/check-record'
 import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
 

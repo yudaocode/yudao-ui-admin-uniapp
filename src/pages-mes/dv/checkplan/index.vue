@@ -1,11 +1,11 @@
 <!-- 点检方案管理列表页 -->
 <script lang="ts" setup>
-import type { MesDvCheckPlanPageReqVO, MesDvCheckPlanRespVO } from '@/api/mes/dv/checkplan'
+import type { MesDvCheckPlanPageReqVO, MesDvCheckPlanRespVO } from '@/api/mes/dv/check-plan'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 
-import { getCheckPlanPage } from '@/api/mes/dv/checkplan'
+import { getCheckPlanPage } from '@/api/mes/dv/check-plan'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'

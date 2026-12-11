@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesDvCheckPlanPageReqVO } from '@/api/mes/dv/checkplan'
+import type { MesDvCheckPlanPageReqVO } from '@/api/mes/dv/check-plan'
 
 import { computed, reactive, ref } from 'vue'
 
