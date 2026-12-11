@@ -75,7 +75,7 @@ async function handleDelete() {
   }
 }
 
-/** 修改默认状态 */
+/** 更新结算账户默认状态 */
 async function handleUpdateDefaultStatus() {
   if (!props.id || !detailData.value || defaultLoading.value || deleting.value) {
     return
