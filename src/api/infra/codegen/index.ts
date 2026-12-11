@@ -131,12 +131,12 @@ export interface DatabaseTableRespVO {
   comment: string // 表描述
 }
 
-/** 查询代码生成表定义分页 */
+/** 查询表定义分页 */
 export function getCodegenTablePage(params: CodegenTablePageReqVO) {
   return http.get<PageResult<CodegenTableRespVO>>('/infra/codegen/table/page', params)
 }
 
-/** 查询代码生成表和字段定义详情 */
+/** 查询表和字段定义详情 */
 export function getCodegenDetail(tableId: number) {
   return http.get<CodegenDetailRespVO>(`/infra/codegen/detail?tableId=${tableId}`)
 }
@@ -151,12 +151,12 @@ export function previewCodegen(tableId: number) {
   return http.get<CodegenPreviewRespVO[]>(`/infra/codegen/preview?tableId=${tableId}`)
 }
 
-/** 删除代码生成表和字段定义 */
+/** 删除数据库的表和字段定义 */
 export function deleteCodegenTable(tableId: number) {
   return http.delete<boolean>(`/infra/codegen/delete?tableId=${tableId}`)
 }
 
-/** 更新代码生成表和字段定义 */
+/** 更新数据库的表和字段定义 */
 export function updateCodegenTable(data: CodegenUpdateReqVO) {
   return http.put<boolean>('/infra/codegen/update', data)
 }
