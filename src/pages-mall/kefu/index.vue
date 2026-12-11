@@ -10,7 +10,7 @@ import { deleteConversation, getConversationList, updateConversationPinned } fro
 import { navigateBackPlus } from '@/utils'
 import { formatChatTime } from '@/utils/date'
 
-import { connectKefuWebSocket, disconnectKefuWebSocket } from './composables/useKefuWebSocket'
+import { connectKefuWebSocket, disconnectKefuWebSocket } from './composables/use-kefu-web-socket'
 import { kefuLastMessagePreview } from './composables/message'
 
 definePage({

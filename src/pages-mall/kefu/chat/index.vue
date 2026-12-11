@@ -13,7 +13,7 @@ import { formatDate, formatDateTime, toTimestamp } from '@/utils/date'
 import { uploadFileFromPath } from '@/utils/uploadFile'
 
 import { KEFU_EMOJIS, parseKefuMessage } from '../composables/message'
-import { connectKefuWebSocket } from '../composables/useKefuWebSocket'
+import { connectKefuWebSocket } from '../composables/use-kefu-web-socket'
 
 const props = defineProps<{
   id?: number | any // 会话编号
@@ -51,7 +51,6 @@ function toMs(time?: string | number) {
   return Number.isNaN(ms) ? 0 : ms
 }
 
-/** 渲染用消息：数组下一条为更早消息，与其间隔超阈值时展示时间分隔 */
 const renderMessages = computed(() => {
   const arr = messages.value
   return arr.map((item, index) => {
@@ -59,7 +58,7 @@ const renderMessages = computed(() => {
     const showTime = !older || toMs(item.createTime) - toMs(older.createTime) > TIME_GAP
     return { ...parseKefuMessage(item), showTime }
   })
-})
+}) // 数组下一条为更早消息，与其间隔超阈值时展示时间分隔
 
 /** 返回上一页 */
 function handleBack() {
