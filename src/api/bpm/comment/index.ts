@@ -14,7 +14,7 @@ export interface BpmCommentRespVO {
   taskId?: string // 任务编号
   task?: BpmCommentTask // 关联的任务
   processInstanceId: string // 流程实例编号
-  type: string // 评论类型
+  type: string // 评论类型，参见 BpmCommentTypeEnum 枚举
   message: string // 评论内容
   createTime: Date | string // 评论时间
   user?: UserSimpleBaseVO // 评论用户

@@ -7,17 +7,17 @@ const baseUrl = '/bpm/category'
 export interface BpmCategoryPageReqVO extends PageParam {
   name?: string // 分类名
   code?: string // 分类标志
-  status?: number // 分类状态
+  status?: number // 分类状态，参见 CommonStatusEnum 枚举
   createTime?: string[] // 创建时间
 }
 
-/** 流程分类创建/修改 Request VO */
+/** 流程分类新增/修改 Request VO */
 export interface BpmCategorySaveReqVO {
   id?: number // 分类编号
   name: string // 分类名
   description?: string // 分类描述
   code: string // 分类标志
-  status: number // 分类状态
+  status: number // 分类状态，参见 CommonStatusEnum 枚举
   sort: number // 分类排序
 }
 
@@ -27,7 +27,7 @@ export interface BpmCategoryRespVO {
   name: string // 分类名
   code: string // 分类标志
   description?: string // 分类描述
-  status: number // 分类状态
+  status: number // 分类状态，参见 CommonStatusEnum 枚举
   sort: number // 分类排序
   createTime: Date // 创建时间
 }
