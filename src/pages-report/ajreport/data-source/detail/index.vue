@@ -66,7 +66,7 @@ function toText(value: any) {
 
 /** 返回上一页 */
 function handleBack() {
-  navigateBackPlus('/pages-report/ajreport/datasource/index')
+  navigateBackPlus('/pages-report/ajreport/data-source/index')
 }
 
 /** 加载数据源详情 */

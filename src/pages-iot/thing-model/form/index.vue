@@ -11,7 +11,7 @@ import { getProduct } from '@/api/iot/product/product'
 import { createThingModel, getThingModel, updateThingModel } from '@/api/iot/thing-model'
 import { getIntDictOptions } from '@/hooks/useDict'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
-import { seedDataSpecs, validateThingModelDataSpecs, validateThingModelParamList } from '@/pages-iot/thingmodel/utils/thing-model'
+import { seedDataSpecs, validateThingModelDataSpecs, validateThingModelParamList } from '@/pages-iot/thing-model/utils/thing-model'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, getDataTypeOptions, IoTDataSpecsDataTypeEnum, IoTThingModelAccessModeEnum, IoTThingModelEventTypeEnum, IoTThingModelServiceCallTypeEnum, IoTThingModelTypeEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
@@ -77,7 +77,7 @@ const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {
-  navigateBackPlus(`/pages-iot/thingmodel/index${formData.value.productId ? `?productId=${formData.value.productId}` : ''}`)
+  navigateBackPlus(`/pages-iot/thing-model/index${formData.value.productId ? `?productId=${formData.value.productId}` : ''}`)
 }
 
 /** 属性数据类型切换 */

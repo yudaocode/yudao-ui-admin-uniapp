@@ -400,7 +400,7 @@
               "name": "数据集",
               "icon": "code",
               "iconColor": "#52c41a",
-              "url": "/pages-report/ajreport/dataset/index",
+              "url": "/pages-report/ajreport/data-set/index",
               "permission": "report:aj:data-set:query"
             },
             {
@@ -408,7 +408,7 @@
               "name": "数据源",
               "icon": "storage",
               "iconColor": "#2f54eb",
-              "url": "/pages-report/ajreport/datasource/index",
+              "url": "/pages-report/ajreport/data-source/index",
               "permission": "report:aj:data-source:query"
             }
           ]
@@ -3680,7 +3680,7 @@
               "name": "请求日志",
               "icon": "history",
               "iconColor": "#1677ff",
-              "url": "/pages-ai1/requestlog/index",
+              "url": "/pages-ai1/request-log/index",
               "permission": "ai1:request-log:query"
             },
             {
@@ -3833,7 +3833,7 @@
               "name": "产品物模型",
               "icon": "list",
               "iconColor": "#722ed1",
-              "url": "/pages-iot/thingmodel/index",
+              "url": "/pages-iot/thing-model/index",
               "permission": "iot:thing-model:query"
             }
           ]

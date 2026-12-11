@@ -47,7 +47,7 @@ function handleQuery(data?: AjDataSetPageReqVO) {
 
 /** 查看数据集详情 */
 function handleDetail(item: AjDataSetRespVO) {
-  uni.navigateTo({ url: `/pages-report/ajreport/dataset/detail/index?id=${item.id}` })
+  uni.navigateTo({ url: `/pages-report/ajreport/data-set/detail/index?id=${item.id}` })
 }
 
 /** 刷新列表 */

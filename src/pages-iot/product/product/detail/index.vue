@@ -76,7 +76,7 @@ function handleEdit() {
 
 /** 查看物模型 */
 function handleThingModel() {
-  uni.navigateTo({ url: `/pages-iot/thingmodel/index?productId=${props.id}` })
+  uni.navigateTo({ url: `/pages-iot/thing-model/index?productId=${props.id}` })
 }
 
 /** 查看设备列表 */

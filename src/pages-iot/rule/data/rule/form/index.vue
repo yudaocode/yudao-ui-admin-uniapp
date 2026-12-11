@@ -19,7 +19,7 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import DeviceFormPicker from '@/pages-iot/device/device/components/device-form-picker.vue'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
 import DataSinkPicker from '@/pages-iot/rule/data/sink/components/data-sink-picker.vue'
-import ThingModelPicker from '@/pages-iot/thingmodel/components/thing-model-picker.vue'
+import ThingModelPicker from '@/pages-iot/thing-model/components/thing-model-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, IOT_ALL_DEVICE_OPTION, IotDeviceMessageMethodEnum, IoTThingModelTypeEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
@@ -35,7 +35,7 @@ definePage({
 })
 
 const toast = useToast()
-const title = computed(() => `${props.id ? '编辑' : '新增'}数据规则`)
+const title = computed(() => `${props.id ? '编辑' : '新增'}数据流转规则`)
 const formLoading = ref(false)
 const formData = ref<IotDataRuleSaveReqVO>({ id: undefined, name: '', description: '', status: CommonStatusEnum.ENABLE, sourceConfigs: [], sinkIds: [] })
 const sourceConfigs = ref<any[]>([])

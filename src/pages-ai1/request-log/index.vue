@@ -73,7 +73,7 @@ function handleReset() {
 /** 查看请求日志详情 */
 function handleDetail(item: AiRequestLogRespVO) {
   uni.navigateTo({
-    url: `/pages-ai1/requestlog/detail/index?id=${item.id}`,
+    url: `/pages-ai1/request-log/detail/index?id=${item.id}`,
   })
 }
 

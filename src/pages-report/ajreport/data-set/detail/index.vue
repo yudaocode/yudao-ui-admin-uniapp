@@ -76,7 +76,7 @@ function formatJsonText(text?: string) {
 
 /** 返回上一页 */
 function handleBack() {
-  navigateBackPlus('/pages-report/ajreport/dataset/index')
+  navigateBackPlus('/pages-report/ajreport/data-set/index')
 }
 
 /** 加载数据集详情 */

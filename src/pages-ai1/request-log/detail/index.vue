@@ -30,7 +30,7 @@ const metadataText = computed(() => formatJson(detailData.value?.responseMetadat
 
 /** 返回上一页 */
 function handleBack() {
-  navigateBackPlus('/pages-ai1/requestlog/index')
+  navigateBackPlus('/pages-ai1/request-log/index')
 }
 
 /** 加载请求日志详情 */

@@ -125,7 +125,7 @@ function formatSpecValue(value?: string | number) {
 
 /** 返回上一页 */
 function handleBack() {
-  navigateBackPlus(`/pages-iot/thingmodel/index${detailData.value?.productId ? `?productId=${detailData.value.productId}` : ''}`)
+  navigateBackPlus(`/pages-iot/thing-model/index${detailData.value?.productId ? `?productId=${detailData.value.productId}` : ''}`)
 }
 
 /** 加载物模型详情 */
@@ -137,7 +137,7 @@ async function getDetail() {
 
 /** 编辑物模型 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-iot/thingmodel/form/index?id=${props.id}` })
+  uni.navigateTo({ url: `/pages-iot/thing-model/form/index?id=${props.id}` })
 }
 
 /** 删除物模型 */

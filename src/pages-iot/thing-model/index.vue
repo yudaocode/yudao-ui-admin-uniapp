@@ -68,12 +68,12 @@ function handleRefresh() {
 
 /** 新增物模型 */
 function handleForm() {
-  uni.navigateTo({ url: `/pages-iot/thingmodel/form/index${queryParams.value.productId ? `?productId=${queryParams.value.productId}` : ''}` })
+  uni.navigateTo({ url: `/pages-iot/thing-model/form/index${queryParams.value.productId ? `?productId=${queryParams.value.productId}` : ''}` })
 }
 
 /** 查看物模型详情 */
 function handleDetail(id?: number) {
-  uni.navigateTo({ url: `/pages-iot/thingmodel/detail/index?id=${id}` })
+  uni.navigateTo({ url: `/pages-iot/thing-model/detail/index?id=${id}` })
 }
 
 /** 获取数据类型展示 */
