@@ -7,6 +7,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 
 import { createJob, getJob, updateJob } from '@/api/infra/job'
+import CronTab from '@/components/cron-tab/cron-tab.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -129,11 +130,7 @@ onMounted(getDetail)
             />
           </wd-form-item>
           <wd-form-item title="CRON 表达式" title-width="200rpx" prop="cronExpression">
-            <wd-input
-              v-model="formData.cronExpression"
-              clearable
-              placeholder="请输入 CRON 表达式"
-            />
+            <CronTab v-model="formData.cronExpression" placeholder="请输入 CRON 表达式" />
           </wd-form-item>
           <wd-form-item title="重试次数" title-width="200rpx" prop="retryCount">
             <wd-input

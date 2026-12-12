@@ -4,6 +4,7 @@ import type { IotSceneRuleTrigger } from '@/api/iot/rule/scene'
 import { computed, ref, watch } from 'vue'
 import { getDeviceListByProductId } from '@/api/iot/device/device'
 import { getThingModelList } from '@/api/iot/thing-model'
+import CronTab from '@/components/cron-tab/cron-tab.vue'
 import DeviceFormPicker from '@/pages-iot/device/device/components/device-form-picker.vue'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
 import ThingModelPicker from '@/pages-iot/thing-model/components/thing-model-picker.vue'
@@ -175,7 +176,7 @@ function onProductChange() {
       </template>
       <!-- 定时触发 -->
       <wd-form-item v-else title="CRON 表达式" title-width="200rpx">
-        <wd-input v-model="triggerData.cronExpression" placeholder="如 0 0 12 * * ?" />
+        <CronTab v-model="triggerData.cronExpression" placeholder="如 0 0 12 * * ?" />
       </wd-form-item>
     </wd-cell-group>
 

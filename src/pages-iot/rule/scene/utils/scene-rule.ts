@@ -37,7 +37,7 @@ export function isValidCronExpression(cronExpression?: string) {
     return false
   }
   const parts = expression.split(/\s+/)
-  if (![5, 6].includes(parts.length)) {
+  if (![5, 6, 7].includes(parts.length)) {
     return false
   }
   const configs = getCronFieldConfigs(parts.length)
@@ -61,9 +61,11 @@ function getCronFieldConfigs(length: number): CronFieldConfig[] {
   const dayOfMonth = { min: 1, max: 31, allowQuestion: true, allowLast: true, allowWeekday: true }
   const month = { min: 1, max: 12, names: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'] }
   const dayOfWeek = { min: 0, max: 7, names: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], allowQuestion: true, allowLast: true, allowHash: true }
-  return length === 6
-    ? [{ min: 0, max: 59 }, minute, hour, dayOfMonth, month, dayOfWeek]
-    : [minute, hour, dayOfMonth, month, dayOfWeek]
+  if (length === 5) {
+    return [minute, hour, dayOfMonth, month, dayOfWeek]
+  }
+  const quartz = [{ min: 0, max: 59 }, minute, hour, dayOfMonth, month, dayOfWeek]
+  return length === 7 ? [...quartz, { min: 1970, max: 2099 }] : quartz // 第 7 段为 Quartz 年份，取值与生成器一致
 }
 
 /** 校验 CRON 单个字段 */

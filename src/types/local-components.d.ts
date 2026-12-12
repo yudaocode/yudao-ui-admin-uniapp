@@ -13,6 +13,7 @@ declare module 'vue' {
     BaiduMap: typeof import('./../components/yudao-ui/yd-map/baidu-map.vue')['default']
     BusinessStatusTypeFormPicker: typeof import('./../components/crm-select/business-status-type-form-picker.vue')['default']
     CategorySearchPicker: typeof import('./../components/bpm-select/category-search-picker.vue')['default']
+    CronTab: typeof import('./../components/cron-tab/cron-tab.vue')['default']
     DeptFormPicker: typeof import('./../components/system-select/dept-form-picker.vue')['default']
     DeptSearchPicker: typeof import('./../components/system-select/dept-search-picker.vue')['default']
     DictTag: typeof import('./../components/dict-tag/dict-tag.vue')['default']
