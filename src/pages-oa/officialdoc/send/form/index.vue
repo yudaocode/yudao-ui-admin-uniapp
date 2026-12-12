@@ -116,7 +116,7 @@
             <yd-upload-file v-model="formData.fileUrls" :max-number="10" directory="oa/officialdoc-send" />
           </wd-form-item>
           <wd-form-item title="正式公文" title-width="220rpx" prop="formalFileUrl">
-            <yd-upload-file v-model="formData.formalFileUrl" :max-number="1" :accept="['pdf']" directory="oa/officialdoc-send" />
+            <yd-upload-file v-model="formData.formalFileUrl" :accept="['pdf']" directory="oa/officialdoc-send" />
           </wd-form-item>
           <wd-form-item title="附注" title-width="220rpx" prop="remark">
             <wd-textarea

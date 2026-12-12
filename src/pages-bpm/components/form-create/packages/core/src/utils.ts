@@ -58,13 +58,13 @@ export function getDefaultValueByType(type: string): FormCreateValue {
   if (
     type === 'checkbox'
     || type === 'selectMultiple'
-    || ['upload', 'uploadFile', 'uploadImage', 'uploadImages', 'FileUpload', 'ImagesUpload', 'UploadImgs'].includes(type)
+    || ['FileUpload', 'ImagesUpload'].includes(type)
     || isSubFormTypeName(type)
     || isTransferTypeName(type)
   ) {
     return []
   }
-  if (['ImageUpload', 'UploadImg', 'UploadFile'].includes(type)) {
+  if (type === 'ImageUpload') {
     return ''
   }
   if (type === 'switch') {

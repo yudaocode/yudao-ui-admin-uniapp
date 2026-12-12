@@ -29,7 +29,6 @@
     <yd-upload-file
       v-else
       :model-value="single ? singleValue : arrayValue"
-      :media-type="mediaType"
       :directory="directory"
       :disabled="disabled"
       :max-number="single ? 1 : configuredLimit"
@@ -44,7 +43,6 @@
 </template>
 
 <script lang="ts" setup>
-import type { UploadFileType } from '@wot-ui/ui/components/wd-upload/types'
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed } from 'vue'
 
@@ -63,29 +61,23 @@ const emit = defineEmits<{
   'remove': [value: any]
 }>()
 
-const IMAGE_UPLOAD_TYPES = new Set(['ImageUpload', 'ImagesUpload', 'UploadImg', 'UploadImgs', 'uploadImage', 'uploadImages'])
-const SINGLE_UPLOAD_TYPES = new Set(['ImageUpload', 'UploadImg', 'UploadFile', 'uploadImage'])
-const WOT_ACCEPT_TYPES = new Set<UploadFileType>(['image', 'video', 'media', 'all', 'file'])
+const DEFAULT_MAX_NUMBER = 5 // 多文件、多图的数量默认值，与设计器一致
 
-// ===== rule → 组件 props 的映射（沿用 form-create 的字段配置，输出给 yd-upload 三件套）=====
-const isImage = computed(() => IMAGE_UPLOAD_TYPES.has(props.rule.type))
-const configuredLimit = computed(() => normalizeLimit(props.rule.props?.maxNumber ?? props.rule.props?.maxCount ?? props.rule.props?.limit))
-const single = computed(() => {
-  if (props.rule.props?.multiple || (configuredLimit.value && configuredLimit.value > 1)) {
-    return false
-  }
-  return SINGLE_UPLOAD_TYPES.has(props.rule.type) || configuredLimit.value === 1
-})
-const directory = computed(() => props.rule.props?.directory || props.rule.props?.uploadDirectory || '')
+// ===== rule → 组件 props 的映射：组件类型 FileUpload / ImageUpload / ImagesUpload，属性 accept / maxSize / maxNumber 与 PC 一致 =====
+const isImage = computed(() => props.rule.type === 'ImageUpload' || props.rule.type === 'ImagesUpload')
+const configuredLimit = computed(() => {
+  const maxNumber = props.rule.props?.maxNumber
+  return maxNumber === undefined || maxNumber === null || maxNumber === '' ? DEFAULT_MAX_NUMBER : toPositiveNumber(maxNumber)
+}) // 设计器不把缺省属性写入表单 JSON，未配置的数量按设计器默认值
+// 单图上传、数量限制为 1 时值为字符串，其它为数组
+const single = computed(() => props.rule.type === 'ImageUpload' || configuredLimit.value === 1)
+const directory = computed(() => props.rule.props?.directory || '')
 const disabled = computed(() => props.disabled || !!props.rule.props?.disabled)
-const mediaType = computed<UploadFileType>(() => normalizeAccept(props.rule.props?.acceptType || props.rule.props?.accept) || 'all')
-// 当前 JSON 使用 maxSize、accept；历史 Vue3 JSON 为 fileSize、fileType，只读渲染时兼容
-const maxSize = computed(() => {
-  const size = Number(props.rule.props?.maxSize ?? props.rule.props?.fileSize)
-  return Number.isFinite(size) && size > 0 ? size : undefined
+const maxSize = computed(() => toPositiveNumber(props.rule.props?.maxSize))
+const acceptList = computed<string[]>(() => {
+  const accept = props.rule.props?.accept
+  return Array.isArray(accept) ? accept.map(item => String(item || '').trim()).filter(Boolean) : []
 })
-const acceptList = computed(() => normalizeTypeList(props.rule.props?.accept)
-  ?? normalizeTypeList(props.rule.props?.fileType ?? props.rule.props?.extension))
 
 // ===== 表单值 ↔ 组件值的归一化 =====
 const arrayValue = computed(() => toUrlArray(props.modelValue))
@@ -111,29 +103,8 @@ function emitValue(urls: string[]) {
   emit('change', value)
 }
 
-function normalizeLimit(value: any) {
-  const limit = Number(value)
-  return Number.isFinite(limit) && limit > 0 ? limit : undefined
-}
-
-function normalizeAccept(value: any): UploadFileType | undefined {
-  if (typeof value !== 'string') {
-    return undefined
-  }
-  const accept = value.toLowerCase() as UploadFileType
-  return WOT_ACCEPT_TYPES.has(accept) ? accept : undefined
-}
-
-// 透传给 yd-upload 的 accept：保留原值（MIME 或扩展名），过滤 wd-upload 的媒体分类值
-function normalizeTypeList(value: any): string[] | undefined {
-  const values = Array.isArray(value)
-    ? value
-    : typeof value === 'string'
-      ? value.split(',')
-      : []
-  const list = values
-    .map(item => String(item || '').trim())
-    .filter(item => item && !WOT_ACCEPT_TYPES.has(item.toLowerCase() as UploadFileType))
-  return list.length > 0 ? list : undefined
+function toPositiveNumber(value: any) {
+  const num = Number(value)
+  return Number.isFinite(num) && num > 0 ? num : undefined
 }
 </script>

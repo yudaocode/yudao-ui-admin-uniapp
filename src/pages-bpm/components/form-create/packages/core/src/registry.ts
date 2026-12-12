@@ -25,7 +25,7 @@ export const FORM_CREATE_TYPE_GROUPS = {
   title: ['title', 'Title', 'fcTitle', 'FcTitle'],
   transfer: ['transfer', 'Transfer', 'elTransfer', 'ElTransfer'],
   treeSelect: ['treeSelect', 'TreeSelect', 'treeSelectMultiple', 'tree', 'Tree'],
-  upload: ['upload', 'uploader', 'uploadFile', 'uploadImage', 'uploadImages', 'FileUpload', 'ImageUpload', 'ImagesUpload', 'UploadFile', 'UploadImg', 'UploadImgs'],
+  upload: ['FileUpload', 'ImageUpload', 'ImagesUpload'],
 } as const
 
 type FormCreateTypeGroup = keyof typeof FORM_CREATE_TYPE_GROUPS

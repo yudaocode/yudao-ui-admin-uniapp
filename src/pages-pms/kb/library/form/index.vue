@@ -211,7 +211,7 @@ onMounted(async () => {
             />
           </wd-form-item>
           <wd-form-item title="知识库封面" title-width="220rpx" prop="coverUrl">
-            <yd-upload-img v-model="formData.coverUrl" :limit="1" />
+            <yd-upload-img v-model="formData.coverUrl" />
           </wd-form-item>
           <wd-form-item title="知识库简介" title-width="220rpx" prop="description">
             <wd-textarea

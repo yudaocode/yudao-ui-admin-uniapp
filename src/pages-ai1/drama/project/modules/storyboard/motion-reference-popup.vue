@@ -78,7 +78,6 @@ async function handleSubmit() {
               <yd-upload-file
                 v-model="formData.fileUrl"
                 media-type="video"
-                :max-number="1"
                 :max-size="100"
                 :accept="['mp4', 'mov']"
               />

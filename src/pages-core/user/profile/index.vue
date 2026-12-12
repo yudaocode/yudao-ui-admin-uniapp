@@ -102,7 +102,7 @@ function handleEditAvatar() {
 async function handleCropperConfirm(event: { tempFilePath: string }) {
   try {
     // 1.1 上传文件，获取 URL
-    const { url: avatarUrl } = await uploadFileFromPath(event.tempFilePath, 'avatar')
+    const avatarUrl = await uploadFileFromPath(event.tempFilePath, 'avatar')
     // 1.2 更新用户头像
     await updateUserProfile({ avatar: avatarUrl })
 

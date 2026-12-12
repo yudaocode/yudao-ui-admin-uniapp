@@ -4,8 +4,9 @@
       v-model:file-list="innerFileList"
       :upload-method="customUpload"
       :accept="mediaType"
+      :extension="extension"
       :multiple="multiple"
-      :limit="maxNumber"
+      :limit="limit"
       :disabled="disabled"
       :max-size="maxSizeBytes"
       :before-upload="beforeUpload"
@@ -29,7 +30,7 @@ import type { ImageMode } from '@wot-ui/ui/components/wd-img/types'
 import type { UploadBeforeUpload, UploadFile, UploadFileItem, UploadFileType, UploadMethod } from '@wot-ui/ui/components/wd-upload/types'
 import { computed, ref, watch } from 'vue'
 import { getFileNameFromUrl } from '@/utils/download'
-import { checkFileType, uploadFileFromPath } from '@/utils/uploadFile'
+import { checkFileType, getAcceptExtensions, getUploadLimit, uploadFileFromPath } from '@/utils/uploadFile'
 
 const props = withDefaults(defineProps<{
   modelValue?: string[] // 已上传文件的访问地址数组
@@ -37,9 +38,9 @@ const props = withDefaults(defineProps<{
   mediaType?: UploadFileType // 选择器的媒体分类：image 图片 / video 视频 / file 文件 / all 任意文件 等
   accept?: string[] // 允许的类型：扩展名（pdf、.pdf）或 MIME（application/pdf），为空则不限制
   multiple?: boolean // 是否多选
-  maxNumber?: number // 最大上传数量
+  maxNumber?: number // 最大上传数量，非正数不限制
   disabled?: boolean // 是否禁用
-  maxSize?: number // 单文件大小上限（MB），等于上限放行；不传则不限制
+  maxSize?: number // 单文件大小上限（MB），等于上限放行；不传或非正数不限制
   imageMode?: ImageMode // 图片预览裁剪模式
 }>(), {
   modelValue: () => [],
@@ -64,18 +65,21 @@ const emit = defineEmits<{
 // 避免上传过程中因外部 modelValue 回流而重置列表、打断仍在上传的文件
 const innerFileList = ref<UploadFile[]>([])
 const maxSizeBytes = computed(() => (props.maxSize && props.maxSize > 0 ? props.maxSize * 1024 * 1024 : Number.MAX_VALUE))
+const limit = computed(() => getUploadLimit(props.maxNumber)) // undefined 表示不限数量
 
-/** 解析单个文件的访问地址 */
+const extension = computed(() => {
+  // 小程序 chooseMedia 不支持按扩展名过滤，chooseMessageFile 的扩展名写法各端表现不一致，非 H5 端由 beforeUpload 按 accept 拦截
+  // #ifdef H5
+  return getAcceptExtensions(props.accept)
+  // #endif
+  // #ifndef H5
+  return undefined
+  // #endif
+}) // 选择器的扩展名过滤，仅 H5 开启
+
+/** 解析单个文件的访问地址：上传成功时 response 就是地址，回显的文件取 url */
 function resolveUrl(item: UploadFileItem) {
-  if (item.response) {
-    try {
-      const response = typeof item.response === 'string' ? JSON.parse(item.response) : item.response
-      return response?.url || item.url
-    } catch {
-      return item.url
-    }
-  }
-  return item.url
+  return (typeof item.response === 'string' && item.response) || item.url
 }
 
 /** 取已上传成功的访问地址 */
@@ -113,10 +117,10 @@ const beforeUpload: UploadBeforeUpload = ({ files }) => {
 /** 自定义上传方法：复用 uploadFileFromPath，按 VITE_UPLOAD_TYPE 分流（server 后端上传 / client S3 直传） */
 const customUpload: UploadMethod = (file, formData, options) => {
   return uploadFileFromPath(file.url, props.directory || undefined, undefined, file.name)
-    .then((result) => {
-      // 上传结果 { url } 存入 wd-upload 文件项的 response，由 resolveUrl 读取
+    .then((url) => {
+      // 文件访问地址存入 wd-upload 文件项的 response，由 resolveUrl 读取
       options.onSuccess(
-        { data: JSON.stringify(result), statusCode: 200, errMsg: 'uploadFile:ok' } as UniApp.UploadFileSuccessCallbackResult,
+        { data: url, statusCode: 200, errMsg: 'uploadFile:ok' } as UniApp.UploadFileSuccessCallbackResult,
         file,
         formData,
       )

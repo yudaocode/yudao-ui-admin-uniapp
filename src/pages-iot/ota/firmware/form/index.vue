@@ -116,7 +116,6 @@ onMounted(() => {
             <yd-upload-file
               v-model="formData.fileUrl"
               directory="iot/ota"
-              :max-number="1"
               :max-size="50"
               :accept="['bin', 'zip', 'pdf']"
             />

@@ -298,7 +298,6 @@ defineExpose({ submit, applySame })
                 <yd-upload-file
                   v-model="formData.inputs.reference_video"
                   media-type="video"
-                  :max-number="1"
                   :max-size="50"
                   :accept="['mp4', 'mov']"
                 />
@@ -306,7 +305,6 @@ defineExpose({ submit, applySame })
               <wd-form-item v-if="capability.referenceAudio" title="参考音频" layout="vertical">
                 <yd-upload-file
                   v-model="formData.inputs.reference_audio"
-                  :max-number="1"
                   :max-size="15"
                   :accept="['mp3', 'wav']"
                 />
@@ -322,7 +320,6 @@ defineExpose({ submit, applySame })
             <wd-form-item v-if="formData.type === AiVideoTypeEnum.AVATAR" title="驱动音频" prop="inputs.audio" layout="vertical">
               <yd-upload-file
                 v-model="formData.inputs.audio"
-                :max-number="1"
                 :max-size="15"
                 :accept="['mp3', 'wav']"
               />
@@ -334,7 +331,6 @@ defineExpose({ submit, applySame })
               <yd-upload-file
                 v-model="formData.inputs.video"
                 media-type="video"
-                :max-number="1"
                 :max-size="50"
                 :accept="['mp4', 'mov']"
               />

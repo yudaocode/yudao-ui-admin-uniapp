@@ -145,7 +145,7 @@ onMounted(async () => {
             <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="500" show-word-limit clearable />
           </wd-form-item>
           <wd-form-item title="附件" title-width="220rpx" prop="fileUrl">
-            <yd-upload-file v-model="formData.fileUrl" :max-number="1" />
+            <yd-upload-file v-model="formData.fileUrl" />
           </wd-form-item>
         </wd-cell-group>
 

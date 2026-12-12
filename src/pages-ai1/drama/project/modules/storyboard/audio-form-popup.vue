@@ -115,7 +115,6 @@ async function handleSubmit() {
             <wd-form-item v-if="!formData.id" title="音频文件" title-width="180rpx" prop="fileUrl" layout="vertical">
               <yd-upload-file
                 v-model="formData.fileUrl"
-                :max-number="1"
                 :max-size="20"
                 :accept="['mp3', 'wav', 'm4a']"
               />

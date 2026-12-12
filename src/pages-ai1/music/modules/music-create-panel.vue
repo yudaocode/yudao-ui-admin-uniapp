@@ -217,7 +217,7 @@ async function handleUpload(filePath: string, name: string, size: number) {
   uploading.value = true
   toast.loading('音频上传中...')
   try {
-    const { url: fileUrl } = await uploadFileFromPath(filePath, undefined, undefined, name)
+    const fileUrl = await uploadFileFromPath(filePath, undefined, undefined, name)
     await uploadMusic({
       modelId: formData.value.modelId!,
       fileUrl,

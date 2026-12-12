@@ -2,7 +2,6 @@ import { useTokenStore } from '@/store/token'
 import { useUserStore } from '@/store/user'
 import { getEnvBaseUrl } from '@/utils'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import type { UploadResult } from '@/utils/uploadFile'
 import { uploadFileFromPath, UploadType } from '@/utils/uploadFile'
 
 export interface SelectedChatFile {
@@ -62,7 +61,7 @@ export function useMediaUploader() {
   }
 
   /** 上传 H5 Blob 文件 */
-  async function uploadBlob(blob: Blob, fileName: string, directory: string): Promise<UploadResult> {
+  async function uploadBlob(blob: Blob, fileName: string, directory: string): Promise<string> {
     const uploadType = import.meta.env.VITE_UPLOAD_TYPE || UploadType.SERVER
     if (uploadType === UploadType.SERVER) {
       const token = await useTokenStore().tryGetValidToken()
@@ -81,7 +80,7 @@ export function useMediaUploader() {
       if (!response.ok || result.code !== 0) {
         throw new Error(result.msg || '上传失败')
       }
-      return { url: result.data as string }
+      return result.data as string
     }
     const blobUrl = URL.createObjectURL(blob)
     try {

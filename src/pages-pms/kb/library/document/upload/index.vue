@@ -102,7 +102,6 @@ async function handleSubmit() {
           <wd-form-item title="文件" title-width="220rpx" prop="content">
             <yd-upload-file
               v-model="formData.content"
-              :max-number="1"
               :max-size="PmsKnowledgeUploadFileSize"
               :accept="[...PmsKnowledgeUploadFileTypes]"
               @uploaded="handleFileUploaded"

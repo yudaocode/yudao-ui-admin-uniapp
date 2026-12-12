@@ -157,7 +157,7 @@ onMounted(() => {
               />
             </wd-form-item>
             <wd-form-item title="附件" title-width="200rpx" prop="fileUrls">
-              <yd-upload-file v-model="formData.fileUrls" />
+              <yd-upload-file v-model="formData.fileUrls" :max-number="5" />
             </wd-form-item>
           </wd-cell-group>
         </wd-form>

@@ -256,7 +256,7 @@ async function handleUploadAudio(filePath: string, name: string, size: number) {
   try {
     let fileUrl: string
     try {
-      fileUrl = (await uploadFileFromPath(filePath, undefined, undefined, name)).url
+      fileUrl = await uploadFileFromPath(filePath, undefined, undefined, name)
     } catch (error: any) {
       // 文件上传不经过统一请求层，需要页面提示失败原因
       toast.error(error?.message || error?.msg || '上传失败')

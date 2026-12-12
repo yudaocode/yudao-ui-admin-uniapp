@@ -185,7 +185,7 @@ onMounted(getDetail)
             <wd-input-number v-model="formData.sort" :min="0" />
           </wd-form-item>
           <wd-form-item title="模板封面" title-width="220rpx" prop="coverUrl">
-            <yd-upload-img v-model="formData.coverUrl" :limit="1" />
+            <yd-upload-img v-model="formData.coverUrl" />
           </wd-form-item>
           <wd-form-item title="模板简介" title-width="220rpx" prop="description">
             <wd-textarea
