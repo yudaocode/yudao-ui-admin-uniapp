@@ -52,8 +52,8 @@
         <yd-upload-file
           v-model="dialogFileUrls"
           :disabled="!canUpdate"
-          :limit="20"
-          :file-size="20"
+          :max-number="20"
+          :max-size="20"
         />
         <view v-if="canUpdate" class="mt-32rpx">
           <wd-button type="primary" block :loading="saving" @click="saveFiles">

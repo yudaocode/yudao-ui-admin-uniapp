@@ -89,10 +89,10 @@ function handleNextStep() {
     <view v-show="sourceType === KnowledgeDocumentSourceEnum.UPLOAD" class="rounded-12rpx bg-white p-24rpx shadow-sm">
       <yd-upload-file
         v-model="uploadUrls"
-        accept="file"
-        :limit="20"
-        :file-size="KnowledgeMaxFileSize"
-        :file-type="allowedExtensions"
+        media-type="file"
+        :max-number="20"
+        :max-size="KnowledgeMaxFileSize"
+        :accept="allowedExtensions"
         :is-show-tip="false"
         @uploaded="handleUploaded"
       />

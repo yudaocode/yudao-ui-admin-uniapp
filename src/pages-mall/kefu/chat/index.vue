@@ -148,7 +148,7 @@ function handleSendImage() {
       if (!path) return
       sending.value = true
       try {
-        const picUrl = await uploadFileFromPath(path, 'mall/kefu')
+        const { url: picUrl } = await uploadFileFromPath(path, 'mall/kefu')
         await sendKeFuMessage({
           conversationId: conversationId.value,
           contentType: KeFuMessageContentTypeEnum.IMAGE,

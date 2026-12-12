@@ -115,7 +115,7 @@ onMounted(() => {
           <wd-form-item title="结束时间" title-width="200rpx" prop="endTime" is-link :value="formData.endTime" placeholder="请选择结束时间" @click="timePickerVisible.end = true" />
           <wd-datetime-picker v-model="formData.endTime" v-model:visible="timePickerVisible.end" title="请选择结束时间" type="time" />
           <wd-form-item title="轮播图" title-width="200rpx" prop="sliderPicUrls">
-            <yd-upload-imgs v-model="formData.sliderPicUrls" :limit="9" />
+            <yd-upload-imgs v-model="formData.sliderPicUrls" :max-number="9" />
           </wd-form-item>
           <wd-form-item title="开启状态" title-width="200rpx" prop="status" center>
             <wd-radio-group v-model="formData.status" type="button">

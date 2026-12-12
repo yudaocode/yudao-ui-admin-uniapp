@@ -256,7 +256,7 @@ async function handleUploadAudio(filePath: string, name: string, size: number) {
   try {
     let fileUrl: string
     try {
-      fileUrl = await uploadFileFromPath(filePath, undefined, undefined, name)
+      fileUrl = (await uploadFileFromPath(filePath, undefined, undefined, name)).url
     } catch (error: any) {
       // 文件上传不经过统一请求层，需要页面提示失败原因
       toast.error(error?.message || error?.msg || '上传失败')
@@ -388,7 +388,7 @@ async function handleDeleteAudio(id: number) {
               />
             </wd-form-item>
             <wd-form-item title="参考图" title-width="180rpx">
-              <yd-upload-img v-model="formData.referenceImageUrl" :file-size="10" />
+              <yd-upload-img v-model="formData.referenceImageUrl" :max-size="10" />
             </wd-form-item>
             <wd-form-item title="声音描述" title-width="180rpx">
               <wd-input v-model="formData.voiceDescription" :maxlength="500" clearable placeholder="例如：低沉、沙哑的中年男声" />

@@ -91,9 +91,9 @@ onMounted(async () => {
     <view v-if="mode === 'upload'" class="mt-16rpx">
       <yd-upload-file
         v-model="uploadUrl"
-        :limit="1"
-        :file-size="20"
-        :file-type="['mp3', 'wav', 'm4a']"
+        :max-number="1"
+        :max-size="20"
+        :accept="['mp3', 'wav', 'm4a']"
       />
       <view class="mt-12rpx">
         <wd-button size="small" type="primary" :disabled="!uploadUrl" :loading="saving" @click="handleUpload">

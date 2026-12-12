@@ -148,7 +148,7 @@ async function handleSubmit() {
             <wd-rate v-model="formData.benefitScores" />
           </wd-form-item>
           <wd-form-item title="评论图片" title-width="220rpx" prop="picUrls">
-            <yd-upload-imgs v-model="formData.picUrls" :limit="9" />
+            <yd-upload-imgs v-model="formData.picUrls" :max-number="9" />
           </wd-form-item>
         </wd-cell-group>
       </wd-form>

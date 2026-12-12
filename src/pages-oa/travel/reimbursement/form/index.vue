@@ -57,7 +57,7 @@
             />
           </wd-form-item>
           <wd-form-item title="报销附件" title-width="220rpx" prop="fileUrls">
-            <yd-upload-file v-model="formData.fileUrls" :limit="5" directory="oa/travel-reimbursement" />
+            <yd-upload-file v-model="formData.fileUrls" :max-number="5" directory="oa/travel-reimbursement" />
           </wd-form-item>
         </wd-cell-group>
       </wd-form>

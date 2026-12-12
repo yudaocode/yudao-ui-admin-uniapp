@@ -137,7 +137,7 @@ onMounted(() => {
             <wd-input v-model="formData.name" clearable placeholder="请输入模板名称" />
           </wd-form-item>
           <wd-form-item title="预览图" title-width="200rpx" prop="previewPicUrls">
-            <yd-upload-imgs v-model="formData.previewPicUrls" :limit="9" />
+            <yd-upload-imgs v-model="formData.previewPicUrls" :max-number="9" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
             <wd-textarea v-model="formData.remark" clearable :maxlength="500" placeholder="请输入备注" />

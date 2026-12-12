@@ -6,8 +6,8 @@
       :model-value="singleValue"
       :directory="directory"
       :disabled="disabled"
-      :file-size="fileSize"
-      :file-type="fileType"
+      :max-size="maxSize"
+      :accept="acceptList"
       @update:model-value="onUpdate"
       @success="emit('success', $event)"
       @fail="emit('fail', $event)"
@@ -18,9 +18,9 @@
       :model-value="arrayValue"
       :directory="directory"
       :disabled="disabled"
-      :limit="configuredLimit"
-      :file-size="fileSize"
-      :file-type="fileType"
+      :max-number="configuredLimit"
+      :max-size="maxSize"
+      :accept="acceptList"
       @update:model-value="onUpdate"
       @success="emit('success', $event)"
       @fail="emit('fail', $event)"
@@ -29,12 +29,12 @@
     <yd-upload-file
       v-else
       :model-value="single ? singleValue : arrayValue"
-      :accept="accept"
+      :media-type="mediaType"
       :directory="directory"
       :disabled="disabled"
-      :limit="single ? 1 : configuredLimit"
-      :file-size="fileSize"
-      :file-type="fileType"
+      :max-number="single ? 1 : configuredLimit"
+      :max-size="maxSize"
+      :accept="acceptList"
       @update:model-value="onUpdate"
       @success="emit('success', $event)"
       @fail="emit('fail', $event)"
@@ -78,12 +78,14 @@ const single = computed(() => {
 })
 const directory = computed(() => props.rule.props?.directory || props.rule.props?.uploadDirectory || '')
 const disabled = computed(() => props.disabled || !!props.rule.props?.disabled)
-const accept = computed<UploadFileType>(() => normalizeAccept(props.rule.props?.acceptType || props.rule.props?.accept) || 'all')
-const fileSize = computed(() => {
+const mediaType = computed<UploadFileType>(() => normalizeAccept(props.rule.props?.acceptType || props.rule.props?.accept) || 'all')
+// 当前 JSON 使用 maxSize、accept；历史 Vue3 JSON 为 fileSize、fileType，只读渲染时兼容
+const maxSize = computed(() => {
   const size = Number(props.rule.props?.maxSize ?? props.rule.props?.fileSize)
   return Number.isFinite(size) && size > 0 ? size : undefined
 })
-const fileType = computed(() => normalizeTypeList(props.rule.props?.fileType ?? props.rule.props?.extension ?? props.rule.props?.accept))
+const acceptList = computed(() => normalizeTypeList(props.rule.props?.accept)
+  ?? normalizeTypeList(props.rule.props?.fileType ?? props.rule.props?.extension))
 
 // ===== 表单值 ↔ 组件值的归一化 =====
 const arrayValue = computed(() => toUrlArray(props.modelValue))
@@ -122,7 +124,7 @@ function normalizeAccept(value: any): UploadFileType | undefined {
   return WOT_ACCEPT_TYPES.has(accept) ? accept : undefined
 }
 
-// 透传给 yd-upload 的 fileType：保留原值（MIME 或扩展名），由 yd-upload 内核做兼容匹配
+// 透传给 yd-upload 的 accept：保留原值（MIME 或扩展名），过滤 wd-upload 的媒体分类值
 function normalizeTypeList(value: any): string[] | undefined {
   const values = Array.isArray(value)
     ? value

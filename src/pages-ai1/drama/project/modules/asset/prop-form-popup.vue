@@ -101,7 +101,7 @@ async function handleSubmit() {
               />
             </wd-form-item>
             <wd-form-item title="参考图" title-width="180rpx">
-              <yd-upload-img v-model="formData.referenceImageUrl" :file-size="10" />
+              <yd-upload-img v-model="formData.referenceImageUrl" :max-size="10" />
             </wd-form-item>
             <yd-form-picker
               v-model="formData.shotNumbers"

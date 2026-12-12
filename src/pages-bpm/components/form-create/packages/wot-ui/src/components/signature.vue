@@ -103,7 +103,7 @@ async function handleConfirm(result: SignatureResult) {
   uploading.value = true
   try {
     const value = uploadEnabled.value
-      ? await uploadFileFromPath(result.tempFilePath, uploadDirectory.value, uploadMimeType.value)
+      ? (await uploadFileFromPath(result.tempFilePath, uploadDirectory.value, uploadMimeType.value)).url
       : result.tempFilePath
     emitValue(value)
     emit('confirm', value)

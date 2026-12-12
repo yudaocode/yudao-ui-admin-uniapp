@@ -22,7 +22,7 @@
             />
           </wd-form-item>
           <wd-form-item title="反馈图片" title-width="180rpx">
-            <yd-upload-imgs v-model="images" directory="feedback" :limit="9" />
+            <yd-upload-imgs v-model="images" directory="feedback" :max-number="9" />
           </wd-form-item>
         </wd-cell-group>
       </wd-form>

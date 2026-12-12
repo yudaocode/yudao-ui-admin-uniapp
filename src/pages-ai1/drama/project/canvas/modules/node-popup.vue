@@ -312,7 +312,7 @@ function preview(url: string) {
             <wd-form-item v-if="node.kind === 'image'" title="参考图" title-width="180rpx">
               <yd-upload-img
                 :model-value="node.data.url"
-                :file-size="10"
+                :max-size="10"
                 @update:model-value="value => patch({ url: value || '' })"
               />
             </wd-form-item>

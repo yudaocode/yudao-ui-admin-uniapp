@@ -56,10 +56,10 @@ async function handleSubmit() {
       <view class="px-24rpx py-16rpx">
         <yd-upload-file
           v-model="fileUrl"
-          accept="video"
-          :limit="1"
-          :file-size="200"
-          :file-type="['mp4', 'mov']"
+          media-type="video"
+          :max-number="1"
+          :max-size="200"
+          :accept="['mp4', 'mov']"
         />
       </view>
       <view class="px-24rpx text-22rpx text-[#999]">

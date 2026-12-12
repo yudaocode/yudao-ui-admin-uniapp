@@ -1,13 +1,13 @@
 <template>
   <yd-upload
     :model-value="list"
-    accept="image"
+    media-type="image"
+    :accept="accept"
     :multiple="false"
-    :limit="1"
+    :max-number="1"
     :directory="directory"
     :disabled="disabled"
-    :file-size="fileSize"
-    :file-type="fileType"
+    :max-size="maxSize"
     @update:model-value="handleUpdate"
     @uploaded="emit('uploaded', $event)"
     @success="emit('success', $event)"
@@ -24,13 +24,13 @@ const props = withDefaults(defineProps<{
   modelValue?: string // 已上传图片的访问地址
   directory?: string // 上传目录
   disabled?: boolean // 是否禁用
-  fileSize?: number // 图片大小限制（MB），不传则不限制
-  fileType?: string[] // 图片类型限制，为空则不限制
+  maxSize?: number // 图片大小上限（MB），不传则不限制
+  accept?: string[] // 允许的图片类型：扩展名或 MIME，为空则不限制
 }>(), {
   modelValue: '',
   directory: '',
   disabled: false,
-  fileType: () => [],
+  accept: () => [],
 })
 
 const emit = defineEmits<{

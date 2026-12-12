@@ -141,7 +141,7 @@ async function recognize() {
   try {
     // 先上传：同一张图片重试时，复用已上传的地址
     if (!fileUrl.value) {
-      const url = await uploadFileFromPath(current.path, undefined, undefined, current.name)
+      const { url } = await uploadFileFromPath(current.path, undefined, undefined, current.name)
       if (image.value !== current) {
         return
       }

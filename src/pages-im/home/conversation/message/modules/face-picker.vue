@@ -64,7 +64,7 @@ function handleUpload() {
           toast.show('无法读取图片信息')
           return
         }
-        const url = await uploadLocalFile(filePath, 'im/face')
+        const { url } = await uploadLocalFile(filePath, 'im/face')
         await faceStore.addFaceUserItem({
           url,
           width: imageInfo.width,

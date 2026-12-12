@@ -55,13 +55,19 @@ function createFileRecord(presignedInfo: FileApi.FilePresignedUrlRespVO, file: {
   })
 }
 
+/** 上传成功的结果：两种上传模式都返回文件访问地址，与 PC 端一致 */
+export interface UploadResult {
+  url: string // 文件访问地址
+}
+
 /**
  * 从文件路径上传文件（纯文件上传）
  * @param filePath 文件路径
  * @param directory 目录（可选）
  * @param fileType 显式指定的 MIME 类型（可选）
  * @param fileName 原始文件名（可选；H5 的 blob 路径不含文件名/扩展名时需传入，否则 S3 key 会丢扩展名）
- * @returns 文件访问 URL
+ * @param onProgress 上传进度回调（可选，仅后端上传模式）
+ * @returns 上传结果，url 为文件访问地址
  */
 export async function uploadFileFromPath(
   filePath: string,
@@ -69,7 +75,7 @@ export async function uploadFileFromPath(
   fileType?: string,
   fileName?: string,
   onProgress?: (progress: number) => void,
-): Promise<string> {
+): Promise<UploadResult> {
   // 优先用传入的原始文件名（H5 的 blob:xxx 路径推不出文件名/扩展名）
   const name = fileName || (filePath.includes('/') ? filePath.substring(filePath.lastIndexOf('/') + 1) : filePath)
   const uploadType = import.meta.env.VITE_UPLOAD_TYPE || UploadType.SERVER
@@ -100,7 +106,7 @@ export async function uploadFileFromPath(
             // 1.4. 记录文件信息到后端（异步）
             createFileRecord(presignedInfo, { name, type: contentType })
             // 1.5 返回文件访问 URL
-            resolve(presignedInfo.url)
+            resolve({ url: presignedInfo.url })
           } else {
             console.error('上传到S3失败:', res.statusCode, presignedInfo)
             reject(new Error(`上传失败（HTTP ${res.statusCode}）`))
@@ -114,8 +120,69 @@ export async function uploadFileFromPath(
     })
   } else {
     // 情况二：后端上传
-    return FileApi.uploadFile(filePath, directory, onProgress)
+    const url = await FileApi.uploadFile(filePath, directory, onProgress)
+    return { url }
   }
+}
+
+/** 旧版 Office 扩展名同时放行对应的新版扩展名，例如 doc 放行 docx；与 PC 端一致 */
+const FILE_TYPE_ALIASES: Record<string, string[]> = {
+  doc: ['docx'],
+  ppt: ['pptx'],
+  xls: ['xlsx'],
+}
+
+/** 拿不到 MIME 时，MIME 子类型对应的扩展名 */
+const MIME_SUBTYPE_EXTENSIONS: Record<string, string[]> = {
+  'apng': ['apng', 'png'],
+  'jpeg': ['jpeg', 'jpg'],
+  'pjpeg': ['jpeg', 'jpg'],
+  'svg+xml': ['svg'],
+  'tiff': ['tif', 'tiff'],
+  'x-icon': ['ico'],
+}
+
+/** 默认图片扩展名：拿不到 MIME 时 image/* 按此匹配 */
+const DEFAULT_IMAGE_EXTENSIONS = ['bmp', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp']
+
+/**
+ * 判断文件是否为指定类型
+ *
+ * @param file 文件：name 为文件名或临时路径，type 为 MIME（小程序下可能只有 image、video、file 分类）
+ * @param accepts 支持的文件类型：扩展名（pdf、.pdf）按后缀精确匹配，doc、xls、ppt 同时放行 docx、xlsx、pptx；
+ *                MIME（application/pdf、image/*）按 MIME 匹配，拿不到 MIME 时按扩展名推断；空数组不限制
+ * @returns 是否为指定类型；拿不到文件名和 MIME 时无法判断，返回 true，由服务端兜底
+ */
+export function checkFileType(file: { name?: string, type?: string }, accepts: string[]): boolean {
+  if (!accepts || accepts.length === 0) {
+    return true
+  }
+  const name = (file.name || '').toLowerCase()
+  const fileName = name.slice(name.lastIndexOf('/') + 1)
+  const ext = fileName.includes('.') ? fileName.slice(fileName.lastIndexOf('.') + 1) : ''
+  const type = (file.type || '').toLowerCase()
+  const mime = type.includes('/') ? type : ''
+  if (!ext && !mime) {
+    return true
+  }
+  return accepts.some((accept) => {
+    const item = String(accept).trim().toLowerCase()
+    if (!item) {
+      return false
+    }
+    if (item.includes('/')) {
+      if (mime) {
+        return item.endsWith('/*') ? mime.startsWith(item.slice(0, -1)) : mime === item
+      }
+      const [major, subtype] = item.split('/')
+      if (subtype === '*') {
+        return major === 'image' && DEFAULT_IMAGE_EXTENSIONS.includes(ext)
+      }
+      return (MIME_SUBTYPE_EXTENSIONS[subtype] || [subtype]).includes(ext)
+    }
+    const extType = item.startsWith('.') ? item.slice(1) : item
+    return !!ext && [extType, ...(FILE_TYPE_ALIASES[extType] || [])].includes(ext)
+  })
 }
 
 /** 根据文件名获取 MIME 类型 */

@@ -208,9 +208,9 @@ function handleSubmit() {
         </view>
         <yd-upload-file
           v-model="attachmentUrls"
-          :limit="ATTACHMENT_LIMIT"
-          :file-size="ATTACHMENT_MAX_SIZE"
-          :file-type="ATTACHMENT_FILE_TYPES"
+          :max-number="ATTACHMENT_LIMIT"
+          :max-size="ATTACHMENT_MAX_SIZE"
+          :accept="ATTACHMENT_FILE_TYPES"
           :is-show-tip="false"
         />
       </view>

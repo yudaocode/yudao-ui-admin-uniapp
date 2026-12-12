@@ -77,10 +77,10 @@ async function handleSubmit() {
             <wd-form-item title="视频文件" title-width="180rpx" prop="fileUrl" layout="vertical">
               <yd-upload-file
                 v-model="formData.fileUrl"
-                accept="video"
-                :limit="1"
-                :file-size="100"
-                :file-type="['mp4', 'mov']"
+                media-type="video"
+                :max-number="1"
+                :max-size="100"
+                :accept="['mp4', 'mov']"
               />
             </wd-form-item>
           </wd-cell-group>

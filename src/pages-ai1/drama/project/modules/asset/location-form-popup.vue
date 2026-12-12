@@ -135,7 +135,7 @@ async function handleSubmit() {
               <wd-input v-model="formData.crowdDescription" :maxlength="500" clearable placeholder="人数、服饰、位置、姿态" />
             </wd-form-item>
             <wd-form-item title="参考图" title-width="180rpx">
-              <yd-upload-img v-model="formData.referenceImageUrl" :file-size="10" />
+              <yd-upload-img v-model="formData.referenceImageUrl" :max-size="10" />
             </wd-form-item>
           </wd-cell-group>
         </wd-form>

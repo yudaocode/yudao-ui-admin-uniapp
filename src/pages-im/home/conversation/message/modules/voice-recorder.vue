@@ -82,7 +82,7 @@ const nativeRecorderClient = createNativeRecorderClient({
     }
     sending.value = true
     try {
-      const url = await uploadLocalFile(res.tempFilePath, 'im/voice')
+      const { url } = await uploadLocalFile(res.tempFilePath, 'im/voice')
       if (!disposed) {
         emit('send', {
           url,
@@ -302,7 +302,7 @@ async function startH5Recording(sessionId: number) {
       }
       sending.value = true
       try {
-        const url = await uploadBlob(blob, `voice-${Date.now()}.webm`, 'im/voice')
+        const { url } = await uploadBlob(blob, `voice-${Date.now()}.webm`, 'im/voice')
         if (!disposed) {
           emit('send', {
             url,

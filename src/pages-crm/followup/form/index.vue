@@ -128,10 +128,10 @@ onMounted(async () => {
           <wd-form-item title="下次联系" title-width="200rpx" prop="nextTime" is-link :value="formatDate(formData.nextTime) || ''" placeholder="请选择下次联系时间" @click="nextTimeVisible = true" />
           <wd-datetime-picker v-model="formData.nextTime" v-model:visible="nextTimeVisible" title="请选择下次联系时间" type="date" />
           <wd-form-item title="图片" title-width="200rpx">
-            <yd-upload-imgs v-model="formData.picUrls" directory="crm/followup" :limit="9" />
+            <yd-upload-imgs v-model="formData.picUrls" directory="crm/followup" :max-number="9" />
           </wd-form-item>
           <wd-form-item title="附件" title-width="200rpx">
-            <yd-upload-file v-model="formData.fileUrls" directory="crm/followup" :limit="9" />
+            <yd-upload-file v-model="formData.fileUrls" directory="crm/followup" :max-number="9" />
           </wd-form-item>
           <template v-if="canSelectRelated">
             <yd-form-picker v-model="formData.contactIds" label="关联联系人" label-width="200rpx" :columns="contactOptions" label-key="name" value-key="id" type="checkbox" filterable placeholder="请选择关联联系人" />

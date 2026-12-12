@@ -77,7 +77,7 @@ defineExpose({ open })
             <wd-input v-model="formData.title" :maxlength="100" clearable placeholder="请输入歌曲名称" />
           </wd-form-item>
           <wd-form-item title="封面图片" title-width="170rpx" prop="coverUrl">
-            <yd-upload-img v-model="formData.coverUrl" :file-type="['jpg', 'jpeg', 'png']" />
+            <yd-upload-img v-model="formData.coverUrl" :accept="['jpg', 'jpeg', 'png']" />
           </wd-form-item>
         </wd-cell-group>
       </wd-form>

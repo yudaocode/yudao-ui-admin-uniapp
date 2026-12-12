@@ -116,9 +116,9 @@ onMounted(() => {
             <yd-upload-file
               v-model="formData.fileUrl"
               directory="iot/ota"
-              :limit="1"
-              :file-size="50"
-              :file-type="['bin', 'zip', 'pdf']"
+              :max-number="1"
+              :max-size="50"
+              :accept="['bin', 'zip', 'pdf']"
             />
           </wd-form-item>
           <wd-cell v-else title="固件文件" :value="formData.fileUrl || '-'" />

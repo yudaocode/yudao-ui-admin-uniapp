@@ -290,7 +290,7 @@ function handleSendImage(sourceType: Array<'album' | 'camera'> = ['album', 'came
         if (!clientMessageId) {
           return
         }
-        const url = await uploadLocalFile(filePath, 'im/message', progress =>
+        const { url } = await uploadLocalFile(filePath, 'im/message', progress =>
           emit('upload-progress', clientMessageId, progress))
         const payload: ImageMessage = {
           url,
@@ -349,7 +349,7 @@ async function handleSendFile() {
     return
   }
   try {
-    const url = await uploadLocalFile(file.path, 'im/file', progress =>
+    const { url } = await uploadLocalFile(file.path, 'im/file', progress =>
       emit('upload-progress', clientMessageId, progress))
     const payload: FileMessage = { url, name: file.name || '文件', size: file.size, type: file.type }
     emit('upload-complete', {
@@ -404,13 +404,14 @@ function handleSendVideo() {
         if (!clientMessageId) {
           return
         }
-        const url = await uploadLocalFile(res.tempFilePath, 'im/video', progress =>
+        const { url } = await uploadLocalFile(res.tempFilePath, 'im/video', progress =>
           emit('upload-progress', clientMessageId, Math.round(progress * (coverPath ? 0.9 : 1))))
         let coverUrl: string | undefined
         if (coverPath) {
           try {
-            coverUrl = await uploadLocalFile(coverPath, 'im/video-cover', progress =>
+            const cover = await uploadLocalFile(coverPath, 'im/video-cover', progress =>
               emit('upload-progress', clientMessageId, 90 + Math.round(progress * 0.1)))
+            coverUrl = cover.url
           } catch (error) {
             console.warn('[IM 消息输入] 视频封面上传失败，继续发送原视频', error)
           }
@@ -487,7 +488,7 @@ async function handleH5Paste(event: ClipboardEvent) {
   }
   try {
     const extension = image.type.split('/')[1] || 'png'
-    const url = await uploadBlob(image, `paste-${Date.now()}.${extension}`, 'im/message')
+    const { url } = await uploadBlob(image, `paste-${Date.now()}.${extension}`, 'im/message')
     emit('upload-progress', clientMessageId, 100)
     emit('upload-complete', {
       clientMessageId,

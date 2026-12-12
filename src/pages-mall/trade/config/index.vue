@@ -274,7 +274,7 @@ onMounted(() => {
                 </wd-checkbox-group>
               </wd-form-item>
               <wd-form-item title="分销海报" title-width="200rpx">
-                <yd-upload-imgs v-model="formData.brokeragePosterUrls" :limit="9" />
+                <yd-upload-imgs v-model="formData.brokeragePosterUrls" :max-number="9" />
               </wd-form-item>
             </wd-cell-group>
           </view>

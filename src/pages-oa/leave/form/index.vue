@@ -68,7 +68,7 @@
             />
           </wd-form-item>
           <wd-form-item title="附件" title-width="180rpx" prop="fileUrls">
-            <yd-upload-file v-model="formData.fileUrls" :limit="5" directory="oa/leave" />
+            <yd-upload-file v-model="formData.fileUrls" :max-number="5" directory="oa/leave" />
           </wd-form-item>
         </wd-cell-group>
       </wd-form>

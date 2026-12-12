@@ -60,7 +60,7 @@
             <wd-switch v-model="formData.expireRemind" />
           </wd-form-item>
           <wd-form-item title="附件" title-width="200rpx" prop="fileUrls" vertical>
-            <yd-upload-file v-model="formData.fileUrls" :limit="10" />
+            <yd-upload-file v-model="formData.fileUrls" :max-number="10" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
             <wd-input v-model="formData.remark" clearable placeholder="请输入备注" :maxlength="500" />

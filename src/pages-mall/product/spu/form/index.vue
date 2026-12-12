@@ -231,7 +231,7 @@ onMounted(() => {
                 <yd-upload-img v-model="formData.picUrl" />
               </wd-form-item>
               <wd-form-item title="轮播图" title-width="200rpx" prop="sliderPicUrls">
-                <yd-upload-imgs v-model="formData.sliderPicUrls" :limit="9" />
+                <yd-upload-imgs v-model="formData.sliderPicUrls" :max-number="9" />
               </wd-form-item>
             </wd-cell-group>
           </view>

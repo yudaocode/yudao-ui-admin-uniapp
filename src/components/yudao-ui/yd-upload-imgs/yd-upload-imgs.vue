@@ -1,13 +1,13 @@
 <template>
   <yd-upload
     :model-value="modelValue"
-    accept="image"
+    media-type="image"
+    :accept="accept"
     :multiple="true"
-    :limit="limit"
+    :max-number="maxNumber"
     :directory="directory"
     :disabled="disabled"
-    :file-size="fileSize"
-    :file-type="fileType"
+    :max-size="maxSize"
     @update:model-value="handleUpdate"
     @uploaded="emit('uploaded', $event)"
     @success="emit('success', $event)"
@@ -17,21 +17,21 @@
 </template>
 
 <script lang="ts" setup>
-// 多图上传：对外 v-model 为访问地址数组（string[]），对齐 PC 端 UploadImgs
+// 多图上传：对外 v-model 为访问地址数组（string[]），对齐 PC 端 ImagesUpload
 const props = withDefaults(defineProps<{
   modelValue?: string[] // 已上传图片的访问地址数组
   directory?: string // 上传目录
-  limit?: number // 最大上传数量
+  maxNumber?: number // 最大上传数量
   disabled?: boolean // 是否禁用
-  fileSize?: number // 图片大小限制（MB），不传则不限制
-  fileType?: string[] // 图片类型限制，为空则不限制
+  maxSize?: number // 图片大小上限（MB），不传则不限制
+  accept?: string[] // 允许的图片类型：扩展名或 MIME，为空则不限制
 }>(), {
   modelValue: () => [],
   directory: '',
-  limit: 5,
+  maxNumber: 5,
   disabled: false,
-  // 默认不限制：移动端 chooseImage 已限定图片，且拿不到可靠 MIME；如需限制传扩展名如 ['png','jpg']
-  fileType: () => [],
+  // 默认不限制：移动端 chooseImage 已限定图片，且拿不到可靠 MIME；如需限制传扩展名如 ['png', 'jpg', 'jpeg']
+  accept: () => [],
 })
 
 const emit = defineEmits<{

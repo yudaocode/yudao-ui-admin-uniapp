@@ -106,7 +106,7 @@ async function handleUpload(filePath: string, name: string, size: number) {
   const file = uploadFile.value // 响应式代理：用于判断上传期间是否已移除或重新选择
   formData.value.fileUrl = ''
   try {
-    const fileUrl = await uploadFileFromPath(filePath, undefined, undefined, name)
+    const { url: fileUrl } = await uploadFileFromPath(filePath, undefined, undefined, name)
     if (uploadFile.value !== file) {
       return // 上传期间已移除或重新选择
     }

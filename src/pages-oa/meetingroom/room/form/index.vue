@@ -107,7 +107,7 @@
             <wd-input-number v-model="formData.sort" :min="0" :precision="0" />
           </wd-cell>
           <wd-form-item title="附件" title-width="220rpx">
-            <yd-upload-file v-model="formData.fileUrls" :limit="10" directory="oa/meeting-room" />
+            <yd-upload-file v-model="formData.fileUrls" :max-number="10" directory="oa/meeting-room" />
           </wd-form-item>
           <wd-textarea
             v-model="formData.remark"

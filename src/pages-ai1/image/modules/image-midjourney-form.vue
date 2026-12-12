@@ -310,9 +310,9 @@ defineExpose({ submit, setValues })
         <wd-form-item title="融图图片（2–5 张）" prop="blendImageUrls" layout="vertical">
           <yd-upload-imgs
             v-model="formData.blendImageUrls"
-            :limit="5"
-            :file-size="MJ_IMAGE_MAX_MB"
-            :file-type="MJ_IMAGE_ACCEPT"
+            :max-number="5"
+            :max-size="MJ_IMAGE_MAX_MB"
+            :accept="MJ_IMAGE_ACCEPT"
           />
         </wd-form-item>
         <wd-form-item title="尺寸" layout="vertical">
@@ -327,10 +327,10 @@ defineExpose({ submit, setValues })
       <!-- 换脸 -->
       <template v-else-if="mode === AiImageModeEnum.MIDJOURNEY_SWAP_FACE">
         <wd-form-item title="来源脸" prop="swapSourceUrl" layout="vertical">
-          <yd-upload-img v-model="formData.swapSourceUrl" :file-size="MJ_IMAGE_MAX_MB" :file-type="MJ_IMAGE_ACCEPT" />
+          <yd-upload-img v-model="formData.swapSourceUrl" :max-size="MJ_IMAGE_MAX_MB" :accept="MJ_IMAGE_ACCEPT" />
         </wd-form-item>
         <wd-form-item title="目标图" prop="swapTargetUrl" layout="vertical">
-          <yd-upload-img v-model="formData.swapTargetUrl" :file-size="MJ_IMAGE_MAX_MB" :file-type="MJ_IMAGE_ACCEPT" />
+          <yd-upload-img v-model="formData.swapTargetUrl" :max-size="MJ_IMAGE_MAX_MB" :accept="MJ_IMAGE_ACCEPT" />
         </wd-form-item>
         <view class="px-32rpx pb-20rpx text-22rpx text-[#999]">
           把来源脸换到目标图上；换脸结果没有 U / V 按钮
@@ -373,9 +373,9 @@ defineExpose({ submit, setValues })
         <wd-form-item v-if="mode === AiImageModeEnum.MIDJOURNEY_IMAGE" title="参考图（1–5 张）" prop="referenceImageUrls" layout="vertical">
           <yd-upload-imgs
             v-model="formData.referenceImageUrls"
-            :limit="5"
-            :file-size="MJ_IMAGE_MAX_MB"
-            :file-type="MJ_IMAGE_ACCEPT"
+            :max-number="5"
+            :max-size="MJ_IMAGE_MAX_MB"
+            :accept="MJ_IMAGE_ACCEPT"
           />
         </wd-form-item>
 
@@ -435,7 +435,7 @@ defineExpose({ submit, setValues })
         <template v-if="mode === AiImageModeEnum.MIDJOURNEY_CONSISTENCY">
           <wd-form-item title="角色参考 --cref" layout="vertical">
             <template v-if="version.cref">
-              <yd-upload-img v-model="formData.crefUrl" :file-size="MJ_IMAGE_MAX_MB" :file-type="MJ_IMAGE_ACCEPT" />
+              <yd-upload-img v-model="formData.crefUrl" :max-size="MJ_IMAGE_MAX_MB" :accept="MJ_IMAGE_ACCEPT" />
             </template>
             <view v-else class="text-22rpx text-[#999]">
               {{ version.why?.cref || '--cref 是旧版角色参考，仅 V6.1、Niji 6 可用' }}
@@ -445,7 +445,7 @@ defineExpose({ submit, setValues })
             <wd-input-number v-model="formData.characterWeight" :min="0" :max="100" />
           </wd-form-item>
           <wd-form-item title="风格参考 --sref" prop="srefUrl" layout="vertical">
-            <yd-upload-img v-model="formData.srefUrl" :file-size="MJ_IMAGE_MAX_MB" :file-type="MJ_IMAGE_ACCEPT" />
+            <yd-upload-img v-model="formData.srefUrl" :max-size="MJ_IMAGE_MAX_MB" :accept="MJ_IMAGE_ACCEPT" />
           </wd-form-item>
           <wd-form-item title="风格权重 --sw" title-width="220rpx" center>
             <wd-input-number v-model="formData.styleWeight" :min="0" :max="1000" />

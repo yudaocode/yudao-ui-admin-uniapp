@@ -268,10 +268,10 @@ watch(() => [videoModel.value, formData.value.videoResolution] as const, ([model
           clearable
         />
         <wd-form-item title="素材图片" title-width="180rpx" layout="vertical">
-          <yd-upload-imgs v-model="formData.materialUrls" :limit="9" />
+          <yd-upload-imgs v-model="formData.materialUrls" :max-number="9" />
         </wd-form-item>
         <wd-form-item title="手动起始帧" title-width="180rpx" layout="vertical">
-          <yd-upload-img v-model="formData.manualStartFrameUrl" :file-size="10" />
+          <yd-upload-img v-model="formData.manualStartFrameUrl" :max-size="10" />
           <view class="mt-8rpx text-22rpx text-[#999]">
             使用起始帧时，优先使用手动起始帧，否则使用关键帧
           </view>

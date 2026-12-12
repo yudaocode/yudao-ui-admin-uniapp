@@ -292,7 +292,7 @@ async function recognize() {
       const name = `${(audioName.value || 'asr').replace(/\.[^.]+$/, '')}.wav`
       let url: string
       try {
-        url = await uploadFileFromPath(wavPath, undefined, 'audio/wav', name)
+        url = (await uploadFileFromPath(wavPath, undefined, 'audio/wav', name)).url
       } finally {
         // #ifdef H5
         URL.revokeObjectURL(wavPath)

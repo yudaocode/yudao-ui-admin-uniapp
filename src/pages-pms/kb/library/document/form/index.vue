@@ -175,8 +175,8 @@ onMounted(getDetail)
           <wd-form-item v-if="isFileDocument" title="文件" title-width="220rpx" prop="content">
             <yd-upload-file
               v-model="formData.content"
-              :limit="1"
-              :file-size="PmsKnowledgeUploadFileSize"
+              :max-number="1"
+              :max-size="PmsKnowledgeUploadFileSize"
               @uploaded="handleFileUploaded"
             />
           </wd-form-item>

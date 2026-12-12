@@ -236,7 +236,7 @@ async function handleSubmit() {
   try {
     const maskPath = await buildMaskPath()
     const maskName = `mask-${source.id}-${Date.now()}.png`
-    const maskUrl = await uploadFileFromPath(maskPath, undefined, 'image/png', maskName)
+    const { url: maskUrl } = await uploadFileFromPath(maskPath, undefined, 'image/png', maskName)
     await midjourneyModal({ id: source.id, prompt: prompt.value, maskUrl })
     toast.success('已提交局部重绘')
     visible.value = false

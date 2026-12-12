@@ -135,7 +135,7 @@
             />
           </wd-form-item>
           <wd-form-item title="附件" title-width="220rpx" prop="fileUrls">
-            <yd-upload-file v-model="formData.fileUrls" :limit="5" directory="oa/seal-apply" />
+            <yd-upload-file v-model="formData.fileUrls" :max-number="5" directory="oa/seal-apply" />
           </wd-form-item>
         </wd-cell-group>
       </wd-form>

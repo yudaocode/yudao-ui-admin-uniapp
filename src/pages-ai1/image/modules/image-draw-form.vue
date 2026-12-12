@@ -228,9 +228,9 @@ defineExpose({ submit, setValues })
       <wd-form-item v-if="capability.reference.max > 0" :title="`参考图（最多 ${capability.reference.max} 张）`" layout="vertical">
         <yd-upload-imgs
           v-model="formData.referenceImageUrls"
-          :limit="capability.reference.max"
-          :file-size="capability.reference.maxMb"
-          :file-type="capability.reference.accept"
+          :max-number="capability.reference.max"
+          :max-size="capability.reference.maxMb"
+          :accept="capability.reference.accept"
         />
         <view class="mt-8rpx text-22rpx text-[#999]">
           单张 ≤ {{ capability.reference.maxMb }} MB，{{ capability.reference.accept?.join(' / ') }}

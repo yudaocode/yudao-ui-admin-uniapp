@@ -56,7 +56,7 @@
             />
           </wd-form-item>
           <wd-form-item title="附件" title-width="200rpx" prop="fileUrls">
-            <yd-upload-file v-model="formData.fileUrls" :limit="10" directory="oa/supply-apply" />
+            <yd-upload-file v-model="formData.fileUrls" :max-number="10" directory="oa/supply-apply" />
           </wd-form-item>
         </wd-cell-group>
       </wd-form>

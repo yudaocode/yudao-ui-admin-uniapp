@@ -46,8 +46,8 @@
               <yd-upload-file
                 v-model="formData.appealFileUrls"
                 directory="hrm/performance/appeal"
-                :limit="5"
-                :file-size="20"
+                :max-number="5"
+                :max-size="20"
               />
             </wd-form-item>
           </wd-cell-group>

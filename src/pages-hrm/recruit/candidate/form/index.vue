@@ -83,9 +83,9 @@
             <yd-upload-file
               v-model="formData.resumeUrls"
               directory="hrm/recruit/candidate/resume"
-              :limit="5"
-              :file-size="20"
-              :file-type="['doc', 'docx', 'pdf']"
+              :max-number="5"
+              :max-size="20"
+              :accept="['doc', 'docx', 'pdf']"
             />
           </wd-form-item>
           <wd-form-item title="备注" title-width="180rpx" prop="remark" vertical>

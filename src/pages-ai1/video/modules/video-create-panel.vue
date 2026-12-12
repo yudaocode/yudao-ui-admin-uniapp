@@ -281,34 +281,34 @@ defineExpose({ submit, applySame })
               </wd-radio-group>
             </wd-form-item>
             <wd-form-item v-if="usesFirstFrame" title="首帧图片" prop="inputs.first_frame" layout="vertical">
-              <yd-upload-img v-model="formData.inputs.first_frame" :file-size="10" />
+              <yd-upload-img v-model="formData.inputs.first_frame" :max-size="10" />
             </wd-form-item>
             <wd-form-item v-if="formData.mode === AiVideoModeEnum.FIRST_LAST" title="尾帧图片" prop="inputs.last_frame" layout="vertical">
-              <yd-upload-img v-model="formData.inputs.last_frame" :file-size="10" />
+              <yd-upload-img v-model="formData.inputs.last_frame" :max-size="10" />
             </wd-form-item>
             <template v-if="formData.mode === AiVideoModeEnum.REFERENCE">
               <wd-form-item :title="`参考图（最多 ${capability.maxReferenceImages} 张）`" prop="inputs.reference_image" layout="vertical">
                 <yd-upload-imgs
                   v-model="formData.inputs.reference_image"
-                  :limit="capability.maxReferenceImages || 1"
-                  :file-size="10"
+                  :max-number="capability.maxReferenceImages || 1"
+                  :max-size="10"
                 />
               </wd-form-item>
               <wd-form-item v-if="capability.referenceVideo" title="参考视频" layout="vertical">
                 <yd-upload-file
                   v-model="formData.inputs.reference_video"
-                  accept="video"
-                  :limit="1"
-                  :file-size="50"
-                  :file-type="['mp4', 'mov']"
+                  media-type="video"
+                  :max-number="1"
+                  :max-size="50"
+                  :accept="['mp4', 'mov']"
                 />
               </wd-form-item>
               <wd-form-item v-if="capability.referenceAudio" title="参考音频" layout="vertical">
                 <yd-upload-file
                   v-model="formData.inputs.reference_audio"
-                  :limit="1"
-                  :file-size="15"
-                  :file-type="['mp3', 'wav']"
+                  :max-number="1"
+                  :max-size="15"
+                  :accept="['mp3', 'wav']"
                 />
               </wd-form-item>
             </template>
@@ -317,14 +317,14 @@ defineExpose({ submit, applySame })
           <!-- 数字人口播、动作模仿：人物图片 + 驱动音频 / 动作视频 -->
           <template v-else>
             <wd-form-item title="人物图片" prop="inputs.image" layout="vertical">
-              <yd-upload-img v-model="formData.inputs.image" :file-size="10" />
+              <yd-upload-img v-model="formData.inputs.image" :max-size="10" />
             </wd-form-item>
             <wd-form-item v-if="formData.type === AiVideoTypeEnum.AVATAR" title="驱动音频" prop="inputs.audio" layout="vertical">
               <yd-upload-file
                 v-model="formData.inputs.audio"
-                :limit="1"
-                :file-size="15"
-                :file-type="['mp3', 'wav']"
+                :max-number="1"
+                :max-size="15"
+                :accept="['mp3', 'wav']"
               />
               <view class="mt-8rpx text-22rpx text-[#999]">
                 上传口播音频，时长限制以所选模型为准
@@ -333,10 +333,10 @@ defineExpose({ submit, applySame })
             <wd-form-item v-else title="动作视频" prop="inputs.video" layout="vertical">
               <yd-upload-file
                 v-model="formData.inputs.video"
-                accept="video"
-                :limit="1"
-                :file-size="50"
-                :file-type="['mp4', 'mov']"
+                media-type="video"
+                :max-number="1"
+                :max-size="50"
+                :accept="['mp4', 'mov']"
               />
               <view class="mt-8rpx text-22rpx text-[#999]">
                 人物将模仿视频中的动作，时长限制以所选模型为准（例如 30 秒内）
