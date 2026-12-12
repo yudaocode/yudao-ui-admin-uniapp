@@ -1,5 +1,15 @@
 import { useUserStore } from '@/store/user'
 
+/** 全部操作权限，对齐 Vue3 v-hasPermi 的 *:*:*，只认后端实际下发的权限码 */
+const ALL_PERMISSION = '*:*:*'
+/** 超级管理员角色，对齐 Vue3 v-hasRole / checkRole，只认后端实际下发的角色标识 */
+const SUPER_ADMIN = 'super_admin'
+
+/** 是否至少请求了一个非空的权限码或角色：空数组、空白串、非字符串都不算 */
+function hasValidItem(values: unknown): values is string[] {
+  return Array.isArray(values) && values.some(item => typeof item === 'string' && item.trim() !== '')
+}
+
 /**
  * 权限控制 Hook
  * @description 提供基于角色和权限码的权限判断方法
@@ -9,24 +19,36 @@ function useAccess() {
 
   /**
    * 基于角色判断是否有权限
-   * @description 通过用户的角色列表判断是否具有指定角色
+   * @description 通过用户的角色列表判断是否具有指定角色；拥有 super_admin 角色时放行（不影响权限码判断）
    * @param roles 需要判断的角色列表
    * @returns 是否具有指定角色中的任意一个
    */
   function hasAccessByRoles(roles: string[]): boolean {
+    if (!hasValidItem(roles)) {
+      return false
+    }
     const userRoleSet = new Set(userStore.roles)
+    if (userRoleSet.has(SUPER_ADMIN)) {
+      return true
+    }
     const intersection = roles.filter(item => userRoleSet.has(item))
     return intersection.length > 0
   }
 
   /**
    * 基于权限码判断是否有权限
-   * @description 通过用户的权限码列表判断是否具有指定权限
+   * @description 通过用户的权限码列表判断是否具有指定权限；拥有 *:*:* 时放行（不影响角色判断）
    * @param codes 需要判断的权限码列表
    * @returns 是否具有指定权限码中的任意一个
    */
   function hasAccessByCodes(codes: string[]): boolean {
+    if (!hasValidItem(codes)) {
+      return false
+    }
     const userCodesSet = new Set(userStore.permissions)
+    if (userCodesSet.has(ALL_PERMISSION)) {
+      return true
+    }
     const intersection = codes.filter(item => userCodesSet.has(item))
     return intersection.length > 0
   }
