@@ -85,11 +85,15 @@ function resolveItem(item: MenuItem): MenuItem {
 
 /** 判断菜单是否有访问权限 */
 function hasMenuAccess(item: MenuItem, hasAccessByCodes: (codes: string[]) => boolean) {
+  // 只有 permission 和 permissions 都没写才算未配置；显式的 []、空串交给权限判断，按无权限处理
+  if (item.permission === undefined && item.permissions === undefined) {
+    return true
+  }
   const permissions = [
     item.permission,
     ...(item.permissions || []),
   ].filter(Boolean) as string[]
-  return permissions.length === 0 || hasAccessByCodes(permissions)
+  return hasAccessByCodes(permissions)
 }
 
 /**

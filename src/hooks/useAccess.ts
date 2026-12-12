@@ -5,9 +5,15 @@ const ALL_PERMISSION = '*:*:*'
 /** 超级管理员角色，对齐 Vue3 v-hasRole / checkRole，只认后端实际下发的角色标识 */
 const SUPER_ADMIN = 'super_admin'
 
-/** 是否至少请求了一个非空的权限码或角色：空数组、空白串、非字符串都不算 */
-function hasValidItem(values: unknown): values is string[] {
-  return Array.isArray(values) && values.some(item => typeof item === 'string' && item.trim() !== '')
+/**
+ * 取出请求里的有效项：只保留非空白的字符串，比较时仍用原字符串
+ * 非数组、空数组、空串、空白串、非字符串和稀疏数组的空位都不算有效项
+ */
+function getValidItems(values: unknown): string[] {
+  if (!Array.isArray(values)) {
+    return []
+  }
+  return values.filter((item): item is string => typeof item === 'string' && item.trim() !== '')
 }
 
 /**
@@ -24,15 +30,15 @@ function useAccess() {
    * @returns 是否具有指定角色中的任意一个
    */
   function hasAccessByRoles(roles: string[]): boolean {
-    if (!hasValidItem(roles)) {
+    const validRoles = getValidItems(roles)
+    if (validRoles.length === 0) {
       return false
     }
     const userRoleSet = new Set(userStore.roles)
     if (userRoleSet.has(SUPER_ADMIN)) {
       return true
     }
-    const intersection = roles.filter(item => userRoleSet.has(item))
-    return intersection.length > 0
+    return validRoles.some(item => userRoleSet.has(item))
   }
 
   /**
@@ -42,15 +48,15 @@ function useAccess() {
    * @returns 是否具有指定权限码中的任意一个
    */
   function hasAccessByCodes(codes: string[]): boolean {
-    if (!hasValidItem(codes)) {
+    const validCodes = getValidItems(codes)
+    if (validCodes.length === 0) {
       return false
     }
     const userCodesSet = new Set(userStore.permissions)
     if (userCodesSet.has(ALL_PERMISSION)) {
       return true
     }
-    const intersection = codes.filter(item => userCodesSet.has(item))
-    return intersection.length > 0
+    return validCodes.some(item => userCodesSet.has(item))
   }
 
   return {

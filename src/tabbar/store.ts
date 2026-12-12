@@ -64,7 +64,8 @@ export function isTabbarItemVisible(itemOrIndex?: CustomTabBarItem | number) {
   if (!item) {
     return false
   }
-  if (!item.roles?.length) {
+  // 没写 roles 时不做角色判断；显式的 []、空串交给 hasAccessByRoles，按无权限处理
+  if (item.roles === undefined) {
     return true
   }
   return useAccess().hasAccessByRoles(item.roles)
