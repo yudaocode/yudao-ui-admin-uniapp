@@ -211,7 +211,7 @@ function handleSubmit() {
           :max-number="ATTACHMENT_LIMIT"
           :max-size="ATTACHMENT_MAX_SIZE"
           :accept="ATTACHMENT_FILE_TYPES"
-          :is-show-tip="false"
+          :show-description="false"
         />
       </view>
     </wd-popup>

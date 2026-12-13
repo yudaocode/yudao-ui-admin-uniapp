@@ -1,6 +1,7 @@
+import type { IUserInfoRes } from '@/api/types/login'
 import { isRef } from 'vue'
 import { FORM_CREATE_TYPE_GROUPS } from '@/pages-bpm/components/form-create/packages/core/src/registry'
-import { parseJson } from '@/pages-bpm/components/form-create/packages/utils/src'
+import { isEmptyValue, parseJson } from '@/pages-bpm/components/form-create/packages/utils/src'
 import { FORM_FIELD_PERMISSION } from '@/pages-bpm/components/form-create/types/typing'
 
 export interface FormCreateRule {
@@ -246,6 +247,47 @@ function collectFieldRules(rules?: FormCreateRule[], fieldRules: FormCreateRule[
     }
   })
   return fieldRules
+}
+
+/**
+ * 按设计器的「默认选中当前用户 / 部门」，把当前用户、部门写入字段默认值，与 PC 的 UserSelect defaultCurrentUser、DeptSelect defaultCurrentDept 一致。
+ *
+ * 1. 只在首次发起流程时调用：重新发起、审批、详情回显保留流程已有的值
+ * 2. 设计器已设置默认值的字段不覆盖；表单已有的字段值（含用户清空后的值）优先于默认值，重新渲染时不再预填
+ * 3. 单选为编号，多选为数组，编号类型与当前用户信息一致；账号没有部门时不预填
+ * 4. 部门选择器返回部门名称时，当前用户信息里没有部门名称，不预填
+ * 5. 子表单的子字段同样写入规则，新增的行也会预填
+ *
+ * @param rules 表单规则
+ * @param user 当前用户信息
+ */
+export function applyCurrentUserDefaults(rules: FormCreateRule[], user?: Partial<IUserInfoRes>) {
+  const userId = user?.id ?? user?.userId
+  collectFieldRules(rules).forEach((rule) => {
+    const fieldRules = isSubForm(rule) ? getSubFieldRules(rule) : [rule]
+    fieldRules.forEach(item => applyCurrentUserDefault(item, userId, user?.deptId))
+  })
+}
+
+function applyCurrentUserDefault(rule: FormCreateRule, userId?: number | string, deptId?: number | string) {
+  if (!isEmptyValue(rule.value)) {
+    return
+  }
+  let value: number | string | undefined
+  if (rule.type === 'UserSelect' && rule.props?.defaultCurrentUser) {
+    value = userId
+  } else if (rule.type === 'DeptSelect' && rule.props?.defaultCurrentDept && rule.props?.returnType !== 'name') {
+    value = deptId
+  }
+  if (!isValidId(value)) {
+    return
+  }
+  rule.value = rule.props?.multiple || rule.props?.mode === 'multiple' ? [value] : value
+}
+
+/** 是否为有效编号：未登录时用户编号为 -1，没有部门时部门编号为空或 0 */
+function isValidId(value?: number | string): value is number | string {
+  return typeof value === 'number' ? value > 0 : typeof value === 'string' && value.trim() !== ''
 }
 
 /** 过滤不属于 form-create 表单字段的流程变量。用于重新发起流程时清理审批人等非表单变量。 */

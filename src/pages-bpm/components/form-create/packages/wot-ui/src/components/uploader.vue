@@ -34,6 +34,7 @@
       :max-number="single ? 1 : configuredLimit"
       :max-size="maxSize"
       :accept="acceptList"
+      :show-description="showDescription"
       @update:model-value="onUpdate"
       @success="emit('success', $event)"
       @fail="emit('fail', $event)"
@@ -78,6 +79,7 @@ const acceptList = computed<string[]>(() => {
   const accept = props.rule.props?.accept
   return Array.isArray(accept) ? accept.map(item => String(item || '').trim()).filter(Boolean) : []
 })
+const showDescription = computed(() => props.rule.props?.showDescription !== false) // 未配置时显示大小、格式提示，与设计器默认值一致
 
 // ===== 表单值 ↔ 组件值的归一化 =====
 const arrayValue = computed(() => toUrlArray(props.modelValue))

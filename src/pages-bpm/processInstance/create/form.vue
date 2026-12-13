@@ -12,7 +12,8 @@ import { getProcessDefinition } from '@/api/bpm/definition'
 import { createProcessInstance, getApprovalDetail, getProcessInstance } from '@/api/bpm/process-instance'
 import FormCreate from '@/pages-bpm/components/form-create/packages/wot-ui/src/index.vue'
 import ProcessInstanceTimeline from '@/pages-bpm/processInstance/components/time-line.vue'
-import { applySubFormsPermission, decodeFields, filterFormVariablesByFields, hasSubForm, isSubFieldPermissionField, setConfAndFields2 } from '@/pages-bpm/utils'
+import { applyCurrentUserDefaults, applySubFormsPermission, decodeFields, filterFormVariablesByFields, hasSubForm, isSubFieldPermissionField, setConfAndFields2 } from '@/pages-bpm/utils'
+import { useUserStore } from '@/store'
 import { delay, navigateBackPlus } from '@/utils'
 import { BpmCandidateStrategyEnum, BpmNodeIdEnum } from '@/utils/constants'
 import { setTabParams } from '@/utils/url'
@@ -25,6 +26,7 @@ definePage({
 })
 
 const toast = useToast()
+const userStore = useUserStore()
 
 const loading = ref(true)
 const submitting = ref(false)
@@ -115,7 +117,16 @@ function setSubFormsPermission(formFieldsPermission: Record<string, string>) {
   subFormsPermission = permission
   const rule = decodeFields(formFields)
   applySubFormsPermission(rule, formFieldsPermission)
+  applyRuleDefaults(rule)
   detailForm.value.rule = rule
+}
+
+/** 首次发起时，预填默认选中的当前用户、部门；已有的字段值优先，重新发起保留原流程的值 */
+function applyRuleDefaults(rule: FormCreatePreview['rule']) {
+  if (processInstanceId.value) {
+    return
+  }
+  applyCurrentUserDefaults(rule, userStore.userInfo)
 }
 
 /** 确认发起人自选审批人 */
@@ -250,6 +261,7 @@ onLoad(async (options) => {
       ? await getRestartFormVariables(definition.formFields)
       : {}
     setConfAndFields2(detailForm, definition.formConf, definition.formFields, formVariables)
+    applyRuleDefaults(detailForm.value.rule)
     formFields = definition.formFields
     detailForm.value.option = {
       ...detailForm.value.option,

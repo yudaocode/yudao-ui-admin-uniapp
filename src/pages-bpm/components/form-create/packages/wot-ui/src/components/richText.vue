@@ -3,7 +3,7 @@
     <wd-textarea
       :model-value="textValue"
       :placeholder="placeholder"
-      :disabled="disabled"
+      :disabled="disabled || !!rule.props?.readonly"
       clearable
       @update:model-value="handleUpdate"
     />
@@ -20,7 +20,7 @@ defineOptions({
 })
 
 const props = defineProps<{
-  disabled?: boolean
+  disabled?: boolean // 字段禁用（含流程字段只读权限）；设计器的「是否只读」为 rule.props.readonly，同样不可编辑
   modelValue?: any
   rule: NormalizedFormCreateRule
   titleWidth?: string | number

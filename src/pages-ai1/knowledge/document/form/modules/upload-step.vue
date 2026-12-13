@@ -93,7 +93,7 @@ function handleNextStep() {
         :max-number="20"
         :max-size="KnowledgeMaxFileSize"
         :accept="allowedExtensions"
-        :is-show-tip="false"
+        :show-description="false"
         @uploaded="handleUploaded"
       />
       <view class="mt-16rpx text-22rpx text-[#999] leading-36rpx">

@@ -14,7 +14,7 @@ export const FORM_CREATE_TYPE_GROUPS = {
   input: ['input', 'Input', 'field', 'password', 'url', 'email', 'search', 'text'],
   inputNumber: ['inputNumber', 'InputNumber', 'number'],
   layoutGroup: ['subForm', 'fcSubForm', 'FcSubForm'],
-  richText: ['Editor', 'editor', 'Tinymce', 'tinymce', 'wangEditor', 'WangEditor', 'richText', 'RichText'],
+  richText: ['Tinymce'],
   select: ['select', 'selectMultiple'],
   signature: ['signature', 'Signature', 'signaturePad', 'SignaturePad', 'sign', 'Sign'],
   slider: ['slider', 'sliderRange'],

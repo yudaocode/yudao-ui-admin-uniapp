@@ -21,7 +21,7 @@
         <text class="yd-upload-file__num">{{ maxNumber > 0 ? `${list.length}/${maxNumber}` : list.length }}</text>
       </view>
     </yd-upload>
-    <view v-if="isShowTip && tipText" class="mt-8rpx text-22rpx text-[#999]">
+    <view v-if="showDescription && tipText" class="mt-8rpx text-22rpx text-[#999]">
       <text>{{ tipText }}</text>
     </view>
   </view>
@@ -40,7 +40,7 @@ const props = withDefaults(defineProps<{
   maxNumber?: number // 文件数量上限，默认 1（绑定单个地址）；多文件时显式传入，非正数不限制
   disabled?: boolean // 是否禁用
   maxSize?: number // 单个文件大小上限（MB），等于上限放行；不传或非正数不限制
-  isShowTip?: boolean // 是否显示大小/格式提示
+  showDescription?: boolean // 是否显示大小/格式提示
 }>(), {
   modelValue: () => [],
   directory: '',
@@ -49,7 +49,7 @@ const props = withDefaults(defineProps<{
   accept: () => ['doc', 'xls', 'ppt', 'txt', 'pdf'],
   maxNumber: 1,
   disabled: false,
-  isShowTip: true,
+  showDescription: true,
 })
 
 const emit = defineEmits<{
