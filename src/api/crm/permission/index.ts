@@ -10,7 +10,7 @@ export interface CrmPermissionRespVO {
   nickname: string // 用户昵称
   deptName: string // 部门名称
   postNames: string[] // 岗位名称数组
-  createTime: Date | string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 数据权限新增/修改 Request VO */

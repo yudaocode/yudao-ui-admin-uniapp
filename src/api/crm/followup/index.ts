@@ -24,7 +24,7 @@ export interface CrmFollowUpRecordRespVO {
   fileUrls?: string[] // 附件
   creator?: string // 创建人
   creatorName?: string // 创建人名字
-  createTime: Date | string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 跟进记录新增/修改 Request VO */

@@ -19,7 +19,7 @@ export interface CrmProductCategoryRespVO {
   id: number // 分类编号
   name: string // 分类名称
   parentId: number // 父级编号
-  createTime: Date | string // 创建时间
+  createTime: Date // 创建时间
   children?: CrmProductCategoryRespVO[] // 子分类，前端构树使用
 }
 

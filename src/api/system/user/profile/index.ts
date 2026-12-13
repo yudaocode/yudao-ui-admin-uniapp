@@ -11,7 +11,7 @@ export interface UserProfileVO {
   avatar?: string
   loginIp: string
   loginDate: string | number | Date
-  createTime: string | number | Date
+  createTime: Date
   roles: { id: number, name: string }[]
   dept: { id: number, name: string }
   posts: { id: number, name: string }[]

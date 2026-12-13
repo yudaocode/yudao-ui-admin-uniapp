@@ -18,7 +18,7 @@ export interface CrmOperateLogRespVO {
   bizId: number // 操作模块业务编号
   action: string // 操作内容
   extra?: string // 拓展字段
-  createTime: Date | string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询操作日志分页 */

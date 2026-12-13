@@ -44,8 +44,8 @@ export interface CrmReceivableRespVO {
   processInstanceId?: string // 工作流编号
   auditStatus: number // 审批状态
   remark?: string // 备注
-  createTime: Date | string // 创建时间
-  updateTime: Date | string // 更新时间
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
   creator?: string // 创建人
   creatorName?: string // 创建人名字
 }

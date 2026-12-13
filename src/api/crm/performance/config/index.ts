@@ -51,7 +51,7 @@ export interface CrmPerformanceConfigRespVO {
   decemberTargetPrice: number // 十二月目标金额
   bizType: number // 目标类型
   yearTargetPrice: number // 年度目标金额
-  createTime: Date | string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 业绩目标对象类型 */

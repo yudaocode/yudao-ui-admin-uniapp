@@ -40,10 +40,10 @@ export interface CrmContractRespVO {
   signUserId?: number // 公司签约人
   signUserName?: string // 公司签约人
   remark?: string // 备注
-  createTime: Date | string // 创建时间
+  createTime: Date // 创建时间
   creator?: string // 创建人
   creatorName?: string // 创建人名字
-  updateTime: Date | string // 更新时间
+  updateTime: Date // 更新时间
   products?: {
     id: number // 编号
     productId: number // 产品编号

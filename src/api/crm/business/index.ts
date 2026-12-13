@@ -55,8 +55,8 @@ export interface CrmBusinessRespVO {
   remark?: string // 备注
   creator?: string // 创建人
   creatorName?: string // 创建人名字
-  createTime: Date | string // 创建时间
-  updateTime: Date | string // 更新时间
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
   products?: {
     id: number // 编号
     productId: number // 产品编号

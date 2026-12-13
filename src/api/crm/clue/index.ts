@@ -44,8 +44,8 @@ export interface CrmClueRespVO {
   remark?: string // 备注
   creator?: string // 创建人
   creatorName?: string // 创建人名字
-  createTime: Date | string // 创建时间
-  updateTime: Date | string // 更新时间
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
 }
 
 /** 线索新增/修改 Request VO */

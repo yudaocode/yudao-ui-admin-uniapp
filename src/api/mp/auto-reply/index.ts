@@ -68,7 +68,7 @@ export interface MpAutoReplyRespVO {
   id: number // 主键
   accountId: number // 公众号账号的编号
   appId: string // 公众号 appId
-  createTime: string | Date // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 新增公众号自动回复 */

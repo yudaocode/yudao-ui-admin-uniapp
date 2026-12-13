@@ -63,7 +63,7 @@ export interface CrmStatisticsCustomerContractSummaryRespVO {
   ownerUserName: string // 负责人
   creator: string // 创建人编号
   creatorUserName: string // 创建人
-  createTime: Date | string // 创建时间
+  createTime: Date // 创建时间
   orderDate: Date | string // 下单日期
 }
 

@@ -40,8 +40,8 @@ export interface CrmCustomerRespVO {
   level: number // 客户等级
   source: number // 客户来源
   remark?: string // 备注
-  createTime: Date | string // 创建时间
-  updateTime: Date | string // 更新时间
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
   creator?: string // 创建人
   creatorName?: string // 创建人名字
   poolDay?: number // 距离加入公海时间

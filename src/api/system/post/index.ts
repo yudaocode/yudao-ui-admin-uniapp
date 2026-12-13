@@ -26,7 +26,7 @@ export interface PostRespVO {
   sort: number // 显示顺序
   status: number // 状态，参见 CommonStatusEnum 枚举
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 岗位信息的精简 Response VO */
