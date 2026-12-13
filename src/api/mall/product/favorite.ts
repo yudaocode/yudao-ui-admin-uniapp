@@ -20,7 +20,7 @@ export interface ProductFavoriteRespVO {
   sliderPicUrls: string[] // 商品轮播图
   sort: number // 排序字段
   status: number // 商品状态
-  createTime: string // 商品创建时间
+  createTime: Date // 商品创建时间
   specType: boolean // 规格类型
   price: number // 商品价格
   marketPrice: number // 市场价，单位使用：分

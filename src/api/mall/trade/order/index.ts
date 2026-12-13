@@ -31,13 +31,13 @@ export interface TradeOrderPageItemRespVO {
   userRemark: string // 用户备注
   status: number // 订单状态
   productCount: number // 购买的商品数量
-  finishTime?: string // 订单完成时间
-  cancelTime?: string // 订单取消时间
+  finishTime?: Date // 订单完成时间
+  cancelTime?: Date // 订单取消时间
   cancelType?: number // 取消类型
   remark?: string // 商家备注
   payOrderId: number // 支付订单编号
   payStatus: boolean // 是否已支付
-  payTime?: string // 付款时间
+  payTime?: Date // 付款时间
   payChannelCode: string // 支付渠道
   totalPrice: number // 商品原价（总）
   discountPrice: number // 订单优惠（总）
@@ -50,8 +50,8 @@ export interface TradeOrderPageItemRespVO {
   deliveryTemplateId?: number // 配送模板编号
   logisticsId?: number // 发货物流公司编号
   logisticsNo?: string // 发货物流单号
-  deliveryTime?: string // 发货时间
-  receiveTime?: string // 收货时间
+  deliveryTime?: Date // 发货时间
+  receiveTime?: Date // 收货时间
   receiverName: string // 收件人名称
   receiverMobile: string // 收件人手机
   receiverAreaId: number // 收件人地区编号

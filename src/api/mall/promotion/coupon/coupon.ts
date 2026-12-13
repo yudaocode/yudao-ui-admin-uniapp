@@ -29,7 +29,7 @@ export interface CouponPageItemRespVO {
   useOrderId?: number // 使用订单号
   useTime?: string // 使用时间
   id: number // 优惠券编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
   nickname?: string // 用户昵称
 }
 

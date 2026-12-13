@@ -33,16 +33,16 @@ export interface AfterSaleRespPageItemVO {
   skuId: number // 商品 SKU 编号
   picUrl?: string // 商品图片
   count: number // 购买数量
-  auditTime?: string // 审批时间
+  auditTime?: Date // 审批时间
   auditUserId?: number // 审批人
   auditReason?: string // 审批备注
   refundPrice: number // 退款金额，单位：分
   payRefundId?: number // 支付退款编号
-  refundTime?: string // 退款时间
+  refundTime?: Date // 退款时间
   logisticsId?: number // 退货物流公司编号
   logisticsNo?: string // 退货物流单号
-  deliveryTime?: string // 退货时间
-  receiveTime?: string // 收货时间
+  deliveryTime?: Date // 退货时间
+  receiveTime?: Date // 收货时间
   receiveReason?: string // 收货备注
   id: number // 售后编号
   createTime: Date // 创建时间
@@ -68,16 +68,16 @@ export interface AfterSaleDetailRespVO {
   skuId: number // 商品 SKU 编号
   picUrl?: string // 商品图片
   count: number // 购买数量
-  auditTime?: string // 审批时间
+  auditTime?: Date // 审批时间
   auditUserId?: number // 审批人
   auditReason?: string // 审批备注
   refundPrice: number // 退款金额，单位：分
   payRefundId?: number // 支付退款编号
-  refundTime?: string // 退款时间
+  refundTime?: Date // 退款时间
   logisticsId?: number // 退货物流公司编号
   logisticsNo?: string // 退货物流单号
-  deliveryTime?: string // 退货时间
-  receiveTime?: string // 收货时间
+  deliveryTime?: Date // 退货时间
+  receiveTime?: Date // 收货时间
   receiveReason?: string // 收货备注
   id: number // 售后编号
   order?: TradeOrderBaseVO

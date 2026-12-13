@@ -32,7 +32,7 @@ export interface PayRefundPageItemRespVO {
   userIp: string // 用户 IP
   channelOrderNo: string // 渠道订单号
   channelRefundNo?: string // 渠道退款单号
-  successTime?: string // 退款成功时间
+  successTime?: Date // 退款成功时间
   channelErrorCode?: string // 调用渠道的错误码
   channelErrorMsg?: string // 调用渠道的错误提示
   channelNotifyData?: string // 支付渠道的额外参数
@@ -58,7 +58,7 @@ export interface PayRefundDetailsRespVO {
   userIp: string // 用户 IP
   channelOrderNo: string // 渠道订单号
   channelRefundNo?: string // 渠道退款单号
-  successTime?: string // 退款成功时间
+  successTime?: Date // 退款成功时间
   channelErrorCode?: string // 调用渠道的错误码
   channelErrorMsg?: string // 调用渠道的错误提示
   channelNotifyData?: string // 支付渠道的额外参数
