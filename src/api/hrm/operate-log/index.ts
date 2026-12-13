@@ -8,7 +8,7 @@ export interface HrmOperateLog {
   userType?: number // 操作人用户类型
   userName?: string // 操作人用户名称
   action?: string // 操作内容
-  createTime?: Date | string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 获得 HRM 操作日志分页 */

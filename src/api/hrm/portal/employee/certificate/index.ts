@@ -7,13 +7,13 @@ export interface EmployeeCertificate {
   name?: string // 证书名称
   level?: string // 证书级别
   no?: string // 证书编码
-  startTime?: Date | string | number // 有效开始日期
-  endTime?: Date | string | number // 有效结束日期
+  startTime?: Date // 有效开始日期
+  endTime?: Date // 有效结束日期
   issuingAuthority?: string // 发证机构
-  issuingTime?: Date | string | number // 发证日期
+  issuingTime?: Date // 发证日期
   remark?: string // 备注
   sort?: number // 排序
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 获得当前员工的证书列表 */

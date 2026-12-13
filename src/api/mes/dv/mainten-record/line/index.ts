@@ -27,7 +27,7 @@ export interface MesDvMaintenRecordLineRespVO {
   status: number // 保养结果
   result?: string // 异常描述
   remark?: string // 备注
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询设备保养记录明细分页 */

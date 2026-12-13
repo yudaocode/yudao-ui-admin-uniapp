@@ -16,9 +16,9 @@ export interface DiyTemplateRespVO {
   remark?: string // 备注
   previewPicUrls?: string[] // 预览图
   id: number // 装修模板编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
   used: boolean // 是否使用
-  usedTime?: string // 使用时间
+  usedTime?: Date // 使用时间
 }
 
 /** 装修模板创建 Request VO */

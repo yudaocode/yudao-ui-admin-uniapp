@@ -17,7 +17,7 @@ export interface ImFaceUserItemManagerRespVO {
   name?: string // 表情名
   width?: number // 渲染宽度（像素）
   height?: number // 渲染高度（像素）
-  createTime: string // 添加时间
+  createTime: Date // 添加时间
 }
 
 /** 查询用户表情分页 */

@@ -19,7 +19,7 @@ export interface CombinationActivityPageItemRespVO {
   virtualGroup: boolean // 虚拟成团
   limitDuration: number // 限制时长（小时）
   id: number // 活动编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
   status: number // 活动状态
   products: CombinationProductRespVO[] // 拼团商品
   spuName: string // 商品名称
@@ -36,7 +36,7 @@ export interface CombinationProductRespVO {
   skuId: number // 商品 SKU 编号
   combinationPrice: number // 拼团价格，单位：分
   id: number // 编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 拼团活动 Response VO */
@@ -50,7 +50,7 @@ export interface CombinationActivityRespVO {
   virtualGroup: boolean // 虚拟成团
   limitDuration: number // 限制时长（小时）
   id: number // 活动编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
   userSize: number // 开团人数
   products: CombinationProductRespVO[] // 拼团商品
   spuName: string // 商品 SPU 名字

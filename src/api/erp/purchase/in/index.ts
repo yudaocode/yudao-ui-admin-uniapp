@@ -51,7 +51,7 @@ export interface ErpPurchaseInRespVO {
   supplierId: number // 供应商编号
   supplierName?: string // 供应商名称
   accountId: number // 结算账户编号
-  inTime: Date | string | number // 入库时间
+  inTime: Date // 入库时间
   orderId: number // 采购订单编号
   orderNo: string // 采购订单号
   totalCount: number // 合计数量

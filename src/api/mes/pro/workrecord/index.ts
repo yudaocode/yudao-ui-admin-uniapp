@@ -30,8 +30,8 @@ export interface MesProWorkRecordRespVO {
   workstationCode?: string // 工作站编码
   workstationName?: string // 工作站名称
   type?: number // 当前状态
-  clockInTime?: string | Date // 上工时间
-  clockOutTime?: string | Date // 下工时间
+  clockInTime?: Date // 上工时间
+  clockOutTime?: Date // 下工时间
 }
 
 /** 查询工作记录流水分页 */

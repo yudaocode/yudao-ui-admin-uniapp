@@ -59,7 +59,7 @@ export interface FmsAccountSetRespVO {
   startTime?: number // 启用期间
   standard?: number // 会计制度，参见 FmsAccountingStandardEnum 枚举
   initialized: boolean // 是否已初始化
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
   defaultStatus: boolean // 是否默认账套
   founder: boolean // 是否账套创建人
   level: number // 当前用户的成员权限级别，参见 FmsAccountUserLevelEnum 枚举

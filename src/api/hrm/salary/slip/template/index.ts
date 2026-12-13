@@ -18,7 +18,7 @@ export interface SalarySlipTemplate {
   hideEmpty?: boolean // 是否隐藏空工资项
   defaultStatus?: boolean // 是否默认模板
   options?: SalarySlipTemplateOption[] // 模板工资项
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 获得工资条模板列表 */

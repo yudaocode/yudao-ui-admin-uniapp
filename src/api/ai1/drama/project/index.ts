@@ -83,13 +83,13 @@ export interface AiDramaProjectRespVO {
   composeDuration?: number // 成片时长（秒）
   composeStoryboardCount?: number // 成片镜头数：成片实际拼接的
   composeErrorMessage?: string // 合成失败原因
-  composeFinishTime?: string // 合成完成时间
+  composeFinishTime?: Date // 合成完成时间
   composeStale?: boolean // 成片是否需要重新合成，只在项目详情返回
   composeStaleReason?: string // 需要重新合成的原因：只在项目详情返回
   storyboardCount?: number // 镜头数
   storyboardSuccessCount?: number // 已完成视频的镜头数
-  createTime: string // 创建时间
-  updateTime: string // 更新时间
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
 }
 
 /** AI 短剧项目详情 Response VO：工作台、管理端只读详情共用 */
@@ -116,7 +116,7 @@ export interface AiDramaPublicRespVO {
   userId?: number // 作者编号
   userNickname?: string // 作者昵称
   owner?: boolean // 是否本人的作品
-  updateTime?: string // 更新时间
+  updateTime?: Date // 更新时间
   outline?: string // 剧情简介：取剧本大纲；只在详情返回
   characters?: {
     name: string // 角色名称

@@ -32,7 +32,7 @@ export interface MesWmReturnIssueRespVO {
   workstationId: number // 工作站 ID
   workstationName?: string // 工作站名称
   type?: number // 退料类型
-  returnDate?: string | number | Date // 退料日期
+  returnDate?: Date // 退料日期
   status: number // 状态
   remark?: string // 备注
   createTime: Date // 创建时间

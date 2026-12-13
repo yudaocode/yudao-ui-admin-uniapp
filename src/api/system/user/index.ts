@@ -41,8 +41,8 @@ export interface UserRespVO {
   avatar?: string // 用户头像
   status: number // 状态，参见 CommonStatusEnum 枚举
   loginIp: string // 最后登录 IP
-  loginDate: string | number | Date // 最后登录时间
-  createTime: string // 创建时间
+  loginDate: Date // 最后登录时间
+  createTime: Date // 创建时间
 }
 
 /** 用户精简信息 Response VO */

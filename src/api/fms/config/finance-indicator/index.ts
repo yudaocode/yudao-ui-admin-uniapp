@@ -22,7 +22,7 @@ export interface FmsFinanceIndicatorRespVO {
   formula: string // 指标公式
   sort: number // 展示顺序
   status: number // 状态，参见 CommonStatusEnum 枚举
-  createTime?: number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 查询首页财务指标 */

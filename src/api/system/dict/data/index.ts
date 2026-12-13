@@ -32,7 +32,7 @@ export interface DictDataRespVO {
   colorType?: string // 颜色类型，default、primary、success、info、warning、danger
   cssClass?: string // css 样式
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 字典数据精简 Response VO */

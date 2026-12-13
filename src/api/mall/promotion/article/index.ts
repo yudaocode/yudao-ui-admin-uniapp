@@ -28,7 +28,7 @@ export interface ArticleRespVO {
   content: string // 文章内容
   id: number // 文章编号
   browseCount: number // 浏览量
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 文章管理创建 Request VO */

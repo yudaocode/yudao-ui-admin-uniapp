@@ -21,11 +21,11 @@ export interface BrokerageRecordRespVO {
   description: string // 说明
   status: number // 状态
   frozenDays: number // 冻结时间（天）
-  unfreezeTime?: string // 解冻时间
+  unfreezeTime?: Date // 解冻时间
   sourceUserLevel?: number // 来源用户等级
   sourceUserId?: number // 来源用户编号
   id: number // 编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
   userAvatar?: string // 用户头像
   userNickname?: string // 用户昵称
   sourceUserAvatar?: string // 来源用户头像

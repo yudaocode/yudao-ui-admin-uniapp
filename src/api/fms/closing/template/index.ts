@@ -19,7 +19,7 @@ export interface FmsClosingTemplateRespVO {
     amountRatio: number // 金额比例
   }[] // 结转科目规则数组
   sort: number // 显示顺序
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询结账模板列表 */

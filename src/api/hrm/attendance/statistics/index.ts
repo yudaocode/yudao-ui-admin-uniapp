@@ -12,7 +12,7 @@ export interface AttendanceMonthRecord {
   deptName?: string // 部门名称
   postName?: string // 职位名称
   attendanceGroupName?: string // 考勤组名称
-  entryTime?: Date | string | number // 入职时间
+  entryTime?: Date // 入职时间
   employeeStatus?: number // 员工状态
   workCity?: string // 工作城市
   year: number // 年份
@@ -72,7 +72,7 @@ export interface AttendanceDailyDetail {
   deptId?: number // 部门编号
   deptName?: string // 部门名称
   postName?: string // 职位名称
-  attendanceTime: Date | string | number // 考勤时间
+  attendanceTime: Date // 考勤时间
   shiftName?: string // 班次名称
   scheduled?: boolean // 是否排班
   requiredClockCount?: number // 应打卡次数

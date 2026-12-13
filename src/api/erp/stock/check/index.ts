@@ -37,7 +37,7 @@ export interface ErpStockCheckItemSaveReqVO {
 export interface ErpStockCheckRespVO {
   id: number // 盘点编号
   no: string // 盘点单号
-  checkTime: Date | string | number // 盘点时间
+  checkTime: Date // 盘点时间
   totalCount: number // 合计数量
   totalPrice: number // 合计金额，单位：元
   status: number // 状态，参见 ErpAuditStatus 枚举

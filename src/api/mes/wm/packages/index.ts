@@ -35,7 +35,7 @@ export interface MesWmPackageRespVO {
   id: number // 编号
   code: string // 装箱单编号
   parentId?: number // 父箱 ID
-  packageDate?: string | number | Date // 装箱日期
+  packageDate?: Date // 装箱日期
   salesOrderCode?: string // 销售订单编号
   invoiceCode?: string // 发票编号
   clientId?: number // 客户 ID

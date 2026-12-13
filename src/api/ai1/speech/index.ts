@@ -35,8 +35,8 @@ export interface AiSpeechRespVO {
   audioUrl?: string // 音频地址
   audioSize?: number // 音频大小，单位：字节
   errorMessage?: string // 错误信息
-  createTime: string // 创建时间
-  finishTime?: string // 完成时间
+  createTime: Date // 创建时间
+  finishTime?: Date // 完成时间
 }
 
 /** 合成语音：返回语音编号，结果轮询【我的】语音获取 */

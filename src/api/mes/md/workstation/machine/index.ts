@@ -18,7 +18,7 @@ export interface MesMdWorkstationMachineRespVO {
   machineryName?: string // 设备名称
   quantity?: number // 数量
   remark?: string // 备注
-  createTime?: number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 查询设备资源列表 */

@@ -29,7 +29,7 @@ export interface MesDvRepairLineRespVO {
   malfunctionUrl?: string // 故障图片 URL
   description?: string // 维修描述
   remark?: string // 备注
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询维修工单行分页 */

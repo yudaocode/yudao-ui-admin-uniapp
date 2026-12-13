@@ -20,7 +20,7 @@ export interface MesCalPlanShiftRespVO {
   startTime: string // 开始时间
   endTime: string // 结束时间
   remark?: string // 备注
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询指定排班计划的班次列表 */

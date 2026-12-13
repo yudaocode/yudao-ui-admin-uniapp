@@ -15,12 +15,12 @@ export interface PayDemoOrderRespVO {
   price: number // 价格，单位：分
   payStatus: boolean // 是否已支付
   payOrderId?: number // 支付订单编号
-  payTime?: string // 订单支付时间
+  payTime?: Date // 订单支付时间
   payChannelCode?: string // 支付渠道，参见 PayChannelEnum 枚举
   payRefundId?: number // 支付退款编号
   refundPrice: number // 退款金额，单位：分
-  refundTime?: string // 退款时间
-  createTime: string // 创建时间
+  refundTime?: Date // 退款时间
+  createTime: Date // 创建时间
 }
 
 /** 新增示例订单 */

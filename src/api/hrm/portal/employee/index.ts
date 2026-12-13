@@ -14,7 +14,7 @@ export interface PortalEmployee {
   sex?: number // 性别
   email?: string // 邮箱
   nativePlace?: string // 籍贯
-  birthday?: Date | string | number // 出生日期
+  birthday?: Date // 出生日期
   age?: number // 年龄
   address?: string // 户籍地址
   highestEducation?: number // 最高学历
@@ -25,17 +25,17 @@ export interface PortalEmployee {
   entryStatus?: number // 入职状态
   status?: number // 员工状态
   type?: number // 聘用形式
-  entryTime?: Date | string | number // 入职时间
+  entryTime?: Date // 入职时间
   entryDay: number // 入职天数
   probation?: number // 试用期，单位月
-  regularTime?: Date | string | number // 转正时间
-  leaveTime?: Date | string | number // 离职时间
+  regularTime?: Date // 转正时间
+  leaveTime?: Date // 离职时间
   postName?: string // 职位名称
   postLevel?: string // 岗位职级
   workCity?: string // 工作城市
   workAddress?: string // 工作地点
   workDetailAddress?: string // 工作详细地址
-  companyAgeStartTime?: Date | string | number // 司龄开始时间
+  companyAgeStartTime?: Date // 司龄开始时间
   companyAge?: number // 司龄，单位年
 }
 

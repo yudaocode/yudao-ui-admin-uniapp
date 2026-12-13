@@ -37,8 +37,8 @@ export interface CrmBusinessRespVO {
   customerId: number // 客户编号
   customerName: string // 客户名称
   followUpStatus: boolean // 跟进状态
-  contactLastTime?: Date | string | number // 最后跟进时间
-  contactNextTime?: Date | string | number // 下次联系时间
+  contactLastTime?: Date // 最后跟进时间
+  contactNextTime?: Date // 下次联系时间
   ownerUserId?: number // 负责人的用户编号
   ownerUserName?: string // 负责人名字
   ownerUserDeptName?: string // 负责人部门
@@ -48,7 +48,7 @@ export interface CrmBusinessRespVO {
   statusName: string // 状态名称
   endStatus?: number // 结束状态
   endRemark?: string // 结束时的备注
-  dealTime?: Date | string | number // 预计成交日期
+  dealTime?: Date // 预计成交日期
   totalProductPrice?: number // 产品总金额
   discountPercent?: number // 整单折扣
   totalPrice?: number // 商机总金额

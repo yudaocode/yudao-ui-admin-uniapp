@@ -79,11 +79,11 @@ export interface AiVideoRespVO {
   progress?: number // 进度
   taskId?: string // 服务商任务编号
   errorMessage?: string // 错误信息
-  finishTime?: string // 完成时间
+  finishTime?: Date // 完成时间
   videoUrl?: string // 视频地址
   coverUrl?: string // 封面地址
   publicStatus: boolean // 是否公开
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 生成视频：视频生成、数字人口播、动作模仿，返回视频编号 */

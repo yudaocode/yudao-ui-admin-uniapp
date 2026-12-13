@@ -27,7 +27,7 @@ export interface Demo03StudentInnerRespVO {
   sex: number // 性别
   birthday: number // 出生日期
   description: string // 简介
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 学生课程（后端直接使用 Demo03CourseDO） */

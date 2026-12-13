@@ -131,8 +131,8 @@ export interface AiDramaStoryboardRespVO {
   videoResolution?: string // 分辨率：空串表示不传
   errorMessage?: string // 失败原因
   planWarnings?: string[] // 规划提示：只在规划分镜时返回，例如角色指定的形象无法唯一匹配
-  createTime?: string // 创建时间
-  updateTime?: string // 更新时间
+  createTime?: Date // 创建时间
+  updateTime?: Date // 更新时间
 }
 
 /** AI 短剧镜头声音预览 Response VO：生成镜头视频时使用的发言角色、参考音频 */
@@ -172,7 +172,7 @@ export interface AiDramaVideoSubmissionRespVO {
   lastFrameUrl?: string // 视频尾帧地址
   errorMessage?: string // 失败原因
   previousVideo?: AiDramaVideoSubmissionVideoSnapshot // 提交前的视频
-  createTime: string // 提交时间
+  createTime: Date // 提交时间
 }
 
 const GENERATE_TIMEOUT = 5 * 60 * 1000 // 同步渲染、转码耗时较长，超时时间放宽到 5 分钟

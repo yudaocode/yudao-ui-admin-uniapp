@@ -33,8 +33,8 @@ export interface AiDramaTaskRespVO {
   taskId?: string // 上游任务编号
   resultUrl?: string // 结果地址
   timeout?: boolean // 是否已超时：进行中且超过 60 分钟未更新
-  createTime?: string // 创建时间
-  updateTime?: string // 更新时间
+  createTime?: Date // 创建时间
+  updateTime?: Date // 更新时间
 }
 
 /** 查询生成任务分页：由角色形象、场景、视觉资产、镜头视频、成片的状态汇总 */

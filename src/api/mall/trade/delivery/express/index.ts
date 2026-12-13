@@ -17,7 +17,7 @@ export interface DeliveryExpressRespVO {
   sort: number // 排序
   status: number // 状态
   id: number // 编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 快递公司精简信息 Response VO */

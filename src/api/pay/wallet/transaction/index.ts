@@ -16,7 +16,7 @@ export interface PayWalletTransactionRespVO {
   price: number // 交易金额，单位分
   title: string // 流水标题
   balance: number // 交易后的余额，单位分
-  createTime: string // 交易时间
+  createTime: Date // 交易时间
 }
 
 /** 查询钱包流水分页 */

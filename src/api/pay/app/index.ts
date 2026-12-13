@@ -48,7 +48,7 @@ export interface PayAppRespVO {
   orderNotifyUrl: string // 支付结果的回调地址
   refundNotifyUrl: string // 退款结果的回调地址
   transferNotifyUrl?: string // 转账结果的回调地址
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 支付应用信息分页查询 Response VO，相比于支付信息，还会多出应用渠道的开关信息 */
@@ -61,7 +61,7 @@ export interface PayAppPageItemRespVO {
   orderNotifyUrl: string // 支付结果的回调地址
   refundNotifyUrl: string // 退款结果的回调地址
   transferNotifyUrl?: string // 转账结果的回调地址
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
   channelCodes: string[] // 已配置的支付渠道编码
 }
 

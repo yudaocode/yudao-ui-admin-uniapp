@@ -27,12 +27,12 @@ export interface AttendanceClock {
 
 /** 员工实际班次与允许打卡时间 */
 export interface AttendanceClockShift {
-  startTime: Date | string | number // 上班时间
-  endTime: Date | string | number // 下班时间
-  clockInStartTime: Date | string | number // 上班打卡开始时间
-  clockInEndTime: Date | string | number // 上班打卡结束时间
-  clockOutStartTime: Date | string | number // 下班打卡开始时间
-  clockOutEndTime: Date | string | number // 下班打卡结束时间
+  startTime: Date // 上班时间
+  endTime: Date // 下班时间
+  clockInStartTime: Date // 上班打卡开始时间
+  clockInEndTime: Date // 上班打卡结束时间
+  clockOutStartTime: Date // 下班打卡开始时间
+  clockOutEndTime: Date // 下班打卡结束时间
 }
 
 /** 查询考勤打卡分页 */

@@ -37,7 +37,7 @@ export interface AiMindMapRespVO {
   inputTokens?: number | null // 输入 Token 数，未知为空
   outputTokens?: number | null // 输出 Token 数，未知为空
   totalTokens?: number | null // 合计 Token 数，未知为空
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 生成思维导图（流式） */

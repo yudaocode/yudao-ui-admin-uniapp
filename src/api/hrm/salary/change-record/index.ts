@@ -16,7 +16,7 @@ export interface SalaryChangeRecord {
   remark?: string // 备注
   salaryOptions?: SalaryOptionValue[] // 转正工资项
   probationSalaryOptions?: SalaryOptionValue[] // 试用期工资项
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 获得员工调薪记录 */

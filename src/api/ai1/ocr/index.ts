@@ -32,8 +32,8 @@ export interface AiOcrRespVO {
   originalText?: string | null // 识别出的原文
   errorMessage?: string // 失败原因
   duration?: number // 识别耗时，单位：毫秒
-  createTime: string // 创建时间
-  updateTime: string // 更新时间
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
 }
 
 const RECOGNIZE_TIMEOUT = 2 * 60 * 1000 // 同步识别，超时时间放宽到 2 分钟

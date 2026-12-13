@@ -41,7 +41,7 @@ export interface ErpFinanceReceiptRespVO {
   id: number // 编号
   no: string // 收款单号
   status: number // 收款状态，参见 ErpAuditStatus 枚举
-  receiptTime: Date | string | number // 收款时间
+  receiptTime: Date // 收款时间
   financeUserId?: number // 财务人员编号
   financeUserName?: string // 财务人员名称
   customerId: number // 客户编号

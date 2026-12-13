@@ -16,7 +16,7 @@ export interface MemberSignInRecordRespVO {
   nickname?: string // 昵称
   day: number // 第几天签到
   point: number // 签到的积分
-  createTime: string // 签到时间
+  createTime: Date // 签到时间
 }
 
 /** 查询签到记录分页 */

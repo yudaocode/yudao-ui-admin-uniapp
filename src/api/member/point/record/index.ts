@@ -20,7 +20,7 @@ export interface MemberPointRecordRespVO {
   description?: string // 积分描述
   point: number // 积分
   totalPoint: number // 变动后的积分
-  createTime: string // 发生时间
+  createTime: Date // 发生时间
 }
 
 /** 查询用户积分记录分页 */

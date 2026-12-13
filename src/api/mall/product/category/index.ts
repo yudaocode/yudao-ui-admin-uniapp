@@ -17,7 +17,7 @@ export interface ProductCategoryRespVO {
   sort: number // 分类排序
   status: number // 开启状态
   description?: string // 分类描述
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 商品分类新增/更新 Request VO */

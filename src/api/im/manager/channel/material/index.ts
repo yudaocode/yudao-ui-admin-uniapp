@@ -32,7 +32,7 @@ export interface ImChannelMaterialRespVO {
   summary?: string // 摘要
   content?: string // 正文；富文本 HTML
   url?: string // 跳转链接
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询素材分页 */

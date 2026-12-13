@@ -20,7 +20,7 @@ export interface MemberExperienceRecordRespVO {
   experience: number // 经验
   totalExperience: number // 变更后的经验
   description: string // 描述
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询会员经验记录分页 */

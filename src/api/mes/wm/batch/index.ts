@@ -30,9 +30,9 @@ export interface MesWmBatchRespVO {
   itemName?: string // 物料名称
   itemSpecification?: string // 规格型号
   unitName?: string // 单位名称
-  produceDate?: string | Date // 生产日期
-  expireDate?: string | number | Date // 有效期
-  receiptDate?: string | number | Date // 入库日期
+  produceDate?: Date // 生产日期
+  expireDate?: Date // 有效期
+  receiptDate?: Date // 入库日期
   vendorId?: number // 供应商 ID
   vendorCode?: string // 供应商编码
   vendorName?: string // 供应商名称

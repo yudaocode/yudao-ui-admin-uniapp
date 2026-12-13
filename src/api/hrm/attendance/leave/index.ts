@@ -11,16 +11,16 @@ export interface AttendanceLeave {
   deptName?: string // 部门名称
   postName?: string // 职位名称
   type: string // 请假类型
-  startTime?: Date | string | number // 请假开始时间
-  endTime?: Date | string | number // 请假结束时间
+  startTime?: Date // 请假开始时间
+  endTime?: Date // 请假结束时间
   day: number // 请假天数
   reason?: string // 请假事由
   remark?: string // 备注
   approvalStatus?: number // 审批状态
   processInstanceId?: string // 流程实例编号
-  approvalTime?: Date | string | number // 审批时间
+  approvalTime?: Date // 审批时间
   approvalReason?: string // 审批意见
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 查询请假记录分页 */

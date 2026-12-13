@@ -32,7 +32,7 @@ export interface MesWmOutsourceIssueRespVO {
   workOrderId?: number // 生产工单ID
   workOrderCode?: string // 生产工单编码
   workOrderName?: string // 生产工单名称
-  issueDate: string | number | Date // 发料日期
+  issueDate: Date // 发料日期
   status: number // 单据状态
   remark?: string // 备注
   createTime: Date // 创建时间

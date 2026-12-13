@@ -30,7 +30,7 @@ export interface SalarySlip {
   realPaySalary?: number // 实发工资
   remark?: string // 备注
   options?: SalarySlipOption[] // 工资条项
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 工资条备注修改请求 */

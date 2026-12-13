@@ -30,7 +30,7 @@ export interface ImFacePackItemRespVO {
   height: number // 渲染高度（像素）
   sort: number // 排序
   status: number // 状态，参见 CommonStatusEnum 枚举
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询表情分页 */

@@ -16,7 +16,7 @@ export interface DiscountActivityRespVO {
   remark?: string // 备注
   id: number // 活动编号
   status: number // 活动状态
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
   products: DiscountActivityProductVO[] // 限时折扣商品
 }
 

@@ -28,7 +28,7 @@ export interface MesProWorkOrderBomRespVO {
   quantity?: number // 预计使用量
   remark?: string // 备注
   itemOrProduct?: string // 物料产品标识
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** MES 工单物料需求 Response VO */

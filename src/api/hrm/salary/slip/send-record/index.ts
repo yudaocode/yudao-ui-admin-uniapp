@@ -13,7 +13,7 @@ export interface SalarySlipSendRecord {
   month?: number // 月份
   creator?: string // 创建人编号
   creatorName?: string // 创建人姓名
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 工资条发送请求 */

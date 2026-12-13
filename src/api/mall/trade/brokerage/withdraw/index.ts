@@ -28,11 +28,11 @@ export interface BrokerageWithdrawRespVO {
   qrCodeUrl?: string // 收款码
   status: number // 状态
   auditReason?: string // 审核驳回原因
-  auditTime?: string // 审核时间
+  auditTime?: Date // 审核时间
   remark?: string // 备注
   payTransferId?: number // 转账单编号
   transferErrorMsg?: string // 转账错误提示
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 驳回申请 Request VO */

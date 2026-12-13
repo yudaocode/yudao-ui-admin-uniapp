@@ -39,7 +39,7 @@ export interface MemberLevelRespVO {
   icon?: string // 等级图标
   backgroundUrl?: string // 等级背景图
   status: number // 状态，参见 CommonStatusEnum 枚举
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 会员等级精简 Response VO */

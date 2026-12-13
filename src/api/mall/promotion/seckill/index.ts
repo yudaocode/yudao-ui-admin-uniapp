@@ -28,7 +28,7 @@ export interface SeckillActivityRespVO {
   totalStock: number // 秒杀总库存
   orderCount: number // 新增订单数
   userCount: number // 付款人数
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
   spuName: string // 商品名称
   picUrl: string // 商品主图
   marketPrice: number // 商品市场价，单位：分
@@ -41,7 +41,7 @@ export interface SeckillProductRespVO {
   seckillPrice: number // 秒杀金额，单位：分
   stock: number // 秒杀库存
   id: number // 秒杀参与商品编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 秒杀活动的详细 Response VO */
@@ -110,7 +110,7 @@ export interface SeckillConfigRespVO {
   status: number // 状态
   id: number // 编号
   seckillActivityCount: number // 秒杀活动数量
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 秒杀时段创建 Request VO */

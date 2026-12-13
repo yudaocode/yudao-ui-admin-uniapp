@@ -12,7 +12,7 @@ export interface FmsDigestRespVO {
   id: number // 常用摘要编号
   accountSetId: number // 账套编号
   content: string // 摘要内容
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询常用摘要列表 */

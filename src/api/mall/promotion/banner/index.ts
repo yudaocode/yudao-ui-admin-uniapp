@@ -18,7 +18,7 @@ export interface BannerRespVO {
   status: number // 状态
   memo?: string // 备注
   id: number // 编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** Banner 创建 Request VO */

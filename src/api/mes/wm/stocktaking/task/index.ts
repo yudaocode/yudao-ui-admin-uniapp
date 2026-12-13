@@ -38,7 +38,7 @@ export interface MesWmStockTakingTaskRespVO {
   id: number // 编号
   code: string // 任务编码
   name: string // 任务名称
-  takingDate?: string | number | Date // 盘点日期
+  takingDate?: Date // 盘点日期
   type: number // 盘点类型
   userId: number // 盘点人 ID
   userNickname?: string // 盘点人昵称

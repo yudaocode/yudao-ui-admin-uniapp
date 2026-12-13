@@ -25,8 +25,8 @@ export interface MesDvMaintenRecordRespVO {
   planId?: number // 计划编号
   planName?: string // 计划名称
   planCode?: string // 计划编码
-  planStartDate?: number // 开始时间
-  planEndDate?: number // 结束日期
+  planStartDate?: Date // 开始时间
+  planEndDate?: Date // 结束日期
   planCycleType?: number // 频率类型
   planCycleCount?: number // 频率数量
   machineryId: number // 设备编号

@@ -46,8 +46,8 @@ export interface AiMcpRespVO {
   userId?: number // 所有者编号
   publicStatus?: boolean // 是否公开到市场（仅控制台使用，用户侧不展示）
   agentNames?: string[] // 引用的 Agent 名称
-  createTime: string // 创建时间
-  updateTime: string // 更新时间
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
 }
 
 /** AI MCP 测试连接 Request VO：只含连接字段 */

@@ -9,8 +9,8 @@ export interface SalaryMonthRecord {
   year?: number // 年份
   month?: number // 月份
   employeeCount?: number // 计薪人数
-  startTime?: string // 计薪开始时间
-  endTime?: string // 计薪结束时间
+  startTime?: Date // 计薪开始时间
+  endTime?: Date // 计薪结束时间
   expectedPaySalary?: number // 应发工资
   personalInsuranceAmount?: number // 个人社保
   personalProvidentFundAmount?: number // 个人公积金
@@ -20,7 +20,7 @@ export interface SalaryMonthRecord {
   corporateProvidentFundAmount?: number // 公司公积金
   status?: number // 工资表状态
   optionHeaders?: SalaryOption[] // 工资项表头
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 薪资核算就绪员工 */
@@ -33,7 +33,7 @@ export interface SalaryPayrollReadinessEmployee {
   postName?: string // 职位名称
   entryStatus?: number // 入职状态
   status?: number // 员工状态
-  entryTime?: Date | string | number // 入职时间
+  entryTime?: Date // 入职时间
 }
 
 /** 薪资核算就绪状态 */
@@ -42,8 +42,8 @@ export interface SalaryPayrollReadiness {
   title?: string // 工资表标题
   year?: number // 年份
   month?: number // 月份
-  startTime?: string // 计薪开始时间
-  endTime?: string // 计薪结束时间
+  startTime?: Date // 计薪开始时间
+  endTime?: Date // 计薪结束时间
   socialSecurityYearMonth?: string // 社保年月
   payrollEmployeeCount?: number // 计薪人数
   salaryEmployeeCount?: number // 已定薪人数

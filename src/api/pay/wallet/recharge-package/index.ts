@@ -32,7 +32,7 @@ export interface WalletRechargePackageRespVO {
   payPrice: number // 支付金额
   bonusPrice: number // 赠送金额
   status: number // 状态，参见 CommonStatusEnum 枚举
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询钱包充值套餐分页 */

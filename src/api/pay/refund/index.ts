@@ -36,7 +36,7 @@ export interface PayRefundPageItemRespVO {
   channelErrorCode?: string // 调用渠道的错误码
   channelErrorMsg?: string // 调用渠道的错误提示
   channelNotifyData?: string // 支付渠道的额外参数
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 退款订单详情 Response VO */
@@ -65,8 +65,8 @@ export interface PayRefundDetailsRespVO {
   order?: {
     subject: string // 商品标题
   } // 支付订单（后端详情接口当前未填充）
-  createTime?: string // 创建时间
-  updateTime?: string // 更新时间
+  createTime?: Date // 创建时间
+  updateTime?: Date // 更新时间
 }
 
 /** 查询退款订单分页 */

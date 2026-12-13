@@ -28,7 +28,7 @@ export interface PayWalletRespVO {
   totalExpense: number // 累计支出，单位分
   totalRecharge: number // 累计充值，单位分
   freezePrice: number // 冻结金额，单位分
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询用户钱包 */

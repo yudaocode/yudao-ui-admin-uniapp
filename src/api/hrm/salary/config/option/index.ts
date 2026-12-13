@@ -15,7 +15,7 @@ export interface SalaryOption {
   enabled: boolean // 是否启用
   templateId?: number // 标准薪资项目录编号
   children?: SalaryOption[] // 子薪资项
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 工资表薪资项新增 */

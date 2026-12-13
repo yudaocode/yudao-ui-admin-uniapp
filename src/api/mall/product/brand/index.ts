@@ -16,7 +16,7 @@ export interface ProductBrandRespVO {
   description?: string // 品牌描述
   status: number // 状态
   id: number // 品牌编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 商品品牌创建 Request VO */

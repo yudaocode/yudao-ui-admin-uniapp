@@ -26,7 +26,7 @@ export interface Demo01ContactRespVO {
   birthday: number // 出生年
   description: string // 简介
   avatar?: string // 头像
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询示例联系人分页 */

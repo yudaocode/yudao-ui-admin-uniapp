@@ -40,7 +40,7 @@ export interface MenuRespVO {
   visible?: boolean // 是否可见
   keepAlive?: boolean // 是否缓存
   alwaysShow?: boolean // 是否总是显示
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
   children?: MenuRespVO[] // 子菜单，前端构树使用
 }
 

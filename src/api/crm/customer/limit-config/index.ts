@@ -18,7 +18,7 @@ export interface CrmCustomerLimitConfigRespVO {
   dealCountEnabled?: boolean // 成交客户是否占有拥有客户数
   users?: UserSimpleRespVO[] // 规则适用人群名称
   depts?: DeptSimpleRespVO[] // 规则适用部门名称
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 客户限制配置新增/修改 Request VO */

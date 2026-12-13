@@ -8,7 +8,7 @@ export interface CrmBusinessStatusRespVO {
   deptIds: number[] // 使用的部门编号
   deptNames: string[] // 使用的部门名称
   creator: string // 创建人
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
   statuses: CrmBusinessStatusStatusRespVO[] // 状态集合
 }
 

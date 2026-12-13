@@ -28,7 +28,7 @@ export interface PortalInsuranceRecord {
   corporateInsuranceAmount?: number // 企业社保金额
   corporateProvidentFundAmount?: number // 企业公积金金额
   status?: number // 参保状态
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
   projects?: PortalInsuranceSchemeProject[] // 社保项目列表，仅详情返回
 }
 

@@ -13,13 +13,13 @@ export interface BrokerageUserPageReqVO extends PageParam {
 /** 分销用户 Response VO */
 export interface BrokerageUserRespVO {
   bindUserId: number // 推广员编号
-  bindUserTime?: string // 推广员绑定时间
+  bindUserTime?: Date // 推广员绑定时间
   brokerageEnabled: boolean // 推广资格
-  brokerageTime?: string // 成为分销员时间
+  brokerageTime?: Date // 成为分销员时间
   price: number // 可用佣金
   frozenPrice: number // 冻结佣金
   id: number // 用户编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
   avatar: string // 用户头像
   nickname: string // 用户昵称
   brokerageUserCount: number // 推广用户数量

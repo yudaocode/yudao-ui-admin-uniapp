@@ -27,7 +27,7 @@ export interface AiWorkflowRespVO {
   remark: string // 备注
   status: number // 状态，参见 CommonStatusEnum 枚举
   graph: string // 工作流模型 JSON
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** AI 工作流测试请求 */

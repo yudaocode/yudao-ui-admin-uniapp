@@ -37,7 +37,7 @@ export interface ErpStockMoveItemSaveReqVO {
 export interface ErpStockMoveRespVO {
   id: number // 调拨编号
   no: string // 调拨单号
-  moveTime: Date | string | number // 调拨时间
+  moveTime: Date // 调拨时间
   totalCount: number // 合计数量
   totalPrice: number // 合计金额，单位：元
   status: number // 状态，参见 ErpAuditStatus 枚举

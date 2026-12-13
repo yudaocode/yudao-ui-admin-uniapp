@@ -25,8 +25,8 @@ export interface ImGroupMessageManagerRespVO {
   atUserIds?: number[] // @ 目标用户编号列表（-1 表示 @所有人）
   atUserNicknames?: (string | null)[] // @ 目标用户昵称列表（-1 位置为 null，前端根据 atUserIds 自行展示「@所有人」）
   receiptStatus?: number // 回执状态，参见 ImMessageReceiptStatusEnum 枚举
-  sendTime: string // 发送时间
-  createTime: string // 创建时间
+  sendTime: Date // 发送时间
+  createTime: Date // 创建时间
 }
 
 /** 查询群聊消息分页 */

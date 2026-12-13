@@ -41,8 +41,8 @@ export interface CouponRespVO {
   userId: number // 用户编号
   takeType: number // 领取方式
   usePrice: number // 是否设置满多少金额可用
-  validStartTime?: string // 固定日期 - 生效开始时间
-  validEndTime?: string // 固定日期 - 生效结束时间
+  validStartTime?: Date // 固定日期 - 生效开始时间
+  validEndTime?: Date // 固定日期 - 生效结束时间
   productScope: number // 商品范围
   productScopeValues?: number[] // 商品范围编号的数组
   discountType: number // 优惠类型
@@ -50,9 +50,9 @@ export interface CouponRespVO {
   discountPrice?: number // 优惠金额
   discountLimitPrice?: number // 折扣上限
   useOrderId?: number // 使用订单号
-  useTime?: string // 使用时间
+  useTime?: Date // 使用时间
   id: number // 优惠券编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 优惠券发放 Request VO */

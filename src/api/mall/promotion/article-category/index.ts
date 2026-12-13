@@ -15,7 +15,7 @@ export interface ArticleCategoryRespVO {
   status: number // 状态，参见 CommonStatusEnum 枚举
   sort: number // 排序
   id: number // 文章分类编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 文章分类精简信息 Response VO */

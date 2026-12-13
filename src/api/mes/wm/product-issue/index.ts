@@ -36,8 +36,8 @@ export interface MesWmProductIssueRespVO {
   clientCode?: string // 客户编号
   clientName?: string // 客户名称
   taskId?: number // 生产任务 ID
-  issueDate?: string | number | Date // 领料日期
-  requiredTime: string | number | Date // 需求时间
+  issueDate?: Date // 领料日期
+  requiredTime: Date // 需求时间
   status: number // 状态
   remark?: string // 备注
   createTime: Date // 创建时间

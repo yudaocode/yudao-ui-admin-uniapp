@@ -19,7 +19,7 @@ export interface Demo02CategoryRespVO {
   id: number // 编号
   name: string // 名字
   parentId: number // 父级编号
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
   children?: Demo02CategoryRespVO[] // 子分类，前端构树使用
 }
 

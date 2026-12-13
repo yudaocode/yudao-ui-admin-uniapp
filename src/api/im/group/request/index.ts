@@ -12,7 +12,7 @@ export interface ImGroupRequestRespVO {
   handleUserId?: number // 处理人用户编号
   addSource?: number // 加入来源，参见 ImGroupAddSourceEnum 枚举
   handleTime?: string // 处理时间
-  createTime: string // 申请创建时间
+  createTime: Date // 申请创建时间
   updateTime?: number // 申请更新时间；增量拉取游标
   userNickname?: string // 申请人 / 被邀请人昵称（实时聚合自 AdminUser）
   userAvatar?: string // 申请人 / 被邀请人头像（实时聚合自 AdminUser）

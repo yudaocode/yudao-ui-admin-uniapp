@@ -10,7 +10,7 @@ export interface UserProfileVO {
   sex?: number
   avatar?: string
   loginIp: string
-  loginDate: string | number | Date
+  loginDate: Date
   createTime: Date
   roles: { id: number, name: string }[]
   dept: { id: number, name: string }

@@ -29,7 +29,7 @@ export interface PayChannelRespVO {
   appId: number // 应用编号
   code: string // 渠道编码，参见 PayChannelEnum 枚举
   config: string // 配置
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询指定应用的支付渠道列表 */

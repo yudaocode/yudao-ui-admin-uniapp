@@ -26,8 +26,8 @@ export interface ImGroupRequestManagerRespVO {
   handleUserId?: number // 处理人用户编号
   handleNickname?: string // 处理人昵称
   handleContent?: string // 处理理由
-  handleTime?: string // 处理时间
-  createTime: string // 创建时间
+  handleTime?: Date // 处理时间
+  createTime: Date // 创建时间
 }
 
 /** 查询加群申请分页 */

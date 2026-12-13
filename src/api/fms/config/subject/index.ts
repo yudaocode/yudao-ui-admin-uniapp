@@ -40,7 +40,7 @@ export interface FmsSubjectRespVO {
   status: number // 状态，参见 CommonStatusEnum 枚举
   level: number // 层级
   auxiliaryTypeNames?: string[] // 辅助核算类别名称数组
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
   children?: FmsSubjectRespVO[] // 子级科目数组，由前端按需生成
 }
 

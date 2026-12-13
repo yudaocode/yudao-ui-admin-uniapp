@@ -63,7 +63,7 @@ export interface AiPptRespVO {
     images?: {
       url: string // 图片地址，切换版本时提交它
       prompt: string // 实际发给绘图模型的完整提示词
-      createTime: string // 生成时间
+      createTime: Date // 生成时间
     }[] // 历史版本
   }[] // 分镜与配图
   coverUrl?: string // 封面图地址
@@ -71,8 +71,8 @@ export interface AiPptRespVO {
   finishCount: number // 已有配图页数
   status: number // 状态，参见 AiPptStatusEnum 枚举
   errorMessage?: string // 失败原因
-  finishTime?: string // 完成时间
-  createTime: string // 创建时间
+  finishTime?: Date // 完成时间
+  createTime: Date // 创建时间
 }
 
 /** 生成 PPT：上传材料时只提交文件地址，由后端按地址读取 */

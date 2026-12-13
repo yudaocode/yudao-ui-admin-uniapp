@@ -61,8 +61,8 @@ export interface MesProWorkOrderRespVO {
   requestDate?: string | number | Date // 需求日期
   parentId?: number // 父工单编号
   parentCode?: string // 父工单编码
-  finishDate?: string | number | Date // 完成时间
-  cancelDate?: string | number | Date // 取消时间
+  finishDate?: Date // 完成时间
+  cancelDate?: Date // 取消时间
   status?: number // 工单状态
   remark?: string // 备注
   createTime: Date // 创建时间

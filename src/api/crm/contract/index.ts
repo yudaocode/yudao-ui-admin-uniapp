@@ -22,15 +22,15 @@ export interface CrmContractRespVO {
   customerName: string // 客户名称
   businessId?: number // 商机编号
   businessName?: string // 商机名称
-  contactLastTime?: Date | string | number // 最后跟进时间
+  contactLastTime?: Date // 最后跟进时间
   ownerUserId?: number // 负责人的用户编号
   ownerUserName?: string // 负责人名字
   ownerUserDeptName?: string // 负责人部门
   processInstanceId?: string // 工作流编号
   auditStatus: number // 审批状态
-  orderDate: Date | string | number // 下单日期
-  startTime?: Date | string | number // 开始时间
-  endTime?: Date | string | number // 结束时间
+  orderDate: Date // 下单日期
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
   totalProductPrice?: number // 产品总金额
   discountPercent?: number // 整单折扣
   totalPrice?: number // 合同金额

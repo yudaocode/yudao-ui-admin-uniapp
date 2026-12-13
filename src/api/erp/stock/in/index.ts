@@ -39,7 +39,7 @@ export interface ErpStockInRespVO {
   no: string // 入库单号
   supplierId?: number // 供应商编号
   supplierName?: string // 供应商名称
-  inTime: Date | string | number // 入库时间
+  inTime: Date // 入库时间
   totalCount: number // 合计数量
   totalPrice: number // 合计金额，单位：元
   status: number // 状态，参见 ErpAuditStatus 枚举

@@ -8,7 +8,7 @@ export interface FmsVoucherRespVO {
   voucherWordId: number // 凭证字编号
   voucherWordName: string // 凭证字
   voucherNumber: number // 凭证号
-  voucherTime: number // 凭证日期
+  voucherTime: Date // 凭证日期
   attachmentUrls: string[] // 附件地址数组
   attachmentCount: number // 附件数
   debitAmount: number // 借方金额
@@ -20,7 +20,7 @@ export interface FmsVoucherRespVO {
   creatorUserName?: string // 制单人名称
   reviewerUserId?: number // 审核人后台用户编号
   reviewerUserName?: string // 审核人名称
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
   entries: {
     id: number // 分录编号
     digest: string // 摘要内容

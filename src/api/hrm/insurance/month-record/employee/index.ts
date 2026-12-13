@@ -30,7 +30,7 @@ export interface InsuranceMonthEmployeeRecord {
   postName?: string // 职位名称
   entryStatus?: number // 入职状态
   employeeStatus?: number // 员工状态
-  entryTime?: Date | string | number // 入职时间
+  entryTime?: Date // 入职时间
   schemeId?: number // 社保方案编号
   schemeName?: string // 社保方案名称
   areaId?: number // 参保地区编号
@@ -48,7 +48,7 @@ export interface InsuranceMonthEmployeeRecord {
   status?: number // 参保状态
   socialSecurityProjectList: InsuranceMonthEmployeeProject[] // 社保项目
   providentFundProjectList: InsuranceMonthEmployeeProject[] // 公积金项目
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 员工月度社保项目调整请求 */

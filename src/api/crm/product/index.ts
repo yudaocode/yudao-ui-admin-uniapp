@@ -36,8 +36,8 @@ export interface CrmProductRespVO {
   ownerUserName: string // 负责人的用户昵称
   creator: string // 创建人编号
   creatorName: string // 创建人名字
-  createTime: number // 创建时间
-  updateTime: number // 更新时间
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
 }
 
 /** 查询产品分页 */

@@ -16,8 +16,8 @@ export interface AiAgentMemoryRespVO {
   userNickname?: string // 用户昵称
   content: string // 记忆正文，按维度分节的 Markdown
   lastMessageId: number // 已归档的最后消息编号
-  createTime: string // 创建时间
-  updateTime: string // 更新时间
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
 }
 
 /** AI 长期记忆修改【我的】Request VO */

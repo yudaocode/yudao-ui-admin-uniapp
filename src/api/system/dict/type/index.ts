@@ -25,7 +25,7 @@ export interface DictTypeRespVO {
   type: string // 字典类型
   status: number // 状态，参见 CommonStatusEnum 枚举类
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 字典类型精简信息 Response VO */

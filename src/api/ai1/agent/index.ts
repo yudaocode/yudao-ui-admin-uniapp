@@ -71,7 +71,7 @@ export interface AiAgentRespVO {
   sandboxConfigId?: number // 沙箱配置编号，为空表示不使用沙箱
   status: number // 状态，参见 CommonStatusEnum 枚举
   createTime: string // 创建时间
-  updateTime: string // 更新时间
+  updateTime: Date // 更新时间
 }
 
 /** AI Agent 草稿生成 Request VO */

@@ -32,7 +32,7 @@ export interface MesWmPackageLineRespVO {
   workOrderId?: number // 生产工单 ID
   workOrderCode?: string // 生产工单编号
   batchCode?: string // 批次号
-  expireDate?: string | number | Date // 有效期
+  expireDate?: Date // 有效期
   remark?: string // 备注
   createTime: Date // 创建时间
 }

@@ -22,7 +22,7 @@ export interface MemberTagUpdateReqVO {
 export interface MemberTagRespVO {
   id: number // 编号
   name: string // 标签名称
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 新增会员标签 */

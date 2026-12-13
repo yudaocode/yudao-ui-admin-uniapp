@@ -55,8 +55,8 @@ export interface MesWmStockTakingPlanRespVO {
   code: string // 方案编码
   name: string // 方案名称
   type: number // 盘点类型
-  startTime?: string | number | Date // 计划开始时间
-  endTime?: string | number | Date // 计划结束时间
+  startTime?: Date // 计划开始时间
+  endTime?: Date // 计划结束时间
   blindFlag: boolean // 是否盲盘
   frozen: boolean // 是否冻结库存
   status: number // 状态

@@ -64,7 +64,7 @@ export interface CrmStatisticsCustomerContractSummaryRespVO {
   creator: string // 创建人编号
   creatorUserName: string // 创建人
   createTime: Date // 创建时间
-  orderDate: Date | string // 下单日期
+  orderDate: Date // 下单日期
 }
 
 /** 公海客户分析(按日期) VO */

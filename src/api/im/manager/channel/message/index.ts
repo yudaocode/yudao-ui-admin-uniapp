@@ -25,7 +25,7 @@ export interface ImChannelMessageRespVO {
   type: number // 消息类型，参见 ImContentTypeEnum 枚举
   content?: string // 消息内容；payload JSON 快照
   receiverUserIds?: number[] // 接收人编号列表；为空表示全员
-  sendTime: string // 发送时间
+  sendTime: Date // 发送时间
 }
 
 /** 立即推送频道消息 */

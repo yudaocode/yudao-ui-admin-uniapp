@@ -46,7 +46,7 @@ export interface DiscussionReply {
   likeCount?: number // 点赞数
   liked?: boolean // 当前用户是否已点赞
   likeUserNames?: string[] // 点赞人用户昵称列表
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
   children?: DiscussionReply[] // 楼层内的子回复
 }
 

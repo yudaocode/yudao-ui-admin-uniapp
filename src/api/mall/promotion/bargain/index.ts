@@ -27,7 +27,7 @@ export interface BargainActivityPageItemRespVO {
   picUrl: string // 商品主图
   status: number // 活动状态
   totalStock: number // 活动总库存
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
   recordUserCount: number // 总砍价的用户数量
   recordSuccessUserCount: number // 成功砍价的用户数量
   helpUserCount: number // 帮助砍价的用户数量
@@ -50,7 +50,7 @@ export interface BargainActivityRespVO {
   randomMaxPrice: number // 用户每次砍价的最大金额
   id: number // 活动编号
   status: number // 活动状态
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 砍价活动创建 Request VO */
@@ -106,7 +106,7 @@ export interface BargainRecordPageItemRespVO {
   orderId?: number // 订单编号
   endTime: string // 结束时间
   id: number // 记录编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
   helpCount: number // 帮砍次数
   nickname?: string // 用户昵称
   avatar: string // 用户头像
@@ -125,7 +125,7 @@ export interface BargainHelpRespVO {
   recordId: number // 砍价记录编号
   reducePrice: number // 减少砍价，单位：分
   id: number // 砍价助力编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
   nickname?: string // 用户昵称
   avatar: string // 用户头像
 }

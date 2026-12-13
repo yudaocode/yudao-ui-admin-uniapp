@@ -24,7 +24,7 @@ export interface PayTransferRespVO {
   channelCode: string // 转账渠道编码，参见 PayChannelEnum 枚举
   merchantTransferId: string // 商户转账单编号
   status: number // 转账状态，参见 PayTransferStatusEnum 枚举
-  successTime?: string // 转账成功时间
+  successTime?: Date // 转账成功时间
   price: number // 转账金额
   subject: string // 转账标题
   userName?: string // 收款人姓名
@@ -36,7 +36,7 @@ export interface PayTransferRespVO {
   channelErrorCode?: string // 调用渠道的错误码
   channelErrorMsg?: string // 调用渠道的错误提示
   channelNotifyData?: string // 渠道的同步/异步通知的内容
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询转账单分页 */

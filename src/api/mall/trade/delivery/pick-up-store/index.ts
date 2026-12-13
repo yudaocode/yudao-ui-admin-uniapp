@@ -25,7 +25,7 @@ export interface DeliveryPickUpStoreRespVO {
   longitude: number // 经度
   status: number // 门店状态
   id: number // 编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
   areaName?: string // 地区名称
   verifyUsers: UserSimpleRespVO[] // 核销用户数组
 }

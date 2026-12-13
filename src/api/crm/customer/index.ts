@@ -20,9 +20,9 @@ export interface CrmCustomerRespVO {
   id: number // 编号
   name: string // 客户名称
   followUpStatus: boolean // 跟进状态
-  contactLastTime?: Date | string | number // 最后跟进时间
+  contactLastTime?: Date // 最后跟进时间
   contactLastContent?: string // 最后跟进内容
-  contactNextTime?: Date | string | number // 下次联系时间
+  contactNextTime?: Date // 下次联系时间
   ownerUserId?: number // 负责人的用户编号
   ownerUserName?: string // 负责人名字
   ownerUserDeptName?: string // 负责人部门

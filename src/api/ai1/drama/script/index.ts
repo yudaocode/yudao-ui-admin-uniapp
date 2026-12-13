@@ -15,7 +15,7 @@ export interface AiDramaScriptRespVO {
   sourceMaterial?: string // 创作资料
   worldbuilding?: string // 世界观设定
   revisionNote?: string // 修订要求
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** AI 短剧剧本修改 Request VO：指定编号时更新该版本，未指定时新增版本 */

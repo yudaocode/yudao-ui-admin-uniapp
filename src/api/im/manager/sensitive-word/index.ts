@@ -22,7 +22,7 @@ export interface ImSensitiveWordRespVO {
   status: number // 状态，参见 CommonStatusEnum 枚举
   creator?: string // 创建人
   creatorName?: string // 创建人昵称
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询敏感词分页 */

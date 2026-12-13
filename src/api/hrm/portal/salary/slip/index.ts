@@ -22,7 +22,7 @@ export interface SalarySlip {
   readStatus?: number // 阅读状态
   realPaySalary?: number // 实发工资
   remark?: string // 备注
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
   options: SalarySlipOption[] // 薪资项列表
 }
 

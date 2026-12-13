@@ -22,8 +22,8 @@ export interface ImFriendRequestManagerRespVO {
   addSource?: number // 添加来源，参见 ImFriendAddSourceEnum 枚举
   handleResult: number // 处理结果，参见 ImFriendRequestHandleResultEnum 枚举
   handleContent?: string // 处理理由
-  handleTime?: string // 处理时间
-  createTime: string // 创建时间
+  handleTime?: Date // 处理时间
+  createTime: Date // 创建时间
 }
 
 /** 查询好友申请分页 */

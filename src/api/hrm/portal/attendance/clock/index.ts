@@ -21,14 +21,14 @@ export interface PortalAttendanceNextClock {
   type?: number // 打卡类型
   stage?: number // 打卡阶段
   buttonStatus?: number // 按钮状态
-  attendanceTime?: string // 应打卡时间
+  attendanceTime?: Date // 应打卡时间
 }
 
 /** 当日打卡时间线 */
 export interface PortalAttendanceClockTimelineItem {
   type?: number // 打卡类型
-  attendanceTime?: string // 应打卡时间
-  clockTime?: string // 实际打卡时间
+  attendanceTime?: Date // 应打卡时间
+  clockTime?: Date // 实际打卡时间
   status?: number // 打卡状态
   missCard?: boolean // 是否缺卡
   address?: string // 打卡地址
@@ -42,8 +42,8 @@ export interface PortalAttendanceClockDetail {
   attendanceDate?: string // 班次所属考勤日
   shiftTitle?: string // 班次标题
   restDay?: boolean // 是否休息日
-  onDutyAttendanceTime?: string // 上班应打卡时间
-  offDutyAttendanceTime?: string // 下班应打卡时间
+  onDutyAttendanceTime?: Date // 上班应打卡时间
+  offDutyAttendanceTime?: Date // 下班应打卡时间
   points?: PortalAttendanceClockPoint[] // 打卡地点列表
   wifis?: PortalAttendanceClockWifi[] // WiFi 列表
   nextClock?: PortalAttendanceNextClock // 下一次打卡动作

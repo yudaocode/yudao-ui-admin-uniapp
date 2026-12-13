@@ -17,7 +17,7 @@ export interface FmsCurrencyRespVO {
   name: string // 币别名称
   exchangeRate: number // 汇率
   standard: boolean // 是否本位币
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询币别列表 */

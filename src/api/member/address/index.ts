@@ -9,7 +9,7 @@ export interface AddressRespVO {
   areaName?: string // 地区名称
   detailAddress: string // 收件详细地址
   defaultStatus: boolean // 是否默认
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询用户收件地址列表 */

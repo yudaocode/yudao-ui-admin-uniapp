@@ -27,14 +27,14 @@ export interface PayOrderRespVO {
   channelFeePrice?: number // 渠道手续金额，单位：分
   status: number // 支付状态，参见 PayOrderStatusEnum 枚举
   userIp: string // 用户 IP
-  expireTime: string // 订单失效时间
-  successTime?: string // 订单支付成功时间
+  expireTime: Date // 订单失效时间
+  successTime?: Date // 订单支付成功时间
   extensionId?: number // 支付成功的订单拓展单编号
   no?: string // 支付订单号
   refundPrice: number // 退款总金额，单位：分
   channelUserId?: string // 渠道用户编号
   channelOrderNo?: string // 渠道订单号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 支付订单分页 Response VO */
@@ -60,7 +60,7 @@ export interface PayOrderPageItemRespVO {
   refundPrice: number // 退款总金额，单位：分
   channelUserId?: string // 渠道用户编号
   channelOrderNo?: string // 渠道订单号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 支付订单详细信息 Response VO */
@@ -86,8 +86,8 @@ export interface PayOrderDetailsRespVO {
   refundPrice: number // 退款总金额，单位：分
   channelUserId?: string // 渠道用户编号
   channelOrderNo?: string // 渠道订单号
-  createTime: string // 创建时间
-  updateTime: string // 更新时间
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
   extension?: {
     no: string // 支付订单号
     channelNotifyData?: string // 支付异步通知的内容

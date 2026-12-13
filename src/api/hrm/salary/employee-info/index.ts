@@ -14,8 +14,8 @@ export interface SalaryEmployeeInfo {
   postName?: string // 岗位名称
   entryStatus?: number // 入职状态
   status?: number // 员工状态
-  entryTime?: Date | string | number // 入职时间
-  regularTime?: Date | string | number // 转正时间
+  entryTime?: Date // 入职时间
+  regularTime?: Date // 转正时间
   changeReason?: number // 调薪原因
   effectTime?: number // 调薪生效时间
   changeType?: number // 调薪类型
@@ -24,7 +24,7 @@ export interface SalaryEmployeeInfo {
   remark?: string // 备注
   salaryOptions?: SalaryOptionValue[] // 转正工资项
   probationSalaryOptions?: SalaryOptionValue[] // 试用期工资项
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 员工薪资档案更新请求 */

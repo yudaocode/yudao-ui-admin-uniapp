@@ -92,8 +92,8 @@ export interface AiMusicRespVO {
   playCount?: number // 播放次数
   taskId?: string // 供应商任务编号（仅管理端）
   clipId?: string // 供应商歌曲编号（仅管理端）
-  finishTime?: string // 完成时间
-  createTime: string // 创建时间
+  finishTime?: Date // 完成时间
+  createTime: Date // 创建时间
 }
 
 /** 生成音乐：灵感模式、自定义模式，返回音乐编号 */

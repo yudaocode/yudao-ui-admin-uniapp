@@ -35,7 +35,7 @@ export interface CouponTemplateRespVO {
   status: number // 状态
   takeCount: number // 领取优惠券的数量
   useCount: number // 使用优惠券的次数
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 优惠券模板创建 Request VO */

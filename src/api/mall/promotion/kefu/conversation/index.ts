@@ -13,7 +13,7 @@ export interface KeFuConversationRespVO {
   userDeleted: boolean // 用户是否可见
   adminDeleted: boolean // 管理员是否可见
   adminUnreadMessageCount: number // 管理员未读消息数
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 客服会话置顶 Request VO */

@@ -35,8 +35,8 @@ export interface AiKnowledgeDocumentRespVO {
   processStatus: number // 处理状态，参见 AiKnowledgeProcessStatusEnum 枚举
   processDuration?: number // 处理耗时，单位毫秒
   processErrorMessage?: string // 失败原因
-  createTime: string // 创建时间
-  updateTime?: string // 更新时间
+  createTime: Date // 创建时间
+  updateTime?: Date // 更新时间
 }
 
 /** AI 知识库文档处理进度 Response VO */

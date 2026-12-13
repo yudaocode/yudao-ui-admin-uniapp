@@ -42,9 +42,9 @@ export interface IotDeviceRespVO {
   deviceType?: number // 设备类型，参见 IotProductDeviceTypeEnum 枚举
   gatewayId?: number // 网关设备 ID
   state?: number // 设备状态，参见 IotDeviceStateEnum 枚举
-  onlineTime?: string | Date // 最后上线时间
-  offlineTime?: string | Date // 最后离线时间
-  activeTime?: string | Date // 设备激活时间
+  onlineTime?: Date // 最后上线时间
+  offlineTime?: Date // 最后离线时间
+  activeTime?: Date // 设备激活时间
   deviceSecret?: string // 设备密钥，用于设备认证
   config?: string // 设备配置
   latitude?: number // 设备位置的纬度

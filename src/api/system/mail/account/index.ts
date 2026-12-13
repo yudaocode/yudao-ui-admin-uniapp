@@ -31,7 +31,7 @@ export interface MailAccountRespVO {
   sslEnable: boolean // 是否开启 ssl
   starttlsEnable: boolean // 是否开启 starttls
   timeout: number // SMTP 读取超时，单位：毫秒，0 表示不限制
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 邮箱账号的精简 Response VO */

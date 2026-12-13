@@ -23,9 +23,9 @@ export interface ImFriendManagerRespVO {
   pinned: boolean // 是否置顶联系人
   blocked: boolean // 是否拉黑
   status: number // 好友状态，参见 CommonStatusEnum 枚举
-  addTime?: string // 添加好友时间
-  deleteTime?: string // 删除好友时间
-  createTime: string // 创建时间
+  addTime?: Date // 添加好友时间
+  deleteTime?: Date // 删除好友时间
+  createTime: Date // 创建时间
 }
 
 /** 查询好友关系分页 */

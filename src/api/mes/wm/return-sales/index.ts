@@ -33,7 +33,7 @@ export interface MesWmReturnSalesRespVO {
   clientCode?: string // 客户编码
   clientName?: string // 客户名称
   clientNickname?: string // 客户简称
-  returnDate?: string | number | Date // 退货日期
+  returnDate?: Date // 退货日期
   returnReason?: string // 退货原因
   status: number // 状态
   remark?: string // 备注

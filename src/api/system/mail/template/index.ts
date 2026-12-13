@@ -35,7 +35,7 @@ export interface MailTemplateRespVO {
   params?: string[] // 参数数组
   status: number // 状态，参见 CommonStatusEnum 枚举
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 邮件模版的精简 Response VO */

@@ -67,7 +67,7 @@ export interface MesProFeedbackRespVO {
   itemSpecification?: string // 规格型号
   unitMeasureId?: number // 单位编号
   unitMeasureName?: string // 单位名称
-  expireDate?: string | number | Date // 过期日期
+  expireDate?: Date // 过期日期
   lotNumber?: string // 生产批号
   scheduledQuantity?: number // 排产数量
   feedbackQuantity?: number // 本次报工数量
@@ -83,7 +83,7 @@ export interface MesProFeedbackRespVO {
   approveUserNickname?: string // 审核人昵称
   status?: number // 状态
   remark?: string // 备注
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询生产报工分页 */

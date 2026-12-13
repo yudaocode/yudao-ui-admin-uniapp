@@ -13,7 +13,7 @@ export interface InsuranceMonthRecord {
   personalProvidentFundAmount?: number // 个人公积金金额
   corporateInsuranceAmount?: number // 公司社保金额
   corporateProvidentFundAmount?: number // 公司公积金金额
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 月度社保表创建请求 */

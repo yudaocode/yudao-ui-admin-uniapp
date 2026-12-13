@@ -22,7 +22,7 @@ export interface MesCalTeamMemberRespVO {
   nickname?: string // 用户昵称
   telephone?: string // 电话
   remark?: string // 备注
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 新增班组成员 */

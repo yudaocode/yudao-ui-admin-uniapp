@@ -36,8 +36,8 @@ export interface ProductCommentRespVO {
   replyStatus: boolean // 商家是否回复
   replyUserId?: number // 回复管理员编号
   replyContent?: string // 商家回复内容
-  replyTime?: string // 商家回复时间
-  createTime: string // 创建时间
+  replyTime?: Date // 商家回复时间
+  createTime: Date // 创建时间
 }
 
 /** 商品评价创建 Request VO */

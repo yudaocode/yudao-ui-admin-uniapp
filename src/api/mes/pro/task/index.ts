@@ -80,9 +80,9 @@ export interface MesProTaskRespVO {
   duration?: number // 生产时长（工作日）
   endTime?: string | number | Date // 结束生产时间
   colorCode?: string // 甘特图显示颜色
-  requestDate?: string | number | Date // 需求日期
-  finishDate?: string | number | Date // 完成日期
-  cancelDate?: string | number | Date // 取消日期
+  requestDate?: Date // 需求日期
+  finishDate?: Date // 完成日期
+  cancelDate?: Date // 取消日期
   status?: number // 任务状态
   checkFlag?: boolean // 是否质检（派生自工艺路线工序 checkFlag）
   remark?: string // 备注

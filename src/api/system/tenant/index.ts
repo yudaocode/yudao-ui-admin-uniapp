@@ -34,7 +34,7 @@ export interface TenantRespVO {
   status: number // 租户状态，参见 CommonStatusEnum 枚举
   websites?: string[] // 绑定域名数组
   packageId: number // 租户套餐编号
-  expireTime: string | number | Date // 过期时间
+  expireTime: Date // 过期时间
   accountCount: number // 账号数量
   createTime: Date // 创建时间
 }

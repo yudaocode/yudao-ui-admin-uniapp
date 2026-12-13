@@ -17,7 +17,7 @@ export interface MesMdWorkstationToolRespVO {
   toolTypeName?: string // 工具类型名称
   quantity?: number // 数量
   remark?: string // 备注
-  createTime?: number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 查询工装夹具资源列表 */

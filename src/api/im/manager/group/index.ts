@@ -26,12 +26,12 @@ export interface ImGroupManagerRespVO {
   ownerNickname?: string // 群主昵称
   memberCount: number // 群成员数量
   status: number // 群状态，参见 CommonStatusEnum 枚举（0 正常 / 1 已解散）
-  dissolvedTime?: string // 解散时间
+  dissolvedTime?: Date // 解散时间
   banned: boolean // 是否封禁
   mutedAll?: boolean // 是否全群禁言
   bannedReason?: string // 封禁原因
-  bannedTime?: string // 封禁时间
-  createTime: string // 创建时间
+  bannedTime?: Date // 封禁时间
+  createTime: Date // 创建时间
 }
 
 /** 管理后台 - IM 群成员 Response VO */
@@ -44,9 +44,9 @@ export interface ImGroupMemberManagerRespVO {
   silent?: boolean // 是否免打扰
   status?: number // 成员状态，参见 CommonStatusEnum 枚举
   role?: number // 成员角色，参见 ImGroupMemberRoleEnum 枚举
-  joinTime?: string // 入群时间
-  quitTime?: string // 退群时间
-  muteEndTime?: string // 禁言到期时间
+  joinTime?: Date // 入群时间
+  quitTime?: Date // 退群时间
+  muteEndTime?: Date // 禁言到期时间
 }
 
 /** 查询群分页 */

@@ -78,8 +78,8 @@ export interface AiKnowledgeRespVO {
   chunkCount?: number // 分段数
   agentNames?: string[] // 引用的 Agent 名称（控制台展示）
   agentCount?: number // 引用的 Agent 数
-  createTime: string // 创建时间
-  updateTime?: string // 更新时间
+  createTime: Date // 创建时间
+  updateTime?: Date // 更新时间
 }
 
 /** AI 知识库更新检索配置（召回测试“保存为库配置”）Request VO */

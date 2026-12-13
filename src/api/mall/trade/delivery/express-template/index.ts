@@ -14,7 +14,7 @@ export interface DeliveryExpressTemplateRespVO {
   chargeMode: number // 配送计费方式 1:按件 2:按重量 3:按体积
   sort: number // 排序
   id: number // 编号，自增
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 快递运费模板的详细 Response VO */

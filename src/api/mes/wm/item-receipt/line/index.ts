@@ -36,8 +36,8 @@ export interface MesWmItemReceiptLineRespVO {
   receivedQuantity?: number // 入库数量
   batchId?: number // 批次编号
   batchCode?: string // 批次编码
-  productionDate?: string | number | Date // 生产日期
-  expireDate?: string | number | Date // 有效期
+  productionDate?: Date // 生产日期
+  expireDate?: Date // 有效期
   lotNumber?: string // 生产批号
   remark?: string // 备注
   createTime: Date // 创建时间

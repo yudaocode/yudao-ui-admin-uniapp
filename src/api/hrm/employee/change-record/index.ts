@@ -21,9 +21,9 @@ export interface EmployeeChangeRecord {
   newLeaderEmployeeId?: number // 新直属上级员工编号
   newLeaderEmployeeName?: string // 新直属上级员工姓名
   probation?: number // 试用期，单位月
-  effectTime?: Date | string | number // 生效日期
+  effectTime?: Date // 生效日期
   remark?: string // 备注
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 查询员工异动记录列表 */

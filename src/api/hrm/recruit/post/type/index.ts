@@ -7,7 +7,7 @@ export interface RecruitPostType {
   parentId: number // 父类型编号
   sort?: number // 排序
   status?: number // 状态
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 查询招聘职位类型列表 */

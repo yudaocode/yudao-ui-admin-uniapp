@@ -16,7 +16,7 @@ export interface MesCalPlanTeamRespVO {
   teamCode?: string // 班组编码
   teamName?: string // 班组名称
   remark?: string // 备注
-  createTime?: number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 查询指定排班计划的班组列表 */

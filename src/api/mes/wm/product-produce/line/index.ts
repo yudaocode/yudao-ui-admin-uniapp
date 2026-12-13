@@ -19,11 +19,11 @@ export interface MesWmProductProduceLineRespVO {
   quantity?: number // 入库数量
   batchId?: number // 批次ID
   batchCode?: string // 批次号
-  expireDate?: number // 有效期
+  expireDate?: Date // 有效期
   lotNumber?: string // 批号
   qualityStatus?: number // 质检状态
   remark?: string // 备注
-  createTime?: number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 查询生产入库单行分页 */

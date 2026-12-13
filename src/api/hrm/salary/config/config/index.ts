@@ -8,7 +8,7 @@ export interface SalaryConfig {
   socialSecurityMonthType?: number // 社保对应月份类型
   startYear?: number // 工资开始年份
   startMonth?: number // 工资开始月份
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 计薪配置创建请求 */

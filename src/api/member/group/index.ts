@@ -29,7 +29,7 @@ export interface MemberGroupRespVO {
   name: string // 名称
   remark: string // 备注
   status: number // 状态，参见 CommonStatusEnum 枚举
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 用户分组精简 Response VO */

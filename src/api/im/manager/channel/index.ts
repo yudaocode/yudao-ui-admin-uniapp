@@ -26,7 +26,7 @@ export interface ImChannelRespVO {
   avatar?: string // 频道头像
   sort: number // 排序
   status: number // 状态，参见 CommonStatusEnum 枚举
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询频道分页 */

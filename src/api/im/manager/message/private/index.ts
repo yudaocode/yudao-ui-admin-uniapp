@@ -23,8 +23,8 @@ export interface ImPrivateMessageManagerRespVO {
   content: string // 消息内容（JSON 格式）
   status: number // 消息状态，参见 ImMessageStatusEnum 枚举
   receiptStatus: number // 回执状态，参见 ImMessageReceiptStatusEnum 枚举
-  sendTime: string // 发送时间
-  createTime: string // 创建时间
+  sendTime: Date // 发送时间
+  createTime: Date // 创建时间
 }
 
 /** 查询私聊消息分页 */

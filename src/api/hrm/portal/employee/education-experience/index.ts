@@ -7,12 +7,12 @@ export interface EmployeeEducationExperience {
   education?: number // 学历
   graduateSchool?: string // 毕业院校
   major?: string // 专业
-  admissionTime?: Date | string | number // 入学日期
-  graduationTime?: Date | string | number // 毕业日期
+  admissionTime?: Date // 入学日期
+  graduationTime?: Date // 毕业日期
   teachingMethods?: number // 教学方式
   firstDegree?: boolean // 是否第一学历
   sort?: number // 排序
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 获得当前员工的教育经历列表 */

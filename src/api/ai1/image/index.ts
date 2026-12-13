@@ -176,8 +176,8 @@ export interface AiImageRespVO {
   seedreamOptions?: AiImageSeedreamOptions // Seedream 的绘制参数
   taskId?: string // 上游任务编号；图片市场不返回
   parentId?: number // 来源记录编号
-  finishTime?: string // 完成时间
-  createTime: string // 创建时间
+  finishTime?: Date // 完成时间
+  createTime: Date // 创建时间
   children?: AiImageRespVO[] // 派生记录（按钮动作、局部重绘生成的子任务）；只在详情返回
 }
 

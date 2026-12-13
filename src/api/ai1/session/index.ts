@@ -44,7 +44,7 @@ export interface AiSessionRespVO {
   userNickname?: string // 用户昵称
   title: string // 标题
   pinned?: boolean // 是否置顶
-  pinnedTime?: string // 置顶时间
+  pinnedTime?: Date // 置顶时间
   modelId?: number // 会话模型编号；为空时使用 Agent 的默认模型
   modelName?: string // 实际使用的模型名称
   webSearch?: boolean // 是否联网搜索
@@ -53,7 +53,7 @@ export interface AiSessionRespVO {
   sandboxConfigId?: number // 沙箱配置编号；尚未初始化沙箱时为空
   sandboxInstanceId?: number // 沙箱实例编号；尚未初始化沙箱时为空
   createTime: string // 创建时间
-  updateTime: string // 更新时间，即最近活跃时间
+  updateTime: Date // 更新时间，即最近活跃时间
 }
 
 /** 新增【我的】会话：可一并保存选择的模型、联网搜索、思考档位 */

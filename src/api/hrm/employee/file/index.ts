@@ -6,7 +6,7 @@ export interface EmployeeFile {
   employeeId: number // 员工编号
   type: number // 附件类型
   url: string // 附件地址
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 查询员工材料附件列表 */

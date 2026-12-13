@@ -35,13 +35,13 @@ export interface CrmReceivablePlanRespVO {
   contractNo?: string // 合同编号
   ownerUserId: number // 负责人编号
   ownerUserName?: string // 负责人
-  returnTime: Date | string | number // 计划回款日期
+  returnTime: Date // 计划回款日期
   returnType?: number // 计划回款方式
   price: number // 计划回款金额
   receivableId?: number // 回款编号
   receivable?: CrmReceivableRespVO // 回款信息
   remindDays: number // 提前几天提醒
-  remindTime: Date | string | number // 提醒日期
+  remindTime: Date // 提醒日期
   remark?: string // 备注
   createTime: Date // 创建时间
   updateTime: Date // 更新时间

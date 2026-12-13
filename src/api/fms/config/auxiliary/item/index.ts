@@ -31,7 +31,7 @@ export interface FmsAuxiliaryItemRespVO {
   specification?: string // 规格
   unit?: string // 单位
   status: number // 状态，参见 CommonStatusEnum 枚举
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询辅助核算项目分页 */

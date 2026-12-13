@@ -13,7 +13,7 @@ export interface Attendance {
   attendanceTime: string // 考勤时间
   attendanceIp?: string // 考勤 IP
   remark?: string // 备注
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** OA 考勤周报每日打卡 */

@@ -17,10 +17,10 @@ export interface MesCalTeamShiftRespVO {
   teamName?: string // 班组名称
   shiftId: number // 班次编号
   shiftName?: string // 班次名称
-  day: number // 日期
+  day: Date // 日期
   sort?: number // 排序
   remark?: string // 备注
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询班组排班列表 */

@@ -17,7 +17,7 @@ export interface FmsVoucherWordRespVO {
   defaultStatus: boolean // 是否默认凭证字
   sort: number // 显示顺序
   accountSetId: number // 账套编号
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询凭证字列表 */

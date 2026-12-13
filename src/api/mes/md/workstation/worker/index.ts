@@ -17,7 +17,7 @@ export interface MesMdWorkstationWorkerRespVO {
   postName?: string // 岗位名称
   quantity?: number // 数量
   remark?: string // 备注
-  createTime?: number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 查询人力资源列表 */

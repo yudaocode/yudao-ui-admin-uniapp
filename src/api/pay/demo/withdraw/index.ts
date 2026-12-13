@@ -21,7 +21,7 @@ export interface PayDemoWithdrawRespVO {
   status: number // 提现状态，参见 PayDemoWithdrawStatusEnum 枚举
   payTransferId?: number // 转账单编号
   transferChannelCode?: string // 转账渠道，参见 PayChannelEnum 枚举
-  transferTime?: string // 转账成功时间
+  transferTime?: Date // 转账成功时间
   transferErrorMsg?: string // 转账失败原因
 }
 

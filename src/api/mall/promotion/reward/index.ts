@@ -19,7 +19,7 @@ export interface RewardActivityRespVO {
   rules?: RewardActivityRuleVO[]
   id: number // 活动编号
   status: number // 活动状态
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 优惠规则 */

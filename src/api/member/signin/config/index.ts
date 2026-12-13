@@ -24,7 +24,7 @@ export interface MemberSignInConfigRespVO {
   point: number // 奖励积分
   experience: number // 奖励经验
   status: number // 状态，参见 CommonStatusEnum 枚举
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 新增签到规则 */

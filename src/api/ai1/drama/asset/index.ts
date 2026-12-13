@@ -22,7 +22,7 @@ export interface AiDramaAudioRespVO {
   volume?: number // 音量
   startOffset?: number // 起始偏移（秒）
   musicId?: number // AI 音乐编号：由 AI 音乐选用的配乐
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** AI 短剧音频上传 Request VO：角色样音、旁白、配乐、参考音频 */
@@ -69,7 +69,7 @@ export interface AiDramaMotionReferenceRespVO {
   name: string // 名称
   fileUrl: string // 视频地址
   duration?: number // 时长（秒）
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** AI 短剧动作参考创建 Request VO */
@@ -94,7 +94,7 @@ export interface AiDramaAppearanceRespVO {
   modelId?: number // 绘画模型编号
   status?: number // 最近一次生成的状态，参见 AiDramaStatusEnum 枚举
   errorMessage?: string // 生成失败原因
-  updateTime?: string // 更新时间
+  updateTime?: Date // 更新时间
 }
 
 /** AI 短剧角色形象创建 / 修改 Request VO */
@@ -164,7 +164,7 @@ export interface AiDramaLocationRespVO {
   modelId?: number // 绘画模型编号
   status?: number // 最近一次生成的状态，参见 AiDramaStatusEnum 枚举
   errorMessage?: string // 生成失败原因
-  updateTime?: string // 更新时间
+  updateTime?: Date // 更新时间
 }
 
 /** AI 短剧场景创建 / 修改 Request VO */
@@ -205,7 +205,7 @@ export interface AiDramaVisualAssetRespVO {
   model?: string // 绘画模型标识
   status?: number // 最近一次生成的状态，参见 AiDramaStatusEnum 枚举
   errorMessage?: string // 失败原因
-  updateTime?: string // 更新时间
+  updateTime?: Date // 更新时间
 }
 
 /** AI 短剧道具创建 / 修改 Request VO：关键帧由分镜生成，不经过这里 */

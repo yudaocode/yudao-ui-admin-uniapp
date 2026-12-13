@@ -32,7 +32,7 @@ export interface AiModelProviderRespVO {
   status: number // 状态，参见 CommonStatusEnum 枚举
   remark?: string // 备注
   avatar?: string // 头像
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** AI 模型供应商连通测试 Response VO */

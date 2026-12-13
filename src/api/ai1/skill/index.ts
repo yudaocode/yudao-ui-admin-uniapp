@@ -32,8 +32,8 @@ export interface AiSkillRespVO {
   publicStatus?: boolean // 是否公开到市场（仅控制台使用，用户侧页面不展示）
   fileCount?: number // 文件数量
   agentNames?: string[] // 引用的 Agent 名称
-  createTime: string // 创建时间
-  updateTime: string // 更新时间
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
 }
 
 /** AI 技能 SKILL.md 草稿生成 Request VO */
@@ -61,8 +61,8 @@ export interface AiSkillFileRespVO {
   fileSize: number // 内容字节数
   locked: boolean // 是否固定：不可重命名、移动、删除
   sort: number // 排序
-  createTime: string // 创建时间
-  updateTime: string // 更新时间
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
   children?: AiSkillFileRespVO[] // 子节点，前端构建树时使用
 }
 

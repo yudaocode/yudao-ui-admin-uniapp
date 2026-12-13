@@ -14,7 +14,7 @@ export interface DiyPageRespVO {
   remark?: string // 备注
   previewPicUrls?: string[] // 预览图
   id: number // 装修页面编号
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 装修页面创建 Request VO */

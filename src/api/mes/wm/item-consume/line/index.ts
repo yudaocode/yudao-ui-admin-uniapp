@@ -15,7 +15,7 @@ export interface MesWmItemConsumeLineRespVO {
   batchId?: number // 批次编号
   batchCode?: string // 批次号
   remark?: string // 备注
-  createTime?: number // 创建时间
+  createTime?: Date // 创建时间
   itemCode?: string // 物资编码
   itemName?: string // 物资名称
   specification?: string // 规格型号

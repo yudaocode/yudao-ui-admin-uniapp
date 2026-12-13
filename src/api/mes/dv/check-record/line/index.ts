@@ -29,7 +29,7 @@ export interface MesDvCheckRecordLineRespVO {
   checkStatus: number // 点检结果
   checkResult?: string // 异常描述
   remark?: string // 备注
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询设备点检记录明细分页 */

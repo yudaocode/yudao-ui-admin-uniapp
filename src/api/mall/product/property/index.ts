@@ -13,7 +13,7 @@ export interface ProductPropertyRespVO {
   id: number // 编号
   name: string // 名称
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 属性项新增/更新 Request VO */
@@ -36,7 +36,7 @@ export interface ProductPropertyValueRespVO {
   propertyId: number // 属性项的编号
   name: string // 名称
   remark?: string // 备注
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 商品属性值新增/更新 Request VO */

@@ -34,7 +34,7 @@ export interface MesWmMiscIssueRespVO {
   sourceDocType?: string // 来源单据类型
   sourceDocId?: number // 来源单据ID
   sourceDocCode?: string // 来源单据编号
-  issueDate: string | number | Date // 出库日期
+  issueDate: Date // 出库日期
   status: number // 状态
   remark?: string // 备注
   createTime: Date // 创建时间
