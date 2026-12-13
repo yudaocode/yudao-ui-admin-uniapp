@@ -1,7 +1,7 @@
 <!-- 车间新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesMdWorkshopRespVO, MesMdWorkshopSaveReqVO } from '@/api/mes/md/workstation/workshop'
+import type { MesMdWorkshopSaveReqVO } from '@/api/mes/md/workstation/workshop'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -27,7 +27,7 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}车间`)
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesMdWorkshopRespVO>>({
+const formData = ref<Partial<MesMdWorkshopSaveReqVO>>({
   id: undefined,
   code: '',
   name: '',

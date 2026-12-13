@@ -28,7 +28,7 @@ const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const dateVisible = ref<Record<string, boolean>>({})
-const formData = ref<Partial<MesProCardProcessRespVO>>(createDefaultFormData(1))
+const formData = ref<Partial<MesProCardProcessSaveReqVO>>(createDefaultFormData(1))
 const formTitle = computed(() => formData.value.id ? '编辑工序记录' : '新增工序记录')
 const formSchema = createFormSchema({
   sort: [{ required: true, message: '序号不能为空' }],
@@ -67,7 +67,7 @@ const formSchema = createFormSchema({
 })
 
 /** 创建默认表单数据 */
-function createDefaultFormData(sort: number): Partial<MesProCardProcessRespVO> {
+function createDefaultFormData(sort: number): Partial<MesProCardProcessSaveReqVO> {
   return {
     cardId: props.cardId,
     sort,

@@ -26,7 +26,7 @@ import QcLineList from '../../components/qc-line-list.vue'
 import IndicatorResultList from '../../indicator-result/components/indicator-result-list.vue'
 
 /** 过程检验单（taskCode、workstationCode 为前端带入或展示字段，后端 VO 未返回） */
-type QcIpqc = MesQcIpqcRespVO & { taskCode?: string, workstationCode?: string }
+type QcIpqc = MesQcIpqcSaveReqVO & Pick<MesQcIpqcRespVO, 'status' | 'itemCode' | 'itemName' | 'workOrderCode' | 'workOrderName' | 'itemSpecification' | 'unitName' | 'workstationName' | 'processName' | 'sourceDocCode'> & { taskCode?: string, workstationCode?: string }
 
 const props = defineProps<{
   id?: number | string

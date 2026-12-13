@@ -46,7 +46,8 @@ const title = computed(() => {
 const formLoading = ref(false)
 const submitLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesWmSalesNoticeRespVO>>(getDefaultFormData())
+type MesWmSalesNoticeFormData = Partial<MesWmSalesNoticeSaveReqVO & Pick<MesWmSalesNoticeRespVO, 'status' | 'clientCode' | 'clientName'>>
+const formData = ref<MesWmSalesNoticeFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '通知单编号不能为空' }],
   name: [{ required: true, message: '通知单名称不能为空' }],
@@ -71,7 +72,7 @@ const canSubmit = computed(() => (
 ))
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmSalesNoticeRespVO> {
+function getDefaultFormData(): MesWmSalesNoticeFormData {
   return {}
 }
 

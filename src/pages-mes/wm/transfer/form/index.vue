@@ -58,7 +58,8 @@ const formLoading = ref(false)
 const submitLoading = ref(false)
 const actionLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesWmTransferRespVO>>(getDefaultFormData())
+type MesWmTransferFormData = Partial<MesWmTransferSaveReqVO & Pick<MesWmTransferRespVO, 'status' | 'confirmFlag'>>
+const formData = ref<MesWmTransferFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '转移单编号不能为空' }],
   name: [{ required: true, message: '转移单名称不能为空' }],
@@ -85,7 +86,7 @@ const canSubmit = computed(() => (
 ))
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmTransferRespVO> {
+function getDefaultFormData(): MesWmTransferFormData {
   return {
     deliveryFlag: false,
     confirmFlag: false,

@@ -27,7 +27,7 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}物料产品分类`)
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesMdItemTypeRespVO>>({
+const formData = ref<Partial<MesMdItemTypeSaveReqVO>>({
   id: undefined,
   parentId: props.parentId ? parseId(props.parentId) as number : 0,
   code: '',

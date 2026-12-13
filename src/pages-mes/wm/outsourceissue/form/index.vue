@@ -66,7 +66,8 @@ const submitLoading = ref(false)
 const stockLoading = ref(false) // 拣货状态
 const finishLoading = ref(false) // 领出状态
 const codeLoading = ref(false)
-const formData = ref<Partial<MesWmOutsourceIssueRespVO>>(getDefaultFormData())
+type MesWmOutsourceIssueFormData = Partial<MesWmOutsourceIssueSaveReqVO & Pick<MesWmOutsourceIssueRespVO, 'status' | 'workOrderCode' | 'workOrderName' | 'vendorCode' | 'vendorName'>>
+const formData = ref<MesWmOutsourceIssueFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '发料单编号不能为空' }],
   name: [{ required: true, message: '发料单名称不能为空' }],
@@ -88,7 +89,7 @@ const canSubmit = computed(() => (
 ))
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmOutsourceIssueRespVO> {
+function getDefaultFormData(): MesWmOutsourceIssueFormData {
   return {}
 }
 

@@ -1,7 +1,7 @@
 <!-- 移库单新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WmsMovementOrderRespVO, WmsMovementOrderSaveReqVO } from '@/api/wms/order/movement'
+import type { WmsMovementOrderDetailSaveReqVO, WmsMovementOrderRespVO, WmsMovementOrderSaveReqVO } from '@/api/wms/order/movement'
 import type { WmsMovementOrderDetailRespVO } from '@/api/wms/order/movement/detail'
 import type { InventoryPickerRow } from '@/pages-wms/inventory/components/inventory-picker.vue'
 import type { InputNumberValue } from '@/pages-wms/utils/format'
@@ -20,10 +20,10 @@ import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
 type DetailNumberKey = 'quantity' | 'price' | 'totalPrice'
-type MovementOrderFormDetail = Omit<Partial<WmsMovementOrderDetailRespVO>, DetailNumberKey> & Record<DetailNumberKey, InputNumberValue> & {
+type MovementOrderFormDetail = Omit<Partial<WmsMovementOrderDetailSaveReqVO & Pick<WmsMovementOrderDetailRespVO, 'itemId' | 'itemCode' | 'itemName' | 'unit' | 'skuCode' | 'skuName' | 'sourceWarehouseId' | 'sourceWarehouseName' | 'targetWarehouseId'>>, DetailNumberKey> & Record<DetailNumberKey, InputNumberValue> & {
   availableQuantity?: number
 }
-type MovementOrderFormData = Omit<Partial<WmsMovementOrderRespVO>, 'details'> & { details?: MovementOrderFormDetail[] }
+type MovementOrderFormData = Omit<Partial<WmsMovementOrderSaveReqVO & Pick<WmsMovementOrderRespVO, 'status' | 'totalQuantity' | 'totalPrice'>>, 'details'> & { details?: MovementOrderFormDetail[] }
 
 const props = defineProps<{
   id?: number | any

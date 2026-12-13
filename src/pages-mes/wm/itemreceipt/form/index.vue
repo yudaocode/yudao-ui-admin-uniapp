@@ -52,7 +52,8 @@ const submitLoading = ref(false)
 const stockLoading = ref(false) // 上架状态
 const finishLoading = ref(false) // 入库状态
 const codeLoading = ref(false)
-const formData = ref<Partial<MesWmItemReceiptRespVO>>(getDefaultFormData())
+type MesWmItemReceiptFormData = Partial<MesWmItemReceiptSaveReqVO & Pick<MesWmItemReceiptRespVO, 'status' | 'noticeCode' | 'iqcCode'>>
+const formData = ref<MesWmItemReceiptFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '入库单编号不能为空' }],
   name: [{ required: true, message: '入库单名称不能为空' }],
@@ -79,7 +80,7 @@ const selectedNoticeText = computed(() => {
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmItemReceiptRespVO> {
+function getDefaultFormData(): MesWmItemReceiptFormData {
   return {}
 }
 

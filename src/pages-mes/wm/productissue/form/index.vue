@@ -30,7 +30,7 @@ import { createFormSchema } from '@/utils/wot'
 import ProductIssueLineList from '../components/product-issue-line-list.vue'
 
 /** 生产领料单（workstationCode 为前端展示字段，后端 VO 未返回） */
-type ProductIssue = MesWmProductIssueRespVO & { workstationCode?: string }
+type ProductIssue = MesWmProductIssueSaveReqVO & Pick<MesWmProductIssueRespVO, 'status' | 'workOrderCode' | 'clientCode' | 'clientName' | 'workstationName'> & { workstationCode?: string }
 
 const props = defineProps<{
   id?: number | string

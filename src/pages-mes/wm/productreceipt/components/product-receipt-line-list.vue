@@ -43,7 +43,8 @@ const pagingRef = ref<ZPagingRef<MesWmProductReceiptLineRespVO>>()
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<MesWmProductReceiptLineRespVO>>(getDefaultFormData())
+type MesWmProductReceiptLineFormData = Partial<MesWmProductReceiptLineSaveReqVO & Pick<MesWmProductReceiptLineRespVO, 'itemCode' | 'itemName' | 'specification' | 'unitMeasureName'>>
+const formData = ref<MesWmProductReceiptLineFormData>(getDefaultFormData())
 const selectedStock = ref<MesWmMaterialStockRespVO>() // 当前选择线边库存
 const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>()
 const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>()
@@ -53,7 +54,8 @@ const detailLoadingMap = ref<Record<number, boolean>>({})
 const detailFormVisible = ref(false)
 const detailFormLoading = ref(false)
 const detailFormRef = ref<FormInstance>()
-const detailFormData = ref<Partial<MesWmProductReceiptDetailRespVO>>(getDefaultDetailFormData())
+type MesWmProductReceiptDetailFormData = Partial<MesWmProductReceiptDetailSaveReqVO & Pick<MesWmProductReceiptDetailRespVO, 'itemCode' | 'itemName'>>
+const detailFormData = ref<MesWmProductReceiptDetailFormData>(getDefaultDetailFormData())
 const currentDetailLine = ref<MesWmProductReceiptLineRespVO>() // 当前入库明细所属行
 const detailQuantityMax = ref<number>()
 const formTitle = computed(() => formData.value.id ? '编辑入库物料' : '添加入库物料')
@@ -107,14 +109,14 @@ const detailFormSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmProductReceiptLineRespVO> {
+function getDefaultFormData(): MesWmProductReceiptLineFormData {
   return {
     receiptId: props.receiptId,
   }
 }
 
 /** 默认入库明细表单数据 */
-function getDefaultDetailFormData(): Partial<MesWmProductReceiptDetailRespVO> {
+function getDefaultDetailFormData(): MesWmProductReceiptDetailFormData {
   return {
     receiptId: props.receiptId,
   }

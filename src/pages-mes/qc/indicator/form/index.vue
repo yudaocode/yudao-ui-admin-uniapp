@@ -1,7 +1,7 @@
 <!-- 质检指标新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesQcIndicatorRespVO, MesQcIndicatorSaveReqVO } from '@/api/mes/qc/indicator'
+import type { MesQcIndicatorSaveReqVO } from '@/api/mes/qc/indicator'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -25,7 +25,7 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}质检指标`)
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesQcIndicatorRespVO>>({
+const formData = ref<Partial<MesQcIndicatorSaveReqVO>>({
   code: '',
   name: '',
 })
@@ -94,7 +94,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data: Partial<MesQcIndicatorRespVO> = {
+    const data: Partial<MesQcIndicatorSaveReqVO> = {
       ...formData.value,
       resultSpecification: needResultSpecification.value ? formData.value.resultSpecification : undefined,
     }

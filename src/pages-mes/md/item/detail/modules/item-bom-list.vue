@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { MesMdItemRespVO } from '@/api/mes/md/item'
-import type { MesMdProductBomRespVO } from '@/api/mes/md/item/product-bom'
+import type { MesMdProductBomRespVO, MesMdProductBomSaveReqVO } from '@/api/mes/md/item/product-bom'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -33,7 +33,7 @@ const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const existingBomItemIds = computed(() => list.value.map(item => item.bomItemId).filter(Boolean))
 const editVisible = ref(false)
 const editLoading = ref(false)
-const editForm = ref<Partial<MesMdProductBomRespVO>>({
+const editForm = ref<Partial<MesMdProductBomSaveReqVO & Pick<MesMdProductBomRespVO, 'bomItemCode' | 'bomItemName' | 'bomItemSpecification' | 'unitMeasureName'>>>({
   id: 0,
   itemId: 0,
   bomItemId: 0,

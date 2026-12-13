@@ -62,7 +62,8 @@ const formLoading = ref(false)
 const submitLoading = ref(false)
 const actionLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesWmReturnSalesRespVO>>(getDefaultFormData())
+type MesWmReturnSalesFormData = Partial<MesWmReturnSalesSaveReqVO & Pick<MesWmReturnSalesRespVO, 'status' | 'clientCode' | 'clientName' | 'clientNickname'>>
+const formData = ref<MesWmReturnSalesFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '退货单编号不能为空' }],
   name: [{ required: true, message: '退货单名称不能为空' }],
@@ -95,7 +96,7 @@ const canSubmit = computed(() => (
 ))
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmReturnSalesRespVO> {
+function getDefaultFormData(): MesWmReturnSalesFormData {
   return {}
 }
 

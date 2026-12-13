@@ -38,7 +38,8 @@ const pagingRef = ref<ZPagingRef<MesWmPackageLineRespVO>>()
 const lineFormVisible = ref(false)
 const lineFormLoading = ref(false)
 const lineFormRef = ref<FormInstance>()
-const lineFormData = ref<Partial<MesWmPackageLineRespVO>>(getDefaultLineFormData())
+type MesWmPackageLineFormData = Partial<MesWmPackageLineSaveReqVO & Pick<MesWmPackageLineRespVO, 'workOrderCode' | 'itemCode' | 'itemName' | 'batchCode' | 'specification' | 'unitMeasureName'>>
+const lineFormData = ref<MesWmPackageLineFormData>(getDefaultLineFormData())
 const expirePickerVisible = ref(false)
 const workOrderPickerRef = ref<InstanceType<typeof WorkOrderPicker>>()
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
@@ -61,7 +62,7 @@ const lineFormSchema = createFormSchema({
 })
 
 /** 默认明细表单数据 */
-function getDefaultLineFormData(): Partial<MesWmPackageLineRespVO> {
+function getDefaultLineFormData(): MesWmPackageLineFormData {
   return {
     packageId: props.packageId,
   }

@@ -31,7 +31,7 @@ type MachineryTypeTreeNode = Omit<MesDvMachineryTypeRespVO, 'children'> & {
   children?: MachineryTypeTreeNode[]
   disabled?: boolean
 }
-const formData = ref<Partial<MesDvMachineryTypeRespVO>>({
+const formData = ref<Partial<MesDvMachineryTypeSaveReqVO>>({
   id: undefined,
   parentId: props.parentId ? parseId(props.parentId) as number : 0,
   code: '',

@@ -25,7 +25,7 @@ const list = ref<MesCalTeamMemberRespVO[]>([])
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = reactive<Partial<MesCalTeamMemberRespVO>>({
+const formData = reactive<Partial<MesCalTeamMemberSaveReqVO>>({
   teamId: undefined,
   userId: undefined,
   remark: undefined,

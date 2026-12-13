@@ -32,7 +32,8 @@ const pagingRef = ref<ZPagingRef<MesDvRepairLineRespVO>>()
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<MesDvRepairLineRespVO>>(getDefaultFormData())
+type MesDvRepairLineFormData = Partial<MesDvRepairLineSaveReqVO & Pick<MesDvRepairLineRespVO, 'subjectName' | 'subjectContent' | 'subjectStandard'>>
+const formData = ref<MesDvRepairLineFormData>(getDefaultFormData())
 const subjectPickerRef = ref<InstanceType<typeof SubjectPicker>>() // 项目选择器引用
 const existingSubjectIds = ref<number[]>([]) // 已关联项目编号
 const formTitle = computed(() => formData.value.id ? '编辑明细' : '添加明细')
@@ -47,7 +48,7 @@ const formSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesDvRepairLineRespVO> {
+function getDefaultFormData(): MesDvRepairLineFormData {
   return {
     repairId: props.repairId || 0,
     subjectId: undefined,

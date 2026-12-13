@@ -72,7 +72,8 @@ const formLoading = ref(false)
 const submitLoading = ref(false)
 const actionLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesWmProductSalesRespVO>>(getDefaultFormData())
+type MesWmProductSalesFormData = Partial<MesWmProductSalesSaveReqVO & Pick<MesWmProductSalesRespVO, 'status' | 'noticeCode' | 'clientCode' | 'clientName'>>
+const formData = ref<MesWmProductSalesFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '出库单编号不能为空' }],
   name: [{ required: true, message: '出库单名称不能为空' }],
@@ -113,7 +114,7 @@ const canSubmit = computed(() => (
 const selectedNoticeText = computed(() => formData.value.noticeCode ?? '')
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmProductSalesRespVO> {
+function getDefaultFormData(): MesWmProductSalesFormData {
   return {}
 }
 

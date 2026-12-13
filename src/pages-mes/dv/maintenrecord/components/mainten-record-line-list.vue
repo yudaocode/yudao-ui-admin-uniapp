@@ -23,6 +23,7 @@ import SubjectPicker from '../../subject/components/subject-picker.vue'
 
 /** 保养记录明细（subjectCode 为前端选择项目时回填，后端 VO 未返回） */
 type MaintenRecordLine = MesDvMaintenRecordLineRespVO & { subjectCode?: string }
+type MaintenRecordLineFormData = Partial<MesDvMaintenRecordLineSaveReqVO & Pick<MaintenRecordLine, 'subjectCode' | 'subjectName' | 'subjectContent' | 'subjectStandard'>>
 
 const props = defineProps<{
   recordId?: number
@@ -36,7 +37,7 @@ const pagingRef = ref<ZPagingRef<MaintenRecordLine>>()
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<MaintenRecordLine>>(getDefaultFormData())
+const formData = ref<MaintenRecordLineFormData>(getDefaultFormData())
 const subjectPickerRef = ref<InstanceType<typeof SubjectPicker>>() // 项目选择器引用
 const existingSubjectIds = ref<number[]>([]) // 已关联项目编号
 const formTitle = computed(() => formData.value.id ? '编辑明细' : '添加明细')
@@ -52,7 +53,7 @@ const formSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MaintenRecordLine> {
+function getDefaultFormData(): MaintenRecordLineFormData {
   return {
     recordId: props.recordId || 0,
     subjectId: undefined,

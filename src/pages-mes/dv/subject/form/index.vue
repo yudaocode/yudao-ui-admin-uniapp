@@ -1,7 +1,7 @@
 <!-- 点检项目新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesDvSubjectRespVO, MesDvSubjectSaveReqVO } from '@/api/mes/dv/subject'
+import type { MesDvSubjectSaveReqVO } from '@/api/mes/dv/subject'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -27,7 +27,7 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}点检项目`)
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesDvSubjectRespVO>>({
+const formData = ref<Partial<MesDvSubjectSaveReqVO>>({
   code: '',
   name: '',
   type: undefined,

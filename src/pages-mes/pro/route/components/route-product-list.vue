@@ -35,7 +35,8 @@ const loading = ref(false)
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formType = ref<'create' | 'update'>('create')
-const formData = ref<Partial<MesProRouteProductRespVO>>(createDefaultFormData())
+type MesProRouteProductFormData = Partial<MesProRouteProductSaveReqVO & Pick<MesProRouteProductRespVO, 'itemName' | 'itemCode' | 'specification' | 'unitName'>>
+const formData = ref<MesProRouteProductFormData>(createDefaultFormData())
 const formRef = ref<FormInstance>()
 const selectedProduct = ref<MesMdItemRespVO>()
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
@@ -61,7 +62,7 @@ const formSchema = createFormSchema({
 })
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): Partial<MesProRouteProductRespVO> {
+function createDefaultFormData(): MesProRouteProductFormData {
   return {
     routeId: props.routeId,
     quantity: 1,
@@ -129,7 +130,7 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    const data: Partial<MesProRouteProductRespVO> = {
+    const data: Partial<MesProRouteProductSaveReqVO> = {
       ...formData.value,
       routeId: props.routeId,
       itemId: parseId(formData.value.itemId) as number,

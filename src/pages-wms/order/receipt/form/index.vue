@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
-import type { WmsReceiptOrderRespVO, WmsReceiptOrderSaveReqVO } from '@/api/wms/order/receipt'
+import type { WmsReceiptOrderDetailSaveReqVO, WmsReceiptOrderRespVO, WmsReceiptOrderSaveReqVO } from '@/api/wms/order/receipt'
 import type { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
 import type { InputNumberValue } from '@/pages-wms/utils/format'
 
@@ -21,8 +21,8 @@ import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
 type DetailNumberKey = 'quantity' | 'price' | 'totalPrice'
-type ReceiptOrderFormDetail = Omit<Partial<WmsReceiptOrderDetailRespVO>, DetailNumberKey> & Record<DetailNumberKey, InputNumberValue>
-type ReceiptOrderFormData = Omit<Partial<WmsReceiptOrderRespVO>, 'details'> & { details?: ReceiptOrderFormDetail[] }
+type ReceiptOrderFormDetail = Omit<Partial<WmsReceiptOrderDetailSaveReqVO & Pick<WmsReceiptOrderDetailRespVO, 'itemId' | 'itemCode' | 'itemName' | 'unit' | 'skuCode' | 'skuName'>>, DetailNumberKey> & Record<DetailNumberKey, InputNumberValue>
+type ReceiptOrderFormData = Omit<Partial<WmsReceiptOrderSaveReqVO & Pick<WmsReceiptOrderRespVO, 'status' | 'totalQuantity' | 'totalPrice'>>, 'details'> & { details?: ReceiptOrderFormDetail[] }
 
 const props = defineProps<{
   id?: number | any

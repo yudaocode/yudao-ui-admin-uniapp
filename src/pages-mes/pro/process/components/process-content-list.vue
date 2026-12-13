@@ -30,7 +30,7 @@ const loading = ref(false)
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formType = ref<'create' | 'update'>('create')
-const formData = ref<Partial<MesProProcessContentRespVO>>(createDefaultFormData(props.processId, 1))
+const formData = ref<Partial<MesProProcessContentSaveReqVO>>(createDefaultFormData(props.processId, 1))
 const formRef = ref<FormInstance>()
 const formTitle = computed(() => formType.value === 'create' ? '添加操作步骤' : '编辑操作步骤')
 const formSchema = createFormSchema({
@@ -41,7 +41,7 @@ const formSchema = createFormSchema({
 })
 
 /** 创建默认表单数据 */
-function createDefaultFormData(processId: number, sort: number): Partial<MesProProcessContentRespVO> {
+function createDefaultFormData(processId: number, sort: number): Partial<MesProProcessContentSaveReqVO> {
   return {
     processId,
     sort,
@@ -84,7 +84,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data: Partial<MesProProcessContentRespVO> = { ...formData.value, processId: props.processId }
+    const data: Partial<MesProProcessContentSaveReqVO> = { ...formData.value, processId: props.processId }
     if (formType.value === 'create') {
       await createProcessContent(data as MesProProcessContentSaveReqVO)
       toast.success('新增成功')

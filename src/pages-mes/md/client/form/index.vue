@@ -1,7 +1,7 @@
 <!-- 客户新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesMdClientRespVO } from '@/api/mes/md/client'
+import type { MesMdClientSaveReqVO } from '@/api/mes/md/client'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -23,10 +23,9 @@ definePage({
 
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}客户`)
-type ClientFormData = Omit<Partial<MesMdClientRespVO>, 'type'> & { type?: number }
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<ClientFormData>({
+const formData = ref<Partial<MesMdClientSaveReqVO>>({
   id: undefined,
   code: '',
   name: '',
@@ -92,7 +91,7 @@ async function handleSubmit() {
   if (!valid) return
   formLoading.value = true
   try {
-    const data = formData.value as MesMdClientRespVO
+    const data = formData.value as MesMdClientSaveReqVO
     // 提交请求
     if (props.id) {
       await updateClient(data)

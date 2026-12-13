@@ -25,7 +25,7 @@ interface ZPagingRef<T> {
   complete: (success: boolean) => void
 }
 
-type AndonConfigFormData = Partial<MesProAndonConfigRespVO>
+type AndonConfigFormData = Partial<MesProAndonConfigSaveReqVO & Pick<MesProAndonConfigRespVO, 'handlerRoleName' | 'handlerUserNickname'>>
 
 definePage({
   style: {

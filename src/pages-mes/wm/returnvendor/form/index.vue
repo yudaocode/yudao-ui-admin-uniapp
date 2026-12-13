@@ -59,7 +59,8 @@ const submitLoading = ref(false)
 const stockLoading = ref(false) // 拣货状态
 const finishLoading = ref(false) // 退货状态
 const codeLoading = ref(false)
-const formData = ref<Partial<MesWmReturnVendorRespVO>>(getDefaultFormData())
+type MesWmReturnVendorFormData = Partial<MesWmReturnVendorSaveReqVO & Pick<MesWmReturnVendorRespVO, 'status' | 'vendorCode' | 'vendorName' | 'vendorNickname'>>
+const formData = ref<MesWmReturnVendorFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '退货单编号不能为空' }],
   name: [{ required: true, message: '退货单名称不能为空' }],
@@ -85,7 +86,7 @@ const canSubmit = computed(() => (
 ))
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmReturnVendorRespVO> {
+function getDefaultFormData(): MesWmReturnVendorFormData {
   return {}
 }
 

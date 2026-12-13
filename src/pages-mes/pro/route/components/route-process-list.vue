@@ -30,7 +30,8 @@ const loading = ref(false)
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formType = ref<'create' | 'update'>('create')
-const formData = ref<Partial<MesProRouteProcessRespVO>>(createDefaultFormData(props.routeId, 1))
+type MesProRouteProcessFormData = Partial<MesProRouteProcessSaveReqVO & Pick<MesProRouteProcessRespVO, 'nextProcessId'>>
+const formData = ref<MesProRouteProcessFormData>(createDefaultFormData(props.routeId, 1))
 const formRef = ref<FormInstance>()
 const colorOptions = ['#00AEF3', '#67C23A', '#E6A23C', '#F56C6C', '#909399'] // 甘特图预设色
 const formTitle = computed(() => formType.value === 'create' ? '添加工序' : '编辑工序')
@@ -50,7 +51,7 @@ const formSchema = createFormSchema({
 })
 
 /** 创建默认表单数据 */
-function createDefaultFormData(routeId: number, sort: number): Partial<MesProRouteProcessRespVO> {
+function createDefaultFormData(routeId: number, sort: number): MesProRouteProcessFormData {
   return {
     routeId,
     sort,

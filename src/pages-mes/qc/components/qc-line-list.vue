@@ -47,7 +47,7 @@ const defectList = ref<MesQcDefectRecordRespVO[]>([])
 const defectFormVisible = ref(false)
 const defectFormLoading = ref(false)
 const defectFormRef = ref<FormInstance>()
-const defectFormData = ref<Partial<MesQcDefectRecordRespVO>>({ quantity: 1 })
+const defectFormData = ref<Partial<MesQcDefectRecordSaveReqVO>>({ quantity: 1 })
 const defectFormSchema = createFormSchema({
   name: [{ required: true, message: '缺陷描述不能为空' }],
   level: [{ required: true, message: '缺陷等级不能为空' }],
@@ -179,7 +179,7 @@ async function handleSubmitDefect() {
     toast.warning('请先选择检验项')
     return
   }
-  const data: Partial<MesQcDefectRecordRespVO> = {
+  const data: Partial<MesQcDefectRecordSaveReqVO> = {
     ...defectFormData.value,
     qcType: props.qcType,
     qcId: props.orderId,

@@ -39,7 +39,7 @@ const formVisible = ref(false)
 const formType = ref<'create' | 'update'>('create')
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<MesMdProductSipRespVO>>({
+const formData = ref<Partial<MesMdProductSipSaveReqVO>>({
   itemId: 0,
   sort: 0,
   title: '',

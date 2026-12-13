@@ -19,7 +19,7 @@ import { MesAutoCodePartTypeEnum } from '@/utils/constants/biz-mes-enum'
 import { toFiniteNumber } from '@/utils/format'
 import { createFormSchema } from '@/utils/wot'
 
-type PartFormData = Partial<MesMdAutoCodePartRespVO>
+type PartFormData = Partial<MesMdAutoCodePartSaveReqVO>
 
 const props = defineProps<{
   ruleId: number
@@ -163,7 +163,7 @@ async function handleSubmitForm() {
 
 /** 规范提交数据 */
 function normalizeSubmitData(): MesMdAutoCodePartSaveReqVO {
-  const data: Partial<MesMdAutoCodePartRespVO> = {
+  const data: Partial<MesMdAutoCodePartSaveReqVO> = {
     ruleId: props.ruleId,
     sort: formData.value.sort,
     type: formData.value.type,

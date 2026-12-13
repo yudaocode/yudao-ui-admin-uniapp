@@ -1,7 +1,7 @@
 <!-- 工具类型新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesTmToolTypeRespVO, MesTmToolTypeSaveReqVO } from '@/api/mes/tm/tool/type'
+import type { MesTmToolTypeSaveReqVO } from '@/api/mes/tm/tool/type'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -25,7 +25,7 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}工具类型`)
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesTmToolTypeRespVO>>({
+const formData = ref<Partial<MesTmToolTypeSaveReqVO>>({
   id: undefined,
   code: '',
   name: '',

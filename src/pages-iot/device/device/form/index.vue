@@ -1,7 +1,7 @@
 <!-- 设备新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotDeviceRespVO, IotDeviceSaveReqVO } from '@/api/iot/device/device'
 import type { IotProductRespVO } from '@/api/iot/product/product'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -15,7 +15,7 @@ import { toFiniteNumber } from '@/utils/format'
 import { isEmptyValue } from '@/utils/is'
 import { createFormSchema } from '@/utils/wot'
 
-type DeviceFormData = Omit<IotDeviceRespVO, 'longitude' | 'latitude'> & {
+type DeviceFormData = Omit<IotDeviceSaveReqVO, 'longitude' | 'latitude'> & Pick<IotDeviceRespVO, 'deviceType'> & {
   longitude?: number | string
   latitude?: number | string
 }
@@ -133,7 +133,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    const data: IotDeviceRespVO = {
+    const data: IotDeviceSaveReqVO = {
       ...formData.value,
       longitude: toFiniteNumber(formData.value.longitude),
       latitude: toFiniteNumber(formData.value.latitude),

@@ -41,7 +41,7 @@ const editingId = ref<number>()
 const formRef = ref<FormInstance>()
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const selectedItem = ref<MesMdItemRespVO>() // 当前选择物料
-const formData = ref<Partial<MesQcTemplateItemRespVO>>({
+const formData = ref<Partial<MesQcTemplateItemSaveReqVO & Pick<MesQcTemplateItemRespVO, 'itemName' | 'itemCode' | 'specification' | 'unitMeasureName'>>>({
   templateId: props.templateId,
   quantityCheck: 1,
   quantityUnqualified: 0,

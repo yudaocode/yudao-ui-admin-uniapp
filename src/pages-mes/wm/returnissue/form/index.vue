@@ -29,7 +29,7 @@ import { createFormSchema } from '@/utils/wot'
 import ReturnIssueLineList from '../components/return-issue-line-list.vue'
 
 /** 生产退料单（workstationCode 为前端展示字段，后端 VO 未返回） */
-type ReturnIssue = MesWmReturnIssueRespVO & { workstationCode?: string }
+type ReturnIssue = MesWmReturnIssueSaveReqVO & Pick<MesWmReturnIssueRespVO, 'status' | 'workOrderCode' | 'workstationName'> & { workstationCode?: string }
 
 const props = defineProps<{
   id?: number | string

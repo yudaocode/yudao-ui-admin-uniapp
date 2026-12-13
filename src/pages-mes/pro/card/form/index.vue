@@ -37,7 +37,7 @@ const title = computed(() => `${props.id ? '编辑' : '新增'}流转卡`)
 const formLoading = ref(false)
 const codeLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<MesProCardRespVO>>({
+const formData = ref<Partial<MesProCardSaveReqVO & Pick<MesProCardRespVO, 'status' | 'specification' | 'unitMeasureName' | 'workOrderCode' | 'workOrderName' | 'itemCode' | 'itemName' | 'unitMeasureId'>>>({
   code: '',
   batchCode: '',
   remark: '',

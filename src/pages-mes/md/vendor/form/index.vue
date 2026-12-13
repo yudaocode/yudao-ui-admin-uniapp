@@ -1,7 +1,7 @@
 <!-- 供应商新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesMdVendorRespVO, MesMdVendorSaveReqVO } from '@/api/mes/md/vendor'
+import type { MesMdVendorSaveReqVO } from '@/api/mes/md/vendor'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -26,7 +26,7 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}供应商`)
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesMdVendorRespVO>>({
+const formData = ref<Partial<MesMdVendorSaveReqVO>>({
   id: undefined,
   code: '',
   name: '',

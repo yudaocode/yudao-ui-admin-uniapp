@@ -1,7 +1,7 @@
 <!-- 点检方案新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesDvCheckPlanRespVO, MesDvCheckPlanSaveReqVO } from '@/api/mes/dv/check-plan'
+import type { MesDvCheckPlanSaveReqVO } from '@/api/mes/dv/check-plan'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -31,7 +31,7 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}点检方案`)
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesDvCheckPlanRespVO>>(getDefaultFormData())
+const formData = ref<Partial<MesDvCheckPlanSaveReqVO>>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '方案编码不能为空' }],
   name: [{ required: true, message: '方案名称不能为空' }],
@@ -42,7 +42,7 @@ const formSchema = createFormSchema({
 const formRef = ref<FormInstance>()
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesDvCheckPlanRespVO> {
+function getDefaultFormData(): Partial<MesDvCheckPlanSaveReqVO> {
   return {
     code: '',
     name: '',

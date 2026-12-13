@@ -40,13 +40,15 @@ const pagingRef = ref<ZPagingRef<MesWmReturnIssueLineRespVO>>()
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<MesWmReturnIssueLineRespVO>>(getDefaultFormData())
+type MesWmReturnIssueLineFormData = Partial<MesWmReturnIssueLineSaveReqVO & Pick<MesWmReturnIssueLineRespVO, 'itemCode' | 'itemName' | 'specification' | 'unitMeasureName'>>
+const formData = ref<MesWmReturnIssueLineFormData>(getDefaultFormData())
 const selectedLineStock = ref<MesWmMaterialStockRespVO>() // 行表单库存记录
 const lineQuantityMax = ref<number>()
 const detailFormVisible = ref(false)
 const detailFormLoading = ref(false)
 const detailFormRef = ref<FormInstance>()
-const detailFormData = ref<Partial<MesWmReturnIssueDetailRespVO>>(getDefaultDetailFormData())
+type MesWmReturnIssueDetailFormData = Partial<MesWmReturnIssueDetailSaveReqVO & Pick<MesWmReturnIssueDetailRespVO, 'itemCode' | 'itemName' | 'warehouseName' | 'specification' | 'unitMeasureName' | 'locationName' | 'areaName'>>
+const detailFormData = ref<MesWmReturnIssueDetailFormData>(getDefaultDetailFormData())
 const currentDetailLine = ref<MesWmReturnIssueLineRespVO>() // 当前上架明细所属行
 const detailListMap = ref<Record<number, MesWmReturnIssueDetailRespVO[]>>({})
 const detailLoadingMap = ref<Record<number, boolean>>({})
@@ -113,7 +115,7 @@ const detailFormSchema = createFormSchema({
 })
 
 /** 默认退料物料表单 */
-function getDefaultFormData(): Partial<MesWmReturnIssueLineRespVO> {
+function getDefaultFormData(): MesWmReturnIssueLineFormData {
   return {
     issueId: props.issueId,
     rqcCheckFlag: false,
@@ -121,7 +123,7 @@ function getDefaultFormData(): Partial<MesWmReturnIssueLineRespVO> {
 }
 
 /** 默认上架明细表单 */
-function getDefaultDetailFormData(): Partial<MesWmReturnIssueDetailRespVO> {
+function getDefaultDetailFormData(): MesWmReturnIssueDetailFormData {
   return {
     issueId: props.issueId,
   }

@@ -1,7 +1,7 @@
 <!-- 库区新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesWmWarehouseLocationRespVO, MesWmWarehouseLocationSaveReqVO } from '@/api/mes/wm/warehouse/location'
+import type { MesWmWarehouseLocationSaveReqVO } from '@/api/mes/wm/warehouse/location'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -31,7 +31,7 @@ const title = computed(() => `${props.id ? '编辑' : '新增'}库区`)
 const routeWarehouseId = computed(() => props.warehouseId ? parseId(props.warehouseId) : undefined)
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesWmWarehouseLocationRespVO>>({
+const formData = ref<Partial<MesWmWarehouseLocationSaveReqVO>>({
   id: undefined,
   code: '',
   name: '',

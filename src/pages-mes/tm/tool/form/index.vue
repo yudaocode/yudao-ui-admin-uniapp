@@ -1,7 +1,7 @@
 <!-- 工具新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesTmToolRespVO, MesTmToolSaveReqVO } from '@/api/mes/tm/tool'
+import type { MesTmToolSaveReqVO } from '@/api/mes/tm/tool'
 import type { MesTmToolTypeRespVO } from '@/api/mes/tm/tool/type'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -29,7 +29,7 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}工具`)
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesTmToolRespVO>>({
+const formData = ref<Partial<MesTmToolSaveReqVO>>({
   id: undefined,
   code: '',
   name: '',

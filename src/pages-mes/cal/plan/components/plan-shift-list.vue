@@ -26,7 +26,7 @@ const list = ref<MesCalPlanShiftRespVO[]>([])
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = reactive<Partial<MesCalPlanShiftRespVO>>({
+const formData = reactive<Partial<MesCalPlanShiftSaveReqVO>>({
   id: undefined,
   planId: 0,
   sort: 1,

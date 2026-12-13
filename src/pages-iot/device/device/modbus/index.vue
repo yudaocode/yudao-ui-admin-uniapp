@@ -2,8 +2,8 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { IotDeviceRespVO } from '@/api/iot/device/device'
-import type { IotDeviceModbusConfigRespVO } from '@/api/iot/device/modbus/config'
-import type { IotDeviceModbusPointRespVO } from '@/api/iot/device/modbus/point'
+import type { IotDeviceModbusConfigRespVO, IotDeviceModbusConfigSaveReqVO } from '@/api/iot/device/modbus/config'
+import type { IotDeviceModbusPointRespVO, IotDeviceModbusPointSaveReqVO } from '@/api/iot/device/modbus/point'
 import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotThingModelRespVO } from '@/api/iot/thing-model'
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
@@ -76,7 +76,7 @@ const placeholder = computed(() => {
 const configVisible = ref(false) // 连接配置弹窗显示状态
 const configLoading = ref(false) // 连接配置提交状态
 const configFormRef = ref<FormInstance>() // 连接配置表单引用
-const configFormData = ref<IotDeviceModbusConfigRespVO>(buildDefaultConfig()) // 连接配置表单数据
+const configFormData = ref<IotDeviceModbusConfigSaveReqVO>(buildDefaultConfig()) // 连接配置表单数据
 const configFormSchema = createFormSchema(() => {
   const rules: Record<string, any[]> = {
     slaveId: [{ required: true, message: '请输入从站地址' }],
@@ -100,7 +100,8 @@ const pointVisible = ref(false)
 const pointLoading = ref(false)
 const pointTitle = ref('')
 const pointFormRef = ref<FormInstance>()
-const pointFormData = ref<IotDeviceModbusPointRespVO>(buildDefaultPoint())
+type ModbusPointFormData = IotDeviceModbusPointSaveReqVO & Pick<IotDeviceModbusPointRespVO, 'identifier' | 'name'>
+const pointFormData = ref<ModbusPointFormData>(buildDefaultPoint())
 const pointFormSchema = createFormSchema({
   thingModelId: [{ required: true, message: '请选择物模型属性' }],
   functionCode: [{ required: true, message: '请选择功能码' }],
@@ -134,7 +135,7 @@ const showBitIndex = computed(() => {
 }) // 是否显示位索引：仅 FC03/FC04、BOOLEAN、1 个寄存器的点位，可以取寄存器中的某一位（需求来源：https://t.zsxq.com/Qg5LP）
 
 /** 构造连接配置默认值 */
-function buildDefaultConfig(): IotDeviceModbusConfigRespVO {
+function buildDefaultConfig(): IotDeviceModbusConfigSaveReqVO {
   return {
     deviceId: parseId(props.deviceId) as number,
     ip: '',
@@ -149,7 +150,7 @@ function buildDefaultConfig(): IotDeviceModbusConfigRespVO {
 }
 
 /** 构造点位默认值 */
-function buildDefaultPoint(): IotDeviceModbusPointRespVO {
+function buildDefaultPoint(): ModbusPointFormData {
   return {
     deviceId: parseId(props.deviceId) as number,
     thingModelId: undefined,

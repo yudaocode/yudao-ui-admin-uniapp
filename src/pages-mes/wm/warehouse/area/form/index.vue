@@ -35,7 +35,7 @@ const routeWarehouseId = computed(() => props.warehouseId ? parseId(props.wareho
 const routeLocationId = computed(() => props.locationId ? parseId(props.locationId) : undefined)
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesWmWarehouseAreaRespVO>>({
+const formData = ref<Partial<MesWmWarehouseAreaSaveReqVO & Pick<MesWmWarehouseAreaRespVO, 'warehouseId'>>>({
   id: undefined,
   code: '',
   name: '',

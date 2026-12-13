@@ -46,11 +46,13 @@ const pagingRef = ref<ZPagingRef<MesWmReturnSalesLineRespVO>>()
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<MesWmReturnSalesLineRespVO>>(getDefaultFormData())
+type MesWmReturnSalesLineFormData = Partial<MesWmReturnSalesLineSaveReqVO & Pick<MesWmReturnSalesLineRespVO, 'itemCode' | 'itemName' | 'itemSpecification' | 'itemUnit'>>
+const formData = ref<MesWmReturnSalesLineFormData>(getDefaultFormData())
 const detailFormVisible = ref(false)
 const detailFormLoading = ref(false)
 const detailFormRef = ref<FormInstance>()
-const detailFormData = ref<Partial<MesWmReturnSalesDetailRespVO>>(getDefaultDetailFormData())
+type MesWmReturnSalesDetailFormData = Partial<MesWmReturnSalesDetailSaveReqVO & Pick<MesWmReturnSalesDetailRespVO, 'itemCode' | 'itemName'>>
+const detailFormData = ref<MesWmReturnSalesDetailFormData>(getDefaultDetailFormData())
 const currentDetailLine = ref<MesWmReturnSalesLineRespVO>() // 当前上架明细所属行
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const batchPickerVisible = ref(false)
@@ -95,7 +97,7 @@ const selectedBatchText = computed(() => {
   return formData.value.batchCode || selectedBatch.value?.code || ''
 })
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmReturnSalesLineRespVO> {
+function getDefaultFormData(): MesWmReturnSalesLineFormData {
   return {
     returnId: props.returnId,
     rqcCheckFlag: true,
@@ -103,7 +105,7 @@ function getDefaultFormData(): Partial<MesWmReturnSalesLineRespVO> {
 }
 
 /** 默认上架明细表单数据 */
-function getDefaultDetailFormData(): Partial<MesWmReturnSalesDetailRespVO> {
+function getDefaultDetailFormData(): MesWmReturnSalesDetailFormData {
   return {
     returnId: props.returnId,
   }

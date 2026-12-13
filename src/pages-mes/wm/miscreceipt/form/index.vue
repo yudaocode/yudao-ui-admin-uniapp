@@ -46,7 +46,8 @@ const formLoading = ref(false)
 const submitLoading = ref(false)
 const finishLoading = ref(false) // 执行入库状态
 const codeLoading = ref(false)
-const formData = ref<Partial<MesWmMiscReceiptRespVO>>(getDefaultFormData())
+type MesWmMiscReceiptFormData = Partial<MesWmMiscReceiptSaveReqVO & Pick<MesWmMiscReceiptRespVO, 'status'>>
+const formData = ref<MesWmMiscReceiptFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '入库单编号不能为空' }],
   name: [{ required: true, message: '入库单名称不能为空' }],
@@ -68,7 +69,7 @@ const canSubmit = computed(() => (
 ))
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmMiscReceiptRespVO> {
+function getDefaultFormData(): MesWmMiscReceiptFormData {
   return {}
 }
 

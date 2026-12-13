@@ -55,7 +55,8 @@ const title = computed(() => {
 })
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesWmStockTakingTaskRespVO>>(getDefaultFormData())
+type MesWmStockTakingTaskFormData = Partial<MesWmStockTakingTaskSaveReqVO & Pick<MesWmStockTakingTaskRespVO, 'status' | 'planCode' | 'planName' | 'userNickname'>>
+const formData = ref<MesWmStockTakingTaskFormData>(getDefaultFormData())
 const canExecuteTask = computed(() => {
   return isExecuteMode.value
     && formData.value.status === MesWmStockTakingTaskStatusEnum.APPROVING
@@ -84,7 +85,7 @@ const formSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmStockTakingTaskRespVO> {
+function getDefaultFormData(): MesWmStockTakingTaskFormData {
   return {
     blindFlag: false,
     frozen: false,

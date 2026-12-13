@@ -33,7 +33,8 @@ const currentId = ref<number>() // 当前编辑编号
 const title = computed(() => `${currentId.value ? '编辑' : '新增'}盘点方案`)
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesWmStockTakingPlanRespVO>>(getDefaultFormData())
+type MesWmStockTakingPlanFormData = Partial<MesWmStockTakingPlanSaveReqVO & Pick<MesWmStockTakingPlanRespVO, 'status'>>
+const formData = ref<MesWmStockTakingPlanFormData>(getDefaultFormData())
 const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})
 const isDynamicType = computed(() => formData.value.type === MesWmStockTakingTypeEnum.DYNAMIC)
@@ -60,7 +61,7 @@ const formSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmStockTakingPlanRespVO> {
+function getDefaultFormData(): MesWmStockTakingPlanFormData {
   return {
     blindFlag: false,
     frozen: false,

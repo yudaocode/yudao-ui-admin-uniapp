@@ -32,6 +32,7 @@ import SalesNoticeLinePicker from '../../salesnotice/components/sales-notice-lin
 
 /** 销售出库行（pickedQuantity 为前端展示字段，后端 VO 未返回） */
 type ProductSalesLine = MesWmProductSalesLineRespVO & { pickedQuantity?: number }
+type ProductSalesLineFormData = Partial<MesWmProductSalesLineSaveReqVO & Pick<MesWmProductSalesLineRespVO, 'itemCode' | 'itemName' | 'specification' | 'unitMeasureName'>>
 
 const props = defineProps<{
   salesId?: number
@@ -47,11 +48,12 @@ const pagingRef = ref<ZPagingRef<ProductSalesLine>>()
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<ProductSalesLine>>(getDefaultFormData())
+const formData = ref<ProductSalesLineFormData>(getDefaultFormData())
 const detailFormVisible = ref(false)
 const detailFormLoading = ref(false)
 const detailFormRef = ref<FormInstance>()
-const detailFormData = ref<Partial<MesWmProductSalesDetailRespVO>>(getDefaultDetailFormData())
+type MesWmProductSalesDetailFormData = Partial<MesWmProductSalesDetailSaveReqVO & Pick<MesWmProductSalesDetailRespVO, 'itemCode' | 'itemName' | 'warehouseName' | 'specification' | 'unitMeasureName' | 'locationName' | 'areaName'>>
+const detailFormData = ref<MesWmProductSalesDetailFormData>(getDefaultDetailFormData())
 const currentDetailLine = ref<ProductSalesLine>() // 当前拣货明细所属行
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const noticeLinePickerRef = ref<InstanceType<typeof SalesNoticeLinePicker>>()
@@ -114,7 +116,7 @@ const detailFormSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<ProductSalesLine> {
+function getDefaultFormData(): ProductSalesLineFormData {
   return {
     salesId: props.salesId,
     oqcCheckFlag: true,
@@ -122,7 +124,7 @@ function getDefaultFormData(): Partial<ProductSalesLine> {
 }
 
 /** 默认拣货明细表单数据 */
-function getDefaultDetailFormData(): Partial<MesWmProductSalesDetailRespVO> {
+function getDefaultDetailFormData(): MesWmProductSalesDetailFormData {
   return {
     salesId: props.salesId,
   }

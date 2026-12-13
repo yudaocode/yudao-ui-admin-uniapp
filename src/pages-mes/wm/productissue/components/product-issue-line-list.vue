@@ -40,11 +40,13 @@ const pagingRef = ref<ZPagingRef<MesWmProductIssueLineRespVO>>()
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<MesWmProductIssueLineRespVO>>(getDefaultFormData())
+type MesWmProductIssueLineFormData = Partial<MesWmProductIssueLineSaveReqVO & Pick<MesWmProductIssueLineRespVO, 'itemCode' | 'itemName' | 'specification' | 'unitMeasureName'>>
+const formData = ref<MesWmProductIssueLineFormData>(getDefaultFormData())
 const detailFormVisible = ref(false)
 const detailFormLoading = ref(false)
 const detailFormRef = ref<FormInstance>()
-const detailFormData = ref<Partial<MesWmProductIssueDetailRespVO>>(getDefaultDetailFormData())
+type MesWmProductIssueDetailFormData = Partial<MesWmProductIssueDetailSaveReqVO & Pick<MesWmProductIssueDetailRespVO, 'itemCode' | 'itemName' | 'warehouseName' | 'specification' | 'unitMeasureName' | 'locationName' | 'areaName'>>
+const detailFormData = ref<MesWmProductIssueDetailFormData>(getDefaultDetailFormData())
 const currentDetailLine = ref<MesWmProductIssueLineRespVO>() // 当前拣货明细所属行
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const detailListMap = ref<Record<number, MesWmProductIssueDetailRespVO[]>>({})
@@ -94,14 +96,14 @@ const detailFormSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmProductIssueLineRespVO> {
+function getDefaultFormData(): MesWmProductIssueLineFormData {
   return {
     issueId: props.issueId,
   }
 }
 
 /** 默认拣货明细表单数据 */
-function getDefaultDetailFormData(): Partial<MesWmProductIssueDetailRespVO> {
+function getDefaultDetailFormData(): MesWmProductIssueDetailFormData {
   return {
     issueId: props.issueId,
   }

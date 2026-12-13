@@ -1,7 +1,7 @@
 <!-- 知识库分段新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AiKnowledgeChunkRespVO } from '@/api/ai1/knowledge/chunk'
+import type { AiKnowledgeChunkRespVO, AiKnowledgeChunkSaveReqVO } from '@/api/ai1/knowledge/chunk'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -28,7 +28,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => props.id ? '编辑分段' : '新增分段')
 const formLoading = ref(false)
-const formData = ref<Partial<AiKnowledgeChunkRespVO>>({
+const formData = ref<Partial<AiKnowledgeChunkSaveReqVO & Pick<AiKnowledgeChunkRespVO, 'documentName' | 'source' | 'tokens'>>>({
   id: undefined,
   documentId: undefined,
   content: '',

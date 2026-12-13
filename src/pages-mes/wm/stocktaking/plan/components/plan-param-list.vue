@@ -42,7 +42,7 @@ const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const formMode = ref<'create' | 'update'>('create')
-const formData = ref<Partial<MesWmStockTakingPlanParamRespVO>>(getDefaultFormData())
+const formData = ref<Partial<MesWmStockTakingPlanParamSaveReqVO>>(getDefaultFormData())
 const loadingDetail = ref(false) // 编辑回显状态
 const locationWarehouseId = ref<number>() // 库区条件所属仓库
 const areaWarehouseId = ref<number>() // 库位条件所属仓库
@@ -58,7 +58,7 @@ const formSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmStockTakingPlanParamRespVO> {
+function getDefaultFormData(): Partial<MesWmStockTakingPlanParamSaveReqVO> {
   return {
     planId: props.planId,
   }

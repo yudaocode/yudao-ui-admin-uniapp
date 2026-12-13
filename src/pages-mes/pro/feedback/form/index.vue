@@ -57,7 +57,8 @@ const routeMode = computed<FormMode>(() => props.mode || (props.id ? 'update' : 
 const formMode = ref<FormMode>(routeMode.value)
 const checkFlag = ref(true) // 是否需要质检
 const originalFormData = ref('')
-const formData = ref<Partial<MesProFeedbackRespVO>>(getDefaultFormData())
+type MesProFeedbackFormData = Partial<MesProFeedbackSaveReqVO & Pick<MesProFeedbackRespVO, 'status' | 'itemSpecification' | 'unitMeasureName' | 'itemCode' | 'itemName'>>
+const formData = ref<MesProFeedbackFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '报工单号不能为空' }],
   type: [{ required: true, message: '报工类型不能为空' }],
@@ -110,7 +111,7 @@ function handleBack() {
 }
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesProFeedbackRespVO> {
+function getDefaultFormData(): MesProFeedbackFormData {
   return {
     feedbackTime: Date.now(),
     feedbackQuantity: 0,
@@ -228,7 +229,7 @@ function handleScrapChanged() {
 }
 
 /** 对齐数量字段 */
-function alignQuantity(data: Partial<MesProFeedbackRespVO>) {
+function alignQuantity(data: Partial<MesProFeedbackSaveReqVO>) {
   if (checkFlag.value) {
     data.uncheckQuantity = data.feedbackQuantity
     data.qualifiedQuantity = 0

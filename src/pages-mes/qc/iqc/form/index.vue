@@ -52,7 +52,7 @@ const title = computed(() => `${props.id ? '编辑' : '新增'}来料检验单�
 const formLoading = ref(false)
 const codeLoading = ref(false)
 const dateVisible = ref<Record<string, boolean>>({})
-const formData = ref<Partial<MesQcIqcRespVO>>({
+const formData = ref<Partial<MesQcIqcSaveReqVO & Pick<MesQcIqcRespVO, 'status' | 'sourceDocCode' | 'vendorNickname' | 'itemCode' | 'itemName' | 'itemSpecification' | 'unitName'>>>({
   code: '',
   name: '',
   receivedQuantity: 0,

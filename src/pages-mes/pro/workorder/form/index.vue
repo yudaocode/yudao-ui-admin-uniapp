@@ -45,7 +45,8 @@ const codeLoading = ref(false)
 const formRef = ref<FormInstance>()
 const dateVisible = ref<Record<string, boolean>>({})
 const parentWorkOrder = ref<MesProWorkOrderRespVO>()
-const formData = ref<Partial<MesProWorkOrderRespVO>>(getDefaultFormData())
+type MesProWorkOrderFormData = Partial<MesProWorkOrderSaveReqVO & Pick<MesProWorkOrderRespVO, 'status'>>
+const formData = ref<MesProWorkOrderFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '工单编码不能为空' }],
   name: [{ required: true, message: '工单名称不能为空' }],
@@ -67,7 +68,7 @@ function handleBack() {
 }
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesProWorkOrderRespVO> {
+function getDefaultFormData(): MesProWorkOrderFormData {
   return {
     orderSourceType: MesProWorkOrderSourceTypeEnum.STORE,
     quantity: 1,
@@ -163,7 +164,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   const isOrderSource = formData.value.orderSourceType === MesProWorkOrderSourceTypeEnum.ORDER
-  const data: Partial<MesProWorkOrderRespVO> = {
+  const data: Partial<MesProWorkOrderSaveReqVO> = {
     ...formData.value,
     orderSourceCode: isOrderSource ? formData.value.orderSourceCode || undefined : undefined,
     clientId: isOrderSource ? formData.value.clientId : undefined,

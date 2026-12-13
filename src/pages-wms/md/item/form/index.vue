@@ -1,7 +1,7 @@
 <!-- 商品新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WmsItemRespVO, WmsItemSaveReqVO } from '@/api/wms/md/item'
+import type { WmsItemSaveReqVO, WmsItemSkuSaveReqVO } from '@/api/wms/md/item'
 import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
 import type { InputNumberValue } from '@/pages-wms/utils/format'
 
@@ -17,8 +17,8 @@ import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 
 type SkuNumberKey = 'length' | 'width' | 'height' | 'grossWeight' | 'netWeight' | 'costPrice' | 'sellingPrice'
-type ItemSkuForm = Omit<Partial<WmsItemSkuRespVO>, SkuNumberKey> & Record<SkuNumberKey, InputNumberValue>
-type ItemFormData = Omit<Partial<WmsItemRespVO>, 'skus'> & { skus?: ItemSkuForm[] }
+type ItemSkuForm = Omit<Partial<WmsItemSkuSaveReqVO>, SkuNumberKey> & Record<SkuNumberKey, InputNumberValue>
+type ItemFormData = Omit<Partial<WmsItemSaveReqVO>, 'skus'> & { skus?: ItemSkuForm[] }
 
 const props = defineProps<{
   id?: number | any

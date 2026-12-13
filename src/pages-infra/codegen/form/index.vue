@@ -1,7 +1,7 @@
 <!-- 代码生成表定义编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { CodegenColumnRespVO, CodegenTableRespVO, CodegenTableSaveReqVO } from '@/api/infra/codegen'
+import type { CodegenColumnSaveReqVO, CodegenTableSaveReqVO } from '@/api/infra/codegen'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
@@ -24,8 +24,8 @@ definePage({
 })
 
 const toast = useToast()
-const formData = ref<Partial<CodegenTableRespVO>>({}) // 表定义（保留全部字段回传）
-const columns = ref<CodegenColumnRespVO[]>([]) // 字段定义（原样回传）
+const formData = ref<Partial<CodegenTableSaveReqVO>>({}) // 表定义（保留全部字段回传）
+const columns = ref<CodegenColumnSaveReqVO[]>([]) // 字段定义（原样回传）
 const formLoading = ref(false)
 const formSchema = createFormSchema({
   tableComment: [{ required: true, message: '表描述不能为空' }],

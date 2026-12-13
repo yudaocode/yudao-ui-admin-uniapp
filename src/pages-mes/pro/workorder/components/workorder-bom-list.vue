@@ -51,7 +51,8 @@ const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const productBomPickerRef = ref<InstanceType<typeof ProductBomPicker>>()
-const formData = ref<Partial<MesProWorkOrderBomRespVO>>(getDefaultFormData())
+type MesProWorkOrderBomFormData = Partial<MesProWorkOrderBomSaveReqVO & Pick<MesProWorkOrderBomRespVO, 'itemCode' | 'itemName' | 'itemSpecification' | 'unitMeasureName'>>
+const formData = ref<MesProWorkOrderBomFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   quantity: [{ required: true, message: '预计使用量不能为空' }],
 })
@@ -89,7 +90,7 @@ async function loadExistingBomItemIds() {
 }
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesProWorkOrderBomRespVO> {
+function getDefaultFormData(): MesProWorkOrderBomFormData {
   return {
     workOrderId: props.workOrderId,
     quantity: 1,

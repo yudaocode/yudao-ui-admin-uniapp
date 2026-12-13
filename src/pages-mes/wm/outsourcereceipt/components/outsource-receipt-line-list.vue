@@ -31,6 +31,7 @@ import WarehouseLocationFormPicker from '../../warehouse/location/components/war
 
 /** 外协入库行（qualityStatus 为前端展示字段，后端 VO 未返回） */
 type OutsourceReceiptLine = MesWmOutsourceReceiptLineRespVO & { qualityStatus?: number }
+type OutsourceReceiptLineFormData = Partial<MesWmOutsourceReceiptLineSaveReqVO & Pick<MesWmOutsourceReceiptLineRespVO, 'itemCode' | 'itemName' | 'batchCode' | 'specification' | 'unitMeasureName'>>
 
 const props = defineProps<{
   receiptId?: number
@@ -45,11 +46,12 @@ const pagingRef = ref<ZPagingRef<OutsourceReceiptLine>>()
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<OutsourceReceiptLine>>(getDefaultFormData())
+const formData = ref<OutsourceReceiptLineFormData>(getDefaultFormData())
 const detailFormVisible = ref(false)
 const detailFormLoading = ref(false)
 const detailFormRef = ref<FormInstance>()
-const detailFormData = ref<Partial<MesWmOutsourceReceiptDetailRespVO>>(getDefaultDetailFormData())
+type MesWmOutsourceReceiptDetailFormData = Partial<MesWmOutsourceReceiptDetailSaveReqVO & Pick<MesWmOutsourceReceiptDetailRespVO, 'itemCode' | 'itemName'>>
+const detailFormData = ref<MesWmOutsourceReceiptDetailFormData>(getDefaultDetailFormData())
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const pickerVisible = ref<Record<string, boolean>>({})
 const detailMap = ref<Record<number, MesWmOutsourceReceiptDetailRespVO[]>>({}) // 行编号对应上架明细
@@ -97,7 +99,7 @@ const detailFormSchema = createFormSchema({
 })
 
 /** 默认入库物料表单数据 */
-function getDefaultFormData(): Partial<OutsourceReceiptLine> {
+function getDefaultFormData(): OutsourceReceiptLineFormData {
   return {
     receiptId: props.receiptId,
     iqcCheckFlag: false,
@@ -105,7 +107,7 @@ function getDefaultFormData(): Partial<OutsourceReceiptLine> {
 }
 
 /** 默认上架明细表单数据 */
-function getDefaultDetailFormData(): Partial<MesWmOutsourceReceiptDetailRespVO> {
+function getDefaultDetailFormData(): MesWmOutsourceReceiptDetailFormData {
   return {
     receiptId: props.receiptId,
   }

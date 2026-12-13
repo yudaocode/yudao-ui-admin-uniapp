@@ -1,6 +1,6 @@
 <!-- 代码生成字段配置页 -->
 <script lang="ts" setup>
-import type { CodegenColumnRespVO, CodegenTableRespVO, CodegenTableSaveReqVO } from '@/api/infra/codegen'
+import type { CodegenColumnSaveReqVO, CodegenTableSaveReqVO } from '@/api/infra/codegen'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, reactive, ref } from 'vue'
@@ -34,13 +34,13 @@ const HTML_TYPE_OPTIONS = [
 const CONDITION_OPTIONS = ['=', '!=', '>', '>=', '<', '<=', 'LIKE', 'BETWEEN'].map(v => ({ label: v, value: v })) // 查询方式
 
 const toast = useToast()
-const tableForm = ref<Partial<CodegenTableRespVO>>({}) // 表定义（原样回传）
-const columns = ref<CodegenColumnRespVO[]>([]) // 字段定义
+const tableForm = ref<Partial<CodegenTableSaveReqVO>>({}) // 表定义（原样回传）
+const columns = ref<CodegenColumnSaveReqVO[]>([]) // 字段定义
 const saving = ref(false)
-const popup = reactive({ visible: false, index: -1, form: {} as CodegenColumnRespVO }) // 字段编辑弹层
+const popup = reactive({ visible: false, index: -1, form: {} as CodegenColumnSaveReqVO }) // 字段编辑弹层
 
 /** 字段是否启用任意操作 */
-function hasOperation(col: CodegenColumnRespVO) {
+function hasOperation(col: CodegenColumnSaveReqVO) {
   return col.createOperation || col.updateOperation || col.listOperationResult || col.listOperation
 }
 

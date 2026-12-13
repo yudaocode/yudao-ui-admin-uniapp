@@ -17,7 +17,7 @@ import { createFormSchema } from '@/utils/wot'
 
 type ResultFormType = 'create' | 'update'
 type QcIndicatorResultFormItem = QcIndicatorResultDetail & { valueNumber?: number | string }
-type QcIndicatorResultFormData = Omit<Partial<MesQcIndicatorResultRespVO>, 'items'> & { items: QcIndicatorResultFormItem[] }
+type QcIndicatorResultFormData = Omit<Partial<MesQcIndicatorResultSaveReqVO>, 'items'> & { items: QcIndicatorResultFormItem[] }
 
 const props = withDefaults(defineProps<{
   qcId?: number

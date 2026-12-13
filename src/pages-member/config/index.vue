@@ -1,7 +1,7 @@
 <!-- 会员配置页 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MemberConfigRespVO } from '@/api/member/config'
+import type { MemberConfigSaveReqVO } from '@/api/member/config'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -21,8 +21,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const formLoading = ref(false)
-const formData = ref<MemberConfigRespVO>({
-  id: undefined,
+const formData = ref<MemberConfigSaveReqVO>({
   pointTradeDeductEnable: true,
   pointTradeDeductUnitPrice: 0,
   pointTradeDeductMaxPrice: 0,

@@ -1,7 +1,7 @@
 <!-- 质检方案新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesQcTemplateRespVO, MesQcTemplateSaveReqVO } from '@/api/mes/qc/template'
+import type { MesQcTemplateSaveReqVO } from '@/api/mes/qc/template'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -31,7 +31,7 @@ const codeLoading = ref(false)
 const tabTypes = ['basic', 'indicators', 'items']
 const tabIndex = ref(0)
 const tabType = computed(() => tabTypes[tabIndex.value])
-const formData = ref<Partial<MesQcTemplateRespVO>>({
+const formData = ref<Partial<MesQcTemplateSaveReqVO>>({
   code: '',
   name: '',
   types: [],

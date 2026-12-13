@@ -43,7 +43,8 @@ const detailMap = ref<Record<number, MesWmTransferDetailRespVO[]>>({})
 const lineFormVisible = ref(false)
 const lineFormLoading = ref(false)
 const lineFormRef = ref<FormInstance>()
-const lineFormData = ref<Partial<MesWmTransferLineRespVO>>(getDefaultLineFormData())
+type MesWmTransferLineFormData = Partial<MesWmTransferLineSaveReqVO & Pick<MesWmTransferLineRespVO, 'batchCode' | 'itemCode' | 'itemName' | 'specification' | 'unitMeasureName' | 'fromWarehouseName' | 'fromLocationName' | 'fromAreaName'>>
+const lineFormData = ref<MesWmTransferLineFormData>(getDefaultLineFormData())
 const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>()
 const selectedStock = ref<MesWmMaterialStockRespVO>()
 const lineQuantityMax = ref<number>() // 当前可用库存
@@ -51,7 +52,7 @@ const detailFormVisible = ref(false)
 const detailFormLoading = ref(false)
 const detailFormRef = ref<FormInstance>()
 const currentLine = ref<MesWmTransferLineRespVO>() // 当前上架行
-const detailFormData = ref<Partial<MesWmTransferDetailRespVO>>(getDefaultDetailFormData())
+const detailFormData = ref<Partial<MesWmTransferDetailSaveReqVO>>(getDefaultDetailFormData())
 const lineQuantityInputMax = computed(() => lineQuantityMax.value ?? 999999999)
 const detailQuantityMax = computed(() => getDetailRemainingQuantity(currentLine.value, detailFormData.value.id))
 const detailQuantityInputMax = computed(() => detailQuantityMax.value ?? 999999999)
@@ -97,14 +98,14 @@ const detailFormSchema = createFormSchema({
 })
 
 /** 默认调拨物料表单数据 */
-function getDefaultLineFormData(): Partial<MesWmTransferLineRespVO> {
+function getDefaultLineFormData(): MesWmTransferLineFormData {
   return {
     transferId: props.transferId,
   }
 }
 
 /** 默认上架明细表单数据 */
-function getDefaultDetailFormData(): Partial<MesWmTransferDetailRespVO> {
+function getDefaultDetailFormData(): Partial<MesWmTransferDetailSaveReqVO> {
   return {
     lineId: currentLine.value?.id,
     transferId: props.transferId,

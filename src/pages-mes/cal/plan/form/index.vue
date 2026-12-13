@@ -1,7 +1,7 @@
 <!-- 排班计划新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesCalPlanRespVO, MesCalPlanSaveReqVO } from '@/api/mes/cal/plan'
+import type { MesCalPlanSaveReqVO } from '@/api/mes/cal/plan'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -34,7 +34,7 @@ const formLoading = ref(false)
 const codeLoading = ref(false)
 const confirmLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<MesCalPlanRespVO>>(getDefaultFormData())
+const formData = ref<Partial<MesCalPlanSaveReqVO>>(getDefaultFormData())
 const dateVisible = reactive({
   startDate: false,
   endDate: false,
@@ -56,7 +56,7 @@ function handleBack() {
 }
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesCalPlanRespVO> {
+function getDefaultFormData(): Partial<MesCalPlanSaveReqVO> {
   return {
     code: '',
     name: '',
@@ -102,7 +102,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const shiftMethod = showShiftMethod.value ? formData.value.shiftMethod : undefined
-    const data: Partial<MesCalPlanRespVO> = {
+    const data: Partial<MesCalPlanSaveReqVO> = {
       ...formData.value,
       shiftMethod,
       shiftCount: shiftMethod === MesCalShiftMethodEnum.DAY ? formData.value.shiftCount : undefined,

@@ -28,7 +28,7 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}工艺路线`)
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesProRouteRespVO>>({
+const formData = ref<Partial<MesProRouteSaveReqVO & Pick<MesProRouteRespVO, 'status'>>>({
   code: '',
   name: '',
   description: '',

@@ -30,7 +30,8 @@ const pagingRef = ref<ZPagingRef<MesWmArrivalNoticeLineRespVO>>()
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<MesWmArrivalNoticeLineRespVO>>(getDefaultFormData())
+type MesWmArrivalNoticeLineFormData = Partial<MesWmArrivalNoticeLineSaveReqVO & Pick<MesWmArrivalNoticeLineRespVO, 'itemCode' | 'itemName' | 'specification' | 'unitMeasureName'>>
+const formData = ref<MesWmArrivalNoticeLineFormData>(getDefaultFormData())
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const formTitle = computed(() => formData.value.id ? '编辑物料' : '添加物料')
 const selectedItemText = computed(() => {
@@ -49,7 +50,7 @@ const formSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmArrivalNoticeLineRespVO> {
+function getDefaultFormData(): MesWmArrivalNoticeLineFormData {
   return {
     noticeId: props.noticeId,
     iqcCheckFlag: false,

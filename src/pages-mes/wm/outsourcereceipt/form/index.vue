@@ -65,7 +65,8 @@ const submitLoading = ref(false)
 const stockLoading = ref(false) // 上架状态
 const finishLoading = ref(false) // 入库状态
 const codeLoading = ref(false)
-const formData = ref<Partial<MesWmOutsourceReceiptRespVO>>(getDefaultFormData())
+type MesWmOutsourceReceiptFormData = Partial<MesWmOutsourceReceiptSaveReqVO & Pick<MesWmOutsourceReceiptRespVO, 'status' | 'workOrderCode' | 'vendorName'>>
+const formData = ref<MesWmOutsourceReceiptFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '入库单编号不能为空' }],
   name: [{ required: true, message: '入库单名称不能为空' }],
@@ -89,7 +90,7 @@ const canSubmit = computed(() => (
 ))
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmOutsourceReceiptRespVO> {
+function getDefaultFormData(): MesWmOutsourceReceiptFormData {
   return {}
 }
 

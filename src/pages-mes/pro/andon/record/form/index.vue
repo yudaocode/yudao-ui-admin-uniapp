@@ -150,7 +150,7 @@ async function handleCreate() {
 
   formLoading.value = true
   try {
-    const data: Partial<MesProAndonRecordRespVO> = {
+    const data: Partial<MesProAndonRecordCreateReqVO> = {
       configId: formData.value.configId!,
       workstationId: formData.value.workstationId!,
       userId: formData.value.userId!,

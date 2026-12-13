@@ -35,7 +35,7 @@ const title = computed(() => `${props.id ? '编辑' : '新增'}到货通知`)
 const formLoading = ref(false)
 const submitLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesWmArrivalNoticeRespVO>>({
+const formData = ref<Partial<MesWmArrivalNoticeSaveReqVO & Pick<MesWmArrivalNoticeRespVO, 'status'>>>({
   code: '',
   name: '',
   purchaseOrderCode: '',

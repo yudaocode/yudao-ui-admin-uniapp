@@ -30,7 +30,8 @@ const pagingRef = ref<ZPagingRef<MesWmMiscIssueLineRespVO>>()
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<MesWmMiscIssueLineRespVO>>(getDefaultFormData())
+type MesWmMiscIssueLineFormData = Partial<MesWmMiscIssueLineSaveReqVO & Pick<MesWmMiscIssueLineRespVO, 'itemCode' | 'itemName' | 'specification' | 'unitMeasureName' | 'warehouseName' | 'locationName' | 'areaName'>>
+const formData = ref<MesWmMiscIssueLineFormData>(getDefaultFormData())
 const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>()
 const selectedStock = ref<MesWmMaterialStockRespVO>()
 const quantityMax = ref<number>() // 当前可用库存
@@ -59,7 +60,7 @@ const formSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmMiscIssueLineRespVO> {
+function getDefaultFormData(): MesWmMiscIssueLineFormData {
   return {
     issueId: props.issueId,
   }

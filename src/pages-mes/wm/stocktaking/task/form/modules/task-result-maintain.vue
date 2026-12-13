@@ -39,7 +39,8 @@ const formVisible = ref(false)
 const formLoading = ref(false)
 const formType = ref<'create' | 'update'>('create')
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<MesWmStockTakingTaskResultRespVO>>(getDefaultFormData())
+type MesWmStockTakingTaskResultFormData = Partial<MesWmStockTakingTaskResultSaveReqVO & Pick<MesWmStockTakingTaskResultRespVO, 'itemCode' | 'itemName' | 'specification' | 'unitMeasureName' | 'warehouseName' | 'locationName' | 'areaName' | 'quantity'>>
+const formData = ref<MesWmStockTakingTaskResultFormData>(getDefaultFormData())
 const taskLineOptions = ref<TaskLineOption[]>([]) // 盘点清单选项
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const isCreateMode = computed(() => formType.value === 'create')
@@ -60,7 +61,7 @@ const formSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmStockTakingTaskResultRespVO> {
+function getDefaultFormData(): MesWmStockTakingTaskResultFormData {
   return {
     taskId: props.taskId,
   }

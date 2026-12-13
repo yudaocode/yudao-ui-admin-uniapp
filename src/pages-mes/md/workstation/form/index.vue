@@ -1,7 +1,7 @@
 <!-- 工作站新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesMdWorkstationRespVO, MesMdWorkstationSaveReqVO } from '@/api/mes/md/workstation'
+import type { MesMdWorkstationSaveReqVO } from '@/api/mes/md/workstation'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -30,10 +30,7 @@ definePage({
 
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}工作站`)
-type WorkstationFormData = Omit<Partial<MesMdWorkstationRespVO>, 'workshopId' | 'processId'> & {
-  workshopId?: number
-  processId?: number
-}
+type WorkstationFormData = Partial<MesMdWorkstationSaveReqVO>
 const formLoading = ref(false)
 const codeLoading = ref(false)
 const formData = ref<WorkstationFormData>(getDefaultFormData())
@@ -106,7 +103,7 @@ async function handleSubmit() {
   if (!valid) return
   formLoading.value = true
   try {
-    const data: Partial<MesMdWorkstationRespVO> = {
+    const data: Partial<MesMdWorkstationSaveReqVO> = {
       ...formData.value,
       workshopId: formData.value.workshopId!,
       processId: formData.value.processId!,

@@ -46,7 +46,7 @@ const indicatorPickerRef = ref<InstanceType<typeof QcIndicatorPicker>>()
 const unitPickerRef = ref<InstanceType<typeof UnitMeasurePicker>>()
 const selectedIndicator = ref<MesQcIndicatorRespVO>()
 const selectedUnit = ref<MesMdUnitMeasureRespVO>()
-const formData = ref<Partial<MesQcTemplateIndicatorRespVO>>({
+const formData = ref<Partial<MesQcTemplateIndicatorSaveReqVO & Pick<MesQcTemplateIndicatorRespVO, 'indicatorName' | 'indicatorCode' | 'unitMeasureName' | 'indicatorType' | 'indicatorTool'>>>({
   templateId: props.templateId,
 })
 

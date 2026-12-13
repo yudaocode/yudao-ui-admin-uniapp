@@ -39,11 +39,13 @@ const pagingRef = ref<ZPagingRef<MesWmItemReceiptLineRespVO>>()
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<MesWmItemReceiptLineRespVO>>(getDefaultFormData())
+type MesWmItemReceiptLineFormData = Partial<MesWmItemReceiptLineSaveReqVO & Pick<MesWmItemReceiptLineRespVO, 'itemCode' | 'itemName' | 'specification' | 'unitMeasureName'>>
+const formData = ref<MesWmItemReceiptLineFormData>(getDefaultFormData())
 const detailFormVisible = ref(false)
 const detailFormLoading = ref(false)
 const detailFormRef = ref<FormInstance>()
-const detailFormData = ref<Partial<MesWmItemReceiptDetailRespVO>>(getDefaultDetailFormData())
+type MesWmItemReceiptDetailFormData = Partial<MesWmItemReceiptDetailSaveReqVO & Pick<MesWmItemReceiptDetailRespVO, 'itemCode' | 'itemName'>>
+const detailFormData = ref<MesWmItemReceiptDetailFormData>(getDefaultDetailFormData())
 const currentDetailLine = ref<MesWmItemReceiptLineRespVO>() // 当前上架明细所属行
 const detailQuantityMax = ref<number>()
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
@@ -98,14 +100,14 @@ const detailFormSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmItemReceiptLineRespVO> {
+function getDefaultFormData(): MesWmItemReceiptLineFormData {
   return {
     receiptId: props.receiptId,
   }
 }
 
 /** 默认上架明细表单数据 */
-function getDefaultDetailFormData(): Partial<MesWmItemReceiptDetailRespVO> {
+function getDefaultDetailFormData(): MesWmItemReceiptDetailFormData {
   return {
     receiptId: props.receiptId,
   }

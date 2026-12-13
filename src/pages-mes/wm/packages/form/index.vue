@@ -51,7 +51,8 @@ const title = computed(() => {
 const formLoading = ref(false)
 const finishLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesWmPackageRespVO>>(getDefaultFormData())
+type MesWmPackageFormData = Partial<MesWmPackageSaveReqVO & Pick<MesWmPackageRespVO, 'status' | 'clientCode' | 'clientName' | 'sizeUnitName' | 'weightUnitName' | 'inspectorName'>>
+const formData = ref<MesWmPackageFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '装箱单编号不能为空' }],
   packageDate: [{ required: true, message: '装箱日期不能为空' }],
@@ -70,7 +71,7 @@ const canFinish = computed(() => {
 const hasFooterActions = computed(() => isEditable.value || canFinish.value)
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmPackageRespVO> {
+function getDefaultFormData(): MesWmPackageFormData {
   return {}
 }
 

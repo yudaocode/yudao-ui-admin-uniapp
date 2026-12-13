@@ -1,7 +1,7 @@
 <!-- 缺陷类型新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesQcDefectRespVO, MesQcDefectSaveReqVO } from '@/api/mes/qc/defect'
+import type { MesQcDefectSaveReqVO } from '@/api/mes/qc/defect'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -25,7 +25,7 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}缺陷类型`)
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesQcDefectRespVO>>({
+const formData = ref<Partial<MesQcDefectSaveReqVO>>({
   code: '',
   name: '',
 })

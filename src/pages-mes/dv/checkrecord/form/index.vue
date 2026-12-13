@@ -37,7 +37,8 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}点检记录`)
 const formLoading = ref(false)
 const submitLoading = ref(false)
-const formData = ref<Partial<MesDvCheckRecordRespVO>>(getDefaultFormData())
+type MesDvCheckRecordFormData = Partial<MesDvCheckRecordSaveReqVO & Pick<MesDvCheckRecordRespVO, 'status' | 'machineryCode' | 'machineryName' | 'planCode' | 'planName' | 'machineryBrand' | 'machinerySpecification' | 'planCycleCount' | 'planCycleType'>>
+const formData = ref<MesDvCheckRecordFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   machineryId: [{ required: true, message: '设备不能为空' }],
   planId: [{ required: true, message: '点检方案不能为空' }],
@@ -64,7 +65,7 @@ const selectedPlanText = computed(() => {
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesDvCheckRecordRespVO> {
+function getDefaultFormData(): MesDvCheckRecordFormData {
   return {
     planId: undefined,
     machineryId: undefined,

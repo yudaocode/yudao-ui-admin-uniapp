@@ -1,7 +1,7 @@
 <!-- 设备新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesDvMachineryRespVO, MesDvMachinerySaveReqVO } from '@/api/mes/dv/machinery'
+import type { MesDvMachinerySaveReqVO } from '@/api/mes/dv/machinery'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -30,7 +30,7 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}设备`)
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<Partial<MesDvMachineryRespVO>>({
+const formData = ref<Partial<MesDvMachinerySaveReqVO>>({
   id: undefined,
   code: '',
   name: '',

@@ -27,10 +27,7 @@ definePage({
 
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}物料产品`)
-type ItemFormData = Omit<Partial<MesMdItemRespVO>, 'unitMeasureId' | 'itemTypeId'> & {
-  unitMeasureId?: number
-  itemTypeId?: number
-}
+type ItemFormData = Partial<MesMdItemSaveReqVO & Pick<MesMdItemRespVO, 'itemOrProduct' | 'status'>>
 const formLoading = ref(false)
 const codeLoading = ref(false)
 const formData = ref<ItemFormData>({
@@ -141,7 +138,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data: Partial<MesMdItemRespVO> = {
+    const data: Partial<MesMdItemSaveReqVO> = {
       ...formData.value,
       unitMeasureId: formData.value.unitMeasureId!,
       itemTypeId: formData.value.itemTypeId!,

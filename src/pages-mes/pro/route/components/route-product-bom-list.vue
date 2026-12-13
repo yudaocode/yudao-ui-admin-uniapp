@@ -35,7 +35,8 @@ const loading = ref(false)
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formType = ref<'create' | 'update'>('create')
-const formData = ref<Partial<MesProRouteProductBomRespVO>>(createDefaultFormData())
+type MesProRouteProductBomFormData = Partial<MesProRouteProductBomSaveReqVO & Pick<MesProRouteProductBomRespVO, 'itemName' | 'itemCode' | 'specification' | 'unitName'>>
+const formData = ref<MesProRouteProductBomFormData>(createDefaultFormData())
 const formRef = ref<FormInstance>()
 const productBomPickerRef = ref<InstanceType<typeof ProductBomPicker>>()
 const formTitle = computed(() => formType.value === 'create' ? '添加 BOM 物料' : '编辑 BOM 物料')
@@ -58,7 +59,7 @@ const formSchema = createFormSchema({
 })
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): Partial<MesProRouteProductBomRespVO> {
+function createDefaultFormData(): MesProRouteProductBomFormData {
   return {
     routeId: props.routeId,
     processId: activeProcessId.value,
@@ -140,7 +141,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data: Partial<MesProRouteProductBomRespVO> = {
+    const data: Partial<MesProRouteProductBomSaveReqVO> = {
       ...formData.value,
       routeId: props.routeId,
       processId: parseId(activeProcessId.value) as number,

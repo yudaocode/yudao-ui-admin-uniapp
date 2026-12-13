@@ -30,7 +30,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}计量单位`)
 const formLoading = ref(false)
-const formData = ref<Partial<MesMdUnitMeasureRespVO>>({
+const formData = ref<Partial<MesMdUnitMeasureSaveReqVO>>({
   id: undefined,
   code: '',
   name: '',
@@ -78,7 +78,7 @@ async function handleSubmit() {
   const { valid } = await formRef.value.validate()
   if (!valid) return
   // 主单位不需要主单位编号和换算比例
-  const data: Partial<MesMdUnitMeasureRespVO> = {
+  const data: Partial<MesMdUnitMeasureSaveReqVO> = {
     ...formData.value,
     primaryId: formData.value.primaryFlag ? undefined : formData.value.primaryId,
     changeRate: formData.value.primaryFlag ? undefined : formData.value.changeRate,

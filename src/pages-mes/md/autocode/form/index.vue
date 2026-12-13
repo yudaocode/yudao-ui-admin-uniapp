@@ -1,7 +1,7 @@
 <!-- 编码规则新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesMdAutoCodeRuleRespVO, MesMdAutoCodeRuleSaveReqVO } from '@/api/mes/md/auto-code/rule'
+import type { MesMdAutoCodeRuleSaveReqVO } from '@/api/mes/md/auto-code/rule'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -27,11 +27,11 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}编码规则`)
 const formLoading = ref(false)
-const formData = ref<Partial<MesMdAutoCodeRuleRespVO>>(createDefaultFormData())
+const formData = ref<Partial<MesMdAutoCodeRuleSaveReqVO>>(createDefaultFormData())
 const paddedOptions = getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): Partial<MesMdAutoCodeRuleRespVO> {
+function createDefaultFormData(): Partial<MesMdAutoCodeRuleSaveReqVO> {
   return {
     id: undefined,
     code: '',

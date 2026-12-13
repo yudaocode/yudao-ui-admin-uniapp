@@ -47,7 +47,8 @@ const formLoading = ref(false)
 const submitLoading = ref(false)
 const finishLoading = ref(false) // 执行出库状态
 const codeLoading = ref(false)
-const formData = ref<Partial<MesWmMiscIssueRespVO>>(getDefaultFormData())
+type MesWmMiscIssueFormData = Partial<MesWmMiscIssueSaveReqVO & Pick<MesWmMiscIssueRespVO, 'status'>>
+const formData = ref<MesWmMiscIssueFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '出库单编号不能为空' }],
   name: [{ required: true, message: '出库单名称不能为空' }],
@@ -69,7 +70,7 @@ const canSubmit = computed(() => (
 ))
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmMiscIssueRespVO> {
+function getDefaultFormData(): MesWmMiscIssueFormData {
   return {}
 }
 

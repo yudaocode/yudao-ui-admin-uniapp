@@ -32,7 +32,8 @@ const pagingRef = ref<ZPagingRef<MesWmMiscReceiptLineRespVO>>()
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<MesWmMiscReceiptLineRespVO>>(getDefaultFormData())
+type MesWmMiscReceiptLineFormData = Partial<MesWmMiscReceiptLineSaveReqVO & Pick<MesWmMiscReceiptLineRespVO, 'itemCode' | 'itemName' | 'specification' | 'unitMeasureName'>>
+const formData = ref<MesWmMiscReceiptLineFormData>(getDefaultFormData())
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const formTitle = computed(() => formData.value.id ? '编辑入库物料' : '添加入库物料')
 const selectedItemText = computed(() => {
@@ -54,7 +55,7 @@ const formSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesWmMiscReceiptLineRespVO> {
+function getDefaultFormData(): MesWmMiscReceiptLineFormData {
   return {
     receiptId: props.receiptId,
   }

@@ -1,7 +1,7 @@
 <!-- 出库单新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WmsShipmentOrderRespVO, WmsShipmentOrderSaveReqVO } from '@/api/wms/order/shipment'
+import type { WmsShipmentOrderDetailSaveReqVO, WmsShipmentOrderRespVO, WmsShipmentOrderSaveReqVO } from '@/api/wms/order/shipment'
 import type { WmsShipmentOrderDetailRespVO } from '@/api/wms/order/shipment/detail'
 import type { InventoryPickerRow } from '@/pages-wms/inventory/components/inventory-picker.vue'
 import type { InputNumberValue } from '@/pages-wms/utils/format'
@@ -21,10 +21,10 @@ import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
 type DetailNumberKey = 'quantity' | 'price' | 'totalPrice'
-type ShipmentOrderFormDetail = Omit<Partial<WmsShipmentOrderDetailRespVO>, DetailNumberKey> & Record<DetailNumberKey, InputNumberValue> & {
+type ShipmentOrderFormDetail = Omit<Partial<WmsShipmentOrderDetailSaveReqVO & Pick<WmsShipmentOrderDetailRespVO, 'itemId' | 'itemCode' | 'itemName' | 'unit' | 'skuCode' | 'skuName' | 'warehouseId' | 'warehouseName'>>, DetailNumberKey> & Record<DetailNumberKey, InputNumberValue> & {
   availableQuantity?: number
 }
-type ShipmentOrderFormData = Omit<Partial<WmsShipmentOrderRespVO>, 'details'> & { details?: ShipmentOrderFormDetail[] }
+type ShipmentOrderFormData = Omit<Partial<WmsShipmentOrderSaveReqVO & Pick<WmsShipmentOrderRespVO, 'status' | 'totalQuantity' | 'totalPrice'>>, 'details'> & { details?: ShipmentOrderFormDetail[] }
 
 const props = defineProps<{
   id?: number | any
