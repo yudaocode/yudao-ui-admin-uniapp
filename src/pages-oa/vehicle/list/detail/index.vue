@@ -10,30 +10,30 @@
     <!-- 详情内容 -->
     <view>
       <!-- 车辆照片 -->
-      <view v-if="formData?.picUrl" class="mb-20rpx rounded-12rpx bg-white p-24rpx">
-        <image :src="formData.picUrl" class="h-320rpx w-full rounded-12rpx" mode="aspectFit" />
+      <view v-if="detailData?.picUrl" class="mb-20rpx rounded-12rpx bg-white p-24rpx">
+        <image :src="detailData.picUrl" class="h-320rpx w-full rounded-12rpx" mode="aspectFit" />
       </view>
 
       <wd-cell-group border>
-        <wd-cell title="车牌号" :value="formData?.no ?? '-'" />
-        <wd-cell title="车辆名称" :value="formData?.name || '-'" />
+        <wd-cell title="车牌号" :value="detailData?.no ?? '-'" />
+        <wd-cell title="车辆名称" :value="detailData?.name || '-'" />
         <wd-cell title="状态">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_VEHICLE_STATUS" :value="formData.status" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_VEHICLE_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="车型" :value="formData?.type || '-'" />
+        <wd-cell title="车型" :value="detailData?.type || '-'" />
         <wd-cell title="车辆分类">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_VEHICLE_CATEGORY" :value="formData.category" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_VEHICLE_CATEGORY" :value="detailData.category" />
         </wd-cell>
-        <wd-cell title="品牌型号" :value="formData?.brandModel || '-'" />
-        <wd-cell title="座位数" :value="formData?.seatCount != null ? `${formData.seatCount} 座` : '-'" />
-        <wd-cell title="裸车价格" :value="formData?.barePrice != null ? `${formData.barePrice} 元` : '-'" />
-        <wd-cell title="交强险到期" :value="formatDate(formData?.compulsoryInsuranceExpireTime) || '-'" />
-        <wd-cell title="商业险到期" :value="formatDate(formData?.commercialInsuranceExpireTime) || '-'" />
-        <wd-cell title="年检到期" :value="formatDate(formData?.inspectionExpireTime) || '-'" />
-        <wd-cell title="所属部门" :value="formData?.deptName || '-'" />
-        <wd-cell title="显示顺序" :value="formData?.sort != null ? String(formData.sort) : '-'" />
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
+        <wd-cell title="品牌型号" :value="detailData?.brandModel || '-'" />
+        <wd-cell title="座位数" :value="detailData?.seatCount != null ? `${detailData.seatCount} 座` : '-'" />
+        <wd-cell title="裸车价格" :value="detailData?.barePrice != null ? `${detailData.barePrice} 元` : '-'" />
+        <wd-cell title="交强险到期" :value="formatDate(detailData?.compulsoryInsuranceExpireTime) || '-'" />
+        <wd-cell title="商业险到期" :value="formatDate(detailData?.commercialInsuranceExpireTime) || '-'" />
+        <wd-cell title="年检到期" :value="formatDate(detailData?.inspectionExpireTime) || '-'" />
+        <wd-cell title="所属部门" :value="detailData?.deptName || '-'" />
+        <wd-cell title="显示顺序" :value="detailData?.sort != null ? String(detailData.sort) : '-'" />
+        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
       </wd-cell-group>
     </view>
 
@@ -83,7 +83,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Vehicle>() // 详情数据
+const detailData = ref<Vehicle>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */
@@ -98,7 +98,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getVehicle(props.id as unknown as number)
+    detailData.value = await getVehicle(props.id as unknown as number)
   } finally {
     toast.close()
   }

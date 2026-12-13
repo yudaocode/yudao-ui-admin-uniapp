@@ -10,16 +10,16 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="渠道编号" :value="formData.id != null ? String(formData.id) : '-'" />
-        <wd-cell title="渠道名称" :value="formData.name || '-'" />
-        <wd-cell title="系统内置" :value="formData.systemFlag ? '是' : '否'" />
+        <wd-cell title="渠道编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
+        <wd-cell title="渠道名称" :value="detailData.name || '-'" />
+        <wd-cell title="系统内置" :value="detailData.systemFlag ? '是' : '否'" />
         <wd-cell title="状态">
-          <dict-tag v-if="formData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="formData.status" />
+          <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="显示顺序" :value="formData.sort != null ? String(formData.sort) : '-'" />
-        <wd-cell title="备注" :value="formData.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
+        <wd-cell title="显示顺序" :value="detailData.sort != null ? String(detailData.sort) : '-'" />
+        <wd-cell title="备注" :value="detailData.remark || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
       </wd-cell-group>
     </view>
 
@@ -48,7 +48,7 @@
           type="info"
           @click="handleUpdateStatus"
         >
-          {{ formData.status === CommonStatusEnum.ENABLE ? '停用' : '启用' }}
+          {{ detailData.status === CommonStatusEnum.ENABLE ? '停用' : '启用' }}
         </wd-button>
       </view>
     </view>
@@ -56,7 +56,7 @@
     <!-- 删除弹窗 -->
     <ChannelDeleteForm
       v-model="deleteFormVisible"
-      :channel="formData"
+      :channel="detailData"
       @success="handleDeleteSuccess"
     />
   </view>
@@ -89,13 +89,13 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<RecruitChannel>({ // 详情数据
+const detailData = ref<RecruitChannel>({ // 详情数据
   name: '',
   sort: 0,
 })
 const deleteFormVisible = ref(false) // 删除弹窗
 const deleting = ref(false) // 删除中（阻止详情刷新）
-const canDelete = computed(() => !formData.value.systemFlag && hasAccessByCodes(['hrm:recruit:channel:delete'])) // 非系统内置可删
+const canDelete = computed(() => !detailData.value.systemFlag && hasAccessByCodes(['hrm:recruit:channel:delete'])) // 非系统内置可删
 const hasFooter = computed(() => { // 底部操作区
   return hasAccessByCodes(['hrm:recruit:channel:update']) || canDelete.value
 })
@@ -110,7 +110,7 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  formData.value = await getRecruitChannel(props.id)
+  detailData.value = await getRecruitChannel(props.id)
 }
 
 /** 编辑招聘渠道 */
@@ -122,15 +122,15 @@ function handleEdit() {
 
 /** 修改招聘渠道状态 */
 async function handleUpdateStatus() {
-  if (!props.id || formData.value.status == null) {
+  if (!props.id || detailData.value.status == null) {
     return
   }
-  const willEnable = formData.value.status === CommonStatusEnum.DISABLE
+  const willEnable = detailData.value.status === CommonStatusEnum.DISABLE
   const text = willEnable ? '启用' : '停用'
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认要${text}招聘渠道“${formData.value.name}”吗？`,
+      msg: `确认要${text}招聘渠道“${detailData.value.name}”吗？`,
     })
   } catch {
     return

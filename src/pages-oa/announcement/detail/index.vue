@@ -10,30 +10,30 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="公告标题" :value="formData?.title ?? '-'" />
-        <wd-cell title="发布人" :value="formData?.publisherUserName || '-'" />
-        <wd-cell title="发布时间" :value="formatDateTime(formData?.createTime) || '-'" />
-        <wd-cell title="所属部门" :value="formData?.publisherDeptName || '-'" />
+        <wd-cell title="公告标题" :value="detailData?.title ?? '-'" />
+        <wd-cell title="发布人" :value="detailData?.publisherUserName || '-'" />
+        <wd-cell title="发布时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="所属部门" :value="detailData?.publisherDeptName || '-'" />
         <wd-cell title="公告类型">
-          <dict-tag :type="DICT_TYPE.OA_ANNOUNCEMENT_TYPE" :value="formData?.type" />
+          <dict-tag :type="DICT_TYPE.OA_ANNOUNCEMENT_TYPE" :value="detailData?.type" />
         </wd-cell>
         <wd-cell title="优先级">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_PRIORITY" :value="formData.priority" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_PRIORITY" :value="detailData.priority" />
         </wd-cell>
-        <wd-cell v-if="formData?.top" title="置顶" value="是" />
+        <wd-cell v-if="detailData?.top" title="置顶" value="是" />
       </wd-cell-group>
 
       <!-- 公告内容：富文本消毒后渲染；纯文本（移动端自产）用 pre-wrap 保留换行 -->
       <view class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <rich-text
-          v-if="formData?.content && isHtmlContent(formData.content)"
-          :nodes="sanitizeRichText(formData.content)"
+          v-if="detailData?.content && isHtmlContent(detailData.content)"
+          :nodes="sanitizeRichText(detailData.content)"
         />
         <view
-          v-else-if="formData?.content"
+          v-else-if="detailData?.content"
           class="whitespace-pre-wrap text-28rpx text-[#333]"
         >
-          {{ formData.content }}
+          {{ detailData.content }}
         </view>
         <view v-else class="text-28rpx text-[#999]">
           暂无内容
@@ -41,12 +41,12 @@
       </view>
 
       <!-- 相关链接 -->
-      <view v-if="formData?.url" class="mt-20rpx rounded-12rpx bg-white p-24rpx" @click="handleCopyUrl">
+      <view v-if="detailData?.url" class="mt-20rpx rounded-12rpx bg-white p-24rpx" @click="handleCopyUrl">
         <view class="mb-8rpx text-26rpx text-[#999]">
           相关链接（点击复制）
         </view>
         <view class="break-all text-28rpx text-[#1677ff]">
-          {{ formData.url }}
+          {{ detailData.url }}
         </view>
       </view>
     </view>
@@ -69,13 +69,13 @@
       </view>
       <view v-else class="yd-detail-footer-actions">
         <wd-button
-          v-if="!formData?.forwarded"
+          v-if="!detailData?.forwarded"
           class="flex-1" type="primary" :loading="forwarding" @click="handleForward"
         >
           转发给下属
         </wd-button>
         <wd-button
-          v-if="formData?.readStatus"
+          v-if="detailData?.readStatus"
           class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
         >
           删除
@@ -119,7 +119,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Announcement>() // 详情数据
+const detailData = ref<Announcement>() // 详情数据
 const deleting = ref(false) // 删除状态
 const forwarding = ref(false) // 转发状态
 const isReceived = computed(() => props.scene === 'received') // 接收人视角
@@ -137,7 +137,7 @@ async function getDetail() {
   try {
     toast.loading('加载中...')
     const data = await getAnnouncement(props.id as unknown as number)
-    formData.value = data
+    detailData.value = data
     // 接收人阅读未读公告时，同步阅读状态
     if (isReceived.value && !data.readStatus) {
       await updateAnnouncementReadStatus(props.id as unknown as number)
@@ -187,7 +187,7 @@ async function handleDelete() {
 
 /** 转发公告给直属下属 */
 async function handleForward() {
-  if (!props.id || formData.value?.forwarded) {
+  if (!props.id || detailData.value?.forwarded) {
     return
   }
   try {
@@ -203,8 +203,8 @@ async function handleForward() {
     const count = await forwardAnnouncement(props.id as unknown as number)
     if (count > 0) {
       toast.success(`已转发给 ${count} 位下属`)
-      if (formData.value) {
-        formData.value.forwarded = true
+      if (detailData.value) {
+        detailData.value.forwarded = true
       }
     } else {
       toast.info('暂无可转发的下属')
@@ -216,10 +216,10 @@ async function handleForward() {
 
 /** 复制相关链接 */
 function handleCopyUrl() {
-  if (!formData.value?.url) {
+  if (!detailData.value?.url) {
     return
   }
-  uni.setClipboardData({ data: formData.value.url })
+  uni.setClipboardData({ data: detailData.value.url })
 }
 
 /** 初始化 */

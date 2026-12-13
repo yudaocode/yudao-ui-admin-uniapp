@@ -10,20 +10,20 @@
     <!-- 详情内容 -->
     <view class="pb-160rpx">
       <wd-cell-group border title="基本信息">
-        <wd-cell title="方案名称" :value="formData.name || '-'" />
-        <wd-cell title="参保城市" :value="formData.areaName || '-'" />
+        <wd-cell title="方案名称" :value="detailData.name || '-'" />
+        <wd-cell title="参保城市" :value="detailData.areaName || '-'" />
         <wd-cell title="可选参保方案" :value="householdTypeLabel" />
         <wd-cell title="方案类型">
           <dict-tag
-            v-if="formData.type != null"
+            v-if="detailData.type != null"
             :type="DICT_TYPE.HRM_INSURANCE_SCHEME_TYPE"
-            :value="formData.type"
+            :value="detailData.type"
           />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="使用人数" :value="String(formData.useCount ?? 0)" />
-        <wd-cell title="历史月记录" :value="String(formData.monthRecordCount ?? 0)" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
+        <wd-cell title="使用人数" :value="String(detailData.useCount ?? 0)" />
+        <wd-cell title="历史月记录" :value="String(detailData.monthRecordCount ?? 0)" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
       </wd-cell-group>
 
       <!-- 缴费项目 -->
@@ -47,7 +47,7 @@
             默认基数：{{ formatHrmMoney(item.baseAmount) }}
           </view>
           <view
-            v-if="formData.type === HrmInsuranceSchemeType.PROPORTION"
+            v-if="detailData.type === HrmInsuranceSchemeType.PROPORTION"
             class="mb-8rpx text-26rpx text-[#666]"
           >
             公司比例：{{ formatHrmRate(item.corporateRate) }}
@@ -140,7 +140,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<InsuranceScheme>({ // 详情数据
+const detailData = ref<InsuranceScheme>({ // 详情数据
   name: '',
 })
 const deleting = ref(false) // 删除中
@@ -151,10 +151,10 @@ const hasFooter = computed(() => { // 底部操作区
   ])
 })
 const householdTypeLabel = computed(() => { // 可选参保方案展示
-  return formData.value.householdType || '-'
+  return detailData.value.householdType || '-'
 })
 const projectSections = computed(() => { // 社保 / 公积金分区
-  const projects = formData.value.projectList || []
+  const projects = detailData.value.projectList || []
   return [
     {
       key: 'social',
@@ -195,12 +195,12 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  formData.value = await getInsuranceScheme(props.id)
+  detailData.value = await getInsuranceScheme(props.id)
 }
 
 /** 获得项目金额 */
 function getProjectAmount(project: InsuranceSchemeProject, side: 'corporate' | 'personal') {
-  if (formData.value.type === HrmInsuranceSchemeType.PROPORTION) {
+  if (detailData.value.type === HrmInsuranceSchemeType.PROPORTION) {
     return calculateHrmInsuranceProjectAmount(project, side)
   }
   return side === 'corporate' ? project.corporateAmount : project.personalAmount
@@ -229,7 +229,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认删除社保方案「${formData.value.name}」吗？`,
+      msg: `确认删除社保方案「${detailData.value.name}」吗？`,
     })
   } catch {
     return

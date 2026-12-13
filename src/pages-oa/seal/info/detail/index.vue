@@ -10,34 +10,34 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="印章名称" :value="formData?.name || '-'" />
-        <wd-cell title="印章编码" :value="formData?.no || '-'" />
+        <wd-cell title="印章名称" :value="detailData?.name || '-'" />
+        <wd-cell title="印章编码" :value="detailData?.no || '-'" />
         <wd-cell title="印章类型">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_SEAL_TYPE" :value="formData.type" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_SEAL_TYPE" :value="detailData.type" />
         </wd-cell>
         <wd-cell title="印章分类">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_SEAL_CATEGORY" :value="formData.category" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_SEAL_CATEGORY" :value="detailData.category" />
         </wd-cell>
         <wd-cell title="印章状态">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_SEAL_STATUS" :value="formData.status" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_SEAL_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="保管人" :value="formData?.keeperName || '-'" />
-        <wd-cell title="保管部门" :value="formData?.keeperDeptName || '-'" />
-        <wd-cell title="所属部门" :value="formData?.deptName || '-'" />
-        <wd-cell title="购买时间" :value="formatDate(formData?.purchaseTime) || '-'" />
-        <wd-cell title="启用时间" :value="formatDate(formData?.enableTime) || '-'" />
-        <wd-cell title="停用时间" :value="formatDate(formData?.disableTime) || '-'" />
-        <wd-cell title="显示顺序" :value="formData?.sort != null ? String(formData.sort) : '-'" />
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
+        <wd-cell title="保管人" :value="detailData?.keeperName || '-'" />
+        <wd-cell title="保管部门" :value="detailData?.keeperDeptName || '-'" />
+        <wd-cell title="所属部门" :value="detailData?.deptName || '-'" />
+        <wd-cell title="购买时间" :value="formatDate(detailData?.purchaseTime) || '-'" />
+        <wd-cell title="启用时间" :value="formatDate(detailData?.enableTime) || '-'" />
+        <wd-cell title="停用时间" :value="formatDate(detailData?.disableTime) || '-'" />
+        <wd-cell title="显示顺序" :value="detailData?.sort != null ? String(detailData.sort) : '-'" />
+        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
       </wd-cell-group>
 
       <!-- 印章照片 -->
-      <view v-if="formData?.picUrl" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.picUrl" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
           印章照片
         </view>
-        <wd-img :src="formData.picUrl" width="200rpx" height="200rpx" radius="12rpx" mode="aspectFill" enable-preview />
+        <wd-img :src="detailData.picUrl" width="200rpx" height="200rpx" radius="12rpx" mode="aspectFill" enable-preview />
       </view>
     </view>
 
@@ -87,7 +87,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Seal>() // 详情数据
+const detailData = ref<Seal>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */
@@ -102,7 +102,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getSeal(props.id as unknown as number)
+    detailData.value = await getSeal(props.id as unknown as number)
   } finally {
     toast.close()
   }

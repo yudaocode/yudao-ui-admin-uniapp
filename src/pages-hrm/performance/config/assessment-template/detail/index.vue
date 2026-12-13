@@ -10,34 +10,34 @@
     <!-- 详情内容 -->
     <view class="pb-160rpx">
       <wd-cell-group border title="基本信息">
-        <wd-cell title="模板编号" :value="formData.id != null ? String(formData.id) : '-'" />
-        <wd-cell title="考核模板名称" :value="formData.name || '-'" />
-        <wd-cell title="考核指标说明" :value="formData.illustrate || '-'" />
-        <wd-cell title="创建人" :value="formData.creatorName || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
-        <wd-cell title="最近更新" :value="formatDateTime(formData.updateTime) || '-'" />
+        <wd-cell title="模板编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
+        <wd-cell title="考核模板名称" :value="detailData.name || '-'" />
+        <wd-cell title="考核指标说明" :value="detailData.illustrate || '-'" />
+        <wd-cell title="创建人" :value="detailData.creatorName || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="最近更新" :value="formatDateTime(detailData.updateTime) || '-'" />
       </wd-cell-group>
 
       <wd-cell-group border title="评分配置">
         <wd-cell title="总分计算">
           <dict-tag
-            v-if="formData.scoreCalculation != null"
+            v-if="detailData.scoreCalculation != null"
             :type="DICT_TYPE.HRM_PERFORMANCE_SCORE_CALCULATION"
-            :value="formData.scoreCalculation"
+            :value="detailData.scoreCalculation"
           />
           <text v-else>-</text>
         </wd-cell>
         <wd-cell title="评分上限类型">
           <dict-tag
-            v-if="formData.upperLimitType != null"
+            v-if="detailData.upperLimitType != null"
             :type="DICT_TYPE.HRM_PERFORMANCE_UPPER_LIMIT_TYPE"
-            :value="formData.upperLimitType"
+            :value="detailData.upperLimitType"
           />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="评分上限" :value="formData.upperLimitScore != null ? String(formData.upperLimitScore) : '-'" />
-        <wd-cell title="维度数量" :value="String(formData.dimensionCount ?? formData.dimensions?.length ?? 0)" />
-        <wd-cell title="指标数量" :value="String(formData.quotaCount ?? quotaCount)" />
+        <wd-cell title="评分上限" :value="detailData.upperLimitScore != null ? String(detailData.upperLimitScore) : '-'" />
+        <wd-cell title="维度数量" :value="String(detailData.dimensionCount ?? detailData.dimensions?.length ?? 0)" />
+        <wd-cell title="指标数量" :value="String(detailData.quotaCount ?? quotaCount)" />
       </wd-cell-group>
 
       <!-- 考核维度列表 -->
@@ -46,13 +46,13 @@
           考核维度
         </view>
         <view
-          v-if="!formData.dimensions?.length"
+          v-if="!detailData.dimensions?.length"
           class="rounded-12rpx bg-white py-60rpx text-center text-28rpx text-[#999] shadow-sm"
         >
           暂无考核维度
         </view>
         <view
-          v-for="(dimension, dimensionIndex) in formData.dimensions"
+          v-for="(dimension, dimensionIndex) in detailData.dimensions"
           :key="dimensionIndex"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
         >
@@ -162,7 +162,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AssessmentTemplate>({ // 详情数据
+const detailData = ref<AssessmentTemplate>({ // 详情数据
   name: '',
   scoreCalculation: HrmPerformanceScoreCalculation.WEIGHTED,
   upperLimitType: HrmPerformanceUpperLimitType.UNIFIED,
@@ -171,7 +171,7 @@ const formData = ref<AssessmentTemplate>({ // 详情数据
 })
 const deleting = ref(false) // 删除中
 const quotaCount = computed(() => { // 指标数量兜底
-  return (formData.value.dimensions || []).reduce(
+  return (detailData.value.dimensions || []).reduce(
     (total, dimension) => total + (dimension.quotas?.length || 0),
     0,
   )
@@ -201,7 +201,7 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  formData.value = await getPerformanceAssessmentTemplate(props.id)
+  detailData.value = await getPerformanceAssessmentTemplate(props.id)
 }
 
 /** 编辑 */
@@ -219,7 +219,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认删除考核指标模板「${formData.value.name}」吗？`,
+      msg: `确认删除考核指标模板「${detailData.value.name}」吗？`,
     })
   } catch {
     return

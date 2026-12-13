@@ -12,29 +12,29 @@
       <view class="pb-48rpx">
         <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-32rpx text-center shadow-sm">
           <view class="text-44rpx text-[#1677ff] font-semibold">
-            {{ formatHrmMoney(formData.realPaySalary) }}
+            {{ formatHrmMoney(detailData.realPaySalary) }}
           </view>
           <view class="mt-8rpx text-26rpx text-[#999]">
             实发金额（元）
           </view>
           <view class="mt-16rpx text-28rpx text-[#666]">
-            {{ formatHrmYearMonth(formData.year, formData.month) }} 工资条
+            {{ formatHrmYearMonth(detailData.year, detailData.month) }} 工资条
           </view>
         </view>
 
         <view class="mt-24rpx">
           <wd-cell-group border>
-            <wd-cell title="所属月份" :value="formatHrmYearMonth(formData.year, formData.month) || '-'" />
+            <wd-cell title="所属月份" :value="formatHrmYearMonth(detailData.year, detailData.month) || '-'" />
             <wd-cell title="查看状态">
               <dict-tag
-                v-if="formData.readStatus != null"
+                v-if="detailData.readStatus != null"
                 :type="DICT_TYPE.HRM_SALARY_SLIP_READ_STATUS"
-                :value="formData.readStatus"
+                :value="detailData.readStatus"
               />
               <text v-else>-</text>
             </wd-cell>
-            <wd-cell title="备注" :value="formData.remark || '-'" />
-            <wd-cell title="发放时间" :value="formatDateTime(formData.createTime) || '-'" />
+            <wd-cell title="备注" :value="detailData.remark || '-'" />
+            <wd-cell title="发放时间" :value="formatDateTime(detailData.createTime) || '-'" />
           </wd-cell-group>
         </view>
 
@@ -123,7 +123,7 @@ definePage({
 })
 
 const accessible = ref(false) // 是否可访问
-const formData = ref<Partial<SalarySlip>>({}) // 工资条详情
+const detailData = ref<Partial<SalarySlip>>({}) // 工资条详情
 const displayOptions = ref<SalarySlipOption[]>([]) // 展示用工资条项
 
 /** 返回上一页 */
@@ -142,11 +142,11 @@ async function getDetail() {
     return
   }
   const slip = await getSalarySlip(props.id)
-  formData.value = slip
+  detailData.value = slip
   displayOptions.value = slip.options || []
   if (slip.readStatus === 0) {
     await markSalarySlipRead([slip.id])
-    formData.value = { ...slip, readStatus: 1 }
+    detailData.value = { ...slip, readStatus: 1 }
   }
 }
 

@@ -10,17 +10,17 @@
     <!-- 详情内容 -->
     <view class="pb-160rpx">
       <wd-cell-group border>
-        <wd-cell title="编号" :value="formData.id != null ? String(formData.id) : '-'" />
-        <wd-cell title="日期" :value="formatDate(formData.date) || '-'" />
+        <wd-cell title="编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
+        <wd-cell title="日期" :value="formatDate(detailData.date) || '-'" />
         <wd-cell title="日期类型">
           <dict-tag
-            v-if="formData.type != null"
+            v-if="detailData.type != null"
             :type="DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE"
-            :value="formData.type"
+            :value="detailData.type"
           />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
       </wd-cell-group>
     </view>
 
@@ -76,7 +76,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AttendanceHoliday>({ // 详情数据
+const detailData = ref<AttendanceHoliday>({ // 详情数据
   type: HrmAttendanceHolidayType.REST,
 })
 const deleting = ref(false) // 删除中
@@ -97,7 +97,7 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  formData.value = await getAttendanceHoliday(props.id)
+  detailData.value = await getAttendanceHoliday(props.id)
 }
 
 /** 编辑 */
@@ -115,7 +115,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认删除节假日「${formatDate(formData.value.date) || ''}」吗？`,
+      msg: `确认删除节假日「${formatDate(detailData.value.date) || ''}」吗？`,
     })
   } catch {
     return

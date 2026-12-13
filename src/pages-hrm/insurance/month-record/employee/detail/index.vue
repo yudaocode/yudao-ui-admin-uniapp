@@ -12,16 +12,16 @@
       <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
         <view class="mb-12rpx flex items-center justify-between gap-16rpx">
           <view class="min-w-0 flex-1 truncate text-34rpx text-[#333] font-semibold">
-            {{ formData.employeeName || '-' }}
+            {{ detailData.employeeName || '-' }}
           </view>
           <dict-tag
-            v-if="formData.status != null"
+            v-if="detailData.status != null"
             :type="DICT_TYPE.HRM_INSURANCE_EMP_STATUS"
-            :value="formData.status"
+            :value="detailData.status"
           />
         </view>
         <view class="text-26rpx text-[#999]">
-          {{ formData.postName || '-' }} · {{ formData.year || '-' }} 年 {{ formData.month || '-' }} 月
+          {{ detailData.postName || '-' }} · {{ detailData.year || '-' }} 年 {{ detailData.month || '-' }} 月
         </view>
       </view>
 
@@ -29,29 +29,29 @@
         <wd-cell-group border>
           <wd-cell title="性别">
             <dict-tag
-              v-if="formData.sex != null"
+              v-if="detailData.sex != null"
               :type="DICT_TYPE.SYSTEM_USER_SEX"
-              :value="formData.sex"
+              :value="detailData.sex"
             />
             <text v-else>-</text>
           </wd-cell>
-          <wd-cell title="年龄" :value="formData.age != null ? String(formData.age) : '-'" />
-          <wd-cell title="工号" :value="formData.jobNumber || '-'" />
-          <wd-cell title="部门" :value="formData.deptName || '-'" />
+          <wd-cell title="年龄" :value="detailData.age != null ? String(detailData.age) : '-'" />
+          <wd-cell title="工号" :value="detailData.jobNumber || '-'" />
+          <wd-cell title="部门" :value="detailData.deptName || '-'" />
           <wd-cell title="员工状态">
             <dict-tag
-              v-if="formData.employeeStatus != null"
+              v-if="detailData.employeeStatus != null"
               :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
-              :value="formData.employeeStatus"
+              :value="detailData.employeeStatus"
             />
             <text v-else>-</text>
           </wd-cell>
-          <wd-cell title="入职日期" :value="formatHrmDate(formData.entryTime)" />
-          <wd-cell title="参保城市" :value="formData.areaName || '-'" />
-          <wd-cell title="身份证号" :value="formData.idNumber || '-'" />
-          <wd-cell title="个人社保号" :value="formData.socialSecurityNumber || '-'" />
-          <wd-cell title="个人公积金号" :value="formData.accumulationFundNumber || '-'" />
-          <wd-cell title="参保方案" :value="formData.schemeName || '-'" />
+          <wd-cell title="入职日期" :value="formatHrmDate(detailData.entryTime)" />
+          <wd-cell title="参保城市" :value="detailData.areaName || '-'" />
+          <wd-cell title="身份证号" :value="detailData.idNumber || '-'" />
+          <wd-cell title="个人社保号" :value="detailData.socialSecurityNumber || '-'" />
+          <wd-cell title="个人公积金号" :value="detailData.accumulationFundNumber || '-'" />
+          <wd-cell title="参保方案" :value="detailData.schemeName || '-'" />
         </wd-cell-group>
       </view>
 
@@ -72,7 +72,7 @@
             缴纳基数：{{ formatHrmMoney(item.baseAmount) }}
           </view>
           <view
-            v-if="formData.schemeType === HrmInsuranceSchemeType.PROPORTION"
+            v-if="detailData.schemeType === HrmInsuranceSchemeType.PROPORTION"
             class="mb-8rpx text-26rpx text-[#666]"
           >
             企业比例：{{ formatHrmRate(item.corporateRate) }}
@@ -150,15 +150,15 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const formData = ref<InsuranceMonthEmployeeRecord>({ // 详情数据
+const detailData = ref<InsuranceMonthEmployeeRecord>({ // 详情数据
   socialSecurityProjectList: [],
   providentFundProjectList: [],
 })
 
 const projects = computed(() => {
   return [
-    ...(formData.value.socialSecurityProjectList || []),
-    ...(formData.value.providentFundProjectList || []),
+    ...(detailData.value.socialSecurityProjectList || []),
+    ...(detailData.value.providentFundProjectList || []),
   ].map(project => ({
     ...project,
     totalAmount: Number(project.personalAmount || 0) + Number(project.corporateAmount || 0),
@@ -191,7 +191,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getInsuranceMonthEmployeeRecord(props.id)
+  detailData.value = await getInsuranceMonthEmployeeRecord(props.id)
 }
 
 /** 编辑参保方案 */

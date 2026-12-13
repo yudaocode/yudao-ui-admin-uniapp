@@ -10,29 +10,29 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="模板名称" :value="formData?.name || '-'" />
-        <wd-cell title="红头名称" :value="formData?.authorityName || '-'" />
-        <wd-cell title="红头字号" :value="formData?.fontSize != null ? String(formData.fontSize) : '-'" />
-        <wd-cell title="发文字号前缀" :value="formData?.noPrefix || '-'" />
+        <wd-cell title="模板名称" :value="detailData?.name || '-'" />
+        <wd-cell title="红头名称" :value="detailData?.authorityName || '-'" />
+        <wd-cell title="红头字号" :value="detailData?.fontSize != null ? String(detailData.fontSize) : '-'" />
+        <wd-cell title="发文字号前缀" :value="detailData?.noPrefix || '-'" />
         <wd-cell title="分隔线类型">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_OFFICIAL_DOC_SEPARATOR_TYPE" :value="formData.separatorType" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_OFFICIAL_DOC_SEPARATOR_TYPE" :value="detailData.separatorType" />
         </wd-cell>
         <wd-cell title="状态">
-          <text v-if="formData" class="text-28rpx" :class="formData.status === 0 ? 'text-[#07c160]' : 'text-[#ee0a24]'">
-            {{ formData.status === 0 ? '正常' : '停用' }}
+          <text v-if="detailData" class="text-28rpx" :class="detailData.status === 0 ? 'text-[#07c160]' : 'text-[#ee0a24]'">
+            {{ detailData.status === 0 ? '正常' : '停用' }}
           </text>
         </wd-cell>
-        <wd-cell title="显示顺序" :value="formData?.sort != null ? String(formData.sort) : '-'" />
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
+        <wd-cell title="显示顺序" :value="detailData?.sort != null ? String(detailData.sort) : '-'" />
+        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
       </wd-cell-group>
 
       <!-- 印章图片 -->
-      <view v-if="formData?.sealPicUrl" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.sealPicUrl" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
           印章图片
         </view>
-        <wd-img :src="formData.sealPicUrl" width="200rpx" height="200rpx" radius="12rpx" mode="aspectFill" enable-preview />
+        <wd-img :src="detailData.sealPicUrl" width="200rpx" height="200rpx" radius="12rpx" mode="aspectFill" enable-preview />
       </view>
     </view>
 
@@ -82,7 +82,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<OfficialDocTemplate>() // 详情数据
+const detailData = ref<OfficialDocTemplate>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */
@@ -97,7 +97,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getOfficialDocTemplate(props.id as unknown as number)
+    detailData.value = await getOfficialDocTemplate(props.id as unknown as number)
   } finally {
     toast.close()
   }

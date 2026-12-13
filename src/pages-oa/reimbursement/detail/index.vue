@@ -10,25 +10,25 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="标题" :value="formData?.title || '-'" />
+        <wd-cell title="标题" :value="detailData?.title || '-'" />
         <wd-cell title="审批状态">
-          <text v-if="formData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
-          <dict-tag v-else-if="formData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="formData.status" />
+          <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
+          <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
         <wd-cell title="紧急程度">
-          <dict-tag v-if="formData?.urgency != null" :type="DICT_TYPE.OA_APPLY_URGENCY" :value="formData.urgency" />
+          <dict-tag v-if="detailData?.urgency != null" :type="DICT_TYPE.OA_APPLY_URGENCY" :value="detailData.urgency" />
           <text v-else>-</text>
         </wd-cell>
         <wd-cell title="报销方式">
-          <dict-tag v-if="formData?.paymentMethod != null" :type="DICT_TYPE.OA_REIMBURSEMENT_PAYMENT_METHOD" :value="formData.paymentMethod" />
+          <dict-tag v-if="detailData?.paymentMethod != null" :type="DICT_TYPE.OA_REIMBURSEMENT_PAYMENT_METHOD" :value="detailData.paymentMethod" />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="相关客户" :value="formData?.customerName || '-'" />
+        <wd-cell title="相关客户" :value="detailData?.customerName || '-'" />
         <wd-cell title="证明人" :value="witnessUserName || '-'" />
-        <wd-cell title="票据总数" :value="formData?.invoiceCount != null ? `${formData.invoiceCount} 张` : '-'" />
-        <wd-cell title="报销总金额" :value="formData?.totalPrice != null ? `${formData.totalPrice} 元` : '-'" />
-        <wd-cell title="申请人" :value="formData?.creatorName || '-'" />
-        <wd-cell title="申请时间" :value="formatDateTime(formData?.createTime) || '-'" />
+        <wd-cell title="票据总数" :value="detailData?.invoiceCount != null ? `${detailData.invoiceCount} 张` : '-'" />
+        <wd-cell title="报销总金额" :value="detailData?.totalPrice != null ? `${detailData.totalPrice} 元` : '-'" />
+        <wd-cell title="申请人" :value="detailData?.creatorName || '-'" />
+        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime) || '-'" />
       </wd-cell-group>
 
       <!-- 申请原因 -->
@@ -36,8 +36,8 @@
         <view class="mb-8rpx text-26rpx text-[#999]">
           申请原因
         </view>
-        <view v-if="formData?.reason" class="whitespace-pre-wrap text-28rpx text-[#333]">
-          {{ formData.reason }}
+        <view v-if="detailData?.reason" class="whitespace-pre-wrap text-28rpx text-[#333]">
+          {{ detailData.reason }}
         </view>
         <view v-else class="text-28rpx text-[#999]">
           暂无申请原因
@@ -47,13 +47,13 @@
       <!-- 报销明细 -->
       <view class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-          报销明细（{{ formData?.items?.length ?? 0 }}）
+          报销明细（{{ detailData?.items?.length ?? 0 }}）
         </view>
-        <view v-if="!formData?.items?.length" class="py-16rpx text-26rpx text-[#999]">
+        <view v-if="!detailData?.items?.length" class="py-16rpx text-26rpx text-[#999]">
           暂无报销明细
         </view>
         <view
-          v-for="(row, index) in formData?.items"
+          v-for="(row, index) in detailData?.items"
           :key="index"
           class="mb-16rpx rounded-12rpx bg-[#f7f8fa] p-24rpx"
         >
@@ -70,12 +70,12 @@
       </view>
 
       <!-- 附件 -->
-      <view v-if="formData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-          附件（{{ formData.fileUrls.length }}）
+          附件（{{ detailData.fileUrls.length }}）
         </view>
         <view
-          v-for="(url, index) in formData.fileUrls"
+          v-for="(url, index) in detailData.fileUrls"
           :key="index"
           class="mb-12rpx flex items-center gap-12rpx text-26rpx text-[#1677ff]"
           @click="openAttachment(url)"
@@ -87,9 +87,9 @@
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="formData?.processInstanceId || (formData?.status === OA_APPLY_STATUS.NOT_START && hasAccessByCodes(['oa:reimbursement:create']))" class="yd-detail-footer">
+    <view v-if="detailData?.processInstanceId || (detailData?.status === OA_APPLY_STATUS.NOT_START && hasAccessByCodes(['oa:reimbursement:create']))" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
-        <template v-if="formData?.status === OA_APPLY_STATUS.NOT_START && hasAccessByCodes(['oa:reimbursement:create'])">
+        <template v-if="detailData?.status === OA_APPLY_STATUS.NOT_START && hasAccessByCodes(['oa:reimbursement:create'])">
           <wd-button class="flex-1" type="warning" @click="handleEdit">
             编辑
           </wd-button>
@@ -98,7 +98,7 @@
           </wd-button>
         </template>
         <wd-button
-          v-if="formData?.processInstanceId"
+          v-if="detailData?.processInstanceId"
           class="flex-1" type="primary" @click="handleViewProcess"
         >
           审批进度
@@ -138,11 +138,11 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Reimbursement>()
+const detailData = ref<Reimbursement>()
 const submitting = ref(false)
 const userList = ref<UserSimpleRespVO[]>([]) // 用户列表，用于证明人昵称回显
 const witnessUserName = computed(() =>
-  userList.value.find(user => user.id === formData.value?.witnessUserId)?.nickname)
+  userList.value.find(user => user.id === detailData.value?.witnessUserId)?.nickname)
 
 /** 返回上一页 */
 function handleBack() {
@@ -156,7 +156,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getReimbursement(props.id as unknown as number)
+    detailData.value = await getReimbursement(props.id as unknown as number)
   } finally {
     toast.close()
   }
@@ -201,7 +201,7 @@ async function handleSubmitApply() {
 /** 查看审批进度 */
 function handleViewProcess() {
   uni.navigateTo({
-    url: `/pages-bpm/processInstance/detail/index?id=${formData.value?.processInstanceId}`,
+    url: `/pages-bpm/processInstance/detail/index?id=${detailData.value?.processInstanceId}`,
   })
 }
 

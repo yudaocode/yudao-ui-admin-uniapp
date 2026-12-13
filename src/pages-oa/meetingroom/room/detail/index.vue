@@ -10,40 +10,40 @@
     <!-- 详情内容 -->
     <view>
       <!-- 会议室图片 -->
-      <view v-if="formData?.picUrl" class="mb-20rpx rounded-12rpx bg-white p-24rpx">
-        <image :src="formData.picUrl" class="h-320rpx w-full rounded-12rpx" mode="aspectFit" />
+      <view v-if="detailData?.picUrl" class="mb-20rpx rounded-12rpx bg-white p-24rpx">
+        <image :src="detailData.picUrl" class="h-320rpx w-full rounded-12rpx" mode="aspectFit" />
       </view>
 
       <wd-cell-group border>
-        <wd-cell title="会议室名称" :value="formData?.name ?? '-'" />
-        <wd-cell title="位置" :value="formData?.location || '-'" />
+        <wd-cell title="会议室名称" :value="detailData?.name ?? '-'" />
+        <wd-cell title="位置" :value="detailData?.location || '-'" />
         <wd-cell title="类型">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_MEETING_ROOM_TYPE" :value="formData.type" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_MEETING_ROOM_TYPE" :value="detailData.type" />
         </wd-cell>
-        <wd-cell title="负责人" :value="formData?.managerName || '-'" />
-        <wd-cell title="负责人电话" :value="formData?.managerPhone || '-'" />
+        <wd-cell title="负责人" :value="detailData?.managerName || '-'" />
+        <wd-cell title="负责人电话" :value="detailData?.managerPhone || '-'" />
         <wd-cell title="可用状态">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_MEETING_ROOM_STATUS" :value="formData.status" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_MEETING_ROOM_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="座位数" :value="formData?.seatCount != null ? `${formData.seatCount} 座` : '-'" />
+        <wd-cell title="座位数" :value="detailData?.seatCount != null ? `${detailData.seatCount} 座` : '-'" />
         <wd-cell title="设备" :value="equipmentText" />
-        <wd-cell title="允许预定" :value="formData?.allowBooking ? '是' : '否'" />
-        <wd-cell title="预定需审批" :value="formData?.needApproval ? '是' : '否'" />
+        <wd-cell title="允许预定" :value="detailData?.allowBooking ? '是' : '否'" />
+        <wd-cell title="预定需审批" :value="detailData?.needApproval ? '是' : '否'" />
         <wd-cell title="可用范围">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_MEETING_ROOM_BOOKING_SCOPE" :value="formData.bookingScope" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_MEETING_ROOM_BOOKING_SCOPE" :value="detailData.bookingScope" />
         </wd-cell>
-        <wd-cell title="显示顺序" :value="formData?.sort != null ? String(formData.sort) : '-'" />
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
+        <wd-cell title="显示顺序" :value="detailData?.sort != null ? String(detailData.sort) : '-'" />
+        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
       </wd-cell-group>
 
       <!-- 附件 -->
-      <view v-if="formData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-          附件（{{ formData.fileUrls.length }}）
+          附件（{{ detailData.fileUrls.length }}）
         </view>
         <view
-          v-for="(url, index) in formData.fileUrls"
+          v-for="(url, index) in detailData.fileUrls"
           :key="index"
           class="mb-12rpx flex items-center gap-12rpx text-26rpx text-[#1677ff]"
           @click="openAttachment(url)"
@@ -108,11 +108,11 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<MeetingRoom>() // 详情数据
+const detailData = ref<MeetingRoom>() // 详情数据
 const deleting = ref(false) // 删除状态
 const equipmentText = computed(() => // 设备名称拼接
-  formData.value?.equipments?.length
-    ? formData.value.equipments.map(value => getDictLabel(DICT_TYPE.OA_MEETING_ROOM_EQUIPMENT, value)).join('、')
+  detailData.value?.equipments?.length
+    ? detailData.value.equipments.map(value => getDictLabel(DICT_TYPE.OA_MEETING_ROOM_EQUIPMENT, value)).join('、')
     : '-')
 
 /** 返回上一页 */
@@ -127,7 +127,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getMeetingRoom(props.id as unknown as number)
+    detailData.value = await getMeetingRoom(props.id as unknown as number)
   } finally {
     toast.close()
   }
@@ -148,7 +148,7 @@ function handleEdit() {
 /** 查看会议室预定排期 */
 function handleSchedule() {
   uni.navigateTo({
-    url: `/pages-oa/meetingroom/room/schedule/index?roomId=${props.id}&roomName=${encodeURIComponent(formData.value?.name || '')}`,
+    url: `/pages-oa/meetingroom/room/schedule/index?roomId=${props.id}&roomName=${encodeURIComponent(detailData.value?.name || '')}`,
   })
 }
 

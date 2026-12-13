@@ -8,35 +8,35 @@
     />
 
     <!-- 头部摘要 -->
-    <view v-if="formData.id" class="bg-white px-24rpx py-24rpx">
+    <view v-if="detailData.id" class="bg-white px-24rpx py-24rpx">
       <view class="mb-16rpx flex items-start justify-between gap-16rpx">
         <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
-          {{ formData.name || '-' }}
+          {{ detailData.name || '-' }}
         </view>
         <view class="flex shrink-0 flex-col items-end gap-8rpx">
           <dict-tag
-            v-if="formData.entryStatus != null"
+            v-if="detailData.entryStatus != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS"
-            :value="formData.entryStatus"
+            :value="detailData.entryStatus"
           />
           <dict-tag
-            v-if="formData.status != null"
+            v-if="detailData.status != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
-            :value="formData.status"
+            :value="detailData.status"
           />
         </view>
       </view>
       <view class="mb-8rpx text-26rpx text-[#999]">
-        员工编号：{{ formData.id }}
+        员工编号：{{ detailData.id }}
       </view>
       <view class="text-26rpx text-[#666]">
-        {{ formData.deptName || '-' }} · {{ formData.postName || '-' }}
+        {{ detailData.deptName || '-' }} · {{ detailData.postName || '-' }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
-        工号：{{ formData.jobNumber || '-' }} · 手机：{{ formData.mobile || '-' }}
+        工号：{{ detailData.jobNumber || '-' }} · 手机：{{ detailData.mobile || '-' }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
-        直属上级：{{ formData.leaderEmployeeName || '-' }}
+        直属上级：{{ detailData.leaderEmployeeName || '-' }}
       </view>
     </view>
 
@@ -50,45 +50,45 @@
     <!-- 岗位信息 -->
     <view v-if="activeTab === 'post'" class="pb-160rpx">
       <wd-cell-group border title="岗位信息">
-        <wd-cell title="工号" :value="formData.jobNumber || '-'" />
-        <wd-cell title="所属部门" :value="formData.deptName || '-'" />
-        <wd-cell title="岗位" :value="formData.postName || '-'" />
-        <wd-cell title="岗位职级" :value="formData.postLevel || '-'" />
-        <wd-cell title="直属上级" :value="formData.leaderEmployeeName || '-'" />
+        <wd-cell title="工号" :value="detailData.jobNumber || '-'" />
+        <wd-cell title="所属部门" :value="detailData.deptName || '-'" />
+        <wd-cell title="岗位" :value="detailData.postName || '-'" />
+        <wd-cell title="岗位职级" :value="detailData.postLevel || '-'" />
+        <wd-cell title="直属上级" :value="detailData.leaderEmployeeName || '-'" />
         <wd-cell title="入职状态">
           <dict-tag
-            v-if="formData.entryStatus != null"
+            v-if="detailData.entryStatus != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS"
-            :value="formData.entryStatus"
+            :value="detailData.entryStatus"
           />
           <text v-else>-</text>
         </wd-cell>
         <wd-cell title="员工状态">
           <dict-tag
-            v-if="formData.status != null"
+            v-if="detailData.status != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
-            :value="formData.status"
+            :value="detailData.status"
           />
           <text v-else>-</text>
         </wd-cell>
         <wd-cell title="聘用形式">
           <dict-tag
-            v-if="formData.type != null"
+            v-if="detailData.type != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
-            :value="formData.type"
+            :value="detailData.type"
           />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="入职时间" :value="formatDateTime(formData.entryTime) || '-'" />
-        <wd-cell title="试用期" :value="formData.probation != null ? `${formData.probation} 个月` : '-'" />
-        <wd-cell title="转正时间" :value="formatDateTime(formData.regularTime) || '-'" />
-        <wd-cell title="离职时间" :value="formatDateTime(formData.leaveTime) || '-'" />
-        <wd-cell title="工作城市" :value="formData.workCity || '-'" />
-        <wd-cell title="工作地点" :value="formData.workAddress || '-'" />
-        <wd-cell title="详细地址" :value="formData.workDetailAddress || '-'" />
-        <wd-cell title="招聘渠道" :value="formData.channelName || '-'" />
-        <wd-cell title="司龄起算时间" :value="formatDateTime(formData.companyAgeStartTime) || '-'" />
-        <wd-cell title="司龄" :value="formData.companyAge != null ? `${formData.companyAge} 年` : '-'" />
+        <wd-cell title="入职时间" :value="formatDateTime(detailData.entryTime) || '-'" />
+        <wd-cell title="试用期" :value="detailData.probation != null ? `${detailData.probation} 个月` : '-'" />
+        <wd-cell title="转正时间" :value="formatDateTime(detailData.regularTime) || '-'" />
+        <wd-cell title="离职时间" :value="formatDateTime(detailData.leaveTime) || '-'" />
+        <wd-cell title="工作城市" :value="detailData.workCity || '-'" />
+        <wd-cell title="工作地点" :value="detailData.workAddress || '-'" />
+        <wd-cell title="详细地址" :value="detailData.workDetailAddress || '-'" />
+        <wd-cell title="招聘渠道" :value="detailData.channelName || '-'" />
+        <wd-cell title="司龄起算时间" :value="formatDateTime(detailData.companyAgeStartTime) || '-'" />
+        <wd-cell title="司龄" :value="detailData.companyAge != null ? `${detailData.companyAge} 年` : '-'" />
       </wd-cell-group>
       <view class="mt-24rpx px-24rpx text-28rpx text-[#333] font-semibold">
         异动记录
@@ -105,36 +105,36 @@
     <!-- 基本信息 -->
     <view v-else-if="activeTab === 'basic'" class="pb-160rpx">
       <wd-cell-group border title="基本信息">
-        <wd-cell title="员工姓名" :value="formData.name || '-'" />
-        <wd-cell title="手机号" :value="formData.mobile || '-'" />
+        <wd-cell title="员工姓名" :value="detailData.name || '-'" />
+        <wd-cell title="手机号" :value="detailData.mobile || '-'" />
         <wd-cell title="性别">
-          <dict-tag v-if="formData.sex != null" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="formData.sex" />
+          <dict-tag v-if="detailData.sex != null" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="detailData.sex" />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="年龄" :value="formData.age != null ? String(formData.age) : '-'" />
-        <wd-cell title="国家或地区" :value="formData.country || '-'" />
-        <wd-cell title="民族" :value="formData.nation || '-'" />
-        <wd-cell title="证件类型" :value="formatEmployeeIdType(formData.idType)" />
-        <wd-cell title="证件号码" :value="formData.idNumber || '-'" />
-        <wd-cell title="邮箱" :value="formData.email || '-'" />
-        <wd-cell title="籍贯" :value="formData.nativePlace || '-'" />
-        <wd-cell title="出生时间" :value="formatDateTime(formData.birthday) || '-'" />
+        <wd-cell title="年龄" :value="detailData.age != null ? String(detailData.age) : '-'" />
+        <wd-cell title="国家或地区" :value="detailData.country || '-'" />
+        <wd-cell title="民族" :value="detailData.nation || '-'" />
+        <wd-cell title="证件类型" :value="formatEmployeeIdType(detailData.idType)" />
+        <wd-cell title="证件号码" :value="detailData.idNumber || '-'" />
+        <wd-cell title="邮箱" :value="detailData.email || '-'" />
+        <wd-cell title="籍贯" :value="detailData.nativePlace || '-'" />
+        <wd-cell title="出生时间" :value="formatDateTime(detailData.birthday) || '-'" />
         <wd-cell title="最高学历">
           <dict-tag
-            v-if="formData.highestEducation != null"
+            v-if="detailData.highestEducation != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
-            :value="formData.highestEducation"
+            :value="detailData.highestEducation"
           />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="户籍地址" :value="formData.address || '-'" />
+        <wd-cell title="户籍地址" :value="detailData.address || '-'" />
       </wd-cell-group>
       <wd-cell-group border title="系统信息">
-        <wd-cell title="后台账号" :value="formData.userNickname || '-'" />
-        <wd-cell title="账号编号" :value="formData.userId != null ? String(formData.userId) : '-'" />
-        <wd-cell title="候选人编号" :value="formData.candidateId != null ? String(formData.candidateId) : '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
-        <wd-cell title="备注" :value="formData.remark || '-'" />
+        <wd-cell title="后台账号" :value="detailData.userNickname || '-'" />
+        <wd-cell title="账号编号" :value="detailData.userId != null ? String(detailData.userId) : '-'" />
+        <wd-cell title="候选人编号" :value="detailData.candidateId != null ? String(detailData.candidateId) : '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData.remark || '-'" />
       </wd-cell-group>
       <EducationExperienceList :employee-id="parseId(props.id) as number" />
       <WorkExperienceList :employee-id="parseId(props.id) as number" />
@@ -155,8 +155,8 @@
       v-else-if="activeTab === 'salary'"
       ref="salaryCardRef"
       :employee-id="parseId(props.id) as number"
-      :social-security-number="formData.socialSecurityNumber"
-      :accumulation-fund-number="formData.accumulationFundNumber"
+      :social-security-number="detailData.socialSecurityNumber"
+      :accumulation-fund-number="detailData.accumulationFundNumber"
     />
 
     <!-- 材料附件 -->
@@ -309,7 +309,7 @@ const tabs = [ // tab 配置
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Employee>({ name: '' }) // 详情数据
+const detailData = ref<Employee>({ name: '' }) // 详情数据
 const tabIndex = ref(0) // 当前详情分类下标
 const deleting = ref(false) // 删除状态
 const changeActionVisible = ref(false) // 异动菜单
@@ -324,10 +324,10 @@ const contractListRef = ref<InstanceType<typeof ContractList>>() // 合同列表
 const activeTab = computed(() => tabs[tabIndex.value].key)
 const isPagingTab = computed(() => activeTab.value === 'log')
 const canConfirmEntry = computed(() => // 待入职可确认入职
-  formData.value.entryStatus === HrmEmployeeEntryStatus.PENDING_ENTRY
+  detailData.value.entryStatus === HrmEmployeeEntryStatus.PENDING_ENTRY
   && hasAccessByCodes(['hrm:employee:update']))
 const canRehire = computed(() => // 已离职可再入职
-  formData.value.entryStatus === HrmEmployeeEntryStatus.LEFT
+  detailData.value.entryStatus === HrmEmployeeEntryStatus.LEFT
   && hasAccessByCodes(['hrm:employee:update']))
 const changeableEntryStatuses: number[] = [
   HrmEmployeeEntryStatus.ACTIVE,
@@ -337,7 +337,7 @@ const changeableEntryStatuses: number[] = [
 const changeActions = computed(() => {
   if (
     !hasAccessByCodes(['hrm:employee:update'])
-    || !changeableEntryStatuses.includes(formData.value.entryStatus || 0)
+    || !changeableEntryStatuses.includes(detailData.value.entryStatus || 0)
   ) {
     return []
   }
@@ -346,12 +346,12 @@ const changeActions = computed(() => {
     { name: '晋升', value: HrmEmployeeChangeType.PROMOTION },
     { name: '降级', value: HrmEmployeeChangeType.DEMOTION },
   ]
-  if (formData.value.status === HrmEmployeeStatus.PROBATION) {
+  if (detailData.value.status === HrmEmployeeStatus.PROBATION) {
     actions.unshift({ name: '办理转正', value: HrmEmployeeChangeType.REGULAR })
   }
   if (
-    formData.value.status === HrmEmployeeStatus.INTERN
-    || formData.value.status === HrmEmployeeStatus.PART_TIME
+    detailData.value.status === HrmEmployeeStatus.INTERN
+    || detailData.value.status === HrmEmployeeStatus.PART_TIME
   ) {
     actions.push({ name: '转为全职', value: HrmEmployeeChangeType.FULL_TIME })
   }
@@ -361,20 +361,20 @@ const changeActions = computed(() => {
 const moreActions = computed(() => {
   const actions: { name: string, value: string }[] = []
   if (
-    formData.value.entryStatus === HrmEmployeeEntryStatus.ACTIVE
+    detailData.value.entryStatus === HrmEmployeeEntryStatus.ACTIVE
     && hasAccessByCodes(['hrm:employee:update'])
   ) {
     actions.push({ name: '设置离职', value: 'quit' })
   }
   if (
-    formData.value.entryStatus === HrmEmployeeEntryStatus.PENDING_LEAVE
+    detailData.value.entryStatus === HrmEmployeeEntryStatus.PENDING_LEAVE
     && hasAccessByCodes(['hrm:employee:update'])
   ) {
     actions.push({ name: '取消离职', value: 'cancelQuit' })
     actions.push({ name: '修改离职信息', value: 'quit' })
   }
   if (
-    formData.value.entryStatus === HrmEmployeeEntryStatus.LEFT
+    detailData.value.entryStatus === HrmEmployeeEntryStatus.LEFT
     && hasAccessByCodes(['hrm:employee:update'])
   ) {
     actions.push({ name: '修改离职信息', value: 'quit' })
@@ -409,7 +409,7 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  formData.value = await getEmployee(props.id)
+  detailData.value = await getEmployee(props.id)
   changeRecordListRef.value?.getList()
   quitInfoRef.value?.getQuitInfo()
 }
@@ -437,18 +437,18 @@ function handleRehire() {
 
 /** 打开离职表单 */
 function openQuit() {
-  if (!formData.value.id) {
+  if (!detailData.value.id) {
     return
   }
-  quitFormRef.value?.open(formData.value)
+  quitFormRef.value?.open(detailData.value)
 }
 
 /** 异动操作 */
 function handleChangeAction({ item }: { item: { value: number } }) {
-  if (!formData.value.id) {
+  if (!detailData.value.id) {
     return
   }
-  changeFormRef.value?.open(formData.value, item.value)
+  changeFormRef.value?.open(detailData.value, item.value)
 }
 
 /** 更多操作 */
@@ -475,7 +475,7 @@ async function handleCancelQuit() {
   try {
     const result = await dialog.prompt({
       title: '取消离职',
-      msg: `请输入取消员工“${formData.value.name}”离职安排的原因`,
+      msg: `请输入取消员工“${detailData.value.name}”离职安排的原因`,
       inputProps: { maxlength: 500, placeholder: '请输入取消原因' },
     })
     reason = String(result.value || '').trim()
@@ -502,7 +502,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认删除员工“${formData.value.name}”的档案吗？`,
+      msg: `确认删除员工“${detailData.value.name}”的档案吗？`,
     })
   } catch {
     return

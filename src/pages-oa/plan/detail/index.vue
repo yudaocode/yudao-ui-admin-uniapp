@@ -10,19 +10,19 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="标题" :value="formData?.title ?? '-'" />
+        <wd-cell title="标题" :value="detailData?.title ?? '-'" />
         <wd-cell title="计划类型">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_PLAN_TYPE" :value="formData.type" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_PLAN_TYPE" :value="detailData.type" />
         </wd-cell>
         <wd-cell title="计划状态">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_PLAN_STATUS" :value="formData.status" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_PLAN_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="标签" :value="formData?.label || '-'" />
-        <wd-cell title="开始时间" :value="formatDateTime(formData?.startTime) || '-'" />
-        <wd-cell title="结束时间" :value="formatDateTime(formData?.endTime) || '-'" />
-        <wd-cell title="发布人" :value="formData?.userName || '-'" />
-        <wd-cell title="部门" :value="formData?.deptName || '-'" />
-        <wd-cell title="发布时间" :value="formatDateTime(formData?.createTime) || '-'" />
+        <wd-cell title="标签" :value="detailData?.label || '-'" />
+        <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime) || '-'" />
+        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime) || '-'" />
+        <wd-cell title="发布人" :value="detailData?.userName || '-'" />
+        <wd-cell title="部门" :value="detailData?.deptName || '-'" />
+        <wd-cell title="发布时间" :value="formatDateTime(detailData?.createTime) || '-'" />
       </wd-cell-group>
 
       <!-- 计划内容 -->
@@ -30,8 +30,8 @@
         <view class="mb-8rpx text-26rpx text-[#999]">
           计划内容
         </view>
-        <view v-if="formData?.content" class="whitespace-pre-wrap text-28rpx text-[#333]">
-          {{ formData.content }}
+        <view v-if="detailData?.content" class="whitespace-pre-wrap text-28rpx text-[#333]">
+          {{ detailData.content }}
         </view>
         <view v-else class="text-28rpx text-[#999]">
           暂无内容
@@ -43,8 +43,8 @@
         <view class="mb-8rpx text-26rpx text-[#999]">
           计划总结
         </view>
-        <view v-if="formData?.summary" class="whitespace-pre-wrap text-28rpx text-[#333]">
-          {{ formData.summary }}
+        <view v-if="detailData?.summary" class="whitespace-pre-wrap text-28rpx text-[#333]">
+          {{ detailData.summary }}
         </view>
         <view v-else class="text-28rpx text-[#999]">
           暂无总结
@@ -52,22 +52,22 @@
       </view>
 
       <!-- 计划点评 -->
-      <view v-if="formData?.comment" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.comment" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-8rpx text-26rpx text-[#999]">
           计划点评
         </view>
         <view class="whitespace-pre-wrap text-28rpx text-[#333]">
-          {{ formData.comment }}
+          {{ detailData.comment }}
         </view>
       </view>
 
       <!-- 附件 -->
-      <view v-if="formData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-          附件（{{ formData.fileUrls.length }}）
+          附件（{{ detailData.fileUrls.length }}）
         </view>
         <view
-          v-for="(url, index) in formData.fileUrls"
+          v-for="(url, index) in detailData.fileUrls"
           :key="index"
           class="mb-12rpx flex items-center gap-12rpx text-26rpx text-[#1677ff]"
           @click="openAttachment(url)"
@@ -125,7 +125,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Plan>() // 详情数据
+const detailData = ref<Plan>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */
@@ -140,7 +140,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPlan(props.id as unknown as number)
+    detailData.value = await getPlan(props.id as unknown as number)
   } finally {
     toast.close()
   }

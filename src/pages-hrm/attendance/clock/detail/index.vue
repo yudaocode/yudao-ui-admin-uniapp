@@ -10,40 +10,40 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="员工" :value="formData.employeeName || '-'" />
-        <wd-cell title="工号" :value="formData.jobNumber || '-'" />
-        <wd-cell title="部门" :value="formData.deptName || '-'" />
-        <wd-cell title="岗位" :value="formData.postName || '-'" />
+        <wd-cell title="员工" :value="detailData.employeeName || '-'" />
+        <wd-cell title="工号" :value="detailData.jobNumber || '-'" />
+        <wd-cell title="部门" :value="detailData.deptName || '-'" />
+        <wd-cell title="岗位" :value="detailData.postName || '-'" />
         <wd-cell title="打卡类型">
           <dict-tag
-            v-if="formData.type != null"
+            v-if="detailData.type != null"
             :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE"
-            :value="formData.type"
+            :value="detailData.type"
           />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="应打卡时间" :value="formatDateTime(formData.attendanceTime) || '-'" />
-        <wd-cell title="打卡时间" :value="formatDateTime(formData.clockTime) || '-'" />
+        <wd-cell title="应打卡时间" :value="formatDateTime(detailData.attendanceTime) || '-'" />
+        <wd-cell title="打卡时间" :value="formatDateTime(detailData.clockTime) || '-'" />
         <wd-cell title="状态">
           <dict-tag
-            v-if="formData.status != null"
+            v-if="detailData.status != null"
             :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS"
-            :value="formData.status"
+            :value="detailData.status"
           />
           <text v-else>-</text>
         </wd-cell>
         <wd-cell title="打卡来源">
           <dict-tag
-            v-if="formData.sourceType != null"
+            v-if="detailData.sourceType != null"
             :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_SOURCE"
-            :value="formData.sourceType"
+            :value="detailData.sourceType"
           />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="打卡地点" :value="formData.address || '-'" />
-        <wd-cell title="WiFi 名称" :value="formData.ssid || '-'" />
-        <wd-cell title="备注" :value="formData.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
+        <wd-cell title="打卡地点" :value="detailData.address || '-'" />
+        <wd-cell title="WiFi 名称" :value="detailData.ssid || '-'" />
+        <wd-cell title="备注" :value="detailData.remark || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
       </wd-cell-group>
     </view>
 
@@ -99,11 +99,11 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<AttendanceClock>({ // 详情数据
+const detailData = ref<AttendanceClock>({ // 详情数据
   type: HrmAttendanceClockType.ON_DUTY,
 })
 const deleting = ref(false) // 删除中
-const isManualClock = computed(() => formData.value.sourceType === HrmAttendanceClockSource.MANUAL) // 仅手工录入可改删
+const isManualClock = computed(() => detailData.value.sourceType === HrmAttendanceClockSource.MANUAL) // 仅手工录入可改删
 const canUpdate = computed(() => isManualClock.value && hasAccessByCodes(['hrm:attendance:clock:update']))
 const canDelete = computed(() => isManualClock.value && hasAccessByCodes(['hrm:attendance:clock:delete']))
 const hasFooter = computed(() => canUpdate.value || canDelete.value)
@@ -118,7 +118,7 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  formData.value = await getAttendanceClock(props.id)
+  detailData.value = await getAttendanceClock(props.id)
 }
 
 /** 编辑打卡记录 */

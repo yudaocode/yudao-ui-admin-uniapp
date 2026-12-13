@@ -8,18 +8,18 @@
     />
 
     <!-- 账号信息 -->
-    <wd-cell-group v-if="formData" border>
-      <wd-cell title="邮箱地址" :value="formData.mail" />
+    <wd-cell-group v-if="detailData" border>
+      <wd-cell title="邮箱地址" :value="detailData.mail" />
       <wd-cell title="邮箱服务" :value="providerName || '-'" />
-      <wd-cell title="登录名" :value="formData.username" />
-      <wd-cell title="默认发件账号" :value="formData.defaultStatus ? '是' : '否'" />
+      <wd-cell title="登录名" :value="detailData.username" />
+      <wd-cell title="默认发件账号" :value="detailData.defaultStatus ? '是' : '否'" />
       <wd-cell title="状态">
-        <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData.status" />
+        <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
       </wd-cell>
     </wd-cell-group>
 
     <!-- 底部操作 -->
-    <view v-if="formData" class="yd-detail-footer">
+    <view v-if="detailData" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
           v-if="hasAccessByCodes(['oa:mail-account:update'])"
@@ -72,15 +72,15 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<MailAccount>() // 账号详情
+const detailData = ref<MailAccount>() // 账号详情
 const providerName = ref('') // 邮箱服务名称
 const deleting = ref(false) // 移除绑定状态
 const operating = ref(false) // 更多操作执行状态
 const moreActionVisible = ref(false) // 更多操作菜单
 const moreActions = computed(() => { // 启用账号可设为默认、测试连接
   const actions: Array<{ name: string, value: string }> = []
-  if (formData.value?.status === CommonStatusEnum.ENABLE) {
-    if (!formData.value.defaultStatus && hasAccessByCodes(['oa:mail-account:update'])) {
+  if (detailData.value?.status === CommonStatusEnum.ENABLE) {
+    if (!detailData.value.defaultStatus && hasAccessByCodes(['oa:mail-account:update'])) {
       actions.push({ name: '设为默认', value: 'default' })
     }
     actions.push({ name: '测试连接', value: 'test' })
@@ -98,9 +98,9 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  formData.value = await getMailAccount(props.id as unknown as number)
+  detailData.value = await getMailAccount(props.id as unknown as number)
   const providers = await getSimpleMailProviderList()
-  providerName.value = providers.find(item => item.id === formData.value?.providerId)?.name || ''
+  providerName.value = providers.find(item => item.id === detailData.value?.providerId)?.name || ''
 }
 
 /** 编辑账号 */
@@ -142,7 +142,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认移除邮箱账号「${formData.value?.mail}」的绑定？`,
+      msg: `确认移除邮箱账号「${detailData.value?.mail}」的绑定？`,
     })
   } catch {
     return

@@ -11,12 +11,12 @@
     <view class="bg-white px-24rpx py-24rpx">
       <view class="mb-8rpx flex items-center gap-16rpx">
         <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-bold">
-          {{ formData.name || '-' }}
+          {{ detailData.name || '-' }}
         </view>
-        <dict-tag v-if="formData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="formData.status" />
+        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
       </view>
       <view class="mb-16rpx text-24rpx text-[#999]">
-        部门编号：{{ formData.id || '-' }}
+        部门编号：{{ detailData.id || '-' }}
       </view>
       <view class="grid grid-cols-3 gap-16rpx">
         <view class="rounded-12rpx bg-[#f5f5f5] px-16rpx py-16rpx text-center">
@@ -61,24 +61,24 @@
 
     <!-- 详细资料 -->
     <wd-cell-group v-if="activeTab === 'details'" border>
-      <wd-cell title="部门名称" :value="formData.name || '-'" />
+      <wd-cell title="部门名称" :value="detailData.name || '-'" />
       <wd-cell title="上级部门" :value="parentDeptName || '-'" />
       <wd-cell title="部门负责人" :value="leaderUserName || '-'" />
-      <wd-cell title="显示排序" :value="formData.sort != null ? String(formData.sort) : '-'" />
-      <wd-cell title="联系电话" :value="formData.phone || '-'" />
-      <wd-cell title="邮箱" :value="formData.email || '-'" />
+      <wd-cell title="显示排序" :value="detailData.sort != null ? String(detailData.sort) : '-'" />
+      <wd-cell title="联系电话" :value="detailData.phone || '-'" />
+      <wd-cell title="邮箱" :value="detailData.email || '-'" />
       <wd-cell title="状态">
-        <dict-tag v-if="formData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="formData.status" />
+        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
         <text v-else>-</text>
       </wd-cell>
-      <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
     </wd-cell-group>
 
     <!-- 员工列表 -->
     <EmployeeList
-      v-else-if="activeTab === 'employees' && formData.id"
+      v-else-if="activeTab === 'employees' && detailData.id"
       class="min-h-0 flex-1"
-      :dept-id="formData.id"
+      :dept-id="detailData.id"
     />
 
     <!-- 底部操作（跳转系统部门管理） -->
@@ -137,7 +137,7 @@ const tabs = [
 ]
 
 const { hasAccessByCodes } = useAccess()
-const formData = ref<DeptRespVO>({} as DeptRespVO)
+const detailData = ref<DeptRespVO>({} as DeptRespVO)
 const parentDeptName = ref<string>()
 const leaderUserName = ref<string>()
 const statistics = ref({
@@ -171,7 +171,7 @@ async function getDetail() {
   if (!deptData) {
     return
   }
-  formData.value = deptData
+  detailData.value = deptData
   parentDeptName.value = deptList.find(item => item.id === deptData.parentId)?.name
   leaderUserName.value = userList.find(item => item.id === deptData.leaderUserId)?.nickname
   const matched = statisticsList.find(item => item.deptId === deptId)

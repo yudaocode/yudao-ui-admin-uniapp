@@ -10,35 +10,35 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="单据编号" :value="formData?.no ?? '-'" />
+        <wd-cell title="单据编号" :value="detailData?.no ?? '-'" />
         <wd-cell title="审批状态">
-          <text v-if="formData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
-          <dict-tag v-else-if="formData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="formData.status" />
+          <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
+          <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="公文标题" :value="formData?.title || '-'" />
-        <wd-cell title="公文文号" :value="formData?.documentNo || '-'" />
-        <wd-cell title="字号前缀" :value="formData?.noPrefix || '-'" />
-        <wd-cell title="年份" :value="formData?.year != null ? String(formData.year) : '-'" />
-        <wd-cell title="第几号文" :value="formData?.sequence != null ? String(formData.sequence) : '-'" />
+        <wd-cell title="公文标题" :value="detailData?.title || '-'" />
+        <wd-cell title="公文文号" :value="detailData?.documentNo || '-'" />
+        <wd-cell title="字号前缀" :value="detailData?.noPrefix || '-'" />
+        <wd-cell title="年份" :value="detailData?.year != null ? String(detailData.year) : '-'" />
+        <wd-cell title="第几号文" :value="detailData?.sequence != null ? String(detailData.sequence) : '-'" />
         <wd-cell title="密级">
-          <dict-tag v-if="formData?.secrecyLevel != null" :type="DICT_TYPE.OA_OFFICIAL_DOC_SECRET_LEVEL" :value="formData.secrecyLevel" />
+          <dict-tag v-if="detailData?.secrecyLevel != null" :type="DICT_TYPE.OA_OFFICIAL_DOC_SECRET_LEVEL" :value="detailData.secrecyLevel" />
           <text v-else>-</text>
         </wd-cell>
         <wd-cell title="紧急程度">
-          <dict-tag v-if="formData?.urgencyLevel != null" :type="DICT_TYPE.OA_OFFICIAL_DOC_URGENCY_LEVEL" :value="formData.urgencyLevel" />
+          <dict-tag v-if="detailData?.urgencyLevel != null" :type="DICT_TYPE.OA_OFFICIAL_DOC_URGENCY_LEVEL" :value="detailData.urgencyLevel" />
           <text v-else>-</text>
         </wd-cell>
         <wd-cell title="公开类别">
-          <dict-tag v-if="formData?.disclosureType != null" :type="DICT_TYPE.OA_OFFICIAL_DOC_PUBLIC_CATEGORY" :value="formData.disclosureType" />
+          <dict-tag v-if="detailData?.disclosureType != null" :type="DICT_TYPE.OA_OFFICIAL_DOC_PUBLIC_CATEGORY" :value="detailData.disclosureType" />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="发文日期" :value="formatDateTime(formData?.issueTime) || '-'" />
-        <wd-cell title="发文部门" :value="formData?.sendDeptName || '-'" />
-        <wd-cell title="主送部门" :value="formData?.mainDeptNames?.join('、') || '-'" />
-        <wd-cell title="抄送部门" :value="formData?.copyDeptNames?.join('、') || '-'" />
-        <wd-cell title="签发人" :value="formData?.signerName || '-'" />
-        <wd-cell title="附注" :value="formData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
+        <wd-cell title="发文日期" :value="formatDateTime(detailData?.issueTime) || '-'" />
+        <wd-cell title="发文部门" :value="detailData?.sendDeptName || '-'" />
+        <wd-cell title="主送部门" :value="detailData?.mainDeptNames?.join('、') || '-'" />
+        <wd-cell title="抄送部门" :value="detailData?.copyDeptNames?.join('、') || '-'" />
+        <wd-cell title="签发人" :value="detailData?.signerName || '-'" />
+        <wd-cell title="附注" :value="detailData?.remark || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
       </wd-cell-group>
 
       <!-- 公文正文：富文本消毒后渲染；纯文本（移动端自产）用 pre-wrap 保留换行 -->
@@ -47,14 +47,14 @@
           公文正文
         </view>
         <rich-text
-          v-if="formData?.content && isHtmlContent(formData.content)"
-          :nodes="sanitizeRichText(formData.content)"
+          v-if="detailData?.content && isHtmlContent(detailData.content)"
+          :nodes="sanitizeRichText(detailData.content)"
         />
         <view
-          v-else-if="formData?.content"
+          v-else-if="detailData?.content"
           class="whitespace-pre-wrap text-28rpx text-[#333]"
         >
-          {{ formData.content }}
+          {{ detailData.content }}
         </view>
         <view v-else class="text-28rpx text-[#999]">
           暂无正文
@@ -62,12 +62,12 @@
       </view>
 
       <!-- 附件 -->
-      <view v-if="formData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-          附件（{{ formData.fileUrls.length }}）
+          附件（{{ detailData.fileUrls.length }}）
         </view>
         <view
-          v-for="(url, index) in formData.fileUrls"
+          v-for="(url, index) in detailData.fileUrls"
           :key="index"
           class="mb-12rpx flex items-center gap-12rpx text-26rpx text-[#1677ff]"
           @click="openAttachment(url)"
@@ -79,9 +79,9 @@
 
       <!-- 正式公文 -->
       <view
-        v-if="formData?.formalFileUrl"
+        v-if="detailData?.formalFileUrl"
         class="mt-20rpx flex items-center justify-between rounded-12rpx bg-white p-24rpx"
-        @click="openAttachment(formData.formalFileUrl)"
+        @click="openAttachment(detailData.formalFileUrl)"
       >
         <text class="text-28rpx text-[#333]">正式公文</text>
         <wd-icon name="arrow-right" size="28rpx" color="#999" />
@@ -89,9 +89,9 @@
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="formData?.processInstanceId || showActions" class="yd-detail-footer">
+    <view v-if="detailData?.processInstanceId || showActions" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
-        <template v-if="formData?.status === OA_APPLY_STATUS.NOT_START">
+        <template v-if="detailData?.status === OA_APPLY_STATUS.NOT_START">
           <wd-button
             v-if="hasAccessByCodes(['oa:officialdoc-send:update'])"
             class="flex-1" type="warning" @click="handleEdit"
@@ -113,13 +113,13 @@
           删除
         </wd-button>
         <wd-button
-          v-if="formData?.status === BPM_STATUS.RUNNING && hasAccessByCodes(['oa:officialdoc-send:update'])"
+          v-if="detailData?.status === BPM_STATUS.RUNNING && hasAccessByCodes(['oa:officialdoc-send:update'])"
           class="flex-1" type="danger" :loading="cancelling" @click="handleCancel"
         >
           撤销发文
         </wd-button>
         <wd-button
-          v-if="formData?.processInstanceId"
+          v-if="detailData?.processInstanceId"
           class="flex-1" type="primary" @click="handleViewProcess"
         >
           审批进度
@@ -161,18 +161,18 @@ const BPM_STATUS = { RUNNING: 1 } as const
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<OfficialDocSend>() // 详情数据
+const detailData = ref<OfficialDocSend>() // 详情数据
 const submitting = ref(false) // 提交审批状态
 const deleting = ref(false) // 删除状态
 const cancelling = ref(false) // 撤销状态
 const showActions = computed(() =>
-  formData.value?.status === OA_APPLY_STATUS.NOT_START
-  || formData.value?.status === OA_APPLY_STATUS.REJECT
-  || formData.value?.status === OA_APPLY_STATUS.CANCEL
-  || formData.value?.status === BPM_STATUS.RUNNING)
+  detailData.value?.status === OA_APPLY_STATUS.NOT_START
+  || detailData.value?.status === OA_APPLY_STATUS.REJECT
+  || detailData.value?.status === OA_APPLY_STATUS.CANCEL
+  || detailData.value?.status === BPM_STATUS.RUNNING)
 const isDeletableStatus = computed(() =>
   [OA_APPLY_STATUS.NOT_START, OA_APPLY_STATUS.REJECT, OA_APPLY_STATUS.CANCEL]
-    .includes(formData.value?.status as -1 | 3 | 4))
+    .includes(detailData.value?.status as -1 | 3 | 4))
 
 /** 返回上一页 */
 function handleBack() {
@@ -186,7 +186,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getOfficialDocSend(props.id as unknown as number)
+    detailData.value = await getOfficialDocSend(props.id as unknown as number)
   } finally {
     toast.close()
   }
@@ -279,7 +279,7 @@ async function handleCancel() {
 /** 查看审批进度 */
 function handleViewProcess() {
   uni.navigateTo({
-    url: `/pages-bpm/processInstance/detail/index?id=${formData.value?.processInstanceId}`,
+    url: `/pages-bpm/processInstance/detail/index?id=${detailData.value?.processInstanceId}`,
   })
 }
 

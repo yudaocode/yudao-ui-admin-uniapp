@@ -10,52 +10,52 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="预定单号" :value="formData?.no ?? '-'" />
+        <wd-cell title="预定单号" :value="detailData?.no ?? '-'" />
         <wd-cell title="审批状态">
-          <text v-if="formData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
-          <dict-tag v-else-if="formData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="formData.status" />
+          <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
+          <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
         <wd-cell title="使用状态">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_MEETING_ROOM_USE_STATUS" :value="formData.useStatus" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_MEETING_ROOM_USE_STATUS" :value="detailData.useStatus" />
         </wd-cell>
-        <wd-cell title="会议主题" :value="formData?.title || '-'" />
-        <wd-cell title="会议室" :value="formData?.roomName || '-'" />
-        <wd-cell title="会议室位置" :value="formData?.roomLocation || '-'" />
+        <wd-cell title="会议主题" :value="detailData?.title || '-'" />
+        <wd-cell title="会议室" :value="detailData?.roomName || '-'" />
+        <wd-cell title="会议室位置" :value="detailData?.roomLocation || '-'" />
         <wd-cell title="会议室类型">
-          <dict-tag v-if="formData?.roomType != null" :type="DICT_TYPE.OA_MEETING_ROOM_TYPE" :value="formData.roomType" />
+          <dict-tag v-if="detailData?.roomType != null" :type="DICT_TYPE.OA_MEETING_ROOM_TYPE" :value="detailData.roomType" />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="需要审批" :value="formData?.needApproval == null ? '-' : formData.needApproval ? '是' : '否'" />
-        <wd-cell title="开始时间" :value="formatDateTime(formData?.startTime) || '-'" />
-        <wd-cell title="结束时间" :value="formatDateTime(formData?.endTime) || '-'" />
-        <wd-cell title="主持人" :value="formData?.moderatorName || '-'" />
-        <wd-cell title="参会人" :value="formData?.attendeeNames?.join('、') || '-'" />
+        <wd-cell title="需要审批" :value="detailData?.needApproval == null ? '-' : detailData.needApproval ? '是' : '否'" />
+        <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime) || '-'" />
+        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime) || '-'" />
+        <wd-cell title="主持人" :value="detailData?.moderatorName || '-'" />
+        <wd-cell title="参会人" :value="detailData?.attendeeNames?.join('、') || '-'" />
         <wd-cell title="会议提醒">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_MEETING_ROOM_REMINDER_TYPE" :value="formData.reminderType" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_MEETING_ROOM_REMINDER_TYPE" :value="detailData.reminderType" />
         </wd-cell>
-        <wd-cell title="申请人" :value="formData?.creatorName || '-'" />
-        <wd-cell title="申请部门" :value="formData?.deptName || '-'" />
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-        <wd-cell title="申请时间" :value="formatDateTime(formData?.createTime) || '-'" />
+        <wd-cell title="申请人" :value="detailData?.creatorName || '-'" />
+        <wd-cell title="申请部门" :value="detailData?.deptName || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime) || '-'" />
       </wd-cell-group>
 
       <!-- 会议描述 -->
-      <view v-if="formData?.description" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.description" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-8rpx text-26rpx text-[#999]">
           会议描述
         </view>
         <view class="whitespace-pre-wrap text-28rpx text-[#333]">
-          {{ formData.description }}
+          {{ detailData.description }}
         </view>
       </view>
 
       <!-- 附件 -->
-      <view v-if="formData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-          附件（{{ formData.fileUrls.length }}）
+          附件（{{ detailData.fileUrls.length }}）
         </view>
         <view
-          v-for="(url, index) in formData.fileUrls"
+          v-for="(url, index) in detailData.fileUrls"
           :key="index"
           class="mb-12rpx flex items-center gap-12rpx text-26rpx text-[#1677ff]"
           @click="openAttachment(url)"
@@ -67,9 +67,9 @@
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="formData?.processInstanceId || showActions" class="yd-detail-footer">
+    <view v-if="detailData?.processInstanceId || showActions" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
-        <template v-if="formData?.status === OA_APPLY_STATUS.NOT_START">
+        <template v-if="detailData?.status === OA_APPLY_STATUS.NOT_START">
           <wd-button
             v-if="hasAccessByCodes(['oa:meeting-room-booking:update'])"
             class="flex-1" type="warning" @click="handleEdit"
@@ -108,7 +108,7 @@
           取消预定
         </wd-button>
         <wd-button
-          v-if="formData?.processInstanceId"
+          v-if="detailData?.processInstanceId"
           class="flex-1" type="primary" @click="handleViewProcess"
         >
           审批进度
@@ -156,22 +156,22 @@ const BPM_STATUS = { RUNNING: 1, APPROVE: 2 } as const
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<MeetingRoomBooking>() // 详情数据
+const detailData = ref<MeetingRoomBooking>() // 详情数据
 const operating = ref(false) // 操作进行中状态
 const canStart = computed(() => // 审批通过且待使用时，可开始使用
-  formData.value?.status === BPM_STATUS.APPROVE
-  && formData.value?.useStatus === OA_MEETING_ROOM_USE_STATUS.PENDING
+  detailData.value?.status === BPM_STATUS.APPROVE
+  && detailData.value?.useStatus === OA_MEETING_ROOM_USE_STATUS.PENDING
   && hasAccessByCodes(['oa:meeting-room-booking:update']))
 const canFinish = computed(() => // 审批通过且使用中时，可完成使用
-  formData.value?.status === BPM_STATUS.APPROVE
-  && formData.value?.useStatus === OA_MEETING_ROOM_USE_STATUS.IN_USE
+  detailData.value?.status === BPM_STATUS.APPROVE
+  && detailData.value?.useStatus === OA_MEETING_ROOM_USE_STATUS.IN_USE
   && hasAccessByCodes(['oa:meeting-room-booking:update']))
 const canCancel = computed(() => // 审批中，或审批通过但未开始使用时，可取消
   hasAccessByCodes(['oa:meeting-room-booking:update'])
-  && (formData.value?.status === BPM_STATUS.RUNNING
-    || (formData.value?.status === BPM_STATUS.APPROVE && formData.value?.useStatus === OA_MEETING_ROOM_USE_STATUS.PENDING)))
+  && (detailData.value?.status === BPM_STATUS.RUNNING
+    || (detailData.value?.status === BPM_STATUS.APPROVE && detailData.value?.useStatus === OA_MEETING_ROOM_USE_STATUS.PENDING)))
 const showActions = computed(() =>
-  formData.value?.status === OA_APPLY_STATUS.NOT_START || canStart.value || canFinish.value || canCancel.value)
+  detailData.value?.status === OA_APPLY_STATUS.NOT_START || canStart.value || canFinish.value || canCancel.value)
 
 /** 返回上一页 */
 function handleBack() {
@@ -185,7 +185,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getMeetingRoomBooking(props.id as unknown as number)
+    detailData.value = await getMeetingRoomBooking(props.id as unknown as number)
   } finally {
     toast.close()
   }
@@ -269,7 +269,7 @@ function handleFinish() {
 /** 查看审批进度 */
 function handleViewProcess() {
   uni.navigateTo({
-    url: `/pages-bpm/processInstance/detail/index?id=${formData.value?.processInstanceId}`,
+    url: `/pages-bpm/processInstance/detail/index?id=${detailData.value?.processInstanceId}`,
   })
 }
 

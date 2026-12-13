@@ -10,19 +10,19 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="标题" :value="formData?.title ?? '-'" />
+        <wd-cell title="标题" :value="detailData?.title ?? '-'" />
         <wd-cell title="审批状态">
-          <text v-if="formData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
-          <dict-tag v-else-if="formData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="formData.status" />
+          <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
+          <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
         <wd-cell title="紧急程度">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_APPLY_URGENCY" :value="formData.urgency" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_APPLY_URGENCY" :value="detailData.urgency" />
         </wd-cell>
-        <wd-cell title="开始时间" :value="formatDateTime(formData?.startTime) || '-'" />
-        <wd-cell title="结束时间" :value="formatDateTime(formData?.endTime) || '-'" />
-        <wd-cell title="试用期天数" :value="formData?.days != null ? `${formData.days} 天` : '-'" />
-        <wd-cell title="申请人" :value="formData?.creatorName || '-'" />
-        <wd-cell title="申请时间" :value="formatDateTime(formData?.createTime) || '-'" />
+        <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime) || '-'" />
+        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime) || '-'" />
+        <wd-cell title="试用期天数" :value="detailData?.days != null ? `${detailData.days} 天` : '-'" />
+        <wd-cell title="申请人" :value="detailData?.creatorName || '-'" />
+        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime) || '-'" />
       </wd-cell-group>
 
       <!-- 试用期总结 -->
@@ -40,9 +40,9 @@
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="formData?.processInstanceId || formData?.status === OA_APPLY_STATUS.NOT_START" class="yd-detail-footer">
+    <view v-if="detailData?.processInstanceId || detailData?.status === OA_APPLY_STATUS.NOT_START" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
-        <template v-if="formData?.status === OA_APPLY_STATUS.NOT_START">
+        <template v-if="detailData?.status === OA_APPLY_STATUS.NOT_START">
           <wd-button
             v-if="hasAccessByCodes(['oa:regular-apply:create'])"
             class="flex-1" type="warning" @click="handleEdit"
@@ -57,7 +57,7 @@
           </wd-button>
         </template>
         <wd-button
-          v-if="formData?.processInstanceId"
+          v-if="detailData?.processInstanceId"
           class="flex-1" type="primary" @click="handleViewProcess"
         >
           审批进度
@@ -94,15 +94,15 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<RegularApply>() // 详情数据
+const detailData = ref<RegularApply>() // 详情数据
 const submitting = ref(false) // 提交审批状态
 const sections = computed(() => [ // 试用期总结分区
-  { label: '试用期心得', value: formData.value?.experience },
-  { label: '岗位职责理解', value: formData.value?.understanding },
-  { label: '试用期成长', value: formData.value?.growth },
-  { label: '目前不足', value: formData.value?.deficiency },
-  { label: '工作改进', value: formData.value?.improvement },
-  { label: '产品意见建议', value: formData.value?.suggestion },
+  { label: '试用期心得', value: detailData.value?.experience },
+  { label: '岗位职责理解', value: detailData.value?.understanding },
+  { label: '试用期成长', value: detailData.value?.growth },
+  { label: '目前不足', value: detailData.value?.deficiency },
+  { label: '工作改进', value: detailData.value?.improvement },
+  { label: '产品意见建议', value: detailData.value?.suggestion },
 ])
 
 /** 返回上一页 */
@@ -117,7 +117,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getRegularApply(props.id as unknown as number)
+    detailData.value = await getRegularApply(props.id as unknown as number)
   } finally {
     toast.close()
   }
@@ -157,7 +157,7 @@ async function handleSubmitApply() {
 /** 查看审批进度 */
 function handleViewProcess() {
   uni.navigateTo({
-    url: `/pages-bpm/processInstance/detail/index?id=${formData.value?.processInstanceId}`,
+    url: `/pages-bpm/processInstance/detail/index?id=${detailData.value?.processInstanceId}`,
   })
 }
 

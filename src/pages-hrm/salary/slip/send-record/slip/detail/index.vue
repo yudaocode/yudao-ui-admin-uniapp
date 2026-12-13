@@ -11,34 +11,34 @@
     <view class="pb-48rpx">
       <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-32rpx text-center shadow-sm">
         <view class="text-44rpx text-[#1677ff] font-semibold">
-          {{ formatHrmMoney(formData.realPaySalary) }}
+          {{ formatHrmMoney(detailData.realPaySalary) }}
         </view>
         <view class="mt-8rpx text-26rpx text-[#999]">
           实发金额（元）
         </view>
         <view class="mt-16rpx text-28rpx text-[#666]">
-          {{ formData.employeeName || '-' }}
+          {{ detailData.employeeName || '-' }}
           <text class="mx-8rpx text-[#ddd]">·</text>
-          {{ formatHrmYearMonth(formData.year, formData.month) }}
+          {{ formatHrmYearMonth(detailData.year, detailData.month) }}
         </view>
       </view>
 
       <view class="mt-24rpx">
         <wd-cell-group border>
-          <wd-cell title="工号" :value="formData.jobNumber || '-'" />
-          <wd-cell title="部门" :value="formData.deptName || '-'" />
-          <wd-cell title="岗位" :value="formData.postName || '-'" />
-          <wd-cell title="手机号" :value="formData.mobile || '-'" />
+          <wd-cell title="工号" :value="detailData.jobNumber || '-'" />
+          <wd-cell title="部门" :value="detailData.deptName || '-'" />
+          <wd-cell title="岗位" :value="detailData.postName || '-'" />
+          <wd-cell title="手机号" :value="detailData.mobile || '-'" />
           <wd-cell title="查看状态">
             <dict-tag
-              v-if="formData.readStatus != null"
+              v-if="detailData.readStatus != null"
               :type="DICT_TYPE.HRM_SALARY_SLIP_READ_STATUS"
-              :value="formData.readStatus"
+              :value="detailData.readStatus"
             />
             <text v-else>-</text>
           </wd-cell>
-          <wd-cell title="备注" :value="formData.remark || '-'" />
-          <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
+          <wd-cell title="备注" :value="detailData.remark || '-'" />
+          <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
         </wd-cell-group>
       </view>
 
@@ -114,7 +114,7 @@ definePage({
   },
 })
 
-const formData = ref<SalarySlip>({}) // 工资条明细
+const detailData = ref<SalarySlip>({}) // 工资条明细
 const displayOptions = ref<SalarySlipOption[]>([]) // 展示用工资条项
 
 /** 返回上一页 */
@@ -132,8 +132,8 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getSalarySlip(props.id)
-  displayOptions.value = formData.value.options || []
+  detailData.value = await getSalarySlip(props.id)
+  displayOptions.value = detailData.value.options || []
 }
 
 /** 初始化 */

@@ -10,13 +10,13 @@
     <!-- 详情内容 -->
     <view class="pb-160rpx">
       <wd-cell-group border title="基本信息">
-        <wd-cell title="薪资组编号" :value="formData.id != null ? String(formData.id) : '-'" />
-        <wd-cell title="薪资组名称" :value="formData.name || '-'" />
-        <wd-cell title="计薪标准" :value="`${formData.salaryStandard ?? 0} 天/月`" />
-        <wd-cell title="计税规则" :value="formData.taxRuleName || '-'" />
-        <wd-cell title="调薪规则" :value="formData.changeRule || '-'" />
-        <wd-cell title="适用范围" :value="formatSalaryGroupScope(formData)" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
+        <wd-cell title="薪资组编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
+        <wd-cell title="薪资组名称" :value="detailData.name || '-'" />
+        <wd-cell title="计薪标准" :value="`${detailData.salaryStandard ?? 0} 天/月`" />
+        <wd-cell title="计税规则" :value="detailData.taxRuleName || '-'" />
+        <wd-cell title="调薪规则" :value="detailData.changeRule || '-'" />
+        <wd-cell title="适用范围" :value="formatSalaryGroupScope(detailData)" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
       </wd-cell-group>
     </view>
 
@@ -71,7 +71,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<SalaryGroup>({ // 详情数据
+const detailData = ref<SalaryGroup>({ // 详情数据
   name: '',
 })
 const deleting = ref(false) // 删除中
@@ -92,7 +92,7 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  formData.value = await getSalaryGroup(props.id)
+  detailData.value = await getSalaryGroup(props.id)
 }
 
 /** 编辑 */
@@ -110,7 +110,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认删除薪资组「${formData.value.name}」吗？`,
+      msg: `确认删除薪资组「${detailData.value.name}」吗？`,
     })
   } catch {
     return

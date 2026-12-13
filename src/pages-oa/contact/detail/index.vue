@@ -10,26 +10,26 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="姓名" :value="formData?.name ?? '-'" />
+        <wd-cell title="姓名" :value="detailData?.name ?? '-'" />
         <wd-cell title="分类" :value="categoryName || '-'" />
         <wd-cell title="性别" :value="sexText" />
-        <wd-cell title="手机号码" :value="formData?.mobile || '-'" />
-        <wd-cell title="邮箱" :value="formData?.email || '-'" />
-        <wd-cell title="公司电话" :value="formData?.companyPhone || '-'" />
-        <wd-cell title="公司名称" :value="formData?.companyName || '-'" />
-        <wd-cell title="联系地址" :value="formData?.address || '-'" />
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-        <wd-cell title="创建人" :value="formData?.ownerUserName || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
+        <wd-cell title="手机号码" :value="detailData?.mobile || '-'" />
+        <wd-cell title="邮箱" :value="detailData?.email || '-'" />
+        <wd-cell title="公司电话" :value="detailData?.companyPhone || '-'" />
+        <wd-cell title="公司名称" :value="detailData?.companyName || '-'" />
+        <wd-cell title="联系地址" :value="detailData?.address || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="创建人" :value="detailData?.ownerUserName || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
       </wd-cell-group>
 
       <!-- 共享记录 -->
-      <view v-if="formData?.shares?.length" class="mt-20rpx">
+      <view v-if="detailData?.shares?.length" class="mt-20rpx">
         <view class="px-24rpx py-16rpx text-28rpx text-[#333] font-semibold">
-          共享记录（{{ formData.shares.length }}）
+          共享记录（{{ detailData.shares.length }}）
         </view>
         <view
-          v-for="share in formData.shares"
+          v-for="share in detailData.shares"
           :key="share.id"
           class="mb-16rpx rounded-12rpx bg-white p-24rpx"
         >
@@ -48,7 +48,7 @@
 
     <!-- 底部操作按钮 -->
     <view class="yd-detail-footer">
-      <view v-if="formData" class="yd-detail-footer-actions">
+      <view v-if="detailData" class="yd-detail-footer-actions">
         <wd-button class="flex-1" type="primary" @click="shareVisible = true">
           共享
         </wd-button>
@@ -78,7 +78,7 @@
         </template>
         <template v-else-if="scene === 'received'">
           <wd-button
-            v-if="!formData.handleStatus"
+            v-if="!detailData.handleStatus"
             class="flex-1" type="primary" @click="handleOpenCategoryPopup"
           >
             处理
@@ -170,13 +170,13 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Contact>() // 详情数据
+const detailData = ref<Contact>() // 详情数据
 const deleting = ref(false) // 删除状态
 const scene = computed(() => props.scene || 'mine') // 当前场景
-const categoryName = computed(() => formData.value?.sharedCategoryName) // 当前持有人的分类
+const categoryName = computed(() => detailData.value?.sharedCategoryName) // 当前持有人的分类
 const sexText = computed(() => // 性别文案
-  formData.value?.sex === 1 ? '男' : formData.value?.sex === 2 ? '女' : '未知')
-const isOwner = computed(() => formData.value?.ownerUserId === userStore.userInfo.userId) // 当前用户是否创建人
+  detailData.value?.sex === 1 ? '男' : detailData.value?.sex === 2 ? '女' : '未知')
+const isOwner = computed(() => detailData.value?.ownerUserId === userStore.userInfo.userId) // 当前用户是否创建人
 const shareVisible = ref(false) // 共享弹窗显示状态
 const sharing = ref(false) // 共享提交状态
 const shareUserIds = ref<number[]>([]) // 共享选择的用户编号
@@ -197,9 +197,9 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getContact(props.id as unknown as number)
+    detailData.value = await getContact(props.id as unknown as number)
     // 共享选择器回显已有接收人，后端会过滤重复共享
-    shareUserIds.value = (formData.value.shares || []).map(share => share.userId)
+    shareUserIds.value = (detailData.value.shares || []).map(share => share.userId)
   } finally {
     toast.close()
   }
@@ -265,7 +265,7 @@ async function handleShareConfirm() {
 
 /** 打开处理共享/移动分类弹窗：回显当前分类 */
 async function handleOpenCategoryPopup() {
-  handleCategoryId.value = formData.value?.sharedCategoryId ?? 0
+  handleCategoryId.value = detailData.value?.sharedCategoryId ?? 0
   if (categoryList.value.length === 0) {
     categoryList.value = await getSimpleContactCategoryList()
   }

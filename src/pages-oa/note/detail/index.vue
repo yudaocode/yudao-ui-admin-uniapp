@@ -10,33 +10,33 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell :title="formData?.title ?? '-'">
-          <template v-if="formData?.favorite">
+        <wd-cell :title="detailData?.title ?? '-'">
+          <template v-if="detailData?.favorite">
             <wd-icon name="star-fill" size="28rpx" color="#fa8c16" />
           </template>
         </wd-cell>
         <wd-cell title="笔记类型">
-          <dict-tag :type="DICT_TYPE.OA_NOTE_TYPE" :value="formData?.type" />
+          <dict-tag :type="DICT_TYPE.OA_NOTE_TYPE" :value="detailData?.type" />
         </wd-cell>
         <wd-cell title="优先级">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_PRIORITY" :value="formData.priority" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_PRIORITY" :value="detailData.priority" />
         </wd-cell>
-        <wd-cell title="笔记目录" :value="formData?.categoryName || '未分类'" />
-        <wd-cell title="创建人" :value="formData?.creatorUserName || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
+        <wd-cell title="笔记目录" :value="detailData?.categoryName || '未分类'" />
+        <wd-cell title="创建人" :value="detailData?.creatorUserName || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
       </wd-cell-group>
 
       <!-- 笔记内容：富文本消毒后渲染；纯文本（移动端自产）用 pre-wrap 保留换行 -->
       <view class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <rich-text
-          v-if="formData?.content && isHtmlContent(formData.content)"
-          :nodes="sanitizeRichText(formData.content)"
+          v-if="detailData?.content && isHtmlContent(detailData.content)"
+          :nodes="sanitizeRichText(detailData.content)"
         />
         <view
-          v-else-if="formData?.content"
+          v-else-if="detailData?.content"
           class="whitespace-pre-wrap text-28rpx text-[#333]"
         >
-          {{ formData.content }}
+          {{ detailData.content }}
         </view>
         <view v-else class="text-28rpx text-[#999]">
           暂无内容
@@ -44,12 +44,12 @@
       </view>
 
       <!-- 附件 -->
-      <view v-if="formData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-          附件（{{ formData.fileUrls.length }}）
+          附件（{{ detailData.fileUrls.length }}）
         </view>
         <view
-          v-for="(url, index) in formData.fileUrls"
+          v-for="(url, index) in detailData.fileUrls"
           :key="index"
           class="mb-12rpx flex items-center gap-12rpx text-26rpx text-[#1677ff]"
           @click="openAttachment(url)"
@@ -60,12 +60,12 @@
       </view>
 
       <!-- 共享接收人 -->
-      <view v-if="formData?.receiverUserNames?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.receiverUserNames?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
-          共享给（{{ formData.receiverUserNames.length }}）
+          共享给（{{ detailData.receiverUserNames.length }}）
         </view>
         <view class="text-26rpx text-[#666]">
-          {{ formData.receiverUserNames.join('、') }}
+          {{ detailData.receiverUserNames.join('、') }}
         </view>
       </view>
     </view>
@@ -76,7 +76,7 @@
         <wd-button
           class="flex-1" variant="plain" @click="handleFavorite"
         >
-          {{ formData?.favorite ? '取消收藏' : '收藏' }}
+          {{ detailData?.favorite ? '取消收藏' : '收藏' }}
         </wd-button>
         <UserPicker
           v-if="hasAccessByCodes(['oa:note:update'])"
@@ -151,7 +151,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Note>() // 详情数据
+const detailData = ref<Note>() // 详情数据
 const deleting = ref(false) // 删除状态
 const scene = computed(() => props.scene || 'mine') // 当前场景
 const shareUserIds = ref<number[]>([]) // 共享选择的用户编号
@@ -169,7 +169,7 @@ async function getDetail() {
   try {
     toast.loading('加载中...')
     const data = await getNote(props.id as unknown as number)
-    formData.value = data
+    detailData.value = data
     shareUserIds.value = data.receiverUserIds || []
   } finally {
     toast.close()
@@ -183,12 +183,12 @@ function getFileName(url: string) {
 
 /** 收藏 / 取消收藏 */
 async function handleFavorite() {
-  if (!props.id || !formData.value) {
+  if (!props.id || !detailData.value) {
     return
   }
-  const favorite = !formData.value.favorite
+  const favorite = !detailData.value.favorite
   await updateNoteFavorite(props.id as unknown as number, favorite)
-  formData.value.favorite = favorite
+  detailData.value.favorite = favorite
   toast.success(favorite ? '收藏成功' : '已取消收藏')
   uni.$emit('oa:note:reload')
 }
@@ -217,7 +217,7 @@ async function handleDelete() {
     return
   }
   // 已共享的笔记删除后接收人也无法查看，确认时补充连带提示
-  const receiverCount = formData.value?.receiverUserNames?.length ?? 0
+  const receiverCount = detailData.value?.receiverUserNames?.length ?? 0
   const msg = scene.value === 'received'
     ? '确定要删除该共享笔记的接收记录吗？'
     : receiverCount > 0

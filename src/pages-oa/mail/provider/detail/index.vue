@@ -8,29 +8,29 @@
     />
 
     <!-- 服务配置详情 -->
-    <view v-if="formData">
+    <view v-if="detailData">
       <wd-cell-group title="基本信息" border>
-        <wd-cell title="名称" :value="formData.name" />
+        <wd-cell title="名称" :value="detailData.name" />
         <wd-cell title="状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData.status" />
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
         </wd-cell>
       </wd-cell-group>
       <wd-cell-group title="收信配置（IMAP）" border>
-        <wd-cell title="服务器" :value="formData.imap.host" />
-        <wd-cell title="端口" :value="formData.imap.port" />
-        <wd-cell title="SSL" :value="formData.imap.sslEnable ? '开启' : '关闭'" />
-        <wd-cell title="STARTTLS" :value="formData.imap.starttlsEnable ? '开启' : '关闭'" />
+        <wd-cell title="服务器" :value="detailData.imap.host" />
+        <wd-cell title="端口" :value="detailData.imap.port" />
+        <wd-cell title="SSL" :value="detailData.imap.sslEnable ? '开启' : '关闭'" />
+        <wd-cell title="STARTTLS" :value="detailData.imap.starttlsEnable ? '开启' : '关闭'" />
       </wd-cell-group>
       <wd-cell-group title="发信配置（SMTP）" border>
-        <wd-cell title="服务器" :value="formData.smtp.host" />
-        <wd-cell title="端口" :value="formData.smtp.port" />
-        <wd-cell title="SSL" :value="formData.smtp.sslEnable ? '开启' : '关闭'" />
-        <wd-cell title="STARTTLS" :value="formData.smtp.starttlsEnable ? '开启' : '关闭'" />
+        <wd-cell title="服务器" :value="detailData.smtp.host" />
+        <wd-cell title="端口" :value="detailData.smtp.port" />
+        <wd-cell title="SSL" :value="detailData.smtp.sslEnable ? '开启' : '关闭'" />
+        <wd-cell title="STARTTLS" :value="detailData.smtp.starttlsEnable ? '开启' : '关闭'" />
       </wd-cell-group>
     </view>
 
     <!-- 底部操作 -->
-    <view v-if="formData" class="yd-detail-footer">
+    <view v-if="detailData" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
           v-if="hasAccessByCodes(['oa:mail-provider:update'])"
@@ -74,7 +74,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<MailProvider>() // 服务配置详情
+const detailData = ref<MailProvider>() // 服务配置详情
 const deleting = ref(false) // 删除状态
 
 /** 返回服务配置列表 */
@@ -87,7 +87,7 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  formData.value = await getMailProvider(props.id as unknown as number)
+  detailData.value = await getMailProvider(props.id as unknown as number)
 }
 
 /** 编辑服务配置 */
@@ -103,7 +103,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认删除服务配置「${formData.value?.name}」？`,
+      msg: `确认删除服务配置「${detailData.value?.name}」？`,
     })
   } catch {
     return

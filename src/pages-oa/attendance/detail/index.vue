@@ -9,18 +9,18 @@
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="成员" :value="formData?.userName || '-'" />
-      <wd-cell title="部门" :value="formData?.deptName || '-'" />
+      <wd-cell title="成员" :value="detailData?.userName || '-'" />
+      <wd-cell title="部门" :value="detailData?.deptName || '-'" />
       <wd-cell title="考勤类型">
-        <dict-tag v-if="formData" :type="DICT_TYPE.OA_ATTENDANCE_TYPE" :value="formData.type" />
+        <dict-tag v-if="detailData" :type="DICT_TYPE.OA_ATTENDANCE_TYPE" :value="detailData.type" />
       </wd-cell>
       <wd-cell title="考勤状态">
-        <dict-tag v-if="formData" :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="formData.status" />
+        <dict-tag v-if="detailData" :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="detailData.status" />
       </wd-cell>
-      <wd-cell title="考勤时间" :value="formatDateTime(formData?.attendanceTime) || '-'" />
-      <wd-cell title="考勤IP" :value="formData?.attendanceIp || '-'" />
-      <wd-cell title="备注" :value="formData?.remark || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
+      <wd-cell title="考勤时间" :value="formatDateTime(detailData?.attendanceTime) || '-'" />
+      <wd-cell title="考勤IP" :value="detailData?.attendanceIp || '-'" />
+      <wd-cell title="备注" :value="detailData?.remark || '-'" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
     </wd-cell-group>
 
     <!-- 底部操作按钮 -->
@@ -102,7 +102,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Attendance>() // 详情数据
+const detailData = ref<Attendance>() // 详情数据
 const deleting = ref(false) // 删除状态
 const editVisible = ref(false) // 修改状态弹窗显示状态
 const editStatus = ref<number>() // 修改的状态
@@ -114,7 +114,7 @@ const statusOptions = computed(() => { // 状态选项按考勤类型限定：�
     [OA_ATTENDANCE_TYPE.CLOCK_OUT]: [OA_ATTENDANCE_STATUS.NORMAL, OA_ATTENDANCE_STATUS.EARLY],
     [OA_ATTENDANCE_TYPE.LEAVE]: [OA_ATTENDANCE_STATUS.LEAVE],
     [OA_ATTENDANCE_TYPE.TRAVEL]: [OA_ATTENDANCE_STATUS.TRAVEL],
-  }[formData.value?.type ?? 0] ?? []
+  }[detailData.value?.type ?? 0] ?? []
   return values.map(value => ({ label: getDictLabel(DICT_TYPE.OA_ATTENDANCE_STATUS, value), value }))
 })
 
@@ -130,7 +130,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getAttendance(props.id as unknown as number)
+    detailData.value = await getAttendance(props.id as unknown as number)
   } finally {
     toast.close()
   }
@@ -138,8 +138,8 @@ async function getDetail() {
 
 /** 打开修改状态弹窗 */
 function handleOpenEdit() {
-  editStatus.value = formData.value?.status
-  editRemark.value = formData.value?.remark ?? ''
+  editStatus.value = detailData.value?.status
+  editRemark.value = detailData.value?.remark ?? ''
   editVisible.value = true
 }
 

@@ -10,11 +10,11 @@
     <!-- 详情内容 -->
     <view class="pb-160rpx">
       <wd-cell-group border title="基本信息">
-        <wd-cell title="模板编号" :value="formData.id != null ? String(formData.id) : '-'" />
-        <wd-cell title="结果设置名称" :value="formData.name || '-'" />
-        <wd-cell title="创建人" :value="formData.creatorName || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
-        <wd-cell title="最近更新" :value="formatDateTime(formData.updateTime) || '-'" />
+        <wd-cell title="模板编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
+        <wd-cell title="结果设置名称" :value="detailData.name || '-'" />
+        <wd-cell title="创建人" :value="detailData.creatorName || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="最近更新" :value="formatDateTime(detailData.updateTime) || '-'" />
       </wd-cell-group>
 
       <!-- 结果等级列表 -->
@@ -23,13 +23,13 @@
           结果等级
         </view>
         <view
-          v-if="!formData.levels?.length"
+          v-if="!detailData.levels?.length"
           class="rounded-12rpx bg-white py-60rpx text-center text-28rpx text-[#999] shadow-sm"
         >
           暂无结果等级
         </view>
         <view
-          v-for="(level, index) in formData.levels"
+          v-for="(level, index) in detailData.levels"
           :key="index"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
         >
@@ -101,7 +101,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<ResultTemplate>({ // 详情数据
+const detailData = ref<ResultTemplate>({ // 详情数据
   name: '',
   levels: [],
 })
@@ -123,7 +123,7 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  formData.value = await getPerformanceResultTemplate(props.id)
+  detailData.value = await getPerformanceResultTemplate(props.id)
 }
 
 /** 编辑 */
@@ -141,7 +141,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认删除考核结果设置「${formData.value.name}」吗？`,
+      msg: `确认删除考核结果设置「${detailData.value.name}」吗？`,
     })
   } catch {
     return

@@ -8,28 +8,28 @@
     />
 
     <!-- 头部摘要 -->
-    <view v-if="formData.id" class="bg-white px-24rpx py-24rpx">
+    <view v-if="detailData.id" class="bg-white px-24rpx py-24rpx">
       <view class="mb-16rpx flex items-start justify-between gap-16rpx">
         <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
-          {{ formData.name || '-' }}
+          {{ detailData.name || '-' }}
         </view>
         <dict-tag
-          v-if="formData.status != null"
+          v-if="detailData.status != null"
           :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS"
-          :value="formData.status"
+          :value="detailData.status"
         />
       </view>
       <view class="mb-8rpx text-26rpx text-[#999]">
-        编号：{{ formData.id }}
+        编号：{{ detailData.id }}
       </view>
       <view class="text-26rpx text-[#666]">
-        {{ formData.postName || '-' }} · {{ formData.deptName || '-' }}
+        {{ detailData.postName || '-' }} · {{ detailData.deptName || '-' }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
-        负责人：{{ formData.ownerEmployeeName || '-' }} · 渠道：{{ formData.channelName || '-' }}
+        负责人：{{ detailData.ownerEmployeeName || '-' }} · 渠道：{{ detailData.channelName || '-' }}
       </view>
-      <view v-if="formData.interviewTime" class="mt-8rpx text-26rpx text-[#666]">
-        面试时间：{{ formatDateTime(formData.interviewTime) }}
+      <view v-if="detailData.interviewTime" class="mt-8rpx text-26rpx text-[#666]">
+        面试时间：{{ formatDateTime(detailData.interviewTime) }}
       </view>
     </view>
 
@@ -43,56 +43,56 @@
     <!-- 详细资料 -->
     <view v-if="activeTab === 'basic'" class="pb-160rpx">
       <wd-cell-group border title="候选人信息">
-        <wd-cell title="姓名" :value="formData.name || '-'" />
-        <wd-cell title="手机号码" :value="formData.mobile || '-'" />
+        <wd-cell title="姓名" :value="detailData.name || '-'" />
+        <wd-cell title="手机号码" :value="detailData.mobile || '-'" />
         <wd-cell title="性别">
-          <dict-tag v-if="formData.sex != null" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="formData.sex" />
+          <dict-tag v-if="detailData.sex != null" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="detailData.sex" />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="年龄" :value="formData.age != null ? String(formData.age) : '-'" />
-        <wd-cell title="邮箱" :value="formData.email || '-'" />
-        <wd-cell title="工作年限" :value="formData.workTime != null ? `${formData.workTime} 年` : '-'" />
+        <wd-cell title="年龄" :value="detailData.age != null ? String(detailData.age) : '-'" />
+        <wd-cell title="邮箱" :value="detailData.email || '-'" />
+        <wd-cell title="工作年限" :value="detailData.workTime != null ? `${detailData.workTime} 年` : '-'" />
         <wd-cell title="学历">
           <dict-tag
-            v-if="formData.education != null"
+            v-if="detailData.education != null"
             :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION"
-            :value="formData.education"
+            :value="detailData.education"
           />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="毕业院校" :value="formData.graduateSchool || '-'" />
-        <wd-cell title="最近工作单位" :value="formData.latestWorkPlace || '-'" />
-        <wd-cell title="备注" :value="formData.remark || '-'" />
+        <wd-cell title="毕业院校" :value="detailData.graduateSchool || '-'" />
+        <wd-cell title="最近工作单位" :value="detailData.latestWorkPlace || '-'" />
+        <wd-cell title="备注" :value="detailData.remark || '-'" />
       </wd-cell-group>
       <wd-cell-group border title="招聘信息">
-        <wd-cell title="应聘职位" :value="formData.postName || '-'" />
-        <wd-cell title="用人部门" :value="formData.deptName || '-'" />
-        <wd-cell title="招聘负责人" :value="formData.ownerEmployeeName || '-'" />
-        <wd-cell title="招聘渠道" :value="formData.channelName || '-'" />
+        <wd-cell title="应聘职位" :value="detailData.postName || '-'" />
+        <wd-cell title="用人部门" :value="detailData.deptName || '-'" />
+        <wd-cell title="招聘负责人" :value="detailData.ownerEmployeeName || '-'" />
+        <wd-cell title="招聘渠道" :value="detailData.channelName || '-'" />
         <wd-cell title="候选人状态">
           <dict-tag
-            v-if="formData.status != null"
+            v-if="detailData.status != null"
             :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS"
-            :value="formData.status"
+            :value="detailData.status"
           />
           <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="面试轮次" :value="formData.stageNumber != null ? String(formData.stageNumber) : '-'" />
-        <wd-cell title="状态更新时间" :value="formatDateTime(formData.statusUpdateTime) || '-'" />
-        <wd-cell title="入职时间" :value="formatDateTime(formData.entryTime) || '-'" />
-        <wd-cell title="淘汰原因" :value="formData.eliminate || '-'" />
-        <wd-cell title="创建人" :value="formData.creatorName || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
+        <wd-cell title="面试轮次" :value="detailData.stageNumber != null ? String(detailData.stageNumber) : '-'" />
+        <wd-cell title="状态更新时间" :value="formatDateTime(detailData.statusUpdateTime) || '-'" />
+        <wd-cell title="入职时间" :value="formatDateTime(detailData.entryTime) || '-'" />
+        <wd-cell title="淘汰原因" :value="detailData.eliminate || '-'" />
+        <wd-cell title="创建人" :value="detailData.creatorName || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
       </wd-cell-group>
     </view>
 
     <!-- 材料附件 -->
     <view v-else-if="activeTab === 'materials'" class="p-24rpx pb-160rpx">
-      <view v-if="!(formData.resumeUrls || []).length" class="py-80rpx text-center text-28rpx text-[#999]">
+      <view v-if="!(detailData.resumeUrls || []).length" class="py-80rpx text-center text-28rpx text-[#999]">
         暂无简历附件
       </view>
       <view
-        v-for="(url, index) in formData.resumeUrls || []"
+        v-for="(url, index) in detailData.resumeUrls || []"
         :key="`${url}-${index}`"
         class="mb-24rpx flex items-center justify-between rounded-12rpx bg-white p-24rpx shadow-sm"
         @click="openAttachment(url)"
@@ -260,7 +260,7 @@ const tabs = [ // tab 配置
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<RecruitCandidate>({
+const detailData = ref<RecruitCandidate>({
   name: '',
   mobile: '',
   resumeUrls: [],
@@ -284,13 +284,13 @@ const candidateDeleteStatuses: number[] = [ // 可删除状态
 ]
 const canDelete = computed(() =>
   hasAccessByCodes(['hrm:recruit:candidate:delete'])
-  && !formData.value.employeeId
-  && formData.value.status != null
-  && candidateDeleteStatuses.includes(formData.value.status),
+  && !detailData.value.employeeId
+  && detailData.value.status != null
+  && candidateDeleteStatuses.includes(detailData.value.status),
 )
 
 const moreActions = computed(() => {
-  const candidate = formData.value
+  const candidate = detailData.value
   if (!candidate?.id) {
     return []
   }
@@ -378,7 +378,7 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  formData.value = await getRecruitCandidate(props.id)
+  detailData.value = await getRecruitCandidate(props.id)
   await Promise.all([getInterviewList()])
 }
 
@@ -418,7 +418,7 @@ async function handleDelete() {
 
 /** 更多操作 */
 async function handleMoreAction({ item }: { item: { value: string } }) {
-  const candidate = formData.value
+  const candidate = detailData.value
   if (item.value === 'interview' && candidate.id) {
     interviewFormRef.value?.open('create', candidate.id)
     return
@@ -468,25 +468,25 @@ async function handleMoreAction({ item }: { item: { value: string } }) {
     eliminateFormRef.value?.open(candidate.id, candidate.name)
     return
   }
-  if (item.value === 'convert-employee' && formData.value.id) {
+  if (item.value === 'convert-employee' && detailData.value.id) {
     uni.navigateTo({
-      url: `/pages-hrm/employee/form/index?mode=candidate&candidateId=${formData.value.id}`,
+      url: `/pages-hrm/employee/form/index?mode=candidate&candidateId=${detailData.value.id}`,
     })
     return
   }
-  if (item.value === 'confirm-entry' && formData.value.employeeId) {
+  if (item.value === 'confirm-entry' && detailData.value.employeeId) {
     uni.navigateTo({
-      url: `/pages-hrm/employee/form/index?id=${formData.value.employeeId}&mode=confirm`,
+      url: `/pages-hrm/employee/form/index?id=${detailData.value.employeeId}&mode=confirm`,
     })
   }
 }
 
 /** 修改候选人状态 */
 async function handleStatus(status: number) {
-  if (!formData.value.id) {
+  if (!detailData.value.id) {
     return
   }
-  await updateRecruitCandidateStatus({ id: formData.value.id, status })
+  await updateRecruitCandidateStatus({ id: detailData.value.id, status })
   toast.success('更新成功')
   await handleActionSuccess()
 }

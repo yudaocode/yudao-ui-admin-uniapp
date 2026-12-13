@@ -10,13 +10,13 @@
     <!-- 详情内容 -->
     <view class="pb-160rpx">
       <wd-cell-group border title="基本信息">
-        <wd-cell title="模板编号" :value="formData.id != null ? String(formData.id) : '-'" />
-        <wd-cell title="模板名称" :value="formData.name || '-'" />
+        <wd-cell title="模板编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
+        <wd-cell title="模板名称" :value="detailData.name || '-'" />
         <wd-cell
           title="默认模板"
-          :value="formData.defaultStatus == null ? '-' : (formData.defaultStatus ? '是' : '否')"
+          :value="detailData.defaultStatus == null ? '-' : (detailData.defaultStatus ? '是' : '否')"
         />
-        <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
       </wd-cell-group>
 
       <!-- 调薪项 -->
@@ -25,9 +25,9 @@
           调薪项
         </view>
         <view class="rounded-12rpx bg-white p-24rpx shadow-sm">
-          <view v-if="(formData.options || []).length" class="flex flex-wrap gap-12rpx">
+          <view v-if="(detailData.options || []).length" class="flex flex-wrap gap-12rpx">
             <view
-              v-for="option in formData.options"
+              v-for="option in detailData.options"
               :key="option.code"
               class="rounded-6rpx bg-[#e6f4ff] px-12rpx py-4rpx text-22rpx text-[#1677ff]"
             >
@@ -94,7 +94,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<SalaryChangeTemplate>({ // 详情数据
+const detailData = ref<SalaryChangeTemplate>({ // 详情数据
   name: '',
   defaultStatus: false,
   options: [],
@@ -117,7 +117,7 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  formData.value = await getSalaryChangeTemplate(props.id)
+  detailData.value = await getSalaryChangeTemplate(props.id)
 }
 
 /** 编辑 */
@@ -135,7 +135,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认删除调薪模板「${formData.value.name}」吗？`,
+      msg: `确认删除调薪模板「${detailData.value.name}」吗？`,
     })
   } catch {
     return

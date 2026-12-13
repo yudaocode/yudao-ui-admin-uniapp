@@ -10,36 +10,36 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="物品名称" :value="formData?.name || '-'" />
-        <wd-cell title="物品编码" :value="formData?.no || '-'" />
+        <wd-cell title="物品名称" :value="detailData?.name || '-'" />
+        <wd-cell title="物品编码" :value="detailData?.no || '-'" />
         <wd-cell title="类别">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_SUPPLY_CATEGORY" :value="formData.category" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_SUPPLY_CATEGORY" :value="detailData.category" />
         </wd-cell>
         <wd-cell title="管理类型">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_SUPPLY_MANAGE_TYPE" :value="formData.manageType" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_SUPPLY_MANAGE_TYPE" :value="detailData.manageType" />
         </wd-cell>
-        <wd-cell title="规格型号" :value="formData?.model || '-'" />
-        <wd-cell title="计量单位" :value="formData?.unit || '-'" />
-        <wd-cell title="参考单价（元）" :value="formData?.referencePrice != null ? String(formData.referencePrice) : '-'" />
-        <wd-cell title="库存数量" :value="formData?.stockQuantity != null ? String(formData.stockQuantity) : '-'" />
-        <wd-cell title="最低库存预警" :value="formData?.minStockQuantity != null ? String(formData.minStockQuantity) : '-'" />
+        <wd-cell title="规格型号" :value="detailData?.model || '-'" />
+        <wd-cell title="计量单位" :value="detailData?.unit || '-'" />
+        <wd-cell title="参考单价（元）" :value="detailData?.referencePrice != null ? String(detailData.referencePrice) : '-'" />
+        <wd-cell title="库存数量" :value="detailData?.stockQuantity != null ? String(detailData.stockQuantity) : '-'" />
+        <wd-cell title="最低库存预警" :value="detailData?.minStockQuantity != null ? String(detailData.minStockQuantity) : '-'" />
         <wd-cell title="状态">
-          <text v-if="formData" class="text-28rpx" :class="formData.status === 0 ? 'text-[#07c160]' : 'text-[#ee0a24]'">
-            {{ formData.status === 0 ? '正常' : '停用' }}
+          <text v-if="detailData" class="text-28rpx" :class="detailData.status === 0 ? 'text-[#07c160]' : 'text-[#ee0a24]'">
+            {{ detailData.status === 0 ? '正常' : '停用' }}
           </text>
         </wd-cell>
-        <wd-cell title="排序" :value="formData?.sort != null ? String(formData.sort) : '-'" />
-        <wd-cell title="所属部门" :value="formData?.deptName || '-'" />
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
+        <wd-cell title="排序" :value="detailData?.sort != null ? String(detailData.sort) : '-'" />
+        <wd-cell title="所属部门" :value="detailData?.deptName || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
       </wd-cell-group>
 
       <!-- 物品图片 -->
-      <view v-if="formData?.picUrl" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.picUrl" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
           物品图片
         </view>
-        <wd-img :src="formData.picUrl" width="200rpx" height="200rpx" radius="12rpx" mode="aspectFill" enable-preview />
+        <wd-img :src="detailData.picUrl" width="200rpx" height="200rpx" radius="12rpx" mode="aspectFill" enable-preview />
       </view>
     </view>
 
@@ -47,9 +47,9 @@
       :id="parseId(props.id) as number"
       ref="stockFormRef"
       v-model="stockInVisible"
-      :item-name="formData?.name"
-      :stock-quantity="formData?.stockQuantity"
-      :unit="formData?.unit"
+      :item-name="detailData?.name"
+      :stock-quantity="detailData?.stockQuantity"
+      :unit="detailData?.unit"
       @success="handleStockInSuccess"
     />
 
@@ -108,7 +108,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<SupplyItem>() // 详情数据
+const detailData = ref<SupplyItem>() // 详情数据
 const deleting = ref(false) // 删除状态
 const stockInVisible = ref(false) // 入库弹窗显示状态
 const stockFormRef = ref<InstanceType<typeof StockForm>>() // 入库表单引用
@@ -125,7 +125,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getSupplyItem(props.id as unknown as number)
+    detailData.value = await getSupplyItem(props.id as unknown as number)
   } finally {
     toast.close()
   }

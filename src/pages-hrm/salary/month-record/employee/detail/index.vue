@@ -11,24 +11,24 @@
     <view class="pb-160rpx">
       <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
         <view class="mb-12rpx truncate text-34rpx text-[#333] font-semibold">
-          {{ formData.employeeName || '-' }}
+          {{ detailData.employeeName || '-' }}
         </view>
         <view class="text-26rpx text-[#999]">
-          {{ formData.postName || '-' }} · {{ formData.year || '-' }} 年 {{ formData.month || '-' }} 月
+          {{ detailData.postName || '-' }} · {{ detailData.year || '-' }} 年 {{ detailData.month || '-' }} 月
         </view>
       </view>
 
       <view class="mt-24rpx">
         <wd-cell-group border>
-          <wd-cell title="工号" :value="formData.jobNumber || '-'" />
-          <wd-cell title="部门" :value="formData.deptName || '-'" />
-          <wd-cell title="计薪天数" :value="formatHrmDays(formData.needWorkDay)" />
-          <wd-cell title="实际计薪天数" :value="formatHrmDays(formData.actualWorkDay)" />
-          <wd-cell title="绩效系数" :value="formData.performanceCoefficient != null ? String(formData.performanceCoefficient) : '-'" />
-          <wd-cell title="应发工资" :value="formatHrmMoney(formData.expectedPaySalary)" />
-          <wd-cell title="应税工资" :value="formatHrmMoney(formData.taxableSalary)" />
-          <wd-cell title="个人所得税" :value="formatHrmMoney(formData.personalTax)" />
-          <wd-cell title="实发工资" :value="formatHrmMoney(formData.realPaySalary)" />
+          <wd-cell title="工号" :value="detailData.jobNumber || '-'" />
+          <wd-cell title="部门" :value="detailData.deptName || '-'" />
+          <wd-cell title="计薪天数" :value="formatHrmDays(detailData.needWorkDay)" />
+          <wd-cell title="实际计薪天数" :value="formatHrmDays(detailData.actualWorkDay)" />
+          <wd-cell title="绩效系数" :value="detailData.performanceCoefficient != null ? String(detailData.performanceCoefficient) : '-'" />
+          <wd-cell title="应发工资" :value="formatHrmMoney(detailData.expectedPaySalary)" />
+          <wd-cell title="应税工资" :value="formatHrmMoney(detailData.taxableSalary)" />
+          <wd-cell title="个人所得税" :value="formatHrmMoney(detailData.personalTax)" />
+          <wd-cell title="实发工资" :value="formatHrmMoney(detailData.realPaySalary)" />
         </wd-cell-group>
       </view>
 
@@ -92,7 +92,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const formData = ref<SalaryMonthEmployeeRecord>({}) // 员工工资
+const detailData = ref<SalaryMonthEmployeeRecord>({}) // 员工工资
 const optionNameMap = ref<Record<number, string>>({}) // 薪资项名称
 const monthWritable = ref(false) // 月表是否可写
 
@@ -103,7 +103,7 @@ const canEdit = computed(() => { // 是否可编辑
 })
 
 const displayOptions = computed(() => { // 工资项展示列表
-  const values = formData.value.optionValues || []
+  const values = detailData.value.optionValues || []
   return values
     .filter(item => item.code != null && optionNameMap.value[item.code] !== undefined)
     .map((item: SalaryOptionValue) => ({
@@ -136,7 +136,7 @@ async function getDetail() {
       .filter(option => option.code != null)
       .map(option => [option.code, option.name]),
   )
-  formData.value = list[0] || {}
+  detailData.value = list[0] || {}
 }
 
 /** 编辑 */

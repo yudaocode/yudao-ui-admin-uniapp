@@ -10,24 +10,24 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="汇报标题" :value="formData?.title ?? '-'" />
-        <wd-cell title="汇报编号" :value="formData?.no || '-'" />
+        <wd-cell title="汇报标题" :value="detailData?.title ?? '-'" />
+        <wd-cell title="汇报编号" :value="detailData?.no || '-'" />
         <wd-cell title="汇报类型">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_WORK_REPORT_TYPE" :value="formData.type" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_WORK_REPORT_TYPE" :value="detailData.type" />
         </wd-cell>
         <wd-cell title="汇报状态">
-          <dict-tag v-if="formData" :type="DICT_TYPE.OA_WORK_REPORT_STATUS" :value="formData.status" />
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_WORK_REPORT_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="汇报周期" :value="`${formatDate(formData?.startTime)} ~ ${formatDate(formData?.endTime)}`" />
+        <wd-cell title="汇报周期" :value="`${formatDate(detailData?.startTime)} ~ ${formatDate(detailData?.endTime)}`" />
         <wd-cell
-          v-if="formData?.periodKey && formData.type !== OA_WORK_REPORT_TYPE.DAILY"
-          :title="formData.type === OA_WORK_REPORT_TYPE.WEEKLY ? '周次' : '月份'"
-          :value="formData.periodKey"
+          v-if="detailData?.periodKey && detailData.type !== OA_WORK_REPORT_TYPE.DAILY"
+          :title="detailData.type === OA_WORK_REPORT_TYPE.WEEKLY ? '周次' : '月份'"
+          :value="detailData.periodKey"
         />
-        <wd-cell title="汇报人" :value="formData?.userName || '-'" />
-        <wd-cell title="部门" :value="formData?.deptName || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-        <wd-cell v-if="formData?.remark" title="备注" :value="formData.remark" />
+        <wd-cell title="汇报人" :value="detailData?.userName || '-'" />
+        <wd-cell title="部门" :value="detailData?.deptName || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell v-if="detailData?.remark" title="备注" :value="detailData.remark" />
       </wd-cell-group>
 
       <!-- 工作总结 -->
@@ -35,8 +35,8 @@
         <view class="mb-8rpx text-26rpx text-[#999]">
           工作总结
         </view>
-        <view v-if="formData?.summary" class="whitespace-pre-wrap text-28rpx text-[#333]">
-          {{ formData.summary }}
+        <view v-if="detailData?.summary" class="whitespace-pre-wrap text-28rpx text-[#333]">
+          {{ detailData.summary }}
         </view>
         <view v-else class="text-28rpx text-[#999]">
           暂无总结
@@ -44,12 +44,12 @@
       </view>
 
       <!-- 已完成工作 -->
-      <view v-if="formData?.workItems?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.workItems?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-16rpx text-26rpx text-[#999]">
-          已完成工作（{{ formData.workItems.length }}）
+          已完成工作（{{ detailData.workItems.length }}）
         </view>
         <view
-          v-for="(item, index) in formData.workItems"
+          v-for="(item, index) in detailData.workItems"
           :key="index"
           class="border-0 border-b border-[#f5f5f5] border-solid py-16rpx last:border-b-0"
         >
@@ -61,12 +61,12 @@
       </view>
 
       <!-- 工作计划 -->
-      <view v-if="formData?.planItems?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.planItems?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-16rpx text-26rpx text-[#999]">
-          工作计划（{{ formData.planItems.length }}）
+          工作计划（{{ detailData.planItems.length }}）
         </view>
         <view
-          v-for="(item, index) in formData.planItems"
+          v-for="(item, index) in detailData.planItems"
           :key="index"
           class="border-0 border-b border-[#f5f5f5] border-solid py-16rpx text-28rpx text-[#333] last:border-b-0"
         >
@@ -77,32 +77,32 @@
       </view>
 
       <!-- 计划补充说明 -->
-      <view v-if="formData?.plan" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.plan" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-8rpx text-26rpx text-[#999]">
           工作计划补充说明
         </view>
         <view class="whitespace-pre-wrap text-28rpx text-[#333]">
-          {{ formData.plan }}
+          {{ detailData.plan }}
         </view>
       </view>
 
       <!-- 问题与协调事项 -->
-      <view v-if="formData?.problem" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.problem" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-8rpx text-26rpx text-[#999]">
           问题与协调事项
         </view>
         <view class="whitespace-pre-wrap text-28rpx text-[#333]">
-          {{ formData.problem }}
+          {{ detailData.problem }}
         </view>
       </view>
 
       <!-- 附件 -->
-      <view v-if="formData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+      <view v-if="detailData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-          附件（{{ formData.fileUrls.length }}）
+          附件（{{ detailData.fileUrls.length }}）
         </view>
         <view
-          v-for="(url, index) in formData.fileUrls"
+          v-for="(url, index) in detailData.fileUrls"
           :key="index"
           class="mb-12rpx flex items-center gap-12rpx text-26rpx text-[#1677ff]"
           @click="openAttachment(url)"
@@ -182,11 +182,11 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<WorkReport>() // 详情数据
+const detailData = ref<WorkReport>() // 详情数据
 const deleting = ref(false) // 删除状态
 const submitting = ref(false) // 提交状态
-const isDraft = computed(() => formData.value?.status === OA_WORK_REPORT_STATUS.DRAFT) // 草稿状态
-const isOwner = computed(() => formData.value?.userId === userStore.userInfo.userId) // 当前用户是否汇报人
+const isDraft = computed(() => detailData.value?.status === OA_WORK_REPORT_STATUS.DRAFT) // 草稿状态
+const isOwner = computed(() => detailData.value?.userId === userStore.userInfo.userId) // 当前用户是否汇报人
 
 /** 返回上一页 */
 function handleBack() {
@@ -200,7 +200,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getWorkReport(props.id as unknown as number)
+    detailData.value = await getWorkReport(props.id as unknown as number)
   } finally {
     toast.close()
   }

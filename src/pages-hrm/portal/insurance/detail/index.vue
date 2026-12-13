@@ -8,7 +8,7 @@
     />
 
     <template v-if="accessible">
-      <view v-if="loading && !formData.id" class="py-64rpx text-center text-26rpx text-[#999]">
+      <view v-if="loading && !detailData.id" class="py-64rpx text-center text-26rpx text-[#999]">
         <wd-loading size="32rpx" />
         <view class="mt-12rpx">
           正在加载社保详情
@@ -19,12 +19,12 @@
         <!-- 摘要 -->
         <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
           <view class="mb-12rpx text-34rpx text-[#333] font-semibold">
-            {{ formatHrmYearMonth(formData.year, formData.month) }} 社保表
+            {{ formatHrmYearMonth(detailData.year, detailData.month) }} 社保表
           </view>
           <view class="text-26rpx text-[#999]">
-            {{ formData.schemeName || '-' }}
-            <text v-if="formData.schemeCity">
-              · {{ formData.schemeCity }}
+            {{ detailData.schemeName || '-' }}
+            <text v-if="detailData.schemeCity">
+              · {{ detailData.schemeCity }}
             </text>
           </view>
         </view>
@@ -32,12 +32,12 @@
         <!-- 基本信息 -->
         <view class="mt-24rpx">
           <wd-cell-group border>
-            <wd-cell title="参保方案" :value="formData.schemeName || '-'" />
+            <wd-cell title="参保方案" :value="detailData.schemeName || '-'" />
             <wd-cell title="方案类型">
               <dict-tag
-                v-if="formData.schemeType != null"
+                v-if="detailData.schemeType != null"
                 :type="DICT_TYPE.HRM_INSURANCE_SCHEME_TYPE"
-                :value="formData.schemeType"
+                :value="detailData.schemeType"
               />
               <text v-else>-</text>
             </wd-cell>
@@ -68,7 +68,7 @@
               缴纳基数：{{ formatHrmMoney(item.baseAmount) }}
             </view>
             <view
-              v-if="formData.schemeType === HrmInsuranceSchemeType.PROPORTION"
+              v-if="detailData.schemeType === HrmInsuranceSchemeType.PROPORTION"
               class="mb-8rpx text-26rpx text-[#666]"
             >
               个人比例：{{ formatHrmRate(item.personalRate) }}
@@ -133,7 +133,7 @@ definePage({
 
 const accessible = ref(false) // 是否可访问
 const loading = ref(false) // 加载中
-const formData = ref<PortalInsuranceRecord>({ // 详情数据
+const detailData = ref<PortalInsuranceRecord>({ // 详情数据
   id: 0,
   employeeId: 0,
   year: 0,
@@ -142,21 +142,21 @@ const formData = ref<PortalInsuranceRecord>({ // 详情数据
 })
 
 const navbarTitle = computed(() => { // 导航标题
-  if (!formData.value.month) {
+  if (!detailData.value.month) {
     return '社保详情'
   }
-  return `${formData.value.month} 月社保表`
+  return `${detailData.value.month} 月社保表`
 })
 
 const personalTotal = computed(() => // 个人缴纳合计
-  (formData.value.personalInsuranceAmount || 0) + (formData.value.personalProvidentFundAmount || 0),
+  (detailData.value.personalInsuranceAmount || 0) + (detailData.value.personalProvidentFundAmount || 0),
 )
 
 const corporateTotal = computed(() => // 公司缴纳合计
-  (formData.value.corporateInsuranceAmount || 0) + (formData.value.corporateProvidentFundAmount || 0),
+  (detailData.value.corporateInsuranceAmount || 0) + (detailData.value.corporateProvidentFundAmount || 0),
 )
 
-const projects = computed(() => formData.value.projects || [])
+const projects = computed(() => detailData.value.projects || [])
 
 const projectSummary = computed(() => {
   return projects.value.reduce(
@@ -184,7 +184,7 @@ async function getDetail() {
   }
   loading.value = true
   try {
-    formData.value = await getPortalInsuranceRecord(props.id)
+    detailData.value = await getPortalInsuranceRecord(props.id)
   } finally {
     loading.value = false
   }
