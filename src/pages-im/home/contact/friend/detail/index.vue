@@ -5,9 +5,13 @@ import type { UserInfoRelation } from './modules/user-info.vue'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { getSimpleUser } from '@/api/system/user'
-import { buildConversationMessageUrl } from '@/pages-im/utils/conversation'
-import { getFriendDisplayName } from '@/pages-im/utils/user'
-import { ImConversationType, ImFriendAddSource, ImRtcCallMediaType } from '@/pages-im/utils/constants'
+import {
+  buildConversationMessageUrl,
+  getFriendDisplayName,
+  ImConversationType,
+  ImFriendAddSource,
+  ImRtcCallMediaType,
+} from '@/pages-im/utils'
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'

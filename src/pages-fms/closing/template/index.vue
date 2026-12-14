@@ -13,8 +13,8 @@ import {
   FmsClosingTemplateCategoryOptions,
   FmsClosingTimeTypeOptions,
   FmsDebitCreditDirection,
-} from '@/pages-fms/utils/constants'
-import { formatFmsSubjectDisplay } from '@/pages-fms/utils/format'
+  formatFmsSubjectDisplay,
+} from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 

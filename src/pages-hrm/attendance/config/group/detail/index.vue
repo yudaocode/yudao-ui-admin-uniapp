@@ -213,7 +213,8 @@ import {
   formatHrmAttendanceDeductUnit,
   formatHrmAttendanceSpecialDate,
   formatHrmAttendanceWeeks,
-} from '@/pages-hrm/utils/format'
+} from '@/pages-hrm/utils'
+import { formatYuan } from '@/utils/number'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
@@ -258,7 +259,7 @@ function formatPointCoordinate(point: AttendancePoint) {
 
 /** 格式化扣款金额 */
 function formatDeductMoney(money?: number, method?: number) {
-  return `${money ?? 0} 元/${formatHrmAttendanceDeductUnit(method)}`
+  return `${formatYuan(money ?? 0)} 元/${formatHrmAttendanceDeductUnit(method)}`
 }
 
 /** 加载详情 */

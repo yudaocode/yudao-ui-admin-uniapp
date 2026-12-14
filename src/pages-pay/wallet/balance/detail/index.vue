@@ -9,7 +9,7 @@ import { getWallet } from '@/api/pay/wallet/balance'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any

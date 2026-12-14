@@ -15,7 +15,8 @@ import { getProductUnitSimpleList } from '@/api/erp/product/unit'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDisplayValue, formatMoney } from '@/utils/format'
+import { formatDisplayValue } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{ id?: number }>()
 
@@ -133,9 +134,9 @@ onUnload(() => {
         <wd-cell title="规格" :value="detailData?.standard" />
         <wd-cell title="保质期天数" :value="detailData?.expiryDay" />
         <wd-cell title="重量(kg)" :value="formatDisplayValue(detailData?.weight)" />
-        <wd-cell title="采购价格" :value="formatMoney(detailData?.purchasePrice)" />
-        <wd-cell title="销售价格" :value="formatMoney(detailData?.salePrice)" />
-        <wd-cell title="最低价格" :value="formatMoney(detailData?.minPrice)" />
+        <wd-cell title="采购价格" :value="formatYuan(detailData?.purchasePrice)" />
+        <wd-cell title="销售价格" :value="formatYuan(detailData?.salePrice)" />
+        <wd-cell title="最低价格" :value="formatYuan(detailData?.minPrice)" />
         <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
 

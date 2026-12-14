@@ -5,9 +5,8 @@ import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref, watch } from 'vue'
 
-import { loadErpItemStockCount } from '@/pages-erp/utils/erp'
-import { formatCount, roundCount, roundPrice } from '@/pages-erp/utils/format'
-import { formatMoney, isFiniteNumberValue, toNumber } from '@/utils/format'
+import { loadErpItemStockCount, roundCount, roundPrice } from '@/pages-erp/utils'
+import { formatCount, formatYuan, isFiniteNumberValue, toNumber } from '@/utils/number'
 
 const props = defineProps<{
   disabled?: boolean
@@ -217,7 +216,7 @@ defineExpose({ handleAdd, validate })
       <view class="mb-20rpx rounded-8rpx bg-[#f8f8f8] p-16rpx">
         <text class="block text-24rpx text-[#999]">合计金额</text>
         <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
-          {{ formatMoney(item.totalPrice) }}
+          {{ formatYuan(item.totalPrice) }}
         </text>
       </view>
       <wd-form-item title="备注" title-width="180rpx">

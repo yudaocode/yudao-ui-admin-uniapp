@@ -39,7 +39,7 @@
               {{ formatHrmDateRange(item.startTime, item.endTime) }}
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">绩效得分：</text>{{ formatHrmScore(item.score) }}
+              <text class="mr-8rpx text-[#999]">绩效得分：</text>{{ formatDecimal(item.score) }}
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">绩效等级：</text>{{ item.resultLevel }}
@@ -62,8 +62,8 @@
 import type { PortalPerformanceAssessmentSummary } from '@/api/hrm/portal/performance/assessment'
 import { onMounted, ref } from 'vue'
 import { getPortalPerformanceAssessmentPage } from '@/api/hrm/portal/performance/assessment'
-import { formatHrmDateRange, formatHrmScore } from '@/pages-hrm/utils/format'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils/portal'
+import { checkHrmPortalAccess, formatHrmDateRange } from '@/pages-hrm/utils'
+import { formatDecimal } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import SearchForm from './components/search-form.vue'

@@ -9,12 +9,12 @@ import { computed, onMounted, ref } from 'vue'
 
 import { deleteFinancePayment, getFinancePayment, updateFinancePaymentStatus } from '@/api/erp/finance/payment'
 import { useAccess } from '@/hooks/useAccess'
-import { buildErpDocumentDetail } from '@/pages-erp/utils/erp'
+import { buildErpDocumentDetail } from '@/pages-erp/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, ErpAuditStatusEnum, ErpBizType } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{ id?: number }>()
 
@@ -152,9 +152,9 @@ onUnload(() => {
         <wd-cell title="状态">
           <dict-tag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="合计付款" :value="formatMoney(detailData?.totalPrice)" />
-        <wd-cell title="优惠金额" :value="formatMoney(detailData?.discountPrice)" />
-        <wd-cell title="实际付款" :value="formatMoney(detailData?.paymentPrice)" />
+        <wd-cell title="合计付款" :value="formatYuan(detailData?.totalPrice)" />
+        <wd-cell title="优惠金额" :value="formatYuan(detailData?.discountPrice)" />
+        <wd-cell title="实际付款" :value="formatYuan(detailData?.paymentPrice)" />
         <wd-cell title="附件" :value="detailData?.fileUrl ? '查看附件' : ''" :is-link="!!detailData?.fileUrl" @click="handleOpenFile" />
         <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
@@ -183,15 +183,15 @@ onUnload(() => {
             </view>
             <view class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">应付金额：</text>
-              <text class="min-w-0 flex-1">{{ formatMoney(item.totalPrice) }}</text>
+              <text class="min-w-0 flex-1">{{ formatYuan(item.totalPrice) }}</text>
             </view>
             <view class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">已付金额：</text>
-              <text class="min-w-0 flex-1">{{ formatMoney(item.paidPrice) }}</text>
+              <text class="min-w-0 flex-1">{{ formatYuan(item.paidPrice) }}</text>
             </view>
             <view class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">本次付款：</text>
-              <text class="min-w-0 flex-1">{{ formatMoney(item.paymentPrice) }}</text>
+              <text class="min-w-0 flex-1">{{ formatYuan(item.paymentPrice) }}</text>
             </view>
             <view v-if="item.remark" class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>

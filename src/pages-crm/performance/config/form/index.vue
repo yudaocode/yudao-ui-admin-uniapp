@@ -17,7 +17,7 @@ import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -93,7 +93,7 @@ const yearPickerValue = computed({
 })
 const selectedYearText = computed(() => formatDate(yearPickerValue.value, 'YYYY'))
 const yearTargetPrice = computed(() => monthFields.reduce((sum, month) => sum + Number(formData.value[month.prop] || 0), 0))
-const yearTargetText = computed(() => formatMoney(yearTargetPrice.value))
+const yearTargetText = computed(() => formatYuan(yearTargetPrice.value))
 
 /** 返回上一页 */
 function handleBack() {

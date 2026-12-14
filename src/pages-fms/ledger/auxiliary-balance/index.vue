@@ -6,9 +6,9 @@ import { getLedgerAuxiliaryBalanceList } from '@/api/fms/ledger'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
+import { formatFmsAmount } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
-import { formatFmsAmount } from '@/utils/fms'
 
 definePage({
   style: {

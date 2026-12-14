@@ -18,7 +18,7 @@ import CrmTransferForm from '@/pages-crm/permission/components/transfer-form.vue
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 import CrmBusinessStatusForm from './modules/status-form.vue'
 
@@ -203,7 +203,7 @@ onUnload(() => {
         <wd-cell title="商机状态组" :value="detailData.statusTypeName" />
         <wd-cell title="商机阶段" :value="detailData.statusName" />
         <wd-cell title="预计成交日期" :value="formatDate(detailData.dealTime)" />
-        <wd-cell title="商机金额" :value="formatMoney(detailData.totalPrice)" />
+        <wd-cell title="商机金额" :value="formatYuan(detailData.totalPrice)" />
         <wd-cell title="整单折扣(%)" :value="detailData.discountPercent" />
         <wd-cell title="下次联系时间" :value="formatDateTime(detailData.contactNextTime)" />
         <wd-cell title="最后跟进时间" :value="formatDateTime(detailData.contactLastTime)" />
@@ -233,23 +233,23 @@ onUnload(() => {
             <text class="mr-8rpx text-[#999]">产品单位：</text>{{ getDictLabel(DICT_TYPE.CRM_PRODUCT_UNIT, row.productUnit) }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">产品价格：</text>{{ formatMoney(row.productPrice) }}
+            <text class="mr-8rpx text-[#999]">产品价格：</text>{{ formatYuan(row.productPrice) }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">数量：</text>{{ row.count }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">售价：</text>{{ formatMoney(row.businessPrice) }}
+            <text class="mr-8rpx text-[#999]">售价：</text>{{ formatYuan(row.businessPrice) }}
           </view>
           <view class="text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">合计：</text>{{ formatMoney(row.totalPrice) }}
+            <text class="mr-8rpx text-[#999]">合计：</text>{{ formatYuan(row.totalPrice) }}
           </view>
         </view>
         <wd-empty v-if="!(detailData.products && detailData.products.length)" icon="content" tip="暂无产品" />
         <view v-else class="border-t border-[#f5f5f5] px-24rpx py-20rpx">
           <view class="flex items-center justify-between text-28rpx">
             <text class="text-[#999]">产品总金额</text>
-            <text class="text-[#333]">{{ formatMoney(totalProductPrice) }}</text>
+            <text class="text-[#333]">{{ formatYuan(totalProductPrice) }}</text>
           </view>
         </view>
       </view>

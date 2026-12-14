@@ -13,13 +13,18 @@ import {
   reviewVoucher,
 } from '@/api/fms/voucher'
 import { useAccess } from '@/hooks/useAccess'
-import { FmsVoucherStatus } from '@/pages-fms/utils/constants'
-import { formatFmsQuantity, formatFmsSubjectDisplay } from '@/pages-fms/utils/format'
+import {
+  FmsVoucherStatus,
+  formatFmsAmount,
+  formatFmsEntryAmount,
+  formatFmsQuantity,
+  formatFmsSubjectDisplay,
+  formatFmsUnitPrice,
+} from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, isImageFile, openAttachment, staticUrl } from '@/utils/download'
-import { formatFmsAmount } from '@/utils/fms'
 
 const props = defineProps<{
   id?: number | any
@@ -230,11 +235,11 @@ onShow(() => {
             </view>
             <view v-if="entry.quantity || entry.unitPrice" class="mb-12rpx text-26rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">数量：</text>{{ formatFmsQuantity(entry.quantity) }}
-              <text class="mx-16rpx text-[#999]">单价：</text>{{ formatFmsAmount(entry.unitPrice) }}
+              <text class="mx-16rpx text-[#999]">单价：</text>{{ formatFmsUnitPrice(entry.unitPrice) }}
             </view>
             <view class="flex items-center justify-between text-26rpx text-[#666]">
-              <text><text class="mr-8rpx text-[#999]">借方：</text>{{ formatFmsAmount(entry.debitAmount) }}</text>
-              <text><text class="mr-8rpx text-[#999]">贷方：</text>{{ formatFmsAmount(entry.creditAmount) }}</text>
+              <text><text class="mr-8rpx text-[#999]">借方：</text>{{ formatFmsEntryAmount(entry.debitAmount) }}</text>
+              <text><text class="mr-8rpx text-[#999]">贷方：</text>{{ formatFmsEntryAmount(entry.creditAmount) }}</text>
             </view>
           </view>
         </view>

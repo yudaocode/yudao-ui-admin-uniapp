@@ -4,16 +4,16 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { muteAll, updateGroup } from '@/api/im/group'
-import { getClientConversationId } from '@/pages-im/utils/db'
-import { GROUP_MAX_MEMBER } from '@/pages-im/utils/config'
 import {
   CommonStatusEnum,
+  getClientConversationId,
+  GROUP_MAX_MEMBER,
   ImConversationType,
   ImGroupMemberRole,
   ImMessageType,
-} from '@/pages-im/utils/constants'
-import { toGroupCardTarget } from '@/pages-im/utils/message'
-import { isGroupQuit } from '@/pages-im/utils/user'
+  isGroupQuit,
+  toGroupCardTarget,
+} from '@/pages-im/utils'
 import { useUserStore } from '@/store/user'
 import { delay } from '@/utils'
 import { compareId, isIdType, parseId } from '@/utils/id'

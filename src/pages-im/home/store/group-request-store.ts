@@ -1,6 +1,6 @@
 import { compareId } from '@/utils/id'
 import type { ImGroupRequestRespVO } from '@/api/im/group/request'
-import type { ImDbClient } from '@/pages-im/utils/db'
+import type { ImDbClient } from '../../utils/db'
 import type { GroupRequestDO } from '../types'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
@@ -11,16 +11,16 @@ import {
   pullMyGroupRequestList as apiPullMyGroupRequestList,
   refuseGroupRequest as apiRefuseGroupRequest,
 } from '@/api/im/group/request'
-import { getDb, initDb, StorageKeys } from '@/pages-im/utils/db'
-import { runIncrementalPull } from '@/pages-im/utils/pull'
-import { ImGroupRequestHandleResult } from '@/pages-im/utils/constants'
+import { getDb, initDb, StorageKeys } from '../../utils/db'
+import { ImGroupRequestHandleResult } from '../../utils/constants'
+import { runIncrementalPull } from '../../utils/pull'
 import {
   enqueueResourceWrite,
   ResourceRequestKey,
   ResourceRequestMode,
   ResourceWriteKey,
   runResourceRequest,
-} from '@/pages-im/utils/resource-request'
+} from '../../utils/resource-request'
 
 /** IM 加群申请 Store */
 export const useGroupRequestStore = defineStore('imGroupRequestStore', () => {

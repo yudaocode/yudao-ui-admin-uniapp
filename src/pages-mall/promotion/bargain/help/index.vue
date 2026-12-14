@@ -7,7 +7,7 @@ import { onMounted, ref } from 'vue'
 
 import { parseId } from '@/utils/id'
 import { getBargainHelpPage } from '@/api/mall/promotion/bargain'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 

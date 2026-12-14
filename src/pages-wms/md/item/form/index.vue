@@ -3,7 +3,7 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { WmsItemSaveReqVO, WmsItemSkuSaveReqVO } from '@/api/wms/md/item'
 import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
-import type { InputNumberValue } from '@/pages-wms/utils/format'
+import type { InputNumberValue } from '@/pages-wms/utils'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -11,8 +11,13 @@ import { computed, onMounted, ref } from 'vue'
 import { createItem, getItem, updateItem } from '@/api/wms/md/item'
 import ItemBrandFormPicker from '@/pages-wms/md/item/brand/components/item-brand-form-picker.vue'
 import ItemCategoryFormPicker from '@/pages-wms/md/item/category/components/item-category-form-picker.vue'
-import { DIMENSION_PRECISION, PRICE_PRECISION, toOptionalNumber, WEIGHT_PRECISION } from '@/pages-wms/utils/format'
-import { generateWmsCode } from '@/pages-wms/utils/order'
+import {
+  DIMENSION_PRECISION,
+  generateWmsCode,
+  PRICE_PRECISION,
+  toOptionalNumber,
+  WEIGHT_PRECISION,
+} from '@/pages-wms/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 

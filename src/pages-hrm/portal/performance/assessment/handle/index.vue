@@ -21,7 +21,7 @@
           <wd-cell title="被考核人" :value="detail.employeeName" />
           <wd-cell title="工号" :value="detail.jobNumber" />
           <wd-cell title="当前节点" :value="detail.currentStage?.name" />
-          <wd-cell title="绩效得分" :value="formatHrmScore(detail.score)" />
+          <wd-cell title="绩效得分" :value="formatDecimal(detail.score)" />
           <wd-cell title="绩效等级" :value="detail.resultLevel" />
         </wd-cell-group>
 
@@ -61,7 +61,7 @@
               目标：{{ quota.targetValue }} · 实际：{{ quota.actualValue }}
             </view>
             <view class="text-26rpx text-[#666]">
-              最终分：{{ formatHrmScore(quota.finalScore) }}
+              最终分：{{ formatDecimal(quota.finalScore) }}
             </view>
           </view>
         </view>
@@ -136,14 +136,14 @@ import {
   handlePortalPerformanceAssessmentResultAudit,
 } from '@/api/hrm/portal/performance/assessment'
 import {
+  checkHrmPortalAccess,
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceConfirmationResult,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmScore } from '@/pages-hrm/utils/format'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils/portal'
+} from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { formatDecimal } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | string

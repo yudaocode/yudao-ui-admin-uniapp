@@ -44,7 +44,7 @@ import type { InsuranceEmployeeInfo } from '@/api/hrm/insurance/employee-info'
 import { onMounted, ref, watch } from 'vue'
 import { getInsuranceEmployeeInfo } from '@/api/hrm/insurance/employee-info'
 import { useAccess } from '@/hooks/useAccess'
-import { formatHrmMonth, formatHrmYesNo } from '@/pages-hrm/utils/format'
+import { formatHrmMonth, formatHrmYesNo } from '@/pages-hrm/utils'
 import InsuranceInfoForm from './insurance-info-form.vue'
 
 const props = defineProps<{

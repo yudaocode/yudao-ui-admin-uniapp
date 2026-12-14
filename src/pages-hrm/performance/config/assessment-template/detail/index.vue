@@ -139,11 +139,11 @@ import {
 } from '@/api/hrm/performance/config/assessment-template'
 import { useAccess } from '@/hooks/useAccess'
 import {
+  formatHrmPerformanceQuotaType,
   HrmPerformanceQuotaScoreType,
   HrmPerformanceScoreCalculation,
   HrmPerformanceUpperLimitType,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmPerformanceQuotaType } from '@/pages-hrm/utils/format'
+} from '@/pages-hrm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

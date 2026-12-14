@@ -61,7 +61,7 @@
                 :value="stage.status"
               />
               <view class="mt-4rpx text-26rpx text-[#666]">
-                {{ formatHrmScore(stage.score) }}
+                {{ formatDecimal(stage.score) }}
               </view>
             </view>
           </view>
@@ -83,7 +83,7 @@
               本阶段试算
             </text>
             <text class="text-28rpx text-[#333] font-semibold">
-              {{ formatHrmScore(scorePreview.stageScore) }} 分
+              {{ formatDecimal(scorePreview.stageScore) }} 分
               <text v-if="scorePreview.stageResultLevel" class="ml-8rpx text-24rpx text-[#1677ff]">
                 {{ scorePreview.stageResultLevel }}
               </text>
@@ -94,7 +94,7 @@
               当前累计分
             </text>
             <text class="text-28rpx text-[#333] font-semibold">
-              {{ formatHrmScore(scorePreview.cumulativeScore) }} 分
+              {{ formatDecimal(scorePreview.cumulativeScore) }} 分
               <text v-if="scorePreview.cumulativeResultLevel" class="ml-8rpx text-24rpx text-[#52c41a]">
                 {{ scorePreview.cumulativeResultLevel }}
               </text>
@@ -168,7 +168,7 @@
                 评分（完成率计算）
               </text>
               <text class="text-[#333] font-semibold">
-                {{ formatHrmScore(quotaPreviewScoreMap.get(quota.id)) }}
+                {{ formatDecimal(quotaPreviewScoreMap.get(quota.id)) }}
               </text>
             </view>
             <view v-else class="mb-16rpx">
@@ -249,14 +249,15 @@ import {
   scorePortalPerformanceAssessment,
 } from '@/api/hrm/portal/performance/assessment'
 import {
+  checkHrmPortalAccess,
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceRaterType,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmScore } from '@/pages-hrm/utils/format'
-import { isCompletionRateQuota, isValidActualValue } from '@/pages-hrm/utils/performance'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils/portal'
+  isCompletionRateQuota,
+  isValidActualValue,
+} from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { formatDecimal } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | string

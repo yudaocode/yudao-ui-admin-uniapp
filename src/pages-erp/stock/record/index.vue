@@ -5,7 +5,7 @@ import type { ErpStockRecordPageReqVO, ErpStockRecordRespVO } from '@/api/erp/st
 import { ref } from 'vue'
 
 import { getStockRecordPage } from '@/api/erp/stock/record'
-import { formatCount } from '@/pages-erp/utils/format'
+import { formatCount } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

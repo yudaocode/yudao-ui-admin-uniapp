@@ -2,32 +2,23 @@
 import type { ImFacePackUserItemRespVO } from '@/api/im/face/pack'
 import type { ImFaceUserItemRespVO } from '@/api/im/face/user-item'
 import type { GroupMember } from '../../../types'
-import type {
-  AudioMessage,
-  FaceMessage,
-  FileMessage,
-  ImageMessage,
-  QuoteMessage,
-  VideoMessage,
-} from '@/pages-im/utils/message'
+import type { AudioMessage, FaceMessage, FileMessage, ImageMessage, QuoteMessage, VideoMessage } from '@/pages-im/utils'
 import type { UploadMessageData } from '../../../composables/use-message-sender'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
-  DANGEROUS_FILE_EXTENSIONS,
-  MESSAGE_GROUP_READ_ENABLED,
-  MESSAGE_MEDIA_MAX_BYTES,
-} from '@/pages-im/utils/config'
-import { generateClientMessageId } from '@/pages-im/utils/message'
-import {
   CommonStatusEnum,
+  DANGEROUS_FILE_EXTENSIONS,
+  generateClientMessageId,
+  getMemberDisplayName,
   IM_AT_ALL_NICKNAME,
   IM_AT_ALL_USER_ID,
   ImConversationType,
   ImGroupMemberRole,
   ImMessageType,
-} from '@/pages-im/utils/constants'
-import { getMemberDisplayName } from '@/pages-im/utils/user'
+  MESSAGE_GROUP_READ_ENABLED,
+  MESSAGE_MEDIA_MAX_BYTES,
+} from '@/pages-im/utils'
 import { useMediaUploader } from '../../../composables/use-media-uploader'
 import FacePicker from './face-picker.vue'
 import MentionPicker from './mention-picker.vue'

@@ -29,10 +29,10 @@
         生效日期：{{ formatHrmDate(item.effectTime) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        正式：{{ formatHrmMoney(item.beforeTotal) }} → {{ formatHrmMoney(item.afterTotal) }}
+        正式：{{ formatYuan(item.beforeTotal) }} → {{ formatYuan(item.afterTotal) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        试用：{{ formatHrmMoney(item.probationBeforeTotal) }} → {{ formatHrmMoney(item.probationAfterTotal) }}
+        试用：{{ formatYuan(item.probationBeforeTotal) }} → {{ formatYuan(item.probationAfterTotal) }}
       </view>
       <view v-if="item.remark" class="mb-12rpx text-26rpx text-[#666]">
         备注：{{ item.remark }}
@@ -82,10 +82,11 @@ import {
 } from '@/api/hrm/salary/change-record'
 import { useAccess } from '@/hooks/useAccess'
 import {
+  formatHrmDate,
   HrmSalaryChangeRecordStatus,
   HrmSalaryRecordType,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmDate, formatHrmMoney } from '@/pages-hrm/utils/format'
+} from '@/pages-hrm/utils'
+import { formatYuan } from '@/utils/number'
 import { DICT_TYPE } from '@/utils/constants'
 
 const props = defineProps<{

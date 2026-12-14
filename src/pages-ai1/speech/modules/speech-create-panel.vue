@@ -1,14 +1,13 @@
 <script lang="ts" setup>
 import type { AiSpeechRespVO } from '@/api/ai1/speech'
-import type { SpeechModel } from '@/pages-ai1/utils/speech'
+import type { SpeechModel } from '@/pages-ai1/utils'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
 
 import { generateSpeech } from '@/api/ai1/speech'
 import { getDictLabel } from '@/hooks/useDict'
-import { getSpeechFormatLabel } from '@/pages-ai1/utils/format'
-import { getSpeechTextLength, SPEECH_TEXT_UNIT_GBK } from '@/pages-ai1/utils/speech'
+import { getSpeechFormatLabel, getSpeechTextLength, SPEECH_TEXT_UNIT_GBK } from '@/pages-ai1/utils'
 import { DICT_TYPE } from '@/utils/constants'
 
 const props = defineProps<{

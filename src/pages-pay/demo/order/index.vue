@@ -10,7 +10,7 @@ import { ref } from 'vue'
 import { createDemoOrder, getDemoOrderPage, refundDemoOrder } from '@/api/pay/demo/order'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 definePage({

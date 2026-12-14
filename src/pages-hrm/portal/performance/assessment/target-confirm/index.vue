@@ -112,9 +112,7 @@ import {
   confirmPortalPerformanceAssessmentTarget,
   getPortalPerformanceAssessment,
 } from '@/api/hrm/portal/performance/assessment'
-import { HrmPerformanceConfirmationResult } from '@/pages-hrm/utils/constants'
-import { isCompletionRateQuota } from '@/pages-hrm/utils/performance'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils/portal'
+import { checkHrmPortalAccess, HrmPerformanceConfirmationResult, isCompletionRateQuota } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 
 const props = defineProps<{

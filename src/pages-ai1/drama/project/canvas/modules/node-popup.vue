@@ -7,7 +7,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
 
 import { AiDramaStatusEnum, DICT_TYPE, getVideoModelCapability } from '@/utils/constants'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 
 import {
   DRAMA_CANVAS_LABELS,

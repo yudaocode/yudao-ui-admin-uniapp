@@ -7,7 +7,7 @@ import { onMounted, ref } from 'vue'
 
 import { getAsrPage } from '@/api/ai1/asr'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-import { formatAsrDuration } from '@/pages-ai1/utils/format'
+import { formatAsrDuration } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { AiAsrStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

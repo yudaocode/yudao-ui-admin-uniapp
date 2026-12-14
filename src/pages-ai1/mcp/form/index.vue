@@ -11,7 +11,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { AI_MCP_TRANSPORT_OPTIONS, AiMcpTransportEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 import { isRecord } from '@/utils/is'
 import { createFormSchema } from '@/utils/wot'
 

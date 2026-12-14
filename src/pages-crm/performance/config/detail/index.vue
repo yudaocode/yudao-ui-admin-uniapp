@@ -16,7 +16,7 @@ import { BizTypeEnum } from '@/api/crm/permission'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{ id?: number | any }>()
 
@@ -139,7 +139,7 @@ onUnload(() => {
       <wd-cell title="年份" :value="detailData.year ? `${detailData.year} 年` : ''" />
       <wd-cell title="目标类型" :value="getBizTypeLabel(detailData.bizType)" />
       <wd-cell title="对象类型" :value="getObjectTypeLabel(detailData.objectType)" />
-      <wd-cell title="年度目标" :value="formatMoney(detailData.yearTargetPrice)" />
+      <wd-cell title="年度目标" :value="formatYuan(detailData.yearTargetPrice)" />
       <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
@@ -158,7 +158,7 @@ onUnload(() => {
             {{ month.label }}
           </view>
           <view class="mt-6rpx text-24rpx text-[#333]">
-            {{ formatMoney(detailData[month.prop]) }}
+            {{ formatYuan(detailData[month.prop]) }}
           </view>
         </view>
       </view>

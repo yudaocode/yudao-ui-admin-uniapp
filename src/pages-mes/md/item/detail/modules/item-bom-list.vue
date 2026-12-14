@@ -14,7 +14,7 @@ import {
 } from '@/api/mes/md/item/product-bom'
 import { useAccess } from '@/hooks/useAccess'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDecimalValue } from '@/utils/format'
+import { formatDecimalValue } from '@/utils/number'
 import { isPositiveId, parseId } from '@/utils/id'
 
 import ItemPicker from '../../components/item-picker.vue'

@@ -101,7 +101,7 @@
 
 <script lang="ts" setup>
 import type { SummaryItem } from '@/pages-statistics/components/card/summary-grid.vue'
-import type { StatisticsSection } from '@/pages-statistics/utils/statistics'
+import type { StatisticsSection } from '@/pages-statistics/utils'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { getSpuCount } from '@/api/mall/product/spu'
 import { getMemberAnalyse, getMemberRegisterCountList, getMemberTerminalStatisticsList, getOrderComparison, getOrderCount, getTradeStatisticsList, getUserCountComparison, getWalletRechargePrice } from '@/api/mall/statistics'
@@ -109,8 +109,8 @@ import { getDictLabel } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateRange } from '@/utils/date'
-import { fenToYuan, formatDisplayMoney } from '@/utils/format'
-import { buildFunnelOption, calculateRelativeRate, normalizeRows } from '@/pages-statistics/utils/statistics'
+import { fenToYuan, formatDisplayMoney, formatFenToYuan } from '@/utils/number'
+import { buildFunnelOption, calculateRelativeRate, normalizeRows } from '@/pages-statistics/utils'
 import YdChart from '@/pages-statistics/components/yd-chart/yd-chart.vue'
 import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
 import SummaryGrid from '@/pages-statistics/components/card/summary-grid.vue'
@@ -144,7 +144,7 @@ const analyse = computed<Record<string, any>>(() => cache[tabCacheKey(0)] ?? {})
 const terminalRows = computed<Record<string, any>[]>(() => cache[tabCacheKey(1)] ?? []) // 终端分布（含字典标签）
 const trendRows = computed<Record<string, any>[]>(() => cache[tabCacheKey(2)] ?? []) // 交易趋势明细（已转元）
 const registerRows = computed<Record<string, any>[]>(() => cache[tabCacheKey(3)] ?? []) // 会员注册趋势
-const atvText = computed(() => fenToYuan(analyse.value.atv).toFixed(2)) // 客单价（分转元）
+const atvText = computed(() => formatFenToYuan(analyse.value.atv)) // 客单价（分转元）
 const overviewItems = computed(() => {
   const comparison = analyse.value.comparison || {}
   const value = comparison.value || {}

@@ -293,7 +293,7 @@ import {
   HrmEmployeeIdTypeOptions,
   HrmEmployeeStatus,
   HrmEmployeeType,
-} from '@/pages-hrm/utils/constants'
+} from '@/pages-hrm/utils'
 
 const props = defineProps<{
   id?: number | any

@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import type { AudioMessage } from '@/pages-im/utils/message'
+import type { AudioMessage } from '@/pages-im/utils'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onUnmounted, ref } from 'vue'
-import { MESSAGE_VOICE_MAX_BYTES } from '@/pages-im/utils/config'
+import { MESSAGE_VOICE_MAX_BYTES } from '@/pages-im/utils'
 import { useMediaUploader } from '../../../composables/use-media-uploader'
 // #ifndef H5
 import { createNativeRecorderClient } from './native-recorder-manager'

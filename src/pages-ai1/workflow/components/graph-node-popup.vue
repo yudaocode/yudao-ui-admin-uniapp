@@ -4,7 +4,7 @@ import type { AiModelRespVO } from '@/api/ai1/model/model'
 
 import { computed, inject, ref, watch } from 'vue'
 
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 
 import {
   getNodeTypeTitle,

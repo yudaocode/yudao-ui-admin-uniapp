@@ -12,7 +12,7 @@ import { getCouponTemplateList, getCouponTemplatePage } from '@/api/mall/promoti
 import { createRewardActivity, getRewardActivity, updateRewardActivity } from '@/api/mall/promotion/reward'
 import { getIntDictOptions } from '@/hooks/useDict'
 import ScopePicker from '@/pages-mall/promotion/components/scope-picker.vue'
-import { fenToYuan, yuanToFen } from '@/utils/format'
+import { fenToYuan, yuanToFen } from '@/utils/number'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, PromotionConditionTypeEnum, PromotionProductScopeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

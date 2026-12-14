@@ -8,7 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 
 import { getDramaProjectDetail, updateDramaProjectPublicStatus } from '@/api/ai1/drama/project'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDramaDuration } from '@/pages-ai1/utils/format'
+import { formatDramaDuration } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { AiDramaStatusEnum, AiDramaVisualAssetKindEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

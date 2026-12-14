@@ -1,5 +1,5 @@
 import { IoTDataSpecsDataTypeEnum, IoTThingModelAccessModeEnum } from '@/utils/constants'
-import { isFiniteNumberValue } from '@/utils/format'
+import { isFiniteNumberValue } from '@/utils/number'
 import { isEmptyValue } from '@/utils/is'
 
 const SIMPLE_STRUCT_TYPES = [

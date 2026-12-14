@@ -5,10 +5,10 @@ import { buildMessageFromDO, useMessageStore } from '../store/message-store'
 import type { ImGroupMessageRespVO } from '@/api/im/message/group'
 import type { ImPrivateMessageRespVO } from '@/api/im/message/private'
 import type { ConversationDO } from '../types'
-import { ImConversationType } from '@/pages-im/utils/constants'
+import { ImConversationType } from '../../utils/constants'
+import { MESSAGE_PRIVATE_READ_ENABLED } from '../../utils/config'
+import { initDb } from '../../utils/db'
 import { getPrivateMaxReadMessageId } from '@/api/im/message/private'
-import { MESSAGE_PRIVATE_READ_ENABLED } from '@/pages-im/utils/config'
-import { initDb } from '@/pages-im/utils/db'
 
 /** 编排 IM 消息、关系元数据与已读位置补拉 */
 export function useMessagePuller(options?: {

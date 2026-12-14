@@ -112,8 +112,7 @@ import { getDictLabel } from '@/hooks/useDict'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { HrmPerformancePlanStatus } from '@/pages-hrm/utils/constants'
-import { formatHrmDateRange } from '@/pages-hrm/utils/format'
+import { formatHrmDateRange, HrmPerformancePlanStatus } from '@/pages-hrm/utils'
 import SearchForm from './components/search-form.vue'
 
 definePage({

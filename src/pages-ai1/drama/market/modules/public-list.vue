@@ -4,7 +4,7 @@ import type { AiDramaPublicRespVO } from '@/api/ai1/drama/project'
 import { ref } from 'vue'
 
 import { getDramaProjectMarketPage } from '@/api/ai1/drama/project'
-import { formatDramaDuration } from '@/pages-ai1/utils/format'
+import { formatDramaDuration } from '@/pages-ai1/utils'
 import { AI_DRAMA_ASPECT_RATIOS, AI_DRAMA_DURATION_TYPE_OPTIONS } from '@/utils/constants'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 

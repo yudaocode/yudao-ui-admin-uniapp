@@ -8,7 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 
 import { approveBrokerageWithdraw, getBrokerageWithdraw, rejectBrokerageWithdraw } from '@/api/mall/trade/brokerage/withdraw'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { BrokerageWithdrawStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

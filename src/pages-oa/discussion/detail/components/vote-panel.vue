@@ -79,6 +79,7 @@ import { computed, ref, toRef, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { voteDiscussion } from '@/api/oa/discussion'
 import { formatDateTime, toTimestamp } from '@/utils/date'
+import { formatRatioAsPercent } from '@/utils/number'
 
 const props = defineProps<{
   detail: Discussion
@@ -144,7 +145,7 @@ function handleSelect(option: VoteOption) {
 
 /** 获得投票选项百分比 */
 function getVotePercentage(option: VoteOption) {
-  return voteCount.value > 0 ? Math.round(((option.voteCount || 0) / voteCount.value) * 100) : 0
+  return Number(formatRatioAsPercent(option.voteCount || 0, voteCount.value, 0))
 }
 
 /** 查看投票人名单 */

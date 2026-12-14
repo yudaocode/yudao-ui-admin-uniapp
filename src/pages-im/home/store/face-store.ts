@@ -8,11 +8,7 @@ import {
   deleteFaceUserItem,
   getFaceUserItemList,
 } from '@/api/im/face/user-item'
-import {
-  ResourceRequestKey,
-  ResourceRequestMode,
-  runResourceRequest,
-} from '@/pages-im/utils/resource-request'
+import { ResourceRequestKey, ResourceRequestMode, runResourceRequest } from '../../utils/resource-request'
 
 /** IM 表情 Store */
 export const useFaceStore = defineStore('imFace', () => {

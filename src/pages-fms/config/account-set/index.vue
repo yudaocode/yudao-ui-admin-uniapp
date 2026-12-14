@@ -5,7 +5,7 @@ import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
 import { onUnload } from '@dcloudio/uni-app'
 
 import { useAccess } from '@/hooks/useAccess'
-import { formatFmsStartTime } from '@/pages-fms/utils/format'
+import { formatFmsStartTime } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'

@@ -12,7 +12,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel, getStrDictOptions } from '@/hooks/useDict'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesQcResultValueTypeEnum, MesQcTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 type ResultFormType = 'create' | 'update'

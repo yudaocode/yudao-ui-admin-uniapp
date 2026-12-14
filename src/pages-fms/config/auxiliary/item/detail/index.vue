@@ -14,7 +14,7 @@ import {
 } from '@/api/fms/config/auxiliary/item'
 import { getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
 import { useAccess } from '@/hooks/useAccess'
-import { FmsAuxiliaryType } from '@/pages-fms/utils/constants'
+import { FmsAuxiliaryType } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'

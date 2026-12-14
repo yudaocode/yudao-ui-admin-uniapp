@@ -11,24 +11,24 @@
     <view class="pb-160rpx">
       <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
         <view class="mb-12rpx truncate text-34rpx text-[#333] font-semibold">
-          {{ detailData.employeeName || '-' }}
+          {{ detailData.employeeName }}
         </view>
         <view class="text-26rpx text-[#999]">
-          {{ detailData.postName || '-' }} · {{ detailData.year || '-' }} 年 {{ detailData.month || '-' }} 月
+          {{ detailData.postName }}<text v-if="detailData.year && detailData.month"> · {{ detailData.year }} 年 {{ detailData.month }} 月</text>
         </view>
       </view>
 
       <view class="mt-24rpx">
         <wd-cell-group border>
-          <wd-cell title="工号" :value="detailData.jobNumber || '-'" />
-          <wd-cell title="部门" :value="detailData.deptName || '-'" />
+          <wd-cell title="工号" :value="detailData.jobNumber" />
+          <wd-cell title="部门" :value="detailData.deptName" />
           <wd-cell title="计薪天数" :value="formatHrmDays(detailData.needWorkDay)" />
           <wd-cell title="实际计薪天数" :value="formatHrmDays(detailData.actualWorkDay)" />
-          <wd-cell title="绩效系数" :value="detailData.performanceCoefficient != null ? String(detailData.performanceCoefficient) : '-'" />
-          <wd-cell title="应发工资" :value="formatHrmMoney(detailData.expectedPaySalary)" />
-          <wd-cell title="应税工资" :value="formatHrmMoney(detailData.taxableSalary)" />
-          <wd-cell title="个人所得税" :value="formatHrmMoney(detailData.personalTax)" />
-          <wd-cell title="实发工资" :value="formatHrmMoney(detailData.realPaySalary)" />
+          <wd-cell title="绩效系数" :value="detailData.performanceCoefficient" />
+          <wd-cell title="应发工资" :value="formatYuan(detailData.expectedPaySalary)" />
+          <wd-cell title="应税工资" :value="formatYuan(detailData.taxableSalary)" />
+          <wd-cell title="个人所得税" :value="formatYuan(detailData.personalTax)" />
+          <wd-cell title="实发工资" :value="formatYuan(detailData.realPaySalary)" />
         </wd-cell-group>
       </view>
 
@@ -46,7 +46,7 @@
             {{ option.name || `编码 ${option.code}` }}
           </text>
           <text class="ml-16rpx shrink-0 text-28rpx text-[#333] font-semibold">
-            {{ formatHrmMoney(option.value) }}
+            {{ formatYuan(option.value) }}
           </text>
         </view>
         <view v-if="!displayOptions.length" class="rounded-12rpx bg-white p-48rpx text-center text-28rpx text-[#999]">
@@ -74,9 +74,9 @@ import { computed, ref } from 'vue'
 import { getSalaryMonthRecord } from '@/api/hrm/salary/month-record'
 import { getSalaryMonthEmployeeRecordList } from '@/api/hrm/salary/month-record/employee'
 import { useAccess } from '@/hooks/useAccess'
-import { HrmSalaryMonthStatus } from '@/pages-hrm/utils/constants'
-import { formatHrmDays, formatHrmMoney, getSalaryLeafOptions } from '@/pages-hrm/utils/format'
+import { formatHrmDays, getSalaryLeafOptions, HrmSalaryMonthStatus } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   monthRecordId?: number | any

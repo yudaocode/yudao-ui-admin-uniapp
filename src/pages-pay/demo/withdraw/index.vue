@@ -11,7 +11,7 @@ import { createDemoWithdraw, getDemoWithdrawPage, transferDemoWithdraw } from '@
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatDisplayMoney, yuanToFen } from '@/utils/format'
+import { formatDisplayMoney, yuanToFen } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 definePage({

@@ -7,7 +7,7 @@ import { onMounted, ref } from 'vue'
 
 import { getCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 

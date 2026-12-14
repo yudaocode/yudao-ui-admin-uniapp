@@ -80,7 +80,7 @@
 import type { AttendanceLeave } from '@/api/hrm/attendance/leave'
 import { ref } from 'vue'
 import { getAttendanceLeavePage } from '@/api/hrm/attendance/leave'
-import { getAttendanceMonthRange } from '@/pages-hrm/utils/format'
+import { getAttendanceMonthRange } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

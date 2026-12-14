@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CardMessage, MaterialMessage, MentionCandidate } from '@/pages-im/utils/message'
+import type { CardMessage, MaterialMessage, MentionCandidate } from '@/pages-im/utils'
 import MessageBubble from './message-bubble.vue'
 
 defineProps<{

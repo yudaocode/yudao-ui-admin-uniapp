@@ -5,7 +5,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref } from 'vue'
 
 import { composeDramaProject } from '@/api/ai1/drama/project'
-import { formatDramaDuration } from '@/pages-ai1/utils/format'
+import { formatDramaDuration } from '@/pages-ai1/utils'
 import { AI_DRAMA_ASPECT_RATIOS, AiDramaAudioTypeEnum, AiDramaStatusEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { openFile } from '@/utils/download'

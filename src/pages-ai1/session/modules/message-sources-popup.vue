@@ -1,12 +1,11 @@
 <script lang="ts" setup>
 import type { SessionMessageChunk, SessionMessageWebPage } from '@/api/ai1/session/message'
-import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai1/utils/session'
+import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai1/utils'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed } from 'vue'
 
-import { getSessionKnowledgeLabel } from '@/pages-ai1/utils/format'
-import { getSessionWebPages } from '@/pages-ai1/utils/session'
+import { getSessionKnowledgeLabel, getSessionWebPages } from '@/pages-ai1/utils'
 import { AiSessionSourceTypeEnum } from '@/utils/constants'
 
 /** 知识引用的文档 */

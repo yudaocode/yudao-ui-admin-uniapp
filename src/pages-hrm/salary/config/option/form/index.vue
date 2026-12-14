@@ -51,7 +51,7 @@ import {
   createSalaryOption,
   getSalaryOptionList,
 } from '@/api/hrm/salary/config/option'
-import { HrmSalaryOptionCategoryCode } from '@/pages-hrm/utils/constants'
+import { HrmSalaryOptionCategoryCode } from '@/pages-hrm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 

@@ -204,13 +204,11 @@ import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import {
-  HrmPerformanceAssessmentStageStatus,
-  HrmPerformancePlanStatus,
-} from '@/pages-hrm/utils/constants'
-import {
   formatHrmDateRange,
   formatHrmPerformanceCycleType,
-} from '@/pages-hrm/utils/format'
+  HrmPerformanceAssessmentStageStatus,
+  HrmPerformancePlanStatus,
+} from '@/pages-hrm/utils'
 
 interface PerformanceScoreRow {
   key: string

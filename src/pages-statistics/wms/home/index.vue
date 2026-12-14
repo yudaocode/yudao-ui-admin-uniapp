@@ -238,7 +238,7 @@ import WarehouseFormPicker from '@/components/wms-select/warehouse-form-picker.v
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, WmsOrderStatusEnum, WmsOrderTypeEnum } from '@/utils/constants'
 import { formatDateTime, formatTrendDate } from '@/utils/date'
-import { toFiniteNumber } from '@/utils/format'
+import { formatCount, formatRatioAsPercent } from '@/utils/number'
 
 definePage({
   style: {
@@ -460,8 +460,7 @@ function getTrendBarHeight(item: WmsHomeOrderTrendRespVO, field: OrderTrendField
 
 /** 格式化数量：保留 2 位小数，空值 / 非有限数字返回空串 */
 function formatQuantity(value?: number | string | null) {
-  const quantity = toFiniteNumber(value)
-  return quantity === undefined ? '' : quantity.toFixed(2)
+  return formatCount(value, 2)
 }
 
 /** 获取占比文案 */
@@ -469,7 +468,7 @@ function getPercentText(value: number, total: number) {
   if (!total) {
     return '0%'
   }
-  return `${((value / total) * 100).toFixed(1)}%`
+  return `${formatRatioAsPercent(value, total, 1)}%`
 }
 
 /** 获取占比宽度 */

@@ -10,7 +10,7 @@ import { createAutoCodeRule, getAutoCodeRule, updateAutoCodeRule } from '@/api/m
 import { getBoolDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{

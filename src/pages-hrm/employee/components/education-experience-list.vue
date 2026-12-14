@@ -78,7 +78,7 @@ import {
 import { useAccess } from '@/hooks/useAccess'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import { formatEmployeeTeachingMethod } from '@/pages-hrm/utils/format'
+import { formatEmployeeTeachingMethod } from '@/pages-hrm/utils'
 import EducationExperienceForm from './education-experience-form.vue'
 
 const props = defineProps<{

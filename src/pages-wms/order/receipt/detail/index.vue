@@ -14,10 +14,11 @@ import {
   getReceiptOrder,
 } from '@/api/wms/order/receipt'
 import { useAccess } from '@/hooks/useAccess'
-import { formatPrice, formatQuantity, multiplyPrice } from '@/pages-wms/utils/format'
+import { formatQuantity, multiplyPrice } from '@/pages-wms/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, WmsOrderDeleteStatusList, WmsOrderUpdateStatusList } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
 
 interface DetailRow extends WmsReceiptOrderDetailRespVO {
   totalPrice?: number
@@ -195,7 +196,7 @@ onMounted(getDetail)
         <wd-cell title="供应商" :value="detailData?.merchantName" />
         <wd-cell title="业务单号" :value="detailData?.bizOrderNo" />
         <wd-cell title="总数量" :value="formatQuantity(detailData?.totalQuantity)" />
-        <wd-cell title="总金额" :value="formatPrice(detailData?.totalPrice)" />
+        <wd-cell title="总金额" :value="formatYuan(detailData?.totalPrice)" />
         <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
         <wd-cell title="创建人" :value="detailData?.creatorName || detailData?.creator" />
         <wd-cell title="更新时间" :value="formatDateTime(detailData?.updateTime)" />
@@ -223,8 +224,8 @@ onMounted(getDetail)
         <wd-cell-group border>
           <wd-cell title="数量" :value="formatQuantity(detail.quantity)" />
           <wd-cell title="单位" :value="detail.unit" />
-          <wd-cell title="单价" :value="formatPrice(detail.price)" />
-          <wd-cell title="总价" :value="formatPrice(detail.totalPrice)" />
+          <wd-cell title="单价" :value="formatYuan(detail.price)" />
+          <wd-cell title="总价" :value="formatYuan(detail.totalPrice)" />
         </wd-cell-group>
       </view>
     </view>

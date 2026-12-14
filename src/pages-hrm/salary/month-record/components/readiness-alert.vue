@@ -61,7 +61,7 @@
 import type { SalaryPayrollReadiness, SalaryPayrollReadinessEmployee } from '@/api/hrm/salary/month-record'
 import { computed, ref, watch } from 'vue'
 import { getSalaryPayrollReadiness } from '@/api/hrm/salary/month-record'
-import { formatHrmDate } from '@/pages-hrm/utils/format'
+import { formatHrmDate } from '@/pages-hrm/utils'
 
 const props = defineProps<{
   monthRecordId?: number

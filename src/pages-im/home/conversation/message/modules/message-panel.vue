@@ -1,26 +1,23 @@
 <script lang="ts" setup>
-import type { MessageDO } from '@/pages-im/utils/db'
+import type { MessageDO, QuoteMessage } from '@/pages-im/utils'
 import type { Message } from '../../../types'
-import type { QuoteMessage } from '@/pages-im/utils/message'
 import type { GroupCardPreviewOptions } from '../../../composables/use-message-content-actions'
 import type { UploadMessageData } from '../../../composables/use-message-sender'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { MESSAGE_CHAT_PAGE_SIZE } from '@/pages-im/utils/config'
 import {
+  buildQuoteFromMessage,
   CommonStatusEnum,
+  getClientConversationId,
+  getMemberDisplayName,
   ImConversationType,
   ImFriendAddSource,
   ImMessageType,
   ImRtcCallMediaType,
-} from '@/pages-im/utils/constants'
-import { getClientConversationId } from '@/pages-im/utils/db'
-import {
-  buildQuoteFromMessage,
+  MESSAGE_CHAT_PAGE_SIZE,
   parseRecallMessageId,
-} from '@/pages-im/utils/message'
-import { getMemberDisplayName } from '@/pages-im/utils/user'
+} from '@/pages-im/utils'
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'

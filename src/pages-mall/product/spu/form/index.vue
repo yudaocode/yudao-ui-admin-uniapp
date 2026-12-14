@@ -15,7 +15,7 @@ import CategorySelect from '@/pages-mall/product/category/components/category-se
 import SkuEditor from '@/pages-mall/product/spu/form/modules/sku-editor.vue'
 import TemplateSelect from '@/pages-mall/trade/delivery/express-template/components/template-select.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { fenToYuan, yuanToFen } from '@/utils/format'
+import { fenToYuan, yuanToFen } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number | any }>()

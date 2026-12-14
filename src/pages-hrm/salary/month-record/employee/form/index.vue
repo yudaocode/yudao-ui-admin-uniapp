@@ -66,8 +66,7 @@ import {
   getSalaryMonthEmployeeRecordList,
   updateSalaryMonthEmployeeRecordList,
 } from '@/api/hrm/salary/month-record/employee'
-import { HRM_SALARY_COMPUTED_OPTION_CODES } from '@/pages-hrm/utils/constants'
-import { getSalaryLeafOptions } from '@/pages-hrm/utils/format'
+import { getSalaryLeafOptions, HRM_SALARY_COMPUTED_OPTION_CODES } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 
 const props = defineProps<{

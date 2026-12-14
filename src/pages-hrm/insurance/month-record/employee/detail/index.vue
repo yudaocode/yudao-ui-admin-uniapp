@@ -69,24 +69,24 @@
             {{ formatHrmInsuranceProjectName(item) }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            缴纳基数：{{ formatHrmMoney(item.baseAmount) }}
+            缴纳基数：{{ formatYuan(item.baseAmount) }}
           </view>
           <view
             v-if="detailData.schemeType === HrmInsuranceSchemeType.PROPORTION"
             class="mb-8rpx text-26rpx text-[#666]"
           >
-            企业比例：{{ formatHrmRate(item.corporateRate) }}
+            企业比例：{{ formatDisplayPercent(item.corporateRate) }}
             <text class="mx-8rpx text-[#ddd]">|</text>
-            个人比例：{{ formatHrmRate(item.personalRate) }}
+            个人比例：{{ formatDisplayPercent(item.personalRate) }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            个人缴纳：{{ formatHrmMoney(item.personalAmount) }}
+            个人缴纳：{{ formatYuan(item.personalAmount) }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            企业缴纳：{{ formatHrmMoney(item.corporateAmount) }}
+            企业缴纳：{{ formatYuan(item.corporateAmount) }}
           </view>
           <view class="text-26rpx text-[#666]">
-            合计缴费：{{ formatHrmMoney(item.totalAmount) }}
+            合计缴费：{{ formatYuan(item.totalAmount) }}
           </view>
         </view>
         <view v-if="!projects.length" class="rounded-12rpx bg-white p-48rpx text-center text-28rpx text-[#999]">
@@ -97,11 +97,11 @@
             缴费总价
           </view>
           <view class="mt-12rpx text-26rpx text-[#666]">
-            个人：{{ formatHrmMoney(projectSummary.personalAmount) }}
+            个人：{{ formatYuan(projectSummary.personalAmount) }}
             <text class="mx-8rpx text-[#ddd]">|</text>
-            企业：{{ formatHrmMoney(projectSummary.corporateAmount) }}
+            企业：{{ formatYuan(projectSummary.corporateAmount) }}
             <text class="mx-8rpx text-[#ddd]">|</text>
-            合计：{{ formatHrmMoney(projectSummary.totalAmount) }}
+            合计：{{ formatYuan(projectSummary.totalAmount) }}
           </view>
         </view>
       </view>
@@ -127,13 +127,8 @@ import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { getInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
 import { useAccess } from '@/hooks/useAccess'
-import { HrmInsuranceSchemeType } from '@/pages-hrm/utils/constants'
-import {
-  formatHrmDate,
-  formatHrmInsuranceProjectName,
-  formatHrmMoney,
-  formatHrmRate,
-} from '@/pages-hrm/utils/format'
+import { formatHrmDate, formatHrmInsuranceProjectName, HrmInsuranceSchemeType } from '@/pages-hrm/utils'
+import { formatDisplayPercent, formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 

@@ -7,7 +7,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 
 import { createMerchant, getMerchant, updateMerchant } from '@/api/wms/md/merchant'
-import { generateWmsCode } from '@/pages-wms/utils/order'
+import { generateWmsCode } from '@/pages-wms/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'

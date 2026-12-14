@@ -11,7 +11,7 @@ import { deleteSupplier, getSupplier } from '@/api/erp/purchase/supplier'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatPercent } from '@/utils/format'
+import { formatPercent } from '@/utils/number'
 
 const props = defineProps<{ id?: number }>()
 definePage({

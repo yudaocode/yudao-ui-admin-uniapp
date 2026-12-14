@@ -8,13 +8,10 @@ import type {
   MaterialMessage,
   TextMessage,
   VideoMessage,
-} from '@/pages-im/utils/message'
+} from '@/pages-im/utils'
 import type { QuoteMessage } from '../../../types'
 import { computed } from 'vue'
-import { ImConversationType, ImMessageType } from '@/pages-im/utils/constants'
-import { getMessageSummary } from '@/pages-im/utils/conversation'
-import { getImageUrl } from '@/pages-im/utils/image'
-import { parseMessage } from '@/pages-im/utils/message'
+import { getImageUrl, getMessageSummary, ImConversationType, ImMessageType, parseMessage } from '@/pages-im/utils'
 import { formatFileSize } from '@/utils/download'
 
 type QuotePayload = Partial<TextMessage & ImageMessage & FileMessage & AudioMessage

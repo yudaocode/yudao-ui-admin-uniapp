@@ -5,7 +5,7 @@ import dayjs from 'dayjs'
 import { computed, ref, shallowRef } from 'vue'
 
 import { getUsageTrendList } from '@/api/ai1/usage'
-import { formatUsageCount, formatUsageRate, formatUsageTokens } from '@/pages-ai1/utils/format'
+import { formatUsageCount, formatUsageRate, formatUsageTokens } from '@/pages-ai1/utils'
 import { AiUsageGranularityEnum } from '@/utils/constants'
 import { formatDate, toTimestamp } from '@/utils/date'
 

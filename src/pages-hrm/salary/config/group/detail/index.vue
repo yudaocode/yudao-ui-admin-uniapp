@@ -53,7 +53,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { deleteSalaryGroup, getSalaryGroup } from '@/api/hrm/salary/config/group'
 import { useAccess } from '@/hooks/useAccess'
-import { formatSalaryGroupScope } from '@/pages-hrm/utils/format'
+import { formatSalaryGroupScope } from '@/pages-hrm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 

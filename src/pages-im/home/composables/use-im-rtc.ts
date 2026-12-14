@@ -15,7 +15,6 @@ import {
   leaveCall,
   rejectCall,
 } from '@/api/im/rtc'
-import { RTC_APP_ENABLED, RTC_MP_GATEWAY_URL } from '@/pages-im/utils/config'
 import {
   ImConversationType,
   ImMessageType,
@@ -23,8 +22,10 @@ import {
   ImRtcCallStage,
   ImRtcCallStatus,
   ImRtcParticipantStatus,
-} from '@/pages-im/utils/constants'
-import { requestRtcPermissions } from '@/pages-im/utils/rtc-permission'
+  requestRtcPermissions,
+  RTC_APP_ENABLED,
+  RTC_MP_GATEWAY_URL,
+} from '@/pages-im/utils'
 import { useUserStore } from '@/store/user'
 import { useRtcStore } from '../store/rtc-store'
 

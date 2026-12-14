@@ -10,7 +10,7 @@ import {
   formatUsageDuration,
   formatUsageRate,
   formatUsageTokens,
-} from '@/pages-ai1/utils/format'
+} from '@/pages-ai1/utils'
 
 const props = defineProps<{
   disabled?: boolean // 外层查询期间禁用独立重试

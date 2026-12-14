@@ -8,7 +8,7 @@ import { onMounted, ref } from 'vue'
 
 import { deletePpt, exportPpt, getPpt } from '@/api/ai1/ppt'
 import { useAccess } from '@/hooks/useAccess'
-import { formatPptLanguage } from '@/pages-ai1/utils/format'
+import { formatPptLanguage } from '@/pages-ai1/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { AI_PPT_EXPORT_ACTIONS, AiPptModeEnum, AiPptSourceEnum, AiPptStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

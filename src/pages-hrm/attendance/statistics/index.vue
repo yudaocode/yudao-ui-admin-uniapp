@@ -69,7 +69,7 @@
             <text class="mr-8rpx text-[#999]">请假：</text>{{ formatHrmDays(item.leaveDays) }} 天
           </view>
           <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">考勤扣款：</text>{{ formatHrmMoney(item.attendanceDeductAmount) }} 元
+            <text class="mr-8rpx text-[#999]">考勤扣款：</text>{{ formatYuan(item.attendanceDeductAmount ?? 0) }} 元
           </view>
         </view>
       </view>
@@ -81,9 +81,10 @@
 import type { AttendanceMonthRecord } from '@/api/hrm/attendance/statistics'
 import { ref } from 'vue'
 import { getAttendanceMonthRecordPage } from '@/api/hrm/attendance/statistics'
-import { formatHrmDays, formatHrmMoney, getAttendanceYearMonth } from '@/pages-hrm/utils/format'
+import { formatHrmDays, getAttendanceYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import SearchForm from './components/search-form.vue'
+import { formatYuan } from '@/utils/number'
 
 definePage({
   style: {

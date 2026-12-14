@@ -144,7 +144,7 @@ import {
   saveEmployeeCreateFieldConfig,
 } from '@/api/hrm/employee/config'
 import { useAccess } from '@/hooks/useAccess'
-import { HrmEmployeeEntryStatus } from '@/pages-hrm/utils/constants'
+import { HrmEmployeeEntryStatus } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 
 definePage({

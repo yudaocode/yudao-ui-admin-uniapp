@@ -4,7 +4,7 @@
       <view>
         <text class="text-30rpx text-[#333] font-semibold">结果等级</text>
         <text class="ml-16rpx text-24rpx text-[#999]">
-          {{ levels.length ? `${levels.length} 个` : '--' }}
+          {{ levels.length }} 个
         </text>
       </view>
       <wd-button
@@ -36,7 +36,7 @@
       <view class="flex items-start justify-between gap-16rpx px-24rpx py-20rpx">
         <view class="min-w-0 flex-1">
           <view class="mb-8rpx text-30rpx text-[#333] font-semibold">
-            {{ level.name || '-' }}
+            {{ level.name }}
           </view>
           <view class="text-24rpx text-[#666]">
             分数 {{ level.minScore }} ~ {{ level.maxScore }}
@@ -64,7 +64,7 @@
 import type { ResultLevel } from '@/api/hrm/performance/config/result-template'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
-import { validateResultLevels } from '@/pages-hrm/utils/performance'
+import { validateResultLevels } from '@/pages-hrm/utils'
 import LevelForm from './level-form.vue'
 
 const props = withDefaults(defineProps<{

@@ -73,7 +73,7 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AttendancePoint } from '@/api/hrm/attendance/group'
 import { computed, ref } from 'vue'
-import { HRM_ATTENDANCE_POINT_RADIUS_OPTIONS } from '@/pages-hrm/utils/constants'
+import { HRM_ATTENDANCE_POINT_RADIUS_OPTIONS } from '@/pages-hrm/utils'
 import { createFormSchema } from '@/utils/wot'
 
 const emit = defineEmits<{

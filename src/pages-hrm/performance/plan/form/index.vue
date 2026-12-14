@@ -64,6 +64,7 @@ import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 import {
+  formatHrmPerformanceReviewStageName,
   HrmEmployeeStatus,
   HrmEmployeeType,
   HrmPerformanceAppealTimeoutAction,
@@ -76,9 +77,8 @@ import {
   HrmPerformanceReviewVisibleContent,
   HrmPerformanceScoreCalculation,
   HrmPerformanceUpperLimitType,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmPerformanceReviewStageName } from '@/pages-hrm/utils/format'
-import { validateAssessmentConfig } from '@/pages-hrm/utils/performance'
+  validateAssessmentConfig,
+} from '@/pages-hrm/utils'
 import PlanAssessmentSection from '../components/plan-assessment-section.vue'
 import PlanBasicSection from '../components/plan-basic-section.vue'
 import PlanProcessSection from '../components/plan-process-section.vue'

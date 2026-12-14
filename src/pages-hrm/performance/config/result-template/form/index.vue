@@ -46,7 +46,7 @@ import {
   getPerformanceResultTemplate,
   updatePerformanceResultTemplate,
 } from '@/api/hrm/performance/config/result-template'
-import { createDefaultResultLevels } from '@/pages-hrm/utils/performance'
+import { createDefaultResultLevels } from '@/pages-hrm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 import LevelList from '../components/level-list.vue'

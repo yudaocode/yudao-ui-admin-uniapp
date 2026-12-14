@@ -89,7 +89,7 @@ import {
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, toTimestamp } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import { HrmEmployeeTeachingMethodOptions } from '@/pages-hrm/utils/constants'
+import { HrmEmployeeTeachingMethodOptions } from '@/pages-hrm/utils'
 
 const emit = defineEmits<{
   success: []

@@ -14,7 +14,7 @@ import { getSimpleModelList } from '@/api/ai1/model/model'
 import { getDictLabel } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 
 import { getDefaultSearchConfig, KnowledgeRetrievalModeEnum } from '../constants'
 

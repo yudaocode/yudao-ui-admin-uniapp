@@ -14,7 +14,7 @@ import {
 } from '@/api/mes/md/unit-measure'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 

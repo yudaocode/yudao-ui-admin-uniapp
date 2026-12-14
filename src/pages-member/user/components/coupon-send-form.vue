@@ -7,6 +7,7 @@ import { computed, ref, watch } from 'vue'
 import { sendCoupon } from '@/api/mall/promotion/coupon/coupon'
 import { getCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
 import { useAccess } from '@/hooks/useAccess'
+import { formatDisplayMoney } from '@/utils/number'
 import { isIdType, parseId } from '@/utils/id'
 
 const props = defineProps<{
@@ -37,15 +38,10 @@ const targetUserIds = computed(() => {
   return props.userId ? [parseId(props.userId) as number] : []
 }) // 发券用户编号
 
-/** 金额分转元展示 */
-function formatAmount(value?: number | string) {
-  return `￥${(Number(value || 0) / 100).toFixed(2)}`
-}
-
 /** 优惠信息展示 */
 function formatDiscount(item: CouponTemplateRespVO) {
   if (item.discountType === 1) {
-    return formatAmount(item.discountPrice)
+    return formatDisplayMoney(item.discountPrice)
   }
   if (item.discountType === 2) {
     return `${item.discountPercent || 0}%`
@@ -178,7 +174,7 @@ watch(
               优惠：{{ formatDiscount(item) }}
             </view>
             <view class="mb-8rpx text-24rpx text-[#666]">
-              最低消费：{{ formatAmount(item.usePrice) }}
+              最低消费：{{ formatDisplayMoney(item.usePrice) }}
             </view>
             <view class="text-24rpx text-[#999]">
               剩余数量：{{ formatRemainCount(item) }}

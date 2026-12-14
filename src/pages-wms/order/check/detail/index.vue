@@ -14,10 +14,11 @@ import {
   getCheckOrder,
 } from '@/api/wms/order/check'
 import { useAccess } from '@/hooks/useAccess'
-import { formatPrice, formatQuantity, getLossClass, multiplyPrice, roundPrice } from '@/pages-wms/utils/format'
+import { formatQuantity, getLossClass, multiplyPrice, roundPrice } from '@/pages-wms/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, WmsOrderDeleteStatusList, WmsOrderUpdateStatusList } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any
@@ -207,11 +208,11 @@ onMounted(getDetail)
             {{ formatQuantity(detailData?.totalQuantity) }}
           </text>
         </wd-cell>
-        <wd-cell title="总金额" :value="formatPrice(detailData?.totalPrice)" />
-        <wd-cell title="实际金额" :value="formatPrice(detailData?.actualPrice)" />
+        <wd-cell title="总金额" :value="formatYuan(detailData?.totalPrice)" />
+        <wd-cell title="实际金额" :value="formatYuan(detailData?.actualPrice)" />
         <wd-cell title="盈亏金额">
           <text :class="getLossClass(getOrderDifferencePrice(detailData))">
-            {{ formatPrice(getOrderDifferencePrice(detailData)) }}
+            {{ formatYuan(getOrderDifferencePrice(detailData)) }}
           </text>
         </wd-cell>
         <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
@@ -241,8 +242,8 @@ onMounted(getDetail)
         <wd-cell-group border>
           <wd-cell title="账面数量" :value="formatQuantity(detail.quantity)" />
           <wd-cell title="实盘数量" :value="formatQuantity(detail.checkQuantity)" />
-          <wd-cell title="单价" :value="formatPrice(detail.price)" />
-          <wd-cell title="实际金额" :value="formatPrice(getActualPrice(detail))" />
+          <wd-cell title="单价" :value="formatYuan(detail.price)" />
+          <wd-cell title="实际金额" :value="formatYuan(getActualPrice(detail))" />
           <wd-cell title="盈亏数量">
             <text :class="getLossClass(getDifferenceQuantity(detail))">
               {{ formatQuantity(getDifferenceQuantity(detail)) }}
@@ -250,7 +251,7 @@ onMounted(getDetail)
           </wd-cell>
           <wd-cell title="盈亏金额">
             <text :class="getLossClass(getDifferencePrice(detail))">
-              {{ formatPrice(getDifferencePrice(detail)) }}
+              {{ formatYuan(getDifferencePrice(detail)) }}
             </text>
           </wd-cell>
         </wd-cell-group>

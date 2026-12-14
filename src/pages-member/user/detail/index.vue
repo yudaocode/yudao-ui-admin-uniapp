@@ -29,6 +29,7 @@ import OrderList from './modules/order-list.vue'
 import PointList from './modules/point-list.vue'
 import PointUpdateForm from './modules/point-update-form.vue'
 import SignList from './modules/sign-list.vue'
+import { formatDisplayMoney } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any
@@ -87,11 +88,6 @@ const hasMoreActions = computed(() => moreActions.value.length > 0)
 
 /** 切换详情分类时记录已加载分类，实现懒加载 */
 watch(activeTab, value => loadedTabs.value.add(value))
-
-/** 金额分转元展示 */
-function formatAmount(value?: number | string) {
-  return `￥${(Number(value || 0) / 100).toFixed(2)}`
-}
 
 /** 返回上一页 */
 function handleBack() {
@@ -239,7 +235,7 @@ onUnload(() => {
           </view>
           <view v-if="hasAccessByCodes(['pay:wallet:query'])">
             <view class="break-all text-28rpx text-[#333] font-semibold">
-              {{ formatAmount(walletData?.balance) }}
+              {{ formatDisplayMoney(walletData?.balance) }}
             </view>
             <view class="mt-4rpx text-22rpx text-[#999]">
               当前余额
@@ -247,7 +243,7 @@ onUnload(() => {
           </view>
           <view v-if="hasAccessByCodes(['pay:wallet:query'])">
             <view class="break-all text-28rpx text-[#333] font-semibold">
-              {{ formatAmount(walletData?.totalExpense) }}
+              {{ formatDisplayMoney(walletData?.totalExpense) }}
             </view>
             <view class="mt-4rpx text-22rpx text-[#999]">
               支出金额
@@ -255,7 +251,7 @@ onUnload(() => {
           </view>
           <view v-if="hasAccessByCodes(['pay:wallet:query'])">
             <view class="break-all text-28rpx text-[#333] font-semibold">
-              {{ formatAmount(walletData?.totalRecharge) }}
+              {{ formatDisplayMoney(walletData?.totalRecharge) }}
             </view>
             <view class="mt-4rpx text-22rpx text-[#999]">
               充值金额

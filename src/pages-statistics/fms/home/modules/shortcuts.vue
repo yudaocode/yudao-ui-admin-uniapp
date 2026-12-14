@@ -35,7 +35,7 @@
 </template>
 
 <script lang="ts" setup>
-import { FMS_HOME_METRIC_COLORS } from '@/utils/fms'
+import { FMS_HOME_METRIC_COLORS } from '../constants'
 import { useAccess } from '@/hooks/useAccess'
 import { useFmsStore } from '@/store/fms'
 

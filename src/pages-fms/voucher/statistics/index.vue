@@ -8,10 +8,9 @@ import { getVoucherStatisticsList } from '@/api/fms/voucher'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import VoucherWordSearchPicker from '@/pages-fms/config/voucher-word/components/voucher-word-search-picker.vue'
-import { formatFmsMonth, formatFmsPeriodLabel, parseFmsMonth } from '@/pages-fms/utils/format'
+import { formatFmsAmount, formatFmsMonth, formatFmsPeriodLabel, parseFmsMonth } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
-import { formatFmsAmount } from '@/utils/fms'
 
 definePage({
   style: {

@@ -4,7 +4,7 @@ import { ref } from 'vue'
 import { getReceivablePage } from '@/api/crm/receivable'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 import BacklogFilter from './backlog-filter.vue'
 import { AUDIT_STATUS, buildDefaultFilters } from './common'
@@ -67,7 +67,7 @@ function handleDetail(item: Record<string, any>) {
             <text class="mr-8rpx text-[#999]">客户：</text>{{ item.customerName }}
           </view>
           <view v-if="item.price != null" class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">金额：</text>{{ formatMoney(item.price) }}
+            <text class="mr-8rpx text-[#999]">金额：</text>{{ formatYuan(item.price) }}
           </view>
           <view v-if="item.returnTime" class="text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">日期：</text>{{ formatDate(item.returnTime) }}

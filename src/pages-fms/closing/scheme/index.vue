@@ -5,10 +5,9 @@ import type { FmsClosingSchemeRespVO } from '@/api/fms/closing/scheme'
 import { getClosingSchemeList } from '@/api/fms/closing/scheme'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
-import { FmsClosingType } from '@/pages-fms/utils/constants'
+import { FmsClosingType, formatFmsAmount } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
-import { formatFmsAmount } from '@/utils/fms'
 
 definePage({
   style: {

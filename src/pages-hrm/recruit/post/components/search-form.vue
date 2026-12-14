@@ -83,7 +83,7 @@ import { getAreaTree } from '@/api/system/area'
 import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { HrmEmployeeEntryStatus } from '@/pages-hrm/utils/constants'
+import { HrmEmployeeEntryStatus } from '@/pages-hrm/utils'
 import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 import EmployeeSearchPicker from '@/pages-hrm/employee/components/employee-search-picker.vue'
 

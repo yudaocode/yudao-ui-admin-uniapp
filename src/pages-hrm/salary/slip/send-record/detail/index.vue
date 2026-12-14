@@ -99,7 +99,7 @@
                 <text class="mr-8rpx text-[#999]">手机号：</text>{{ item.mobile || '-' }}
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">实发工资：</text>{{ formatHrmMoney(item.realPaySalary) }}
+                <text class="mr-8rpx text-[#999]">实发工资：</text>{{ formatYuan(item.realPaySalary) }}
               </view>
               <view v-if="item.remark" class="mb-12rpx text-28rpx text-[#666]">
                 <text class="mr-8rpx text-[#999]">备注：</text>
@@ -162,8 +162,8 @@ import {
   getSalarySlipSendRecord,
 } from '@/api/hrm/salary/slip/send-record'
 import { useAccess } from '@/hooks/useAccess'
-import { executeBatch } from '@/pages-hrm/utils/batch'
-import { formatHrmMoney, formatHrmYearMonth } from '@/pages-hrm/utils/format'
+import { executeBatch, formatHrmYearMonth } from '@/pages-hrm/utils'
+import { formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

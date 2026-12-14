@@ -4,7 +4,7 @@ import { compareId } from '@/utils/id'
 
 import type { ImChannelRespVO } from '@/api/im/manager/channel'
 import type { ImConversationReadRespVO } from '@/api/im/conversation/read'
-import type { ConversationDO, ConversationReadDO, ImDbClient, MessageDO } from '@/pages-im/utils/db'
+import type { ConversationDO, ConversationReadDO, ImDbClient, MessageDO } from '../../utils/db'
 import type { Friend, Group } from '../types'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
@@ -16,7 +16,8 @@ import {
   getServerMessageKey,
   initDb,
   StorageKeys,
-} from '@/pages-im/utils/db'
+} from '../../utils/db'
+import { CONVERSATION_RECENT_FORWARD_MAX, MESSAGE_LOCAL_MAX_COUNT } from '../../utils/config'
 import {
   IM_AT_ALL_USER_ID,
   ImConversationType,
@@ -24,16 +25,11 @@ import {
   ImMessageStatus,
   ImMessageType,
   isNormalMessage,
-} from '@/pages-im/utils/constants'
-import { resolveConversationLastContent } from '@/pages-im/utils/conversation'
-import { parseRecallMessageId } from '@/pages-im/utils/message'
-import {
-  getFriendDisplayName,
-  getGroupDisplayName,
-  isGroupQuit,
-} from '@/pages-im/utils/user'
-import { CONVERSATION_RECENT_FORWARD_MAX, MESSAGE_LOCAL_MAX_COUNT } from '@/pages-im/utils/config'
-import { maxImId, runIncrementalPull } from '@/pages-im/utils/pull'
+} from '../../utils/constants'
+import { maxImId, runIncrementalPull } from '../../utils/pull'
+import { resolveConversationLastContent } from '../../utils/conversation'
+import { parseRecallMessageId } from '../../utils/message'
+import { getFriendDisplayName, getGroupDisplayName, isGroupQuit } from '../../utils/user'
 import {
   enqueueConversationBarrier,
   enqueueConversationWrite,
@@ -41,7 +37,7 @@ import {
   isMessageTerminated,
   isRelationTerminated,
   mergeMessageState,
-} from '@/pages-im/utils/message-sync'
+} from '../../utils/message-sync'
 import { useMessagePuller } from '../composables/use-message-puller'
 import { useMessageStore } from './message-store'
 

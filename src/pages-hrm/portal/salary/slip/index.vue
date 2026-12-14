@@ -45,7 +45,7 @@
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">实发工资：</text>
               <text class="text-[#1677ff] font-semibold">
-                {{ formatHrmMoney(item.realPaySalary) }}
+                {{ formatYuan(item.realPaySalary) }}
               </text>
             </view>
             <view v-if="item.remark" class="text-26rpx text-[#999]">
@@ -63,13 +63,14 @@ import type { SalarySlip, SalarySlipListReq } from '@/api/hrm/portal/salary/slip
 import { onMounted, ref } from 'vue'
 import { getSalarySlipList, markSalarySlipRead } from '@/api/hrm/portal/salary/slip'
 import {
+  checkHrmPortalAccess,
+  formatHrmYearMonth,
   HRM_SALARY_SLIP_SORT_OPTIONS,
   HrmSalarySlipSort,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmMoney, formatHrmYearMonth } from '@/pages-hrm/utils/format'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils/portal'
+} from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import SearchForm from './components/search-form.vue'
+import { formatYuan } from '@/utils/number'
 
 definePage({
   style: {

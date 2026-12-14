@@ -5,7 +5,7 @@ import type { ProductSpuRespVO, ProductSpuSimpleRespVO } from '@/api/mall/produc
 import { computed, ref, watch } from 'vue'
 
 import { getSimpleSpuList } from '@/api/mall/product/spu'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 
 const props = withDefaults(defineProps<{
   modelValue?: number // 已选商品编号

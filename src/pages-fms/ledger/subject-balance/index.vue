@@ -6,10 +6,9 @@ import { getLedgerSubjectBalanceList } from '@/api/fms/ledger'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { FMS_SUBJECT_LEVEL_MAX, FmsSubjectBalanceNodeType } from '@/pages-fms/utils/constants'
+import { FMS_SUBJECT_LEVEL_MAX, FmsSubjectBalanceNodeType, formatFmsAmount } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
-import { formatFmsAmount } from '@/utils/fms'
 
 definePage({
   style: {

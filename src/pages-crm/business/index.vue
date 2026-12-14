@@ -9,7 +9,7 @@ import { getBusinessPage } from '@/api/crm/business'
 import { CRM_SCENE_TYPES } from '@/api/crm/permission'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 import SearchForm from './modules/search-form.vue'
 
@@ -135,7 +135,7 @@ onUnload(() => {
             <text class="mr-8rpx text-[#999]">客户：</text>{{ item.customerName }}
           </view>
           <view v-if="item.totalPrice != null" class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">金额：</text>{{ formatMoney(item.totalPrice) }}
+            <text class="mr-8rpx text-[#999]">金额：</text>{{ formatYuan(item.totalPrice) }}
           </view>
           <view v-if="item.ownerUserName" class="text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">负责人：</text>{{ item.ownerUserName }}

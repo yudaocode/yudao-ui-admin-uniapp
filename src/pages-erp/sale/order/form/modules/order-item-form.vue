@@ -5,8 +5,8 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref, watch } from 'vue'
 
 import { getStockCount } from '@/api/erp/stock/stock'
-import { formatCount, roundPrice } from '@/pages-erp/utils/format'
-import { formatMoney, toNumber } from '@/utils/format'
+import { calculateTaxPrice, roundPrice } from '@/pages-erp/utils'
+import { formatCount, formatYuan, toNumber } from '@/utils/number'
 
 const props = defineProps<{
   disabled?: boolean
@@ -74,7 +74,7 @@ function refreshItemAmount(item: Record<string, any>) {
   const price = toNumber(item.productPrice)
   if (item.count != null && item.count !== '' && item.productPrice != null && item.productPrice !== '') {
     item.totalProductPrice = roundPrice(count * price)
-    item.taxPrice = roundPrice(item.totalProductPrice * toNumber(item.taxPercent) / 100)
+    item.taxPrice = calculateTaxPrice(item.totalProductPrice, item.taxPercent) ?? 0
     item.totalPrice = roundPrice(item.totalProductPrice + item.taxPrice)
   } else {
     item.totalProductPrice = undefined
@@ -176,19 +176,19 @@ defineExpose({ handleAdd, validate })
         <view class="rounded-8rpx bg-[#f8f8f8] p-16rpx">
           <text class="block text-24rpx text-[#999]">金额</text>
           <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
-            {{ formatMoney(item.totalProductPrice) }}
+            {{ formatYuan(item.totalProductPrice) }}
           </text>
         </view>
         <view class="rounded-8rpx bg-[#f8f8f8] p-16rpx">
           <text class="block text-24rpx text-[#999]">税额</text>
           <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
-            {{ formatMoney(item.taxPrice) }}
+            {{ formatYuan(item.taxPrice) }}
           </text>
         </view>
         <view class="col-span-2 rounded-8rpx bg-[#f8f8f8] p-16rpx">
           <text class="block text-24rpx text-[#999]">含税金额</text>
           <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
-            {{ formatMoney(item.totalPrice) }}
+            {{ formatYuan(item.totalPrice) }}
           </text>
         </view>
       </view>

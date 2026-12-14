@@ -16,7 +16,7 @@ import VendorFormPicker from '@/pages-mes/md/vendor/components/vendor-form-picke
 import { decodeUrlText, delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesQcStatusEnum, MesQcTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 

@@ -44,21 +44,21 @@
             {{ formatHrmInsuranceProjectName(item) }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            默认基数：{{ formatHrmMoney(item.baseAmount) }}
+            默认基数：{{ formatYuan(item.baseAmount) }}
           </view>
           <view
             v-if="detailData.type === HrmInsuranceSchemeType.PROPORTION"
             class="mb-8rpx text-26rpx text-[#666]"
           >
-            公司比例：{{ formatHrmRate(item.corporateRate) }}
+            公司比例：{{ formatDisplayPercent(item.corporateRate) }}
             <text class="mx-8rpx text-[#ddd]">|</text>
-            个人比例：{{ formatHrmRate(item.personalRate) }}
+            个人比例：{{ formatDisplayPercent(item.personalRate) }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            公司金额：{{ formatHrmMoney(getProjectAmount(item, 'corporate')) }}
+            公司金额：{{ formatYuan(getProjectAmount(item, 'corporate')) }}
           </view>
           <view class="text-26rpx text-[#666]">
-            个人金额：{{ formatHrmMoney(getProjectAmount(item, 'personal')) }}
+            个人金额：{{ formatYuan(getProjectAmount(item, 'personal')) }}
           </view>
         </view>
         <view
@@ -72,9 +72,9 @@
             {{ section.label }}合计
           </view>
           <view class="mt-12rpx text-26rpx text-[#666]">
-            公司：{{ formatHrmMoney(section.corporateTotal) }}
+            公司：{{ formatYuan(section.corporateTotal) }}
             <text class="mx-8rpx text-[#ddd]">|</text>
-            个人：{{ formatHrmMoney(section.personalTotal) }}
+            个人：{{ formatYuan(section.personalTotal) }}
           </view>
         </view>
       </view>
@@ -113,15 +113,14 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { deleteInsuranceScheme, getInsuranceScheme } from '@/api/hrm/insurance/scheme'
 import { useAccess } from '@/hooks/useAccess'
-import { HrmInsuranceSchemeType } from '@/pages-hrm/utils/constants'
 import {
   calculateHrmInsuranceProjectAmount,
   formatHrmInsuranceProjectName,
-  formatHrmMoney,
-  formatHrmRate,
+  HrmInsuranceSchemeType,
   isHrmInsuranceProvidentFundProject,
   isHrmInsuranceSocialProject,
-} from '@/pages-hrm/utils/format'
+} from '@/pages-hrm/utils'
+import { formatDisplayPercent, formatYuan } from '@/utils/number'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

@@ -5,9 +5,12 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { storeToRefs } from 'pinia'
 import { ref, watch } from 'vue'
 import { navigateBackPlus } from '@/utils'
-import { ImConversationType } from '@/pages-im/utils/constants'
-import { buildConversationMessageUrl, getConversationKey } from '@/pages-im/utils/conversation'
-import { getGroupDisplayName } from '@/pages-im/utils/user'
+import {
+  buildConversationMessageUrl,
+  getConversationKey,
+  getGroupDisplayName,
+  ImConversationType,
+} from '@/pages-im/utils'
 import ImTabbar from '../components/im-tabbar.vue'
 import { useConversationStore } from '../store/conversation-store'
 import { useGroupStore } from '../store/group-store'

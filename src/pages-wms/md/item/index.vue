@@ -8,11 +8,12 @@ import { onMounted, ref } from 'vue'
 
 import { getItemPage } from '@/api/wms/md/item'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDimensionText, formatPrice, formatWeight } from '@/pages-wms/utils/format'
+import { formatDimensionText, formatWeight } from '@/pages-wms/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 
 import SearchForm from './modules/search-form.vue'
+import { formatYuan } from '@/utils/number'
 
 definePage({
   style: {
@@ -159,8 +160,8 @@ onUnload(() => {
                   <text class="shrink-0 text-[#999]">{{ sku.code }}</text>
                 </view>
                 <view class="grid grid-cols-2 gap-y-6rpx text-22rpx text-[#999]">
-                  <text>成本：{{ formatPrice(sku.costPrice) }}</text>
-                  <text>销售：{{ formatPrice(sku.sellingPrice) }}</text>
+                  <text>成本：{{ formatYuan(sku.costPrice) }}</text>
+                  <text>销售：{{ formatYuan(sku.sellingPrice) }}</text>
                   <text>净重：{{ formatWeight(sku.netWeight) }}</text>
                   <text>毛重：{{ formatWeight(sku.grossWeight) }}</text>
                 </view>

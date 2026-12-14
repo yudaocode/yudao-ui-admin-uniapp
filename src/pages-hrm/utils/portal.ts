@@ -1,7 +1,7 @@
 import { getEmployeeBindStatus } from '@/api/hrm/portal/employee'
 
-export const HRM_PORTAL_HOME_URL = '/pages-hrm/portal/home/index'
-export const HRM_PORTAL_OPENING_GUIDE_URL = '/pages-hrm/portal/opening-guide/index'
+const HRM_PORTAL_HOME_URL = '/pages-hrm/portal/home/index'
+const HRM_PORTAL_OPENING_GUIDE_URL = '/pages-hrm/portal/opening-guide/index'
 
 /**
  * 校验当前账号是否已绑定员工档案

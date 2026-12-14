@@ -195,7 +195,7 @@ import {
   updateSalaryOptionVisible,
 } from '@/api/hrm/salary/config/option'
 import { useAccess } from '@/hooks/useAccess'
-import { formatHrmSalaryOptionType } from '@/pages-hrm/utils/format'
+import { formatHrmSalaryOptionType } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { handleTree } from '@/utils/tree'

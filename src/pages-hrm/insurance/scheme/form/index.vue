@@ -91,10 +91,11 @@ import {
 } from '@/api/hrm/insurance/standard'
 import { getAreaTree } from '@/api/system/area'
 import { getDictLabel } from '@/hooks/useDict'
-import { HrmInsuranceProjectType, HrmInsuranceSchemeType } from '@/pages-hrm/utils/constants'
 import {
+  HrmInsuranceProjectType,
+  HrmInsuranceSchemeType,
   isHrmInsuranceCustomProject,
-} from '@/pages-hrm/utils/format'
+} from '@/pages-hrm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'

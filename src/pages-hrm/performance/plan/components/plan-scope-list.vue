@@ -94,7 +94,7 @@ import {
   HrmEmployeeStatus,
   HrmEmployeeType,
   HrmPerformancePlanScopeType,
-} from '@/pages-hrm/utils/constants'
+} from '@/pages-hrm/utils'
 import { handleTree } from '@/utils/tree'
 import { DICT_TYPE } from '@/utils/constants'
 

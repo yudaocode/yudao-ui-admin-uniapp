@@ -1,12 +1,24 @@
-import { maxImId } from '@/pages-im/utils/pull'
-import type { ConversationDO } from '@/pages-im/utils/db'
+import {
+  generateClientMessageId,
+  getClientConversationId,
+  getDb,
+  getQuoteFromMessage,
+  ImConversationType,
+  ImMessageReceiptStatus,
+  ImMessageStatus,
+  initDb,
+  maxImId,
+  MESSAGE_GROUP_READ_ENABLED,
+  MESSAGE_PRIVATE_READ_ENABLED,
+  serializeMessage,
+  withQuotePayload,
+} from '@/pages-im/utils'
+import type { ConversationDO, QuoteMessage } from '@/pages-im/utils'
 import type { ImGroupMessageRespVO } from '@/api/im/message/group'
 import type { ImPrivateMessageRespVO } from '@/api/im/message/private'
-import type { QuoteMessage } from '@/pages-im/utils/message'
 import type { Ref } from 'vue'
 import type { Message } from '../types'
 import { readChannelMessages } from '@/api/im/message/channel'
-import { getClientConversationId, getDb, initDb } from '@/pages-im/utils/db'
 import {
   readGroupMessages,
   recallGroupMessage,
@@ -18,17 +30,6 @@ import {
   recallPrivateMessage,
   sendPrivateMessage,
 } from '@/api/im/message/private'
-import {
-  generateClientMessageId,
-  getQuoteFromMessage,
-  serializeMessage,
-  withQuotePayload,
-} from '@/pages-im/utils/message'
-import {
-  ImConversationType,
-  ImMessageReceiptStatus,
-  ImMessageStatus,
-} from '@/pages-im/utils/constants'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { useConversationStore } from '../store/conversation-store'
 import {
@@ -36,7 +37,6 @@ import {
   buildMessageFromDO,
   useMessageStore,
 } from '../store/message-store'
-import { MESSAGE_GROUP_READ_ENABLED, MESSAGE_PRIVATE_READ_ENABLED } from '@/pages-im/utils/config'
 
 /** 消息发送扩展选项 */
 export interface SendExtOptions {

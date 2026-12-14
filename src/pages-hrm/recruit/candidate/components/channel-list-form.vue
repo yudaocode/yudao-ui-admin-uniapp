@@ -29,7 +29,7 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { ref } from 'vue'
 import { updateRecruitCandidateChannel } from '@/api/hrm/recruit/candidate'
 import { createFormSchema } from '@/utils/wot'
-import { executeBatch } from '@/pages-hrm/utils/batch'
+import { executeBatch } from '@/pages-hrm/utils'
 import ChannelFormPicker from '@/pages-hrm/recruit/channel/components/channel-form-picker.vue'
 
 const emit = defineEmits<{

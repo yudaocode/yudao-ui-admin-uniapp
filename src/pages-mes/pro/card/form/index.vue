@@ -15,7 +15,7 @@ import ItemFormPicker from '@/pages-mes/md/item/components/item-form-picker.vue'
 import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesProCardStatusEnum } from '@/utils/constants'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 import CardProcessList from '../components/card-process-list.vue'

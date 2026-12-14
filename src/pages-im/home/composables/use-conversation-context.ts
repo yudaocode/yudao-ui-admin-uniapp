@@ -5,14 +5,12 @@ import { getActiveCall } from '@/api/im/rtc'
 import { useUserStore } from '@/store/user'
 import {
   CommonStatusEnum,
-  ImConversationType,
-  ImGroupMemberRole,
-} from '@/pages-im/utils/constants'
-import {
   getFriendDisplayName,
   getGroupDisplayName,
+  ImConversationType,
+  ImGroupMemberRole,
   isGroupQuit,
-} from '@/pages-im/utils/user'
+} from '@/pages-im/utils'
 import { useChannelStore } from '../store/channel-store'
 import { useConversationStore } from '../store/conversation-store'
 import { useFriendStore } from '../store/friend-store'

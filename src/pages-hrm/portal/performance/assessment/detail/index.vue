@@ -34,7 +34,7 @@
                 绩效得分
               </view>
               <view class="mt-8rpx text-32rpx text-[#1677ff] font-semibold">
-                {{ formatHrmScore(detail.score) }}
+                {{ formatDecimal(detail.score) }}
               </view>
             </view>
             <view class="rounded-8rpx bg-[#f6ffed] px-16rpx py-16rpx">
@@ -123,7 +123,7 @@
                   目标值：{{ quota.targetValue || '-' }} · 实际值：{{ quota.actualValue || '-' }}
                 </view>
                 <view class="text-26rpx text-[#666]">
-                  权重：{{ quota.weight || 0 }}% · 最终得分：{{ formatHrmScore(quota.finalScore) }}
+                  权重：{{ quota.weight || 0 }}% · 最终得分：{{ formatDecimal(quota.finalScore) }}
                 </view>
               </view>
             </view>
@@ -144,7 +144,7 @@
                   评分人：{{ stage.handlerName || '-' }} · 权重：{{ stage.weight || 0 }}%
                 </view>
                 <view class="mb-8rpx text-26rpx text-[#666]">
-                  阶段得分：{{ formatHrmScore(stage.score) }}
+                  阶段得分：{{ formatDecimal(stage.score) }}
                 </view>
                 <view class="text-26rpx text-[#666]">
                   评语：{{ stage.comment || '-' }}
@@ -265,13 +265,14 @@ import {
 } from '@/api/hrm/portal/performance/assessment'
 import { useAccess } from '@/hooks/useAccess'
 import {
+  checkHrmPortalAccess,
+  formatHrmDate,
   HrmPerformanceAppealStatus,
   HrmPerformanceConfirmationResult,
   HrmPerformanceStageType,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmDate, formatHrmScore } from '@/pages-hrm/utils/format'
-import { isCompletionRateQuota } from '@/pages-hrm/utils/performance'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils/portal'
+  isCompletionRateQuota,
+} from '@/pages-hrm/utils'
+import { formatDecimal } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

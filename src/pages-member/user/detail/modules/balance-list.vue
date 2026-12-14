@@ -5,6 +5,7 @@ import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { getWalletTransactionPage } from '@/api/pay/wallet/transaction'
 import { formatDateTime } from '@/utils/date'
+import { formatDisplayMoney, formatFenToYuan } from '@/utils/number'
 
 const props = defineProps<{
   walletId?: number
@@ -13,16 +14,11 @@ const props = defineProps<{
 const list = ref<PayWalletTransactionRespVO[]>([])
 const pagingRef = ref<ZPagingRef<PayWalletTransactionRespVO>>()
 
-/** 金额分转元展示 */
-function formatAmount(value?: number | string) {
-  return `￥${(Number(value || 0) / 100).toFixed(2)}`
-}
-
 /** 变动金额展示 */
 function formatSignedAmount(value?: number | string) {
   const amount = Number(value || 0)
   const sign = amount > 0 ? '+' : ''
-  return `${sign}${formatAmount(amount)}`
+  return `${sign}￥${formatFenToYuan(amount)}`
 }
 
 /** 加载分页数据 */
@@ -95,7 +91,7 @@ onUnmounted(() => {
         </view>
         <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
           <text class="mr-8rpx text-[#999]">钱包余额：</text>
-          <text>{{ formatAmount(item.balance) }}</text>
+          <text>{{ formatDisplayMoney(item.balance) }}</text>
         </view>
         <view class="text-24rpx text-[#999]">
           {{ formatDateTime(item.createTime) || '-' }}

@@ -6,7 +6,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 
 import { getSimpleSpuList, getSpuDetail } from '@/api/mall/product/spu'
-import { fenToYuan, formatDisplayMoney } from '@/utils/format'
+import { fenToYuan, formatDisplayMoney } from '@/utils/number'
 
 /** SKU 行：合并 SKU 基础信息与活动配置，money 字段已转为元 */
 export interface SpuSkuRow extends Record<string, any> {

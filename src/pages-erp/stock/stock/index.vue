@@ -5,7 +5,7 @@ import type { ErpStockPageReqVO, ErpStockRespVO } from '@/api/erp/stock/stock'
 import { ref } from 'vue'
 
 import { getStockPage } from '@/api/erp/stock/stock'
-import { formatCount } from '@/pages-erp/utils/format'
+import { formatCount } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 
 import SearchForm from './modules/search-form.vue'

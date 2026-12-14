@@ -57,7 +57,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { StatisticsColumn, StatisticsSection } from '@/pages-statistics/utils/statistics'
+import type { StatisticsColumn, StatisticsSection } from '@/pages-statistics/utils'
 import { computed, onMounted, reactive, ref } from 'vue'
 import {
   getContractCountPerformance,
@@ -70,10 +70,11 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
+import { formatRatioAsPercent } from '@/utils/number'
 import {
   getDefaultDeptId,
   normalizeRows,
-} from '@/pages-statistics/utils/statistics'
+} from '@/pages-statistics/utils'
 import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
 
 definePage({
@@ -204,8 +205,8 @@ function withPerformanceGrowthRate(row: Record<string, any>) {
   const lastYear = Number(row.lastYearCount) || 0
   return {
     ...row,
-    momGrowthRate: lastMonth !== 0 ? (((current - lastMonth) / lastMonth) * 100).toFixed(2) : null,
-    yoyGrowthRate: lastYear !== 0 ? (((current - lastYear) / lastYear) * 100).toFixed(2) : null,
+    momGrowthRate: lastMonth !== 0 ? formatRatioAsPercent(current - lastMonth, lastMonth) : null,
+    yoyGrowthRate: lastYear !== 0 ? formatRatioAsPercent(current - lastYear, lastYear) : null,
   }
 }
 

@@ -91,11 +91,11 @@
             </wd-cell>
             <wd-cell
               title="公司金额"
-              :value="formatHrmMoney(calculateHrmInsuranceProjectAmount(project, 'corporate'))"
+              :value="formatYuan(calculateHrmInsuranceProjectAmount(project, 'corporate'))"
             />
             <wd-cell
               title="个人金额"
-              :value="formatHrmMoney(calculateHrmInsuranceProjectAmount(project, 'personal'))"
+              :value="formatYuan(calculateHrmInsuranceProjectAmount(project, 'personal'))"
             />
           </template>
           <template v-else>
@@ -129,9 +129,9 @@
           {{ section.label }}合计
         </view>
         <view class="mt-12rpx text-26rpx text-[#666]">
-          公司：{{ formatHrmMoney(section.corporateTotal) }}
+          公司：{{ formatYuan(section.corporateTotal) }}
           <text class="mx-8rpx text-[#ddd]">|</text>
-          个人：{{ formatHrmMoney(section.personalTotal) }}
+          个人：{{ formatYuan(section.personalTotal) }}
         </view>
       </view>
     </view>
@@ -178,15 +178,16 @@ import type { InsuranceSchemeProject } from '@/api/hrm/insurance/scheme'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import { getDictLabel } from '@/hooks/useDict'
-import { HrmInsuranceProjectType, HrmInsuranceSchemeType } from '@/pages-hrm/utils/constants'
 import {
   calculateHrmInsuranceProjectAmount,
   formatHrmInsuranceProjectName,
-  formatHrmMoney,
+  HrmInsuranceProjectType,
+  HrmInsuranceSchemeType,
   isHrmInsuranceCustomProject,
   isHrmInsuranceProvidentFundProject,
   isHrmInsuranceSocialProject,
-} from '@/pages-hrm/utils/format'
+} from '@/pages-hrm/utils'
+import { formatYuan } from '@/utils/number'
 import { DICT_TYPE } from '@/utils/constants'
 
 type ProjectSectionKey = 'social' | 'providentFund'

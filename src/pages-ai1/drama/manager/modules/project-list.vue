@@ -7,7 +7,7 @@ import { onMounted, onUnmounted, ref } from 'vue'
 
 import { getDramaProjectPage, updateDramaProjectPublicStatus } from '@/api/ai1/drama/project'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDramaDuration } from '@/pages-ai1/utils/format'
+import { formatDramaDuration } from '@/pages-ai1/utils'
 import { AiDramaStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'

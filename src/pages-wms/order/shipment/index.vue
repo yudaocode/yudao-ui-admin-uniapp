@@ -7,12 +7,13 @@ import { onMounted, ref } from 'vue'
 
 import { getShipmentOrderPage } from '@/api/wms/order/shipment'
 import { useAccess } from '@/hooks/useAccess'
-import { formatPrice, formatQuantity } from '@/pages-wms/utils/format'
+import { formatQuantity } from '@/pages-wms/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 
 import SearchForm from './modules/search-form.vue'
+import { formatYuan } from '@/utils/number'
 
 definePage({
   style: {
@@ -143,7 +144,7 @@ onUnload(() => {
             </view>
             <view class="flex items-center justify-between text-28rpx text-[#666]">
               <text>数量：{{ formatQuantity(item.totalQuantity) || '0.00' }}</text>
-              <text>金额：{{ formatPrice(item.totalPrice) || '0.00' }}</text>
+              <text>金额：{{ formatYuan(item.totalPrice) || '0.00' }}</text>
             </view>
           </view>
         </view>

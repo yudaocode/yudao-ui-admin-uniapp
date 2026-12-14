@@ -44,7 +44,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import { updateRecruitPostStatus } from '@/api/hrm/recruit/post'
 import { createFormSchema } from '@/utils/wot'
-import { HrmRecruitPostStatus } from '@/pages-hrm/utils/constants'
+import { HrmRecruitPostStatus } from '@/pages-hrm/utils'
 
 const emit = defineEmits<{
   success: []

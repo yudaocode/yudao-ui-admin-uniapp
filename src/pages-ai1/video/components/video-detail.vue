@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { AiVideoRespVO } from '@/api/ai1/video'
 
-import { formatVideoOptions } from '@/pages-ai1/utils/format'
+import { formatVideoOptions } from '@/pages-ai1/utils'
 import { AI_VIDEO_MODE_LABELS, AI_VIDEO_ROLE_LABELS, AiVideoStatusEnum, DICT_TYPE, isAiVideoRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'

@@ -56,11 +56,11 @@
 import type { PerformanceHandlerStage } from '@/api/hrm/performance/plan'
 import { computed } from 'vue'
 import {
+  formatHrmPerformanceRaterLevel,
   HRM_PERFORMANCE_RATER_MAX_LEVEL,
   HrmPerformanceHandlerTypeOptions,
   HrmPerformanceRaterType,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmPerformanceRaterLevel } from '@/pages-hrm/utils/format'
+} from '@/pages-hrm/utils'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
 
 withDefaults(defineProps<{

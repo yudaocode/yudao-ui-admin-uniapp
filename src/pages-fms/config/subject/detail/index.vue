@@ -15,7 +15,7 @@ import {
   updateSubjectStatus,
 } from '@/api/fms/config/subject'
 import { useAccess } from '@/hooks/useAccess'
-import { FMS_SUBJECT_PARENT_ID_ROOT, FmsSubjectStatus } from '@/pages-fms/utils/constants'
+import { FMS_SUBJECT_PARENT_ID_ROOT, FmsSubjectStatus } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'

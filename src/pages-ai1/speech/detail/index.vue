@@ -6,7 +6,7 @@ import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 
 import { getSpeechMy } from '@/api/ai1/speech'
-import { isSpeechRunning } from '@/pages-ai1/utils/speech'
+import { isSpeechRunning } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 
 import SpeechDetailContent from '../components/speech-detail-content.vue'

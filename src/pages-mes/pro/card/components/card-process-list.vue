@@ -11,7 +11,7 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import WorkstationFormPicker from '@/pages-mes/md/workstation/components/workstation-form-picker.vue'
 import ProcessFormPicker from '@/pages-mes/pro/process/components/process-form-picker.vue'
 import { formatDateTime, toTimestamp } from '@/utils/date'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{

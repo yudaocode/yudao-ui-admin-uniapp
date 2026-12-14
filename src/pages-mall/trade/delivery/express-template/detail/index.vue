@@ -15,7 +15,7 @@ import { getDictLabel } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { fenToYuan } from '@/utils/format'
+import { formatFenToYuan } from '@/utils/number'
 
 const props = defineProps<{ id?: number | any }>()
 
@@ -43,8 +43,8 @@ const regionPopupItems = computed(() => {
   return (list as any[]).map((item) => {
     const areaText = (item.areaIds || []).map((id: number) => areaNameMap.value.get(id) || id).join('、') || '-'
     const ruleText = regionPopupType.value === 'charge'
-      ? `首件 ${item.startCount ?? 0} 件 ${fenToYuan(item.startPrice).toFixed(2)} 元，续件 ${item.extraCount ?? 0} 件 ${fenToYuan(item.extraPrice).toFixed(2)} 元`
-      : `满 ${item.freeCount ?? 0} 件 ${fenToYuan(item.freePrice).toFixed(2)} 元包邮`
+      ? `首件 ${item.startCount ?? 0} 件 ${formatFenToYuan(item.startPrice)} 元，续件 ${item.extraCount ?? 0} 件 ${formatFenToYuan(item.extraPrice)} 元`
+      : `满 ${item.freeCount ?? 0} 件 ${formatFenToYuan(item.freePrice)} 元包邮`
     return { areaText, ruleText }
   })
 }) // 弹窗区域明细（地区名 + 规则，金额分→元）

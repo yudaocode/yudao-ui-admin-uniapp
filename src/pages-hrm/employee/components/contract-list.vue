@@ -98,7 +98,7 @@ import { formatDate } from '@/utils/date'
 import {
   formatEmployeeContractStatus,
   formatEmployeeContractType,
-} from '@/pages-hrm/utils/format'
+} from '@/pages-hrm/utils'
 import ContractForm from './contract-form.vue'
 
 const props = defineProps<{

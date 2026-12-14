@@ -9,7 +9,7 @@ import { computed, onMounted, ref } from 'vue'
 import { createCustomer, getCustomer, updateCustomer } from '@/api/erp/sale/customer'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
-import { toOptionalNumber } from '@/utils/format'
+import { toOptionalNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number }>()

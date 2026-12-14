@@ -9,10 +9,9 @@ import dayjs from 'dayjs'
 import { cancelClosePeriod, closePeriod, getClosingOverview } from '@/api/fms/closing/period'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
-import { formatFmsPeriodLabel, formatFmsStartTime } from '@/pages-fms/utils/format'
+import { formatFmsAmount, formatFmsPeriodLabel, formatFmsStartTime } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
-import { formatFmsAmount } from '@/utils/fms'
 
 definePage({
   style: {
@@ -303,7 +302,7 @@ onMounted(async () => {
                 资产负债平衡
               </view>
               <view class="mt-6rpx text-24rpx text-[#999]">
-                差额 {{ formatFmsAmount(overview.balanceSheetDifference) }}
+                {{ overview.balanceSheetDifference != null ? `差额 ${formatFmsAmount(overview.balanceSheetDifference)}` : '' }}
               </view>
             </view>
             <wd-tag

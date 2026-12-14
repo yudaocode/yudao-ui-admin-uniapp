@@ -23,7 +23,7 @@
             应发工资
           </view>
           <view class="mt-8rpx text-30rpx text-[#52c41a] font-semibold">
-            {{ formatHrmMoney(record.expectedPaySalary) }}
+            {{ formatYuan(record.expectedPaySalary) }}
           </view>
         </view>
         <view class="rounded-8rpx bg-[#e6f4ff] px-16rpx py-16rpx">
@@ -31,22 +31,22 @@
             实发工资
           </view>
           <view class="mt-8rpx text-30rpx text-[#1677ff] font-semibold">
-            {{ formatHrmMoney(record.realPaySalary) }}
+            {{ formatYuan(record.realPaySalary) }}
           </view>
         </view>
       </view>
       <view class="mt-16rpx text-26rpx text-[#666]">
-        个人社保：{{ formatHrmMoney(record.personalInsuranceAmount) }}
+        个人社保：{{ formatYuan(record.personalInsuranceAmount) }}
         <text class="mx-8rpx text-[#ddd]">|</text>
-        个人公积金：{{ formatHrmMoney(record.personalProvidentFundAmount) }}
+        个人公积金：{{ formatYuan(record.personalProvidentFundAmount) }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
-        个人所得税：{{ formatHrmMoney(record.personalTax) }}
+        个人所得税：{{ formatYuan(record.personalTax) }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
-        公司社保：{{ formatHrmMoney(record.corporateInsuranceAmount) }}
+        公司社保：{{ formatYuan(record.corporateInsuranceAmount) }}
         <text class="mx-8rpx text-[#ddd]">|</text>
-        公司公积金：{{ formatHrmMoney(record.corporateProvidentFundAmount) }}
+        公司公积金：{{ formatYuan(record.corporateProvidentFundAmount) }}
       </view>
       <view class="mt-16rpx rounded-8rpx bg-[#e6f4ff] px-16rpx py-12rpx text-24rpx text-[#1677ff]">
         历史工资表已归档，仅可查询。
@@ -83,7 +83,7 @@
               {{ item.employeeName }}
             </view>
             <view class="shrink-0 text-28rpx text-[#1677ff] font-semibold">
-              {{ formatHrmMoney(item.realPaySalary) }}
+              {{ formatYuan(item.realPaySalary) }}
             </view>
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
@@ -96,9 +96,9 @@
             <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName }}
           </view>
           <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">应发：</text>{{ formatHrmMoney(item.expectedPaySalary) }}
+            <text class="mr-8rpx text-[#999]">应发：</text>{{ formatYuan(item.expectedPaySalary) }}
             <text class="mx-8rpx text-[#ddd]">|</text>
-            <text class="mr-8rpx text-[#999]">个税：</text>{{ formatHrmMoney(item.personalTax) }}
+            <text class="mr-8rpx text-[#999]">个税：</text>{{ formatYuan(item.personalTax) }}
           </view>
         </view>
       </view>
@@ -113,10 +113,10 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getSalaryMonthRecord } from '@/api/hrm/salary/month-record'
 import { getSalaryMonthEmployeeRecordPage } from '@/api/hrm/salary/month-record/employee'
-import { HrmSalaryMonthStatus } from '@/pages-hrm/utils/constants'
-import { formatHrmMoney, formatHrmYearMonth } from '@/pages-hrm/utils/format'
+import { formatHrmYearMonth, HrmSalaryMonthStatus } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import SearchForm from '../../month-record/components/search-form.vue'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any

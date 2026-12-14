@@ -12,7 +12,7 @@ import {
   formatUsageDuration,
   formatUsageRate,
   formatUsageTokens,
-} from '@/pages-ai1/utils/format'
+} from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { AiUsageDimensionEnum } from '@/utils/constants'
 import { formatDateRange, formatDateTime } from '@/utils/date'

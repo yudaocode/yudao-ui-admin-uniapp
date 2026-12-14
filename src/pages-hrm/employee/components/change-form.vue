@@ -132,7 +132,7 @@ import {
   HrmEmployeeChangeReasonOptions,
   HrmEmployeeChangeType,
   HrmEmployeeEntryStatus,
-} from '@/pages-hrm/utils/constants'
+} from '@/pages-hrm/utils'
 import EmployeeFormPicker from './employee-form-picker.vue'
 
 const emit = defineEmits<{

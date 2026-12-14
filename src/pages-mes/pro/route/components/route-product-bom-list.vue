@@ -16,7 +16,7 @@ import {
   updateRouteProductBom,
 } from '@/api/mes/pro/route/product-bom'
 import ProductBomPicker from '@/pages-mes/md/item/components/product-bom-picker.vue'
-import { formatDecimalValue } from '@/utils/format'
+import { formatDecimalValue } from '@/utils/number'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 

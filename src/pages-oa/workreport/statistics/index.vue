@@ -134,7 +134,7 @@ import { getWorkReportStatistics } from '@/api/oa/workreport'
 import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 import { navigateBackPlus } from '@/utils'
 import { formatDate, formatDateEndTime, formatDateStartTime } from '@/utils/date'
-import { OA_WORK_REPORT_TYPE } from '../../utils/constants'
+import { OA_WORK_REPORT_TYPE } from '../../utils'
 import StatisticsDetail from './components/statistics-detail.vue'
 
 definePage({

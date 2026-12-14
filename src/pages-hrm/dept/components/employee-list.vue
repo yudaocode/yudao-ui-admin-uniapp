@@ -53,7 +53,7 @@
 import type { Employee } from '@/api/hrm/employee'
 import { ref, watch } from 'vue'
 import { getEmployeePage } from '@/api/hrm/employee'
-import { HrmEmployeeStatusTab } from '@/pages-hrm/utils/constants'
+import { HrmEmployeeStatusTab } from '@/pages-hrm/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import EmployeeSearchForm from './employee-search-form.vue'

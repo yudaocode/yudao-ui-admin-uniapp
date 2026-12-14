@@ -169,14 +169,12 @@ import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import {
-  HrmBizType,
-  HrmRecruitPostStatus,
-} from '@/pages-hrm/utils/constants'
-import {
   formatRecruitPostAge,
   formatRecruitPostProgress,
   formatRecruitPostSalary,
-} from '@/pages-hrm/utils/format'
+  HrmBizType,
+  HrmRecruitPostStatus,
+} from '@/pages-hrm/utils'
 import OperateLogList from '../components/operate-log-list.vue'
 import StatusForm from '../components/status-form.vue'
 

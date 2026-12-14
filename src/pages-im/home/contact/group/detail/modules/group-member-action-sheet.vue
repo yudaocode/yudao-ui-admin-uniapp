@@ -10,10 +10,7 @@ import {
   transferGroupOwner,
 } from '@/api/im/group'
 import { removeGroupMember } from '@/api/im/group/member'
-import { GROUP_ADMIN_MAX_COUNT } from '@/pages-im/utils/config'
-import { ImGroupMemberRole } from '@/pages-im/utils/constants'
-import { toTimestamp } from '@/pages-im/utils/time'
-import { getMemberDisplayName } from '@/pages-im/utils/user'
+import { getMemberDisplayName, GROUP_ADMIN_MAX_COUNT, ImGroupMemberRole, toTimestamp } from '@/pages-im/utils'
 import GroupMemberMutePicker from '../../components/group-member-mute-picker.vue'
 
 interface MemberAction {

@@ -6,8 +6,8 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 
 import { getStock } from '@/api/erp/stock/stock'
-import { buildErpDocumentDetail } from '@/pages-erp/utils/erp'
-import { formatCount } from '@/pages-erp/utils/format'
+import { buildErpDocumentDetail } from '@/pages-erp/utils'
+import { formatCount } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 
 const props = defineProps<{ id?: number }>()

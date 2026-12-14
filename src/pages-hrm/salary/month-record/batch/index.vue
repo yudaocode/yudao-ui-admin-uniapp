@@ -47,7 +47,7 @@
             部门：{{ item.deptName }}
           </view>
           <view class="text-28rpx text-[#666]">
-            实发：{{ formatHrmMoney(item.realPaySalary) }}
+            实发：{{ formatYuan(item.realPaySalary) }}
           </view>
         </view>
       </view>
@@ -60,9 +60,9 @@ import type { SalaryMonthEmployeeRecord } from '@/api/hrm/salary/month-record/em
 import { onShow } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import { getSalaryMonthEmployeeRecordList } from '@/api/hrm/salary/month-record/employee'
-import { HrmSalaryEmployeeChangeType } from '@/pages-hrm/utils/constants'
-import { formatHrmMoney } from '@/pages-hrm/utils/format'
+import { HrmSalaryEmployeeChangeType } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   monthRecordId?: number | any

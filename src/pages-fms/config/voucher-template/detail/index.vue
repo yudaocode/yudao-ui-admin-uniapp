@@ -9,10 +9,9 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getSubjectList } from '@/api/fms/config/subject'
 import { deleteVoucherTemplate, getVoucherTemplateList } from '@/api/fms/config/voucher-template'
 import { useAccess } from '@/hooks/useAccess'
-import { formatFmsQuantity } from '@/pages-fms/utils/format'
+import { formatFmsAmount, formatFmsQuantity, formatFmsUnitPrice } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
-import { formatFmsAmount } from '@/utils/fms'
 import { parseId } from '@/utils/id'
 
 const props = defineProps<{
@@ -154,13 +153,13 @@ onMounted(async () => {
           <view class="flex items-center justify-between gap-16rpx py-8rpx text-26rpx">
             <text class="flex-shrink-0 text-[#999]">借方金额</text>
             <text class="min-w-0 flex-1 text-right text-[#333]">
-              {{ entry.debitAmount != null ? formatFmsAmount(entry.debitAmount) : '' }}
+              {{ formatFmsAmount(entry.debitAmount) }}
             </text>
           </view>
           <view class="flex items-center justify-between gap-16rpx py-8rpx text-26rpx">
             <text class="flex-shrink-0 text-[#999]">贷方金额</text>
             <text class="min-w-0 flex-1 text-right text-[#333]">
-              {{ entry.creditAmount != null ? formatFmsAmount(entry.creditAmount) : '' }}
+              {{ formatFmsAmount(entry.creditAmount) }}
             </text>
           </view>
           <view v-if="entry.quantity != null" class="flex items-center justify-between gap-16rpx py-8rpx text-26rpx">
@@ -169,7 +168,7 @@ onMounted(async () => {
           </view>
           <view v-if="entry.unitPrice != null" class="flex items-center justify-between gap-16rpx py-8rpx text-26rpx">
             <text class="flex-shrink-0 text-[#999]">单价</text>
-            <text class="min-w-0 flex-1 text-right text-[#333]">{{ formatFmsAmount(entry.unitPrice) }}</text>
+            <text class="min-w-0 flex-1 text-right text-[#333]">{{ formatFmsUnitPrice(entry.unitPrice) }}</text>
           </view>
         </view>
       </view>

@@ -9,7 +9,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { createDramaMusicAudio } from '@/api/ai1/drama/asset'
 import { generateMusic, getMusicMyPage } from '@/api/ai1/music'
 import MusicModelFormPicker from '@/pages-ai1/music/components/music-model-form-picker.vue'
-import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils/format'
+import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils'
 import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE, isAiMusicRunning } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 

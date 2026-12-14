@@ -7,7 +7,7 @@ import { onMounted, ref } from 'vue'
 
 import { getCombinationActivityPage } from '@/api/mall/promotion/combination'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 

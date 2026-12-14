@@ -182,6 +182,7 @@ import { getHomeSummary, getProductionTrend, getWorkOrderStatusDistribution } fr
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatTrendDate } from '@/utils/date'
+import { formatRatioAsPercent } from '@/utils/number'
 import YdChart from '@/pages-statistics/components/yd-chart/yd-chart.vue'
 
 definePage({
@@ -260,7 +261,7 @@ const qualityRateText = computed(() => {
   if (total <= 0) {
     return '0.0'
   }
-  return ((summary.value.todayQualifiedQuantity / total) * 100).toFixed(1)
+  return formatRatioAsPercent(summary.value.todayQualifiedQuantity, total, 1)
 })
 const kpiCards = computed<MesHomeKpiCard[]>(() => [
   {

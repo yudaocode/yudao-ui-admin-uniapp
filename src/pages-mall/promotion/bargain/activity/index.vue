@@ -7,7 +7,7 @@ import { onMounted, ref } from 'vue'
 
 import { getBargainActivityPage } from '@/api/mall/promotion/bargain'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 

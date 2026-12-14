@@ -4,10 +4,13 @@ import type { Group } from '../../../types'
 import { onShow } from '@dcloudio/uni-app'
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
-import { getGroupDisplayName as getGroupName, isGroupQuit } from '@/pages-im/utils/user'
-import { buildConversationMessageUrl } from '@/pages-im/utils/conversation'
+import {
+  buildConversationMessageUrl,
+  getGroupDisplayName as getGroupName,
+  ImConversationType,
+  isGroupQuit,
+} from '@/pages-im/utils'
 import { navigateBackPlus } from '@/utils'
-import { ImConversationType } from '@/pages-im/utils/constants'
 import { useGroupStore } from '../../../store/group-store'
 import { useImRuntimeStore } from '../../../store/runtime-store'
 import GroupItem from './modules/group-item.vue'

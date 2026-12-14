@@ -12,10 +12,10 @@ import { createPurchaseReturn, getPurchaseReturn, updatePurchaseReturn } from '@
 import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
-import { roundPrice } from '@/pages-erp/utils/format'
+import { calculatePercentPrice, roundCount, roundPrice } from '@/pages-erp/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
-import { formatMoney, toNumber } from '@/utils/format'
+import { formatYuan, toNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 import PurchaseOrderReturnPicker from './modules/purchase-order-return-picker.vue'
@@ -72,8 +72,8 @@ function refreshAmount() {
   const items = Array.isArray(formData.value.items) ? formData.value.items : []
   const totalCount = items.reduce((sum, item) => sum + toNumber(item.count), 0)
   const totalPrice = items.reduce((sum, item) => sum + toNumber(item.totalPrice), 0)
-  const discountPrice = roundPrice(totalPrice * toNumber(formData.value.discountPercent) / 100)
-  formData.value.totalCount = Number(totalCount.toFixed(3))
+  const discountPrice = calculatePercentPrice(totalPrice, formData.value.discountPercent) ?? 0
+  formData.value.totalCount = roundCount(totalCount)
   formData.value.discountPrice = discountPrice
   formData.value.totalPrice = roundPrice(totalPrice - discountPrice + toNumber(formData.value.otherPrice))
 }
@@ -121,7 +121,7 @@ function handlePurchaseOrderChange(order: ErpPurchaseOrderRespVO) {
       orderItemId: item.id,
       inCount,
       returnCount,
-      count: Number((inCount - returnCount).toFixed(3)),
+      count: roundCount(inCount - returnCount),
     }
   }).filter(item => toNumber(item.count) > 0)
   refreshAmount()
@@ -202,13 +202,13 @@ onMounted(async () => {
           <wd-form-item title="优惠率(%)" title-width="220rpx" prop="discountPercent" center>
             <wd-input-number v-model="formData.discountPercent" :min="0" :precision="2" />
           </wd-form-item>
-          <wd-cell title="退款优惠" :value="formatMoney(formData.discountPrice)" />
-          <wd-cell title="优惠后金额" :value="formatMoney(preOtherPrice)" />
+          <wd-cell title="退款优惠" :value="formatYuan(formData.discountPrice)" />
+          <wd-cell title="优惠后金额" :value="formatYuan(preOtherPrice)" />
           <wd-form-item title="其它费用" title-width="220rpx" prop="otherPrice" center>
             <wd-input-number v-model="formData.otherPrice" :min="0" :precision="2" />
           </wd-form-item>
           <AccountFormPicker v-model="formData.accountId" label="结算账户" label-width="220rpx" placeholder="请选择结算账户" :auto-default="!props.id" />
-          <wd-cell title="应退金额" :value="formatMoney(formData.totalPrice)" />
+          <wd-cell title="应退金额" :value="formatYuan(formData.totalPrice)" />
         </wd-cell-group>
       </wd-form>
 

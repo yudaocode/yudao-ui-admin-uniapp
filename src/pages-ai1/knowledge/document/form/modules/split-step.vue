@@ -17,7 +17,7 @@ import {
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import ModelFormPicker from '@/pages-ai1/model/model/components/model-form-picker.vue'
 import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 import {

@@ -268,12 +268,12 @@ import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import {
+  formatEmployeeIdType,
   HrmBizType,
   HrmEmployeeChangeType,
   HrmEmployeeEntryStatus,
   HrmEmployeeStatus,
-} from '@/pages-hrm/utils/constants'
-import { formatEmployeeIdType } from '@/pages-hrm/utils/format'
+} from '@/pages-hrm/utils'
 import CertificateList from '../components/certificate-list.vue'
 import ChangeForm from '../components/change-form.vue'
 import ChangeRecordList from '../components/change-record-list.vue'

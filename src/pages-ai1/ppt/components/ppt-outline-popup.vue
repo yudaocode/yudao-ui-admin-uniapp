@@ -4,7 +4,7 @@ import type { AiPptRespVO } from '@/api/ai1/ppt'
 import { computed, ref } from 'vue'
 
 import { getPpt, getPptMy } from '@/api/ai1/ppt'
-import { formatPptLanguage } from '@/pages-ai1/utils/format'
+import { formatPptLanguage } from '@/pages-ai1/utils'
 import { AiPptModeEnum, AiPptSourceEnum } from '@/utils/constants'
 
 const props = withDefaults(defineProps<{

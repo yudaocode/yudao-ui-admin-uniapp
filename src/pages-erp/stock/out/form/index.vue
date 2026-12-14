@@ -12,10 +12,10 @@ import { getProductSimpleList } from '@/api/erp/product/product'
 import { createStockOut, getStockOut, updateStockOut } from '@/api/erp/stock/out'
 import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
 import CustomerFormPicker from '@/pages-erp/sale/customer/components/customer-form-picker.vue'
-import { formatCount, roundPrice } from '@/pages-erp/utils/format'
+import { roundCount, roundPrice } from '@/pages-erp/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
-import { formatMoney, toNumber } from '@/utils/format'
+import { formatCount, formatYuan, toNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 import OutItemForm from './modules/out-item-form.vue'
@@ -66,7 +66,7 @@ function refreshAmount() {
   const items = Array.isArray(formData.value.items) ? formData.value.items : []
   const totalCount = items.reduce((sum, item) => sum + toNumber(item.count), 0)
   const totalPrice = items.reduce((sum, item) => sum + toNumber(item.totalPrice), 0)
-  formData.value.totalCount = Number(totalCount.toFixed(3))
+  formData.value.totalCount = roundCount(totalCount)
   formData.value.totalPrice = roundPrice(totalPrice)
 }
 
@@ -169,7 +169,7 @@ onMounted(async () => {
         </view>
         <wd-cell-group border>
           <wd-cell title="合计数量" :value="formatCount(formData.totalCount)" />
-          <wd-cell title="合计金额" :value="formatMoney(formData.totalPrice)" />
+          <wd-cell title="合计金额" :value="formatYuan(formData.totalPrice)" />
         </wd-cell-group>
       </wd-form>
 

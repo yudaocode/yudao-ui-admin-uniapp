@@ -2,8 +2,7 @@
 import type { GroupMember } from '../../../types'
 import { computed, ref, watch } from 'vue'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
-import { IM_AT_ALL_NICKNAME } from '@/pages-im/utils/constants'
-import { getMemberDisplayName } from '@/pages-im/utils/user'
+import { getMemberDisplayName, IM_AT_ALL_NICKNAME } from '@/pages-im/utils'
 
 const props = defineProps<{
   modelValue: boolean // 是否显示

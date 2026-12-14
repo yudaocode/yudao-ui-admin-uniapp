@@ -11,7 +11,7 @@
     <view class="pb-48rpx">
       <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-32rpx text-center shadow-sm">
         <view class="text-44rpx text-[#1677ff] font-semibold">
-          {{ formatHrmMoney(detailData.realPaySalary) }}
+          {{ formatYuan(detailData.realPaySalary) }}
         </view>
         <view class="mt-8rpx text-26rpx text-[#999]">
           实发金额（元）
@@ -64,7 +64,7 @@
               v-if="!option.children?.length"
               class="ml-16rpx shrink-0 text-28rpx text-[#333] font-semibold"
             >
-              {{ formatHrmMoney(option.value) }}
+              {{ formatYuan(option.value) }}
             </text>
             <text v-else class="ml-16rpx shrink-0 text-28rpx text-[#999]">
               -
@@ -79,7 +79,7 @@
               {{ child.name || '-' }}
             </text>
             <text class="ml-16rpx shrink-0 text-28rpx text-[#333] font-semibold">
-              {{ formatHrmMoney(child.value) }}
+              {{ formatYuan(child.value) }}
             </text>
           </view>
         </view>
@@ -98,7 +98,8 @@
 import type { SalarySlip, SalarySlipOption } from '@/api/hrm/salary/slip'
 import { onMounted, ref } from 'vue'
 import { getSalarySlip } from '@/api/hrm/salary/slip'
-import { formatHrmMoney, formatHrmYearMonth } from '@/pages-hrm/utils/format'
+import { formatHrmYearMonth } from '@/pages-hrm/utils'
+import { formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

@@ -2,7 +2,7 @@
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 
 import { getSimpleSubjectList } from '@/api/fms/config/subject'
-import { buildFmsSubjectOptions } from '@/pages-fms/utils/format'
+import { buildFmsSubjectOptions } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 
 defineProps<{

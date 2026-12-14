@@ -46,16 +46,16 @@
             <text class="mr-8rpx text-[#999]">停保：</text>{{ item.stoppedEmployeeCount ?? 0 }} 人
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">个人社保：</text>{{ formatHrmMoney(item.personalInsuranceAmount) }}
+            <text class="mr-8rpx text-[#999]">个人社保：</text>{{ formatYuan(item.personalInsuranceAmount) }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">公司社保：</text>{{ formatHrmMoney(item.corporateInsuranceAmount) }}
+            <text class="mr-8rpx text-[#999]">公司社保：</text>{{ formatYuan(item.corporateInsuranceAmount) }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">个人公积金：</text>{{ formatHrmMoney(item.personalProvidentFundAmount) }}
+            <text class="mr-8rpx text-[#999]">个人公积金：</text>{{ formatYuan(item.personalProvidentFundAmount) }}
           </view>
           <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">公司公积金：</text>{{ formatHrmMoney(item.corporateProvidentFundAmount) }}
+            <text class="mr-8rpx text-[#999]">公司公积金：</text>{{ formatYuan(item.corporateProvidentFundAmount) }}
           </view>
         </view>
       </view>
@@ -86,11 +86,11 @@ import {
   getLastInsuranceMonthRecord,
 } from '@/api/hrm/insurance/month-record'
 import { useAccess } from '@/hooks/useAccess'
-import { formatHrmMoney } from '@/pages-hrm/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import FirstMonthForm from './components/first-month-form.vue'
 import SearchForm from './components/search-form.vue'
+import { formatYuan } from '@/utils/number'
 
 definePage({
   style: {

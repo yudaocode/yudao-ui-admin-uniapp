@@ -113,7 +113,7 @@ import {
   HrmEmployeeQuitReasonOptions,
   HrmEmployeeQuitType,
   HrmEmployeeQuitTypeOptions,
-} from '@/pages-hrm/utils/constants'
+} from '@/pages-hrm/utils'
 
 const emit = defineEmits<{
   success: []

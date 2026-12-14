@@ -26,7 +26,7 @@
         </view>
         <view class="min-w-0 flex-1">
           <view class="truncate text-30rpx text-[#333] font-semibold">
-            {{ employee.name || "-" }}
+            {{ employee.name }}
           </view>
           <view class="mt-8rpx truncate text-24rpx text-[#999]">
             {{ employee.deptName || "未设置部门" }} ·
@@ -44,7 +44,7 @@
           <text
             class="min-w-0 flex-1 truncate text-right text-28rpx text-[#333]"
           >
-            {{ clockDetail?.groupName || "-" }}
+            {{ clockDetail?.groupName }}
           </text>
         </view>
         <view class="flex items-center justify-between gap-16rpx">
@@ -53,7 +53,7 @@
             class="mt-16rpx min-w-0 flex-1 text-right text-28rpx text-[#333]"
           >
             {{
-              clockDetail?.shiftTitle || (clockDetail?.restDay ? "休息" : "-")
+              clockDetail?.shiftTitle || (clockDetail?.restDay ? "休息" : "")
             }}
           </text>
         </view>
@@ -261,11 +261,11 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createMyAttendanceClock } from '@/api/hrm/portal/attendance/clock'
 import { getDictLabel } from '@/hooks/useDict'
-import { useAttendanceClockDevice } from '@/pages-hrm/utils/attendance'
 import {
   HrmAttendanceClockButtonStatus,
   HrmAttendanceClockType,
-} from '@/pages-hrm/utils/constants'
+  useAttendanceClockDevice,
+} from '@/pages-hrm/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 

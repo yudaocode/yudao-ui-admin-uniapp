@@ -1,12 +1,16 @@
 <script lang="ts" setup>
-import type {
-  CardMessage,
-  MaterialMessage,
-  QuoteMessage,
-} from '@/pages-im/utils/message'
+import type { CardMessage, MaterialMessage, QuoteMessage } from '@/pages-im/utils'
 import type { GroupMember, Message } from '../../../types'
 import { computed } from 'vue'
 import {
+  buildRecallTipSegments,
+  formatTimeTip,
+  getMentionCandidates,
+  getMessageSummary,
+  getQuoteFromMessage,
+  getSenderAvatar,
+  getSenderDisplayName,
+  getSenderRealNickname,
   ImConversationType,
   ImMessageReceiptStatus,
   ImMessageStatus,
@@ -15,24 +19,15 @@ import {
   isGroupNotification,
   isNormalMessage,
   isRtcCallTip,
-} from '@/pages-im/utils/constants'
-import { buildRecallTipSegments, getMessageSummary } from '@/pages-im/utils/conversation'
-import {
-  getQuoteFromMessage,
+  MESSAGE_GROUP_READ_ENABLED,
+  MESSAGE_PRIVATE_READ_ENABLED,
   parseRtcCallPayload,
   resolveFriendNotificationSegments,
   resolveGroupNotificationSegments,
   resolveRtcCallPrivateBubbleText,
   resolveRtcCallTipSegments,
-} from '@/pages-im/utils/message'
-import {
-  getMentionCandidates,
-  getSenderAvatar,
-  getSenderDisplayName,
-  getSenderRealNickname,
-} from '@/pages-im/utils/user'
-import { MESSAGE_GROUP_READ_ENABLED, MESSAGE_PRIVATE_READ_ENABLED } from '@/pages-im/utils/config'
-import { formatTimeTip, toTimestamp } from '@/pages-im/utils/time'
+  toTimestamp,
+} from '@/pages-im/utils'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import MessageBubble from '@/pages-im/components/message-bubble.vue'
 import MessageTipSegments from '@/pages-im/components/message-tip-segments.vue'

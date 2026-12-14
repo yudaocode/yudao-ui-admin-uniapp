@@ -7,12 +7,13 @@ import { onMounted, ref } from 'vue'
 
 import { getCheckOrderPage } from '@/api/wms/order/check'
 import { useAccess } from '@/hooks/useAccess'
-import { formatPrice, formatQuantity, getLossClass, roundPrice } from '@/pages-wms/utils/format'
+import { formatQuantity, getLossClass, roundPrice } from '@/pages-wms/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 
 import SearchForm from './modules/search-form.vue'
+import { formatYuan } from '@/utils/number'
 
 definePage({
   style: {
@@ -139,12 +140,12 @@ onUnload(() => {
               <text>{{ formatDate(item.orderTime) }}</text>
             </view>
             <view class="mb-12rpx flex items-center justify-between text-28rpx text-[#666]">
-              <text>总金额：{{ formatPrice(item.totalPrice) || '0.00' }}</text>
-              <text>实际金额：{{ formatPrice(item.actualPrice) || '0.00' }}</text>
+              <text>总金额：{{ formatYuan(item.totalPrice) || '0.00' }}</text>
+              <text>实际金额：{{ formatYuan(item.actualPrice) || '0.00' }}</text>
             </view>
             <view class="flex items-center justify-between text-28rpx text-[#666]">
               <text>盈亏数：<text :class="getLossClass(item.totalQuantity)">{{ formatQuantity(item.totalQuantity) || '0.00' }}</text></text>
-              <text>盈亏额：<text :class="getLossClass(getDifferencePrice(item))">{{ formatPrice(getDifferencePrice(item)) || '0.00' }}</text></text>
+              <text>盈亏额：<text :class="getLossClass(getDifferencePrice(item))">{{ formatYuan(getDifferencePrice(item)) || '0.00' }}</text></text>
             </view>
           </view>
         </view>

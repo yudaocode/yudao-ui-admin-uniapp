@@ -7,7 +7,7 @@ import { ref } from 'vue'
 import { getWalletTransactionPage } from '@/api/pay/wallet/transaction'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 import { parseId } from '@/utils/id'
 
 import SearchForm from './modules/search-form.vue'

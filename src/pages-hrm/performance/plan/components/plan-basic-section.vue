@@ -141,7 +141,7 @@ import { computed, ref } from 'vue'
 import {
   HrmPerformanceCycleType,
   HrmPerformanceCycleTypeOptions,
-} from '@/pages-hrm/utils/constants'
+} from '@/pages-hrm/utils'
 import PlanScopeList from './plan-scope-list.vue'
 
 withDefaults(defineProps<{

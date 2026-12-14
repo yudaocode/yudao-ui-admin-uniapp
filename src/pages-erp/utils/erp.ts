@@ -5,7 +5,7 @@ import { getCustomerSimpleList } from '@/api/erp/sale/customer'
 import { getStockByProductAndWarehouse, getStockCount } from '@/api/erp/stock/stock'
 import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
 import { getSimpleUserList } from '@/api/system/user'
-import { isFiniteNumberValue, toNumber } from '@/utils/format'
+import { isFiniteNumberValue, toNumber } from '@/utils/number'
 import { isEmptyValue } from '@/utils/is'
 
 import {
@@ -16,7 +16,7 @@ import {
   roundPrice,
   sumCount,
   sumPrice,
-} from './format'
+} from './number'
 
 type ErpDetailOptionKey = 'account' | 'customer' | 'product' | 'supplier' | 'user' | 'warehouse'
 type ErpOptionsMap = Record<ErpDetailOptionKey, Array<Record<string, any>>>
@@ -52,7 +52,7 @@ async function buildErpDetailOptionsMap(): Promise<ErpOptionsMap> {
 }
 
 /** 获取 ERP 选项展示名称 */
-export function getErpOptionLabel(options: Record<string, any>[], id?: unknown) {
+function getErpOptionLabel(options: Record<string, any>[], id?: unknown) {
   if (isEmptyValue(id)) {
     return ''
   }

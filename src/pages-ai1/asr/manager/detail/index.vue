@@ -8,7 +8,7 @@ import { onMounted, ref } from 'vue'
 
 import { deleteAsr, getAsr } from '@/api/ai1/asr'
 import { useAccess } from '@/hooks/useAccess'
-import { formatAsrDuration } from '@/pages-ai1/utils/format'
+import { formatAsrDuration } from '@/pages-ai1/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiAsrStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

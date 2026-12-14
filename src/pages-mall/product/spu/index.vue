@@ -8,7 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 import { parseId } from '@/utils/id'
 import { getSpuCount, getSpuPage } from '@/api/mall/product/spu'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 

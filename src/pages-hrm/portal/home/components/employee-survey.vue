@@ -105,7 +105,7 @@ import type { PortalEmployee } from '@/api/hrm/portal/employee'
 import type { SalarySlipUnreadSummary } from '@/api/hrm/portal/salary/slip'
 import dayjs from 'dayjs'
 import { computed } from 'vue'
-import { formatHrmDate } from '@/pages-hrm/utils/format'
+import { formatHrmDate } from '@/pages-hrm/utils'
 
 const props = defineProps<{
   employee?: PortalEmployee

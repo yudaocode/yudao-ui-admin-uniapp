@@ -62,7 +62,7 @@
         <wd-cell title="缺卡" :value="`${summary.misscardCount ?? 0} 次`" />
         <wd-cell title="旷工" :value="`${formatHrmDays(summary.absenteeismDays)} 天`" />
         <wd-cell title="请假" :value="`${formatHrmDays(summary.leaveDays)} 天`" />
-        <wd-cell title="考勤扣款" :value="`${formatHrmMoney(summary.attendanceDeductAmount)} 元`" />
+        <wd-cell title="考勤扣款" :value="`${formatYuan(summary.attendanceDeductAmount ?? 0)} 元`" />
       </wd-cell-group>
     </view>
 
@@ -191,7 +191,8 @@ import type { AttendanceLeave } from '@/api/hrm/attendance/leave'
 import { computed, onMounted, ref } from 'vue'
 import { getAttendanceMonthDetail } from '@/api/hrm/attendance/statistics'
 import { getStrDictOptions } from '@/hooks/useDict'
-import { formatHrmDays, formatHrmMoney } from '@/pages-hrm/utils/format'
+import { formatHrmDays } from '@/pages-hrm/utils'
+import { formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'

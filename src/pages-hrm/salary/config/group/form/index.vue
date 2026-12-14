@@ -83,7 +83,7 @@ import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-pi
 import {
   HRM_SALARY_GROUP_DEFAULT_CHANGE_RULE_LABEL,
   HRM_SALARY_GROUP_DEFAULT_STANDARD,
-} from '@/pages-hrm/utils/constants'
+} from '@/pages-hrm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'

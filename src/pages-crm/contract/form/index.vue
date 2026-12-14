@@ -17,7 +17,7 @@ import CustomerFormPicker from '@/pages-crm/customer/components/customer-form-pi
 import { useUserStore } from '@/store/user'
 import { currRoute, delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
@@ -211,7 +211,7 @@ onMounted(async () => {
           <wd-form-item title="整单折扣(%)" title-width="200rpx" prop="discountPercent">
             <wd-input-number v-model="formData.discountPercent" :min="0" :max="100" :precision="2" input-type="number" placeholder="请输入整单折扣(%)" />
           </wd-form-item>
-          <wd-form-item title="折扣后金额" title-width="200rpx" prop="totalPrice" :value="formatMoney(formData.totalPrice)" />
+          <wd-form-item title="折扣后金额" title-width="200rpx" prop="totalPrice" :value="formatYuan(formData.totalPrice)" />
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
             <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
           </wd-form-item>

@@ -102,7 +102,7 @@
               {{ item.currentReviewStage?.weight || 0 }}%
             </view>
             <view v-else class="text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">绩效得分：</text>{{ formatHrmScore(item.score) }}
+              <text class="mr-8rpx text-[#999]">绩效得分：</text>{{ formatDecimal(item.score) }}
               <text class="mx-8rpx text-[#ddd]">|</text>
               <text class="mr-8rpx text-[#999]">等级：</text>{{ item.resultLevel }}
               <text v-if="isSelfTaskTab" class="mx-8rpx text-[#ddd]">|</text>
@@ -134,11 +134,12 @@ import {
   getPortalPerformanceAssessmentTaskCount,
 } from '@/api/hrm/portal/performance/assessment'
 import {
+  checkHrmPortalAccess,
+  formatHrmDateRange,
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceStageType,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmDateRange, formatHrmScore } from '@/pages-hrm/utils/format'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils/portal'
+} from '@/pages-hrm/utils'
+import { formatDecimal } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import SearchForm from './components/search-form.vue'

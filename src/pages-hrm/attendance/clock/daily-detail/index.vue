@@ -88,7 +88,7 @@
 import type { AttendanceDailyDetail } from '@/api/hrm/attendance/statistics'
 import { computed, onMounted, ref } from 'vue'
 import { getAttendanceDailyDetail } from '@/api/hrm/attendance/statistics'
-import { formatHrmDays } from '@/pages-hrm/utils/format'
+import { formatHrmDays } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateStartTime, formatDateTime } from '@/utils/date'

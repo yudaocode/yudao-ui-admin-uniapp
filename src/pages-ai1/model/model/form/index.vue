@@ -9,7 +9,7 @@ import { computed, onMounted, ref } from 'vue'
 import { createModel, getModel, updateModel } from '@/api/ai1/model/model'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 import { AI_MODEL_INPUT_MODALITY_OPTIONS, AI_REASONING_PRESETS, AiModelInputModalityEnum, AiModelTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 

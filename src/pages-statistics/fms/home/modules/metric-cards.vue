@@ -39,7 +39,8 @@
 </template>
 
 <script lang="ts" setup>
-import { FMS_HOME_METRIC_COLORS, formatFmsAmount } from '@/utils/fms'
+import { formatFmsAmount } from '../../utils'
+import { FMS_HOME_METRIC_COLORS } from '../constants'
 import type { FmsHomeMetricRespVO, FmsHomeRespVO } from '@/api/fms/home'
 
 defineProps<{

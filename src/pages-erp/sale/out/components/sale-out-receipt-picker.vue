@@ -6,7 +6,7 @@ import { reactive, ref } from 'vue'
 import { getSaleOutPage } from '@/api/erp/sale/out'
 import ProductFormPicker from '@/pages-erp/product/product/components/product-form-picker.vue'
 import { formatDateRange, formatDateTime } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 const emit = defineEmits<{
   success: [rows: ErpSaleOutRespVO[]]
@@ -166,10 +166,10 @@ defineExpose({ open })
             </view>
             <view class="flex text-26rpx text-[#666]">
               <view class="flex-1">
-                <text class="mr-8rpx text-[#999]">应收金额：</text>{{ formatMoney(item.totalPrice) }}
+                <text class="mr-8rpx text-[#999]">应收金额：</text>{{ formatYuan(item.totalPrice) }}
               </view>
               <view class="flex-1">
-                <text class="mr-8rpx text-[#999]">已收金额：</text>{{ formatMoney(item.receiptPrice) }}
+                <text class="mr-8rpx text-[#999]">已收金额：</text>{{ formatYuan(item.receiptPrice) }}
               </view>
             </view>
           </view>

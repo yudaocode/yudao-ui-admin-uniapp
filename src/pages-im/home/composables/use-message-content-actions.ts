@@ -1,12 +1,7 @@
 import type { Ref } from 'vue'
-import type { CardMessage, MaterialMessage } from '@/pages-im/utils/message'
+import type { CardMessage, MaterialMessage } from '@/pages-im/utils'
 import { openSafeUrl } from '@/utils/url'
-import {
-  IM_AT_ALL_USER_ID,
-  ImConversationType,
-  ImFriendAddSource,
-} from '@/pages-im/utils/constants'
-import { isGroupQuit } from '@/pages-im/utils/user'
+import { IM_AT_ALL_USER_ID, ImConversationType, ImFriendAddSource, isGroupQuit } from '@/pages-im/utils'
 import { useGroupStore } from '../store/group-store'
 
 export interface GroupCardPreviewOptions {

@@ -4,7 +4,7 @@ import type { AiAgentRespVO } from '@/api/ai1/agent'
 import type { AiModelRespVO } from '@/api/ai1/model/model'
 import type { AiSessionRespVO } from '@/api/ai1/session'
 import type { SessionStreamHandlers } from '@/api/ai1/session/message'
-import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai1/utils/session'
+import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai1/utils'
 
 import { onShow, onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -27,8 +27,7 @@ import {
   stopSessionMessageMy,
 } from '@/api/ai1/session/message'
 import { createSseController } from '@/http/sse'
-import { getReasoningLevels, resolveReasoningLevel } from '@/pages-ai1/utils/reasoning'
-import { getSessionMessageText } from '@/pages-ai1/utils/session'
+import { getReasoningLevels, getSessionMessageText, resolveReasoningLevel } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import {
   AiModelTypeEnum,

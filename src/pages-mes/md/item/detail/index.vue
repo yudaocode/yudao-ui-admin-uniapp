@@ -18,6 +18,7 @@ import ItemBatchConfigSection from './modules/item-batch-config-section.vue'
 import ItemBomList from './modules/item-bom-list.vue'
 import ItemProcessPictureList from './modules/item-process-picture-list.vue'
 import ItemSubstituteList from './modules/item-substitute-list.vue'
+import { formatDecimalValue } from '@/utils/number'
 
 const props = defineProps<{ id?: number | string }>()
 
@@ -64,9 +65,7 @@ function handleTabChange({ index }: { index: number }) {
 
 /** 格式化库存数量 */
 function formatStock(value?: number) {
-  if (value === undefined || value === null)
-    return ''
-  return String(Number(value.toFixed(2)))
+  return formatDecimalValue(value, 2, { trimTrailingZeros: true })
 }
 
 /** 加载物料产品详情 */

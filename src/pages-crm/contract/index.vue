@@ -10,7 +10,7 @@ import { CRM_SCENE_TYPES } from '@/api/crm/permission'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 import SearchForm from './modules/search-form.vue'
 
@@ -137,7 +137,7 @@ onUnload(() => {
             <text class="mr-8rpx text-[#999]">客户：</text>{{ item.customerName }}
           </view>
           <view v-if="item.totalPrice !== undefined && item.totalPrice !== null" class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">金额：</text>{{ formatMoney(item.totalPrice) }}
+            <text class="mr-8rpx text-[#999]">金额：</text>{{ formatYuan(item.totalPrice) }}
           </view>
         </view>
       </view>

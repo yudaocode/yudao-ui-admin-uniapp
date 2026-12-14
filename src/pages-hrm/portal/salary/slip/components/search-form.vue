@@ -89,7 +89,7 @@ import { computed, reactive, ref } from 'vue'
 import {
   HRM_SALARY_SLIP_SORT_OPTIONS,
   HrmSalarySlipSort,
-} from '@/pages-hrm/utils/constants'
+} from '@/pages-hrm/utils'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { formatDate } from '@/utils/date'
 

@@ -10,7 +10,7 @@ import { getOrder, submitOrder } from '@/api/pay/order'
 import { decodeUrlText, navigateBackPlus } from '@/utils'
 import { PayChannelEnum, PayDisplayModeEnum, PayOrderStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 import { isOpenableUrl } from '@/utils/url'
 
 const props = defineProps<{

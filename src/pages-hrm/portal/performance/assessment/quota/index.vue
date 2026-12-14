@@ -219,12 +219,13 @@ import {
   getPortalPerformanceAssessment,
 } from '@/api/hrm/portal/performance/assessment'
 import {
+  checkHrmPortalAccess,
   HrmPerformanceConfirmationResult,
   HrmPerformanceQuotaScoreType,
   HrmPerformanceStageType,
-} from '@/pages-hrm/utils/constants'
-import { isCompletionRateQuota, isValidTargetValue } from '@/pages-hrm/utils/performance'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils/portal'
+  isCompletionRateQuota,
+  isValidTargetValue,
+} from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 

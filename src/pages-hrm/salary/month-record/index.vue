@@ -54,19 +54,19 @@
               实发工资
             </view>
             <view class="mt-8rpx text-32rpx text-[#1677ff] font-semibold">
-              {{ formatHrmMoney(record.realPaySalary) }}
+              {{ formatYuan(record.realPaySalary) }}
             </view>
           </view>
         </view>
         <view class="mt-16rpx text-26rpx text-[#666]">
-          应发：{{ formatHrmMoney(record.expectedPaySalary) }}
+          应发：{{ formatYuan(record.expectedPaySalary) }}
           <text class="mx-8rpx text-[#ddd]">|</text>
-          个税：{{ formatHrmMoney(record.personalTax) }}
+          个税：{{ formatYuan(record.personalTax) }}
         </view>
         <view class="mt-8rpx text-26rpx text-[#666]">
-          个人社保：{{ formatHrmMoney(record.personalInsuranceAmount) }}
+          个人社保：{{ formatYuan(record.personalInsuranceAmount) }}
           <text class="mx-8rpx text-[#ddd]">|</text>
-          个人公积金：{{ formatHrmMoney(record.personalProvidentFundAmount) }}
+          个人公积金：{{ formatYuan(record.personalProvidentFundAmount) }}
         </view>
         <view
           v-if="isArchived"
@@ -120,7 +120,7 @@
                 {{ item.employeeName }}
               </view>
               <view class="shrink-0 text-28rpx text-[#1677ff] font-semibold">
-                {{ formatHrmMoney(item.realPaySalary) }}
+                {{ formatYuan(item.realPaySalary) }}
               </view>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
@@ -138,9 +138,9 @@
               <text class="mr-8rpx text-[#999]">实际：</text>{{ formatHrmDays(item.actualWorkDay) }}
             </view>
             <view class="text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">应发：</text>{{ formatHrmMoney(item.expectedPaySalary) }}
+              <text class="mr-8rpx text-[#999]">应发：</text>{{ formatYuan(item.expectedPaySalary) }}
               <text class="mx-8rpx text-[#ddd]">|</text>
-              <text class="mr-8rpx text-[#999]">个税：</text>{{ formatHrmMoney(item.personalTax) }}
+              <text class="mr-8rpx text-[#999]">个税：</text>{{ formatYuan(item.personalTax) }}
             </view>
           </view>
         </view>
@@ -204,18 +204,16 @@ import {
 } from '@/api/hrm/salary/month-record/employee'
 import { useAccess } from '@/hooks/useAccess'
 import {
-  HrmSalaryEmployeeChangeType,
-  HrmSalaryMonthStatus,
-} from '@/pages-hrm/utils/constants'
-import {
   formatHrmDateRange,
   formatHrmDays,
-  formatHrmMoney,
-} from '@/pages-hrm/utils/format'
+  HrmSalaryEmployeeChangeType,
+  HrmSalaryMonthStatus,
+} from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import ReadinessAlert from './components/readiness-alert.vue'
 import SearchForm from './components/search-form.vue'
+import { formatYuan } from '@/utils/number'
 
 definePage({
   style: {

@@ -93,7 +93,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { StatisticsSection } from '@/pages-statistics/utils/statistics'
+import type { StatisticsSection } from '@/pages-statistics/utils'
 import { computed, onMounted, reactive, ref } from 'vue'
 import {
   getContractSummary,
@@ -112,10 +112,11 @@ import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
+import { formatRatioAsPercent } from '@/utils/number'
 import {
   getDefaultDeptId,
   normalizeRows,
-} from '@/pages-statistics/utils/statistics'
+} from '@/pages-statistics/utils'
 import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
 
 definePage({
@@ -186,8 +187,8 @@ const sections = [
     load: async (params: Record<string, any>) => (await getCustomerSummaryByUser(params)).map((item: any) => ({
       ...item,
       // 客户成交率 = 成交客户 / 新增客户 × 100；回款完成率 = 回款金额 / 合同金额 × 100，对齐 PC CustomerSummary
-      customerDealRate: item.customerCreateCount ? Number(((item.customerDealCount / item.customerCreateCount) * 100).toFixed(2)) : 0,
-      receivableRate: item.contractPrice ? Number(((item.receivablePrice / item.contractPrice) * 100).toFixed(2)) : 0,
+      customerDealRate: formatRatioAsPercent(item.customerDealCount, item.customerCreateCount),
+      receivableRate: formatRatioAsPercent(item.receivablePrice, item.contractPrice),
     })),
     chart: {
       type: 'bar',
@@ -234,7 +235,7 @@ const sections = [
     ],
     load: async (params: Record<string, any>) => (await getCustomerSummaryByDate(params)).map((item: any) => ({
       ...item,
-      conversionRate: item.customerCreateCount ? Number(((item.customerDealCount / item.customerCreateCount) * 100).toFixed(2)) : 0,
+      conversionRate: Number(formatRatioAsPercent(item.customerDealCount, item.customerCreateCount)),
     })), // 转化率 = 成交客户 / 新增客户 × 100，对齐 PC CustomerConversionStat
     chart: { type: 'line', categoryProp: 'time', series: [{ name: '转化率(%)', prop: 'conversionRate' }] },
   },

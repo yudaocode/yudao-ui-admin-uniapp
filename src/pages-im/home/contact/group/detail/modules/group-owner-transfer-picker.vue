@@ -4,7 +4,7 @@ import { ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { transferGroupOwner } from '@/api/im/group'
-import { getMemberDisplayName } from '@/pages-im/utils/user'
+import { getMemberDisplayName } from '@/pages-im/utils'
 import GroupMemberPicker from '../../components/group-member-picker.vue'
 
 const props = defineProps<{

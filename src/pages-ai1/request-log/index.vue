@@ -6,7 +6,7 @@ import { nextTick, ref } from 'vue'
 
 import { getRequestLogPage } from '@/api/ai1/request-log'
 import { getDictLabel } from '@/hooks/useDict'
-import { formatTokenCount } from '@/pages-ai1/utils/format'
+import { formatTokenCount } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

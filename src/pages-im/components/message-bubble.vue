@@ -9,14 +9,17 @@ import type {
   MentionCandidate,
   MergeMessage,
   VideoMessage,
-} from '@/pages-im/utils/message'
+} from '@/pages-im/utils'
 import { computed, onUnmounted } from 'vue'
 import { useVoicePlayer } from '@/pages-im/home/composables/use-voice-player'
-import { ImMessageType } from '@/pages-im/utils/constants'
-import { MESSAGE_MERGE_PREVIEW_LINES } from '@/pages-im/utils/config'
-import { getMessageSummary } from '@/pages-im/utils/conversation'
-import { getImageUrl } from '@/pages-im/utils/image'
-import { parseMessage, parseTextSegments } from '@/pages-im/utils/message'
+import {
+  getImageUrl,
+  getMessageSummary,
+  ImMessageType,
+  MESSAGE_MERGE_PREVIEW_LINES,
+  parseMessage,
+  parseTextSegments,
+} from '@/pages-im/utils'
 import { formatFileSize, openAttachment } from '@/utils/download'
 import CardBubble from './card-bubble.vue'
 import MaterialBubble from './material-bubble.vue'

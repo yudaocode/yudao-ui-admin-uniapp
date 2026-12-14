@@ -73,7 +73,7 @@ import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSalaryTaxRuleList } from '@/api/hrm/salary/config/tax-rule'
 import { useAccess } from '@/hooks/useAccess'
-import { formatHrmSalaryTaxCycleType } from '@/pages-hrm/utils/format'
+import { formatHrmSalaryTaxCycleType } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 

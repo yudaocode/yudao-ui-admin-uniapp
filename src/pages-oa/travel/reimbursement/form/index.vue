@@ -174,6 +174,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime, toTimestamp } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
+import { formatFenToYuan, yuanToFen } from '@/utils/number'
 
 /** 费用明细行：发生日期本地用时间戳承接，提交时直接传给后端 */
 interface ExpenseItemRow {
@@ -215,8 +216,10 @@ const dayCount = computed(() => // 出差天数预览，与后端 getDaysBetween
 const startTimeVisible = ref(false) // 开始日期选择器显示状态
 const endTimeVisible = ref(false) // 结束日期选择器显示状态
 const items = ref<ExpenseItemRow[]>([]) // 费用明细
-const totalPrice = computed(() => // 报销总金额：按费用明细金额汇总
-  items.value.reduce((sum, row) => sum + (Number(row.price) || 0), 0).toFixed(2))
+const totalPrice = computed(() => { // 报销总金额：按费用明细金额汇总
+  const totalFen = items.value.reduce((sum, row) => sum + yuanToFen(row.price ?? 0), 0)
+  return formatFenToYuan(totalFen)
+})
 const formSchema = createFormSchema({
   reason: [{ required: true, message: '出差事由不能为空' }],
 }) // 表单校验规则

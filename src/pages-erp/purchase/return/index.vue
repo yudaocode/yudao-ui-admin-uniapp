@@ -7,11 +7,10 @@ import { onMounted, ref } from 'vue'
 
 import { getPurchaseReturnPage } from '@/api/erp/purchase/return'
 import { useAccess } from '@/hooks/useAccess'
-import { formatCount } from '@/pages-erp/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
+import { formatCount, formatYuan } from '@/utils/number'
 
 import SearchForm from './modules/search-form.vue'
 
@@ -134,15 +133,15 @@ onUnload(() => {
                   <text class="mr-8rpx text-[#999]">总数量：</text>{{ formatCount(item.totalCount) }}
                 </view>
                 <view class="flex-1">
-                  <text class="mr-8rpx text-[#999]">已退：</text>{{ formatMoney(item.refundPrice) }}
+                  <text class="mr-8rpx text-[#999]">已退：</text>{{ formatYuan(item.refundPrice) }}
                 </view>
               </view>
               <view class="flex text-28rpx text-[#666]">
                 <view class="flex-1">
-                  <text class="mr-8rpx text-[#999]">应退：</text>{{ formatMoney(item.totalPrice) }}
+                  <text class="mr-8rpx text-[#999]">应退：</text>{{ formatYuan(item.totalPrice) }}
                 </view>
                 <view class="flex-1">
-                  <text class="mr-8rpx text-[#999]">未退：</text>{{ formatMoney(getUnrefundedPrice(item)) }}
+                  <text class="mr-8rpx text-[#999]">未退：</text>{{ formatYuan(getUnrefundedPrice(item)) }}
                 </view>
               </view>
             </view>

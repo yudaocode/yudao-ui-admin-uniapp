@@ -6,7 +6,20 @@ import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
 import type { WmsWarehouseRespVO } from '@/api/wms/md/warehouse'
 import type { WmsCheckOrderRespVO, WmsCheckOrderSaveReqVO } from '@/api/wms/order/check'
 import type { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
-import type { InputNumberValue } from '@/pages-wms/utils/format'
+import type { InputNumberValue } from '@/pages-wms/utils'
+import {
+  dividePrice,
+  formatQuantity,
+  generateOrderNo,
+  getLossClass,
+  multiplyPrice,
+  PRICE_PRECISION,
+  QUANTITY_PRECISION,
+  roundPrice,
+  sumPrice,
+  toOptionalNumber,
+} from '@/pages-wms/utils'
+import { formatYuan } from '@/utils/number'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -16,19 +29,6 @@ import { getInventoryList } from '@/api/wms/inventory'
 import { createCheckOrder, getCheckOrder, updateCheckOrder } from '@/api/wms/order/check'
 import WarehouseFormPicker from '@/components/wms-select/warehouse-form-picker.vue'
 import ItemSkuPicker from '@/pages-wms/md/item/components/item-sku-picker.vue'
-import {
-  dividePrice,
-  formatPrice,
-  formatQuantity,
-  getLossClass,
-  multiplyPrice,
-  PRICE_PRECISION,
-  QUANTITY_PRECISION,
-  roundPrice,
-  sumPrice,
-  toOptionalNumber,
-} from '@/pages-wms/utils/format'
-import { generateOrderNo } from '@/pages-wms/utils/order'
 import { delay, navigateBackPlus } from '@/utils'
 import { WmsOrderStatusEnum, WmsOrderUpdateStatusList } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
@@ -386,7 +386,7 @@ onMounted(getDetail)
             title="请选择单据日期"
             type="date"
           />
-          <wd-cell title="实际金额" :value="formatPrice(actualPrice) || '0.00'" />
+          <wd-cell title="实际金额" :value="formatYuan(actualPrice) || '0.00'" />
           <wd-form-item title="备注" title-width="180rpx">
             <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="255" clearable />
           </wd-form-item>
@@ -439,7 +439,7 @@ onMounted(getDetail)
             </wd-cell>
             <wd-cell title="盈亏金额">
               <text :class="getLossClass(getDifferencePrice(detail))">
-                {{ formatPrice(getDifferencePrice(detail)) || '0.00' }}
+                {{ formatYuan(getDifferencePrice(detail)) || '0.00' }}
               </text>
             </wd-cell>
           </wd-cell-group>

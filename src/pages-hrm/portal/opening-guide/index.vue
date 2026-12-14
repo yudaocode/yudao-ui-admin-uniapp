@@ -46,7 +46,7 @@
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue'
 import { useAccess } from '@/hooks/useAccess'
-import { redirectBoundEmployeeFromOpeningGuide } from '@/pages-hrm/utils/portal'
+import { redirectBoundEmployeeFromOpeningGuide } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 
 definePage({

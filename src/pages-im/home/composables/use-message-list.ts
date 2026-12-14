@@ -1,6 +1,6 @@
 import { compareId, isPositiveId } from '@/utils/id'
 import type { Ref } from 'vue'
-import type { MessageDO } from '@/pages-im/utils/db'
+import type { MessageDO } from '@/pages-im/utils'
 import type { Message } from '../types'
 import type { ImGroupMessageRespVO } from '@/api/im/message/group'
 import type { ImPrivateMessageRespVO } from '@/api/im/message/private'
@@ -10,16 +10,17 @@ import { getGroupMessageList } from '@/api/im/message/group'
 import { getPrivateMessageList } from '@/api/im/message/private'
 import { useUserStore } from '@/store/user'
 import {
+  getClientConversationId,
+  ImConversationType,
+  ImMessageStatus,
+  ImMessageType,
+  initDb,
+  isSameConversationMessage,
   MESSAGE_CHAT_PAGE_SIZE,
   MESSAGE_TIME_TIP_GAP_MS,
-} from '@/pages-im/utils/config'
-import {
-  isSameConversationMessage,
   parseRecallMessageId,
-} from '@/pages-im/utils/message'
-import { toTimestamp } from '@/pages-im/utils/time'
-import { ImConversationType, ImMessageStatus, ImMessageType } from '@/pages-im/utils/constants'
-import { getClientConversationId, initDb } from '@/pages-im/utils/db'
+  toTimestamp,
+} from '@/pages-im/utils'
 import { buildMessageFromDO, useMessageStore } from '../store/message-store'
 
 /** 管理聊天消息列表、历史分页、定位与首屏实时消息合并 */

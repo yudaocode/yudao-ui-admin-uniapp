@@ -11,7 +11,7 @@ import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick
 import { useUserStore } from '@/store/user'
 import { getOrderPage } from '@/api/mall/trade/delivery/pick-up-order'
 import { getOrderByPickUpVerifyCode, pickUpOrderByVerifyCode } from '@/api/mall/trade/order'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { useAccess } from '@/hooks/useAccess'
 import { DICT_TYPE } from '@/utils/constants'

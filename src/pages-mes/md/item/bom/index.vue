@@ -11,7 +11,7 @@ import { createProductBom, deleteProductBom, getProductBomListByItemId, updatePr
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDecimalValue } from '@/utils/format'
+import { formatDecimalValue } from '@/utils/number'
 import { parseId } from '@/utils/id'
 
 import ItemPicker from '../components/item-picker.vue'

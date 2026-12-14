@@ -14,7 +14,7 @@ import ModelProviderFormPicker from '@/pages-ai1/model/provider/components/model
 import SkillFormPicker from '@/pages-ai1/skill/components/skill-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 import AgentDraftPopup from './modules/agent-draft-popup.vue'

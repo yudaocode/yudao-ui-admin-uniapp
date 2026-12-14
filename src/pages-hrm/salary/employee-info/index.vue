@@ -78,7 +78,7 @@
           <view class="text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">工资合计：</text>
             <text class="text-[#333] font-medium">
-              {{ formatHrmMoney(getSalaryTotal(item)) }}
+              {{ formatYuan(getSalaryTotal(item)) }}
             </text>
           </view>
         </view>
@@ -110,10 +110,11 @@ import {
 import { getDictLabel } from '@/hooks/useDict'
 import { useAccess } from '@/hooks/useAccess'
 import {
+  formatHrmDate,
   HrmEmployeeStatus,
   HrmEmployeeStatusTab,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmDate, formatHrmMoney } from '@/pages-hrm/utils/format'
+} from '@/pages-hrm/utils'
+import { formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import SearchForm from './components/search-form.vue'

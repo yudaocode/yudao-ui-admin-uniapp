@@ -8,17 +8,15 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { deleteSpeechMy, getSpeechMy, getSpeechMyPage } from '@/api/ai1/speech'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 import {
-  formatSpeechSpeed,
-  getSpeechFormatLabel,
-  getSpeechVoiceLabel,
-} from '@/pages-ai1/utils/format'
-import {
   AiSpeechStatusEnum,
   AiSpeechStatusLabels,
   canPlaySpeech,
+  formatSpeechSpeed,
+  getSpeechFormatLabel,
   getSpeechStatusTagType,
+  getSpeechVoiceLabel,
   isSpeechRunning,
-} from '@/pages-ai1/utils/speech'
+} from '@/pages-ai1/utils'
 import { formatDateTime } from '@/utils/date'
 
 const emit = defineEmits<{

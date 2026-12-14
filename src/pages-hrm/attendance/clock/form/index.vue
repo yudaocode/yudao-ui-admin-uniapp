@@ -93,7 +93,7 @@ import {
 import {
   HrmAttendanceClockType,
   HrmEmployeeEntryStatus,
-} from '@/pages-hrm/utils/constants'
+} from '@/pages-hrm/utils'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'

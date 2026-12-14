@@ -2,7 +2,7 @@
 import type { FmsTrialBalanceRespVO } from '@/api/fms/config/initial-balance'
 
 import { getTrialBalance } from '@/api/fms/config/initial-balance'
-import { formatFmsAmount } from '@/utils/fms'
+import { formatFmsAmount } from '@/pages-fms/utils'
 
 const visible = ref(false)
 const result = ref<FmsTrialBalanceRespVO>() // 试算平衡结果

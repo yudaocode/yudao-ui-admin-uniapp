@@ -3,9 +3,7 @@ import type { Message } from '../../../types'
 import { computed, ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { unpinGroupMessage } from '@/api/im/group'
-import { getMessageSummary } from '@/pages-im/utils/conversation'
-import { getSenderDisplayName } from '@/pages-im/utils/user'
-import { ImConversationType } from '@/pages-im/utils/constants'
+import { getMessageSummary, getSenderDisplayName, ImConversationType } from '@/pages-im/utils'
 import { useGroupStore } from '../../../store/group-store'
 
 const props = defineProps<{

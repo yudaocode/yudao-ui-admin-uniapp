@@ -7,7 +7,7 @@ import { onMounted, ref } from 'vue'
 
 import { getCouponPage } from '@/api/mall/promotion/coupon/coupon'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 

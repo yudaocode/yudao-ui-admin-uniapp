@@ -8,6 +8,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 import OrderSearchForm from './order-search-form.vue'
+import { formatDisplayMoney } from '@/utils/number'
 
 const props = defineProps<{
   userId?: number | any
@@ -16,11 +17,6 @@ const props = defineProps<{
 const list = ref<TradeOrderPageItemRespVO[]>([])
 const pagingRef = ref<ZPagingRef<TradeOrderPageItemRespVO>>()
 const queryParams = ref<TradeOrderPageReqVO>({})
-
-/** 金额分转元展示 */
-function formatAmount(value?: number | string) {
-  return `￥${(Number(value || 0) / 100).toFixed(2)}`
-}
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
@@ -107,7 +103,7 @@ watch(
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">支付金额：</text>
-            <text>{{ formatAmount(item.payPrice) }}</text>
+            <text>{{ formatDisplayMoney(item.payPrice) }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">商品数量：</text>

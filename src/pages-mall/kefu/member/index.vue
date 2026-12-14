@@ -15,7 +15,7 @@ import { getSpuList } from '@/api/mall/product/spu'
 import { getOrderPage } from '@/api/mall/trade/order'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { fenToYuan } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 import { formatDate } from '@/utils/date'
 
 const props = defineProps<{ userId?: number | any }>()
@@ -78,7 +78,7 @@ async function queryBrowse(pageNo: number, pageSize: number) {
         spuId: record.spuId,
         spuName: spu?.name,
         picUrl: spu?.picUrl,
-        price: fenToYuan(spu?.price).toFixed(2),
+        price: formatDisplayMoney(spu?.price),
         createTime: (record as { createTime?: string }).createTime, // 后端浏览记录 VO 未声明 createTime，沿用原展示逻辑
       }
     })
@@ -166,11 +166,11 @@ loadMember()
             账户信息
           </view>
           <wd-cell-group border>
-            <wd-cell title="当前余额" :value="`￥${fenToYuan(wallet.balance).toFixed(2)}`" />
-            <wd-cell title="充值金额" :value="`￥${fenToYuan(wallet.totalRecharge).toFixed(2)}`" />
-            <wd-cell title="支出金额" :value="`￥${fenToYuan(wallet.totalExpense).toFixed(2)}`" />
-            <wd-cell title="当前积分" :value="member.point != null ? String(member.point) : '-'" />
-            <wd-cell title="总积分" :value="member.totalPoint != null ? String(member.totalPoint) : '-'" />
+            <wd-cell title="当前余额" :value="formatDisplayMoney(wallet.balance)" />
+            <wd-cell title="充值金额" :value="formatDisplayMoney(wallet.totalRecharge)" />
+            <wd-cell title="支出金额" :value="formatDisplayMoney(wallet.totalExpense)" />
+            <wd-cell title="当前积分" :value="member.point" />
+            <wd-cell title="总积分" :value="member.totalPoint" />
           </wd-cell-group>
         </view>
       </view>
@@ -250,7 +250,7 @@ loadMember()
           </view>
           <view class="mt-12rpx flex items-center justify-between border-t border-[#f5f5f5] pt-12rpx text-24rpx text-[#999]">
             <text>{{ formatDate(order.createTime, 'YYYY-MM-DD HH:mm') }}</text>
-            <text>共 {{ order.productCount || 0 }} 件 实付 <text class="text-[#ff3000]">￥{{ fenToYuan(order.payPrice).toFixed(2) }}</text></text>
+            <text>共 {{ order.productCount || 0 }} 件 实付 <text class="text-[#ff3000]">{{ formatDisplayMoney(order.payPrice) }}</text></text>
           </view>
         </view>
       </view>

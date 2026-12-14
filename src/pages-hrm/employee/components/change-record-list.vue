@@ -46,7 +46,7 @@ import { formatDateTime } from '@/utils/date'
 import {
   formatEmployeeChangeReason,
   formatEmployeeChangeType,
-} from '@/pages-hrm/utils/format'
+} from '@/pages-hrm/utils'
 
 const props = defineProps<{
   employeeId: number

@@ -4,8 +4,8 @@ import type { AiRequestLogStatisticsRespVO } from '@/api/ai1/request-log'
 import { ref } from 'vue'
 
 import { getRequestLogStatistics } from '@/api/ai1/request-log'
-import { formatTokenCount } from '@/pages-ai1/utils/format'
-import { formatNumber } from '@/utils/format'
+import { formatTokenCount } from '@/pages-ai1/utils'
+import { formatNumber } from '@/utils/number'
 
 const loading = ref(false)
 const statistics = ref<AiRequestLogStatisticsRespVO>() // 筛选结果统计；未加载或加载失败时为空，不展示 0

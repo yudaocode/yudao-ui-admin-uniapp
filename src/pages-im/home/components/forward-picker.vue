@@ -1,10 +1,9 @@
 <script lang="ts" setup>
-import type { ConversationDO } from '@/pages-im/utils/db'
+import type { ConversationDO } from '@/pages-im/utils'
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
-import { ImConversationType } from '@/pages-im/utils/constants'
-import { filterConversationsByKeyword } from '@/pages-im/utils/conversation'
+import { filterConversationsByKeyword, ImConversationType } from '@/pages-im/utils'
 import { useConversationStore } from '../store/conversation-store'
 
 const props = defineProps<{

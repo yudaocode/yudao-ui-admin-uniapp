@@ -6,7 +6,7 @@ import { computed } from 'vue'
 
 import YdMap from '@/components/yudao-ui/yd-map/yd-map.vue'
 import { gcj02ToBd09 } from '@/utils/coordinate'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 import { openUrl } from '@/utils/url'
 
 import MediaPreview from './media-preview.vue'

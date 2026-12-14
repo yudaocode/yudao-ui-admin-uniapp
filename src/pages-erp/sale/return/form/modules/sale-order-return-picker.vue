@@ -6,7 +6,7 @@ import { reactive, ref } from 'vue'
 
 import { getSaleOrder, getSaleOrderPage } from '@/api/erp/sale/order'
 import ProductFormPicker from '@/pages-erp/product/product/components/product-form-picker.vue'
-import { formatCount } from '@/pages-erp/utils/format'
+import { formatCount } from '@/utils/number'
 import { formatDateRange, formatDateTime } from '@/utils/date'
 
 const emit = defineEmits<{

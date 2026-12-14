@@ -7,11 +7,10 @@ import { onMounted, ref } from 'vue'
 
 import { getSaleOrderPage } from '@/api/erp/sale/order'
 import { useAccess } from '@/hooks/useAccess'
-import { formatCount } from '@/pages-erp/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
+import { formatCount, formatYuan } from '@/utils/number'
 
 import SearchForm from './modules/search-form.vue'
 
@@ -138,10 +137,10 @@ onUnload(() => {
               </view>
               <view class="flex text-28rpx text-[#666]">
                 <view class="flex-1">
-                  <text class="mr-8rpx text-[#999]">含税金额：</text>{{ formatMoney(item.totalPrice) }}
+                  <text class="mr-8rpx text-[#999]">含税金额：</text>{{ formatYuan(item.totalPrice) }}
                 </view>
                 <view class="flex-1">
-                  <text class="mr-8rpx text-[#999]">订金：</text>{{ formatMoney(item.depositPrice) }}
+                  <text class="mr-8rpx text-[#999]">订金：</text>{{ formatYuan(item.depositPrice) }}
                 </view>
               </view>
             </view>

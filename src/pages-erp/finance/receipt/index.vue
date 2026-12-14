@@ -10,7 +10,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 import SearchForm from './modules/search-form.vue'
 
@@ -129,10 +129,10 @@ onUnload(() => {
               </view>
               <view class="flex text-28rpx text-[#666]">
                 <view class="flex-1">
-                  <text class="mr-8rpx text-[#999]">合计：</text>{{ formatMoney(item.totalPrice) }}
+                  <text class="mr-8rpx text-[#999]">合计：</text>{{ formatYuan(item.totalPrice) }}
                 </view>
                 <view class="flex-1">
-                  <text class="mr-8rpx text-[#999]">实收：</text>{{ formatMoney(item.receiptPrice) }}
+                  <text class="mr-8rpx text-[#999]">实收：</text>{{ formatYuan(item.receiptPrice) }}
                 </view>
               </view>
             </view>

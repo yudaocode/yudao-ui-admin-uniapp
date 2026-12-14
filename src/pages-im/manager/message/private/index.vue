@@ -6,7 +6,7 @@ import { ref } from 'vue'
 
 import { getManagerPrivateMessagePage } from '@/api/im/manager/message/private'
 import { getDictLabel } from '@/hooks/useDict'
-import { getMessageSummary } from '@/pages-im/utils/conversation'
+import { getMessageSummary } from '@/pages-im/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

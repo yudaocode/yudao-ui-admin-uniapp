@@ -5,26 +5,25 @@ import { getGroupMessageList } from '@/api/im/message/group'
 import { getPrivateMessageList } from '@/api/im/message/private'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import {
+  buildRecallTip,
   CommonStatusEnum,
+  formatHistoryTime,
+  getClientConversationId,
+  getFriendDisplayName,
+  getGroupDisplayName,
+  getMemberDisplayName,
+  getMessageSummary,
+  getSenderDisplayName,
+  getSenderRealNickname,
   ImConversationType,
   ImMessageStatus,
   ImMessageType,
   isFriendChatTip,
   isGroupNotification,
   isRtcCallTip,
-} from '@/pages-im/utils/constants'
-import { buildRecallTip, getMessageSummary } from '@/pages-im/utils/conversation'
-import { getClientConversationId } from '@/pages-im/utils/db'
-import { parseRecallMessageId } from '@/pages-im/utils/message'
-import { formatHistoryTime } from '@/pages-im/utils/time'
-import {
-  getFriendDisplayName,
-  getGroupDisplayName,
-  getMemberDisplayName,
-  getSenderDisplayName,
-  getSenderRealNickname,
+  parseRecallMessageId,
   getSenderAvatar as resolveSenderAvatar,
-} from '@/pages-im/utils/user'
+} from '@/pages-im/utils'
 import { useUserStore } from '@/store/user'
 import { formatDate } from '@/utils/date'
 import { compareId, parseId } from '@/utils/id'

@@ -5,7 +5,7 @@ import { storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { IM_EMOJI_LIST } from '@/pages-im/utils/emoji'
+import { IM_EMOJI_LIST } from '@/pages-im/utils'
 import { useMediaUploader } from '../../../composables/use-media-uploader'
 import { useFaceStore } from '../../../store/face-store'
 

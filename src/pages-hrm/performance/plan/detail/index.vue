@@ -287,7 +287,6 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { HrmBizType, HrmPerformancePlanStatus } from '@/pages-hrm/utils/constants'
 import {
   formatHrmDate,
   formatHrmDateRange,
@@ -295,7 +294,9 @@ import {
   formatHrmPerformancePlanCycle,
   formatHrmPerformanceQuotaSettingType,
   formatHrmPerformanceRaterType,
-} from '@/pages-hrm/utils/format'
+  HrmBizType,
+  HrmPerformancePlanStatus,
+} from '@/pages-hrm/utils'
 import AddEmployeeForm from '../components/add-employee-form.vue'
 import OperateLogList from '../components/operate-log-list.vue'
 import SearchEmployeeForm from '../components/search-employee-form.vue'

@@ -65,7 +65,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import { saveInsuranceEmployeeInfo } from '@/api/hrm/insurance/employee-info'
 import SchemeFormPicker from '@/pages-hrm/insurance/month-record/components/scheme-form-picker.vue'
-import { formatHrmMonth } from '@/pages-hrm/utils/format'
+import { formatHrmMonth } from '@/pages-hrm/utils'
 import { createFormSchema } from '@/utils/wot'
 
 const emit = defineEmits<{ success: [] }>()

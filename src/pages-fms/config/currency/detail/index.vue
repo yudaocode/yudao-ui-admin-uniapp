@@ -8,7 +8,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deleteCurrency, getCurrencyList } from '@/api/fms/config/currency'
 import { useAccess } from '@/hooks/useAccess'
-import { formatFmsExchangeRate } from '@/pages-fms/utils/format'
+import { formatFmsExchangeRate } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'

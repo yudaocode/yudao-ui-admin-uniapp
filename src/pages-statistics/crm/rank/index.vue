@@ -43,7 +43,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { StatisticsColumn, StatisticsSection } from '@/pages-statistics/utils/statistics'
+import type { StatisticsColumn, StatisticsSection } from '@/pages-statistics/utils'
 import { computed, reactive, ref } from 'vue'
 import {
   getContactsCountRank,
@@ -62,7 +62,7 @@ import SearchForm from './modules/search-form.vue'
 import {
   getDefaultDeptId,
   normalizeRows,
-} from '@/pages-statistics/utils/statistics'
+} from '@/pages-statistics/utils'
 import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
 
 definePage({

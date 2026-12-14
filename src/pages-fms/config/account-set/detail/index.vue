@@ -7,7 +7,7 @@ import { onUnload } from '@dcloudio/uni-app'
 import { getAccountSet } from '@/api/fms/config/account-set'
 import { AccountUserLevel } from '@/api/fms/config/account-user'
 import { useAccess } from '@/hooks/useAccess'
-import { formatFmsStartTime } from '@/pages-fms/utils/format'
+import { formatFmsStartTime } from '@/pages-fms/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 

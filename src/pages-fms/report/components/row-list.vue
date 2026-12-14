@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { formatFmsMoney } from '@/pages-fms/utils/format'
+import { formatFmsAmount } from '@/pages-fms/utils'
 
 /** 报表展示行（由页面按各报表后端行结构归一化） */
 export interface ReportDisplayRow {
@@ -53,13 +53,13 @@ defineProps<{
         class="w-180rpx shrink-0 text-right text-24rpx"
         :class="row.bold ? 'text-[#333] font-semibold' : 'text-[#666]'"
       >
-        {{ formatFmsMoney(row.primaryAmount) }}
+        {{ formatFmsAmount(row.primaryAmount) }}
       </text>
       <text
         class="w-180rpx shrink-0 text-right text-24rpx"
         :class="row.bold ? 'text-[#333] font-semibold' : 'text-[#666]'"
       >
-        {{ formatFmsMoney(row.secondaryAmount) }}
+        {{ formatFmsAmount(row.secondaryAmount) }}
       </text>
     </view>
 

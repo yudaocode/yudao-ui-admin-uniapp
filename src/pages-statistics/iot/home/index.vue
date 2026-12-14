@@ -257,7 +257,7 @@ import { DeviceStateEnum, DICT_TYPE } from '@/utils/constants'
 import Card from '@/pages-statistics/components/card/card.vue'
 import YdChart from '@/pages-statistics/components/yd-chart/yd-chart.vue'
 import { formatDate, formatDateRange } from '@/utils/date'
-import { formatNumber, toFiniteNumber } from '@/utils/format'
+import { formatNumber, formatRatioAsPercent, toFiniteNumber } from '@/utils/number'
 // #ifdef H5
 import { loadBaiduMapSdk } from '@/utils/baidu-map'
 // #endif
@@ -360,7 +360,7 @@ const statusItems = computed(() => {
     { state: DeviceStateEnum.INACTIVE, label: '待激活设备', count: summary.value.deviceInactiveCount, color: stateColorMap[DeviceStateEnum.INACTIVE] },
   ].map(item => ({
     ...item,
-    percent: total > 0 ? Math.round((item.count * 100) / total) : 0,
+    percent: total > 0 ? Number(formatRatioAsPercent(item.count, total, 0)) : 0,
   }))
 })
 const categoryRows = computed(() => Object.entries(summary.value.productCategoryDeviceCounts || {})

@@ -7,7 +7,7 @@ import { onMounted, ref } from 'vue'
 
 import { getOrderPage } from '@/api/mall/trade/order'
 import { getDictLabel } from '@/hooks/useDict'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

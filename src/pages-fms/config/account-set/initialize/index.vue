@@ -14,7 +14,7 @@ import {
   FmsCurrencyCode,
   FmsLedgerBalanceMode,
   FmsLedgerBalanceModeOptions,
-} from '@/pages-fms/utils/constants'
+} from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'

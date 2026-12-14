@@ -72,7 +72,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { getEmployeeFileList, saveEmployeeFiles } from '@/api/hrm/employee/file'
 import { useAccess } from '@/hooks/useAccess'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { HrmEmployeeFileGroups } from '@/pages-hrm/utils/constants'
+import { HrmEmployeeFileGroups } from '@/pages-hrm/utils'
 
 const props = defineProps<{
   employeeId: number

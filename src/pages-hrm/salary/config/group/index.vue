@@ -63,7 +63,7 @@ import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSalaryGroupPage } from '@/api/hrm/salary/config/group'
 import { useAccess } from '@/hooks/useAccess'
-import { formatSalaryGroupScope } from '@/pages-hrm/utils/format'
+import { formatSalaryGroupScope } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 
 definePage({

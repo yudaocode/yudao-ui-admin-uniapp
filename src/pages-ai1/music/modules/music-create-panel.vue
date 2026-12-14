@@ -6,7 +6,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 
 import { extendMusic, generateLyric, generateMusic, uploadMusic } from '@/api/ai1/music'
-import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils/format'
+import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils'
 import { AI_MUSIC_PRESET_TAGS, AiMusicGenerateModeEnum } from '@/utils/constants'
 import { uploadFileFromPath } from '@/utils/uploadFile'
 import { createFormSchema } from '@/utils/wot'

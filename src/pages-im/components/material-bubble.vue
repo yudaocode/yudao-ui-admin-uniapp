@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { MaterialMessage } from '@/pages-im/utils/message'
+import type { MaterialMessage } from '@/pages-im/utils'
 import { computed } from 'vue'
-import { ImConversationType } from '@/pages-im/utils/constants'
+import { ImConversationType } from '@/pages-im/utils'
 import { useChannelStore } from '@/pages-im/home/store/channel-store'
 
 const props = defineProps<{

@@ -9,7 +9,7 @@ import { computed, onMounted, ref } from 'vue'
 
 import { getMusic, updateMusic } from '@/api/ai1/music'
 import { useAccess } from '@/hooks/useAccess'
-import { formatMusicDuration } from '@/pages-ai1/utils/format'
+import { formatMusicDuration } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { AiMusicStatusEnum, DICT_TYPE, isAiMusicRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

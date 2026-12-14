@@ -4,7 +4,7 @@ import type { AiDramaPublicRespVO } from '@/api/ai1/drama/project'
 import { ref } from 'vue'
 
 import { getDramaProjectMarketDetail } from '@/api/ai1/drama/project'
-import { formatDramaDuration } from '@/pages-ai1/utils/format'
+import { formatDramaDuration } from '@/pages-ai1/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { openAttachment } from '@/utils/download'
 

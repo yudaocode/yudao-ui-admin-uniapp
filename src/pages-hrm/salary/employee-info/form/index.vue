@@ -56,8 +56,8 @@
               :dict-type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
               placeholder="请选择调整原因"
             />
-            <wd-cell title="调整前正式" :value="formatHrmMoney(beforeTotal)" />
-            <wd-cell title="调整前试用" :value="formatHrmMoney(probationBeforeTotal)" />
+            <wd-cell title="调整前正式" :value="formatYuan(beforeTotal)" />
+            <wd-cell title="调整前试用" :value="formatYuan(probationBeforeTotal)" />
           </template>
           <wd-form-item title="备注" title-width="180rpx" prop="remark" vertical>
             <wd-textarea
@@ -154,8 +154,8 @@ import {
   HrmSalaryChangeReason,
   HrmSalaryOptionCategoryCode,
   HrmSalaryRecordType,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmMoney } from '@/pages-hrm/utils/format'
+} from '@/pages-hrm/utils'
+import { formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'

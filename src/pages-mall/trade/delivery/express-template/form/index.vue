@@ -11,7 +11,7 @@ import { createDeliveryExpressTemplate, getDeliveryExpressTemplate, updateDelive
 import { getAreaTree } from '@/api/system/area'
 import RegionEditor from '@/pages-mall/trade/delivery/express-template/form/modules/region-editor.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { fenToYuan, yuanToFen } from '@/utils/format'
+import { fenToYuan, yuanToFen } from '@/utils/number'
 import { delay, navigateBackPlus } from '@/utils'
 import { DeliveryExpressChargeModeEnum, DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'

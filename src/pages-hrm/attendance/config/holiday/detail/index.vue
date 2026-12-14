@@ -60,7 +60,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { HrmAttendanceHolidayType } from '@/pages-hrm/utils/constants'
+import { HrmAttendanceHolidayType } from '@/pages-hrm/utils'
 
 const props = defineProps<{
   id?: number | any

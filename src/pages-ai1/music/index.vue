@@ -7,7 +7,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 
 import { concatMusic, deleteMusicMy } from '@/api/ai1/music'
-import { getMusicTitle } from '@/pages-ai1/utils/format'
+import { getMusicTitle } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 
 import MusicCreatePanel from './modules/music-create-panel.vue'

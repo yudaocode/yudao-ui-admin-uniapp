@@ -110,7 +110,7 @@ import type { PortalAttendanceLeaveCreateReq } from '@/api/hrm/portal/attendance
 import { onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createMyAttendanceLeave } from '@/api/hrm/portal/attendance/leave'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils/portal'
+import { checkHrmPortalAccess } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

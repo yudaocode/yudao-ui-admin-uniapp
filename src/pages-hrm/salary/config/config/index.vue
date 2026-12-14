@@ -99,7 +99,7 @@ import { useAccess } from '@/hooks/useAccess'
 import {
   HrmSalarySocialSecurityMonthType,
   HrmSalarySocialSecurityMonthTypeOptions,
-} from '@/pages-hrm/utils/constants'
+} from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'

@@ -1,11 +1,16 @@
 <script lang="ts" setup>
-import type { ConversationDO } from '@/pages-im/utils/db'
+import type { ConversationDO } from '@/pages-im/utils'
 import { computed } from 'vue'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
-import { buildConversationMessageUrl } from '@/pages-im/utils/conversation'
-import { ImConversationType, ImMessageType, isNormalMessage } from '@/pages-im/utils/constants'
-import { formatConversationTime } from '@/pages-im/utils/time'
-import { getFriendDisplayName, getMemberDisplayName } from '@/pages-im/utils/user'
+import {
+  buildConversationMessageUrl,
+  formatConversationTime,
+  getFriendDisplayName,
+  getMemberDisplayName,
+  ImConversationType,
+  ImMessageType,
+  isNormalMessage,
+} from '@/pages-im/utils'
 import { useUserStore } from '@/store/user'
 import { useFriendStore } from '../../store/friend-store'
 import { useGroupRequestStore } from '../../store/group-request-store'

@@ -154,6 +154,7 @@ import { getDictLabel } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+import { formatRatioAsPercent } from '@/utils/number'
 import YdChart from '../components/yd-chart/yd-chart.vue'
 
 const TABS = [
@@ -196,9 +197,9 @@ function calcRatio(today: number, yesterday: number) {
   if (!yesterday) {
     return { label: '无昨日数据', cls: 'text-[#bbb]' }
   }
-  const diff = ((today - yesterday) / yesterday) * 100
+  const diff = today - yesterday
   return {
-    label: `${diff >= 0 ? '+' : ''}${diff.toFixed(1)}%`,
+    label: `${diff >= 0 ? '+' : ''}${formatRatioAsPercent(diff, yesterday, 1)}%`,
     cls: diff >= 0 ? 'text-[#52c41a]' : 'text-[#f5222d]',
   }
 }

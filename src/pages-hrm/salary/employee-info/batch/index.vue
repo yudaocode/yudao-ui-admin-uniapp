@@ -142,7 +142,7 @@ import {
   HrmSalaryBatchAdjustType,
   HrmSalaryChangeReason,
   HrmSalaryOptionCategoryCode,
-} from '@/pages-hrm/utils/constants'
+} from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { handleTree } from '@/utils/tree'
 import { DICT_TYPE } from '@/utils/constants'

@@ -8,8 +8,12 @@ import { FmsLedgerRowType, getLedgerMultiColumn } from '@/api/fms/ledger'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { FmsDebitCreditDirection } from '@/pages-fms/utils/constants'
-import { buildFmsSubjectOptions, formatFmsMoney, formatFmsSubjectBalance } from '@/pages-fms/utils/format'
+import {
+  buildFmsSubjectOptions,
+  FmsDebitCreditDirection,
+  formatFmsEntryAmount,
+  formatFmsSubjectBalance,
+} from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 
@@ -188,8 +192,8 @@ onMounted(async () => {
                     {{ row.digest }}
                   </view>
                   <view class="flex flex-wrap items-center gap-x-24rpx gap-y-4rpx text-26rpx text-[#666]">
-                    <text>借方 {{ formatFmsMoney(row.debitAmount) }}</text>
-                    <text>贷方 {{ formatFmsMoney(row.creditAmount) }}</text>
+                    <text>借方 {{ formatFmsEntryAmount(row.debitAmount) }}</text>
+                    <text>贷方 {{ formatFmsEntryAmount(row.creditAmount) }}</text>
                     <text>余额 {{ formatFmsSubjectBalance(row.balance, row.balanceDirection) }}</text>
                   </view>
                   <!-- 专栏金额 -->
@@ -202,7 +206,7 @@ onMounted(async () => {
                       <text class="min-w-0 flex-1 truncate">
                         {{ pair.column.subjectCode }} {{ pair.column.subjectName }}（{{ pair.column.balanceDirection === FmsDebitCreditDirection.DEBIT ? '借' : '贷' }}）
                       </text>
-                      <text class="flex-shrink-0">{{ formatFmsMoney(pair.amount) }}</text>
+                      <text class="flex-shrink-0">{{ formatFmsEntryAmount(pair.amount) }}</text>
                     </view>
                   </view>
                 </view>
@@ -213,8 +217,8 @@ onMounted(async () => {
                 >
                   <view class="flex flex-wrap items-center gap-x-24rpx gap-y-4rpx">
                     <text class="min-w-140rpx">{{ row.digest }}</text>
-                    <text>借 {{ formatFmsMoney(row.debitAmount) }}</text>
-                    <text>贷 {{ formatFmsMoney(row.creditAmount) }}</text>
+                    <text>借 {{ formatFmsEntryAmount(row.debitAmount) }}</text>
+                    <text>贷 {{ formatFmsEntryAmount(row.creditAmount) }}</text>
                     <text>余 {{ formatFmsSubjectBalance(row.balance, row.balanceDirection) }}</text>
                   </view>
                   <!-- 汇总行专栏金额 -->
@@ -227,7 +231,7 @@ onMounted(async () => {
                       <text class="min-w-0 flex-1 truncate">
                         {{ pair.column.subjectCode }} {{ pair.column.subjectName }}（{{ pair.column.balanceDirection === FmsDebitCreditDirection.DEBIT ? '借' : '贷' }}）
                       </text>
-                      <text class="flex-shrink-0">{{ formatFmsMoney(pair.amount) }}</text>
+                      <text class="flex-shrink-0">{{ formatFmsEntryAmount(pair.amount) }}</text>
                     </view>
                   </view>
                 </view>

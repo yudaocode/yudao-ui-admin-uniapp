@@ -86,7 +86,7 @@ import { getDictLabel } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { OA_ATTENDANCE_STATUS, OA_ATTENDANCE_TYPE } from '../../utils/constants'
+import { OA_ATTENDANCE_STATUS, OA_ATTENDANCE_TYPE } from '../../utils'
 
 const props = defineProps<{
   id?: string

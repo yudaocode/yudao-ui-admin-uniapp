@@ -5,14 +5,17 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { noAnswerCallCheck } from '@/api/im/rtc'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
-import { RTC_NO_ANSWER_CALL_CHECK_INTERVAL_MS } from '@/pages-im/utils/config'
-import { CommonStatusEnum, ImConversationType, ImRtcCallMediaType, ImRtcCallStage } from '@/pages-im/utils/constants'
-import { formatCallDuration } from '@/pages-im/utils/time'
 import {
+  CommonStatusEnum,
+  formatCallDuration,
   getMemberDisplayName as getMemberName,
   getSenderAvatar,
   getSenderDisplayName,
-} from '@/pages-im/utils/user'
+  ImConversationType,
+  ImRtcCallMediaType,
+  ImRtcCallStage,
+  RTC_NO_ANSWER_CALL_CHECK_INTERVAL_MS,
+} from '@/pages-im/utils'
 import { useUserStore } from '@/store/user'
 import { useImRtc } from '../../../../composables/use-im-rtc'
 import { useLiveKitRoom } from '../../../../composables/use-livekit-room'

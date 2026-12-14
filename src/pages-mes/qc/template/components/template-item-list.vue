@@ -16,7 +16,8 @@ import {
 } from '@/api/mes/qc/template/item'
 import { useAccess } from '@/hooks/useAccess'
 import ItemPicker from '@/pages-mes/md/item/components/item-picker.vue'
-import { formatDisplayPercent, formatDisplayValue } from '@/utils/format'
+import { formatDisplayValue } from '@/utils/format'
+import { formatDisplayPercent } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 const props = withDefaults(defineProps<{
@@ -62,7 +63,7 @@ const itemDisplay = computed(() => {
   return selectedItem.value
     ? `${selectedItem.value.name}（${selectedItem.value.code}）`
     : formData.value.itemName
-      ? `${formData.value.itemName}（${formData.value.itemCode || '-'}）`
+      ? `${formData.value.itemName}（${formData.value.itemCode || ''}）`
       : ''
 })
 
@@ -201,6 +202,12 @@ function formatQuantityUnqualified(value?: number) {
   return formatDisplayValue(value)
 }
 
+/** 格式化带单位的数值：数值为空时不显示单位 */
+function formatValueWithUnit(value: unknown, unit?: string) {
+  const text = formatDisplayValue(value)
+  return text && unit ? `${text} ${unit}` : text
+}
+
 /** 初始化 */
 onMounted(() => {
   uni.$on('mes:qc:template:reload', loadList)
@@ -243,17 +250,17 @@ onUnmounted(() => {
       >
         <view class="mb-12rpx">
           <view class="truncate text-28rpx text-[#333] font-semibold">
-            {{ item.itemName || '-' }}
+            {{ item.itemName }}
           </view>
           <view class="mt-6rpx truncate text-24rpx text-[#999]">
-            {{ item.itemCode || '-' }}
+            {{ item.itemCode }}
           </view>
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          <text class="text-[#999]">规格型号：</text>{{ item.specification || '-' }}
+          <text class="text-[#999]">规格型号：</text>{{ item.specification }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          <text class="text-[#999]">最低检测数：</text>{{ formatDisplayValue(item.quantityCheck) }} {{ item.unitMeasureName || '' }}
+          <text class="text-[#999]">最低检测数：</text>{{ formatValueWithUnit(item.quantityCheck, item.unitMeasureName) }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
           <text class="text-[#999]">最大不合格数：</text>{{ formatQuantityUnqualified(item.quantityUnqualified) }}

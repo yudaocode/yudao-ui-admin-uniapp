@@ -14,11 +14,16 @@ import { getAccountSet } from '@/api/fms/config/account-set'
 import { getInitialBalanceList, saveInitialBalance } from '@/api/fms/config/initial-balance'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
-import { FmsDebitCreditDirection, FmsSubjectType, FmsSubjectTypeOptions } from '@/pages-fms/utils/constants'
-import { formatFmsQuantity, formatFmsStartTime } from '@/pages-fms/utils/format'
+import {
+  FmsDebitCreditDirection,
+  FmsSubjectType,
+  FmsSubjectTypeOptions,
+  formatFmsAmount,
+  formatFmsQuantity,
+  formatFmsStartTime,
+} from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
-import { formatFmsAmount } from '@/utils/fms'
 
 import AssistForm from './modules/assist-form.vue'
 import TrialBalanceDialog from './modules/trial-balance-dialog.vue'

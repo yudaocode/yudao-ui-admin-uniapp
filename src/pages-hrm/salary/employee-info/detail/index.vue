@@ -45,8 +45,8 @@
     <view v-if="activeTab === 'salary'" class="pb-160rpx">
       <template v-if="salaryEmployee.id">
         <wd-cell-group border title="当前薪资">
-          <wd-cell title="正式工资" :value="formatHrmMoney(salaryEmployee.regularSalary)" />
-          <wd-cell title="试用期工资" :value="formatHrmMoney(salaryEmployee.probationSalary)" />
+          <wd-cell title="正式工资" :value="formatYuan(salaryEmployee.regularSalary)" />
+          <wd-cell title="试用期工资" :value="formatYuan(salaryEmployee.probationSalary)" />
           <wd-cell title="生效日期" :value="formatHrmDate(salaryEmployee.effectTime)" />
           <wd-cell title="调整原因">
             <dict-tag
@@ -81,7 +81,7 @@
                 {{ item.name || '-' }}
               </text>
               <text class="shrink-0 text-28rpx text-[#333] font-medium">
-                {{ formatHrmMoney(item.value) }}
+                {{ formatYuan(item.value) }}
               </text>
             </view>
             <view class="text-24rpx text-[#999]">
@@ -110,7 +110,7 @@
                 {{ item.name || '-' }}
               </text>
               <text class="shrink-0 text-28rpx text-[#333] font-medium">
-                {{ formatHrmMoney(item.value) }}
+                {{ formatYuan(item.value) }}
               </text>
             </view>
             <view class="text-24rpx text-[#999]">
@@ -164,7 +164,8 @@ import { computed, ref } from 'vue'
 import { getEmployee } from '@/api/hrm/employee'
 import { getSalaryEmployeeInfo } from '@/api/hrm/salary/employee-info'
 import { useAccess } from '@/hooks/useAccess'
-import { formatHrmDate, formatHrmMoney } from '@/pages-hrm/utils/format'
+import { formatHrmDate } from '@/pages-hrm/utils'
+import { formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import ChangeRecordList from '../components/change-record-list.vue'

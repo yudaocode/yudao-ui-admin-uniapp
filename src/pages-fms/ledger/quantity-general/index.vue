@@ -6,8 +6,14 @@ import { getLedgerQuantityGeneralList } from '@/api/fms/ledger'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { FMS_SUBJECT_LEVEL_MAX, FMS_SUBJECT_LEVEL_MIN } from '@/pages-fms/utils/constants'
-import { formatFmsMoney, formatFmsQuantity } from '@/pages-fms/utils/format'
+import {
+  FMS_SUBJECT_LEVEL_MAX,
+  FMS_SUBJECT_LEVEL_MIN,
+  formatFmsAmount,
+  formatFmsEntryAmount,
+  formatFmsQuantity,
+  formatFmsUnitPrice,
+} from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 
@@ -166,36 +172,36 @@ onMounted(async () => {
                   <text class="text-[#333]">
                     {{ item.node.openingBalanceDirection }}
                     数量 {{ formatFmsQuantity(item.node.openingQuantity, item.node.quantityAccounting) }}
-                    单价 {{ formatFmsMoney(item.node.openingUnitPrice) }}
-                    金额 {{ formatFmsMoney(getOpeningAmount(item.node)) }}
+                    单价 {{ formatFmsUnitPrice(item.node.openingUnitPrice) }}
+                    金额 {{ formatFmsAmount(getOpeningAmount(item.node)) }}
                   </text>
                 </view>
                 <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
                   <text class="flex-shrink-0 text-[#999]">本期借方</text>
                   <text class="text-[#333]">
                     数量 {{ formatFmsQuantity(item.node.periodDebitQuantity, item.node.quantityAccounting) }}
-                    金额 {{ formatFmsMoney(item.node.periodDebitAmount) }}
+                    金额 {{ formatFmsEntryAmount(item.node.periodDebitAmount) }}
                   </text>
                 </view>
                 <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
                   <text class="flex-shrink-0 text-[#999]">本期贷方</text>
                   <text class="text-[#333]">
                     数量 {{ formatFmsQuantity(item.node.periodCreditQuantity, item.node.quantityAccounting) }}
-                    金额 {{ formatFmsMoney(item.node.periodCreditAmount) }}
+                    金额 {{ formatFmsEntryAmount(item.node.periodCreditAmount) }}
                   </text>
                 </view>
                 <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
                   <text class="flex-shrink-0 text-[#999]">累计借方</text>
                   <text class="text-[#333]">
                     数量 {{ formatFmsQuantity(item.node.yearDebitQuantity, item.node.quantityAccounting) }}
-                    金额 {{ formatFmsMoney(item.node.yearDebitAmount) }}
+                    金额 {{ formatFmsEntryAmount(item.node.yearDebitAmount) }}
                   </text>
                 </view>
                 <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
                   <text class="flex-shrink-0 text-[#999]">累计贷方</text>
                   <text class="text-[#333]">
                     数量 {{ formatFmsQuantity(item.node.yearCreditQuantity, item.node.quantityAccounting) }}
-                    金额 {{ formatFmsMoney(item.node.yearCreditAmount) }}
+                    金额 {{ formatFmsEntryAmount(item.node.yearCreditAmount) }}
                   </text>
                 </view>
                 <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
@@ -203,8 +209,8 @@ onMounted(async () => {
                   <text class="text-[#333]">
                     {{ item.node.endingBalanceDirection }}
                     数量 {{ formatFmsQuantity(item.node.endingQuantity, item.node.quantityAccounting) }}
-                    单价 {{ formatFmsMoney(item.node.endingUnitPrice) }}
-                    金额 {{ formatFmsMoney(getEndingAmount(item.node)) }}
+                    单价 {{ formatFmsUnitPrice(item.node.endingUnitPrice) }}
+                    金额 {{ formatFmsAmount(getEndingAmount(item.node)) }}
                   </text>
                 </view>
               </view>

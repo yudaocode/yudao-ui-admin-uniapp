@@ -9,7 +9,7 @@ import { getWarehousePage } from '@/api/erp/stock/warehouse'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 import SearchForm from './modules/search-form.vue'
 
@@ -114,10 +114,10 @@ onUnload(() => {
               </view>
               <view class="mb-12rpx flex text-28rpx text-[#666]">
                 <view class="flex-1">
-                  <text class="mr-8rpx text-[#999]">仓储费：</text>{{ formatMoney(item.warehousePrice) }}
+                  <text class="mr-8rpx text-[#999]">仓储费：</text>{{ formatYuan(item.warehousePrice) }}
                 </view>
                 <view class="flex-1">
-                  <text class="mr-8rpx text-[#999]">搬运费：</text>{{ formatMoney(item.truckagePrice) }}
+                  <text class="mr-8rpx text-[#999]">搬运费：</text>{{ formatYuan(item.truckagePrice) }}
                 </view>
               </view>
               <view v-if="item.remark" class="text-28rpx text-[#666]">

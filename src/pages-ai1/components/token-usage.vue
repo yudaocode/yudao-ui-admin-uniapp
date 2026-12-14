@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { formatTokenCount } from '@/pages-ai1/utils/format'
+import { formatTokenCount } from '@/pages-ai1/utils'
 
 withDefaults(defineProps<{
   inputTokens?: number | null // 输入 Token，未知为空

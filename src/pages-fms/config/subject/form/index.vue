@@ -23,7 +23,7 @@ import {
   FMS_SUBJECT_PARENT_ID_ROOT,
   FmsDebitCreditDirection,
   FmsSubjectType,
-} from '@/pages-fms/utils/constants'
+} from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'

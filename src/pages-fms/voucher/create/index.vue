@@ -23,12 +23,10 @@ import {
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import VoucherWordFormPicker from '@/pages-fms/config/voucher-word/components/voucher-word-form-picker.vue'
-import { FmsVoucherStatus } from '@/pages-fms/utils/constants'
-import { formatFmsUppercaseMoney } from '@/pages-fms/utils/format'
+import { FmsVoucherStatus, formatFmsAmount, formatFmsUppercaseMoney } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { formatFmsAmount } from '@/utils/fms'
 import { createFormSchema } from '@/utils/wot'
 
 import VoucherEntryForm from './modules/entry-form.vue'

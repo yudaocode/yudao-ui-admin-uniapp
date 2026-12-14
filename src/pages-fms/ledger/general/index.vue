@@ -6,7 +6,7 @@ import { getLedgerGeneralList } from '@/api/fms/ledger'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { formatFmsMoney, formatFmsSubjectBalance } from '@/pages-fms/utils/format'
+import { formatFmsEntryAmount, formatFmsSubjectBalance } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 
@@ -171,8 +171,8 @@ onMounted(async () => {
                     {{ row.period }} {{ row.digest }}
                   </view>
                   <view class="flex flex-wrap items-center gap-x-24rpx gap-y-4rpx text-26rpx text-[#666]">
-                    <text>借方 {{ formatFmsMoney(row.debitAmount) }}</text>
-                    <text>贷方 {{ formatFmsMoney(row.creditAmount) }}</text>
+                    <text>借方 {{ formatFmsEntryAmount(row.debitAmount) }}</text>
+                    <text>贷方 {{ formatFmsEntryAmount(row.creditAmount) }}</text>
                     <text>余额 {{ formatFmsSubjectBalance(row.balance, row.balanceDirection) }}</text>
                   </view>
                 </view>

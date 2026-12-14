@@ -42,13 +42,13 @@
             <text class="mr-8rpx text-[#999]">计薪人数：</text>{{ item.employeeCount ?? 0 }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">应发工资：</text>{{ formatHrmMoney(item.expectedPaySalary) }}
+            <text class="mr-8rpx text-[#999]">应发工资：</text>{{ formatYuan(item.expectedPaySalary) }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">实发工资：</text>{{ formatHrmMoney(item.realPaySalary) }}
+            <text class="mr-8rpx text-[#999]">实发工资：</text>{{ formatYuan(item.realPaySalary) }}
           </view>
           <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">个税总额：</text>{{ formatHrmMoney(item.personalTax) }}
+            <text class="mr-8rpx text-[#999]">个税总额：</text>{{ formatYuan(item.personalTax) }}
           </view>
         </view>
       </view>
@@ -60,10 +60,10 @@
 import type { SalaryMonthRecord } from '@/api/hrm/salary/month-record'
 import { ref } from 'vue'
 import { getSalaryMonthRecordPage } from '@/api/hrm/salary/month-record'
-import { HrmSalaryMonthStatus } from '@/pages-hrm/utils/constants'
-import { formatHrmMoney, formatHrmYearMonth } from '@/pages-hrm/utils/format'
+import { formatHrmYearMonth, HrmSalaryMonthStatus } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import SearchForm from './components/search-form.vue'
+import { formatYuan } from '@/utils/number'
 
 definePage({
   style: {

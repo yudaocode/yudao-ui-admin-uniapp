@@ -1,8 +1,8 @@
 import { compareId } from '@/utils/id'
-import { ImMessageStatus, ImMessageType } from '@/pages-im/utils/constants'
+import { ImMessageStatus, ImMessageType } from './constants'
 
 /** 消息状态优先级；高优先级终态不可被普通消息覆盖 */
-export enum MessageTerminalPriority {
+enum MessageTerminalPriority {
   NORMAL = 0, // 普通消息
   CONFIRMED = 1, // 服务端已确认消息
   RECALL = 2, // 撤回终态
@@ -79,7 +79,7 @@ export function enqueueConversationBarrier<T>(
 }
 
 /** 终态优先；相同优先级使用后到达状态 */
-export function reduceMessageState<T>(
+function reduceMessageState<T>(
   current: { priority: MessageTerminalPriority, value?: T } | undefined,
   incoming: { priority: MessageTerminalPriority, value?: T },
 ) {
@@ -87,7 +87,7 @@ export function reduceMessageState<T>(
 }
 
 /** 获取普通消息与撤回终态的归约优先级 */
-export function getMessageTerminalPriority(message: {
+function getMessageTerminalPriority(message: {
   id?: number
   status: number
   type: number

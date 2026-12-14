@@ -68,7 +68,7 @@ import { updateRecruitInterviewResult } from '@/api/hrm/recruit/interview'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import { HrmRecruitInterviewResult } from '@/pages-hrm/utils/constants'
+import { HrmRecruitInterviewResult } from '@/pages-hrm/utils'
 
 const emit = defineEmits<{
   success: []

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { TipSegment } from '@/pages-im/utils/message'
-import { IM_AT_ALL_USER_ID } from '@/pages-im/utils/constants'
+import type { TipSegment } from '@/pages-im/utils'
+import { IM_AT_ALL_USER_ID } from '@/pages-im/utils'
 import { openSafeUrl } from '@/utils/url'
 
 withDefaults(defineProps<{

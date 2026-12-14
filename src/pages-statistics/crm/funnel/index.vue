@@ -61,7 +61,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { StatisticsSection } from '@/pages-statistics/utils/statistics'
+import type { StatisticsSection } from '@/pages-statistics/utils'
 import { computed, onMounted, reactive, ref } from 'vue'
 import {
   getBusinessInversionRateSummaryByDate,
@@ -79,7 +79,7 @@ import { formatDate, formatDateRange } from '@/utils/date'
 import {
   getDefaultDeptId,
   normalizeRows,
-} from '@/pages-statistics/utils/statistics'
+} from '@/pages-statistics/utils'
 import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
 
 definePage({

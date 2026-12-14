@@ -5,7 +5,7 @@ import { ref, watch } from 'vue'
 import SaleOutReceiptPicker from '@/pages-erp/sale/out/components/sale-out-receipt-picker.vue'
 import SaleReturnRefundPicker from '@/pages-erp/sale/return/components/sale-return-refund-picker.vue'
 import { ErpBizType } from '@/utils/constants'
-import { formatMoney, toNumber } from '@/utils/format'
+import { formatYuan, toNumber } from '@/utils/number'
 
 const props = defineProps<{
   disabled?: boolean
@@ -136,11 +136,11 @@ defineExpose({ openSaleOutPicker, openSaleReturnPicker, validate })
       <view class="grid grid-cols-2 mb-20rpx gap-16rpx">
         <view class="rounded-8rpx bg-[#f8f8f8] p-16rpx">
           <text class="block text-24rpx text-[#999]">应收金额</text>
-          <text class="mt-8rpx block text-28rpx text-[#333] font-semibold">{{ formatMoney(item.totalPrice) }}</text>
+          <text class="mt-8rpx block text-28rpx text-[#333] font-semibold">{{ formatYuan(item.totalPrice) }}</text>
         </view>
         <view class="rounded-8rpx bg-[#f8f8f8] p-16rpx">
           <text class="block text-24rpx text-[#999]">已收金额</text>
-          <text class="mt-8rpx block text-28rpx text-[#333] font-semibold">{{ formatMoney(item.receiptedPrice) }}</text>
+          <text class="mt-8rpx block text-28rpx text-[#333] font-semibold">{{ formatYuan(item.receiptedPrice) }}</text>
         </view>
       </view>
       <view class="mb-20rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">

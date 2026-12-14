@@ -14,8 +14,8 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
 import YdChart from '@/pages-statistics/components/yd-chart/yd-chart.vue'
-import { formatStatisticsAmount, formatStatisticsTimeLabel } from '@/pages-statistics/utils/statistics'
-import { toNumber } from '@/utils/format'
+import { formatStatisticsAmount, formatStatisticsTimeLabel } from '@/pages-statistics/utils'
+import { toNumber } from '@/utils/number'
 
 export interface TimeSummaryItem {
   time: string // 时间

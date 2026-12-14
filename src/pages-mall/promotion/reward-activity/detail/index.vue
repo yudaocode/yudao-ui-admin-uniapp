@@ -12,7 +12,7 @@ import { parseId } from '@/utils/id'
 import { getCouponTemplateList } from '@/api/mall/promotion/coupon/coupon-template'
 import { closeRewardActivity, deleteRewardActivity, getRewardActivity } from '@/api/mall/promotion/reward'
 import { useAccess } from '@/hooks/useAccess'
-import { fenToYuan, formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney, formatFenToYuan } from '@/utils/number'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, PromotionConditionTypeEnum, PromotionProductScopeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -46,7 +46,7 @@ function formatLimit(limit?: number) {
   if (limit == null) {
     return ''
   }
-  return detailData.value.conditionType === PromotionConditionTypeEnum.COUNT ? `${limit} 件` : `${fenToYuan(limit).toFixed(2)} 元`
+  return detailData.value.conditionType === PromotionConditionTypeEnum.COUNT ? `${limit} 件` : `${formatFenToYuan(limit)} 元`
 }
 
 /** 规则赠送的优惠券（模板编号 + 数量）数组 */

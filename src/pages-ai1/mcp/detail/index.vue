@@ -9,7 +9,7 @@ import { computed, onMounted, ref } from 'vue'
 
 import { deleteMcpMy, getMcp, getMcpMy, updateMcpPublicStatus } from '@/api/ai1/mcp'
 import { useAccess } from '@/hooks/useAccess'
-import { formatMcpDisplayUrl, getMcpTransportLabel } from '@/pages-ai1/utils/format'
+import { formatMcpDisplayUrl, getMcpTransportLabel } from '@/pages-ai1/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

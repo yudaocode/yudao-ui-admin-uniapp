@@ -235,7 +235,7 @@ import {
   HrmBizType,
   HrmRecruitCandidateStatus,
   HrmRecruitInterviewResult,
-} from '@/pages-hrm/utils/constants'
+} from '@/pages-hrm/utils'
 import EliminateForm from '../components/eliminate-form.vue'
 import InterviewForm from '../components/interview-form.vue'
 import InterviewResultForm from '../components/interview-result-form.vue'

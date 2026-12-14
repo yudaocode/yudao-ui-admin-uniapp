@@ -58,7 +58,7 @@ import {
   getAttendanceHoliday,
   updateAttendanceHoliday,
 } from '@/api/hrm/attendance/holiday'
-import { HrmAttendanceHolidayType } from '@/pages-hrm/utils/constants'
+import { HrmAttendanceHolidayType } from '@/pages-hrm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'

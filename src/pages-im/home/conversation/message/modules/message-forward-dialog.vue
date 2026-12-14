@@ -1,16 +1,17 @@
 <script lang="ts" setup>
-import type { ConversationDO } from '@/pages-im/utils/db'
+import type { ConversationDO } from '@/pages-im/utils'
 import type { Message } from '../../../types'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { getClientConversationId } from '@/pages-im/utils/db'
-import { getMessageSummary } from '@/pages-im/utils/conversation'
 import {
   buildMergeMessagePayload,
+  getClientConversationId,
+  getMessageSummary,
+  ImConversationType,
+  ImMessageType,
   removeQuotePayload,
   serializeMessage,
-} from '@/pages-im/utils/message'
-import { ImConversationType, ImMessageType } from '@/pages-im/utils/constants'
+} from '@/pages-im/utils'
 import { useConversationStore } from '../../../store/conversation-store'
 import { sendMessageToConversation } from '../../../composables/use-message-sender'
 import { useMessageMultiSelect } from '../../../composables/use-message-multi-select'

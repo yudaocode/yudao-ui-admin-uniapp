@@ -2,8 +2,7 @@ import type { InjectionKey, Ref } from 'vue'
 import type { RtcParticipantTracks } from './use-livekit-room'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { provide, ref, shallowRef, watch } from 'vue'
-import { RTC_APP_DISPOSE_TIMEOUT_MS } from '@/pages-im/utils/config'
-import { requestRtcPermissions } from '@/pages-im/utils/rtc-permission'
+import { requestRtcPermissions, RTC_APP_DISPOSE_TIMEOUT_MS } from '@/pages-im/utils'
 import { useImRtc } from './use-im-rtc'
 
 /** App 视图层房间目标状态；房间 token 只经 renderjs prop 进入当前通话页视图层 */

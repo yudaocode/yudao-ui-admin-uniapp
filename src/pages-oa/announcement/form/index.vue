@@ -80,7 +80,7 @@ import { createAnnouncement, getAnnouncement, updateAnnouncement } from '@/api/o
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import { OA_ANNOUNCEMENT_TYPE, OA_PRIORITY } from '../../utils/constants'
+import { OA_ANNOUNCEMENT_TYPE, OA_PRIORITY } from '../../utils'
 
 const props = defineProps<{
   id?: string

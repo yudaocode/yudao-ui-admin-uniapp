@@ -64,7 +64,7 @@ import type { PerformanceHandlerStage, PerformancePlan } from '@/api/hrm/perform
 import {
   HrmPerformanceAppealTimeoutAction,
   HrmPerformanceRaterType,
-} from '@/pages-hrm/utils/constants'
+} from '@/pages-hrm/utils'
 import HandlerStageList from './handler-stage-list.vue'
 import ReviewStageList from './review-stage-list.vue'
 

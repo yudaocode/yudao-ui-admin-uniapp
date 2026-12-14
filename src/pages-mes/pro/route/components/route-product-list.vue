@@ -15,7 +15,7 @@ import {
 } from '@/api/mes/pro/route/product'
 import ItemPicker from '@/pages-mes/md/item/components/item-picker.vue'
 import { DICT_TYPE } from '@/utils/constants'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 

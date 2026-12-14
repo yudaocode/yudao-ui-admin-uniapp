@@ -12,7 +12,7 @@ import {
 import { BizTypeEnum } from '@/api/crm/permission'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 import SearchForm from './modules/search-form.vue'
 
@@ -154,7 +154,7 @@ onUnload(() => {
             </view>
           </view>
           <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">年度目标：</text>{{ formatMoney(item.yearTargetPrice) }}
+            <text class="mr-8rpx text-[#999]">年度目标：</text>{{ formatYuan(item.yearTargetPrice) }}
           </view>
         </view>
       </view>

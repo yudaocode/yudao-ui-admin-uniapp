@@ -47,7 +47,7 @@
           <text class="ml-16rpx text-24rpx text-[#999]">
             权重合计：
             <text :class="dimensionWeightClass">
-              {{ model.dimensions?.length ? `${dimensionWeightTotal}%` : '--' }}
+              {{ dimensionWeightTotal }}%
             </text>
           </text>
         </view>
@@ -182,16 +182,14 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import {
-  HrmPerformanceQuotaScoreType,
-  HrmPerformanceUpperLimitType,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmPerformanceQuotaType } from '@/pages-hrm/utils/format'
-import {
+  formatHrmPerformanceQuotaType,
   getDimensionWeightTotal,
   getQuotaWeightTotal,
+  HrmPerformanceQuotaScoreType,
+  HrmPerformanceUpperLimitType,
   isHundred,
   validateAssessmentConfig,
-} from '@/pages-hrm/utils/performance'
+} from '@/pages-hrm/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import DimensionForm from './dimension-form.vue'
 import QuotaForm from './quota-form.vue'
@@ -245,7 +243,7 @@ function formatScoreType(scoreType?: number) {
   if (scoreType === HrmPerformanceQuotaScoreType.COMPLETION_RATE) {
     return '完成率'
   }
-  return scoreType === HrmPerformanceQuotaScoreType.DIRECT_INPUT ? '直接输入' : '-'
+  return scoreType === HrmPerformanceQuotaScoreType.DIRECT_INPUT ? '直接输入' : ''
 }
 
 /** 打开维度表单 */

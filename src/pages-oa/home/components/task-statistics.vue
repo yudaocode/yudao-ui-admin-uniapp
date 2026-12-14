@@ -63,7 +63,8 @@ import type { TaskRanking } from '@/api/oa/task'
 import { computed, onMounted, ref } from 'vue'
 import { getCompletedTaskRanking, getTaskStatusCount } from '@/api/oa/task'
 import { DICT_TYPE } from '@/utils/constants'
-import { OA_TASK_STATUS } from '../../utils/constants'
+import { formatRatioAsPercent } from '@/utils/number'
+import { OA_TASK_STATUS } from '../../utils'
 
 const loadError = ref(false) // 加载失败时显示重试入口
 const loading = ref(false) // 防止重复加载
@@ -80,7 +81,7 @@ const rankingMax = computed(() => Math.max(...rankings.value.map(item => item.co
 
 /** 获得任务状态占比 */
 function getStatusPercentage(count: number) {
-  return taskTotal.value === 0 ? 0 : Math.round((count / taskTotal.value) * 100)
+  return Number(formatRatioAsPercent(count, taskTotal.value, 0))
 }
 
 /** 获得完成排行占比 */

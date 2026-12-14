@@ -2,7 +2,7 @@
 import type { GroupMember } from '../../../../types'
 import { computed, onUnmounted, ref } from 'vue'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
-import { getGroupMemberRoleLabel, getMemberDisplayName } from '@/pages-im/utils/user'
+import { getGroupMemberRoleLabel, getMemberDisplayName } from '@/pages-im/utils'
 
 const props = withDefaults(defineProps<{
   members: GroupMember[] // 当前有效群成员

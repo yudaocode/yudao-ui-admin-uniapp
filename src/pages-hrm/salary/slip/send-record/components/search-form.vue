@@ -54,7 +54,7 @@
 
 <script lang="ts" setup>
 import { computed, reactive, ref } from 'vue'
-import { getAttendanceYearMonth } from '@/pages-hrm/utils/format'
+import { getAttendanceYearMonth } from '@/pages-hrm/utils'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { formatDate } from '@/utils/date'
 

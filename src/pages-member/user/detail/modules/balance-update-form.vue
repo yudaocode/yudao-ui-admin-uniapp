@@ -6,6 +6,7 @@ import { computed, ref, watch } from 'vue'
 
 import { getUser } from '@/api/member/user'
 import { getWallet, updateWalletBalance } from '@/api/pay/wallet/balance'
+import { formatDisplayMoney, yuanToFen } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -42,16 +43,6 @@ const formSchema = createFormSchema({
   ],
 })
 const formRef = ref<FormInstance>()
-
-/** 金额元转分 */
-function yuanToFen(value?: number | string) {
-  return Math.round(Number(value || 0) * 100)
-}
-
-/** 金额分转元展示 */
-function formatAmount(value?: number | string) {
-  return `￥${(Number(value || 0) / 100).toFixed(2)}`
-}
 
 /** 关闭弹窗 */
 function handleClose() {
@@ -126,7 +117,7 @@ watch(
           <wd-input v-model="formData.nickname" disabled />
         </wd-form-item>
         <wd-form-item title="变动前余额" title-width="210rpx">
-          <text>{{ formatAmount(formData.balance) }}</text>
+          <text>{{ formatDisplayMoney(formData.balance) }}</text>
         </wd-form-item>
         <wd-form-item title="变动类型" title-width="210rpx" prop="changeType" center>
           <wd-radio-group v-model="formData.changeType" type="button">
@@ -142,7 +133,7 @@ watch(
           <wd-input-number v-model="formData.changeBalance" :min="0" :step="0.01" :precision="2" />
         </wd-form-item>
         <wd-form-item title="变动后余额" title-width="210rpx">
-          <text>{{ formatAmount(balanceResult) }}</text>
+          <text>{{ formatDisplayMoney(balanceResult) }}</text>
         </wd-form-item>
       </wd-form>
       <view class="mt-32rpx">

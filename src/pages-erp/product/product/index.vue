@@ -9,7 +9,7 @@ import { getProductPage } from '@/api/erp/product/product'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 import SearchForm from './modules/search-form.vue'
 
@@ -140,7 +140,7 @@ onUnload(() => {
                   采购价
                 </view>
                 <view class="mt-4rpx text-26rpx text-[#333]">
-                  {{ formatMoney(item.purchasePrice) }}
+                  {{ formatYuan(item.purchasePrice) }}
                 </view>
               </view>
               <view>
@@ -148,7 +148,7 @@ onUnload(() => {
                   销售价
                 </view>
                 <view class="mt-4rpx text-26rpx text-[#333]">
-                  {{ formatMoney(item.salePrice) }}
+                  {{ formatYuan(item.salePrice) }}
                 </view>
               </view>
               <view>
@@ -156,7 +156,7 @@ onUnload(() => {
                   最低价
                 </view>
                 <view class="mt-4rpx text-26rpx text-[#333]">
-                  {{ formatMoney(item.minPrice) }}
+                  {{ formatYuan(item.minPrice) }}
                 </view>
               </view>
             </view>

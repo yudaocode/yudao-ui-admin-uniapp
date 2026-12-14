@@ -1,16 +1,8 @@
 import type { ImRtcCallRespVO, ImRtcGroupCallRespVO } from '@/api/im/rtc'
-import type {
-  ImRtcCallEndReasonValue,
-  ImRtcCallStageValue,
-  ImRtcParticipantStatusValue,
-} from '@/pages-im/utils/constants'
+import type { ImRtcCallEndReasonValue, ImRtcCallStageValue, ImRtcParticipantStatusValue } from '../../utils/constants'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import {
-  ImConversationType,
-  ImRtcCallStage,
-  ImRtcCallStatus,
-} from '@/pages-im/utils/constants'
+import { ImConversationType, ImRtcCallStage, ImRtcCallStatus } from '../../utils/constants'
 import { useUserStore } from '@/store/user'
 import { isSameArray } from '@/utils/is'
 import { useFriendStore } from './friend-store'

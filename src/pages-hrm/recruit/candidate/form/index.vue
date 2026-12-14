@@ -124,7 +124,7 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import { SYSTEM_USER_SEX_MALE, SYSTEM_USER_SEX_UNKNOWN } from '@/pages-hrm/utils/constants'
+import { SYSTEM_USER_SEX_MALE, SYSTEM_USER_SEX_UNKNOWN } from '@/pages-hrm/utils'
 import ChannelFormPicker from '@/pages-hrm/recruit/channel/components/channel-form-picker.vue'
 import PostFormPicker from '@/pages-hrm/recruit/post/components/post-form-picker.vue'
 

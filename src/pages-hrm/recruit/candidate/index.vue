@@ -175,12 +175,12 @@ import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { executeBatch } from '@/pages-hrm/utils/batch'
 import {
+  executeBatch,
   HrmRecruitCandidateStatus,
   HrmRecruitInterviewResult,
-} from '@/pages-hrm/utils/constants'
-import type { HrmRecruitCandidateStatusValue } from '@/pages-hrm/utils/constants'
+} from '@/pages-hrm/utils'
+import type { HrmRecruitCandidateStatusValue } from '@/pages-hrm/utils'
 import SearchForm from './components/search-form.vue'
 import StatusListForm from './components/status-list-form.vue'
 import PostListForm from './components/post-list-form.vue'

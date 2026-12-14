@@ -93,7 +93,12 @@
 
 <script lang="ts" setup>
 import type { RecruitPost } from '@/api/hrm/recruit/post'
-import type { HrmRecruitPostStatusValue } from '@/pages-hrm/utils/constants'
+import type { HrmRecruitPostStatusValue } from '@/pages-hrm/utils'
+import {
+  formatRecruitPostProgress,
+  formatRecruitPostSalary,
+  HrmRecruitPostStatus,
+} from '@/pages-hrm/utils'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -104,11 +109,6 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { HrmRecruitPostStatus } from '@/pages-hrm/utils/constants'
-import {
-  formatRecruitPostProgress,
-  formatRecruitPostSalary,
-} from '@/pages-hrm/utils/format'
 import SearchForm from './components/search-form.vue'
 
 definePage({

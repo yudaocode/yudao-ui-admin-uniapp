@@ -8,7 +8,14 @@ import { FmsLedgerRowType, getLedgerQuantityDetailList } from '@/api/fms/ledger'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { buildFmsSubjectOptions, formatFmsMoney, formatFmsQuantity, formatFmsSubjectBalance } from '@/pages-fms/utils/format'
+import {
+  buildFmsSubjectOptions,
+  formatFmsAmount,
+  formatFmsEntryAmount,
+  formatFmsQuantity,
+  formatFmsSubjectBalance,
+  formatFmsUnitPrice,
+} from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 
@@ -199,20 +206,20 @@ onMounted(async () => {
                   <view class="flex items-center justify-between gap-12rpx py-4rpx text-26rpx text-[#666]">
                     <text class="w-96rpx flex-shrink-0 text-[#999]">借方</text>
                     <text>数量 {{ formatFmsQuantity(row.debitQuantity) }}</text>
-                    <text>单价 {{ formatFmsMoney(getDebitUnitPrice(row)) }}</text>
-                    <text>金额 {{ formatFmsMoney(row.debitAmount) }}</text>
+                    <text>单价 {{ formatFmsUnitPrice(getDebitUnitPrice(row)) }}</text>
+                    <text>金额 {{ formatFmsEntryAmount(row.debitAmount) }}</text>
                   </view>
                   <view class="flex items-center justify-between gap-12rpx py-4rpx text-26rpx text-[#666]">
                     <text class="w-96rpx flex-shrink-0 text-[#999]">贷方</text>
                     <text>数量 {{ formatFmsQuantity(row.creditQuantity) }}</text>
-                    <text>单价 {{ formatFmsMoney(getCreditUnitPrice(row)) }}</text>
-                    <text>金额 {{ formatFmsMoney(row.creditAmount) }}</text>
+                    <text>单价 {{ formatFmsUnitPrice(getCreditUnitPrice(row)) }}</text>
+                    <text>金额 {{ formatFmsEntryAmount(row.creditAmount) }}</text>
                   </view>
                   <view class="flex items-center justify-between gap-12rpx py-4rpx text-26rpx text-[#666]">
                     <text class="w-96rpx flex-shrink-0 text-[#999]">结存</text>
                     <text>{{ row.balanceDirection }} {{ formatFmsQuantity(row.balanceQuantity) }}</text>
-                    <text>单价 {{ formatFmsMoney(getBalanceUnitPrice(row)) }}</text>
-                    <text>金额 {{ formatFmsMoney(row.balance) }}</text>
+                    <text>单价 {{ formatFmsUnitPrice(getBalanceUnitPrice(row)) }}</text>
+                    <text>金额 {{ formatFmsAmount(row.balance) }}</text>
                   </view>
                 </view>
                 <!-- 汇总行（期初、本期合计、本年累计） -->
@@ -222,8 +229,8 @@ onMounted(async () => {
                 >
                   <view class="mb-4rpx flex flex-wrap items-center gap-x-24rpx gap-y-4rpx">
                     <text class="min-w-140rpx">{{ row.digest }}</text>
-                    <text>借 {{ formatFmsMoney(row.debitAmount) }}</text>
-                    <text>贷 {{ formatFmsMoney(row.creditAmount) }}</text>
+                    <text>借 {{ formatFmsEntryAmount(row.debitAmount) }}</text>
+                    <text>贷 {{ formatFmsEntryAmount(row.creditAmount) }}</text>
                     <text>余 {{ formatFmsSubjectBalance(row.balance, row.balanceDirection) }}</text>
                   </view>
                   <view class="flex flex-wrap items-center gap-x-24rpx gap-y-4rpx text-24rpx text-[#666] font-normal">
@@ -232,9 +239,9 @@ onMounted(async () => {
                     <text>结存 {{ formatFmsQuantity(row.balanceQuantity) }}</text>
                   </view>
                   <view class="flex flex-wrap items-center gap-x-24rpx gap-y-4rpx text-24rpx text-[#666] font-normal">
-                    <text>单价：借 {{ formatFmsMoney(getDebitUnitPrice(row)) }}</text>
-                    <text>贷 {{ formatFmsMoney(getCreditUnitPrice(row)) }}</text>
-                    <text>结存 {{ formatFmsMoney(getBalanceUnitPrice(row)) }}</text>
+                    <text>单价：借 {{ formatFmsUnitPrice(getDebitUnitPrice(row)) }}</text>
+                    <text>贷 {{ formatFmsUnitPrice(getCreditUnitPrice(row)) }}</text>
+                    <text>结存 {{ formatFmsUnitPrice(getBalanceUnitPrice(row)) }}</text>
                   </view>
                 </view>
               </view>

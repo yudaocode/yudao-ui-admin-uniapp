@@ -9,7 +9,7 @@ import { getOrderDetail } from '@/api/pay/order'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney, formatDisplayPercent } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any
@@ -65,7 +65,7 @@ onMounted(getDetail)
       </wd-cell>
       <wd-cell title="支付金额" :value="formatDisplayMoney(detailData.price)" />
       <wd-cell title="手续费" :value="formatDisplayMoney(detailData.channelFeePrice)" />
-      <wd-cell title="手续费比例" :value="detailData.channelFeeRate != null ? `${Number(detailData.channelFeeRate).toFixed(2)}%` : ''" />
+      <wd-cell title="手续费比例" :value="formatDisplayPercent(detailData.channelFeeRate)" />
       <wd-cell title="商品标题" :value="detailData.subject" />
       <wd-cell title="商品描述" :value="detailData.body" />
       <wd-cell title="支付渠道">

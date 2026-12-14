@@ -7,7 +7,7 @@
 
 export const ASR_SAMPLE_RATE = 16000 // 采样率
 
-export const ASR_PLATFORM_MAX_SECONDS: Record<string, number> = { // 各平台的最长音频时长（秒）：阿里云受 Base64 后 10 MB 限制，取 180 秒
+const ASR_PLATFORM_MAX_SECONDS: Record<string, number> = { // 各平台的最长音频时长（秒）：阿里云受 Base64 后 10 MB 限制，取 180 秒
   DEEPSEEK: 120,
   ALIBABA: 180,
   TENCENT: 60,

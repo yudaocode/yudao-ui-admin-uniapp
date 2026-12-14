@@ -9,7 +9,7 @@ import { getProductPage } from '@/api/crm/product'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 import SearchForm from './modules/search-form.vue'
 
@@ -120,7 +120,7 @@ onUnload(() => {
             <text class="mr-8rpx text-[#999]">分类：</text>{{ item.categoryName }}
           </view>
           <view v-if="item.price !== undefined && item.price !== null" class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">价格：</text>{{ formatMoney(item.price) }}
+            <text class="mr-8rpx text-[#999]">价格：</text>{{ formatYuan(item.price) }}
           </view>
         </view>
       </view>

@@ -5,7 +5,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import AuxiliaryPicker from '@/pages-fms/config/auxiliary/components/auxiliary-picker.vue'
 import SubjectFormPicker from '@/pages-fms/config/subject/components/subject-form-picker.vue'
-import { FmsSubjectStatus } from '@/pages-fms/utils/constants'
+import { FmsSubjectStatus } from '@/pages-fms/utils'
 
 /** 凭证模板分录编辑状态 */
 interface EntryFormItem {

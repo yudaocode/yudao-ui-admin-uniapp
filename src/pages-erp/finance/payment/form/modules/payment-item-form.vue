@@ -5,7 +5,7 @@ import { ref, watch } from 'vue'
 import PurchaseInPaymentPicker from '@/pages-erp/purchase/in/components/purchase-in-payment-picker.vue'
 import PurchaseReturnRefundPicker from '@/pages-erp/purchase/return/components/purchase-return-refund-picker.vue'
 import { ErpBizType } from '@/utils/constants'
-import { formatMoney, toNumber } from '@/utils/format'
+import { formatYuan, toNumber } from '@/utils/number'
 
 const props = defineProps<{
   disabled?: boolean
@@ -144,11 +144,11 @@ defineExpose({ openPurchaseInPicker, openPurchaseReturnPicker, validate })
       <view class="grid grid-cols-2 mb-20rpx gap-16rpx">
         <view class="rounded-8rpx bg-[#f8f8f8] p-16rpx">
           <text class="block text-24rpx text-[#999]">应付金额</text>
-          <text class="mt-8rpx block text-28rpx text-[#333] font-semibold">{{ formatMoney(item.totalPrice) }}</text>
+          <text class="mt-8rpx block text-28rpx text-[#333] font-semibold">{{ formatYuan(item.totalPrice) }}</text>
         </view>
         <view class="rounded-8rpx bg-[#f8f8f8] p-16rpx">
           <text class="block text-24rpx text-[#999]">已付金额</text>
-          <text class="mt-8rpx block text-28rpx text-[#333] font-semibold">{{ formatMoney(item.paidPrice) }}</text>
+          <text class="mt-8rpx block text-28rpx text-[#333] font-semibold">{{ formatYuan(item.paidPrice) }}</text>
         </view>
       </view>
       <view class="mb-20rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">

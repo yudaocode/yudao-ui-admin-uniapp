@@ -250,7 +250,7 @@ import {
   HrmRecruitWorkTime,
   SALARY_NEGOTIABLE_UNIT_VALUE,
   SALARY_NEGOTIABLE_VALUE,
-} from '@/pages-hrm/utils/constants'
+} from '@/pages-hrm/utils'
 
 const props = defineProps<{
   id?: number | any

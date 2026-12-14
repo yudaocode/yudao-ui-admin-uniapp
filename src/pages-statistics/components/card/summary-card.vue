@@ -24,7 +24,8 @@
 <script lang="ts" setup>
 import type { SummaryItem } from './summary-grid.vue'
 import { computed } from 'vue'
-import { calculateRelativeRate } from '@/pages-statistics/utils/statistics'
+import { calculateRelativeRate } from '@/pages-statistics/utils'
+import { formatDecimal, formatYuan } from '@/utils/number'
 import Card from './card.vue'
 
 const props = withDefaults(defineProps<{
@@ -47,14 +48,14 @@ const formattedValue = computed(() => { // 金额前缀场景保留两位小数
   if (Number.isNaN(value)) {
     return String(props.item?.value)
   }
-  return props.item?.prefix ? value.toFixed(2) : String(value)
+  return props.item?.prefix ? formatYuan(value) : String(value)
 })
 
 const simpleValue = computed(() => {
   const value = Number(props.value || 0)
   return Number.isNaN(value) ? 0 : value
 }) // 简单数值
-const simpleValueText = computed(() => simpleValue.value.toFixed(2)) // 简单数值文案
+const simpleValueText = computed(() => formatDecimal(simpleValue.value)) // 简单数值文案
 const simpleValueClass = computed(() => simpleValue.value >= 0 ? 'text-[#1677ff]' : 'text-[#f5222d]') // 正负数颜色
 const rateValue = computed(() => calculateRelativeRate(props.item?.value || 0, props.item?.reference)) // 环比增长率
 const rateText = computed(() => `${rateValue.value > 0 ? '+' : ''}${rateValue.value}%`)

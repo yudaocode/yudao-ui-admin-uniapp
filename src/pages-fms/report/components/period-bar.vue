@@ -6,7 +6,7 @@ import {
   formatFmsPeriodLabel,
   formatFmsStartTime,
   parseFmsMonth,
-} from '@/pages-fms/utils/format'
+} from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 
 const emit = defineEmits<{

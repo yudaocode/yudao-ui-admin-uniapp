@@ -100,7 +100,7 @@
           <wd-cell title="缺卡" :value="`${summary.misscardCount ?? 0} 次`" />
           <wd-cell title="旷工" :value="`${formatHrmDays(summary.absenteeismDays)} 天`" />
           <wd-cell title="请假" :value="`${formatHrmDays(summary.leaveDays)} 天`" />
-          <wd-cell title="考勤扣款" :value="`${formatHrmMoney(summary.attendanceDeductAmount)} 元`" />
+          <wd-cell title="考勤扣款" :value="`${formatYuan(summary.attendanceDeductAmount ?? 0)} 元`" />
         </wd-cell-group>
       </view>
 
@@ -261,12 +261,17 @@ import {
   getMyAttendanceLeaveList,
 } from '@/api/hrm/portal/attendance/leave'
 import { useAccess } from '@/hooks/useAccess'
-import { getHrmAttendanceDayState } from '@/pages-hrm/utils/attendance'
-import { formatHrmDays, formatHrmMoney, formatHrmYearMonth, getAttendanceYearMonth } from '@/pages-hrm/utils/format'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils/portal'
+import {
+  checkHrmPortalAccess,
+  formatHrmDays,
+  formatHrmYearMonth,
+  getAttendanceYearMonth,
+  getHrmAttendanceDayState,
+} from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
 
 definePage({
   style: {

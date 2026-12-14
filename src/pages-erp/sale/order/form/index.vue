@@ -12,10 +12,10 @@ import { createSaleOrder, getSaleOrder, updateSaleOrder } from '@/api/erp/sale/o
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import CustomerFormPicker from '@/pages-erp/sale/customer/components/customer-form-picker.vue'
-import { roundPrice } from '@/pages-erp/utils/format'
+import { calculatePercentPrice, roundCount, roundPrice } from '@/pages-erp/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
-import { formatMoney, toNumber } from '@/utils/format'
+import { formatYuan, toNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 import OrderItemForm from './modules/order-item-form.vue'
@@ -71,8 +71,8 @@ function refreshOrderAmount() {
   const items = Array.isArray(formData.value.items) ? formData.value.items : []
   const totalCount = items.reduce((sum, item) => sum + toNumber(item.count), 0)
   const totalPrice = items.reduce((sum, item) => sum + toNumber(item.totalPrice), 0)
-  const discountPrice = roundPrice(totalPrice * toNumber(formData.value.discountPercent) / 100)
-  formData.value.totalCount = Number(totalCount.toFixed(3))
+  const discountPrice = calculatePercentPrice(totalPrice, formData.value.discountPercent) ?? 0
+  formData.value.totalCount = roundCount(totalCount)
   formData.value.discountPrice = discountPrice
   formData.value.totalPrice = roundPrice(totalPrice - discountPrice)
 }
@@ -196,8 +196,8 @@ onMounted(async () => {
           <wd-form-item title="优惠率(%)" title-width="220rpx" prop="discountPercent" center>
             <wd-input-number v-model="formData.discountPercent" :min="0" :precision="2" />
           </wd-form-item>
-          <wd-cell title="收款优惠" :value="formatMoney(formData.discountPrice)" />
-          <wd-cell title="优惠后金额" :value="formatMoney(formData.totalPrice)" />
+          <wd-cell title="收款优惠" :value="formatYuan(formData.discountPrice)" />
+          <wd-cell title="优惠后金额" :value="formatYuan(formData.totalPrice)" />
           <AccountFormPicker v-model="formData.accountId" label="结算账户" label-width="220rpx" placeholder="请选择结算账户" :auto-default="!props.id" />
           <wd-form-item title="收取订金" title-width="220rpx" prop="depositPrice" center>
             <wd-input-number v-model="formData.depositPrice" :min="0" :precision="2" />

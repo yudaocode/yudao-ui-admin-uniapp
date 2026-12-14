@@ -9,7 +9,7 @@ import {
   FmsSubjectStatus,
   FmsSubjectType,
   FmsSubjectTypeOptions,
-} from '@/pages-fms/utils/constants'
+} from '@/pages-fms/utils'
 import { findChildren, handleTree } from '@/utils/tree'
 
 const props = defineProps<{

@@ -52,7 +52,7 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AttendanceSpecialDate } from '@/api/hrm/attendance/group'
 import { computed, ref } from 'vue'
-import { HrmAttendanceHolidayType } from '@/pages-hrm/utils/constants'
+import { HrmAttendanceHolidayType } from '@/pages-hrm/utils'
 import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 

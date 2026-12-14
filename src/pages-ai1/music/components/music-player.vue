@@ -5,7 +5,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onUnmounted, ref, watch } from 'vue'
 
 import { playMusic } from '@/api/ai1/music'
-import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils/format'
+import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils'
 
 const emit = defineEmits<{
   change: [state: { id?: number, playing: boolean }] // 当前歌曲、播放状态变化

@@ -11,7 +11,7 @@ import { deleteWarehouse, getWarehouse, updateWarehouseDefaultStatus } from '@/a
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{ id?: number }>()
 
@@ -126,8 +126,8 @@ onUnload(() => {
         <wd-cell title="是否默认">
           <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detailData?.defaultStatus" />
         </wd-cell>
-        <wd-cell title="仓储费" :value="formatMoney(detailData?.warehousePrice)" />
-        <wd-cell title="搬运费" :value="formatMoney(detailData?.truckagePrice)" />
+        <wd-cell title="仓储费" :value="formatYuan(detailData?.warehousePrice)" />
+        <wd-cell title="搬运费" :value="formatYuan(detailData?.truckagePrice)" />
         <wd-cell title="负责人" :value="detailData?.principal" />
         <wd-cell title="排序" :value="detailData?.sort" />
         <wd-cell title="备注" :value="detailData?.remark" />

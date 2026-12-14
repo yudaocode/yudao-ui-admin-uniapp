@@ -6,7 +6,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 
 import { getRequestLog } from '@/api/ai1/request-log'
-import { formatTokenCount } from '@/pages-ai1/utils/format'
+import { formatTokenCount } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

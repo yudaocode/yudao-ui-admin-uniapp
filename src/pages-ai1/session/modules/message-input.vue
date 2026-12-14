@@ -3,7 +3,7 @@ import type { AiModelRespVO } from '@/api/ai1/model/model'
 
 import { computed, ref } from 'vue'
 
-import { getReasoningLevelLabel } from '@/pages-ai1/utils/format'
+import { getReasoningLevelLabel } from '@/pages-ai1/utils'
 import { getFileNameFromUrl } from '@/utils/download'
 
 const props = defineProps<{

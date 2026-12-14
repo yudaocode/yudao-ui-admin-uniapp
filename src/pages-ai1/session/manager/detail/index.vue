@@ -7,8 +7,12 @@ import { computed, ref } from 'vue'
 import { getSessionMessagePage } from '@/api/ai1/session/message'
 import { useAccess } from '@/hooks/useAccess'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-import { formatSessionMessageExtraText, formatSessionMessageTokens } from '@/pages-ai1/utils/format'
-import { getCurrentManagerSession, getSessionMessageText } from '@/pages-ai1/utils/session'
+import {
+  formatSessionMessageExtraText,
+  formatSessionMessageTokens,
+  getCurrentManagerSession,
+  getSessionMessageText,
+} from '@/pages-ai1/utils'
 import { decodeUrlText, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

@@ -66,9 +66,9 @@
               />
             </wd-cell>
             <view class="text-26rpx text-[#666]">
-              公司比例：{{ formatHrmRate(item.corporateRate) }}
+              公司比例：{{ formatDisplayPercent(item.corporateRate) }}
               <text class="mx-8rpx text-[#ddd]">|</text>
-              个人比例：{{ formatHrmRate(item.personalRate) }}
+              个人比例：{{ formatDisplayPercent(item.personalRate) }}
             </view>
           </view>
           <view v-else class="flex flex-col gap-12rpx">
@@ -115,8 +115,8 @@ import {
 } from '@/api/hrm/insurance/month-record/employee'
 import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
 import { createFormSchema } from '@/utils/wot'
-import { HrmInsuranceSchemeType } from '@/pages-hrm/utils/constants'
-import { formatHrmRate } from '@/pages-hrm/utils/format'
+import { HrmInsuranceSchemeType } from '@/pages-hrm/utils'
+import { formatDisplayPercent } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import SchemeFormPicker from '../../components/scheme-form-picker.vue'

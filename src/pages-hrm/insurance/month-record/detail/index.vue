@@ -28,16 +28,16 @@
         </view>
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        个人社保：{{ formatHrmMoney(monthRecord.personalInsuranceAmount) }}
+        个人社保：{{ formatYuan(monthRecord.personalInsuranceAmount) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        公司社保：{{ formatHrmMoney(monthRecord.corporateInsuranceAmount) }}
+        公司社保：{{ formatYuan(monthRecord.corporateInsuranceAmount) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        个人公积金：{{ formatHrmMoney(monthRecord.personalProvidentFundAmount) }}
+        个人公积金：{{ formatYuan(monthRecord.personalProvidentFundAmount) }}
       </view>
       <view class="text-26rpx text-[#666]">
-        公司公积金：{{ formatHrmMoney(monthRecord.corporateProvidentFundAmount) }}
+        公司公积金：{{ formatYuan(monthRecord.corporateProvidentFundAmount) }}
       </view>
       <view
         v-if="monthRecord.id && !editable"
@@ -117,16 +117,16 @@
                 <text class="mr-8rpx text-[#999]">方案：</text>{{ item.schemeName }}
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">个人社保：</text>{{ formatHrmMoney(item.personalInsuranceAmount) }}
+                <text class="mr-8rpx text-[#999]">个人社保：</text>{{ formatYuan(item.personalInsuranceAmount) }}
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">公司社保：</text>{{ formatHrmMoney(item.corporateInsuranceAmount) }}
+                <text class="mr-8rpx text-[#999]">公司社保：</text>{{ formatYuan(item.corporateInsuranceAmount) }}
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">个人公积金：</text>{{ formatHrmMoney(item.personalProvidentFundAmount) }}
+                <text class="mr-8rpx text-[#999]">个人公积金：</text>{{ formatYuan(item.personalProvidentFundAmount) }}
               </view>
               <view class="text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">公司公积金：</text>{{ formatHrmMoney(item.corporateProvidentFundAmount) }}
+                <text class="mr-8rpx text-[#999]">公司公积金：</text>{{ formatYuan(item.corporateProvidentFundAmount) }}
               </view>
             </view>
           </view>
@@ -202,10 +202,11 @@ import {
 } from '@/api/hrm/insurance/month-record/employee'
 import { useAccess } from '@/hooks/useAccess'
 import {
+  formatHrmDate,
   HrmInsuranceEmployeeStatus,
   HrmInsuranceMonthStatus,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmDate, formatHrmMoney } from '@/pages-hrm/utils/format'
+} from '@/pages-hrm/utils'
+import { formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import AddEmployeeForm from '../components/add-employee-form.vue'

@@ -6,7 +6,7 @@ import { computed, ref } from 'vue'
 
 import { getMusicDetail } from '@/api/ai1/music'
 import { getDictLabel } from '@/hooks/useDict'
-import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils/format'
+import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils'
 import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 

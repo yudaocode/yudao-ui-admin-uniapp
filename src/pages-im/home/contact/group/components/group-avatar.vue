@@ -1,8 +1,6 @@
 <script lang="ts" setup>
 import { computed, watch } from 'vue'
-import { CommonStatusEnum } from '@/pages-im/utils/constants'
-import { getGroupAvatarGridColumns } from '@/pages-im/utils/group'
-import { getAvatarBgColor, getAvatarText } from '@/pages-im/utils/user'
+import { CommonStatusEnum, getAvatarBgColor, getAvatarText, getGroupAvatarGridColumns } from '@/pages-im/utils'
 import { useGroupStore } from '../../../store/group-store'
 
 const props = withDefaults(defineProps<{

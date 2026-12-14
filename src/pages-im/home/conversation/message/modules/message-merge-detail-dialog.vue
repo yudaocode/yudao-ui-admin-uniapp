@@ -1,11 +1,10 @@
 <script lang="ts" setup>
 import type { GroupCardPreviewOptions } from '../../../composables/use-message-content-actions'
-import type { MergeMessage } from '@/pages-im/utils/message'
+import type { MergeMessage } from '@/pages-im/utils'
 import { computed, ref } from 'vue'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import MessageBubble from '@/pages-im/components/message-bubble.vue'
-import { parseMessage } from '@/pages-im/utils/message'
-import { formatMergeItemTime } from '@/pages-im/utils/time'
+import { formatMergeItemTime, parseMessage } from '@/pages-im/utils'
 import { useUserStore } from '@/store/user'
 import { useMessageContentActions } from '../../../composables/use-message-content-actions'
 

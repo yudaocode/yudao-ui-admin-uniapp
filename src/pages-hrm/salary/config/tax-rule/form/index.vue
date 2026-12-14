@@ -92,7 +92,7 @@ import {
   HrmSalaryTaxCycleType,
   HrmSalaryTaxCycleTypeOptions,
   HrmSalaryTaxType,
-} from '@/pages-hrm/utils/constants'
+} from '@/pages-hrm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'

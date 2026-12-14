@@ -13,7 +13,7 @@ import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick
 import { getAreaTree } from '@/api/system/area'
 import { getDictLabel } from '@/hooks/useDict'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDisplayMoney, yuanToFen } from '@/utils/format'
+import { formatDisplayMoney, yuanToFen } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DeliveryTypeEnum, DICT_TYPE, TradeOrderStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

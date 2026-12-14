@@ -88,7 +88,7 @@ import { getPortalEmployeeFieldConfigList } from '@/api/hrm/portal/employee/fiel
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils/portal'
+import { checkHrmPortalAccess } from '@/pages-hrm/utils'
 import BaseInfo from './components/base-info.vue'
 import PostInfo from './components/post-info.vue'
 

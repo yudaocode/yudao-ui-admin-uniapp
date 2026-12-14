@@ -63,7 +63,7 @@ export function filterConversationsByKeyword<T extends { name?: string }>(
 }
 
 /** 获取表情消息预览文案 */
-export function buildFacePreviewText(facePayload: { name?: string } | null | undefined): string {
+function buildFacePreviewText(facePayload: { name?: string } | null | undefined): string {
   return facePayload?.name ? `[表情] ${facePayload.name}` : '[表情]'
 }
 
@@ -108,7 +108,7 @@ export function buildRecallTip(
 }
 
 /** 获取消息纯文本摘要 */
-export function summarizeMessageContent(
+function summarizeMessageContent(
   message: Pick<Message, 'type' | 'content'>,
   opts?: { withFileName?: boolean },
 ): string {

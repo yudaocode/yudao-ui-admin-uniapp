@@ -9,6 +9,7 @@ import { computed, onMounted, ref } from 'vue'
 import { getConfig, saveConfig } from '@/api/member/config'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
+import { fenToYuan, yuanToFen } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 definePage({
@@ -28,9 +29,9 @@ const formData = ref<MemberConfigSaveReqVO>({
   pointTradeGivePoint: 0,
 })
 const deductUnitPriceYuan = computed({
-  get: () => Number((formData.value.pointTradeDeductUnitPrice / 100).toFixed(2)),
+  get: () => fenToYuan(formData.value.pointTradeDeductUnitPrice),
   set: (value: number) => {
-    formData.value.pointTradeDeductUnitPrice = Math.round(Number(value || 0) * 100)
+    formData.value.pointTradeDeductUnitPrice = yuanToFen(value)
   },
 }) // 抵扣金额元
 const formSchema = createFormSchema({

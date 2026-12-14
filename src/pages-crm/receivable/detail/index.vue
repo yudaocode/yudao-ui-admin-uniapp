@@ -13,7 +13,7 @@ import CrmPermissionTeam from '@/pages-crm/permission/components/permission-list
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{ id?: number | any }>()
 definePage({
@@ -191,11 +191,11 @@ onUnload(() => {
       <wd-cell title="回款编号" :value="detailData.no" />
       <wd-cell title="客户名称" :value="detailData.customerName" />
       <wd-cell title="合同编号" :value="detailData.contract?.no" />
-      <wd-cell title="合同金额" :value="formatMoney(detailData.contract?.totalPrice)" />
+      <wd-cell title="合同金额" :value="formatYuan(detailData.contract?.totalPrice)" />
       <wd-cell title="回款方式">
         <dict-tag :type="DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE" :value="detailData.returnType" />
       </wd-cell>
-      <wd-cell title="回款金额" :value="formatMoney(detailData.price)" />
+      <wd-cell title="回款金额" :value="formatYuan(detailData.price)" />
       <wd-cell title="回款日期" :value="formatDate(detailData.returnTime)" />
       <wd-cell title="负责人" :value="detailData.ownerUserName" />
       <wd-cell title="审批状态">

@@ -11,7 +11,7 @@ import {
   updateFinanceIndicator,
 } from '@/api/fms/config/finance-indicator'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { FmsFinanceIndicatorType } from '@/pages-fms/utils/constants'
+import { FmsFinanceIndicatorType } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'

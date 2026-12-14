@@ -215,7 +215,7 @@ import { getPortalEmployeeTrainingExperienceList } from '@/api/hrm/portal/employ
 import { getPortalEmployeeWorkExperienceList } from '@/api/hrm/portal/employee/work-experience'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatEmployeeIdType, formatHrmDate } from '@/pages-hrm/utils/format'
+import { formatEmployeeIdType, formatHrmDate } from '@/pages-hrm/utils'
 
 const props = defineProps<{
   employee: PortalEmployee

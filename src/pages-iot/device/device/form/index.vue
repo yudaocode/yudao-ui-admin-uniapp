@@ -11,7 +11,7 @@ import { createDevice, getDevice, updateDevice } from '@/api/iot/device/device'
 import DeviceGroupFormPicker from '@/pages-iot/device/group/components/device-group-form-picker.vue'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 import { isEmptyValue } from '@/utils/is'
 import { createFormSchema } from '@/utils/wot'
 

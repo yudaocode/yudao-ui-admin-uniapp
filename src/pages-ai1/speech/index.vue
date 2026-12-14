@@ -1,13 +1,13 @@
 <!-- 语音生成页 -->
 <script lang="ts" setup>
 import type { AiSpeechRespVO } from '@/api/ai1/speech'
-import type { SpeechModel } from '@/pages-ai1/utils/speech'
+import type { SpeechModel } from '@/pages-ai1/utils'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleModelList } from '@/api/ai1/model/model'
-import { buildSpeechModels } from '@/pages-ai1/utils/speech'
+import { buildSpeechModels } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum } from '@/utils/constants'
 

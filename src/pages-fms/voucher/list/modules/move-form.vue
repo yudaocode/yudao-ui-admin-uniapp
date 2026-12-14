@@ -5,7 +5,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { moveVoucher } from '@/api/fms/voucher'
 import VoucherWordRadioGroup from '@/pages-fms/config/voucher-word/components/voucher-word-radio-group.vue'
-import { formatFmsMonth, parseFmsMonth } from '@/pages-fms/utils/format'
+import { formatFmsMonth, parseFmsMonth } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 
 const emit = defineEmits<{

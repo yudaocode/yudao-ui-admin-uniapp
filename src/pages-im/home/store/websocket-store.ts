@@ -22,8 +22,15 @@ import {
   isGroupRequestNotification,
   isNormalMessage,
   isRtcCallTip,
-} from '@/pages-im/utils/constants'
-import { parseRtcCallPayload } from '@/pages-im/utils/message'
+} from '../../utils/constants'
+import {
+  MESSAGE_GROUP_READ_ENABLED,
+  MESSAGE_PRIVATE_READ_ENABLED,
+  WS_RECONNECT_BASE_MS,
+  WS_RECONNECT_JITTER_MS,
+  WS_RECONNECT_MAX_MS,
+} from '../../utils/config'
+import { parseRtcCallPayload } from '../../utils/message'
 import { useConversationStore } from './conversation-store'
 import { useFriendStore } from './friend-store'
 import { useGroupRequestStore } from './group-request-store'
@@ -31,13 +38,6 @@ import { useGroupStore } from './group-store'
 import { useMessageStore } from './message-store'
 import { useRtcStore } from './rtc-store'
 import { useImRtc } from '../composables/use-im-rtc'
-import {
-  MESSAGE_GROUP_READ_ENABLED,
-  MESSAGE_PRIVATE_READ_ENABLED,
-  WS_RECONNECT_BASE_MS,
-  WS_RECONNECT_JITTER_MS,
-  WS_RECONNECT_MAX_MS,
-} from '@/pages-im/utils/config'
 
 /** IM WebSocket Store */
 export const useImWebSocketStore = defineStore('imWebSocketStore', () => {

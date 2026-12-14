@@ -67,7 +67,7 @@ import {
   formatEmployeeQuitReason,
   formatEmployeeQuitType,
   formatHrmDate,
-} from '@/pages-hrm/utils/format'
+} from '@/pages-hrm/utils'
 
 defineProps<{
   employee: PortalEmployee

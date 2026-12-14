@@ -18,7 +18,7 @@ import UnitMeasureFormPicker from '@/pages-mes/md/unitmeasure/components/unit-me
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmPackageStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 import PackageLineList from '../components/package-line-list.vue'

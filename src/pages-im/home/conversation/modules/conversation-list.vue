@@ -1,11 +1,9 @@
 <script lang="ts" setup>
-import type { ConversationDO } from '@/pages-im/utils/db'
+import type { ConversationDO } from '@/pages-im/utils'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
-import { filterConversationsByKeyword } from '@/pages-im/utils/conversation'
-import { StorageKeys } from '@/pages-im/utils/db'
-import { ImConversationType } from '@/pages-im/utils/constants'
+import { filterConversationsByKeyword, ImConversationType, StorageKeys } from '@/pages-im/utils'
 import { useConversationStore } from '../../store/conversation-store'
 import { useFriendStore } from '../../store/friend-store'
 import { useGroupStore } from '../../store/group-store'

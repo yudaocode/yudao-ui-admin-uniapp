@@ -162,6 +162,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime, toTimestamp } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
+import { formatFenToYuan, yuanToFen } from '@/utils/number'
 
 /** 报销明细行：费用时间本地用时间戳承接，提交时直接传给后端 */
 interface ReimbursementItemRow extends ReimbursementItem {
@@ -206,7 +207,10 @@ const formSchema = createFormSchema({
 })
 const formRef = ref<FormInstance>()
 const totalInvoiceCount = computed(() => items.value.reduce((sum, row) => sum + (row.invoiceCount || 0), 0))
-const totalPrice = computed(() => items.value.reduce((sum, row) => sum + (row.price || 0), 0).toFixed(2)) // 报销总金额
+const totalPrice = computed(() => {
+  const totalFen = items.value.reduce((sum, row) => sum + yuanToFen(row.price ?? 0), 0)
+  return formatFenToYuan(totalFen)
+}) // 报销总金额
 
 /** 打开明细费用时间选择器 */
 function openItemDatePicker(index: number) {

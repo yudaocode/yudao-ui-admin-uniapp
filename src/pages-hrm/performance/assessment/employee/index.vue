@@ -126,7 +126,7 @@ import {
   getPerformanceAssessmentArchivePage,
 } from '@/api/hrm/performance/assessment'
 import { useAccess } from '@/hooks/useAccess'
-import { formatHrmPerformanceCycleType } from '@/pages-hrm/utils/format'
+import { formatHrmPerformanceCycleType } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import SearchEmployeeForm from '../components/search-employee-form.vue'

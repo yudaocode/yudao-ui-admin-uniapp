@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { CardMessage } from '@/pages-im/utils/message'
+import type { CardMessage } from '@/pages-im/utils'
 import { computed } from 'vue'
-import { ImConversationType } from '@/pages-im/utils/constants'
+import { ImConversationType } from '@/pages-im/utils'
 import ImAvatar from './im-avatar.vue'
 
 const props = defineProps<{

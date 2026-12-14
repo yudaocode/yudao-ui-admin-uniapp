@@ -12,7 +12,7 @@ import {
   updateAuxiliaryItem,
 } from '@/api/fms/config/auxiliary/item'
 import { getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
-import { FmsAuxiliaryType } from '@/pages-fms/utils/constants'
+import { FmsAuxiliaryType } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'

@@ -12,7 +12,7 @@ import { createProduct, getProduct, updateProduct } from '@/api/erp/product/prod
 import ProductUnitFormPicker from '@/pages-erp/product/unit/components/product-unit-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
-import { toOptionalNumber } from '@/utils/format'
+import { toOptionalNumber } from '@/utils/number'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
 

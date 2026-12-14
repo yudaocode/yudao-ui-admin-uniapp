@@ -13,7 +13,7 @@ import CrmPermissionTeam from '@/pages-crm/permission/components/permission-list
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{ id?: number | any }>()
 definePage({
@@ -52,7 +52,7 @@ const unreceivedPrice = computed(() => {
   }
   const received = data.receivable?.price
   const unreceived = received != null && received !== '' ? Number(data.price) - Number(received) : Number(data.price)
-  return formatMoney(unreceived)
+  return formatYuan(unreceived)
 }) // 未回款金额 = 计划金额 − 实际回款金额
 const moreActions = computed(() => {
   const data = detailData.value
@@ -192,14 +192,14 @@ onUnload(() => {
       <wd-cell title="客户名称" :value="detailData.customerName" />
       <wd-cell title="合同编号" :value="detailData.contractNo" />
       <wd-cell title="期数" :value="detailData.period" />
-      <wd-cell title="计划回款金额" :value="formatMoney(detailData.price)" />
+      <wd-cell title="计划回款金额" :value="formatYuan(detailData.price)" />
       <wd-cell title="计划回款日期" :value="formatDate(detailData.returnTime)" />
       <wd-cell title="提前提醒天数" :value="detailData.remindDays" />
       <wd-cell title="回款方式">
         <dict-tag :type="DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE" :value="detailData.returnType" />
       </wd-cell>
       <wd-cell title="负责人" :value="detailData.ownerUserName" />
-      <wd-cell title="实际回款金额" :value="formatMoney(detailData.receivable?.price)" />
+      <wd-cell title="实际回款金额" :value="formatYuan(detailData.receivable?.price)" />
       <wd-cell title="未回款金额" :value="unreceivedPrice" />
       <wd-cell title="实际回款日期" :value="formatDate(detailData.receivable?.returnTime)" />
       <wd-cell title="备注" :value="detailData.remark" />

@@ -39,11 +39,11 @@
                 :value="detailData.schemeType"
               />
             </wd-cell>
-            <wd-cell title="个人缴纳" :value="formatHrmMoney(personalTotal)" />
-            <wd-cell title="公司缴纳" :value="formatHrmMoney(corporateTotal)" />
+            <wd-cell title="个人缴纳" :value="formatYuan(personalTotal)" />
+            <wd-cell title="公司缴纳" :value="formatYuan(corporateTotal)" />
             <wd-cell title="本月合计">
               <text class="text-[#1677ff] font-semibold">
-                {{ formatHrmMoney(personalTotal + corporateTotal) }}
+                {{ formatYuan(personalTotal + corporateTotal) }}
               </text>
             </wd-cell>
           </wd-cell-group>
@@ -63,24 +63,24 @@
               {{ item.name }}
             </view>
             <view class="mb-8rpx text-26rpx text-[#666]">
-              缴纳基数：{{ formatHrmMoney(item.baseAmount) }}
+              缴纳基数：{{ formatYuan(item.baseAmount) }}
             </view>
             <view
               v-if="detailData.schemeType === HrmInsuranceSchemeType.PROPORTION"
               class="mb-8rpx text-26rpx text-[#666]"
             >
-              个人比例：{{ formatHrmRate(item.personalRate) }}
+              个人比例：{{ formatDisplayPercent(item.personalRate) }}
               <text class="mx-8rpx text-[#ddd]">|</text>
-              公司比例：{{ formatHrmRate(item.corporateRate) }}
+              公司比例：{{ formatDisplayPercent(item.corporateRate) }}
             </view>
             <view class="mb-8rpx text-26rpx text-[#666]">
-              个人金额：{{ formatHrmMoney(item.personalAmount) }}
+              个人金额：{{ formatYuan(item.personalAmount) }}
             </view>
             <view class="mb-8rpx text-26rpx text-[#666]">
-              公司金额：{{ formatHrmMoney(item.corporateAmount) }}
+              公司金额：{{ formatYuan(item.corporateAmount) }}
             </view>
             <view class="text-26rpx text-[#666]">
-              合计：{{ formatHrmMoney((item.personalAmount || 0) + (item.corporateAmount || 0)) }}
+              合计：{{ formatYuan((item.personalAmount || 0) + (item.corporateAmount || 0)) }}
             </view>
           </view>
           <view v-if="!projects.length" class="rounded-12rpx bg-white p-48rpx text-center text-28rpx text-[#999]">
@@ -91,11 +91,11 @@
               缴费合计
             </view>
             <view class="mt-12rpx text-26rpx text-[#666]">
-              个人：{{ formatHrmMoney(projectSummary.personalAmount) }}
+              个人：{{ formatYuan(projectSummary.personalAmount) }}
               <text class="mx-8rpx text-[#ddd]">|</text>
-              公司：{{ formatHrmMoney(projectSummary.corporateAmount) }}
+              公司：{{ formatYuan(projectSummary.corporateAmount) }}
               <text class="mx-8rpx text-[#ddd]">|</text>
-              合计：{{ formatHrmMoney(projectSummary.totalAmount) }}
+              合计：{{ formatYuan(projectSummary.totalAmount) }}
             </view>
           </view>
         </view>
@@ -108,15 +108,10 @@
 import type { PortalInsuranceRecord } from '@/api/hrm/portal/insurance/record'
 import { computed, onMounted, ref } from 'vue'
 import { getPortalInsuranceRecord } from '@/api/hrm/portal/insurance/record'
-import { HrmInsuranceSchemeType } from '@/pages-hrm/utils/constants'
-import {
-  formatHrmMoney,
-  formatHrmRate,
-  formatHrmYearMonth,
-} from '@/pages-hrm/utils/format'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils/portal'
+import { checkHrmPortalAccess, formatHrmYearMonth, HrmInsuranceSchemeType } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { formatDisplayPercent, formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any

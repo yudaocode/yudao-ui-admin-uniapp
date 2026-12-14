@@ -1,10 +1,14 @@
 <script lang="ts" setup>
-import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai1/utils/session'
+import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai1/utils'
 
 import { computed } from 'vue'
 
-import { formatTokenCount, getSessionKnowledgeLabel } from '@/pages-ai1/utils/format'
-import { getSessionMessageText, getSessionWebPages } from '@/pages-ai1/utils/session'
+import {
+  formatTokenCount,
+  getSessionKnowledgeLabel,
+  getSessionMessageText,
+  getSessionWebPages,
+} from '@/pages-ai1/utils'
 import { AiSessionMessagePartTypeEnum, AiSessionMessageRoleEnum, AiSessionMessageStatusEnum, AiSessionSourceTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 

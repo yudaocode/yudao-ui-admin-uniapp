@@ -79,7 +79,7 @@
 <script lang="ts" setup>
 import type { CrmProductRespVO } from '@/api/crm/product'
 import type { CrmProductCategoryRespVO } from '@/api/crm/product/category'
-import type { StatisticsSection } from '@/pages-statistics/utils/statistics'
+import type { StatisticsSection } from '@/pages-statistics/utils'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { getProductCategoryList } from '@/api/crm/product/category'
 import { getSimpleProductList } from '@/api/crm/product'
@@ -96,7 +96,7 @@ import { handleTree } from '@/utils/tree'
 import {
   getDefaultDeptId,
   normalizeRows,
-} from '@/pages-statistics/utils/statistics'
+} from '@/pages-statistics/utils'
 import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
 
 definePage({

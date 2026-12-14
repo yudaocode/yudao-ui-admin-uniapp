@@ -7,7 +7,7 @@ import { computed, onMounted, ref } from 'vue'
 
 import { getImportedModelList, getRemoteModelList, importModelList } from '@/api/ai1/model/provider'
 import { delay, navigateBackPlus } from '@/utils'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 import { parseId } from '@/utils/id'
 
 const props = defineProps<{

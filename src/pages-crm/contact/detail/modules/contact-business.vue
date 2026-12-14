@@ -8,7 +8,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { getBusinessListByContact } from '@/api/crm/business'
 import { createContactBusinessList, deleteContactBusinessList } from '@/api/crm/contact'
 import { useAccess } from '@/hooks/useAccess'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 import { parseId } from '@/utils/id'
 import BusinessPicker from '@/pages-crm/business/components/business-picker.vue'
 
@@ -120,7 +120,7 @@ onUnmounted(() => {
           {{ business.name }}
         </view>
         <view class="mt-6rpx text-24rpx text-[#999]">
-          金额：{{ formatMoney(business.totalPrice) }}
+          金额：{{ formatYuan(business.totalPrice) }}
           <text v-if="business.statusName" class="ml-16rpx">阶段：{{ business.statusName }}</text>
         </view>
       </view>

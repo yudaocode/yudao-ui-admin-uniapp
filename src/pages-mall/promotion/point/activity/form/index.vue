@@ -10,7 +10,7 @@ import { computed, onMounted, ref } from 'vue'
 
 import { createPointActivity, getPointActivity, updatePointActivity } from '@/api/mall/promotion/point'
 import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
-import { fenToYuan, yuanToFen } from '@/utils/format'
+import { fenToYuan, yuanToFen } from '@/utils/number'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 

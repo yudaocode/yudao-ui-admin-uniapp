@@ -54,7 +54,7 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateRange } from '@/utils/date'
-import { OA_FILE_CATEGORY } from '../../utils/constants'
+import { OA_FILE_CATEGORY } from '../../utils'
 
 const props = defineProps<{
   showCategory?: boolean // 是否展示文件分类筛选（回收站不按分类过滤）

@@ -18,7 +18,7 @@ import ReceivableList from '@/pages-crm/receivable/components/receivable-list.vu
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{ id?: number | any }>()
 definePage({
@@ -239,9 +239,9 @@ onUnload(() => {
         <wd-cell title="审批状态">
           <dict-tag :type="DICT_TYPE.CRM_AUDIT_STATUS" :value="detailData.auditStatus" />
         </wd-cell>
-        <wd-cell title="合同金额" :value="formatMoney(detailData.totalPrice)" />
+        <wd-cell title="合同金额" :value="formatYuan(detailData.totalPrice)" />
         <wd-cell title="整单折扣(%)" :value="detailData.discountPercent" />
-        <wd-cell title="已回款金额" :value="formatMoney(detailData.totalReceivablePrice)" />
+        <wd-cell title="已回款金额" :value="formatYuan(detailData.totalReceivablePrice)" />
         <wd-cell title="最后跟进时间" :value="formatDateTime(detailData.contactLastTime)" />
         <wd-cell title="备注" :value="detailData.remark" />
         <wd-cell title="创建人" :value="detailData.creatorName" />
@@ -268,7 +268,7 @@ onUnload(() => {
           </view>
           <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">产品价格：</text>
-            <text class="line-clamp-1">{{ formatMoney(row.productPrice) }}</text>
+            <text class="line-clamp-1">{{ formatYuan(row.productPrice) }}</text>
           </view>
           <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">数量：</text>
@@ -276,18 +276,18 @@ onUnload(() => {
           </view>
           <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">合同价：</text>
-            <text class="line-clamp-1">{{ formatMoney(row.contractPrice) }}</text>
+            <text class="line-clamp-1">{{ formatYuan(row.contractPrice) }}</text>
           </view>
           <view class="flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">合计：</text>
-            <text class="line-clamp-1">{{ formatMoney(row.totalPrice) }}</text>
+            <text class="line-clamp-1">{{ formatYuan(row.totalPrice) }}</text>
           </view>
         </view>
         <wd-empty v-if="products.length === 0" icon="content" tip="暂无产品" />
         <view v-else class="border-t border-[#f5f5f5] px-24rpx py-20rpx">
           <view class="flex items-center justify-between text-28rpx">
             <text class="text-[#999]">产品总金额</text>
-            <text class="text-[#333]">{{ formatMoney(totalProductPrice) }}</text>
+            <text class="text-[#333]">{{ formatYuan(totalProductPrice) }}</text>
           </view>
         </view>
       </view>

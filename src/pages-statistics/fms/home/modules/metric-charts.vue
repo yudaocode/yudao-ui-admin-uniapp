@@ -32,8 +32,10 @@
 </template>
 
 <script lang="ts" setup>
-import { FMS_HOME_METRIC_COLORS, formatFmsAmount } from '@/utils/fms'
+import { formatFmsAmount } from '../../utils'
+import { FMS_HOME_METRIC_COLORS } from '../constants'
 import type { FmsHomeMetricDetailRespVO, FmsHomeRespVO } from '@/api/fms/home'
+import type { DecimalValue } from '@/utils/number'
 import YdChart from '../../../components/yd-chart/yd-chart.vue'
 
 const props = defineProps<{
@@ -53,7 +55,7 @@ const trendChartOptions = computed(() => {
     color: FMS_HOME_METRIC_COLORS,
     grid: { left: 8, right: 16, top: 40, bottom: 8, containLabel: true },
     legend: { top: 0, type: 'scroll' },
-    tooltip: { trigger: 'axis', confine: true, valueFormatter: (value: unknown) => formatFmsAmount(Number(value)) },
+    tooltip: { trigger: 'axis', confine: true, valueFormatter: (value: unknown) => formatFmsAmount(value as DecimalValue) },
     yAxis: { type: 'value', axisLabel: { color: '#999', fontSize: 10, formatter: (value: number) => formatCompactAmount(value) } },
   }
   if (props.metricDetail) {
@@ -91,7 +93,7 @@ const trendChartOptions = computed(() => {
       type: 'line',
       smooth: true,
       data: (props.home?.trends || []).map(
-        trend => trend.metrics.find(item => item.key === metric.key)?.amount || 0,
+        trend => trend.metrics.find(item => item.key === metric.key)?.amount ?? null,
       ),
     })),
   }

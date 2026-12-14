@@ -12,7 +12,7 @@ import {
   FMS_SUBJECT_PARENT_ID_ROOT,
   FmsSubjectStatus,
   FmsSubjectType,
-} from '@/pages-fms/utils/constants'
+} from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'

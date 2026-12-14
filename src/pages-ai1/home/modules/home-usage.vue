@@ -6,9 +6,10 @@ import { computed, ref } from 'vue'
 
 import { getUsageMy } from '@/api/ai1/usage'
 import { useAccess } from '@/hooks/useAccess'
-import { formatHomeAgentName, formatHomeDelta, formatHomeTokens } from '@/pages-ai1/utils/format'
+import { formatHomeAgentName, formatHomeDelta, formatHomeTokens } from '@/pages-ai1/utils'
 import { AI_HOME_USAGE_DAYS } from '@/utils/constants'
 import { formatDateOnly } from '@/utils/date'
+import { formatRatioAsPercent } from '@/utils/number'
 
 import { CHART_COLORS } from '../utils'
 
@@ -101,7 +102,7 @@ const agentShares = computed(() => {
       ...item,
       color: CHART_COLORS[index],
       ratio,
-      percent: `${ratio.toFixed(1)}%`,
+      percent: `${formatRatioAsPercent(item.messageCount, total, 1)}%`,
     }
   })
 }) // Agent 消息占比：前几个单独展示，其余合并为「其他」

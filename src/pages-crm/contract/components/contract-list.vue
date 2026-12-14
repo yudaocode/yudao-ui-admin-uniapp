@@ -5,7 +5,7 @@ import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { getContractPageByBusiness, getContractPageByCustomer } from '@/api/crm/contract'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{ customerId?: number, businessId?: number }>()
 const list = ref<CrmContractRespVO[]>([])
@@ -96,7 +96,7 @@ defineExpose({ reload, getList: reload, openAdd })
             <text class="mr-8rpx text-[#999]">编号：</text>{{ item.no }}
           </view>
           <view v-if="item.totalPrice != null" class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">金额：</text>{{ formatMoney(item.totalPrice) }}
+            <text class="mr-8rpx text-[#999]">金额：</text>{{ formatYuan(item.totalPrice) }}
           </view>
         </view>
       </view>

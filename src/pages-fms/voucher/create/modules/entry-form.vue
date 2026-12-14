@@ -6,7 +6,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleDigestList } from '@/api/fms/config/digest'
 import SubjectFormPicker from '@/pages-fms/config/subject/components/subject-form-picker.vue'
-import { FmsSubjectStatus } from '@/pages-fms/utils/constants'
+import { FmsSubjectStatus } from '@/pages-fms/utils'
 
 import AuxiliaryPicker from '../../../config/auxiliary/components/auxiliary-picker.vue'
 

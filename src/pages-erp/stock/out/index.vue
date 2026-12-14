@@ -7,11 +7,10 @@ import { onMounted, ref } from 'vue'
 
 import { getStockOutPage } from '@/api/erp/stock/out'
 import { useAccess } from '@/hooks/useAccess'
-import { formatCount } from '@/pages-erp/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
+import { formatCount, formatYuan } from '@/utils/number'
 
 import SearchForm from './modules/search-form.vue'
 
@@ -118,7 +117,7 @@ onUnload(() => {
                   <text class="mr-8rpx text-[#999]">总数量：</text>{{ formatCount(item.totalCount) }}
                 </view>
                 <view class="flex-1">
-                  <text class="mr-8rpx text-[#999]">金额：</text>{{ formatMoney(item.totalPrice) }}
+                  <text class="mr-8rpx text-[#999]">金额：</text>{{ formatYuan(item.totalPrice) }}
                 </view>
               </view>
               <view class="text-24rpx text-[#999]">

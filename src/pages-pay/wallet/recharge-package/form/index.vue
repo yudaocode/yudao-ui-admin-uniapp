@@ -10,7 +10,7 @@ import { createWalletRechargePackage, getWalletRechargePackage, updateWalletRech
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { fenToYuan, yuanToFen } from '@/utils/format'
+import { fenToYuan, yuanToFen } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 interface RechargePackageFormData extends Omit<WalletRechargePackageSaveReqVO, 'bonusPrice' | 'payPrice'> {

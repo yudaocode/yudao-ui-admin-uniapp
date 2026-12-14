@@ -5,7 +5,7 @@ import type { WmsInventoryPageReqVO, WmsInventoryRespVO } from '@/api/wms/invent
 import { ref } from 'vue'
 
 import { getInventoryPage } from '@/api/wms/inventory'
-import { formatQuantity } from '@/pages-wms/utils/format'
+import { formatQuantity } from '@/pages-wms/utils'
 import { navigateBackPlus } from '@/utils'
 
 import SearchForm from './modules/search-form.vue'

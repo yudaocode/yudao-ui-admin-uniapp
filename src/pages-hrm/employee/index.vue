@@ -117,7 +117,7 @@ import {
   HrmEmployeeStatusTab,
   HrmEmployeeSurveyType,
   HrmEmployeeTodoType,
-} from '@/pages-hrm/utils/constants'
+} from '@/pages-hrm/utils'
 import SearchForm from './components/search-form.vue'
 
 defineOptions({

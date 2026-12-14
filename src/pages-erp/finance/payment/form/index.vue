@@ -10,10 +10,10 @@ import { createFinancePayment, getFinancePayment, updateFinancePayment } from '@
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
-import { roundPrice } from '@/pages-erp/utils/format'
+import { roundPrice } from '@/pages-erp/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
-import { formatMoney, toNumber } from '@/utils/format'
+import { formatYuan, toNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 import PaymentItemForm from './modules/payment-item-form.vue'
@@ -165,11 +165,11 @@ onMounted(() => {
         </view>
         <wd-cell-group border>
           <AccountFormPicker v-model="formData.accountId" label="付款账户" label-width="220rpx" prop="accountId" placeholder="请选择付款账户" :auto-default="!props.id" />
-          <wd-cell title="合计付款" :value="formatMoney(formData.totalPrice)" />
+          <wd-cell title="合计付款" :value="formatYuan(formData.totalPrice)" />
           <wd-form-item title="优惠金额" title-width="220rpx" prop="discountPrice" center>
             <wd-input-number v-model="formData.discountPrice" :min="0" :precision="2" />
           </wd-form-item>
-          <wd-cell title="实际付款" :value="formatMoney(formData.paymentPrice)" />
+          <wd-cell title="实际付款" :value="formatYuan(formData.paymentPrice)" />
         </wd-cell-group>
       </wd-form>
 

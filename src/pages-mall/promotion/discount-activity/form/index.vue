@@ -10,7 +10,7 @@ import { computed, onMounted, ref } from 'vue'
 
 import { createDiscountActivity, getDiscountActivity, updateDiscountActivity } from '@/api/mall/promotion/discount'
 import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
-import { fenToYuan, yuanToFen } from '@/utils/format'
+import { basisPointsToPercent, fenToYuan, percentToBasisPoints, yuanToFen } from '@/utils/number'
 import { delay, navigateBackPlus } from '@/utils'
 import { PromotionDiscountTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -56,7 +56,7 @@ function mergeConfig(_config: Record<string, any>, product: Record<string, any>)
   return {
     discountType: product.discountType ?? PromotionDiscountTypeEnum.PRICE,
     discountPrice: fenToYuan(product.discountPrice),
-    discountPercent: fenToYuan(product.discountPercent),
+    discountPercent: basisPointsToPercent(product.discountPercent),
   }
 }
 
@@ -95,7 +95,7 @@ async function handleSubmit() {
   }
   // 根据当前编辑的优惠类型，自动判定每个 SKU 的 discountType；金额元转分
   const submitProducts = products.value.map((row) => {
-    const discountPercent = yuanToFen(Number(row.discountPercent) || 0)
+    const discountPercent = percentToBasisPoints(row.discountPercent)
     const discountType = discountPercent > 0 ? PromotionDiscountTypeEnum.PERCENT : PromotionDiscountTypeEnum.PRICE
     return {
       spuId: spuId.value,

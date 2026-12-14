@@ -11,16 +11,14 @@ import { deleteSpeech, getSpeechPage } from '@/api/ai1/speech'
 import { useAccess } from '@/hooks/useAccess'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 import {
+  AiSpeechStatusEnum,
+  AiSpeechStatusLabels,
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
-  getSpeechVoiceLabel,
-} from '@/pages-ai1/utils/format'
-import {
-  AiSpeechStatusEnum,
-  AiSpeechStatusLabels,
   getSpeechStatusTagType,
-} from '@/pages-ai1/utils/speech'
+  getSpeechVoiceLabel,
+} from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

@@ -69,7 +69,7 @@
 import { computed, reactive, ref } from 'vue'
 import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 import { getDictLabel } from '@/hooks/useDict'
-import { getAttendanceMonthRange } from '@/pages-hrm/utils/format'
+import { getAttendanceMonthRange } from '@/pages-hrm/utils'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'

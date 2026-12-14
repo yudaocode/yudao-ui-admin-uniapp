@@ -226,7 +226,7 @@ import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/uti
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateEndTime, formatDateStartTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
-import { OA_PLAN_TYPE } from '../../utils/constants'
+import { OA_PLAN_TYPE } from '../../utils'
 
 definePage({
   style: {

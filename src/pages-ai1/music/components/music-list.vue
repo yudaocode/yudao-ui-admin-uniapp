@@ -4,7 +4,7 @@ import type { AiMusicRespVO } from '@/api/ai1/music'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 import { getMusicDetail, getMusicMarketPage, getMusicMyPage } from '@/api/ai1/music'
-import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils/format'
+import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils'
 import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE, isAiMusicRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'

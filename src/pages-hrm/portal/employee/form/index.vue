@@ -109,8 +109,7 @@ import { createFormSchema } from '@/utils/wot'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { HrmEmployeeIdTypeOptions } from '@/pages-hrm/utils/constants'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils/portal'
+import { checkHrmPortalAccess, HrmEmployeeIdTypeOptions } from '@/pages-hrm/utils'
 
 definePage({
   style: {

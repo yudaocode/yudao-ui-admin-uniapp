@@ -8,6 +8,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 import AfterSaleSearchForm from './after-sale-search-form.vue'
+import { formatDisplayMoney } from '@/utils/number'
 
 const props = defineProps<{
   userId?: number | any
@@ -16,11 +17,6 @@ const props = defineProps<{
 const list = ref<AfterSaleRespPageItemVO[]>([])
 const pagingRef = ref<ZPagingRef<AfterSaleRespPageItemVO>>()
 const queryParams = ref<AfterSalePageReqVO>({})
-
-/** 金额分转元展示 */
-function formatAmount(value?: number | string) {
-  return `￥${(Number(value || 0) / 100).toFixed(2)}`
-}
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
@@ -114,7 +110,7 @@ watch(
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">退款金额：</text>
-            <text>{{ formatAmount(item.refundPrice) }}</text>
+            <text>{{ formatDisplayMoney(item.refundPrice) }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">售后方式：</text>

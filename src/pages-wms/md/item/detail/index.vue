@@ -8,9 +8,10 @@ import { onMounted, ref } from 'vue'
 
 import { deleteItem, getItem } from '@/api/wms/md/item'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDimensionText, formatPrice, formatWeight } from '@/pages-wms/utils/format'
+import { formatDimensionText, formatWeight } from '@/pages-wms/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any
@@ -114,8 +115,8 @@ onMounted(getDetail)
           <wd-cell title="长宽高(cm)" :value="formatDimensionText(sku.length, sku.width, sku.height)" />
           <wd-cell title="净重(kg)" :value="formatWeight(sku.netWeight)" />
           <wd-cell title="毛重(kg)" :value="formatWeight(sku.grossWeight)" />
-          <wd-cell title="成本价" :value="formatPrice(sku.costPrice)" />
-          <wd-cell title="销售价" :value="formatPrice(sku.sellingPrice)" />
+          <wd-cell title="成本价" :value="formatYuan(sku.costPrice)" />
+          <wd-cell title="销售价" :value="formatYuan(sku.sellingPrice)" />
         </wd-cell-group>
       </view>
     </view>

@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import type { CardMessage } from '@/pages-im/utils/message'
+import type { CardMessage } from '@/pages-im/utils'
 import type { GroupCardPreviewOptions } from '../../../composables/use-message-content-actions'
 import { ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { applyJoinGroup } from '@/api/im/group/request'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
-import { ImGroupAddSource } from '@/pages-im/utils/constants'
+import { ImGroupAddSource } from '@/pages-im/utils'
 
 const dialog = useDialog()
 const toast = useToast()

@@ -126,16 +126,6 @@ export function formatHrmSalaryOptionType(type?: number | null): string {
   return HrmSalaryOptionTypeOptions.find(item => item.value === type)?.label || '-'
 }
 
-/** 格式化 HRM 金额 */
-export function formatHrmMoney(value?: number | null): string {
-  return Number(value || 0).toFixed(2)
-}
-
-/** 格式化 HRM 比例 */
-export function formatHrmRate(value?: number | null): string {
-  return value === undefined || value === null ? '-' : `${Number(value).toFixed(2)}%`
-}
-
 /** 格式化 HRM 参保项目名称 */
 export function formatHrmInsuranceProjectName(project: InsuranceSchemeProject): string {
   if (isHrmInsuranceCustomProject(project.type)) {
@@ -162,26 +152,12 @@ export function isHrmInsuranceProvidentFundProject(type?: number) {
   return type !== undefined && type >= HrmInsuranceProjectType.PROVIDENT_FUND
 }
 
-/** 按比例计算参保项目金额 */
-export function calculateHrmInsuranceProjectAmount(
-  project: Pick<InsuranceSchemeProject, 'baseAmount' | 'corporateRate' | 'personalRate'>,
-  side: 'corporate' | 'personal',
-) {
-  const rate = side === 'corporate' ? project.corporateRate : project.personalRate
-  return Number(project.baseAmount || 0) * Number(rate || 0) * 0.01
-}
-
 /** 格式化 HRM 日期 */
 export function formatHrmDate(value?: dayjs.ConfigType): string {
   if (!value) {
     return '-'
   }
   return dayjs(value).isValid() ? formatDate(value, 'YYYY-MM-DD') || '-' : '-'
-}
-
-/** 格式化 HRM 绩效得分 */
-export function formatHrmScore(value?: number | null): string {
-  return value === undefined || value === null ? '-' : Number(value).toFixed(2)
 }
 
 /** 格式化 HRM 日期范围 */
@@ -198,22 +174,6 @@ export function formatHrmDateRange(
 /** 获得工资表表头中的明细项，跳过空分类 */
 export function getSalaryLeafOptions(options?: SalaryOption[]): SalaryOption[] {
   return (options || []).flatMap(category => category.children || [])
-}
-
-/** 格式化带千分位的 HRM 金额 */
-export function formatHrmMoneyWithThousands(value?: number | null): string {
-  return Number(value || 0).toLocaleString('zh-CN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
-}
-
-/** 格式化 HRM 天数 */
-export function formatHrmDays(value?: number | null): string {
-  return Number(value || 0)
-    .toFixed(2)
-    .replace(/\.00$/, '')
-    .replace(/(\.\d)0$/, '$1')
 }
 
 /** 格式化 HRM 年月 */

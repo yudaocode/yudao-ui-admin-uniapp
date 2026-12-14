@@ -339,16 +339,14 @@ import {
 import { getSimpleDeptList } from '@/api/system/dept'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
 import {
+  formatHrmAttendanceDeductUnit,
+  formatHrmAttendanceSpecialDate,
+  formatHrmAttendanceWeeks,
   HRM_ATTENDANCE_POINT_RADIUS_OPTIONS,
   HrmAttendanceAbsenteeismDeductMethod,
   HrmAttendanceLateEarlyDeductMethod,
   HrmAttendanceMisscardDeductMethod,
-} from '@/pages-hrm/utils/constants'
-import {
-  formatHrmAttendanceDeductUnit,
-  formatHrmAttendanceSpecialDate,
-  formatHrmAttendanceWeeks,
-} from '@/pages-hrm/utils/format'
+} from '@/pages-hrm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'

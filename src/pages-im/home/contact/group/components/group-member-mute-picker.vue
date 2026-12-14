@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { muteMember } from '@/api/im/group'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
-import { getMemberDisplayName } from '@/pages-im/utils/user'
+import { getMemberDisplayName } from '@/pages-im/utils'
 
 const props = defineProps<{
   groupId: number // 当前群编号

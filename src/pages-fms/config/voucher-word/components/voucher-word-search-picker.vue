@@ -2,7 +2,7 @@
 import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 
 import { getSimpleVoucherWordList } from '@/api/fms/config/voucher-word'
-import { buildFmsVoucherWordOptions } from '@/pages-fms/utils/format'
+import { buildFmsVoucherWordOptions } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 
 defineProps<{

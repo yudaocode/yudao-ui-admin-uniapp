@@ -4,12 +4,12 @@ import type { RtcConnectFailedReason, RtcMediaState, RtcParticipantTracks } from
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { provide, ref, shallowRef } from 'vue'
 import {
+  requestRtcPermissions,
   RTC_MP_CONNECT_TIMEOUT_MS,
   RTC_MP_GATEWAY_URL,
   RTC_MP_PUBLISH_LOST_TIMEOUT_MS,
   RTC_MP_REQUEST_TIMEOUT_MS,
-} from '@/pages-im/utils/config'
-import { requestRtcPermissions } from '@/pages-im/utils/rtc-permission'
+} from '@/pages-im/utils'
 import { useImRtc } from './use-im-rtc'
 
 /** 网关会话；凭证与推流地址只保存在当前通话页内存 */

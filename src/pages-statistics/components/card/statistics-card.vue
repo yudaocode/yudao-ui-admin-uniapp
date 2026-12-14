@@ -63,7 +63,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { StatisticsSection } from '@/pages-statistics/utils/statistics'
+import type { StatisticsSection } from '@/pages-statistics/utils'
 import { computed, ref, watch } from 'vue'
 import {
   buildAxisOption,
@@ -74,9 +74,9 @@ import {
   formatEntries,
   getChartHeight,
   MAX_VISIBLE_ROWS,
-} from '@/pages-statistics/utils/statistics'
+} from '@/pages-statistics/utils'
 import YdChart from '@/pages-statistics/components/yd-chart/yd-chart.vue'
-import { toNumber } from '@/utils/format'
+import { toNumber } from '@/utils/number'
 import Card from './card.vue'
 
 const props = withDefaults(defineProps<{

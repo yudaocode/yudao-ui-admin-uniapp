@@ -7,7 +7,7 @@ import { FmsLedgerRowType, getLedgerDetailList, getLedgerDetailSubjectList } fro
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { buildFmsSubjectOptions, formatFmsMoney, formatFmsSubjectBalance } from '@/pages-fms/utils/format'
+import { buildFmsSubjectOptions, formatFmsEntryAmount, formatFmsSubjectBalance } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
@@ -243,8 +243,8 @@ onMounted(async () => {
                     {{ row.digest }}
                   </view>
                   <view class="flex flex-wrap items-center gap-x-24rpx gap-y-4rpx text-26rpx text-[#666]">
-                    <text>借方 {{ formatFmsMoney(row.debitAmount) }}</text>
-                    <text>贷方 {{ formatFmsMoney(row.creditAmount) }}</text>
+                    <text>借方 {{ formatFmsEntryAmount(row.debitAmount) }}</text>
+                    <text>贷方 {{ formatFmsEntryAmount(row.creditAmount) }}</text>
                     <text>余额 {{ formatFmsSubjectBalance(row.balance, row.balanceDirection) }}</text>
                   </view>
                 </view>
@@ -254,8 +254,8 @@ onMounted(async () => {
                   class="flex flex-wrap items-center gap-x-24rpx gap-y-4rpx border-0 border-b border-[#f5f5f5] border-b-solid bg-[#fafafa] px-24rpx py-16rpx text-26rpx text-[#333] font-semibold"
                 >
                   <text class="min-w-140rpx">{{ row.digest }}</text>
-                  <text>借 {{ formatFmsMoney(row.debitAmount) }}</text>
-                  <text>贷 {{ formatFmsMoney(row.creditAmount) }}</text>
+                  <text>借 {{ formatFmsEntryAmount(row.debitAmount) }}</text>
+                  <text>贷 {{ formatFmsEntryAmount(row.creditAmount) }}</text>
                   <text>余 {{ formatFmsSubjectBalance(row.balance, row.balanceDirection) }}</text>
                 </view>
               </view>

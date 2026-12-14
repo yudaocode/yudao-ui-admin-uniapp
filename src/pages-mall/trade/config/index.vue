@@ -7,7 +7,7 @@ import { onMounted, ref } from 'vue'
 
 import { getConfig, updateConfig } from '@/api/mall/trade/config'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { fenToYuan, yuanToFen } from '@/utils/format'
+import { fenToYuan, yuanToFen } from '@/utils/number'
 import { navigateBackPlus, trimArray } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'

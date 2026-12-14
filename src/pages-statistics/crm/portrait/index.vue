@@ -59,7 +59,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { StatisticsColumn, StatisticsSection } from '@/pages-statistics/utils/statistics'
+import type { StatisticsColumn, StatisticsSection } from '@/pages-statistics/utils'
 import { computed, onMounted, reactive, ref } from 'vue'
 import {
   getCustomerArea,
@@ -76,9 +76,9 @@ import { formatDate, formatDateRange } from '@/utils/date'
 import {
   getDefaultDeptId,
   normalizeRows,
-} from '@/pages-statistics/utils/statistics'
+} from '@/pages-statistics/utils'
 import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
-import { toNumber } from '@/utils/format'
+import { formatRatioAsPercent, toNumber } from '@/utils/number'
 
 definePage({
   style: {
@@ -195,8 +195,8 @@ function withPortions(rows: Record<string, any>[]) {
   const totalDeal = rows.reduce((sum, row) => sum + toNumber(row.dealCount), 0)
   return rows.map(row => ({
     ...row,
-    customerPortion: totalCustomer ? Math.round((toNumber(row.customerCount) / totalCustomer) * 10000) / 100 : 0,
-    dealPortion: totalDeal ? Math.round((toNumber(row.dealCount) / totalDeal) * 10000) / 100 : 0,
+    customerPortion: Number(formatRatioAsPercent(toNumber(row.customerCount), totalCustomer)),
+    dealPortion: Number(formatRatioAsPercent(toNumber(row.dealCount), totalDeal)),
   }))
 }
 

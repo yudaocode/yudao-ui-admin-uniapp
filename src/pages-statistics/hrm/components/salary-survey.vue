@@ -34,7 +34,7 @@ import type { HrHomeSalarySurvey } from '@/api/hrm/home'
 import { computed } from 'vue'
 import { useAccess } from '@/hooks/useAccess'
 import YdChart from '../../components/yd-chart/yd-chart.vue'
-import { formatHrmMoneyWithThousands } from '@/pages-hrm/utils/format'
+import { formatRatioAsPercent, formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   survey?: HrHomeSalarySurvey
@@ -47,7 +47,7 @@ const canOpenSalary = computed(() => { // 有薪资查询权限且存在上月�
 
 const surveyItems = computed(() => [
   { label: '计薪人员', value: props.survey?.employeeCount || 0 },
-  { label: '实发工资（元）', value: formatHrmMoneyWithThousands(props.survey?.realPaySalary) },
+  { label: '实发工资（元）', value: formatYuan(props.survey?.realPaySalary, 2, true) },
 ])
 
 const salaryDeptChartOptions = computed(() => ({
@@ -73,7 +73,7 @@ const salaryDeptChartOptions = computed(() => ({
     stillShowZeroSum: false,
     data: (props.survey?.deptProportions || []).map(item => ({
       name: item.deptName,
-      value: Number((item.proportion * 100).toFixed(2)),
+      value: Number(formatRatioAsPercent(item.proportion, 1)), // proportion 是 0 ~ 1 的比值
     })),
   }],
 }))

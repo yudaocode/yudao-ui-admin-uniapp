@@ -7,7 +7,7 @@ import { computed, watch } from 'vue'
 import { getDictLabel } from '@/hooks/useDict'
 import ProductFormPicker from '@/pages-crm/product/components/product-form-picker.vue'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 interface ProductLine {
   [key: string]: any
@@ -146,7 +146,7 @@ defineExpose({ validate })
       />
       <wd-cell title="产品编码" title-width="220rpx" :value="row.productNo" />
       <wd-cell title="产品单位" title-width="220rpx" :value="getDictLabel(DICT_TYPE.CRM_PRODUCT_UNIT, row.productUnit)" />
-      <wd-cell title="产品单价" title-width="220rpx" :value="formatMoney(row.productPrice)" />
+      <wd-cell title="产品单价" title-width="220rpx" :value="formatYuan(row.productPrice)" />
       <wd-form-item :title="priceLabel" title-width="220rpx">
         <wd-input-number
           v-model="row[priceProp]"
@@ -167,17 +167,17 @@ defineExpose({ validate })
           placeholder="请输入数量"
         />
       </wd-form-item>
-      <wd-cell title="合计" title-width="220rpx" :value="formatMoney(row.totalPrice)" />
+      <wd-cell title="合计" title-width="220rpx" :value="formatYuan(row.totalPrice)" />
     </view>
     <wd-empty v-if="products.length === 0" icon="content" tip="暂无产品" />
     <view class="border-t border-[#f5f5f5] px-24rpx py-20rpx">
       <view class="mb-12rpx flex items-center justify-between text-28rpx">
         <text class="text-[#999]">产品总金额</text>
-        <text class="text-[#333]">{{ formatMoney(totalProductPrice) }}</text>
+        <text class="text-[#333]">{{ formatYuan(totalProductPrice) }}</text>
       </view>
       <view class="flex items-center justify-between text-28rpx">
         <text class="text-[#999]">折扣后金额</text>
-        <text class="text-[#333]">{{ formatMoney(totalPrice) }}</text>
+        <text class="text-[#333]">{{ formatYuan(totalPrice) }}</text>
       </view>
     </view>
   </view>

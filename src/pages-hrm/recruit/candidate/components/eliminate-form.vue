@@ -52,7 +52,7 @@ import { computed, ref } from 'vue'
 import { eliminateRecruitCandidate } from '@/api/hrm/recruit/candidate'
 import { getRecruitEliminateReasonList } from '@/api/hrm/recruit/config'
 import { createFormSchema } from '@/utils/wot'
-import { executeBatch } from '@/pages-hrm/utils/batch'
+import { executeBatch } from '@/pages-hrm/utils'
 
 const emit = defineEmits<{
   success: []

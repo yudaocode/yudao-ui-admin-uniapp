@@ -11,7 +11,7 @@ import { useAccess } from '@/hooks/useAccess'
 import CrmOperateLogs from '@/pages-crm/operate-log/components/operate-log-list.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatMoney } from '@/utils/format'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{ id?: number | any }>()
 definePage({
@@ -124,7 +124,7 @@ onUnload(() => {
       <wd-cell title="产品单位">
         <dict-tag :type="DICT_TYPE.CRM_PRODUCT_UNIT" :value="detailData.unit" />
       </wd-cell>
-      <wd-cell title="价格" :value="formatMoney(detailData.price)" />
+      <wd-cell title="价格" :value="formatYuan(detailData.price)" />
       <wd-cell title="上架状态">
         <dict-tag :type="DICT_TYPE.CRM_PRODUCT_STATUS" :value="detailData.status" />
       </wd-cell>

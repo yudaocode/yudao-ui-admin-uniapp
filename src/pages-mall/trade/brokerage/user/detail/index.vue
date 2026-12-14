@@ -9,7 +9,7 @@ import { onMounted, ref } from 'vue'
 import { parseId } from '@/utils/id'
 import { clearBindUser, getBrokerageUser, updateBindUser, updateBrokerageEnabled } from '@/api/mall/trade/brokerage/user'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 

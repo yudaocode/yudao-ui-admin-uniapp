@@ -73,7 +73,7 @@ import { useAccess } from '@/hooks/useAccess'
 import {
   formatAttendanceGroupScope,
   formatHrmAttendanceWeeks,
-} from '@/pages-hrm/utils/format'
+} from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import SearchForm from './components/search-form.vue'
 

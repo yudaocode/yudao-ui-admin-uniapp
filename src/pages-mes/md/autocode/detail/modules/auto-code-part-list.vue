@@ -16,7 +16,7 @@ import {
 import { getBoolDictOptions } from '@/hooks/useDict'
 import { DICT_TYPE } from '@/utils/constants'
 import { MesAutoCodePartTypeEnum } from '@/utils/constants/biz-mes-enum'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 type PartFormData = Partial<MesMdAutoCodePartSaveReqVO>

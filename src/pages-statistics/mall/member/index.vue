@@ -74,7 +74,7 @@
 
 <script lang="ts" setup>
 import type { SummaryItem } from '@/pages-statistics/components/card/summary-grid.vue'
-import type { StatisticsSection } from '@/pages-statistics/utils/statistics'
+import type { StatisticsSection } from '@/pages-statistics/utils'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { getMemberAnalyse, getMemberAreaStatisticsList, getMemberSexStatisticsList, getMemberSummary, getMemberTerminalStatisticsList } from '@/api/mall/statistics'
 import { getDictLabel } from '@/hooks/useDict'
@@ -83,8 +83,8 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDateRange } from '@/utils/date'
 import YdChart from '../../components/yd-chart/yd-chart.vue'
 import SearchForm from '../components/search-form.vue'
-import { fenToYuan } from '@/utils/format'
-import { buildFunnelOption, calculateRelativeRate, normalizeRows } from '@/pages-statistics/utils/statistics'
+import { fenToYuan, formatFenToYuan } from '@/utils/number'
+import { buildFunnelOption, calculateRelativeRate, normalizeRows } from '@/pages-statistics/utils'
 import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
 import SummaryGrid from '@/pages-statistics/components/card/summary-grid.vue'
 
@@ -115,7 +115,7 @@ const analyse = computed<Record<string, any>>(() => cache[tabCacheKey(0)] ?? {})
 const terminalRows = computed<Record<string, any>[]>(() => cache[tabCacheKey(1)]?.terminal ?? []) // 终端分布（含字典标签）
 const sexRows = computed<Record<string, any>[]>(() => cache[tabCacheKey(1)]?.sex ?? []) // 性别分布（含字典标签）
 const areaRows = computed<Record<string, any>[]>(() => cache[tabCacheKey(2)] ?? []) // 地域分布（已转元）
-const atvText = computed(() => fenToYuan(analyse.value.atv).toFixed(2)) // 客单价（分转元）
+const atvText = computed(() => formatFenToYuan(analyse.value.atv)) // 客单价（分转元）
 const overviewItems = computed(() => {
   const comparison = analyse.value.comparison || {}
   const value = comparison.value || {}

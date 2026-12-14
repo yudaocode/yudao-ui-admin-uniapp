@@ -7,11 +7,11 @@ import { onMounted, ref } from 'vue'
 
 import { getManagerPrivateMessage } from '@/api/im/manager/message/private'
 import MessageContent from '@/pages-im/components/message-content.vue'
-import { ImConversationType } from '@/pages-im/utils/constants'
+import { ImConversationType } from '@/pages-im/utils'
+import { formatJson } from '@/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatJson } from '@/utils/format'
 import { parseId } from '@/utils/id'
 
 const props = defineProps<{

@@ -8,7 +8,7 @@ import { onMounted, ref } from 'vue'
 
 import { deleteCouponTemplate, getCouponTemplate, updateCouponTemplateStatus } from '@/api/mall/promotion/coupon/coupon-template'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, CouponTemplateValidityTypeEnum, DICT_TYPE, PromotionDiscountTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

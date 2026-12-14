@@ -1,11 +1,8 @@
 <script lang="ts" setup>
-import type { ConversationDO } from '@/pages-im/utils/db'
-import type { CardMessage } from '@/pages-im/utils/message'
+import type { CardMessage, ConversationDO } from '@/pages-im/utils'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
-import { serializeMessage } from '@/pages-im/utils/message'
-import { ImConversationType, ImMessageType } from '@/pages-im/utils/constants'
-import { getClientConversationId } from '@/pages-im/utils/db'
+import { getClientConversationId, ImConversationType, ImMessageType, serializeMessage } from '@/pages-im/utils'
 import { useConversationStore } from '../../store/conversation-store'
 import { sendMessageToConversation } from '../../composables/use-message-sender'
 import ForwardPicker from '../forward-picker.vue'
