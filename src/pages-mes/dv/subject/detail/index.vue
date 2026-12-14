@@ -96,20 +96,18 @@ onShow(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="项目编码" :value="detailData?.code || '-'" />
-        <wd-cell title="项目名称" :value="detailData?.name || '-'" />
+        <wd-cell title="项目编码" :value="detailData?.code" />
+        <wd-cell title="项目名称" :value="detailData?.name" />
         <wd-cell title="项目类型">
-          <dict-tag v-if="detailData?.type != null" :type="DICT_TYPE.MES_DV_SUBJECT_TYPE" :value="detailData.type" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_DV_SUBJECT_TYPE" :value="detailData?.type" />
         </wd-cell>
-        <wd-cell title="项目内容" :value="detailData?.content || '-'" />
-        <wd-cell title="标准" :value="detailData?.standard || '-'" />
+        <wd-cell title="项目内容" :value="detailData?.content" />
+        <wd-cell title="标准" :value="detailData?.standard" />
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
       <view class="h-160rpx" />
     </scroll-view>

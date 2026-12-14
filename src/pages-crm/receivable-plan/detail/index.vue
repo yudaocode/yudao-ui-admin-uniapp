@@ -48,7 +48,7 @@ const canEdit = computed(() => hasAccessByCodes(['crm:receivable-plan:update']) 
 const unreceivedPrice = computed(() => {
   const data = detailData.value
   if (data.price == null || data.price === '') {
-    return '-'
+    return ''
   }
   const received = data.receivable?.price
   const unreceived = received != null && received !== '' ? Number(data.price) - Number(received) : Number(data.price)
@@ -189,24 +189,23 @@ onUnload(() => {
 
     <!-- 基本信息 -->
     <wd-cell-group v-if="activeTab === 'basic'" border>
-      <wd-cell title="客户名称" :value="detailData.customerName || '-'" />
-      <wd-cell title="合同编号" :value="detailData.contractNo || '-'" />
-      <wd-cell title="期数" :value="detailData.period != null ? detailData.period : '-'" />
+      <wd-cell title="客户名称" :value="detailData.customerName" />
+      <wd-cell title="合同编号" :value="detailData.contractNo" />
+      <wd-cell title="期数" :value="detailData.period" />
       <wd-cell title="计划回款金额" :value="formatMoney(detailData.price)" />
-      <wd-cell title="计划回款日期" :value="formatDate(detailData.returnTime) || '-'" />
-      <wd-cell title="提前提醒天数" :value="detailData.remindDays != null ? detailData.remindDays : '-'" />
+      <wd-cell title="计划回款日期" :value="formatDate(detailData.returnTime)" />
+      <wd-cell title="提前提醒天数" :value="detailData.remindDays" />
       <wd-cell title="回款方式">
-        <dict-tag v-if="detailData.returnType != null && detailData.returnType !== ''" :type="DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE" :value="detailData.returnType" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE" :value="detailData.returnType" />
       </wd-cell>
-      <wd-cell title="负责人" :value="detailData.ownerUserName || '-'" />
+      <wd-cell title="负责人" :value="detailData.ownerUserName" />
       <wd-cell title="实际回款金额" :value="formatMoney(detailData.receivable?.price)" />
       <wd-cell title="未回款金额" :value="unreceivedPrice" />
-      <wd-cell title="实际回款日期" :value="formatDate(detailData.receivable?.returnTime) || '-'" />
-      <wd-cell title="备注" :value="detailData.remark || '-'" />
-      <wd-cell title="创建人" :value="detailData.creatorName || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
-      <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime) || '-'" />
+      <wd-cell title="实际回款日期" :value="formatDate(detailData.receivable?.returnTime)" />
+      <wd-cell title="备注" :value="detailData.remark" />
+      <wd-cell title="创建人" :value="detailData.creatorName" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+      <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime)" />
     </wd-cell-group>
 
     <!-- 团队成员（常驻挂载：底部业务操作需读取其权限校验） -->

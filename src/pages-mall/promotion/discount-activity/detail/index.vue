@@ -33,7 +33,7 @@ const deleting = ref(false)
 const closing = ref(false)
 
 const productFields: SpuSkuViewField[] = [
-  { label: '优惠类型', formatter: product => getDictLabel(DICT_TYPE.PROMOTION_DISCOUNT_TYPE, product.discountType) || '-' },
+  { label: '优惠类型', formatter: product => getDictLabel(DICT_TYPE.PROMOTION_DISCOUNT_TYPE, product.discountType) },
   { label: '优惠金额', prop: 'discountPrice', type: 'money', show: product => product.discountType === PromotionDiscountTypeEnum.PRICE },
   { label: '折扣', prop: 'discountPercent', type: 'percentScaled', show: product => product.discountType === PromotionDiscountTypeEnum.PERCENT },
 ] // 优惠商品每个 SKU 展示的活动字段
@@ -125,16 +125,15 @@ onUnload(() => {
       <view class="p-24rpx">
         <view class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="活动编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
-            <wd-cell title="活动名称" :value="detailData.name || '-'" />
+            <wd-cell title="活动编号" :value="detailData.id" />
+            <wd-cell title="活动名称" :value="detailData.name" />
             <wd-cell title="活动状态">
-              <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
             </wd-cell>
-            <wd-cell title="开始时间" :value="formatDateTime(detailData.startTime) || '-'" />
-            <wd-cell title="结束时间" :value="formatDateTime(detailData.endTime) || '-'" />
-            <wd-cell title="备注" :value="detailData.remark || '-'" />
-            <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+            <wd-cell title="开始时间" :value="formatDateTime(detailData.startTime)" />
+            <wd-cell title="结束时间" :value="formatDateTime(detailData.endTime)" />
+            <wd-cell title="备注" :value="detailData.remark" />
+            <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
           </wd-cell-group>
         </view>
 

@@ -108,8 +108,8 @@ onShow(() => {
     <!-- 基本信息 -->
     <scroll-view v-if="tabType === 'basic'" class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="方案编号" :value="detailData?.code || '-'" />
-        <wd-cell title="方案名称" :value="detailData?.name || '-'" />
+        <wd-cell title="方案编号" :value="detailData?.code" />
+        <wd-cell title="方案名称" :value="detailData?.name" />
         <wd-cell title="检测种类">
           <template v-if="detailData?.types?.length">
             <dict-tag
@@ -120,15 +120,13 @@ onShow(() => {
               :value="type"
             />
           </template>
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
-        <wd-cell title="编号" :value="detailData?.id ? String(detailData.id) : '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+        <wd-cell title="编号" :value="detailData?.id" />
       </wd-cell-group>
 
       <view class="h-160rpx" />

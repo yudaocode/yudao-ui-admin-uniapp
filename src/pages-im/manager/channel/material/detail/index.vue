@@ -111,17 +111,15 @@ onUnload(() => {
             mode="aspectFill"
             enable-preview
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="所属频道" :value="detailData?.channelName || '-'" />
+        <wd-cell title="所属频道" :value="detailData?.channelName" />
         <wd-cell title="内容类型">
-          <dict-tag v-if="detailData?.type != null" :type="DICT_TYPE.IM_CHANNEL_MATERIAL_TYPE" :value="detailData.type" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.IM_CHANNEL_MATERIAL_TYPE" :value="detailData?.type" />
         </wd-cell>
-        <wd-cell title="标题" :value="detailData?.title || '-'" />
-        <wd-cell title="摘要" :value="detailData?.summary || '-'" />
-        <wd-cell v-if="detailData?.type !== ImChannelMaterialType.CONTENT" title="跳转链接" :value="detailData?.url || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="标题" :value="detailData?.title" />
+        <wd-cell title="摘要" :value="detailData?.summary" />
+        <wd-cell v-if="detailData?.type !== ImChannelMaterialType.CONTENT" title="跳转链接" :value="detailData?.url" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 站内正文 -->

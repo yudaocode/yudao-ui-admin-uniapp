@@ -163,25 +163,22 @@ onShow(() => {
     <!-- 基本信息 -->
     <scroll-view v-if="tabType === 'basic'" class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="方案编码" :value="detailData?.code || '-'" />
-        <wd-cell title="方案名称" :value="detailData?.name || '-'" />
+        <wd-cell title="方案编码" :value="detailData?.code" />
+        <wd-cell title="方案名称" :value="detailData?.name" />
         <wd-cell title="方案类型">
-          <dict-tag v-if="detailData?.type != null" :type="DICT_TYPE.MES_DV_SUBJECT_TYPE" :value="detailData.type" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_DV_SUBJECT_TYPE" :value="detailData?.type" />
         </wd-cell>
-        <wd-cell title="周期数量" :value="detailData?.cycleCount != null ? String(detailData.cycleCount) : '-'" />
+        <wd-cell title="周期数量" :value="detailData?.cycleCount" />
         <wd-cell title="周期类型">
-          <dict-tag v-if="detailData?.cycleType != null" :type="DICT_TYPE.MES_DV_CYCLE_TYPE" :value="detailData.cycleType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_DV_CYCLE_TYPE" :value="detailData?.cycleType" />
         </wd-cell>
-        <wd-cell title="开始日期" :value="formatDate(detailData?.startDate) || '-'" />
-        <wd-cell title="结束日期" :value="formatDate(detailData?.endDate) || '-'" />
+        <wd-cell title="开始日期" :value="formatDate(detailData?.startDate)" />
+        <wd-cell title="结束日期" :value="formatDate(detailData?.endDate)" />
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_DV_CHECK_PLAN_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_DV_CHECK_PLAN_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
       <view class="h-180rpx" />
     </scroll-view>

@@ -111,16 +111,14 @@ onUnload(() => {
             mode="aspectFit"
             enable-preview
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="表情名" :value="detailData?.name || '-'" />
-        <wd-cell title="尺寸" :value="detailData ? `${detailData.width} × ${detailData.height}` : '-'" />
-        <wd-cell title="排序" :value="detailData?.sort ?? '-'" />
+        <wd-cell title="表情名" :value="detailData?.name" />
+        <wd-cell title="尺寸" :value="detailData ? `${detailData.width} × ${detailData.height}` : ''" />
+        <wd-cell title="排序" :value="detailData?.sort" />
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

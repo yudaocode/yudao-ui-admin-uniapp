@@ -114,18 +114,16 @@ onUnload(() => {
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="分类名称" :value="detailData.name || '-'" />
+      <wd-cell title="分类名称" :value="detailData.name" />
       <wd-cell title="上级分类" :value="parentName" />
       <wd-cell title="分类图片">
         <wd-img v-if="detailData.picUrl" :src="detailData.picUrl" width="112rpx" height="112rpx" radius="8rpx" mode="aspectFill" enable-preview />
-        <text v-else>-</text>
       </wd-cell>
-      <wd-cell title="分类排序" :value="detailData.sort != null ? String(detailData.sort) : '-'" />
+      <wd-cell title="分类排序" :value="detailData.sort" />
       <wd-cell title="开启状态">
-        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
       </wd-cell>
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 底部操作 -->

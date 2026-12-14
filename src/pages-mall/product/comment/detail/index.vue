@@ -124,24 +124,22 @@ onUnload(() => {
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="用户昵称" :value="detailData.userNickname || '-'" />
-      <wd-cell title="商品名称" :value="detailData.spuName || '-'" />
-      <wd-cell title="综合评分" :value="detailData.scores != null ? String(detailData.scores) : '-'" />
-      <wd-cell title="描述评分" :value="detailData.descriptionScores != null ? String(detailData.descriptionScores) : '-'" />
-      <wd-cell title="服务评分" :value="detailData.benefitScores != null ? String(detailData.benefitScores) : '-'" />
+      <wd-cell title="用户昵称" :value="detailData.userNickname" />
+      <wd-cell title="商品名称" :value="detailData.spuName" />
+      <wd-cell title="综合评分" :value="detailData.scores" />
+      <wd-cell title="描述评分" :value="detailData.descriptionScores" />
+      <wd-cell title="服务评分" :value="detailData.benefitScores" />
       <wd-cell title="是否匿名">
         <wd-tag v-if="detailData.anonymous != null" :type="detailData.anonymous ? 'warning' : 'info'" plain>
           {{ detailData.anonymous ? '匿名' : '实名' }}
         </wd-tag>
-        <text v-else>-</text>
       </wd-cell>
       <wd-cell title="是否显示">
         <wd-tag v-if="detailData.visible != null" :type="detailData.visible ? 'success' : 'info'" plain>
           {{ detailData.visible ? '显示' : '隐藏' }}
         </wd-tag>
-        <text v-else>-</text>
       </wd-cell>
-      <wd-cell title="评论内容" :value="detailData.content || '-'" />
+      <wd-cell title="评论内容" :value="detailData.content" />
       <wd-cell title="评论图片">
         <view v-if="picUrls.length" class="w-full flex flex-wrap justify-end gap-12rpx">
           <wd-img
@@ -155,17 +153,15 @@ onUnload(() => {
             enable-preview
           />
         </view>
-        <text v-else>-</text>
       </wd-cell>
       <wd-cell title="是否回复">
         <wd-tag v-if="detailData.replyStatus != null" :type="detailData.replyStatus ? 'primary' : 'info'" plain>
           {{ detailData.replyStatus ? '已回复' : '未回复' }}
         </wd-tag>
-        <text v-else>-</text>
       </wd-cell>
-      <wd-cell title="回复内容" :value="detailData.replyContent || '-'" />
-      <wd-cell title="回复时间" :value="formatDateTime(detailData.replyTime) || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="回复内容" :value="detailData.replyContent" />
+      <wd-cell title="回复时间" :value="formatDateTime(detailData.replyTime)" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 底部操作 -->

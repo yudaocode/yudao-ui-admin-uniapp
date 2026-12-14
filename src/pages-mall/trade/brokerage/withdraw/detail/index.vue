@@ -102,22 +102,20 @@ onMounted(() => {
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="用户编号" :value="detailData.userId != null ? String(detailData.userId) : '-'" />
-      <wd-cell title="用户昵称" :value="detailData.userNickname || '-'" />
+      <wd-cell title="用户编号" :value="detailData.userId" />
+      <wd-cell title="用户昵称" :value="detailData.userNickname" />
       <wd-cell title="提现金额" :value="formatDisplayMoney(detailData.price)" />
       <wd-cell title="手续费" :value="formatDisplayMoney(detailData.feePrice)" />
       <wd-cell title="到账金额" :value="formatDisplayMoney(detailData.totalPrice)" />
       <wd-cell title="提现类型">
-        <dict-tag v-if="detailData.type != null" :type="DICT_TYPE.BROKERAGE_WITHDRAW_TYPE" :value="detailData.type" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.BROKERAGE_WITHDRAW_TYPE" :value="detailData.type" />
       </wd-cell>
-      <wd-cell title="姓名" :value="detailData.userName || '-'" />
-      <wd-cell title="账号" :value="detailData.userAccount || '-'" />
+      <wd-cell title="姓名" :value="detailData.userName" />
+      <wd-cell title="账号" :value="detailData.userAccount" />
       <wd-cell title="银行">
-        <dict-tag v-if="detailData.bankName != null && detailData.bankName !== ''" :type="DICT_TYPE.BROKERAGE_BANK_NAME" :value="detailData.bankName" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.BROKERAGE_BANK_NAME" :value="detailData.bankName" />
       </wd-cell>
-      <wd-cell title="开户地址" :value="detailData.bankAddress || '-'" />
+      <wd-cell title="开户地址" :value="detailData.bankAddress" />
       <wd-cell title="收款码">
         <wd-img
           v-if="detailData.qrCodeUrl"
@@ -125,16 +123,14 @@ onMounted(() => {
           width="120rpx" height="120rpx" radius="8rpx" mode="aspectFill"
           enable-preview
         />
-        <text v-else>-</text>
       </wd-cell>
       <wd-cell title="提现状态">
-        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.BROKERAGE_WITHDRAW_STATUS" :value="detailData.status" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.BROKERAGE_WITHDRAW_STATUS" :value="detailData.status" />
       </wd-cell>
-      <wd-cell title="审核备注" :value="detailData.auditReason || '-'" />
-      <wd-cell title="审核时间" :value="formatDateTime(detailData.auditTime) || '-'" />
-      <wd-cell title="转账错误" :value="detailData.transferErrorMsg || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="审核备注" :value="detailData.auditReason" />
+      <wd-cell title="审核时间" :value="formatDateTime(detailData.auditTime)" />
+      <wd-cell title="转账错误" :value="detailData.transferErrorMsg" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 底部操作 -->

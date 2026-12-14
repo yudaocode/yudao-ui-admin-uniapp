@@ -107,16 +107,16 @@ onUnload(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="技能名称" :value="detailData?.name || '-'" />
-        <wd-cell title="技能简介" :value="detailData?.description || '-'" />
-        <wd-cell title="版本" :value="detailData?.version || '-'" />
+        <wd-cell title="技能名称" :value="detailData?.name" />
+        <wd-cell title="技能简介" :value="detailData?.description" />
+        <wd-cell title="版本" :value="detailData?.version" />
         <wd-cell title="状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="文件数" :value="detailData?.fileCount ?? '-'" />
-        <wd-cell title="引用 Agent" :value="detailData?.agentNames?.length ? detailData.agentNames.join('、') : '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
-        <wd-cell title="更新时间" :value="formatDateTime(detailData?.updateTime) || '-'" />
+        <wd-cell title="文件数" :value="detailData?.fileCount" />
+        <wd-cell title="引用 Agent" :value="detailData?.agentNames?.join('、')" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+        <wd-cell title="更新时间" :value="formatDateTime(detailData?.updateTime)" />
       </wd-cell-group>
     </view>
 

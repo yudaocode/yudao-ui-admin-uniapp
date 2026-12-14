@@ -51,16 +51,16 @@ const canFinish = computed(() =>
 )
 const clientText = computed(() => {
   if (!detailData.value?.clientName && !detailData.value?.clientCode) {
-    return '-'
+    return ''
   }
-  return `${detailData.value.clientCode || '-'} / ${detailData.value.clientName || '-'}`
+  return `${detailData.value.clientCode || ''} / ${detailData.value.clientName || ''}`
 })
 
 const vendorText = computed(() => {
   if (!detailData.value?.vendorName && !detailData.value?.vendorCode) {
-    return '-'
+    return ''
   }
-  return `${detailData.value.vendorCode || '-'} / ${detailData.value.vendorName || '-'}`
+  return `${detailData.value.vendorCode || ''} / ${detailData.value.vendorName || ''}`
 })
 
 /** 返回上一页 */
@@ -145,22 +145,20 @@ onShow(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="工单编码" :value="detailData?.code || '-'" />
-        <wd-cell title="工单名称" :value="detailData?.name || '-'" />
+        <wd-cell title="工单编码" :value="detailData?.code" />
+        <wd-cell title="工单名称" :value="detailData?.name" />
         <wd-cell title="工单状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="detailData?.status" />
         </wd-cell>
         <wd-cell title="工单来源">
-          <dict-tag v-if="detailData?.orderSourceType != null" :type="DICT_TYPE.MES_PRO_WORK_ORDER_SOURCE_TYPE" :value="detailData.orderSourceType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_PRO_WORK_ORDER_SOURCE_TYPE" :value="detailData?.orderSourceType" />
         </wd-cell>
-        <wd-cell v-if="detailData?.orderSourceType === MesProWorkOrderSourceTypeEnum.ORDER" title="来源单据" :value="detailData?.orderSourceCode || '-'" />
-        <wd-cell title="产品编码" :value="detailData?.productCode || '-'" />
-        <wd-cell title="产品名称" :value="detailData?.productName || '-'" />
-        <wd-cell title="规格型号" :value="detailData?.productSpecification || '-'" />
-        <wd-cell title="单位" :value="detailData?.unitMeasureName || '-'" />
-        <wd-cell title="工单数量" :value="detailData?.quantity ?? '-'" />
+        <wd-cell v-if="detailData?.orderSourceType === MesProWorkOrderSourceTypeEnum.ORDER" title="来源单据" :value="detailData?.orderSourceCode" />
+        <wd-cell title="产品编码" :value="detailData?.productCode" />
+        <wd-cell title="产品名称" :value="detailData?.productName" />
+        <wd-cell title="规格型号" :value="detailData?.productSpecification" />
+        <wd-cell title="单位" :value="detailData?.unitMeasureName" />
+        <wd-cell title="工单数量" :value="detailData?.quantity" />
         <wd-cell title="已排产数量" :value="detailData?.quantityScheduled ?? 0" />
         <wd-cell title="已生产数量" :value="detailData?.quantityProduced ?? 0" />
         <wd-cell title="客户" :value="clientText" />
@@ -169,8 +167,8 @@ onShow(() => {
           title="供应商"
           :value="vendorText"
         />
-        <wd-cell title="需求日期" :value="formatDate(detailData?.requestDate) || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="需求日期" :value="formatDate(detailData?.requestDate)" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
 
       <view v-if="routeProcessList.length === 0 && !loading" class="mx-24rpx mt-24rpx rounded-12rpx bg-[#fff7e6] p-24rpx text-26rpx text-[#8a5a00]">

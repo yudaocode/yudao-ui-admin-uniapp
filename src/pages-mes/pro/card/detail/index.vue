@@ -33,7 +33,7 @@ const toast = useToast()
 const detailData = ref<MesProCardRespVO>()
 const deleting = ref(false)
 const barcodeDetailPopupRef = ref<InstanceType<typeof BarcodeDetailPopup>>()
-const workOrderText = computed(() => `${detailData.value?.workOrderCode || '-'} / ${detailData.value?.workOrderName || '-'}`)
+const workOrderText = computed(() => `${detailData.value?.workOrderCode || ''} / ${detailData.value?.workOrderName || ''}`)
 const isPrepare = computed(() => detailData.value?.status === MesProCardStatusEnum.PREPARE)
 const isConfirmed = computed(() => detailData.value?.status === MesProCardStatusEnum.CONFIRMED)
 const canEdit = computed(() => isPrepare.value && hasAccessByCodes(['mes:pro-card:update']))
@@ -145,20 +145,19 @@ onShow(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="流转卡编码" :value="detailData?.code || '-'" />
+        <wd-cell title="流转卡编码" :value="detailData?.code" />
         <wd-cell title="生产工单" :value="workOrderText" />
-        <wd-cell title="批次号" :value="detailData?.batchCode || '-'" />
-        <wd-cell title="产品编码" :value="detailData?.itemCode || '-'" />
-        <wd-cell title="产品名称" :value="detailData?.itemName || '-'" />
-        <wd-cell title="规格型号" :value="detailData?.specification || '-'" />
-        <wd-cell title="单位" :value="detailData?.unitMeasureName || '-'" />
-        <wd-cell title="流转数量" :value="detailData?.transferedQuantity ?? '-'" />
+        <wd-cell title="批次号" :value="detailData?.batchCode" />
+        <wd-cell title="产品编码" :value="detailData?.itemCode" />
+        <wd-cell title="产品名称" :value="detailData?.itemName" />
+        <wd-cell title="规格型号" :value="detailData?.specification" />
+        <wd-cell title="单位" :value="detailData?.unitMeasureName" />
+        <wd-cell title="流转数量" :value="detailData?.transferedQuantity" />
         <wd-cell title="单据状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
 
       <CardProcessList v-if="detailData?.id" :card-id="detailData.id" :editable="canEdit" />

@@ -216,25 +216,23 @@ onShow(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="转移单编号" :value="detailData?.code || '-'" />
-        <wd-cell title="转移单名称" :value="detailData?.name || '-'" />
+        <wd-cell title="转移单编号" :value="detailData?.code" />
+        <wd-cell title="转移单名称" :value="detailData?.name" />
         <wd-cell title="转移单类型">
-          <dict-tag v-if="detailData?.type != null" :type="DICT_TYPE.MES_WM_TRANSFER_TYPE" :value="detailData.type" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_WM_TRANSFER_TYPE" :value="detailData?.type" />
         </wd-cell>
         <wd-cell title="是否配送" :value="detailData?.deliveryFlag ? '是' : '否'" />
         <wd-cell title="是否确认" :value="detailData?.confirmFlag ? '是' : '否'" />
-        <wd-cell title="转移日期" :value="formatDateTime(detailData?.transferDate) || '-'" />
+        <wd-cell title="转移日期" :value="formatDateTime(detailData?.transferDate)" />
         <wd-cell title="单据状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_WM_TRANSFER_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_WM_TRANSFER_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell v-if="isOuterType" title="收货人" :value="detailData?.recipientName || '-'" />
-        <wd-cell v-if="isOuterType" title="联系电话" :value="detailData?.recipientTelephone || '-'" />
-        <wd-cell v-if="isOuterType" title="目的地" :value="detailData?.destinationAddress || '-'" />
-        <wd-cell v-if="isOuterType" title="承运商" :value="detailData?.carrier || '-'" />
-        <wd-cell v-if="isOuterType" title="运输单号" :value="detailData?.shippingNumber || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell v-if="isOuterType" title="收货人" :value="detailData?.recipientName" />
+        <wd-cell v-if="isOuterType" title="联系电话" :value="detailData?.recipientTelephone" />
+        <wd-cell v-if="isOuterType" title="目的地" :value="detailData?.destinationAddress" />
+        <wd-cell v-if="isOuterType" title="承运商" :value="detailData?.carrier" />
+        <wd-cell v-if="isOuterType" title="运输单号" :value="detailData?.shippingNumber" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
 
       <transfer-line-list v-if="currentId" :transfer-id="currentId" readonly />

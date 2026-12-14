@@ -190,22 +190,22 @@ onUnload(() => {
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1">
               <view class="break-all text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-8rpx text-24rpx text-[#999]">
-                版本：{{ item.version || '-' }} / 文件数：{{ item.fileCount ?? 0 }}
+                版本：{{ item.version }} / 文件数：{{ item.fileCount ?? 0 }}
               </view>
             </view>
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
           </view>
           <view class="line-clamp-2 break-all text-26rpx text-[#666]">
-            {{ item.description || '-' }}
+            {{ item.description }}
           </view>
           <view class="line-clamp-2 mt-8rpx break-all text-24rpx text-[#999]">
-            引用 Agent：{{ item.agentNames?.length ? item.agentNames.join('、') : '-' }}
+            引用 Agent：{{ item.agentNames?.join('、') }}
           </view>
           <view class="mt-8rpx text-22rpx text-[#999]">
-            更新时间：{{ formatDateTime(item.updateTime) || '-' }}
+            更新时间：{{ formatDateTime(item.updateTime) }}
           </view>
         </view>
       </view>

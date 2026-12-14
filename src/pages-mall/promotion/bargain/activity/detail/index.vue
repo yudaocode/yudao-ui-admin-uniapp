@@ -132,18 +132,17 @@ onUnload(() => {
       <view class="p-24rpx">
         <view class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="活动名称" :value="detailData.name || '-'" />
+            <wd-cell title="活动名称" :value="detailData.name" />
             <wd-cell title="活动状态">
-              <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
             </wd-cell>
             <wd-cell title="随机最小金额" :value="formatDisplayMoney(detailData.randomMinPrice)" />
             <wd-cell title="随机最大金额" :value="formatDisplayMoney(detailData.randomMaxPrice)" />
-            <wd-cell title="总限购" :value="detailData.totalLimitCount != null ? String(detailData.totalLimitCount) : '-'" />
-            <wd-cell title="助力人数" :value="detailData.helpMaxCount != null ? String(detailData.helpMaxCount) : '-'" />
-            <wd-cell title="帮砍次数" :value="detailData.bargainCount != null ? String(detailData.bargainCount) : '-'" />
-            <wd-cell title="开始时间" :value="formatDateTime(detailData.startTime) || '-'" />
-            <wd-cell title="结束时间" :value="formatDateTime(detailData.endTime) || '-'" />
+            <wd-cell title="总限购" :value="detailData.totalLimitCount" />
+            <wd-cell title="助力人数" :value="detailData.helpMaxCount" />
+            <wd-cell title="帮砍次数" :value="detailData.bargainCount" />
+            <wd-cell title="开始时间" :value="formatDateTime(detailData.startTime)" />
+            <wd-cell title="结束时间" :value="formatDateTime(detailData.endTime)" />
           </wd-cell-group>
         </view>
 

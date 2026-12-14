@@ -206,21 +206,20 @@ onShow(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="领料单编号" :value="detailData?.code || '-'" />
-        <wd-cell title="领料单名称" :value="detailData?.name || '-'" />
-        <wd-cell title="生产工单" :value="detailData?.workOrderCode || '-'" />
-        <wd-cell title="工作站编码" :value="detailData?.workstationCode || '-'" />
-        <wd-cell title="工作站名称" :value="detailData?.workstationName || '-'" />
-        <wd-cell title="客户编号" :value="detailData?.clientCode || '-'" />
-        <wd-cell title="客户名称" :value="detailData?.clientName || '-'" />
-        <wd-cell title="领料日期" :value="formatDateTime(detailData?.issueDate) || '-'" />
-        <wd-cell title="需求时间" :value="formatDateTime(detailData?.requiredTime) || '-'" />
+        <wd-cell title="领料单编号" :value="detailData?.code" />
+        <wd-cell title="领料单名称" :value="detailData?.name" />
+        <wd-cell title="生产工单" :value="detailData?.workOrderCode" />
+        <wd-cell title="工作站编码" :value="detailData?.workstationCode" />
+        <wd-cell title="工作站名称" :value="detailData?.workstationName" />
+        <wd-cell title="客户编号" :value="detailData?.clientCode" />
+        <wd-cell title="客户名称" :value="detailData?.clientName" />
+        <wd-cell title="领料日期" :value="formatDateTime(detailData?.issueDate)" />
+        <wd-cell title="需求时间" :value="formatDateTime(detailData?.requiredTime)" />
         <wd-cell title="单据状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_WM_PRODUCT_ISSUE_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_WM_PRODUCT_ISSUE_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <ProductIssueLineList v-if="currentId" :issue-id="currentId" readonly />

@@ -59,12 +59,12 @@ function handleBack() {
 /** 盘点方案展示 */
 function getPlanText() {
   if (!detailData.value) {
-    return '-'
+    return ''
   }
   if (detailData.value.planCode && detailData.value.planName) {
     return `${detailData.value.planCode} / ${detailData.value.planName}`
   }
-  return detailData.value.planName || detailData.value.planCode || '-'
+  return detailData.value.planName || detailData.value.planCode
 }
 
 /** 加载盘点任务详情 */
@@ -189,31 +189,27 @@ onShow(() => {
     <!-- 基本信息 -->
     <scroll-view v-if="tabType === 'basic'" class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="任务编码" :value="detailData?.code || '-'" />
-        <wd-cell title="任务名称" :value="detailData?.name || '-'" />
+        <wd-cell title="任务编码" :value="detailData?.code" />
+        <wd-cell title="任务名称" :value="detailData?.name" />
         <wd-cell title="盘点类型">
-          <dict-tag v-if="detailData?.type != null" :type="DICT_TYPE.MES_WM_STOCK_TAKING_TYPE" :value="detailData.type" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_WM_STOCK_TAKING_TYPE" :value="detailData?.type" />
         </wd-cell>
         <wd-cell title="盘点方案" :value="getPlanText()" />
-        <wd-cell title="盘点日期" :value="formatDate(detailData?.takingDate) || '-'" />
-        <wd-cell title="盘点人" :value="detailData?.userNickname || '-'" />
+        <wd-cell title="盘点日期" :value="formatDate(detailData?.takingDate)" />
+        <wd-cell title="盘点人" :value="detailData?.userNickname" />
         <wd-cell title="单据状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_WM_STOCK_TAKING_TASK_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_WM_STOCK_TAKING_TASK_STATUS" :value="detailData?.status" />
         </wd-cell>
         <wd-cell title="是否盲盘">
           <dict-tag v-if="detailData" :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="String(Boolean(detailData.blindFlag))" />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="冻结库存">
           <dict-tag v-if="detailData" :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="String(Boolean(detailData.frozen))" />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="动态开始时间" :value="formatDateTime(detailData?.startTime) || '-'" />
-        <wd-cell title="动态结束时间" :value="formatDateTime(detailData?.endTime) || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="动态开始时间" :value="formatDateTime(detailData?.startTime)" />
+        <wd-cell title="动态结束时间" :value="formatDateTime(detailData?.endTime)" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <view class="h-180rpx" />

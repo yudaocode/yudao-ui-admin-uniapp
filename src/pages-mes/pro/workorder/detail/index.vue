@@ -53,15 +53,15 @@ const canFinish = computed(() =>
 )
 const clientText = computed(() => {
   if (!detailData.value?.clientName && !detailData.value?.clientCode) {
-    return '-'
+    return ''
   }
-  return `${detailData.value.clientCode || '-'} / ${detailData.value.clientName || '-'}`
+  return `${detailData.value.clientCode || ''} / ${detailData.value.clientName || ''}`
 })
 const vendorText = computed(() => {
   if (!detailData.value?.vendorName && !detailData.value?.vendorCode) {
-    return '-'
+    return ''
   }
-  return `${detailData.value.vendorCode || '-'} / ${detailData.value.vendorName || '-'}`
+  return `${detailData.value.vendorCode || ''} / ${detailData.value.vendorName || ''}`
 })
 
 /** 返回上一页 */
@@ -198,37 +198,34 @@ onShow(() => {
     <!-- 基本信息 -->
     <scroll-view v-if="tabType === 'basic'" class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="工单编码" :value="detailData?.code || '-'" />
-        <wd-cell title="工单名称" :value="detailData?.name || '-'" />
+        <wd-cell title="工单编码" :value="detailData?.code" />
+        <wd-cell title="工单名称" :value="detailData?.name" />
         <wd-cell title="工单状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="detailData?.status" />
         </wd-cell>
         <wd-cell title="工单类型">
-          <dict-tag v-if="detailData?.type != null" :type="DICT_TYPE.MES_PRO_WORK_ORDER_TYPE" :value="detailData.type" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_PRO_WORK_ORDER_TYPE" :value="detailData?.type" />
         </wd-cell>
         <wd-cell title="工单来源">
-          <dict-tag v-if="detailData?.orderSourceType != null" :type="DICT_TYPE.MES_PRO_WORK_ORDER_SOURCE_TYPE" :value="detailData.orderSourceType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_PRO_WORK_ORDER_SOURCE_TYPE" :value="detailData?.orderSourceType" />
         </wd-cell>
-        <wd-cell title="来源单据" :value="detailData?.orderSourceCode || '-'" />
-        <wd-cell title="父工单" :value="detailData?.parentCode || '-'" />
-        <wd-cell title="产品编码" :value="detailData?.productCode || '-'" />
-        <wd-cell title="产品名称" :value="detailData?.productName || '-'" />
-        <wd-cell title="规格型号" :value="detailData?.productSpecification || '-'" />
-        <wd-cell title="单位" :value="detailData?.unitMeasureName || '-'" />
-        <wd-cell title="工单数量" :value="detailData?.quantity ?? '-'" />
+        <wd-cell title="来源单据" :value="detailData?.orderSourceCode" />
+        <wd-cell title="父工单" :value="detailData?.parentCode" />
+        <wd-cell title="产品编码" :value="detailData?.productCode" />
+        <wd-cell title="产品名称" :value="detailData?.productName" />
+        <wd-cell title="规格型号" :value="detailData?.productSpecification" />
+        <wd-cell title="单位" :value="detailData?.unitMeasureName" />
+        <wd-cell title="工单数量" :value="detailData?.quantity" />
         <wd-cell title="已生产数量" :value="detailData?.quantityProduced ?? 0" />
         <wd-cell title="调整数量" :value="detailData?.quantityChanged ?? 0" />
         <wd-cell title="已排产数量" :value="detailData?.quantityScheduled ?? 0" />
         <wd-cell title="客户" :value="clientText" />
         <wd-cell title="供应商" :value="vendorText" />
-        <wd-cell title="批次号" :value="detailData?.batchCode || '-'" />
-        <wd-cell title="需求日期" :value="formatDate(detailData?.requestDate) || '-'" />
-        <wd-cell title="完成时间" :value="formatDateTime(detailData?.finishDate) || '-'" />
-        <wd-cell title="取消时间" :value="formatDateTime(detailData?.cancelDate) || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="批次号" :value="detailData?.batchCode" />
+        <wd-cell title="需求日期" :value="formatDate(detailData?.requestDate)" />
+        <wd-cell title="完成时间" :value="formatDateTime(detailData?.finishDate)" />
+        <wd-cell title="取消时间" :value="formatDateTime(detailData?.cancelDate)" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
 
       <view class="h-180rpx" />

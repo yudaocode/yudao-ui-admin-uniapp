@@ -117,24 +117,22 @@ onShow(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="分类编码" :value="detailData?.code || '-'" />
-        <wd-cell title="分类名称" :value="detailData?.name || '-'" />
-        <wd-cell title="上级分类" :value="getParentName() || '-'" />
+        <wd-cell title="分类编码" :value="detailData?.code" />
+        <wd-cell title="分类名称" :value="detailData?.name" />
+        <wd-cell title="上级分类" :value="getParentName()" />
         <wd-cell title="物料/产品标识">
           <dict-tag
             v-if="detailData?.itemOrProduct"
             :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT"
             :value="detailData.itemOrProduct"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="显示排序" :value="detailData?.sort ?? '-'" />
+        <wd-cell title="显示排序" :value="detailData?.sort" />
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

@@ -135,19 +135,18 @@ onShow(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="设备编码" :value="detailData?.machineryCode || '-'" />
-        <wd-cell title="设备名称" :value="detailData?.machineryName || '-'" />
-        <wd-cell title="品牌" :value="detailData?.machineryBrand || '-'" />
-        <wd-cell title="规格型号" :value="detailData?.machinerySpecification || '-'" />
-        <wd-cell title="计划编码" :value="detailData?.planCode || '-'" />
-        <wd-cell title="计划名称" :value="detailData?.planName || '-'" />
-        <wd-cell title="保养时间" :value="formatDateTime(detailData?.maintenTime) || '-'" />
-        <wd-cell title="保养人" :value="detailData?.nickname || '-'" />
+        <wd-cell title="设备编码" :value="detailData?.machineryCode" />
+        <wd-cell title="设备名称" :value="detailData?.machineryName" />
+        <wd-cell title="品牌" :value="detailData?.machineryBrand" />
+        <wd-cell title="规格型号" :value="detailData?.machinerySpecification" />
+        <wd-cell title="计划编码" :value="detailData?.planCode" />
+        <wd-cell title="计划名称" :value="detailData?.planName" />
+        <wd-cell title="保养时间" :value="formatDateTime(detailData?.maintenTime)" />
+        <wd-cell title="保养人" :value="detailData?.nickname" />
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_MAINTEN_RECORD_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_MAINTEN_RECORD_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
       <MaintenRecordLineList v-if="props.id" :record-id="parseId(props.id) as number" readonly />
       <view class="h-180rpx" />

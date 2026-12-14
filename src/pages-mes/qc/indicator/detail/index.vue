@@ -52,7 +52,7 @@ async function getDetail() {
 /** 格式化结果值属性 */
 function formatResultSpecification() {
   if (!detailData.value?.resultSpecification) {
-    return '-'
+    return ''
   }
   if (detailData.value.resultType === MesQcResultValueTypeEnum.FILE) {
     return detailData.value.resultSpecification === 'IMG' ? '图片/照片' : '文件'
@@ -108,21 +108,19 @@ onShow(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="检测项编码" :value="detailData?.code || '-'" />
-        <wd-cell title="检测项名称" :value="detailData?.name || '-'" />
+        <wd-cell title="检测项编码" :value="detailData?.code" />
+        <wd-cell title="检测项名称" :value="detailData?.name" />
         <wd-cell title="检测项类型">
-          <dict-tag v-if="detailData?.type != null" :type="DICT_TYPE.MES_INDICATOR_TYPE" :value="detailData.type" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_INDICATOR_TYPE" :value="detailData?.type" />
         </wd-cell>
-        <wd-cell title="检测工具" :value="detailData?.tool || '-'" />
+        <wd-cell title="检测工具" :value="detailData?.tool" />
         <wd-cell title="结果值类型">
-          <dict-tag v-if="detailData?.resultType != null" :type="DICT_TYPE.MES_QC_RESULT_TYPE" :value="detailData.resultType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_QC_RESULT_TYPE" :value="detailData?.resultType" />
         </wd-cell>
         <wd-cell title="结果值属性" :value="formatResultSpecification()" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
-        <wd-cell title="编号" :value="detailData?.id ? String(detailData.id) : '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+        <wd-cell title="编号" :value="detailData?.id" />
       </wd-cell-group>
     </view>
 

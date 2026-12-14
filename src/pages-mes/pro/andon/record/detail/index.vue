@@ -101,21 +101,19 @@ onShow(() => {
         呼叫信息
       </view>
       <wd-cell-group border>
-        <wd-cell title="编号" :value="detailData?.id ? String(detailData.id) : '-'" />
-        <wd-cell title="工作站编码" :value="detailData?.workstationCode || '-'" />
-        <wd-cell title="工作站名称" :value="detailData?.workstationName || '-'" />
-        <wd-cell title="生产工单" :value="detailData?.workOrderCode || '-'" />
-        <wd-cell title="工序名称" :value="detailData?.processName || '-'" />
-        <wd-cell title="发起人" :value="detailData?.userNickname || '-'" />
-        <wd-cell title="发起时间" :value="formatDateTime(detailData?.createTime) || '-'" />
-        <wd-cell title="呼叫原因" :value="detailData?.reason || '-'" />
+        <wd-cell title="编号" :value="detailData?.id" />
+        <wd-cell title="工作站编码" :value="detailData?.workstationCode" />
+        <wd-cell title="工作站名称" :value="detailData?.workstationName" />
+        <wd-cell title="生产工单" :value="detailData?.workOrderCode" />
+        <wd-cell title="工序名称" :value="detailData?.processName" />
+        <wd-cell title="发起人" :value="detailData?.userNickname" />
+        <wd-cell title="发起时间" :value="formatDateTime(detailData?.createTime)" />
+        <wd-cell title="呼叫原因" :value="detailData?.reason" />
         <wd-cell title="级别">
-          <dict-tag v-if="detailData?.level != null" :type="DICT_TYPE.MES_PRO_ANDON_LEVEL" :value="detailData.level" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_PRO_ANDON_LEVEL" :value="detailData?.level" />
         </wd-cell>
         <wd-cell title="处置状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_PRO_ANDON_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_PRO_ANDON_STATUS" :value="detailData?.status" />
         </wd-cell>
       </wd-cell-group>
 
@@ -123,9 +121,9 @@ onShow(() => {
         处置信息
       </view>
       <wd-cell-group border>
-        <wd-cell title="处置时间" :value="formatDateTime(detailData?.handleTime) || '-'" />
-        <wd-cell title="处置人" :value="detailData?.handlerUserNickname || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="处置时间" :value="formatDateTime(detailData?.handleTime)" />
+        <wd-cell title="处置人" :value="detailData?.handlerUserNickname" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
       <view class="h-180rpx" />
     </scroll-view>

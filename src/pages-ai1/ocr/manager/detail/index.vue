@@ -101,25 +101,23 @@ onMounted(() => {
       <view class="p-24rpx">
         <view class="overflow-hidden rounded-16rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="编号" :value="detailData.id || '-'" />
-            <wd-cell title="用户" :value="detailData.userNickname || '-'" />
+            <wd-cell title="编号" :value="detailData.id" />
+            <wd-cell title="用户" :value="detailData.userNickname" />
             <wd-cell title="状态">
               <wd-tag v-if="detailData.status !== undefined" :type="detailData.status === AiOcrStatusEnum.SUCCESS ? 'success' : 'danger'">
                 {{ detailData.status === AiOcrStatusEnum.SUCCESS ? '识别成功' : '识别失败' }}
               </wd-tag>
-              <text v-else>-</text>
             </wd-cell>
             <wd-cell title="平台">
               <dict-tag v-if="detailData.platform" :type="DICT_TYPE.AI_PLATFORM" :value="detailData.platform" />
-              <text v-else>-</text>
             </wd-cell>
-            <wd-cell title="模型" :value="detailData.modelName || detailData.model || '-'" />
+            <wd-cell title="模型" :value="detailData.modelName || detailData.model" />
             <wd-cell title="耗时" :value="formatOcrDuration(detailData.duration)" />
-            <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
-            <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime) || '-'" />
-            <wd-cell title="文件名" :value="detailData.fileName || '-'" />
+            <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+            <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime)" />
+            <wd-cell title="文件名" :value="detailData.fileName" />
             <wd-cell v-if="detailData.status === AiOcrStatusEnum.FAIL" title="失败原因">
-              <text class="break-all text-[#f5222d]">{{ detailData.errorMessage || '-' }}</text>
+              <text class="break-all text-[#f5222d]">{{ detailData.errorMessage }}</text>
             </wd-cell>
           </wd-cell-group>
         </view>
@@ -132,9 +130,6 @@ onMounted(() => {
           <view v-if="detailData.imageUrl" class="flex justify-center">
             <wd-img :src="detailData.imageUrl" width="100%" height="400rpx" mode="aspectFit" enable-preview />
           </view>
-          <view v-else class="py-24rpx text-center text-26rpx text-[#999]">
-            -
-          </view>
         </view>
 
         <!-- 识别原文 -->
@@ -145,9 +140,6 @@ onMounted(() => {
           <text v-if="detailData.originalText" user-select class="whitespace-pre-wrap break-all text-26rpx text-[#333] leading-40rpx">
             {{ detailData.originalText }}
           </text>
-          <view v-else class="py-24rpx text-center text-26rpx text-[#999]">
-            -
-          </view>
         </view>
       </view>
     </scroll-view>

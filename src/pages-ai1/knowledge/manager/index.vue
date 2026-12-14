@@ -128,7 +128,7 @@ onUnload(() => {
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1">
               <view class="truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-8rpx text-24rpx text-[#999]">
                 编号 {{ item.id }} · 创建者 {{ item.ownerName || `用户#${item.userId}` }}
@@ -137,20 +137,20 @@ onUnload(() => {
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
           </view>
           <view class="line-clamp-2 break-all text-26rpx text-[#666]">
-            {{ item.description || '-' }}
+            {{ item.description }}
           </view>
           <view class="mt-8rpx truncate text-24rpx text-[#999]">
-            向量化模型：{{ item.embeddingModel || '-' }}
+            向量化模型：{{ item.embeddingModel }}
           </view>
           <view class="line-clamp-2 mt-8rpx break-all text-24rpx text-[#999]">
-            引用 Agent：{{ item.agentNames?.length ? item.agentNames.join('、') : '-' }}
+            引用 Agent：{{ item.agentNames?.join('、') }}
           </view>
           <view class="mt-16rpx flex items-center justify-between gap-16rpx">
             <view class="flex items-center gap-12rpx text-24rpx text-[#999]">
               <wd-tag :type="item.publicStatus ? 'success' : 'default'" variant="light">
                 {{ item.publicStatus ? '已公开' : '未公开' }}
               </wd-tag>
-              <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+              <text>{{ formatDateTime(item.createTime) }}</text>
             </view>
             <view @click.stop>
               <wd-button

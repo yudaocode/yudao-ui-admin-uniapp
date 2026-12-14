@@ -123,18 +123,18 @@ onUnload(() => {
 
     <!-- 基本信息：只读摘要，不含请求头、配置 -->
     <wd-cell-group border>
-      <wd-cell title="MCP 名称" :value="detailData?.name || '-'" />
+      <wd-cell title="MCP 名称" :value="detailData?.name" />
       <wd-cell title="传输方式" :value="getMcpTransportLabel(detailData?.transport)" />
-      <wd-cell title="服务地址" :value="detailData ? formatMcpDisplayUrl(detailData) : '-'" />
+      <wd-cell title="服务地址" :value="detailData ? formatMcpDisplayUrl(detailData) : ''" />
       <wd-cell title="状态">
         <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
       </wd-cell>
-      <wd-cell v-if="isManager" title="创建者" :value="detailData?.userId ? `用户#${detailData.userId}` : '-'" />
+      <wd-cell v-if="isManager" title="创建者" :value="detailData?.userId ? `用户#${detailData.userId}` : ''" />
       <wd-cell v-if="isManager" title="公开状态" :value="detailData?.publicStatus ? '已公开' : '未公开'" />
       <wd-cell title="请求超时" :value="detailData?.requestTimeoutMs ? `${detailData.requestTimeoutMs} ms` : '默认 60000 ms'" />
-      <wd-cell title="引用 Agent" :value="detailData?.agentNames?.length ? detailData.agentNames.join('、') : '-'" />
-      <wd-cell title="描述" :value="detailData?.description || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+      <wd-cell title="引用 Agent" :value="detailData?.agentNames?.join('、')" />
+      <wd-cell title="描述" :value="detailData?.description" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
     </wd-cell-group>
 
     <!-- 工具列表 -->

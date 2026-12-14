@@ -56,41 +56,40 @@ onShow(() => {
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <view class="p-24rpx">
         <wd-cell-group title="批次信息" border>
-          <wd-cell title="批次编号" :value="detailData?.code || '-'" />
-          <wd-cell title="生产批号" :value="detailData?.lotNumber || '-'" />
+          <wd-cell title="批次编号" :value="detailData?.code" />
+          <wd-cell title="生产批号" :value="detailData?.lotNumber" />
           <wd-cell title="质量状态">
-            <dict-tag v-if="detailData?.qualityStatus != null" :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="detailData.qualityStatus" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="detailData?.qualityStatus" />
           </wd-cell>
-          <wd-cell title="生产日期" :value="formatDate(detailData?.produceDate) || '-'" />
-          <wd-cell title="有效期" :value="formatDate(detailData?.expireDate) || '-'" />
-          <wd-cell title="入库日期" :value="formatDate(detailData?.receiptDate) || '-'" />
-          <wd-cell title="备注" :value="detailData?.remark || '-'" />
-          <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+          <wd-cell title="生产日期" :value="formatDate(detailData?.produceDate)" />
+          <wd-cell title="有效期" :value="formatDate(detailData?.expireDate)" />
+          <wd-cell title="入库日期" :value="formatDate(detailData?.receiptDate)" />
+          <wd-cell title="备注" :value="detailData?.remark" />
+          <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
         </wd-cell-group>
 
         <wd-cell-group title="物料信息" border class="mt-24rpx">
-          <wd-cell title="物料编码" :value="detailData?.itemCode || '-'" />
-          <wd-cell title="物料名称" :value="detailData?.itemName || '-'" />
-          <wd-cell title="规格型号" :value="detailData?.itemSpecification || '-'" />
-          <wd-cell title="单位" :value="detailData?.unitName || '-'" />
+          <wd-cell title="物料编码" :value="detailData?.itemCode" />
+          <wd-cell title="物料名称" :value="detailData?.itemName" />
+          <wd-cell title="规格型号" :value="detailData?.itemSpecification" />
+          <wd-cell title="单位" :value="detailData?.unitName" />
         </wd-cell-group>
 
         <wd-cell-group title="供应与销售" border class="mt-24rpx">
-          <wd-cell title="供应商编码" :value="detailData?.vendorCode || '-'" />
-          <wd-cell title="供应商名称" :value="detailData?.vendorName || '-'" />
-          <wd-cell title="客户编码" :value="detailData?.clientCode || '-'" />
-          <wd-cell title="客户名称" :value="detailData?.clientName || '-'" />
-          <wd-cell title="采购订单编号" :value="detailData?.purchaseOrderCode || '-'" />
-          <wd-cell title="销售订单编号" :value="detailData?.salesOrderCode || '-'" />
+          <wd-cell title="供应商编码" :value="detailData?.vendorCode" />
+          <wd-cell title="供应商名称" :value="detailData?.vendorName" />
+          <wd-cell title="客户编码" :value="detailData?.clientCode" />
+          <wd-cell title="客户名称" :value="detailData?.clientName" />
+          <wd-cell title="采购订单编号" :value="detailData?.purchaseOrderCode" />
+          <wd-cell title="销售订单编号" :value="detailData?.salesOrderCode" />
         </wd-cell-group>
 
         <wd-cell-group title="生产关联" border class="mt-24rpx">
-          <wd-cell title="生产工单" :value="detailData?.workOrderCode || '-'" />
-          <wd-cell title="生产任务" :value="detailData?.taskCode || '-'" />
-          <wd-cell title="工作站" :value="detailData?.workstationCode || '-'" />
-          <wd-cell title="工具" :value="detailData?.toolCode || '-'" />
-          <wd-cell title="模具" :value="detailData?.moldId ? `模具 #${detailData.moldId}` : '-'" />
+          <wd-cell title="生产工单" :value="detailData?.workOrderCode" />
+          <wd-cell title="生产任务" :value="detailData?.taskCode" />
+          <wd-cell title="工作站" :value="detailData?.workstationCode" />
+          <wd-cell title="工具" :value="detailData?.toolCode" />
+          <wd-cell title="模具" :value="detailData?.moldId ? `模具 #${detailData.moldId}` : ''" />
         </wd-cell-group>
       </view>
       <view class="h-48rpx" />

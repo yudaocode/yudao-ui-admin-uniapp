@@ -88,19 +88,17 @@ onShow(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="缺陷编码" :value="detailData?.code || '-'" />
-        <wd-cell title="缺陷描述" :value="detailData?.name || '-'" />
+        <wd-cell title="缺陷编码" :value="detailData?.code" />
+        <wd-cell title="缺陷描述" :value="detailData?.name" />
         <wd-cell title="检测项类型">
-          <dict-tag v-if="detailData?.type != null" :type="DICT_TYPE.MES_INDICATOR_TYPE" :value="detailData.type" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_INDICATOR_TYPE" :value="detailData?.type" />
         </wd-cell>
         <wd-cell title="缺陷等级">
-          <dict-tag v-if="detailData?.level != null" :type="DICT_TYPE.MES_DEFECT_LEVEL" :value="detailData.level" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_DEFECT_LEVEL" :value="detailData?.level" />
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
-        <wd-cell title="编号" :value="detailData?.id ? String(detailData.id) : '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+        <wd-cell title="编号" :value="detailData?.id" />
       </wd-cell-group>
     </view>
 

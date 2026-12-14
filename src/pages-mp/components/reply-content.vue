@@ -62,7 +62,7 @@ const baiduPoint = computed(() => wxLocation.value
   ? gcj02ToBd09(wxLocation.value.longitude, wxLocation.value.latitude)
   : undefined) // H5 百度地图标注页坐标（BD09）
 // #endif
-const eventLabel = computed(() => props.event ? (EVENT_CONFIG[props.event]?.label || '未知事件类型') : '-')
+const eventLabel = computed(() => props.event ? (EVENT_CONFIG[props.event]?.label || '未知事件类型') : '')
 const eventTagType = computed<TagType>(() => props.event ? (EVENT_CONFIG[props.event]?.type || 'danger') : 'primary')
 
 /** 打开位置：H5 打开百度地图标注页，其他端使用原生地图 */
@@ -85,11 +85,10 @@ function handleOpenLocation() {
 
 <template>
   <view>
-    <text v-if="type === 'text'">{{ content || '-' }}</text>
+    <text v-if="type === 'text'">{{ content }}</text>
 
     <view v-else-if="type === 'image'">
       <wd-img v-if="mediaUrl" :src="mediaUrl" width="180rpx" height="180rpx" radius="8rpx" mode="aspectFill" enable-preview />
-      <text v-else>-</text>
     </view>
 
     <view v-else-if="type === 'voice'">
@@ -136,7 +135,7 @@ function handleOpenLocation() {
 
     <view v-else-if="type === 'link'" class="active:opacity-70" @click="openUrl(url)">
       <view class="text-28rpx text-[#333]">
-        {{ title || url || '-' }}
+        {{ title || url }}
       </view>
       <view v-if="description" class="mt-8rpx text-24rpx text-[#999]">
         {{ description }}
@@ -163,7 +162,6 @@ function handleOpenLocation() {
       <view v-if="wxLocation" class="mt-8rpx text-24rpx text-[#576b95]" @click="handleOpenLocation">
         在地图中查看 ›
       </view>
-      <text v-else-if="!label">-</text>
     </view>
 
     <view v-else-if="type === 'event'" class="flex flex-wrap items-center gap-8rpx">
@@ -175,6 +173,6 @@ function handleOpenLocation() {
       </text>
     </view>
 
-    <text v-else>{{ type || '-' }}</text>
+    <text v-else>{{ type }}</text>
   </view>
 </template>

@@ -197,20 +197,20 @@ onUnload(() => {
     <!-- 基本信息 -->
     <template v-if="activeTab === 'basic'">
       <wd-cell-group border>
-        <wd-cell title="商机名称" :value="detailData.name || '-'" />
-        <wd-cell title="客户名称" :value="detailData.customerName || '-'" />
-        <wd-cell title="负责人" :value="detailData.ownerUserName || '-'" />
-        <wd-cell title="商机状态组" :value="detailData.statusTypeName || '-'" />
-        <wd-cell title="商机阶段" :value="detailData.statusName || '-'" />
-        <wd-cell title="预计成交日期" :value="formatDate(detailData.dealTime) || '-'" />
+        <wd-cell title="商机名称" :value="detailData.name" />
+        <wd-cell title="客户名称" :value="detailData.customerName" />
+        <wd-cell title="负责人" :value="detailData.ownerUserName" />
+        <wd-cell title="商机状态组" :value="detailData.statusTypeName" />
+        <wd-cell title="商机阶段" :value="detailData.statusName" />
+        <wd-cell title="预计成交日期" :value="formatDate(detailData.dealTime)" />
         <wd-cell title="商机金额" :value="formatMoney(detailData.totalPrice)" />
-        <wd-cell title="整单折扣(%)" :value="detailData.discountPercent != null ? detailData.discountPercent : '-'" />
-        <wd-cell title="下次联系时间" :value="formatDateTime(detailData.contactNextTime) || '-'" />
-        <wd-cell title="最后跟进时间" :value="formatDateTime(detailData.contactLastTime) || '-'" />
-        <wd-cell title="备注" :value="detailData.remark || '-'" />
-        <wd-cell title="创建人" :value="detailData.creatorName || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
-        <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime) || '-'" />
+        <wd-cell title="整单折扣(%)" :value="detailData.discountPercent" />
+        <wd-cell title="下次联系时间" :value="formatDateTime(detailData.contactNextTime)" />
+        <wd-cell title="最后跟进时间" :value="formatDateTime(detailData.contactLastTime)" />
+        <wd-cell title="备注" :value="detailData.remark" />
+        <wd-cell title="创建人" :value="detailData.creatorName" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+        <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime)" />
       </wd-cell-group>
 
       <!-- 产品清单（只读） -->
@@ -224,19 +224,19 @@ onUnload(() => {
           class="mx-24rpx mb-20rpx rounded-12rpx bg-[#f7f8fa] p-24rpx"
         >
           <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
-            {{ row.productName || '-' }}
+            {{ row.productName }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">产品编码：</text>{{ row.productNo || '-' }}
+            <text class="mr-8rpx text-[#999]">产品编码：</text>{{ row.productNo }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">产品单位：</text>{{ getDictLabel(DICT_TYPE.CRM_PRODUCT_UNIT, row.productUnit) || '-' }}
+            <text class="mr-8rpx text-[#999]">产品单位：</text>{{ getDictLabel(DICT_TYPE.CRM_PRODUCT_UNIT, row.productUnit) }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">产品价格：</text>{{ formatMoney(row.productPrice) }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">数量：</text>{{ row.count ?? '-' }}
+            <text class="mr-8rpx text-[#999]">数量：</text>{{ row.count }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">售价：</text>{{ formatMoney(row.businessPrice) }}

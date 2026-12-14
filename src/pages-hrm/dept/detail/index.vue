@@ -11,12 +11,12 @@
     <view class="bg-white px-24rpx py-24rpx">
       <view class="mb-8rpx flex items-center gap-16rpx">
         <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-bold">
-          {{ detailData.name || '-' }}
+          {{ detailData.name }}
         </view>
         <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
       </view>
       <view class="mb-16rpx text-24rpx text-[#999]">
-        部门编号：{{ detailData.id || '-' }}
+        部门编号：{{ detailData.id }}
       </view>
       <view class="grid grid-cols-3 gap-16rpx">
         <view class="rounded-12rpx bg-[#f5f5f5] px-16rpx py-16rpx text-center">
@@ -45,10 +45,10 @@
         </view>
       </view>
       <view class="mt-16rpx text-26rpx text-[#666]">
-        <text class="mr-8rpx text-[#999]">上级部门：</text>{{ parentDeptName || '-' }}
+        <text class="mr-8rpx text-[#999]">上级部门：</text>{{ parentDeptName }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
-        <text class="mr-8rpx text-[#999]">部门负责人：</text>{{ leaderUserName || '-' }}
+        <text class="mr-8rpx text-[#999]">部门负责人：</text>{{ leaderUserName }}
       </view>
     </view>
 
@@ -61,17 +61,16 @@
 
     <!-- 详细资料 -->
     <wd-cell-group v-if="activeTab === 'details'" border>
-      <wd-cell title="部门名称" :value="detailData.name || '-'" />
-      <wd-cell title="上级部门" :value="parentDeptName || '-'" />
-      <wd-cell title="部门负责人" :value="leaderUserName || '-'" />
-      <wd-cell title="显示排序" :value="detailData.sort != null ? String(detailData.sort) : '-'" />
-      <wd-cell title="联系电话" :value="detailData.phone || '-'" />
-      <wd-cell title="邮箱" :value="detailData.email || '-'" />
+      <wd-cell title="部门名称" :value="detailData.name" />
+      <wd-cell title="上级部门" :value="parentDeptName" />
+      <wd-cell title="部门负责人" :value="leaderUserName" />
+      <wd-cell title="显示排序" :value="detailData.sort" />
+      <wd-cell title="联系电话" :value="detailData.phone" />
+      <wd-cell title="邮箱" :value="detailData.email" />
       <wd-cell title="状态">
-        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
       </wd-cell>
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 员工列表 -->

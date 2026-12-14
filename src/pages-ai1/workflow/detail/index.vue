@@ -87,7 +87,7 @@ async function handleDelete() {
 /** 格式化工作流编排 */
 function formatGraph(graph?: string) {
   if (!graph) {
-    return '-'
+    return ''
   }
   try {
     return formatJson(JSON.parse(graph))
@@ -120,14 +120,13 @@ onUnload(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="编号" :value="detailData?.id || '-'" />
-        <wd-cell title="流程标识" :value="detailData?.code || '-'" />
-        <wd-cell title="流程名称" :value="detailData?.name || '-'" />
+        <wd-cell title="编号" :value="detailData?.id" />
+        <wd-cell title="流程标识" :value="detailData?.code" />
+        <wd-cell title="流程名称" :value="detailData?.name" />
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
         <wd-cell title="编排概览" />
         <view class="bg-[#f5f6f7]">
           <GraphEditor :model-value="detailData?.graph" readonly />
@@ -137,7 +136,7 @@ onUnload(() => {
             {{ formatGraph(detailData?.graph) }}
           </view>
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

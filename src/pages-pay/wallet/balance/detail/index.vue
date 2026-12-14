@@ -66,17 +66,16 @@ onMounted(getDetail)
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="钱包编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
-      <wd-cell title="用户编号" :value="detailData.userId != null ? String(detailData.userId) : '-'" />
+      <wd-cell title="钱包编号" :value="detailData.id" />
+      <wd-cell title="用户编号" :value="detailData.userId" />
       <wd-cell title="用户类型">
-        <dict-tag v-if="detailData.userType != null" :type="DICT_TYPE.USER_TYPE" :value="detailData.userType" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.USER_TYPE" :value="detailData.userType" />
       </wd-cell>
       <wd-cell title="余额" :value="formatDisplayMoney(detailData.balance)" />
       <wd-cell title="累计充值" :value="formatDisplayMoney(detailData.totalRecharge)" />
       <wd-cell title="累计支出" :value="formatDisplayMoney(detailData.totalExpense)" />
       <wd-cell title="冻结金额" :value="formatDisplayMoney(detailData.freezePrice)" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 底部操作 -->

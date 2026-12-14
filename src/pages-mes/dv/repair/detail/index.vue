@@ -165,26 +165,24 @@ onShow(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="维修单编号" :value="detailData?.code || '-'" />
-        <wd-cell title="维修单名称" :value="detailData?.name || '-'" />
-        <wd-cell title="设备编码" :value="detailData?.machineryCode || '-'" />
-        <wd-cell title="设备名称" :value="detailData?.machineryName || '-'" />
-        <wd-cell title="品牌" :value="detailData?.machineryBrand || '-'" />
-        <wd-cell title="规格型号" :value="detailData?.machinerySpecification || '-'" />
-        <wd-cell title="报修日期" :value="formatDateTime(detailData?.requireDate) || '-'" />
-        <wd-cell title="维修完成日期" :value="formatDateTime(detailData?.finishDate) || '-'" />
-        <wd-cell title="维修人员" :value="detailData?.acceptedUserNickname || '-'" />
-        <wd-cell title="验收日期" :value="formatDateTime(detailData?.confirmDate) || '-'" />
-        <wd-cell title="验收人员" :value="detailData?.confirmUserNickname || '-'" />
+        <wd-cell title="维修单编号" :value="detailData?.code" />
+        <wd-cell title="维修单名称" :value="detailData?.name" />
+        <wd-cell title="设备编码" :value="detailData?.machineryCode" />
+        <wd-cell title="设备名称" :value="detailData?.machineryName" />
+        <wd-cell title="品牌" :value="detailData?.machineryBrand" />
+        <wd-cell title="规格型号" :value="detailData?.machinerySpecification" />
+        <wd-cell title="报修日期" :value="formatDateTime(detailData?.requireDate)" />
+        <wd-cell title="维修完成日期" :value="formatDateTime(detailData?.finishDate)" />
+        <wd-cell title="维修人员" :value="detailData?.acceptedUserNickname" />
+        <wd-cell title="验收日期" :value="formatDateTime(detailData?.confirmDate)" />
+        <wd-cell title="验收人员" :value="detailData?.confirmUserNickname" />
         <wd-cell title="维修结果">
-          <dict-tag v-if="detailData?.result != null" :type="DICT_TYPE.MES_DV_REPAIR_RESULT" :value="detailData.result" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_DV_REPAIR_RESULT" :value="detailData?.result" />
         </wd-cell>
         <wd-cell title="单据状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_DV_REPAIR_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_DV_REPAIR_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
       <RepairLineList v-if="props.id" :repair-id="parseId(props.id) as number" readonly />
       <view class="h-180rpx" />

@@ -93,18 +93,16 @@ onUnload(() => {
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="公司编码" :value="detailData.code || '-'" />
-      <wd-cell title="公司名称" :value="detailData.name || '-'" />
+      <wd-cell title="公司编码" :value="detailData.code" />
+      <wd-cell title="公司名称" :value="detailData.name" />
       <wd-cell title="公司 Logo">
         <wd-img v-if="detailData.logo" :src="detailData.logo" width="112rpx" height="112rpx" radius="8rpx" mode="aspectFill" enable-preview />
-        <text v-else>-</text>
       </wd-cell>
-      <wd-cell title="排序" :value="detailData.sort != null ? String(detailData.sort) : '-'" />
+      <wd-cell title="排序" :value="detailData.sort" />
       <wd-cell title="开启状态">
-        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
       </wd-cell>
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 底部操作 -->

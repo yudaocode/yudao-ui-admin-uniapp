@@ -151,11 +151,11 @@ onUnload(() => {
         <!-- 基础设置 -->
         <view v-show="activeTab === 0" class="overflow-hidden rounded-12rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="商品名称" :value="detailData.name || '-'" />
-            <wd-cell title="商品分类" :value="categoryName || '-'" />
-            <wd-cell title="商品品牌" :value="brandName || '-'" />
-            <wd-cell title="关键字" :value="detailData.keyword || '-'" />
-            <wd-cell title="商品简介" :value="detailData.introduction || '-'" />
+            <wd-cell title="商品名称" :value="detailData.name" />
+            <wd-cell title="商品分类" :value="categoryName" />
+            <wd-cell title="商品品牌" :value="brandName" />
+            <wd-cell title="关键字" :value="detailData.keyword" />
+            <wd-cell title="商品简介" :value="detailData.introduction" />
           </wd-cell-group>
           <view class="p-24rpx">
             <view class="mb-12rpx text-26rpx text-[#999]">
@@ -167,7 +167,6 @@ onUnload(() => {
               width="160rpx" height="160rpx" radius="8rpx" mode="aspectFill"
               enable-preview
             />
-            <text v-else class="block text-26rpx text-[#666]">-</text>
             <view class="mb-12rpx mt-20rpx text-26rpx text-[#999]">
               轮播图
             </view>
@@ -180,22 +179,21 @@ onUnload(() => {
                 enable-preview
               />
             </view>
-            <text v-else class="text-26rpx text-[#666]">-</text>
           </view>
         </view>
 
         <!-- 价格库存 -->
         <view v-show="activeTab === 1" class="overflow-hidden rounded-12rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="商品规格" :value="detailData.specType == null ? '-' : (detailData.specType ? '多规格' : '单规格')" />
+            <wd-cell title="商品规格" :value="detailData.specType == null ? '' : (detailData.specType ? '多规格' : '单规格')" />
             <!-- 单规格：直接展示 SPU 价格 -->
             <template v-if="!detailData.specType">
               <wd-cell title="销售价" :value="formatDisplayMoney(detailData.price)" />
               <wd-cell title="市场价" :value="formatDisplayMoney(detailData.marketPrice)" />
               <wd-cell title="成本价" :value="formatDisplayMoney(detailData.costPrice)" />
             </template>
-            <wd-cell title="库存" :value="detailData.stock != null ? String(detailData.stock) : '-'" />
-            <wd-cell title="销量" :value="detailData.salesCount != null ? String(detailData.salesCount) : '-'" />
+            <wd-cell title="库存" :value="detailData.stock" />
+            <wd-cell title="销量" :value="detailData.salesCount" />
           </wd-cell-group>
           <!-- 多规格：各 SKU 规格明细 -->
           <view v-if="detailData.specType && detailData.skus?.length" class="p-24rpx">
@@ -222,9 +220,9 @@ onUnload(() => {
                 <text>销售价：{{ formatDisplayMoney(sku.price) }}</text>
                 <text>市场价：{{ formatDisplayMoney(sku.marketPrice) }}</text>
                 <text>成本价：{{ formatDisplayMoney(sku.costPrice) }}</text>
-                <text>库存：{{ sku.stock ?? '-' }}</text>
+                <text>库存：{{ sku.stock }}</text>
                 <!-- 后端 SKU VO 未声明 salesCount，沿用原展示逻辑 -->
-                <text>销量：{{ (sku as { salesCount?: number }).salesCount ?? '-' }}</text>
+                <text>销量：{{ (sku as { salesCount?: number }).salesCount }}</text>
                 <text v-if="sku.barCode">条码：{{ sku.barCode }}</text>
               </view>
             </view>
@@ -243,12 +241,11 @@ onUnload(() => {
                   :value="type"
                 />
               </view>
-              <text v-else>-</text>
             </wd-cell>
             <wd-cell
               v-if="detailData.deliveryTypes?.includes(DeliveryTypeEnum.EXPRESS)"
               title="运费模板"
-              :value="templateName || '-'"
+              :value="templateName"
             />
           </wd-cell-group>
         </view>
@@ -256,21 +253,20 @@ onUnload(() => {
         <!-- 商品详情 -->
         <view v-show="activeTab === 3" class="overflow-hidden rounded-12rpx bg-white shadow-sm">
           <view class="p-24rpx text-28rpx text-[#666] leading-relaxed">
-            {{ detailData.description || '-' }}
+            {{ detailData.description }}
           </view>
         </view>
 
         <!-- 其它设置 -->
         <view v-show="activeTab === 4" class="overflow-hidden rounded-12rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="排序" :value="detailData.sort != null ? String(detailData.sort) : '-'" />
-            <wd-cell title="赠送积分" :value="detailData.giveIntegral != null ? String(detailData.giveIntegral) : '-'" />
-            <wd-cell title="虚拟销量" :value="detailData.virtualSalesCount != null ? String(detailData.virtualSalesCount) : '-'" />
+            <wd-cell title="排序" :value="detailData.sort" />
+            <wd-cell title="赠送积分" :value="detailData.giveIntegral" />
+            <wd-cell title="虚拟销量" :value="detailData.virtualSalesCount" />
             <wd-cell title="商品状态">
-              <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.PRODUCT_SPU_STATUS" :value="detailData.status" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.PRODUCT_SPU_STATUS" :value="detailData.status" />
             </wd-cell>
-            <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+            <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
           </wd-cell-group>
         </view>
       </view>

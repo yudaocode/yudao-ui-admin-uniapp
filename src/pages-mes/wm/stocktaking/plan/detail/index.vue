@@ -141,14 +141,13 @@ onShow(() => {
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <view class="p-24rpx">
         <wd-cell-group border>
-          <wd-cell title="方案编码" :value="detailData?.code || '-'" />
-          <wd-cell title="方案名称" :value="detailData?.name || '-'" />
+          <wd-cell title="方案编码" :value="detailData?.code" />
+          <wd-cell title="方案名称" :value="detailData?.name" />
           <wd-cell title="盘点类型">
-            <dict-tag v-if="detailData?.type != null" :type="DICT_TYPE.MES_WM_STOCK_TAKING_TYPE" :value="detailData.type" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_WM_STOCK_TAKING_TYPE" :value="detailData?.type" />
           </wd-cell>
-          <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime) || '-'" />
-          <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime) || '-'" />
+          <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime)" />
+          <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime)" />
           <wd-cell title="是否盲盘">
             <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="String(Boolean(detailData?.blindFlag))" />
           </wd-cell>
@@ -156,11 +155,10 @@ onShow(() => {
             <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="String(Boolean(detailData?.frozen))" />
           </wd-cell>
           <wd-cell title="状态">
-            <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
           </wd-cell>
-          <wd-cell title="备注" :value="detailData?.remark || '-'" />
-          <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+          <wd-cell title="备注" :value="detailData?.remark" />
+          <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
         </wd-cell-group>
 
         <PlanParamList :plan-id="planId" readonly />

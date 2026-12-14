@@ -165,7 +165,7 @@ onShow(() => {
       <view v-if="detailData.id" class="bg-white px-24rpx py-24rpx">
         <view class="mb-16rpx flex items-start justify-between gap-16rpx">
           <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
-            {{ detailData.voucherWordName || '-' }}-{{ detailData.voucherNumber }}
+            {{ detailData.voucherWordName }}-{{ detailData.voucherNumber }}
           </view>
           <wd-tag v-if="detailData.closingGenerated" type="info" plain>
             结账生成
@@ -178,7 +178,7 @@ onShow(() => {
           </wd-tag>
         </view>
         <view class="mb-8rpx text-26rpx text-[#999]">
-          凭证日期：{{ formatDate(detailData.voucherTime) || '-' }}
+          凭证日期：{{ formatDate(detailData.voucherTime) }}
         </view>
         <view class="text-26rpx text-[#666]">
           合计金额：{{ formatFmsAmount(detailData.total) }}
@@ -188,10 +188,10 @@ onShow(() => {
       <template v-if="detailData.id">
         <!-- 凭证信息 -->
         <wd-cell-group border title="凭证信息">
-          <wd-cell title="凭证字" :value="detailData.voucherWordName || '-'" />
-          <wd-cell title="凭证号" :value="detailData.voucherNumber != null ? String(detailData.voucherNumber) : '-'" />
-          <wd-cell title="凭证日期" :value="formatDate(detailData.voucherTime) || '-'" />
-          <wd-cell title="附单据张数" :value="detailData.attachmentCount != null ? `${detailData.attachmentCount} 张` : '-'" />
+          <wd-cell title="凭证字" :value="detailData.voucherWordName" />
+          <wd-cell title="凭证号" :value="detailData.voucherNumber" />
+          <wd-cell title="凭证日期" :value="formatDate(detailData.voucherTime)" />
+          <wd-cell title="附单据张数" :value="detailData.attachmentCount != null ? `${detailData.attachmentCount} 张` : ''" />
           <wd-cell title="借方合计" :value="formatFmsAmount(detailData.debitAmount)" />
           <wd-cell title="贷方合计" :value="formatFmsAmount(detailData.creditAmount)" />
           <wd-cell title="合计金额" :value="formatFmsAmount(detailData.total)" />
@@ -206,9 +206,9 @@ onShow(() => {
               待审核
             </wd-tag>
           </wd-cell>
-          <wd-cell title="制单人" :value="detailData.creatorUserName || '-'" />
-          <wd-cell title="审核人" :value="detailData.reviewerUserName || '-'" />
-          <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+          <wd-cell title="制单人" :value="detailData.creatorUserName" />
+          <wd-cell title="审核人" :value="detailData.reviewerUserName" />
+          <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
         </wd-cell-group>
 
         <!-- 凭证分录 -->
@@ -222,11 +222,11 @@ onShow(() => {
             class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
           >
             <view class="mb-12rpx text-30rpx text-[#333] font-semibold">
-              {{ entry.digest || '-' }}
+              {{ entry.digest }}
             </view>
             <view class="mb-12rpx text-26rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">科目：</text>
-              {{ formatFmsSubjectDisplay(entry.subjectCode, entry.subjectName, (entry.auxiliaries || []).map(item => item.name)) || '-' }}
+              {{ formatFmsSubjectDisplay(entry.subjectCode, entry.subjectName, (entry.auxiliaries || []).map(item => item.name)) }}
             </view>
             <view v-if="entry.quantity || entry.unitPrice" class="mb-12rpx text-26rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">数量：</text>{{ formatFmsQuantity(entry.quantity) }}

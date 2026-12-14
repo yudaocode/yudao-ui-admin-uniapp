@@ -108,28 +108,24 @@ watch(() => props.id, () => {
     <!-- 基本信息 -->
     <scroll-view v-if="tabType === 'basic'" class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="计划编码" :value="detailData?.code || '-'" />
-        <wd-cell title="计划名称" :value="detailData?.name || '-'" />
+        <wd-cell title="计划编码" :value="detailData?.code" />
+        <wd-cell title="计划名称" :value="detailData?.name" />
         <wd-cell title="班组类型">
-          <dict-tag v-if="detailData?.calendarType != null" :type="DICT_TYPE.MES_CAL_CALENDAR_TYPE" :value="detailData.calendarType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_CAL_CALENDAR_TYPE" :value="detailData?.calendarType" />
         </wd-cell>
-        <wd-cell title="开始日期" :value="formatDate(detailData?.startDate) || '-'" />
-        <wd-cell title="结束日期" :value="formatDate(detailData?.endDate) || '-'" />
+        <wd-cell title="开始日期" :value="formatDate(detailData?.startDate)" />
+        <wd-cell title="结束日期" :value="formatDate(detailData?.endDate)" />
         <wd-cell title="轮班方式">
-          <dict-tag v-if="detailData?.shiftType != null" :type="DICT_TYPE.MES_CAL_SHIFT_TYPE" :value="detailData.shiftType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_CAL_SHIFT_TYPE" :value="detailData?.shiftType" />
         </wd-cell>
         <wd-cell title="倒班方式">
-          <dict-tag v-if="detailData?.shiftMethod != null" :type="DICT_TYPE.MES_CAL_SHIFT_METHOD" :value="detailData.shiftMethod" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_CAL_SHIFT_METHOD" :value="detailData?.shiftMethod" />
         </wd-cell>
-        <wd-cell title="倒班天数" :value="detailData?.shiftCount ? `${detailData.shiftCount} 天` : '-'" />
+        <wd-cell title="倒班天数" :value="detailData?.shiftCount ? `${detailData.shiftCount} 天` : ''" />
         <wd-cell title="单据状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_CAL_PLAN_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_CAL_PLAN_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
 
       <view class="h-180rpx" />

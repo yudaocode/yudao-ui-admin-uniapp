@@ -97,23 +97,20 @@ onShow(() => {
     <view>
       <wd-cell-group border>
         <wd-cell title="条码格式">
-          <dict-tag v-if="detailData?.format != null" :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="detailData.format" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="detailData?.format" />
         </wd-cell>
         <wd-cell title="业务类型">
-          <dict-tag v-if="detailData?.bizType != null" :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" :value="detailData.bizType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" :value="detailData?.bizType" />
         </wd-cell>
-        <wd-cell title="内容格式模板" :value="detailData?.contentFormat || '-'" />
-        <wd-cell title="内容样例" :value="detailData?.contentExample || '-'" />
+        <wd-cell title="内容格式模板" :value="detailData?.contentFormat" />
+        <wd-cell title="内容样例" :value="detailData?.contentExample" />
         <wd-cell title="自动生成" :value="detailData?.autoGenerateFlag ? '是' : '否'" />
         <wd-cell title="默认打印模板" :value="detailData?.defaultTemplate || '报表/打印专项维护'" />
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
       <view class="mx-24rpx mt-24rpx rounded-12rpx bg-[#f7faff] p-24rpx text-26rpx text-[#666] leading-40rpx">
         默认打印模板暂不在移动端选择；正式打印和模板维护归入报表/打印专项。

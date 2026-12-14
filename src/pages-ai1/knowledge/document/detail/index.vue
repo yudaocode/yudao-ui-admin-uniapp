@@ -169,44 +169,41 @@ onShow(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group title="基本信息" border>
-        <wd-cell title="文档名称" :value="detailData?.name || '-'" />
+        <wd-cell title="文档名称" :value="detailData?.name" />
         <wd-cell title="来源">
-          <dict-tag v-if="detailData?.source != null" :type="DICT_TYPE.AI_KNOWLEDGE_DOCUMENT_SOURCE" :value="detailData.source" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_DOCUMENT_SOURCE" :value="detailData?.source" />
         </wd-cell>
-        <wd-cell title="类型" :value="detailData?.fileType || '-'" />
+        <wd-cell title="类型" :value="detailData?.fileType" />
         <wd-cell title="大小" :value="formatKnowledgeFileSize(detailData?.fileSize)" />
-        <wd-cell title="页数" :value="detailData?.pageCount ?? '-'" />
-        <wd-cell title="结构元素 / 表格" :value="`${detailData?.elementCount ?? '-'} / ${detailData?.tableCount ?? '-'}`" />
-        <wd-cell title="字符数 / Token" :value="`${detailData?.contentLength ?? '-'} / ${detailData?.tokens ?? '-'}`" />
+        <wd-cell title="页数" :value="detailData?.pageCount" />
+        <wd-cell title="结构元素 / 表格" :value="`${detailData?.elementCount ?? ''} / ${detailData?.tableCount ?? ''}`" />
+        <wd-cell title="字符数 / Token" :value="`${detailData?.contentLength ?? ''} / ${detailData?.tokens ?? ''}`" />
         <wd-cell title="召回次数" :value="detailData?.retrievalCount ?? 0" />
-        <wd-cell title="上传时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="上传时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <wd-cell-group title="处理" border>
         <wd-cell title="处理状态">
-          <dict-tag v-if="detailData?.processStatus != null" :type="DICT_TYPE.AI_KNOWLEDGE_PROCESS_STATUS" :value="detailData.processStatus" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_PROCESS_STATUS" :value="detailData?.processStatus" />
         </wd-cell>
         <wd-cell title="耗时" :value="formatKnowledgeDuration(detailData?.processDuration)" />
         <wd-cell
           v-if="detailData?.processStatus === KnowledgeDocumentProcessStatusEnum.FAIL"
           title="失败原因"
-          :value="detailData?.processErrorMessage || '-'"
+          :value="detailData?.processErrorMessage"
           custom-value-class="!text-[#f5222d]"
         />
-        <wd-cell title="分段数" :value="detailData?.chunkCount ?? '-'" is-link @click="handleChunk" />
+        <wd-cell title="分段数" :value="detailData?.chunkCount" is-link @click="handleChunk" />
         <wd-cell title="图片" :value="detailData?.imageCount ?? 0" :is-link="!!detailData?.imageCount" @click="handleImages" />
       </wd-cell-group>
 
       <wd-cell-group title="分段规则" border>
         <wd-cell title="分段方式">
-          <dict-tag v-if="detailData?.chunkStrategy != null" :type="DICT_TYPE.AI_KNOWLEDGE_CHUNK_STRATEGY" :value="detailData.chunkStrategy" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_CHUNK_STRATEGY" :value="detailData?.chunkStrategy" />
         </wd-cell>
         <wd-cell v-if="detailData?.chunkStrategy === KnowledgeChunkStrategyEnum.DELIMITER" title="分隔符" :value="JSON.stringify(detailData?.delimiter ?? '')" />
-        <wd-cell v-if="detailData?.chunkStrategy === KnowledgeChunkStrategyEnum.REGEX" title="正则表达式" :value="detailData?.chunkRegex || '-'" />
-        <wd-cell title="Token 上限" :value="detailData?.chunkMaxTokens ?? '-'" />
+        <wd-cell v-if="detailData?.chunkStrategy === KnowledgeChunkStrategyEnum.REGEX" title="正则表达式" :value="detailData?.chunkRegex" />
+        <wd-cell title="Token 上限" :value="detailData?.chunkMaxTokens" />
         <wd-cell title="分段重叠" :value="detailData?.chunkOverlapTokens ?? '默认'" />
       </wd-cell-group>
     </view>

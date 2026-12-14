@@ -111,30 +111,28 @@ onMounted(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="编号" :value="detailData?.id ?? '-'" />
-        <wd-cell title="用户" :value="detailData?.userNickname || '-'" />
-        <wd-cell title="标题" :value="detailData?.title || '-'" />
+        <wd-cell title="编号" :value="detailData?.id" />
+        <wd-cell title="用户" :value="detailData?.userNickname" />
+        <wd-cell title="标题" :value="detailData?.title" />
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.AI_PPT_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.AI_PPT_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="页数" :value="detailData ? `${detailData.finishCount} / ${detailData.slideCount}` : '-'" />
-        <wd-cell title="格式" :value="detailData ? (detailData.mode === AiPptModeEnum.SLIDES ? '演示用幻灯片' : '详细演示文稿') : '-'" />
-        <wd-cell title="语言" :value="detailData ? formatPptLanguage(detailData.language) : '-'" />
-        <wd-cell title="请求页数" :value="detailData?.pageCount ?? '-'" />
-        <wd-cell title="素材来源" :value="detailData ? (detailData.source === AiPptSourceEnum.UPLOAD ? '上传材料' : '粘贴大纲') : '-'" />
+        <wd-cell title="页数" :value="detailData ? `${detailData.finishCount} / ${detailData.slideCount}` : ''" />
+        <wd-cell title="格式" :value="detailData ? (detailData.mode === AiPptModeEnum.SLIDES ? '演示用幻灯片' : '详细演示文稿') : ''" />
+        <wd-cell title="语言" :value="detailData ? formatPptLanguage(detailData.language) : ''" />
+        <wd-cell title="请求页数" :value="detailData?.pageCount" />
+        <wd-cell title="素材来源" :value="detailData ? (detailData.source === AiPptSourceEnum.UPLOAD ? '上传材料' : '粘贴大纲') : ''" />
         <wd-cell title="风格与设计要求" layout="vertical" value-align="left">
-          <text>{{ detailData?.prompt || '-' }}</text>
+          <text>{{ detailData?.prompt }}</text>
         </wd-cell>
         <wd-cell title="封面">
           <wd-img v-if="detailData?.coverUrl" :src="detailData.coverUrl" width="240rpx" height="135rpx" radius="8rpx" mode="aspectFill" enable-preview />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell v-if="detailData?.status === AiPptStatusEnum.FAIL" title="失败原因" layout="vertical" value-align="left">
-          <text class="text-[#f5222d]">{{ detailData.errorMessage || '-' }}</text>
+          <text class="text-[#f5222d]">{{ detailData.errorMessage }}</text>
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
-        <wd-cell title="完成时间" :value="formatDateTime(detailData?.finishTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+        <wd-cell title="完成时间" :value="formatDateTime(detailData?.finishTime)" />
       </wd-cell-group>
 
       <!-- 预览、大纲、导出 -->

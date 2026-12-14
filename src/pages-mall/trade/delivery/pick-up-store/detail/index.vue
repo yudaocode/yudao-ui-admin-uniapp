@@ -113,24 +113,22 @@ onUnload(() => {
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="门店名称" :value="detailData.name || '-'" />
-      <wd-cell title="联系电话" :value="detailData.phone || '-'" />
+      <wd-cell title="门店名称" :value="detailData.name" />
+      <wd-cell title="联系电话" :value="detailData.phone" />
       <wd-cell title="门店 Logo">
         <wd-img v-if="detailData.logo" :src="detailData.logo" width="112rpx" height="112rpx" radius="8rpx" mode="aspectFill" enable-preview />
-        <text v-else>-</text>
       </wd-cell>
-      <wd-cell title="所在地区" :value="detailData.areaName || '-'" />
-      <wd-cell title="详细地址" :value="detailData.detailAddress || '-'" />
-      <wd-cell title="营业开始" :value="detailData.openingTime || '-'" />
-      <wd-cell title="营业结束" :value="detailData.closingTime || '-'" />
-      <wd-cell title="纬度" :value="detailData.latitude != null ? String(detailData.latitude) : '-'" />
-      <wd-cell title="经度" :value="detailData.longitude != null ? String(detailData.longitude) : '-'" />
+      <wd-cell title="所在地区" :value="detailData.areaName" />
+      <wd-cell title="详细地址" :value="detailData.detailAddress" />
+      <wd-cell title="营业开始" :value="detailData.openingTime" />
+      <wd-cell title="营业结束" :value="detailData.closingTime" />
+      <wd-cell title="纬度" :value="detailData.latitude" />
+      <wd-cell title="经度" :value="detailData.longitude" />
       <wd-cell title="开启状态">
-        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
       </wd-cell>
-      <wd-cell title="简介" :value="detailData.introduction || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="简介" :value="detailData.introduction" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 底部操作 -->

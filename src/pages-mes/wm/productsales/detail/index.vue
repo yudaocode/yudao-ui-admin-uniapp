@@ -188,24 +188,23 @@ onShow(() => {
     <!-- 详情内容 -->
     <scroll-view v-if="detailData" class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="出库单编号" :value="detailData?.code || '-'" />
-        <wd-cell title="出库单名称" :value="detailData?.name || '-'" />
-        <wd-cell title="发货通知单号" :value="detailData?.noticeCode || '-'" />
-        <wd-cell title="销售订单编号" :value="detailData?.salesOrderCode || '-'" />
-        <wd-cell title="客户编码" :value="detailData?.clientCode || '-'" />
-        <wd-cell title="客户名称" :value="detailData?.clientName || '-'" />
-        <wd-cell title="出库日期" :value="formatDate(detailData?.salesDate) || '-'" />
+        <wd-cell title="出库单编号" :value="detailData?.code" />
+        <wd-cell title="出库单名称" :value="detailData?.name" />
+        <wd-cell title="发货通知单号" :value="detailData?.noticeCode" />
+        <wd-cell title="销售订单编号" :value="detailData?.salesOrderCode" />
+        <wd-cell title="客户编码" :value="detailData?.clientCode" />
+        <wd-cell title="客户名称" :value="detailData?.clientName" />
+        <wd-cell title="出库日期" :value="formatDate(detailData?.salesDate)" />
         <wd-cell title="单据状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_WM_PRODUCT_SALES_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_WM_PRODUCT_SALES_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="收货人" :value="detailData?.contactName || '-'" />
-        <wd-cell title="联系方式" :value="detailData?.contactTelephone || '-'" />
-        <wd-cell title="收货地址" :value="detailData?.contactAddress || '-'" />
-        <wd-cell title="承运商" :value="detailData?.carrier || '-'" />
-        <wd-cell title="运输单号" :value="detailData?.shippingNumber || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="收货人" :value="detailData?.contactName" />
+        <wd-cell title="联系方式" :value="detailData?.contactTelephone" />
+        <wd-cell title="收货地址" :value="detailData?.contactAddress" />
+        <wd-cell title="承运商" :value="detailData?.carrier" />
+        <wd-cell title="运输单号" :value="detailData?.shippingNumber" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
       <ProductSalesLineList :sales-id="currentId" :notice-id="detailData.noticeId" readonly />
       <view v-if="hasFooter" class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx">

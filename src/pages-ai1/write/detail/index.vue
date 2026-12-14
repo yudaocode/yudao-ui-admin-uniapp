@@ -90,29 +90,24 @@ onMounted(getDetail)
         <view class="overflow-hidden rounded-16rpx bg-white shadow-sm">
           <wd-cell-group border>
             <wd-cell title="写作类型">
-              <dict-tag v-if="detailData?.type != null" :type="DICT_TYPE.AI_WRITE_TYPE" :value="detailData.type" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.AI_WRITE_TYPE" :value="detailData?.type" />
             </wd-cell>
-            <wd-cell title="生成内容提示" :value="detailData?.prompt || '-'" />
+            <wd-cell title="生成内容提示" :value="detailData?.prompt" />
             <wd-cell v-if="detailData?.originalContent" title="原文" :value="detailData.originalContent" />
             <wd-cell title="长度">
-              <dict-tag v-if="detailData?.length != null" :type="DICT_TYPE.AI_WRITE_LENGTH" :value="detailData.length" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.AI_WRITE_LENGTH" :value="detailData?.length" />
             </wd-cell>
             <wd-cell title="格式">
-              <dict-tag v-if="detailData?.format != null" :type="DICT_TYPE.AI_WRITE_FORMAT" :value="detailData.format" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.AI_WRITE_FORMAT" :value="detailData?.format" />
             </wd-cell>
             <wd-cell title="语气">
-              <dict-tag v-if="detailData?.tone != null" :type="DICT_TYPE.AI_WRITE_TONE" :value="detailData.tone" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.AI_WRITE_TONE" :value="detailData?.tone" />
             </wd-cell>
             <wd-cell title="语言">
-              <dict-tag v-if="detailData?.language != null" :type="DICT_TYPE.AI_WRITE_LANGUAGE" :value="detailData.language" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.AI_WRITE_LANGUAGE" :value="detailData?.language" />
             </wd-cell>
-            <wd-cell v-if="detailData?.sceneParams" title="场景参数" :value="formatWriteSceneParams(detailData.sceneParams) || '-'" />
-            <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+            <wd-cell v-if="detailData?.sceneParams" title="场景参数" :value="formatWriteSceneParams(detailData.sceneParams)" />
+            <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
           </wd-cell-group>
         </view>
 

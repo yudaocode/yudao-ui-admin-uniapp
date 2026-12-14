@@ -152,20 +152,19 @@ onShow(() => {
     <!-- 基本信息 -->
     <scroll-view v-if="tabType === 'basic'" class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="工作站编码" :value="detailData?.code || '-'" />
-        <wd-cell title="工作站名称" :value="detailData?.name || '-'" />
-        <wd-cell title="所在车间" :value="detailData?.workshopName || '-'" />
-        <wd-cell title="工作站地点" :value="detailData?.address || '-'" />
-        <wd-cell title="所属工序" :value="detailData?.processName || '-'" />
-        <wd-cell title="线边仓库" :value="detailData?.warehouseName || '-'" />
-        <wd-cell title="库区" :value="detailData?.locationName || '-'" />
-        <wd-cell title="库位" :value="detailData?.areaName || '-'" />
+        <wd-cell title="工作站编码" :value="detailData?.code" />
+        <wd-cell title="工作站名称" :value="detailData?.name" />
+        <wd-cell title="所在车间" :value="detailData?.workshopName" />
+        <wd-cell title="工作站地点" :value="detailData?.address" />
+        <wd-cell title="所属工序" :value="detailData?.processName" />
+        <wd-cell title="线边仓库" :value="detailData?.warehouseName" />
+        <wd-cell title="库区" :value="detailData?.locationName" />
+        <wd-cell title="库位" :value="detailData?.areaName" />
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <view class="h-160rpx" />

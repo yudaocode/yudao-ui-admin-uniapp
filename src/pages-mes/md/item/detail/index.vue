@@ -65,7 +65,7 @@ function handleTabChange({ index }: { index: number }) {
 /** 格式化库存数量 */
 function formatStock(value?: number) {
   if (value === undefined || value === null)
-    return '-'
+    return ''
   return String(Number(value.toFixed(2)))
 }
 
@@ -145,22 +145,20 @@ onShow(() => {
     <!-- 基本信息 -->
     <scroll-view v-if="tabType === 'basic'" class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="物料编码" :value="detailData?.code || '-'" />
-        <wd-cell title="物料名称" :value="detailData?.name || '-'" />
-        <wd-cell title="规格型号" :value="detailData?.specification || '-'" />
-        <wd-cell title="计量单位" :value="detailData?.unitMeasureName || '-'" />
-        <wd-cell title="物料分类" :value="detailData?.itemTypeName || '-'" />
+        <wd-cell title="物料编码" :value="detailData?.code" />
+        <wd-cell title="物料名称" :value="detailData?.name" />
+        <wd-cell title="规格型号" :value="detailData?.specification" />
+        <wd-cell title="计量单位" :value="detailData?.unitMeasureName" />
+        <wd-cell title="物料分类" :value="detailData?.itemTypeName" />
         <wd-cell title="物料/产品标识">
           <dict-tag
             v-if="detailData?.itemOrProduct"
             :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT"
             :value="detailData.itemOrProduct"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
         <wd-cell title="高值物料">
           <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="String(detailData?.highValue)" />
@@ -173,8 +171,8 @@ onShow(() => {
         </wd-cell>
         <wd-cell v-if="detailData?.safeStockFlag" title="最低库存量" :value="formatStock(detailData?.minStock)" />
         <wd-cell v-if="detailData?.safeStockFlag" title="最高库存量" :value="formatStock(detailData?.maxStock)" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 底部安全区域 -->

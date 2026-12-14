@@ -133,7 +133,7 @@ onUnload(() => {
           <view class="mb-12rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1">
               <view class="break-all text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-8rpx text-24rpx text-[#999]">
                 {{ getMcpTransportLabel(item.transport) }}
@@ -148,13 +148,13 @@ onUnload(() => {
             允许 / 已发现工具：{{ item.allowedTools?.length ?? 0 }} / {{ item.snapshotTools?.length ?? 0 }}
           </view>
           <view class="line-clamp-2 mt-8rpx break-all text-24rpx text-[#999]">
-            引用 Agent：{{ item.agentNames?.length ? item.agentNames.join('、') : '-' }}
+            引用 Agent：{{ item.agentNames?.join('、') }}
           </view>
           <view v-if="item.description" class="line-clamp-2 mt-8rpx break-all text-24rpx text-[#999]">
             {{ item.description }}
           </view>
           <view class="mt-8rpx text-22rpx text-[#999]">
-            创建时间：{{ formatDateTime(item.createTime) || '-' }}
+            创建时间：{{ formatDateTime(item.createTime) }}
           </view>
         </view>
       </view>

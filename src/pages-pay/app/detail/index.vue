@@ -121,24 +121,23 @@ onUnload(() => {
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="应用编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
-      <wd-cell title="应用名" :value="detailData.name || '-'" />
-      <wd-cell title="应用标识" :value="detailData.appKey || '-'" />
+      <wd-cell title="应用编号" :value="detailData.id" />
+      <wd-cell title="应用名" :value="detailData.name" />
+      <wd-cell title="应用标识" :value="detailData.appKey" />
       <wd-cell title="开启状态">
-        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
       </wd-cell>
       <wd-cell title="支付回调">
-        <text class="break-all text-right text-[#333]">{{ detailData.orderNotifyUrl || '-' }}</text>
+        <text class="break-all text-right text-[#333]">{{ detailData.orderNotifyUrl }}</text>
       </wd-cell>
       <wd-cell title="退款回调">
-        <text class="break-all text-right text-[#333]">{{ detailData.refundNotifyUrl || '-' }}</text>
+        <text class="break-all text-right text-[#333]">{{ detailData.refundNotifyUrl }}</text>
       </wd-cell>
       <wd-cell title="转账回调">
-        <text class="break-all text-right text-[#333]">{{ detailData.transferNotifyUrl || '-' }}</text>
+        <text class="break-all text-right text-[#333]">{{ detailData.transferNotifyUrl }}</text>
       </wd-cell>
-      <wd-cell title="备注" :value="detailData.remark || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="备注" :value="detailData.remark" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 底部操作 -->

@@ -136,20 +136,18 @@ onShow(() => {
             mode="aspectFill"
             enable-preview
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="群名称" :value="detailData?.name || '-'" />
-        <wd-cell title="群主" :value="detailData?.ownerNickname || (detailData ? `用户 ${detailData.ownerUserId}` : '-')" />
+        <wd-cell title="群名称" :value="detailData?.name" />
+        <wd-cell title="群主" :value="detailData?.ownerNickname || (detailData ? `用户 ${detailData.ownerUserId}` : '')" />
         <wd-cell title="成员数" :value="`${currentMembers.length} 人`" />
         <wd-cell title="群状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.IM_GROUP_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.IM_GROUP_STATUS" :value="detailData?.status" />
         </wd-cell>
         <wd-cell title="封禁状态" :value="detailData?.banned ? '已封禁' : '未封禁'" />
         <wd-cell v-if="detailData?.banned && detailData?.bannedReason" title="封禁原因" :value="detailData.bannedReason" />
         <wd-cell title="全员禁言" :value="detailData?.mutedAll ? '是' : '否'" />
-        <wd-cell title="群公告" :value="detailData?.notice || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="群公告" :value="detailData?.notice" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 群成员 -->
@@ -205,16 +203,16 @@ onShow(() => {
               免打扰：{{ member.silent ? '是' : '否' }}
             </view>
             <view class="col-span-2">
-              加入时间：{{ formatDateTime(member.joinTime) || '-' }}
+              加入时间：{{ formatDateTime(member.joinTime) }}
             </view>
             <view v-if="member.quitTime" class="col-span-2">
-              退出时间：{{ formatDateTime(member.quitTime) || '-' }}
+              退出时间：{{ formatDateTime(member.quitTime) }}
             </view>
             <view class="col-span-2">
               禁言至：{{ formatDateTime(member.muteEndTime) || '未禁言' }}
             </view>
             <view class="col-span-2">
-              群备注：{{ member.groupRemark || '-' }}
+              群备注：{{ member.groupRemark }}
             </view>
           </view>
         </view>

@@ -102,22 +102,19 @@ onShow(() => {
       </view>
       <wd-cell-group border>
         <wd-cell title="条码格式">
-          <dict-tag v-if="detailData?.format != null" :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="detailData.format" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="detailData?.format" />
         </wd-cell>
         <wd-cell title="业务类型">
-          <dict-tag v-if="detailData?.bizType != null" :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" :value="detailData.bizType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" :value="detailData?.bizType" />
         </wd-cell>
-        <wd-cell title="条码内容" :value="detailData?.content || '-'" />
-        <wd-cell title="业务编码" :value="detailData?.bizCode || '-'" />
-        <wd-cell title="业务名称" :value="detailData?.bizName || '-'" />
+        <wd-cell title="条码内容" :value="detailData?.content" />
+        <wd-cell title="业务编码" :value="detailData?.bizCode" />
+        <wd-cell title="业务名称" :value="detailData?.bizName" />
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
       <view class="h-180rpx" />
     </scroll-view>

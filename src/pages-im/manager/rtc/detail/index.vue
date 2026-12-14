@@ -62,28 +62,24 @@ onMounted(() => {
     <view>
       <!-- 通话信息 -->
       <wd-cell-group border>
-        <wd-cell title="发起人" :value="detailData?.inviterNickname || (detailData ? `用户 ${detailData.inviterUserId}` : '-')" />
+        <wd-cell title="发起人" :value="detailData?.inviterNickname || (detailData ? `用户 ${detailData.inviterUserId}` : '')" />
         <wd-cell title="会话类型">
-          <dict-tag v-if="detailData?.conversationType != null" :type="DICT_TYPE.IM_RTC_CALL_CONVERSATION_TYPE" :value="detailData.conversationType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.IM_RTC_CALL_CONVERSATION_TYPE" :value="detailData?.conversationType" />
         </wd-cell>
         <wd-cell v-if="detailData?.groupId" title="所属群" :value="detailData?.groupName || `群 ${detailData.groupId}`" />
         <wd-cell title="媒体类型">
-          <dict-tag v-if="detailData?.mediaType != null" :type="DICT_TYPE.IM_RTC_CALL_MEDIA_TYPE" :value="detailData.mediaType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.IM_RTC_CALL_MEDIA_TYPE" :value="detailData?.mediaType" />
         </wd-cell>
         <wd-cell title="通话状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.IM_RTC_CALL_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.IM_RTC_CALL_STATUS" :value="detailData?.status" />
         </wd-cell>
         <wd-cell title="结束原因">
-          <dict-tag v-if="detailData?.endReason != null" :type="DICT_TYPE.IM_RTC_CALL_END_REASON" :value="detailData.endReason" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.IM_RTC_CALL_END_REASON" :value="detailData?.endReason" />
         </wd-cell>
         <wd-cell title="通话时长" :value="formatCallDuration(detailData?.acceptTime, detailData?.endTime)" />
-        <wd-cell title="发起时间" :value="formatDateTime(detailData?.startTime) || '-'" />
-        <wd-cell title="接通时间" :value="formatDateTime(detailData?.acceptTime) || '-'" />
-        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime) || '-'" />
+        <wd-cell title="发起时间" :value="formatDateTime(detailData?.startTime)" />
+        <wd-cell title="接通时间" :value="formatDateTime(detailData?.acceptTime)" />
+        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime)" />
       </wd-cell-group>
 
       <!-- 参与者 -->
@@ -104,7 +100,7 @@ onMounted(() => {
               {{ member.userNickname || `用户 ${member.userId}` }}
             </view>
             <view class="mt-4rpx text-22rpx text-[#999]">
-              接通 {{ formatDateTime(member.acceptTime) || '-' }}
+              接通 {{ formatDateTime(member.acceptTime) }}
             </view>
           </view>
           <view class="flex items-center gap-12rpx">

@@ -203,22 +203,21 @@ onShow(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="退货单编号" :value="detailData?.code || '-'" />
-        <wd-cell title="退货单名称" :value="detailData?.name || '-'" />
-        <wd-cell title="采购订单号" :value="detailData?.purchaseOrderCode || '-'" />
-        <wd-cell title="供应商编码" :value="detailData?.vendorCode || '-'" />
-        <wd-cell title="供应商名称" :value="detailData?.vendorName || '-'" />
-        <wd-cell title="供应商简称" :value="detailData?.vendorNickname || '-'" />
-        <wd-cell title="退货日期" :value="formatDate(detailData?.returnDate) || '-'" />
+        <wd-cell title="退货单编号" :value="detailData?.code" />
+        <wd-cell title="退货单名称" :value="detailData?.name" />
+        <wd-cell title="采购订单号" :value="detailData?.purchaseOrderCode" />
+        <wd-cell title="供应商编码" :value="detailData?.vendorCode" />
+        <wd-cell title="供应商名称" :value="detailData?.vendorName" />
+        <wd-cell title="供应商简称" :value="detailData?.vendorNickname" />
+        <wd-cell title="退货日期" :value="formatDate(detailData?.returnDate)" />
         <wd-cell title="单据状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_WM_RETURN_VENDOR_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_WM_RETURN_VENDOR_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="退货原因" :value="detailData?.returnReason || '-'" />
-        <wd-cell title="运单号" :value="detailData?.transportCode || '-'" />
-        <wd-cell title="联系电话" :value="detailData?.transportTelephone || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="退货原因" :value="detailData?.returnReason" />
+        <wd-cell title="运单号" :value="detailData?.transportCode" />
+        <wd-cell title="联系电话" :value="detailData?.transportTelephone" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
       <ReturnVendorLineList v-if="currentId" :return-id="currentId" :vendor-id="detailData?.vendorId" readonly />
       <view v-if="hasFooter" class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx">

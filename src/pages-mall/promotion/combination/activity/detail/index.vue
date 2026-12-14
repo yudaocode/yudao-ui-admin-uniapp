@@ -119,14 +119,14 @@ onUnload(() => {
       <view class="p-24rpx">
         <view class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="活动名称" :value="detailData.name || '-'" />
-            <wd-cell title="成团人数" :value="detailData.userSize != null ? String(detailData.userSize) : '-'" />
-            <wd-cell title="限制时长(时)" :value="detailData.limitDuration != null ? String(detailData.limitDuration) : '-'" />
-            <wd-cell title="总限购" :value="detailData.totalLimitCount != null ? String(detailData.totalLimitCount) : '-'" />
-            <wd-cell title="单次限购" :value="detailData.singleLimitCount != null ? String(detailData.singleLimitCount) : '-'" />
+            <wd-cell title="活动名称" :value="detailData.name" />
+            <wd-cell title="成团人数" :value="detailData.userSize" />
+            <wd-cell title="限制时长(时)" :value="detailData.limitDuration" />
+            <wd-cell title="总限购" :value="detailData.totalLimitCount" />
+            <wd-cell title="单次限购" :value="detailData.singleLimitCount" />
             <wd-cell title="虚拟成团" :value="detailData.virtualGroup ? '是' : '否'" />
-            <wd-cell title="开始时间" :value="formatDateTime(detailData.startTime) || '-'" />
-            <wd-cell title="结束时间" :value="formatDateTime(detailData.endTime) || '-'" />
+            <wd-cell title="开始时间" :value="formatDateTime(detailData.startTime)" />
+            <wd-cell title="结束时间" :value="formatDateTime(detailData.endTime)" />
           </wd-cell-group>
         </view>
 

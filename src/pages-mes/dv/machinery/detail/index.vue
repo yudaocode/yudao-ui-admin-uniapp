@@ -123,20 +123,19 @@ onShow(() => {
     <!-- 基本信息 -->
     <scroll-view v-if="tabType === 'basic'" class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="设备编码" :value="detailData?.code || '-'" />
-        <wd-cell title="设备名称" :value="detailData?.name || '-'" />
-        <wd-cell title="品牌" :value="detailData?.brand || '-'" />
-        <wd-cell title="规格型号" :value="detailData?.specification || '-'" />
-        <wd-cell title="设备类型" :value="detailData?.machineryTypeName || '-'" />
-        <wd-cell title="所属车间" :value="detailData?.workshopName || '-'" />
+        <wd-cell title="设备编码" :value="detailData?.code" />
+        <wd-cell title="设备名称" :value="detailData?.name" />
+        <wd-cell title="品牌" :value="detailData?.brand" />
+        <wd-cell title="规格型号" :value="detailData?.specification" />
+        <wd-cell title="设备类型" :value="detailData?.machineryTypeName" />
+        <wd-cell title="所属车间" :value="detailData?.workshopName" />
         <wd-cell title="设备状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_DV_MACHINERY_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_DV_MACHINERY_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="最近点检时间" :value="formatDateTime(detailData?.lastCheckTime) || '-'" />
-        <wd-cell title="最近保养时间" :value="formatDateTime(detailData?.lastMaintenTime) || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="最近点检时间" :value="formatDateTime(detailData?.lastCheckTime)" />
+        <wd-cell title="最近保养时间" :value="formatDateTime(detailData?.lastMaintenTime)" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
       <view class="h-160rpx" />
     </scroll-view>

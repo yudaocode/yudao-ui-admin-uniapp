@@ -93,24 +93,21 @@ onUnload(() => {
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
-      <wd-cell title="标题" :value="detailData.title || '-'" />
+      <wd-cell title="编号" :value="detailData.id" />
+      <wd-cell title="标题" :value="detailData.title" />
       <wd-cell title="图片">
         <wd-img v-if="detailData.picUrl" :src="detailData.picUrl" width="112rpx" height="112rpx" radius="8rpx" mode="aspectFill" enable-preview />
-        <text v-else>-</text>
       </wd-cell>
-      <wd-cell title="跳转地址" :value="detailData.url || '-'" />
+      <wd-cell title="跳转地址" :value="detailData.url" />
       <wd-cell title="位置">
-        <dict-tag v-if="detailData.position != null" :type="DICT_TYPE.PROMOTION_BANNER_POSITION" :value="detailData.position" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.PROMOTION_BANNER_POSITION" :value="detailData.position" />
       </wd-cell>
-      <wd-cell title="排序" :value="detailData.sort != null ? String(detailData.sort) : '-'" />
+      <wd-cell title="排序" :value="detailData.sort" />
       <wd-cell title="状态">
-        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
       </wd-cell>
-      <wd-cell title="描述" :value="detailData.memo || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="描述" :value="detailData.memo" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 底部操作 -->

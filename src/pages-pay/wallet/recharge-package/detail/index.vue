@@ -96,15 +96,14 @@ onUnload(() => {
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="套餐编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
-      <wd-cell title="套餐名" :value="detailData.name || '-'" />
+      <wd-cell title="套餐编号" :value="detailData.id" />
+      <wd-cell title="套餐名" :value="detailData.name" />
       <wd-cell title="支付金额" :value="formatDisplayMoney(detailData.payPrice)" />
       <wd-cell title="赠送金额" :value="formatDisplayMoney(detailData.bonusPrice)" />
       <wd-cell title="状态">
-        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
       </wd-cell>
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 底部操作 -->

@@ -122,9 +122,9 @@ onUnload(() => {
       <view class="p-24rpx">
         <view class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="排序" :value="detailData.sort != null ? String(detailData.sort) : '-'" />
-            <wd-cell title="备注" :value="detailData.remark || '-'" />
-            <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+            <wd-cell title="排序" :value="detailData.sort" />
+            <wd-cell title="备注" :value="detailData.remark" />
+            <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
           </wd-cell-group>
         </view>
 

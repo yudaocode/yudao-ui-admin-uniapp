@@ -175,33 +175,31 @@ onUnload(() => {
 
     <!-- 基本信息 -->
     <wd-cell-group v-if="activeTab === 'basic'" border>
-      <wd-cell title="联系人姓名" :value="detailData.name || '-'" />
-      <wd-cell title="客户名称" :value="detailData.customerName || '-'" />
-      <wd-cell title="负责人" :value="detailData.ownerUserName || '-'" />
-      <wd-cell title="手机" :value="detailData.mobile || '-'" />
-      <wd-cell title="电话" :value="detailData.telephone || '-'" />
-      <wd-cell title="邮箱" :value="detailData.email || '-'" />
-      <wd-cell title="微信" :value="detailData.wechat || '-'" />
-      <wd-cell title="QQ" :value="detailData.qq || '-'" />
-      <wd-cell title="职位" :value="detailData.post || '-'" />
+      <wd-cell title="联系人姓名" :value="detailData.name" />
+      <wd-cell title="客户名称" :value="detailData.customerName" />
+      <wd-cell title="负责人" :value="detailData.ownerUserName" />
+      <wd-cell title="手机" :value="detailData.mobile" />
+      <wd-cell title="电话" :value="detailData.telephone" />
+      <wd-cell title="邮箱" :value="detailData.email" />
+      <wd-cell title="微信" :value="detailData.wechat" />
+      <wd-cell title="QQ" :value="detailData.qq" />
+      <wd-cell title="职位" :value="detailData.post" />
       <wd-cell title="关键决策人">
-        <dict-tag v-if="detailData.master != null && detailData.master !== ''" :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detailData.master" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detailData.master" />
       </wd-cell>
       <wd-cell title="性别">
-        <dict-tag v-if="detailData.sex != null && detailData.sex !== ''" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="detailData.sex" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="detailData.sex" />
       </wd-cell>
-      <wd-cell title="直属上级" :value="detailData.parentName || '-'" />
-      <wd-cell title="地区" :value="detailData.areaName || '-'" />
-      <wd-cell title="详细地址" :value="detailData.detailAddress || '-'" />
-      <wd-cell title="下次联系时间" :value="formatDateTime(detailData.contactNextTime) || '-'" />
-      <wd-cell title="最后跟进时间" :value="formatDateTime(detailData.contactLastTime) || '-'" />
-      <wd-cell title="最后跟进内容" :value="detailData.contactLastContent || '-'" />
-      <wd-cell title="备注" :value="detailData.remark || '-'" />
-      <wd-cell title="创建人" :value="detailData.creatorName || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
-      <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime) || '-'" />
+      <wd-cell title="直属上级" :value="detailData.parentName" />
+      <wd-cell title="地区" :value="detailData.areaName" />
+      <wd-cell title="详细地址" :value="detailData.detailAddress" />
+      <wd-cell title="下次联系时间" :value="formatDateTime(detailData.contactNextTime)" />
+      <wd-cell title="最后跟进时间" :value="formatDateTime(detailData.contactLastTime)" />
+      <wd-cell title="最后跟进内容" :value="detailData.contactLastContent" />
+      <wd-cell title="备注" :value="detailData.remark" />
+      <wd-cell title="创建人" :value="detailData.creatorName" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+      <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime)" />
     </wd-cell-group>
 
     <!-- 跟进记录 -->

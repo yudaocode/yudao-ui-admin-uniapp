@@ -240,18 +240,18 @@ onMounted(() => {
       >
         <view class="mb-12rpx flex items-center justify-between gap-16rpx">
           <text class="min-w-0 flex-1 text-28rpx text-[#333] font-semibold">
-            {{ item.nickname || '-' }}
+            {{ item.nickname }}
           </text>
           <dict-tag :type="DICT_TYPE.CRM_PERMISSION_LEVEL" :value="item.level" />
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          部门：{{ item.deptName || '-' }}
+          部门：{{ item.deptName }}
         </view>
         <view class="mb-12rpx text-26rpx text-[#666]">
-          岗位：{{ item.postNames?.length ? item.postNames.join('、') : '-' }}
+          岗位：{{ item.postNames?.join('、') }}
         </view>
         <view class="mb-16rpx text-26rpx text-[#999]">
-          加入时间：{{ formatDateTime(item.createTime) || '-' }}
+          加入时间：{{ formatDateTime(item.createTime) }}
         </view>
         <view v-if="showAction && validateOwnerUser && item.level !== PermissionLevelEnum.OWNER" class="flex justify-end gap-12rpx">
           <wd-button size="small" type="primary" variant="plain" @click="handleEdit(item)">

@@ -55,26 +55,24 @@ onMounted(getDetail)
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="任务编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
-      <wd-cell title="支付应用" :value="detailData.appName || '-'" />
+      <wd-cell title="任务编号" :value="detailData.id" />
+      <wd-cell title="支付应用" :value="detailData.appName" />
       <wd-cell title="通知类型">
-        <dict-tag v-if="detailData.type != null" :type="DICT_TYPE.PAY_NOTIFY_TYPE" :value="detailData.type" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.PAY_NOTIFY_TYPE" :value="detailData.type" />
       </wd-cell>
-      <wd-cell title="关联编号" :value="detailData.dataId != null ? String(detailData.dataId) : '-'" />
+      <wd-cell title="关联编号" :value="detailData.dataId" />
       <wd-cell title="通知状态">
-        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.PAY_NOTIFY_STATUS" :value="detailData.status" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.PAY_NOTIFY_STATUS" :value="detailData.status" />
       </wd-cell>
-      <wd-cell title="商户订单" :value="detailData.merchantOrderId || '-'" />
-      <wd-cell title="商户退款" :value="detailData.merchantRefundId || '-'" />
-      <wd-cell title="商户转账" :value="detailData.merchantTransferId || '-'" />
-      <wd-cell title="通知次数" :value="detailData.notifyTimes != null ? String(detailData.notifyTimes) : '-'" />
-      <wd-cell title="最大通知次数" :value="detailData.maxNotifyTimes != null ? String(detailData.maxNotifyTimes) : '-'" />
-      <wd-cell title="最后通知时间" :value="formatDateTime(detailData.lastExecuteTime) || '-'" />
-      <wd-cell title="下次通知时间" :value="formatDateTime(detailData.nextNotifyTime) || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
-      <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime) || '-'" />
+      <wd-cell title="商户订单" :value="detailData.merchantOrderId" />
+      <wd-cell title="商户退款" :value="detailData.merchantRefundId" />
+      <wd-cell title="商户转账" :value="detailData.merchantTransferId" />
+      <wd-cell title="通知次数" :value="detailData.notifyTimes" />
+      <wd-cell title="最大通知次数" :value="detailData.maxNotifyTimes" />
+      <wd-cell title="最后通知时间" :value="formatDateTime(detailData.lastExecuteTime)" />
+      <wd-cell title="下次通知时间" :value="formatDateTime(detailData.nextNotifyTime)" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+      <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime)" />
     </wd-cell-group>
 
     <!-- 回调日志 -->
@@ -92,13 +90,13 @@ onMounted(getDetail)
           <dict-tag :type="DICT_TYPE.PAY_NOTIFY_STATUS" :value="log.status" />
         </view>
         <view class="mb-12rpx text-28rpx text-[#666]">
-          通知次数：{{ log.notifyTimes ?? '-' }}
+          通知次数：{{ log.notifyTimes }}
         </view>
         <view class="mb-12rpx text-28rpx text-[#666]">
-          通知时间：{{ formatDateTime(log.createTime) || '-' }}
+          通知时间：{{ formatDateTime(log.createTime) }}
         </view>
         <view class="break-all text-28rpx text-[#666]">
-          响应结果：{{ log.response || '-' }}
+          响应结果：{{ log.response }}
         </view>
       </view>
     </view>

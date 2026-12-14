@@ -157,21 +157,20 @@ onMounted(() => {
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="用户编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
-      <wd-cell title="用户昵称" :value="detailData.nickname || '-'" />
+      <wd-cell title="用户编号" :value="detailData.id" />
+      <wd-cell title="用户昵称" :value="detailData.nickname" />
       <wd-cell title="头像">
         <wd-img v-if="detailData.avatar" :src="detailData.avatar" width="88rpx" height="88rpx" mode="aspectFill" round enable-preview />
-        <text v-else>-</text>
       </wd-cell>
-      <wd-cell title="上级推广员编号" :value="detailData.bindUserId != null ? String(detailData.bindUserId) : '-'" />
-      <wd-cell title="绑定时间" :value="formatDateTime(detailData.bindUserTime) || '-'" />
-      <wd-cell title="成为推广员时间" :value="formatDateTime(detailData.brokerageTime) || '-'" />
+      <wd-cell title="上级推广员编号" :value="detailData.bindUserId" />
+      <wd-cell title="绑定时间" :value="formatDateTime(detailData.bindUserTime)" />
+      <wd-cell title="成为推广员时间" :value="formatDateTime(detailData.brokerageTime)" />
       <wd-cell title="推广资格" :value="detailData.brokerageEnabled ? '是' : '否'" />
-      <wd-cell title="推广人数" :value="detailData.brokerageUserCount != null ? String(detailData.brokerageUserCount) : '-'" />
-      <wd-cell title="推广订单数量" :value="detailData.brokerageOrderCount != null ? String(detailData.brokerageOrderCount) : '-'" />
+      <wd-cell title="推广人数" :value="detailData.brokerageUserCount" />
+      <wd-cell title="推广订单数量" :value="detailData.brokerageOrderCount" />
       <wd-cell title="推广订单金额" :value="formatDisplayMoney(detailData.brokerageOrderPrice)" />
       <wd-cell title="已提现金额" :value="formatDisplayMoney(detailData.withdrawPrice)" />
-      <wd-cell title="已提现次数" :value="detailData.withdrawCount != null ? String(detailData.withdrawCount) : '-'" />
+      <wd-cell title="已提现次数" :value="detailData.withdrawCount" />
       <wd-cell title="可用佣金" :value="formatDisplayMoney(detailData.price)" />
       <wd-cell title="冻结佣金" :value="formatDisplayMoney(detailData.frozenPrice)" />
     </wd-cell-group>
@@ -208,7 +207,7 @@ onMounted(() => {
           查询推广员
         </wd-button>
         <view v-if="bindUser && bindUser.id === parseId(bindUserId)" class="mt-16rpx text-28rpx text-[#666]">
-          推广员：{{ bindUser.nickname || '-' }}（{{ bindUser.id }}）
+          推广员：{{ bindUser.nickname }}（{{ bindUser.id }}）
         </view>
         <view class="mt-24rpx flex gap-20rpx">
           <wd-button class="flex-1" variant="plain" @click="bindVisible = false">

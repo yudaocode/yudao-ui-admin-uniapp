@@ -314,34 +314,31 @@ onUnload(() => {
 
     <!-- 基本信息 -->
     <wd-cell-group v-if="activeTab === 'basic'" border>
-      <wd-cell title="客户名称" :value="detailData.name || '-'" />
+      <wd-cell title="客户名称" :value="detailData.name" />
       <wd-cell title="客户来源">
-        <dict-tag v-if="detailData.source != null && detailData.source !== ''" :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="detailData.source" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="detailData.source" />
       </wd-cell>
-      <wd-cell title="手机" :value="detailData.mobile || '-'" />
-      <wd-cell title="负责人" :value="detailData.ownerUserName || '-'" />
-      <wd-cell title="电话" :value="detailData.telephone || '-'" />
-      <wd-cell title="邮箱" :value="detailData.email || '-'" />
-      <wd-cell title="微信" :value="detailData.wechat || '-'" />
-      <wd-cell title="QQ" :value="detailData.qq || '-'" />
+      <wd-cell title="手机" :value="detailData.mobile" />
+      <wd-cell title="负责人" :value="detailData.ownerUserName" />
+      <wd-cell title="电话" :value="detailData.telephone" />
+      <wd-cell title="邮箱" :value="detailData.email" />
+      <wd-cell title="微信" :value="detailData.wechat" />
+      <wd-cell title="QQ" :value="detailData.qq" />
       <wd-cell title="客户行业">
-        <dict-tag v-if="detailData.industryId != null && detailData.industryId !== ''" :type="DICT_TYPE.CRM_CUSTOMER_INDUSTRY" :value="detailData.industryId" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.CRM_CUSTOMER_INDUSTRY" :value="detailData.industryId" />
       </wd-cell>
       <wd-cell title="客户级别">
-        <dict-tag v-if="detailData.level != null && detailData.level !== ''" :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="detailData.level" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="detailData.level" />
       </wd-cell>
-      <wd-cell title="地区" :value="detailData.areaName || '-'" />
-      <wd-cell title="详细地址" :value="detailData.detailAddress || '-'" />
-      <wd-cell title="下次联系时间" :value="formatDateTime(detailData.contactNextTime) || '-'" />
-      <wd-cell title="最后跟进时间" :value="formatDateTime(detailData.contactLastTime) || '-'" />
-      <wd-cell title="最后跟进内容" :value="detailData.contactLastContent || '-'" />
-      <wd-cell title="备注" :value="detailData.remark || '-'" />
-      <wd-cell title="创建人" :value="detailData.creatorName || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
-      <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime) || '-'" />
+      <wd-cell title="地区" :value="detailData.areaName" />
+      <wd-cell title="详细地址" :value="detailData.detailAddress" />
+      <wd-cell title="下次联系时间" :value="formatDateTime(detailData.contactNextTime)" />
+      <wd-cell title="最后跟进时间" :value="formatDateTime(detailData.contactLastTime)" />
+      <wd-cell title="最后跟进内容" :value="detailData.contactLastContent" />
+      <wd-cell title="备注" :value="detailData.remark" />
+      <wd-cell title="创建人" :value="detailData.creatorName" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+      <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime)" />
       <wd-cell title="锁定状态" :value="detailData.lockStatus ? '是' : '否'" />
       <wd-cell title="成交状态" :value="detailData.dealStatus ? '是' : '否'" />
     </wd-cell-group>

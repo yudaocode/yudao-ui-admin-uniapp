@@ -101,23 +101,23 @@ onShow(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="库位编码" :value="detailData?.code || '-'" />
-        <wd-cell title="库位名称" :value="detailData?.name || '-'" />
-        <wd-cell title="所属仓库" :value="detailData?.warehouseName || '-'" />
-        <wd-cell title="所属库区" :value="detailData?.locationName || '-'" />
-        <wd-cell title="面积" :value="detailData?.area != null ? `${detailData.area} ㎡` : '-'" />
-        <wd-cell title="最大载重" :value="detailData?.maxLoad != null ? `${detailData.maxLoad} kg` : '-'" />
-        <wd-cell title="位置X" :value="detailData?.positionX ?? '-'" />
-        <wd-cell title="位置Y" :value="detailData?.positionY ?? '-'" />
-        <wd-cell title="位置Z" :value="detailData?.positionZ ?? '-'" />
+        <wd-cell title="库位编码" :value="detailData?.code" />
+        <wd-cell title="库位名称" :value="detailData?.name" />
+        <wd-cell title="所属仓库" :value="detailData?.warehouseName" />
+        <wd-cell title="所属库区" :value="detailData?.locationName" />
+        <wd-cell title="面积" :value="detailData?.area != null ? `${detailData.area} ㎡` : ''" />
+        <wd-cell title="最大载重" :value="detailData?.maxLoad != null ? `${detailData.maxLoad} kg` : ''" />
+        <wd-cell title="位置X" :value="detailData?.positionX" />
+        <wd-cell title="位置Y" :value="detailData?.positionY" />
+        <wd-cell title="位置Z" :value="detailData?.positionZ" />
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" /><text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
         <wd-cell title="是否冻结" :value="detailData?.frozen ? '是' : '否'" />
         <wd-cell title="允许物料混放" :value="detailData?.allowItemMixing ? '是' : '否'" />
         <wd-cell title="允许批次混放" :value="detailData?.allowBatchMixing ? '是' : '否'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
       <view class="h-160rpx" />
     </scroll-view>

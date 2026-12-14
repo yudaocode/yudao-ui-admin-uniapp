@@ -226,28 +226,27 @@ onUnload(() => {
     <!-- 基本信息 -->
     <template v-if="activeTab === 'basic'">
       <wd-cell-group border>
-        <wd-cell title="合同编号" :value="detailData.no || '-'" />
-        <wd-cell title="合同名称" :value="detailData.name || '-'" />
-        <wd-cell title="客户名称" :value="detailData.customerName || '-'" />
-        <wd-cell title="商机名称" :value="detailData.businessName || '-'" />
-        <wd-cell title="负责人" :value="detailData.ownerUserName || '-'" />
-        <wd-cell title="下单日期" :value="formatDate(detailData.orderDate) || '-'" />
-        <wd-cell title="开始时间" :value="formatDate(detailData.startTime) || '-'" />
-        <wd-cell title="结束时间" :value="formatDate(detailData.endTime) || '-'" />
-        <wd-cell title="公司签约人" :value="detailData.signUserName || '-'" />
-        <wd-cell title="客户签约人" :value="detailData.signContactName || '-'" />
+        <wd-cell title="合同编号" :value="detailData.no" />
+        <wd-cell title="合同名称" :value="detailData.name" />
+        <wd-cell title="客户名称" :value="detailData.customerName" />
+        <wd-cell title="商机名称" :value="detailData.businessName" />
+        <wd-cell title="负责人" :value="detailData.ownerUserName" />
+        <wd-cell title="下单日期" :value="formatDate(detailData.orderDate)" />
+        <wd-cell title="开始时间" :value="formatDate(detailData.startTime)" />
+        <wd-cell title="结束时间" :value="formatDate(detailData.endTime)" />
+        <wd-cell title="公司签约人" :value="detailData.signUserName" />
+        <wd-cell title="客户签约人" :value="detailData.signContactName" />
         <wd-cell title="审批状态">
-          <dict-tag v-if="detailData.auditStatus != null && detailData.auditStatus !== ''" :type="DICT_TYPE.CRM_AUDIT_STATUS" :value="detailData.auditStatus" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.CRM_AUDIT_STATUS" :value="detailData.auditStatus" />
         </wd-cell>
         <wd-cell title="合同金额" :value="formatMoney(detailData.totalPrice)" />
-        <wd-cell title="整单折扣(%)" :value="detailData.discountPercent != null ? detailData.discountPercent : '-'" />
+        <wd-cell title="整单折扣(%)" :value="detailData.discountPercent" />
         <wd-cell title="已回款金额" :value="formatMoney(detailData.totalReceivablePrice)" />
-        <wd-cell title="最后跟进时间" :value="formatDateTime(detailData.contactLastTime) || '-'" />
-        <wd-cell title="备注" :value="detailData.remark || '-'" />
-        <wd-cell title="创建人" :value="detailData.creatorName || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
-        <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime) || '-'" />
+        <wd-cell title="最后跟进时间" :value="formatDateTime(detailData.contactLastTime)" />
+        <wd-cell title="备注" :value="detailData.remark" />
+        <wd-cell title="创建人" :value="detailData.creatorName" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+        <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime)" />
       </wd-cell-group>
 
       <!-- 产品清单（只读） -->
@@ -257,15 +256,15 @@ onUnload(() => {
         </view>
         <view v-for="(row, index) in products" :key="index" class="mx-24rpx mb-20rpx rounded-12rpx bg-[#f7f8fa] p-24rpx">
           <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
-            {{ row.productName || '-' }}
+            {{ row.productName }}
           </view>
           <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">产品编码：</text>
-            <text class="line-clamp-1">{{ row.productNo || '-' }}</text>
+            <text class="line-clamp-1">{{ row.productNo }}</text>
           </view>
           <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">产品单位：</text>
-            <text class="line-clamp-1">{{ getDictLabel(DICT_TYPE.CRM_PRODUCT_UNIT, row.productUnit) || '-' }}</text>
+            <text class="line-clamp-1">{{ getDictLabel(DICT_TYPE.CRM_PRODUCT_UNIT, row.productUnit) }}</text>
           </view>
           <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">产品价格：</text>
@@ -273,7 +272,7 @@ onUnload(() => {
           </view>
           <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">数量：</text>
-            <text class="line-clamp-1">{{ row.count ?? '-' }}</text>
+            <text class="line-clamp-1">{{ row.count }}</text>
           </view>
           <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">合同价：</text>

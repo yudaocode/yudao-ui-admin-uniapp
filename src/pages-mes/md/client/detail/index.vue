@@ -105,34 +105,33 @@ onShow(() => {
     <!-- 基本信息 -->
     <scroll-view v-if="tabType === 'basic'" class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="客户编码" :value="detailData?.code || '-'" />
-        <wd-cell title="客户名称" :value="detailData?.name || '-'" />
-        <wd-cell title="客户简称" :value="detailData?.nickname || '-'" />
-        <wd-cell title="英文名称" :value="detailData?.englishName || '-'" />
+        <wd-cell title="客户编码" :value="detailData?.code" />
+        <wd-cell title="客户名称" :value="detailData?.name" />
+        <wd-cell title="客户简称" :value="detailData?.nickname" />
+        <wd-cell title="英文名称" :value="detailData?.englishName" />
         <wd-cell title="客户类型">
-          <dict-tag v-if="detailData?.type != null" :type="DICT_TYPE.MES_CLIENT_TYPE" :value="detailData.type" /><text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_CLIENT_TYPE" :value="detailData?.type" />
         </wd-cell>
-        <wd-cell title="客户简介" :value="detailData?.description || '-'" />
+        <wd-cell title="客户简介" :value="detailData?.description" />
         <wd-cell title="客户 LOGO">
           <wd-img v-if="detailData?.logo" :src="detailData.logo" width="96rpx" height="96rpx" radius="8rpx" mode="aspectFill" enable-preview />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="客户地址" :value="detailData?.address || '-'" />
-        <wd-cell title="官网地址" :value="detailData?.website || '-'" />
-        <wd-cell title="邮箱地址" :value="detailData?.email || '-'" />
-        <wd-cell title="客户电话" :value="detailData?.telephone || '-'" />
-        <wd-cell title="联系人1" :value="detailData?.contact1Name || '-'" />
-        <wd-cell title="联系人1-电话" :value="detailData?.contact1Telephone || '-'" />
-        <wd-cell title="联系人1-邮箱" :value="detailData?.contact1Email || '-'" />
-        <wd-cell title="联系人2" :value="detailData?.contact2Name || '-'" />
-        <wd-cell title="联系人2-电话" :value="detailData?.contact2Telephone || '-'" />
-        <wd-cell title="联系人2-邮箱" :value="detailData?.contact2Email || '-'" />
-        <wd-cell title="信用代码" :value="detailData?.creditCode || '-'" />
+        <wd-cell title="客户地址" :value="detailData?.address" />
+        <wd-cell title="官网地址" :value="detailData?.website" />
+        <wd-cell title="邮箱地址" :value="detailData?.email" />
+        <wd-cell title="客户电话" :value="detailData?.telephone" />
+        <wd-cell title="联系人1" :value="detailData?.contact1Name" />
+        <wd-cell title="联系人1-电话" :value="detailData?.contact1Telephone" />
+        <wd-cell title="联系人1-邮箱" :value="detailData?.contact1Email" />
+        <wd-cell title="联系人2" :value="detailData?.contact2Name" />
+        <wd-cell title="联系人2-电话" :value="detailData?.contact2Telephone" />
+        <wd-cell title="联系人2-邮箱" :value="detailData?.contact2Email" />
+        <wd-cell title="信用代码" :value="detailData?.creditCode" />
         <wd-cell title="状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
       <view class="h-160rpx" />
     </scroll-view>

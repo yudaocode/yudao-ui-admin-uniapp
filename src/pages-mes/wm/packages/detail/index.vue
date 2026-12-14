@@ -51,7 +51,7 @@ function handleBack() {
 /** 格式化数值和单位 */
 function formatMeasure(value?: number, unitName?: string) {
   if (value === undefined || value === null) {
-    return '-'
+    return ''
   }
   return `${value} ${unitName || ''}`.trim()
 }
@@ -158,26 +158,25 @@ onShow(() => {
     <scroll-view v-if="tabType === 'basic'" class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <view class="p-24rpx">
         <wd-cell-group border>
-          <wd-cell title="装箱单编号" :value="detailData?.code || '-'" />
-          <wd-cell title="装箱日期" :value="formatDateTime(detailData?.packageDate) || '-'" />
+          <wd-cell title="装箱单编号" :value="detailData?.code" />
+          <wd-cell title="装箱日期" :value="formatDateTime(detailData?.packageDate)" />
           <wd-cell title="单据状态">
-            <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_WM_PACKAGE_STATUS" :value="detailData.status" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_WM_PACKAGE_STATUS" :value="detailData?.status" />
           </wd-cell>
           <wd-cell title="箱体类型" :value="detailData?.parentId && detailData.parentId !== 0 ? `子箱 #${detailData.parentId}` : '主箱'" />
-          <wd-cell title="销售订单编号" :value="detailData?.salesOrderCode || '-'" />
-          <wd-cell title="发票编号" :value="detailData?.invoiceCode || '-'" />
-          <wd-cell title="客户编码" :value="detailData?.clientCode || '-'" />
-          <wd-cell title="客户名称" :value="detailData?.clientName || '-'" />
-          <wd-cell title="客户简称" :value="detailData?.clientNickname || '-'" />
+          <wd-cell title="销售订单编号" :value="detailData?.salesOrderCode" />
+          <wd-cell title="发票编号" :value="detailData?.invoiceCode" />
+          <wd-cell title="客户编码" :value="detailData?.clientCode" />
+          <wd-cell title="客户名称" :value="detailData?.clientName" />
+          <wd-cell title="客户简称" :value="detailData?.clientNickname" />
           <wd-cell title="箱长度" :value="formatMeasure(detailData?.length, detailData?.sizeUnitName)" />
           <wd-cell title="箱宽度" :value="formatMeasure(detailData?.width, detailData?.sizeUnitName)" />
           <wd-cell title="箱高度" :value="formatMeasure(detailData?.height, detailData?.sizeUnitName)" />
           <wd-cell title="净重" :value="formatMeasure(detailData?.netWeight, detailData?.weightUnitName)" />
           <wd-cell title="毛重" :value="formatMeasure(detailData?.grossWeight, detailData?.weightUnitName)" />
-          <wd-cell title="检查员" :value="detailData?.inspectorName || '-'" />
-          <wd-cell title="备注" :value="detailData?.remark || '-'" />
-          <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+          <wd-cell title="检查员" :value="detailData?.inspectorName" />
+          <wd-cell title="备注" :value="detailData?.remark" />
+          <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
         </wd-cell-group>
 
         <view class="h-180rpx" />

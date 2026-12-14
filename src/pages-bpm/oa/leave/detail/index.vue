@@ -77,17 +77,17 @@ onMounted(getDetail)
     <!-- 详情内容 -->
     <view>
       <wd-cell-group :border="!embedded">
-        <wd-cell title="申请编号" :value="detailData.id ? String(detailData.id) : '-'" />
+        <wd-cell title="申请编号" :value="detailData.id" />
         <wd-cell title="请假类型">
           <dict-tag :type="DICT_TYPE.BPM_OA_LEAVE_TYPE" :value="detailData.type" />
         </wd-cell>
-        <wd-cell title="开始时间" :value="formatDateTime(detailData.startTime) || '-'" />
-        <wd-cell title="结束时间" :value="formatDateTime(detailData.endTime) || '-'" />
-        <wd-cell title="请假原因" :value="detailData.reason || '-'" />
+        <wd-cell title="开始时间" :value="formatDateTime(detailData.startTime)" />
+        <wd-cell title="结束时间" :value="formatDateTime(detailData.endTime)" />
+        <wd-cell title="请假原因" :value="detailData.reason" />
         <wd-cell title="审批状态">
           <dict-tag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
     </view>
   </view>

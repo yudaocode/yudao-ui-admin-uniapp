@@ -82,21 +82,19 @@ onMounted(() => {
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="优惠券名称" :value="detailData.name || '-'" />
-      <wd-cell title="模板编号" :value="detailData.templateId != null ? String(detailData.templateId) : '-'" />
-      <wd-cell title="用户编号" :value="detailData.userId != null ? String(detailData.userId) : '-'" />
+      <wd-cell title="优惠券名称" :value="detailData.name" />
+      <wd-cell title="模板编号" :value="detailData.templateId" />
+      <wd-cell title="用户编号" :value="detailData.userId" />
       <wd-cell title="优惠类型">
-        <dict-tag v-if="detailData.discountType != null" :type="DICT_TYPE.PROMOTION_DISCOUNT_TYPE" :value="detailData.discountType" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.PROMOTION_DISCOUNT_TYPE" :value="detailData.discountType" />
       </wd-cell>
       <wd-cell title="使用门槛" :value="formatDisplayMoney(detailData.usePrice)" />
       <wd-cell title="优惠金额" :value="formatDisplayMoney(detailData.discountPrice)" />
       <wd-cell title="状态">
-        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.PROMOTION_COUPON_STATUS" :value="detailData.status" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.PROMOTION_COUPON_STATUS" :value="detailData.status" />
       </wd-cell>
-      <wd-cell title="使用时间" :value="formatDateTime(detailData.useTime) || '-'" />
-      <wd-cell title="领取时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="使用时间" :value="formatDateTime(detailData.useTime)" />
+      <wd-cell title="领取时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 底部操作 -->
