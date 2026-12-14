@@ -98,7 +98,7 @@ function getDimensionTitle(item: AiUsageDetailRespVO) {
   if (loadedDimension.value === AiUsageDimensionEnum.MODEL) {
     return item.modelName || `模型#${item.modelId}`
   }
-  return item.date || '-'
+  return item.date
 }
 
 /** 获取当前维度角标文案 */
@@ -323,7 +323,7 @@ onMounted(() => {
           </view>
 
           <view class="mt-10rpx text-22rpx text-[#999]">
-            最近使用：{{ formatDateTime(item.lastUsedTime) || '-' }}
+            最近使用：{{ formatDateTime(item.lastUsedTime) }}
           </view>
         </view>
       </view>

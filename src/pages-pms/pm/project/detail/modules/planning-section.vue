@@ -564,7 +564,7 @@ defineExpose({ reload: getPlanningData })
                   getPriorityName(item.priority)
                 }}
               </text>
-              <text>{{ item.statusName || "-" }}</text>
+              <text>{{ item.statusName }}</text>
               <text>{{ item.assigneeUserName || "未分配" }}</text>
             </view>
           </view>
@@ -673,8 +673,8 @@ defineExpose({ reload: getPlanningData })
           </view>
         </view>
         <view class="mb-12rpx text-24rpx text-[#999]">
-          {{ formatDate(iteration.startTime) || "--" }} 至
-          {{ formatDate(iteration.endTime) || "--" }}
+          {{ formatDate(iteration.startTime) }} 至
+          {{ formatDate(iteration.endTime) }}
         </view>
 
         <template v-if="iteration.expanded">
@@ -709,7 +709,7 @@ defineExpose({ reload: getPlanningData })
                     getPriorityName(item.priority)
                   }}
                 </text>
-                <text>{{ item.statusName || "-" }}</text>
+                <text>{{ item.statusName }}</text>
                 <text>{{ item.assigneeUserName || "未分配" }}</text>
               </view>
             </view>

@@ -108,14 +108,14 @@ function handleMyKnowledge() {
           @click="handleDetail(item)"
         >
           <template #meta>
-            <text class="truncate">{{ item.ownerName || '-' }}</text>
+            <text class="truncate">{{ item.ownerName }}</text>
             <text>文档 {{ item.documentCount ?? 0 }}</text>
             <text>分段 {{ item.chunkCount ?? 0 }}</text>
             <text>引用 Agent {{ item.agentCount ?? 0 }}</text>
           </template>
           <template #actions>
             <text class="mr-auto text-22rpx text-[#999]">
-              更新于 {{ formatDate(item.updateTime) || '-' }}
+              更新于 {{ formatDate(item.updateTime) }}
             </text>
             <wd-button size="small" variant="plain" @click="handleDetail(item)">
               查看

@@ -202,8 +202,8 @@ onShow(getDetail)
         <wd-cell title="处理器参数" :value="detailData?.handlerParam" />
         <wd-cell title="CRON 表达式" :value="detailData?.cronExpression" />
         <wd-cell title="重试次数" :value="detailData?.retryCount" />
-        <wd-cell title="重试间隔" :value="detailData?.retryInterval != null ? `${detailData.retryInterval} ms` : '-'" />
-        <wd-cell title="监控超时" :value="detailData?.monitorTimeout != null ? `${detailData.monitorTimeout} ms` : '-'" />
+        <wd-cell title="重试间隔" :value="detailData?.retryInterval != null ? `${detailData.retryInterval} ms` : ''" />
+        <wd-cell title="监控超时" :value="detailData?.monitorTimeout != null ? `${detailData.monitorTimeout} ms` : ''" />
         <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 

@@ -19,10 +19,10 @@ const pagingRef = ref<ZPagingRef<MesDvMaintenRecordRespVO>>()
 /** 格式化计划频率 */
 function formatCycle(count?: number, type?: number) {
   if (count == null && type == null) {
-    return '-'
+    return ''
   }
   const typeLabel = type != null ? getDictLabel(DICT_TYPE.MES_DV_CYCLE_TYPE, type) : ''
-  return [count != null ? `${count}` : '', typeLabel].filter(Boolean).join(' / ') || '-'
+  return [count != null ? `${count}` : '', typeLabel].filter(Boolean).join(' / ')
 }
 
 /** 查询保养记录 */
@@ -102,19 +102,18 @@ watch(
                 {{ item.planCode || `保养记录 #${item.id}` }}
               </view>
               <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                {{ item.planName || '-' }}
+                {{ item.planName }}
               </view>
             </view>
-            <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_MAINTEN_RECORD_STATUS" :value="item.status" />
-            <text v-else class="shrink-0 text-24rpx text-[#999]">-</text>
+            <dict-tag :type="DICT_TYPE.MES_MAINTEN_RECORD_STATUS" :value="item.status" />
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">保养时间：</text>
-            <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.maintenTime) || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.maintenTime) }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">保养人：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.nickname || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.nickname }}</text>
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">频率：</text>

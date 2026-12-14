@@ -103,17 +103,17 @@ onUnload(() => {
             </view>
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">公司编码：</text>{{ item.companyCode || '-' }}
+            <text class="mr-8rpx text-[#999]">公司编码：</text>{{ item.companyCode }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">联系人：</text>
-            {{ [item.contactName, item.mobile].filter(Boolean).join(' / ') || '-' }}
+            {{ [item.contactName, item.mobile].filter(Boolean).join(' / ') }}
           </view>
           <view v-if="item.initialized" class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">启用期间：</text>{{ formatFmsStartTime(item.startTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">启用期间：</text>{{ formatFmsStartTime(item.startTime) }}
           </view>
           <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) }}
           </view>
         </view>
       </view>

@@ -29,7 +29,7 @@ const queryParams = ref<SeckillActivityPageReqVO>({})
 /** 秒杀价：取商品中最低秒杀价（活动级 seckillPrice 列表接口不返回） */
 function seckillPriceText(item: SeckillActivityRespVO) {
   const prices = (item.products || []).map(product => product.seckillPrice).filter((price): price is number => price != null)
-  return prices.length ? formatDisplayMoney(Math.min(...prices)) : '-'
+  return prices.length ? formatDisplayMoney(Math.min(...prices)) : ''
 }
 
 /** 返回上一页 */
@@ -126,10 +126,10 @@ onUnload(() => {
             </view>
           </view>
           <view class="text-26rpx text-[#666]">
-            <text class="text-[#999]">开始时间：</text>{{ formatDateTime(item.startTime) || '-' }}
+            <text class="text-[#999]">开始时间：</text>{{ formatDateTime(item.startTime) }}
           </view>
           <view class="mt-4rpx text-26rpx text-[#666]">
-            <text class="text-[#999]">结束时间：</text>{{ formatDateTime(item.endTime) || '-' }}
+            <text class="text-[#999]">结束时间：</text>{{ formatDateTime(item.endTime) }}
           </view>
         </view>
       </view>

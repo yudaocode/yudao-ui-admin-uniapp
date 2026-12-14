@@ -115,7 +115,7 @@ onUnload(() => {
             <text class="mr-8rpx text-[#999]">执行器：</text>{{ item.actions?.length || 0 }} 个
           </view>
           <view class="text-24rpx text-[#999]">
-            最近触发：{{ formatDateTime(item.lastTriggerTime) || '-' }}
+            最近触发：{{ formatDateTime(item.lastTriggerTime) }}
           </view>
         </view>
       </view>

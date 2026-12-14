@@ -142,16 +142,16 @@ onUnload(() => {
                 <dict-tag v-if="item.status != null" class="shrink-0" :type="DICT_TYPE.PROMOTION_COMBINATION_RECORD_STATUS" :value="item.status" />
               </view>
               <view class="mt-6rpx text-26rpx text-[#999]">
-                团长：{{ item.headNickname || '-' }}
+                团长：{{ item.headNickname }}
               </view>
             </view>
           </view>
           <view class="flex items-center justify-between text-26rpx text-[#666]">
-            <text>成团人数：{{ item.userSize ?? '-' }}</text>
-            <text>已参团：{{ item.userCount ?? '-' }}</text>
+            <text>成团人数：{{ item.userSize }}</text>
+            <text>已参团：{{ item.userCount }}</text>
           </view>
           <view class="mt-8rpx flex items-center justify-between text-24rpx text-[#999]">
-            <text>开始：{{ formatDateTime(item.startTime) || '-' }}</text>
+            <text>开始：{{ formatDateTime(item.startTime) }}</text>
             <text>{{ item.virtualGroup ? '虚拟成团' : '' }}</text>
           </view>
         </view>

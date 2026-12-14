@@ -50,7 +50,7 @@ function getBizTypeName(value?: number) {
   if (value === ErpBizType.PURCHASE_RETURN) {
     return '采购退货'
   }
-  return '-'
+  return ''
 }
 
 /** 加载付款单详情 */
@@ -143,20 +143,20 @@ onUnload(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="付款单号" :value="detailData?.no || '-'" />
-        <wd-cell title="供应商" :value="detailData?.supplierName || '-'" />
-        <wd-cell title="付款时间" :value="formatDateTime(detailData?.paymentTime) || '-'" />
-        <wd-cell title="创建人" :value="detailData?.creatorName || '-'" />
-        <wd-cell title="财务人员" :value="detailData?.financeUserName || '-'" />
-        <wd-cell title="付款账户" :value="detailData?.accountName || '-'" />
+        <wd-cell title="付款单号" :value="detailData?.no" />
+        <wd-cell title="供应商" :value="detailData?.supplierName" />
+        <wd-cell title="付款时间" :value="formatDateTime(detailData?.paymentTime)" />
+        <wd-cell title="创建人" :value="detailData?.creatorName" />
+        <wd-cell title="财务人员" :value="detailData?.financeUserName" />
+        <wd-cell title="付款账户" :value="detailData?.accountName" />
         <wd-cell title="状态">
           <dict-tag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="detailData?.status" />
         </wd-cell>
         <wd-cell title="合计付款" :value="formatMoney(detailData?.totalPrice)" />
         <wd-cell title="优惠金额" :value="formatMoney(detailData?.discountPrice)" />
         <wd-cell title="实际付款" :value="formatMoney(detailData?.paymentPrice)" />
-        <wd-cell title="附件" :value="detailData?.fileUrl ? '查看附件' : '-'" :is-link="!!detailData?.fileUrl" @click="handleOpenFile" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="附件" :value="detailData?.fileUrl ? '查看附件' : ''" :is-link="!!detailData?.fileUrl" @click="handleOpenFile" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
 
       <!-- 付款明细 -->
@@ -175,7 +175,7 @@ onUnload(() => {
             </view>
             <view class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">采购单据编号：</text>
-              <text class="min-w-0 flex-1">{{ item.bizNo || '-' }}</text>
+              <text class="min-w-0 flex-1">{{ item.bizNo }}</text>
             </view>
             <view class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">采购业务类型：</text>

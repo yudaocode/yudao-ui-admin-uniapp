@@ -47,9 +47,9 @@ function copy(text?: string) {
     <view class="rounded-16rpx bg-white p-24rpx shadow-sm">
       <view class="flex items-center justify-between">
         <wd-tag :type="getSpeechStatusTagType(detail.status)">
-          {{ AiSpeechStatusLabels[detail.status!] || '-' }}
+          {{ AiSpeechStatusLabels[detail.status!] }}
         </wd-tag>
-        <text class="text-22rpx text-[#999]">编号：{{ detail.id || '-' }}</text>
+        <text class="text-22rpx text-[#999]">编号：{{ detail.id }}</text>
       </view>
       <view v-if="detail.status === AiSpeechStatusEnum.FAIL" class="mt-12rpx break-all text-24rpx text-[#f5222d]">
         {{ detail.errorMessage || '生成失败' }}
@@ -78,18 +78,17 @@ function copy(text?: string) {
     <!-- 基本信息 -->
     <view class="mt-24rpx overflow-hidden rounded-16rpx bg-white shadow-sm">
       <wd-cell-group border>
-        <wd-cell v-if="showUser" title="用户" :value="detail.userNickname || '-'" />
+        <wd-cell v-if="showUser" title="用户" :value="detail.userNickname" />
         <wd-cell title="平台">
           <dict-tag v-if="detail.platform" :type="DICT_TYPE.AI_PLATFORM" :value="detail.platform" />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="模型" :value="detail.model || '-'" />
+        <wd-cell title="模型" :value="detail.model" />
         <wd-cell title="音色" :value="getSpeechVoiceLabel(detail)" />
-        <wd-cell title="音频格式" :value="getSpeechFormatLabel(detail.format) || '-'" />
+        <wd-cell title="音频格式" :value="getSpeechFormatLabel(detail.format)" />
         <wd-cell title="语速" :value="formatSpeechSpeed(detail.speed)" />
         <wd-cell title="音频大小" :value="formatSpeechSize(detail.audioSize)" />
-        <wd-cell title="创建时间" :value="formatDateTime(detail.createTime) || '-'" />
-        <wd-cell title="完成时间" :value="formatDateTime(detail.finishTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detail.createTime)" />
+        <wd-cell title="完成时间" :value="formatDateTime(detail.finishTime)" />
       </wd-cell-group>
     </view>
 
@@ -100,7 +99,7 @@ function copy(text?: string) {
         <text class="text-24rpx text-[#1677ff]" @click="copy(detail.inputText)">复制</text>
       </view>
       <text user-select class="whitespace-pre-wrap break-all text-26rpx text-[#333] leading-40rpx">
-        {{ detail.inputText || '-' }}
+        {{ detail.inputText }}
       </text>
     </view>
   </view>

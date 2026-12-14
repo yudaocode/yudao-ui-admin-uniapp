@@ -97,7 +97,7 @@ onMounted(getList)
               {{ getKnowledgeObjectTypeName(item.type) }} · {{ item.libraryName }}
             </view>
           </view>
-          <text class="shrink-0 text-24rpx text-[#999]">{{ formatDateTime(item.createTime) || '-' }}</text>
+          <text class="shrink-0 text-24rpx text-[#999]">{{ formatDateTime(item.createTime) }}</text>
         </view>
       </view>
     </scroll-view>

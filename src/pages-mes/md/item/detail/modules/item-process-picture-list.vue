@@ -90,7 +90,7 @@ function getProcessLabel(item: PictureItem): string {
   if (name && code) {
     return `${name} (${code})`
   }
-  return name || code || '-'
+  return name || code
 }
 
 /** 加载图片资料列表 */
@@ -233,10 +233,10 @@ onUnmounted(() => {
             <wd-img v-if="item.url" :src="item.url" width="100%" height="320rpx" mode="aspectFill" enable-preview />
             <view class="p-24rpx">
               <view class="mb-12rpx truncate text-30rpx text-[#333] font-semibold">
-                {{ item.title || '-' }}
+                {{ item.title }}
               </view>
               <view class="text-26rpx text-[#666] space-y-8rpx">
-                <view>展示顺序：{{ item.sort ?? '-' }}</view>
+                <view>展示顺序：{{ item.sort }}</view>
                 <view>所属工序：{{ getProcessLabel(item) }}</view>
                 <view v-if="item.description">
                   内容说明：{{ item.description }}
@@ -244,7 +244,7 @@ onUnmounted(() => {
                 <view v-if="item.remark">
                   备注：{{ item.remark }}
                 </view>
-                <view>创建时间：{{ formatDateTime(item.createTime) || '-' }}</view>
+                <view>创建时间：{{ formatDateTime(item.createTime) }}</view>
               </view>
               <view v-if="hasAccessByCodes(['mes:md-item:update', 'mes:md-item:delete'])" class="mt-16rpx flex justify-end gap-16rpx">
                 <wd-button v-if="hasAccessByCodes(['mes:md-item:update'])" size="small" variant="plain" @click="openForm('update', item)">

@@ -89,7 +89,7 @@ function getWithdrawTypeText(type?: number) {
   if (type === 3) {
     return '钱包'
   }
-  return '-'
+  return ''
 }
 
 /** 提现状态展示 */
@@ -106,7 +106,7 @@ function getStatusText(item: PayDemoWithdrawRespVO) {
   if (item.status === 20) {
     return '转账失败'
   }
-  return '-'
+  return ''
 }
 
 /** 提现状态标签 */
@@ -225,7 +225,7 @@ async function handleTransfer(item: PayDemoWithdrawRespVO) {
                 {{ item.subject || `示例提现 #${item.id}` }}
               </view>
               <view class="mt-6rpx text-24rpx text-[#999]">
-                提现单编号：{{ item.id || '-' }}
+                提现单编号：{{ item.id }}
               </view>
             </view>
             <wd-tag :type="getStatusTagType(item)">
@@ -243,15 +243,15 @@ async function handleTransfer(item: PayDemoWithdrawRespVO) {
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">收款人：</text>
-            <text>{{ item.userName || '-' }}</text>
+            <text>{{ item.userName }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">收款账号：</text>
-            <text class="min-w-0 flex-1 break-all">{{ item.userAccount || '-' }}</text>
+            <text class="min-w-0 flex-1 break-all">{{ item.userAccount }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">转账单号：</text>
-            <text>{{ item.payTransferId || '-' }}</text>
+            <text>{{ item.payTransferId }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">转账渠道：</text>
@@ -259,7 +259,7 @@ async function handleTransfer(item: PayDemoWithdrawRespVO) {
           </view>
           <view class="mb-16rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">转账时间：</text>
-            <text>{{ formatDateTime(item.transferTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.transferTime) }}</text>
           </view>
           <view v-if="item.transferErrorMsg" class="mb-16rpx text-28rpx text-[#f5222d]">
             {{ item.transferErrorMsg }}

@@ -112,7 +112,7 @@ onUnload(() => {
         >
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 text-32rpx text-[#333] font-semibold">
-              {{ item.name || '-' }}
+              {{ item.name }}
             </view>
             <view class="shrink-0 text-24rpx text-[#999]">
               #{{ item.id }}
@@ -120,18 +120,18 @@ onUnload(() => {
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">版本号：</text>
-            {{ item.version || '-' }}
+            {{ item.version }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">所属产品：</text>
-            {{ item.productName || item.productId || '-' }}
+            {{ item.productName || item.productId }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">文件大小：</text>
             {{ formatFileSize(item.fileSize) }}
           </view>
           <view class="mb-16rpx text-24rpx text-[#999]">
-            创建时间：{{ formatDateTime(item.createTime) || '-' }}
+            创建时间：{{ formatDateTime(item.createTime) }}
           </view>
           <view class="flex justify-end">
             <wd-button size="small" type="primary" variant="plain" @click.stop="handleDownload(item)">

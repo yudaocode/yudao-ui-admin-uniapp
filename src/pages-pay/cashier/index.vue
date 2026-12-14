@@ -336,15 +336,15 @@ onUnmounted(() => {
         </view>
         <view class="mb-12rpx flex text-28rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">支付单号：</text>
-          <text>{{ payOrder.id || '-' }}</text>
+          <text>{{ payOrder.id }}</text>
         </view>
         <view class="mb-12rpx flex text-28rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">商品标题：</text>
-          <text class="min-w-0 flex-1 break-all">{{ payOrder.subject || '-' }}</text>
+          <text class="min-w-0 flex-1 break-all">{{ payOrder.subject }}</text>
         </view>
         <view class="mb-12rpx flex text-28rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">商品内容：</text>
-          <text class="min-w-0 flex-1 break-all">{{ payOrder.body || '-' }}</text>
+          <text class="min-w-0 flex-1 break-all">{{ payOrder.body }}</text>
         </view>
         <view class="mb-12rpx flex text-28rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">支付金额：</text>
@@ -352,11 +352,11 @@ onUnmounted(() => {
         </view>
         <view class="mb-12rpx flex text-28rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">创建时间：</text>
-          <text>{{ formatDateTime(payOrder.createTime) || '-' }}</text>
+          <text>{{ formatDateTime(payOrder.createTime) }}</text>
         </view>
         <view class="flex text-28rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">过期时间：</text>
-          <text>{{ formatDateTime(payOrder.expireTime) || '-' }}</text>
+          <text>{{ formatDateTime(payOrder.expireTime) }}</text>
         </view>
       </view>
 

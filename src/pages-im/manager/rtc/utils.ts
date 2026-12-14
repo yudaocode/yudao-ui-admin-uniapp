@@ -1,11 +1,11 @@
 /** 计算并格式化通话时长（接通到结束） */
 export function formatCallDuration(acceptTime?: string, endTime?: string): string {
   if (!acceptTime || !endTime) {
-    return '-'
+    return ''
   }
   const seconds = Math.floor((new Date(endTime).getTime() - new Date(acceptTime).getTime()) / 1000)
   if (Number.isNaN(seconds) || seconds < 0) {
-    return '-'
+    return ''
   }
   const h = Math.floor(seconds / 3600)
   const m = Math.floor((seconds % 3600) / 60)

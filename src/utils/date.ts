@@ -75,7 +75,7 @@ export function formatDateEndTime(time?: FormatDate) {
 /** 格式化趋势日期 */
 export function formatTrendDate(time?: FormatDate) {
   if (!time) {
-    return '-'
+    return ''
   }
   if (typeof time === 'string') {
     const matched = time.match(/(\d{1,2})-(\d{1,2})$/)

@@ -56,33 +56,31 @@ onMounted(getDetail)
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="退款单号" :value="detailData.no || '-'" />
-      <wd-cell title="商户退款单号" :value="detailData.merchantRefundId || '-'" />
-      <wd-cell title="商户支付单号" :value="detailData.merchantOrderId || '-'" />
-      <wd-cell title="支付应用" :value="detailData.appName || '-'" />
+      <wd-cell title="退款单号" :value="detailData.no" />
+      <wd-cell title="商户退款单号" :value="detailData.merchantRefundId" />
+      <wd-cell title="商户支付单号" :value="detailData.merchantOrderId" />
+      <wd-cell title="支付应用" :value="detailData.appName" />
       <wd-cell title="退款状态">
-        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.PAY_REFUND_STATUS" :value="detailData.status" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.PAY_REFUND_STATUS" :value="detailData.status" />
       </wd-cell>
       <wd-cell title="支付金额" :value="formatDisplayMoney(detailData.payPrice)" />
       <wd-cell title="退款金额" :value="formatDisplayMoney(detailData.refundPrice)" />
       <wd-cell title="退款渠道">
         <dict-tag v-if="detailData.channelCode" :type="DICT_TYPE.PAY_CHANNEL_CODE" :value="detailData.channelCode" />
-        <text v-else>-</text>
       </wd-cell>
-      <wd-cell title="退款原因" :value="detailData.reason || '-'" />
-      <wd-cell title="退款 IP" :value="detailData.userIp || '-'" />
-      <wd-cell title="渠道支付单号" :value="detailData.channelOrderNo || '-'" />
-      <wd-cell title="渠道退款单号" :value="detailData.channelRefundNo || '-'" />
-      <wd-cell title="渠道错误码" :value="detailData.channelErrorCode || '-'" />
-      <wd-cell title="渠道错误信息" :value="detailData.channelErrorMsg || '-'" />
-      <wd-cell title="成功时间" :value="formatDateTime(detailData.successTime) || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="退款原因" :value="detailData.reason" />
+      <wd-cell title="退款 IP" :value="detailData.userIp" />
+      <wd-cell title="渠道支付单号" :value="detailData.channelOrderNo" />
+      <wd-cell title="渠道退款单号" :value="detailData.channelRefundNo" />
+      <wd-cell title="渠道错误码" :value="detailData.channelErrorCode" />
+      <wd-cell title="渠道错误信息" :value="detailData.channelErrorMsg" />
+      <wd-cell title="成功时间" :value="formatDateTime(detailData.successTime)" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       <wd-cell title="通知地址">
-        <text class="break-all text-right text-[#333]">{{ detailData.notifyUrl || '-' }}</text>
+        <text class="break-all text-right text-[#333]">{{ detailData.notifyUrl }}</text>
       </wd-cell>
       <wd-cell title="回调内容">
-        <text class="break-all text-right text-[#333]">{{ detailData.channelNotifyData || '-' }}</text>
+        <text class="break-all text-right text-[#333]">{{ detailData.channelNotifyData }}</text>
       </wd-cell>
     </wd-cell-group>
   </view>

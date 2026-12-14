@@ -119,14 +119,14 @@ onUnmounted(() => {
           <text>镜头 {{ item.storyboardSuccessCount || 0 }} / {{ item.storyboardCount || 0 }}</text>
         </view>
         <view class="mt-12rpx flex flex-wrap items-center gap-8rpx text-24rpx text-[#999]">
-          <text>用户：{{ item.userNickname || '-' }}</text>
+          <text>用户：{{ item.userNickname }}</text>
           <text>· 成片：</text>
           <dict-tag v-if="item.composeStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="item.composeStatus" />
           <text v-else>未合成</text>
           <text v-if="item.composeStatus === AiDramaStatusEnum.SUCCESS">· {{ formatDramaDuration(item.composeDuration) }}</text>
         </view>
         <view class="mt-12rpx text-22rpx text-[#999]">
-          #{{ item.id }} · 更新于 {{ formatDateTime(item.updateTime) || '-' }}
+          #{{ item.id }} · 更新于 {{ formatDateTime(item.updateTime) }}
         </view>
         <view class="mt-16rpx flex items-center justify-between gap-16rpx" @click.stop>
           <text class="text-26rpx text-[#666]">{{ item.publicStatus ? '已公开' : '未公开' }}</text>

@@ -120,21 +120,20 @@ onMounted(() => {
         <wd-cell title="用户" :value="detailData.project.userNickname || detailData.project.userId" />
         <wd-cell title="画风">
           <dict-tag v-if="detailData.project.style" :type="DICT_TYPE.AI_DRAMA_STYLE" :value="detailData.project.style" />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="画幅" :value="detailData.project.composeAspectRatio || '-'" />
+        <wd-cell title="画幅" :value="detailData.project.composeAspectRatio" />
         <wd-cell title="项目状态">
           <dict-tag :type="DICT_TYPE.AI_DRAMA_PROJECT_STATUS" :value="detailData.project.status" />
         </wd-cell>
         <wd-cell title="故事想法" layout="vertical" value-align="left">
-          <text class="whitespace-pre-wrap break-all">{{ detailData.project.idea || '-' }}</text>
+          <text class="whitespace-pre-wrap break-all">{{ detailData.project.idea }}</text>
         </wd-cell>
         <wd-cell title="成片状态">
           <dict-tag v-if="detailData.project.composeStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="detailData.project.composeStatus" />
           <text v-else>未合成</text>
         </wd-cell>
         <wd-cell title="成片时长" :value="formatDramaDuration(detailData.project.composeDuration)" />
-        <wd-cell title="成片镜头数" :value="detailData.project.composeStoryboardCount ? `${detailData.project.composeStoryboardCount} 个` : '-'" />
+        <wd-cell title="成片镜头数" :value="detailData.project.composeStoryboardCount ? `${detailData.project.composeStoryboardCount} 个` : ''" />
         <wd-cell
           v-if="detailData.project.composeStatus === AiDramaStatusEnum.FAIL && detailData.project.composeErrorMessage"
           title="合成失败原因"
@@ -144,8 +143,8 @@ onMounted(() => {
           <text class="break-all text-[#f5222d]">{{ detailData.project.composeErrorMessage }}</text>
         </wd-cell>
         <wd-cell title="是否公开" :value="detailData.project.publicStatus ? '已公开' : '未公开'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.project.createTime) || '-'" />
-        <wd-cell title="更新时间" :value="formatDateTime(detailData.project.updateTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.project.createTime)" />
+        <wd-cell title="更新时间" :value="formatDateTime(detailData.project.updateTime)" />
       </wd-cell-group>
 
       <!-- 分类 Tab -->
@@ -162,7 +161,7 @@ onMounted(() => {
       <view v-if="tabIndex === 0" class="bg-white p-24rpx">
         <template v-if="detailData.script">
           <view class="text-30rpx text-[#333] font-semibold">
-            {{ detailData.script.title || '-' }}
+            {{ detailData.script.title }}
           </view>
           <view class="my-12rpx whitespace-pre-wrap break-all text-24rpx text-[#999]">
             {{ detailData.script.outline }}
@@ -265,22 +264,22 @@ onMounted(() => {
         >
           <view class="flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 break-all text-28rpx text-[#333] font-semibold">
-              {{ item.sceneNo }}. {{ item.title || '-' }}
+              {{ item.sceneNo }}. {{ item.title }}
             </view>
             <dict-tag v-if="item.videoStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="item.videoStatus" />
             <text v-else class="shrink-0 text-24rpx text-[#999]">未生成</text>
           </view>
           <view class="mt-8rpx text-24rpx text-[#999]">
-            时长：{{ item.duration ?? '-' }} 秒
+            时长：{{ item.duration != null ? `${item.duration} 秒` : '' }}
           </view>
           <view class="mt-8rpx whitespace-pre-wrap break-all text-26rpx text-[#666]">
-            {{ item.sceneText || '-' }}
+            {{ item.sceneText }}
           </view>
           <view v-if="item.taskId" class="mt-8rpx break-all text-22rpx text-[#999]">
             服务商任务：{{ item.taskId }}
           </view>
           <view v-if="item.videoStatus === AiDramaStatusEnum.FAIL" class="mt-8rpx break-all text-24rpx text-[#f5222d]">
-            失败原因：{{ item.errorMessage || '-' }}
+            失败原因：{{ item.errorMessage }}
           </view>
           <video
             v-if="item.videoUrl"

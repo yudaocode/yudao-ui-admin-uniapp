@@ -249,7 +249,7 @@ onUnload(() => {
         </view>
         <wd-form ref="formRef" :model="formData" :schema="formSchema">
           <wd-cell-group border>
-            <wd-cell title="日期" :value="selectedDay || '-'" />
+            <wd-cell title="日期" :value="selectedDay" />
             <yd-form-picker v-model="formData.type" label="类型" label-width="180rpx" prop="type" :dict-type="DICT_TYPE.MES_CAL_HOLIDAY_TYPE" placeholder="请选择类型" />
             <wd-form-item title="备注" title-width="180rpx" prop="remark">
               <wd-textarea

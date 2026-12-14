@@ -397,11 +397,11 @@ onUnload(() => {
             />
             <wd-cell
               title="开始时间"
-              :value="formatDate(iteration.startTime) || '--'"
+              :value="formatDate(iteration.startTime)"
             />
             <wd-cell
               title="结束时间"
-              :value="formatDate(iteration.endTime) || '--'"
+              :value="formatDate(iteration.endTime)"
             />
             <wd-cell title="迭代目标" :value="iteration.target || '未设置'" />
             <wd-cell

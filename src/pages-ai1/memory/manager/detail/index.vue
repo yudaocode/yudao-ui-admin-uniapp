@@ -93,10 +93,10 @@ onUnload(() => {
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="Agent" :value="detailData?.agentName || detailData?.agentId || '-'" />
-      <wd-cell title="用户" :value="detailData?.userNickname || detailData?.userId || '-'" />
-      <wd-cell title="已归档消息编号" :value="detailData?.lastMessageId ?? '-'" />
-      <wd-cell title="更新时间" :value="formatDateTime(detailData?.updateTime) || '-'" />
+      <wd-cell title="Agent" :value="detailData?.agentName || detailData?.agentId" />
+      <wd-cell title="用户" :value="detailData?.userNickname || detailData?.userId" />
+      <wd-cell title="已归档消息编号" :value="detailData?.lastMessageId" />
+      <wd-cell title="更新时间" :value="formatDateTime(detailData?.updateTime)" />
     </wd-cell-group>
 
     <!-- 记忆内容 -->

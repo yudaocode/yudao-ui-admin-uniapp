@@ -163,7 +163,7 @@ onUnload(() => {
             <view v-if="item.description" class="truncate">
               {{ item.description }}
             </view>
-            <view>更新时间：{{ formatDateTime(item.updateTime) || '-' }}</view>
+            <view>更新时间：{{ formatDateTime(item.updateTime) }}</view>
             <template #actions>
               <wd-button v-if="manageActions.length" size="small" variant="plain" @click="openActions(item)">
                 更多

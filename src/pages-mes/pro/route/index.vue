@@ -92,17 +92,17 @@ onUnload(() => {
           <view class="p-24rpx" @click="handleDetail(item.id)">
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>编码：{{ item.code || '-' }}</view>
-              <view>路线说明：{{ item.description || '-' }}</view>
+              <view>编码：{{ item.code }}</view>
+              <view>路线说明：{{ item.description }}</view>
               <view v-if="item.remark">
                 备注：{{ item.remark }}
               </view>
-              <view>创建时间：{{ formatDateTime(item.createTime) || '-' }}</view>
+              <view>创建时间：{{ formatDateTime(item.createTime) }}</view>
             </view>
           </view>
         </view>

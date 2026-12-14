@@ -102,15 +102,15 @@ function handleReset() {
             <text>{{ item.nickname || item.userId }}</text>
           </view>
           <view class="mb-12rpx text-26rpx text-[#666]">
-            {{ item.description || '-' }}
+            {{ item.description }}
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">业务类型：</text>
             <dict-tag :type="DICT_TYPE.MEMBER_POINT_BIZ_TYPE" :value="item.bizType" />
           </view>
           <view class="flex items-center justify-between text-24rpx text-[#999]">
-            <text>总积分：{{ item.totalPoint ?? '-' }}</text>
-            <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text>总积分：{{ item.totalPoint }}</text>
+            <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
         </view>
       </view>

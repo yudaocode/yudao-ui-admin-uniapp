@@ -105,20 +105,19 @@ function handleDetail(id: number) {
 
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">通知类型：</text>
-            <dict-tag v-if="item.type != null" :type="DICT_TYPE.PAY_NOTIFY_TYPE" :value="item.type" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.PAY_NOTIFY_TYPE" :value="item.type" />
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">关联编号：</text>
-            <text>{{ item.dataId ?? '-' }}</text>
+            <text>{{ item.dataId }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">商户单号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.merchantOrderId || item.merchantRefundId || item.merchantTransferId || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.merchantOrderId || item.merchantRefundId || item.merchantTransferId }}</text>
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">下次通知：</text>
-            <text>{{ formatDateTime(item.nextNotifyTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.nextNotifyTime) }}</text>
           </view>
         </view>
       </view>

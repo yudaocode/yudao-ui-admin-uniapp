@@ -167,7 +167,7 @@ onUnload(() => {
             请求类型：<dict-tag :type="DICT_TYPE.MP_MESSAGE_TYPE" :value="item.requestMessageType" />
           </view>
           <view v-if="currentType === MpAutoReplyTypeEnum.KEYWORD" class="mb-12rpx text-28rpx text-[#666]">
-            关键词：{{ item.requestKeyword || '-' }}
+            关键词：{{ item.requestKeyword }}
           </view>
           <view v-if="currentType === MpAutoReplyTypeEnum.KEYWORD" class="mb-12rpx text-28rpx text-[#666]">
             匹配类型：<dict-tag :type="DICT_TYPE.MP_AUTO_REPLY_REQUEST_MATCH" :value="item.requestMatch" />
@@ -189,7 +189,7 @@ onUnload(() => {
             />
           </view>
           <view class="mb-20rpx text-24rpx text-[#999]">
-            创建时间：{{ formatDateTime(item.createTime) || '-' }}
+            创建时间：{{ formatDateTime(item.createTime) }}
           </view>
           <view class="flex gap-16rpx">
             <wd-button

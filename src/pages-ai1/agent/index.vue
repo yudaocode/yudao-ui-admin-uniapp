@@ -158,10 +158,10 @@ onUnload(() => {
             </view>
             <view class="min-w-0 flex-1">
               <view class="truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-8rpx truncate text-24rpx text-[#999]">
-                {{ item.providerName || '-' }} / {{ item.modelName || '-' }}
+                {{ item.providerName }} / {{ item.modelName }}
               </view>
             </view>
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
@@ -171,7 +171,7 @@ onUnload(() => {
           </view>
           <view class="mt-12rpx flex items-center justify-between text-24rpx text-[#999]">
             <dict-tag :type="DICT_TYPE.AI_AGENT_CATEGORY" :value="item.category" />
-            <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
           <!-- 卡片操作 -->
           <view class="mt-16rpx flex justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx">

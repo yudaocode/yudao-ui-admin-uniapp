@@ -237,18 +237,18 @@ onMounted(async () => {
               @click.stop
             />
             <view class="min-w-0 flex-1 text-32rpx text-[#333] font-semibold">
-              {{ item.deviceName || '-' }}
+              {{ item.deviceName }}
             </view>
             <dict-tag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="item.state" />
           </view>
           <view class="mb-12rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">备注名称：</text>{{ item.nickname || '-' }}
+            <text class="mr-8rpx text-[#999]">备注名称：</text>{{ item.nickname }}
           </view>
           <view class="mb-12rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">所属产品：</text>{{ item.productName || item.productId || '-' }}
+            <text class="mr-8rpx text-[#999]">所属产品：</text>{{ item.productName || item.productId }}
           </view>
           <view class="flex items-center justify-between">
-            <text class="text-24rpx text-[#999]">{{ formatDateTime(item.onlineTime) || '-' }}</text>
+            <text class="text-24rpx text-[#999]">{{ formatDateTime(item.onlineTime) }}</text>
             <wd-button
               v-if="hasAccessByCodes(['iot:device:update'])"
               size="small"
@@ -306,11 +306,11 @@ onMounted(async () => {
                   <view class="mb-8rpx flex items-center gap-12rpx">
                     <wd-checkbox v-if="item.id" :name="item.id" />
                     <view class="min-w-0 flex-1 text-28rpx text-[#333] font-medium">
-                      {{ item.deviceName || '-' }}
+                      {{ item.deviceName }}
                     </view>
                   </view>
                   <view class="mb-12rpx text-24rpx text-[#666]">
-                    所属产品：{{ item.productName || item.productId || '-' }}
+                    所属产品：{{ item.productName || item.productId }}
                   </view>
                   <wd-button size="small" type="primary" :loading="bindingId === item.id" @click="handleBind(item)">
                     绑定

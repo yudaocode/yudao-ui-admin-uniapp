@@ -92,23 +92,22 @@ watch(
                 {{ item.code || `出库单 #${item.id}` }}
               </view>
               <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
             </view>
-            <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_WM_PRODUCT_SALES_STATUS" :value="item.status" />
-            <text v-else class="shrink-0 text-24rpx text-[#999]">-</text>
+            <dict-tag :type="DICT_TYPE.MES_WM_PRODUCT_SALES_STATUS" :value="item.status" />
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">销售订单：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.salesOrderCode || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.salesOrderCode }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">出库日期：</text>
-            <text class="min-w-0 flex-1 truncate">{{ formatDate(item.salesDate) || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ formatDate(item.salesDate) }}</text>
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">创建时间：</text>
-            <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.createTime) }}</text>
           </view>
         </view>
       </view>

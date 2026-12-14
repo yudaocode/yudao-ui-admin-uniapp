@@ -116,8 +116,8 @@ onUnload(() => {
             <text class="shrink-0 text-26rpx text-[#fa8c16]">{{ formatDisplayMoney(item.combinationPrice) }}</text>
           </view>
           <view class="flex items-center justify-between text-26rpx text-[#666]">
-            <text>成团人数：{{ item.userSize ?? '-' }}</text>
-            <text>{{ formatDateTime(item.startTime) || '-' }}</text>
+            <text>成团人数：{{ item.userSize }}</text>
+            <text>{{ formatDateTime(item.startTime) }}</text>
           </view>
         </view>
       </view>

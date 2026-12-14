@@ -33,9 +33,9 @@ function handleBack() {
 /** 客户展示文案 */
 function getClientText(item: MesWmProductIssueRespVO) {
   if (item.clientCode || item.clientName) {
-    return `${item.clientCode || '-'} / ${item.clientName || '-'}`.trim()
+    return `${item.clientCode || ''} / ${item.clientName || ''}`.trim()
   }
-  return '-'
+  return ''
 }
 
 /** 加载分页数据 */
@@ -128,21 +128,21 @@ onUnload(() => {
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
                 <view class="mt-4rpx truncate text-24rpx text-[#999]">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_WM_PRODUCT_ISSUE_STATUS" :value="item.status" />
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">生产工单：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.workOrderCode || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.workOrderCode }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">工作站：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.workstationName || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.workstationName }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">客户：</text>
@@ -150,11 +150,11 @@ onUnload(() => {
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">领料日期：</text>
-              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.issueDate) || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.issueDate) }}</text>
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">需求时间：</text>
-              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.requiredTime) || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.requiredTime) }}</text>
             </view>
           </view>
         </view>

@@ -58,7 +58,7 @@ async function handleWorkstationConfirm(item: MesMdWorkstationRespVO) {
   try {
     await dialog.confirm({
       title: '上工确认',
-      msg: `确定要在「${item.code || '-'} / ${item.name || '-'}」上工吗？`,
+      msg: `确定要在「${item.code || ''} / ${item.name || ''}」上工吗？`,
     })
   } catch {
     return
@@ -121,8 +121,8 @@ defineExpose({ loadCurrent })
       </view>
 
       <view v-if="isClockIn" class="mt-18rpx text-26rpx text-[#475467] space-y-8rpx">
-        <view>工作站：{{ current?.workstationCode || '-' }} / {{ current?.workstationName || '-' }}</view>
-        <view>上工时间：{{ formatDateTime(current?.clockInTime) || '-' }}</view>
+        <view>工作站：{{ current?.workstationCode }} / {{ current?.workstationName }}</view>
+        <view>上工时间：{{ formatDateTime(current?.clockInTime) }}</view>
       </view>
 
       <view v-if="hasAccessByCodes(['mes:pro-workrecord:clock'])" class="mt-20rpx">

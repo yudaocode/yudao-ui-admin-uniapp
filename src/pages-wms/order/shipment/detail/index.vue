@@ -183,24 +183,24 @@ onMounted(getDetail)
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border title="单据信息">
-        <wd-cell title="出库单号" :value="detailData?.no || '-'" />
+        <wd-cell title="出库单号" :value="detailData?.no" />
         <wd-cell title="出库类型">
           <dict-tag :type="DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE" :value="detailData?.type" />
         </wd-cell>
         <wd-cell title="单据状态">
           <dict-tag :type="DICT_TYPE.WMS_ORDER_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="仓库" :value="detailData?.warehouseName || '-'" />
-        <wd-cell title="单据日期" :value="formatDate(detailData?.orderTime) || '-'" />
-        <wd-cell title="客户" :value="detailData?.merchantName || '-'" />
-        <wd-cell title="业务单号" :value="detailData?.bizOrderNo || '-'" />
-        <wd-cell title="总数量" :value="formatQuantity(detailData?.totalQuantity) || '-'" />
-        <wd-cell title="总金额" :value="formatPrice(detailData?.totalPrice) || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
-        <wd-cell title="创建人" :value="detailData?.creatorName || detailData?.creator || '-'" />
-        <wd-cell title="更新时间" :value="formatDateTime(detailData?.updateTime) || '-'" />
-        <wd-cell title="更新人" :value="detailData?.updaterName || detailData?.updater || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="仓库" :value="detailData?.warehouseName" />
+        <wd-cell title="单据日期" :value="formatDate(detailData?.orderTime)" />
+        <wd-cell title="客户" :value="detailData?.merchantName" />
+        <wd-cell title="业务单号" :value="detailData?.bizOrderNo" />
+        <wd-cell title="总数量" :value="formatQuantity(detailData?.totalQuantity)" />
+        <wd-cell title="总金额" :value="formatPrice(detailData?.totalPrice)" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+        <wd-cell title="创建人" :value="detailData?.creatorName || detailData?.creator" />
+        <wd-cell title="更新时间" :value="formatDateTime(detailData?.updateTime)" />
+        <wd-cell title="更新人" :value="detailData?.updaterName || detailData?.updater" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
 
       <!-- 商品明细 -->
@@ -214,17 +214,17 @@ onMounted(getDetail)
       >
         <view class="border-b border-b-[#f5f5f5] px-24rpx py-20rpx">
           <view class="text-28rpx text-[#333] font-semibold">
-            {{ detail.itemName || '-' }}
+            {{ detail.itemName }}
           </view>
           <view class="mt-4rpx text-24rpx text-[#999]">
-            {{ detail.skuName || '-' }}
+            {{ detail.skuName }}
           </view>
         </view>
         <wd-cell-group border>
-          <wd-cell title="数量" :value="formatQuantity(detail.quantity) || '-'" />
-          <wd-cell title="单位" :value="detail.unit || '-'" />
-          <wd-cell title="单价" :value="formatPrice(detail.price) || '-'" />
-          <wd-cell title="总价" :value="formatPrice(detail.totalPrice) || '-'" />
+          <wd-cell title="数量" :value="formatQuantity(detail.quantity)" />
+          <wd-cell title="单位" :value="detail.unit" />
+          <wd-cell title="单价" :value="formatPrice(detail.price)" />
+          <wd-cell title="总价" :value="formatPrice(detail.totalPrice)" />
         </wd-cell-group>
       </view>
     </view>

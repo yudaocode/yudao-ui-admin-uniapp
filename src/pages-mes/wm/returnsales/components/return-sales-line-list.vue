@@ -82,14 +82,14 @@ const detailFormSchema = createFormSchema({
 const formTitle = computed(() => formData.value.id ? '修改销售退货单行' : '添加销售退货单行')
 const detailFormTitle = computed(() => detailFormData.value.id ? '编辑上架明细' : '添加上架明细')
 const selectedItemText = computed(() => {
-  return formData.value.itemId ? `${formData.value.itemCode || '-'} ${formData.value.itemName || ''}`.trim() : ''
+  return formData.value.itemId ? `${formData.value.itemCode || ''} ${formData.value.itemName || ''}`.trim() : ''
 })
 const detailSelectedItemText = computed(() => {
   if (currentDetailLine.value) {
-    return `${currentDetailLine.value.itemCode || '-'} ${currentDetailLine.value.itemName || ''}`.trim()
+    return `${currentDetailLine.value.itemCode || ''} ${currentDetailLine.value.itemName || ''}`.trim()
   }
   if (detailFormData.value.itemCode || detailFormData.value.itemName) {
-    return `${detailFormData.value.itemCode || '-'} ${detailFormData.value.itemName || ''}`.trim()
+    return `${detailFormData.value.itemCode || ''} ${detailFormData.value.itemName || ''}`.trim()
   }
   return detailFormData.value.itemId ? `物料 #${detailFormData.value.itemId}` : ''
 })
@@ -323,7 +323,7 @@ async function handleDeleteDetail(detail: MesWmReturnSalesDetailRespVO) {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确定要删除上架明细「${detail.warehouseName || '-'} / ${detail.locationName || '-'} / ${detail.areaName || '-'}」吗？`,
+      msg: `确定要删除上架明细「${detail.warehouseName || ''} / ${detail.locationName || ''} / ${detail.areaName || ''}」吗？`,
     })
   } catch {
     return
@@ -445,7 +445,7 @@ onUnmounted(() => {
                 {{ item.itemCode || `物料 #${item.itemId}` }}
               </view>
               <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                {{ item.itemName || '-' }}
+                {{ item.itemName }}
               </view>
             </view>
             <view class="shrink-0 text-24rpx text-[#999]">
@@ -454,15 +454,15 @@ onUnmounted(() => {
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.itemSpecification || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.itemSpecification }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">单位：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.itemUnit || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.itemUnit }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">退货数量：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.quantity ?? '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.quantity }}</text>
           </view>
           <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">需要质检：</text>
@@ -470,12 +470,11 @@ onUnmounted(() => {
           </view>
           <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">质量状态：</text>
-            <dict-tag v-if="item.qualityStatus != null" :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="item.qualityStatus" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="item.qualityStatus" />
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
           </view>
           <view v-if="!readonly" class="mt-16rpx flex justify-end gap-16rpx">
             <wd-button size="small" type="warning" variant="plain" @click.stop="openUpdateForm(item)">
@@ -507,13 +506,13 @@ onUnmounted(() => {
                 class="mb-12rpx rounded-8rpx bg-white p-16rpx last:mb-0"
               >
                 <view class="mb-8rpx text-26rpx text-[#333]">
-                  {{ detail.warehouseName || '-' }} / {{ detail.locationName || '-' }} / {{ detail.areaName || '-' }}
+                  {{ detail.warehouseName }} / {{ detail.locationName }} / {{ detail.areaName }}
                 </view>
                 <view class="mb-8rpx text-24rpx text-[#666]">
-                  批次号：{{ detail.batchCode || '-' }}
+                  批次号：{{ detail.batchCode }}
                 </view>
                 <view class="mb-8rpx text-24rpx text-[#666]">
-                  上架数量：{{ detail.quantity ?? '-' }}
+                  上架数量：{{ detail.quantity }}
                 </view>
                 <view v-if="detail.remark" class="text-24rpx text-[#666]">
                   备注：{{ detail.remark }}
@@ -613,7 +612,7 @@ onUnmounted(() => {
         <wd-form ref="detailFormRef" :model="detailFormData" :schema="detailFormSchema">
           <wd-cell-group border>
             <wd-form-item title="物料" title-width="220rpx" prop="itemId">
-              <text>{{ detailSelectedItemText || '-' }}</text>
+              <text>{{ detailSelectedItemText }}</text>
             </wd-form-item>
             <WarehouseFormPicker v-model="detailFormData.warehouseId" label="入库仓库" prop="warehouseId" @change="handleWarehouseChange" />
             <WarehouseLocationFormPicker v-model="detailFormData.locationId" prop="locationId" :warehouse-id="detailFormData.warehouseId" @change="handleLocationChange" />
@@ -690,21 +689,21 @@ onUnmounted(() => {
           >
             <view class="mb-12rpx flex items-center justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-                {{ batch.code || '-' }}
+                {{ batch.code }}
               </view>
               <dict-tag v-if="batch.qualityStatus != null" :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="batch.qualityStatus" />
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">物料：</text>{{ batch.itemCode || '-' }} {{ batch.itemName || '' }}
+              <text class="text-[#999]">物料：</text>{{ batch.itemCode }} {{ batch.itemName || '' }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">客户：</text>{{ batch.clientName || '-' }}
+              <text class="text-[#999]">客户：</text>{{ batch.clientName }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">销售订单：</text>{{ batch.salesOrderCode || '-' }}
+              <text class="text-[#999]">销售订单：</text>{{ batch.salesOrderCode }}
             </view>
             <view class="text-26rpx text-[#666]">
-              <text class="text-[#999]">入库日期：</text>{{ formatDate(batch.receiptDate) || '-' }}
+              <text class="text-[#999]">入库日期：</text>{{ formatDate(batch.receiptDate) }}
             </view>
           </view>
         </view>

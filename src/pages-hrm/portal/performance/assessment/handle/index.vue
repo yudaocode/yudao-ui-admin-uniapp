@@ -17,18 +17,18 @@
 
       <view v-else class="pb-160rpx">
         <wd-cell-group border>
-          <wd-cell title="考核名称" :value="detail.name || '-'" />
-          <wd-cell title="被考核人" :value="detail.employeeName || '-'" />
-          <wd-cell title="工号" :value="detail.jobNumber || '-'" />
-          <wd-cell title="当前节点" :value="detail.currentStage?.name || '-'" />
+          <wd-cell title="考核名称" :value="detail.name" />
+          <wd-cell title="被考核人" :value="detail.employeeName" />
+          <wd-cell title="工号" :value="detail.jobNumber" />
+          <wd-cell title="当前节点" :value="detail.currentStage?.name" />
           <wd-cell title="绩效得分" :value="formatHrmScore(detail.score)" />
-          <wd-cell title="绩效等级" :value="detail.resultLevel || '-'" />
+          <wd-cell title="绩效等级" :value="detail.resultLevel" />
         </wd-cell-group>
 
         <template v-if="isAppealMode">
           <wd-cell-group border>
-            <wd-cell title="申诉原因" :value="detail.appealReason || '-'" />
-            <wd-cell title="申诉时间" :value="formatDateTime(detail.appealSubmitTime) || '-'" />
+            <wd-cell title="申诉原因" :value="detail.appealReason" />
+            <wd-cell title="申诉时间" :value="formatDateTime(detail.appealSubmitTime)" />
           </wd-cell-group>
           <view v-if="detail.appealFileUrls?.length" class="mx-24rpx mt-24rpx">
             <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
@@ -55,10 +55,10 @@
             class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
           >
             <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
-              {{ quota.dimensionName || '-' }} / {{ quota.name || '-' }}
+              {{ quota.dimensionName }} / {{ quota.name }}
             </view>
             <view class="mb-8rpx text-26rpx text-[#666]">
-              目标：{{ quota.targetValue || '-' }} · 实际：{{ quota.actualValue || '-' }}
+              目标：{{ quota.targetValue }} · 实际：{{ quota.actualValue }}
             </view>
             <view class="text-26rpx text-[#666]">
               最终分：{{ formatHrmScore(quota.finalScore) }}
@@ -71,7 +71,7 @@
             {{ isAppealMode ? '申诉评分节点' : '退回评分节点' }}
           </view>
           <view v-if="isAppealMode" class="mb-16rpx text-26rpx text-[#666]">
-            {{ appealReviewStageNames || '-' }}
+            {{ appealReviewStageNames }}
           </view>
           <wd-checkbox-group v-else v-model="reviewStageIds">
             <wd-checkbox

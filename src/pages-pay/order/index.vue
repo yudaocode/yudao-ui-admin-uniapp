@@ -110,20 +110,19 @@ function handleDetail(id: number) {
 
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">商户单号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.merchantOrderId || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.merchantOrderId }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">支付渠道：</text>
             <dict-tag v-if="item.channelCode" :type="DICT_TYPE.PAY_CHANNEL_CODE" :value="item.channelCode" />
-            <text v-else>-</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">支付应用：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.appName || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.appName }}</text>
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">支付时间：</text>
-            <text>{{ formatDateTime(item.successTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.successTime) }}</text>
           </view>
         </view>
       </view>

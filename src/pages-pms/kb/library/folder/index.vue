@@ -255,7 +255,7 @@ onUnload(() => {
     <!-- 文件夹信息 -->
     <view v-if="folder" class="bg-white p-24rpx">
       <view class="text-26rpx text-[#999]">
-        创建于 {{ formatDate(folder.createTime) || '-' }} · 子文件夹 {{ folder.childFolderCount ?? 0 }} 个 · 文档 {{ folder.documentCount ?? 0 }} 篇
+        创建于 {{ formatDate(folder.createTime) }} · 子文件夹 {{ folder.childFolderCount ?? 0 }} 个 · 文档 {{ folder.documentCount ?? 0 }} 篇
       </view>
     </view>
 

@@ -19,12 +19,12 @@ const mjOptions = computed<AiImageMidjourneyOptions>(() => props.image.midjourne
 const sizeText = computed(() => {
   const image = props.image
   if (image.mode !== AiImageModeEnum.DRAW) {
-    return image.midjourneyOptions?.aspectRatio || (image.width && image.height ? `${image.width}:${image.height}` : '-')
+    return image.midjourneyOptions?.aspectRatio || (image.width && image.height ? `${image.width}:${image.height}` : '')
   }
   if (image.seedreamOptions) {
-    return image.seedreamOptions.resultSize || image.seedreamOptions.size || '-'
+    return image.seedreamOptions.resultSize || image.seedreamOptions.size
   }
-  return image.width && image.height ? `${image.width}x${image.height}` : '-'
+  return image.width && image.height ? `${image.width}x${image.height}` : ''
 }) // 尺寸：MJ 记录的宽高为比例；宽高为 0 表示未知
 </script>
 
@@ -63,17 +63,17 @@ const sizeText = computed(() => {
     <wd-cell title="平台">
       <dict-tag :type="DICT_TYPE.AI_PLATFORM" :value="image.platform" />
     </wd-cell>
-    <wd-cell title="模型" :value="image.model || '-'" />
+    <wd-cell title="模型" :value="image.model" />
     <wd-cell title="尺寸" :value="sizeText" />
     <wd-cell v-if="scope === 'admin'" title="公开" :value="image.publicStatus ? '已公开' : '未公开'" />
-    <wd-cell title="提交时间" :value="formatDateTime(image.createTime) || '-'" />
-    <wd-cell title="完成时间" :value="formatDateTime(image.finishTime) || '-'" />
+    <wd-cell title="提交时间" :value="formatDateTime(image.createTime)" />
+    <wd-cell title="完成时间" :value="formatDateTime(image.finishTime)" />
     <template v-if="scope === 'admin'">
-      <wd-cell title="用户编号" :value="image.userId ?? '-'" />
-      <wd-cell title="模型编号" :value="image.modelId ?? '-'" />
-      <wd-cell title="供应商编号" :value="image.providerId ?? '-'" />
+      <wd-cell title="用户编号" :value="image.userId" />
+      <wd-cell title="模型编号" :value="image.modelId" />
+      <wd-cell title="供应商编号" :value="image.providerId" />
     </template>
-    <wd-cell v-if="scope !== 'public'" title="上游任务号" :value="image.taskId || '-'" />
+    <wd-cell v-if="scope !== 'public'" title="上游任务号" :value="image.taskId" />
     <wd-cell v-if="scope !== 'public' && image.errorMessage" title="失败原因" layout="vertical" value-align="left">
       <text class="break-all text-[#f5222d]">{{ image.errorMessage }}</text>
     </wd-cell>
@@ -85,7 +85,7 @@ const sizeText = computed(() => {
   </view>
   <wd-cell-group border>
     <wd-cell title="画面描述" layout="vertical" value-align="left">
-      <text class="whitespace-pre-wrap break-all">{{ image.prompt || '-' }}</text>
+      <text class="whitespace-pre-wrap break-all">{{ image.prompt }}</text>
     </wd-cell>
     <wd-cell v-if="image.negativePrompt" title="不希望出现" layout="vertical" value-align="left">
       <text class="whitespace-pre-wrap break-all">{{ image.negativePrompt }}</text>

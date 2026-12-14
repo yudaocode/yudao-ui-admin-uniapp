@@ -56,34 +56,32 @@ onMounted(getDetail)
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="转账单号" :value="detailData.no || '-'" />
-      <wd-cell title="商户单号" :value="detailData.merchantTransferId || '-'" />
-      <wd-cell title="支付应用" :value="detailData.appName || '-'" />
+      <wd-cell title="转账单号" :value="detailData.no" />
+      <wd-cell title="商户单号" :value="detailData.merchantTransferId" />
+      <wd-cell title="支付应用" :value="detailData.appName" />
       <wd-cell title="转账状态">
-        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.PAY_TRANSFER_STATUS" :value="detailData.status" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.PAY_TRANSFER_STATUS" :value="detailData.status" />
       </wd-cell>
       <wd-cell title="转账金额" :value="formatDisplayMoney(detailData.price)" />
-      <wd-cell title="转账标题" :value="detailData.subject || '-'" />
+      <wd-cell title="转账标题" :value="detailData.subject" />
       <wd-cell title="转账渠道">
         <dict-tag v-if="detailData.channelCode" :type="DICT_TYPE.PAY_CHANNEL_CODE" :value="detailData.channelCode" />
-        <text v-else>-</text>
       </wd-cell>
-      <wd-cell title="收款人姓名" :value="detailData.userName || '-'" />
+      <wd-cell title="收款人姓名" :value="detailData.userName" />
       <wd-cell title="收款人账号">
-        <text class="break-all text-right text-[#333]">{{ detailData.userAccount || '-' }}</text>
+        <text class="break-all text-right text-[#333]">{{ detailData.userAccount }}</text>
       </wd-cell>
-      <wd-cell title="渠道单号" :value="detailData.channelTransferNo || '-'" />
-      <wd-cell title="渠道错误码" :value="detailData.channelErrorCode || '-'" />
-      <wd-cell title="渠道错误信息" :value="detailData.channelErrorMsg || '-'" />
-      <wd-cell title="成功时间" :value="formatDateTime(detailData.successTime) || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
-      <wd-cell title="转账 IP" :value="detailData.userIp || '-'" />
+      <wd-cell title="渠道单号" :value="detailData.channelTransferNo" />
+      <wd-cell title="渠道错误码" :value="detailData.channelErrorCode" />
+      <wd-cell title="渠道错误信息" :value="detailData.channelErrorMsg" />
+      <wd-cell title="成功时间" :value="formatDateTime(detailData.successTime)" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+      <wd-cell title="转账 IP" :value="detailData.userIp" />
       <wd-cell title="通知地址">
-        <text class="break-all text-right text-[#333]">{{ detailData.notifyUrl || '-' }}</text>
+        <text class="break-all text-right text-[#333]">{{ detailData.notifyUrl }}</text>
       </wd-cell>
       <wd-cell title="回调内容">
-        <text class="break-all text-right text-[#333]">{{ detailData.channelNotifyData || '-' }}</text>
+        <text class="break-all text-right text-[#333]">{{ detailData.channelNotifyData }}</text>
       </wd-cell>
     </wd-cell-group>
   </view>

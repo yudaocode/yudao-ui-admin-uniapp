@@ -117,10 +117,10 @@ onUnload(() => {
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
                 <view class="mt-6rpx text-24rpx text-[#999]">
-                  {{ item.workOrderCode || '-' }} / {{ item.taskCode || '-' }}
+                  {{ item.workOrderCode }} / {{ item.taskCode }}
                 </view>
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_PRO_FEEDBACK_STATUS" :value="item.status" />
@@ -132,14 +132,14 @@ onUnload(() => {
               </wd-tag>
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>工作站：{{ item.workstationName || '-' }}</view>
-              <view>工序：{{ item.processName || '-' }}</view>
-              <view>产品：{{ item.itemCode || '-' }} / {{ item.itemName || '-' }}</view>
-              <view>规格：{{ item.itemSpecification || '-' }} / 单位：{{ item.unitMeasureName || '-' }}</view>
-              <view>报工数量：{{ item.feedbackQuantity ?? '-' }}</view>
-              <view>报工人：{{ item.feedbackUserNickname || '-' }}</view>
-              <view>报工时间：{{ formatDateTime(item.feedbackTime) || '-' }}</view>
-              <view>审核人：{{ item.approveUserNickname || '-' }}</view>
+              <view>工作站：{{ item.workstationName }}</view>
+              <view>工序：{{ item.processName }}</view>
+              <view>产品：{{ item.itemCode }} / {{ item.itemName }}</view>
+              <view>规格：{{ item.itemSpecification }} / 单位：{{ item.unitMeasureName }}</view>
+              <view>报工数量：{{ item.feedbackQuantity }}</view>
+              <view>报工人：{{ item.feedbackUserNickname }}</view>
+              <view>报工时间：{{ formatDateTime(item.feedbackTime) }}</view>
+              <view>审核人：{{ item.approveUserNickname }}</view>
             </view>
           </view>
         </view>

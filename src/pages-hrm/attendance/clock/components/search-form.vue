@@ -95,7 +95,7 @@ const formData = reactive({ // 搜索表单数据
   sourceTypes: [] as number[],
 })
 
-const monthText = computed(() => formatDate(formData.month, 'YYYY-MM') || '-')
+const monthText = computed(() => formatDate(formData.month, 'YYYY-MM'))
 const placeholder = computed(() => {
   const conditions: string[] = [`月份:${monthText.value}`]
   if (formData.search) {

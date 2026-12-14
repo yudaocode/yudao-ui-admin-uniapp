@@ -118,11 +118,11 @@ onUnload(() => {
 
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">开始时间：</text>
-            <text>{{ formatDateTime(item.startTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.startTime) }}</text>
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">结束时间：</text>
-            <text>{{ formatDateTime(item.endTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.endTime) }}</text>
           </view>
         </view>
       </view>

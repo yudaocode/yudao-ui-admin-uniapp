@@ -49,16 +49,16 @@ withDefaults(defineProps<{
     <wd-cell title="服务商">
       <dict-tag :type="DICT_TYPE.AI_PLATFORM" :value="video.platform" />
     </wd-cell>
-    <wd-cell title="模型" :value="video.model || '-'" />
-    <wd-cell v-if="!admin" title="作者" :value="video.userNickname || '-'" />
+    <wd-cell title="模型" :value="video.model" />
+    <wd-cell v-if="!admin" title="作者" :value="video.userNickname" />
     <template v-if="admin">
-      <wd-cell title="模型供应商" :value="video.providerName || video.providerId || '-'" />
+      <wd-cell title="模型供应商" :value="video.providerName || video.providerId" />
       <wd-cell title="服务商任务" layout="vertical" value-align="left">
-        <text class="break-all">{{ video.taskId || '-' }}</text>
+        <text class="break-all">{{ video.taskId }}</text>
       </wd-cell>
     </template>
     <wd-cell title="提示词" layout="vertical" value-align="left">
-      <text class="whitespace-pre-wrap break-all">{{ video.prompt || '-' }}</text>
+      <text class="whitespace-pre-wrap break-all">{{ video.prompt }}</text>
     </wd-cell>
     <wd-cell title="参数" layout="vertical" value-align="left">
       <text class="break-all">{{ formatVideoOptions(video) }}</text>
@@ -74,7 +74,7 @@ withDefaults(defineProps<{
     <wd-cell v-if="video.errorMessage" title="失败原因" layout="vertical" value-align="left">
       <text class="break-all text-[#f5222d]">{{ video.errorMessage }}</text>
     </wd-cell>
-    <wd-cell title="创建时间" :value="formatDateTime(video.createTime) || '-'" />
-    <wd-cell title="完成时间" :value="formatDateTime(video.finishTime) || '-'" />
+    <wd-cell title="创建时间" :value="formatDateTime(video.createTime)" />
+    <wd-cell title="完成时间" :value="formatDateTime(video.finishTime)" />
   </wd-cell-group>
 </template>

@@ -60,7 +60,7 @@ const formData = reactive({
   yearTime: dayjs().startOf('year').valueOf() as number | string,
 }) // 搜索表单数据
 
-const yearText = computed(() => formatDate(formData.yearTime, 'YYYY') || '-')
+const yearText = computed(() => formatDate(formData.yearTime, 'YYYY'))
 const placeholder = computed(() => `年份:${yearText.value}`)
 
 /** 搜索按钮操作 */

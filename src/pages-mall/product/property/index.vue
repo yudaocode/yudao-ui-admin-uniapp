@@ -114,14 +114,14 @@ onUnload(() => {
           @click="handleDetail(item.id)"
         >
           <view class="mb-12rpx truncate text-32rpx text-[#333] font-semibold">
-            {{ item.name || '-' }}
+            {{ item.name }}
           </view>
           <view class="mb-12rpx truncate text-26rpx text-[#999]">
             {{ item.remark || '暂无备注' }}
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">创建时间：</text>
-            <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
           <!-- 属性值入口 -->
           <view class="mt-16rpx flex items-center justify-end border-t border-[#f0f0f0] pt-16rpx">

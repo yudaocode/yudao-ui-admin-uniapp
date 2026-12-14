@@ -115,10 +115,10 @@ onUnload(() => {
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
           </view>
           <view class="text-26rpx text-[#666]">
-            开始时间：{{ item.startTime || '-' }}
+            开始时间：{{ item.startTime }}
           </view>
           <view class="mt-4rpx text-26rpx text-[#666]">
-            结束时间：{{ item.endTime || '-' }}
+            结束时间：{{ item.endTime }}
           </view>
         </view>
       </view>

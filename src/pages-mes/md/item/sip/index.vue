@@ -65,7 +65,7 @@ function getProcessLabel(sip: MesMdProductSipRespVO): string {
   if (name && code) {
     return `${name} (${code})`
   }
-  return name || code || '-'
+  return name || code
 }
 
 /** 查询 SIP 列表 */
@@ -229,7 +229,7 @@ onMounted(() => {
               <view v-if="sip.remark">
                 备注：{{ sip.remark }}
               </view>
-              <view>创建时间：{{ formatDateTime(sip.createTime) || '-' }}</view>
+              <view>创建时间：{{ formatDateTime(sip.createTime) }}</view>
             </view>
             <view v-if="isEdit" class="mt-16rpx flex justify-end gap-16rpx">
               <wd-button v-if="canUpdate" size="small" variant="plain" @click="openForm('update', sip)">

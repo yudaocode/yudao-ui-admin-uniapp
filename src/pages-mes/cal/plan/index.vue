@@ -94,10 +94,10 @@ onUnload(() => {
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_CAL_PLAN_STATUS" :value="item.status" />
@@ -108,14 +108,14 @@ onUnload(() => {
               <dict-tag v-if="item.shiftMethod != null" :type="DICT_TYPE.MES_CAL_SHIFT_METHOD" :value="item.shiftMethod" />
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>计划日期：{{ formatDate(item.startDate) || '-' }} 至 {{ formatDate(item.endDate) || '-' }}</view>
+              <view>计划日期：{{ formatDate(item.startDate) }} 至 {{ formatDate(item.endDate) }}</view>
               <view v-if="item.shiftCount">
                 倒班天数：{{ item.shiftCount }} 天
               </view>
               <view v-if="item.remark">
                 备注：{{ item.remark }}
               </view>
-              <view>创建时间：{{ formatDateTime(item.createTime) || '-' }}</view>
+              <view>创建时间：{{ formatDateTime(item.createTime) }}</view>
             </view>
           </view>
         </view>

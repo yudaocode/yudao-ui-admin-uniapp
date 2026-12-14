@@ -101,27 +101,27 @@ onUnload(() => {
         </wd-tag>
       </view>
       <wd-cell-group title="基本信息" border>
-        <wd-cell title="公司编码" :value="detailData.companyCode || '-'" />
-        <wd-cell title="所在行业" :value="detailData.industry || '-'" />
-        <wd-cell title="所在地" :value="detailData.location || '-'" />
-        <wd-cell title="法人代表" :value="detailData.legalRepresentative || '-'" />
-        <wd-cell title="法人身份证号" :value="detailData.legalRepresentativeIdNumber || '-'" />
-        <wd-cell title="营业执照号" :value="detailData.businessLicenseNumber || '-'" />
-        <wd-cell title="组织机构代码" :value="detailData.organizationCode || '-'" />
-        <wd-cell v-if="detailData.initialized" title="启用期间" :value="formatFmsStartTime(detailData.startTime) || '-'" />
-        <wd-cell title="公司简介" :value="detailData.companyProfile || '-'" />
-        <wd-cell title="备注" :value="detailData.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="公司编码" :value="detailData.companyCode" />
+        <wd-cell title="所在行业" :value="detailData.industry" />
+        <wd-cell title="所在地" :value="detailData.location" />
+        <wd-cell title="法人代表" :value="detailData.legalRepresentative" />
+        <wd-cell title="法人身份证号" :value="detailData.legalRepresentativeIdNumber" />
+        <wd-cell title="营业执照号" :value="detailData.businessLicenseNumber" />
+        <wd-cell title="组织机构代码" :value="detailData.organizationCode" />
+        <wd-cell v-if="detailData.initialized" title="启用期间" :value="formatFmsStartTime(detailData.startTime)" />
+        <wd-cell title="公司简介" :value="detailData.companyProfile" />
+        <wd-cell title="备注" :value="detailData.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
       <wd-cell-group title="联系方式" border>
-        <wd-cell title="联系人" :value="detailData.contactName || '-'" />
-        <wd-cell title="办公电话" :value="detailData.officeTelephone || '-'" />
-        <wd-cell title="手机号码" :value="detailData.mobile || '-'" />
-        <wd-cell title="传真号码" :value="detailData.faxNumber || '-'" />
-        <wd-cell title="QQ 号码" :value="detailData.qqNumber || '-'" />
-        <wd-cell title="邮箱" :value="detailData.email || '-'" />
-        <wd-cell title="其他" :value="detailData.otherContact || '-'" />
-        <wd-cell title="详细地址" :value="detailData.address || '-'" />
+        <wd-cell title="联系人" :value="detailData.contactName" />
+        <wd-cell title="办公电话" :value="detailData.officeTelephone" />
+        <wd-cell title="手机号码" :value="detailData.mobile" />
+        <wd-cell title="传真号码" :value="detailData.faxNumber" />
+        <wd-cell title="QQ 号码" :value="detailData.qqNumber" />
+        <wd-cell title="邮箱" :value="detailData.email" />
+        <wd-cell title="其他" :value="detailData.otherContact" />
+        <wd-cell title="详细地址" :value="detailData.address" />
       </wd-cell-group>
     </view>
 

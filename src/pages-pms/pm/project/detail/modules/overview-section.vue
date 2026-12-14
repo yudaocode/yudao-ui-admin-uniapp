@@ -139,7 +139,7 @@ defineExpose({ reload: getOverview })
         <template v-else>
           <view class="rounded-8rpx bg-[#f7f8fa] p-20rpx">
             <view class="mb-8rpx text-26rpx text-[#666]">
-              {{ latestAnnouncement.creatorUserName || '-' }} 发布于 {{ formatDate(latestAnnouncement.createTime) }}
+              {{ latestAnnouncement.creatorUserName }} 发布于 {{ formatDate(latestAnnouncement.createTime) }}
             </view>
             <view class="line-clamp-4 whitespace-pre-wrap text-28rpx text-[#333] leading-40rpx">
               {{ latestAnnouncement.content }}
@@ -175,7 +175,7 @@ defineExpose({ reload: getOverview })
             </wd-tag>
           </view>
           <view class="mb-8rpx text-24rpx text-[#999]">
-            {{ formatDate(item.startTime) || '--' }} 至 {{ formatDate(item.endTime) || '--' }}
+            {{ formatDate(item.startTime) }} 至 {{ formatDate(item.endTime) }}
             <text v-if="item.progress !== undefined"> · 完成 {{ item.progress }}%</text>
           </view>
           <wd-progress :percentage="item.progress || 0" hide-text />

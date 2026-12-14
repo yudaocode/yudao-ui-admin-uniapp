@@ -164,10 +164,10 @@ onUnload(() => {
           <NewsCard :articles="getArticles(item)" @article-click="article => openUrl(article.url)" />
           <view class="p-24rpx">
             <view class="mb-12rpx text-24rpx text-[#999]">
-              更新时间：{{ item.updateTime ? formatDateTime(item.updateTime * 1000) : '-' }}
+              更新时间：{{ item.updateTime ? formatDateTime(item.updateTime * 1000) : '' }}
             </view>
             <view class="mb-20rpx break-all text-24rpx text-[#999]">
-              Media ID：{{ item.mediaId || '-' }}
+              Media ID：{{ item.mediaId }}
             </view>
             <view class="flex gap-16rpx">
               <wd-button

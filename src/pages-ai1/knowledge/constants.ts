@@ -89,7 +89,7 @@ export const KnowledgeMaxFileSize = 15
 /** 格式化文件大小 */
 export function formatKnowledgeFileSize(size?: number) {
   if (size === undefined || size === null) {
-    return '-'
+    return ''
   }
   if (size < 1024) {
     return `${size} B`
@@ -103,7 +103,7 @@ export function formatKnowledgeFileSize(size?: number) {
 /** 格式化耗时 */
 export function formatKnowledgeDuration(ms?: number) {
   if (ms === undefined || ms === null) {
-    return '-'
+    return ''
   }
   if (ms < 1000) {
     return `${ms} ms`

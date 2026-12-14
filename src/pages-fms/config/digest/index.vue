@@ -107,7 +107,7 @@ onUnload(() => {
               {{ item.content }}
             </view>
             <view class="text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) || '-' }}
+              <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) }}
             </view>
           </view>
         </view>

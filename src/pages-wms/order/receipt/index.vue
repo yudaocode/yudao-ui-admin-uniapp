@@ -121,25 +121,25 @@ onUnload(() => {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
               <view class="text-32rpx text-[#333] font-semibold">
-                {{ item.no || '-' }}
+                {{ item.no }}
               </view>
               <dict-tag :type="DICT_TYPE.WMS_ORDER_STATUS" :value="item.status" />
             </view>
             <view class="mb-12rpx flex items-center gap-12rpx text-28rpx text-[#666]">
               <dict-tag :type="DICT_TYPE.WMS_RECEIPT_ORDER_TYPE" :value="item.type" />
-              <text>{{ formatDate(item.orderTime) || '-' }}</text>
+              <text>{{ formatDate(item.orderTime) }}</text>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">业务单号：</text>
-              <text>{{ item.bizOrderNo || '-' }}</text>
+              <text>{{ item.bizOrderNo }}</text>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">仓库：</text>
-              <text>{{ item.warehouseName || '-' }}</text>
+              <text>{{ item.warehouseName }}</text>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">供应商：</text>
-              <text>{{ item.merchantName || '-' }}</text>
+              <text>{{ item.merchantName }}</text>
             </view>
             <view class="flex items-center justify-between text-28rpx text-[#666]">
               <text>数量：{{ formatQuantity(item.totalQuantity) || '0.00' }}</text>

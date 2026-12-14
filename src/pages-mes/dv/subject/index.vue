@@ -119,13 +119,13 @@ onUnload(() => {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || item.code || '-' }}
+                {{ item.name || item.code }}
               </view>
               <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">项目编码：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.code || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.code }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">项目类型：</text>
@@ -133,15 +133,15 @@ onUnload(() => {
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">项目内容：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.content || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.content }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">标准：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.standard || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.standard }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">创建时间：</text>
-              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.createTime) || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.createTime) }}</text>
             </view>
           </view>
         </view>

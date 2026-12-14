@@ -42,12 +42,12 @@ function handleBack() {
 
 /** 格式化取数规则 */
 function formatFormulaRule(value?: number): string {
-  return FmsBalanceFormulaRuleOptions.find(item => item.value === value)?.label || '-'
+  return FmsBalanceFormulaRuleOptions.find(item => item.value === value)?.label ?? ''
 }
 
 /** 格式化取数时间类型 */
 function formatTimeType(value?: number): string {
-  return FmsClosingTimeTypeOptions.find(item => item.value === value)?.label || '-'
+  return FmsClosingTimeTypeOptions.find(item => item.value === value)?.label ?? ''
 }
 
 /** 格式化科目展示（编码 + 名称，未匹配时回退编码快照） */
@@ -140,7 +140,7 @@ onMounted(async () => {
                 class="mb-8rpx flex items-center justify-between text-26rpx text-[#666]"
               >
                 <view class="min-w-0 flex-1 truncate">
-                  {{ rule.digest || '-' }}（{{ formatSubject(rule.subjectId, rule.subjectCode) || '-' }}）
+                  {{ rule.digest }}（{{ formatSubject(rule.subjectId, rule.subjectCode) }}）
                 </view>
                 <view class="flex-shrink-0 text-[#999]">
                   {{ rule.direction === FmsDebitCreditDirection.DEBIT ? '借' : '贷' }} {{ rule.amountRatio }}%

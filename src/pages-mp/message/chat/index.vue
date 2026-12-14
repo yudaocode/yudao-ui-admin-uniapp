@@ -375,7 +375,7 @@ onMounted(async () => {
             {{ userInfo.nickname || '微信用户' }}
           </view>
           <view class="truncate text-24rpx text-[#999]">
-            {{ userInfo.openid || routeOpenid || '-' }}
+            {{ userInfo.openid || routeOpenid }}
           </view>
         </view>
       </view>
@@ -404,7 +404,7 @@ onMounted(async () => {
           class="mb-24rpx"
         >
           <view class="mb-8rpx text-center text-22rpx text-[#999]">
-            {{ formatDateTime(item.createTime) || '-' }}
+            {{ formatDateTime(item.createTime) }}
           </view>
           <view
             class="flex gap-12rpx"

@@ -114,17 +114,17 @@ onUnload(() => {
                 <dict-tag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="item.status" />
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">供应商：</text>{{ item.supplierName || '-' }}
+                <text class="mr-8rpx text-[#999]">供应商：</text>{{ item.supplierName }}
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">付款时间：</text>{{ formatDateTime(item.paymentTime) || '-' }}
+                <text class="mr-8rpx text-[#999]">付款时间：</text>{{ formatDateTime(item.paymentTime) }}
               </view>
               <view class="mb-12rpx flex text-28rpx text-[#666]">
                 <view class="flex-1">
-                  <text class="mr-8rpx text-[#999]">财务：</text>{{ item.financeUserName || '-' }}
+                  <text class="mr-8rpx text-[#999]">财务：</text>{{ item.financeUserName }}
                 </view>
                 <view class="flex-1">
-                  <text class="mr-8rpx text-[#999]">账户：</text>{{ item.accountName || '-' }}
+                  <text class="mr-8rpx text-[#999]">账户：</text>{{ item.accountName }}
                 </view>
               </view>
               <view class="flex text-28rpx text-[#666]">

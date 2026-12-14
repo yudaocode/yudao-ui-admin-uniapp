@@ -39,10 +39,10 @@
             </view>
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">创建人：</text>{{ item.creatorName || '-' }}
+            <text class="mr-8rpx text-[#999]">创建人：</text>{{ item.creatorName }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">发放时间：</text>{{ formatDateTime(item.createTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">发放时间：</text>{{ formatDateTime(item.createTime) }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">工资表总人数：</text>{{ item.employeeCount ?? 0 }}

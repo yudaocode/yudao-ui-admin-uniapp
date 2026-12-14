@@ -127,14 +127,14 @@ watch(visible, (value) => {
         <view class="px-24rpx">
           <view v-for="item in list" :key="item.id" class="mb-16rpx rounded-12rpx bg-white p-20rpx">
             <view class="flex items-center justify-between gap-12rpx">
-              <text class="text-24rpx text-[#999]">{{ formatDateTime(item.createTime) || '-' }}</text>
+              <text class="text-24rpx text-[#999]">{{ formatDateTime(item.createTime) }}</text>
               <wd-tag v-if="isUnknown(item)" type="warning">
                 结果未知
               </wd-tag>
               <dict-tag v-else :type="DICT_TYPE.AI_DRAMA_STATUS" :value="item.status" />
             </view>
             <view class="mt-8rpx break-all text-24rpx text-[#666]">
-              模型：{{ item.model || '-' }}
+              模型：{{ item.model }}
             </view>
             <view v-if="item.taskId" class="mt-4rpx break-all text-22rpx text-[#999]">
               任务编号：{{ item.taskId }}

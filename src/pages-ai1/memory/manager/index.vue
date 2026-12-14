@@ -210,10 +210,10 @@ onUnload(() => {
               用户：{{ item.userNickname || item.userId }}
             </view>
             <view class="mt-8rpx text-24rpx text-[#999]">
-              已归档消息编号：{{ item.lastMessageId ?? '-' }}
+              已归档消息编号：{{ item.lastMessageId }}
             </view>
             <view class="mt-8rpx text-24rpx text-[#999]">
-              更新时间：{{ formatDateTime(item.updateTime) || '-' }}
+              更新时间：{{ formatDateTime(item.updateTime) }}
             </view>
             <!-- 卡片操作 -->
             <view v-if="!selecting" class="mt-16rpx flex justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx" @click.stop>

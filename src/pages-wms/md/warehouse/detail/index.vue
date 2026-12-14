@@ -86,11 +86,11 @@ onMounted(getDetail)
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="仓库名称" :value="detailData?.name || '-'" />
-        <wd-cell title="仓库编号" :value="detailData?.code || '-'" />
-        <wd-cell title="排序" :value="detailData?.sort ?? '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="仓库名称" :value="detailData?.name" />
+        <wd-cell title="仓库编号" :value="detailData?.code" />
+        <wd-cell title="排序" :value="detailData?.sort" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

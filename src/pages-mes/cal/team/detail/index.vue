@@ -96,8 +96,8 @@ watch(() => props.id, () => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="班组编码" :value="detailData?.code || '-'" />
-        <wd-cell title="班组名称" :value="detailData?.name || '-'" />
+        <wd-cell title="班组编码" :value="detailData?.code" />
+        <wd-cell title="班组名称" :value="detailData?.name" />
         <wd-cell title="班组类型">
           <dict-tag
             v-if="detailData?.calendarType != null"
@@ -108,8 +108,8 @@ watch(() => props.id, () => {
             -
           </text>
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <TeamMemberList v-if="props.id" :team-id="parseId(props.id) as number" />

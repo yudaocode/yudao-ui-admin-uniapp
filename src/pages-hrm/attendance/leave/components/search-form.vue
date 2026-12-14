@@ -89,7 +89,7 @@ const formData = reactive({ // 搜索表单数据
   approvalStatus: undefined as number | undefined,
 })
 
-const monthText = computed(() => formatDate(formData.month, 'YYYY-MM') || '-')
+const monthText = computed(() => formatDate(formData.month, 'YYYY-MM'))
 const placeholder = computed(() => {
   const conditions: string[] = [`月份:${monthText.value}`]
   if (formData.employeeKeyword) {

@@ -108,7 +108,7 @@ onUnload(() => {
               </view>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">产品分类：</text>{{ item.categoryName || '-' }}
+              <text class="mr-8rpx text-[#999]">产品分类：</text>{{ item.categoryName }}
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">设备类型：</text>
@@ -119,7 +119,7 @@ onUnload(() => {
               <dict-tag :type="DICT_TYPE.IOT_PROTOCOL_TYPE" :value="item.protocolType" />
             </view>
             <view class="text-right text-24rpx text-[#999]">
-              {{ formatDateTime(item.createTime) || '-' }}
+              {{ formatDateTime(item.createTime) }}
             </view>
           </view>
         </view>

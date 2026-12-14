@@ -118,10 +118,10 @@ onUnload(() => {
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-32rpx text-[#333] font-semibold">
-                  <text v-if="item.parentId" class="mr-8rpx text-24rpx text-[#999]">子工单</text>{{ item.name || '-' }}
+                  <text v-if="item.parentId" class="mr-8rpx text-24rpx text-[#999]">子工单</text>{{ item.name }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="item.status" />
@@ -134,13 +134,13 @@ onUnload(() => {
               </wd-tag>
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>产品：{{ item.productCode || '-' }} / {{ item.productName || '-' }}</view>
-              <view>规格：{{ item.productSpecification || '-' }} / 单位：{{ item.unitMeasureName || '-' }}</view>
-              <view>数量：{{ item.quantity ?? '-' }}，已排产：{{ item.quantityScheduled ?? 0 }}，已生产：{{ item.quantityProduced ?? 0 }}</view>
+              <view>产品：{{ item.productCode }} / {{ item.productName }}</view>
+              <view>规格：{{ item.productSpecification }} / 单位：{{ item.unitMeasureName }}</view>
+              <view>数量：{{ item.quantity }}，已排产：{{ item.quantityScheduled ?? 0 }}，已生产：{{ item.quantityProduced ?? 0 }}</view>
               <view v-if="item.clientName">
-                客户：{{ item.clientCode || '-' }} / {{ item.clientName }}
+                客户：{{ item.clientCode }} / {{ item.clientName }}
               </view>
-              <view>需求日期：{{ formatDate(item.requestDate) || '-' }}</view>
+              <view>需求日期：{{ formatDate(item.requestDate) }}</view>
             </view>
           </view>
         </view>

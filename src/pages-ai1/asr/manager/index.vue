@@ -118,25 +118,25 @@ onUnload(() => {
             </view>
             <view class="min-w-0 flex-1">
               <view class="flex items-center justify-between gap-12rpx">
-                <text class="truncate text-28rpx text-[#333] font-semibold">{{ item.fileName || '-' }}</text>
+                <text class="truncate text-28rpx text-[#333] font-semibold">{{ item.fileName }}</text>
                 <wd-tag :type="item.status === AiAsrStatusEnum.SUCCESS ? 'success' : 'danger'" class="shrink-0">
                   {{ item.status === AiAsrStatusEnum.SUCCESS ? '识别成功' : '识别失败' }}
                 </wd-tag>
               </view>
               <view class="mt-8rpx flex items-center gap-12rpx text-24rpx text-[#999]">
-                <text>用户：{{ item.userNickname || '-' }}</text>
+                <text>用户：{{ item.userNickname }}</text>
                 <dict-tag :type="DICT_TYPE.AI_PLATFORM" :value="item.platform" />
               </view>
               <view class="mt-8rpx truncate text-24rpx text-[#999]">
-                模型：{{ item.modelName || item.model || '-' }} · 耗时：{{ formatAsrDuration(item.duration) }}
+                模型：{{ item.modelName || item.model }} · 耗时：{{ formatAsrDuration(item.duration) }}
               </view>
             </view>
           </view>
           <view v-if="item.status === AiAsrStatusEnum.FAIL" class="line-clamp-2 mt-12rpx break-all text-24rpx text-[#f5222d]">
-            {{ item.errorMessage || '-' }}
+            {{ item.errorMessage }}
           </view>
           <view v-else class="line-clamp-2 mt-12rpx whitespace-pre-wrap break-all text-24rpx text-[#666]">
-            {{ item.originalText || '-' }}
+            {{ item.originalText }}
           </view>
           <view class="mt-12rpx text-22rpx text-[#999]">
             {{ formatDateTime(item.createTime) }}

@@ -71,7 +71,7 @@ function stockPlaceText(item: MesWmMaterialStockRespVO) {
     item.warehouseName,
     item.locationName,
     item.areaName,
-  ].filter(Boolean).join(' / ') || '-'
+  ].filter(Boolean).join(' / ')
 }
 
 /** 初始化 */
@@ -121,10 +121,10 @@ onUnload(() => {
             <view class="mb-16rpx flex items-center justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.itemCode || '-' }}
+                  {{ item.itemCode }}
                 </view>
                 <view class="mt-4rpx truncate text-24rpx text-[#999]">
-                  {{ item.itemName || '-' }}
+                  {{ item.itemName }}
                 </view>
               </view>
               <view
@@ -136,17 +136,17 @@ onUnload(() => {
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">规格：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.specification }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">在库数量：</text>
               <text class="min-w-0 flex-1 truncate font-semibold">
-                {{ item.quantity ?? '-' }} {{ item.unitMeasureName || '' }}
+                {{ item.quantity }} {{ item.unitMeasureName || '' }}
               </text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">批次号：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.batchCode || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.batchCode }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">库存位置：</text>
@@ -154,7 +154,7 @@ onUnload(() => {
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">入库日期：</text>
-              <text class="min-w-0 flex-1 truncate">{{ formatDate(item.receiptTime) || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ formatDate(item.receiptTime) }}</text>
             </view>
           </view>
         </view>

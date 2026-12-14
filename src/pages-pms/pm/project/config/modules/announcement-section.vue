@@ -130,7 +130,7 @@ onMounted(() => {
           </text>
         </view>
         <view class="flex items-center justify-between text-24rpx text-[#999]">
-          <text>{{ item.creatorUserName || '-' }} 发布于 {{ formatDateTime(item.createTime) }}</text>
+          <text>{{ item.creatorUserName }} 发布于 {{ formatDateTime(item.createTime) }}</text>
           <view v-if="editable && hasAccessByCodes(['pms:pm:project:update'])" class="flex shrink-0 gap-16rpx">
             <text class="text-26rpx text-[#1677ff]" @click="handleEdit(item)">编辑</text>
             <text class="text-26rpx text-[#f5222d]" @click="handleDelete(item)">删除</text>

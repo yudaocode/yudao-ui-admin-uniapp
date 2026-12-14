@@ -165,19 +165,19 @@ onUnmounted(() => {
           <view class="mb-12rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1">
               <view class="truncate text-28rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-4rpx text-24rpx text-[#999]">
-                {{ item.code || '-' }}
+                {{ item.code }}
               </view>
             </view>
             <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_PRO_TASK_STATUS" :value="item.status" />
           </view>
           <view class="text-24rpx text-[#666] space-y-6rpx">
-            <view>工作站：{{ item.workstationCode || '-' }} / {{ item.workstationName || '-' }}</view>
-            <view>数量：{{ item.quantity ?? '-' }}，已生产：{{ item.producedQuantity ?? 0 }}</view>
-            <view>开始：{{ formatDateTime(item.startTime) || '-' }}</view>
-            <view>时长：{{ item.duration ?? '-' }} 工作日，预计完成：{{ formatDateTime(item.endTime) || '-' }}</view>
+            <view>工作站：{{ item.workstationCode }} / {{ item.workstationName }}</view>
+            <view>数量：{{ item.quantity }}，已生产：{{ item.producedQuantity ?? 0 }}</view>
+            <view>开始：{{ formatDateTime(item.startTime) }}</view>
+            <view>时长：{{ item.duration }} 工作日，预计完成：{{ formatDateTime(item.endTime) }}</view>
           </view>
           <view v-if="!readonly" class="mt-16rpx flex justify-end gap-12rpx">
             <wd-button v-if="hasAccessByCodes(['mes:pro-task:update'])" size="small" type="warning" variant="plain" @click.stop="handleEdit(item)">

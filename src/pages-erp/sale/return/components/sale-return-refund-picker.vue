@@ -150,19 +150,19 @@ defineExpose({ open })
           >
             <view class="mb-12rpx flex items-center justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-                {{ item.no || '-' }}
+                {{ item.no }}
               </view>
               <text v-if="isSelected(item)" class="shrink-0 text-24rpx text-[#1677ff]">已选择</text>
             </view>
             <view class="mb-8rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">客户：</text>{{ item.customerName || '-' }}
+              <text class="mr-8rpx text-[#999]">客户：</text>{{ item.customerName }}
             </view>
             <view v-if="item.productNames" class="mb-8rpx text-26rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">产品：</text>
               <text class="line-clamp-1">{{ item.productNames }}</text>
             </view>
             <view class="mb-8rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">退货时间：</text>{{ formatDateTime(item.returnTime) || '-' }}
+              <text class="mr-8rpx text-[#999]">退货时间：</text>{{ formatDateTime(item.returnTime) }}
             </view>
             <view class="flex text-26rpx text-[#666]">
               <view class="flex-1">

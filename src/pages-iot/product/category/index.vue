@@ -115,10 +115,10 @@ onUnload(() => {
             <text class="mr-8rpx text-[#999]">排序：</text>{{ item.sort }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">描述：</text>{{ item.description || '-' }}
+            <text class="mr-8rpx text-[#999]">描述：</text>{{ item.description }}
           </view>
           <view class="text-24rpx text-[#999]">
-            创建时间：{{ formatDateTime(item.createTime) || '-' }}
+            创建时间：{{ formatDateTime(item.createTime) }}
           </view>
         </view>
       </view>

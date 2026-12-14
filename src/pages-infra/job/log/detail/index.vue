@@ -71,7 +71,7 @@ onMounted(getDetail)
         </wd-cell>
         <wd-cell title="开始时间" :value="formatDateTime(detailData?.beginTime)" />
         <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime)" />
-        <wd-cell title="执行时长" :value="detailData?.duration != null ? `${detailData.duration} ms` : '-'" />
+        <wd-cell title="执行时长" :value="detailData?.duration != null ? `${detailData.duration} ms` : ''" />
         <wd-cell title="执行结果" :value="detailData?.result" />
         <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>

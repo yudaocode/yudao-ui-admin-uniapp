@@ -133,11 +133,11 @@ onUnload(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="退货单号" :value="detailData?.no || '-'" />
-        <wd-cell title="供应商" :value="detailData?.supplierName || '-'" />
-        <wd-cell title="退货时间" :value="formatDateTime(detailData?.returnTime) || '-'" />
-        <wd-cell title="关联订单" :value="detailData?.orderNo || '-'" />
-        <wd-cell title="创建人" :value="detailData?.creatorName || '-'" />
+        <wd-cell title="退货单号" :value="detailData?.no" />
+        <wd-cell title="供应商" :value="detailData?.supplierName" />
+        <wd-cell title="退货时间" :value="formatDateTime(detailData?.returnTime)" />
+        <wd-cell title="关联订单" :value="detailData?.orderNo" />
+        <wd-cell title="创建人" :value="detailData?.creatorName" />
         <wd-cell title="审核状态">
           <dict-tag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="detailData?.status" />
         </wd-cell>
@@ -148,9 +148,9 @@ onUnload(() => {
         <wd-cell title="应退金额" :value="formatMoney(detailData?.totalPrice)" />
         <wd-cell title="已退金额" :value="formatMoney(detailData?.refundPrice)" />
         <wd-cell title="未退金额" :value="formatMoney(unrefundedPrice)" />
-        <wd-cell title="结算账户" :value="detailData?.accountName || '-'" />
-        <wd-cell title="附件" :value="detailData?.fileUrl ? '查看附件' : '-'" :is-link="!!detailData?.fileUrl" @click="handleOpenFile" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="结算账户" :value="detailData?.accountName" />
+        <wd-cell title="附件" :value="detailData?.fileUrl ? '查看附件' : ''" :is-link="!!detailData?.fileUrl" @click="handleOpenFile" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
 
       <!-- 退货明细 -->
@@ -169,19 +169,19 @@ onUnload(() => {
             </view>
             <view class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">仓库：</text>
-              <text class="min-w-0 flex-1">{{ item.warehouseName || '-' }}</text>
+              <text class="min-w-0 flex-1">{{ item.warehouseName }}</text>
             </view>
             <view class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">产品：</text>
-              <text class="min-w-0 flex-1">{{ item.productName || '-' }}</text>
+              <text class="min-w-0 flex-1">{{ item.productName }}</text>
             </view>
             <view class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">条码：</text>
-              <text class="min-w-0 flex-1">{{ item.productBarCode || '-' }}</text>
+              <text class="min-w-0 flex-1">{{ item.productBarCode }}</text>
             </view>
             <view class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">单位：</text>
-              <text class="min-w-0 flex-1">{{ item.productUnitName || '-' }}</text>
+              <text class="min-w-0 flex-1">{{ item.productUnitName }}</text>
             </view>
             <view v-if="item.inCount != null" class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">已入库：</text>

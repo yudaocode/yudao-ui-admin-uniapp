@@ -120,13 +120,13 @@ onUnload(() => {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
               <view class="line-clamp-1 flex-1 text-32rpx text-[#333] font-semibold">
-                {{ item.word || '-' }}
+                {{ item.word }}
               </view>
               <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
             </view>
             <view class="flex items-center text-26rpx text-[#999]">
               <text class="mr-8rpx">{{ item.creatorName || '系统' }}</text>
-              <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+              <text>{{ formatDateTime(item.createTime) }}</text>
             </view>
           </view>
         </view>

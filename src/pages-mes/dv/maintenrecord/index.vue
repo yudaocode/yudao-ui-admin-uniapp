@@ -123,33 +123,33 @@ onUnload(() => {
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.machineryCode || item.machineryName || '-' }}
+                  {{ item.machineryCode || item.machineryName }}
                 </view>
                 <view class="mt-4rpx truncate text-24rpx text-[#999]">
-                  {{ item.machineryName || '-' }}
+                  {{ item.machineryName }}
                 </view>
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_MAINTEN_RECORD_STATUS" :value="item.status" />
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">设备品牌：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.machineryBrand || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.machineryBrand }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.machinerySpecification || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.machinerySpecification }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">保养计划：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.planCode || item.planName || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.planCode || item.planName }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">保养时间：</text>
-              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.maintenTime) || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.maintenTime) }}</text>
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">保养人：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.nickname || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.nickname }}</text>
             </view>
           </view>
         </view>

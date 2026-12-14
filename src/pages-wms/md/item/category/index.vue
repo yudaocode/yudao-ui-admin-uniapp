@@ -68,7 +68,7 @@ function getCategoryName(parentId?: number) {
   if (!parentId) {
     return '顶级分类'
   }
-  return categoryList.value.find(item => item.id === parentId)?.name || '-'
+  return categoryList.value.find(item => item.id === parentId)?.name
 }
 
 /** 获取子分类数量 */
@@ -153,13 +153,13 @@ onUnload(() => {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
               <view class="min-w-0 flex-1 text-32rpx text-[#333] font-semibold" :style="{ paddingLeft: `${item.depth * 32}rpx` }">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">分类编号：</text>
-              <text>{{ item.code || '-' }}</text>
+              <text>{{ item.code }}</text>
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">上级分类：</text>
@@ -170,7 +170,7 @@ onUnload(() => {
               <text>子分类：{{ getChildrenCount(item.id) }}</text>
             </view>
             <view class="mt-12rpx text-24rpx text-[#999]">
-              创建时间：{{ formatDateTime(item.createTime) || '-' }}
+              创建时间：{{ formatDateTime(item.createTime) }}
             </view>
             <view
               v-if="hasAccessByCodes(['wms:item-category:create'])"

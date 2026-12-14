@@ -179,7 +179,7 @@ onUnload(() => {
           >
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.voucherWordName || '-' }}-{{ item.voucherNumber }}
+                {{ item.voucherWordName }}-{{ item.voucherNumber }}
               </view>
               <wd-tag v-if="item.closingGenerated" type="info" plain>
                 结账生成
@@ -192,7 +192,7 @@ onUnload(() => {
               </wd-tag>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">凭证日期：</text>{{ formatDate(item.voucherTime) || '-' }}
+              <text class="mr-8rpx text-[#999]">凭证日期：</text>{{ formatDate(item.voucherTime) }}
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">合计金额：</text>{{ formatFmsAmount(item.total) }}
@@ -202,13 +202,13 @@ onUnload(() => {
               :key="entry.id"
               class="mb-12rpx truncate text-28rpx text-[#666]"
             >
-              <text class="mr-8rpx text-[#999]">摘要：</text>{{ entry.digest || '-' }}
+              <text class="mr-8rpx text-[#999]">摘要：</text>{{ entry.digest }}
             </view>
             <view v-if="(item.entries || []).length > 2" class="mb-12rpx text-24rpx text-[#999]">
               共 {{ (item.entries || []).length }} 条分录
             </view>
             <view class="text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">制单人：</text>{{ item.creatorUserName || '-' }}
+              <text class="mr-8rpx text-[#999]">制单人：</text>{{ item.creatorUserName }}
               <text class="mx-16rpx text-[#999]">附件：</text>{{ item.attachmentUrls?.length || 0 }}
             </view>
           </view>

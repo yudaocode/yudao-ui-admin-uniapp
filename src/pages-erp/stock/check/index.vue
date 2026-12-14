@@ -108,7 +108,7 @@ onUnload(() => {
                 <text class="line-clamp-1">{{ item.productNames }}</text>
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">盘点时间：</text>{{ formatDateTime(item.checkTime) || '-' }}
+                <text class="mr-8rpx text-[#999]">盘点时间：</text>{{ formatDateTime(item.checkTime) }}
               </view>
               <view class="mb-12rpx flex text-28rpx text-[#666]">
                 <view class="flex-1">
@@ -119,7 +119,7 @@ onUnload(() => {
                 </view>
               </view>
               <view class="text-24rpx text-[#999]">
-                创建人：{{ item.creatorName || '-' }}
+                创建人：{{ item.creatorName }}
               </view>
             </view>
           </view>

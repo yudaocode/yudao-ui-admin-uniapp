@@ -232,7 +232,7 @@ async function handleDeleteResult(item: MesQcIndicatorResultRespVO) {
 /** 格式化检测值 */
 function formatResultValue(item: QcIndicatorResultDetail) {
   if (item.value === undefined || item.value === null || item.value === '') {
-    return '-'
+    return ''
   }
   if (item.valueType === MesQcResultValueTypeEnum.DICT && item.valueSpecification) {
     return getDictLabel(item.valueSpecification, item.value) || item.value
@@ -301,17 +301,17 @@ watch(
         >
           <view class="mb-12rpx">
             <view class="truncate text-28rpx text-[#333] font-semibold">
-              {{ item.code || '-' }}
+              {{ item.code }}
             </view>
             <view class="mt-6rpx truncate text-24rpx text-[#999]">
-              物资SN：{{ item.sn || '-' }}
+              物资SN：{{ item.sn }}
             </view>
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="text-[#999]">备注：</text>{{ item.remark || '-' }}
+            <text class="text-[#999]">备注：</text>{{ item.remark }}
           </view>
           <view class="text-24rpx text-[#999]">
-            创建时间：{{ formatDateTime(item.createTime) || '-' }}
+            创建时间：{{ formatDateTime(item.createTime) }}
           </view>
           <view class="mt-16rpx flex gap-12rpx">
             <wd-button class="flex-1" size="small" variant="plain" @click="openDetail(item)">
@@ -342,7 +342,7 @@ watch(
               {{ currentResult?.code || '检测值明细' }}
             </view>
             <view class="mt-4rpx truncate text-24rpx text-[#999]">
-              物资SN：{{ currentResult?.sn || '-' }}
+              物资SN：{{ currentResult?.sn }}
             </view>
           </view>
           <wd-button size="small" variant="plain" @click="detailVisible = false">
@@ -365,7 +365,7 @@ watch(
             >
               <view class="mb-10rpx flex items-center justify-between gap-16rpx">
                 <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-semibold">
-                  {{ item.indicatorName || '-' }}
+                  {{ item.indicatorName }}
                 </view>
                 <dict-tag v-if="item.valueType != null" :type="DICT_TYPE.MES_QC_RESULT_TYPE" :value="item.valueType" />
               </view>
@@ -376,7 +376,7 @@ watch(
                 值属性：{{ item.valueSpecification }}
               </view>
               <view class="text-24rpx text-[#999]">
-                备注：{{ item.remark || '-' }}
+                备注：{{ item.remark }}
               </view>
             </view>
           </view>

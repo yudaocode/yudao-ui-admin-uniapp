@@ -144,19 +144,19 @@ defineExpose({ open })
           >
             <view class="mb-12rpx flex items-center justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-                {{ item.no || '-' }}
+                {{ item.no }}
               </view>
               <wd-icon v-if="currentOrder?.id === item.id" name="check" size="18px" color="#1677ff" />
             </view>
             <view class="mb-8rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">客户：</text>{{ item.customerName || '-' }}
+              <text class="mr-8rpx text-[#999]">客户：</text>{{ item.customerName }}
             </view>
             <view v-if="item.productNames" class="mb-8rpx text-26rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">产品：</text>
               <text class="line-clamp-1">{{ item.productNames }}</text>
             </view>
             <view class="mb-8rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">订单时间：</text>{{ formatDateTime(item.orderTime) || '-' }}
+              <text class="mr-8rpx text-[#999]">订单时间：</text>{{ formatDateTime(item.orderTime) }}
             </view>
             <view class="flex text-26rpx text-[#666]">
               <view class="flex-1">

@@ -83,15 +83,15 @@ async function queryList(pageNo: number, pageSize: number) {
         <!-- 会话基本信息 -->
         <view class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="编号" :value="session?.id ?? sessionId ?? '-'" />
-            <wd-cell title="标题" :value="session?.title || decodeUrlText(props.title) || '-'" />
+            <wd-cell title="编号" :value="session?.id ?? sessionId" />
+            <wd-cell title="标题" :value="session?.title || decodeUrlText(props.title)" />
             <template v-if="session">
               <wd-cell title="Agent" :value="session.agentName || session.agentId" />
               <wd-cell title="用户" :value="session.userNickname || session.userId" />
               <wd-cell title="会话模型" :value="session.modelName || 'Agent 默认模型'" />
-              <wd-cell title="消息数" :value="session.messageCount ?? '-'" />
-              <wd-cell title="创建时间" :value="formatDateTime(session.createTime) || '-'" />
-              <wd-cell title="最近活跃" :value="formatDateTime(session.updateTime) || '-'" />
+              <wd-cell title="消息数" :value="session.messageCount" />
+              <wd-cell title="创建时间" :value="formatDateTime(session.createTime)" />
+              <wd-cell title="最近活跃" :value="formatDateTime(session.updateTime)" />
             </template>
           </wd-cell-group>
         </view>

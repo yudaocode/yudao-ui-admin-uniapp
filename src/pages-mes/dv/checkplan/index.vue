@@ -119,13 +119,13 @@ onUnload(() => {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.code || '-' }}
+                {{ item.code }}
               </view>
               <dict-tag :type="DICT_TYPE.MES_DV_CHECK_PLAN_STATUS" :value="item.status" />
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">方案名称：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.name || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.name }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">方案类型：</text>
@@ -133,7 +133,7 @@ onUnload(() => {
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">周期数量：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.cycleCount ?? '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.cycleCount }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">周期类型：</text>
@@ -141,15 +141,15 @@ onUnload(() => {
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">开始日期：</text>
-              <text class="min-w-0 flex-1 truncate">{{ formatDate(item.startDate) || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ formatDate(item.startDate) }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">结束日期：</text>
-              <text class="min-w-0 flex-1 truncate">{{ formatDate(item.endDate) || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ formatDate(item.endDate) }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">创建时间：</text>
-              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.createTime) || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.createTime) }}</text>
             </view>
           </view>
         </view>

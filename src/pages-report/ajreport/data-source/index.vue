@@ -113,7 +113,7 @@ onUnload(() => {
               <view v-if="item.description" class="truncate">
                 {{ item.description }}
               </view>
-              <view>更新时间：{{ formatDateTime(item.updateTime) || '-' }}</view>
+              <view>更新时间：{{ formatDateTime(item.updateTime) }}</view>
             </ReportCard>
           </view>
         </view>

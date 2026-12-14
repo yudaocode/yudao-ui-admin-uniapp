@@ -13,23 +13,23 @@
           {{ formatEmployeeChangeType(item.type) }}
         </text>
         <text class="text-26rpx text-[#999]">
-          {{ formatDateTime(item.effectTime) || '-' }}
+          {{ formatDateTime(item.effectTime) }}
         </text>
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
         原因：{{ formatEmployeeChangeReason(item.reason) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        部门：{{ item.oldDeptName || '-' }} → {{ item.newDeptName || '-' }}
+        部门：{{ item.oldDeptName }} → {{ item.newDeptName }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        岗位：{{ item.oldPostName || '-' }} → {{ item.newPostName || '-' }}
+        岗位：{{ item.oldPostName }} → {{ item.newPostName }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        岗位职级：{{ item.oldPostLevel || '-' }} → {{ item.newPostLevel || '-' }}
+        岗位职级：{{ item.oldPostLevel }} → {{ item.newPostLevel }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        上级：{{ item.oldLeaderEmployeeName || '-' }} → {{ item.newLeaderEmployeeName || '-' }}
+        上级：{{ item.oldLeaderEmployeeName }} → {{ item.newLeaderEmployeeName }}
       </view>
       <view v-if="item.remark" class="text-26rpx text-[#666]">
         备注：{{ item.remark }}

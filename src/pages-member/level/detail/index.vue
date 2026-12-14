@@ -93,7 +93,7 @@ onMounted(getDetail)
     <view>
       <wd-cell-group border>
         <wd-cell title="编号" :value="detailData?.id" />
-        <wd-cell title="等级名称" :value="detailData?.name || '-'" />
+        <wd-cell title="等级名称" :value="detailData?.name" />
         <wd-cell title="等级" :value="detailData?.level" />
         <wd-cell title="升级经验" :value="detailData?.experience" />
         <wd-cell title="享受折扣" :value="`${detailData?.discountPercent ?? 0}%`" />
@@ -106,7 +106,6 @@ onMounted(getDetail)
             mode="aspectFill"
             round
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="背景图">
           <wd-img
@@ -116,12 +115,11 @@ onMounted(getDetail)
             :height="60"
             mode="aspectFill"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

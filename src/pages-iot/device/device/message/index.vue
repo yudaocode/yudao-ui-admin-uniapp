@@ -103,9 +103,9 @@ function formatPayload(item: IotDeviceMessageRespVO) {
     return JSON.stringify({ code: item.code, msg: item.msg, data: item.data })
   }
   if (typeof item.params === 'string') {
-    return item.params || '-'
+    return item.params
   }
-  return item.params ? JSON.stringify(item.params) : '-'
+  return item.params ? JSON.stringify(item.params) : ''
 }
 
 /** 获取消息方法名称 */
@@ -272,14 +272,14 @@ onBeforeUnmount(() => {
         <view v-for="item in list" :key="item.id || item.requestId" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
           <view class="mb-16rpx flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex-1 text-30rpx text-[#333] font-semibold">
-              {{ getMethodLabel(item.method) || item.method || '-' }}
+              {{ getMethodLabel(item.method) || item.method }}
             </view>
             <view class="shrink-0 rounded-6rpx px-12rpx py-4rpx text-24rpx" :class="item.upstream ? 'bg-[#e6f4ff] text-[#1677ff]' : 'bg-[#f6ffed] text-[#52c41a]'">
               {{ item.upstream ? '上行' : '下行' }}
             </view>
           </view>
           <view class="mb-12rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">请求编号：</text>{{ item.requestId || '-' }}
+            <text class="mr-8rpx text-[#999]">请求编号：</text>{{ item.requestId }}
           </view>
           <view class="mb-12rpx text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">是否回复：</text>{{ item.reply ? '是' : '否' }}
@@ -300,7 +300,7 @@ onBeforeUnmount(() => {
             </view>
           </view>
           <view class="text-24rpx text-[#999]">
-            {{ formatDateTime(item.ts || item.reportTime) || '-' }}
+            {{ formatDateTime(item.ts || item.reportTime) }}
           </view>
         </view>
       </view>

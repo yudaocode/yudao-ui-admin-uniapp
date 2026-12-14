@@ -189,7 +189,7 @@ onUnload(() => {
         >
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-              {{ item.no || '-' }}
+              {{ item.no }}
             </view>
             <dict-tag v-if="item.status != null" :type="DICT_TYPE.TRADE_ORDER_STATUS" :value="item.status" />
           </view>
@@ -200,11 +200,11 @@ onUnload(() => {
           </view>
           <view class="mt-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">核销码：</text>
-            <text class="truncate">{{ item.pickUpVerifyCode || '-' }}</text>
+            <text class="truncate">{{ item.pickUpVerifyCode }}</text>
           </view>
           <view class="mt-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">创建时间：</text>
-            <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
         </view>
       </view>
@@ -237,9 +237,9 @@ onUnload(() => {
         <!-- 确认态：展示查到的订单，二次确认后核销 -->
         <template v-else>
           <wd-cell-group border>
-            <wd-cell title="订单号" :value="verifyOrder.no || '-'" />
+            <wd-cell title="订单号" :value="verifyOrder.no" />
             <wd-cell title="实付金额" :value="formatDisplayMoney(verifyOrder.payPrice)" />
-            <wd-cell title="下单时间" :value="formatDateTime(verifyOrder.createTime) || '-'" />
+            <wd-cell title="下单时间" :value="formatDateTime(verifyOrder.createTime)" />
           </wd-cell-group>
           <view class="mt-24rpx flex gap-20rpx">
             <wd-button class="flex-1" variant="plain" @click="verifyOrder = undefined">

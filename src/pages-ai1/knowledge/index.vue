@@ -217,10 +217,10 @@ onUnload(() => {
             </view>
             <view class="min-w-0 flex-1">
               <view class="truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-6rpx truncate text-24rpx text-[#999]">
-                {{ item.embeddingModelName || '-' }}
+                {{ item.embeddingModelName }}
               </view>
             </view>
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
@@ -236,7 +236,7 @@ onUnload(() => {
             <text v-else>未使用</text>
           </view>
           <view class="mt-12rpx text-24rpx text-[#999]">
-            文档 {{ item.documentCount ?? 0 }} · 引用 Agent {{ item.agentCount ?? 0 }} · {{ formatDateTime(item.createTime) || '-' }}
+            文档 {{ item.documentCount ?? 0 }} · 引用 Agent {{ item.agentCount ?? 0 }} · {{ formatDateTime(item.createTime) }}
           </view>
           <!-- 操作 -->
           <view class="mt-20rpx flex justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-20rpx" @click.stop>

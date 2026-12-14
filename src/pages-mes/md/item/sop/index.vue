@@ -65,7 +65,7 @@ function getProcessLabel(sop: MesMdProductSopRespVO): string {
   if (name && code) {
     return `${name} (${code})`
   }
-  return name || code || '-'
+  return name || code
 }
 
 /** 查询 SOP 列表 */
@@ -229,7 +229,7 @@ onMounted(() => {
               <view v-if="sop.remark">
                 备注：{{ sop.remark }}
               </view>
-              <view>创建时间：{{ formatDateTime(sop.createTime) || '-' }}</view>
+              <view>创建时间：{{ formatDateTime(sop.createTime) }}</view>
             </view>
             <view v-if="isEdit" class="mt-16rpx flex justify-end gap-16rpx">
               <wd-button v-if="canUpdate" size="small" variant="plain" @click="openForm('update', sop)">

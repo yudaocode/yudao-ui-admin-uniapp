@@ -90,7 +90,7 @@ const visibleGroups = computed(() => sceneFilter.value ? groups.value.filter(gro
           <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ item.title || '未命名镜头' }}</text>
         </view>
         <view class="mt-8rpx flex items-center justify-between text-24rpx text-[#999]">
-          <text>{{ item.duration ? `${item.duration} 秒` : '-' }}</text>
+          <text>{{ item.duration ? `${item.duration} 秒` : '' }}</text>
           <dict-tag v-if="item.videoStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="item.videoStatus" />
           <text v-else>未生成</text>
         </view>

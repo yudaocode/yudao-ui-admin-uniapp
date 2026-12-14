@@ -86,7 +86,7 @@ function handleDetail(id: number) {
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">用户类型：</text>
               <dict-tag :type="DICT_TYPE.USER_TYPE" :value="item.userType" />
-              <text class="ml-8rpx">（{{ item.userId ?? '-' }}）</text>
+              <text v-if="item.userId != null" class="ml-8rpx">（{{ item.userId }}）</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">短信渠道：</text>
@@ -106,11 +106,11 @@ function handleDetail(id: number) {
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">发送时间：</text>
-              <text>{{ formatDateTime(item.sendTime) || '-' }}</text>
+              <text>{{ formatDateTime(item.sendTime) }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">接收时间：</text>
-              <text>{{ formatDateTime(item.receiveTime) || '-' }}</text>
+              <text>{{ formatDateTime(item.receiveTime) }}</text>
             </view>
           </view>
         </view>

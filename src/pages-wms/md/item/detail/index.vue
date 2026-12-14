@@ -87,13 +87,13 @@ onMounted(getDetail)
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border title="基础信息">
-        <wd-cell title="商品名称" :value="detailData?.name || '-'" />
-        <wd-cell title="商品编号" :value="detailData?.code || '-'" />
-        <wd-cell title="商品分类" :value="detailData?.categoryName || '-'" />
-        <wd-cell title="商品品牌" :value="detailData?.brandName || '-'" />
-        <wd-cell title="商品单位" :value="detailData?.unit || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="商品名称" :value="detailData?.name" />
+        <wd-cell title="商品编号" :value="detailData?.code" />
+        <wd-cell title="商品分类" :value="detailData?.categoryName" />
+        <wd-cell title="商品品牌" :value="detailData?.brandName" />
+        <wd-cell title="商品单位" :value="detailData?.unit" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 规格列表 -->
@@ -106,16 +106,16 @@ onMounted(getDetail)
         class="mx-24rpx mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
       >
         <view class="border-b border-b-[#f5f5f5] px-24rpx py-20rpx text-28rpx text-[#333] font-semibold">
-          {{ sku.name || '-' }}
+          {{ sku.name }}
         </view>
         <wd-cell-group border>
-          <wd-cell title="规格编号" :value="sku.code || '-'" />
-          <wd-cell title="条码" :value="sku.barCode || '-'" />
-          <wd-cell title="长宽高(cm)" :value="formatDimensionText(sku.length, sku.width, sku.height) || '-'" />
-          <wd-cell title="净重(kg)" :value="formatWeight(sku.netWeight) || '-'" />
-          <wd-cell title="毛重(kg)" :value="formatWeight(sku.grossWeight) || '-'" />
-          <wd-cell title="成本价" :value="formatPrice(sku.costPrice) || '-'" />
-          <wd-cell title="销售价" :value="formatPrice(sku.sellingPrice) || '-'" />
+          <wd-cell title="规格编号" :value="sku.code" />
+          <wd-cell title="条码" :value="sku.barCode" />
+          <wd-cell title="长宽高(cm)" :value="formatDimensionText(sku.length, sku.width, sku.height)" />
+          <wd-cell title="净重(kg)" :value="formatWeight(sku.netWeight)" />
+          <wd-cell title="毛重(kg)" :value="formatWeight(sku.grossWeight)" />
+          <wd-cell title="成本价" :value="formatPrice(sku.costPrice)" />
+          <wd-cell title="销售价" :value="formatPrice(sku.sellingPrice)" />
         </wd-cell-group>
       </view>
     </view>

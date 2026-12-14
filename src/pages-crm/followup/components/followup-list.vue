@@ -119,15 +119,15 @@ onUnmounted(() => {
         >
           <view class="mb-12rpx flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex-1 text-28rpx text-[#333] font-semibold">
-              {{ item.creatorName || item.creator || '-' }}
+              {{ item.creatorName || item.creator }}
             </view>
             <dict-tag v-if="item.type !== undefined" :type="DICT_TYPE.CRM_FOLLOW_UP_TYPE" :value="item.type" />
           </view>
           <view class="mb-12rpx whitespace-pre-wrap text-28rpx text-[#666]">
-            {{ item.content || '-' }}
+            {{ item.content }}
           </view>
           <view class="mb-12rpx text-26rpx text-[#999]">
-            创建时间：{{ formatDateTime(item.createTime) || '-' }}
+            创建时间：{{ formatDateTime(item.createTime) }}
           </view>
           <view v-if="item.nextTime" class="mb-12rpx text-26rpx text-[#999]">
             下次联系：{{ formatDateTime(item.nextTime) }}

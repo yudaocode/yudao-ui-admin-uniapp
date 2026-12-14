@@ -152,35 +152,33 @@ onUnload(() => {
             <BarcodePreview class="mb-20rpx" :content="item.content" :format="item.format" :show-actions="false" />
             <view class="mb-16rpx flex items-center justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.bizCode || item.content || '-' }}
+                {{ item.bizCode || item.content }}
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">条码格式：</text>
-              <dict-tag v-if="item.format != null" :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="item.format" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="item.format" />
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">业务类型：</text>
-              <dict-tag v-if="item.bizType != null" :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" :value="item.bizType" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" :value="item.bizType" />
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">条码内容：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.content || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.content }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">业务编码：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.bizCode || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.bizCode }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">业务名称：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.bizName || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.bizName }}</text>
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">创建时间：</text>
-              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.createTime) || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.createTime) }}</text>
             </view>
           </view>
         </view>

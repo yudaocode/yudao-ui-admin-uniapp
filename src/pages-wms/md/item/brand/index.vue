@@ -118,14 +118,14 @@ onUnload(() => {
         >
           <view class="p-24rpx">
             <view class="mb-16rpx text-32rpx text-[#333] font-semibold">
-              {{ item.name || '-' }}
+              {{ item.name }}
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">品牌编号：</text>
-              <text>{{ item.code || '-' }}</text>
+              <text>{{ item.code }}</text>
             </view>
             <view class="mt-12rpx flex items-center text-24rpx text-[#999]">
-              <text>创建时间：{{ formatDateTime(item.createTime) || '-' }}</text>
+              <text>创建时间：{{ formatDateTime(item.createTime) }}</text>
             </view>
           </view>
         </view>

@@ -33,9 +33,9 @@ function handleBack() {
 /** 产品展示文案 */
 function getItemText(item: MesWmProductReceiptRespVO) {
   if (item.itemCode || item.itemName) {
-    return `${item.itemCode || '-'} / ${item.itemName || '-'}`.trim()
+    return `${item.itemCode || ''} / ${item.itemName || ''}`.trim()
   }
-  return item.itemId ? `物料 #${item.itemId}` : '-'
+  return item.itemId ? `物料 #${item.itemId}` : ''
 }
 
 /** 加载分页数据 */
@@ -128,17 +128,17 @@ onUnload(() => {
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
                 <view class="mt-4rpx truncate text-24rpx text-[#999]">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_WM_PRODUCT_RECPT_STATUS" :value="item.status" />
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">生产工单：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.workOrderCode || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.workOrderCode }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">产品物料：</text>
@@ -146,15 +146,15 @@ onUnload(() => {
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.specification }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">计量单位：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.unitMeasureName || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.unitMeasureName }}</text>
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">入库日期：</text>
-              <text class="min-w-0 flex-1 truncate">{{ formatDate(item.receiptDate) || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ formatDate(item.receiptDate) }}</text>
             </view>
           </view>
         </view>

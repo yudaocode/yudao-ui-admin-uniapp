@@ -123,20 +123,20 @@ onUnload(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="名称" :value="detailData?.name || '-'" />
-        <wd-cell title="条码" :value="detailData?.barCode || '-'" />
-        <wd-cell title="分类" :value="detailData?.categoryName || getCategoryName() || '-'" />
-        <wd-cell title="单位" :value="detailData?.unitName || getUnitName() || '-'" />
+        <wd-cell title="名称" :value="detailData?.name" />
+        <wd-cell title="条码" :value="detailData?.barCode" />
+        <wd-cell title="分类" :value="detailData?.categoryName || getCategoryName()" />
+        <wd-cell title="单位" :value="detailData?.unitName || getUnitName()" />
         <wd-cell title="状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="规格" :value="detailData?.standard || '-'" />
-        <wd-cell title="保质期天数" :value="detailData?.expiryDay ?? '-'" />
+        <wd-cell title="规格" :value="detailData?.standard" />
+        <wd-cell title="保质期天数" :value="detailData?.expiryDay" />
         <wd-cell title="重量(kg)" :value="formatDisplayValue(detailData?.weight)" />
         <wd-cell title="采购价格" :value="formatMoney(detailData?.purchasePrice)" />
         <wd-cell title="销售价格" :value="formatMoney(detailData?.salePrice)" />
         <wd-cell title="最低价格" :value="formatMoney(detailData?.minPrice)" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
 
       <!-- 底部安全区域 -->

@@ -32,7 +32,7 @@
             @click="handleDetail(item)"
           >
             <view class="mb-16rpx truncate text-32rpx text-[#333] font-semibold">
-              {{ item.name || '-' }}
+              {{ item.name }}
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">考核周期：</text>
@@ -42,14 +42,14 @@
               <text class="mr-8rpx text-[#999]">绩效得分：</text>{{ formatHrmScore(item.score) }}
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">绩效等级：</text>{{ item.resultLevel || '-' }}
+              <text class="mr-8rpx text-[#999]">绩效等级：</text>{{ item.resultLevel }}
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">绩效系数：</text>{{ item.coefficient ?? '-' }}
+              <text class="mr-8rpx text-[#999]">绩效系数：</text>{{ item.coefficient }}
             </view>
             <view class="text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">归档时间：</text>
-              {{ formatDateTime(item.archiveTime) || '-' }}
+              {{ formatDateTime(item.archiveTime) }}
             </view>
           </view>
         </view>

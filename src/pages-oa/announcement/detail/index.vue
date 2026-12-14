@@ -10,10 +10,10 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="公告标题" :value="detailData?.title ?? '-'" />
-        <wd-cell title="发布人" :value="detailData?.publisherUserName || '-'" />
-        <wd-cell title="发布时间" :value="formatDateTime(detailData?.createTime) || '-'" />
-        <wd-cell title="所属部门" :value="detailData?.publisherDeptName || '-'" />
+        <wd-cell title="公告标题" :value="detailData?.title" />
+        <wd-cell title="发布人" :value="detailData?.publisherUserName" />
+        <wd-cell title="发布时间" :value="formatDateTime(detailData?.createTime)" />
+        <wd-cell title="所属部门" :value="detailData?.publisherDeptName" />
         <wd-cell title="公告类型">
           <dict-tag :type="DICT_TYPE.OA_ANNOUNCEMENT_TYPE" :value="detailData?.type" />
         </wd-cell>

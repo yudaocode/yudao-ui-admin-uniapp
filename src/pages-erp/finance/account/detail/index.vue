@@ -125,17 +125,17 @@ onUnload(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="账户名称" :value="detailData?.name || '-'" />
-        <wd-cell title="账户编码" :value="detailData?.no || '-'" />
+        <wd-cell title="账户名称" :value="detailData?.name" />
+        <wd-cell title="账户编码" :value="detailData?.no" />
         <wd-cell title="账户状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
         <wd-cell title="是否默认">
           <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detailData?.defaultStatus" />
         </wd-cell>
-        <wd-cell title="排序" :value="detailData?.sort ?? '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="排序" :value="detailData?.sort" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 底部安全区域 -->

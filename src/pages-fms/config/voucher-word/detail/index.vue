@@ -117,10 +117,10 @@ onUnload(() => {
     <!-- 详情信息 -->
     <view v-if="detailData.id" class="p-24rpx">
       <wd-cell-group border>
-        <wd-cell title="凭证字" :value="detailData.name || '-'" />
-        <wd-cell title="打印标题" :value="detailData.printTitle || '-'" />
+        <wd-cell title="凭证字" :value="detailData.name" />
+        <wd-cell title="打印标题" :value="detailData.printTitle" />
         <wd-cell title="是否默认" :value="detailData.defaultStatus ? '是' : '否'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
     </view>
 

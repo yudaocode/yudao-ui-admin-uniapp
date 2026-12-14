@@ -66,7 +66,7 @@ const formData = reactive({
   yearTime: dayjs().startOf('year').valueOf() as number | string,
 }) // 搜索表单数据
 
-const yearText = computed(() => formatDate(formData.yearTime, 'YYYY') || '-')
+const yearText = computed(() => formatDate(formData.yearTime, 'YYYY'))
 const placeholder = computed(() => `年份:${yearText.value}`)
 const minDate = computed(() => { // 早于首个参保年不可选；未加载前沿用组件默认下限
   if (props.firstYear == null) {

@@ -152,7 +152,7 @@ onUnload(() => {
               <text class="mr-8rpx text-[#999]">数据目的：</text>{{ item.sinkIds?.length || 0 }} 个
             </view>
             <view class="text-24rpx text-[#999]">
-              创建时间：{{ formatDateTime(item.createTime) || '-' }}
+              创建时间：{{ formatDateTime(item.createTime) }}
             </view>
           </view>
         </view>

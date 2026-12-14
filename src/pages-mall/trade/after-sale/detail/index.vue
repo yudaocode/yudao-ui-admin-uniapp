@@ -184,18 +184,18 @@ onMounted(async () => {
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0">
               <view class="truncate text-32rpx text-[#333] font-semibold">
-                {{ detailData.no || '-' }}
+                {{ detailData.no }}
               </view>
               <view class="mt-8rpx text-24rpx text-[#999]">
-                申请时间：{{ formatDateTime(detailData.createTime) || '-' }}
+                申请时间：{{ formatDateTime(detailData.createTime) }}
               </view>
             </view>
             <dict-tag :type="DICT_TYPE.TRADE_AFTER_SALE_STATUS" :value="detailData.status" />
           </view>
           <view class="grid grid-cols-2 gap-x-20rpx gap-y-12rpx text-26rpx">
-            <view><text class="text-[#999]">订单号：</text>{{ detailData.orderNo || '-' }}</view>
-            <view><text class="text-[#999]">售后方式：</text>{{ getDictLabel(DICT_TYPE.TRADE_AFTER_SALE_WAY, detailData.way) || '-' }}</view>
-            <view><text class="text-[#999]">售后类型：</text>{{ getDictLabel(DICT_TYPE.TRADE_AFTER_SALE_TYPE, detailData.type) || '-' }}</view>
+            <view><text class="text-[#999]">订单号：</text>{{ detailData.orderNo }}</view>
+            <view><text class="text-[#999]">售后方式：</text>{{ getDictLabel(DICT_TYPE.TRADE_AFTER_SALE_WAY, detailData.way) }}</view>
+            <view><text class="text-[#999]">售后类型：</text>{{ getDictLabel(DICT_TYPE.TRADE_AFTER_SALE_TYPE, detailData.type) }}</view>
             <view><text class="text-[#999]">退款金额：</text>{{ formatDisplayMoney(detailData.refundPrice) }}</view>
           </view>
         </view>
@@ -213,7 +213,7 @@ onMounted(async () => {
             />
             <view class="min-w-0 flex-1">
               <view class="line-clamp-2 text-28rpx text-[#333] font-semibold">
-                {{ detailData.spuName || '-' }}
+                {{ detailData.spuName }}
               </view>
               <view class="mt-8rpx text-24rpx text-[#777]">
                 数量：{{ detailData.count || 0 }}
@@ -235,9 +235,9 @@ onMounted(async () => {
               <text class="text-[#999]">配送方式：</text>
               <dict-tag :type="DICT_TYPE.TRADE_DELIVERY_TYPE" :value="detailData.order.deliveryType" />
             </view>
-            <view><text class="text-[#999]">收货人：</text>{{ detailData.order.receiverName || '-' }}</view>
-            <view><text class="text-[#999]">手机号：</text>{{ detailData.order.receiverMobile || '-' }}</view>
-            <view><text class="text-[#999]">买家留言：</text>{{ detailData.order.userRemark || '-' }}</view>
+            <view><text class="text-[#999]">收货人：</text>{{ detailData.order.receiverName }}</view>
+            <view><text class="text-[#999]">手机号：</text>{{ detailData.order.receiverMobile }}</view>
+            <view><text class="text-[#999]">买家留言：</text>{{ detailData.order.userRemark }}</view>
           </view>
         </view>
 
@@ -246,8 +246,8 @@ onMounted(async () => {
             申请信息
           </view>
           <view class="text-26rpx space-y-10rpx">
-            <view><text class="text-[#999]">申请原因：</text>{{ detailData.applyReason || '-' }}</view>
-            <view><text class="text-[#999]">补充描述：</text>{{ detailData.applyDescription || '-' }}</view>
+            <view><text class="text-[#999]">申请原因：</text>{{ detailData.applyReason }}</view>
+            <view><text class="text-[#999]">补充描述：</text>{{ detailData.applyDescription }}</view>
             <view v-if="detailData.applyPicUrls?.length">
               <text class="text-[#999]">申请图片：</text>
               <view class="mt-12rpx flex flex-wrap gap-12rpx">
@@ -268,11 +268,11 @@ onMounted(async () => {
             处理信息
           </view>
           <view class="text-26rpx space-y-10rpx">
-            <view><text class="text-[#999]">审核备注：</text>{{ detailData.auditReason || '-' }}</view>
-            <view><text class="text-[#999]">审核时间：</text>{{ formatDateTime(detailData.auditTime) || '-' }}</view>
-            <view><text class="text-[#999]">退货物流：</text>{{ detailData.logisticsNo || '-' }}</view>
-            <view><text class="text-[#999]">收货时间：</text>{{ formatDateTime(detailData.receiveTime) || '-' }}</view>
-            <view><text class="text-[#999]">退款时间：</text>{{ formatDateTime(detailData.refundTime) || '-' }}</view>
+            <view><text class="text-[#999]">审核备注：</text>{{ detailData.auditReason }}</view>
+            <view><text class="text-[#999]">审核时间：</text>{{ formatDateTime(detailData.auditTime) }}</view>
+            <view><text class="text-[#999]">退货物流：</text>{{ detailData.logisticsNo }}</view>
+            <view><text class="text-[#999]">收货时间：</text>{{ formatDateTime(detailData.receiveTime) }}</view>
+            <view><text class="text-[#999]">退款时间：</text>{{ formatDateTime(detailData.refundTime) }}</view>
           </view>
         </view>
 
@@ -295,10 +295,10 @@ onMounted(async () => {
               </view>
               <view class="min-w-0 flex-1 pt-4rpx">
                 <view class="text-26rpx text-[#333]">
-                  {{ log.content || '-' }}
+                  {{ log.content }}
                 </view>
                 <view class="mt-6rpx text-22rpx text-[#999]">
-                  {{ formatDateTime(log.createTime) || '-' }}
+                  {{ formatDateTime(log.createTime) }}
                 </view>
               </view>
             </view>

@@ -31,10 +31,10 @@ const repairTotal = ref(0)
 /** 格式化计划频率 */
 function formatCycle(count?: number, type?: number) {
   if (count == null && type == null) {
-    return '-'
+    return ''
   }
   const typeLabel = type != null ? getDictLabel(DICT_TYPE.MES_DV_CYCLE_TYPE, type) : ''
-  return [count != null ? `${count}` : '', typeLabel].filter(Boolean).join(' / ') || '-'
+  return [count != null ? `${count}` : '', typeLabel].filter(Boolean).join(' / ')
 }
 
 /** 加载点检记录 */
@@ -153,13 +153,13 @@ onMounted(() => {
         >
           <view class="mb-10rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-medium">
-              {{ item.planCode || '-' }} / {{ item.planName || '-' }}
+              {{ item.planCode }} / {{ item.planName }}
             </view>
             <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_DV_CHECK_RECORD_STATUS" :value="item.status" />
           </view>
           <view class="text-24rpx text-[#666] space-y-6rpx">
-            <view>点检时间：{{ formatDateTime(item.checkTime) || '-' }}</view>
-            <view>点检人：{{ item.nickname || '-' }}</view>
+            <view>点检时间：{{ formatDateTime(item.checkTime) }}</view>
+            <view>点检人：{{ item.nickname }}</view>
             <view>频率：{{ formatCycle(item.planCycleCount, item.planCycleType) }}</view>
           </view>
         </view>
@@ -190,13 +190,13 @@ onMounted(() => {
         >
           <view class="mb-10rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-medium">
-              {{ item.planCode || '-' }} / {{ item.planName || '-' }}
+              {{ item.planCode }} / {{ item.planName }}
             </view>
             <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_MAINTEN_RECORD_STATUS" :value="item.status" />
           </view>
           <view class="text-24rpx text-[#666] space-y-6rpx">
-            <view>保养时间：{{ formatDateTime(item.maintenTime) || '-' }}</view>
-            <view>保养人：{{ item.nickname || '-' }}</view>
+            <view>保养时间：{{ formatDateTime(item.maintenTime) }}</view>
+            <view>保养人：{{ item.nickname }}</view>
             <view>频率：{{ formatCycle(item.planCycleCount, item.planCycleType) }}</view>
           </view>
         </view>
@@ -227,18 +227,17 @@ onMounted(() => {
         >
           <view class="mb-10rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-medium">
-              {{ item.code || '-' }} / {{ item.name || '-' }}
+              {{ item.code }} / {{ item.name }}
             </view>
             <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_DV_REPAIR_STATUS" :value="item.status" />
           </view>
           <view class="text-24rpx text-[#666] space-y-6rpx">
-            <view>报修日期：{{ formatDateTime(item.requireDate) || '-' }}</view>
-            <view>维修完成：{{ formatDateTime(item.finishDate) || '-' }}</view>
-            <view>维修人：{{ item.acceptedUserNickname || '-' }}</view>
+            <view>报修日期：{{ formatDateTime(item.requireDate) }}</view>
+            <view>维修完成：{{ formatDateTime(item.finishDate) }}</view>
+            <view>维修人：{{ item.acceptedUserNickname }}</view>
             <view>
               维修结果：
-              <dict-tag v-if="item.result != null" :type="DICT_TYPE.MES_DV_REPAIR_RESULT" :value="item.result" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.MES_DV_REPAIR_RESULT" :value="item.result" />
             </view>
           </view>
         </view>

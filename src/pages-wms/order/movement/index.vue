@@ -121,21 +121,21 @@ onUnload(() => {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
               <view class="text-32rpx text-[#333] font-semibold">
-                {{ item.no || '-' }}
+                {{ item.no }}
               </view>
               <dict-tag :type="DICT_TYPE.WMS_ORDER_STATUS" :value="item.status" />
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">单据日期：</text>
-              <text>{{ formatDate(item.orderTime) || '-' }}</text>
+              <text>{{ formatDate(item.orderTime) }}</text>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">来源仓库：</text>
-              <text>{{ item.sourceWarehouseName || '-' }}</text>
+              <text>{{ item.sourceWarehouseName }}</text>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">目标仓库：</text>
-              <text>{{ item.targetWarehouseName || '-' }}</text>
+              <text>{{ item.targetWarehouseName }}</text>
             </view>
             <view class="flex items-center justify-between text-28rpx text-[#666]">
               <text>数量：{{ formatQuantity(item.totalQuantity) || '0.00' }}</text>

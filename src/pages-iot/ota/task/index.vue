@@ -133,7 +133,7 @@ onUnload(() => {
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">固件编号：</text>
-            {{ item.firmwareId || '-' }}
+            {{ item.firmwareId }}
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">升级范围：</text>
@@ -144,7 +144,7 @@ onUnload(() => {
             {{ item.deviceSuccessCount || 0 }}/{{ item.deviceTotalCount || 0 }}
           </view>
           <view class="text-24rpx text-[#999]">
-            创建时间：{{ formatDateTime(item.createTime) || '-' }}
+            创建时间：{{ formatDateTime(item.createTime) }}
           </view>
         </view>
       </view>

@@ -9,18 +9,18 @@
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="成员" :value="detailData?.userName || '-'" />
-      <wd-cell title="部门" :value="detailData?.deptName || '-'" />
+      <wd-cell title="成员" :value="detailData?.userName" />
+      <wd-cell title="部门" :value="detailData?.deptName" />
       <wd-cell title="考勤类型">
         <dict-tag v-if="detailData" :type="DICT_TYPE.OA_ATTENDANCE_TYPE" :value="detailData.type" />
       </wd-cell>
       <wd-cell title="考勤状态">
         <dict-tag v-if="detailData" :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="detailData.status" />
       </wd-cell>
-      <wd-cell title="考勤时间" :value="formatDateTime(detailData?.attendanceTime) || '-'" />
-      <wd-cell title="考勤IP" :value="detailData?.attendanceIp || '-'" />
-      <wd-cell title="备注" :value="detailData?.remark || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+      <wd-cell title="考勤时间" :value="formatDateTime(detailData?.attendanceTime)" />
+      <wd-cell title="考勤IP" :value="detailData?.attendanceIp" />
+      <wd-cell title="备注" :value="detailData?.remark" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
     </wd-cell-group>
 
     <!-- 底部操作按钮 -->

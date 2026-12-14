@@ -33,12 +33,12 @@ function handleBack() {
 
 /** 产品名称（记录仅返回 ID，本地解析） */
 function productLabel(record: IotAlertRecordRespVO) {
-  return record.productId != null ? productMap.value[String(record.productId)] || String(record.productId) : '-'
+  return record.productId != null ? productMap.value[String(record.productId)] || String(record.productId) : ''
 }
 
 /** 设备名称（记录仅返回 ID，本地解析） */
 function deviceLabel(record: IotAlertRecordRespVO) {
-  return record.deviceId != null ? deviceMap.value[String(record.deviceId)] || String(record.deviceId) : '-'
+  return record.deviceId != null ? deviceMap.value[String(record.deviceId)] || String(record.deviceId) : ''
 }
 
 /** 查询告警记录列表 */
@@ -133,7 +133,7 @@ onUnload(() => {
           <view class="flex items-center justify-between">
             <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="item.processStatus" />
             <text class="text-24rpx text-[#999]">
-              {{ formatDateTime(item.createTime) || '-' }}
+              {{ formatDateTime(item.createTime) }}
             </text>
           </view>
         </view>

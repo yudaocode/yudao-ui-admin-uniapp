@@ -115,13 +115,13 @@ const startMonthText = computed(() => {
   if (!formData.startMonth) {
     return '全部'
   }
-  return formatDate(formData.startMonth, 'YYYY-MM') || '-'
+  return formatDate(formData.startMonth, 'YYYY-MM')
 })
 const endMonthText = computed(() => {
   if (!formData.endMonth) {
     return '全部'
   }
-  return formatDate(formData.endMonth, 'YYYY-MM') || '-'
+  return formatDate(formData.endMonth, 'YYYY-MM')
 })
 const placeholder = computed(() => {
   const conditions: string[] = []

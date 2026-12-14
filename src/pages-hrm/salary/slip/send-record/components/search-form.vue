@@ -73,7 +73,7 @@ const monthText = computed(() => {
   if (!formData.month) {
     return '全部'
   }
-  return formatDate(formData.month, 'YYYY-MM') || '-'
+  return formatDate(formData.month, 'YYYY-MM')
 })
 const placeholder = computed(() => `工资月份:${monthText.value}`)
 

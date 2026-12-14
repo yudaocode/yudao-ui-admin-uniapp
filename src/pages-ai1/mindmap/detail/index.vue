@@ -88,13 +88,12 @@ onMounted(getDetail)
       <view class="p-24rpx">
         <view class="overflow-hidden rounded-16rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="生成主题" :value="detailData?.prompt || '-'" />
+            <wd-cell title="生成主题" :value="detailData?.prompt" />
             <wd-cell title="平台">
               <dict-tag v-if="detailData?.platform" :type="DICT_TYPE.AI_PLATFORM" :value="detailData.platform" />
-              <text v-else>-</text>
             </wd-cell>
-            <wd-cell title="模型" :value="detailData?.model || '-'" />
-            <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+            <wd-cell title="模型" :value="detailData?.model" />
+            <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
           </wd-cell-group>
         </view>
 

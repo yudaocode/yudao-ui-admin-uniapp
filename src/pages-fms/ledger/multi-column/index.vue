@@ -174,7 +174,7 @@ onMounted(async () => {
                 <!-- 凭证分录行 -->
                 <view v-if="row.rowType === FmsLedgerRowType.VOUCHER" class="border-0 border-b border-[#f5f5f5] border-b-solid px-24rpx py-20rpx">
                   <view class="mb-8rpx flex items-center justify-between gap-16rpx">
-                    <text class="text-26rpx text-[#999]">{{ row.accountDate || '-' }}</text>
+                    <text class="text-26rpx text-[#999]">{{ row.accountDate }}</text>
                     <text
                       v-if="row.voucherId && hasAccessByCodes(['fms:voucher:query'])"
                       class="text-26rpx text-[#1677ff]"
@@ -185,7 +185,7 @@ onMounted(async () => {
                     <text v-else class="text-26rpx text-[#999]">{{ row.voucherNumber || '' }}</text>
                   </view>
                   <view class="mb-8rpx text-28rpx text-[#333]">
-                    {{ row.digest || '-' }}
+                    {{ row.digest }}
                   </view>
                   <view class="flex flex-wrap items-center gap-x-24rpx gap-y-4rpx text-26rpx text-[#666]">
                     <text>借方 {{ formatFmsMoney(row.debitAmount) }}</text>

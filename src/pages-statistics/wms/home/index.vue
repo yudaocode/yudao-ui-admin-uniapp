@@ -34,7 +34,7 @@
           </wd-cell-group>
           <view class="flex items-center justify-between px-24rpx py-16rpx text-24rpx text-[#999]">
             <text>统计时间</text>
-            <text>{{ statTime || '-' }}</text>
+            <text>{{ statTime }}</text>
           </view>
           <view v-if="loadError" class="border-t border-t-[#f5f5f5] px-24rpx py-16rpx text-24rpx text-[#fa8c16]">
             部分统计数据加载失败，请稍后刷新

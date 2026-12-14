@@ -110,22 +110,22 @@ onUnload(() => {
         >
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-              {{ item.name || '-' }}
+              {{ item.name }}
             </view>
             <dict-tag v-if="item.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
           </view>
 
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">联系电话：</text>
-            <text>{{ item.phone || '-' }}</text>
+            <text>{{ item.phone }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">营业开始：</text>
-            <text>{{ item.openingTime || '-' }}</text>
+            <text>{{ item.openingTime }}</text>
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">营业结束：</text>
-            <text>{{ item.closingTime || '-' }}</text>
+            <text>{{ item.closingTime }}</text>
           </view>
         </view>
       </view>

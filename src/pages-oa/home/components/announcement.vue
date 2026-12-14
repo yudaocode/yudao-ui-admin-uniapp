@@ -24,7 +24,7 @@
             {{ item.title }}
           </view>
           <view class="mt-2rpx text-22rpx text-[#999]">
-            {{ item.publisherDeptName || '-' }} · {{ formatDate(item.createTime) }}
+            {{ item.publisherDeptName }} · {{ formatDate(item.createTime) }}
           </view>
         </view>
         <dict-tag :type="DICT_TYPE.OA_PRIORITY" :value="item.priority" />

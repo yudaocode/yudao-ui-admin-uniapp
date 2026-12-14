@@ -168,17 +168,17 @@ onUnload(() => {
     <!-- 详情信息 -->
     <view v-if="detailData.id" class="p-24rpx">
       <wd-cell-group border>
-        <wd-cell title="项目编码" :value="detailData.code || '-'" />
-        <wd-cell title="项目名称" :value="detailData.name || '-'" />
+        <wd-cell title="项目编码" :value="detailData.code" />
+        <wd-cell title="项目名称" :value="detailData.name" />
         <template v-if="isInventory">
-          <wd-cell title="规格" :value="detailData.specification || '-'" />
-          <wd-cell title="单位" :value="detailData.unit || '-'" />
+          <wd-cell title="规格" :value="detailData.specification" />
+          <wd-cell title="单位" :value="detailData.unit" />
         </template>
-        <wd-cell title="备注" :value="detailData.remark || '-'" />
+        <wd-cell title="备注" :value="detailData.remark" />
         <wd-cell title="状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
     </view>
 

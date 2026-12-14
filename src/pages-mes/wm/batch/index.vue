@@ -64,9 +64,9 @@ function handleReset() {
 /** 物料展示 */
 function getItemText(item: MesWmBatchRespVO) {
   if (item.itemCode || item.itemName) {
-    return `${item.itemCode || '-'} / ${item.itemName || '-'}`.trim()
+    return `${item.itemCode || ''} / ${item.itemName || ''}`.trim()
   }
-  return item.itemId ? `物料 #${item.itemId}` : '-'
+  return item.itemId ? `物料 #${item.itemId}` : ''
 }
 
 /** 规格单位展示 */
@@ -74,7 +74,7 @@ function getSpecUnitText(item: MesWmBatchRespVO) {
   return [
     item.itemSpecification,
     item.unitName,
-  ].filter(Boolean).join(' / ') || '-'
+  ].filter(Boolean).join(' / ')
 }
 
 /** 供应商展示 */
@@ -82,7 +82,7 @@ function getVendorText(item: MesWmBatchRespVO) {
   return [
     item.vendorCode,
     item.vendorName,
-  ].filter(Boolean).join(' / ') || '-'
+  ].filter(Boolean).join(' / ')
 }
 
 /** 客户展示 */
@@ -90,7 +90,7 @@ function getClientText(item: MesWmBatchRespVO) {
   return [
     item.clientCode,
     item.clientName,
-  ].filter(Boolean).join(' / ') || '-'
+  ].filter(Boolean).join(' / ')
 }
 
 /** 查看批次详情 */
@@ -144,7 +144,7 @@ onUnload(() => {
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
                 <view class="mt-4rpx truncate text-24rpx text-[#999]">
                   {{ item.lotNumber || '无生产批号' }}
@@ -170,11 +170,11 @@ onUnload(() => {
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">订单编号：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.purchaseOrderCode || item.salesOrderCode || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.purchaseOrderCode || item.salesOrderCode }}</text>
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">入库日期：</text>
-              <text class="min-w-0 flex-1 truncate">{{ formatDate(item.receiptDate) || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ formatDate(item.receiptDate) }}</text>
             </view>
           </view>
         </view>

@@ -277,10 +277,10 @@ onMounted(async () => {
             type="date"
           />
           <wd-form-item title="动态开始时间" title-width="220rpx">
-            <text>{{ formatDateTime(formData.startTime) || '-' }}</text>
+            <text>{{ formatDateTime(formData.startTime) }}</text>
           </wd-form-item>
           <wd-form-item title="动态结束时间" title-width="220rpx">
-            <text>{{ formatDateTime(formData.endTime) || '-' }}</text>
+            <text>{{ formatDateTime(formData.endTime) }}</text>
           </wd-form-item>
           <UserFormPicker
             v-model="formData.userId"
@@ -298,8 +298,7 @@ onMounted(async () => {
             <wd-switch v-model="formData.frozen" :disabled="isHeaderReadonly" />
           </wd-form-item>
           <wd-form-item v-if="currentId" title="单据状态" title-width="220rpx">
-            <dict-tag v-if="formData.status != null" :type="DICT_TYPE.MES_WM_STOCK_TAKING_TASK_STATUS" :value="formData.status" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_WM_STOCK_TAKING_TASK_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="220rpx" prop="remark">
             <wd-textarea

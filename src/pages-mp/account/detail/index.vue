@@ -41,7 +41,7 @@ const moreActions = computed(() => {
 
 /** 格式化敏感配置，详情页不直接展示凭据 */
 function formatSecret(value?: string) {
-  return value ? '******' : '-'
+  return value ? '******' : ''
 }
 
 /** 返回上一页 */
@@ -143,22 +143,21 @@ onMounted(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="名称" :value="detailData?.name || '-'" />
-        <wd-cell title="微信号" :value="detailData?.account || '-'" />
-        <wd-cell title="AppID" :value="detailData?.appId || '-'" />
+        <wd-cell title="名称" :value="detailData?.name" />
+        <wd-cell title="微信号" :value="detailData?.account" />
+        <wd-cell title="AppID" :value="detailData?.appId" />
         <wd-cell title="Token" :value="formatSecret(detailData?.token)" />
         <wd-cell title="加解密密钥" :value="formatSecret(detailData?.aesKey)" />
         <wd-cell title="服务器地址">
           <view class="break-all text-right text-26rpx text-[#666]">
-            http://服务端地址/admin-api/mp/open/{{ detailData?.appId || '-' }}
+            http://服务端地址/admin-api/mp/open/{{ detailData?.appId }}
           </view>
         </wd-cell>
         <wd-cell title="二维码">
           <wd-img v-if="detailData?.qrCodeUrl" :src="detailData.qrCodeUrl" width="180rpx" height="180rpx" mode="aspectFit" enable-preview />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

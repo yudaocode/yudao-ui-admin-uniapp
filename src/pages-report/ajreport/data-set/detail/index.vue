@@ -181,18 +181,18 @@ onMounted(() => {
     <!-- 详情内容 -->
     <view class="pb-180rpx">
       <wd-cell-group border>
-        <wd-cell title="数据集名称" :value="detailData?.name || '-'" />
-        <wd-cell title="数据集编码" :value="detailData?.code || '-'" />
+        <wd-cell title="数据集名称" :value="detailData?.name" />
+        <wd-cell title="数据集编码" :value="detailData?.code" />
         <wd-cell title="数据集类型">
           <dict-tag :type="DICT_TYPE.REPORT_AJ_DATA_SET_TYPE" :value="detailData?.type" />
         </wd-cell>
-        <wd-cell title="数据源" :value="detailData?.sourceCode || '-'" />
+        <wd-cell title="数据源" :value="detailData?.sourceCode" />
         <wd-cell title="状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
         <wd-cell title="结果缓存" :value="detailData?.cacheTime ? `${detailData.cacheTime} 秒` : '不缓存'" />
-        <wd-cell title="描述" :value="detailData?.description || '-'" />
-        <wd-cell title="更新时间" :value="formatDateTime(detailData?.updateTime) || '-'" />
+        <wd-cell title="描述" :value="detailData?.description" />
+        <wd-cell title="更新时间" :value="formatDateTime(detailData?.updateTime)" />
       </wd-cell-group>
 
       <!-- 查询：SQL 文本或 HTTP 请求定义 -->
@@ -200,7 +200,7 @@ onMounted(() => {
         {{ detailData?.type === 'http' ? '请求定义' : '查询 SQL' }}
       </view>
       <view class="mx-24rpx rounded-12rpx bg-white p-24rpx">
-        <text class="break-all text-24rpx text-[#333] leading-40rpx" user-select>{{ queryText || '-' }}</text>
+        <text class="break-all text-24rpx text-[#333] leading-40rpx" user-select>{{ queryText }}</text>
       </view>
 
       <!-- 查询参数 -->
@@ -213,7 +213,7 @@ onMounted(() => {
           :key="param.name"
           :title="param.name"
           :label="param.description || undefined"
-          :value="`${param.required ? '必填，' : ''}示例值：${param.sampleValue ?? '-'}`"
+          :value="`${param.required ? '必填，' : ''}示例值：${param.sampleValue ?? ''}`"
         />
         <wd-cell v-if="!detailData?.params?.length" title="无查询参数" />
       </wd-cell-group>
@@ -241,7 +241,7 @@ onMounted(() => {
         {{ testResult ? testTitle : '结果样例' }}
       </view>
       <view class="mx-24rpx rounded-12rpx bg-white p-24rpx">
-        <text class="break-all text-24rpx text-[#333] leading-40rpx" user-select>{{ resultText || '-' }}</text>
+        <text class="break-all text-24rpx text-[#333] leading-40rpx" user-select>{{ resultText }}</text>
       </view>
       <view class="px-32rpx py-16rpx text-24rpx text-[#999] leading-40rpx">
         测试预览按已保存的查询、参数示例值和数据转换取数，不保存结果。编辑 SQL、参数和脚本请在电脑端管理后台操作。

@@ -129,7 +129,7 @@ onUnload(() => {
                     {{ item.name }}
                   </view>
                   <view class="mt-4rpx text-24rpx text-[#999]">
-                    等级 {{ item.level ?? '-' }}
+                    等级 {{ item.level }}
                   </view>
                 </view>
               </view>
@@ -154,7 +154,7 @@ onUnload(() => {
               </view>
               <view>
                 <view class="text-30rpx text-[#333] font-semibold">
-                  {{ formatDate(item.createTime) || '-' }}
+                  {{ formatDate(item.createTime) }}
                 </view>
                 <view class="mt-4rpx text-22rpx text-[#999]">
                   创建时间

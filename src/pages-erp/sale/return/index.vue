@@ -108,14 +108,14 @@ onUnload(() => {
                 <dict-tag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="item.status" />
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">客户：</text>{{ item.customerName || '-' }}
+                <text class="mr-8rpx text-[#999]">客户：</text>{{ item.customerName }}
               </view>
               <view v-if="item.productNames" class="mb-12rpx text-28rpx text-[#666]">
                 <text class="mr-8rpx text-[#999]">产品：</text>
                 <text class="line-clamp-1">{{ item.productNames }}</text>
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">退货时间：</text>{{ formatDateTime(item.returnTime) || '-' }}
+                <text class="mr-8rpx text-[#999]">退货时间：</text>{{ formatDateTime(item.returnTime) }}
               </view>
               <view v-if="item.orderNo" class="mb-12rpx text-28rpx text-[#666]">
                 <text class="mr-8rpx text-[#999]">关联订单：</text>{{ item.orderNo }}

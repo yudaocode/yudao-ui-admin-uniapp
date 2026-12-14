@@ -223,7 +223,7 @@
                   <dict-tag v-if="item.state != null" :type="DICT_TYPE.IOT_DEVICE_STATE" :value="item.state" />
                 </view>
                 <view class="text-24rpx text-[#999]">
-                  {{ item.productName || '-' }} | {{ item.longitude }}, {{ item.latitude }}
+                  {{ item.productName }} | {{ item.longitude }}, {{ item.latitude }}
                 </view>
               </view>
               <view
@@ -437,7 +437,7 @@ const nativeMarkers = computed<any[]>(() => deviceLocationList.value.map((device
     ...NATIVE_MAP_MARKER,
     title: getDeviceTitle(device),
     callout: {
-      content: `${getDeviceTitle(device)}\n产品：${device.productName || '-'}\n状态：${config.name}\n点击查看详情 ›`,
+      content: `${getDeviceTitle(device)}\n产品：${device.productName ?? ''}\n状态：${config.name}\n点击查看详情 ›`,
       color: '#333333',
       fontSize: 12,
       borderRadius: 6,
@@ -461,7 +461,7 @@ function handleBack() {
 /** 格式化趋势时间 */
 function formatTrendTime(time?: string) {
   if (!time) {
-    return '-'
+    return ''
   }
   if (filters.interval === 1) {
     return formatDate(time, 'MM-DD')
@@ -490,7 +490,7 @@ function getStateConfig(state?: number) {
 // #ifdef H5
 /** 转义地图弹窗内容 */
 function escapeHtml(value?: number | string) {
-  return String(value ?? '-').replace(/[&<>"']/g, char => ({
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;',
     '<': '&lt;',
     '>': '&gt;',

@@ -81,12 +81,12 @@ function payStatusClass(item: PayDemoOrderRespVO) {
 /** 退款时间展示 */
 function getRefundText(item: PayDemoOrderRespVO) {
   if (item.refundTime) {
-    return formatDateTime(item.refundTime) || '-'
+    return formatDateTime(item.refundTime)
   }
   if (item.payRefundId) {
     return '退款中，等待退款结果'
   }
-  return '-'
+  return ''
 }
 
 /** 新增示例订单 */
@@ -189,7 +189,7 @@ async function handleRefund(item: PayDemoOrderRespVO) {
                 {{ item.spuName || `示例订单 #${item.id}` }}
               </view>
               <view class="mt-6rpx text-24rpx text-[#999]">
-                订单编号：{{ item.id || '-' }}
+                订单编号：{{ item.id }}
               </view>
             </view>
             <view class="shrink-0 rounded-8rpx px-12rpx py-4rpx text-22rpx" :class="payStatusClass(item)">
@@ -203,11 +203,11 @@ async function handleRefund(item: PayDemoOrderRespVO) {
 
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">用户编号：</text>
-            <text>{{ item.userId || '-' }}</text>
+            <text>{{ item.userId }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">创建时间：</text>
-            <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
           <view v-if="item.payOrderId" class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">支付单号：</text>

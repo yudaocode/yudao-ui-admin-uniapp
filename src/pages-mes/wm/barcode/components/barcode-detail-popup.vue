@@ -118,21 +118,18 @@ defineExpose({ open, openByBusiness })
           <BarcodePreview :content="barcodeData.content" :format="barcodeData.format" />
           <wd-cell-group border class="mt-24rpx">
             <wd-cell title="条码格式">
-              <dict-tag v-if="barcodeData.format != null" :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="barcodeData.format" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="barcodeData.format" />
             </wd-cell>
             <wd-cell title="业务类型">
-              <dict-tag v-if="barcodeData.bizType != null" :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" :value="barcodeData.bizType" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" :value="barcodeData.bizType" />
             </wd-cell>
-            <wd-cell title="条码内容" :value="barcodeData.content || '-'" />
-            <wd-cell title="业务编码" :value="barcodeData.bizCode || '-'" />
-            <wd-cell title="业务名称" :value="barcodeData.bizName || '-'" />
+            <wd-cell title="条码内容" :value="barcodeData.content" />
+            <wd-cell title="业务编码" :value="barcodeData.bizCode" />
+            <wd-cell title="业务名称" :value="barcodeData.bizName" />
             <wd-cell title="状态">
-              <dict-tag v-if="barcodeData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="barcodeData.status" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="barcodeData.status" />
             </wd-cell>
-            <wd-cell title="创建时间" :value="formatDateTime(barcodeData.createTime) || '-'" />
+            <wd-cell title="创建时间" :value="formatDateTime(barcodeData.createTime)" />
           </wd-cell-group>
         </view>
       </scroll-view>

@@ -218,7 +218,7 @@ onMounted(async () => {
             </wd-tag>
           </view>
           <view class="mb-12rpx text-24rpx text-[#999]">
-            {{ item.deleteUserName || '-' }} 删除于 {{ formatDateTime(item.deleteTime) || '-' }}
+            {{ item.deleteUserName }} 删除于 {{ formatDateTime(item.deleteTime) }}
             <text v-if="item.fileSize != null"> · {{ formatKnowledgeFileSize(item.fileSize) }}</text>
           </view>
           <view class="flex justify-end gap-16rpx">

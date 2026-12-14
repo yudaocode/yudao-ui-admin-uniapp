@@ -132,18 +132,18 @@ onUnload(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="编号" :value="detailData?.id || '-'" />
-        <wd-cell title="知识库编号" :value="detailData?.knowledgeId || '-'" />
-        <wd-cell title="文档编号" :value="detailData?.documentId || '-'" />
-        <wd-cell title="向量编号" :value="detailData?.vectorId || '-'" />
+        <wd-cell title="编号" :value="detailData?.id" />
+        <wd-cell title="知识库编号" :value="detailData?.knowledgeId" />
+        <wd-cell title="文档编号" :value="detailData?.documentId" />
+        <wd-cell title="向量编号" :value="detailData?.vectorId" />
         <wd-cell title="分段内容">
           <view class="whitespace-pre-wrap break-all text-26rpx text-[#666] leading-42rpx">
-            {{ detailData?.content || '-' }}
+            {{ detailData?.content }}
           </view>
         </wd-cell>
-        <wd-cell title="字符数" :value="detailData?.contentLength ?? '-'" />
-        <wd-cell title="Token 数" :value="detailData?.tokens ?? '-'" />
-        <wd-cell title="召回次数" :value="detailData?.retrievalCount ?? '-'" />
+        <wd-cell title="字符数" :value="detailData?.contentLength" />
+        <wd-cell title="Token 数" :value="detailData?.tokens" />
+        <wd-cell title="召回次数" :value="detailData?.retrievalCount" />
         <wd-cell title="状态">
           <wd-switch
             v-if="hasAccessByCodes(['ai1:knowledge:update']) && detailData"
@@ -153,9 +153,8 @@ onUnload(() => {
             @change="handleStatusChange"
           />
           <dict-tag v-else-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

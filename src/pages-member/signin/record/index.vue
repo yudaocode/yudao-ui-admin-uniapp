@@ -100,7 +100,7 @@ function handleReset() {
             第 {{ item.day || 0 }} 天
           </view>
           <view class="text-24rpx text-[#999]">
-            {{ formatDateTime(item.createTime) || '-' }}
+            {{ formatDateTime(item.createTime) }}
           </view>
         </view>
       </view>

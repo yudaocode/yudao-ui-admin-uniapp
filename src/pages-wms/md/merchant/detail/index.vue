@@ -87,21 +87,21 @@ onMounted(getDetail)
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="企业编号" :value="detailData?.code || '-'" />
-        <wd-cell title="企业名称" :value="detailData?.name || '-'" />
+        <wd-cell title="企业编号" :value="detailData?.code" />
+        <wd-cell title="企业名称" :value="detailData?.name" />
         <wd-cell title="企业类型">
           <dict-tag :type="DICT_TYPE.WMS_MERCHANT_TYPE" :value="detailData?.type" />
         </wd-cell>
-        <wd-cell title="级别" :value="detailData?.level || '-'" />
-        <wd-cell title="联系人" :value="detailData?.contact || '-'" />
-        <wd-cell title="手机号" :value="detailData?.mobile || '-'" />
-        <wd-cell title="座机号" :value="detailData?.telephone || '-'" />
-        <wd-cell title="Email" :value="detailData?.email || '-'" />
-        <wd-cell title="开户行" :value="detailData?.bankName || '-'" />
-        <wd-cell title="银行账户" :value="detailData?.bankAccount || '-'" />
-        <wd-cell title="地址" :value="detailData?.address || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="级别" :value="detailData?.level" />
+        <wd-cell title="联系人" :value="detailData?.contact" />
+        <wd-cell title="手机号" :value="detailData?.mobile" />
+        <wd-cell title="座机号" :value="detailData?.telephone" />
+        <wd-cell title="Email" :value="detailData?.email" />
+        <wd-cell title="开户行" :value="detailData?.bankName" />
+        <wd-cell title="银行账户" :value="detailData?.bankAccount" />
+        <wd-cell title="地址" :value="detailData?.address" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

@@ -306,14 +306,14 @@ function isDelta(item: IotDeviceShadowPropertyRespVO) {
 /** 格式化属性值 */
 function formatValue(value: any) {
   if (value === undefined || value === null) {
-    return '-'
+    return ''
   }
   return typeof value === 'object' ? JSON.stringify(value) : String(value)
 }
 
 /** 格式化秒级时间戳 */
 function formatTime(epochSecond?: number) {
-  return epochSecond ? formatDateTime(epochSecond * 1000) : '-'
+  return epochSecond ? formatDateTime(epochSecond * 1000) : ''
 }
 
 /** 初始化 */
@@ -389,7 +389,7 @@ onMounted(() => {
                 待同步
               </view>
               <view class="shrink-0 rounded-6rpx bg-[#f0f5ff] px-12rpx py-4rpx text-22rpx text-[#2f54eb]">
-                {{ item.dataType || '-' }}
+                {{ item.dataType }}
               </view>
             </view>
             <view class="mb-16rpx text-24rpx text-[#999]">

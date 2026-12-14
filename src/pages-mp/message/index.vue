@@ -121,10 +121,10 @@ function handleOpenChat(item: MpMessageRespVO) {
           <view class="mb-16rpx flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex-1">
               <view class="truncate text-30rpx text-[#333] font-semibold">
-                {{ item.openid || '-' }}
+                {{ item.openid }}
               </view>
               <view class="text-24rpx text-[#999]">
-                {{ formatDateTime(item.createTime) || '-' }}
+                {{ formatDateTime(item.createTime) }}
               </view>
             </view>
             <view class="flex flex-col items-end gap-8rpx">

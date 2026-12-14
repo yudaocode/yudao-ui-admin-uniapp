@@ -69,7 +69,7 @@
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">考勤时间：</text>
-            <text>{{ formatDateTime(item.attendanceTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.attendanceTime) }}</text>
           </view>
         </view>
       </view>

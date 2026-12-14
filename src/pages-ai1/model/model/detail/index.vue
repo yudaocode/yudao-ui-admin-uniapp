@@ -87,7 +87,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确定要删除模型【${detailData.value?.name || '-'}】吗？`,
+      msg: `确定要删除模型【${detailData.value?.name ?? ''}】吗？`,
     })
   } catch {
     return
@@ -130,34 +130,32 @@ onUnload(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="模型名字" :value="detailData?.name || '-'" />
-        <wd-cell title="模型标识" :value="detailData?.model || '-'" />
-        <wd-cell title="模型简介" :value="detailData?.description || '-'" />
+        <wd-cell title="模型名字" :value="detailData?.name" />
+        <wd-cell title="模型标识" :value="detailData?.model" />
+        <wd-cell title="模型简介" :value="detailData?.description" />
         <wd-cell title="模型图标">
           <wd-img v-if="detailData?.iconUrl" :src="detailData.iconUrl" width="80rpx" height="80rpx" radius="12rpx" mode="aspectFill" enable-preview />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="模型平台">
           <dict-tag v-if="detailData?.platform" :type="DICT_TYPE.AI_PLATFORM" :value="detailData.platform" />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="模型类型">
           <dict-tag :type="DICT_TYPE.AI_MODEL_TYPE" :value="detailData?.type" />
         </wd-cell>
-        <wd-cell title="模型供应商" :value="providerName || '-'" />
-        <wd-cell title="排序" :value="detailData?.sort ?? '-'" />
+        <wd-cell title="模型供应商" :value="providerName" />
+        <wd-cell title="排序" :value="detailData?.sort" />
         <template v-if="detailData?.type === AiModelTypeEnum.CHAT">
-          <wd-cell title="温度参数" :value="detailData.temperature ?? '-'" />
-          <wd-cell title="上下文窗口" :value="detailData.contextTokens ?? '-'" />
-          <wd-cell title="输出 Token 上限" :value="detailData.maxOutputTokens ?? '-'" />
-          <wd-cell title="输入能力" :value="detailData.inputModalities?.join(', ') || '-'" />
+          <wd-cell title="温度参数" :value="detailData.temperature" />
+          <wd-cell title="上下文窗口" :value="detailData.contextTokens" />
+          <wd-cell title="输出 Token 上限" :value="detailData.maxOutputTokens" />
+          <wd-cell title="输入能力" :value="detailData.inputModalities?.join(', ')" />
           <wd-cell title="思考档位" :value="formatReasoningLevels(detailData) || '未配置'" />
           <wd-cell v-if="detailData.reasoningConfig?.defaultLevel" title="默认档位" :value="detailData.reasoningConfig.defaultLevel" />
         </template>
         <wd-cell title="状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

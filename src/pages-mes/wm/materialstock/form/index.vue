@@ -28,19 +28,19 @@ const formData = ref<MesWmMaterialStockRespVO>()
 const frozen = ref(false)
 const quantityText = computed(() => {
   if (!formData.value) {
-    return '-'
+    return ''
   }
-  return `${formData.value.quantity ?? '-'} ${formData.value.unitMeasureName || ''}`.trim()
+  return `${formData.value.quantity ?? ''} ${formData.value.unitMeasureName || ''}`.trim()
 })
 const stockPlaceText = computed(() => {
   if (!formData.value) {
-    return '-'
+    return ''
   }
   return [
     formData.value.warehouseName,
     formData.value.locationName,
     formData.value.areaName,
-  ].filter(Boolean).join(' / ') || '-'
+  ].filter(Boolean).join(' / ')
 })
 
 /** 返回上一页 */
@@ -105,13 +105,13 @@ onMounted(() => {
     <!-- 库存信息 -->
     <view class="p-24rpx">
       <wd-cell-group border>
-        <wd-cell title="产品物料编码" :value="formData?.itemCode || '-'" />
-        <wd-cell title="产品物料名称" :value="formData?.itemName || '-'" />
-        <wd-cell title="规格型号" :value="formData?.specification || '-'" />
+        <wd-cell title="产品物料编码" :value="formData?.itemCode" />
+        <wd-cell title="产品物料名称" :value="formData?.itemName" />
+        <wd-cell title="规格型号" :value="formData?.specification" />
         <wd-cell title="在库数量" :value="quantityText" />
-        <wd-cell title="批次号" :value="formData?.batchCode || '-'" />
+        <wd-cell title="批次号" :value="formData?.batchCode" />
         <wd-cell title="库存位置" :value="stockPlaceText" />
-        <wd-cell title="入库日期" :value="formatDate(formData?.receiptTime) || '-'" />
+        <wd-cell title="入库日期" :value="formatDate(formData?.receiptTime)" />
         <wd-cell title="当前状态" :value="formData?.frozen ? '已冻结' : '可用'" />
       </wd-cell-group>
 

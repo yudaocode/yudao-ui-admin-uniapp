@@ -31,7 +31,7 @@ const propertyNameMap = ref<Record<number, string>>({}) // 属性编号到名称
 const propertyName = computed(() => {
   const propertyId = detailData.value.propertyId
   if (propertyId == null) {
-    return '-'
+    return ''
   }
   return propertyNameMap.value[propertyId] || `属性 #${propertyId}`
 })
@@ -114,9 +114,9 @@ onUnload(() => {
     <!-- 详情内容 -->
     <wd-cell-group border>
       <wd-cell title="所属属性" :value="propertyName" />
-      <wd-cell title="属性值" :value="detailData.name || '-'" />
-      <wd-cell title="备注" :value="detailData.remark || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="属性值" :value="detailData.name" />
+      <wd-cell title="备注" :value="detailData.remark" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 底部操作 -->

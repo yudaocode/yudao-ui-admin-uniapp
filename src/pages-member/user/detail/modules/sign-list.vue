@@ -91,7 +91,7 @@ watch(
             </wd-tag>
           </view>
           <view class="text-24rpx text-[#999]">
-            {{ formatDateTime(item.createTime) || '-' }}
+            {{ formatDateTime(item.createTime) }}
           </view>
         </view>
       </view>

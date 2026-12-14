@@ -143,7 +143,7 @@ onUnload(() => {
           </view>
           <view class="flex items-center justify-between text-28rpx text-[#666]">
             <text>状态 {{ item.statuses.length }} · 看板列 {{ item.boards.length }}</text>
-            <text class="shrink-0 text-[#999]">{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text class="shrink-0 text-[#999]">{{ formatDateTime(item.createTime) }}</text>
           </view>
           <view class="mt-16rpx flex justify-end gap-16rpx">
             <wd-button

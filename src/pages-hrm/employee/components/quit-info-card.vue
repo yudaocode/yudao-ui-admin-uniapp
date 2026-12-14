@@ -13,13 +13,13 @@
       </text>
     </view>
     <view class="mb-8rpx text-26rpx text-[#666]">
-      计划离职：{{ formatDateTime(quitInfo.planQuitTime) || '-' }}
+      计划离职：{{ formatDateTime(quitInfo.planQuitTime) }}
     </view>
     <view class="mb-8rpx text-26rpx text-[#666]">
-      申请离职：{{ formatDateTime(quitInfo.applyQuitTime) || '-' }}
+      申请离职：{{ formatDateTime(quitInfo.applyQuitTime) }}
     </view>
     <view class="mb-8rpx text-26rpx text-[#666]">
-      薪资结算：{{ formatDateTime(quitInfo.salarySettlementTime) || '-' }}
+      薪资结算：{{ formatDateTime(quitInfo.salarySettlementTime) }}
     </view>
     <view class="mb-8rpx text-26rpx text-[#666]">
       离职类型：{{ formatEmployeeQuitType(quitInfo.type) }}

@@ -121,7 +121,7 @@ onUnload(() => {
               {{ item.name }}
             </view>
             <view class="text-24rpx text-[#999]">
-              创建时间：{{ formatDateTime(item.createTime) || '-' }}
+              创建时间：{{ formatDateTime(item.createTime) }}
             </view>
           </view>
         </view>

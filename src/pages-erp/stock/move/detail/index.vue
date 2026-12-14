@@ -132,16 +132,16 @@ onUnload(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="调拨单号" :value="detailData?.no || '-'" />
-        <wd-cell title="调拨时间" :value="formatDateTime(detailData?.moveTime) || '-'" />
-        <wd-cell title="创建人" :value="detailData?.creatorName || '-'" />
+        <wd-cell title="调拨单号" :value="detailData?.no" />
+        <wd-cell title="调拨时间" :value="formatDateTime(detailData?.moveTime)" />
+        <wd-cell title="创建人" :value="detailData?.creatorName" />
         <wd-cell title="审核状态">
           <dict-tag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="detailData?.status" />
         </wd-cell>
         <wd-cell title="合计数量" :value="formatCount(detailData?.totalCount)" />
         <wd-cell title="合计金额" :value="formatMoney(detailData?.totalPrice)" />
-        <wd-cell title="附件" :value="detailData?.fileUrl ? '查看附件' : '-'" :is-link="!!detailData?.fileUrl" @click="handleOpenFile" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="附件" :value="detailData?.fileUrl ? '查看附件' : ''" :is-link="!!detailData?.fileUrl" @click="handleOpenFile" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
 
       <!-- 调拨明细 -->
@@ -160,23 +160,23 @@ onUnload(() => {
             </view>
             <view class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">调出仓库：</text>
-              <text class="min-w-0 flex-1">{{ item.fromWarehouseName || '-' }}</text>
+              <text class="min-w-0 flex-1">{{ item.fromWarehouseName }}</text>
             </view>
             <view class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">调入仓库：</text>
-              <text class="min-w-0 flex-1">{{ item.toWarehouseName || '-' }}</text>
+              <text class="min-w-0 flex-1">{{ item.toWarehouseName }}</text>
             </view>
             <view class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">产品：</text>
-              <text class="min-w-0 flex-1">{{ item.productName || '-' }}</text>
+              <text class="min-w-0 flex-1">{{ item.productName }}</text>
             </view>
             <view class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">条码：</text>
-              <text class="min-w-0 flex-1">{{ item.productBarCode || '-' }}</text>
+              <text class="min-w-0 flex-1">{{ item.productBarCode }}</text>
             </view>
             <view class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">单位：</text>
-              <text class="min-w-0 flex-1">{{ item.productUnitName || '-' }}</text>
+              <text class="min-w-0 flex-1">{{ item.productUnitName }}</text>
             </view>
             <view class="mb-10rpx flex text-26rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">数量：</text>

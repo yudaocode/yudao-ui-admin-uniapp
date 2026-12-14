@@ -109,15 +109,15 @@ onUnload(() => {
             <dict-tag v-if="item.status != null" :type="DICT_TYPE.PROMOTION_BARGAIN_RECORD_STATUS" :value="item.status" />
           </view>
           <view class="mb-8rpx flex items-center justify-between text-26rpx text-[#666]">
-            <text>用户：{{ item.userId ?? '-' }}</text>
-            <text>商品：{{ item.spuId ?? '-' }}</text>
+            <text>用户：{{ item.userId }}</text>
+            <text>商品：{{ item.spuId }}</text>
           </view>
           <view class="flex items-center justify-between text-26rpx text-[#666]">
             <text>起始价：{{ formatDisplayMoney(item.bargainFirstPrice) }}</text>
             <text>已砍至：{{ formatDisplayMoney(item.bargainPrice) }}</text>
           </view>
           <view class="mt-8rpx text-24rpx text-[#999]">
-            结束时间：{{ formatDateTime(item.endTime) || '-' }}
+            结束时间：{{ formatDateTime(item.endTime) }}
           </view>
           <view v-if="hasAccessByCodes(['promotion:bargain-help:query'])" class="mt-12rpx flex justify-end">
             <wd-button size="small" type="primary" variant="plain" @click="handleHelp(item)">

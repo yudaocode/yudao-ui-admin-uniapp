@@ -128,10 +128,10 @@ onUnload(() => {
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.reason || '-' }}
+                  {{ item.reason }}
                 </view>
                 <view class="mt-6rpx text-24rpx text-[#999]">
-                  {{ item.workstationCode || '-' }} / {{ item.workstationName || '-' }}
+                  {{ item.workstationCode }} / {{ item.workstationName }}
                 </view>
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_PRO_ANDON_STATUS" :value="item.status" />
@@ -143,11 +143,11 @@ onUnload(() => {
               </wd-tag>
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>工序：{{ item.processName || '-' }}</view>
-              <view>发起人：{{ item.userNickname || '-' }}</view>
-              <view>发起时间：{{ formatDateTime(item.createTime) || '-' }}</view>
-              <view>处置人：{{ item.handlerUserNickname || '-' }}</view>
-              <view>处置时间：{{ formatDateTime(item.handleTime) || '-' }}</view>
+              <view>工序：{{ item.processName }}</view>
+              <view>发起人：{{ item.userNickname }}</view>
+              <view>发起时间：{{ formatDateTime(item.createTime) }}</view>
+              <view>处置人：{{ item.handlerUserNickname }}</view>
+              <view>处置时间：{{ formatDateTime(item.handleTime) }}</view>
             </view>
           </view>
         </view>

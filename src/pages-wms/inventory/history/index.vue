@@ -101,7 +101,7 @@ function getQuantityClass(quantity?: number) {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
               <view class="text-32rpx text-[#333] font-semibold">
-                {{ item.itemName || '-' }}
+                {{ item.itemName }}
               </view>
               <text :class="getQuantityClass(item.quantity)" class="text-32rpx font-semibold">
                 {{ formatQuantity(item.quantity) || '0.00' }}
@@ -109,11 +109,11 @@ function getQuantityClass(quantity?: number) {
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">规格：</text>
-              <text>{{ item.skuName || '-' }}</text>
+              <text>{{ item.skuName }}</text>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">仓库：</text>
-              <text>{{ item.warehouseName || '-' }}</text>
+              <text>{{ item.warehouseName }}</text>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">变更：</text>
@@ -121,15 +121,15 @@ function getQuantityClass(quantity?: number) {
             </view>
             <view class="grid grid-cols-3 mb-12rpx gap-12rpx text-24rpx text-[#999]">
               <text>数量 {{ formatQuantity(item.quantity) || '0.00' }}</text>
-              <text>单价 {{ formatPrice(item.price) || '-' }}</text>
-              <text>金额 {{ formatPrice(item.totalPrice) || '-' }}</text>
+              <text>单价 {{ formatPrice(item.price) }}</text>
+              <text>金额 {{ formatPrice(item.totalPrice) }}</text>
             </view>
             <view class="mb-12rpx flex items-center gap-12rpx text-28rpx text-[#666]">
               <dict-tag :type="DICT_TYPE.WMS_ORDER_TYPE" :value="item.orderType" />
-              <text>{{ item.orderNo || '-' }}</text>
+              <text>{{ item.orderNo }}</text>
             </view>
             <view class="text-24rpx text-[#999]">
-              {{ formatDateTime(item.createTime) || '-' }}
+              {{ formatDateTime(item.createTime) }}
             </view>
           </view>
         </view>

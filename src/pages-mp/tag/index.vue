@@ -175,7 +175,7 @@ onUnload(() => {
             </wd-tag>
           </view>
           <view class="mb-20rpx text-24rpx text-[#999]">
-            创建时间：{{ formatDateTime(item.createTime) || '-' }}
+            创建时间：{{ formatDateTime(item.createTime) }}
           </view>
           <view class="flex gap-16rpx">
             <wd-button

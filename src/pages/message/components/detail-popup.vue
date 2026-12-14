@@ -44,7 +44,7 @@
         </view>
         <view v-if="detailData.readStatus" class="flex items-start">
           <text class="w-160rpx shrink-0 text-28rpx text-[#999]">阅读时间</text>
-          <text class="text-28rpx text-[#333]">{{ formatDateTime(detailData.readTime) || '-' }}</text>
+          <text class="text-28rpx text-[#333]">{{ formatDateTime(detailData.readTime) }}</text>
         </view>
         <view class="flex flex-1 flex-col overflow-hidden">
           <text class="mb-12rpx w-160rpx shrink-0 text-28rpx text-[#999]">消息内容</text>

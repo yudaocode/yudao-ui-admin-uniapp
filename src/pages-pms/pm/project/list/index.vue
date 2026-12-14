@@ -371,10 +371,10 @@ onUnload(() => {
           </view>
           <view class="flex items-center justify-between text-28rpx text-[#666]">
             <text class="min-w-0 flex-1 truncate">
-              <text class="mr-8rpx text-[#999]">管理员：</text>{{ item.adminNames.join('、') || '-' }}
+              <text class="mr-8rpx text-[#999]">管理员：</text>{{ item.adminNames.join('、') }}
             </text>
             <text class="shrink-0 text-[#999]">
-              {{ item.endTime ? `${formatDate(item.endTime)} 截止` : `创建于 ${formatDate(item.createTime) || '-'}` }}
+              {{ item.endTime ? `${formatDate(item.endTime)} 截止` : `创建于 ${formatDate(item.createTime)}` }}
             </text>
           </view>
         </view>

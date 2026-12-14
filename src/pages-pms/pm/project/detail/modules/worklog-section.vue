@@ -126,7 +126,7 @@ onMounted(() => {
                 class="flex justify-between py-6rpx text-24rpx text-[#666]"
               >
                 <text>{{ formatDateWithWeekday(date) }}</text>
-                <text>{{ item.dailyHours[date] || '-' }}</text>
+                <text>{{ item.dailyHours[date] }}</text>
               </view>
             </view>
           </view>

@@ -92,18 +92,18 @@ watch(
             </wd-tag>
           </view>
           <view class="mb-12rpx text-26rpx text-[#666]">
-            {{ item.description || '-' }}
+            {{ item.description }}
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">总成长值：</text>
-            <text>{{ item.totalExperience ?? '-' }}</text>
+            <text>{{ item.totalExperience }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">业务类型：</text>
             <dict-tag :type="DICT_TYPE.MEMBER_EXPERIENCE_BIZ_TYPE" :value="item.bizType" />
           </view>
           <view class="text-24rpx text-[#999]">
-            {{ formatDateTime(item.createTime) || '-' }}
+            {{ formatDateTime(item.createTime) }}
           </view>
         </view>
       </view>

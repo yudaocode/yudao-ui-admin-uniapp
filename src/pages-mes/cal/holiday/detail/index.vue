@@ -62,14 +62,14 @@ onShow(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="日期" :value="dayText || '-'" />
+        <wd-cell title="日期" :value="dayText" />
         <wd-cell title="日期类型">
           <dict-tag v-if="detailData?.type != null" :type="DICT_TYPE.MES_CAL_HOLIDAY_TYPE" :value="detailData.type" />
           <text v-else>
             工作日
           </text>
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
     </scroll-view>
 

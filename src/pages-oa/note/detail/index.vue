@@ -10,7 +10,7 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell :title="detailData?.title ?? '-'">
+        <wd-cell :title="detailData?.title">
           <template v-if="detailData?.favorite">
             <wd-icon name="star-fill" size="28rpx" color="#fa8c16" />
           </template>
@@ -22,8 +22,8 @@
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_PRIORITY" :value="detailData.priority" />
         </wd-cell>
         <wd-cell title="笔记目录" :value="detailData?.categoryName || '未分类'" />
-        <wd-cell title="创建人" :value="detailData?.creatorUserName || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="创建人" :value="detailData?.creatorUserName" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 笔记内容：富文本消毒后渲染；纯文本（移动端自产）用 pre-wrap 保留换行 -->

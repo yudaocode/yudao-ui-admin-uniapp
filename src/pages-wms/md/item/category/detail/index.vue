@@ -34,7 +34,7 @@ const parentName = computed(() => {
   if (!detailData.value?.parentId) {
     return '顶级分类'
   }
-  return categoryList.value.find(item => item.id === detailData.value?.parentId)?.name || '-'
+  return categoryList.value.find(item => item.id === detailData.value?.parentId)?.name
 })
 
 /** 返回上一页 */
@@ -100,14 +100,14 @@ onMounted(getDetail)
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="分类编号" :value="detailData?.code || '-'" />
-        <wd-cell title="分类名称" :value="detailData?.name || '-'" />
+        <wd-cell title="分类编号" :value="detailData?.code" />
+        <wd-cell title="分类名称" :value="detailData?.name" />
         <wd-cell title="上级分类" :value="parentName" />
-        <wd-cell title="显示排序" :value="detailData?.sort ?? '-'" />
+        <wd-cell title="显示排序" :value="detailData?.sort" />
         <wd-cell title="状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

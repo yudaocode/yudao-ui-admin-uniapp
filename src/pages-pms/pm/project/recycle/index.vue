@@ -129,7 +129,7 @@ async function handleDelete(item: PmsProjectRespVO) {
             </wd-tag>
           </view>
           <view class="mb-16rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">删除时间：</text>{{ formatDateTime(item.recycleTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">删除时间：</text>{{ formatDateTime(item.recycleTime) }}
           </view>
           <view class="flex justify-end gap-16rpx">
             <wd-button

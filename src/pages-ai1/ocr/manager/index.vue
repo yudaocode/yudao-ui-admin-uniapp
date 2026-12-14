@@ -118,22 +118,22 @@ onUnload(() => {
             </view>
             <view class="min-w-0 flex-1">
               <view class="flex items-center justify-between gap-12rpx">
-                <text class="truncate text-28rpx text-[#333] font-semibold">{{ item.fileName || '-' }}</text>
+                <text class="truncate text-28rpx text-[#333] font-semibold">{{ item.fileName }}</text>
                 <wd-tag :type="item.status === AiOcrStatusEnum.SUCCESS ? 'success' : 'danger'" class="shrink-0">
                   {{ item.status === AiOcrStatusEnum.SUCCESS ? '识别成功' : '识别失败' }}
                 </wd-tag>
               </view>
               <view class="mt-8rpx flex items-center gap-12rpx text-24rpx text-[#999]">
-                <text>用户：{{ item.userNickname || '-' }}</text>
+                <text>用户：{{ item.userNickname }}</text>
                 <dict-tag :type="DICT_TYPE.AI_PLATFORM" :value="item.platform" />
               </view>
               <view class="mt-8rpx truncate text-24rpx text-[#999]">
-                模型：{{ item.modelName || item.model || '-' }} · 耗时：{{ formatOcrDuration(item.duration) }}
+                模型：{{ item.modelName || item.model }} · 耗时：{{ formatOcrDuration(item.duration) }}
               </view>
             </view>
           </view>
           <view v-if="item.status === AiOcrStatusEnum.FAIL" class="line-clamp-2 mt-12rpx break-all text-24rpx text-[#f5222d]">
-            {{ item.errorMessage || '-' }}
+            {{ item.errorMessage }}
           </view>
           <view class="mt-12rpx text-22rpx text-[#999]">
             {{ formatDateTime(item.createTime) }}

@@ -133,7 +133,7 @@ watch(() => props.workItemId, getSummary, { immediate: true })
         {{ item.description }}
       </view>
       <view class="text-24rpx text-[#999]">
-        {{ item.creatorUserName || '-' }} 登记于 {{ formatDateTime(item.createTime) }}
+        {{ item.creatorUserName }} 登记于 {{ formatDateTime(item.createTime) }}
       </view>
     </view>
 

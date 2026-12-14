@@ -73,7 +73,7 @@ function handleDetail(item: IotDeviceRespVO) {
 
 /** 产品名称（列表接口不返回 productName，本地解析） */
 function productLabel(item: IotDeviceRespVO) {
-  return item.productId != null ? productMap.value[String(item.productId)] || String(item.productId) : '-'
+  return item.productId != null ? productMap.value[String(item.productId)] || String(item.productId) : ''
 }
 
 /** 初始化 */
@@ -119,7 +119,7 @@ onUnload(() => {
             <text class="mr-8rpx text-[#999]">设备类型：</text><dict-tag :type="DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE" :value="item.deviceType" />
           </view>
           <view class="text-24rpx text-[#999]">
-            创建时间：{{ formatDateTime(item.createTime) || '-' }}
+            创建时间：{{ formatDateTime(item.createTime) }}
           </view>
         </view>
       </view>

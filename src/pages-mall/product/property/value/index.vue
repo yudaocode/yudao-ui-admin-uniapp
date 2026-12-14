@@ -40,7 +40,7 @@ function handleBack() {
 /** 获取属性名称 */
 function getPropertyName(propertyId?: number) {
   if (propertyId == null) {
-    return '-'
+    return ''
   }
   return propertyNameMap.value[propertyId] || `属性 #${propertyId}`
 }
@@ -143,7 +143,7 @@ onUnload(() => {
           @click="handleDetail(item.id)"
         >
           <view class="mb-12rpx truncate text-32rpx text-[#333] font-semibold">
-            {{ item.name || '-' }}
+            {{ item.name }}
           </view>
           <view v-if="scopedPropertyId == null" class="mb-8rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">所属属性：</text>
@@ -151,7 +151,7 @@ onUnload(() => {
           </view>
           <view class="flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">创建时间：</text>
-            <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
         </view>
       </view>

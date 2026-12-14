@@ -152,18 +152,18 @@ onUnload(() => {
               <view class="mt-8rpx flex flex-wrap items-center gap-8rpx text-24rpx text-[#999]">
                 <dict-tag :type="DICT_TYPE.AI_VIDEO_TYPE" :value="item.type" />
                 <dict-tag :type="DICT_TYPE.AI_PLATFORM" :value="item.platform" />
-                <text>{{ item.model || '-' }}</text>
+                <text>{{ item.model }}</text>
               </view>
             </view>
           </view>
           <view class="mt-12rpx text-24rpx text-[#999]">
-            用户：{{ item.userNickname || '-' }} · {{ item.duration ? `${item.duration} 秒` : '-' }} · {{ item.publicStatus ? '已公开' : '未公开' }}
+            用户：{{ item.userNickname }} · {{ item.duration ? `${item.duration} 秒` : '' }} · {{ item.publicStatus ? '已公开' : '未公开' }}
           </view>
           <view v-if="isAiVideoRunning(item.status)" class="mt-16rpx">
             <wd-progress :percentage="item.progress || 0" />
           </view>
           <view v-if="item.status === AiVideoStatusEnum.FAIL" class="line-clamp-2 mt-12rpx text-24rpx text-[#f5222d]">
-            {{ item.errorMessage || '-' }}
+            {{ item.errorMessage }}
           </view>
           <view class="mt-12rpx text-22rpx text-[#999]">
             #{{ item.id }} · {{ formatDateTime(item.createTime) }}

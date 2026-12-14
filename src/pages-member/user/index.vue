@@ -216,7 +216,7 @@ onUnload(() => {
                 </view>
                 <view class="min-w-0 flex-1">
                   <view class="truncate text-32rpx text-[#333] font-semibold">
-                    {{ item.nickname || item.name || item.mobile || '-' }}
+                    {{ item.nickname || item.name || item.mobile }}
                   </view>
                   <view class="mt-4rpx text-24rpx text-[#999]">
                     {{ item.mobile || '未绑定手机号' }}
@@ -244,7 +244,7 @@ onUnload(() => {
               </view>
               <view>
                 <view class="truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.levelName || '-' }}
+                  {{ item.levelName }}
                 </view>
                 <view class="mt-4rpx text-22rpx text-[#999]">
                   等级
@@ -261,8 +261,8 @@ onUnload(() => {
               </wd-tag>
             </view>
             <view class="flex items-center justify-between text-24rpx text-[#999]">
-              <text>注册：{{ formatDateTime(item.createTime) || '-' }}</text>
-              <text>登录：{{ formatDateTime(item.loginDate) || '-' }}</text>
+              <text>注册：{{ formatDateTime(item.createTime) }}</text>
+              <text>登录：{{ formatDateTime(item.loginDate) }}</text>
             </view>
           </view>
         </view>

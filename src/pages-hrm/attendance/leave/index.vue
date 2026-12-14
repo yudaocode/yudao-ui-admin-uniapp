@@ -33,10 +33,10 @@
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1">
               <view class="truncate text-32rpx text-[#333] font-semibold">
-                {{ item.employeeName || '-' }}
+                {{ item.employeeName }}
               </view>
               <view class="mt-8rpx truncate text-24rpx text-[#999]">
-                {{ item.jobNumber || '-' }} · {{ item.deptName || '-' }}
+                {{ item.jobNumber }} · {{ item.deptName }}
               </view>
             </view>
             <dict-tag
@@ -52,16 +52,15 @@
               :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE"
               :value="item.type"
             />
-            <text v-else>-</text>
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">开始时间：</text>{{ formatDateTime(item.startTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">开始时间：</text>{{ formatDateTime(item.startTime) }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">结束时间：</text>{{ formatDateTime(item.endTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">结束时间：</text>{{ formatDateTime(item.endTime) }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">请假天数：</text>{{ item.day != null ? `${item.day} 天` : '-' }}
+            <text class="mr-8rpx text-[#999]">请假天数：</text>{{ item.day != null ? `${item.day} 天` : '' }}
           </view>
           <view v-if="item.reason" class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">事由：</text>

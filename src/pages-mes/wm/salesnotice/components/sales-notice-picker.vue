@@ -165,21 +165,21 @@ defineExpose({ open })
           >
             <view class="mb-12rpx flex items-center justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-                {{ item.code || '-' }}
+                {{ item.code }}
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_WM_SALES_NOTICE_STATUS" :value="item.status" />
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">名称：</text>{{ item.name || '-' }}
+              <text class="text-[#999]">名称：</text>{{ item.name }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">销售订单：</text>{{ item.salesOrderCode || '-' }}
+              <text class="text-[#999]">销售订单：</text>{{ item.salesOrderCode }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">客户：</text>{{ item.clientName || item.clientCode || '-' }}
+              <text class="text-[#999]">客户：</text>{{ item.clientName || item.clientCode }}
             </view>
             <view class="text-26rpx text-[#666]">
-              <text class="text-[#999]">发货日期：</text>{{ formatDate(item.salesDate) || '-' }}
+              <text class="text-[#999]">发货日期：</text>{{ formatDate(item.salesDate) }}
             </view>
           </view>
         </view>

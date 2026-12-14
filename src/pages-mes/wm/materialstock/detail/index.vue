@@ -30,9 +30,9 @@ const detailData = ref<MesWmMaterialStockRespVO>()
 const frozenLoading = ref(false)
 const quantityText = computed(() => {
   if (!detailData.value) {
-    return '-'
+    return ''
   }
-  return `${detailData.value.quantity ?? '-'} ${detailData.value.unitMeasureName || ''}`.trim()
+  return `${detailData.value.quantity ?? ''} ${detailData.value.unitMeasureName || ''}`.trim()
 })
 const canOperate = computed(() => {
   return Boolean(detailData.value?.batchId || detailData.value?.areaId)
@@ -121,16 +121,16 @@ onShow(() => {
     <!-- 详情内容 -->
     <view class="p-24rpx">
       <wd-cell-group border>
-        <wd-cell title="产品物料编码" :value="detailData?.itemCode || '-'" />
-        <wd-cell title="产品物料名称" :value="detailData?.itemName || '-'" />
-        <wd-cell title="规格型号" :value="detailData?.specification || '-'" />
+        <wd-cell title="产品物料编码" :value="detailData?.itemCode" />
+        <wd-cell title="产品物料名称" :value="detailData?.itemName" />
+        <wd-cell title="规格型号" :value="detailData?.specification" />
         <wd-cell title="在库数量" :value="quantityText" />
-        <wd-cell title="批次号" :value="detailData?.batchCode || '-'" />
-        <wd-cell title="仓库" :value="detailData?.warehouseName || '-'" />
-        <wd-cell title="库区" :value="detailData?.locationName || '-'" />
-        <wd-cell title="库位" :value="detailData?.areaName || '-'" />
-        <wd-cell title="供应商" :value="detailData?.vendorName || '-'" />
-        <wd-cell title="入库日期" :value="formatDate(detailData?.receiptTime) || '-'" />
+        <wd-cell title="批次号" :value="detailData?.batchCode" />
+        <wd-cell title="仓库" :value="detailData?.warehouseName" />
+        <wd-cell title="库区" :value="detailData?.locationName" />
+        <wd-cell title="库位" :value="detailData?.areaName" />
+        <wd-cell title="供应商" :value="detailData?.vendorName" />
+        <wd-cell title="入库日期" :value="formatDate(detailData?.receiptTime)" />
         <wd-cell title="冻结状态">
           <view
             class="inline-flex rounded-999rpx px-16rpx py-6rpx text-24rpx"
@@ -139,7 +139,7 @@ onShow(() => {
             {{ detailData?.frozen ? '已冻结' : '可用' }}
           </view>
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

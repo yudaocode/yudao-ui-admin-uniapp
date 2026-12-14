@@ -170,19 +170,19 @@ onMounted(() => {
             <dict-tag :type="DICT_TYPE.IOT_OTA_TASK_RECORD_STATUS" :value="item.status" />
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">当前版本：</text>{{ item.fromFirmwareVersion || '-' }}
+            <text class="mr-8rpx text-[#999]">当前版本：</text>{{ item.fromFirmwareVersion }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">目标固件：</text>{{ item.firmwareId || '-' }}
+            <text class="mr-8rpx text-[#999]">目标固件：</text>{{ item.firmwareId }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">升级进度：</text>{{ item.progress || 0 }}%
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">状态描述：</text>{{ item.description || '-' }}
+            <text class="mr-8rpx text-[#999]">状态描述：</text>{{ item.description }}
           </view>
           <view class="flex items-center justify-between gap-16rpx">
-            <text class="text-24rpx text-[#999]">{{ formatDateTime(item.updateTime) || '-' }}</text>
+            <text class="text-24rpx text-[#999]">{{ formatDateTime(item.updateTime) }}</text>
             <wd-button
               v-if="canCancel(item)"
               size="small"

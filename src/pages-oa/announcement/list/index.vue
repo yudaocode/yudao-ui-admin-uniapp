@@ -46,11 +46,11 @@
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">所属部门：</text>
-              <text class="line-clamp-1">{{ item.publisherDeptName || '-' }}</text>
+              <text class="line-clamp-1">{{ item.publisherDeptName }}</text>
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">发布时间：</text>
-              <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+              <text>{{ formatDateTime(item.createTime) }}</text>
             </view>
           </view>
         </view>

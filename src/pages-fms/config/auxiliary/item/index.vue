@@ -158,17 +158,17 @@ onUnload(() => {
           </view>
           <template v-if="isInventory">
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">规格：</text>{{ item.specification || '-' }}
+              <text class="mr-8rpx text-[#999]">规格：</text>{{ item.specification }}
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">单位：</text>{{ item.unit || '-' }}
+              <text class="mr-8rpx text-[#999]">单位：</text>{{ item.unit }}
             </view>
           </template>
           <view v-if="item.remark" class="mb-12rpx truncate text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">备注：</text>{{ item.remark }}
           </view>
           <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) }}
           </view>
         </view>
       </view>

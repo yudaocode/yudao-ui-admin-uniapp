@@ -313,11 +313,11 @@ onUnload(() => {
             </view>
             <view class="min-w-0 flex-1">
               <view class="break-all text-30rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-8rpx flex flex-wrap items-center gap-12rpx text-24rpx text-[#999]">
                 <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_DOCUMENT_SOURCE" :value="item.source" />
-                <text>{{ item.fileType || '-' }}</text>
+                <text>{{ item.fileType }}</text>
                 <text>{{ formatKnowledgeFileSize(item.fileSize) }}</text>
                 <text v-if="item.pageCount != null">{{ item.pageCount }} 页</text>
               </view>
@@ -325,7 +325,7 @@ onUnload(() => {
             <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_PROCESS_STATUS" :value="item.processStatus" />
           </view>
           <view class="text-24rpx text-[#666]">
-            分段 {{ item.chunkCount ?? '-' }} · 图片 {{ item.imageCount ?? 0 }} · 耗时 {{ formatKnowledgeDuration(item.processDuration) }}
+            分段 {{ item.chunkCount }} · 图片 {{ item.imageCount ?? 0 }} · 耗时 {{ formatKnowledgeDuration(item.processDuration) }}
           </view>
           <view
             v-if="item.processStatus === KnowledgeDocumentProcessStatusEnum.FAIL"
@@ -334,7 +334,7 @@ onUnload(() => {
             失败原因：{{ item.processErrorMessage || '处理失败' }}
           </view>
           <view class="mt-8rpx text-24rpx text-[#999]">
-            上传时间：{{ formatDateTime(item.createTime) || '-' }}
+            上传时间：{{ formatDateTime(item.createTime) }}
           </view>
           <!-- 操作 -->
           <view v-if="!selecting" class="mt-20rpx flex justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-20rpx" @click.stop>

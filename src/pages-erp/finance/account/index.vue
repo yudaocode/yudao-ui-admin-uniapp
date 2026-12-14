@@ -121,7 +121,7 @@ onUnload(() => {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="flex items-center gap-8rpx">
                 <wd-tag v-if="item.defaultStatus" type="primary" plain>
@@ -132,10 +132,10 @@ onUnload(() => {
             </view>
             <view class="mb-12rpx flex text-28rpx text-[#666]">
               <view class="min-w-0 flex-1">
-                <text class="mr-8rpx text-[#999]">编码：</text>{{ item.no || '-' }}
+                <text class="mr-8rpx text-[#999]">编码：</text>{{ item.no }}
               </view>
               <view class="w-180rpx text-right">
-                <text class="mr-8rpx text-[#999]">排序：</text>{{ item.sort ?? '-' }}
+                <text class="mr-8rpx text-[#999]">排序：</text>{{ item.sort }}
               </view>
             </view>
             <view v-if="item.remark" class="mb-12rpx flex text-28rpx text-[#666]">
@@ -144,7 +144,7 @@ onUnload(() => {
             </view>
             <view v-if="item.createTime" class="text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">创建时间：</text>
-              <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+              <text>{{ formatDateTime(item.createTime) }}</text>
             </view>
           </view>
         </view>

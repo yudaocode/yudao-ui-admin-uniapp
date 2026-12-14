@@ -118,14 +118,14 @@ onShow(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="仓库编码" :value="detailData?.code || '-'" />
-        <wd-cell title="仓库名称" :value="detailData?.name || '-'" />
-        <wd-cell title="负责人" :value="detailData?.chargeUserName || '-'" />
-        <wd-cell title="仓库地址" :value="detailData?.address || '-'" />
-        <wd-cell title="面积" :value="detailData?.area != null ? `${detailData.area} ㎡` : '-'" />
+        <wd-cell title="仓库编码" :value="detailData?.code" />
+        <wd-cell title="仓库名称" :value="detailData?.name" />
+        <wd-cell title="负责人" :value="detailData?.chargeUserName" />
+        <wd-cell title="仓库地址" :value="detailData?.address" />
+        <wd-cell title="面积" :value="detailData?.area != null ? `${detailData.area} ㎡` : ''" />
         <wd-cell title="是否冻结" :value="detailData?.frozen ? '是' : '否'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
       <view class="h-160rpx" />
     </scroll-view>

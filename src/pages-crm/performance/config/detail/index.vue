@@ -104,12 +104,12 @@ async function handleDelete() {
 
 /** 获取目标类型名称 */
 function getBizTypeLabel(value?: number) {
-  return bizTypeColumns.find(item => item.value === value)?.label || '-'
+  return bizTypeColumns.find(item => item.value === value)?.label
 }
 
 /** 获取对象类型名称 */
 function getObjectTypeLabel(value?: number) {
-  return objectTypeColumns.find(item => item.value === value)?.label || '-'
+  return objectTypeColumns.find(item => item.value === value)?.label
 }
 
 /** 初始化 */
@@ -135,12 +135,12 @@ onUnload(() => {
 
     <!-- 基本信息 -->
     <wd-cell-group border>
-      <wd-cell title="目标对象" :value="detailData.objectName || '-'" />
-      <wd-cell title="年份" :value="detailData.year ? `${detailData.year} 年` : '-'" />
+      <wd-cell title="目标对象" :value="detailData.objectName" />
+      <wd-cell title="年份" :value="detailData.year ? `${detailData.year} 年` : ''" />
       <wd-cell title="目标类型" :value="getBizTypeLabel(detailData.bizType)" />
       <wd-cell title="对象类型" :value="getObjectTypeLabel(detailData.objectType)" />
       <wd-cell title="年度目标" :value="formatMoney(detailData.yearTargetPrice)" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 月度目标 -->

@@ -55,22 +55,22 @@ function formatClosingType(value?: number): string {
     [FmsClosingType.LOCAL_TAX]: '计提地方税金',
     [FmsClosingType.INCOME_TAX]: '计提所得税',
   }
-  return (value && labels[value]) || '-'
+  return (value && labels[value]) || ''
 }
 
 /** 格式化取数规则 */
 function formatFormulaRule(value?: number): string {
-  return FmsBalanceFormulaRuleOptions.find(item => item.value === value)?.label || '-'
+  return FmsBalanceFormulaRuleOptions.find(item => item.value === value)?.label ?? ''
 }
 
 /** 格式化取数时间类型 */
 function formatTimeType(value?: number): string {
-  return FmsClosingTimeTypeOptions.find(item => item.value === value)?.label || '-'
+  return FmsClosingTimeTypeOptions.find(item => item.value === value)?.label ?? ''
 }
 
 /** 格式化结转凭证类型 */
 function formatVoucherType(value?: number): string {
-  return FmsClosingVoucherTypeOptions.find(item => item.value === value)?.label || '-'
+  return FmsClosingVoucherTypeOptions.find(item => item.value === value)?.label ?? ''
 }
 
 /** 格式化科目展示（编码 + 名称，未匹配时回退编码快照） */
@@ -125,7 +125,7 @@ onMounted(async () => {
     <!-- 详情信息 -->
     <view v-if="detailData.id" class="p-24rpx">
       <wd-cell-group title="基本信息" border>
-        <wd-cell title="方案名称" :value="detailData.name || '-'" />
+        <wd-cell title="方案名称" :value="detailData.name" />
         <wd-cell title="方案类型" :value="formatClosingType(detailData.type)" />
         <wd-cell title="期末结转" :value="detailData.periodEnd ? '是' : '否'" />
         <wd-cell title="待结转金额" :value="formatFmsAmount(detailData.balance)" />
@@ -134,27 +134,27 @@ onMounted(async () => {
 
       <!-- 取数设置（常规结账方案） -->
       <wd-cell-group v-if="detailData.type === FmsClosingType.REGULAR" title="取数设置" border>
-        <wd-cell title="来源科目" :value="formatSubject(detailData.subjectId) || '-'" />
+        <wd-cell title="来源科目" :value="formatSubject(detailData.subjectId)" />
         <wd-cell title="取数规则" :value="formatFormulaRule(detailData.formulaRule)" />
         <wd-cell title="时间类型" :value="formatTimeType(detailData.timeType)" />
-        <wd-cell title="凭证字" :value="formatVoucherWord(detailData.voucherWordId) || '-'" />
+        <wd-cell title="凭证字" :value="formatVoucherWord(detailData.voucherWordId)" />
       </wd-cell-group>
 
       <!-- 结转损益设置 -->
       <wd-cell-group v-if="detailData.type === FmsClosingType.PROFIT_LOSS" title="结转损益设置" border>
-        <wd-cell title="凭证摘要" :value="detailData.digest || '-'" />
+        <wd-cell title="凭证摘要" :value="detailData.digest" />
         <wd-cell title="凭证分类" :value="formatVoucherType(detailData.voucherType)" />
-        <wd-cell title="凭证字" :value="formatVoucherWord(detailData.voucherWordId) || '-'" />
-        <wd-cell title="“以前年度损益调整”科目" :value="formatSubject(detailData.priorYearAdjustmentSubjectId) || '-'" />
-        <wd-cell title="“以前年度损益调整”结转科目" :value="formatSubject(detailData.adjustmentClosingSubjectId) || '-'" />
-        <wd-cell title="其他损益结转科目" :value="formatSubject(detailData.otherClosingSubjectId) || '-'" />
+        <wd-cell title="凭证字" :value="formatVoucherWord(detailData.voucherWordId)" />
+        <wd-cell title="“以前年度损益调整”科目" :value="formatSubject(detailData.priorYearAdjustmentSubjectId)" />
+        <wd-cell title="“以前年度损益调整”结转科目" :value="formatSubject(detailData.adjustmentClosingSubjectId)" />
+        <wd-cell title="其他损益结转科目" :value="formatSubject(detailData.otherClosingSubjectId)" />
         <wd-cell title="按余额反向结转" :value="detailData.reverseBalance ? '是' : '否'" />
-        <wd-cell title="结转日期" :value="detailData.closingDay ? `每月 ${detailData.closingDay} 日` : '-'" />
+        <wd-cell title="结转日期" :value="detailData.closingDay ? `每月 ${detailData.closingDay} 日` : ''" />
       </wd-cell-group>
 
       <!-- 专用结转设置（结转未交增值税 / 计提地方税金 / 计提所得税） -->
       <wd-cell-group v-if="isSpecialClosing" title="结转设置" border>
-        <wd-cell title="凭证字" :value="formatVoucherWord(detailData.voucherWordId) || '-'" />
+        <wd-cell title="凭证字" :value="formatVoucherWord(detailData.voucherWordId)" />
       </wd-cell-group>
 
       <!-- 凭证分录规则 -->
@@ -169,14 +169,14 @@ onMounted(async () => {
         >
           <view class="mb-12rpx flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-semibold">
-              {{ rule.digest || '-' }}
+              {{ rule.digest }}
             </view>
             <wd-tag :type="rule.direction === FmsDebitCreditDirection.DEBIT ? 'primary' : 'warning'" plain>
               {{ rule.direction === FmsDebitCreditDirection.DEBIT ? '借' : '贷' }}
             </wd-tag>
           </view>
           <view class="mb-12rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">科目：</text>{{ formatSubject(rule.subjectId, rule.subjectCode) || '-' }}
+            <text class="mr-8rpx text-[#999]">科目：</text>{{ formatSubject(rule.subjectId, rule.subjectCode) }}
           </view>
           <view class="text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">金额比例：</text>{{ rule.amountRatio }}%

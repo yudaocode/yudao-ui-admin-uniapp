@@ -34,7 +34,7 @@ const couponTemplates = ref<CouponTemplateRespVO[]>([]) // 优惠券模板列表
 const deleting = ref(false)
 const closing = ref(false)
 const conditionTypeLabel = computed(() => detailData.value.conditionType === PromotionConditionTypeEnum.COUNT ? '满件数' : '满金额')
-const productScopeLabel = computed(() => ({ [PromotionProductScopeEnum.ALL]: '全部商品', [PromotionProductScopeEnum.SPU]: '指定商品', [PromotionProductScopeEnum.CATEGORY]: '指定分类' } as Record<number, string>)[detailData.value.productScope ?? PromotionProductScopeEnum.ALL] || '-')
+const productScopeLabel = computed(() => ({ [PromotionProductScopeEnum.ALL]: '全部商品', [PromotionProductScopeEnum.SPU]: '指定商品', [PromotionProductScopeEnum.CATEGORY]: '指定分类' } as Record<number, string>)[detailData.value.productScope ?? PromotionProductScopeEnum.ALL])
 
 /** 返回上一页 */
 function handleBack() {
@@ -44,7 +44,7 @@ function handleBack() {
 /** 条件值文案：满金额转元、满件数为整数 */
 function formatLimit(limit?: number) {
   if (limit == null) {
-    return '-'
+    return ''
   }
   return detailData.value.conditionType === PromotionConditionTypeEnum.COUNT ? `${limit} 件` : `${fenToYuan(limit).toFixed(2)} 元`
 }
@@ -159,16 +159,15 @@ onUnload(() => {
       <view class="p-24rpx">
         <view class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="活动名称" :value="detailData.name || '-'" />
+            <wd-cell title="活动名称" :value="detailData.name" />
             <wd-cell title="活动状态">
-              <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
             </wd-cell>
             <wd-cell title="条件类型" :value="conditionTypeLabel" />
             <wd-cell title="商品范围" :value="productScopeLabel" />
-            <wd-cell title="开始时间" :value="formatDateTime(detailData.startTime) || '-'" />
-            <wd-cell title="结束时间" :value="formatDateTime(detailData.endTime) || '-'" />
-            <wd-cell title="备注" :value="detailData.remark || '-'" />
+            <wd-cell title="开始时间" :value="formatDateTime(detailData.startTime)" />
+            <wd-cell title="结束时间" :value="formatDateTime(detailData.endTime)" />
+            <wd-cell title="备注" :value="detailData.remark" />
           </wd-cell-group>
         </view>
 

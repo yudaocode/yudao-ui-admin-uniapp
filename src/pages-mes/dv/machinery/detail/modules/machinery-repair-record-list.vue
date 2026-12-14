@@ -92,28 +92,26 @@ watch(
                 {{ item.code || `维修记录 #${item.id}` }}
               </view>
               <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
             </view>
-            <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_DV_REPAIR_STATUS" :value="item.status" />
-            <text v-else class="shrink-0 text-24rpx text-[#999]">-</text>
+            <dict-tag :type="DICT_TYPE.MES_DV_REPAIR_STATUS" :value="item.status" />
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">报修日期：</text>
-            <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.requireDate) || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.requireDate) }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">维修完成：</text>
-            <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.finishDate) || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.finishDate) }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">维修人：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.acceptedUserNickname || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.acceptedUserNickname }}</text>
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">维修结果：</text>
-            <dict-tag v-if="item.result != null" :type="DICT_TYPE.MES_DV_REPAIR_RESULT" :value="item.result" />
-            <text v-else class="min-w-0 flex-1 truncate">-</text>
+            <dict-tag :type="DICT_TYPE.MES_DV_REPAIR_RESULT" :value="item.result" />
           </view>
         </view>
       </view>

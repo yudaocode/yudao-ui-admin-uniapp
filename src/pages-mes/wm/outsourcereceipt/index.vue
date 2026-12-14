@@ -117,25 +117,25 @@ onUnload(() => {
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
                 <view class="mt-6rpx truncate text-26rpx text-[#666]">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
               </view>
               <dict-tag :type="DICT_TYPE.MES_WM_OUTSOURCE_RECEIPT_STATUS" :value="item.status" />
             </view>
             <view class="mb-12rpx flex text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">外协工单：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.workOrderCode || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.workOrderCode }}</text>
             </view>
             <view class="mb-12rpx flex text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">供应商：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.vendorName || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.vendorName }}</text>
             </view>
             <view class="mb-16rpx flex text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">入库日期：</text>
-              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.receiptDate) || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.receiptDate) }}</text>
             </view>
           </view>
         </view>

@@ -114,7 +114,7 @@ function getProductionText(item: PendingInspect) {
   return [
     item.taskCode ? `任务 ${item.taskCode}` : '',
     item.workstationName ? `工位 ${item.workstationName}` : '',
-  ].filter(Boolean).join(' / ') || '-'
+  ].filter(Boolean).join(' / ')
 }
 
 /** 列表唯一标识 */
@@ -240,7 +240,7 @@ onUnload(() => {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.sourceDocCode || '-' }}
+                {{ item.sourceDocCode }}
               </view>
               <dict-tag :type="DICT_TYPE.MES_QC_TYPE" :value="item.qcType" />
             </view>
@@ -254,19 +254,19 @@ onUnload(() => {
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">物料编码：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.itemCode || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.itemCode }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">物料名称：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.itemName || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.itemName }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.specification }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">待检数量：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.quantity ?? '-' }} {{ item.unitName || '' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.quantity }} {{ item.unitName || '' }}</text>
             </view>
             <view v-if="item.vendorName" class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">供应商：</text>
@@ -282,7 +282,7 @@ onUnload(() => {
             </view>
             <view v-if="item.recordTime" class="mb-16rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">业务时间：</text>
-              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.recordTime) || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.recordTime) }}</text>
             </view>
             <view v-if="getCreateAction(item)" class="flex justify-end border-t border-t-[#f0f0f0] pt-20rpx">
               <wd-button size="small" type="primary" @click="handleCreateInspect(item)">

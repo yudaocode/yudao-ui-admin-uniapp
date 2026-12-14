@@ -230,27 +230,27 @@ onUnmounted(() => {
                   {{ item.itemCode || `明细 #${item.id}` }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ item.itemName || '-' }}
+                  {{ item.itemName }}
                 </view>
               </view>
               <view class="shrink-0 text-26rpx text-[#1677ff]">
-                {{ item.quantity ?? '-' }} {{ item.unitMeasureName || '' }}
+                {{ item.quantity }} {{ item.unitMeasureName || '' }}
               </view>
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">规格：</text>{{ item.specification || '-' }}
+              <text class="text-[#999]">规格：</text>{{ item.specification }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">生产工单：</text>{{ item.workOrderCode || '-' }}
+              <text class="text-[#999]">生产工单：</text>{{ item.workOrderCode }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">批次号：</text>{{ item.batchCode || '-' }}
+              <text class="text-[#999]">批次号：</text>{{ item.batchCode }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">有效期：</text>{{ formatDateTime(item.expireDate) || '-' }}
+              <text class="text-[#999]">有效期：</text>{{ formatDateTime(item.expireDate) }}
             </view>
             <view class="text-26rpx text-[#666]">
-              <text class="text-[#999]">备注：</text>{{ item.remark || '-' }}
+              <text class="text-[#999]">备注：</text>{{ item.remark }}
             </view>
           </view>
           <view v-if="editable" class="flex justify-end gap-16rpx px-24rpx pb-24rpx">
@@ -319,13 +319,13 @@ onUnmounted(() => {
               @click="expirePickerVisible = true"
             />
             <wd-form-item title="批次号" title-width="220rpx">
-              <text>{{ lineFormData.batchCode || '-' }}</text>
+              <text>{{ lineFormData.batchCode }}</text>
             </wd-form-item>
             <wd-form-item title="规格型号" title-width="220rpx">
-              <text>{{ lineFormData.specification || '-' }}</text>
+              <text>{{ lineFormData.specification }}</text>
             </wd-form-item>
             <wd-form-item title="单位" title-width="220rpx">
-              <text>{{ lineFormData.unitMeasureName || '-' }}</text>
+              <text>{{ lineFormData.unitMeasureName }}</text>
             </wd-form-item>
             <wd-form-item title="备注" title-width="220rpx" prop="remark">
               <wd-textarea

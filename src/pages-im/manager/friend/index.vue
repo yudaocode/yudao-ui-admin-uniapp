@@ -108,7 +108,7 @@ function handleViewChat(item: ImFriendManagerRespVO) {
             <dict-tag :type="DICT_TYPE.IM_FRIEND_STATUS" :value="item.status" />
           </view>
           <view class="mt-10rpx text-26rpx text-[#999]">
-            备注：{{ item.displayName || '-' }}
+            备注：{{ item.displayName }}
             <text v-if="item.addSource != null" class="ml-16rpx">来源：{{ getDictLabel(DICT_TYPE.IM_FRIEND_ADD_SOURCE, item.addSource) }}</text>
           </view>
           <view v-if="item.silent || item.pinned || item.blocked" class="mt-12rpx flex flex-wrap gap-12rpx">
@@ -117,7 +117,7 @@ function handleViewChat(item: ImFriendManagerRespVO) {
             <text v-if="item.blocked" class="rounded-6rpx bg-[#fff1f0] px-12rpx py-4rpx text-22rpx text-[#f5222d]">已拉黑</text>
           </view>
           <view class="mt-16rpx flex items-center justify-between">
-            <text class="text-24rpx text-[#999]">{{ formatDateTime(item.addTime) || '-' }}</text>
+            <text class="text-24rpx text-[#999]">{{ formatDateTime(item.addTime) }}</text>
             <wd-button
               v-if="hasAccessByCodes(['im:manager:message:query'])"
               size="small" variant="plain" @click="handleViewChat(item)"

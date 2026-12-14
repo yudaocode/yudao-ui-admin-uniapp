@@ -109,10 +109,10 @@ onUnload(() => {
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
               </view>
               <dict-tag v-if="item.calendarType != null" :type="DICT_TYPE.MES_CAL_CALENDAR_TYPE" :value="item.calendarType" />
@@ -121,7 +121,7 @@ onUnload(() => {
               <view v-if="item.remark">
                 备注：{{ item.remark }}
               </view>
-              <view>创建时间：{{ formatDateTime(item.createTime) || '-' }}</view>
+              <view>创建时间：{{ formatDateTime(item.createTime) }}</view>
             </view>
           </view>
         </view>

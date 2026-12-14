@@ -202,15 +202,15 @@ async function handleDelete(item: MesProAndonConfigRespVO) {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 text-32rpx text-[#333] font-semibold">
-                {{ item.reason || '-' }}
+                {{ item.reason }}
               </view>
               <dict-tag v-if="item.level != null" :type="DICT_TYPE.MES_PRO_ANDON_LEVEL" :value="item.level" />
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>处置角色：{{ item.handlerRoleName || '-' }}</view>
-              <view>处置人：{{ item.handlerUserNickname || '-' }}</view>
-              <view>备注：{{ item.remark || '-' }}</view>
-              <view>创建时间：{{ formatDateTime(item.createTime) || '-' }}</view>
+              <view>处置角色：{{ item.handlerRoleName }}</view>
+              <view>处置人：{{ item.handlerUserNickname }}</view>
+              <view>备注：{{ item.remark }}</view>
+              <view>创建时间：{{ formatDateTime(item.createTime) }}</view>
             </view>
           </view>
           <view

@@ -59,20 +59,20 @@ const selectedItemText = computed(() => {
   if (!formData.value.itemId) {
     return ''
   }
-  return `${formData.value.itemCode || '-'} ${formData.value.itemName || ''}`.trim()
+  return `${formData.value.itemCode || ''} ${formData.value.itemName || ''}`.trim()
 })
 const selectedNoticeLineText = computed(() => {
   if (!formData.value.arrivalNoticeLineId) {
     return ''
   }
-  return `${formData.value.itemCode || `物料 #${formData.value.itemId}`} / 到货 ${formData.value.receivedQuantity ?? '-'}`
+  return `${formData.value.itemCode || `物料 #${formData.value.itemId}`} / 到货 ${formData.value.receivedQuantity ?? ''}`
 })
 const detailSelectedItemText = computed(() => {
   if (currentDetailLine.value) {
-    return `${currentDetailLine.value.itemCode || '-'} ${currentDetailLine.value.itemName || ''}`.trim()
+    return `${currentDetailLine.value.itemCode || ''} ${currentDetailLine.value.itemName || ''}`.trim()
   }
   if (detailFormData.value.itemCode || detailFormData.value.itemName) {
-    return `${detailFormData.value.itemCode || '-'} ${detailFormData.value.itemName || ''}`.trim()
+    return `${detailFormData.value.itemCode || ''} ${detailFormData.value.itemName || ''}`.trim()
   }
   if (!detailFormData.value.itemId) {
     return ''
@@ -330,7 +330,7 @@ async function handleDeleteDetail(detail: MesWmItemReceiptDetailRespVO) {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确定要删除上架明细「${detail.warehouseName || '-'} / ${detail.locationName || '-'} / ${detail.areaName || '-'}」吗？`,
+      msg: `确定要删除上架明细「${detail.warehouseName || ''} / ${detail.locationName || ''} / ${detail.areaName || ''}」吗？`,
     })
   } catch {
     return
@@ -406,7 +406,7 @@ onUnmounted(() => {
                 {{ item.itemCode || `物料 #${item.itemId}` }}
               </view>
               <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                {{ item.itemName || '-' }}
+                {{ item.itemName }}
               </view>
             </view>
             <view class="shrink-0 text-24rpx text-[#999]">
@@ -415,31 +415,31 @@ onUnmounted(() => {
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.specification }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">单位：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.unitMeasureName || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.unitMeasureName }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">入库数量：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.receivedQuantity ?? '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.receivedQuantity }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">生产日期：</text>
-            <text class="min-w-0 flex-1 truncate">{{ formatDate(item.productionDate) || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ formatDate(item.productionDate) }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">有效期：</text>
-            <text class="min-w-0 flex-1 truncate">{{ formatDate(item.expireDate) || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ formatDate(item.expireDate) }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">生产批号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.lotNumber || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.lotNumber }}</text>
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
           </view>
           <view v-if="!readonly" class="mt-16rpx flex justify-end gap-16rpx">
             <wd-button size="small" type="warning" variant="plain" @click="openUpdateForm(item)">
@@ -471,10 +471,10 @@ onUnmounted(() => {
               class="mb-12rpx rounded-8rpx bg-white p-16rpx last:mb-0"
             >
               <view class="mb-8rpx text-26rpx text-[#333]">
-                {{ detail.warehouseName || '-' }} / {{ detail.locationName || '-' }} / {{ detail.areaName || '-' }}
+                {{ detail.warehouseName }} / {{ detail.locationName }} / {{ detail.areaName }}
               </view>
               <view class="mb-8rpx text-24rpx text-[#666]">
-                上架数量：{{ detail.quantity ?? '-' }}
+                上架数量：{{ detail.quantity }}
               </view>
               <view v-if="detail.remark" class="text-24rpx text-[#666]">
                 备注：{{ detail.remark }}
@@ -598,7 +598,7 @@ onUnmounted(() => {
         <wd-form ref="detailFormRef" :model="detailFormData" :schema="detailFormSchema">
           <wd-cell-group border>
             <wd-form-item title="物料" title-width="220rpx" prop="itemId">
-              <text>{{ detailSelectedItemText || '-' }}</text>
+              <text>{{ detailSelectedItemText }}</text>
             </wd-form-item>
             <WarehouseFormPicker v-model="detailFormData.warehouseId" label="入库仓库" label-width="220rpx" prop="warehouseId" @change="handleWarehouseChange" />
             <WarehouseLocationFormPicker v-model="detailFormData.locationId" label="库区" label-width="220rpx" prop="locationId" :warehouse-id="detailFormData.warehouseId" @change="handleLocationChange" />

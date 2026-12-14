@@ -116,7 +116,7 @@ onUnload(() => {
             <view class="min-w-0 flex-1">
               <view class="mb-8rpx flex items-start justify-between gap-16rpx">
                 <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.title || '-' }}
+                  {{ item.title }}
                 </view>
                 <dict-tag v-if="item.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
               </view>
@@ -130,11 +130,11 @@ onUnload(() => {
             <text class="mr-8rpx shrink-0 text-[#999]">浏览量：</text>
             <text>{{ item.browseCount ?? 0 }}</text>
             <text class="ml-24rpx mr-8rpx shrink-0 text-[#999]">排序：</text>
-            <text>{{ item.sort ?? '-' }}</text>
+            <text>{{ item.sort }}</text>
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">创建时间：</text>
-            <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
         </view>
       </view>

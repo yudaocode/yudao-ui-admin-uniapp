@@ -185,7 +185,7 @@ onUnload(() => {
                 {{ item.nickname || '微信用户' }}
               </view>
               <view class="truncate text-24rpx text-[#999]">
-                {{ item.openid || '-' }}
+                {{ item.openid }}
               </view>
             </view>
             <wd-tag :type="item.subscribeStatus === 0 ? 'success' : 'danger'" plain>
@@ -198,7 +198,7 @@ onUnload(() => {
             </wd-tag>
           </view>
           <view class="text-24rpx text-[#999]">
-            订阅时间：{{ formatDateTime(item.subscribeTime) || '-' }}
+            订阅时间：{{ formatDateTime(item.subscribeTime) }}
           </view>
         </view>
       </view>

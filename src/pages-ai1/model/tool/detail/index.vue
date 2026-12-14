@@ -61,7 +61,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确定要删除工具【${detailData.value?.name || '-'}】吗？`,
+      msg: `确定要删除工具【${detailData.value?.name ?? ''}】吗？`,
     })
   } catch {
     return
@@ -101,12 +101,12 @@ onUnload(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="工具名称" :value="detailData?.name || '-'" />
-        <wd-cell title="工具描述" :value="detailData?.description || '-'" />
+        <wd-cell title="工具名称" :value="detailData?.name" />
+        <wd-cell title="工具描述" :value="detailData?.description" />
         <wd-cell title="状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

@@ -118,11 +118,11 @@ onUnload(() => {
     <!-- 详情信息 -->
     <view v-if="detailData.id" class="p-24rpx">
       <wd-cell-group border>
-        <wd-cell title="币别编码" :value="detailData.code || '-'" />
-        <wd-cell title="币别名称" :value="detailData.name || '-'" />
+        <wd-cell title="币别编码" :value="detailData.code" />
+        <wd-cell title="币别名称" :value="detailData.name" />
         <wd-cell title="汇率" :value="formatFmsExchangeRate(detailData.exchangeRate)" />
         <wd-cell title="本位币" :value="detailData.standard ? '是' : '否'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
     </view>
 

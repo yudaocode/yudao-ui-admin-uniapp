@@ -136,22 +136,22 @@ async function handleDelete(item: MpMessageTemplateRespVO) {
           class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
         >
           <view class="mb-16rpx text-32rpx text-[#333] font-semibold">
-            {{ item.title || '-' }}
+            {{ item.title }}
           </view>
           <view class="mb-12rpx break-all text-26rpx text-[#666]">
-            模板 ID：{{ item.templateId || '-' }}
+            模板 ID：{{ item.templateId }}
           </view>
           <view class="mb-12rpx text-26rpx text-[#666]">
-            行业：{{ item.primaryIndustry || '-' }} / {{ item.deputyIndustry || '-' }}
+            行业：{{ item.primaryIndustry }} / {{ item.deputyIndustry }}
           </view>
           <view class="mb-12rpx whitespace-pre-wrap text-26rpx text-[#666]">
-            {{ normalizeEscapedNewlines(item.content || '-') }}
+            {{ normalizeEscapedNewlines(item.content || '') }}
           </view>
           <view class="mb-12rpx whitespace-pre-wrap text-26rpx text-[#666]">
-            示例：{{ normalizeEscapedNewlines(item.example || '-') }}
+            示例：{{ normalizeEscapedNewlines(item.example || '') }}
           </view>
           <view class="mb-20rpx text-24rpx text-[#999]">
-            创建时间：{{ formatDateTime(item.createTime) || '-' }}
+            创建时间：{{ formatDateTime(item.createTime) }}
           </view>
           <view class="flex gap-16rpx">
             <wd-button

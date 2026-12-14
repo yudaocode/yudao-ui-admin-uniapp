@@ -152,7 +152,7 @@ onUnload(() => {
             <template #tags>
               <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
             </template>
-            <view>更新时间：{{ formatDateTime(item.updateTime) || '-' }}</view>
+            <view>更新时间：{{ formatDateTime(item.updateTime) }}</view>
             <template #actions>
               <wd-button v-if="manageActions.length" size="small" variant="plain" @click="openActions(item)">
                 更多

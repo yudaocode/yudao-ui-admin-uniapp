@@ -51,20 +51,20 @@ onMounted(() => {
     >
       <view class="mb-16rpx flex items-center justify-between">
         <view class="text-30rpx text-[#333] font-semibold">
-          {{ item.name || '-' }}
+          {{ item.name }}
         </view>
         <wd-tag v-if="item.defaultStatus" type="primary" variant="plain">
           默认
         </wd-tag>
       </view>
       <view class="mb-12rpx text-28rpx text-[#666]">
-        {{ item.mobile || '-' }}
+        {{ item.mobile }}
       </view>
       <view class="mb-12rpx text-26rpx text-[#666]">
-        {{ item.areaName || '-' }} {{ item.detailAddress || '' }}
+        {{ item.areaName }} {{ item.detailAddress || '' }}
       </view>
       <view class="text-24rpx text-[#999]">
-        {{ formatDateTime(item.createTime) || '-' }}
+        {{ formatDateTime(item.createTime) }}
       </view>
     </view>
     <wd-empty v-if="!loading && list.length === 0" icon="content" tip="暂无收货地址" />

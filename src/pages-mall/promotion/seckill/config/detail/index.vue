@@ -105,9 +105,9 @@ onMounted(() => {
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="时段名称" :value="detailData.name || '-'" />
-      <wd-cell title="开始时间" :value="detailData.startTime || '-'" />
-      <wd-cell title="结束时间" :value="detailData.endTime || '-'" />
+      <wd-cell title="时段名称" :value="detailData.name" />
+      <wd-cell title="开始时间" :value="detailData.startTime" />
+      <wd-cell title="结束时间" :value="detailData.endTime" />
       <wd-cell title="轮播图">
         <view v-if="detailData.sliderPicUrls?.length" class="flex flex-wrap gap-12rpx">
           <wd-img
@@ -121,13 +121,11 @@ onMounted(() => {
             enable-preview
           />
         </view>
-        <text v-else>-</text>
       </wd-cell>
       <wd-cell title="开启状态">
-        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
       </wd-cell>
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 底部操作 -->

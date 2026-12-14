@@ -108,7 +108,7 @@ watch(
                 </wd-tag>
               </view>
               <view class="text-24rpx text-[#999]">
-                绑定时间：{{ formatDateTime(item.bindUserTime) || '-' }}
+                绑定时间：{{ formatDateTime(item.bindUserTime) }}
               </view>
             </view>
           </view>

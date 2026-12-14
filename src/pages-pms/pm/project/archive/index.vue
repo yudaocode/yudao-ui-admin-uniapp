@@ -99,7 +99,7 @@ async function handleRestore(item: PmsProjectRespVO) {
             </wd-tag>
           </view>
           <view class="mb-16rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">归档时间：</text>{{ formatDateTime(item.archiveTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">归档时间：</text>{{ formatDateTime(item.archiveTime) }}
           </view>
           <view v-if="item.adminStatus && hasAccessByCodes(['pms:pm:project:update'])" class="flex justify-end">
             <wd-button size="small" variant="plain" @click="handleRestore(item)">

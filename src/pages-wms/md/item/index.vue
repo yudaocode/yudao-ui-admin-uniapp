@@ -126,28 +126,28 @@ onUnload(() => {
         >
           <view class="p-24rpx">
             <view class="mb-16rpx text-32rpx text-[#333] font-semibold">
-              {{ item.name || '-' }}
+              {{ item.name }}
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">商品编号：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.code || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.code }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">分类：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.categoryName || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.categoryName }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">品牌：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.brandName || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.brandName }}</text>
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">单位：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.unit || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.unit }}</text>
             </view>
             <view v-if="item.skus?.length" class="mt-18rpx rounded-8rpx bg-[#f8fafc] p-16rpx">
               <view class="mb-12rpx flex items-center justify-between text-24rpx text-[#999]">
                 <text>规格 {{ item.skus.length }} 个</text>
-                <text>创建时间：{{ formatDateTime(item.createTime) || '-' }}</text>
+                <text>创建时间：{{ formatDateTime(item.createTime) }}</text>
               </view>
               <view
                 v-for="sku in getPreviewSkus(item)"
@@ -156,13 +156,13 @@ onUnload(() => {
               >
                 <view class="mb-8rpx flex items-center justify-between gap-12rpx text-26rpx">
                   <text class="min-w-0 flex-1 truncate text-[#333]">{{ sku.name || '默认规格' }}</text>
-                  <text class="shrink-0 text-[#999]">{{ sku.code || '-' }}</text>
+                  <text class="shrink-0 text-[#999]">{{ sku.code }}</text>
                 </view>
                 <view class="grid grid-cols-2 gap-y-6rpx text-22rpx text-[#999]">
-                  <text>成本：{{ formatPrice(sku.costPrice) || '-' }}</text>
-                  <text>销售：{{ formatPrice(sku.sellingPrice) || '-' }}</text>
-                  <text>净重：{{ formatWeight(sku.netWeight) || '-' }}</text>
-                  <text>毛重：{{ formatWeight(sku.grossWeight) || '-' }}</text>
+                  <text>成本：{{ formatPrice(sku.costPrice) }}</text>
+                  <text>销售：{{ formatPrice(sku.sellingPrice) }}</text>
+                  <text>净重：{{ formatWeight(sku.netWeight) }}</text>
+                  <text>毛重：{{ formatWeight(sku.grossWeight) }}</text>
                 </view>
                 <view v-if="formatDimensionText(sku.length, sku.width, sku.height)" class="mt-6rpx text-22rpx text-[#999]">
                   长宽高：{{ formatDimensionText(sku.length, sku.width, sku.height) }}

@@ -36,7 +36,7 @@ const formatParentId = computed(() => {
   if (detailData.value.parentId === 0) {
     return '顶级分类'
   }
-  return parentName.value || '-'
+  return parentName.value
 }) // 父级分类展示：顶级显示「顶级分类」，否则展示父级名称
 const hasFooter = computed(() => {
   if (activeTab.value === 'basic') {
@@ -125,9 +125,9 @@ onUnload(() => {
 
     <!-- 基本信息 -->
     <wd-cell-group v-if="activeTab === 'basic'" border>
-      <wd-cell title="分类名称" :value="detailData.name || '-'" />
+      <wd-cell title="分类名称" :value="detailData.name" />
       <wd-cell title="父级分类" :value="formatParentId" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 底部操作 -->

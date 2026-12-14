@@ -52,7 +52,7 @@ function handleEdit() {
 /** 格式化保养周期 */
 function formatMaintenPeriod(data?: MesTmToolTypeRespVO) {
   if (!data?.codeFlag || data.maintenPeriod == null) {
-    return '-'
+    return ''
   }
   if (data.maintenType === MesMaintenTypeEnum.REGULAR) {
     return `${data.maintenPeriod} 天`
@@ -60,7 +60,7 @@ function formatMaintenPeriod(data?: MesTmToolTypeRespVO) {
   if (data.maintenType === MesMaintenTypeEnum.USAGE) {
     return `${data.maintenPeriod} 次`
   }
-  return '-'
+  return ''
 }
 
 /** 删除工具类型 */
@@ -98,19 +98,17 @@ onShow(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="类型编码" :value="detailData?.code || '-'" />
-        <wd-cell title="类型名称" :value="detailData?.name || '-'" />
+        <wd-cell title="类型编码" :value="detailData?.code" />
+        <wd-cell title="类型名称" :value="detailData?.name" />
         <wd-cell title="编码管理">
           <dict-tag v-if="detailData" :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detailData.codeFlag" />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="保养维护类型">
           <dict-tag v-if="detailData?.codeFlag && detailData?.maintenType != null" :type="DICT_TYPE.MES_TM_MAINTEN_TYPE" :value="detailData.maintenType" />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="保养周期" :value="formatMaintenPeriod(detailData)" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
       <view class="h-160rpx" />
     </scroll-view>

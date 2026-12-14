@@ -55,20 +55,20 @@ onMounted(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="产品名称" :value="detailData?.productName || '-'" />
-        <wd-cell title="产品分类" :value="detailData?.categoryName || '-'" />
-        <wd-cell title="产品单位" :value="detailData?.unitName || '-'" />
-        <wd-cell title="仓库" :value="detailData?.warehouseName || '-'" />
+        <wd-cell title="产品名称" :value="detailData?.productName" />
+        <wd-cell title="产品分类" :value="detailData?.categoryName" />
+        <wd-cell title="产品单位" :value="detailData?.unitName" />
+        <wd-cell title="仓库" :value="detailData?.warehouseName" />
         <wd-cell title="业务类型">
           <dict-tag :type="DICT_TYPE.ERP_STOCK_RECORD_BIZ_TYPE" :value="detailData?.bizType" />
         </wd-cell>
-        <wd-cell title="业务单号" :value="detailData?.bizNo || '-'" />
-        <wd-cell title="出入库日期" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="业务单号" :value="detailData?.bizNo" />
+        <wd-cell title="出入库日期" :value="formatDateTime(detailData?.createTime)" />
         <wd-cell title="出入库数量" :value="formatCount(detailData?.count)" />
         <wd-cell title="库存量" :value="formatCount(detailData?.totalCount)" />
-        <wd-cell title="操作人" :value="detailData?.creatorName || '-'" />
-        <wd-cell title="业务编号" :value="detailData?.bizId ?? '-'" />
-        <wd-cell title="业务项编号" :value="detailData?.bizItemId ?? '-'" />
+        <wd-cell title="操作人" :value="detailData?.creatorName" />
+        <wd-cell title="业务编号" :value="detailData?.bizId" />
+        <wd-cell title="业务项编号" :value="detailData?.bizItemId" />
       </wd-cell-group>
     </scroll-view>
   </view>

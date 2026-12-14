@@ -35,7 +35,7 @@ function formatResultSpecification(item: MesQcIndicatorRespVO) {
   if (item.resultType === MesQcResultValueTypeEnum.FILE) {
     return item.resultSpecification === 'IMG' ? '图片/照片' : '文件'
   }
-  return item.resultSpecification || '-'
+  return item.resultSpecification
 }
 
 /** 加载分页数据 */
@@ -116,10 +116,10 @@ onUnload(() => {
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1">
               <view class="truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-8rpx truncate text-24rpx text-[#999]">
-                {{ item.code || '-' }}
+                {{ item.code }}
               </view>
             </view>
             <dict-tag :type="DICT_TYPE.MES_QC_RESULT_TYPE" :value="item.resultType" />
@@ -138,7 +138,7 @@ onUnload(() => {
             <text class="mr-8rpx text-[#999]">备注：</text>{{ item.remark }}
           </view>
           <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) }}
           </view>
         </view>
       </view>

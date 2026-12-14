@@ -121,18 +121,17 @@ onUnload(() => {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.code || '-' }}
+                {{ item.code }}
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_WM_TRANSFER_STATUS" :value="item.status" />
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">转移单名称：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.name || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.name }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">转移单类型：</text>
-              <dict-tag v-if="item.type != null" :type="DICT_TYPE.MES_WM_TRANSFER_TYPE" :value="item.type" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.MES_WM_TRANSFER_TYPE" :value="item.type" />
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">是否配送：</text>
@@ -144,7 +143,7 @@ onUnload(() => {
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">转移日期：</text>
-              <text class="min-w-0 flex-1 truncate">{{ formatDate(item.transferDate) || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ formatDate(item.transferDate) }}</text>
             </view>
           </view>
         </view>

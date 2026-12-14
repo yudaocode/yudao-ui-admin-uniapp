@@ -136,10 +136,10 @@ async function handleCancelFavorite(item: PmsKnowledgeInteractionItemRespVO) {
           </view>
           <view class="flex items-center justify-between text-26rpx text-[#666]">
             <text class="min-w-0 flex-1 truncate">{{ item.libraryName }}</text>
-            <text class="shrink-0 text-24rpx text-[#999]">关注于 {{ formatDateTime(item.createTime) || '-' }}</text>
+            <text class="shrink-0 text-24rpx text-[#999]">关注于 {{ formatDateTime(item.createTime) }}</text>
           </view>
           <view class="mt-4rpx text-24rpx text-[#999]">
-            内容更新于 {{ formatDateTime(item.targetUpdateTime) || '-' }}
+            内容更新于 {{ formatDateTime(item.targetUpdateTime) }}
           </view>
         </view>
       </view>

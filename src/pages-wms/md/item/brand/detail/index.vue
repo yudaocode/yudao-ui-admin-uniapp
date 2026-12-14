@@ -86,9 +86,9 @@ onMounted(getDetail)
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="品牌编号" :value="detailData?.code || '-'" />
-        <wd-cell title="品牌名称" :value="detailData?.name || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="品牌编号" :value="detailData?.code" />
+        <wd-cell title="品牌名称" :value="detailData?.name" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

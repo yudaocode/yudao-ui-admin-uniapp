@@ -57,7 +57,7 @@ const formRef = ref<FormInstance>()
 
 const canUpdate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:finance-parameter:update'])) // 仅账套可写且有更新权限时可编辑保存
 
-const currencyText = computed(() => (currency.value ? `${currency.value.code} ${currency.value.name}` : '-')) // 本位币展示文案
+const currencyText = computed(() => (currency.value ? `${currency.value.code} ${currency.value.name}` : '')) // 本位币展示文案
 
 const levelOptions = computed(() => {
   return Array.from(
@@ -233,9 +233,9 @@ onMounted(async () => {
           <wd-form ref="formRef" :model="formData" :schema="formSchema">
             <!-- 基础参数 -->
             <wd-cell-group title="基础参数" border>
-              <wd-cell title="公司名称" :value="accountSetInfo?.companyName || '-'" />
+              <wd-cell title="公司名称" :value="accountSetInfo?.companyName" />
               <wd-cell title="本位币" :value="currencyText" />
-              <wd-cell title="启用期间" :value="formatFmsStartTime(accountSetInfo?.startTime) || '-'" />
+              <wd-cell title="启用期间" :value="formatFmsStartTime(accountSetInfo?.startTime)" />
               <wd-form-item title="会计制度" title-width="180rpx" prop="standard" layout="vertical">
                 <wd-radio-group
                   v-model="formData.standard"

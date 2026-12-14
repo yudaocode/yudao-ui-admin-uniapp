@@ -163,8 +163,8 @@ function handleDetail(item: PmsKnowledgeDocumentRespVO) {
             :nodes="highlightSummary(item.contentSummary)"
           />
           <view class="flex items-center justify-between text-26rpx text-[#666]">
-            <text class="min-w-0 flex-1 truncate">{{ item.libraryName }} · {{ item.creatorUserName || '-' }}</text>
-            <text class="shrink-0 text-24rpx text-[#999]">{{ formatDateTime(item.updateTime) || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.libraryName }} · {{ item.creatorUserName }}</text>
+            <text class="shrink-0 text-24rpx text-[#999]">{{ formatDateTime(item.updateTime) }}</text>
           </view>
         </view>
       </view>

@@ -193,7 +193,7 @@ onUnmounted(() => {
                   {{ item.processName || '未选择工序' }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  序号 {{ item.sort ?? '-' }}，{{ item.processCode || '-' }}
+                  序号 {{ item.sort }}，{{ item.processCode }}
                 </view>
               </view>
               <view v-if="editable" class="flex shrink-0 gap-12rpx">
@@ -206,11 +206,11 @@ onUnmounted(() => {
               </view>
             </view>
             <view class="text-24rpx text-[#666] space-y-6rpx">
-              <view>进入：{{ formatDateTime(item.inputTime) || '-' }}</view>
-              <view>出工序：{{ formatDateTime(item.outputTime) || '-' }}</view>
-              <view>数量：投入 {{ item.inputQuantity ?? '-' }}，产出 {{ item.outputQuantity ?? '-' }}，不良 {{ item.unqualifiedQuantity ?? '-' }}</view>
-              <view>工位：{{ item.workstationCode || '-' }} / {{ item.workstationName || '-' }}</view>
-              <view>操作人：{{ item.nickname || '-' }}</view>
+              <view>进入：{{ formatDateTime(item.inputTime) }}</view>
+              <view>出工序：{{ formatDateTime(item.outputTime) }}</view>
+              <view>数量：投入 {{ item.inputQuantity }}，产出 {{ item.outputQuantity }}，不良 {{ item.unqualifiedQuantity }}</view>
+              <view>工位：{{ item.workstationCode }} / {{ item.workstationName }}</view>
+              <view>操作人：{{ item.nickname }}</view>
               <view v-if="item.remark">
                 备注：{{ item.remark }}
               </view>

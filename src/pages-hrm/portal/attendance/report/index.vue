@@ -86,11 +86,11 @@
       <!-- 汇总信息 -->
       <view v-else-if="activeTab === 'summary'" class="pb-48rpx">
         <wd-cell-group border>
-          <wd-cell title="员工" :value="summary.employeeName || '-'" />
-          <wd-cell title="工号" :value="summary.jobNumber || '-'" />
-          <wd-cell title="部门" :value="summary.deptName || '-'" />
-          <wd-cell title="岗位" :value="summary.postName || '-'" />
-          <wd-cell title="考勤组" :value="summary.attendanceGroupName || '-'" />
+          <wd-cell title="员工" :value="summary.employeeName" />
+          <wd-cell title="工号" :value="summary.jobNumber" />
+          <wd-cell title="部门" :value="summary.deptName" />
+          <wd-cell title="岗位" :value="summary.postName" />
+          <wd-cell title="考勤组" :value="summary.attendanceGroupName" />
           <wd-cell title="月份" :value="monthText" />
           <wd-cell title="应出勤" :value="`${summary.attendDays ?? 0} 天`" />
           <wd-cell title="实际出勤" :value="`${formatHrmDays(summary.actualDays)} 天`" />
@@ -133,7 +133,7 @@
           >
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 text-30rpx text-[#333] font-semibold">
-                {{ formatDate(item.attendanceTime) || '-' }}
+                {{ formatDate(item.attendanceTime) }}
               </view>
               <view
                 v-if="item.attendanceResult"
@@ -198,7 +198,6 @@
                 :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE"
                 :value="item.type"
               />
-              <text v-else class="text-28rpx text-[#333]">-</text>
               <dict-tag
                 v-if="item.approvalStatus != null"
                 :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
@@ -206,10 +205,10 @@
               />
             </view>
             <view class="mb-8rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">开始：</text>{{ formatDateTime(item.startTime) || '-' }}
+              <text class="mr-8rpx text-[#999]">开始：</text>{{ formatDateTime(item.startTime) }}
             </view>
             <view class="mb-8rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">结束：</text>{{ formatDateTime(item.endTime) || '-' }}
+              <text class="mr-8rpx text-[#999]">结束：</text>{{ formatDateTime(item.endTime) }}
             </view>
             <view class="mb-8rpx text-26rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">天数：</text>{{ formatHrmDays(item.day) }} 天

@@ -129,11 +129,11 @@ onUnmounted(() => {
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">领取时间：</text>
-            <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
           <view class="flex items-center justify-between gap-16rpx">
             <view class="text-24rpx text-[#999]">
-              使用时间：{{ formatDateTime(item.useTime) || '-' }}
+              使用时间：{{ formatDateTime(item.useTime) }}
             </view>
             <wd-button
               v-if="hasAccessByCodes(['promotion:coupon:delete'])"

@@ -157,17 +157,17 @@ defineExpose({ open })
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
               </view>
               <dict-tag v-if="item.type != null" :type="DICT_TYPE.MES_WM_STOCK_TAKING_TYPE" :value="item.type" />
             </view>
             <view class="text-26rpx text-[#666] space-y-6rpx">
-              <view>计划开始：{{ formatDateTime(item.startTime) || '-' }}</view>
-              <view>计划结束：{{ formatDateTime(item.endTime) || '-' }}</view>
+              <view>计划开始：{{ formatDateTime(item.startTime) }}</view>
+              <view>计划结束：{{ formatDateTime(item.endTime) }}</view>
             </view>
           </view>
         </view>

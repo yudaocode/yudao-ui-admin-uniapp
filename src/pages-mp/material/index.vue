@@ -228,14 +228,14 @@ async function handleDelete(item: MpMaterialRespVO) {
             </view>
             <MediaPreview :type="currentType" :url="item.url" class="mb-12rpx" />
             <view class="mb-8rpx text-24rpx text-[#999]">
-              文件名：{{ item.name || '-' }}
+              文件名：{{ item.name }}
             </view>
             <view class="mb-12rpx break-all text-24rpx text-[#999]">
-              编号：{{ item.mediaId || '-' }}
+              编号：{{ item.mediaId }}
             </view>
           </template>
           <view class="mb-20rpx text-24rpx text-[#999]">
-            上传时间：{{ formatDateTime(item.createTime) || '-' }}
+            上传时间：{{ formatDateTime(item.createTime) }}
           </view>
           <wd-button
             v-if="hasAccessByCodes(['mp:material:delete'])"

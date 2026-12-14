@@ -35,9 +35,9 @@ function getPlanTimeText(item: MesWmStockTakingPlanRespVO) {
   const start = formatDateTime(item.startTime)
   const end = formatDateTime(item.endTime)
   if (!start && !end) {
-    return '-'
+    return ''
   }
-  return `${start || '-'} ~ ${end || '-'}`
+  return `${start} ~ ${end}`
 }
 
 /** 加载分页数据 */
@@ -126,10 +126,10 @@ onUnload(() => {
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
                 <view class="mt-6rpx truncate text-26rpx text-[#666]">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
               </view>
               <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
@@ -150,7 +150,7 @@ onUnload(() => {
               <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="String(Boolean(item.frozen))" />
             </view>
             <view class="text-26rpx text-[#999]">
-              创建时间：{{ formatDateTime(item.createTime) || '-' }}
+              创建时间：{{ formatDateTime(item.createTime) }}
             </view>
           </view>
         </view>

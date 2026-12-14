@@ -87,23 +87,23 @@ function handleDetail(id: number) {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.productName || '-' }}
+                {{ item.productName }}
               </view>
               <dict-tag :type="DICT_TYPE.ERP_STOCK_RECORD_BIZ_TYPE" :value="item.bizType" />
             </view>
             <view class="grid grid-cols-2 mb-12rpx gap-12rpx text-28rpx text-[#666]">
               <view>
-                <text class="text-[#999]">分类：</text>{{ item.categoryName || '-' }}
+                <text class="text-[#999]">分类：</text>{{ item.categoryName }}
               </view>
               <view>
-                <text class="text-[#999]">单位：</text>{{ item.unitName || '-' }}
+                <text class="text-[#999]">单位：</text>{{ item.unitName }}
               </view>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">仓库：</text>{{ item.warehouseName || '-' }}
+              <text class="mr-8rpx text-[#999]">仓库：</text>{{ item.warehouseName }}
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">业务单号：</text>{{ item.bizNo || '-' }}
+              <text class="mr-8rpx text-[#999]">业务单号：</text>{{ item.bizNo }}
             </view>
             <view class="grid grid-cols-2 mb-16rpx gap-12rpx rounded-12rpx bg-[#f8fafc] p-16rpx text-center">
               <view>
@@ -124,8 +124,8 @@ function handleDetail(id: number) {
               </view>
             </view>
             <view class="flex items-center justify-between text-24rpx text-[#999]">
-              <text>{{ formatDateTime(item.createTime) || '-' }}</text>
-              <text>操作人：{{ item.creatorName || '-' }}</text>
+              <text>{{ formatDateTime(item.createTime) }}</text>
+              <text>操作人：{{ item.creatorName }}</text>
             </view>
           </view>
         </view>

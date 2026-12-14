@@ -105,7 +105,7 @@ defineExpose({ reload })
           {{ item.description }}
         </view>
         <view class="mt-16rpx flex items-center justify-between gap-16rpx">
-          <text class="text-22rpx text-[#999]">更新于 {{ formatDateTime(item.updateTime) || '-' }}</text>
+          <text class="text-22rpx text-[#999]">更新于 {{ formatDateTime(item.updateTime) }}</text>
           <view class="flex shrink-0 gap-16rpx">
             <wd-button size="small" type="primary" variant="plain" @click.stop="handleOpen(item)">
               进入

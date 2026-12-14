@@ -139,7 +139,7 @@ onUnload(() => {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.code || '-' }}
+                {{ item.code }}
               </view>
               <view class="flex shrink-0 items-center gap-12rpx">
                 <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
@@ -158,24 +158,23 @@ onUnload(() => {
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">物料名称：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.name || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.name }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.specification }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">单位：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.unitMeasureName || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.unitMeasureName }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">物料分类：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.itemTypeName || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.itemTypeName }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">物料/产品：</text>
               <dict-tag v-if="item.itemOrProduct" :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT" :value="item.itemOrProduct" />
-              <text v-else>-</text>
             </view>
             <view class="flex items-center justify-between text-24rpx text-[#999]">
               <view class="flex items-center gap-16rpx">
@@ -184,7 +183,7 @@ onUnload(() => {
                   <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="String(item.safeStockFlag)" />
                 </view>
               </view>
-              <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+              <text>{{ formatDateTime(item.createTime) }}</text>
             </view>
           </view>
         </view>
