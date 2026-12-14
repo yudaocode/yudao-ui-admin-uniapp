@@ -15,7 +15,7 @@ export interface AjPrintRespVO {
 
 /** 打印模板新增/修改 Request VO */
 export interface AjPrintSaveReqVO {
-  id?: number // 编号，修改时必填
+  id?: number // 编号
   code: string // 模板编码：同租户唯一，创建后不可改
   name: string // 模板名称
   content?: string // 模板内容 JSON：新增时必填；修改基本信息时不提交

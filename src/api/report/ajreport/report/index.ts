@@ -22,7 +22,7 @@ export interface AjReportRespVO {
 
 /** AJ 报表新增/修改 Request VO */
 export interface AjReportSaveReqVO {
-  id?: number // 编号，修改时必填
+  id?: number // 编号
   code: string // 报表编码：未删除的报表中唯一，创建后不可改
   name: string // 报表名称
   groupName?: string // 分组
