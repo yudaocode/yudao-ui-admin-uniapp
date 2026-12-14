@@ -1,7 +1,7 @@
 <!-- 商品品牌新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductBrandUpdateReqVO } from '@/api/mall/product/brand'
+import type { ProductBrandSaveReqVO } from '@/api/mall/product/brand'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -26,7 +26,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}品牌`)
 const formLoading = ref(false)
-const formData = ref<Partial<ProductBrandUpdateReqVO>>({
+const formData = ref<Partial<ProductBrandSaveReqVO>>({
   id: undefined,
   name: '',
   picUrl: '',
@@ -61,12 +61,12 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = { ...formData.value } as ProductBrandUpdateReqVO
+    const data = { ...formData.value } as ProductBrandSaveReqVO
     if (props.id) {
-      await updateBrand(data as ProductBrandUpdateReqVO)
+      await updateBrand(data as ProductBrandSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createBrand(data as ProductBrandUpdateReqVO)
+      await createBrand(data as ProductBrandSaveReqVO)
       toast.success('新增成功')
     }
     // 通知列表刷新并返回

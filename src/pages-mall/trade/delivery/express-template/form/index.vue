@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AreaNodeRespVO } from '@/api/system/area'
-import type { DeliveryExpressTemplateUpdateReqVO } from '@/api/mall/trade/delivery/express-template'
+import type { DeliveryExpressTemplateSaveReqVO } from '@/api/mall/trade/delivery/express-template'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -34,7 +34,7 @@ const charges = ref<Record<string, any>[]>([
   { areaIds: [1], startCount: 2, startPrice: 5, extraCount: 5, extraPrice: 10 },
 ]) // 计费区域规则（金额单位元）
 const frees = ref<Record<string, any>[]>([]) // 包邮区域规则（金额单位元）
-const formData = ref<Partial<DeliveryExpressTemplateUpdateReqVO>>({
+const formData = ref<Partial<DeliveryExpressTemplateSaveReqVO>>({
   id: undefined,
   name: '',
   chargeMode: DeliveryExpressChargeModeEnum.COUNT,
@@ -83,7 +83,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    const data: Partial<DeliveryExpressTemplateUpdateReqVO> = {
+    const data: Partial<DeliveryExpressTemplateSaveReqVO> = {
       ...formData.value,
       // 区域金额 元→分 提交
       charges: charges.value.map(item => ({
@@ -100,10 +100,10 @@ async function handleSubmit() {
       })),
     }
     if (props.id) {
-      await updateDeliveryExpressTemplate(data as DeliveryExpressTemplateUpdateReqVO)
+      await updateDeliveryExpressTemplate(data as DeliveryExpressTemplateSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createDeliveryExpressTemplate(data as DeliveryExpressTemplateUpdateReqVO)
+      await createDeliveryExpressTemplate(data as DeliveryExpressTemplateSaveReqVO)
       toast.success('新增成功')
     }
     // 通知列表刷新并返回

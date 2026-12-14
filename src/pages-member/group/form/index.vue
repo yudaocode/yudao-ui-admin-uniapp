@@ -1,7 +1,7 @@
 <!-- 用户分组新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MemberGroupUpdateReqVO } from '@/api/member/group'
+import type { MemberGroupSaveReqVO } from '@/api/member/group'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -26,7 +26,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}用户分组`)
 const formLoading = ref(false)
-const formData = ref<MemberGroupUpdateReqVO>({
+const formData = ref<MemberGroupSaveReqVO>({
   id: undefined,
   name: '',
   remark: '',

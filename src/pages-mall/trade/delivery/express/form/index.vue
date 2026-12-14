@@ -1,7 +1,7 @@
 <!-- 快递公司新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DeliveryExpressUpdateReqVO } from '@/api/mall/trade/delivery/express'
+import type { DeliveryExpressSaveReqVO } from '@/api/mall/trade/delivery/express'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -26,7 +26,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}快递公司`)
 const formLoading = ref(false)
-const formData = ref<Partial<DeliveryExpressUpdateReqVO>>({
+const formData = ref<Partial<DeliveryExpressSaveReqVO>>({
   id: undefined,
   code: '',
   name: '',
@@ -62,12 +62,12 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = { ...formData.value } as DeliveryExpressUpdateReqVO
+    const data = { ...formData.value } as DeliveryExpressSaveReqVO
     if (props.id) {
-      await updateDeliveryExpress(data as DeliveryExpressUpdateReqVO)
+      await updateDeliveryExpress(data as DeliveryExpressSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createDeliveryExpress(data as DeliveryExpressUpdateReqVO)
+      await createDeliveryExpress(data as DeliveryExpressSaveReqVO)
       toast.success('新增成功')
     }
     // 通知列表刷新并返回

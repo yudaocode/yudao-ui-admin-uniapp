@@ -1,7 +1,7 @@
 <!-- 文章新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ArticleUpdateReqVO } from '@/api/mall/promotion/article'
+import type { ArticleSaveReqVO } from '@/api/mall/promotion/article'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -28,7 +28,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}文章`)
 const formLoading = ref(false)
-const formData = ref<Partial<ArticleUpdateReqVO>>({
+const formData = ref<Partial<ArticleSaveReqVO>>({
   id: undefined,
   categoryId: undefined,
   title: '',
@@ -72,12 +72,12 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = { ...formData.value } as ArticleUpdateReqVO
+    const data = { ...formData.value } as ArticleSaveReqVO
     if (props.id) {
-      await updateArticle(data as ArticleUpdateReqVO)
+      await updateArticle(data as ArticleSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createArticle(data as ArticleUpdateReqVO)
+      await createArticle(data as ArticleSaveReqVO)
       toast.success('新增成功')
     }
     // 通知列表刷新并返回

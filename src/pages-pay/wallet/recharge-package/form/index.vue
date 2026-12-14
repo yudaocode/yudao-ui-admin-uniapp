@@ -1,7 +1,7 @@
 <!-- 充值套餐新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WalletRechargePackageUpdateReqVO } from '@/api/pay/wallet/recharge-package'
+import type { WalletRechargePackageSaveReqVO } from '@/api/pay/wallet/recharge-package'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -13,7 +13,7 @@ import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { fenToYuan, yuanToFen } from '@/utils/format'
 import { createFormSchema } from '@/utils/wot'
 
-interface RechargePackageFormData extends Omit<WalletRechargePackageUpdateReqVO, 'bonusPrice' | 'payPrice'> {
+interface RechargePackageFormData extends Omit<WalletRechargePackageSaveReqVO, 'bonusPrice' | 'payPrice'> {
   bonusPrice?: number
   payPrice?: number
 }

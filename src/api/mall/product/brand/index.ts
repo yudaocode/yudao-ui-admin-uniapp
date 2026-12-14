@@ -19,23 +19,14 @@ export interface ProductBrandRespVO {
   createTime: Date // 创建时间
 }
 
-/** 商品品牌创建 Request VO */
-export interface ProductBrandCreateReqVO {
+/** 商品品牌新增/修改 Request VO */
+export interface ProductBrandSaveReqVO {
+  id?: number // 品牌编号
   name: string // 品牌名称
   picUrl: string // 品牌图片
   sort: number // 品牌排序
   description?: string // 品牌描述
   status: number // 状态
-}
-
-/** 商品品牌更新 Request VO */
-export interface ProductBrandUpdateReqVO {
-  name: string // 品牌名称
-  picUrl: string // 品牌图片
-  sort: number // 品牌排序
-  description?: string // 品牌描述
-  status: number // 状态
-  id: number // 品牌编号
 }
 
 /** 品牌精简信息 Response VO */
@@ -55,12 +46,12 @@ export function getBrand(id: number) {
 }
 
 /** 新增品牌 */
-export function createBrand(data: ProductBrandCreateReqVO) {
+export function createBrand(data: ProductBrandSaveReqVO) {
   return http.post<number>('/product/brand/create', data)
 }
 
 /** 更新品牌 */
-export function updateBrand(data: ProductBrandUpdateReqVO) {
+export function updateBrand(data: ProductBrandSaveReqVO) {
   return http.put<boolean>('/product/brand/update', data)
 }
 

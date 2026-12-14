@@ -1,7 +1,7 @@
 <!-- 文章分类新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ArticleCategoryUpdateReqVO } from '@/api/mall/promotion/article-category'
+import type { ArticleCategorySaveReqVO } from '@/api/mall/promotion/article-category'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -26,7 +26,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}文章分类`)
 const formLoading = ref(false)
-const formData = ref<Partial<ArticleCategoryUpdateReqVO>>({
+const formData = ref<Partial<ArticleCategorySaveReqVO>>({
   id: undefined,
   name: '',
   picUrl: '',
@@ -60,12 +60,12 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = { ...formData.value } as ArticleCategoryUpdateReqVO
+    const data = { ...formData.value } as ArticleCategorySaveReqVO
     if (props.id) {
-      await updateArticleCategory(data as ArticleCategoryUpdateReqVO)
+      await updateArticleCategory(data as ArticleCategorySaveReqVO)
       toast.success('修改成功')
     } else {
-      await createArticleCategory(data as ArticleCategoryUpdateReqVO)
+      await createArticleCategory(data as ArticleCategorySaveReqVO)
       toast.success('新增成功')
     }
     // 通知列表刷新并返回

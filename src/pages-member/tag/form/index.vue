@@ -1,7 +1,7 @@
 <!-- 会员标签新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MemberTagUpdateReqVO } from '@/api/member/tag'
+import type { MemberTagSaveReqVO } from '@/api/member/tag'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -24,7 +24,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}会员标签`)
 const formLoading = ref(false)
-const formData = ref<MemberTagUpdateReqVO>({
+const formData = ref<MemberTagSaveReqVO>({
   id: undefined,
   name: '',
 })

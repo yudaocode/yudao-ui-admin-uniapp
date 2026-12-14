@@ -26,23 +26,14 @@ export interface DeliveryExpressSimpleRespVO {
   name: string // 快递公司名称
 }
 
-/** 快递公司创建 Request VO */
-export interface DeliveryExpressCreateReqVO {
+/** 快递公司创建/修改 Request VO */
+export interface DeliveryExpressSaveReqVO {
+  id?: number // 编号
   code: string // 快递公司编码
   name: string // 快递公司名称
   logo?: string // 快递公司logo
   sort: number // 排序
   status: number // 状态
-}
-
-/** 快递公司更新 Request VO */
-export interface DeliveryExpressUpdateReqVO {
-  code: string // 快递公司编码
-  name: string // 快递公司名称
-  logo?: string // 快递公司logo
-  sort: number // 排序
-  status: number // 状态
-  id: number // 编号
 }
 
 /** 查询快递公司分页 */
@@ -61,12 +52,12 @@ export function getSimpleDeliveryExpressList() {
 }
 
 /** 新增快递公司 */
-export function createDeliveryExpress(data: DeliveryExpressCreateReqVO) {
+export function createDeliveryExpress(data: DeliveryExpressSaveReqVO) {
   return http.post<number>('/trade/delivery/express/create', data)
 }
 
 /** 更新快递公司 */
-export function updateDeliveryExpress(data: DeliveryExpressUpdateReqVO) {
+export function updateDeliveryExpress(data: DeliveryExpressSaveReqVO) {
   return http.put<boolean>('/trade/delivery/express/update', data)
 }
 

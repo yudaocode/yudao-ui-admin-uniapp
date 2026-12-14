@@ -1,7 +1,7 @@
 <!-- 签到规则新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MemberSignInConfigUpdateReqVO } from '@/api/member/signin/config'
+import type { MemberSignInConfigSaveReqVO } from '@/api/member/signin/config'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -26,7 +26,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}签到规则`)
 const formLoading = ref(false)
-const formData = ref<MemberSignInConfigUpdateReqVO>({
+const formData = ref<MemberSignInConfigSaveReqVO>({
   id: undefined,
   day: 1,
   point: 0,

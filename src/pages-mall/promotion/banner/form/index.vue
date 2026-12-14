@@ -1,7 +1,7 @@
 <!-- Banner 新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { BannerUpdateReqVO } from '@/api/mall/promotion/banner'
+import type { BannerSaveReqVO } from '@/api/mall/promotion/banner'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -26,7 +26,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'} Banner`)
 const formLoading = ref(false)
-const formData = ref<Partial<BannerUpdateReqVO>>({
+const formData = ref<Partial<BannerSaveReqVO>>({
   id: undefined,
   title: '',
   picUrl: '',
@@ -65,12 +65,12 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = { ...formData.value } as BannerUpdateReqVO
+    const data = { ...formData.value } as BannerSaveReqVO
     if (props.id) {
-      await updateBanner(data as BannerUpdateReqVO)
+      await updateBanner(data as BannerSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createBanner(data as BannerUpdateReqVO)
+      await createBanner(data as BannerSaveReqVO)
       toast.success('新增成功')
     }
     // 通知列表刷新并返回
