@@ -20,7 +20,7 @@ export interface MesWmProductIssueSaveReqVO {
   name: string // 领料单名称
   workOrderId: number // 生产工单 ID
   workstationId?: number // 工作站 ID
-  requiredTime: string | number | Date // 需求时间
+  requiredTime: Date // 需求时间
   remark?: string // 备注
 }
 

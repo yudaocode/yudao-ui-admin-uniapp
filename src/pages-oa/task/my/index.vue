@@ -39,7 +39,7 @@
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">发布人：</text>
-              <text>{{ item.publisherUserName || '-' }}</text>
+              <text>{{ item.publisherUserName }}</text>
               <text v-if="item.publisherDeptName" class="ml-8rpx text-[#999]">（{{ item.publisherDeptName }}）</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
@@ -54,7 +54,7 @@
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">发布时间：</text>
-              <text>{{ formatDateTime(item.publishTime) || '-' }}</text>
+              <text>{{ formatDateTime(item.publishTime) }}</text>
               <text v-if="item.canceled" class="ml-16rpx text-[#f5222d]">已取消</text>
             </view>
           </view>
@@ -65,14 +65,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Task } from '@/api/oa/task'
+import type { OaTaskRespVO } from '@/api/oa/task'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getReceivedTaskPage } from '@/api/oa/task'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { getTaskStatusProgress } from '../../utils/format'
+import { getTaskStatusProgress } from '../../utils'
 import SearchForm from '../components/search-form.vue'
 
 definePage({
@@ -82,7 +82,7 @@ definePage({
   },
 })
 
-const list = ref<Task[]>([]) // 列表数据
+const list = ref<OaTaskRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -122,7 +122,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Task) {
+function handleDetail(item: OaTaskRespVO) {
   uni.navigateTo({
     url: `/pages-oa/task/detail/index?id=${item.id}&scene=received`,
   })

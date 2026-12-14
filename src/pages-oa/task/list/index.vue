@@ -58,7 +58,7 @@
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">发布时间：</text>
-              <text>{{ formatDateTime(item.publishTime) || '-' }}</text>
+              <text>{{ formatDateTime(item.publishTime) }}</text>
             </view>
           </view>
         </view>
@@ -77,7 +77,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Task } from '@/api/oa/task'
+import type { OaTaskRespVO } from '@/api/oa/task'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getPublishedTaskPage } from '@/api/oa/task'
@@ -85,7 +85,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { getTaskStatusProgress } from '../../utils/format'
+import { getTaskStatusProgress } from '../../utils'
 import SearchForm from '../components/search-form.vue'
 
 definePage({
@@ -96,7 +96,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Task[]>([]) // 列表数据
+const list = ref<OaTaskRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -143,7 +143,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Task) {
+function handleDetail(item: OaTaskRespVO) {
   uni.navigateTo({
     url: `/pages-oa/task/detail/index?id=${item.id}&scene=published`,
   })

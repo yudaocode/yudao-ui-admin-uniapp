@@ -1,7 +1,7 @@
 <!-- 秒杀时段新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SeckillConfigUpdateReqVO } from '@/api/mall/promotion/seckill'
+import type { SeckillConfigSaveReqVO } from '@/api/mall/promotion/seckill'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
@@ -27,7 +27,7 @@ const title = computed(() => `${props.id ? '编辑' : '新增'}秒杀时段`)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const timePickerVisible = reactive({ start: false, end: false })
-const formData = ref<Partial<SeckillConfigUpdateReqVO>>({
+const formData = ref<Partial<SeckillConfigSaveReqVO>>({
   id: undefined,
   name: '',
   startTime: '00:00',
@@ -68,16 +68,16 @@ async function handleSubmit() {
   try {
     // 提交请求
     // 时段选择器产出 HH:mm
-    const data: Partial<SeckillConfigUpdateReqVO> = {
+    const data: Partial<SeckillConfigSaveReqVO> = {
       ...formData.value,
       startTime: padTimeSeconds(formData.value.startTime),
       endTime: padTimeSeconds(formData.value.endTime),
     }
     if (props.id) {
-      await updateSeckillConfig(data as SeckillConfigUpdateReqVO)
+      await updateSeckillConfig(data as SeckillConfigSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createSeckillConfig(data as SeckillConfigUpdateReqVO)
+      await createSeckillConfig(data as SeckillConfigSaveReqVO)
       toast.success('新增成功')
     }
     // 通知列表刷新并返回

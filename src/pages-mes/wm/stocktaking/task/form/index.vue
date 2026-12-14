@@ -19,7 +19,7 @@ import {
   MesAutoCodeRuleCode,
   MesWmStockTakingTaskStatusEnum,
 } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDate, formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import { useAccess } from '@/hooks/useAccess'
 
@@ -267,7 +267,7 @@ onMounted(async () => {
             prop="takingDate"
             :is-link="!isHeaderReadonly"
             placeholder="请选择盘点日期"
-            :value="formatDateTime(formData.takingDate) || ''"
+            :value="formatDate(formData.takingDate) || ''"
             @click="openDatePicker('takingDate')"
           />
           <wd-datetime-picker

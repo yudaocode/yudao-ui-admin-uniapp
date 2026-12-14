@@ -17,7 +17,7 @@ export interface MesWmSalesNoticeSaveReqVO {
   name: string // 通知单名称
   salesOrderCode?: string // 销售订单编号
   clientId: number // 客户编号
-  salesDate: string | number | Date // 发货日期
+  salesDate: Date // 发货日期
   recipientName?: string // 收货人
   recipientTelephone?: string // 联系方式
   recipientAddress?: string // 收货地址

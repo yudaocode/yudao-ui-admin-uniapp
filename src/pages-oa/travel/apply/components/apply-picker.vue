@@ -17,7 +17,7 @@
               <view class="line-clamp-1 text-30rpx text-[#333] font-semibold">
                 {{ item.no }}
               </view><view class="line-clamp-1 mt-4rpx text-24rpx text-[#999]">
-                {{ item.reason || '-' }} · {{ formatDate(item.startTime) }} 至 {{ formatDate(item.endTime) }}
+                {{ item.reason }} · {{ formatDate(item.startTime) }} 至 {{ formatDate(item.endTime) }}
               </view>
             </view>
             <wd-icon v-if="item.id === selectedId" name="check" size="32rpx" color="#1677ff" />
@@ -29,15 +29,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { TravelApply } from '@/api/oa/travel/apply'
+import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
 import { computed, ref, watch } from 'vue'
 import { getApprovedTravelApplyList } from '@/api/oa/travel/apply'
 import { formatDate } from '@/utils/date'
 
 const props = defineProps<{ selectedId?: number }>()
-const emit = defineEmits<{ select: [item: TravelApply] }>()
+const emit = defineEmits<{ select: [item: OaTravelApplyRespVO] }>()
 const visible = defineModel<boolean>({ default: false })
-const list = ref<TravelApply[]>([]) // 可关联的已通过出差申请
+const list = ref<OaTravelApplyRespVO[]>([]) // 可关联的已通过出差申请
 const keyword = ref('') // 搜索关键词
 const filteredList = computed(() => {
   const value = keyword.value.trim()
@@ -50,7 +50,7 @@ watch(visible, async (value) => {
 })
 
 /** 选择出差申请 */
-function handleSelect(item: TravelApply) {
+function handleSelect(item: OaTravelApplyRespVO) {
   emit('select', item)
   visible.value = false
 }

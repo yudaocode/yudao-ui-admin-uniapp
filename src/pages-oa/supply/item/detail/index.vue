@@ -10,28 +10,28 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="物品名称" :value="detailData?.name || '-'" />
-        <wd-cell title="物品编码" :value="detailData?.no || '-'" />
+        <wd-cell title="物品名称" :value="detailData?.name" />
+        <wd-cell title="物品编码" :value="detailData?.no" />
         <wd-cell title="类别">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_SUPPLY_CATEGORY" :value="detailData.category" />
         </wd-cell>
         <wd-cell title="管理类型">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_SUPPLY_MANAGE_TYPE" :value="detailData.manageType" />
         </wd-cell>
-        <wd-cell title="规格型号" :value="detailData?.model || '-'" />
-        <wd-cell title="计量单位" :value="detailData?.unit || '-'" />
-        <wd-cell title="参考单价（元）" :value="detailData?.referencePrice != null ? String(detailData.referencePrice) : '-'" />
-        <wd-cell title="库存数量" :value="detailData?.stockQuantity != null ? String(detailData.stockQuantity) : '-'" />
-        <wd-cell title="最低库存预警" :value="detailData?.minStockQuantity != null ? String(detailData.minStockQuantity) : '-'" />
+        <wd-cell title="规格型号" :value="detailData?.model" />
+        <wd-cell title="计量单位" :value="detailData?.unit" />
+        <wd-cell title="参考单价（元）" :value="detailData?.referencePrice" />
+        <wd-cell title="库存数量" :value="detailData?.stockQuantity" />
+        <wd-cell title="最低库存预警" :value="detailData?.minStockQuantity" />
         <wd-cell title="状态">
           <text v-if="detailData" class="text-28rpx" :class="detailData.status === 0 ? 'text-[#07c160]' : 'text-[#ee0a24]'">
             {{ detailData.status === 0 ? '正常' : '停用' }}
           </text>
         </wd-cell>
-        <wd-cell title="排序" :value="detailData?.sort != null ? String(detailData.sort) : '-'" />
-        <wd-cell title="所属部门" :value="detailData?.deptName || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="排序" :value="detailData?.sort" />
+        <wd-cell title="所属部门" :value="detailData?.deptName" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 物品图片 -->
@@ -82,7 +82,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { SupplyItem } from '@/api/oa/supply/item'
+import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -108,7 +108,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<SupplyItem>() // 详情数据
+const detailData = ref<OaSupplyItemRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const stockInVisible = ref(false) // 入库弹窗显示状态
 const stockFormRef = ref<InstanceType<typeof StockForm>>() // 入库表单引用

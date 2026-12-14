@@ -5,6 +5,13 @@ import type { WmsMovementOrderDetailSaveReqVO, WmsMovementOrderRespVO, WmsMoveme
 import type { WmsMovementOrderDetailRespVO } from '@/api/wms/order/movement/detail'
 import type { InventoryPickerRow } from '@/pages-wms/inventory/components/inventory-picker.vue'
 import type { InputNumberValue } from '@/pages-wms/utils'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, reactive, ref } from 'vue'
+
+import { createMovementOrder, getMovementOrder, updateMovementOrder } from '@/api/wms/order/movement'
+import WarehouseFormPicker from '@/components/wms-select/warehouse-form-picker.vue'
+import InventoryPicker from '@/pages-wms/inventory/components/inventory-picker.vue'
 import {
   dividePrice,
   formatQuantity,
@@ -14,13 +21,6 @@ import {
   QUANTITY_PRECISION,
   toOptionalNumber,
 } from '@/pages-wms/utils'
-
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, reactive, ref } from 'vue'
-
-import { createMovementOrder, getMovementOrder, updateMovementOrder } from '@/api/wms/order/movement'
-import WarehouseFormPicker from '@/components/wms-select/warehouse-form-picker.vue'
-import InventoryPicker from '@/pages-wms/inventory/components/inventory-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { WmsOrderStatusEnum, WmsOrderUpdateStatusList } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
@@ -52,7 +52,7 @@ const pickerVisible = reactive({
 const formData = ref<MovementOrderFormData>({
   id: undefined,
   no: generateOrderNo('YK'),
-  orderTime: '',
+  orderTime: undefined,
   status: props.id ? undefined : WmsOrderStatusEnum.PREPARE,
   sourceWarehouseId: undefined,
   targetWarehouseId: undefined,
@@ -298,10 +298,11 @@ onMounted(getDetail)
             @click="pickerVisible.orderTime = true"
           />
           <wd-datetime-picker
-            v-model="formData.orderTime"
             v-model:visible="pickerVisible.orderTime"
+            :model-value="formData.orderTime ?? ''"
             title="请选择单据日期"
             type="date"
+            @update:model-value="formData.orderTime = $event === '' ? undefined : $event"
           />
           <wd-form-item title="备注" title-width="180rpx">
             <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="255" clearable />

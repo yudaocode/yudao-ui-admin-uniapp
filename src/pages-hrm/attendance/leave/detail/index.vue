@@ -10,34 +10,31 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="员工" :value="detailData.employeeName || '-'" />
-        <wd-cell title="工号" :value="detailData.jobNumber || '-'" />
-        <wd-cell title="部门" :value="detailData.deptName || '-'" />
-        <wd-cell title="岗位" :value="detailData.postName || '-'" />
+        <wd-cell title="员工" :value="detailData.employeeName" />
+        <wd-cell title="工号" :value="detailData.jobNumber" />
+        <wd-cell title="部门" :value="detailData.deptName" />
+        <wd-cell title="岗位" :value="detailData.postName" />
         <wd-cell title="请假类型">
           <dict-tag
             v-if="detailData.type"
             :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE"
             :value="detailData.type"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="开始时间" :value="formatDateTime(detailData.startTime) || '-'" />
-        <wd-cell title="结束时间" :value="formatDateTime(detailData.endTime) || '-'" />
-        <wd-cell title="请假天数" :value="detailData.day != null ? `${detailData.day} 天` : '-'" />
-        <wd-cell title="请假事由" :value="detailData.reason || '-'" />
-        <wd-cell title="备注" :value="detailData.remark || '-'" />
+        <wd-cell title="开始时间" :value="formatDateTime(detailData.startTime)" />
+        <wd-cell title="结束时间" :value="formatDateTime(detailData.endTime)" />
+        <wd-cell title="请假天数" :value="detailData.day != null ? `${detailData.day} 天` : ''" />
+        <wd-cell title="请假事由" :value="detailData.reason" />
+        <wd-cell title="备注" :value="detailData.remark" />
         <wd-cell title="审批状态">
           <dict-tag
-            v-if="detailData.approvalStatus != null"
             :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
             :value="detailData.approvalStatus"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="审批时间" :value="formatDateTime(detailData.approvalTime) || '-'" />
-        <wd-cell title="审批意见" :value="detailData.approvalReason || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="审批时间" :value="formatDateTime(detailData.approvalTime)" />
+        <wd-cell title="审批意见" :value="detailData.approvalReason" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
     </view>
 

@@ -79,14 +79,14 @@ onShow(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="分组编号" :value="String(detailData?.id || '-')" />
-        <wd-cell title="分组名字" :value="detailData?.name || '-'" />
+        <wd-cell title="分组编号" :value="detailData?.id" />
+        <wd-cell title="分组名字" :value="detailData?.name" />
         <wd-cell title="分组状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
         <wd-cell title="设备数量" :value="String(detailData?.deviceCount || 0)" />
-        <wd-cell title="分组描述" :value="detailData?.description || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="分组描述" :value="detailData?.description" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

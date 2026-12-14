@@ -22,8 +22,8 @@ export interface MesDvMachinerySaveReqVO {
   machineryTypeId: number // 设备类型编号
   workshopId: number // 所属车间编号
   status: number // 设备状态
-  lastMaintenTime?: string | Date // 最近保养时间
-  lastCheckTime?: string | Date // 最近点检时间
+  lastMaintenTime?: Date // 最近保养时间
+  lastCheckTime?: Date // 最近点检时间
   remark?: string // 备注
 }
 

@@ -70,9 +70,6 @@ function getModelName(list: AiModelRespVO[], id?: number) {
 /** 解析引擎名称：内置引擎展示为 Tika */
 function getParseEngineLabel() {
   const engine = detailData.value?.parseConfig?.engine
-  if (engine == null) {
-    return '-'
-  }
   return engine === KnowledgeParseEngineEnum.BUILTIN ? 'Tika' : getDictLabel(DICT_TYPE.AI_KNOWLEDGE_PARSE_ENGINE, engine)
 }
 
@@ -180,15 +177,13 @@ onUnload(() => {
       <wd-cell-group title="基本信息" border>
         <wd-cell title="头像">
           <wd-img v-if="detailData?.avatar" :src="detailData.avatar" width="80rpx" height="80rpx" radius="8rpx" mode="aspectFill" enable-preview />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="名称" :value="detailData?.name || '-'" />
-        <wd-cell title="描述" :value="detailData?.description || '-'" />
+        <wd-cell title="名称" :value="detailData?.name" />
+        <wd-cell title="描述" :value="detailData?.description" />
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell v-if="props.scene === 'manager'" title="创建者" :value="detailData?.ownerName || (detailData?.userId ? `用户#${detailData.userId}` : '-')" />
+        <wd-cell v-if="props.scene === 'manager'" title="创建者" :value="detailData?.ownerName || (detailData?.userId ? `用户#${detailData.userId}` : '')" />
         <wd-cell v-if="props.scene === 'manager'" title="公开状态">
           <wd-tag :type="detailData?.publicStatus ? 'success' : 'default'" variant="light">
             {{ detailData?.publicStatus ? '已公开' : '未公开' }}
@@ -197,21 +192,18 @@ onUnload(() => {
         <wd-cell title="引用 Agent" :value="detailData?.agentNames?.length ? detailData.agentNames.join('、') : String(detailData?.agentCount ?? 0)" />
         <wd-cell title="文档 / 分段" :value="`${detailData?.documentCount ?? 0} / ${detailData?.chunkCount ?? 0}`" />
         <wd-cell title="去重策略">
-          <dict-tag v-if="detailData?.dedupConfig?.strategy != null" :type="DICT_TYPE.AI_KNOWLEDGE_DEDUP_STRATEGY" :value="detailData.dedupConfig.strategy" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_DEDUP_STRATEGY" :value="detailData?.dedupConfig?.strategy" />
         </wd-cell>
         <wd-cell v-if="detailData?.dedupConfig?.strategy !== KnowledgeDedupStrategyEnum.NONE" title="冲突动作">
-          <dict-tag v-if="detailData?.dedupConfig?.action != null" :type="DICT_TYPE.AI_KNOWLEDGE_DEDUP_ACTION" :value="detailData.dedupConfig.action" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_DEDUP_ACTION" :value="detailData?.dedupConfig?.action" />
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 检索配置 -->
       <wd-cell-group title="检索" border>
         <wd-cell title="检索模式">
           <dict-tag v-if="detailData?.retrievalMode" :type="DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE" :value="detailData.retrievalMode" />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="全文索引">
           <dict-tag
@@ -221,24 +213,23 @@ onUnload(() => {
           />
           <text v-else>未使用</text>
         </wd-cell>
-        <wd-cell title="向量模型" :value="detailData?.embeddingModelName || detailData?.embeddingModel || '-'" />
+        <wd-cell title="向量模型" :value="detailData?.embeddingModelName || detailData?.embeddingModel" />
         <wd-cell title="重排模型" :value="getModelName(rerankModelList, detailData?.rerankModelId) || detailData?.rerankModel || '不使用重排'" />
-        <wd-cell title="Top K" :value="detailData?.searchConfig?.topK ?? '-'" />
-        <wd-cell v-if="detailData?.retrievalMode !== KnowledgeRetrievalModeEnum.KEYWORD" title="相似度阈值" :value="detailData?.searchConfig?.similarityThreshold ?? '-'" />
-        <wd-cell title="相邻段数" :value="detailData?.searchConfig?.neighborChunkCount ?? '-'" />
-        <wd-cell title="召回候选上限" :value="detailData?.searchConfig?.recallCandidateCount ?? '-'" />
+        <wd-cell title="Top K" :value="detailData?.searchConfig?.topK" />
+        <wd-cell v-if="detailData?.retrievalMode !== KnowledgeRetrievalModeEnum.KEYWORD" title="相似度阈值" :value="detailData?.searchConfig?.similarityThreshold" />
+        <wd-cell title="相邻段数" :value="detailData?.searchConfig?.neighborChunkCount" />
+        <wd-cell title="召回候选上限" :value="detailData?.searchConfig?.recallCandidateCount" />
         <template v-if="detailData?.retrievalMode === KnowledgeRetrievalModeEnum.HYBRID">
           <wd-cell title="融合策略">
-            <dict-tag v-if="detailData?.searchConfig?.fusionStrategy != null" :type="DICT_TYPE.AI_KNOWLEDGE_FUSION_STRATEGY" :value="detailData.searchConfig.fusionStrategy" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_FUSION_STRATEGY" :value="detailData?.searchConfig?.fusionStrategy" />
           </wd-cell>
           <wd-cell
             v-if="detailData?.searchConfig?.fusionStrategy === KnowledgeFusionStrategyEnum.RRF"
-            title="RRF K" :value="detailData?.searchConfig?.rrfK ?? '-'"
+            title="RRF K" :value="detailData?.searchConfig?.rrfK"
           />
-          <wd-cell v-else title="向量权重" :value="detailData?.searchConfig?.denseWeight ?? '-'" />
+          <wd-cell v-else title="向量权重" :value="detailData?.searchConfig?.denseWeight" />
         </template>
-        <wd-cell v-if="detailData?.rerankModelId" title="重排候选数" :value="detailData?.searchConfig?.rerankCandidateCount ?? '-'" />
+        <wd-cell v-if="detailData?.rerankModelId" title="重排候选数" :value="detailData?.searchConfig?.rerankCandidateCount" />
       </wd-cell-group>
 
       <!-- 解析配置 -->
@@ -246,7 +237,7 @@ onUnload(() => {
         <wd-cell title="解析引擎" :value="getParseEngineLabel()" />
         <wd-cell title="提取图片" :value="detailData?.parseConfig?.imageExtractEnabled ? '开' : '关'" />
         <wd-cell title="图片文字识别" :value="detailData?.parseConfig?.imageOcrEnabled ? '开' : '关'" />
-        <wd-cell title="图片 OCR 模型" :value="getModelName(ocrModelList, detailData?.ocrModelId) || '-'" />
+        <wd-cell title="图片 OCR 模型" :value="getModelName(ocrModelList, detailData?.ocrModelId)" />
         <template v-if="detailData?.parseConfig?.engine === KnowledgeParseEngineEnum.DOCLING">
           <wd-cell title="扫描页 OCR" :value="detailData?.parseConfig?.ocrEnabled ? '开' : '关'" />
           <wd-cell title="表格结构识别" :value="detailData?.parseConfig?.tableStructureEnabled ? '开' : '关'" />

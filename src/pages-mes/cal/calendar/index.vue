@@ -150,7 +150,6 @@ async function fetchCalendar() {
       if (day) {
         map[day] = {
           ...item,
-          day,
           teamShifts: sortTeamShifts(item.teamShifts || []),
         }
       }

@@ -1,7 +1,7 @@
 <!-- 优惠券模板新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { CouponTemplateUpdateReqVO } from '@/api/mall/promotion/coupon/coupon-template'
+import type { CouponTemplateSaveReqVO } from '@/api/mall/promotion/coupon/coupon-template'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -30,7 +30,7 @@ const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})
 // status 仅沿用原表单展示，后端 CouponTemplate Save VO 无 status，提交时被忽略
-const formData = ref<Partial<CouponTemplateUpdateReqVO> & { status?: number }>({
+const formData = ref<Partial<CouponTemplateSaveReqVO> & { status?: number }>({
   id: undefined,
   name: '',
   totalCount: -1,
@@ -93,7 +93,7 @@ async function handleSubmit() {
   try {
     // 提交请求
     const isUserTake = formData.value.takeType === CouponTemplateTakeTypeEnum.USER
-    const data: Partial<CouponTemplateUpdateReqVO> = {
+    const data: Partial<CouponTemplateSaveReqVO> = {
       ...formData.value,
       // 非「直接领取」（指定发放/新人券）发放数量与每人限领锁 -1（不限）
       totalCount: isUserTake ? formData.value.totalCount : -1,
@@ -103,10 +103,10 @@ async function handleSubmit() {
       discountLimitPrice: yuanToFen(formData.value.discountLimitPrice),
     }
     if (props.id) {
-      await updateCouponTemplate(data as CouponTemplateUpdateReqVO)
+      await updateCouponTemplate(data as CouponTemplateSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createCouponTemplate(data as CouponTemplateUpdateReqVO)
+      await createCouponTemplate(data as CouponTemplateSaveReqVO)
       toast.success('新增成功')
     }
     // 通知列表刷新并返回

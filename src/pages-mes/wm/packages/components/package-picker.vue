@@ -37,19 +37,26 @@ const queryParams = ref<Record<string, any>>({
 function getClientText(item: MesWmPackageRespVO) {
   const code = item.clientCode || ''
   const name = item.clientName || ''
-  return [code, name].filter(Boolean).join(' / ') || '-'
+  return [code, name].filter(Boolean).join(' / ')
 }
 
 /** 尺寸展示 */
 function getSizeText(item: MesWmPackageRespVO) {
-  const values = [item.length, item.width, item.height].map(value => value ?? '-').join(' x ')
+  const sizes = [item.length, item.width, item.height]
+  if (sizes.every(value => value == null)) {
+    return ''
+  }
+  const values = sizes.map(value => value ?? '').join(' x ')
   return `${values} ${item.sizeUnitName || ''}`.trim()
 }
 
 /** 重量展示 */
 function getWeightText(item: MesWmPackageRespVO) {
-  const net = item.netWeight ?? '-'
-  const gross = item.grossWeight ?? '-'
+  if (item.netWeight == null && item.grossWeight == null) {
+    return ''
+  }
+  const net = item.netWeight ?? ''
+  const gross = item.grossWeight ?? ''
   return `净重 ${net} / 毛重 ${gross} ${item.weightUnitName || ''}`.trim()
 }
 
@@ -198,10 +205,10 @@ defineExpose({ open })
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ formatDateTime(item.packageDate) || '-' }}
+                  {{ formatDateTime(item.packageDate) }}
                 </view>
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_WM_PACKAGE_STATUS" :value="item.status" />
@@ -210,7 +217,7 @@ defineExpose({ open })
               <text class="text-[#999]">客户：</text>{{ getClientText(item) }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">销售订单：</text>{{ item.salesOrderCode || '-' }}
+              <text class="text-[#999]">销售订单：</text>{{ item.salesOrderCode }}
             </view>
             <view class="text-26rpx text-[#666]">
               <text class="text-[#999]">尺寸/重量：</text>{{ getSizeText(item) }}，{{ getWeightText(item) }}

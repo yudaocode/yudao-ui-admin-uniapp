@@ -68,7 +68,7 @@ function handleDetail(id: number) {
 
 /** 格式化接收人 */
 function formatReceiveUserNames(names?: string[]) {
-  return names?.length ? names.join('、') : '-'
+  return names?.join('、')
 }
 
 /** 初始化 */
@@ -139,11 +139,10 @@ onUnload(() => {
                 :type="DICT_TYPE.IOT_ALERT_RECEIVE_TYPE"
                 :value="receiveType"
               />
-              <text v-if="!item.receiveTypes?.length">-</text>
             </view>
           </view>
           <view class="text-24rpx text-[#999]">
-            创建时间：{{ formatDateTime(item.createTime) || '-' }}
+            创建时间：{{ formatDateTime(item.createTime) }}
           </view>
         </view>
       </view>

@@ -77,7 +77,7 @@ watch(
           <view class="min-w-0 flex-1">
             <view class="mb-12rpx flex items-center justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-                {{ item.name || `商品 ${item.spuId || '-'}` }}
+                {{ item.name || `商品 ${item.spuId ?? ''}` }}
               </view>
               <dict-tag :type="DICT_TYPE.PRODUCT_SPU_STATUS" :value="item.status" />
             </view>
@@ -90,7 +90,7 @@ watch(
               <text>{{ item.salesCount ?? 0 }}</text>
             </view>
             <view class="text-24rpx text-[#999]">
-              {{ formatDateTime(item.createTime) || '-' }}
+              {{ formatDateTime(item.createTime) }}
             </view>
           </view>
         </view>

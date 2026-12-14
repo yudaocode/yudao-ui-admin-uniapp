@@ -107,8 +107,8 @@ export interface IotDeviceMessagePageReqVO extends PageParam {
 /** IoT 设备消息 Response VO */
 export interface IotDeviceMessageRespVO {
   id?: string // 消息编号
-  reportTime?: string | Date // 上报时间
-  ts?: string | Date // 记录时间戳
+  reportTime?: Date // 上报时间
+  ts?: Date // 记录时间戳
   deviceId?: number // 设备编号
   serverId?: string // 服务编号
   upstream?: boolean // 是否上行消息

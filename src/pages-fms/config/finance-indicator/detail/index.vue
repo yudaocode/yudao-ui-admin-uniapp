@@ -110,16 +110,15 @@ onUnload(() => {
     <!-- 详情信息 -->
     <view v-if="detailData.id" class="p-24rpx">
       <wd-cell-group border>
-        <wd-cell title="指标名称" :value="detailData.name || '-'" />
-        <wd-cell title="指标编码" :value="detailData.code || '-'" />
-        <wd-cell title="取数报表" :value="getDictLabel(DICT_TYPE.FMS_FINANCE_INDICATOR_TYPE, detailData.type) || '-'" />
-        <wd-cell title="指标公式" :value="detailData.formula || '-'" />
-        <wd-cell title="展示顺序" :value="`${detailData.sort ?? '-'}`" />
+        <wd-cell title="指标名称" :value="detailData.name" />
+        <wd-cell title="指标编码" :value="detailData.code" />
+        <wd-cell title="取数报表" :value="getDictLabel(DICT_TYPE.FMS_FINANCE_INDICATOR_TYPE, detailData.type)" />
+        <wd-cell title="指标公式" :value="detailData.formula" />
+        <wd-cell title="展示顺序" :value="detailData.sort" />
         <wd-cell title="状态">
-          <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
     </view>
 

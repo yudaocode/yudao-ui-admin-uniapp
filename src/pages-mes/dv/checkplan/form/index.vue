@@ -47,8 +47,8 @@ function getDefaultFormData(): Partial<MesDvCheckPlanSaveReqVO> {
     code: '',
     name: '',
     type: undefined,
-    startDate: '',
-    endDate: '',
+    startDate: undefined,
+    endDate: undefined,
     cycleType: undefined,
     cycleCount: 1,
     status: MesDvCheckPlanStatusEnum.PREPARE,
@@ -158,18 +158,20 @@ onMounted(() => {
           </wd-form-item>
           <yd-form-picker v-model="formData.type" label="方案类型" label-width="200rpx" prop="type" :dict-type="DICT_TYPE.MES_DV_SUBJECT_TYPE" placeholder="请选择方案类型" />
           <wd-datetime-picker
-            v-model="formData.startDate"
+            :model-value="formData.startDate ?? ''"
             type="date"
             label="开始日期"
             label-width="200rpx"
             prop="startDate"
+            @update:model-value="formData.startDate = $event === '' ? undefined : $event"
           />
           <wd-datetime-picker
-            v-model="formData.endDate"
+            :model-value="formData.endDate ?? ''"
             type="date"
             label="结束日期"
             label-width="200rpx"
             prop="endDate"
+            @update:model-value="formData.endDate = $event === '' ? undefined : $event"
           />
           <yd-form-picker v-model="formData.cycleType" label="周期类型" label-width="200rpx" prop="cycleType" :dict-type="DICT_TYPE.MES_DV_CYCLE_TYPE" placeholder="请选择周期类型" />
           <wd-form-item title="周期数量" title-width="200rpx" prop="cycleCount" center>

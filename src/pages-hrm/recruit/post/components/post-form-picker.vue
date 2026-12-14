@@ -18,11 +18,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { RecruitPost } from '@/api/hrm/recruit/post'
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { computed, onMounted, ref, watch } from 'vue'
 import { getRecruitPost, getRecruitPostSimpleList } from '@/api/hrm/recruit/post'
 
-interface RecruitPostOption extends RecruitPost {
+interface RecruitPostOption extends HrmRecruitPostRespVO {
   pickerLabel: string
 }
 
@@ -45,14 +45,14 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: RecruitPost | undefined]
+  'change': [item: HrmRecruitPostRespVO | undefined]
 }>()
 
-const postList = ref<RecruitPost[]>([]) // 可选项
-const selectedPost = ref<RecruitPost>() // 已停招当前值回显
+const postList = ref<HrmRecruitPostRespVO[]>([]) // 可选项
+const selectedPost = ref<HrmRecruitPostRespVO>() // 已停招当前值回显
 
 /** 职位展示文案 */
-function buildPickerLabel(item: RecruitPost) {
+function buildPickerLabel(item: HrmRecruitPostRespVO) {
   return item.deptName ? `${item.postName}（${item.deptName}）` : item.postName
 }
 

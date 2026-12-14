@@ -31,7 +31,7 @@
             {{ item.name }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">参保城市：</text>{{ item.areaName || '-' }}
+            <text class="mr-8rpx text-[#999]">参保城市：</text>{{ item.areaName }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">个人社保：</text>{{ formatYuan(item.personalInsuranceAmount) }}
@@ -64,13 +64,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { InsuranceScheme } from '@/api/hrm/insurance/scheme'
+import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getInsuranceSchemeList } from '@/api/hrm/insurance/scheme'
 import { useAccess } from '@/hooks/useAccess'
-import { formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
+import { formatYuan } from '@/utils/number'
 
 definePage({
   style: {
@@ -80,7 +80,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<InsuranceScheme[]>([]) // 列表数据
+const list = ref<HrmInsuranceSchemeRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */
@@ -111,7 +111,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: InsuranceScheme) {
+function handleDetail(item: HrmInsuranceSchemeRespVO) {
   uni.navigateTo({
     url: `/pages-hrm/insurance/scheme/detail/index?id=${item.id}`,
   })

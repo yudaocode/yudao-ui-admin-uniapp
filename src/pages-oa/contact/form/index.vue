@@ -113,8 +113,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Contact } from '@/api/oa/contact'
-import type { ContactCategory } from '@/api/oa/contact/category'
+import type { OaContactSaveReqVO } from '@/api/oa/contact'
+import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createContact, getContact, updateContact } from '@/api/oa/contact'
@@ -136,7 +136,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑联系人' : '新增联系人')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<Contact>>({
+const formData = ref<Partial<OaContactSaveReqVO>>({
   id: undefined,
   name: '',
   categoryId: undefined,
@@ -158,7 +158,7 @@ const formSchema = createFormSchema({
   ],
 }) // 表单校验规则
 const formRef = ref<FormInstance>() // 表单组件引用
-const categoryList = ref<ContactCategory[]>([]) // 分类选项
+const categoryList = ref<OaContactCategoryRespVO[]>([]) // 分类选项
 const categoryOptions = computed(() => // 分类选择器选项
   categoryList.value.map(item => ({ label: item.name, value: item.id })))
 
@@ -184,7 +184,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data = formData.value as Contact
+    const data = formData.value as OaContactSaveReqVO
     if (props.id) {
       await updateContact(data)
       toast.success('修改成功')

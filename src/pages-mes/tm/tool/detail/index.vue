@@ -67,12 +67,12 @@ function handleBarcode() {
 /** 格式化下次保养 */
 function formatNextMainten(data?: MesTmToolRespVO) {
   if (data?.maintenType === MesMaintenTypeEnum.REGULAR) {
-    return formatDate(data.nextMaintenDate) || '-'
+    return formatDate(data.nextMaintenDate)
   }
   if (data?.maintenType === MesMaintenTypeEnum.USAGE) {
-    return data.nextMaintenPeriod != null ? `${data.nextMaintenPeriod} 次` : '-'
+    return data.nextMaintenPeriod != null ? `${data.nextMaintenPeriod} 次` : ''
   }
-  return '-'
+  return ''
 }
 
 /** 删除工具 */
@@ -110,23 +110,22 @@ onShow(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="工具编码" :value="detailData?.code || '-'" />
-        <wd-cell title="工具名称" :value="detailData?.name || '-'" />
-        <wd-cell title="品牌" :value="detailData?.brand || '-'" />
-        <wd-cell title="型号规格" :value="detailData?.specification || '-'" />
-        <wd-cell title="工具类型" :value="detailData?.toolTypeName || '-'" />
-        <wd-cell title="库存数量" :value="detailData?.quantity ?? '-'" />
-        <wd-cell title="可用数量" :value="detailData?.availableQuantity ?? '-'" />
+        <wd-cell title="工具编码" :value="detailData?.code" />
+        <wd-cell title="工具名称" :value="detailData?.name" />
+        <wd-cell title="品牌" :value="detailData?.brand" />
+        <wd-cell title="型号规格" :value="detailData?.specification" />
+        <wd-cell title="工具类型" :value="detailData?.toolTypeName" />
+        <wd-cell title="库存数量" :value="detailData?.quantity" />
+        <wd-cell title="可用数量" :value="detailData?.availableQuantity" />
         <wd-cell title="保养维护类型">
-          <dict-tag v-if="detailData?.maintenType != null" :type="DICT_TYPE.MES_TM_MAINTEN_TYPE" :value="detailData.maintenType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_TM_MAINTEN_TYPE" :value="detailData?.maintenType" />
         </wd-cell>
         <wd-cell title="下次保养" :value="formatNextMainten(detailData)" />
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_TM_TOOL_STATUS" :value="detailData.status" /><text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_TM_TOOL_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
       <view class="h-160rpx" />
     </scroll-view>

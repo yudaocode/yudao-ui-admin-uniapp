@@ -10,32 +10,28 @@
     <!-- 详情内容 -->
     <view class="pb-160rpx">
       <wd-cell-group border title="基本信息">
-        <wd-cell title="模板编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
-        <wd-cell title="考核模板名称" :value="detailData.name || '-'" />
-        <wd-cell title="考核指标说明" :value="detailData.illustrate || '-'" />
-        <wd-cell title="创建人" :value="detailData.creatorName || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
-        <wd-cell title="最近更新" :value="formatDateTime(detailData.updateTime) || '-'" />
+        <wd-cell title="模板编号" :value="detailData.id" />
+        <wd-cell title="考核模板名称" :value="detailData.name" />
+        <wd-cell title="考核指标说明" :value="detailData.illustrate" />
+        <wd-cell title="创建人" :value="detailData.creatorName" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+        <wd-cell title="最近更新" :value="formatDateTime(detailData.updateTime)" />
       </wd-cell-group>
 
       <wd-cell-group border title="评分配置">
         <wd-cell title="总分计算">
           <dict-tag
-            v-if="detailData.scoreCalculation != null"
             :type="DICT_TYPE.HRM_PERFORMANCE_SCORE_CALCULATION"
             :value="detailData.scoreCalculation"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="评分上限类型">
           <dict-tag
-            v-if="detailData.upperLimitType != null"
             :type="DICT_TYPE.HRM_PERFORMANCE_UPPER_LIMIT_TYPE"
             :value="detailData.upperLimitType"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="评分上限" :value="detailData.upperLimitScore != null ? String(detailData.upperLimitScore) : '-'" />
+        <wd-cell title="评分上限" :value="detailData.upperLimitScore" />
         <wd-cell title="维度数量" :value="String(detailData.dimensionCount ?? detailData.dimensions?.length ?? 0)" />
         <wd-cell title="指标数量" :value="String(detailData.quotaCount ?? quotaCount)" />
       </wd-cell-group>
@@ -58,7 +54,7 @@
         >
           <view class="border-b border-[#f0f0f0] px-24rpx py-20rpx">
             <view class="mb-8rpx text-30rpx text-[#333] font-semibold">
-              {{ dimension.name || '-' }}
+              {{ dimension.name }}
             </view>
             <view class="flex flex-wrap items-center gap-12rpx text-24rpx text-[#666]">
               <text>{{ formatHrmPerformanceQuotaType(dimension.quotaType) }}</text>
@@ -82,7 +78,7 @@
               class="mb-16rpx rounded-8rpx bg-[#f8f8f8] p-20rpx last:mb-0"
             >
               <view class="mb-8rpx text-28rpx text-[#333] font-medium">
-                {{ quota.name || '-' }}
+                {{ quota.name }}
               </view>
               <view class="text-24rpx text-[#666]">
                 权重 {{ quota.weight || 0 }}% · {{ formatScoreType(quota.scoreType) }}
@@ -128,7 +124,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AssessmentTemplate } from '@/api/hrm/performance/config/assessment-template'
+import type { HrmPerformanceAssessmentTemplateRespVO } from '@/api/hrm/performance/config/assessment-template'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -162,7 +158,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<AssessmentTemplate>({ // 详情数据
+const detailData = ref<HrmPerformanceAssessmentTemplateRespVO>({ // 详情数据
   name: '',
   scoreCalculation: HrmPerformanceScoreCalculation.WEIGHTED,
   upperLimitType: HrmPerformanceUpperLimitType.UNIFIED,
@@ -193,7 +189,7 @@ function formatScoreType(scoreType?: number) {
   if (scoreType === HrmPerformanceQuotaScoreType.COMPLETION_RATE) {
     return '完成率'
   }
-  return scoreType === HrmPerformanceQuotaScoreType.DIRECT_INPUT ? '直接输入' : '-'
+  return scoreType === HrmPerformanceQuotaScoreType.DIRECT_INPUT ? '直接输入' : ''
 }
 
 /** 加载详情 */

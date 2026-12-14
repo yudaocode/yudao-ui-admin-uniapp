@@ -47,9 +47,23 @@ export interface MailAttachment {
   size?: number // 附件大小，单位字节
 }
 
-/** OA 邮件 */
-export interface MailMessage {
-  id?: number // 邮件索引编号
+/** OA 写信及草稿 Request VO */
+export interface OaMailMessageSaveReqVO {
+  accountId: number // 邮箱账号编号
+  draftId?: number // 原草稿编号
+  recipients?: string[] // 收件人
+  ccs?: string[] // 抄送人
+  subject?: string // 主题
+  content?: string // 正文 HTML
+  sourceId?: number // 回复或转发的原邮件编号
+  mode: string // 写信方式
+  attachmentParts?: string[] // 保留的原附件路径，空列表表示移除全部
+  attachments?: MailAttachment[] // 原邮件附件，仅用于写信回显
+}
+
+/** OA 邮件 Response VO */
+export interface OaMailMessageRespVO {
+  id: number // 邮件索引编号
   accountId: number // 邮箱账号编号
   folderId?: number // 文件夹编号
   subject: string // 主题
@@ -57,16 +71,12 @@ export interface MailMessage {
   recipients?: string[] // 收件人
   ccs?: string[] // 抄送人
   replyTos?: string[] // 回复地址
-  receiveTime?: string // 接收时间
+  receiveTime?: Date // 接收时间
   readStatus?: boolean // 是否已读
   hasAttach?: boolean // 是否有附件
   size?: number // 邮件大小，单位字节
   content?: string // 安全 HTML 正文
   attachments?: MailAttachment[] // 附件
-  attachmentParts?: string[] // 保留的原附件路径，空列表表示移除全部
-  draftId?: number // 原草稿编号
-  sourceId?: number // 回复或转发的原邮件编号
-  mode?: string // 写信方式
 }
 
 /** 查询本人邮箱账号列表 */
@@ -152,12 +162,12 @@ export function getMailMessagePage(params: PageParam & {
   readStatus?: boolean
   hasAttach?: boolean
 }) {
-  return http.get<PageResult<MailMessage>>('/oa/mail-message/page', params)
+  return http.get<PageResult<OaMailMessageRespVO>>('/oa/mail-message/page', params)
 }
 
 /** 查询邮件详情 */
 export function getMailMessage(id: number) {
-  return http.get<MailMessage>(`/oa/mail-message/get?id=${id}`)
+  return http.get<OaMailMessageRespVO>(`/oa/mail-message/get?id=${id}`)
 }
 
 /** 更新邮件已读状态 */
@@ -182,21 +192,21 @@ export function syncMailMessageList(accountId: number) {
 
 /** 获得写信预填数据 */
 export function getMailMessageCompose(id: number, mode: string) {
-  return http.get<MailMessage>(`/oa/mail-message/compose?id=${id}&mode=${mode}`)
+  return http.get<OaMailMessageSaveReqVO>(`/oa/mail-message/compose?id=${id}&mode=${mode}`)
 }
 
 /** 保存草稿 */
-export function saveMailMessageDraft(data: Partial<MailMessage>) {
+export function saveMailMessageDraft(data: Partial<OaMailMessageSaveReqVO>) {
   return http.post<number>('/oa/mail-message/save-draft', data)
 }
 
 /** 发送邮件 */
-export function sendMailMessage(data: Partial<MailMessage>) {
+export function sendMailMessage(data: Partial<OaMailMessageSaveReqVO>) {
   return http.post<string>('/oa/mail-message/send', data)
 }
 
 /** 携带新附件提交邮件 multipart 请求，仅 H5 支持选择本地文件 */
-async function postMailMultipart<T>(url: string, data: Partial<MailMessage>, files: File[]): Promise<T> {
+async function postMailMultipart<T>(url: string, data: Partial<OaMailMessageSaveReqVO>, files: File[]): Promise<T> {
   const token = await useTokenStore().tryGetValidToken()
   const tenantId = useUserStore().tenantId
   const header: Record<string, string> = {}
@@ -223,12 +233,12 @@ async function postMailMultipart<T>(url: string, data: Partial<MailMessage>, fil
 }
 
 /** 发送带新附件的邮件，仅 H5 支持 */
-export function sendMailMessageWithFiles(data: Partial<MailMessage>, files: File[]) {
+export function sendMailMessageWithFiles(data: Partial<OaMailMessageSaveReqVO>, files: File[]) {
   return postMailMultipart<string>('/oa/mail-message/send', data, files)
 }
 
 /** 保存带新附件的草稿，仅 H5 支持 */
-export function saveMailMessageDraftWithFiles(data: Partial<MailMessage>, files: File[]) {
+export function saveMailMessageDraftWithFiles(data: Partial<OaMailMessageSaveReqVO>, files: File[]) {
   return postMailMultipart<number>('/oa/mail-message/save-draft', data, files)
 }
 

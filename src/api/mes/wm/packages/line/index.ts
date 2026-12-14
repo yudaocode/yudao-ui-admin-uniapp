@@ -14,7 +14,7 @@ export interface MesWmPackageLineSaveReqVO {
   itemId: number // 产品物料 ID
   quantity: number // 装箱数量
   workOrderId: number // 生产工单 ID
-  expireDate?: string | number | Date // 有效期
+  expireDate?: Date // 有效期
   remark?: string // 备注
 }
 

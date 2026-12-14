@@ -28,7 +28,7 @@ export interface KeFuMessageRespVO {
   contentType: number // 消息类型
   content: string // 消息
   readStatus: boolean // 是否已读
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 发送客服消息 */

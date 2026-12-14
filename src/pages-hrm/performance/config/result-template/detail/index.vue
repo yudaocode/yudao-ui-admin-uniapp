@@ -10,11 +10,11 @@
     <!-- 详情内容 -->
     <view class="pb-160rpx">
       <wd-cell-group border title="基本信息">
-        <wd-cell title="模板编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
-        <wd-cell title="结果设置名称" :value="detailData.name || '-'" />
-        <wd-cell title="创建人" :value="detailData.creatorName || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
-        <wd-cell title="最近更新" :value="formatDateTime(detailData.updateTime) || '-'" />
+        <wd-cell title="模板编号" :value="detailData.id" />
+        <wd-cell title="结果设置名称" :value="detailData.name" />
+        <wd-cell title="创建人" :value="detailData.creatorName" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+        <wd-cell title="最近更新" :value="formatDateTime(detailData.updateTime)" />
       </wd-cell-group>
 
       <!-- 结果等级列表 -->
@@ -35,7 +35,7 @@
         >
           <view class="px-24rpx py-20rpx">
             <view class="mb-8rpx text-30rpx text-[#333] font-semibold">
-              {{ level.name || '-' }}
+              {{ level.name }}
             </view>
             <view class="text-24rpx text-[#666]">
               分数 {{ level.minScore }} ~ {{ level.maxScore }}
@@ -74,7 +74,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ResultTemplate } from '@/api/hrm/performance/config/result-template'
+import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -101,7 +101,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<ResultTemplate>({ // 详情数据
+const detailData = ref<HrmPerformanceResultTemplateRespVO>({ // 详情数据
   name: '',
   levels: [],
 })

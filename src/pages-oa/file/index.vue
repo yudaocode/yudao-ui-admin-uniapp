@@ -82,8 +82,7 @@
               <wd-icon v-if="item.favorite" name="star-fill" size="24rpx" color="#f7ba2a" />
             </view>
             <view class="mt-4rpx text-24rpx text-[#999]">
-              <text v-if="item.type === OA_FILE_NODE_TYPE.FILE">{{ formatFileSize(item.size || 0) }} · </text>
-              {{ formatDateTime(item.createTime) }}
+              {{ formatNodeMeta(item) }}
             </view>
           </view>
           <!-- 回收站操作 -->
@@ -121,7 +120,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { FileNode, FileStorage } from '@/api/oa/file'
+import type { FileStorage, OaFileNodeRespVO } from '@/api/oa/file'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -146,7 +145,7 @@ import {
   OA_FILE_PARENT_ID_ROOT,
   OA_FILE_PERMISSION_LEVEL,
   OA_FILE_SCOPE,
-} from '../utils/constants'
+} from '../utils'
 import FileUpload from './components/file-upload.vue'
 import NodeForm from './components/node-form.vue'
 import PermissionList from './components/permission-list.vue'
@@ -173,14 +172,14 @@ const scopeTabs = [ // 文件范围页签
 const tabIndex = ref(0) // 当前页签下标
 const scope = ref<string>(OA_FILE_SCOPE.MY) // 当前文件范围
 const storage = ref<FileStorage>() // 云盘概览
-const list = ref<FileNode[]>([]) // 列表数据
+const list = ref<OaFileNodeRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const currentParentId = ref<number>(OA_FILE_PARENT_ID_ROOT) // 当前目录
 const currentLevel = ref<number>(OA_FILE_PERMISSION_LEVEL.MANAGE) // 当前目录权限
 const paths = ref<{ id: number, name: string, level: number }[]>([{ id: OA_FILE_PARENT_ID_ROOT, name: '我的文件', level: OA_FILE_PERMISSION_LEVEL.MANAGE }]) // 面包屑
 const moreVisible = ref(false) // 更多操作显示状态
-const moreRow = ref<FileNode>() // 更多操作的当前行
+const moreRow = ref<OaFileNodeRespVO>() // 更多操作的当前行
 const moreCommands = ref<string[]>([]) // 更多操作命令，与 moreActions 顺序一致
 const nodeFormRef = ref<any>() // 节点表单引用
 const permissionRef = ref<any>() // 共享设置引用
@@ -273,13 +272,19 @@ function handlePath(index: number) {
   handleReset()
 }
 
+/** 格式化节点大小与创建时间：文件有大小时才显示大小，两项都有值时才加分隔符 */
+function formatNodeMeta(row: OaFileNodeRespVO) {
+  const size = row.type === OA_FILE_NODE_TYPE.FILE ? formatFileSize(row.size) : ''
+  return [size, formatDateTime(row.createTime)].filter(Boolean).join(' · ')
+}
+
 /** 判断本人节点 */
-function isOwner(row: FileNode) {
+function isOwner(row: OaFileNodeRespVO) {
   return row.creator === String(userStore.userInfo?.userId)
 }
 
 /** 打开文件或目录 */
-function handleOpen(row: FileNode) {
+function handleOpen(row: OaFileNodeRespVO) {
   if (scope.value === OA_FILE_SCOPE.RECYCLE) {
     return
   }
@@ -295,7 +300,7 @@ function handleOpen(row: FileNode) {
 }
 
 /** 预览文件：获得授权地址后打开，不能通过列表中的原始地址绕过后端校验 */
-async function handlePreview(row: FileNode) {
+async function handlePreview(row: OaFileNodeRespVO) {
   if ((row.level || 0) < OA_FILE_PERMISSION_LEVEL.DOWNLOAD) {
     toast.warning('当前仅具有查看文件信息的权限')
     return
@@ -309,7 +314,7 @@ async function handlePreview(row: FileNode) {
 }
 
 /** 下载文件：获得授权地址后按云盘节点名保存 */
-async function handleDownload(row: FileNode) {
+async function handleDownload(row: OaFileNodeRespVO) {
   if ((row.level || 0) < OA_FILE_PERMISSION_LEVEL.DOWNLOAD) {
     toast.warning('当前仅具有查看文件信息的权限')
     return
@@ -337,7 +342,7 @@ async function handleDownload(row: FileNode) {
 }
 
 /** 打开更多操作 */
-function handleMore(row: FileNode) {
+function handleMore(row: OaFileNodeRespVO) {
   moreRow.value = row
   const commands: string[] = ['favorite']
   if (row.type === OA_FILE_NODE_TYPE.FILE && (row.level || 0) >= OA_FILE_PERMISSION_LEVEL.DOWNLOAD) {
@@ -395,12 +400,12 @@ function handleMoreSelect({ index }: { index: number }) {
 }
 
 /** 打开节点表单 */
-function openNodeForm(type: string, row?: FileNode) {
+function openNodeForm(type: string, row?: OaFileNodeRespVO) {
   nodeFormRef.value?.open(type, row?.parentId ?? currentParentId.value, row)
 }
 
 /** 收藏或取消收藏 */
-async function handleFavorite(row: FileNode) {
+async function handleFavorite(row: OaFileNodeRespVO) {
   if (row.favorite) {
     await deleteFileFavorite(row.id!)
   } else {
@@ -410,7 +415,7 @@ async function handleFavorite(row: FileNode) {
 }
 
 /** 移入回收站 */
-async function handleRecycle(row: FileNode) {
+async function handleRecycle(row: OaFileNodeRespVO) {
   try {
     await dialog.confirm({
       title: '提示',
@@ -425,14 +430,14 @@ async function handleRecycle(row: FileNode) {
 }
 
 /** 恢复节点 */
-async function handleRestore(row: FileNode) {
+async function handleRestore(row: OaFileNodeRespVO) {
   await restoreFileNode(row.id!)
   toast.success('恢复成功')
   await handleSuccess()
 }
 
 /** 彻底删除业务记录 */
-async function handleDelete(row: FileNode) {
+async function handleDelete(row: OaFileNodeRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

@@ -8,10 +8,10 @@ import { onMounted, ref } from 'vue'
 import { getManagerPrivateMessage } from '@/api/im/manager/message/private'
 import MessageContent from '@/pages-im/components/message-content.vue'
 import { ImConversationType } from '@/pages-im/utils'
-import { formatJson } from '@/utils/format'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { formatJson } from '@/utils/format'
 import { parseId } from '@/utils/id'
 
 const props = defineProps<{
@@ -62,27 +62,23 @@ onMounted(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="消息编号" :value="detailData?.id || '-'" />
-        <wd-cell title="客户端消息号" :value="detailData?.clientMessageId || '-'" />
-        <wd-cell title="发送人" :value="detailData?.senderNickname || (detailData ? `用户 ${detailData.senderId}` : '-')" />
-        <wd-cell title="接收人" :value="detailData?.receiverNickname || (detailData ? `用户 ${detailData.receiverId}` : '-')" />
+        <wd-cell title="消息编号" :value="detailData?.id" />
+        <wd-cell title="客户端消息号" :value="detailData?.clientMessageId" />
+        <wd-cell title="发送人" :value="detailData?.senderNickname || (detailData ? `用户 ${detailData.senderId}` : '')" />
+        <wd-cell title="接收人" :value="detailData?.receiverNickname || (detailData ? `用户 ${detailData.receiverId}` : '')" />
         <wd-cell title="消息类型">
-          <dict-tag v-if="detailData?.type != null" :type="DICT_TYPE.IM_CONTENT_TYPE" :value="detailData.type" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.IM_CONTENT_TYPE" :value="detailData?.type" />
         </wd-cell>
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.IM_MESSAGE_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.IM_MESSAGE_STATUS" :value="detailData?.status" />
         </wd-cell>
         <wd-cell title="回执状态">
           <dict-tag
-            v-if="detailData?.receiptStatus != null"
             :type="DICT_TYPE.IM_MESSAGE_RECEIPT_STATUS"
-            :value="detailData.receiptStatus"
+            :value="detailData?.receiptStatus"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="发送时间" :value="formatDateTime(detailData?.sendTime) || '-'" />
+        <wd-cell title="发送时间" :value="formatDateTime(detailData?.sendTime)" />
       </wd-cell-group>
 
       <!-- 消息内容 -->
@@ -104,7 +100,7 @@ onMounted(() => {
         <view class="mb-16rpx text-28rpx text-[#999]">
           原始内容
         </view>
-        <text selectable class="whitespace-pre-wrap break-all text-24rpx text-[#666] leading-36rpx">{{ formatJson(detailData?.content, '-') }}</text>
+        <text selectable class="whitespace-pre-wrap break-all text-24rpx text-[#666] leading-36rpx">{{ formatJson(detailData?.content) }}</text>
       </view>
     </view>
   </view>

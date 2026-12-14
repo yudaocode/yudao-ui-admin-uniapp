@@ -56,11 +56,11 @@
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">开始时间：</text>
-              <text>{{ formatDateTime(item.startTime) || '-' }}</text>
+              <text>{{ formatDateTime(item.startTime) }}</text>
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">结束时间：</text>
-              <text>{{ formatDateTime(item.endTime) || '-' }}</text>
+              <text>{{ formatDateTime(item.endTime) }}</text>
             </view>
           </view>
         </view>
@@ -79,7 +79,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Schedule } from '@/api/oa/schedule'
+import type { OaScheduleRespVO } from '@/api/oa/schedule'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSchedulePage } from '@/api/oa/schedule'
@@ -103,7 +103,7 @@ const tabs = [ // 范围页签，对应 PC 日程范围的 includeMine / include
   { title: '共享给我', includeMine: false, includeReceived: true },
 ]
 const tabIndex = ref(0) // 当前页签下标
-const list = ref<Schedule[]>([]) // 列表数据
+const list = ref<OaScheduleRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -167,7 +167,7 @@ function handleCalendar() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Schedule) {
+function handleDetail(item: OaScheduleRespVO) {
   uni.navigateTo({
     url: `/pages-oa/schedule/detail/index?id=${item.id}`,
   })

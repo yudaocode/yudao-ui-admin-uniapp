@@ -42,11 +42,12 @@
 
 <script lang="ts" setup>
 import type { AssessmentConfig } from '@/api/hrm/performance/assessment'
-import type { AssessmentTemplate } from '@/api/hrm/performance/config/assessment-template'
-import type { ResultTemplate } from '@/api/hrm/performance/config/result-template'
+import type { HrmPerformanceAssessmentTemplateRespVO } from '@/api/hrm/performance/config/assessment-template'
+import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
 import type {
+  HrmPerformancePlanRespVO,
+  HrmPerformancePlanSaveReqVO,
   PerformanceHandlerStage,
-  PerformancePlan,
   PerformanceReviewStage,
   PerformanceScope,
 } from '@/api/hrm/performance/plan'
@@ -99,9 +100,9 @@ definePage({
 const toast = useToast()
 const formRef = ref<any>() // 表单引用
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<PerformancePlan>(createDefaultFormData()) // 表单数据
-const assessmentTemplates = ref<AssessmentTemplate[]>([]) // 考核模板
-const resultTemplates = ref<ResultTemplate[]>([]) // 结果模板
+const formData = ref<HrmPerformancePlanSaveReqVO & Pick<HrmPerformancePlanRespVO, 'status'>>(createDefaultFormData()) // 表单数据
+const assessmentTemplates = ref<HrmPerformanceAssessmentTemplateRespVO[]>([]) // 考核模板
+const resultTemplates = ref<HrmPerformanceResultTemplateRespVO[]>([]) // 结果模板
 const customDateRange = ref<[string | undefined, string | undefined]>([undefined, undefined]) // 自定义日期
 
 const viewMode = computed(() => props.type === 'view') // 查看模式
@@ -341,7 +342,7 @@ function createDefaultPlanScope(): PerformanceScope {
 }
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): PerformancePlan {
+function createDefaultFormData(): HrmPerformancePlanSaveReqVO {
   return {
     id: undefined,
     name: '',

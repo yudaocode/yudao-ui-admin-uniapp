@@ -10,42 +10,37 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="单据编号" :value="detailData?.no ?? '-'" />
+        <wd-cell title="单据编号" :value="detailData?.no" />
         <wd-cell title="审批状态">
           <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
         <wd-cell title="办理状态">
-          <dict-tag v-if="detailData?.handleStatus != null" :type="DICT_TYPE.OA_OFFICIAL_DOC_HANDLE_STATUS" :value="detailData.handleStatus" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.OA_OFFICIAL_DOC_HANDLE_STATUS" :value="detailData?.handleStatus" />
         </wd-cell>
-        <wd-cell title="公文标题" :value="detailData?.title || '-'" />
-        <wd-cell title="来文字号" :value="detailData?.documentNo || '-'" />
-        <wd-cell title="发文部门" :value="detailData?.sendDeptName || '-'" />
-        <wd-cell title="发文日期" :value="formatDateTime(detailData?.issueTime) || '-'" />
-        <wd-cell title="签发人" :value="detailData?.signerName || '-'" />
+        <wd-cell title="公文标题" :value="detailData?.title" />
+        <wd-cell title="来文字号" :value="detailData?.documentNo" />
+        <wd-cell title="发文部门" :value="detailData?.sendDeptName" />
+        <wd-cell title="发文日期" :value="formatDateTime(detailData?.issueTime)" />
+        <wd-cell title="签发人" :value="detailData?.signerName" />
         <wd-cell title="密级">
-          <dict-tag v-if="detailData?.secrecyLevel != null" :type="DICT_TYPE.OA_OFFICIAL_DOC_SECRET_LEVEL" :value="detailData.secrecyLevel" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.OA_OFFICIAL_DOC_SECRET_LEVEL" :value="detailData?.secrecyLevel" />
         </wd-cell>
         <wd-cell title="紧急程度">
-          <dict-tag v-if="detailData?.urgencyLevel != null" :type="DICT_TYPE.OA_OFFICIAL_DOC_URGENCY_LEVEL" :value="detailData.urgencyLevel" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.OA_OFFICIAL_DOC_URGENCY_LEVEL" :value="detailData?.urgencyLevel" />
         </wd-cell>
         <wd-cell title="公开类别">
-          <dict-tag v-if="detailData?.disclosureType != null" :type="DICT_TYPE.OA_OFFICIAL_DOC_PUBLIC_CATEGORY" :value="detailData.disclosureType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.OA_OFFICIAL_DOC_PUBLIC_CATEGORY" :value="detailData?.disclosureType" />
         </wd-cell>
         <wd-cell title="收文类型">
-          <dict-tag v-if="detailData?.receiveType != null" :type="DICT_TYPE.OA_OFFICIAL_DOC_RECEIVE_TYPE" :value="detailData.receiveType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.OA_OFFICIAL_DOC_RECEIVE_TYPE" :value="detailData?.receiveType" />
         </wd-cell>
-        <wd-cell title="收文时间" :value="formatDateTime(detailData?.receiveTime) || '-'" />
-        <wd-cell title="收文部门" :value="detailData?.receiveDeptName || '-'" />
-        <wd-cell title="主办人" :value="detailData?.handlerName || '-'" />
-        <wd-cell title="办理期限" :value="formatDateTime(detailData?.deadlineTime) || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="收文时间" :value="formatDateTime(detailData?.receiveTime)" />
+        <wd-cell title="收文部门" :value="detailData?.receiveDeptName" />
+        <wd-cell title="主办人" :value="detailData?.handlerName" />
+        <wd-cell title="办理期限" :value="formatDateTime(detailData?.deadlineTime)" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 内容摘要 -->
@@ -169,7 +164,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OfficialDocReceive } from '@/api/oa/officialdoc/receive'
+import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -181,7 +176,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
-import { OA_APPLY_STATUS, OA_OFFICIAL_DOC_RECEIVE_TYPE } from '../../../utils/constants'
+import { OA_APPLY_STATUS, OA_OFFICIAL_DOC_RECEIVE_TYPE } from '../../../utils'
 
 const props = defineProps<{
   id?: string
@@ -203,7 +198,7 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<OfficialDocReceive>() // 详情数据
+const detailData = ref<OaOfficialDocReceiveRespVO>() // 详情数据
 const submitting = ref(false) // 提交审批状态
 const deleting = ref(false) // 删除状态
 const cancelling = ref(false) // 撤销状态

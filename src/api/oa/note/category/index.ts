@@ -1,30 +1,37 @@
 import { http } from '@/http/http'
 
-/** OA 笔记目录信息 */
-export interface NoteCategory {
+/** OA 笔记目录新增/修改 Request VO */
+export interface OaNoteCategorySaveReqVO {
   id?: number // 目录编号
   name: string // 目录名称
   sort: number // 显示排序
-  createTime?: string // 创建时间
+}
+
+/** OA 笔记目录 Response VO */
+export interface OaNoteCategoryRespVO {
+  id: number // 目录编号
+  name: string // 目录名称
+  sort?: number // 显示排序
+  createTime?: Date // 创建时间
 }
 
 /** 查询笔记目录列表 */
 export function getNoteCategoryList() {
-  return http.get<NoteCategory[]>('/oa/note-category/list')
+  return http.get<OaNoteCategoryRespVO[]>('/oa/note-category/list')
 }
 
 /** 查询目录精简列表 */
 export function getSimpleNoteCategoryList() {
-  return http.get<NoteCategory[]>('/oa/note-category/simple-list')
+  return http.get<OaNoteCategoryRespVO[]>('/oa/note-category/simple-list')
 }
 
 /** 创建笔记目录 */
-export function createNoteCategory(data: NoteCategory) {
+export function createNoteCategory(data: OaNoteCategorySaveReqVO) {
   return http.post<number>('/oa/note-category/create', data)
 }
 
 /** 更新笔记目录 */
-export function updateNoteCategory(data: NoteCategory) {
+export function updateNoteCategory(data: OaNoteCategorySaveReqVO) {
   return http.put<boolean>('/oa/note-category/update', data)
 }
 

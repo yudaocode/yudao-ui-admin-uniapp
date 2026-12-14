@@ -67,7 +67,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { FileNode } from '@/api/oa/file'
+import type { OaFileNodeRespVO } from '@/api/oa/file'
 import { computed, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -78,7 +78,7 @@ import {
   updateFileNodeParent,
 } from '@/api/oa/file'
 import { createFormSchema } from '@/utils/wot'
-import { OA_FILE_NODE_TYPE, OA_FILE_PARENT_ID_ROOT } from '../../utils/constants'
+import { OA_FILE_NODE_TYPE, OA_FILE_PARENT_ID_ROOT } from '../../utils'
 
 const emit = defineEmits<{
   success: []
@@ -89,7 +89,7 @@ const treeVisible = ref(false) // 目录树弹窗显示状态
 const dialogTitle = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单加载中：1）目录加载；2）提交禁用
 const formType = ref('') // 表单类型：create 新建文件夹；rename 重命名；move 移动；copy 复制
-const formData = ref<Partial<FileNode>>({
+const formData = ref<Partial<OaFileNodeRespVO>>({
   id: undefined,
   name: '',
   parentId: OA_FILE_PARENT_ID_ROOT,
@@ -99,9 +99,9 @@ const formSchema = createFormSchema({
   name: [{ required: true, message: '名称不能为空' }],
 }) // 表单校验规则
 const formRef = ref<FormInstance>() // 表单组件引用
-const directoryList = ref<FileNode[]>([]) // 可移动的目录列表
+const directoryList = ref<OaFileNodeRespVO[]>([]) // 可移动的目录列表
 const flatDirectoryList = computed(() => { // 平铺的目录树，携带层级缩进
-  const result: (FileNode & { depth: number })[] = []
+  const result: (OaFileNodeRespVO & { depth: number })[] = []
   const walk = (parentId: number, depth: number) => {
     directoryList.value
       .filter(item => item.parentId === parentId)
@@ -111,7 +111,7 @@ const flatDirectoryList = computed(() => { // 平铺的目录树，携带层级�
       })
   }
   // 根目录「我的文件」作为可选项
-  result.push({ id: OA_FILE_PARENT_ID_ROOT, name: '我的文件', depth: 0 } as FileNode & { depth: number })
+  result.push({ id: OA_FILE_PARENT_ID_ROOT, name: '我的文件', depth: 0 } as OaFileNodeRespVO & { depth: number })
   walk(OA_FILE_PARENT_ID_ROOT, 1)
   return result
 })
@@ -119,7 +119,7 @@ const parentName = computed(() =>
   flatDirectoryList.value.find(item => item.id === formData.value.parentId)?.name || '') // 目标目录名称
 
 /** 打开弹窗 */
-async function open(type: string, parentId: number, row?: FileNode) {
+async function open(type: string, parentId: number, row?: OaFileNodeRespVO) {
   visible.value = true
   dialogTitle.value = { create: '新建文件夹', rename: '重命名', move: '移动', copy: '复制' }[type] || ''
   formType.value = type
@@ -159,7 +159,7 @@ async function open(type: string, parentId: number, row?: FileNode) {
 }
 defineExpose({ open })
 /** 选择目标目录 */
-function handleSelectDirectory(item: FileNode) {
+function handleSelectDirectory(item: OaFileNodeRespVO) {
   formData.value.parentId = item.id!
   treeVisible.value = false
 }

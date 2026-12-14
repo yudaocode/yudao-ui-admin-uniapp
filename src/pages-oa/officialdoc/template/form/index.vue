@@ -101,7 +101,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OfficialDocTemplate } from '@/api/oa/officialdoc/template'
+import type { OaOfficialDocTemplateSaveReqVO } from '@/api/oa/officialdoc/template'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createOfficialDocTemplate, getOfficialDocTemplate, updateOfficialDocTemplate } from '@/api/oa/officialdoc/template'
@@ -123,7 +123,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑套红模板' : '新增套红模板')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<OfficialDocTemplate>>({
+const formData = ref<Partial<OaOfficialDocTemplateSaveReqVO>>({
   id: undefined,
   name: '',
   authorityName: '',
@@ -170,10 +170,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateOfficialDocTemplate(formData.value)
+      await updateOfficialDocTemplate(formData.value as OaOfficialDocTemplateSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createOfficialDocTemplate(formData.value)
+      await createOfficialDocTemplate(formData.value as OaOfficialDocTemplateSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('oa:officialdoc-template:reload')

@@ -145,15 +145,15 @@ watch(currentUuid, () => {
     <!-- 批次信息 -->
     <view class="p-24rpx">
       <wd-cell-group border>
-        <wd-cell title="批次 UUID" :value="groupData?.uuid || currentUuid || '-'" />
-        <wd-cell title="物料编码" :value="groupData?.itemCode || firstDetail?.itemCode || '-'" />
-        <wd-cell title="物料名称" :value="groupData?.itemName || firstDetail?.itemName || '-'" />
-        <wd-cell title="规格型号" :value="groupData?.specification || firstDetail?.specification || '-'" />
-        <wd-cell title="单位" :value="groupData?.unitName || firstDetail?.unitName || '-'" />
-        <wd-cell title="批次号" :value="groupData?.batchCode || firstDetail?.batchCode || '-'" />
+        <wd-cell title="批次 UUID" :value="groupData?.uuid || currentUuid" />
+        <wd-cell title="物料编码" :value="groupData?.itemCode || firstDetail?.itemCode" />
+        <wd-cell title="物料名称" :value="groupData?.itemName || firstDetail?.itemName" />
+        <wd-cell title="规格型号" :value="groupData?.specification || firstDetail?.specification" />
+        <wd-cell title="单位" :value="groupData?.unitName || firstDetail?.unitName" />
+        <wd-cell title="批次号" :value="groupData?.batchCode || firstDetail?.batchCode" />
         <wd-cell title="SN 码数量" :value="String(groupData?.count ?? detailList.length)" />
-        <wd-cell title="工单编号" :value="String(groupData?.workOrderId || firstDetail?.workOrderId || '-')" />
-        <wd-cell title="生成时间" :value="formatDateTime(groupData?.createTime || firstDetail?.createTime) || '-'" />
+        <wd-cell title="工单编号" :value="groupData?.workOrderId || firstDetail?.workOrderId" />
+        <wd-cell title="生成时间" :value="formatDateTime(groupData?.createTime || firstDetail?.createTime)" />
       </wd-cell-group>
     </view>
 
@@ -175,22 +175,22 @@ watch(currentUuid, () => {
           class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
         >
           <view class="mb-12rpx truncate text-30rpx text-[#333] font-semibold">
-            {{ item.code || '-' }}
+            {{ item.code }}
           </view>
           <view class="mb-10rpx text-26rpx text-[#666]">
-            <text class="text-[#999]">物料编码：</text>{{ item.itemCode || '-' }}
+            <text class="text-[#999]">物料编码：</text>{{ item.itemCode }}
           </view>
           <view class="mb-10rpx text-26rpx text-[#666]">
-            <text class="text-[#999]">物料名称：</text>{{ item.itemName || '-' }}
+            <text class="text-[#999]">物料名称：</text>{{ item.itemName }}
           </view>
           <view class="mb-10rpx text-26rpx text-[#666]">
-            <text class="text-[#999]">规格型号：</text>{{ item.specification || '-' }}
+            <text class="text-[#999]">规格型号：</text>{{ item.specification }}
           </view>
           <view class="mb-10rpx text-26rpx text-[#666]">
-            <text class="text-[#999]">批次号：</text>{{ item.batchCode || '-' }}
+            <text class="text-[#999]">批次号：</text>{{ item.batchCode }}
           </view>
           <view class="text-26rpx text-[#666]">
-            <text class="text-[#999]">生成时间：</text>{{ formatDateTime(item.createTime) || '-' }}
+            <text class="text-[#999]">生成时间：</text>{{ formatDateTime(item.createTime) }}
           </view>
           <view v-if="item.id" class="mt-16rpx flex justify-end">
             <wd-button size="small" type="primary" variant="plain" @click="handleBarcode(item)">

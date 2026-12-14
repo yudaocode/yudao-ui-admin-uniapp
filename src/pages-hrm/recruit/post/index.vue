@@ -43,7 +43,7 @@
           <view class="min-w-0" @click.stop="handleDetail(item)">
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.postName || '-' }}
+                {{ item.postName }}
               </view>
               <dict-tag
                 v-if="item.status != null"
@@ -52,19 +52,17 @@
               />
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">用人部门：</text>{{ item.deptName || '-' }}
+              <text class="mr-8rpx text-[#999]">用人部门：</text>{{ item.deptName }}
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">工作性质：</text>
               <dict-tag
-                v-if="item.jobNature != null"
                 :type="DICT_TYPE.HRM_RECRUIT_JOB_NATURE"
                 :value="item.jobNature"
               />
-              <text v-else>-</text>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">工作城市：</text>{{ item.areaName || '-' }}
+              <text class="mr-8rpx text-[#999]">工作城市：</text>{{ item.areaName }}
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">招聘进度：</text>{{ formatRecruitPostProgress(item) }}
@@ -73,7 +71,7 @@
               <text class="mr-8rpx text-[#999]">薪资：</text>{{ formatRecruitPostSalary(item) }}
             </view>
             <view class="text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">负责人：</text>{{ item.ownerEmployeeName || '-' }}
+              <text class="mr-8rpx text-[#999]">负责人：</text>{{ item.ownerEmployeeName }}
             </view>
           </view>
         </view>
@@ -92,13 +90,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { RecruitPost } from '@/api/hrm/recruit/post'
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import type { HrmRecruitPostStatusValue } from '@/pages-hrm/utils'
-import {
-  formatRecruitPostProgress,
-  formatRecruitPostSalary,
-  HrmRecruitPostStatus,
-} from '@/pages-hrm/utils'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -109,6 +102,11 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import {
+  formatRecruitPostProgress,
+  formatRecruitPostSalary,
+  HrmRecruitPostStatus,
+} from '@/pages-hrm/utils'
 import SearchForm from './components/search-form.vue'
 
 definePage({
@@ -119,7 +117,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<RecruitPost[]>([]) // 列表数据
+const list = ref<HrmRecruitPostRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数（不含状态）
 const statusCounts = ref<Record<number, number>>({}) // 各状态数量
@@ -206,7 +204,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: RecruitPost) {
+function handleDetail(item: HrmRecruitPostRespVO) {
   uni.navigateTo({
     url: `/pages-hrm/recruit/post/detail/index?id=${item.id}`,
   })

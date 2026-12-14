@@ -10,7 +10,7 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="标题" :value="detailData?.title ?? '-'" />
+        <wd-cell title="标题" :value="detailData?.title" />
         <wd-cell title="审批状态">
           <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
@@ -20,8 +20,8 @@
         </wd-cell>
         <wd-cell title="工作交接人" :value="handoverUserName" />
         <wd-cell title="有未完成报销" :value="detailData?.hasPendingReimbursement ? '是' : '否'" />
-        <wd-cell title="申请人" :value="detailData?.creatorName || '-'" />
-        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="申请人" :value="detailData?.creatorName" />
+        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 申请原因 -->
@@ -77,7 +77,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ResignApply } from '@/api/oa/resign'
+import type { OaResignApplyRespVO } from '@/api/oa/resign'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -88,7 +88,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { OA_APPLY_STATUS } from '../../utils/constants'
+import { OA_APPLY_STATUS } from '../../utils'
 
 const props = defineProps<{
   id?: string
@@ -104,12 +104,12 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<ResignApply>() // 详情数据
+const detailData = ref<OaResignApplyRespVO>() // 详情数据
 const submitting = ref(false) // 提交审批状态
 const userList = ref<any[]>([]) // 用户列表，用于交接人姓名回显
 const handoverUserName = computed(() => { // 交接人姓名
   const user = userList.value.find(item => item.id === detailData.value?.handoverUserId)
-  return user?.nickname || '-'
+  return user?.nickname
 })
 
 /** 返回上一页 */

@@ -92,15 +92,15 @@
                 </wd-tag>
               </view>
               <view class="line-clamp-1 text-26rpx text-[#666]">
-                {{ item.mobile || '-' }}
+                {{ item.mobile }}
                 <text v-if="item.companyName"> · {{ item.companyName }}</text>
               </view>
               <view class="line-clamp-1 mt-8rpx text-24rpx text-[#999]">
                 <template v-if="scene === 'received'">
-                  来自：{{ item.sharerName || item.ownerUserName || '-' }}<text v-if="item.sharedCategoryName"> · {{ item.sharedCategoryName }}</text>
+                  来自：{{ item.sharerName || item.ownerUserName }}<text v-if="item.sharedCategoryName"> · {{ item.sharedCategoryName }}</text>
                 </template>
                 <template v-else-if="scene === 'sent'">
-                  接收人：{{ item.share?.userName || '-' }}<text v-if="item.share?.createTime"> · {{ formatDateTime(item.share.createTime) }}</text>
+                  接收人：{{ item.share?.userName }}<text v-if="item.share?.createTime"> · {{ formatDateTime(item.share.createTime) }}</text>
                 </template>
                 <template v-else>
                   分类：{{ item.sharedCategoryName || '未分类' }}
@@ -124,8 +124,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { Contact } from '@/api/oa/contact'
-import type { ContactCategory } from '@/api/oa/contact/category'
+import type { OaContactRespVO } from '@/api/oa/contact'
+import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
 import { onShow, onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getMyContactPage, getReceivedContactPage, getSharedContactPage } from '@/api/oa/contact'
@@ -150,10 +150,10 @@ const tabs = [ // 类型页签，与 PC 左侧类型导航一致
 ]
 const tabIndex = ref(0) // 当前页签下标
 const scene = ref('mine') // 当前场景：mine 我的 / received 共享与我 / sent 我共享的
-const list = ref<Contact[]>([]) // 列表数据
+const list = ref<OaContactRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
-const categoryList = ref<ContactCategory[]>([]) // 分类选项
+const categoryList = ref<OaContactCategoryRespVO[]>([]) // 分类选项
 const categoryId = ref<number | undefined>() // 当前选中的分类编号
 
 /** 返回上一页 */
@@ -232,7 +232,7 @@ function handleCategoryManage() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Contact) {
+function handleDetail(item: OaContactRespVO) {
   uni.navigateTo({
     url: `/pages-oa/contact/detail/index?id=${item.id}&scene=${scene.value}`,
   })

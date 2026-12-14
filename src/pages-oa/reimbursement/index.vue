@@ -31,13 +31,13 @@
           @click="handleDetail(item)"
         >
           <view class="mb-16rpx flex items-center justify-between gap-12rpx">
-            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.title || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.title }}</text>
             <text v-if="item.status === OA_APPLY_STATUS.NOT_START" class="shrink-0 text-24rpx text-[#999]">未提交</text>
             <dict-tag v-else :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="item.status" />
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">报销金额：</text>
-            <text class="text-[#ee0a24] font-semibold">{{ item.totalPrice != null ? `${item.totalPrice} 元` : '-' }}</text>
+            <text class="text-[#ee0a24] font-semibold">{{ item.totalPrice != null ? `${item.totalPrice} 元` : '' }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">报销方式：</text>
@@ -46,7 +46,7 @@
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">申请时间：</text>
-            <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
         </view>
       </view>
@@ -64,7 +64,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Reimbursement } from '@/api/oa/reimbursement'
+import type { OaReimbursementRespVO } from '@/api/oa/reimbursement'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getReimbursementPage } from '@/api/oa/reimbursement'
@@ -72,7 +72,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { OA_APPLY_STATUS } from '../utils/constants'
+import { OA_APPLY_STATUS } from '../utils'
 import SearchForm from './components/search-form.vue'
 
 definePage({
@@ -83,7 +83,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Reimbursement[]>([]) // 列表数据
+const list = ref<OaReimbursementRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -130,7 +130,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Reimbursement) {
+function handleDetail(item: OaReimbursementRespVO) {
   uni.navigateTo({
     url: `/pages-oa/reimbursement/detail/index?id=${item.id}`,
   })

@@ -15,7 +15,7 @@
 
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { InsuranceScheme } from '@/api/hrm/insurance/scheme'
+import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
 import { onMounted, ref } from 'vue'
 import { getInsuranceSchemeSimpleList } from '@/api/hrm/insurance/scheme'
 
@@ -30,11 +30,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: InsuranceScheme | undefined]
+  'change': [item: HrmInsuranceSchemeRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<InsuranceScheme[]>([]) // 方案选项
+const options = ref<HrmInsuranceSchemeRespVO[]>([]) // 方案选项
 
 /** 加载社保方案选项 */
 async function loadOptions() {

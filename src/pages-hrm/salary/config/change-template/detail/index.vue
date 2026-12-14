@@ -10,13 +10,13 @@
     <!-- 详情内容 -->
     <view class="pb-160rpx">
       <wd-cell-group border title="基本信息">
-        <wd-cell title="模板编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
-        <wd-cell title="模板名称" :value="detailData.name || '-'" />
+        <wd-cell title="模板编号" :value="detailData.id" />
+        <wd-cell title="模板名称" :value="detailData.name" />
         <wd-cell
           title="默认模板"
-          :value="detailData.defaultStatus == null ? '-' : (detailData.defaultStatus ? '是' : '否')"
+          :value="detailData.defaultStatus == null ? '' : (detailData.defaultStatus ? '是' : '否')"
         />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
 
       <!-- 调薪项 -->
@@ -67,7 +67,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalaryChangeTemplate } from '@/api/hrm/salary/config/change-template'
+import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -94,7 +94,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<SalaryChangeTemplate>({ // 详情数据
+const detailData = ref<HrmSalaryChangeTemplateRespVO>({ // 详情数据
   name: '',
   defaultStatus: false,
   options: [],

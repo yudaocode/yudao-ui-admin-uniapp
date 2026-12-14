@@ -5,7 +5,6 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 
 import { startIteration } from '@/api/pms/pm/iteration'
-import { toTimestamp } from '@/utils/date'
 
 const emit = defineEmits<{ success: [] }>() // 开始成功事件，供父级刷新
 
@@ -13,8 +12,8 @@ const toast = useToast()
 const visible = ref(false)
 const submitting = ref(false)
 const iterationId = ref(0)
-const startTime = ref<number | ''>('') // 开始时间选择器值，空字符串承接未选择
-const endTime = ref<number | ''>('') // 结束时间选择器值，空字符串承接未选择
+const startTime = ref<Date | ''>('') // 开始时间选择器值，空字符串承接未选择
+const endTime = ref<Date | ''>('') // 结束时间选择器值，空字符串承接未选择
 
 /** 打开弹窗（回显迭代已有周期） */
 function open(iteration: PmsIterationRespVO) {
@@ -22,8 +21,8 @@ function open(iteration: PmsIterationRespVO) {
     return
   }
   iterationId.value = iteration.id
-  startTime.value = iteration.startTime ? toTimestamp(iteration.startTime) : ''
-  endTime.value = iteration.endTime ? toTimestamp(iteration.endTime) : ''
+  startTime.value = iteration.startTime || ''
+  endTime.value = iteration.endTime || ''
   visible.value = true
 }
 
@@ -37,8 +36,8 @@ async function handleSubmit() {
   try {
     await startIteration({
       id: iterationId.value,
-      startTime: Number(startTime.value),
-      endTime: Number(endTime.value),
+      startTime: startTime.value,
+      endTime: endTime.value,
     })
     toast.success('迭代已开始')
     visible.value = false

@@ -137,7 +137,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MeetingRoom } from '@/api/oa/meetingroom/room'
+import type { OaMeetingRoomRespVO, OaMeetingRoomSaveReqVO } from '@/api/oa/meetingroom/room'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createMeetingRoom, getMeetingRoom, updateMeetingRoom } from '@/api/oa/meetingroom/room'
@@ -146,7 +146,7 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import { OA_MEETING_ROOM_BOOKING_SCOPE, OA_MEETING_ROOM_STATUS } from '../../../utils/constants'
+import { OA_MEETING_ROOM_BOOKING_SCOPE, OA_MEETING_ROOM_STATUS } from '../../../utils'
 
 const props = defineProps<{
   id?: string
@@ -162,7 +162,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '修改会议室' : '新增会议室')
 const formLoading = ref(false)
-const formData = ref<Partial<MeetingRoom>>(createDefaultFormData())
+const formData = ref<Partial<OaMeetingRoomSaveReqVO> & Pick<OaMeetingRoomRespVO, 'managerPhone'>>(createDefaultFormData())
 const formSchema = createFormSchema({
   name: [{ required: true, message: '名称不能为空' }, { max: 100 }],
   type: [{ required: true, message: '类型不能为空' }],
@@ -181,7 +181,7 @@ function handleBack() {
 }
 
 /** 创建会议室默认表单数据 */
-function createDefaultFormData(): Partial<MeetingRoom> {
+function createDefaultFormData(): Partial<OaMeetingRoomSaveReqVO> {
   return {
     status: OA_MEETING_ROOM_STATUS.NORMAL,
     allowBooking: true,

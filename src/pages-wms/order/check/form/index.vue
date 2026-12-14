@@ -4,9 +4,18 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { WmsInventoryRespVO } from '@/api/wms/inventory'
 import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
 import type { WmsWarehouseRespVO } from '@/api/wms/md/warehouse'
-import type { WmsCheckOrderRespVO, WmsCheckOrderSaveReqVO } from '@/api/wms/order/check'
+import type { WmsCheckOrderDetailSaveReqVO, WmsCheckOrderRespVO, WmsCheckOrderSaveReqVO } from '@/api/wms/order/check'
 import type { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
 import type { InputNumberValue } from '@/pages-wms/utils'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, reactive, ref } from 'vue'
+
+import { getInventoryList } from '@/api/wms/inventory'
+import { createCheckOrder, getCheckOrder, updateCheckOrder } from '@/api/wms/order/check'
+import WarehouseFormPicker from '@/components/wms-select/warehouse-form-picker.vue'
+import ItemSkuPicker from '@/pages-wms/md/item/components/item-sku-picker.vue'
 import {
   dividePrice,
   formatQuantity,
@@ -19,27 +28,18 @@ import {
   sumPrice,
   toOptionalNumber,
 } from '@/pages-wms/utils'
-import { formatYuan } from '@/utils/number'
-
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, reactive, ref } from 'vue'
-
-import { getInventoryList } from '@/api/wms/inventory'
-import { createCheckOrder, getCheckOrder, updateCheckOrder } from '@/api/wms/order/check'
-import WarehouseFormPicker from '@/components/wms-select/warehouse-form-picker.vue'
-import ItemSkuPicker from '@/pages-wms/md/item/components/item-sku-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { WmsOrderStatusEnum, WmsOrderUpdateStatusList } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
+import { formatYuan } from '@/utils/number'
 
 type DetailNumberKey = 'checkQuantity' | 'price'
-type CheckOrderFormDetail = Omit<Partial<WmsCheckOrderDetailRespVO>, DetailNumberKey> & Record<DetailNumberKey, InputNumberValue> & {
+type CheckOrderFormDetail = Omit<Partial<WmsCheckOrderDetailSaveReqVO & Pick<WmsCheckOrderDetailRespVO, 'itemId' | 'itemCode' | 'itemName' | 'unit' | 'skuCode' | 'skuName' | 'warehouseId' | 'warehouseName'>>, DetailNumberKey | 'receiptTime'> & Pick<Partial<WmsCheckOrderDetailRespVO>, 'receiptTime'> & Record<DetailNumberKey, InputNumberValue> & {
   availableQuantity?: number
   actualPrice?: InputNumberValue
 }
-type CheckOrderFormData = Omit<Partial<WmsCheckOrderRespVO>, 'details'> & { details?: CheckOrderFormDetail[] }
+type CheckOrderFormData = Omit<Partial<WmsCheckOrderSaveReqVO & Pick<WmsCheckOrderRespVO, 'status' | 'warehouseName' | 'totalQuantity' | 'totalPrice' | 'actualPrice'>>, 'details'> & { details?: CheckOrderFormDetail[] }
 type CheckInventoryRow = WmsInventoryRespVO & { price?: number, availableQuantity?: number }
 
 const props = defineProps<{
@@ -63,7 +63,7 @@ const pickerVisible = reactive({
 const formData = ref<CheckOrderFormData>({
   id: undefined,
   no: generateOrderNo('PK'),
-  orderTime: '',
+  orderTime: undefined,
   status: props.id ? undefined : WmsOrderStatusEnum.PREPARE,
   warehouseId: undefined,
   remark: '',
@@ -381,10 +381,11 @@ onMounted(getDetail)
             @click="pickerVisible.orderTime = true"
           />
           <wd-datetime-picker
-            v-model="formData.orderTime"
             v-model:visible="pickerVisible.orderTime"
+            :model-value="formData.orderTime ?? ''"
             title="请选择单据日期"
             type="date"
+            @update:model-value="formData.orderTime = $event === '' ? undefined : $event"
           />
           <wd-cell title="实际金额" :value="formatYuan(actualPrice) || '0.00'" />
           <wd-form-item title="备注" title-width="180rpx">
@@ -411,10 +412,10 @@ onMounted(getDetail)
           <view class="flex items-center justify-between border-b border-b-[#f5f5f5] px-24rpx py-20rpx">
             <view>
               <view class="text-28rpx text-[#333] font-semibold">
-                {{ detail.itemName || '-' }}
+                {{ detail.itemName }}
               </view>
               <view class="mt-4rpx text-24rpx text-[#999]">
-                {{ detail.skuName || '-' }}
+                {{ detail.skuName }}
               </view>
             </view>
             <wd-button size="small" type="danger" @click="handleDetailRemove(index)">

@@ -41,7 +41,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Schedule } from '@/api/oa/schedule'
+import type { OaScheduleRespVO } from '@/api/oa/schedule'
 import type { Dayjs } from 'dayjs'
 import { computed, ref, watch } from 'vue'
 import dayjs from 'dayjs'
@@ -54,7 +54,7 @@ interface DayCell {
 
 const props = defineProps<{
   modelValue: string // 选中日期，YYYY-MM-DD
-  schedules: Schedule[] // 当前月份日程，用于打点
+  schedules: OaScheduleRespVO[] // 当前月份日程，用于打点
 }>()
 
 const emit = defineEmits<{

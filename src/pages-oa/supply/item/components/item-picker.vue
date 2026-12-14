@@ -16,7 +16,7 @@
                 {{ item.name }}
               </view>
               <view class="mt-4rpx text-24rpx text-[#999]">
-                {{ item.model || '-' }} · 库存 {{ item.stockQuantity ?? 0 }}{{ item.unit || '' }}
+                {{ item.model }} · 库存 {{ item.stockQuantity ?? 0 }}{{ item.unit || '' }}
               </view>
             </view>
             <wd-icon v-if="selectedIds.includes(item.id)" name="check" size="32rpx" color="#1677ff" />
@@ -28,14 +28,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { SupplyItem } from '@/api/oa/supply/item'
+import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import { ref, watch } from 'vue'
 import { getSupplyItemSelectPage } from '@/api/oa/supply/item'
 
 const props = defineProps<{ selectedIds: number[] }>()
-const emit = defineEmits<{ select: [item: SupplyItem] }>()
+const emit = defineEmits<{ select: [item: OaSupplyItemRespVO] }>()
 const visible = defineModel<boolean>({ default: false })
-const list = ref<SupplyItem[]>([]) // 可领用用品列表
+const list = ref<OaSupplyItemRespVO[]>([]) // 可领用用品列表
 const pagingRef = ref<any>() // 分页组件引用
 const keyword = ref('') // 搜索关键词
 
@@ -60,7 +60,7 @@ function handleSearch() {
 }
 
 /** 选择用品 */
-function handleSelect(item: SupplyItem) {
+function handleSelect(item: OaSupplyItemRespVO) {
   emit('select', item)
 }
 </script>

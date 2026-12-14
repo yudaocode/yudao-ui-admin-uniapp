@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ProductSkuRespVO } from '@/api/mall/product/spu'
-import type { BargainActivityUpdateReqVO } from '@/api/mall/promotion/bargain'
+import type { BargainActivitySaveReqVO } from '@/api/mall/promotion/bargain'
 import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -32,7 +32,7 @@ const editorRef = ref<InstanceType<typeof SpuSkuEditor>>()
 const pickerVisible = ref<Record<string, boolean>>({})
 const spuId = ref<number>()
 const products = ref<SpuSkuRow[]>([]) // 选中的 SKU（单个）
-const formData = ref<Partial<BargainActivityUpdateReqVO>>({
+const formData = ref<Partial<BargainActivitySaveReqVO>>({
   id: undefined,
   name: '',
   startTime: undefined,
@@ -92,7 +92,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    const data: Partial<BargainActivityUpdateReqVO> = {
+    const data: Partial<BargainActivitySaveReqVO> = {
       ...formData.value,
       spuId: spuId.value,
       skuId,
@@ -102,10 +102,10 @@ async function handleSubmit() {
       randomMaxPrice: yuanToFen(formData.value.randomMaxPrice),
     }
     if (props.id) {
-      await updateBargainActivity(data as BargainActivityUpdateReqVO)
+      await updateBargainActivity(data as BargainActivitySaveReqVO)
       toast.success('修改成功')
     } else {
-      await createBargainActivity(data as BargainActivityUpdateReqVO)
+      await createBargainActivity(data as BargainActivitySaveReqVO)
       toast.success('新增成功')
     }
     // 通知列表刷新并返回

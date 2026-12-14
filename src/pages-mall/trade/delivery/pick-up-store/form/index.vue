@@ -1,7 +1,7 @@
 <!-- 自提门店新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DeliveryPickUpStoreUpdateReqVO } from '@/api/mall/trade/delivery/pick-up-store'
+import type { DeliveryPickUpStoreSaveReqVO } from '@/api/mall/trade/delivery/pick-up-store'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
@@ -30,7 +30,7 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}自提门店`)
 const formLoading = ref(false)
 const areaTree = ref<any[]>([])
-const formData = ref<Partial<DeliveryPickUpStoreUpdateReqVO>>({
+const formData = ref<Partial<DeliveryPickUpStoreSaveReqVO>>({
   id: undefined,
   name: '',
   phone: '',
@@ -81,12 +81,12 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    const data: Partial<DeliveryPickUpStoreUpdateReqVO> = { ...formData.value }
+    const data: Partial<DeliveryPickUpStoreSaveReqVO> = { ...formData.value }
     if (props.id) {
-      await updateDeliveryPickUpStore(data as DeliveryPickUpStoreUpdateReqVO)
+      await updateDeliveryPickUpStore(data as DeliveryPickUpStoreSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createDeliveryPickUpStore(data as DeliveryPickUpStoreUpdateReqVO)
+      await createDeliveryPickUpStore(data as DeliveryPickUpStoreSaveReqVO)
       toast.success('新增成功')
     }
     // 通知列表刷新并返回

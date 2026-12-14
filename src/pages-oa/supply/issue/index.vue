@@ -30,16 +30,16 @@
           class="mb-24rpx rounded-12rpx bg-white p-24rpx"
         >
           <view class="mb-16rpx flex items-center justify-between gap-12rpx">
-            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.itemName || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.itemName }}</text>
             <dict-tag :type="DICT_TYPE.OA_SUPPLY_ITEM_STATUS" :value="item.status" />
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">申请单号：</text>
-            <text class="line-clamp-1 min-w-0 flex-1">{{ item.no || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1">{{ item.no }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">申请人：</text>
-            <text>{{ item.creatorName || '-' }}</text>
+            <text>{{ item.creatorName }}</text>
             <text v-if="item.deptName" class="ml-16rpx text-[#999]">{{ item.deptName }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SupplyIssue } from '@/api/oa/supply/issue'
+import type { OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSupplyIssuePage } from '@/api/oa/supply/issue'
@@ -100,7 +100,7 @@ definePage({
 const OA_SUPPLY_ISSUE_STATUS = { PENDING_ISSUE: 0, PENDING_RETURN: 2 } as const
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<SupplyIssue[]>([]) // 列表数据
+const list = ref<OaSupplyIssueRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const issueFormRef = ref() // 发放弹窗引用
@@ -142,12 +142,12 @@ function reload() {
 }
 
 /** 打开发放弹窗 */
-function handleIssue(item: SupplyIssue) {
+function handleIssue(item: OaSupplyIssueRespVO) {
   issueFormRef.value?.open(item)
 }
 
 /** 打开归还弹窗 */
-function handleReturn(item: SupplyIssue) {
+function handleReturn(item: OaSupplyIssueRespVO) {
   returnFormRef.value?.open(item)
 }
 

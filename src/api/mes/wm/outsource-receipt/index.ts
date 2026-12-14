@@ -18,7 +18,7 @@ export interface MesWmOutsourceReceiptSaveReqVO {
   name: string // 入库单名称
   workOrderId: number // 外协工单编号
   vendorId: number // 供应商编号
-  receiptDate: string | number | Date // 入库日期
+  receiptDate: Date // 入库日期
   remark?: string // 备注
 }
 

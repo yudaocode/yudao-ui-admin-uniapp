@@ -32,15 +32,15 @@
           </wd-form-item>
           <wd-form-item title="开始日期" title-width="180rpx" prop="startTime">
             <view class="flex items-center justify-end" @click="startDateVisible = true">
-              <text class="text-28rpx" :class="startTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ startTime === '' ? '请选择开始日期' : formatDate(startTime) }}
+              <text class="text-28rpx" :class="formData.startTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.startTime == null ? '请选择开始日期' : formatDate(formData.startTime) }}
               </text>
             </view>
           </wd-form-item>
           <wd-form-item title="结束日期" title-width="180rpx" prop="endTime">
             <view class="flex items-center justify-end" @click="endDateVisible = true">
-              <text class="text-28rpx" :class="endTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ endTime === '' ? '请选择结束日期' : formatDate(endTime) }}
+              <text class="text-28rpx" :class="formData.endTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.endTime == null ? '请选择结束日期' : formatDate(formData.endTime) }}
               </text>
             </view>
           </wd-form-item>
@@ -157,8 +157,20 @@
         title="汇报日期"
         @confirm="handlePeriodChange"
       />
-      <wd-datetime-picker v-model="startTime" v-model:visible="startDateVisible" type="date" title="开始日期" />
-      <wd-datetime-picker v-model="endTime" v-model:visible="endDateVisible" type="date" title="结束日期" />
+      <wd-datetime-picker
+        v-model:visible="startDateVisible"
+        :model-value="formData.startTime ?? ''"
+        type="date"
+        title="开始日期"
+        @update:model-value="formData.startTime = $event === '' ? undefined : $event"
+      />
+      <wd-datetime-picker
+        v-model:visible="endDateVisible"
+        :model-value="formData.endTime ?? ''"
+        type="date"
+        title="结束日期"
+        @update:model-value="formData.endTime = $event === '' ? undefined : $event"
+      />
     </view>
 
     <!-- 底部保存按钮 -->
@@ -177,7 +189,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WorkReport } from '@/api/oa/workreport'
+import type { OaWorkReportSaveReqVO } from '@/api/oa/workreport'
 import dayjs from 'dayjs'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -186,7 +198,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import { OA_WORK_REPORT_TYPE } from '../../utils/constants'
+import { OA_WORK_REPORT_TYPE } from '../../utils'
 
 const props = defineProps<{
   id?: string
@@ -202,7 +214,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑汇报' : '新增汇报')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<WorkReport>>({
+const formData = ref<Partial<OaWorkReportSaveReqVO>>({
   id: undefined,
   type: OA_WORK_REPORT_TYPE.DAILY,
   title: '',
@@ -215,8 +227,6 @@ const formData = ref<Partial<WorkReport>>({
   fileUrls: [],
 }) // 表单数据
 const periodDate = ref<number | ''>(Date.now()) // 汇报日期选择器值，周期由类型和该日期推导
-const startTime = ref<number | ''>('') // 开始日期选择器值，空字符串承接未选择
-const endTime = ref<number | ''>('') // 结束日期选择器值，空字符串承接未选择
 const periodPickerVisible = ref(false) // 汇报日期选择器显示状态
 const startDateVisible = ref(false) // 开始日期选择器显示状态
 const endDateVisible = ref(false) // 结束日期选择器显示状态
@@ -242,17 +252,17 @@ function applyPeriod(value: number) {
   if (type === OA_WORK_REPORT_TYPE.WEEKLY) {
     const weekDay = date.day() === 0 ? 7 : date.day()
     const begin = date.subtract(weekDay - 1, 'day')
-    startTime.value = begin.startOf('day').valueOf()
-    endTime.value = begin.add(6, 'day').endOf('day').valueOf()
+    formData.value.startTime = begin.startOf('day').valueOf()
+    formData.value.endTime = begin.add(6, 'day').endOf('day').valueOf()
     return
   }
   if (type === OA_WORK_REPORT_TYPE.MONTHLY) {
-    startTime.value = date.startOf('month').valueOf()
-    endTime.value = date.endOf('month').valueOf()
+    formData.value.startTime = date.startOf('month').valueOf()
+    formData.value.endTime = date.endOf('month').valueOf()
     return
   }
-  startTime.value = date.startOf('day').valueOf()
-  endTime.value = date.endOf('day').valueOf()
+  formData.value.startTime = date.startOf('day').valueOf()
+  formData.value.endTime = date.endOf('day').valueOf()
 }
 
 /** 汇报日期变化 */
@@ -265,8 +275,8 @@ function handlePeriodChange() {
 /** 清空汇报日期 */
 function handlePeriodClear() {
   periodDate.value = ''
-  startTime.value = ''
-  endTime.value = ''
+  formData.value.startTime = undefined
+  formData.value.endTime = undefined
 }
 
 /** 汇报类型变化 */
@@ -285,9 +295,7 @@ async function getDetail() {
   }
   const data = await getWorkReport(props.id as unknown as number)
   formData.value = data
-  periodDate.value = data.startTime ? dayjs(data.startTime).valueOf() : ''
-  startTime.value = data.startTime ? dayjs(data.startTime).startOf('day').valueOf() : ''
-  endTime.value = data.endTime ? dayjs(data.endTime).startOf('day').valueOf() : ''
+  periodDate.value = data.startTime || ''
 }
 
 /** 新增已完成工作项 */
@@ -324,11 +332,12 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
-  if (startTime.value === '' || endTime.value === '') {
+  const { startTime, endTime } = formData.value
+  if (startTime == null || endTime == null) {
     toast.warning('请选择汇报周期')
     return
   }
-  if (Number(startTime.value) > Number(endTime.value)) {
+  if (Number(startTime) > Number(endTime)) {
     toast.warning('开始日期不能晚于结束日期')
     return
   }
@@ -342,14 +351,14 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    // 统一日期边界；时间戳由后端 Jackson 反序列化为 LocalDateTime
+    // 统一日期边界，结束时间舍去毫秒避免后端保存进位到次日；时间戳由后端 Jackson 反序列化为 LocalDateTime
     const data = {
       ...formData.value,
-      startTime: dayjs(Number(startTime.value)).startOf('day').valueOf(),
-      endTime: dayjs(Number(endTime.value)).endOf('day').valueOf(),
+      startTime: dayjs(Number(startTime)).startOf('day').valueOf(),
+      endTime: dayjs(Number(endTime)).endOf('day').millisecond(0).valueOf(),
       workItems,
       planItems,
-    } as unknown as WorkReport
+    } as OaWorkReportSaveReqVO
     if (props.id) {
       await updateWorkReport(data)
     } else {

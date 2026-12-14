@@ -9,7 +9,7 @@ import { parseId } from '@/utils/id'
 import { getKeFuMessageList, sendKeFuMessage, updateKeFuMessageReadStatus } from '@/api/mall/promotion/kefu/message'
 import { navigateBackPlus } from '@/utils'
 import { KeFuMessageContentTypeEnum } from '@/utils/constants'
-import { formatDate, formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDate, formatDateTime } from '@/utils/date'
 import { uploadFileFromPath } from '@/utils/uploadFile'
 
 import { KEFU_EMOJIS, parseKefuMessage } from '../composables/message'
@@ -45,17 +45,11 @@ const emojiVisible = ref(false)
 const firstPageLoading = ref(true) // 首屏消息加载状态
 const pendingLatestMessages = ref<KeFuMessageRespVO[]>([]) // 首屏加载期间待追加消息
 
-/** 毫秒时间戳，解析失败按 0（用于时间间隔比较） */
-function toMs(time?: string | number) {
-  const ms = toTimestamp(time)
-  return Number.isNaN(ms) ? 0 : ms
-}
-
 const renderMessages = computed(() => {
   const arr = messages.value
   return arr.map((item, index) => {
     const older = arr[index + 1]
-    const showTime = !older || toMs(item.createTime) - toMs(older.createTime) > TIME_GAP
+    const showTime = !older || Number(item.createTime ?? 0) - Number(older.createTime ?? 0) > TIME_GAP
     return { ...parseKefuMessage(item), showTime }
   })
 }) // 数组下一条为更早消息，与其间隔超阈值时展示时间分隔
@@ -294,7 +288,7 @@ onUnload(cleanup)
                   {{ item.title || '商品' }}
                 </view>
                 <view class="mt-8rpx text-26rpx text-[#ff3000]">
-                  ￥{{ item.price }}
+                  {{ item.price }}
                 </view>
               </view>
             </view>
@@ -307,7 +301,7 @@ onUnload(cleanup)
                 订单号：{{ item.orderNo }}
               </view>
               <view class="mt-8rpx text-22rpx text-[#999]">
-                共 {{ item.productCount || 0 }} 件，总金额：<text class="text-[#ff3000]">￥{{ item.payPrice }}</text>
+                共 {{ item.productCount || 0 }} 件，总金额：<text class="text-[#ff3000]">{{ item.payPrice }}</text>
               </view>
             </view>
             <!-- 文本消息：客服蓝底白字，用户白底深字 -->

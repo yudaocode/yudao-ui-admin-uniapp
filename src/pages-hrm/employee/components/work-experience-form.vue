@@ -15,7 +15,7 @@
           <wd-form-item title="开始日期" title-width="200rpx" prop="startTime" center>
             <view class="w-full" @click="startVisible = true">
               <wd-input
-                :model-value="formatDate(startPicker) || ''"
+                :model-value="formatDate(formData.startTime)"
                 readonly
                 align-right
                 placeholder="请选择"
@@ -23,15 +23,16 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="startPicker"
             v-model:visible="startVisible"
+            :model-value="formData.startTime ?? ''"
             type="date"
             title="开始日期"
+            @update:model-value="formData.startTime = $event === '' ? undefined : $event"
           />
           <wd-form-item title="结束日期" title-width="200rpx" prop="endTime" center>
             <view class="w-full" @click="endVisible = true">
               <wd-input
-                :model-value="formatDate(endPicker) || ''"
+                :model-value="formatDate(formData.endTime)"
                 readonly
                 align-right
                 placeholder="请选择"
@@ -39,10 +40,11 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="endPicker"
             v-model:visible="endVisible"
+            :model-value="formData.endTime ?? ''"
             type="date"
             title="结束日期"
+            @update:model-value="formData.endTime = $event === '' ? undefined : $event"
           />
           <wd-form-item title="离职原因" title-width="200rpx" prop="reason">
             <wd-input v-model="formData.reason" clearable placeholder="请输入离职原因" :maxlength="255" />
@@ -72,14 +74,14 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { EmployeeWorkExperience } from '@/api/hrm/employee/work-experience'
+import type { HrmEmployeeWorkExperienceRespVO, HrmEmployeeWorkExperienceSaveReqVO } from '@/api/hrm/employee/work-experience'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import {
   createEmployeeWorkExperience,
   updateEmployeeWorkExperience,
 } from '@/api/hrm/employee/work-experience'
-import { formatDate, toTimestamp } from '@/utils/date'
+import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
 const emit = defineEmits<{ success: [] }>()
@@ -88,10 +90,8 @@ const visible = ref(false)
 const formLoading = ref(false)
 const startVisible = ref(false)
 const endVisible = ref(false)
-const startPicker = ref<number | string>('') // 开始日期本地值
-const endPicker = ref<number | string>('') // 结束日期本地值
 const formRef = ref<FormInstance>()
-const formData = ref<EmployeeWorkExperience>({ sort: 1 })
+const formData = ref<HrmEmployeeWorkExperienceSaveReqVO>({ sort: 1 })
 const formSchema = createFormSchema({
   workUnit: [{ required: true, message: '工作单位不能为空' }],
   postName: [{ required: true, message: '职务不能为空' }],
@@ -99,21 +99,17 @@ const formSchema = createFormSchema({
 const title = computed(() => formData.value.id ? '修改工作经历' : '新增工作经历')
 
 /** 打开弹窗 */
-function open(employeeId: number, row?: EmployeeWorkExperience) {
+function open(employeeId: number, row?: HrmEmployeeWorkExperienceRespVO) {
   visible.value = true
   formData.value = {
     sort: 1,
     employeeId,
     ...row,
   }
-  startPicker.value = toTimestamp(row?.startTime) || ''
-  endPicker.value = toTimestamp(row?.endTime) || ''
 }
 
 /** 提交表单 */
 async function handleSubmit() {
-  formData.value.startTime = startPicker.value || undefined
-  formData.value.endTime = endPicker.value || undefined
   const { valid } = await formRef.value!.validate()
   if (!valid) {
     return

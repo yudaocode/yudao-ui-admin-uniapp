@@ -14,8 +14,8 @@ export interface PmsIterationSaveReqVO {
   projectId: number // 项目编号
   name: string // 迭代名称
   ownerUserId?: number // 负责人用户编号
-  startTime?: number | string // 开始时间
-  endTime?: number | string // 结束时间
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
   target?: string // 迭代目标
   description?: string // 迭代描述
 }
@@ -23,8 +23,8 @@ export interface PmsIterationSaveReqVO {
 /** 项目迭代开始 Request VO */
 export interface PmsIterationStartReqVO {
   id: number // 迭代编号
-  startTime: number // 开始时间
-  endTime: number // 结束时间
+  startTime: Date // 开始时间
+  endTime: Date // 结束时间
 }
 
 /** 项目迭代 Response VO */
@@ -35,8 +35,8 @@ export interface PmsIterationRespVO {
   ownerUserId?: number // 负责人用户编号
   status: number // 迭代状态，参见 PmsIterationStatusEnum 枚举
   ownerUserName?: string // 负责人姓名
-  startTime?: number | string // 开始时间
-  endTime?: number | string // 结束时间
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
   target?: string // 迭代目标
   description?: string // 迭代描述
   finishTime?: Date // 完成时间

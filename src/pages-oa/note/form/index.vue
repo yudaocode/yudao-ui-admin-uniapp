@@ -77,7 +77,7 @@ import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { Note } from '@/api/oa/note'
-import type { NoteCategory } from '@/api/oa/note/category'
+import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createNote, getNote, updateNote } from '@/api/oa/note'
@@ -86,7 +86,7 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import { OA_NOTE_TYPE, OA_PRIORITY } from '../../utils/constants'
+import { OA_NOTE_TYPE, OA_PRIORITY } from '../../utils'
 
 const props = defineProps<{
   id?: string
@@ -122,7 +122,7 @@ const formSchema = createFormSchema({
   ],
 }) // 表单校验规则
 const formRef = ref<FormInstance>() // 表单组件引用
-const categoryList = ref<NoteCategory[]>([]) // 目录选项
+const categoryList = ref<OaNoteCategoryRespVO[]>([]) // 目录选项
 const categoryOptions = computed(() => // 目录选择器选项
   categoryList.value.map(item => ({ label: item.name, value: item.id })))
 const priorityOptions = computed(() => // 笔记优先级只允许一般/重要，对齐后端 @Max(2)

@@ -10,8 +10,8 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="印章名称" :value="detailData?.name || '-'" />
-        <wd-cell title="印章编码" :value="detailData?.no || '-'" />
+        <wd-cell title="印章名称" :value="detailData?.name" />
+        <wd-cell title="印章编码" :value="detailData?.no" />
         <wd-cell title="印章类型">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_SEAL_TYPE" :value="detailData.type" />
         </wd-cell>
@@ -21,15 +21,15 @@
         <wd-cell title="印章状态">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_SEAL_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="保管人" :value="detailData?.keeperName || '-'" />
-        <wd-cell title="保管部门" :value="detailData?.keeperDeptName || '-'" />
-        <wd-cell title="所属部门" :value="detailData?.deptName || '-'" />
-        <wd-cell title="购买时间" :value="formatDate(detailData?.purchaseTime) || '-'" />
-        <wd-cell title="启用时间" :value="formatDate(detailData?.enableTime) || '-'" />
-        <wd-cell title="停用时间" :value="formatDate(detailData?.disableTime) || '-'" />
-        <wd-cell title="显示顺序" :value="detailData?.sort != null ? String(detailData.sort) : '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="保管人" :value="detailData?.keeperName" />
+        <wd-cell title="保管部门" :value="detailData?.keeperDeptName" />
+        <wd-cell title="所属部门" :value="detailData?.deptName" />
+        <wd-cell title="购买时间" :value="formatDate(detailData?.purchaseTime)" />
+        <wd-cell title="启用时间" :value="formatDate(detailData?.enableTime)" />
+        <wd-cell title="停用时间" :value="formatDate(detailData?.disableTime)" />
+        <wd-cell title="显示顺序" :value="detailData?.sort" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 印章照片 -->
@@ -62,7 +62,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Seal } from '@/api/oa/seal'
+import type { OaSealRespVO } from '@/api/oa/seal'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -87,7 +87,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<Seal>() // 详情数据
+const detailData = ref<OaSealRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

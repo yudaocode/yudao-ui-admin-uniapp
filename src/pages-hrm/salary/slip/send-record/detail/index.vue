@@ -36,10 +36,10 @@
         </view>
       </view>
       <view class="mt-16rpx text-26rpx text-[#666]">
-        创建人：{{ record.creatorName || '-' }}
+        创建人：{{ record.creatorName }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
-        发放时间：{{ formatDateTime(record.createTime) || '-' }}
+        发放时间：{{ formatDateTime(record.createTime) }}
       </view>
     </view>
 
@@ -78,7 +78,7 @@
             <view class="min-w-0 flex-1" @click.stop="handleSlipDetail(item)">
               <view class="mb-12rpx flex items-start justify-between gap-16rpx">
                 <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.employeeName || '-' }}
+                  {{ item.employeeName }}
                 </view>
                 <dict-tag
                   v-if="item.readStatus != null"
@@ -87,16 +87,16 @@
                 />
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber || '-' }}
+                <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber }}
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName || '-' }}
+                <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName }}
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName || '-' }}
+                <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName }}
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">手机号：</text>{{ item.mobile || '-' }}
+                <text class="mr-8rpx text-[#999]">手机号：</text>{{ item.mobile }}
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
                 <text class="mr-8rpx text-[#999]">实发工资：</text>{{ formatYuan(item.realPaySalary) }}
@@ -106,7 +106,7 @@
                 <text class="line-clamp-1">{{ item.remark }}</text>
               </view>
               <view class="text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) || '-' }}
+                <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) }}
               </view>
             </view>
           </view>
@@ -163,11 +163,11 @@ import {
 } from '@/api/hrm/salary/slip/send-record'
 import { useAccess } from '@/hooks/useAccess'
 import { executeBatch, formatHrmYearMonth } from '@/pages-hrm/utils'
-import { formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import SearchSlipForm from '../components/search-slip-form.vue'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any
@@ -198,7 +198,7 @@ const queryParams = ref<Record<string, any>>({
 
 const navbarTitle = computed(() => { // 导航标题
   const monthText = formatHrmYearMonth(record.value.year, record.value.month)
-  return monthText === '-' ? '发放详情' : `${monthText} 发放详情`
+  return monthText ? `${monthText} 发放详情` : '发放详情'
 })
 const showBatchBar = computed(() => // 有更新权限时可批量
   hasAccessByCodes(['hrm:salary:slip:update']),

@@ -36,7 +36,7 @@ import {
 import WorkItemFormPicker from '@/pages-pms/pm/workitem/components/work-item-form-picker.vue'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
 import {
   getColorTagStyle,
@@ -111,7 +111,7 @@ const inlineVisible = ref(false)
 const inlineSaving = ref(false)
 const inlineField = ref<InlineField>('priority') // 当前编辑的属性
 const editValue = ref<any>() // 当前编辑值（非时间字段）
-const editTime = ref<number | ''>('') // 当前编辑值（时间字段），空字符串承接未选择
+const editTime = ref<Date | ''>('') // 当前编辑值（时间字段），空字符串承接未选择
 const editTimeVisible = ref(false) // 时间选择器显示状态
 
 const inlineFieldTitle = computed(
@@ -136,8 +136,7 @@ function openInlineEditor(field: InlineField) {
   }
   inlineField.value = field
   if (field === 'startTime' || field === 'endTime') {
-    const raw = detailData.value[field]
-    editTime.value = raw ? toTimestamp(raw) : ''
+    editTime.value = detailData.value[field] || ''
   } else {
     editValue.value = detailData.value[field]
   }
@@ -280,7 +279,7 @@ onUnload(() => {
       <!-- 标题摘要 -->
       <view class="bg-white p-24rpx">
         <view class="mb-8rpx text-24rpx text-[#999]">
-          创建于 {{ formatDateTime(detailData.createTime) || "-" }}
+          创建于 {{ formatDateTime(detailData.createTime) }}
         </view>
         <view class="mb-12rpx text-36rpx text-[#333] font-semibold">
           #{{ detailData.serialNumber }} {{ detailData.name }}
@@ -313,9 +312,7 @@ onUnload(() => {
             @click="handleOpenStatusSheet"
           >
             <text :class="canUpdate ? 'text-[#1677ff]' : ''">
-              {{
-                detailData.statusName || "-"
-              }}
+              {{ detailData.statusName }}
             </text>
             <wd-icon
               v-if="canUpdate"
@@ -373,13 +370,13 @@ onUnload(() => {
         />
         <wd-cell
           title="开始时间"
-          :value="formatDateTime(detailData.startTime) || '-'"
+          :value="formatDateTime(detailData.startTime)"
           :is-link="canUpdate"
           @click="openInlineEditor('startTime')"
         />
         <wd-cell
           title="截止时间"
-          :value="formatDateTime(detailData.endTime) || '-'"
+          :value="formatDateTime(detailData.endTime)"
           :is-link="canUpdate"
           @click="openInlineEditor('endTime')"
         />

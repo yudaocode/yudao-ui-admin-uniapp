@@ -13,7 +13,7 @@
         <wd-cell-group border>
           <wd-cell
             title="员工"
-            :value="`${formData.employeeName || ''}${formData.jobNumber ? ` / ${formData.jobNumber}` : ''}` || '-'"
+            :value="`${formData.employeeName || ''}${formData.jobNumber ? ` / ${formData.jobNumber}` : ''}`"
           />
           <SchemeFormPicker
             v-model="formData.schemeId"
@@ -24,11 +24,9 @@
           />
           <wd-cell title="状态">
             <dict-tag
-              v-if="formData.status != null"
               :type="DICT_TYPE.HRM_INSURANCE_EMP_STATUS"
               :value="formData.status"
             />
-            <text v-else>-</text>
           </wd-cell>
         </wd-cell-group>
       </wd-form>
@@ -47,7 +45,7 @@
         >
           <view class="mb-16rpx flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-              {{ item.name || '-' }}
+              {{ item.name }}
             </view>
             <dict-tag
               v-if="item.type != null"
@@ -106,7 +104,7 @@
 
 <script lang="ts" setup>
 import type { InsuranceMonthEmployeeProject } from '@/api/hrm/insurance/month-record/employee'
-import type { InsuranceScheme } from '@/api/hrm/insurance/scheme'
+import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import {
@@ -116,10 +114,10 @@ import {
 import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
 import { createFormSchema } from '@/utils/wot'
 import { HrmInsuranceSchemeType } from '@/pages-hrm/utils'
-import { formatDisplayPercent } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import SchemeFormPicker from '../../components/scheme-form-picker.vue'
+import { formatDisplayPercent } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any
@@ -175,7 +173,7 @@ async function getDetail() {
 }
 
 /** 切换参保方案 */
-async function handleSchemeChange(scheme?: InsuranceScheme) {
+async function handleSchemeChange(scheme?: HrmInsuranceSchemeRespVO) {
   if (!scheme?.id) {
     projectList.value = []
     return

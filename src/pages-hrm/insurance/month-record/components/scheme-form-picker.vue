@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { InsuranceScheme } from '@/api/hrm/insurance/scheme'
+import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
 import { onMounted, ref, watch } from 'vue'
 import { getInsuranceScheme, getInsuranceSchemeSimpleList } from '@/api/hrm/insurance/scheme'
 
@@ -41,13 +41,13 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: InsuranceScheme | undefined]
+  'change': [item: HrmInsuranceSchemeRespVO | undefined]
 }>()
 
-const schemeList = ref<InsuranceScheme[]>([]) // 可选项
-const selectedScheme = ref<InsuranceScheme>() // 当前值回显
+const schemeList = ref<HrmInsuranceSchemeRespVO[]>([]) // 可选项
+const selectedScheme = ref<HrmInsuranceSchemeRespVO>() // 当前值回显
 
-const options = ref<InsuranceScheme[]>([]) // 选择器选项
+const options = ref<HrmInsuranceSchemeRespVO[]>([]) // 选择器选项
 
 /** 刷新选项 */
 function refreshOptions() {

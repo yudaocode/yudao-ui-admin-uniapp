@@ -53,7 +53,7 @@ export function formatFmsMonth(value?: number | string): string {
 }
 
 /** 格式化账套启用期间（yyyyMM 数字或日期时间 → YYYY-MM） */
-export function formatFmsStartTime(value?: number | string | null): string {
+export function formatFmsStartTime(value?: Date | number | string | null): string {
   if (!value) {
     return ''
   }

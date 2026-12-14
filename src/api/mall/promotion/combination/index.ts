@@ -13,8 +13,8 @@ export interface CombinationActivityPageItemRespVO {
   spuId: number // 商品 SPU 编号
   totalLimitCount: number // 总限购数量
   singleLimitCount: number // 单次限购数量
-  startTime: string // 活动时间
-  endTime: string // 活动时间
+  startTime: Date // 活动时间
+  endTime: Date // 活动时间
   userSize: number // 开团人数
   virtualGroup: boolean // 虚拟成团
   limitDuration: number // 限制时长（小时）
@@ -45,8 +45,8 @@ export interface CombinationActivityRespVO {
   spuId: number // 商品 SPU 编号
   totalLimitCount: number // 总限购数量
   singleLimitCount: number // 单次限购数量
-  startTime: string // 活动时间
-  endTime: string // 活动时间
+  startTime: Date // 活动时间
+  endTime: Date // 活动时间
   virtualGroup: boolean // 虚拟成团
   limitDuration: number // 限制时长（小时）
   id: number // 活动编号
@@ -59,40 +59,26 @@ export interface CombinationActivityRespVO {
   combinationPrice: number // 拼团金额，单位：分
 }
 
-/** 拼团活动创建 Request VO */
-export interface CombinationActivityCreateReqVO {
+/** 拼团活动保存 Request VO */
+export interface CombinationActivitySaveReqVO {
+  id?: number // 活动编号
   name: string // 拼团名称
   spuId: number // 商品 SPU 编号
   totalLimitCount: number // 总限购数量
   singleLimitCount: number // 单次限购数量
-  startTime: string // 活动时间
-  endTime: string // 活动时间
+  startTime: Date // 活动时间
+  endTime: Date // 活动时间
   userSize: number // 开团人数
   virtualGroup: boolean // 虚拟成团
   limitDuration: number // 限制时长（小时）
-  products?: CombinationProductBaseVO[] // 拼团商品
+  products?: CombinationProductSaveReqVO[] // 拼团商品
 }
 
-/** CombinationProductBaseVO */
-export interface CombinationProductBaseVO {
+/** 拼团商品保存 Request VO */
+export interface CombinationProductSaveReqVO {
   spuId: number // 商品 SPU 编号
   skuId: number // 商品 SKU 编号
   combinationPrice: number // 拼团价格，单位：分
-}
-
-/** 拼团活动更新 Request VO */
-export interface CombinationActivityUpdateReqVO {
-  name: string // 拼团名称
-  spuId: number // 商品 SPU 编号
-  totalLimitCount: number // 总限购数量
-  singleLimitCount: number // 单次限购数量
-  startTime: string // 活动时间
-  endTime: string // 活动时间
-  userSize: number // 开团人数
-  virtualGroup: boolean // 虚拟成团
-  limitDuration: number // 限制时长（小时）
-  id: number // 活动编号
-  products?: CombinationProductBaseVO[] // 拼团商品
 }
 
 /** 拼团记录分页 Request VO */
@@ -114,13 +100,13 @@ export interface CombinationRecordPageItemRespVO {
   skuId: number // 商品 SKU 编号
   spuName: string // 商品名字
   picUrl: string // 商品图片
-  expireTime: string // 过期时间
+  expireTime: Date // 过期时间
   userSize: number // 可参团人数
   userCount: number // 已参团人数
   status: number // 拼团状态
   virtualGroup: boolean // 是否虚拟成团
-  startTime: string // 开始时间 (订单付款后开始的时间)
-  endTime: string // 结束时间（成团时间/失败时间）
+  startTime: Date // 开始时间 (订单付款后开始的时间)
+  endTime: Date // 结束时间（成团时间/失败时间）
   headNickname?: string // 团长昵称
   activity?: CombinationActivityRespVO
 }
@@ -143,12 +129,12 @@ export function getCombinationActivity(id: number) {
 }
 
 /** 新增拼团活动 */
-export function createCombinationActivity(data: CombinationActivityCreateReqVO) {
+export function createCombinationActivity(data: CombinationActivitySaveReqVO) {
   return http.post<number>('/promotion/combination-activity/create', data)
 }
 
 /** 更新拼团活动 */
-export function updateCombinationActivity(data: CombinationActivityUpdateReqVO) {
+export function updateCombinationActivity(data: CombinationActivitySaveReqVO) {
   return http.put<boolean>('/promotion/combination-activity/update', data)
 }
 

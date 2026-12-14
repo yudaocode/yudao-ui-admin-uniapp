@@ -206,12 +206,12 @@ import {
   HrmInsuranceEmployeeStatus,
   HrmInsuranceMonthStatus,
 } from '@/pages-hrm/utils'
-import { formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import AddEmployeeForm from '../components/add-employee-form.vue'
 import BatchEmployeeForm from '../components/batch-employee-form.vue'
 import SearchEmployeeForm from '../components/search-employee-form.vue'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any

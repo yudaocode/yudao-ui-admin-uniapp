@@ -30,7 +30,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Schedule } from '@/api/oa/schedule'
+import type { OaScheduleRespVO } from '@/api/oa/schedule'
 import dayjs from 'dayjs'
 import { computed, onMounted, ref } from 'vue'
 import { getMySchedulePage } from '@/api/oa/schedule'
@@ -39,7 +39,7 @@ import ScheduleCalendar from '../../schedule/components/schedule-calendar.vue'
 const loadError = ref(false) // 加载失败时显示重试入口
 
 const currentMonth = ref(dayjs().format('YYYY-MM')) // 当前查看月份
-const schedules = ref<Schedule[]>([]) // 当前月份日程
+const schedules = ref<OaScheduleRespVO[]>([]) // 当前月份日程
 const selectedDate = ref(dayjs().format('YYYY-MM-DD')) // 选中日期
 
 const selectedDateTitle = computed(() => dayjs(selectedDate.value).format('MM 月 DD 日日程')) // 选中日期标题
@@ -58,7 +58,7 @@ function handleGo(url: string) {
 async function getScheduleList(month: string) {
   const beginTime = dayjs(`${month}-01`).startOf('month').format('YYYY-MM-DD HH:mm:ss')
   const endTime = dayjs(`${month}-01`).endOf('month').format('YYYY-MM-DD HH:mm:ss')
-  const list: Schedule[] = []
+  const list: OaScheduleRespVO[] = []
   let pageNo = 1
   let total = 0
   do {

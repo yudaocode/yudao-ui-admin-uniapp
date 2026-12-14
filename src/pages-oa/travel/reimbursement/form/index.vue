@@ -28,20 +28,20 @@
           </wd-form-item>
           <wd-form-item title="开始时间" title-width="220rpx" prop="startTime">
             <view class="flex items-center justify-end gap-12rpx" @click="startTimeVisible = true">
-              <text class="text-28rpx" :class="startTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ startTime === '' ? '请选择开始时间' : formatDateTime(startTime) }}
+              <text class="text-28rpx" :class="formData.startTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.startTime == null ? '请选择开始时间' : formatDateTime(formData.startTime) }}
               </text>
-              <text v-if="startTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="startTime = ''">
+              <text v-if="formData.startTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.startTime = undefined">
                 清除
               </text>
             </view>
           </wd-form-item>
           <wd-form-item title="结束时间" title-width="220rpx" prop="endTime">
             <view class="flex items-center justify-end gap-12rpx" @click="endTimeVisible = true">
-              <text class="text-28rpx" :class="endTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ endTime === '' ? '请选择结束时间' : formatDateTime(endTime) }}
+              <text class="text-28rpx" :class="formData.endTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.endTime == null ? '请选择结束时间' : formatDateTime(formData.endTime) }}
               </text>
-              <text v-if="endTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="endTime = ''">
+              <text v-if="formData.endTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.endTime = undefined">
                 清除
               </text>
             </view>
@@ -61,8 +61,20 @@
           </wd-form-item>
         </wd-cell-group>
       </wd-form>
-      <wd-datetime-picker v-model="startTime" v-model:visible="startTimeVisible" type="datetime" title="开始时间" />
-      <wd-datetime-picker v-model="endTime" v-model:visible="endTimeVisible" type="datetime" title="结束时间" />
+      <wd-datetime-picker
+        v-model:visible="startTimeVisible"
+        :model-value="formData.startTime ?? ''"
+        type="datetime"
+        title="开始时间"
+        @update:model-value="formData.startTime = $event === '' ? undefined : $event"
+      />
+      <wd-datetime-picker
+        v-model:visible="endTimeVisible"
+        :model-value="formData.endTime ?? ''"
+        type="datetime"
+        title="结束时间"
+        @update:model-value="formData.endTime = $event === '' ? undefined : $event"
+      />
 
       <!-- 费用明细 -->
       <view class="mt-20rpx rounded-12rpx bg-white p-24rpx">
@@ -93,8 +105,8 @@
           />
           <wd-form-item title="发生日期" title-width="180rpx">
             <view class="flex items-center justify-end gap-12rpx" @click="openItemDatePicker(index)">
-              <text class="text-28rpx" :class="row.expenseTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ row.expenseTime === '' ? '请选择发生日期' : formatDate(row.expenseTime) }}
+              <text class="text-28rpx" :class="row.expenseTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ row.expenseTime == null ? '请选择发生日期' : formatDate(row.expenseTime) }}
               </text>
             </view>
           </wd-form-item>
@@ -164,22 +176,22 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { TravelApply } from '@/api/oa/travel/apply'
-import type { TravelReimbursement } from '@/api/oa/travel/reimbursement'
+import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
+import type { OaTravelReimbursementSaveReqVO } from '@/api/oa/travel/reimbursement'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import ApplyPicker from '@/pages-oa/travel/apply/components/apply-picker.vue'
 import { createTravelReimbursement, getTravelReimbursement, updateTravelReimbursement } from '@/api/oa/travel/reimbursement'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDate, formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import { formatFenToYuan, yuanToFen } from '@/utils/number'
 
 /** 费用明细行：发生日期本地用时间戳承接，提交时直接传给后端 */
 interface ExpenseItemRow {
   expenseType?: number
-  expenseTime: number | ''
+  expenseTime?: Date
   departureCity?: string
   arrivalCity?: string
   price?: number
@@ -200,18 +212,16 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑差旅报销' : '新增差旅报销')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<TravelReimbursement>>({
+const formData = ref<Partial<Omit<OaTravelReimbursementSaveReqVO, 'items'>>>({
   id: undefined,
   travelApplyId: undefined,
   reason: '',
   remark: '',
   fileUrls: [],
 }) // 表单数据
-const startTime = ref<number | ''>('') // 开始时间选择器值，空字符串承接未选择
-const endTime = ref<number | ''>('') // 结束时间选择器值，空字符串承接未选择
 const dayCount = computed(() => // 出差天数预览，与后端 getDaysBetweenCeiling 一致按毫秒向上取整
-  startTime.value !== '' && endTime.value !== '' && endTime.value > startTime.value
-    ? Math.ceil((endTime.value - startTime.value) / 86400000)
+  formData.value.startTime != null && formData.value.endTime != null && formData.value.endTime > formData.value.startTime
+    ? Math.ceil((Number(formData.value.endTime) - Number(formData.value.startTime)) / 86400000)
     : 0)
 const startTimeVisible = ref(false) // 开始日期选择器显示状态
 const endTimeVisible = ref(false) // 结束日期选择器显示状态
@@ -226,23 +236,23 @@ const formSchema = createFormSchema({
 const formRef = ref<FormInstance>() // 表单组件引用
 const itemDateVisible = ref(false) // 费用发生日期选择器显示状态
 const editingItemIndex = ref(0) // 当前编辑的费用明细行号
-const editingItemDate = ref<number | ''>('') // 费用发生日期选择器值，空字符串承接未选择
+const editingItemDate = ref<Date | ''>('') // 费用发生日期选择器值，空字符串承接未选择
 
 /** 打开费用发生日期选择器 */
 function openItemDatePicker(index: number) {
   editingItemIndex.value = index
-  editingItemDate.value = items.value[index].expenseTime
+  editingItemDate.value = items.value[index].expenseTime ?? ''
   itemDateVisible.value = true
 }
 
 /** 确认费用发生日期 */
-function handleItemDateConfirm({ value }: { value: number }) {
+function handleItemDateConfirm({ value }: { value: Date }) {
   items.value[editingItemIndex.value].expenseTime = value
 }
 
 /** 添加费用明细 */
 function handleAddItem() {
-  items.value.push({ expenseTime: '', departureCity: '', arrivalCity: '', description: '' })
+  items.value.push({ departureCity: '', arrivalCity: '', description: '' })
 }
 
 /** 移除费用明细 */
@@ -257,12 +267,12 @@ function openApplyPicker() {
 }
 
 /** 选择出差申请：带出事由和日期，换选时覆盖回填 */
-function handleApplySelect(item: TravelApply) {
+function handleApplySelect(item: OaTravelApplyRespVO) {
   formData.value.travelApplyId = item.id
   selectedApplyNo.value = item.no || ''
   formData.value.reason = item.reason || ''
-  startTime.value = item.startTime ? toTimestamp(item.startTime) : ''
-  endTime.value = item.endTime ? toTimestamp(item.endTime) : ''
+  formData.value.startTime = item.startTime
+  formData.value.endTime = item.endTime
   applyPickerVisible.value = false
 }
 
@@ -277,13 +287,11 @@ async function getDetail() {
     return
   }
   const data = await getTravelReimbursement(props.id as unknown as number)
-  formData.value = data
   selectedApplyNo.value = data.travelApplyNo || ''
-  startTime.value = data.startTime ? toTimestamp(data.startTime) : ''
-  endTime.value = data.endTime ? toTimestamp(data.endTime) : ''
+  formData.value = data
   items.value = (data.items || []).map(row => ({
     expenseType: row.expenseType,
-    expenseTime: row.expenseTime ? toTimestamp(row.expenseTime) : '',
+    expenseTime: row.expenseTime,
     departureCity: row.departureCity || '',
     arrivalCity: row.arrivalCity || '',
     price: row.price,
@@ -297,11 +305,11 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
-  if (startTime.value === '' || endTime.value === '') {
+  if (formData.value.startTime == null || formData.value.endTime == null) {
     toast.warning('请选择开始时间和结束时间')
     return
   }
-  if (Number(endTime.value) < Number(startTime.value)) {
+  if (formData.value.endTime < formData.value.startTime) {
     toast.warning('结束时间不能早于开始时间')
     return
   }
@@ -320,20 +328,17 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    // 时间戳由后端 Jackson 反序列化为 LocalDateTime；费用明细发生日期仍为自然日期
     const data = {
       ...formData.value,
-      startTime: startTime.value,
-      endTime: endTime.value,
       items: items.value.map(row => ({
         expenseType: row.expenseType,
-        expenseTime: row.expenseTime === '' ? undefined : row.expenseTime,
+        expenseTime: row.expenseTime,
         departureCity: row.departureCity || undefined,
         arrivalCity: row.arrivalCity || undefined,
         price: row.price,
         description: row.description || undefined,
       })),
-    } as unknown as TravelReimbursement
+    } as OaTravelReimbursementSaveReqVO
     if (props.id) {
       await updateTravelReimbursement(data)
       toast.success('修改成功')

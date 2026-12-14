@@ -74,8 +74,8 @@
 
 <script lang="ts" setup>
 import type { AssessmentConfig } from '@/api/hrm/performance/assessment'
-import type { AssessmentTemplate } from '@/api/hrm/performance/config/assessment-template'
-import type { PerformancePlan } from '@/api/hrm/performance/plan'
+import type { HrmPerformanceAssessmentTemplateRespVO } from '@/api/hrm/performance/config/assessment-template'
+import type { HrmPerformancePlanSaveReqVO } from '@/api/hrm/performance/plan'
 import { computed } from 'vue'
 import { getPerformanceAssessmentTemplate } from '@/api/hrm/performance/config/assessment-template'
 import {
@@ -92,13 +92,13 @@ import AssessmentConfigEditor from '@/pages-hrm/performance/config/assessment-te
 
 const props = withDefaults(defineProps<{
   disabled?: boolean
-  assessmentTemplates?: AssessmentTemplate[]
+  assessmentTemplates?: HrmPerformanceAssessmentTemplateRespVO[]
 }>(), {
   disabled: false,
   assessmentTemplates: () => [],
 })
 
-const model = defineModel<PerformancePlan>({ required: true })
+const model = defineModel<HrmPerformancePlanSaveReqVO>({ required: true })
 
 const quotaSettingColumns = [
   { label: '系统制定', value: HrmPerformanceQuotaSettingType.SYSTEM },

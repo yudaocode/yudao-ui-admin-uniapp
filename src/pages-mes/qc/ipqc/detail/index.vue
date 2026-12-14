@@ -135,53 +135,49 @@ onShow(() => {
     <scroll-view v-if="tabType === 'basic'" class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <view class="p-24rpx">
         <wd-cell-group border>
-          <wd-cell title="检验单编号" :value="detailData?.code || '-'" />
-          <wd-cell title="检验单名称" :value="detailData?.name || '-'" />
+          <wd-cell title="检验单编号" :value="detailData?.code" />
+          <wd-cell title="检验单名称" :value="detailData?.name" />
           <wd-cell title="检验类型">
-            <dict-tag v-if="detailData?.type != null" :type="DICT_TYPE.MES_IPQC_TYPE" :value="detailData.type" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_IPQC_TYPE" :value="detailData?.type" />
           </wd-cell>
           <wd-cell title="单据状态">
-            <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.MES_ORDER_STATUS" :value="detailData.status" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_ORDER_STATUS" :value="detailData?.status" />
           </wd-cell>
           <wd-cell title="检测结果">
-            <dict-tag v-if="detailData?.checkResult != null" :type="DICT_TYPE.MES_QC_CHECK_RESULT" :value="detailData.checkResult" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_QC_CHECK_RESULT" :value="detailData?.checkResult" />
           </wd-cell>
-          <wd-cell title="备注" :value="detailData?.remark || '-'" />
+          <wd-cell title="备注" :value="detailData?.remark" />
         </wd-cell-group>
 
         <wd-cell-group title="来源单据" border class="mt-24rpx">
           <wd-cell title="来源单据类型">
-            <dict-tag v-if="detailData?.sourceDocType != null" :type="DICT_TYPE.MES_QC_SOURCE_DOC_TYPE" :value="detailData.sourceDocType" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_QC_SOURCE_DOC_TYPE" :value="detailData?.sourceDocType" />
           </wd-cell>
-          <wd-cell title="来源单据编号" :value="detailData?.sourceDocCode || '-'" />
-          <wd-cell title="来源单据 ID" :value="detailData?.sourceDocId != null ? String(detailData.sourceDocId) : '-'" />
-          <wd-cell title="来源行 ID" :value="detailData?.sourceLineId != null ? String(detailData.sourceLineId) : '-'" />
+          <wd-cell title="来源单据编号" :value="detailData?.sourceDocCode" />
+          <wd-cell title="来源单据 ID" :value="detailData?.sourceDocId" />
+          <wd-cell title="来源行 ID" :value="detailData?.sourceLineId" />
         </wd-cell-group>
 
         <wd-cell-group title="生产关联" border class="mt-24rpx">
-          <wd-cell title="生产工单" :value="`${detailData?.workOrderCode || '-'} / ${detailData?.workOrderName || '-'}`" />
-          <wd-cell title="生产任务" :value="detailData?.taskCode || (detailData?.taskId != null ? String(detailData.taskId) : '-')" />
-          <wd-cell title="工位" :value="`${detailData?.workstationCode || '-'} / ${detailData?.workstationName || '-'}`" />
-          <wd-cell title="工序" :value="detailData?.processName || '-'" />
+          <wd-cell title="生产工单" :value="`${detailData?.workOrderCode || ''} / ${detailData?.workOrderName || ''}`" />
+          <wd-cell title="生产任务" :value="detailData?.taskCode || detailData?.taskId" />
+          <wd-cell title="工位" :value="`${detailData?.workstationCode || ''} / ${detailData?.workstationName || ''}`" />
+          <wd-cell title="工序" :value="detailData?.processName" />
         </wd-cell-group>
 
         <wd-cell-group title="产品物料" border class="mt-24rpx">
-          <wd-cell title="物料编码" :value="detailData?.itemCode || '-'" />
-          <wd-cell title="物料名称" :value="detailData?.itemName || '-'" />
-          <wd-cell title="规格型号" :value="detailData?.itemSpecification || '-'" />
-          <wd-cell title="单位" :value="detailData?.unitName || '-'" />
+          <wd-cell title="物料编码" :value="detailData?.itemCode" />
+          <wd-cell title="物料名称" :value="detailData?.itemName" />
+          <wd-cell title="规格型号" :value="detailData?.itemSpecification" />
+          <wd-cell title="单位" :value="detailData?.unitName" />
         </wd-cell-group>
 
         <wd-cell-group title="检测情况" border class="mt-24rpx">
           <wd-cell title="检测数量" :value="formatDisplayValue(detailData?.checkQuantity)" />
           <wd-cell title="合格数量" :value="formatDisplayValue(detailData?.qualifiedQuantity)" />
           <wd-cell title="不合格数量" :value="formatDisplayValue(detailData?.unqualifiedQuantity)" />
-          <wd-cell title="检测日期" :value="formatDateTime(detailData?.inspectDate) || '-'" />
-          <wd-cell title="检测人员" :value="detailData?.inspectorNickname || '-'" />
+          <wd-cell title="检测日期" :value="formatDateTime(detailData?.inspectDate)" />
+          <wd-cell title="检测人员" :value="detailData?.inspectorNickname" />
         </wd-cell-group>
 
         <wd-cell-group title="废品与缺陷" border class="mt-24rpx">

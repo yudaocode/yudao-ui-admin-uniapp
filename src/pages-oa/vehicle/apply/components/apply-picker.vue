@@ -14,7 +14,7 @@
               <view class="text-30rpx text-[#333] font-semibold">
                 {{ item.no || `用车申请 #${item.id}` }}
               </view><view class="mt-4rpx text-24rpx text-[#999]">
-                {{ item.vehicleNo }} · {{ formatDateTime(item.startTime) || '-' }}
+                {{ item.vehicleNo }} · {{ formatDateTime(item.startTime) }}
               </view>
             </view>
             <wd-icon v-if="item.id === selectedId" name="check" size="32rpx" color="#1677ff" />
@@ -26,16 +26,16 @@
 </template>
 
 <script lang="ts" setup>
-import type { VehicleApply } from '@/api/oa/vehicle/apply'
+import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
 import { ref, watch } from 'vue'
 import { getVehicleApplyPage } from '@/api/oa/vehicle/apply'
 import { formatDateTime } from '@/utils/date'
-import { OA_VEHICLE_RETURN_STATUS } from '../../../utils/constants'
+import { OA_VEHICLE_RETURN_STATUS } from '../../../utils'
 
 const props = defineProps<{ selectedId?: number }>()
-const emit = defineEmits<{ select: [item: VehicleApply] }>()
+const emit = defineEmits<{ select: [item: OaVehicleApplyRespVO] }>()
 const visible = defineModel<boolean>({ default: false })
-const list = ref<VehicleApply[]>([]) // 待还车的用车申请列表
+const list = ref<OaVehicleApplyRespVO[]>([]) // 待还车的用车申请列表
 const pagingRef = ref<any>() // 分页组件引用
 const keyword = ref('') // 车牌号搜索关键词
 
@@ -60,7 +60,7 @@ function handleSearch() {
 }
 
 /** 选择用车申请 */
-function handleSelect(item: VehicleApply) {
+function handleSelect(item: OaVehicleApplyRespVO) {
   emit('select', item)
   visible.value = false
 }

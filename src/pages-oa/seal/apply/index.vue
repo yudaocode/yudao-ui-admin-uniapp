@@ -31,13 +31,13 @@
           @click="handleDetail(item)"
         >
           <view class="mb-16rpx flex items-center justify-between gap-12rpx">
-            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.no || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.no }}</text>
             <text v-if="item.status === OA_APPLY_STATUS.NOT_START" class="shrink-0 text-24rpx text-[#999]">未提交</text>
             <dict-tag v-else :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="item.status" />
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">印章：</text>
-            <text class="line-clamp-1 min-w-0 flex-1">{{ item.sealName || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1">{{ item.sealName }}</text>
             <text v-if="item.urgent" class="shrink-0 text-24rpx text-[#ee0a24]">紧急</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
@@ -46,7 +46,7 @@
             <dict-tag class="ml-16rpx" :type="DICT_TYPE.OA_SEAL_USE_STATUS" :value="item.useStatus" />
           </view>
           <view class="flex items-center justify-between text-24rpx text-[#999]">
-            <text>{{ item.userName || '-' }} · {{ item.deptName || '-' }}</text>
+            <text>{{ item.userName }} · {{ item.deptName }}</text>
             <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
         </view>
@@ -65,7 +65,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SealApply } from '@/api/oa/seal/apply'
+import type { OaSealApplyRespVO } from '@/api/oa/seal/apply'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSealApplyPage } from '@/api/oa/seal/apply'
@@ -73,7 +73,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { OA_APPLY_STATUS } from '../../utils/constants'
+import { OA_APPLY_STATUS } from '../../utils'
 import SearchForm from './components/search-form.vue'
 
 definePage({
@@ -84,7 +84,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<SealApply[]>([]) // 列表数据
+const list = ref<OaSealApplyRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -131,7 +131,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: SealApply) {
+function handleDetail(item: OaSealApplyRespVO) {
   uni.navigateTo({
     url: `/pages-oa/seal/apply/detail/index?id=${item.id}`,
   })

@@ -74,15 +74,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { Discussion, VoteOption } from '@/api/oa/discussion'
+import type { OaDiscussionRespVO, VoteOption } from '@/api/oa/discussion'
 import { computed, ref, toRef, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { voteDiscussion } from '@/api/oa/discussion'
-import { formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDateTime } from '@/utils/date'
 import { formatRatioAsPercent } from '@/utils/number'
 
 const props = defineProps<{
-  detail: Discussion
+  detail: OaDiscussionRespVO
 }>()
 
 const emit = defineEmits<{
@@ -99,8 +99,8 @@ const hasVoted = computed(() => detail.value?.voteOptions?.some(item => item.vot
 const votedOptionIds = computed(() => detail.value?.voteOptions?.filter(item => item.voted).map(item => item.id!) || []) // 已投票选项编号
 const voteStatus = computed(() => {
   const now = Date.now()
-  const startTime = toTimestamp(detail.value?.voteStartTime) || 0
-  const endTime = toTimestamp(detail.value?.voteEndTime) || 0
+  const startTime = Number(detail.value?.voteStartTime) || 0
+  const endTime = Number(detail.value?.voteEndTime) || 0
   if (now < startTime) {
     return 'notStarted'
   }

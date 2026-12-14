@@ -123,7 +123,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { MailMessage } from '@/api/oa/mail'
+import type { OaMailMessageSaveReqVO } from '@/api/oa/mail'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -138,7 +138,7 @@ import {
 import { navigateBackPlus } from '@/utils'
 import AddressInput from '../account/components/address-input.vue'
 import { sanitizeRichText } from '@/utils/format'
-import { OA_MAIL_COMPOSE_MODE } from '../../utils/constants'
+import { OA_MAIL_COMPOSE_MODE } from '../../utils'
 
 const props = defineProps<{
   accountId?: string // 邮箱账号编号
@@ -162,7 +162,7 @@ const refreshingDraft = ref(false) // 附件回显加载中
 const contentText = ref('') // 本次输入的正文纯文本
 const quoteContent = ref('') // 回复或转发引用的原文 HTML
 const newFiles = ref<File[]>([]) // 本次新增附件，仅 H5 支持
-const formData = ref<Partial<MailMessage>>({
+const formData = ref<Partial<OaMailMessageSaveReqVO>>({
   accountId: props.accountId ? parseId(props.accountId) : undefined,
   recipients: [],
   ccs: [],
@@ -218,7 +218,7 @@ function htmlToEditableText(content: string) {
 }
 
 /** 提交数据：附件回显字段不参与提交 */
-function buildSubmitData(): Partial<MailMessage> {
+function buildSubmitData(): Partial<OaMailMessageSaveReqVO> {
   return {
     ...formData.value,
     content: buildContent(),

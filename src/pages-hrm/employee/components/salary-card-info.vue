@@ -27,16 +27,16 @@
       </view>
       <template v-else>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          银行卡号：{{ salaryCard.bankCardNumber || '-' }}
+          银行卡号：{{ salaryCard.bankCardNumber }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          开户地区：{{ salaryCard.bankAreaName || '-' }}
+          开户地区：{{ salaryCard.bankAreaName }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          银行名称：{{ salaryCard.bankName || '-' }}
+          银行名称：{{ salaryCard.bankName }}
         </view>
         <view class="text-26rpx text-[#666]">
-          开户支行：{{ salaryCard.bankBranchName || '-' }}
+          开户支行：{{ salaryCard.bankBranchName }}
         </view>
       </template>
     </view>
@@ -46,10 +46,10 @@
         社保公积金账号
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        个人社保账号：{{ socialSecurityNumber || '-' }}
+        个人社保账号：{{ socialSecurityNumber }}
       </view>
       <view class="text-26rpx text-[#666]">
-        个人公积金账号：{{ accumulationFundNumber || '-' }}
+        个人公积金账号：{{ accumulationFundNumber }}
       </view>
     </view>
 
@@ -62,7 +62,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { EmployeeSalaryCard } from '@/api/hrm/employee/salary-card'
+import type { HrmEmployeeSalaryCardRespVO } from '@/api/hrm/employee/salary-card'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref, watch } from 'vue'
@@ -83,7 +83,7 @@ const props = defineProps<{
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const salaryCard = ref<EmployeeSalaryCard>()
+const salaryCard = ref<HrmEmployeeSalaryCardRespVO>()
 const formRef = ref<InstanceType<typeof SalaryCardForm>>()
 
 /** 加载工资卡 */

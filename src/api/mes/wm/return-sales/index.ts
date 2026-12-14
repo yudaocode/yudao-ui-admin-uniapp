@@ -18,7 +18,7 @@ export interface MesWmReturnSalesSaveReqVO {
   name: string // 退货单名称
   salesOrderCode?: string // 销售订单编号
   clientId: number // 客户 ID
-  returnDate: string | number | Date // 退货日期
+  returnDate: Date // 退货日期
   returnReason: string // 退货原因
   remark?: string // 备注
 }

@@ -10,25 +10,23 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="标题" :value="detailData?.title || '-'" />
+        <wd-cell title="标题" :value="detailData?.title" />
         <wd-cell title="审批状态">
           <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
         <wd-cell title="紧急程度">
-          <dict-tag v-if="detailData?.urgency != null" :type="DICT_TYPE.OA_APPLY_URGENCY" :value="detailData.urgency" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.OA_APPLY_URGENCY" :value="detailData?.urgency" />
         </wd-cell>
         <wd-cell title="报销方式">
-          <dict-tag v-if="detailData?.paymentMethod != null" :type="DICT_TYPE.OA_REIMBURSEMENT_PAYMENT_METHOD" :value="detailData.paymentMethod" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.OA_REIMBURSEMENT_PAYMENT_METHOD" :value="detailData?.paymentMethod" />
         </wd-cell>
-        <wd-cell title="相关客户" :value="detailData?.customerName || '-'" />
-        <wd-cell title="证明人" :value="witnessUserName || '-'" />
-        <wd-cell title="票据总数" :value="detailData?.invoiceCount != null ? `${detailData.invoiceCount} 张` : '-'" />
-        <wd-cell title="报销总金额" :value="detailData?.totalPrice != null ? `${detailData.totalPrice} 元` : '-'" />
-        <wd-cell title="申请人" :value="detailData?.creatorName || '-'" />
-        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="相关客户" :value="detailData?.customerName" />
+        <wd-cell title="证明人" :value="witnessUserName" />
+        <wd-cell title="票据总数" :value="detailData?.invoiceCount != null ? `${detailData.invoiceCount} 张` : ''" />
+        <wd-cell title="报销总金额" :value="detailData?.totalPrice != null ? `${detailData.totalPrice} 元` : ''" />
+        <wd-cell title="申请人" :value="detailData?.creatorName" />
+        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 申请原因 -->
@@ -64,7 +62,7 @@
             <dict-tag :type="DICT_TYPE.OA_EXPENSE_TYPE" :value="row.expenseType" />
           </view>
           <view class="text-26rpx text-[#666]">
-            {{ formatDateTime(row.expenseTime) || '-' }} · 票据 {{ row.invoiceCount ?? 0 }} 张 · {{ row.price ?? 0 }} 元
+            {{ formatDateTime(row.expenseTime) }} · 票据 {{ row.invoiceCount ?? 0 }} 张 · {{ row.price ?? 0 }} 元
           </view>
         </view>
       </view>
@@ -109,7 +107,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Reimbursement } from '@/api/oa/reimbursement'
+import type { OaReimbursementRespVO } from '@/api/oa/reimbursement'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
@@ -122,7 +120,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
-import { OA_APPLY_STATUS } from '../../utils/constants'
+import { OA_APPLY_STATUS } from '../../utils'
 
 const props = defineProps<{
   id?: string
@@ -138,7 +136,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<Reimbursement>()
+const detailData = ref<OaReimbursementRespVO>()
 const submitting = ref(false)
 const userList = ref<UserSimpleRespVO[]>([]) // 用户列表，用于证明人昵称回显
 const witnessUserName = computed(() =>

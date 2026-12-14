@@ -14,8 +14,8 @@ export interface SeckillActivityRespVO {
   spuId: number // 秒杀活动商品 id
   name: string // 秒杀活动名称
   remark?: string // 备注
-  startTime: string // 活动开始时间
-  endTime: string // 活动结束时间
+  startTime: Date // 活动开始时间
+  endTime: Date // 活动结束时间
   sort: number // 排序
   configIds: number[] // 秒杀时段 id
   totalLimitCount: number // 总限购数量
@@ -49,8 +49,8 @@ export interface SeckillActivityDetailRespVO {
   spuId: number // 秒杀活动商品 id
   name: string // 秒杀活动名称
   remark?: string // 备注
-  startTime: string // 活动开始时间
-  endTime: string // 活动结束时间
+  startTime: Date // 活动开始时间
+  endTime: Date // 活动结束时间
   sort: number // 排序
   configIds: number[] // 秒杀时段 id
   totalLimitCount: number // 总限购数量
@@ -59,40 +59,26 @@ export interface SeckillActivityDetailRespVO {
   products: SeckillProductRespVO[] // 秒杀商品
 }
 
-/** 秒杀活动创建 Request VO */
-export interface SeckillActivityCreateReqVO {
+/** 秒杀活动保存 Request VO */
+export interface SeckillActivitySaveReqVO {
+  id?: number // 秒杀活动id
   spuId: number // 秒杀活动商品 id
   name: string // 秒杀活动名称
   remark?: string // 备注
-  startTime: string // 活动开始时间
-  endTime: string // 活动结束时间
+  startTime: Date // 活动开始时间
+  endTime: Date // 活动结束时间
   sort: number // 排序
   configIds: number[] // 秒杀时段 id
   totalLimitCount?: number // 总限购数量
   singleLimitCount?: number // 单次限购数量
-  products?: SeckillProductBaseVO[] // 秒杀商品
+  products?: SeckillProductSaveReqVO[] // 秒杀商品
 }
 
-/** SeckillProductBaseVO */
-export interface SeckillProductBaseVO {
+/** 秒杀商品保存 Request VO */
+export interface SeckillProductSaveReqVO {
   skuId: number // 商品 SKU 编号
   seckillPrice: number // 秒杀金额，单位：分
   stock: number // 秒杀库存
-}
-
-/** 秒杀活动更新 Request VO */
-export interface SeckillActivityUpdateReqVO {
-  spuId: number // 秒杀活动商品 id
-  name: string // 秒杀活动名称
-  remark?: string // 备注
-  startTime: string // 活动开始时间
-  endTime: string // 活动结束时间
-  sort: number // 排序
-  configIds: number[] // 秒杀时段 id
-  totalLimitCount?: number // 总限购数量
-  singleLimitCount?: number // 单次限购数量
-  id?: number // 秒杀活动id
-  products?: SeckillProductBaseVO[] // 秒杀商品
 }
 
 /** 秒杀时段分页 Request VO */
@@ -113,23 +99,14 @@ export interface SeckillConfigRespVO {
   createTime: Date // 创建时间
 }
 
-/** 秒杀时段创建 Request VO */
-export interface SeckillConfigCreateReqVO {
+/** 秒杀时段保存 Request VO */
+export interface SeckillConfigSaveReqVO {
+  id?: number // 编号
   name: string // 秒杀时段名称
   startTime: string // 开始时间点
   endTime: string // 结束时间点
   sliderPicUrls: string[] // 秒杀轮播图
   status: number // 状态
-}
-
-/** 秒杀时段更新 Request VO */
-export interface SeckillConfigUpdateReqVO {
-  name: string // 秒杀时段名称
-  startTime: string // 开始时间点
-  endTime: string // 结束时间点
-  sliderPicUrls: string[] // 秒杀轮播图
-  status: number // 状态
-  id: number // 编号
 }
 
 /** 秒杀时段更新状态 Request VO */
@@ -149,12 +126,12 @@ export function getSeckillActivity(id: number) {
 }
 
 /** 新增秒杀活动 */
-export function createSeckillActivity(data: SeckillActivityCreateReqVO) {
+export function createSeckillActivity(data: SeckillActivitySaveReqVO) {
   return http.post<number>('/promotion/seckill-activity/create', data)
 }
 
 /** 更新秒杀活动 */
-export function updateSeckillActivity(data: SeckillActivityUpdateReqVO) {
+export function updateSeckillActivity(data: SeckillActivitySaveReqVO) {
   return http.put<boolean>('/promotion/seckill-activity/update', data)
 }
 
@@ -189,12 +166,12 @@ export function getSeckillConfig(id: number) {
 }
 
 /** 新增秒杀时段 */
-export function createSeckillConfig(data: SeckillConfigCreateReqVO) {
+export function createSeckillConfig(data: SeckillConfigSaveReqVO) {
   return http.post<number>('/promotion/seckill-config/create', data)
 }
 
 /** 更新秒杀时段 */
-export function updateSeckillConfig(data: SeckillConfigUpdateReqVO) {
+export function updateSeckillConfig(data: SeckillConfigSaveReqVO) {
   return http.put<boolean>('/promotion/seckill-config/update', data)
 }
 

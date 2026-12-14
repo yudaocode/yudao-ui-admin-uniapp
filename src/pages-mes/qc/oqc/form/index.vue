@@ -179,7 +179,7 @@ function applyPendingInspectPreset() {
   formData.value.batchCode = decodeUrlText(props.batchCode)
   formData.value.outQuantity = toFiniteNumber(props.quantity) ?? 0
   formData.value.checkQuantity = formData.value.outQuantity
-  formData.value.outDate = toFiniteNumber(props.recordTime) ?? decodeUrlText(props.recordTime)
+  formData.value.outDate = toFiniteNumber(props.recordTime)
   formData.value.inspectDate = formData.value.outDate
 }
 

@@ -10,7 +10,7 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="预定单号" :value="detailData?.no ?? '-'" />
+        <wd-cell title="预定单号" :value="detailData?.no" />
         <wd-cell title="审批状态">
           <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
@@ -18,25 +18,24 @@
         <wd-cell title="使用状态">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_MEETING_ROOM_USE_STATUS" :value="detailData.useStatus" />
         </wd-cell>
-        <wd-cell title="会议主题" :value="detailData?.title || '-'" />
-        <wd-cell title="会议室" :value="detailData?.roomName || '-'" />
-        <wd-cell title="会议室位置" :value="detailData?.roomLocation || '-'" />
+        <wd-cell title="会议主题" :value="detailData?.title" />
+        <wd-cell title="会议室" :value="detailData?.roomName" />
+        <wd-cell title="会议室位置" :value="detailData?.roomLocation" />
         <wd-cell title="会议室类型">
-          <dict-tag v-if="detailData?.roomType != null" :type="DICT_TYPE.OA_MEETING_ROOM_TYPE" :value="detailData.roomType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.OA_MEETING_ROOM_TYPE" :value="detailData?.roomType" />
         </wd-cell>
-        <wd-cell title="需要审批" :value="detailData?.needApproval == null ? '-' : detailData.needApproval ? '是' : '否'" />
-        <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime) || '-'" />
-        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime) || '-'" />
-        <wd-cell title="主持人" :value="detailData?.moderatorName || '-'" />
-        <wd-cell title="参会人" :value="detailData?.attendeeNames?.join('、') || '-'" />
+        <wd-cell title="需要审批" :value="detailData?.needApproval == null ? '' : detailData.needApproval ? '是' : '否'" />
+        <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime)" />
+        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime)" />
+        <wd-cell title="主持人" :value="detailData?.moderatorName" />
+        <wd-cell title="参会人" :value="detailData?.attendeeNames?.join('、')" />
         <wd-cell title="会议提醒">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_MEETING_ROOM_REMINDER_TYPE" :value="detailData.reminderType" />
         </wd-cell>
-        <wd-cell title="申请人" :value="detailData?.creatorName || '-'" />
-        <wd-cell title="申请部门" :value="detailData?.deptName || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="申请人" :value="detailData?.creatorName" />
+        <wd-cell title="申请部门" :value="detailData?.deptName" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 会议描述 -->
@@ -119,7 +118,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MeetingRoomBooking } from '@/api/oa/meetingroom/booking'
+import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -137,7 +136,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
-import { OA_APPLY_STATUS, OA_MEETING_ROOM_USE_STATUS } from '../../../utils/constants'
+import { OA_APPLY_STATUS, OA_MEETING_ROOM_USE_STATUS } from '../../../utils'
 
 const props = defineProps<{
   id?: string
@@ -156,7 +155,7 @@ const BPM_STATUS = { RUNNING: 1, APPROVE: 2 } as const
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<MeetingRoomBooking>() // 详情数据
+const detailData = ref<OaMeetingRoomBookingRespVO>() // 详情数据
 const operating = ref(false) // 操作进行中状态
 const canStart = computed(() => // 审批通过且待使用时，可开始使用
   detailData.value?.status === BPM_STATUS.APPROVE

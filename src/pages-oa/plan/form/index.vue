@@ -45,20 +45,20 @@
           </wd-form-item>
           <wd-form-item title="开始时间" title-width="180rpx" prop="startTime">
             <view class="flex items-center justify-end gap-12rpx" @click="startTimeVisible = true">
-              <text class="text-28rpx" :class="startTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ startTime === '' ? '请选择开始时间' : formatDateTime(startTime) }}
+              <text class="text-28rpx" :class="formData.startTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.startTime == null ? '请选择开始时间' : formatDateTime(formData.startTime) }}
               </text>
-              <text v-if="startTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="startTime = ''">
+              <text v-if="formData.startTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.startTime = undefined">
                 清除
               </text>
             </view>
           </wd-form-item>
           <wd-form-item title="结束时间" title-width="180rpx" prop="endTime">
             <view class="flex items-center justify-end gap-12rpx" @click="endTimeVisible = true">
-              <text class="text-28rpx" :class="endTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ endTime === '' ? '请选择结束时间' : formatDateTime(endTime) }}
+              <text class="text-28rpx" :class="formData.endTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.endTime == null ? '请选择结束时间' : formatDateTime(formData.endTime) }}
               </text>
-              <text v-if="endTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="endTime = ''">
+              <text v-if="formData.endTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.endTime = undefined">
                 清除
               </text>
             </view>
@@ -91,8 +91,20 @@
           </wd-form-item>
         </wd-cell-group>
       </wd-form>
-      <wd-datetime-picker v-model="startTime" v-model:visible="startTimeVisible" type="datetime" title="开始时间" />
-      <wd-datetime-picker v-model="endTime" v-model:visible="endTimeVisible" type="datetime" title="结束时间" />
+      <wd-datetime-picker
+        v-model:visible="startTimeVisible"
+        :model-value="formData.startTime ?? ''"
+        type="datetime"
+        title="开始时间"
+        @update:model-value="formData.startTime = $event === '' ? undefined : $event"
+      />
+      <wd-datetime-picker
+        v-model:visible="endTimeVisible"
+        :model-value="formData.endTime ?? ''"
+        type="datetime"
+        title="结束时间"
+        @update:model-value="formData.endTime = $event === '' ? undefined : $event"
+      />
     </view>
 
     <!-- 底部保存按钮 -->
@@ -111,15 +123,15 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Plan } from '@/api/oa/plan'
+import type { OaPlanRespVO, OaPlanSaveReqVO } from '@/api/oa/plan'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createPlan, getPlan, updatePlan } from '@/api/oa/plan'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import { OA_PLAN_STATUS, OA_PLAN_TYPE } from '../../utils/constants'
+import { OA_PLAN_STATUS, OA_PLAN_TYPE } from '../../utils'
 
 const props = defineProps<{
   id?: string
@@ -135,7 +147,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑计划' : '新增计划')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<Plan>>({
+const formData = ref<Partial<OaPlanSaveReqVO> & Pick<OaPlanRespVO, 'comment'>>({
   id: undefined,
   type: OA_PLAN_TYPE.DAY,
   status: OA_PLAN_STATUS.UNFINISHED,
@@ -145,8 +157,6 @@ const formData = ref<Partial<Plan>>({
   summary: '',
   fileUrls: [],
 }) // 表单数据
-const startTime = ref<number | ''>('') // 开始时间选择器值，空字符串承接未选择
-const endTime = ref<number | ''>('') // 结束时间选择器值，空字符串承接未选择
 const startTimeVisible = ref(false) // 开始时间选择器显示状态
 const endTimeVisible = ref(false) // 结束时间选择器显示状态
 const formSchema = createFormSchema({
@@ -172,8 +182,8 @@ function initPlanPeriod(type?: number) {
   } else {
     end.setDate(end.getDate() + 1)
   }
-  startTime.value = begin.getTime()
-  endTime.value = end.getTime()
+  formData.value.startTime = begin.getTime()
+  formData.value.endTime = end.getTime()
 }
 
 /** 切换计划类型时，按日、周、月初始化计划周期 */
@@ -197,8 +207,6 @@ async function getDetail() {
   try {
     const data = await getPlan(props.id as unknown as number)
     formData.value = { ...data, fileUrls: data.fileUrls ?? [] }
-    startTime.value = data.startTime ? toTimestamp(data.startTime) : ''
-    endTime.value = data.endTime ? toTimestamp(data.endTime) : ''
   } finally {
     syncingPeriod = false
   }
@@ -210,23 +218,18 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
-  if (startTime.value === '' || endTime.value === '') {
+  if (formData.value.startTime == null || formData.value.endTime == null) {
     toast.warning('请选择开始时间和结束时间')
     return
   }
-  if (Number(startTime.value) >= Number(endTime.value)) {
+  if (formData.value.startTime >= formData.value.endTime) {
     toast.warning('开始时间必须早于结束时间')
     return
   }
 
   formLoading.value = true
   try {
-    // 时间戳由后端 Jackson 反序列化为 LocalDateTime
-    const data = {
-      ...formData.value,
-      startTime: startTime.value,
-      endTime: endTime.value,
-    } as unknown as Plan
+    const data = formData.value as OaPlanSaveReqVO
     if (props.id) {
       await updatePlan(data)
       toast.success('修改成功')

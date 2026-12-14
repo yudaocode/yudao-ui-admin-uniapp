@@ -10,7 +10,7 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="申请单号" :value="detailData?.no ?? '-'" />
+        <wd-cell title="申请单号" :value="detailData?.no" />
         <wd-cell title="审批状态">
           <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
@@ -18,10 +18,9 @@
         <wd-cell title="用印状态">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_SEAL_USE_STATUS" :value="detailData.useStatus" />
         </wd-cell>
-        <wd-cell title="印章" :value="detailData?.sealName ? `${detailData.sealName}（${detailData.sealNo || '-'}）` : '-'" />
+        <wd-cell title="印章" :value="detailData?.sealName ? `${detailData.sealName}${detailData.sealNo ? `（${detailData.sealNo}）` : ''}` : ''" />
         <wd-cell title="印章类型">
-          <dict-tag v-if="detailData?.sealType != null" :type="DICT_TYPE.OA_SEAL_TYPE" :value="detailData.sealType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.OA_SEAL_TYPE" :value="detailData?.sealType" />
         </wd-cell>
         <wd-cell title="用印类型">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_SEAL_APPLY_TYPE" :value="detailData.type" />
@@ -29,23 +28,23 @@
         <wd-cell title="用印方式">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_SEAL_USE_MODE" :value="detailData.mode" />
         </wd-cell>
-        <wd-cell title="文件标题" :value="detailData?.documentTitle || '-'" />
-        <wd-cell title="文件类型" :value="detailData?.documentType || '-'" />
-        <wd-cell title="文件份数" :value="detailData?.documentCount != null ? String(detailData.documentCount) : '-'" />
+        <wd-cell title="文件标题" :value="detailData?.documentTitle" />
+        <wd-cell title="文件类型" :value="detailData?.documentType" />
+        <wd-cell title="文件份数" :value="detailData?.documentCount" />
         <!-- 合同字段仅合同类用印展示，归还时间仅借用方式展示 -->
-        <wd-cell v-if="detailData?.type === OA_SEAL_APPLY_TYPE.CONTRACT" title="合同金额（元）" :value="detailData?.contractPrice != null ? String(detailData.contractPrice) : '-'" />
-        <wd-cell v-if="detailData?.type === OA_SEAL_APPLY_TYPE.CONTRACT" title="合同对方" :value="detailData?.contractParty || '-'" />
-        <wd-cell title="预计用印时间" :value="formatDateTime(detailData?.expectedUseTime) || '-'" />
-        <wd-cell v-if="detailData?.mode === OA_SEAL_USE_MODE.BORROW" title="预计归还时间" :value="formatDateTime(detailData?.expectedReturnTime) || '-'" />
-        <wd-cell title="实际用印时间" :value="formatDateTime(detailData?.actualUseTime) || '-'" />
-        <wd-cell v-if="detailData?.mode === OA_SEAL_USE_MODE.BORROW" title="实际归还时间" :value="formatDateTime(detailData?.actualReturnTime) || '-'" />
+        <wd-cell v-if="detailData?.type === OA_SEAL_APPLY_TYPE.CONTRACT" title="合同金额（元）" :value="detailData?.contractPrice" />
+        <wd-cell v-if="detailData?.type === OA_SEAL_APPLY_TYPE.CONTRACT" title="合同对方" :value="detailData?.contractParty" />
+        <wd-cell title="预计用印时间" :value="formatDateTime(detailData?.expectedUseTime)" />
+        <wd-cell v-if="detailData?.mode === OA_SEAL_USE_MODE.BORROW" title="预计归还时间" :value="formatDateTime(detailData?.expectedReturnTime)" />
+        <wd-cell title="实际用印时间" :value="formatDateTime(detailData?.actualUseTime)" />
+        <wd-cell v-if="detailData?.mode === OA_SEAL_USE_MODE.BORROW" title="实际归还时间" :value="formatDateTime(detailData?.actualReturnTime)" />
         <wd-cell title="是否紧急" :value="detailData?.urgent ? '是' : '否'" />
-        <wd-cell title="申请人" :value="detailData?.userName || '-'" />
-        <wd-cell title="申请部门" :value="detailData?.deptName || '-'" />
-        <wd-cell title="保管人" :value="detailData?.keeperName || '-'" />
-        <wd-cell title="保管部门" :value="detailData?.keeperDeptName || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="申请人" :value="detailData?.userName" />
+        <wd-cell title="申请部门" :value="detailData?.deptName" />
+        <wd-cell title="保管人" :value="detailData?.keeperName" />
+        <wd-cell title="保管部门" :value="detailData?.keeperDeptName" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 用印事由 -->
@@ -119,7 +118,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SealApply } from '@/api/oa/seal/apply'
+import type { OaSealApplyRespVO } from '@/api/oa/seal/apply'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -130,7 +129,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
-import { OA_APPLY_STATUS, OA_SEAL_APPLY_TYPE, OA_SEAL_USE_MODE } from '../../../utils/constants'
+import { OA_APPLY_STATUS, OA_SEAL_APPLY_TYPE, OA_SEAL_USE_MODE } from '../../../utils'
 
 const props = defineProps<{
   id?: string
@@ -149,7 +148,7 @@ const BPM_STATUS = { RUNNING: 1 } as const
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<SealApply>() // 详情数据
+const detailData = ref<OaSealApplyRespVO>() // 详情数据
 const submitting = ref(false) // 提交审批状态
 const deleting = ref(false) // 删除状态
 const cancelling = ref(false) // 撤销申请状态

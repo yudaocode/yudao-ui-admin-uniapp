@@ -103,9 +103,9 @@ function handleFilter() {
 /** 格式化属性值 */
 function formatValueWithUnit(item: IotDevicePropertyDetailRespVO) {
   if (isEmptyValue(item.value)) {
-    return '-'
+    return ''
   }
-  const value = typeof item.value === 'object' ? formatJson(item.value, '-', 0) : String(item.value)
+  const value = typeof item.value === 'object' ? formatJson(item.value, '', 0) : String(item.value)
   const unitName = item.dataSpecs && 'unitName' in item.dataSpecs ? item.dataSpecs.unitName : undefined
   return unitName ? `${value} ${unitName}` : value
 }
@@ -216,7 +216,7 @@ function handleTabChange({ index }: { index: number }) {
 /** 获取事件名称 */
 function getEventName(identifier?: string) {
   if (!identifier) {
-    return '-'
+    return ''
   }
   return eventThingModels.value.find(item => item.identifier === identifier)?.name || identifier
 }
@@ -224,12 +224,12 @@ function getEventName(identifier?: string) {
 /** 获取事件类型 */
 function getEventType(identifier?: string) {
   if (!identifier) {
-    return '-'
+    return ''
   }
   const event = eventThingModels.value.find(item => item.identifier === identifier)
   const type = event?.event?.type
   if (!type) {
-    return '-'
+    return ''
   }
   // 映射类型 label，找不到则显示原始值
   return getIotOptionLabel(Object.values(IoTThingModelEventTypeEnum), type) || type
@@ -238,7 +238,7 @@ function getEventType(identifier?: string) {
 /** 获取服务名称 */
 function getServiceName(identifier?: string) {
   if (!identifier) {
-    return '-'
+    return ''
   }
   return serviceThingModels.value.find(item => item.identifier === identifier)?.name || identifier
 }
@@ -246,12 +246,12 @@ function getServiceName(identifier?: string) {
 /** 获取服务调用方式 */
 function getCallType(identifier?: string) {
   if (!identifier) {
-    return '-'
+    return ''
   }
   const service = serviceThingModels.value.find(item => item.identifier === identifier)
   const callType = service?.service?.callType
   if (!callType) {
-    return '-'
+    return ''
   }
   // 映射调用方式 label，找不到则显示原始值
   return getIotOptionLabel(Object.values(IoTThingModelServiceCallTypeEnum), callType) || callType
@@ -260,16 +260,16 @@ function getCallType(identifier?: string) {
 /** 解析输入参数：JSON.parse 后取 .params */
 function parseParams(params?: unknown) {
   if (isEmptyValue(params)) {
-    return '-'
+    return ''
   }
   if (typeof params !== 'string') {
     const result = typeof params === 'object' && params && 'params' in params ? params.params : params
-    return typeof result === 'object' ? formatJson(result, '-', 0) : String(result)
+    return typeof result === 'object' ? formatJson(result, '', 0) : String(result)
   }
   try {
     const parsed = JSON.parse(params)
     const result = parsed.params ?? parsed
-    return typeof result === 'object' ? formatJson(result, '-', 0) : String(result)
+    return typeof result === 'object' ? formatJson(result, '', 0) : String(result)
   } catch {
     return params
   }
@@ -278,9 +278,9 @@ function parseParams(params?: unknown) {
 /** 格式化服务输出参数（reply：code/msg/data） */
 function formatReply(reply?: IotDeviceMessageRespPairVO['reply']) {
   if (!reply) {
-    return '-'
+    return ''
   }
-  return formatJson({ code: reply.code, msg: reply.msg ?? '', data: reply.data }, '-', 0)
+  return formatJson({ code: reply.code, msg: reply.msg ?? '', data: reply.data }, '', 0)
 }
 
 /** 构造事件/服务搜索文案 */
@@ -426,17 +426,17 @@ onMounted(() => {
                 {{ item.name || item.identifier }}
               </view>
               <view class="shrink-0 rounded-6rpx bg-[#f0f5ff] px-12rpx py-4rpx text-24rpx text-[#2f54eb]">
-                {{ item.dataType || '-' }}
+                {{ item.dataType }}
               </view>
             </view>
             <view class="mb-12rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.identifier || '-' }}
+              <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.identifier }}
             </view>
             <view class="mb-12rpx text-26rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">属性值：</text><text class="break-all">{{ formatValueWithUnit(item) }}</text>
             </view>
             <view class="mb-16rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">更新时间：</text>{{ formatDateTime(item.updateTime) || '-' }}
+              <text class="mr-8rpx text-[#999]">更新时间：</text>{{ formatDateTime(item.updateTime) }}
             </view>
             <view class="flex justify-end">
               <wd-button size="small" type="primary" variant="plain" @click="handleHistory(item)">
@@ -476,13 +476,13 @@ onMounted(() => {
               </view>
             </view>
             <view class="mb-12rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.request?.identifier || '-' }}
+              <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.request?.identifier }}
             </view>
             <view class="mb-12rpx text-26rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">输入参数：</text><text class="break-all">{{ parseParams(item.request?.params) }}</text>
             </view>
             <view class="text-24rpx text-[#999]">
-              <text class="mr-8rpx">上报时间：</text>{{ formatDateTime(item.request?.reportTime) || '-' }}
+              <text class="mr-8rpx">上报时间：</text>{{ formatDateTime(item.request?.reportTime) }}
             </view>
           </view>
         </view>
@@ -517,7 +517,7 @@ onMounted(() => {
               </view>
             </view>
             <view class="mb-12rpx text-26rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.request?.identifier || '-' }}
+              <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.request?.identifier }}
             </view>
             <view class="mb-12rpx text-26rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">输入参数：</text><text class="break-all">{{ parseParams(item.request?.params) }}</text>
@@ -526,10 +526,10 @@ onMounted(() => {
               <text class="mr-8rpx text-[#999]">输出参数：</text><text class="break-all">{{ formatReply(item.reply) }}</text>
             </view>
             <view class="mb-8rpx text-24rpx text-[#999]">
-              <text class="mr-8rpx">调用时间：</text>{{ formatDateTime(item.request?.reportTime) || '-' }}
+              <text class="mr-8rpx">调用时间：</text>{{ formatDateTime(item.request?.reportTime) }}
             </view>
             <view class="text-24rpx text-[#999]">
-              <text class="mr-8rpx">响应时间：</text>{{ formatDateTime(item.reply?.reportTime) || '-' }}
+              <text class="mr-8rpx">响应时间：</text>{{ formatDateTime(item.reply?.reportTime) }}
             </view>
           </view>
         </view>
@@ -578,10 +578,10 @@ onMounted(() => {
         <scroll-view v-else scroll-y class="max-h-[48vh]">
           <view v-for="item in historyList" :key="String(item.updateTime) + String(item.value)" class="mb-16rpx rounded-8rpx bg-[#f7f8fa] p-16rpx">
             <view class="break-all text-28rpx text-[#333]">
-              {{ formatJson(item.value, '-') }}
+              {{ formatJson(item.value) }}
             </view>
             <view class="mt-8rpx text-24rpx text-[#999]">
-              {{ formatDateTime(item.updateTime) || '-' }}
+              {{ formatDateTime(item.updateTime) }}
             </view>
           </view>
         </scroll-view>

@@ -10,16 +10,15 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="渠道编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
-        <wd-cell title="渠道名称" :value="detailData.name || '-'" />
+        <wd-cell title="渠道编号" :value="detailData.id" />
+        <wd-cell title="渠道名称" :value="detailData.name" />
         <wd-cell title="系统内置" :value="detailData.systemFlag ? '是' : '否'" />
         <wd-cell title="状态">
-          <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="显示顺序" :value="detailData.sort != null ? String(detailData.sort) : '-'" />
-        <wd-cell title="备注" :value="detailData.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="显示顺序" :value="detailData.sort" />
+        <wd-cell title="备注" :value="detailData.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
     </view>
 
@@ -63,7 +62,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { RecruitChannel } from '@/api/hrm/recruit/channel'
+import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -89,7 +88,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<RecruitChannel>({ // 详情数据
+const detailData = ref<HrmRecruitChannelRespVO>({ // 详情数据
   name: '',
   sort: 0,
 })

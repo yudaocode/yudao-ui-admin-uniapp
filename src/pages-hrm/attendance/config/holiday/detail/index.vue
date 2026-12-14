@@ -10,17 +10,15 @@
     <!-- 详情内容 -->
     <view class="pb-160rpx">
       <wd-cell-group border>
-        <wd-cell title="编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
-        <wd-cell title="日期" :value="formatDate(detailData.date) || '-'" />
+        <wd-cell title="编号" :value="detailData.id" />
+        <wd-cell title="日期" :value="formatDate(detailData.date)" />
         <wd-cell title="日期类型">
           <dict-tag
-            v-if="detailData.type != null"
             :type="DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE"
             :value="detailData.type"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
     </view>
 
@@ -50,7 +48,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AttendanceHoliday } from '@/api/hrm/attendance/holiday'
+import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -76,7 +74,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<AttendanceHoliday>({ // 详情数据
+const detailData = ref<HrmAttendanceHolidayRespVO>({ // 详情数据
   type: HrmAttendanceHolidayType.REST,
 })
 const deleting = ref(false) // 删除中

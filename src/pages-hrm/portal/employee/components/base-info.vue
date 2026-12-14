@@ -5,48 +5,44 @@
     </view>
 
     <wd-cell-group border title="基本信息">
-      <wd-cell v-if="isVisible('name')" title="姓名" :value="employee.name || '-'" />
+      <wd-cell v-if="isVisible('name')" title="姓名" :value="employee.name" />
       <wd-cell v-if="isVisible('sex')" title="性别">
         <dict-tag
-          v-if="employee.sex != null"
           :type="DICT_TYPE.SYSTEM_USER_SEX"
           :value="employee.sex"
         />
-        <text v-else>-</text>
       </wd-cell>
       <wd-cell
         v-if="isVisible('birthday')"
         title="出生时间"
-        :value="formatDateTime(employee.birthday) || '-'"
+        :value="formatDateTime(employee.birthday)"
       />
       <wd-cell
         v-if="isVisible('age')"
         title="年龄"
-        :value="employee.age != null ? String(employee.age) : '-'"
+        :value="employee.age"
       />
-      <wd-cell v-if="isVisible('country')" title="国家或地区" :value="employee.country || '-'" />
-      <wd-cell v-if="isVisible('nation')" title="民族" :value="employee.nation || '-'" />
-      <wd-cell v-if="isVisible('nativePlace')" title="籍贯" :value="employee.nativePlace || '-'" />
+      <wd-cell v-if="isVisible('country')" title="国家或地区" :value="employee.country" />
+      <wd-cell v-if="isVisible('nation')" title="民族" :value="employee.nation" />
+      <wd-cell v-if="isVisible('nativePlace')" title="籍贯" :value="employee.nativePlace" />
       <wd-cell v-if="isVisible('highestEducation')" title="最高学历">
         <dict-tag
-          v-if="employee.highestEducation != null"
           :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
           :value="employee.highestEducation"
         />
-        <text v-else>-</text>
       </wd-cell>
       <wd-cell
         v-if="isVisible('idType')"
         title="证件类型"
         :value="formatEmployeeIdType(employee.idType)"
       />
-      <wd-cell v-if="isVisible('idNumber')" title="证件号码" :value="employee.idNumber || '-'" />
+      <wd-cell v-if="isVisible('idNumber')" title="证件号码" :value="employee.idNumber" />
     </wd-cell-group>
 
     <wd-cell-group v-if="hasVisibleContactFields" border title="通讯信息">
-      <wd-cell v-if="isVisible('mobile')" title="手机号" :value="employee.mobile || '-'" />
-      <wd-cell v-if="isVisible('email')" title="邮箱" :value="employee.email || '-'" />
-      <wd-cell v-if="isVisible('address')" title="户籍地址" :value="employee.address || '-'" />
+      <wd-cell v-if="isVisible('mobile')" title="手机号" :value="employee.mobile" />
+      <wd-cell v-if="isVisible('email')" title="邮箱" :value="employee.email" />
+      <wd-cell v-if="isVisible('address')" title="户籍地址" :value="employee.address" />
     </wd-cell-group>
 
     <view class="mt-24rpx px-24rpx text-28rpx text-[#333] font-semibold">
@@ -63,7 +59,7 @@
       >
         <view class="mb-12rpx flex items-center justify-between gap-16rpx">
           <text class="text-30rpx text-[#333] font-semibold">
-            {{ item.graduateSchool || '-' }}
+            {{ item.graduateSchool }}
           </text>
           <dict-tag
             v-if="item.education != null"
@@ -72,7 +68,7 @@
           />
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          专业：{{ item.major || '-' }}
+          专业：{{ item.major }}
         </view>
         <view class="text-26rpx text-[#666]">
           {{ formatHrmDate(item.admissionTime) }} 至 {{ formatHrmDate(item.graduationTime) }}
@@ -93,16 +89,16 @@
         class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
       >
         <view class="mb-12rpx text-30rpx text-[#333] font-semibold">
-          {{ item.workUnit || '-' }}
+          {{ item.workUnit }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          职务：{{ item.postName || '-' }}
+          职务：{{ item.postName }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
           {{ formatHrmDate(item.startTime) }} 至 {{ formatHrmDate(item.endTime) }}
         </view>
         <view class="text-26rpx text-[#666]">
-          离职原因：{{ item.reason || '-' }}
+          离职原因：{{ item.reason }}
         </view>
       </view>
     </view>
@@ -120,16 +116,16 @@
         class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
       >
         <view class="mb-12rpx text-30rpx text-[#333] font-semibold">
-          {{ item.name || '-' }}
+          {{ item.name }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          级别：{{ item.level || '-' }}
+          级别：{{ item.level }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          证书编号：{{ item.no || '-' }}
+          证书编号：{{ item.no }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          发证机构：{{ item.issuingAuthority || '-' }}
+          发证机构：{{ item.issuingAuthority }}
         </view>
         <view class="text-26rpx text-[#666]">
           发证日期：{{ formatHrmDate(item.issuingTime) }}
@@ -150,19 +146,19 @@
         class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
       >
         <view class="mb-12rpx text-30rpx text-[#333] font-semibold">
-          {{ item.course || '-' }}
+          {{ item.course }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          培训机构：{{ item.organizationName || '-' }}
+          培训机构：{{ item.organizationName }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
           {{ formatHrmDate(item.startTime) }} 至 {{ formatHrmDate(item.endTime) }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          培训成绩：{{ item.result || '-' }}
+          培训成绩：{{ item.result }}
         </view>
         <view class="text-26rpx text-[#666]">
-          培训证书：{{ item.certificateName || '-' }}
+          培训证书：{{ item.certificateName }}
         </view>
       </view>
     </view>
@@ -180,19 +176,19 @@
         class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
       >
         <view class="mb-12rpx text-30rpx text-[#333] font-semibold">
-          {{ item.name || '-' }}
+          {{ item.name }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          关系：{{ item.relation || '-' }}
+          关系：{{ item.relation }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          联系电话：{{ item.phone || '-' }}
+          联系电话：{{ item.phone }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          工作单位：{{ item.workUnit || '-' }}
+          工作单位：{{ item.workUnit }}
         </view>
         <view class="text-26rpx text-[#666]">
-          联系地址：{{ item.address || '-' }}
+          联系地址：{{ item.address }}
         </view>
       </view>
     </view>
@@ -201,7 +197,7 @@
 
 <script lang="ts" setup>
 import type { EmployeeFieldConfig } from '@/api/hrm/employee/config'
-import type { EmployeeContact } from '@/api/hrm/employee/contact'
+import type { HrmEmployeeContactRespVO } from '@/api/hrm/employee/contact'
 import type { EmployeeCertificate } from '@/api/hrm/portal/employee/certificate'
 import type { EmployeeEducationExperience } from '@/api/hrm/portal/employee/education-experience'
 import type { PortalEmployee } from '@/api/hrm/portal/employee'
@@ -226,7 +222,7 @@ const educationExperienceList = ref<EmployeeEducationExperience[]>([]) // 教育
 const workExperienceList = ref<EmployeeWorkExperience[]>([]) // 工作经历列表
 const certificateList = ref<EmployeeCertificate[]>([]) // 证书列表
 const trainingExperienceList = ref<EmployeeTrainingExperience[]>([]) // 培训经历列表
-const contactList = ref<EmployeeContact[]>([]) // 联系人列表
+const contactList = ref<HrmEmployeeContactRespVO[]>([]) // 联系人列表
 
 const hasEditableFields = computed(() => props.fieldConfigList.some(field => field.editable)) // 是否存在可编辑字段
 const visibleFieldNames = computed(

@@ -68,10 +68,10 @@ export function formatHomeRecentTime(time?: string | number | Date) {
   return date.format(date.isSame(now, 'year') ? 'MM-DD HH:mm' : 'YYYY-MM-DD')
 }
 
-/** 格式化首页的 Token：未知时显示 -，较大时缩写，较小时带千分位 */
+/** 格式化首页的 Token：未知时为空，较大时缩写，较小时带千分位 */
 export function formatHomeTokens(value?: number | null) {
   if (value === undefined || value === null) {
-    return '-'
+    return ''
   }
   return abbreviateTokens(value, small => small.toLocaleString())
 }
@@ -101,31 +101,31 @@ export function formatAgentAvatarText(name?: string) {
 
 // ========== 【用量分析】相关 ==========
 
-/** 格式化用量数量：缺失时显示 -，不把未知当 0 */
+/** 格式化用量数量：缺失时为空，不把未知当 0 */
 export function formatUsageCount(value?: number | null) {
-  return value === undefined || value === null ? '-' : String(value)
+  return value === undefined || value === null ? '' : String(value)
 }
 
-/** 格式化用量 Token：未知时显示 -，较大时缩写，较小时不带千分位 */
+/** 格式化用量 Token：未知时为空，较大时缩写，较小时不带千分位 */
 export function formatUsageTokens(value?: number | null) {
   if (value === undefined || value === null) {
-    return '-'
+    return ''
   }
   return abbreviateTokens(value, String)
 }
 
-/** 格式化用量耗时（毫秒）：缺失时显示 -，否则按秒保留 2 位小数 */
+/** 格式化用量耗时（毫秒）：缺失时为空，否则按秒保留 2 位小数 */
 export function formatUsageDuration(value?: number | null) {
-  return value === undefined || value === null ? '-' : `${(value / 1000).toFixed(2)}s`
+  return value === undefined || value === null ? '' : `${(value / 1000).toFixed(2)}s`
 }
 
 /**
- * 格式化用量百分比（0~100）：最多 1 位小数，如 37.5%、40%；缺失或非有限值显示「—」，显式 0 显示 0%；
+ * 格式化用量百分比（0~100）：最多 1 位小数，如 37.5%、40%；缺失或非有限值为空，显式 0 显示 0%；
  * 非零但不足 0.1% 显示 <0.1%，接近但不足 100% 显示 >99.9%，避免四舍五入成 0% / 100%
  */
 export function formatUsageRate(value?: number | null) {
   if (value === undefined || value === null || !Number.isFinite(value)) {
-    return '—'
+    return ''
   }
   if (value > 0 && value < 0.1) {
     return '<0.1%'
@@ -155,9 +155,9 @@ export function formatUsageCacheCoverage(row?: {
 
 // ========== 【会话明细】相关 ==========
 
-/** 格式化会话消息的 Token：未知时显示 -（区别于 formatTokenCount 的「未取得」），真实 0 显示 0 */
+/** 格式化会话消息的 Token：未知时为空（区别于 formatTokenCount 的「未取得」），真实 0 显示 0 */
 export function formatSessionMessageTokens(value?: number | null) {
-  return value === undefined || value === null ? '-' : formatTokenCount(value)
+  return value === undefined || value === null ? '' : formatTokenCount(value)
 }
 
 /** 格式化会话消息的附加信息：思考、工具、引用只给数量，附件只给文件名 */
@@ -200,10 +200,10 @@ export function getSessionKnowledgeLabel(chunks?: SessionMessageChunk[]) {
 
 // ========== 【音乐】相关 ==========
 
-/** 格式化音乐时长（秒）为 mm:ss；为空时返回 - */
+/** 格式化音乐时长（秒）为 mm:ss；为空时返回空串 */
 export function formatMusicDuration(seconds?: number | null) {
   if (seconds === undefined || seconds === null || Number.isNaN(seconds)) {
-    return '-'
+    return ''
   }
   const total = Math.max(0, Math.floor(seconds))
   const minute = Math.floor(total / 60)
@@ -220,12 +220,12 @@ export function getMusicTitle(title?: string | null) {
 
 /** 获取 MCP 传输方式名称 */
 export function getMcpTransportLabel(transport?: string) {
-  return AI_MCP_TRANSPORT_OPTIONS.find(item => item.value === transport)?.label || transport || '-'
+  return AI_MCP_TRANSPORT_OPTIONS.find(item => item.value === transport)?.label || transport
 }
 
 /** 获得 MCP 服务地址：本地进程没有地址（启动命令在编辑表单回显）；地址由接口去除查询参数后返回 */
 export function formatMcpDisplayUrl(mcp: Partial<Pick<AiMcpRespVO, 'transport' | 'url'>>) {
-  return mcp.transport === AiMcpTransportEnum.STDIO ? '本地进程' : mcp.url || '-'
+  return mcp.transport === AiMcpTransportEnum.STDIO ? '本地进程' : mcp.url
 }
 
 // ========== 【思考配置】相关 ==========
@@ -246,7 +246,7 @@ export function getReasoningLevelLabel(level?: string) {
 /** 格式化短剧时长：秒 → m:ss */
 export function formatDramaDuration(seconds?: number) {
   if (seconds === undefined || seconds === null) {
-    return '-'
+    return ''
   }
   const total = Math.round(seconds)
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
@@ -262,14 +262,13 @@ export function formatVideoOptions(video: Pick<AiVideoRespVO, 'resolution' | 'ra
     duration: video.duration,
     ...video.options,
   }
-  const text = Object.entries(params)
+  return Object.entries(params)
     .filter(([, value]) => value !== undefined && value !== null && value !== '')
     .map(([key, value]) => {
       const display = typeof value === 'boolean' ? (value ? '是' : '否') : value
       return `${AI_VIDEO_OPTION_LABELS[key] || key}：${display}`
     })
     .join('；')
-  return text || '-'
 }
 
 // ========== 【语音】相关 ==========
@@ -282,7 +281,7 @@ export function getSpeechFormatLabel(format?: string) {
 /** 音频大小 */
 export function formatSpeechSize(size?: number) {
   if (!size && size !== 0) {
-    return '-'
+    return ''
   }
   if (size < 1024) {
     return `${size} B`
@@ -302,7 +301,7 @@ export function formatSpeechSpeed(speed?: number) {
 export function getSpeechVoiceLabel(speech: Partial<AiSpeechRespVO>) {
   const voices = SPEECH_PLATFORM_CONFIGS[speech.platform || '']?.voices || []
   const voice = voices.find(item => item.value === speech.voice)
-  return voice ? `${voice.name}（${voice.value}）` : speech.voice || '-'
+  return voice ? `${voice.name}（${voice.value}）` : speech.voice
 }
 
 // ========== 【语音识别】相关 ==========
@@ -310,7 +309,7 @@ export function getSpeechVoiceLabel(speech: Partial<AiSpeechRespVO>) {
 /** 识别耗时：毫秒转秒 */
 export function formatAsrDuration(duration?: number | null) {
   if (duration === undefined || duration === null) {
-    return '-'
+    return ''
   }
   return `${(duration / 1000).toFixed(1)} 秒`
 }

@@ -212,7 +212,7 @@
 import { parseId } from '@/utils/id'
 
 import type { RecruitCandidate } from '@/api/hrm/recruit/candidate'
-import type { RecruitInterview } from '@/api/hrm/recruit/interview'
+import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -265,7 +265,7 @@ const detailData = ref<RecruitCandidate>({
   mobile: '',
   resumeUrls: [],
 }) // 详情数据
-const interviewList = ref<RecruitInterview[]>([]) // 面试记录
+const interviewList = ref<HrmRecruitInterviewRespVO[]>([]) // 面试记录
 const tabIndex = ref(0) // 当前详情分类下标
 const deleting = ref(false) // 删除状态
 const moreActionVisible = ref(false) // 更多操作菜单

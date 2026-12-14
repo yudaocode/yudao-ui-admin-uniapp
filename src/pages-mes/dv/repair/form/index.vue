@@ -36,7 +36,8 @@ definePage({
 const dialog = useDialog()
 const toast = useToast()
 const formMode = ref<RepairFormMode>('create')
-const formData = ref<Partial<MesDvRepairRespVO>>(getDefaultFormData())
+type MesDvRepairFormData = Partial<MesDvRepairSaveReqVO & Pick<MesDvRepairRespVO, 'status' | 'machineryCode' | 'machineryName' | 'machineryBrand' | 'machinerySpecification'>>
+const formData = ref<MesDvRepairFormData>(getDefaultFormData())
 const title = computed(() => {
   const titles: Record<RepairFormMode, string> = {
     create: '新增维修工单',
@@ -73,19 +74,19 @@ const confirmUserName = ref('') // 验收人名称
 const pickerVisible = ref<Record<string, boolean>>({})
 const selectedMachineryText = computed(() => {
   return formData.value.machineryId
-    ? `${formData.value.machineryCode || '-'} ${formData.value.machineryName || ''}`.trim()
+    ? `${formData.value.machineryCode || ''} ${formData.value.machineryName || ''}`.trim()
     : ''
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesDvRepairRespVO> {
+function getDefaultFormData(): MesDvRepairFormData {
   return {
     code: '',
     name: '',
     machineryId: undefined,
-    requireDate: '',
-    finishDate: '',
-    confirmDate: '',
+    requireDate: undefined,
+    finishDate: undefined,
+    confirmDate: undefined,
     result: undefined,
     acceptedUserId: undefined,
     confirmUserId: undefined,
@@ -336,10 +337,11 @@ onMounted(() => {
             @click="openDatePicker('requireDate')"
           />
           <wd-datetime-picker
-            v-model="formData.requireDate"
             v-model:visible="pickerVisible.requireDate"
+            :model-value="formData.requireDate ?? ''"
             title="请选择报修日期"
             type="datetime"
+            @update:model-value="formData.requireDate = $event === '' ? undefined : $event"
           />
           <wd-form-item
             v-if="showFinishFields"
@@ -352,39 +354,38 @@ onMounted(() => {
             @click="openDatePicker('finishDate')"
           />
           <wd-datetime-picker
-            v-model="formData.finishDate"
             v-model:visible="pickerVisible.finishDate"
+            :model-value="formData.finishDate ?? ''"
             title="请选择维修完成日期"
             type="datetime"
+            @update:model-value="formData.finishDate = $event === '' ? undefined : $event"
           />
           <wd-form-item
             v-if="showConfirmFields"
             title="维修人"
             title-width="200rpx"
             prop="acceptedUserId"
-            :value="acceptedUserName || '-'"
+            :value="acceptedUserName"
           />
           <wd-form-item v-if="showDetailFields" title="维修结果" title-width="200rpx" prop="result">
-            <dict-tag v-if="formData.result != null" :type="DICT_TYPE.MES_DV_REPAIR_RESULT" :value="formData.result" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_DV_REPAIR_RESULT" :value="formData.result" />
           </wd-form-item>
           <wd-form-item
             v-if="showDetailFields"
             title="验收日期"
             title-width="200rpx"
             prop="confirmDate"
-            :value="formatDateTime(formData.confirmDate) || '-'"
+            :value="formatDateTime(formData.confirmDate)"
           />
           <wd-form-item
             v-if="showDetailFields"
             title="验收人"
             title-width="200rpx"
             prop="confirmUserId"
-            :value="confirmUserName || '-'"
+            :value="confirmUserName"
           />
           <wd-form-item v-if="props.id" title="单据状态" title-width="200rpx" prop="status">
-            <dict-tag v-if="formData.status != null" :type="DICT_TYPE.MES_DV_REPAIR_STATUS" :value="formData.status" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_DV_REPAIR_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
             <wd-textarea

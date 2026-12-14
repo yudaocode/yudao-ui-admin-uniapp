@@ -208,7 +208,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Discussion, DiscussionReply } from '@/api/oa/discussion'
+import type { DiscussionReply, OaDiscussionRespVO } from '@/api/oa/discussion'
 import { computed, nextTick, reactive, ref, toRef } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -217,7 +217,7 @@ import { useUserStore } from '@/store/user'
 import { formatDateTime } from '@/utils/date'
 
 const props = defineProps<{
-  detail: Discussion
+  detail: OaDiscussionRespVO
 }>()
 
 const emit = defineEmits<{

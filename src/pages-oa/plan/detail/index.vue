@@ -10,19 +10,19 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="标题" :value="detailData?.title ?? '-'" />
+        <wd-cell title="标题" :value="detailData?.title" />
         <wd-cell title="计划类型">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_PLAN_TYPE" :value="detailData.type" />
         </wd-cell>
         <wd-cell title="计划状态">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_PLAN_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="标签" :value="detailData?.label || '-'" />
-        <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime) || '-'" />
-        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime) || '-'" />
-        <wd-cell title="发布人" :value="detailData?.userName || '-'" />
-        <wd-cell title="部门" :value="detailData?.deptName || '-'" />
-        <wd-cell title="发布时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="标签" :value="detailData?.label" />
+        <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime)" />
+        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime)" />
+        <wd-cell title="发布人" :value="detailData?.userName" />
+        <wd-cell title="部门" :value="detailData?.deptName" />
+        <wd-cell title="发布时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 计划内容 -->
@@ -99,7 +99,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Plan } from '@/api/oa/plan'
+import type { OaPlanRespVO } from '@/api/oa/plan'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -125,7 +125,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<Plan>() // 详情数据
+const detailData = ref<OaPlanRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

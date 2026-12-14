@@ -17,7 +17,7 @@
           实发金额（元）
         </view>
         <view class="mt-16rpx text-28rpx text-[#666]">
-          {{ detailData.employeeName || '-' }}
+          {{ detailData.employeeName }}
           <text class="mx-8rpx text-[#ddd]">·</text>
           {{ formatHrmYearMonth(detailData.year, detailData.month) }}
         </view>
@@ -25,20 +25,18 @@
 
       <view class="mt-24rpx">
         <wd-cell-group border>
-          <wd-cell title="工号" :value="detailData.jobNumber || '-'" />
-          <wd-cell title="部门" :value="detailData.deptName || '-'" />
-          <wd-cell title="岗位" :value="detailData.postName || '-'" />
-          <wd-cell title="手机号" :value="detailData.mobile || '-'" />
+          <wd-cell title="工号" :value="detailData.jobNumber" />
+          <wd-cell title="部门" :value="detailData.deptName" />
+          <wd-cell title="岗位" :value="detailData.postName" />
+          <wd-cell title="手机号" :value="detailData.mobile" />
           <wd-cell title="查看状态">
             <dict-tag
-              v-if="detailData.readStatus != null"
               :type="DICT_TYPE.HRM_SALARY_SLIP_READ_STATUS"
               :value="detailData.readStatus"
             />
-            <text v-else>-</text>
           </wd-cell>
-          <wd-cell title="备注" :value="detailData.remark || '-'" />
-          <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+          <wd-cell title="备注" :value="detailData.remark" />
+          <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
         </wd-cell-group>
       </view>
 
@@ -58,7 +56,7 @@
               class="min-w-0 flex-1 truncate text-28rpx"
               :class="option.children?.length ? 'text-[#999] font-semibold' : 'text-[#333]'"
             >
-              {{ option.name || '-' }}
+              {{ option.name }}
             </text>
             <text
               v-if="!option.children?.length"
@@ -76,7 +74,7 @@
             class="mt-16rpx flex items-center justify-between border-t border-[#f0f0f0] pt-16rpx"
           >
             <text class="min-w-0 flex-1 truncate pl-16rpx text-28rpx text-[#333]">
-              {{ child.name || '-' }}
+              {{ child.name }}
             </text>
             <text class="ml-16rpx shrink-0 text-28rpx text-[#333] font-semibold">
               {{ formatYuan(child.value) }}
@@ -99,10 +97,10 @@ import type { SalarySlip, SalarySlipOption } from '@/api/hrm/salary/slip'
 import { onMounted, ref } from 'vue'
 import { getSalarySlip } from '@/api/hrm/salary/slip'
 import { formatHrmYearMonth } from '@/pages-hrm/utils'
-import { formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any

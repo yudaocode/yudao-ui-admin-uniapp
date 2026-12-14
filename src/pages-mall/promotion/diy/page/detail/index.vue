@@ -95,11 +95,11 @@ onUnload(() => {
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
-      <wd-cell title="页面名称" :value="detailData.name || '-'" />
-      <wd-cell title="模板编号" :value="detailData.templateId != null ? String(detailData.templateId) : '-'" />
-      <wd-cell title="备注" :value="detailData.remark || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="编号" :value="detailData.id" />
+      <wd-cell title="页面名称" :value="detailData.name" />
+      <wd-cell title="模板编号" :value="detailData.templateId" />
+      <wd-cell title="备注" :value="detailData.remark" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 预览图 -->
@@ -119,7 +119,6 @@ onUnload(() => {
           enable-preview
         />
       </view>
-      <text v-else class="text-28rpx text-[#999]">-</text>
     </view>
 
     <!-- 装修属性 -->
@@ -128,7 +127,7 @@ onUnload(() => {
         装修属性
       </view>
       <view class="whitespace-pre-wrap break-all rounded-8rpx bg-[#f7f7f7] p-16rpx text-24rpx text-[#666]">
-        {{ formatJson(detailData.property, '-') }}
+        {{ formatJson(detailData.property) }}
       </view>
     </view>
 

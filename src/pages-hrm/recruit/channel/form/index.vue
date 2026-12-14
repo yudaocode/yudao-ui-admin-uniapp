@@ -47,7 +47,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { RecruitChannel } from '@/api/hrm/recruit/channel'
+import type { HrmRecruitChannelRespVO, HrmRecruitChannelSaveReqVO } from '@/api/hrm/recruit/channel'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -72,7 +72,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑招聘渠道' : '新增招聘渠道')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<RecruitChannel>({ // 表单数据
+const formData = ref<HrmRecruitChannelSaveReqVO & Pick<HrmRecruitChannelRespVO, 'systemFlag'>>({ // 表单数据
   id: undefined,
   name: '',
   sort: 0,
@@ -106,7 +106,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data: RecruitChannel = {
+    const data: HrmRecruitChannelSaveReqVO = {
       id: formData.value.id,
       name: formData.value.name,
       sort: formData.value.sort,

@@ -42,7 +42,7 @@ const formData = ref<MemberUserUpdateReqVO>({
   name: '',
   sex: undefined,
   areaId: undefined,
-  birthday: '',
+  birthday: undefined,
   mark: '',
   tagIds: [],
   groupId: undefined,
@@ -65,7 +65,6 @@ async function getDetail() {
   const data = await getUser(props.id)
   formData.value = {
     ...data,
-    birthday: data.birthday || '',
     tagIds: data.tagIds || [],
   }
 }
@@ -78,11 +77,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = {
-      ...formData.value,
-      birthday: formData.value.birthday || undefined,
-    }
-    await updateUser(data)
+    await updateUser(formData.value)
     toast.success('修改成功')
     // 通知列表刷新并返回
     uni.$emit('member:user:reload')
@@ -180,9 +175,10 @@ onMounted(async () => {
             @click="birthdayVisible = true"
           />
           <wd-datetime-picker
-            v-model="formData.birthday"
             v-model:visible="birthdayVisible"
+            :model-value="formData.birthday ?? ''"
             type="date"
+            @update:model-value="formData.birthday = $event === '' ? undefined : $event"
           />
           <yd-tree-select
             v-model="formData.areaId"

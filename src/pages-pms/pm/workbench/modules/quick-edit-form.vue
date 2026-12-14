@@ -13,7 +13,7 @@ import { getWorkItemStatusList } from '@/api/pms/pm/workitem/status'
 import { getIntDictOptions } from '@/hooks/useDict'
 import ProjectMemberFormPicker from '@/pages-pms/pm/project/components/project-member-form-picker.vue'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDateTime } from '@/utils/date'
 
 const emit = defineEmits<{ success: [] }>() // 保存成功事件，供列表刷新
 
@@ -27,7 +27,7 @@ const formData = ref({
   priority: 0 as number,
   statusId: 0 as number,
   assigneeUserId: undefined as number | undefined,
-  endTime: '' as number | '',
+  endTime: '' as Date | '',
 }) // 快捷编辑表单
 
 /** 打开弹窗 */
@@ -37,7 +37,7 @@ async function open(item: PmsWorkbenchWorkItemRespVO) {
     priority: item.priority,
     statusId: item.statusId,
     assigneeUserId: item.assigneeUserId,
-    endTime: item.endTime ? toTimestamp(item.endTime) : '',
+    endTime: item.endTime || '',
   }
   visible.value = true
   const statuses = await getWorkItemStatusList(item.projectId, item.type)

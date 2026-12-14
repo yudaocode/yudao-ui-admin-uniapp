@@ -105,41 +105,37 @@ onMounted(() => {
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="模板名称" :value="detailData.name || '-'" />
+      <wd-cell title="模板名称" :value="detailData.name" />
       <wd-cell title="状态">
-        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
       </wd-cell>
-      <wd-cell title="发放数量" :value="detailData.totalCount === -1 ? '不限' : (detailData.totalCount != null ? String(detailData.totalCount) : '-')" />
-      <wd-cell title="每人限领" :value="detailData.takeLimitCount != null ? String(detailData.takeLimitCount) : '-'" />
+      <wd-cell title="发放数量" :value="detailData.totalCount === -1 ? '不限' : detailData.totalCount" />
+      <wd-cell title="每人限领" :value="detailData.takeLimitCount" />
       <wd-cell title="领取方式">
-        <dict-tag v-if="detailData.takeType != null" :type="DICT_TYPE.PROMOTION_COUPON_TAKE_TYPE" :value="detailData.takeType" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.PROMOTION_COUPON_TAKE_TYPE" :value="detailData.takeType" />
       </wd-cell>
       <wd-cell title="使用门槛" :value="formatDisplayMoney(detailData.usePrice)" />
       <wd-cell title="优惠类型">
-        <dict-tag v-if="detailData.discountType != null" :type="DICT_TYPE.PROMOTION_DISCOUNT_TYPE" :value="detailData.discountType" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.PROMOTION_DISCOUNT_TYPE" :value="detailData.discountType" />
       </wd-cell>
       <wd-cell v-if="detailData.discountType === PromotionDiscountTypeEnum.PRICE" title="优惠金额" :value="formatDisplayMoney(detailData.discountPrice)" />
       <template v-else-if="detailData.discountType === PromotionDiscountTypeEnum.PERCENT">
-        <wd-cell title="折扣百分比" :value="detailData.discountPercent != null ? `${detailData.discountPercent}%` : '-'" />
+        <wd-cell title="折扣百分比" :value="detailData.discountPercent != null ? `${detailData.discountPercent}%` : ''" />
         <wd-cell title="最多优惠" :value="formatDisplayMoney(detailData.discountLimitPrice)" />
       </template>
       <wd-cell title="有效期类型">
-        <dict-tag v-if="detailData.validityType != null" :type="DICT_TYPE.PROMOTION_COUPON_TEMPLATE_VALIDITY_TYPE" :value="detailData.validityType" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.PROMOTION_COUPON_TEMPLATE_VALIDITY_TYPE" :value="detailData.validityType" />
       </wd-cell>
       <template v-if="detailData.validityType === CouponTemplateValidityTypeEnum.DATE">
-        <wd-cell title="固定开始" :value="formatDateTime(detailData.validStartTime) || '-'" />
-        <wd-cell title="固定结束" :value="formatDateTime(detailData.validEndTime) || '-'" />
+        <wd-cell title="固定开始" :value="formatDateTime(detailData.validStartTime)" />
+        <wd-cell title="固定结束" :value="formatDateTime(detailData.validEndTime)" />
       </template>
       <template v-else-if="detailData.validityType === CouponTemplateValidityTypeEnum.TERM">
-        <wd-cell title="领取后生效" :value="detailData.fixedStartTerm != null ? `第 ${detailData.fixedStartTerm} 天` : '-'" />
-        <wd-cell title="有效天数" :value="detailData.fixedEndTerm != null ? `${detailData.fixedEndTerm} 天` : '-'" />
+        <wd-cell title="领取后生效" :value="detailData.fixedStartTerm != null ? `第 ${detailData.fixedStartTerm} 天` : ''" />
+        <wd-cell title="有效天数" :value="detailData.fixedEndTerm != null ? `${detailData.fixedEndTerm} 天` : ''" />
       </template>
-      <wd-cell title="已领取" :value="detailData.takeCount != null ? String(detailData.takeCount) : '-'" />
-      <wd-cell title="已使用" :value="detailData.useCount != null ? String(detailData.useCount) : '-'" />
+      <wd-cell title="已领取" :value="detailData.takeCount" />
+      <wd-cell title="已使用" :value="detailData.useCount" />
     </wd-cell-group>
 
     <!-- 底部操作 -->

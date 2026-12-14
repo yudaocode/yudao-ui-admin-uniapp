@@ -11,7 +11,7 @@ import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createStockTakingPlan, getStockTakingPlan, updateStockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
 import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, MesAutoCodeRuleCode, MesWmStockTakingTypeEnum } from '@/utils/constants'
-import { formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
 import PlanParamList from '../components/plan-param-list.vue'
@@ -53,7 +53,7 @@ const formSchema = createFormSchema({
         if (!isDynamicType.value || !formData.value.startTime || !formData.value.endTime) {
           return true
         }
-        return toTimestamp(formData.value.endTime) > toTimestamp(formData.value.startTime)
+        return formData.value.endTime > formData.value.startTime
           || '结束时间必须晚于开始时间'
       },
     },

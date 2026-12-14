@@ -119,14 +119,15 @@
             prop="latestEntryTime"
             is-link
             placeholder="请选择时间"
-            :value="formatDateTime(latestEntryTimePicker) || ''"
+            :value="formatDateTime(formData.latestEntryTime)"
             @click="latestEntryTimeVisible = true"
           />
           <wd-datetime-picker
-            v-model="latestEntryTimePicker"
             v-model:visible="latestEntryTimeVisible"
+            :model-value="formData.latestEntryTime ?? ''"
             title="请选择最迟到岗时间"
             type="datetime"
+            @update:model-value="formData.latestEntryTime = $event === '' ? undefined : $event"
           />
           <wd-form-item title="年龄要求" title-width="200rpx" prop="minAge" vertical>
             <view class="w-full">
@@ -221,7 +222,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AreaNodeRespVO } from '@/api/system/area'
-import type { RecruitPost } from '@/api/hrm/recruit/post'
+import type { HrmRecruitPostSaveReqVO } from '@/api/hrm/recruit/post'
 import type { RecruitPostType } from '@/api/hrm/recruit/post/type'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -270,9 +271,8 @@ const areaTree = ref<AreaNodeRespVO[]>([])
 const postTypeTree = ref<RecruitPostType[]>([])
 const salaryNegotiable = ref(false)
 const ageUnlimited = ref(false)
-const latestEntryTimePicker = ref<string | number>('') // 最迟到岗时间本地值
 const latestEntryTimeVisible = ref(false) // 最迟到岗时间选择器
-const formData = ref<RecruitPost>({
+const formData = ref<HrmRecruitPostSaveReqVO>({
   id: undefined,
   postName: '',
   deptId: undefined,
@@ -362,9 +362,6 @@ async function getDetail() {
     ...data,
     interviewEmployeeIds: data.interviewEmployeeIds ?? [],
   }
-  latestEntryTimePicker.value = data.latestEntryTime
-    ? Number(data.latestEntryTime)
-    : ''
   if (salaryNegotiable.value) {
     formData.value.minSalary = undefined
     formData.value.maxSalary = undefined
@@ -385,7 +382,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data: RecruitPost = {
+    const data: HrmRecruitPostSaveReqVO = {
       ...formData.value,
       minSalary: salaryNegotiable.value ? SALARY_NEGOTIABLE_VALUE : formData.value.minSalary,
       maxSalary: salaryNegotiable.value ? SALARY_NEGOTIABLE_VALUE : formData.value.maxSalary,
@@ -394,9 +391,6 @@ async function handleSubmit() {
         : formData.value.salaryUnit,
       minAge: ageUnlimited.value ? AGE_UNLIMITED_VALUE : formData.value.minAge,
       maxAge: ageUnlimited.value ? AGE_UNLIMITED_VALUE : formData.value.maxAge,
-      latestEntryTime: latestEntryTimePicker.value
-        ? Number(latestEntryTimePicker.value)
-        : undefined,
       interviewEmployeeIds: formData.value.interviewEmployeeIds ?? [],
     }
     if (props.id) {

@@ -32,7 +32,7 @@ function handleBack() {
 
 /** 复制文本并提示 */
 function handleCopyText(text?: string, title?: string) {
-  if (!text || text === '-') {
+  if (!text) {
     return
   }
   uni.setClipboardData({
@@ -64,7 +64,7 @@ function getRequestInfo() {
   if (detailData.value?.requestMethod && detailData.value?.requestUrl) {
     return `${detailData.value.requestMethod} ${detailData.value.requestUrl}`
   }
-  return '-'
+  return ''
 }
 
 /** 获取请求时间范围 */
@@ -72,7 +72,7 @@ function getRequestTimeRange() {
   if (detailData.value?.beginTime && detailData.value?.endTime) {
     return `${formatDateTime(detailData.value.beginTime)} ~ ${formatDateTime(detailData.value.endTime)}`
   }
-  return '-'
+  return ''
 }
 
 /** 初始化 */
@@ -112,7 +112,7 @@ onMounted(getDetail)
           </view>
         </wd-cell>
         <wd-cell title="请求时间" :value="getRequestTimeRange()" />
-        <wd-cell title="请求耗时" :value="detailData?.duration !== undefined ? `${detailData.duration} ms` : '-'" />
+        <wd-cell title="请求耗时" :value="detailData?.duration !== undefined ? `${detailData.duration} ms` : ''" />
         <wd-cell title="操作结果">
           <template v-if="detailData?.resultCode === 0">
             <wd-tag type="success" variant="plain">
@@ -121,9 +121,6 @@ onMounted(getDetail)
           </template>
           <template v-else-if="detailData?.resultCode">
             <text>失败 | {{ detailData.resultCode }} | {{ detailData.resultMsg }}</text>
-          </template>
-          <template v-else>
-            <text>-</text>
           </template>
         </wd-cell>
         <wd-cell title="操作模块" :value="detailData?.operateModule" />

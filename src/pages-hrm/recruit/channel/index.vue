@@ -37,7 +37,7 @@
             <dict-tag v-if="item.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">渠道编号：</text>{{ item.id ?? '-' }}
+            <text class="mr-8rpx text-[#999]">渠道编号：</text>{{ item.id }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">系统内置：</text>{{ item.systemFlag ? '是' : '否' }}
@@ -50,7 +50,7 @@
             <text class="line-clamp-1">{{ item.remark }}</text>
           </view>
           <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) }}
           </view>
         </view>
       </view>
@@ -68,7 +68,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { RecruitChannel } from '@/api/hrm/recruit/channel'
+import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getRecruitChannelPage } from '@/api/hrm/recruit/channel'
@@ -86,7 +86,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<RecruitChannel[]>([]) // 列表数据
+const list = ref<HrmRecruitChannelRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -133,7 +133,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: RecruitChannel) {
+function handleDetail(item: HrmRecruitChannelRespVO) {
   uni.navigateTo({
     url: `/pages-hrm/recruit/channel/detail/index?id=${item.id}`,
   })

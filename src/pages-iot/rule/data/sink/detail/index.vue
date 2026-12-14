@@ -30,20 +30,20 @@ const deleting = ref(false)
 const config = computed<DataSinkConfig>(() => detailData.value?.config || {})
 const sinkType = computed(() => detailData.value?.type)
 
-/** 格式化标量值，空值兜底 - */
+/** 格式化标量值，空值为空 */
 function formatValue(value: any) {
-  return value === undefined || value === null || value === '' ? '-' : String(value)
+  return value === undefined || value === null || value === '' ? '' : String(value)
 }
 
 /** 格式化敏感配置，详情页不直接展示凭据 */
 function formatSecret(value: any) {
-  return value ? '******' : '-'
+  return value ? '******' : ''
 }
 
 /** 格式化布尔值为是/否 */
 function formatBool(value: any) {
   if (value === undefined || value === null) {
-    return '-'
+    return ''
   }
   return value ? '是' : '否'
 }
@@ -51,10 +51,10 @@ function formatBool(value: any) {
 /** 格式化对象字段为 JSON 文本 */
 function formatObject(value: any) {
   if (!value || typeof value !== 'object') {
-    return '-'
+    return ''
   }
   if (!Object.keys(value).length) {
-    return '-'
+    return ''
   }
   return JSON.stringify(value)
 }
@@ -110,38 +110,38 @@ onShow(() => {
     <!-- 基本信息 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="目的编号" :value="String(detailData?.id || '-')" />
-        <wd-cell title="目的名称" :value="detailData?.name || '-'" />
+        <wd-cell title="目的编号" :value="detailData?.id" />
+        <wd-cell title="目的名称" :value="detailData?.name" />
         <wd-cell title="目的状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
         <wd-cell title="目的类型">
           <dict-tag :type="DICT_TYPE.IOT_DATA_SINK_TYPE_ENUM" :value="detailData?.type" />
         </wd-cell>
-        <wd-cell title="目的描述" :value="detailData?.description || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="目的描述" :value="detailData?.description" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 配置信息：按目的类型逐字段展示 -->
       <wd-cell-group class="mt-24rpx" border>
         <!-- HTTP -->
         <template v-if="sinkType === IotDataSinkTypeEnum.HTTP">
-          <wd-cell title="请求地址" :value="config.url || '-'" />
-          <wd-cell title="请求方法" :value="config.method || '-'" />
+          <wd-cell title="请求地址" :value="config.url" />
+          <wd-cell title="请求方法" :value="config.method" />
           <wd-cell title="请求头" :value="formatObject(config.headers)" />
           <wd-cell title="请求参数" :value="formatObject(config.query)" />
-          <wd-cell title="请求体" :value="config.body || '-'" />
+          <wd-cell title="请求体" :value="config.body" />
         </template>
 
         <!-- TCP -->
         <template v-else-if="sinkType === IotDataSinkTypeEnum.TCP">
-          <wd-cell title="服务器地址" :value="config.host || '-'" />
+          <wd-cell title="服务器地址" :value="config.host" />
           <wd-cell title="端口" :value="formatValue(config.port)" />
           <wd-cell title="连接超时" :value="formatValue(config.connectTimeoutMs)" />
           <wd-cell title="读取超时" :value="formatValue(config.readTimeoutMs)" />
           <wd-cell title="启用 SSL" :value="formatBool(config.ssl)" />
-          <wd-cell v-if="config.ssl" title="SSL 证书" :value="config.sslCertPath || '-'" />
-          <wd-cell title="数据格式" :value="config.dataFormat || '-'" />
+          <wd-cell v-if="config.ssl" title="SSL 证书" :value="config.sslCertPath" />
+          <wd-cell title="数据格式" :value="config.dataFormat" />
           <wd-cell title="心跳间隔" :value="formatValue(config.heartbeatIntervalMs)" />
           <wd-cell title="重连间隔" :value="formatValue(config.reconnectIntervalMs)" />
           <wd-cell title="最大重连" :value="formatValue(config.maxReconnectAttempts)" />
@@ -149,15 +149,15 @@ onShow(() => {
 
         <!-- WebSocket -->
         <template v-else-if="sinkType === IotDataSinkTypeEnum.WEBSOCKET">
-          <wd-cell title="服务器地址" :value="config.serverUrl || '-'" />
+          <wd-cell title="服务器地址" :value="config.serverUrl" />
           <wd-cell title="连接超时" :value="formatValue(config.connectTimeoutMs)" />
           <wd-cell title="发送超时" :value="formatValue(config.sendTimeoutMs)" />
           <wd-cell title="心跳间隔" :value="formatValue(config.heartbeatIntervalMs)" />
-          <wd-cell title="心跳消息" :value="config.heartbeatMessage || '-'" />
-          <wd-cell title="子协议" :value="config.subprotocols || '-'" />
-          <wd-cell title="请求头" :value="config.customHeaders || '-'" />
+          <wd-cell title="心跳消息" :value="config.heartbeatMessage" />
+          <wd-cell title="子协议" :value="config.subprotocols" />
+          <wd-cell title="请求头" :value="config.customHeaders" />
           <wd-cell title="验证 SSL" :value="formatBool(config.verifySslCert)" />
-          <wd-cell title="数据格式" :value="config.dataFormat || '-'" />
+          <wd-cell title="数据格式" :value="config.dataFormat" />
           <wd-cell title="重连间隔" :value="formatValue(config.reconnectIntervalMs)" />
           <wd-cell title="最大重连" :value="formatValue(config.maxReconnectAttempts)" />
           <wd-cell title="启用压缩" :value="formatBool(config.enableCompression)" />
@@ -167,59 +167,59 @@ onShow(() => {
 
         <!-- MQTT -->
         <template v-else-if="sinkType === IotDataSinkTypeEnum.MQTT">
-          <wd-cell title="服务地址" :value="config.url || '-'" />
-          <wd-cell title="用户名" :value="config.username || '-'" />
+          <wd-cell title="服务地址" :value="config.url" />
+          <wd-cell title="用户名" :value="config.username" />
           <wd-cell title="密码" :value="formatSecret(config.password)" />
-          <wd-cell title="客户端 ID" :value="config.clientId || '-'" />
-          <wd-cell title="主题" :value="config.topic || '-'" />
+          <wd-cell title="客户端 ID" :value="config.clientId" />
+          <wd-cell title="主题" :value="config.topic" />
         </template>
 
         <!-- Database -->
         <template v-else-if="sinkType === IotDataSinkTypeEnum.DATABASE">
-          <wd-cell title="JDBC 地址" :value="config.jdbcUrl || '-'" />
-          <wd-cell title="用户名" :value="config.username || '-'" />
+          <wd-cell title="JDBC 地址" :value="config.jdbcUrl" />
+          <wd-cell title="用户名" :value="config.username" />
           <wd-cell title="密码" :value="formatSecret(config.password)" />
-          <wd-cell title="目标表名" :value="config.tableName || '-'" />
+          <wd-cell title="目标表名" :value="config.tableName" />
         </template>
 
         <!-- RocketMQ -->
         <template v-else-if="sinkType === IotDataSinkTypeEnum.ROCKETMQ">
-          <wd-cell title="NameServer" :value="config.nameServer || '-'" />
+          <wd-cell title="NameServer" :value="config.nameServer" />
           <wd-cell title="AccessKey" :value="formatSecret(config.accessKey)" />
           <wd-cell title="SecretKey" :value="formatSecret(config.secretKey)" />
-          <wd-cell title="消费组" :value="config.group || '-'" />
-          <wd-cell title="主题" :value="config.topic || '-'" />
-          <wd-cell title="标签" :value="config.tags || '-'" />
+          <wd-cell title="消费组" :value="config.group" />
+          <wd-cell title="主题" :value="config.topic" />
+          <wd-cell title="标签" :value="config.tags" />
         </template>
 
         <!-- Kafka -->
         <template v-else-if="sinkType === IotDataSinkTypeEnum.KAFKA">
-          <wd-cell title="服务地址" :value="config.bootstrapServers || '-'" />
-          <wd-cell title="用户名" :value="config.username || '-'" />
+          <wd-cell title="服务地址" :value="config.bootstrapServers" />
+          <wd-cell title="用户名" :value="config.username" />
           <wd-cell title="密码" :value="formatSecret(config.password)" />
           <wd-cell title="启用 SSL" :value="formatBool(config.ssl)" />
-          <wd-cell title="主题" :value="config.topic || '-'" />
+          <wd-cell title="主题" :value="config.topic" />
         </template>
 
         <!-- RabbitMQ -->
         <template v-else-if="sinkType === IotDataSinkTypeEnum.RABBITMQ">
-          <wd-cell title="主机地址" :value="config.host || '-'" />
+          <wd-cell title="主机地址" :value="config.host" />
           <wd-cell title="端口" :value="formatValue(config.port)" />
-          <wd-cell title="虚拟主机" :value="config.virtualHost || '-'" />
-          <wd-cell title="用户名" :value="config.username || '-'" />
+          <wd-cell title="虚拟主机" :value="config.virtualHost" />
+          <wd-cell title="用户名" :value="config.username" />
           <wd-cell title="密码" :value="formatSecret(config.password)" />
-          <wd-cell title="交换机" :value="config.exchange || '-'" />
-          <wd-cell title="路由键" :value="config.routingKey || '-'" />
-          <wd-cell title="队列" :value="config.queue || '-'" />
+          <wd-cell title="交换机" :value="config.exchange" />
+          <wd-cell title="路由键" :value="config.routingKey" />
+          <wd-cell title="队列" :value="config.queue" />
         </template>
 
         <!-- RedisStream -->
         <template v-else-if="sinkType === IotDataSinkTypeEnum.REDIS_STREAM">
-          <wd-cell title="主机地址" :value="config.host || '-'" />
+          <wd-cell title="主机地址" :value="config.host" />
           <wd-cell title="端口" :value="formatValue(config.port)" />
           <wd-cell title="密码" :value="formatSecret(config.password)" />
           <wd-cell title="数据库" :value="formatValue(config.database)" />
-          <wd-cell title="主题" :value="config.topic || '-'" />
+          <wd-cell title="主题" :value="config.topic" />
         </template>
       </wd-cell-group>
     </view>

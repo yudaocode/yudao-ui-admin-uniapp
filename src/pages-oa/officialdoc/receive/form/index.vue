@@ -54,10 +54,10 @@
           />
           <wd-form-item title="收文时间" title-width="220rpx" prop="receiveTime">
             <view class="flex items-center justify-end gap-12rpx" @click="receiveTimeVisible = true">
-              <text class="text-28rpx" :class="receiveTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ receiveTime === '' ? '请选择收文时间' : formatDateTime(receiveTime) }}
+              <text class="text-28rpx" :class="formData.receiveTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.receiveTime == null ? '请选择收文时间' : formatDateTime(formData.receiveTime) }}
               </text>
-              <text v-if="receiveTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="receiveTime = ''">
+              <text v-if="formData.receiveTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.receiveTime = undefined">
                 清除
               </text>
             </view>
@@ -66,10 +66,10 @@
           <UserFormPicker v-model="formData.handlerUserId" label="主办人" label-width="220rpx" prop="handlerUserId" placeholder="请选择主办人" />
           <wd-form-item title="办理期限" title-width="220rpx" prop="deadlineTime">
             <view class="flex items-center justify-end gap-12rpx" @click="deadlineTimeVisible = true">
-              <text class="text-28rpx" :class="deadlineTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ deadlineTime === '' ? '请选择办理期限' : formatDateTime(deadlineTime) }}
+              <text class="text-28rpx" :class="formData.deadlineTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.deadlineTime == null ? '请选择办理期限' : formatDateTime(formData.deadlineTime) }}
               </text>
-              <text v-if="deadlineTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="deadlineTime = ''">
+              <text v-if="formData.deadlineTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.deadlineTime = undefined">
                 清除
               </text>
             </view>
@@ -124,8 +124,20 @@
           </wd-form-item>
         </wd-cell-group>
       </wd-form>
-      <wd-datetime-picker v-model="receiveTime" v-model:visible="receiveTimeVisible" type="datetime" title="收文时间" />
-      <wd-datetime-picker v-model="deadlineTime" v-model:visible="deadlineTimeVisible" type="datetime" title="办理期限" />
+      <wd-datetime-picker
+        v-model:visible="receiveTimeVisible"
+        :model-value="formData.receiveTime ?? ''"
+        type="datetime"
+        title="收文时间"
+        @update:model-value="formData.receiveTime = $event === '' ? undefined : $event"
+      />
+      <wd-datetime-picker
+        v-model:visible="deadlineTimeVisible"
+        :model-value="formData.deadlineTime ?? ''"
+        type="datetime"
+        title="办理期限"
+        @update:model-value="formData.deadlineTime = $event === '' ? undefined : $event"
+      />
     </view>
 
     <!-- 底部保存按钮 -->
@@ -144,7 +156,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OfficialDocReceive } from '@/api/oa/officialdoc/receive'
+import type { OaOfficialDocReceiveRespVO, OaOfficialDocReceiveSaveReqVO } from '@/api/oa/officialdoc/receive'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createOfficialDocReceive, getOfficialDocReceive, updateOfficialDocReceive } from '@/api/oa/officialdoc/receive'
@@ -153,9 +165,9 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import { OA_OFFICIAL_DOC_RECEIVE_TYPE } from '../../../utils/constants'
+import { OA_OFFICIAL_DOC_RECEIVE_TYPE } from '../../../utils'
 
 const props = defineProps<{
   id?: string
@@ -171,7 +183,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑公文收文' : '新增公文收文')
 const formLoading = ref(false)
-const formData = ref<Partial<OfficialDocReceive>>({
+const formData = ref<Partial<OaOfficialDocReceiveSaveReqVO> & Pick<OaOfficialDocReceiveRespVO, 'sendId' | 'signerName'>>({
   id: undefined,
   title: '',
   documentNo: '',
@@ -187,8 +199,6 @@ const formData = ref<Partial<OfficialDocReceive>>({
   fileUrls: [],
   formalFileUrl: '',
 })
-const receiveTime = ref<number | ''>('') // 收文时间选择器值，空字符串承接未选择
-const deadlineTime = ref<number | ''>('') // 办理期限选择器值，空字符串承接未选择
 const receiveTimeVisible = ref(false) // 收文时间选择器显示状态
 const deadlineTimeVisible = ref(false)
 const formSchema = createFormSchema({
@@ -214,10 +224,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const data = await getOfficialDocReceive(props.id as unknown as number)
-  formData.value = data
-  receiveTime.value = data.receiveTime ? toTimestamp(data.receiveTime) : ''
-  deadlineTime.value = data.deadlineTime ? toTimestamp(data.deadlineTime) : ''
+  formData.value = await getOfficialDocReceive(props.id as unknown as number)
 }
 
 /** 提交表单：保存为草稿，提交审批在详情页操作 */
@@ -226,7 +233,7 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
-  if (receiveTime.value === '') {
+  if (formData.value.receiveTime == null) {
     toast.warning('请选择收文时间')
     return
   }
@@ -234,11 +241,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 日期取当天零点时间戳，由后端 Jackson 反序列化为 LocalDateTime
-    const data = {
-      ...formData.value,
-      receiveTime: receiveTime.value,
-      deadlineTime: deadlineTime.value === '' ? undefined : deadlineTime.value,
-    } as unknown as OfficialDocReceive
+    const data = formData.value as OaOfficialDocReceiveSaveReqVO
     if (props.id) {
       await updateOfficialDocReceive(data)
       toast.success('修改成功')
@@ -258,7 +261,7 @@ onMounted(() => {
   // 手工收文的收文部门固定为本人部门，关联发文时由发文带入
   if (!props.id) {
     formData.value.receiveDeptId = useUserStore().userInfo?.deptId
-    receiveTime.value = Date.now() // 收文时间默认当前时间
+    formData.value.receiveTime = Date.now() // 收文时间默认当前时间
   }
   getDetail()
 })

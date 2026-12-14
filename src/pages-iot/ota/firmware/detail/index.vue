@@ -173,24 +173,24 @@ onShow(() => {
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <!-- 基本信息 -->
       <wd-cell-group border>
-        <wd-cell title="固件编号" :value="String(detailData?.id || '-')" />
-        <wd-cell title="固件名称" :value="detailData?.name || '-'" />
-        <wd-cell title="所属产品" :value="detailData?.productName || String(detailData?.productId || '-')" />
-        <wd-cell title="版本号" :value="detailData?.version || '-'" />
+        <wd-cell title="固件编号" :value="detailData?.id" />
+        <wd-cell title="固件名称" :value="detailData?.name" />
+        <wd-cell title="所属产品" :value="detailData?.productName || detailData?.productId" />
+        <wd-cell title="版本号" :value="detailData?.version" />
         <wd-cell title="文件地址">
           <view class="break-all text-right text-26rpx text-[#666]">
-            {{ detailData?.fileUrl || '-' }}
+            {{ detailData?.fileUrl }}
           </view>
         </wd-cell>
         <wd-cell title="文件大小" :value="formatFileSize(detailData?.fileSize)" />
-        <wd-cell title="签名算法" :value="detailData?.fileDigestAlgorithm || '-'" />
+        <wd-cell title="签名算法" :value="detailData?.fileDigestAlgorithm" />
         <wd-cell title="签名结果">
           <view class="break-all text-right text-26rpx text-[#666]">
-            {{ detailData?.fileDigestValue || '-' }}
+            {{ detailData?.fileDigestValue }}
           </view>
         </wd-cell>
-        <wd-cell title="固件描述" :value="detailData?.description || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="固件描述" :value="detailData?.description" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 升级概览 -->

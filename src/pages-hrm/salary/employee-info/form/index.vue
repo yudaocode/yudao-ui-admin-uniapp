@@ -88,10 +88,10 @@
           class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
         >
           <view class="mb-8rpx text-28rpx text-[#333] font-medium">
-            {{ row.name || '-' }}
+            {{ row.name }}
           </view>
           <view class="mb-16rpx text-24rpx text-[#999]">
-            编码：{{ row.code ?? '-' }}
+            编码：{{ row.code }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
             试用期工资
@@ -136,7 +136,7 @@ import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { SalaryOption, SalaryOptionValue } from '@/api/hrm/salary/config/option'
-import type { SalaryChangeTemplate } from '@/api/hrm/salary/config/change-template'
+import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
 import type { SalaryEmployeeInfoUpdateReq } from '@/api/hrm/salary/employee-info'
 import dayjs from 'dayjs'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -155,11 +155,11 @@ import {
   HrmSalaryOptionCategoryCode,
   HrmSalaryRecordType,
 } from '@/pages-hrm/utils'
-import { formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   employeeId?: number | any
@@ -177,7 +177,7 @@ const toast = useToast()
 const formRef = ref<FormInstance>() // 表单引用
 const formLoading = ref(false) // 表单提交状态
 const salaryOptionList = ref<SalaryOption[]>([]) // 薪资项列表
-const salaryTemplateList = ref<SalaryChangeTemplate[]>([]) // 调薪模板列表
+const salaryTemplateList = ref<HrmSalaryChangeTemplateRespVO[]>([]) // 调薪模板列表
 const selectedTemplateId = ref<number>() // 已选调薪模板
 const minEffectDate = ref<string>() // 最早调薪生效日期
 const beforeTotal = ref(0) // 调整前正式工资

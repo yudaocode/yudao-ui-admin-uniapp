@@ -69,7 +69,7 @@ function getDefaultFormData(): MesDvCheckRecordFormData {
   return {
     planId: undefined,
     machineryId: undefined,
-    checkTime: '',
+    checkTime: undefined,
     userId: undefined,
     status: undefined,
     remark: '',
@@ -246,10 +246,11 @@ onMounted(() => {
             @click="pickerVisible.checkTime = true"
           />
           <wd-datetime-picker
-            v-model="formData.checkTime"
             v-model:visible="pickerVisible.checkTime"
+            :model-value="formData.checkTime ?? ''"
             title="请选择点检时间"
             type="datetime"
+            @update:model-value="formData.checkTime = $event === '' ? undefined : $event"
           />
           <wd-form-item v-if="props.id" title="状态" title-width="200rpx" prop="status">
             <dict-tag :type="DICT_TYPE.MES_DV_CHECK_RECORD_STATUS" :value="formData.status" />

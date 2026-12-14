@@ -48,30 +48,30 @@
           />
           <wd-form-item title="购买时间" title-width="220rpx" prop="purchaseTime">
             <view class="flex items-center justify-end gap-12rpx" @click="purchaseVisible = true">
-              <text class="text-28rpx" :class="purchaseTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ purchaseTime === '' ? '请选择购买时间' : formatDateTime(purchaseTime) }}
+              <text class="text-28rpx" :class="formData.purchaseTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.purchaseTime == null ? '请选择购买时间' : formatDateTime(formData.purchaseTime) }}
               </text>
-              <text v-if="purchaseTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="purchaseTime = ''">
+              <text v-if="formData.purchaseTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.purchaseTime = undefined">
                 清除
               </text>
             </view>
           </wd-form-item>
           <wd-form-item title="启用时间" title-width="220rpx" prop="enableTime">
             <view class="flex items-center justify-end gap-12rpx" @click="enableVisible = true">
-              <text class="text-28rpx" :class="enableTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ enableTime === '' ? '请选择启用时间' : formatDateTime(enableTime) }}
+              <text class="text-28rpx" :class="formData.enableTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.enableTime == null ? '请选择启用时间' : formatDateTime(formData.enableTime) }}
               </text>
-              <text v-if="enableTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="enableTime = ''">
+              <text v-if="formData.enableTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.enableTime = undefined">
                 清除
               </text>
             </view>
           </wd-form-item>
           <wd-form-item title="停用时间" title-width="220rpx" prop="disableTime">
             <view class="flex items-center justify-end gap-12rpx" @click="disableVisible = true">
-              <text class="text-28rpx" :class="disableTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ disableTime === '' ? '请选择停用时间' : formatDateTime(disableTime) }}
+              <text class="text-28rpx" :class="formData.disableTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.disableTime == null ? '请选择停用时间' : formatDateTime(formData.disableTime) }}
               </text>
-              <text v-if="disableTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="disableTime = ''">
+              <text v-if="formData.disableTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.disableTime = undefined">
                 清除
               </text>
             </view>
@@ -97,9 +97,27 @@
           </wd-form-item>
         </wd-cell-group>
       </wd-form>
-      <wd-datetime-picker v-model="purchaseTime" v-model:visible="purchaseVisible" type="datetime" title="购买时间" />
-      <wd-datetime-picker v-model="enableTime" v-model:visible="enableVisible" type="datetime" title="启用时间" />
-      <wd-datetime-picker v-model="disableTime" v-model:visible="disableVisible" type="datetime" title="停用时间" />
+      <wd-datetime-picker
+        v-model:visible="purchaseVisible"
+        :model-value="formData.purchaseTime ?? ''"
+        type="datetime"
+        title="购买时间"
+        @update:model-value="formData.purchaseTime = $event === '' ? undefined : $event"
+      />
+      <wd-datetime-picker
+        v-model:visible="enableVisible"
+        :model-value="formData.enableTime ?? ''"
+        type="datetime"
+        title="启用时间"
+        @update:model-value="formData.enableTime = $event === '' ? undefined : $event"
+      />
+      <wd-datetime-picker
+        v-model:visible="disableVisible"
+        :model-value="formData.disableTime ?? ''"
+        type="datetime"
+        title="停用时间"
+        @update:model-value="formData.disableTime = $event === '' ? undefined : $event"
+      />
     </view>
 
     <!-- 底部保存按钮 -->
@@ -118,7 +136,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Seal } from '@/api/oa/seal'
+import type { OaSealSaveReqVO } from '@/api/oa/seal'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createSeal, getSeal, updateSeal } from '@/api/oa/seal'
@@ -126,7 +144,7 @@ import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -143,7 +161,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑印章' : '新增印章')
 const formLoading = ref(false)
-const formData = ref<Partial<Seal>>({
+const formData = ref<Partial<OaSealSaveReqVO>>({
   id: undefined,
   deptId: undefined,
   name: '',
@@ -156,9 +174,6 @@ const formData = ref<Partial<Seal>>({
   sort: 0,
   remark: '',
 })
-const purchaseTime = ref<number | ''>('') // 购买时间选择器值，空字符串承接未选择
-const enableTime = ref<number | ''>('') // 启用时间选择器值，空字符串承接未选择
-const disableTime = ref<number | ''>('') // 停用时间选择器值，空字符串承接未选择
 const purchaseVisible = ref(false) // 购买时间选择器显示状态
 const enableVisible = ref(false) // 启用时间选择器显示状态
 const disableVisible = ref(false) // 停用时间选择器显示状态
@@ -184,11 +199,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const data = await getSeal(props.id as unknown as number)
-  formData.value = data
-  purchaseTime.value = data.purchaseTime ? toTimestamp(data.purchaseTime) : ''
-  enableTime.value = data.enableTime ? toTimestamp(data.enableTime) : ''
-  disableTime.value = data.disableTime ? toTimestamp(data.disableTime) : ''
+  formData.value = await getSeal(props.id as unknown as number)
 }
 
 /** 提交表单 */
@@ -200,13 +211,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    // 时间戳由后端 Jackson 反序列化为 LocalDateTime
-    const data = {
-      ...formData.value,
-      purchaseTime: purchaseTime.value === '' ? undefined : purchaseTime.value,
-      enableTime: enableTime.value === '' ? undefined : enableTime.value,
-      disableTime: disableTime.value === '' ? undefined : disableTime.value,
-    } as unknown as Seal
+    const data = formData.value as OaSealSaveReqVO
     if (props.id) {
       await updateSeal(data)
       toast.success('修改成功')

@@ -74,7 +74,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ResignApply } from '@/api/oa/resign'
+import type { OaResignApplySaveReqVO } from '@/api/oa/resign'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createResignApply, getResignApply, updateResignApply } from '@/api/oa/resign'
@@ -97,7 +97,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑离职申请' : '新增离职申请')
 const formLoading = ref(false)
-const formData = ref<Partial<ResignApply>>({
+const formData = ref<Partial<OaResignApplySaveReqVO>>({
   id: undefined,
   title: '',
   urgency: undefined,
@@ -138,10 +138,10 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     if (props.id) {
-      await updateResignApply(formData.value)
+      await updateResignApply(formData.value as OaResignApplySaveReqVO)
       toast.success('修改成功')
     } else {
-      await createResignApply(formData.value)
+      await createResignApply(formData.value as OaResignApplySaveReqVO)
       toast.success('保存成功')
     }
     uni.$emit('oa:resign:reload')

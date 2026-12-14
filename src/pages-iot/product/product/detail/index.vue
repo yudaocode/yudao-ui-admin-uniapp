@@ -40,7 +40,7 @@ const showNetType = computed(() => {
 }) // 仅直连/网关展示联网方式
 const productSecretText = computed(() => {
   if (!detailData.value?.productSecret) {
-    return '-'
+    return ''
   }
   return secretVisible.value ? detailData.value.productSecret : '******'
 })
@@ -168,7 +168,6 @@ onShow(() => {
             mode="aspectFill"
             enable-preview
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="产品图片">
           <wd-img
@@ -180,13 +179,12 @@ onShow(() => {
             mode="aspectFill"
             enable-preview
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="产品编号" :value="String(detailData?.id || '-')" />
-        <wd-cell title="产品名称" :value="detailData?.name || '-'" />
+        <wd-cell title="产品编号" :value="detailData?.id" />
+        <wd-cell title="产品名称" :value="detailData?.name" />
         <wd-cell title="ProductKey">
           <view class="flex items-center justify-end gap-12rpx">
-            <text class="min-w-0 flex-1 break-all text-right">{{ detailData?.productKey || '-' }}</text>
+            <text class="min-w-0 flex-1 break-all text-right">{{ detailData?.productKey }}</text>
             <wd-button
               v-if="detailData?.productKey"
               size="small"
@@ -221,13 +219,12 @@ onShow(() => {
             </wd-button>
           </view>
         </wd-cell>
-        <wd-cell title="产品分类" :value="detailData?.categoryName || '-'" />
+        <wd-cell title="产品分类" :value="detailData?.categoryName" />
         <wd-cell title="设备类型">
           <dict-tag :type="DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE" :value="detailData?.deviceType" />
         </wd-cell>
         <wd-cell v-if="showNetType" title="联网方式">
-          <dict-tag v-if="detailData?.netType != null" :type="DICT_TYPE.IOT_NET_TYPE" :value="detailData?.netType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.IOT_NET_TYPE" :value="detailData?.netType" />
         </wd-cell>
         <wd-cell title="协议类型">
           <dict-tag :type="DICT_TYPE.IOT_PROTOCOL_TYPE" :value="detailData?.protocolType" />
@@ -247,8 +244,8 @@ onShow(() => {
           </view>
         </wd-cell>
         <wd-cell title="动态注册" :value="detailData?.registerEnabled ? '开启' : '关闭'" />
-        <wd-cell title="产品描述" :value="detailData?.description || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="产品描述" :value="detailData?.description" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

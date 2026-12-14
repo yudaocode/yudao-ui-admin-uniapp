@@ -227,49 +227,44 @@ onUnmounted(() => {
           <view class="min-w-0 flex-1">
             <view class="flex flex-wrap items-center gap-12rpx">
               <text class="text-30rpx text-[#333] font-semibold">
-                分段 {{ item.sort ?? '-' }}
+                分段 {{ item.sort }}
               </text>
-              <dict-tag v-if="item.type != null" :type="DICT_TYPE.MES_MD_AUTO_CODE_PART_TYPE" :value="item.type" />
-              <text v-else class="text-26rpx text-[#999]">-</text>
+              <dict-tag :type="DICT_TYPE.MES_MD_AUTO_CODE_PART_TYPE" :value="item.type" />
               <text class="text-28rpx text-[#1677ff] font-semibold">
-                长度 {{ item.length ?? '-' }}
+                长度 {{ item.length }}
               </text>
             </view>
             <view class="mt-12rpx flex flex-wrap gap-x-24rpx gap-y-8rpx text-26rpx text-[#666]">
               <view v-if="item.type === MesAutoCodePartTypeEnum.DATE" class="min-w-240rpx">
-                <text class="text-[#999]">日期格式：</text>{{ item.dateFormat || '-' }}
+                <text class="text-[#999]">日期格式：</text>{{ item.dateFormat }}
               </view>
               <view v-if="item.type === MesAutoCodePartTypeEnum.FIXED_CHAR" class="min-w-240rpx">
-                <text class="text-[#999]">固定字符：</text>{{ item.fixCharacter || '-' }}
+                <text class="text-[#999]">固定字符：</text>{{ item.fixCharacter }}
               </view>
               <template v-if="item.type === MesAutoCodePartTypeEnum.SERIAL_NUMBER">
                 <view class="min-w-240rpx">
-                  <text class="text-[#999]">流水号起始：</text>{{ item.serialStartNo ?? '-' }}
+                  <text class="text-[#999]">流水号起始：</text>{{ item.serialStartNo }}
                 </view>
                 <view class="min-w-240rpx">
-                  <text class="text-[#999]">流水号步长：</text>{{ item.serialStep ?? '-' }}
+                  <text class="text-[#999]">流水号步长：</text>{{ item.serialStep }}
                 </view>
                 <view class="min-w-240rpx flex items-center">
                   <text class="text-[#999]">是否循环：</text>
                   <dict-tag
-                    v-if="item.cycleFlag !== undefined"
                     :type="DICT_TYPE.INFRA_BOOLEAN_STRING"
                     :value="item.cycleFlag"
                   />
-                  <text v-else>-</text>
                 </view>
                 <view v-if="item.cycleFlag" class="min-w-240rpx flex items-center">
                   <text class="text-[#999]">循环方式：</text>
                   <dict-tag
-                    v-if="item.cycleMethod != null"
                     :type="DICT_TYPE.MES_MD_AUTO_CODE_CYCLE_METHOD"
                     :value="item.cycleMethod"
                   />
-                  <text v-else>-</text>
                 </view>
               </template>
               <view class="min-w-240rpx">
-                <text class="text-[#999]">备注：</text>{{ item.remark || '-' }}
+                <text class="text-[#999]">备注：</text>{{ item.remark }}
               </view>
             </view>
           </view>

@@ -51,7 +51,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SupplyIssue } from '@/api/oa/supply/issue'
+import type { OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
 import { computed, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { returnSupplyItem } from '@/api/oa/supply/issue'
@@ -64,7 +64,7 @@ const emit = defineEmits<{
 const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
-const item = ref<SupplyIssue>() // 当前归还明细
+const item = ref<OaSupplyIssueRespVO>() // 当前归还明细
 const formData = ref({ quantity: undefined as number | undefined, returnRemark: '' }) // 表单数据
 const maxReturnQuantity = computed(() => (item.value?.issuedQuantity ?? 0) - (item.value?.returnedQuantity ?? 0)) // 最多可归还数量
 const formSchema = createFormSchema({
@@ -74,7 +74,7 @@ const formSchema = createFormSchema({
 const formRef = ref<FormInstance>() // 表单组件引用
 
 /** 打开弹窗，默认归还剩余数量 */
-function open(row: SupplyIssue) {
+function open(row: OaSupplyIssueRespVO) {
   item.value = row
   formData.value = { quantity: (row.issuedQuantity ?? 0) - (row.returnedQuantity ?? 0), returnRemark: '' }
   visible.value = true

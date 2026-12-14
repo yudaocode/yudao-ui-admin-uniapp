@@ -11,7 +11,7 @@
     <view v-if="summary.employeeId" class="bg-white px-24rpx py-24rpx">
       <view class="mb-16rpx flex items-start justify-between gap-16rpx">
         <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
-          {{ summary.employeeName || '-' }}
+          {{ summary.employeeName }}
         </view>
         <view
           class="shrink-0 rounded-8rpx px-12rpx py-4rpx text-22rpx"
@@ -21,7 +21,7 @@
         </view>
       </view>
       <view class="text-26rpx text-[#666]">
-        {{ summary.jobNumber || '-' }} · {{ summary.deptName || '-' }} · {{ summary.postName || '-' }}
+        {{ summary.jobNumber }} · {{ summary.deptName }} · {{ summary.postName }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
         {{ yearMonthText }} · 应出勤 {{ summary.attendDays ?? 0 }} 天 · 实出勤 {{ formatHrmDays(summary.actualDays) }} 天
@@ -38,21 +38,19 @@
     <!-- 汇总信息 -->
     <view v-if="activeTab === 'summary'" class="pb-48rpx">
       <wd-cell-group border>
-        <wd-cell title="员工" :value="summary.employeeName || '-'" />
-        <wd-cell title="工号" :value="summary.jobNumber || '-'" />
-        <wd-cell title="部门" :value="summary.deptName || '-'" />
-        <wd-cell title="岗位" :value="summary.postName || '-'" />
-        <wd-cell title="考勤组" :value="summary.attendanceGroupName || '-'" />
-        <wd-cell title="入职时间" :value="formatDateTime(summary.entryTime) || '-'" />
+        <wd-cell title="员工" :value="summary.employeeName" />
+        <wd-cell title="工号" :value="summary.jobNumber" />
+        <wd-cell title="部门" :value="summary.deptName" />
+        <wd-cell title="岗位" :value="summary.postName" />
+        <wd-cell title="考勤组" :value="summary.attendanceGroupName" />
+        <wd-cell title="入职时间" :value="formatDateTime(summary.entryTime)" />
         <wd-cell title="员工状态">
           <dict-tag
-            v-if="summary.employeeStatus != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
             :value="summary.employeeStatus"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="工作城市" :value="summary.workCity || '-'" />
+        <wd-cell title="工作城市" :value="summary.workCity" />
         <wd-cell title="月份" :value="yearMonthText" />
         <wd-cell title="应出勤" :value="`${summary.attendDays ?? 0} 天`" />
         <wd-cell title="实际出勤" :value="`${formatHrmDays(summary.actualDays)} 天`" />
@@ -94,7 +92,7 @@
         >
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 text-30rpx text-[#333] font-semibold">
-              {{ formatDate(item.attendanceTime) || '-' }}
+              {{ formatDate(item.attendanceTime) }}
             </view>
             <view
               v-if="item.attendanceResult"
@@ -118,7 +116,7 @@
               :value="clock.type"
             />
             <text class="flex-1 text-right">
-              {{ formatDate(clock.clockTime, 'HH:mm') || '-' }}
+              {{ formatDate(clock.clockTime, 'HH:mm') }}
             </text>
             <dict-tag
               v-if="clock.status != null"
@@ -165,13 +163,12 @@
               :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE"
               :value="item.type"
             />
-            <text v-else class="text-28rpx text-[#333]">-</text>
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">开始：</text>{{ formatDateTime(item.startTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">开始：</text>{{ formatDateTime(item.startTime) }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">结束：</text>{{ formatDateTime(item.endTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">结束：</text>{{ formatDateTime(item.endTime) }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">时长：</text>{{ formatHrmDays(item.day) }} 天
@@ -192,10 +189,10 @@ import { computed, onMounted, ref } from 'vue'
 import { getAttendanceMonthDetail } from '@/api/hrm/attendance/statistics'
 import { getStrDictOptions } from '@/hooks/useDict'
 import { formatHrmDays } from '@/pages-hrm/utils'
-import { formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   employeeId?: number | any
@@ -241,7 +238,7 @@ const yearMonthText = computed(() => {
   const year = Number(props.year)
   const month = Number(props.month)
   if (!year || !month) {
-    return '-'
+    return ''
   }
   return `${year}-${String(month).padStart(2, '0')}`
 })

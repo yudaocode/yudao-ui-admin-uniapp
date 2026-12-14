@@ -86,8 +86,8 @@ import {
   HrmSalaryChangeRecordStatus,
   HrmSalaryRecordType,
 } from '@/pages-hrm/utils'
-import { formatYuan } from '@/utils/number'
 import { DICT_TYPE } from '@/utils/constants'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   employeeId: number

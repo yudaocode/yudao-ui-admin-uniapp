@@ -152,7 +152,7 @@ function applyPendingInspectPreset() {
   formData.value.unitName = decodeUrlText(props.unitName)
   formData.value.batchCode = decodeUrlText(props.batchCode)
   formData.value.checkQuantity = toFiniteNumber(props.quantity) ?? 0
-  formData.value.inspectDate = toFiniteNumber(props.recordTime) ?? decodeUrlText(props.recordTime)
+  formData.value.inspectDate = toFiniteNumber(props.recordTime)
 }
 
 /** 提交表单 */

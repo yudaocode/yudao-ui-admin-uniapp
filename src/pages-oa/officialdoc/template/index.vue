@@ -31,18 +31,18 @@
           @click="handleDetail(item)"
         >
           <view class="mb-16rpx flex items-center justify-between gap-12rpx">
-            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.name || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.name }}</text>
             <text class="shrink-0 text-24rpx" :class="item.status === 0 ? 'text-[#07c160]' : 'text-[#ee0a24]'">
               {{ item.status === 0 ? '正常' : '停用' }}
             </text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">红头名称：</text>
-            <text class="line-clamp-1 min-w-0 flex-1">{{ item.authorityName || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1">{{ item.authorityName }}</text>
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">字号前缀：</text>
-            <text>{{ item.noPrefix || '-' }}</text>
+            <text>{{ item.noPrefix }}</text>
             <text class="ml-16rpx mr-8rpx text-[#999]">分隔线：</text>
             <dict-tag :type="DICT_TYPE.OA_OFFICIAL_DOC_SEPARATOR_TYPE" :value="item.separatorType" />
           </view>
@@ -62,7 +62,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OfficialDocTemplate } from '@/api/oa/officialdoc/template'
+import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getOfficialDocTemplatePage } from '@/api/oa/officialdoc/template'
@@ -79,7 +79,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<OfficialDocTemplate[]>([]) // 列表数据
+const list = ref<OaOfficialDocTemplateRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -126,7 +126,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: OfficialDocTemplate) {
+function handleDetail(item: OaOfficialDocTemplateRespVO) {
   uni.navigateTo({
     url: `/pages-oa/officialdoc/template/detail/index?id=${item.id}`,
   })

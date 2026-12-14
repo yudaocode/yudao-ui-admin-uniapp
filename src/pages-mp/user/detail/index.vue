@@ -89,13 +89,12 @@ onMounted(() => {
       <wd-cell-group border>
         <wd-cell title="头像">
           <wd-img v-if="detailData?.headImageUrl" :src="detailData.headImageUrl" width="96rpx" height="96rpx" mode="aspectFill" round enable-preview />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="昵称" :value="detailData?.nickname || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="昵称" :value="detailData?.nickname" />
+        <wd-cell title="备注" :value="detailData?.remark" />
         <wd-cell title="用户标识">
           <view class="break-all text-right text-26rpx text-[#666]">
-            {{ detailData?.openid || '-' }}
+            {{ detailData?.openid }}
           </view>
         </wd-cell>
         <wd-cell title="标签">
@@ -103,12 +102,11 @@ onMounted(() => {
             <wd-tag v-for="tagId in detailData?.tagIds || []" :key="tagId" plain>
               {{ getTagName(tagId) }}
             </wd-tag>
-            <text v-if="!detailData?.tagIds?.length">-</text>
           </view>
         </wd-cell>
         <wd-cell title="订阅状态" :value="detailData?.subscribeStatus === 0 ? '已订阅' : '未订阅'" />
-        <wd-cell title="订阅时间" :value="formatDateTime(detailData?.subscribeTime) || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="订阅时间" :value="formatDateTime(detailData?.subscribeTime)" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

@@ -34,7 +34,7 @@
         >
           <view class="mb-16rpx flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-              {{ item.name || '-' }}
+              {{ item.name }}
             </view>
             <dict-tag
               v-if="item.type != null"
@@ -100,7 +100,7 @@
 
 <script lang="ts" setup>
 import type { InsuranceMonthEmployeeProject } from '@/api/hrm/insurance/month-record/employee'
-import type { InsuranceScheme } from '@/api/hrm/insurance/scheme'
+import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
 import { ref } from 'vue'
 import {
   updateInsuranceMonthEmployeeRecord,
@@ -108,9 +108,9 @@ import {
 import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
 import { createFormSchema } from '@/utils/wot'
 import { executeBatch, HrmInsuranceSchemeType } from '@/pages-hrm/utils'
-import { formatDisplayPercent } from '@/utils/number'
 import { DICT_TYPE } from '@/utils/constants'
 import SchemeFormPicker from './scheme-form-picker.vue'
+import { formatDisplayPercent } from '@/utils/number'
 
 const emit = defineEmits<{
   success: []
@@ -143,7 +143,7 @@ function open(ids: number[]) {
 defineExpose({ open })
 
 /** 切换参保方案 */
-async function handleSchemeChange(scheme?: InsuranceScheme) {
+async function handleSchemeChange(scheme?: HrmInsuranceSchemeRespVO) {
   if (!scheme?.id) {
     projectList.value = []
     schemeType.value = undefined

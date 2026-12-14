@@ -10,7 +10,7 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="标题" :value="detailData?.title ?? '-'" />
+        <wd-cell title="标题" :value="detailData?.title" />
         <wd-cell title="审批状态">
           <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
@@ -21,11 +21,11 @@
         <wd-cell title="请假类型">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_LEAVE_TYPE" :value="detailData.type" />
         </wd-cell>
-        <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime) || '-'" />
-        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime) || '-'" />
-        <wd-cell title="请假天数" :value="detailData?.days != null ? `${detailData.days} 天` : '-'" />
-        <wd-cell title="申请人" :value="detailData?.creatorName || '-'" />
-        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime)" />
+        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime)" />
+        <wd-cell title="请假天数" :value="detailData?.days != null ? `${detailData.days} 天` : ''" />
+        <wd-cell title="申请人" :value="detailData?.creatorName" />
+        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 申请原因 -->
@@ -87,7 +87,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { LeaveApply } from '@/api/oa/leave'
+import type { OaLeaveApplyRespVO } from '@/api/oa/leave'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -98,7 +98,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
-import { OA_APPLY_STATUS } from '../../utils/constants'
+import { OA_APPLY_STATUS } from '../../utils'
 
 const props = defineProps<{
   id?: string
@@ -114,7 +114,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<LeaveApply>() // 详情数据
+const detailData = ref<OaLeaveApplyRespVO>() // 详情数据
 const submitting = ref(false) // 提交审批状态
 
 /** 返回上一页 */

@@ -1,5 +1,5 @@
 import { compareId } from '@/utils/id'
-import type { ConversationDO, ConversationReadDO, ImDbClient, MessageDO } from '@/pages-im/utils/db'
+import type { ConversationDO, ConversationReadDO, ImDbClient, MessageDO } from '../../utils/db'
 import type { Message } from '../types'
 import type { ImChannelMessagePullRespVO } from '@/api/im/message/channel'
 import type { ImGroupMessageRespVO } from '@/api/im/message/group'
@@ -16,26 +16,7 @@ import {
   getServerMessageKey,
   initDb,
   StorageKeys,
-} from '@/pages-im/utils/db'
-import {
-  MESSAGE_GROUP_PULL_SIZE,
-  MESSAGE_PRIVATE_PULL_SIZE,
-} from '@/pages-im/utils/config'
-import {
-  generateClientMessageId,
-  getPrivateMessagePeerId,
-  parseMessage,
-  parseRecallMessageId,
-  serializeMessage,
-} from '@/pages-im/utils/message'
-import { maxImId, runMinIdPull } from '@/pages-im/utils/pull'
-import {
-  enqueueConversationWrite,
-  enqueueConversationWrites,
-  isMessageTerminated,
-  mergeMessageState,
-} from '@/pages-im/utils/message-sync'
-import { toTimestamp } from '@/pages-im/utils/time'
+} from '../../utils/db'
 import {
   ImConversationType,
   ImMessageReceiptStatus,
@@ -43,8 +24,23 @@ import {
   ImMessageType,
   isFriendChatTip,
   isFriendNotification,
-} from '@/pages-im/utils/constants'
-import { isGroupQuit, tryGetSenderDisplayName } from '@/pages-im/utils/user'
+} from '../../utils/constants'
+import { maxImId, runMinIdPull } from '../../utils/pull'
+import { MESSAGE_GROUP_PULL_SIZE, MESSAGE_PRIVATE_PULL_SIZE } from '../../utils/config'
+import {
+  generateClientMessageId,
+  getPrivateMessagePeerId,
+  parseMessage,
+  parseRecallMessageId,
+  serializeMessage,
+} from '../../utils/message'
+import {
+  enqueueConversationWrite,
+  enqueueConversationWrites,
+  isMessageTerminated,
+  mergeMessageState,
+} from '../../utils/message-sync'
+import { isGroupQuit, tryGetSenderDisplayName } from '../../utils/user'
 import { useGroupStore } from './group-store'
 import { useConversationStore } from './conversation-store'
 
@@ -213,7 +209,7 @@ export const useMessageStore = defineStore('imMessageStore', () => {
       type: vo.type,
       content: vo.content,
       status: vo.status,
-      sendTime: toTimestamp(vo.sendTime),
+      sendTime: Number(vo.sendTime),
       senderId: vo.senderId,
       targetId,
       selfSend,
@@ -236,7 +232,7 @@ export const useMessageStore = defineStore('imMessageStore', () => {
       type: vo.type,
       content: vo.content,
       status: vo.status,
-      sendTime: toTimestamp(vo.sendTime),
+      sendTime: Number(vo.sendTime),
       senderId: vo.senderId,
       targetId: vo.groupId,
       selfSend: vo.senderId === currentUserId,
@@ -262,7 +258,7 @@ export const useMessageStore = defineStore('imMessageStore', () => {
       type: vo.type,
       content: vo.content,
       status: ImMessageStatus.NORMAL,
-      sendTime: toTimestamp(vo.sendTime),
+      sendTime: Number(vo.sendTime),
       senderId: 0,
       targetId: vo.channelId,
       selfSend: false,

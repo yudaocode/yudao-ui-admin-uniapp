@@ -37,12 +37,12 @@
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">车牌号：</text>
-            <text>{{ item.vehicleNo || '-' }}</text>
+            <text>{{ item.vehicleNo }}</text>
             <text v-if="item.applyNo" class="ml-16rpx text-[#999]">用车单：{{ item.applyNo }}</text>
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">实际回车：</text>
-            <text>{{ formatDateTime(item.actualReturnTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.actualReturnTime) }}</text>
           </view>
         </view>
       </view>
@@ -60,7 +60,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { VehicleReturn } from '@/api/oa/vehicle/return'
+import type { OaVehicleReturnRespVO } from '@/api/oa/vehicle/return'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getVehicleReturnPage } from '@/api/oa/vehicle/return'
@@ -68,7 +68,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { OA_APPLY_STATUS } from '../../utils/constants'
+import { OA_APPLY_STATUS } from '../../utils'
 import SearchForm from './components/search-form.vue'
 
 definePage({
@@ -79,7 +79,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<VehicleReturn[]>([]) // 列表数据
+const list = ref<OaVehicleReturnRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -126,7 +126,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: VehicleReturn) {
+function handleDetail(item: OaVehicleReturnRespVO) {
   uni.navigateTo({
     url: `/pages-oa/vehicle/return/detail/index?id=${item.id}`,
   })

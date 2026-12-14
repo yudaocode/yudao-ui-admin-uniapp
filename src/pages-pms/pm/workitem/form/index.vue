@@ -24,7 +24,7 @@ import {
 import { getWorkItemTypeName } from '@/pages-pms/pm/utils/format'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
@@ -56,8 +56,6 @@ const title = computed(
   () => `${props.id ? '编辑' : '新建'}${workItemTypeName.value}`,
 )
 const formLoading = ref(false)
-const startTime = ref<number | ''>('') // 开始时间选择器值，空字符串承接未选择
-const endTime = ref<number | ''>('') // 截止时间选择器值，空字符串承接未选择
 const startTimeVisible = ref(false) // 开始时间选择器显示状态
 const endTimeVisible = ref(false) // 截止时间选择器显示状态
 const labelPickerRef = ref<InstanceType<typeof WorkItemLabelFormPicker>>()
@@ -96,9 +94,6 @@ async function getDetail() {
       fileUrls: workItem.fileUrls ?? [],
       labelIds: workItem.labelIds ?? [],
     }
-    // 后端返回日期字符串，转毫秒时间戳供 picker 回显
-    startTime.value = workItem.startTime ? toTimestamp(workItem.startTime) : ''
-    endTime.value = workItem.endTime ? toTimestamp(workItem.endTime) : ''
     return
   }
   // 新建场景由业务入口提供项目和事项类型
@@ -119,10 +114,11 @@ async function handleSubmit() {
     return
   }
   // 工作项时间范围校验：开始时间必须早于截止时间
+  const { startTime, endTime } = formData.value
   if (
-    startTime.value
-    && endTime.value
-    && Number(startTime.value) >= Number(endTime.value)
+    startTime != null
+    && endTime != null
+    && Number(startTime) >= Number(endTime)
   ) {
     toast.warning('开始时间必须早于截止时间')
     return
@@ -130,16 +126,11 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data = {
-      ...formData.value,
-      startTime: startTime.value || undefined,
-      endTime: endTime.value || undefined,
-    }
     if (props.id) {
-      await updateWorkItem(data)
+      await updateWorkItem(formData.value)
       toast.success('更新成功')
     } else {
-      await createWorkItem(data)
+      await createWorkItem(formData.value)
       toast.success('创建成功')
     }
     uni.$emit('pms:pm:workitem:reload')
@@ -223,18 +214,18 @@ onMounted(() => {
             >
               <text
                 class="text-28rpx"
-                :class="startTime === '' ? 'text-[#999]' : 'text-[#333]'"
+                :class="formData.startTime == null ? 'text-[#999]' : 'text-[#333]'"
               >
                 {{
-                  startTime === ""
+                  formData.startTime == null
                     ? "请选择开始时间"
-                    : formatDateTime(startTime)
+                    : formatDateTime(formData.startTime)
                 }}
               </text>
               <text
-                v-if="startTime !== ''"
+                v-if="formData.startTime != null"
                 class="shrink-0 text-26rpx text-[#1677ff]"
-                @click.stop="startTime = ''"
+                @click.stop="formData.startTime = undefined"
               >
                 清空
               </text>
@@ -247,16 +238,18 @@ onMounted(() => {
             >
               <text
                 class="text-28rpx"
-                :class="endTime === '' ? 'text-[#999]' : 'text-[#333]'"
+                :class="formData.endTime == null ? 'text-[#999]' : 'text-[#333]'"
               >
                 {{
-                  endTime === "" ? "请选择截止时间" : formatDateTime(endTime)
+                  formData.endTime == null
+                    ? "请选择截止时间"
+                    : formatDateTime(formData.endTime)
                 }}
               </text>
               <text
-                v-if="endTime !== ''"
+                v-if="formData.endTime != null"
                 class="shrink-0 text-26rpx text-[#1677ff]"
-                @click.stop="endTime = ''"
+                @click.stop="formData.endTime = undefined"
               >
                 清空
               </text>
@@ -413,16 +406,18 @@ onMounted(() => {
         </wd-cell-group>
       </wd-form>
       <wd-datetime-picker
-        v-model="startTime"
         v-model:visible="startTimeVisible"
+        :model-value="formData.startTime ?? ''"
         type="datetime"
         title="开始时间"
+        @update:model-value="formData.startTime = $event === '' ? undefined : $event"
       />
       <wd-datetime-picker
-        v-model="endTime"
         v-model:visible="endTimeVisible"
+        :model-value="formData.endTime ?? ''"
         type="datetime"
         title="截止时间"
+        @update:model-value="formData.endTime = $event === '' ? undefined : $event"
       />
     </scroll-view>
 

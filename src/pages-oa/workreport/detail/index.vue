@@ -10,8 +10,8 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="汇报标题" :value="detailData?.title ?? '-'" />
-        <wd-cell title="汇报编号" :value="detailData?.no || '-'" />
+        <wd-cell title="汇报标题" :value="detailData?.title" />
+        <wd-cell title="汇报编号" :value="detailData?.no" />
         <wd-cell title="汇报类型">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_WORK_REPORT_TYPE" :value="detailData.type" />
         </wd-cell>
@@ -24,9 +24,9 @@
           :title="detailData.type === OA_WORK_REPORT_TYPE.WEEKLY ? '周次' : '月份'"
           :value="detailData.periodKey"
         />
-        <wd-cell title="汇报人" :value="detailData?.userName || '-'" />
-        <wd-cell title="部门" :value="detailData?.deptName || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="汇报人" :value="detailData?.userName" />
+        <wd-cell title="部门" :value="detailData?.deptName" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
         <wd-cell v-if="detailData?.remark" title="备注" :value="detailData.remark" />
       </wd-cell-group>
 
@@ -148,7 +148,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WorkReport } from '@/api/oa/workreport'
+import type { OaWorkReportRespVO } from '@/api/oa/workreport'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -165,7 +165,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
-import { OA_WORK_REPORT_STATUS, OA_WORK_REPORT_TYPE } from '../../utils/constants'
+import { OA_WORK_REPORT_STATUS, OA_WORK_REPORT_TYPE } from '../../utils'
 
 const props = defineProps<{
   id?: string
@@ -182,7 +182,7 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<WorkReport>() // 详情数据
+const detailData = ref<OaWorkReportRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const submitting = ref(false) // 提交状态
 const isDraft = computed(() => detailData.value?.status === OA_WORK_REPORT_STATUS.DRAFT) // 草稿状态

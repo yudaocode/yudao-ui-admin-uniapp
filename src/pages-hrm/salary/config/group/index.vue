@@ -34,10 +34,10 @@
             <text class="mr-8rpx text-[#999]">计薪标准：</text>{{ item.salaryStandard ?? 0 }} 天/月
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">计税规则：</text>{{ item.taxRuleName || '-' }}
+            <text class="mr-8rpx text-[#999]">计税规则：</text>{{ item.taxRuleName }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">调薪规则：</text>{{ item.changeRule || '-' }}
+            <text class="mr-8rpx text-[#999]">调薪规则：</text>{{ item.changeRule }}
           </view>
           <view class="text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">适用范围：</text>{{ formatSalaryGroupScope(item) }}
@@ -58,7 +58,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalaryGroup } from '@/api/hrm/salary/config/group'
+import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSalaryGroupPage } from '@/api/hrm/salary/config/group'
@@ -74,7 +74,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<SalaryGroup[]>([]) // 列表数据
+const list = ref<HrmSalaryGroupRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */
@@ -108,7 +108,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: SalaryGroup) {
+function handleDetail(item: HrmSalaryGroupRespVO) {
   uni.navigateTo({
     url: `/pages-hrm/salary/config/group/detail/index?id=${item.id}`,
   })

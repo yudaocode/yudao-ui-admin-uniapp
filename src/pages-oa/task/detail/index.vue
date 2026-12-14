@@ -10,7 +10,7 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="任务标题" :value="detailData?.title ?? '-'" />
+        <wd-cell title="任务标题" :value="detailData?.title" />
         <wd-cell title="任务类型">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_TASK_TYPE" :value="detailData.type" />
         </wd-cell>
@@ -22,11 +22,11 @@
         </wd-cell>
         <wd-cell title="是否置顶" :value="detailData?.top ? '是' : '否'" />
         <wd-cell title="是否取消" :value="detailData?.canceled ? '是' : '否'" />
-        <wd-cell title="发布人" :value="detailData?.publisherUserName || '-'" />
-        <wd-cell title="发布部门" :value="detailData?.publisherDeptName || '-'" />
-        <wd-cell title="发布时间" :value="formatDateTime(detailData?.publishTime) || '-'" />
-        <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime) || '-'" />
-        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime) || '-'" />
+        <wd-cell title="发布人" :value="detailData?.publisherUserName" />
+        <wd-cell title="发布部门" :value="detailData?.publisherDeptName" />
+        <wd-cell title="发布时间" :value="formatDateTime(detailData?.publishTime)" />
+        <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime)" />
+        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime)" />
         <wd-cell v-if="detailData?.comment" title="任务评价" :value="detailData.comment" />
       </wd-cell-group>
 
@@ -144,7 +144,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { Task } from '@/api/oa/task'
+import type { OaTaskRespVO } from '@/api/oa/task'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -157,8 +157,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import FeedbackForm from '../components/feedback-form.vue'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { OA_TASK_STATUS } from '../../utils/constants'
-import { getTaskStatusProgress } from '../../utils/format'
+import { getTaskStatusProgress, OA_TASK_STATUS } from '../../utils'
 
 const props = defineProps<{
   id?: string
@@ -176,7 +175,7 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<Task>() // 详情数据
+const detailData = ref<OaTaskRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const feedbackVisible = ref(false) // 反馈弹窗显示状态
 const feedbackStatus = ref<number>() // 反馈状态

@@ -218,6 +218,17 @@ async function handleDeleteDefect(record: MesQcDefectRecordRespVO) {
   reloadList()
 }
 
+/** 格式化带单位的数值：数值为空时不显示单位 */
+function formatValueWithUnit(value: unknown, unit?: string) {
+  const text = formatDisplayValue(value)
+  return text && unit ? `${text} ${unit}` : text
+}
+
+/** 格式化误差范围：仅上下限都有值时显示 ~ */
+function formatThresholdRange(min: unknown, max: unknown) {
+  return [formatDisplayValue(min), formatDisplayValue(max)].filter(Boolean).join(' ~ ')
+}
+
 /** 初始化 */
 onMounted(() => {
   uni.$on(getReloadEvent(), reloadList)
@@ -277,26 +288,26 @@ watch(
           <view class="mb-12rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1">
               <view class="truncate text-28rpx text-[#333] font-semibold">
-                {{ item.indicatorName || '-' }}
+                {{ item.indicatorName }}
               </view>
               <view class="mt-6rpx truncate text-24rpx text-[#999]">
-                {{ item.indicatorCode || '-' }}
+                {{ item.indicatorCode }}
               </view>
             </view>
             <dict-tag v-if="item.indicatorType != null" :type="DICT_TYPE.MES_INDICATOR_TYPE" :value="item.indicatorType" />
           </view>
 
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="text-[#999]">检测工具：</text>{{ item.tool || '-' }}
+            <text class="text-[#999]">检测工具：</text>{{ item.tool }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="text-[#999]">检测方法：</text>{{ item.checkMethod || '-' }}
+            <text class="text-[#999]">检测方法：</text>{{ item.checkMethod }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="text-[#999]">标准值：</text>{{ formatDisplayValue(item.standardValue) }} {{ item.unitMeasureName || '' }}
+            <text class="text-[#999]">标准值：</text>{{ formatValueWithUnit(item.standardValue, item.unitMeasureName) }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="text-[#999]">误差范围：</text>{{ formatDisplayValue(item.minThreshold) }} ~ {{ formatDisplayValue(item.maxThreshold) }}
+            <text class="text-[#999]">误差范围：</text>{{ formatThresholdRange(item.minThreshold, item.maxThreshold) }}
           </view>
           <view class="grid grid-cols-3 gap-12rpx rounded-10rpx bg-white px-16rpx py-14rpx text-center">
             <view>
@@ -351,7 +362,7 @@ watch(
               缺陷记录
             </view>
             <view class="mt-4rpx truncate text-24rpx text-[#999]">
-              {{ currentLine?.indicatorName || '-' }}
+              {{ currentLine?.indicatorName }}
             </view>
           </view>
           <view class="ml-16rpx flex shrink-0 gap-12rpx">
@@ -391,7 +402,7 @@ watch(
             >
               <view class="mb-10rpx flex items-start justify-between gap-16rpx">
                 <view class="min-w-0 flex-1 text-28rpx text-[#333] font-semibold">
-                  {{ record.name || '-' }}
+                  {{ record.name }}
                 </view>
                 <dict-tag v-if="record.level != null" :type="DICT_TYPE.MES_DEFECT_LEVEL" :value="record.level" />
               </view>
@@ -399,10 +410,10 @@ watch(
                 <text class="text-[#999]">缺陷数量：</text>{{ formatDisplayValue(record.quantity) }}
               </view>
               <view class="mb-8rpx text-24rpx text-[#999]">
-                备注：{{ record.remark || '-' }}
+                备注：{{ record.remark }}
               </view>
               <view class="text-24rpx text-[#999]">
-                创建时间：{{ formatDateTime(record.createTime) || '-' }}
+                创建时间：{{ formatDateTime(record.createTime) }}
               </view>
               <view v-if="!readonly" class="mt-16rpx flex gap-16rpx">
                 <wd-button

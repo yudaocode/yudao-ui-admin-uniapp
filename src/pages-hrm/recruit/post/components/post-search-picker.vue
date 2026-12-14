@@ -15,11 +15,11 @@
 
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { RecruitPost } from '@/api/hrm/recruit/post'
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { onMounted, ref } from 'vue'
 import { getRecruitPostSimpleList } from '@/api/hrm/recruit/post'
 
-interface RecruitPostOption extends RecruitPost {
+interface RecruitPostOption extends HrmRecruitPostRespVO {
   pickerLabel: string
 }
 
@@ -34,7 +34,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: RecruitPost | undefined]
+  'change': [item: HrmRecruitPostRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器

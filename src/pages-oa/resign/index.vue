@@ -44,8 +44,8 @@
             <text class="line-clamp-1">{{ item.reason }}</text>
           </view>
           <view class="flex items-center justify-between text-24rpx text-[#999]">
-            <text>申请人：{{ item.creatorName || '-' }}</text>
-            <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text>申请人：{{ item.creatorName }}</text>
+            <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
         </view>
       </view>
@@ -63,7 +63,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ResignApply } from '@/api/oa/resign'
+import type { OaResignApplyRespVO } from '@/api/oa/resign'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getResignApplyPage } from '@/api/oa/resign'
@@ -71,7 +71,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { OA_APPLY_STATUS } from '../utils/constants'
+import { OA_APPLY_STATUS } from '../utils'
 import SearchForm from './components/search-form.vue'
 
 definePage({
@@ -82,7 +82,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ResignApply[]>([]) // 列表数据
+const list = ref<OaResignApplyRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -129,7 +129,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ResignApply) {
+function handleDetail(item: OaResignApplyRespVO) {
   uni.navigateTo({
     url: `/pages-oa/resign/detail/index?id=${item.id}`,
   })

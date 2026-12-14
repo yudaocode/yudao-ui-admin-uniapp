@@ -112,21 +112,21 @@ onUnload(() => {
         >
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-              {{ item.name || '-' }}
+              {{ item.name }}
             </view>
           </view>
 
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">计费方式：</text>
-            <text>{{ item.chargeMode != null ? getDictLabel(DICT_TYPE.EXPRESS_CHARGE_MODE, item.chargeMode) : '-' }}</text>
+            <text>{{ getDictLabel(DICT_TYPE.EXPRESS_CHARGE_MODE, item.chargeMode) }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">排序：</text>
-            <text>{{ item.sort ?? '-' }}</text>
+            <text>{{ item.sort }}</text>
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">创建时间：</text>
-            <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
         </view>
       </view>

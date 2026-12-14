@@ -134,30 +134,29 @@ loadMember()
           </view>
           <view class="min-w-0 flex-1">
             <view class="truncate text-32rpx text-[#333] font-semibold">
-              {{ member.nickname || '-' }}
+              {{ member.nickname }}
             </view>
             <view class="mt-8rpx text-24rpx text-[#999]">
-              编号：{{ member.id ?? '-' }}
+              编号：{{ member.id }}
             </view>
           </view>
         </view>
 
         <view class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="用户名" :value="member.name || '-'" />
-            <wd-cell title="手机号" :value="member.mobile || '-'" />
-            <wd-cell title="邮箱" :value="member.email || '-'" />
+            <wd-cell title="用户名" :value="member.name" />
+            <wd-cell title="手机号" :value="member.mobile" />
+            <wd-cell title="邮箱" :value="member.email" />
             <wd-cell title="性别">
-              <dict-tag v-if="member.sex != null" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="member.sex" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="member.sex" />
             </wd-cell>
-            <wd-cell title="所在地" :value="member.areaName || '-'" />
-            <wd-cell title="注册 IP" :value="member.registerIp || '-'" />
-            <wd-cell title="生日" :value="formatDate(member.birthday, 'YYYY-MM-DD HH:mm') || '-'" />
-            <wd-cell title="注册时间" :value="formatDate(member.createTime, 'YYYY-MM-DD HH:mm') || '-'" />
-            <wd-cell title="最后登录" :value="formatDate(member.loginDate, 'YYYY-MM-DD HH:mm') || '-'" />
-            <wd-cell title="等级" :value="member.levelName || '-'" />
-            <wd-cell title="成长值" :value="member.experience != null ? String(member.experience) : '-'" />
+            <wd-cell title="所在地" :value="member.areaName" />
+            <wd-cell title="注册 IP" :value="member.registerIp" />
+            <wd-cell title="生日" :value="formatDate(member.birthday, 'YYYY-MM-DD HH:mm')" />
+            <wd-cell title="注册时间" :value="formatDate(member.createTime, 'YYYY-MM-DD HH:mm')" />
+            <wd-cell title="最后登录" :value="formatDate(member.loginDate, 'YYYY-MM-DD HH:mm')" />
+            <wd-cell title="等级" :value="member.levelName" />
+            <wd-cell title="成长值" :value="member.experience" />
           </wd-cell-group>
         </view>
 
@@ -200,7 +199,7 @@ loadMember()
               {{ row.spuName || `商品 #${row.spuId}` }}
             </view>
             <view class="mt-8rpx text-26rpx text-[#ff3000]">
-              ￥{{ row.price }}
+              {{ row.price }}
             </view>
             <view class="mt-8rpx text-22rpx text-[#999]">
               浏览时间：{{ formatDate(row.createTime, 'YYYY-MM-DD HH:mm') }}
@@ -229,7 +228,7 @@ loadMember()
         >
           <view class="mb-12rpx flex items-center justify-between gap-16rpx">
             <text class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-semibold">
-              {{ order.no || '-' }}
+              {{ order.no }}
             </text>
             <dict-tag v-if="order.status != null" :type="DICT_TYPE.TRADE_ORDER_STATUS" :value="order.status" />
           </view>
@@ -241,7 +240,7 @@ loadMember()
             <wd-img v-if="orderItem.picUrl" :src="orderItem.picUrl" width="88rpx" height="88rpx" radius="8rpx" mode="aspectFill" />
             <view class="min-w-0 flex-1">
               <view class="line-clamp-1 text-26rpx text-[#333]">
-                {{ orderItem.spuName || '-' }}
+                {{ orderItem.spuName }}
               </view>
               <view class="mt-4rpx text-22rpx text-[#999]">
                 x{{ orderItem.count || 0 }}

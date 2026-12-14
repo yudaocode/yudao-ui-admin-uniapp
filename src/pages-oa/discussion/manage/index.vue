@@ -35,7 +35,7 @@
             <dict-tag :type="DICT_TYPE.OA_DISCUSSION_TYPE" :value="item.type" />
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            {{ item.userName || '-' }} · {{ formatDateTime(item.createTime) }}
+            {{ item.userName }} · {{ formatDateTime(item.createTime) }}
           </view>
           <view class="flex items-center gap-24rpx text-24rpx text-[#999]">
             <text>浏览 {{ item.visitCount || 0 }}</text>
@@ -59,7 +59,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Discussion } from '@/api/oa/discussion'
+import type { OaDiscussionRespVO } from '@/api/oa/discussion'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getDiscussionManagePage } from '@/api/oa/discussion'
@@ -80,7 +80,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore() // 用户信息
 const isSuperAdmin = computed(() => userStore.roles.includes('super_admin')) // 管理员可按发布人筛选
-const list = ref<Discussion[]>([]) // 列表数据
+const list = ref<OaDiscussionRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -128,7 +128,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Discussion) {
+function handleDetail(item: OaDiscussionRespVO) {
   uni.navigateTo({
     url: `/pages-oa/discussion/detail/index?id=${item.id}&scene=manage`,
   })

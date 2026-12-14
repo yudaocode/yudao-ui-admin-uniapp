@@ -15,26 +15,26 @@
       </view>
 
       <wd-cell-group border>
-        <wd-cell title="会议室名称" :value="detailData?.name ?? '-'" />
-        <wd-cell title="位置" :value="detailData?.location || '-'" />
+        <wd-cell title="会议室名称" :value="detailData?.name" />
+        <wd-cell title="位置" :value="detailData?.location" />
         <wd-cell title="类型">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_MEETING_ROOM_TYPE" :value="detailData.type" />
         </wd-cell>
-        <wd-cell title="负责人" :value="detailData?.managerName || '-'" />
-        <wd-cell title="负责人电话" :value="detailData?.managerPhone || '-'" />
+        <wd-cell title="负责人" :value="detailData?.managerName" />
+        <wd-cell title="负责人电话" :value="detailData?.managerPhone" />
         <wd-cell title="可用状态">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_MEETING_ROOM_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="座位数" :value="detailData?.seatCount != null ? `${detailData.seatCount} 座` : '-'" />
+        <wd-cell title="座位数" :value="detailData?.seatCount != null ? `${detailData.seatCount} 座` : ''" />
         <wd-cell title="设备" :value="equipmentText" />
         <wd-cell title="允许预定" :value="detailData?.allowBooking ? '是' : '否'" />
         <wd-cell title="预定需审批" :value="detailData?.needApproval ? '是' : '否'" />
         <wd-cell title="可用范围">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_MEETING_ROOM_BOOKING_SCOPE" :value="detailData.bookingScope" />
         </wd-cell>
-        <wd-cell title="显示顺序" :value="detailData?.sort != null ? String(detailData.sort) : '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="显示顺序" :value="detailData?.sort" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 附件 -->
@@ -81,7 +81,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MeetingRoom } from '@/api/oa/meetingroom/room'
+import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -108,12 +108,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<MeetingRoom>() // 详情数据
+const detailData = ref<OaMeetingRoomRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const equipmentText = computed(() => // 设备名称拼接
-  detailData.value?.equipments?.length
-    ? detailData.value.equipments.map(value => getDictLabel(DICT_TYPE.OA_MEETING_ROOM_EQUIPMENT, value)).join('、')
-    : '-')
+  detailData.value?.equipments?.map(value => getDictLabel(DICT_TYPE.OA_MEETING_ROOM_EQUIPMENT, value)).join('、'))
 
 /** 返回上一页 */
 function handleBack() {

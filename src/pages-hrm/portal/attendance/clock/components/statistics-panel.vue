@@ -72,9 +72,9 @@
           <view class="mb-16rpx text-26rpx text-[#666]">
             {{
               selectedDayDetail.shiftName
-                || (selectedDayDetail.scheduled === false ? "休息" : "-")
+                || (selectedDayDetail.scheduled === false ? "休息" : "")
             }}
-            · {{ selectedDayDetail.attendanceResult || "-" }}
+            · {{ selectedDayDetail.attendanceResult }}
           </view>
           <view
             v-if="!selectedDayDetail.clockList?.length"
@@ -219,7 +219,7 @@ const monthEnd = computed(() =>
 )
 const selectedDateKey = computed(() => formatDate(selectedDate.value))
 const selectedDateText = computed(
-  () => formatDate(selectedDate.value, 'MM月DD日') || '-',
+  () => formatDate(selectedDate.value, 'MM月DD日'),
 )
 const dailyDetailMap = computed(
   () =>

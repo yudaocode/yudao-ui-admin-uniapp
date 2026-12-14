@@ -37,18 +37,18 @@
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">会议室：</text>
-            <text>{{ item.roomName || '-' }}</text>
+            <text>{{ item.roomName }}</text>
             <text v-if="item.useStatus != null" class="ml-16rpx">
               <dict-tag :type="DICT_TYPE.OA_MEETING_ROOM_USE_STATUS" :value="item.useStatus" />
             </text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">开始时间：</text>
-            <text>{{ formatDateTime(item.startTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.startTime) }}</text>
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">结束时间：</text>
-            <text>{{ formatDateTime(item.endTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.endTime) }}</text>
           </view>
         </view>
       </view>
@@ -66,7 +66,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MeetingRoomBooking } from '@/api/oa/meetingroom/booking'
+import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getMeetingRoomBookingPage } from '@/api/oa/meetingroom/booking'
@@ -74,7 +74,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { OA_APPLY_STATUS } from '../../utils/constants'
+import { OA_APPLY_STATUS } from '../../utils'
 import SearchForm from './components/search-form.vue'
 
 definePage({
@@ -85,7 +85,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<MeetingRoomBooking[]>([]) // 列表数据
+const list = ref<OaMeetingRoomBookingRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -132,7 +132,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: MeetingRoomBooking) {
+function handleDetail(item: OaMeetingRoomBookingRespVO) {
   uni.navigateTo({
     url: `/pages-oa/meetingroom/booking/detail/index?id=${item.id}`,
   })

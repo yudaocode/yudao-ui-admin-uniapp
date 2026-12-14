@@ -95,7 +95,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MailAccount, MailFolder, MailMessage } from '@/api/oa/mail'
+import type { MailAccount, MailFolder, OaMailMessageRespVO } from '@/api/oa/mail'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -107,7 +107,7 @@ import {
 } from '@/api/oa/mail'
 import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
-import { OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '../utils/constants'
+import { OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '../utils'
 import FolderList from './components/folder-list.vue'
 import MessageList from './components/message-list.vue'
 import SearchForm from './components/search-form.vue'
@@ -126,7 +126,7 @@ const accountVisible = ref(false) // 账号切换弹窗显示状态
 const currentAccount = ref<MailAccount>() // 当前邮箱账号
 const folders = ref<MailFolder[]>([]) // 已同步的文件夹
 const folderKey = ref<string>(OA_MAIL_FOLDER_KEY.INBOX) // 当前文件夹标识
-const list = ref<MailMessage[]>([]) // 列表数据
+const list = ref<OaMailMessageRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const syncing = ref(false) // 全量同步进行中，防连点重入
@@ -239,7 +239,7 @@ async function handleSync() {
 }
 
 /** 打开邮件：草稿进入写信编辑，其他进入详情 */
-function handleOpen(row: MailMessage) {
+function handleOpen(row: OaMailMessageRespVO) {
   if (folderKey.value === OA_MAIL_FOLDER_KEY.DRAFTS) {
     uni.navigateTo({
       url: `/pages-oa/mail/form/index?accountId=${row.accountId}&mode=${OA_MAIL_COMPOSE_MODE.DRAFT}&id=${row.id}`,

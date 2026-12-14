@@ -10,35 +10,32 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="单据编号" :value="detailData?.no ?? '-'" />
+        <wd-cell title="单据编号" :value="detailData?.no" />
         <wd-cell title="审批状态">
           <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="公文标题" :value="detailData?.title || '-'" />
-        <wd-cell title="公文文号" :value="detailData?.documentNo || '-'" />
-        <wd-cell title="字号前缀" :value="detailData?.noPrefix || '-'" />
-        <wd-cell title="年份" :value="detailData?.year != null ? String(detailData.year) : '-'" />
-        <wd-cell title="第几号文" :value="detailData?.sequence != null ? String(detailData.sequence) : '-'" />
+        <wd-cell title="公文标题" :value="detailData?.title" />
+        <wd-cell title="公文文号" :value="detailData?.documentNo" />
+        <wd-cell title="字号前缀" :value="detailData?.noPrefix" />
+        <wd-cell title="年份" :value="detailData?.year" />
+        <wd-cell title="第几号文" :value="detailData?.sequence" />
         <wd-cell title="密级">
-          <dict-tag v-if="detailData?.secrecyLevel != null" :type="DICT_TYPE.OA_OFFICIAL_DOC_SECRET_LEVEL" :value="detailData.secrecyLevel" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.OA_OFFICIAL_DOC_SECRET_LEVEL" :value="detailData?.secrecyLevel" />
         </wd-cell>
         <wd-cell title="紧急程度">
-          <dict-tag v-if="detailData?.urgencyLevel != null" :type="DICT_TYPE.OA_OFFICIAL_DOC_URGENCY_LEVEL" :value="detailData.urgencyLevel" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.OA_OFFICIAL_DOC_URGENCY_LEVEL" :value="detailData?.urgencyLevel" />
         </wd-cell>
         <wd-cell title="公开类别">
-          <dict-tag v-if="detailData?.disclosureType != null" :type="DICT_TYPE.OA_OFFICIAL_DOC_PUBLIC_CATEGORY" :value="detailData.disclosureType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.OA_OFFICIAL_DOC_PUBLIC_CATEGORY" :value="detailData?.disclosureType" />
         </wd-cell>
-        <wd-cell title="发文日期" :value="formatDateTime(detailData?.issueTime) || '-'" />
-        <wd-cell title="发文部门" :value="detailData?.sendDeptName || '-'" />
-        <wd-cell title="主送部门" :value="detailData?.mainDeptNames?.join('、') || '-'" />
-        <wd-cell title="抄送部门" :value="detailData?.copyDeptNames?.join('、') || '-'" />
-        <wd-cell title="签发人" :value="detailData?.signerName || '-'" />
-        <wd-cell title="附注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="发文日期" :value="formatDateTime(detailData?.issueTime)" />
+        <wd-cell title="发文部门" :value="detailData?.sendDeptName" />
+        <wd-cell title="主送部门" :value="detailData?.mainDeptNames?.join('、')" />
+        <wd-cell title="抄送部门" :value="detailData?.copyDeptNames?.join('、')" />
+        <wd-cell title="签发人" :value="detailData?.signerName" />
+        <wd-cell title="附注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 公文正文：富文本消毒后渲染；纯文本（移动端自产）用 pre-wrap 保留换行 -->
@@ -130,7 +127,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OfficialDocSend } from '@/api/oa/officialdoc/send'
+import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -142,7 +139,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { isHtmlContent, sanitizeRichText } from '@/utils/format'
 import { openAttachment } from '@/utils/download'
-import { OA_APPLY_STATUS } from '../../../utils/constants'
+import { OA_APPLY_STATUS } from '../../../utils'
 
 const props = defineProps<{
   id?: string
@@ -161,7 +158,7 @@ const BPM_STATUS = { RUNNING: 1 } as const
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<OfficialDocSend>() // 详情数据
+const detailData = ref<OaOfficialDocSendRespVO>() // 详情数据
 const submitting = ref(false) // 提交审批状态
 const deleting = ref(false) // 删除状态
 const cancelling = ref(false) // 撤销状态

@@ -11,7 +11,7 @@
     <view v-if="plan.id" class="bg-white px-24rpx py-24rpx">
       <view class="mb-12rpx flex items-start justify-between gap-16rpx">
         <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
-          {{ plan.name || '-' }}
+          {{ plan.name }}
         </view>
         <dict-tag
           v-if="plan.status != null"
@@ -45,17 +45,17 @@
     <!-- 详细资料 -->
     <scroll-view v-if="activeTab === 'details'" scroll-y class="min-h-0 flex-1 pb-160rpx">
       <wd-cell-group border title="考核设置">
-        <wd-cell title="考核模板" :value="plan.assessmentTemplateName || '-'" />
-        <wd-cell title="结果模板" :value="plan.resultTemplateName || '-'" />
+        <wd-cell title="考核模板" :value="plan.assessmentTemplateName" />
+        <wd-cell title="结果模板" :value="plan.resultTemplateName" />
         <wd-cell title="考核周期" :value="formatHrmPerformancePlanCycle(plan)" />
         <wd-cell title="结果等级" :value="resultLevelText" />
         <wd-cell title="开始日期" :value="formatHrmDate(plan.startTime)" />
         <wd-cell title="结束日期" :value="formatHrmDate(plan.endTime)" />
-        <wd-cell title="计薪月份" :value="plan.paidForMonth || '-'" />
+        <wd-cell title="计薪月份" :value="plan.paidForMonth" />
         <wd-cell
           v-if="plan.terminateTime"
           title="终止时间"
-          :value="formatDateTime(plan.terminateTime) || '-'"
+          :value="formatDateTime(plan.terminateTime)"
         />
         <wd-cell title="指标制定" :value="formatHrmPerformanceQuotaSettingType(plan.quotaSettingType)" />
         <wd-cell title="目标确认" :value="plan.targetConfirmation ? '需要' : '不需要'" />
@@ -63,7 +63,7 @@
         <wd-cell title="结果审核" :value="plan.resultAudit ? '需要' : '不需要'" />
         <wd-cell title="结果确认" :value="plan.resultConfirmation ? '需要' : '不需要'" />
         <wd-cell title="申诉超期处理" :value="formatHrmPerformanceAppealTimeout(plan)" />
-        <wd-cell title="考核说明" :value="plan.description || '-'" />
+        <wd-cell title="考核说明" :value="plan.description" />
       </wd-cell-group>
 
       <wd-cell-group border title="评分流程">
@@ -76,7 +76,7 @@
           class="border-b border-[#f0f0f0] px-24rpx py-20rpx"
         >
           <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
-            {{ index + 1 }}. {{ stage.name || '-' }}
+            {{ index + 1 }}. {{ stage.name }}
           </view>
           <view class="text-26rpx text-[#666]">
             评分人：{{ formatHrmPerformanceRaterType(stage.rater?.type) }}
@@ -136,7 +136,7 @@
             </view>
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.employeeName || '-' }}
+                {{ item.employeeName }}
               </view>
               <dict-tag
                 v-if="item.stageType != null"
@@ -145,20 +145,20 @@
               />
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber || '-' }}
+              <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber }}
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName || '-' }}
+              <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName }}
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">处理人：</text>{{ item.currentHandlerName || '-' }}
+              <text class="mr-8rpx text-[#999]">处理人：</text>{{ item.currentHandlerName }}
             </view>
             <view class="text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">分数：</text>{{ item.score ?? '-' }}
+              <text class="mr-8rpx text-[#999]">分数：</text>{{ item.score }}
               <text class="mx-8rpx text-[#ddd]">|</text>
-              <text class="mr-8rpx text-[#999]">等级：</text>{{ item.resultLevel || '-' }}
+              <text class="mr-8rpx text-[#999]">等级：</text>{{ item.resultLevel }}
               <text class="mx-8rpx text-[#ddd]">|</text>
-              <text class="mr-8rpx text-[#999]">系数：</text>{{ item.coefficient ?? '-' }}
+              <text class="mr-8rpx text-[#999]">系数：</text>{{ item.coefficient }}
             </view>
           </view>
         </view>
@@ -262,7 +262,7 @@
 import { parseId } from '@/utils/id'
 
 import type { PerformanceAssessment, PerformanceStageCount } from '@/api/hrm/performance/assessment'
-import type { PerformancePlan } from '@/api/hrm/performance/plan'
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -316,7 +316,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const plan = ref<PerformancePlan>({ name: '' }) // 绩效计划
+const plan = ref<HrmPerformancePlanRespVO>({ name: '' }) // 绩效计划
 const employeeList = ref<PerformanceAssessment[]>([]) // 参评员工
 const employeePagingRef = ref<any>() // 员工分页引用
 const employeeQuery = ref<Record<string, any>>({}) // 员工查询参数
@@ -358,7 +358,7 @@ const showFooter = computed(() => {
 const resultLevelText = computed(() => {
   return plan.value.resultConfig?.levels
     ?.map(level => `${level.name}（${level.minScore}-${level.maxScore}，系数 ${level.coefficient}）`)
-    .join('；') || '-'
+    .join('；')
 })
 const actionItems = computed(() => { // 更多操作
   const items: { name: string, key: string }[] = []

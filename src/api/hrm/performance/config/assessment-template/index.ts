@@ -2,25 +2,32 @@ import type { PageParam, PageResult } from '@/http/types'
 import type { AssessmentConfig } from '@/api/hrm/performance/assessment'
 import { http } from '@/http/http'
 
-/** 绩效考核模板 */
-export interface AssessmentTemplate extends AssessmentConfig {
+/** 绩效考核模板保存 Request VO */
+export interface HrmPerformanceAssessmentTemplateSaveReqVO extends AssessmentConfig {
+  id?: number // 模板编号
+  illustrate?: string // 模板说明
+}
+
+/** 绩效考核模板 Response VO */
+export interface HrmPerformanceAssessmentTemplateRespVO extends AssessmentConfig {
   id?: number // 模板编号
   illustrate?: string // 模板说明
   dimensionCount?: number // 维度数量
   quotaCount?: number // 指标数量
+  status?: number // 状态
   creator?: string // 创建人
   creatorName?: string // 创建人名称
-  createTime?: Date | string | number // 创建时间
-  updateTime?: Date | string | number // 更新时间
+  createTime?: Date // 创建时间
+  updateTime?: Date // 更新时间
 }
 
 /** 创建绩效考核模板 */
-export function createPerformanceAssessmentTemplate(data: AssessmentTemplate) {
+export function createPerformanceAssessmentTemplate(data: HrmPerformanceAssessmentTemplateSaveReqVO) {
   return http.post<number>('/hrm/performance/assessment-template/create', data)
 }
 
 /** 修改绩效考核模板 */
-export function updatePerformanceAssessmentTemplate(data: AssessmentTemplate) {
+export function updatePerformanceAssessmentTemplate(data: HrmPerformanceAssessmentTemplateSaveReqVO) {
   return http.put<boolean>('/hrm/performance/assessment-template/update', data)
 }
 
@@ -38,15 +45,15 @@ export function deletePerformanceAssessmentTemplateList(ids: number[]) {
 
 /** 获得绩效考核模板详情 */
 export function getPerformanceAssessmentTemplate(id: number) {
-  return http.get<AssessmentTemplate>(`/hrm/performance/assessment-template/get?id=${id}`)
+  return http.get<HrmPerformanceAssessmentTemplateRespVO>(`/hrm/performance/assessment-template/get?id=${id}`)
 }
 
 /** 获得绩效考核模板分页 */
 export function getPerformanceAssessmentTemplatePage(params: PageParam) {
-  return http.get<PageResult<AssessmentTemplate>>('/hrm/performance/assessment-template/page', params)
+  return http.get<PageResult<HrmPerformanceAssessmentTemplateRespVO>>('/hrm/performance/assessment-template/page', params)
 }
 
 /** 获得绩效考核模板精简列表 */
 export function getPerformanceAssessmentTemplateSimpleList() {
-  return http.get<AssessmentTemplate[]>('/hrm/performance/assessment-template/simple-list')
+  return http.get<HrmPerformanceAssessmentTemplateRespVO[]>('/hrm/performance/assessment-template/simple-list')
 }

@@ -10,23 +10,23 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="申请单号" :value="detailData?.no ?? '-'" />
+        <wd-cell title="申请单号" :value="detailData?.no" />
         <wd-cell title="审批状态">
           <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="用车申请单号" :value="detailData?.applyNo || '-'" />
-        <wd-cell title="车牌号" :value="detailData?.vehicleNo || '-'" />
-        <wd-cell title="实际出车时间" :value="formatDateTime(detailData?.actualStartTime) || '-'" />
-        <wd-cell title="实际出车地点" :value="detailData?.startLocation || '-'" />
-        <wd-cell title="实际回车时间" :value="formatDateTime(detailData?.actualReturnTime) || '-'" />
-        <wd-cell title="回车地点" :value="detailData?.returnLocation || '-'" />
-        <wd-cell title="用车事由" :value="detailData?.reason || '-'" />
-        <wd-cell title="随行人" :value="detailData?.passenger || '-'" />
-        <wd-cell title="申请人" :value="detailData?.userName || '-'" />
-        <wd-cell title="申请部门" :value="detailData?.deptName || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="用车申请单号" :value="detailData?.applyNo" />
+        <wd-cell title="车牌号" :value="detailData?.vehicleNo" />
+        <wd-cell title="实际出车时间" :value="formatDateTime(detailData?.actualStartTime)" />
+        <wd-cell title="实际出车地点" :value="detailData?.startLocation" />
+        <wd-cell title="实际回车时间" :value="formatDateTime(detailData?.actualReturnTime)" />
+        <wd-cell title="回车地点" :value="detailData?.returnLocation" />
+        <wd-cell title="用车事由" :value="detailData?.reason" />
+        <wd-cell title="随行人" :value="detailData?.passenger" />
+        <wd-cell title="申请人" :value="detailData?.userName" />
+        <wd-cell title="申请部门" :value="detailData?.deptName" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 附件 -->
@@ -90,7 +90,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { VehicleReturn } from '@/api/oa/vehicle/return'
+import type { OaVehicleReturnRespVO } from '@/api/oa/vehicle/return'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -101,7 +101,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
-import { OA_APPLY_STATUS } from '../../../utils/constants'
+import { OA_APPLY_STATUS } from '../../../utils'
 
 const props = defineProps<{
   id?: string
@@ -120,7 +120,7 @@ const BPM_STATUS = { RUNNING: 1 } as const
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<VehicleReturn>() // 详情数据
+const detailData = ref<OaVehicleReturnRespVO>() // 详情数据
 const submitting = ref(false) // 提交审批状态
 const deleting = ref(false) // 删除状态
 const cancelling = ref(false) // 取消申请状态

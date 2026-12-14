@@ -31,13 +31,13 @@
           @click="handleDetail(item)"
         >
           <view class="mb-16rpx flex items-center justify-between gap-12rpx">
-            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.no || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.no }}</text>
             <text v-if="item.status === OA_APPLY_STATUS.NOT_START" class="shrink-0 text-24rpx text-[#999]">未提交</text>
             <dict-tag v-else :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="item.status" />
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">出差事由：</text>
-            <text class="line-clamp-1 min-w-0 flex-1">{{ item.reason || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1">{{ item.reason }}</text>
           </view>
           <view v-if="item.travelApplyNo" class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">关联出差：</text>
@@ -45,17 +45,17 @@
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">出差日期：</text>
-            <text>{{ formatDate(item.startTime) || '-' }} 至 {{ formatDate(item.endTime) || '-' }}</text>
+            <text>{{ formatDate(item.startTime) }} 至 {{ formatDate(item.endTime) }}</text>
             <text v-if="item.days != null" class="ml-16rpx text-[#999]">共 {{ item.days }} 天</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">报销金额：</text>
-            <text class="text-[#fa541c] font-semibold">{{ item.totalPrice != null ? `${item.totalPrice} 元` : '-' }}</text>
+            <text class="text-[#fa541c] font-semibold">{{ item.totalPrice != null ? `${item.totalPrice} 元` : '' }}</text>
             <text class="ml-16rpx mr-8rpx text-[#999]">支付状态：</text>
             <text :class="item.payStatus ? 'text-[#07c160]' : ''">{{ item.payStatus ? '已支付' : '未支付' }}</text>
           </view>
           <view class="flex items-center justify-between text-24rpx text-[#999]">
-            <text>{{ item.creatorName || '-' }} · {{ item.deptName || '-' }}</text>
+            <text>{{ item.creatorName }} · {{ item.deptName }}</text>
             <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
         </view>
@@ -74,7 +74,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { TravelReimbursement } from '@/api/oa/travel/reimbursement'
+import type { OaTravelReimbursementRespVO } from '@/api/oa/travel/reimbursement'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getTravelReimbursementPage } from '@/api/oa/travel/reimbursement'
@@ -82,7 +82,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { OA_APPLY_STATUS } from '../../utils/constants'
+import { OA_APPLY_STATUS } from '../../utils'
 import SearchForm from './components/search-form.vue'
 
 definePage({
@@ -93,7 +93,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<TravelReimbursement[]>([]) // 列表数据
+const list = ref<OaTravelReimbursementRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -140,7 +140,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: TravelReimbursement) {
+function handleDetail(item: OaTravelReimbursementRespVO) {
   uni.navigateTo({
     url: `/pages-oa/travel/reimbursement/detail/index?id=${item.id}`,
   })

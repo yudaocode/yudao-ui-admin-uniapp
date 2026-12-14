@@ -10,22 +10,22 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="单据编号" :value="detailData?.no ?? '-'" />
+        <wd-cell title="单据编号" :value="detailData?.no" />
         <wd-cell title="单据状态">
           <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="领用日期" :value="formatDate(detailData?.applyTime) || '-'" />
+        <wd-cell title="领用日期" :value="formatDate(detailData?.applyTime)" />
         <wd-cell title="使用类型">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_SUPPLY_USE_TYPE" :value="detailData.useType" />
         </wd-cell>
         <wd-cell title="领取方式">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_SUPPLY_PICKUP_METHOD" :value="detailData.pickupMethod" />
         </wd-cell>
-        <wd-cell title="申请人" :value="detailData?.creatorName || '-'" />
-        <wd-cell title="申请部门" :value="detailData?.deptName || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="申请人" :value="detailData?.creatorName" />
+        <wd-cell title="申请部门" :value="detailData?.deptName" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 申请事由 -->
@@ -55,7 +55,7 @@
           class="mb-16rpx rounded-12rpx bg-[#f7f8fa] p-24rpx"
         >
           <view class="mb-12rpx flex items-center justify-between gap-12rpx">
-            <text class="line-clamp-1 min-w-0 flex-1 text-30rpx text-[#333] font-semibold">{{ row.itemName || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1 text-30rpx text-[#333] font-semibold">{{ row.itemName }}</text>
             <dict-tag :type="DICT_TYPE.OA_SUPPLY_ITEM_STATUS" :value="row.status" />
           </view>
           <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
@@ -127,7 +127,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SupplyApply } from '@/api/oa/supply/apply'
+import type { OaSupplyApplyRespVO } from '@/api/oa/supply/apply'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -138,7 +138,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
-import { OA_APPLY_STATUS } from '../../../utils/constants'
+import { OA_APPLY_STATUS } from '../../../utils'
 
 const props = defineProps<{
   id?: string
@@ -157,7 +157,7 @@ const BPM_STATUS = { RUNNING: 1 } as const
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<SupplyApply>() // 详情数据
+const detailData = ref<OaSupplyApplyRespVO>() // 详情数据
 const submitting = ref(false) // 提交审批状态
 const deleting = ref(false) // 删除状态
 const cancelling = ref(false) // 取消申请状态

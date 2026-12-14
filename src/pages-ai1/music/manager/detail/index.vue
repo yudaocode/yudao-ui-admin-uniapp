@@ -73,7 +73,7 @@ async function getDetail() {
 function getRefMusicText() {
   const item = detailData.value
   if (!item?.refMusicId) {
-    return '-'
+    return ''
   }
   if (item.extendSeconds !== undefined && item.extendSeconds !== null) {
     return `${item.refMusicId}（从 ${formatMusicDuration(item.extendSeconds)} 续写）`
@@ -153,36 +153,33 @@ onUnload(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="编号" :value="detailData?.id ?? '-'" />
-        <wd-cell title="用户" :value="detailData?.userNickname || '-'" />
-        <wd-cell title="音乐名称" :value="detailData?.title || '-'" />
+        <wd-cell title="编号" :value="detailData?.id" />
+        <wd-cell title="用户" :value="detailData?.userNickname" />
+        <wd-cell title="音乐名称" :value="detailData?.title" />
         <wd-cell title="音乐状态">
           <view class="flex items-center justify-end gap-8rpx">
-            <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.AI_MUSIC_STATUS" :value="detailData.status" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.AI_MUSIC_STATUS" :value="detailData?.status" />
             <text v-if="isAiMusicRunning(detailData?.status)" class="text-[#999]">{{ detailData?.progress || 0 }}%</text>
           </view>
         </wd-cell>
         <wd-cell title="生成模式">
-          <dict-tag v-if="detailData?.generateMode != null" :type="DICT_TYPE.AI_GENERATE_MODE" :value="detailData.generateMode" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.AI_GENERATE_MODE" :value="detailData?.generateMode" />
         </wd-cell>
-        <wd-cell title="模型" :value="detailData?.model || '-'" />
-        <wd-cell title="模型供应商" :value="detailData?.providerName || '-'" />
-        <wd-cell title="任务编号" :value="detailData?.taskId || '-'" />
-        <wd-cell title="歌曲编号(clip)" :value="detailData?.clipId || '-'" />
+        <wd-cell title="模型" :value="detailData?.model" />
+        <wd-cell title="模型供应商" :value="detailData?.providerName" />
+        <wd-cell title="任务编号" :value="detailData?.taskId" />
+        <wd-cell title="歌曲编号(clip)" :value="detailData?.clipId" />
         <wd-cell title="时长" :value="formatMusicDuration(detailData?.duration)" />
         <wd-cell title="播放次数" :value="detailData?.playCount ?? 0" />
         <wd-cell title="是否公开" :value="detailData?.publicStatus ? '是' : '否'" />
         <wd-cell title="来源作品" :value="getRefMusicText()" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
-        <wd-cell title="完成时间" :value="formatDateTime(detailData?.finishTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+        <wd-cell title="完成时间" :value="formatDateTime(detailData?.finishTime)" />
         <wd-cell v-if="detailData?.status === AiMusicStatusEnum.FAIL" title="失败原因" layout="vertical" value-align="left">
-          <text class="text-[#f5222d]">{{ detailData.errorMessage || '-' }}</text>
+          <text class="text-[#f5222d]">{{ detailData.errorMessage }}</text>
         </wd-cell>
         <wd-cell title="封面">
           <wd-img v-if="detailData?.coverUrl" :src="detailData.coverUrl" width="160rpx" height="160rpx" radius="8rpx" mode="aspectFill" enable-preview />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="描述 / 风格" layout="vertical" value-align="left">
           <view v-if="detailData?.prompt">
@@ -191,13 +188,11 @@ onUnload(() => {
           <view v-if="detailData?.tags">
             {{ detailData.tags }}
           </view>
-          <text v-if="!detailData?.prompt && !detailData?.tags">-</text>
         </wd-cell>
         <wd-cell title="歌词" layout="vertical" value-align="left">
           <view v-if="detailData?.lyric" class="whitespace-pre-wrap leading-40rpx">
             {{ detailData.lyric }}
           </view>
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="音频">
           <view v-if="canPlay" class="flex items-center justify-end gap-16rpx">
@@ -208,13 +203,11 @@ onUnload(() => {
               复制地址
             </wd-button>
           </view>
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="视频">
           <wd-button v-if="detailData?.videoUrl" size="small" variant="plain" @click="handleCopyUrl(detailData.videoUrl)">
             复制地址
           </wd-button>
-          <text v-else>-</text>
         </wd-cell>
       </wd-cell-group>
     </view>

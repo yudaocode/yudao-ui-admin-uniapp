@@ -42,15 +42,15 @@ const isModbusProduct = computed(() => {
 })
 const locationText = computed(() => {
   if (detailData.value?.longitude == null || detailData.value?.latitude == null) {
-    return '-'
+    return ''
   }
   return `${detailData.value.longitude}, ${detailData.value.latitude}`
 })
-const productLabel = computed(() => productData.value?.name || detailData.value?.productName || String(detailData.value?.productId || '-'))
-const productKeyLabel = computed(() => productData.value?.productKey || detailData.value?.productKey || '-')
+const productLabel = computed(() => productData.value?.name || detailData.value?.productName || detailData.value?.productId)
+const productKeyLabel = computed(() => productData.value?.productKey || detailData.value?.productKey)
 const authPasswordText = computed(() => {
   if (!authInfo.value?.password) {
-    return '-'
+    return ''
   }
   return authPasswordVisible.value ? authInfo.value.password : '******'
 })
@@ -234,11 +234,10 @@ onShow(() => {
             mode="aspectFill"
             enable-preview
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="设备编号" :value="String(detailData?.id || '-')" />
-        <wd-cell title="DeviceName" :value="detailData?.deviceName || '-'" />
-        <wd-cell title="备注名称" :value="detailData?.nickname || '-'" />
+        <wd-cell title="设备编号" :value="detailData?.id" />
+        <wd-cell title="DeviceName" :value="detailData?.deviceName" />
+        <wd-cell title="备注名称" :value="detailData?.nickname" />
         <wd-cell title="所属产品" :value="productLabel" />
         <wd-cell title="ProductKey" :value="productKeyLabel" />
         <wd-cell title="设备类型">
@@ -247,12 +246,12 @@ onShow(() => {
         <wd-cell title="设备状态">
           <dict-tag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="detailData?.state" />
         </wd-cell>
-        <wd-cell title="设备序列号" :value="detailData?.serialNumber || '-'" />
+        <wd-cell title="设备序列号" :value="detailData?.serialNumber" />
         <wd-cell title="设备位置" :value="locationText" />
-        <wd-cell title="激活时间" :value="formatDateTime(detailData?.activeTime) || '-'" />
-        <wd-cell title="上线时间" :value="formatDateTime(detailData?.onlineTime) || '-'" />
-        <wd-cell title="离线时间" :value="formatDateTime(detailData?.offlineTime) || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="激活时间" :value="formatDateTime(detailData?.activeTime)" />
+        <wd-cell title="上线时间" :value="formatDateTime(detailData?.onlineTime)" />
+        <wd-cell title="离线时间" :value="formatDateTime(detailData?.offlineTime)" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 
@@ -283,7 +282,7 @@ onShow(() => {
         <wd-cell-group border>
           <wd-cell title="ClientId">
             <view class="flex items-center justify-end gap-12rpx">
-              <text class="min-w-0 flex-1 break-all text-right">{{ authInfo?.clientId || '-' }}</text>
+              <text class="min-w-0 flex-1 break-all text-right">{{ authInfo?.clientId }}</text>
               <wd-button
                 v-if="authInfo?.clientId"
                 size="small"
@@ -297,7 +296,7 @@ onShow(() => {
           </wd-cell>
           <wd-cell title="Username">
             <view class="flex items-center justify-end gap-12rpx">
-              <text class="min-w-0 flex-1 break-all text-right">{{ authInfo?.username || '-' }}</text>
+              <text class="min-w-0 flex-1 break-all text-right">{{ authInfo?.username }}</text>
               <wd-button
                 v-if="authInfo?.username"
                 size="small"

@@ -88,8 +88,8 @@ onShow(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="任务编号" :value="String(detailData?.id || '-')" />
-        <wd-cell title="任务名称" :value="detailData?.name || '-'" />
+        <wd-cell title="任务编号" :value="detailData?.id" />
+        <wd-cell title="任务名称" :value="detailData?.name" />
         <wd-cell title="任务状态">
           <dict-tag :type="DICT_TYPE.IOT_OTA_TASK_STATUS" :value="detailData?.status" />
         </wd-cell>
@@ -98,8 +98,8 @@ onShow(() => {
         </wd-cell>
         <wd-cell title="设备总数" :value="String(detailData?.deviceTotalCount || 0)" />
         <wd-cell title="成功数量" :value="String(detailData?.deviceSuccessCount || 0)" />
-        <wd-cell title="任务描述" :value="detailData?.description || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="任务描述" :value="detailData?.description" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

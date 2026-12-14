@@ -38,7 +38,7 @@
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">物品编码：</text>
-            <text>{{ item.no || '-' }}</text>
+            <text>{{ item.no }}</text>
             <text v-if="item.model" class="ml-16rpx text-[#999]">{{ item.model }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
@@ -53,7 +53,7 @@
             </text>
             <text v-if="isLowStock(item)" class="ml-8rpx text-24rpx text-[#ee0a24]">低于预警</text>
             <text class="ml-16rpx mr-8rpx text-[#999]">所属部门：</text>
-            <text class="line-clamp-1 min-w-0 flex-1">{{ item.deptName || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1">{{ item.deptName }}</text>
           </view>
         </view>
       </view>
@@ -71,7 +71,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SupplyItem } from '@/api/oa/supply/item'
+import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSupplyItemPage } from '@/api/oa/supply/item'
@@ -88,7 +88,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<SupplyItem[]>([]) // 列表数据
+const list = ref<OaSupplyItemRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -98,7 +98,7 @@ function handleBack() {
 }
 
 /** 是否低于最低库存预警 */
-function isLowStock(item: SupplyItem) {
+function isLowStock(item: OaSupplyItemRespVO) {
   return item.stockQuantity != null && (item.minStockQuantity ?? 0) > 0 && item.stockQuantity < (item.minStockQuantity ?? 0)
 }
 
@@ -140,7 +140,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: SupplyItem) {
+function handleDetail(item: OaSupplyItemRespVO) {
   uni.navigateTo({
     url: `/pages-oa/supply/item/detail/index?id=${item.id}`,
   })

@@ -16,7 +16,7 @@ export interface MesWmReturnVendorSaveReqVO {
   name: string // 退货单名称
   purchaseOrderCode?: string // 采购订单编号
   vendorId: number // 供应商 ID
-  returnDate: string | number | Date // 退货日期
+  returnDate: Date // 退货日期
   returnReason?: string // 退货原因
   transportCode?: string // 物流单号
   transportTelephone?: string // 物流联系电话

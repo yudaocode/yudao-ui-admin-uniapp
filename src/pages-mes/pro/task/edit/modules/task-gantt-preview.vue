@@ -5,7 +5,7 @@ import dayjs from 'dayjs'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import { BarcodeBizTypeEnum } from '@/utils/constants'
-import { formatDate, toTimestamp } from '@/utils/date'
+import { formatDate } from '@/utils/date'
 
 type DragMode = 'move' | 'resize-start' | 'resize-end'
 
@@ -148,8 +148,7 @@ function parseDate(value?: GanttDataRespVO['startDate']) {
   if (!value) {
     return undefined
   }
-  const timestamp = toTimestamp(value)
-  const date = dayjs(timestamp)
+  const date = dayjs(value)
   return date.isValid() ? date : undefined
 }
 

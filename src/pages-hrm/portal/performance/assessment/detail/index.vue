@@ -20,7 +20,7 @@
         <view class="bg-white px-24rpx py-24rpx">
           <view class="mb-12rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
-              {{ detail.name || '-' }}
+              {{ detail.name }}
             </view>
             <dict-tag
               v-if="detail.stageType != null"
@@ -42,7 +42,7 @@
                 考核结果
               </view>
               <view class="mt-8rpx text-28rpx text-[#52c41a] font-semibold">
-                {{ detail.resultLevel || '-' }}
+                {{ detail.resultLevel }}
                 <text v-if="detail.coefficient != null" class="text-22rpx font-normal">
                   （系数 {{ detail.coefficient }}）
                 </text>
@@ -65,26 +65,24 @@
             <wd-cell-group border>
               <wd-cell title="开始日期" :value="formatHrmDate(detail.startTime)" />
               <wd-cell title="结束日期" :value="formatHrmDate(detail.endTime)" />
-              <wd-cell title="归档时间" :value="formatDateTime(detail.archiveTime) || '-'" />
-              <wd-cell title="指标确认人" :value="detail.targetConfirmationEmployeeName || '-'" />
+              <wd-cell title="归档时间" :value="formatDateTime(detail.archiveTime)" />
+              <wd-cell title="指标确认人" :value="detail.targetConfirmationEmployeeName" />
               <wd-cell title="指标确认结果" :value="targetConfirmResultText" />
-              <wd-cell title="自评说明" :value="detail.selfComment || '-'" />
-              <wd-cell title="评分说明" :value="detail.reviewerComment || '-'" />
-              <wd-cell title="结果说明" :value="detail.resultComment || '-'" />
-              <wd-cell title="结果确认时间" :value="formatDateTime(detail.resultConfirmationTime) || '-'" />
-              <wd-cell title="指标确认意见" :value="detail.targetConfirmationComment || '-'" />
+              <wd-cell title="自评说明" :value="detail.selfComment" />
+              <wd-cell title="评分说明" :value="detail.reviewerComment" />
+              <wd-cell title="结果说明" :value="detail.resultComment" />
+              <wd-cell title="结果确认时间" :value="formatDateTime(detail.resultConfirmationTime)" />
+              <wd-cell title="指标确认意见" :value="detail.targetConfirmationComment" />
               <wd-cell title="申诉状态">
                 <dict-tag
-                  v-if="detail.appealStatus != null"
                   :type="DICT_TYPE.HRM_PERFORMANCE_APPEAL_STATUS"
                   :value="detail.appealStatus"
                 />
-                <text v-else>-</text>
               </wd-cell>
-              <wd-cell title="申诉提交时间" :value="formatDateTime(detail.appealSubmitTime) || '-'" />
-              <wd-cell title="申诉完成时间" :value="formatDateTime(detail.appealTime) || '-'" />
-              <wd-cell title="申诉原因" :value="detail.appealReason || '-'" />
-              <wd-cell title="申诉审批意见" :value="detail.appealComment || '-'" />
+              <wd-cell title="申诉提交时间" :value="formatDateTime(detail.appealSubmitTime)" />
+              <wd-cell title="申诉完成时间" :value="formatDateTime(detail.appealTime)" />
+              <wd-cell title="申诉原因" :value="detail.appealReason" />
+              <wd-cell title="申诉审批意见" :value="detail.appealComment" />
             </wd-cell-group>
 
             <view v-if="detail.appealFileUrls?.length" class="mx-24rpx mt-24rpx">
@@ -111,16 +109,16 @@
                 class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
               >
                 <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
-                  {{ quota.dimensionName || '-' }} / {{ quota.name || '-' }}
+                  {{ quota.dimensionName }} / {{ quota.name }}
                 </view>
                 <view class="mb-8rpx text-26rpx text-[#666]">
-                  标准：{{ quota.standard || '-' }}
+                  标准：{{ quota.standard }}
                 </view>
                 <view class="mb-8rpx text-26rpx text-[#666]">
                   评分方式：{{ isCompletionRateQuota(quota.scoreType) ? '完成率' : '直接输入' }}
                 </view>
                 <view class="mb-8rpx text-26rpx text-[#666]">
-                  目标值：{{ quota.targetValue || '-' }} · 实际值：{{ quota.actualValue || '-' }}
+                  目标值：{{ quota.targetValue }} · 实际值：{{ quota.actualValue }}
                 </view>
                 <view class="text-26rpx text-[#666]">
                   权重：{{ quota.weight || 0 }}% · 最终得分：{{ formatDecimal(quota.finalScore) }}
@@ -138,16 +136,16 @@
                 class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
               >
                 <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
-                  {{ stage.name || '-' }}
+                  {{ stage.name }}
                 </view>
                 <view class="mb-8rpx text-26rpx text-[#666]">
-                  评分人：{{ stage.handlerName || '-' }} · 权重：{{ stage.weight || 0 }}%
+                  评分人：{{ stage.handlerName }} · 权重：{{ stage.weight || 0 }}%
                 </view>
                 <view class="mb-8rpx text-26rpx text-[#666]">
                   阶段得分：{{ formatDecimal(stage.score) }}
                 </view>
                 <view class="text-26rpx text-[#666]">
-                  评语：{{ stage.comment || '-' }}
+                  评语：{{ stage.comment }}
                 </view>
               </view>
             </view>
@@ -162,17 +160,17 @@
             >
               <view class="mb-8rpx flex items-center justify-between gap-16rpx">
                 <text class="min-w-0 flex-1 text-28rpx text-[#333] font-semibold">
-                  {{ record.title || '-' }}
+                  {{ record.title }}
                 </text>
                 <text class="shrink-0 text-24rpx text-[#999]">
-                  {{ formatDateTime(record.operateTime) || '-' }}
+                  {{ formatDateTime(record.operateTime) }}
                 </text>
               </view>
               <view class="mb-8rpx text-26rpx text-[#666]">
-                操作人：{{ record.operatorName || '-' }}
+                操作人：{{ record.operatorName }}
               </view>
               <view class="whitespace-pre-wrap break-words text-26rpx text-[#666]">
-                {{ record.content || '-' }}
+                {{ record.content }}
               </view>
             </view>
             <view v-if="!recordList.length" class="py-80rpx text-center text-28rpx text-[#999]">
@@ -272,11 +270,11 @@ import {
   HrmPerformanceStageType,
   isCompletionRateQuota,
 } from '@/pages-hrm/utils'
-import { formatDecimal } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { formatDecimal } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | string
@@ -311,7 +309,7 @@ const targetConfirmResultText = computed(() => {
   if (detail.value.targetConfirmationResult === HrmPerformanceConfirmationResult.REJECT) {
     return '已退回'
   }
-  return '-'
+  return ''
 })
 
 const handleStageId = computed(() => { // 当前处理阶段编号

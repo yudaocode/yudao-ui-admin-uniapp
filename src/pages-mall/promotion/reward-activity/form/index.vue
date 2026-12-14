@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
-import type { RewardActivityUpdateReqVO } from '@/api/mall/promotion/reward'
+import type { RewardActivitySaveReqVO } from '@/api/mall/promotion/reward'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -45,7 +45,7 @@ const couponPagingRef = ref<ZPagingRef<CouponTemplateRespVO>>()
 const couponPickerVisible = ref(false)
 const couponTempSelected = ref<number[]>([]) // 弹窗内临时选中的优惠券模板编号
 const couponEditingIndex = ref(-1) // 当前编辑赠券的规则下标
-const formData = ref<Partial<RewardActivityUpdateReqVO>>({
+const formData = ref<Partial<RewardActivitySaveReqVO>>({
   id: undefined,
   name: '',
   startTime: undefined,
@@ -205,16 +205,16 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    const data: Partial<RewardActivityUpdateReqVO> = {
+    const data: Partial<RewardActivitySaveReqVO> = {
       ...formData.value,
       productScopeValues,
       rules: submitRules,
     }
     if (props.id) {
-      await updateRewardActivity(data as RewardActivityUpdateReqVO)
+      await updateRewardActivity(data as RewardActivitySaveReqVO)
       toast.success('修改成功')
     } else {
-      await createRewardActivity(data as RewardActivityUpdateReqVO)
+      await createRewardActivity(data as RewardActivitySaveReqVO)
       toast.success('新增成功')
     }
     // 通知列表刷新并返回

@@ -98,35 +98,30 @@ onShow(() => {
     <!-- 详情内容 -->
     <view class="pb-160rpx">
       <wd-cell-group border>
-        <wd-cell title="规则编码" :value="detailData?.code || '-'" />
-        <wd-cell title="规则名称" :value="detailData?.name || '-'" />
-        <wd-cell title="规则描述" :value="detailData?.description || '-'" />
-        <wd-cell title="最大长度" :value="detailData?.maxLength != null ? String(detailData.maxLength) : '-'" />
+        <wd-cell title="规则编码" :value="detailData?.code" />
+        <wd-cell title="规则名称" :value="detailData?.name" />
+        <wd-cell title="规则描述" :value="detailData?.description" />
+        <wd-cell title="最大长度" :value="detailData?.maxLength" />
         <wd-cell title="是否补齐">
           <dict-tag
-            v-if="detailData?.padded !== undefined"
             :type="DICT_TYPE.INFRA_BOOLEAN_STRING"
-            :value="detailData.padded"
+            :value="detailData?.padded"
           />
-          <text v-else>-</text>
         </wd-cell>
         <template v-if="detailData?.padded">
-          <wd-cell title="补齐字符" :value="detailData.paddedChar || '-'" />
+          <wd-cell title="补齐字符" :value="detailData.paddedChar" />
           <wd-cell title="补齐方式">
             <dict-tag
-              v-if="detailData.paddedMethod != null"
               :type="DICT_TYPE.MES_MD_AUTO_CODE_PADDED_METHOD"
               :value="detailData.paddedMethod"
             />
-            <text v-else>-</text>
           </wd-cell>
         </template>
         <wd-cell title="状态">
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 编码规则组成部分 -->

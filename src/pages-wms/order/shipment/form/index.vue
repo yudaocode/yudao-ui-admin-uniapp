@@ -5,6 +5,14 @@ import type { WmsShipmentOrderDetailSaveReqVO, WmsShipmentOrderRespVO, WmsShipme
 import type { WmsShipmentOrderDetailRespVO } from '@/api/wms/order/shipment/detail'
 import type { InventoryPickerRow } from '@/pages-wms/inventory/components/inventory-picker.vue'
 import type { InputNumberValue } from '@/pages-wms/utils'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, reactive, ref } from 'vue'
+
+import { createShipmentOrder, getShipmentOrder, updateShipmentOrder } from '@/api/wms/order/shipment'
+import WarehouseFormPicker from '@/components/wms-select/warehouse-form-picker.vue'
+import InventoryPicker from '@/pages-wms/inventory/components/inventory-picker.vue'
+import MerchantFormPicker from '@/pages-wms/md/merchant/components/merchant-form-picker.vue'
 import {
   dividePrice,
   formatQuantity,
@@ -14,14 +22,6 @@ import {
   QUANTITY_PRECISION,
   toOptionalNumber,
 } from '@/pages-wms/utils'
-
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, reactive, ref } from 'vue'
-
-import { createShipmentOrder, getShipmentOrder, updateShipmentOrder } from '@/api/wms/order/shipment'
-import WarehouseFormPicker from '@/components/wms-select/warehouse-form-picker.vue'
-import InventoryPicker from '@/pages-wms/inventory/components/inventory-picker.vue'
-import MerchantFormPicker from '@/pages-wms/md/merchant/components/merchant-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, WmsOrderStatusEnum, WmsOrderUpdateStatusList } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
@@ -54,7 +54,7 @@ const formData = ref<ShipmentOrderFormData>({
   id: undefined,
   no: generateOrderNo('CK'),
   type: undefined,
-  orderTime: '',
+  orderTime: undefined,
   status: props.id ? undefined : WmsOrderStatusEnum.PREPARE,
   bizOrderNo: '',
   merchantId: undefined,
@@ -281,10 +281,11 @@ onMounted(getDetail)
             @click="pickerVisible.orderTime = true"
           />
           <wd-datetime-picker
-            v-model="formData.orderTime"
             v-model:visible="pickerVisible.orderTime"
+            :model-value="formData.orderTime ?? ''"
             title="请选择单据日期"
             type="date"
+            @update:model-value="formData.orderTime = $event === '' ? undefined : $event"
           />
           <MerchantFormPicker
             v-model="formData.merchantId"

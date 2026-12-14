@@ -10,17 +10,17 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="姓名" :value="detailData?.name ?? '-'" />
-        <wd-cell title="分类" :value="categoryName || '-'" />
+        <wd-cell title="姓名" :value="detailData?.name" />
+        <wd-cell title="分类" :value="categoryName" />
         <wd-cell title="性别" :value="sexText" />
-        <wd-cell title="手机号码" :value="detailData?.mobile || '-'" />
-        <wd-cell title="邮箱" :value="detailData?.email || '-'" />
-        <wd-cell title="公司电话" :value="detailData?.companyPhone || '-'" />
-        <wd-cell title="公司名称" :value="detailData?.companyName || '-'" />
-        <wd-cell title="联系地址" :value="detailData?.address || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建人" :value="detailData?.ownerUserName || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="手机号码" :value="detailData?.mobile" />
+        <wd-cell title="邮箱" :value="detailData?.email" />
+        <wd-cell title="公司电话" :value="detailData?.companyPhone" />
+        <wd-cell title="公司名称" :value="detailData?.companyName" />
+        <wd-cell title="联系地址" :value="detailData?.address" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建人" :value="detailData?.ownerUserName" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 共享记录 -->
@@ -34,13 +34,13 @@
           class="mb-16rpx rounded-12rpx bg-white p-24rpx"
         >
           <view class="mb-8rpx flex items-center justify-between">
-            <text class="text-28rpx text-[#333] font-semibold">{{ share.userName || '-' }}</text>
+            <text class="text-28rpx text-[#333] font-semibold">{{ share.userName }}</text>
             <wd-tag :type="share.handleStatus ? 'success' : 'warning'">
               {{ share.handleStatus ? '已处理' : '待处理' }}
             </wd-tag>
           </view>
           <view class="text-24rpx text-[#999]">
-            分类：{{ share.categoryName || '未分类' }} · {{ formatDateTime(share.createTime) || '-' }}
+            分类：{{ share.categoryName || '未分类' }} · {{ formatDateTime(share.createTime) }}
           </view>
         </view>
       </view>
@@ -134,8 +134,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { Contact } from '@/api/oa/contact'
-import type { ContactCategory } from '@/api/oa/contact/category'
+import type { OaContactRespVO } from '@/api/oa/contact'
+import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -170,7 +170,7 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<Contact>() // 详情数据
+const detailData = ref<OaContactRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const scene = computed(() => props.scene || 'mine') // 当前场景
 const categoryName = computed(() => detailData.value?.sharedCategoryName) // 当前持有人的分类
@@ -183,7 +183,7 @@ const shareUserIds = ref<number[]>([]) // 共享选择的用户编号
 const handlePopupVisible = ref(false) // 处理共享弹窗显示状态
 const handleCategoryId = ref(0) // 处理共享选中的分类编号
 const handling = ref(false) // 处理共享提交状态
-const categoryList = ref<ContactCategory[]>([]) // 分类选项
+const categoryList = ref<OaContactCategoryRespVO[]>([]) // 分类选项
 
 /** 返回上一页 */
 function handleBack() {

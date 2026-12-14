@@ -1,9 +1,9 @@
-import type { InsuranceSchemeProject } from '@/api/hrm/insurance/scheme'
+import type { HrmInsuranceSchemeProjectSaveReqVO } from '@/api/hrm/insurance/scheme'
 import { formatDecimalValue } from '@/utils/number'
 
 /** 按比例计算参保项目金额 */
 export function calculateHrmInsuranceProjectAmount(
-  project: Pick<InsuranceSchemeProject, 'baseAmount' | 'corporateRate' | 'personalRate'>,
+  project: Pick<HrmInsuranceSchemeProjectSaveReqVO, 'baseAmount' | 'corporateRate' | 'personalRate'>,
   side: 'corporate' | 'personal',
 ) {
   const rate = side === 'corporate' ? project.corporateRate : project.personalRate

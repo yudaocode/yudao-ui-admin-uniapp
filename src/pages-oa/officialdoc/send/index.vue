@@ -31,23 +31,23 @@
           @click="handleDetail(item)"
         >
           <view class="mb-16rpx flex items-center justify-between gap-12rpx">
-            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.title || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.title }}</text>
             <text v-if="item.status === OA_APPLY_STATUS.NOT_START" class="shrink-0 text-24rpx text-[#999]">未提交</text>
             <dict-tag v-else :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="item.status" />
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">公文文号：</text>
-            <text class="line-clamp-1 min-w-0 flex-1">{{ item.documentNo || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1">{{ item.documentNo }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">发文部门：</text>
-            <text class="line-clamp-1 min-w-0 flex-1">{{ item.sendDeptName || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1">{{ item.sendDeptName }}</text>
             <dict-tag :type="DICT_TYPE.OA_OFFICIAL_DOC_SECRET_LEVEL" :value="item.secrecyLevel" />
             <dict-tag class="ml-8rpx" :type="DICT_TYPE.OA_OFFICIAL_DOC_URGENCY_LEVEL" :value="item.urgencyLevel" />
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">单据编号：</text>
-            <text>{{ item.no || '-' }}</text>
+            <text>{{ item.no }}</text>
           </view>
         </view>
       </view>
@@ -65,14 +65,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { OfficialDocSend } from '@/api/oa/officialdoc/send'
+import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getOfficialDocSendPage } from '@/api/oa/officialdoc/send'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { OA_APPLY_STATUS } from '../../utils/constants'
+import { OA_APPLY_STATUS } from '../../utils'
 import SearchForm from './components/search-form.vue'
 
 definePage({
@@ -83,7 +83,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<OfficialDocSend[]>([]) // 列表数据
+const list = ref<OaOfficialDocSendRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -130,7 +130,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: OfficialDocSend) {
+function handleDetail(item: OaOfficialDocSendRespVO) {
   uni.navigateTo({
     url: `/pages-oa/officialdoc/send/detail/index?id=${item.id}`,
   })

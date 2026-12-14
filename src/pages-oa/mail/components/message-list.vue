@@ -21,18 +21,18 @@
 </template>
 
 <script lang="ts" setup>
-import type { MailMessage } from '@/api/oa/mail'
+import type { OaMailMessageRespVO } from '@/api/oa/mail'
 import { formatDate } from '@/utils/date'
-import { OA_MAIL_FOLDER_KEY } from '../../utils/constants'
+import { OA_MAIL_FOLDER_KEY } from '../../utils'
 
-const props = defineProps<{ list: MailMessage[], folderKey: string }>()
-const emit = defineEmits<{ open: [item: MailMessage] }>()
+const props = defineProps<{ list: OaMailMessageRespVO[], folderKey: string }>()
+const emit = defineEmits<{ open: [item: OaMailMessageRespVO] }>()
 
 /** 获取列表中显示的联系人 */
-function getCorrespondent(item: MailMessage) {
+function getCorrespondent(item: OaMailMessageRespVO) {
   if (props.folderKey === OA_MAIL_FOLDER_KEY.SENT || props.folderKey === OA_MAIL_FOLDER_KEY.DRAFTS)
     return item.recipients?.join('、') || '（无收件人）'
-  const sender = item.sender || '-'
+  const sender = item.sender || ''
   return sender.replace(/<[^>]*>/g, '').replace(/^"|"$/g, '').trim() || sender
 }
 </script>

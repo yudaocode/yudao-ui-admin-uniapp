@@ -139,10 +139,10 @@ import {
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceStageType,
 } from '@/pages-hrm/utils'
-import { formatDecimal } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import SearchForm from './components/search-form.vue'
+import { formatDecimal } from '@/utils/number'
 
 definePage({
   style: {

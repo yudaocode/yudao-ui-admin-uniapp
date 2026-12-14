@@ -40,7 +40,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { EmployeeContact } from '@/api/hrm/employee/contact'
+import type { HrmEmployeeContactRespVO, HrmEmployeeContactSaveReqVO } from '@/api/hrm/employee/contact'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import {
@@ -57,14 +57,14 @@ const toast = useToast()
 const visible = ref(false) // 弹窗
 const formLoading = ref(false) // 提交中
 const formRef = ref<FormInstance>() // 表单
-const formData = ref<EmployeeContact>({ sort: 1 }) // 表单数据
+const formData = ref<HrmEmployeeContactSaveReqVO>({ sort: 1 }) // 表单数据
 const formSchema = createFormSchema({
   name: [{ required: true, message: '联系人不能为空' }],
 })
 const title = computed(() => formData.value.id ? '修改联系人' : '新增联系人')
 
 /** 打开弹窗 */
-function open(employeeId: number, row?: EmployeeContact) {
+function open(employeeId: number, row?: HrmEmployeeContactRespVO) {
   visible.value = true
   formData.value = {
     sort: 1,

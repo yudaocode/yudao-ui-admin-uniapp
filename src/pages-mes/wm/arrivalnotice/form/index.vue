@@ -39,7 +39,6 @@ const formData = ref<Partial<MesWmArrivalNoticeSaveReqVO & Pick<MesWmArrivalNoti
   code: '',
   name: '',
   purchaseOrderCode: '',
-  arrivalDate: '',
 })
 const formSchema = createFormSchema({
   code: [{ required: true, message: '通知单编号不能为空' }],
@@ -225,10 +224,11 @@ onMounted(() => {
             @click="openArrivalDatePicker"
           />
           <wd-datetime-picker
-            v-model="formData.arrivalDate"
             v-model:visible="pickerVisible.arrivalDate"
+            :model-value="formData.arrivalDate ?? ''"
             title="请选择到货日期"
             type="date"
+            @update:model-value="formData.arrivalDate = $event === '' ? undefined : $event"
           />
           <wd-form-item title="联系人" title-width="200rpx" prop="contactName">
             <wd-input

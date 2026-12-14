@@ -10,21 +10,21 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="单据编号" :value="detailData?.no ?? '-'" />
+        <wd-cell title="单据编号" :value="detailData?.no" />
         <wd-cell title="审批状态">
           <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
         <wd-cell title="报销状态" :value="detailData?.reimburseStatus ? '已报销' : '未报销'" />
-        <wd-cell title="开始日期" :value="formatDate(detailData?.startTime) || '-'" />
-        <wd-cell title="结束日期" :value="formatDate(detailData?.endTime) || '-'" />
-        <wd-cell title="出差天数" :value="detailData?.days != null ? `${detailData.days} 天` : '-'" />
-        <wd-cell title="同行人" :value="detailData?.companion || '-'" />
-        <wd-cell title="预计费用（元）" :value="detailData?.estimatedPrice != null ? String(detailData.estimatedPrice) : '-'" />
-        <wd-cell title="申请人" :value="detailData?.creatorName || '-'" />
-        <wd-cell title="申请部门" :value="detailData?.deptName || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="开始日期" :value="formatDate(detailData?.startTime)" />
+        <wd-cell title="结束日期" :value="formatDate(detailData?.endTime)" />
+        <wd-cell title="出差天数" :value="detailData?.days != null ? `${detailData.days} 天` : ''" />
+        <wd-cell title="同行人" :value="detailData?.companion" />
+        <wd-cell title="预计费用（元）" :value="detailData?.estimatedPrice" />
+        <wd-cell title="申请人" :value="detailData?.creatorName" />
+        <wd-cell title="申请部门" :value="detailData?.deptName" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 出差事由 -->
@@ -55,12 +55,12 @@
         >
           <view class="mb-8rpx flex items-center justify-between gap-12rpx">
             <text class="line-clamp-1 min-w-0 flex-1 text-30rpx text-[#333] font-semibold">
-              {{ getAreaName(row.departureAreaId) || '-' }} → {{ getAreaName(row.arrivalAreaId) || '-' }}
+              {{ getAreaName(row.departureAreaId) }} → {{ getAreaName(row.arrivalAreaId) }}
             </text>
             <dict-tag :type="DICT_TYPE.OA_TRANSPORT_TYPE" :value="row.transportType" />
           </view>
           <view class="text-26rpx text-[#666]">
-            {{ formatDate(row.startTime) || '-' }} 至 {{ formatDate(row.endTime) || '-' }}
+            {{ formatDate(row.startTime) }} 至 {{ formatDate(row.endTime) }}
           </view>
           <view v-if="row.remark" class="mt-4rpx text-26rpx text-[#999]">
             {{ row.remark }}
@@ -127,7 +127,7 @@
 
 <script lang="ts" setup>
 import type { AreaNodeRespVO } from '@/api/system/area'
-import type { TravelApply } from '@/api/oa/travel/apply'
+import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -139,7 +139,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
-import { OA_APPLY_STATUS } from '../../../utils/constants'
+import { OA_APPLY_STATUS } from '../../../utils'
 
 const props = defineProps<{
   id?: string
@@ -157,7 +157,7 @@ const BPM_STATUS = { RUNNING: 1 } as const // BPM 流程实例状态：与字典
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<TravelApply>()
+const detailData = ref<OaTravelApplyRespVO>()
 const areaTree = ref<AreaNodeRespVO[]>([]) // 地区树数据，用于行程城市回显
 const submitting = ref(false)
 const deleting = ref(false)

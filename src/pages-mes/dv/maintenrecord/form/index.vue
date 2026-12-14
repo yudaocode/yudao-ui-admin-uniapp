@@ -69,7 +69,7 @@ function getDefaultFormData(): MesDvMaintenRecordFormData {
   return {
     planId: undefined,
     machineryId: undefined,
-    maintenTime: '',
+    maintenTime: undefined,
     userId: undefined,
     status: undefined,
     remark: '',
@@ -246,10 +246,11 @@ onMounted(() => {
             @click="pickerVisible.maintenTime = true"
           />
           <wd-datetime-picker
-            v-model="formData.maintenTime"
             v-model:visible="pickerVisible.maintenTime"
+            :model-value="formData.maintenTime ?? ''"
             title="请选择保养时间"
             type="datetime"
+            @update:model-value="formData.maintenTime = $event === '' ? undefined : $event"
           />
           <wd-form-item v-if="props.id" title="状态" title-width="200rpx" prop="status">
             <dict-tag :type="DICT_TYPE.MES_MAINTEN_RECORD_STATUS" :value="formData.status" />

@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ContactCategory } from '@/api/oa/contact/category'
+import type { OaContactCategoryRespVO, OaContactCategorySaveReqVO } from '@/api/oa/contact/category'
 import { onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -99,10 +99,10 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<ContactCategory[]>([]) // 分类列表
+const list = ref<OaContactCategoryRespVO[]>([]) // 分类列表
 const formVisible = ref(false) // 分类表单弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<ContactCategory>>({ name: '', sort: 0 }) // 分类表单数据
+const formData = ref<Partial<OaContactCategorySaveReqVO>>({ name: '', sort: 0 }) // 分类表单数据
 
 /** 返回上一页 */
 function handleBack() {
@@ -121,7 +121,7 @@ function handleAdd() {
 }
 
 /** 编辑分类 */
-function handleEdit(item: ContactCategory) {
+function handleEdit(item: OaContactCategoryRespVO) {
   formData.value = { id: item.id, name: item.name, sort: item.sort }
   formVisible.value = true
 }
@@ -135,7 +135,7 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    const data = { id: formData.value.id, name, sort: formData.value.sort ?? 0 } as ContactCategory
+    const data = { id: formData.value.id, name, sort: formData.value.sort ?? 0 } as OaContactCategorySaveReqVO
     if (formData.value.id) {
       await updateContactCategory(data)
       toast.success('修改成功')
@@ -152,7 +152,7 @@ async function handleSubmit() {
 }
 
 /** 删除分类 */
-async function handleDelete(item: ContactCategory) {
+async function handleDelete(item: OaContactCategoryRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确认删除分类“${item.name}”吗？分类内的联系人将移至未分类，不会被删除。` })
   } catch {

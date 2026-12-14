@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ProductSkuRespVO } from '@/api/mall/product/spu'
-import type { CombinationActivityUpdateReqVO } from '@/api/mall/promotion/combination'
+import type { CombinationActivitySaveReqVO } from '@/api/mall/promotion/combination'
 import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -32,7 +32,7 @@ const editorRef = ref<InstanceType<typeof SpuSkuEditor>>()
 const pickerVisible = ref<Record<string, boolean>>({})
 const spuId = ref<number>()
 const products = ref<SpuSkuRow[]>([]) // 每个 SKU 的拼团配置（金额为元）
-const formData = ref<Partial<CombinationActivityUpdateReqVO>>({
+const formData = ref<Partial<CombinationActivitySaveReqVO>>({
   id: undefined,
   name: '',
   startTime: undefined,
@@ -100,16 +100,16 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    const data: Partial<CombinationActivityUpdateReqVO> = {
+    const data: Partial<CombinationActivitySaveReqVO> = {
       ...formData.value,
       spuId: spuId.value,
       products: submitProducts,
     }
     if (props.id) {
-      await updateCombinationActivity(data as CombinationActivityUpdateReqVO)
+      await updateCombinationActivity(data as CombinationActivitySaveReqVO)
       toast.success('修改成功')
     } else {
-      await createCombinationActivity(data as CombinationActivityUpdateReqVO)
+      await createCombinationActivity(data as CombinationActivitySaveReqVO)
       toast.success('新增成功')
     }
     // 通知列表刷新并返回

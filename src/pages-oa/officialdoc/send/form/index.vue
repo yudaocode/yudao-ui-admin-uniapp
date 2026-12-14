@@ -80,10 +80,10 @@
           />
           <wd-form-item title="发文日期" title-width="220rpx" prop="issueTime">
             <view class="flex items-center justify-end gap-12rpx" @click="issueTimeVisible = true">
-              <text class="text-28rpx" :class="issueTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ issueTime === '' ? '请选择发文日期' : formatDateTime(issueTime) }}
+              <text class="text-28rpx" :class="formData.issueTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.issueTime == null ? '请选择发文日期' : formatDateTime(formData.issueTime) }}
               </text>
-              <text v-if="issueTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="issueTime = ''">
+              <text v-if="formData.issueTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.issueTime = undefined">
                 清除
               </text>
             </view>
@@ -135,7 +135,13 @@
           </wd-form-item>
         </wd-cell-group>
       </wd-form>
-      <wd-datetime-picker v-model="issueTime" v-model:visible="issueTimeVisible" type="datetime" title="发文日期" />
+      <wd-datetime-picker
+        v-model:visible="issueTimeVisible"
+        :model-value="formData.issueTime ?? ''"
+        type="datetime"
+        title="发文日期"
+        @update:model-value="formData.issueTime = $event === '' ? undefined : $event"
+      />
     </view>
 
     <!-- 底部保存按钮 -->
@@ -156,8 +162,8 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OfficialDocSend } from '@/api/oa/officialdoc/send'
-import type { OfficialDocTemplate } from '@/api/oa/officialdoc/template'
+import type { OaOfficialDocSendRespVO, OaOfficialDocSendSaveReqVO } from '@/api/oa/officialdoc/send'
+import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createOfficialDocSend, getOfficialDocSend, updateOfficialDocSend } from '@/api/oa/officialdoc/send'
@@ -166,7 +172,7 @@ import { getSimpleDeptList } from '@/api/system/dept'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDateTime } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
 
@@ -184,7 +190,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑公文发文' : '新增公文发文')
 const formLoading = ref(false)
-const formData = ref<Partial<OfficialDocSend>>({
+const formData = ref<Partial<OaOfficialDocSendSaveReqVO> & Pick<OaOfficialDocSendRespVO, 'signerName'>>({
   id: undefined,
   templateId: undefined,
   title: '',
@@ -202,7 +208,6 @@ const formData = ref<Partial<OfficialDocSend>>({
   formalFileUrl: '',
   remark: '',
 })
-const issueTime = ref<number | ''>('') // 发文日期选择器值，空字符串承接未选择
 const issueTimeVisible = ref(false) // 发文日期选择器显示状态
 const templateOptions = ref<{ label: string, value: number }[]>([]) // 套红模板选项
 const deptTree = ref<any[]>([])
@@ -237,9 +242,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const data = await getOfficialDocSend(props.id as unknown as number)
-  formData.value = data
-  issueTime.value = data.issueTime ? toTimestamp(data.issueTime) : ''
+  formData.value = await getOfficialDocSend(props.id as unknown as number)
 }
 
 /** 提交表单：保存为草稿，提交审批在详情页操作 */
@@ -248,7 +251,7 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
-  if (issueTime.value === '') {
+  if (formData.value.issueTime == null) {
     toast.warning('请选择发文日期')
     return
   }
@@ -259,8 +262,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    // 日期取当天零点时间戳，由后端 Jackson 反序列化为 LocalDateTime
-    const data = { ...formData.value, issueTime: issueTime.value } as unknown as OfficialDocSend
+    const data = formData.value as OaOfficialDocSendSaveReqVO
     if (props.id) {
       await updateOfficialDocSend(data)
       toast.success('修改成功')
@@ -278,7 +280,7 @@ async function handleSubmit() {
 /** 初始化 */
 onMounted(async () => {
   templateOptions.value = (await getSimpleOfficialDocTemplateList())
-    .map((item: OfficialDocTemplate) => ({ label: item.name || '', value: item.id }))
+    .map((item: OaOfficialDocTemplateRespVO) => ({ label: item.name || '', value: item.id }))
   deptTree.value = handleTree(await getSimpleDeptList())
   getDetail()
 })

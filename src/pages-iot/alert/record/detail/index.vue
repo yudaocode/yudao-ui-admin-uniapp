@@ -85,18 +85,18 @@ onShow(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="记录编号" :value="String(detailData?.id || '-')" />
-        <wd-cell title="告警名称" :value="detailData?.configName || '-'" />
+        <wd-cell title="记录编号" :value="detailData?.id" />
+        <wd-cell title="告警名称" :value="detailData?.configName" />
         <wd-cell title="告警级别">
           <dict-tag :type="DICT_TYPE.IOT_ALERT_LEVEL" :value="detailData?.configLevel" />
         </wd-cell>
-        <wd-cell title="产品" :value="productName || (detailData?.productId != null ? String(detailData.productId) : '-')" />
-        <wd-cell title="设备" :value="deviceName || (detailData?.deviceId != null ? String(detailData.deviceId) : '-')" />
+        <wd-cell title="产品" :value="productName || detailData?.productId" />
+        <wd-cell title="设备" :value="deviceName || detailData?.deviceId" />
         <wd-cell title="是否处理">
           <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detailData?.processStatus" />
         </wd-cell>
-        <wd-cell title="处理结果" :value="detailData?.processRemark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="处理结果" :value="detailData?.processRemark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
       <view class="m-24rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-16rpx text-28rpx text-[#333] font-semibold">

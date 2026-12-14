@@ -67,7 +67,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { SalaryOption } from '@/api/hrm/salary/config/option'
-import type { SalaryChangeTemplate } from '@/api/hrm/salary/config/change-template'
+import type { HrmSalaryChangeTemplateSaveReqVO } from '@/api/hrm/salary/config/change-template'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -96,7 +96,7 @@ const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const optionList = ref<SalaryOption[]>([]) // 可调薪项列表
 const selectedCodes = ref<number[]>([]) // 已选调薪项编码
-const formData = ref<SalaryChangeTemplate>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmSalaryChangeTemplateSaveReqVO>(createDefaultFormData()) // 表单数据
 
 const optionColumns = computed(() => { // 调薪项选择列
   return optionList.value.map(item => ({
@@ -110,7 +110,7 @@ const formSchema = createFormSchema({
 })
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): SalaryChangeTemplate {
+function createDefaultFormData(): HrmSalaryChangeTemplateSaveReqVO {
   return {
     name: '',
     defaultStatus: false,

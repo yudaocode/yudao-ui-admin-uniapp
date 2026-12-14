@@ -132,7 +132,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SupplyItem } from '@/api/oa/supply/item'
+import type { OaSupplyItemSaveReqVO } from '@/api/oa/supply/item'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createSupplyItem, getSupplyItem, updateSupplyItem } from '@/api/oa/supply/item'
@@ -155,7 +155,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑办公用品' : '新增办公用品')
 const formLoading = ref(false)
-const formData = ref<Partial<SupplyItem>>({
+const formData = ref<Partial<OaSupplyItemSaveReqVO>>({
   id: undefined,
   deptId: undefined,
   name: '',

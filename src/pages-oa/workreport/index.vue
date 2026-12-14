@@ -47,7 +47,7 @@
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">创建时间：</text>
-              <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+              <text>{{ formatDateTime(item.createTime) }}</text>
             </view>
           </view>
         </view>
@@ -66,7 +66,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WorkReport } from '@/api/oa/workreport'
+import type { OaWorkReportRespVO } from '@/api/oa/workreport'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getWorkReportPage } from '@/api/oa/workreport'
@@ -74,7 +74,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { OA_WORK_REPORT_TYPE } from '../utils/constants'
+import { OA_WORK_REPORT_TYPE } from '../utils'
 import SearchForm from './components/search-form.vue'
 
 definePage({
@@ -85,7 +85,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<WorkReport[]>([]) // 列表数据
+const list = ref<OaWorkReportRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -132,7 +132,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: WorkReport) {
+function handleDetail(item: OaWorkReportRespVO) {
   uni.navigateTo({
     url: `/pages-oa/workreport/detail/index?id=${item.id}`,
   })

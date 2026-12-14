@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { RecruitChannel } from '@/api/hrm/recruit/channel'
+import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import { computed, onMounted, ref, watch } from 'vue'
 import { getRecruitChannel, getRecruitChannelSimpleList } from '@/api/hrm/recruit/channel'
 
@@ -43,11 +43,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: RecruitChannel | undefined]
+  'change': [item: HrmRecruitChannelRespVO | undefined]
 }>()
 
-const channelList = ref<RecruitChannel[]>([]) // 可选项
-const selectedChannel = ref<RecruitChannel>() // 已停用当前值回显
+const channelList = ref<HrmRecruitChannelRespVO[]>([]) // 可选项
+const selectedChannel = ref<HrmRecruitChannelRespVO>() // 已停用当前值回显
 
 const options = computed(() => { // 排除指定渠道，并补回当前停用值
   const list = channelList.value.filter(

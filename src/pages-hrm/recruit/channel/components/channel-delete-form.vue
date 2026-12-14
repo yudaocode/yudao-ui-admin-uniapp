@@ -9,7 +9,7 @@
       </view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
-          <wd-cell title="删除渠道" :value="channelName || '-'" />
+          <wd-cell title="删除渠道" :value="channelName" />
           <ChannelFormPicker
             v-model="formData.transferChannelId"
             label="承接渠道"
@@ -33,7 +33,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { RecruitChannel } from '@/api/hrm/recruit/channel'
+import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref, watch } from 'vue'
 import { deleteRecruitChannel } from '@/api/hrm/recruit/channel'
@@ -42,7 +42,7 @@ import ChannelFormPicker from './channel-form-picker.vue'
 
 const props = defineProps<{
   modelValue: boolean
-  channel?: RecruitChannel
+  channel?: HrmRecruitChannelRespVO
 }>()
 
 const emit = defineEmits<{

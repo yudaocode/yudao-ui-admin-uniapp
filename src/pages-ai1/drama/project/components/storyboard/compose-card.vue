@@ -204,7 +204,7 @@ async function handleSubmit() {
           </view>
           <wd-checkbox-group v-model="formData.storyboardIds">
             <wd-checkbox v-for="item in orderedStoryboards" :key="item.id" :name="item.id">
-              镜 {{ item.sceneNo }} {{ item.title || '未命名镜头' }}（{{ item.duration || '-' }} 秒）
+              镜 {{ item.sceneNo }} {{ item.title || '未命名镜头' }}{{ item.duration ? `（${item.duration} 秒）` : '' }}
             </wd-checkbox>
           </wd-checkbox-group>
         </view>

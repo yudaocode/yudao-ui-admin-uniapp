@@ -18,15 +18,15 @@ export interface PortalPerformanceAssessmentSummary {
   resultLevel?: string // 结果等级
   coefficient?: number // 绩效系数
   resultAuditStatus?: number // 结果审核状态
-  resultAuditTime?: Date | string | number // 结果审核时间
+  resultAuditTime?: Date // 结果审核时间
   resultAuditReason?: string // 结果审核原因
   appealReason?: string // 申诉原因
   appealStatus?: number // 申诉状态
-  appealTime?: Date | string | number // 申诉时间
+  appealTime?: Date // 申诉时间
   appealComment?: string // 申诉说明
-  startTime?: Date | string | number // 考核开始时间
-  endTime?: Date | string | number // 考核结束时间
-  archiveTime?: Date | string | number // 归档时间
+  startTime?: Date // 考核开始时间
+  endTime?: Date // 考核结束时间
+  archiveTime?: Date // 归档时间
 }
 
 /** 员工端绩效任务数量 */

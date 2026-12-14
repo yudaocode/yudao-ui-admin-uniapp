@@ -5,14 +5,6 @@ import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
 import type { WmsReceiptOrderDetailSaveReqVO, WmsReceiptOrderRespVO, WmsReceiptOrderSaveReqVO } from '@/api/wms/order/receipt'
 import type { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
 import type { InputNumberValue } from '@/pages-wms/utils'
-import {
-  dividePrice,
-  generateOrderNo,
-  multiplyPrice,
-  PRICE_PRECISION,
-  QUANTITY_PRECISION,
-  toOptionalNumber,
-} from '@/pages-wms/utils'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
@@ -21,6 +13,14 @@ import { createReceiptOrder, getReceiptOrder, updateReceiptOrder } from '@/api/w
 import WarehouseFormPicker from '@/components/wms-select/warehouse-form-picker.vue'
 import ItemSkuPicker from '@/pages-wms/md/item/components/item-sku-picker.vue'
 import MerchantFormPicker from '@/pages-wms/md/merchant/components/merchant-form-picker.vue'
+import {
+  dividePrice,
+  generateOrderNo,
+  multiplyPrice,
+  PRICE_PRECISION,
+  QUANTITY_PRECISION,
+  toOptionalNumber,
+} from '@/pages-wms/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, WmsOrderStatusEnum, WmsOrderUpdateStatusList } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
@@ -51,7 +51,7 @@ const formData = ref<ReceiptOrderFormData>({
   id: undefined,
   no: generateOrderNo('RK'),
   type: undefined,
-  orderTime: '',
+  orderTime: undefined,
   status: props.id ? undefined : WmsOrderStatusEnum.PREPARE,
   bizOrderNo: '',
   merchantId: undefined,
@@ -261,10 +261,11 @@ onMounted(getDetail)
             @click="pickerVisible.orderTime = true"
           />
           <wd-datetime-picker
-            v-model="formData.orderTime"
             v-model:visible="pickerVisible.orderTime"
+            :model-value="formData.orderTime ?? ''"
             title="请选择单据日期"
             type="date"
+            @update:model-value="formData.orderTime = $event === '' ? undefined : $event"
           />
           <MerchantFormPicker
             v-model="formData.merchantId"

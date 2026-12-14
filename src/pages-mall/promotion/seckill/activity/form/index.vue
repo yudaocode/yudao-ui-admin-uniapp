@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ProductSkuRespVO } from '@/api/mall/product/spu'
-import type { SeckillActivityUpdateReqVO, SeckillConfigRespVO } from '@/api/mall/promotion/seckill'
+import type { SeckillActivitySaveReqVO, SeckillConfigRespVO } from '@/api/mall/promotion/seckill'
 import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -35,7 +35,7 @@ const spuId = ref<number>()
 const products = ref<SpuSkuRow[]>([]) // 每个 SKU 的秒杀配置（金额为元）
 const configList = ref<SeckillConfigRespVO[]>([]) // 秒杀时段列表
 const configIds = ref<number[]>([]) // 选中的秒杀时段编号
-const formData = ref<Partial<SeckillActivityUpdateReqVO>>({
+const formData = ref<Partial<SeckillActivitySaveReqVO>>({
   id: undefined,
   name: '',
   startTime: undefined,
@@ -118,10 +118,10 @@ async function handleSubmit() {
       products: submitProducts,
     } as any
     if (props.id) {
-      await updateSeckillActivity(data as SeckillActivityUpdateReqVO)
+      await updateSeckillActivity(data as SeckillActivitySaveReqVO)
       toast.success('修改成功')
     } else {
-      await createSeckillActivity(data as SeckillActivityUpdateReqVO)
+      await createSeckillActivity(data as SeckillActivitySaveReqVO)
       toast.success('新增成功')
     }
     // 通知列表刷新并返回

@@ -66,9 +66,7 @@ const leaveDays = computed(() => {
   if (!formData.value.startTime || !formData.value.endTime) {
     return 0
   }
-  const start = new Date(formData.value.startTime)
-  const end = new Date(formData.value.endTime)
-  return Math.floor((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24))
+  return Math.floor((Number(formData.value.endTime) - Number(formData.value.startTime)) / (1000 * 60 * 60 * 24))
 })
 
 /** 编辑模式只提交业务编号和发生变化的业务字段 */

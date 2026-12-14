@@ -59,7 +59,7 @@ const configFields = computed(() => {
 /** 配置值转成显示文本 */
 function toText(value: any) {
   if (value == null || value === '') {
-    return '-'
+    return ''
   }
   return typeof value === 'object' ? JSON.stringify(value) : String(value)
 }
@@ -127,16 +127,16 @@ onMounted(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="数据源名称" :value="detailData?.name || '-'" />
-        <wd-cell title="数据源编码" :value="detailData?.code || '-'" />
+        <wd-cell title="数据源名称" :value="detailData?.name" />
+        <wd-cell title="数据源编码" :value="detailData?.code" />
         <wd-cell title="数据源类型">
           <dict-tag :type="DICT_TYPE.REPORT_AJ_DATA_SOURCE_TYPE" :value="detailData?.type" />
         </wd-cell>
         <wd-cell title="状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="描述" :value="detailData?.description || '-'" />
-        <wd-cell title="更新时间" :value="formatDateTime(detailData?.updateTime) || '-'" />
+        <wd-cell title="描述" :value="detailData?.description" />
+        <wd-cell title="更新时间" :value="formatDateTime(detailData?.updateTime)" />
       </wd-cell-group>
 
       <!-- 连接配置：按类型的表单字段显示；口令、鉴权凭据服务端不回显 -->
@@ -147,7 +147,7 @@ onMounted(() => {
         <wd-cell v-for="field in configFields" :key="field.name" :title="field.label" title-width="200rpx">
           <text class="break-all text-26rpx" :class="field.secret ? 'text-[#999]' : 'text-[#333]'">{{ field.value }}</text>
         </wd-cell>
-        <wd-cell v-if="configFields.length === 0" title="连接项" value="-" />
+        <wd-cell v-if="configFields.length === 0" title="连接项" />
       </wd-cell-group>
       <view class="px-32rpx py-16rpx text-24rpx text-[#999] leading-40rpx">
         已保存的口令、鉴权凭据不回显。新增、修改连接配置及测试连接需要重新输入凭据，请在电脑端管理后台操作。

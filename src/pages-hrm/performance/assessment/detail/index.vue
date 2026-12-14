@@ -12,10 +12,10 @@
       <view class="mb-12rpx flex items-start justify-between gap-16rpx">
         <view class="min-w-0 flex-1">
           <view class="truncate text-36rpx text-[#333] font-semibold">
-            {{ detail.name || '-' }}
+            {{ detail.name }}
           </view>
           <view class="mt-8rpx text-26rpx text-[#666]">
-            {{ detail.employeeName || '-' }} · {{ detail.jobNumber || '-' }}
+            {{ detail.employeeName }} · {{ detail.jobNumber }}
           </view>
         </view>
         <dict-tag
@@ -30,7 +30,7 @@
             绩效得分
           </view>
           <view class="mt-8rpx text-32rpx text-[#1677ff] font-semibold">
-            {{ detail.score ?? '-' }}
+            {{ detail.score }}
           </view>
         </view>
         <view class="rounded-8rpx bg-[#f6ffed] px-16rpx py-16rpx">
@@ -38,7 +38,7 @@
             考核结果
           </view>
           <view class="mt-8rpx text-28rpx text-[#52c41a] font-semibold">
-            {{ detail.resultLevel || '-' }}
+            {{ detail.resultLevel }}
             <text v-if="detail.coefficient != null" class="text-22rpx font-normal">
               （系数 {{ detail.coefficient }}）
             </text>
@@ -50,26 +50,22 @@
     <!-- 基本信息 -->
     <wd-cell-group border>
       <wd-cell title="考核周期" :value="formatHrmPerformanceCycleType(detail.cycleType)" />
-      <wd-cell title="周期范围" :value="detail.cycle || '-'" />
-      <wd-cell title="部门" :value="detail.deptName || '-'" />
-      <wd-cell title="职位" :value="detail.postName || '-'" />
+      <wd-cell title="周期范围" :value="detail.cycle" />
+      <wd-cell title="部门" :value="detail.deptName" />
+      <wd-cell title="职位" :value="detail.postName" />
       <wd-cell title="聘用形式">
         <dict-tag
-          v-if="detail.employeeType != null"
           :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
           :value="detail.employeeType"
         />
-        <text v-else>-</text>
       </wd-cell>
       <wd-cell title="当前阶段">
         <dict-tag
-          v-if="detail.stageType != null"
           :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
           :value="detail.stageType"
         />
-        <text v-else>-</text>
       </wd-cell>
-      <wd-cell title="当前处理人" :value="detail.currentHandlerName || '-'" />
+      <wd-cell title="当前处理人" :value="detail.currentHandlerName" />
       <wd-cell title="考核时间" :value="formatHrmDateRange(detail.startTime, detail.endTime)" />
     </wd-cell-group>
 
@@ -91,16 +87,16 @@
           class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
         >
           <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
-            {{ row.dimensionName || '-' }} / {{ row.quotaName || '-' }}
+            {{ row.dimensionName }} / {{ row.quotaName }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            目标：{{ row.targetValue || '-' }} · 实际：{{ row.actualValue || '-' }} · 权重：{{ row.weight ?? 0 }}%
+            目标：{{ row.targetValue }} · 实际：{{ row.actualValue }} · 权重：{{ row.weight ?? 0 }}%
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            评分人：{{ row.raterName || '-' }} · 评分：{{ row.score ?? '-' }}
+            评分人：{{ row.raterName }} · 评分：{{ row.score }}
           </view>
           <view class="text-26rpx text-[#666]">
-            评语：{{ row.comment || '-' }}
+            评语：{{ row.comment }}
           </view>
           <view v-if="row.standard" class="mt-8rpx text-24rpx text-[#999]">
             标准：{{ row.standard }}
@@ -110,9 +106,9 @@
           暂无评分明细
         </view>
         <wd-cell-group v-if="hasAssessmentComment" border title="考核评语" class="mt-8rpx">
-          <wd-cell title="自评说明" :value="detail.selfComment || '-'" />
-          <wd-cell title="评分说明" :value="detail.reviewerComment || '-'" />
-          <wd-cell title="结果说明" :value="detail.resultComment || '-'" />
+          <wd-cell title="自评说明" :value="detail.selfComment" />
+          <wd-cell title="评分说明" :value="detail.reviewerComment" />
+          <wd-cell title="结果说明" :value="detail.resultComment" />
         </wd-cell-group>
       </view>
 
@@ -126,7 +122,7 @@
         >
           <view class="mb-8rpx flex items-center justify-between gap-16rpx">
             <text class="min-w-0 flex-1 text-28rpx text-[#333] font-semibold">
-              {{ stage.name || '-' }}
+              {{ stage.name }}
             </text>
             <dict-tag
               v-if="stage.status != null"
@@ -152,17 +148,17 @@
         >
           <view class="mb-8rpx flex items-center justify-between gap-16rpx">
             <text class="min-w-0 flex-1 text-28rpx text-[#333] font-semibold">
-              {{ record.title || '-' }}
+              {{ record.title }}
             </text>
             <text class="shrink-0 text-24rpx text-[#999]">
-              {{ formatDateTime(record.operateTime) || '-' }}
+              {{ formatDateTime(record.operateTime) }}
             </text>
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            操作人：{{ record.operatorName || '-' }}
+            操作人：{{ record.operatorName }}
           </view>
           <view class="whitespace-pre-wrap break-words text-26rpx text-[#666]">
-            {{ record.content || '-' }}
+            {{ record.content }}
           </view>
         </view>
         <view v-if="!processRecordList.length" class="py-80rpx text-center text-28rpx text-[#999]">

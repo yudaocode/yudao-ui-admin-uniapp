@@ -64,11 +64,6 @@ function handleReset() {
   handleQuery()
 }
 
-/** 是否启用了任一能力 */
-function hasAbility(item: AiAgentRespVO) {
-  return item.skillEnabled || item.mcpEnabled || item.knowledgeEnabled || item.webSearchEnabled || item.memoryEnabled
-}
-
 /** 上架或下架 Agent 市场 */
 async function handlePublicStatus(item: AiAgentRespVO) {
   const publicStatus = !item.publicStatus
@@ -127,10 +122,10 @@ async function handlePublicStatus(item: AiAgentRespVO) {
             </view>
             <view class="min-w-0 flex-1">
               <view class="truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-8rpx truncate text-24rpx text-[#999]">
-                {{ item.providerName || '-' }} / {{ item.modelName || '-' }}
+                {{ item.providerName }} / {{ item.modelName }}
               </view>
             </view>
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
@@ -163,10 +158,9 @@ async function handlePublicStatus(item: AiAgentRespVO) {
             <wd-tag v-if="item.memoryEnabled" variant="plain">
               记忆
             </wd-tag>
-            <text v-if="!hasAbility(item)">-</text>
           </view>
           <view class="mt-12rpx text-24rpx text-[#999]">
-            创建时间：{{ formatDateTime(item.createTime) || '-' }}
+            创建时间：{{ formatDateTime(item.createTime) }}
           </view>
           <!-- 卡片操作 -->
           <view

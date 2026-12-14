@@ -19,8 +19,8 @@ export interface PmsProjectSaveReqVO {
   description?: string // 项目描述
   openStatus: boolean // 是否公开
   icon: string // 项目图标
-  startTime?: number | string // 开始时间
-  endTime?: number | string // 截止时间
+  startTime?: Date // 开始时间
+  endTime?: Date // 截止时间
   memberUserIds?: number[] // 初始成员编号列表
 }
 
@@ -34,8 +34,8 @@ export interface PmsProjectRespVO {
   description?: string // 项目描述
   openStatus: boolean // 是否公开
   icon: string // 项目图标
-  startTime?: number | string // 开始时间
-  endTime?: number | string // 截止时间
+  startTime?: Date // 开始时间
+  endTime?: Date // 截止时间
   archiveTime?: Date // 归档时间
   recycleTime?: Date // 移入回收站时间
   accessTime?: Date // 最近访问时间
@@ -68,7 +68,7 @@ export interface PmsProjectOverviewAssignedWorkItemRespVO {
   type: number // 工作项类型，参见 PmsWorkItemTypeEnum 枚举
   name: string // 工作项标题
   status: number // 语义状态，参见 PmsWorkItemStatusTypeEnum 枚举
-  endTime?: number // 截止时间
+  endTime?: Date // 截止时间
   progress: number // 完成进度
 }
 

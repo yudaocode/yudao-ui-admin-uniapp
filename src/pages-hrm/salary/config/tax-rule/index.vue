@@ -38,13 +38,13 @@
             />
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">是否计税：</text>{{ item.taxEnabled == null ? '-' : (item.taxEnabled ? '是' : '否') }}
+            <text class="mr-8rpx text-[#999]">是否计税：</text>{{ item.taxEnabled == null ? '' : (item.taxEnabled ? '是' : '否') }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">起征点：</text>{{ item.threshold == null ? '-' : `${item.threshold}元/月` }}
+            <text class="mr-8rpx text-[#999]">起征点：</text>{{ item.threshold == null ? '' : `${item.threshold}元/月` }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">小数位：</text>{{ item.decimalScale == null ? '-' : `保留${item.decimalScale}位小数` }}
+            <text class="mr-8rpx text-[#999]">小数位：</text>{{ item.decimalScale == null ? '' : `保留${item.decimalScale}位小数` }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">计税周期：</text>{{ formatHrmSalaryTaxCycleType(item.cycleType) }}
@@ -68,7 +68,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalaryTaxRule } from '@/api/hrm/salary/config/tax-rule'
+import type { HrmSalaryTaxRuleRespVO } from '@/api/hrm/salary/config/tax-rule'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSalaryTaxRuleList } from '@/api/hrm/salary/config/tax-rule'
@@ -85,7 +85,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<SalaryTaxRule[]>([]) // 列表数据
+const list = ref<HrmSalaryTaxRuleRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */
@@ -116,7 +116,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: SalaryTaxRule) {
+function handleDetail(item: HrmSalaryTaxRuleRespVO) {
   uni.navigateTo({
     url: `/pages-hrm/salary/config/tax-rule/detail/index?id=${item.id}`,
   })

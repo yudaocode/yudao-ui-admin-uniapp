@@ -15,12 +15,12 @@
             {{ detailData.subject || '（无主题）' }}
           </view>
           <view class="text-26rpx text-[#666] leading-40rpx">
-            <view>发件人：{{ detailData.sender || '-' }}</view>
-            <view>收件人：{{ detailData.recipients?.join('、') || '-' }}</view>
+            <view>发件人：{{ detailData.sender }}</view>
+            <view>收件人：{{ detailData.recipients?.join('、') }}</view>
             <view v-if="detailData.ccs?.length">
               抄送人：{{ detailData.ccs.join('、') }}
             </view>
-            <view>时间：{{ formatDateTime(detailData.receiveTime) || '-' }}</view>
+            <view>时间：{{ formatDateTime(detailData.receiveTime) }}</view>
           </view>
           <!-- 附件 -->
           <view v-if="detailData.attachments?.length" class="mt-16rpx border-t border-[#f5f5f5] border-t-solid pt-16rpx">
@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MailAttachment, MailMessage } from '@/api/oa/mail'
+import type { MailAttachment, OaMailMessageRespVO } from '@/api/oa/mail'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -93,7 +93,7 @@ import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { formatFileSize } from '@/utils/download'
 import { sanitizeRichText } from '@/utils/format'
-import { OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '../../utils/constants'
+import { OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '../../utils'
 
 const props = defineProps<{
   id?: string // 邮件编号
@@ -109,7 +109,7 @@ definePage({
 
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<Partial<MailMessage>>({}) // 详情数据
+const detailData = ref<Partial<OaMailMessageRespVO>>({}) // 详情数据
 const operating = ref(false) // 远端操作中
 const moreActionVisible = ref(false) // 更多操作菜单
 const moreActions = computed(() => [ // 次要操作集中展示

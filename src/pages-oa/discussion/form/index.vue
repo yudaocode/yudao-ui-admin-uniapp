@@ -50,15 +50,15 @@
             </wd-form-item>
             <wd-form-item title="开始时间" title-width="180rpx" prop="voteStartTime">
               <view class="flex items-center justify-end" @click="!isUpdate && (startTimeVisible = true)">
-                <text class="text-28rpx" :class="voteStartTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                  {{ voteStartTime === '' ? '请选择开始时间' : formatDateTime(voteStartTime) }}
+                <text class="text-28rpx" :class="formData.voteStartTime == null ? 'text-[#999]' : 'text-[#333]'">
+                  {{ formData.voteStartTime == null ? '请选择开始时间' : formatDateTime(formData.voteStartTime) }}
                 </text>
               </view>
             </wd-form-item>
             <wd-form-item title="结束时间" title-width="180rpx" prop="voteEndTime">
               <view class="flex items-center justify-end" @click="endTimeVisible = true">
-                <text class="text-28rpx" :class="voteEndTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                  {{ voteEndTime === '' ? '请选择结束时间' : formatDateTime(voteEndTime) }}
+                <text class="text-28rpx" :class="formData.voteEndTime == null ? 'text-[#999]' : 'text-[#333]'">
+                  {{ formData.voteEndTime == null ? '请选择结束时间' : formatDateTime(formData.voteEndTime) }}
                 </text>
               </view>
             </wd-form-item>
@@ -114,8 +114,20 @@
           </view>
         </template>
       </wd-form>
-      <wd-datetime-picker v-model="voteStartTime" v-model:visible="startTimeVisible" type="datetime" title="开始时间" />
-      <wd-datetime-picker v-model="voteEndTime" v-model:visible="endTimeVisible" type="datetime" title="结束时间" />
+      <wd-datetime-picker
+        v-model:visible="startTimeVisible"
+        :model-value="formData.voteStartTime ?? ''"
+        type="datetime"
+        title="开始时间"
+        @update:model-value="formData.voteStartTime = $event === '' ? undefined : $event"
+      />
+      <wd-datetime-picker
+        v-model:visible="endTimeVisible"
+        :model-value="formData.voteEndTime ?? ''"
+        type="datetime"
+        title="结束时间"
+        @update:model-value="formData.voteEndTime = $event === '' ? undefined : $event"
+      />
     </view>
 
     <!-- 底部保存按钮 -->
@@ -134,15 +146,15 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Discussion } from '@/api/oa/discussion'
+import type { OaDiscussionSaveReqVO } from '@/api/oa/discussion'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createDiscussion, getDiscussion, updateDiscussion } from '@/api/oa/discussion'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import { OA_DISCUSSION_TYPE } from '../../utils/constants'
+import { OA_DISCUSSION_TYPE } from '../../utils'
 
 const props = defineProps<{
   id?: string
@@ -159,9 +171,7 @@ const toast = useToast()
 const isUpdate = computed(() => !!props.id) // 是否修改
 const getTitle = computed(() => props.id ? '修改讨论' : '发布讨论')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<Discussion>>(createDefaultFormData()) // 表单数据；正文为纯文本编辑
-const voteStartTime = ref<number | ''>('') // 投票开始时间选择器值，空字符串承接未选择
-const voteEndTime = ref<number | ''>('') // 投票结束时间选择器值，空字符串承接未选择
+const formData = ref<Partial<OaDiscussionSaveReqVO>>(createDefaultFormData()) // 表单数据；正文为纯文本编辑
 const startTimeVisible = ref(false) // 开始时间选择器显示状态
 const endTimeVisible = ref(false) // 结束时间选择器显示状态
 const colorPalette = ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399', '#9B59B6'] // 投票选项预设颜色
@@ -177,7 +187,7 @@ function handleBack() {
 }
 
 /** 创建讨论默认表单数据 */
-function createDefaultFormData(): Partial<Discussion> {
+function createDefaultFormData(): Partial<OaDiscussionSaveReqVO> {
   return {
     type: OA_DISCUSSION_TYPE.DISCUSSION,
     title: '',
@@ -196,10 +206,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const data = await getDiscussion(props.id as unknown as number)
-  formData.value = data
-  voteStartTime.value = data.voteStartTime ? toTimestamp(data.voteStartTime) : ''
-  voteEndTime.value = data.voteEndTime ? toTimestamp(data.voteEndTime) : ''
+  formData.value = await getDiscussion(props.id as unknown as number)
 }
 
 /** 新增投票选项 */
@@ -233,11 +240,11 @@ async function handleSubmit() {
       toast.warning('请至少填写两个投票选项')
       return
     }
-    if (voteStartTime.value === '' || voteEndTime.value === '') {
+    if (formData.value.voteStartTime == null || formData.value.voteEndTime == null) {
       toast.warning('请选择投票开始时间和结束时间')
       return
     }
-    if (Number(voteEndTime.value) <= Number(voteStartTime.value)) {
+    if (formData.value.voteEndTime <= formData.value.voteStartTime) {
       toast.warning('投票结束时间必须晚于开始时间')
       return
     }
@@ -246,14 +253,14 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    // 非投票类型清空投票配置，时间戳由后端 Jackson 反序列化为 LocalDateTime
+    // 非投票类型清空投票配置
     const data = {
       ...formData.value,
       voteMultiple: isVote ? formData.value.voteMultiple : undefined,
-      voteStartTime: isVote ? voteStartTime.value : undefined,
-      voteEndTime: isVote ? voteEndTime.value : undefined,
+      voteStartTime: isVote ? formData.value.voteStartTime : undefined,
+      voteEndTime: isVote ? formData.value.voteEndTime : undefined,
       voteOptions: isVote ? formData.value.voteOptions : [],
-    } as unknown as Discussion
+    } as OaDiscussionSaveReqVO
     if (props.id) {
       await updateDiscussion(data)
       toast.success('修改成功')

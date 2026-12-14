@@ -12,7 +12,7 @@
       <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
         <view class="mb-12rpx flex items-center justify-between gap-16rpx">
           <view class="min-w-0 flex-1 truncate text-34rpx text-[#333] font-semibold">
-            {{ detailData.employeeName || '-' }}
+            {{ detailData.employeeName }}
           </view>
           <dict-tag
             v-if="detailData.status != null"
@@ -21,7 +21,7 @@
           />
         </view>
         <view class="text-26rpx text-[#999]">
-          {{ detailData.postName || '-' }} · {{ detailData.year || '-' }} 年 {{ detailData.month || '-' }} 月
+          {{ detailData.postName }}<text v-if="detailData.year && detailData.month"> · {{ detailData.year }} 年 {{ detailData.month }} 月</text>
         </view>
       </view>
 
@@ -29,29 +29,25 @@
         <wd-cell-group border>
           <wd-cell title="性别">
             <dict-tag
-              v-if="detailData.sex != null"
               :type="DICT_TYPE.SYSTEM_USER_SEX"
               :value="detailData.sex"
             />
-            <text v-else>-</text>
           </wd-cell>
-          <wd-cell title="年龄" :value="detailData.age != null ? String(detailData.age) : '-'" />
-          <wd-cell title="工号" :value="detailData.jobNumber || '-'" />
-          <wd-cell title="部门" :value="detailData.deptName || '-'" />
+          <wd-cell title="年龄" :value="detailData.age" />
+          <wd-cell title="工号" :value="detailData.jobNumber" />
+          <wd-cell title="部门" :value="detailData.deptName" />
           <wd-cell title="员工状态">
             <dict-tag
-              v-if="detailData.employeeStatus != null"
               :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
               :value="detailData.employeeStatus"
             />
-            <text v-else>-</text>
           </wd-cell>
           <wd-cell title="入职日期" :value="formatHrmDate(detailData.entryTime)" />
-          <wd-cell title="参保城市" :value="detailData.areaName || '-'" />
-          <wd-cell title="身份证号" :value="detailData.idNumber || '-'" />
-          <wd-cell title="个人社保号" :value="detailData.socialSecurityNumber || '-'" />
-          <wd-cell title="个人公积金号" :value="detailData.accumulationFundNumber || '-'" />
-          <wd-cell title="参保方案" :value="detailData.schemeName || '-'" />
+          <wd-cell title="参保城市" :value="detailData.areaName" />
+          <wd-cell title="身份证号" :value="detailData.idNumber" />
+          <wd-cell title="个人社保号" :value="detailData.socialSecurityNumber" />
+          <wd-cell title="个人公积金号" :value="detailData.accumulationFundNumber" />
+          <wd-cell title="参保方案" :value="detailData.schemeName" />
         </wd-cell-group>
       </view>
 
@@ -128,9 +124,9 @@ import { computed, ref } from 'vue'
 import { getInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
 import { useAccess } from '@/hooks/useAccess'
 import { formatHrmDate, formatHrmInsuranceProjectName, HrmInsuranceSchemeType } from '@/pages-hrm/utils'
-import { formatDisplayPercent, formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { formatDisplayPercent, formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any

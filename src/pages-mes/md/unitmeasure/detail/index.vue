@@ -31,7 +31,7 @@ const deleting = ref(false)
 const primaryUnitName = computed(() => {
   const primaryId = detailData.value?.primaryId
   if (!primaryId) {
-    return '-'
+    return ''
   }
   return unitOptions.value.find(item => String(item.id) === String(primaryId))?.name || `#${primaryId}`
 })
@@ -43,7 +43,7 @@ function handleBack() {
 
 /** 格式化换算比例 */
 function formatChangeRate(value?: number) {
-  return value === undefined || value === null ? '-' : String(value)
+  return value === undefined || value === null ? '' : String(value)
 }
 
 /** 加载计量单位详情 */
@@ -110,15 +110,13 @@ onShow(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="单位编码" :value="detailData?.code || '-'" />
-        <wd-cell title="单位名称" :value="detailData?.name || '-'" />
+        <wd-cell title="单位编码" :value="detailData?.code" />
+        <wd-cell title="单位名称" :value="detailData?.name" />
         <wd-cell title="单位类型">
           <dict-tag
-            v-if="detailData?.primaryFlag !== undefined"
             :type="DICT_TYPE.INFRA_BOOLEAN_STRING"
-            :value="detailData.primaryFlag"
+            :value="detailData?.primaryFlag"
           />
-          <text v-else>-</text>
         </wd-cell>
         <template v-if="detailData && !detailData.primaryFlag">
           <wd-cell title="所属主单位" :value="primaryUnitName" />
@@ -126,14 +124,12 @@ onShow(() => {
         </template>
         <wd-cell title="状态">
           <dict-tag
-            v-if="detailData?.status !== undefined"
             :type="DICT_TYPE.COMMON_STATUS"
-            :value="detailData.status"
+            :value="detailData?.status"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

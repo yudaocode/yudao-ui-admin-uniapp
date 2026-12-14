@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ProductSkuRespVO } from '@/api/mall/product/spu'
-import type { DiscountActivityUpdateReqVO } from '@/api/mall/promotion/discount'
+import type { DiscountActivitySaveReqVO } from '@/api/mall/promotion/discount'
 import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -33,7 +33,7 @@ const editorRef = ref<InstanceType<typeof SpuSkuEditor>>()
 const pickerVisible = ref<Record<string, boolean>>({})
 const spuId = ref<number>()
 const products = ref<SpuSkuRow[]>([]) // 每个 SKU 的优惠配置（金额为元）
-const formData = ref<Partial<DiscountActivityUpdateReqVO>>({
+const formData = ref<Partial<DiscountActivitySaveReqVO>>({
   id: undefined,
   name: '',
   startTime: undefined,
@@ -51,7 +51,7 @@ function createConfig(_sku: ProductSkuRespVO) {
   return { discountType: PromotionDiscountTypeEnum.PRICE, discountPrice: 0, discountPercent: 0 }
 }
 
-/** 编辑回显：后端 product（分）→ 配置（元） */
+/** 编辑回显：后端 product（金额分、折扣基点）→ 配置（金额元、折扣百分数） */
 function mergeConfig(_config: Record<string, any>, product: Record<string, any>) {
   return {
     discountType: product.discountType ?? PromotionDiscountTypeEnum.PRICE,
@@ -93,7 +93,7 @@ async function handleSubmit() {
     toast.warning('折扣百分比需小于 100%')
     return
   }
-  // 根据当前编辑的优惠类型，自动判定每个 SKU 的 discountType；金额元转分
+  // 根据当前编辑的优惠类型，自动判定每个 SKU 的 discountType；金额元转分，折扣百分数转基点
   const submitProducts = products.value.map((row) => {
     const discountPercent = percentToBasisPoints(row.discountPercent)
     const discountType = discountPercent > 0 ? PromotionDiscountTypeEnum.PERCENT : PromotionDiscountTypeEnum.PRICE
@@ -108,15 +108,15 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    const data: Partial<DiscountActivityUpdateReqVO> = {
+    const data: Partial<DiscountActivitySaveReqVO> = {
       ...formData.value,
       products: submitProducts, // 后端 DiscountActivity Save VO 无顶层 spuId，商品编号随 products 提交
     }
     if (props.id) {
-      await updateDiscountActivity(data as DiscountActivityUpdateReqVO)
+      await updateDiscountActivity(data as DiscountActivitySaveReqVO)
       toast.success('修改成功')
     } else {
-      await createDiscountActivity(data as DiscountActivityUpdateReqVO)
+      await createDiscountActivity(data as DiscountActivitySaveReqVO)
       toast.success('新增成功')
     }
     // 通知列表刷新并返回

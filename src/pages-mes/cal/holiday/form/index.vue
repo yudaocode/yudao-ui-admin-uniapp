@@ -1,7 +1,7 @@
 <!-- 假期设置表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MesCalHolidayRespVO, MesCalHolidaySaveReqVO } from '@/api/mes/cal/holiday'
+import type { MesCalHolidaySaveReqVO } from '@/api/mes/cal/holiday'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, reactive, ref } from 'vue'
@@ -24,9 +24,9 @@ definePage({
 const toast = useToast()
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = reactive<Partial<MesCalHolidayRespVO>>({
+const formData = reactive<Partial<MesCalHolidaySaveReqVO>>({
   id: undefined,
-  day: '',
+  day: undefined,
   type: MesCalHolidayTypeEnum.WORKDAY,
 })
 const formSchema = createFormSchema({

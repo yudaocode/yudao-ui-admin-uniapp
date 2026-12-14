@@ -42,13 +42,13 @@
             {{ item.dimensionCount ?? 0 }} / {{ item.quotaCount ?? 0 }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">总分：</text>{{ item.upperLimitScore ?? '-' }}
+            <text class="mr-8rpx text-[#999]">总分：</text>{{ item.upperLimitScore }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">创建人：</text>{{ item.creatorName || '-' }}
+            <text class="mr-8rpx text-[#999]">创建人：</text>{{ item.creatorName }}
           </view>
           <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">最近更新：</text>{{ formatDateTime(item.updateTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">最近更新：</text>{{ formatDateTime(item.updateTime) }}
           </view>
         </view>
       </view>
@@ -66,7 +66,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AssessmentTemplate } from '@/api/hrm/performance/config/assessment-template'
+import type { HrmPerformanceAssessmentTemplateRespVO } from '@/api/hrm/performance/config/assessment-template'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getPerformanceAssessmentTemplatePage } from '@/api/hrm/performance/config/assessment-template'
@@ -83,7 +83,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<AssessmentTemplate[]>([]) // 列表数据
+const list = ref<HrmPerformanceAssessmentTemplateRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -130,7 +130,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: AssessmentTemplate) {
+function handleDetail(item: HrmPerformanceAssessmentTemplateRespVO) {
   uni.navigateTo({
     url: `/pages-hrm/performance/config/assessment-template/detail/index?id=${item.id}`,
   })

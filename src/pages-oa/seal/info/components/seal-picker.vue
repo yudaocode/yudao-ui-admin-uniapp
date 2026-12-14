@@ -16,7 +16,7 @@
                 {{ item.name }}
               </view>
               <view class="mt-4rpx text-24rpx text-[#999]">
-                {{ item.no || '-' }} · {{ item.deptName || '-' }}
+                {{ item.no }} · {{ item.deptName }}
               </view>
             </view>
             <wd-icon v-if="item.id === selectedId" name="check" size="32rpx" color="#1677ff" />
@@ -28,14 +28,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Seal } from '@/api/oa/seal'
+import type { OaSealRespVO } from '@/api/oa/seal'
 import { ref, watch } from 'vue'
 import { getAvailableSealPage } from '@/api/oa/seal/apply'
 
 const props = defineProps<{ selectedId?: number }>()
-const emit = defineEmits<{ select: [item: Seal] }>()
+const emit = defineEmits<{ select: [item: OaSealRespVO] }>()
 const visible = defineModel<boolean>({ default: false })
-const list = ref<Seal[]>([]) // 可申请印章列表
+const list = ref<OaSealRespVO[]>([]) // 可申请印章列表
 const pagingRef = ref<any>() // 分页组件引用
 const keyword = ref('') // 搜索关键词
 
@@ -60,7 +60,7 @@ function handleSearch() {
 }
 
 /** 选择印章 */
-function handleSelect(item: Seal) {
+function handleSelect(item: OaSealRespVO) {
   emit('select', item)
   visible.value = false
 }

@@ -189,8 +189,8 @@ onUnload(() => {
     <!-- 详情信息 -->
     <view v-if="detailData.id" class="p-24rpx">
       <wd-cell-group border>
-        <wd-cell title="科目编码" :value="detailData.code || '-'" />
-        <wd-cell title="科目名称" :value="detailData.name || '-'" />
+        <wd-cell title="科目编码" :value="detailData.code" />
+        <wd-cell title="科目名称" :value="detailData.name" />
         <wd-cell title="上级科目" :value="getParentLabel()" />
         <wd-cell title="科目类别">
           <dict-tag
@@ -198,26 +198,23 @@ onUnload(() => {
             :type="DICT_TYPE.FMS_SUBJECT_CATEGORY"
             :value="`${detailData.type}-${detailData.category}`"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="余额方向">
           <dict-tag
-            v-if="detailData.balanceDirection != null"
             :type="DICT_TYPE.FMS_DEBIT_CREDIT_DIRECTION"
             :value="detailData.balanceDirection"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="辅助核算" :value="detailData.auxiliaryTypeNames?.length ? detailData.auxiliaryTypeNames.join('、') : '无'" />
         <wd-cell title="外币核算" :value="getCurrencyLabel()" />
-        <wd-cell title="数量核算" :value="detailData.quantityAccounting ? `启用（${detailData.quantityUnit || '-'}）` : '不启用'" />
+        <wd-cell title="数量核算" :value="detailData.quantityAccounting ? (detailData.quantityUnit ? `启用（${detailData.quantityUnit}）` : '启用') : '不启用'" />
         <wd-cell title="现金项" :value="detailData.cash ? '是' : '否'" />
         <wd-cell title="状态">
           <wd-tag :type="detailData.status === FmsSubjectStatus.ENABLED ? 'success' : 'danger'" plain>
             {{ detailData.status === FmsSubjectStatus.ENABLED ? '启用' : '停用' }}
           </wd-tag>
         </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
     </view>
 

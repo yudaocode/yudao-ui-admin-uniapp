@@ -1,12 +1,27 @@
 import { http } from '@/http/http'
 import type { PageResult } from '@/http/types'
-import type { SupplyIssue } from '@/api/oa/supply/issue'
+import type { OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
 
-/** OA 用品领用申请 */
-export interface SupplyApply {
+/** OA 用品领用申请新增/修改 Request VO */
+export interface OaSupplyApplySaveReqVO {
+  id?: number // 申请编号
+  applyTime?: number // 领用日期
+  useType?: number // 使用类型，字典 oa_supply_use_type
+  pickupMethod?: number // 领取方式，字典 oa_supply_pickup_method
+  reason?: string // 申请事由
+  fileUrls?: string[] // 附件地址列表
+  remark?: string // 备注
+  items?: {
+    itemId: number // 办公用品编号
+    applyQuantity: number // 领用数量
+  }[] // 领用明细
+}
+
+/** OA 用品领用申请 Response VO */
+export interface OaSupplyApplyRespVO {
   id: number // 申请编号
   no?: string // 申请单号
-  applyTime?: number | string // 领用日期
+  applyTime?: number // 领用日期
   useType?: number // 使用类型，字典 oa_supply_use_type
   pickupMethod?: number // 领取方式，字典 oa_supply_pickup_method
   reason?: string // 申请事由
@@ -17,27 +32,27 @@ export interface SupplyApply {
   deptName?: string // 申请部门
   status?: number // 单据状态，-1 未提交，其余见字典 bpm_process_instance_status
   processInstanceId?: string // 流程实例编号
-  createTime?: number // 创建时间
-  items?: SupplyIssue[] // 领用明细
+  createTime?: Date // 创建时间
+  items?: OaSupplyIssueRespVO[] // 领用明细
 }
 
 /** 获得本人用品领用申请分页 */
 export function getSupplyApplyPage(params: Record<string, any>) {
-  return http.get<PageResult<SupplyApply>>('/oa/supply-apply/page', params)
+  return http.get<PageResult<OaSupplyApplyRespVO>>('/oa/supply-apply/page', params)
 }
 
 /** 获得用品领用申请详情 */
 export function getSupplyApply(id: number) {
-  return http.get<SupplyApply>('/oa/supply-apply/get', { id })
+  return http.get<OaSupplyApplyRespVO>('/oa/supply-apply/get', { id })
 }
 
 /** 创建用品领用申请草稿 */
-export function createSupplyApply(data: Partial<SupplyApply>) {
+export function createSupplyApply(data: Partial<OaSupplyApplySaveReqVO>) {
   return http.post<number>('/oa/supply-apply/create', data)
 }
 
 /** 更新用品领用申请 */
-export function updateSupplyApply(data: Partial<SupplyApply>) {
+export function updateSupplyApply(data: Partial<OaSupplyApplySaveReqVO>) {
   return http.put<boolean>('/oa/supply-apply/update', data)
 }
 

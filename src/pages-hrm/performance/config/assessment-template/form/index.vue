@@ -45,7 +45,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AssessmentTemplate } from '@/api/hrm/performance/config/assessment-template'
+import type { HrmPerformanceAssessmentTemplateSaveReqVO } from '@/api/hrm/performance/config/assessment-template'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -77,7 +77,7 @@ const getTitle = computed(() => props.id ? '编辑考核指标模板' : '新增�
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const configEditorRef = ref<InstanceType<typeof AssessmentConfigEditor>>() // 配置编辑器
-const formData = ref<AssessmentTemplate>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmPerformanceAssessmentTemplateSaveReqVO>(createDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   name: [{ required: true, message: '考核模板名称不能为空' }],
   scoreCalculation: [{ required: true, message: '总分计算不能为空' }],
@@ -125,7 +125,7 @@ async function handleSubmit() {
 }
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): AssessmentTemplate {
+function createDefaultFormData(): HrmPerformanceAssessmentTemplateSaveReqVO {
   return {
     id: undefined,
     name: '',

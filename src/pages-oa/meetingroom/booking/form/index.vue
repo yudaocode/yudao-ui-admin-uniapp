@@ -30,20 +30,20 @@
           </wd-form-item>
           <wd-form-item title="开始时间" title-width="200rpx" prop="startTime">
             <view class="flex items-center justify-end gap-12rpx" @click="startTimeVisible = true">
-              <text class="text-28rpx" :class="startTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ startTime === '' ? '请选择开始时间' : formatDateTime(startTime) }}
+              <text class="text-28rpx" :class="formData.startTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.startTime == null ? '请选择开始时间' : formatDateTime(formData.startTime) }}
               </text>
-              <text v-if="startTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="startTime = ''">
+              <text v-if="formData.startTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.startTime = undefined">
                 清除
               </text>
             </view>
           </wd-form-item>
           <wd-form-item title="结束时间" title-width="200rpx" prop="endTime">
             <view class="flex items-center justify-end gap-12rpx" @click="endTimeVisible = true">
-              <text class="text-28rpx" :class="endTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ endTime === '' ? '请选择结束时间' : formatDateTime(endTime) }}
+              <text class="text-28rpx" :class="formData.endTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.endTime == null ? '请选择结束时间' : formatDateTime(formData.endTime) }}
               </text>
-              <text v-if="endTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="endTime = ''">
+              <text v-if="formData.endTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.endTime = undefined">
                 清除
               </text>
             </view>
@@ -81,8 +81,20 @@
           </wd-form-item>
         </wd-cell-group>
       </wd-form>
-      <wd-datetime-picker v-model="startTime" v-model:visible="startTimeVisible" type="datetime" title="开始时间" />
-      <wd-datetime-picker v-model="endTime" v-model:visible="endTimeVisible" type="datetime" title="结束时间" />
+      <wd-datetime-picker
+        v-model:visible="startTimeVisible"
+        :model-value="formData.startTime ?? ''"
+        type="datetime"
+        title="开始时间"
+        @update:model-value="formData.startTime = $event === '' ? undefined : $event"
+      />
+      <wd-datetime-picker
+        v-model:visible="endTimeVisible"
+        :model-value="formData.endTime ?? ''"
+        type="datetime"
+        title="结束时间"
+        @update:model-value="formData.endTime = $event === '' ? undefined : $event"
+      />
     </view>
 
     <!-- 会议室选择弹窗 -->
@@ -104,7 +116,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MeetingRoomBooking } from '@/api/oa/meetingroom/booking'
+import type { OaMeetingRoomBookingSaveReqVO } from '@/api/oa/meetingroom/booking'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createMeetingRoomBooking, getMeetingRoomBooking, updateMeetingRoomBooking } from '@/api/oa/meetingroom/booking'
@@ -112,7 +124,7 @@ import RoomPicker from '@/pages-oa/meetingroom/room/components/room-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -129,7 +141,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑会议室预定' : '新增会议室预定')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<MeetingRoomBooking>>({
+const formData = ref<Partial<OaMeetingRoomBookingSaveReqVO>>({
   id: undefined,
   roomId: undefined,
   title: '',
@@ -140,8 +152,6 @@ const formData = ref<Partial<MeetingRoomBooking>>({
   remark: '',
   fileUrls: [],
 }) // 表单数据
-const startTime = ref<number | ''>('') // 开始时间选择器值，空字符串承接未选择
-const endTime = ref<number | ''>('') // 结束时间选择器值，空字符串承接未选择
 const startTimeVisible = ref(false) // 开始时间选择器显示状态
 const endTimeVisible = ref(false) // 结束时间选择器显示状态
 const formSchema = createFormSchema({
@@ -192,8 +202,6 @@ async function getDetail() {
   formData.value = data
   selectedRoomName.value = data.roomName || ''
   selectedRoomLocation.value = data.roomLocation || ''
-  startTime.value = data.startTime ? toTimestamp(data.startTime) : ''
-  endTime.value = data.endTime ? toTimestamp(data.endTime) : ''
 }
 
 /** 提交表单：保存为草稿，提交审批在详情页操作 */
@@ -202,25 +210,22 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
-  if (startTime.value === '' || endTime.value === '') {
+  if (formData.value.startTime == null || formData.value.endTime == null) {
     toast.warning('请选择开始时间和结束时间')
     return
   }
-  if (Number(startTime.value) >= Number(endTime.value)) {
+  if (formData.value.startTime >= formData.value.endTime) {
     toast.warning('开始时间必须早于结束时间')
     return
   }
 
   formLoading.value = true
   try {
-    // 时间戳由后端 Jackson 反序列化为 LocalDateTime
     const data = {
       ...formData.value,
-      startTime: startTime.value,
-      endTime: endTime.value,
       attendeeUserIds: formData.value.attendeeUserIds ?? [],
       fileUrls: formData.value.fileUrls ?? [],
-    } as unknown as MeetingRoomBooking
+    } as OaMeetingRoomBookingSaveReqVO
     if (props.id) {
       await updateMeetingRoomBooking(data)
       toast.success('修改成功')

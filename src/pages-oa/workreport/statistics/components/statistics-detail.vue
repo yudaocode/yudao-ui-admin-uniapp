@@ -16,7 +16,7 @@
 
       <!-- 统计条件 -->
       <view class="px-24rpx pb-16rpx text-24rpx text-[#999]">
-        {{ user?.deptName || '-' }} · 统计周期 {{ formatDate(params?.startTime) }} ~ {{ formatDate(params?.endTime) }}
+        {{ user?.deptName }} · 统计周期 {{ formatDate(params?.startTime) }} ~ {{ formatDate(params?.endTime) }}
       </view>
 
       <!-- 明细页签 -->
@@ -78,12 +78,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { WorkReport, WorkReportUserStatistics } from '@/api/oa/workreport'
+import type { OaWorkReportRespVO, WorkReportUserStatistics } from '@/api/oa/workreport'
 import dayjs from 'dayjs'
 import { computed, ref } from 'vue'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { OA_WORK_REPORT_TYPE } from '../../../utils/constants'
+import { OA_WORK_REPORT_TYPE } from '../../../utils'
 
 interface StatisticsParams {
   type: number // 汇报类型
@@ -129,7 +129,7 @@ function open(data: WorkReportUserStatistics, tab: number, statisticsParams: Sta
 }
 defineExpose({ open })
 /** 查看汇报详情 */
-function handleReportDetail(report: WorkReport) {
+function handleReportDetail(report: OaWorkReportRespVO) {
   uni.navigateTo({
     url: `/pages-oa/workreport/detail/index?id=${report.id}`,
   })

@@ -32,9 +32,6 @@ const modelList = ref<AiModelRespVO[]>([]) // 模型选项：搜索与展示模�
 
 /** 获得模型名称 */
 function getModelName(modelId?: number) {
-  if (!modelId) {
-    return '-'
-  }
   return modelList.value.find(item => item.id === modelId)?.name || modelId
 }
 
@@ -138,8 +135,8 @@ onMounted(async () => {
           </view>
         </view>
         <view class="mt-12rpx text-24rpx text-[#999] leading-40rpx">
-          <view>项目：{{ item.projectName || '-' }}（{{ item.projectId }}）</view>
-          <view>用户：{{ item.userNickname || '-' }}</view>
+          <view>项目：{{ item.projectName }}（{{ item.projectId }}）</view>
+          <view>用户：{{ item.userNickname }}</view>
           <view>模型：{{ getModelName(item.modelId) }}</view>
           <view v-if="item.taskId" class="break-all">
             服务商任务：{{ item.taskId }}
@@ -149,10 +146,10 @@ onMounted(async () => {
           提示词：{{ item.prompt }}
         </view>
         <view v-if="item.status === AiDramaStatusEnum.FAIL" class="line-clamp-3 mt-8rpx break-all text-24rpx text-[#f5222d]">
-          失败原因：{{ item.errorMessage || '-' }}
+          失败原因：{{ item.errorMessage }}
         </view>
         <view class="mt-12rpx flex items-center justify-between gap-16rpx text-22rpx text-[#999]">
-          <text>#{{ item.id }} · {{ formatDateTime(item.updateTime) || '-' }}</text>
+          <text>#{{ item.id }} · {{ formatDateTime(item.updateTime) }}</text>
           <text v-if="item.resultUrl" class="text-[#1677ff]" @click="openAttachment(item.resultUrl)">
             查看结果
           </text>

@@ -79,14 +79,14 @@ onShow(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="分类编号" :value="String(detailData?.id || '-')" />
-        <wd-cell title="分类名字" :value="detailData?.name || '-'" />
-        <wd-cell title="分类排序" :value="String(detailData?.sort ?? '-')" />
+        <wd-cell title="分类编号" :value="detailData?.id" />
+        <wd-cell title="分类名字" :value="detailData?.name" />
+        <wd-cell title="分类排序" :value="detailData?.sort" />
         <wd-cell title="分类状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="分类描述" :value="detailData?.description || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="分类描述" :value="detailData?.description" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

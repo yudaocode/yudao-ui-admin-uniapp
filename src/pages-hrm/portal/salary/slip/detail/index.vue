@@ -24,17 +24,15 @@
 
         <view class="mt-24rpx">
           <wd-cell-group border>
-            <wd-cell title="所属月份" :value="formatHrmYearMonth(detailData.year, detailData.month) || '-'" />
+            <wd-cell title="所属月份" :value="formatHrmYearMonth(detailData.year, detailData.month)" />
             <wd-cell title="查看状态">
               <dict-tag
-                v-if="detailData.readStatus != null"
                 :type="DICT_TYPE.HRM_SALARY_SLIP_READ_STATUS"
                 :value="detailData.readStatus"
               />
-              <text v-else>-</text>
             </wd-cell>
-            <wd-cell title="备注" :value="detailData.remark || '-'" />
-            <wd-cell title="发放时间" :value="formatDateTime(detailData.createTime) || '-'" />
+            <wd-cell title="备注" :value="detailData.remark" />
+            <wd-cell title="发放时间" :value="formatDateTime(detailData.createTime)" />
           </wd-cell-group>
         </view>
 
@@ -55,7 +53,7 @@
                   class="text-28rpx"
                   :class="option.children?.length ? 'text-[#999] font-semibold' : 'text-[#333]'"
                 >
-                  {{ option.name || '-' }}
+                  {{ option.name }}
                 </text>
                 <view v-if="option.remark" class="mt-8rpx text-24rpx text-[#999]">
                   {{ option.remark }}
@@ -78,7 +76,7 @@
             >
               <view class="min-w-0 flex-1 pl-16rpx">
                 <text class="text-28rpx text-[#333]">
-                  {{ child.name || '-' }}
+                  {{ child.name }}
                 </text>
                 <view v-if="child.remark" class="mt-8rpx text-24rpx text-[#999]">
                   {{ child.remark }}
@@ -106,10 +104,10 @@ import type { SalarySlip, SalarySlipOption } from '@/api/hrm/portal/salary/slip'
 import { onMounted, ref } from 'vue'
 import { getSalarySlip, markSalarySlipRead } from '@/api/hrm/portal/salary/slip'
 import { checkHrmPortalAccess, formatHrmYearMonth } from '@/pages-hrm/utils'
-import { formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any

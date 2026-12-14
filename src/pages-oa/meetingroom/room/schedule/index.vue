@@ -95,7 +95,7 @@
               {{ dayjs(Number(booking.startTime)).format('HH:mm') }} - {{ dayjs(Number(booking.endTime)).format('HH:mm') }}
             </view>
             <view class="text-22rpx text-[#999]">
-              主持人：{{ booking.moderatorName || '-' }}<text class="ml-16rpx">申请人：{{ booking.creatorName || '-' }}</text>
+              主持人：{{ booking.moderatorName }}<text class="ml-16rpx">申请人：{{ booking.creatorName }}</text>
             </view>
           </view>
         </view>
@@ -105,7 +105,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MeetingRoomBooking } from '@/api/oa/meetingroom/booking'
+import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
 import dayjs from 'dayjs'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -137,7 +137,7 @@ const roomName = computed(() => { // 会议室名称，URL 传入可能仍带百
     return props.roomName
   }
 })
-const list = ref<MeetingRoomBooking[]>([]) // 五天内的有效预定
+const list = ref<OaMeetingRoomBookingRespVO[]>([]) // 五天内的有效预定
 const selectedDate = ref(dayjs().startOf('day').valueOf()) // 当前选中日期零点
 const dates = Array.from({ length: 5 }, (_, index) => // 最近五天日期选项
   dayjs().startOf('day').add(index, 'day').valueOf())

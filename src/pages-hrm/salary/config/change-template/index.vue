@@ -49,7 +49,7 @@
             <text v-if="!(item.options || []).length" class="text-28rpx text-[#999]">暂无调薪项</text>
           </view>
           <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) }}
           </view>
         </view>
       </view>
@@ -67,7 +67,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalaryChangeTemplate } from '@/api/hrm/salary/config/change-template'
+import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSalaryChangeTemplateList } from '@/api/hrm/salary/config/change-template'
@@ -83,7 +83,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<SalaryChangeTemplate[]>([]) // 列表数据
+const list = ref<HrmSalaryChangeTemplateRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */
@@ -114,7 +114,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: SalaryChangeTemplate) {
+function handleDetail(item: HrmSalaryChangeTemplateRespVO) {
   uni.navigateTo({
     url: `/pages-hrm/salary/config/change-template/detail/index?id=${item.id}`,
   })

@@ -10,7 +10,7 @@ import { createCardProcess, deleteCardProcess, getCardProcessPage, updateCardPro
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import WorkstationFormPicker from '@/pages-mes/md/workstation/components/workstation-form-picker.vue'
 import ProcessFormPicker from '@/pages-mes/pro/process/components/process-form-picker.vue'
-import { formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDateTime } from '@/utils/date'
 import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
@@ -38,9 +38,7 @@ const formSchema = createFormSchema({
         if (!value || !model.outputTime) {
           return true
         }
-        const inputTime = toTimestamp(String(value))
-        const outputTime = toTimestamp(String(model.outputTime))
-        return inputTime <= outputTime || '进入时间不能晚于出工序时间'
+        return model.inputTime <= model.outputTime || '进入时间不能晚于出工序时间'
       },
     },
   ],

@@ -10,34 +10,32 @@
     <!-- 详情内容 -->
     <view class="pb-160rpx">
       <wd-cell-group border title="基本信息">
-        <wd-cell title="规则编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
-        <wd-cell title="方案名称" :value="detailData.name || '-'" />
+        <wd-cell title="规则编号" :value="detailData.id" />
+        <wd-cell title="方案名称" :value="detailData.name" />
         <wd-cell title="个税类型">
           <dict-tag
-            v-if="detailData.type != null"
             :type="DICT_TYPE.HRM_SALARY_TAX_TYPE"
             :value="detailData.type"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell
           title="是否计税"
-          :value="detailData.taxEnabled == null ? '-' : (detailData.taxEnabled ? '是' : '否')"
+          :value="detailData.taxEnabled == null ? '' : (detailData.taxEnabled ? '是' : '否')"
         />
         <wd-cell
           title="起征点"
-          :value="detailData.threshold == null ? '-' : `${detailData.threshold}元/月`"
+          :value="detailData.threshold == null ? '' : `${detailData.threshold}元/月`"
         />
         <wd-cell
           title="小数位"
-          :value="detailData.decimalScale == null ? '-' : `保留${detailData.decimalScale}位小数`"
+          :value="detailData.decimalScale == null ? '' : `保留${detailData.decimalScale}位小数`"
         />
         <wd-cell title="计税周期" :value="formatHrmSalaryTaxCycleType(detailData.cycleType)" />
         <wd-cell
           title="适用薪资组"
           :value="`${detailData.usedGroupCount ?? 0}个薪资组正在使用`"
         />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
     </view>
 
@@ -67,7 +65,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalaryTaxRule } from '@/api/hrm/salary/config/tax-rule'
+import type { HrmSalaryTaxRuleRespVO } from '@/api/hrm/salary/config/tax-rule'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -93,7 +91,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<SalaryTaxRule>({ // 详情数据
+const detailData = ref<HrmSalaryTaxRuleRespVO>({ // 详情数据
   name: '',
 })
 const deleting = ref(false) // 删除中

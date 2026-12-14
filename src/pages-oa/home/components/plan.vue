@@ -26,7 +26,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Plan } from '@/api/oa/plan'
+import type { OaPlanRespVO } from '@/api/oa/plan'
 import { onMounted, ref } from 'vue'
 import { getPlanPage } from '@/api/oa/plan'
 import { DICT_TYPE } from '@/utils/constants'
@@ -34,7 +34,7 @@ import { DICT_TYPE } from '@/utils/constants'
 const loadError = ref(false) // 加载失败时显示重试入口
 const loading = ref(false) // 防止重复加载
 
-const plans = ref<Plan[]>([]) // 最近计划
+const plans = ref<OaPlanRespVO[]>([]) // 最近计划
 
 /** 页面跳转 */
 function handleGo(url: string) {

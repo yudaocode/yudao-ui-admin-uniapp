@@ -208,7 +208,7 @@ async function queryPointList(pageNo: number, pageSize: number) {
 /** 格式化寄存器地址：位点位追加位索引，例如 0x0010.8 */
 function formatRegisterAddress(address?: number, bitIndex?: number) {
   if (address === undefined || address === null) {
-    return '-'
+    return ''
   }
   const hex = `0x${address.toString(16).toUpperCase().padStart(4, '0')}`
   return bitIndex != null ? `${hex}.${bitIndex}` : hex
@@ -366,14 +366,14 @@ onMounted(() => {
         </wd-button>
       </view>
       <wd-cell-group border>
-        <wd-cell title="协议类型" :value="productData?.protocolType || '-'" />
+        <wd-cell title="协议类型" :value="productData?.protocolType" />
         <template v-if="isClient">
-          <wd-cell title="IP 地址" :value="modbusConfig?.ip || '-'" />
-          <wd-cell title="端口" :value="String(modbusConfig?.port || '-')" />
-          <wd-cell title="连接超时" :value="modbusConfig?.timeout ? `${modbusConfig.timeout} ms` : '-'" />
-          <wd-cell title="重试间隔" :value="modbusConfig?.retryInterval ? `${modbusConfig.retryInterval} ms` : '-'" />
+          <wd-cell title="IP 地址" :value="modbusConfig?.ip" />
+          <wd-cell title="端口" :value="modbusConfig?.port" />
+          <wd-cell title="连接超时" :value="modbusConfig?.timeout ? `${modbusConfig.timeout} ms` : ''" />
+          <wd-cell title="重试间隔" :value="modbusConfig?.retryInterval ? `${modbusConfig.retryInterval} ms` : ''" />
         </template>
-        <wd-cell title="从站地址" :value="String(modbusConfig?.slaveId || '-')" />
+        <wd-cell title="从站地址" :value="modbusConfig?.slaveId" />
         <template v-if="isServer">
           <wd-cell title="工作模式">
             <dict-tag :type="DICT_TYPE.IOT_MODBUS_MODE" :value="modbusConfig?.mode" />
@@ -449,7 +449,7 @@ onMounted(() => {
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
           </view>
           <view class="mb-12rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.identifier || '-' }}
+            <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.identifier }}
           </view>
           <view class="mb-12rpx text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">功能码：</text>{{ getModbusFunctionCodeLabel(item.functionCode) }}
@@ -458,10 +458,10 @@ onMounted(() => {
             <text class="mr-8rpx text-[#999]">寄存器地址：</text>{{ formatRegisterAddress(item.registerAddress, item.bitIndex) }}
           </view>
           <view class="mb-12rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">数据类型：</text>{{ item.rawDataType || '-' }} / {{ item.byteOrder || '-' }}
+            <text class="mr-8rpx text-[#999]">数据类型：</text>{{ item.rawDataType }} / {{ item.byteOrder }}
           </view>
           <view class="mb-16rpx text-24rpx text-[#999]">
-            轮询间隔：{{ item.pollInterval ? `${item.pollInterval} ms` : '-' }}
+            轮询间隔：{{ item.pollInterval ? `${item.pollInterval} ms` : '' }}
           </view>
           <view v-if="hasAccessByCodes(['iot:device:update'])" class="flex justify-end gap-16rpx">
             <wd-button size="small" type="primary" variant="plain" @click="handleEditPoint(item)">

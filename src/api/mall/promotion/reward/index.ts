@@ -10,8 +10,8 @@ export interface RewardActivityPageReqVO extends PageParam {
 /** 满减送活动 Response VO */
 export interface RewardActivityRespVO {
   name: string // 活动标题
-  startTime: string // 开始时间
-  endTime: string // 结束时间
+  startTime: Date // 开始时间
+  endTime: Date // 结束时间
   remark?: string // 备注
   conditionType: number // 条件类型
   productScope: number // 商品范围
@@ -31,29 +31,17 @@ export interface RewardActivityRuleVO {
   giveCouponTemplateCounts?: Record<number, number> // 赠送的优惠券编号的数组
 }
 
-/** 满减送活动创建 Request VO */
-export interface RewardActivityCreateReqVO {
+/** 满减送活动新增/修改 Request VO */
+export interface RewardActivitySaveReqVO {
+  id?: number // 活动编号
   name: string // 活动标题
-  startTime: string // 开始时间
-  endTime: string // 结束时间
+  startTime: Date // 开始时间
+  endTime: Date // 结束时间
   remark?: string // 备注
   conditionType: number // 条件类型
   productScope: number // 商品范围
   productScopeValues?: number[] // 商品范围编号的数组
   rules?: RewardActivityRuleVO[]
-}
-
-/** 满减送活动更新 Request VO */
-export interface RewardActivityUpdateReqVO {
-  name: string // 活动标题
-  startTime: string // 开始时间
-  endTime: string // 结束时间
-  remark?: string // 备注
-  conditionType: number // 条件类型
-  productScope: number // 商品范围
-  productScopeValues?: number[] // 商品范围编号的数组
-  rules?: RewardActivityRuleVO[]
-  id: number // 活动编号
 }
 
 /** 查询满减送活动分页 */
@@ -67,12 +55,12 @@ export function getRewardActivity(id: number) {
 }
 
 /** 新增满减送活动 */
-export function createRewardActivity(data: RewardActivityCreateReqVO) {
+export function createRewardActivity(data: RewardActivitySaveReqVO) {
   return http.post<number>('/promotion/reward-activity/create', data)
 }
 
 /** 更新满减送活动 */
-export function updateRewardActivity(data: RewardActivityUpdateReqVO) {
+export function updateRewardActivity(data: RewardActivitySaveReqVO) {
   return http.put<boolean>('/promotion/reward-activity/update', data)
 }
 

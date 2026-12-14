@@ -81,8 +81,8 @@
           </view>
           <wd-form-item title="费用时间" title-width="180rpx">
             <view class="flex items-center justify-end gap-12rpx" @click="openItemDatePicker(index)">
-              <text class="text-28rpx" :class="row.expenseTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ row.expenseTime === '' ? '请选择费用时间' : formatDateTime(row.expenseTime) }}
+              <text class="text-28rpx" :class="row.expenseTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ row.expenseTime == null ? '请选择费用时间' : formatDateTime(row.expenseTime) }}
               </text>
             </view>
           </wd-form-item>
@@ -153,21 +153,19 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Reimbursement, ReimbursementItem } from '@/api/oa/reimbursement'
+import type { OaReimbursementSaveReqVO } from '@/api/oa/reimbursement'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createReimbursement, getReimbursement, updateReimbursement } from '@/api/oa/reimbursement'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import { formatFenToYuan, yuanToFen } from '@/utils/number'
 
 /** 报销明细行：费用时间本地用时间戳承接，提交时直接传给后端 */
-interface ReimbursementItemRow extends ReimbursementItem {
-  expenseTime: number | ''
-}
+type ReimbursementItemRow = NonNullable<OaReimbursementSaveReqVO['items']>[number]
 
 const props = defineProps<{
   id?: string
@@ -183,7 +181,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑费用报销' : '新增费用报销')
 const formLoading = ref(false)
-const formData = ref<Partial<Reimbursement>>({
+const formData = ref<Partial<Omit<OaReimbursementSaveReqVO, 'items'>>>({
   id: undefined,
   title: '',
   urgency: undefined,
@@ -196,7 +194,7 @@ const formData = ref<Partial<Reimbursement>>({
 const items = ref<ReimbursementItemRow[]>([]) // 报销明细
 const itemDateVisible = ref(false) // 明细费用时间选择器显示状态
 const editingItemIndex = ref(0) // 当前编辑费用时间的明细行
-const editingItemDate = ref<number | ''>('') // 明细费用时间选择器值
+const editingItemDate = ref<Date | ''>('') // 明细费用时间选择器值
 const formSchema = createFormSchema({
   title: [{ required: true, message: '标题不能为空' }, { max: 255 }],
   urgency: [{ required: true, message: '紧急程度不能为空' }],
@@ -215,18 +213,18 @@ const totalPrice = computed(() => {
 /** 打开明细费用时间选择器 */
 function openItemDatePicker(index: number) {
   editingItemIndex.value = index
-  editingItemDate.value = items.value[index].expenseTime
+  editingItemDate.value = items.value[index].expenseTime ?? ''
   itemDateVisible.value = true
 }
 
 /** 确认明细费用时间 */
-function handleItemDateConfirm({ value }: { value: number }) {
+function handleItemDateConfirm({ value }: { value: Date }) {
   items.value[editingItemIndex.value].expenseTime = value
 }
 
 /** 添加明细 */
 function handleAddItem() {
-  items.value.push({ expenseTime: '', description: '', invoiceCount: undefined, price: undefined })
+  items.value.push({ description: '', invoiceCount: undefined, price: undefined })
 }
 
 /** 移除明细 */
@@ -247,7 +245,7 @@ async function getDetail() {
   const data = await getReimbursement(props.id as unknown as number)
   formData.value = data
   items.value = (data.items || []).map(row => ({
-    expenseTime: row.expenseTime ? toTimestamp(row.expenseTime) : '',
+    expenseTime: row.expenseTime,
     expenseType: row.expenseType,
     description: row.description || '',
     invoiceCount: row.invoiceCount,
@@ -266,7 +264,7 @@ async function handleSubmit() {
     return
   }
   for (const row of items.value) {
-    if (row.expenseTime === '' || row.expenseType == null || row.invoiceCount == null || row.price == null) {
+    if (row.expenseTime == null || row.expenseType == null || row.invoiceCount == null || row.price == null) {
       toast.warning('请完善报销明细的费用时间、类型、票据张数和金额')
       return
     }
@@ -278,7 +276,6 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    // 费用时间时间戳由后端 Jackson 反序列化为 LocalDateTime
     const data = {
       ...formData.value,
       items: items.value.map(row => ({
@@ -288,7 +285,7 @@ async function handleSubmit() {
         invoiceCount: row.invoiceCount,
         price: row.price,
       })),
-    } as unknown as Reimbursement
+    } as OaReimbursementSaveReqVO
     if (props.id) {
       await updateReimbursement(data)
       toast.success('修改成功')

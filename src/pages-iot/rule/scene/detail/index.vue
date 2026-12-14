@@ -40,7 +40,7 @@ function operatorLabel(operator?: string) {
 
 /** 告警配置名称 */
 function alertConfigLabel(id?: number) {
-  return alertConfigOptions.value.find(item => item.id === id)?.name || String(id ?? '-')
+  return alertConfigOptions.value.find(item => item.id === id)?.name || id
 }
 
 /** 返回上一页 */
@@ -129,14 +129,14 @@ onShow(() => {
     <!-- 详情内容 -->
     <view class="pb-24rpx">
       <wd-cell-group border>
-        <wd-cell title="规则编号" :value="String(detailData?.id || '-')" />
-        <wd-cell title="规则名称" :value="detailData?.name || '-'" />
+        <wd-cell title="规则编号" :value="detailData?.id" />
+        <wd-cell title="规则名称" :value="detailData?.name" />
         <wd-cell title="规则状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="最近触发" :value="formatDateTime(detailData?.lastTriggerTime) || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
-        <wd-cell title="规则描述" :value="detailData?.description || '-'" />
+        <wd-cell title="最近触发" :value="formatDateTime(detailData?.lastTriggerTime)" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+        <wd-cell title="规则描述" :value="detailData?.description" />
       </wd-cell-group>
 
       <!-- 触发器 -->
@@ -149,7 +149,7 @@ onShow(() => {
             {{ index + 1 }}. {{ getTriggerTypeLabel(trigger.type) }}
           </view>
           <view v-if="trigger.type === IotRuleSceneTriggerTypeEnum.TIMER" class="text-26rpx text-[#666]">
-            CRON：{{ trigger.cronExpression || '-' }}
+            CRON：{{ trigger.cronExpression }}
           </view>
           <template v-else>
             <view v-if="trigger.identifier" class="text-26rpx text-[#666]">

@@ -69,7 +69,7 @@ import { isIdType, parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
-import type { SalaryGroup } from '@/api/hrm/salary/config/group'
+import type { HrmSalaryGroupSaveReqVO } from '@/api/hrm/salary/config/group'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -105,7 +105,7 @@ const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const deptList = ref<DeptSimpleRespVO[]>([])
 const taxRuleColumns = ref<{ label: string, value: number }[]>([])
-const formData = ref<SalaryGroup>(createDefaultFormData())
+const formData = ref<HrmSalaryGroupSaveReqVO>(createDefaultFormData())
 const treeProps = {
   children: 'children',
   label: 'name',
@@ -118,7 +118,7 @@ const formSchema = createFormSchema({
 })
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): SalaryGroup {
+function createDefaultFormData(): HrmSalaryGroupSaveReqVO {
   return {
     id: undefined,
     name: '',

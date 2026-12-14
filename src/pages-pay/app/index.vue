@@ -1,6 +1,6 @@
 <!-- 支付应用列表页 -->
 <script lang="ts" setup>
-import type { PayAppPageItemRespVO, PayAppPageReqVO } from '@/api/pay/app'
+import type { PayAppPageReqVO, PayAppRespVO } from '@/api/pay/app'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
@@ -21,8 +21,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PayAppPageItemRespVO[]>([])
-const pagingRef = ref<ZPagingRef<PayAppPageItemRespVO>>()
+const list = ref<PayAppRespVO[]>([])
+const pagingRef = ref<ZPagingRef<PayAppRespVO>>()
 const queryParams = ref<PayAppPageReqVO>({})
 
 /** 返回上一页 */
@@ -125,12 +125,11 @@ onUnload(() => {
             <text class="mr-8rpx shrink-0 text-[#999]">支付渠道：</text>
             <view class="min-w-0 flex-1">
               <dict-tag v-if="item.channelCodes?.length" :type="DICT_TYPE.PAY_CHANNEL_CODE" :value="item.channelCodes" />
-              <text v-else>-</text>
             </view>
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">创建时间：</text>
-            <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
         </view>
       </view>

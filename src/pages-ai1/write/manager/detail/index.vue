@@ -79,7 +79,7 @@ async function handleDelete() {
 
 /** 获取用户昵称 */
 function getUserName(userId?: number) {
-  return userList.value.find(user => user.id === userId)?.nickname || String(userId || '-')
+  return userList.value.find(user => user.id === userId)?.nickname || userId
 }
 
 /** 初始化 */
@@ -105,40 +105,34 @@ onMounted(async () => {
       <view class="p-24rpx">
         <view class="overflow-hidden rounded-16rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="编号" :value="detailData?.id || '-'" />
+            <wd-cell title="编号" :value="detailData?.id" />
             <wd-cell title="用户" :value="getUserName(detailData?.userId)" />
             <wd-cell title="写作类型">
-              <dict-tag v-if="detailData?.type != null" :type="DICT_TYPE.AI_WRITE_TYPE" :value="detailData.type" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.AI_WRITE_TYPE" :value="detailData?.type" />
             </wd-cell>
-            <wd-cell title="生成内容提示" :value="detailData?.prompt || '-'" />
+            <wd-cell title="生成内容提示" :value="detailData?.prompt" />
             <wd-cell v-if="detailData?.originalContent" title="原文" :value="detailData.originalContent" />
             <wd-cell title="长度">
-              <dict-tag v-if="detailData?.length != null" :type="DICT_TYPE.AI_WRITE_LENGTH" :value="detailData.length" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.AI_WRITE_LENGTH" :value="detailData?.length" />
             </wd-cell>
             <wd-cell title="格式">
-              <dict-tag v-if="detailData?.format != null" :type="DICT_TYPE.AI_WRITE_FORMAT" :value="detailData.format" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.AI_WRITE_FORMAT" :value="detailData?.format" />
             </wd-cell>
             <wd-cell title="语气">
-              <dict-tag v-if="detailData?.tone != null" :type="DICT_TYPE.AI_WRITE_TONE" :value="detailData.tone" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.AI_WRITE_TONE" :value="detailData?.tone" />
             </wd-cell>
             <wd-cell title="语言">
-              <dict-tag v-if="detailData?.language != null" :type="DICT_TYPE.AI_WRITE_LANGUAGE" :value="detailData.language" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.AI_WRITE_LANGUAGE" :value="detailData?.language" />
             </wd-cell>
-            <wd-cell v-if="detailData?.sceneParams" title="场景参数" :value="formatWriteSceneParams(detailData.sceneParams) || '-'" />
+            <wd-cell v-if="detailData?.sceneParams" title="场景参数" :value="formatWriteSceneParams(detailData.sceneParams)" />
             <wd-cell title="平台">
               <dict-tag v-if="detailData?.platform" :type="DICT_TYPE.AI_PLATFORM" :value="detailData.platform" />
-              <text v-else>-</text>
             </wd-cell>
-            <wd-cell title="模型" :value="detailData?.model || '-'" />
+            <wd-cell title="模型" :value="detailData?.model" />
             <wd-cell title="输入 Token" :value="formatTokenCount(detailData?.inputTokens)" />
             <wd-cell title="输出 Token" :value="formatTokenCount(detailData?.outputTokens)" />
             <wd-cell title="合计 Token" :value="formatTokenCount(detailData?.totalTokens)" />
-            <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+            <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
           </wd-cell-group>
         </view>
 

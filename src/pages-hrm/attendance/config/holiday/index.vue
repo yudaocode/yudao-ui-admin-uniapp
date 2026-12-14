@@ -32,7 +32,7 @@
         >
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-              {{ formatDate(item.date) || '-' }}
+              {{ formatDate(item.date) }}
             </view>
             <dict-tag
               v-if="item.type != null"
@@ -41,7 +41,7 @@
             />
           </view>
           <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) }}
           </view>
         </view>
       </view>
@@ -59,7 +59,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AttendanceHoliday } from '@/api/hrm/attendance/holiday'
+import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getAttendanceHolidayPage } from '@/api/hrm/attendance/holiday'
@@ -77,7 +77,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<AttendanceHoliday[]>([]) // 列表数据
+const list = ref<HrmAttendanceHolidayRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -124,7 +124,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: AttendanceHoliday) {
+function handleDetail(item: HrmAttendanceHolidayRespVO) {
   uni.navigateTo({
     url: `/pages-hrm/attendance/config/holiday/detail/index?id=${item.id}`,
   })

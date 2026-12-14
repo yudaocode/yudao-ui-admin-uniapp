@@ -79,30 +79,30 @@
           </wd-form-item>
           <wd-form-item title="交强险到期" title-width="220rpx" prop="compulsoryInsuranceExpireTime">
             <view class="flex items-center justify-end gap-12rpx" @click="compulsoryVisible = true">
-              <text class="text-28rpx" :class="compulsoryTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ compulsoryTime === '' ? '请选择交强险到期时间' : formatDate(compulsoryTime) }}
+              <text class="text-28rpx" :class="formData.compulsoryInsuranceExpireTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.compulsoryInsuranceExpireTime == null ? '请选择交强险到期时间' : formatDate(formData.compulsoryInsuranceExpireTime) }}
               </text>
-              <text v-if="compulsoryTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="compulsoryTime = ''">
+              <text v-if="formData.compulsoryInsuranceExpireTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.compulsoryInsuranceExpireTime = undefined">
                 清除
               </text>
             </view>
           </wd-form-item>
           <wd-form-item title="商业险到期" title-width="220rpx" prop="commercialInsuranceExpireTime">
             <view class="flex items-center justify-end gap-12rpx" @click="commercialVisible = true">
-              <text class="text-28rpx" :class="commercialTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ commercialTime === '' ? '请选择商业险到期时间' : formatDate(commercialTime) }}
+              <text class="text-28rpx" :class="formData.commercialInsuranceExpireTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.commercialInsuranceExpireTime == null ? '请选择商业险到期时间' : formatDate(formData.commercialInsuranceExpireTime) }}
               </text>
-              <text v-if="commercialTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="commercialTime = ''">
+              <text v-if="formData.commercialInsuranceExpireTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.commercialInsuranceExpireTime = undefined">
                 清除
               </text>
             </view>
           </wd-form-item>
           <wd-form-item title="年检到期" title-width="220rpx" prop="inspectionExpireTime">
             <view class="flex items-center justify-end gap-12rpx" @click="inspectionVisible = true">
-              <text class="text-28rpx" :class="inspectionTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ inspectionTime === '' ? '请选择年检到期时间' : formatDate(inspectionTime) }}
+              <text class="text-28rpx" :class="formData.inspectionExpireTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.inspectionExpireTime == null ? '请选择年检到期时间' : formatDate(formData.inspectionExpireTime) }}
               </text>
-              <text v-if="inspectionTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="inspectionTime = ''">
+              <text v-if="formData.inspectionExpireTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.inspectionExpireTime = undefined">
                 清除
               </text>
             </view>
@@ -129,9 +129,27 @@
           </wd-form-item>
         </wd-cell-group>
       </wd-form>
-      <wd-datetime-picker v-model="compulsoryTime" v-model:visible="compulsoryVisible" type="date" title="交强险到期时间" />
-      <wd-datetime-picker v-model="commercialTime" v-model:visible="commercialVisible" type="date" title="商业险到期时间" />
-      <wd-datetime-picker v-model="inspectionTime" v-model:visible="inspectionVisible" type="date" title="年检到期时间" />
+      <wd-datetime-picker
+        v-model:visible="compulsoryVisible"
+        :model-value="formData.compulsoryInsuranceExpireTime ?? ''"
+        type="date"
+        title="交强险到期时间"
+        @update:model-value="formData.compulsoryInsuranceExpireTime = $event === '' ? undefined : $event"
+      />
+      <wd-datetime-picker
+        v-model:visible="commercialVisible"
+        :model-value="formData.commercialInsuranceExpireTime ?? ''"
+        type="date"
+        title="商业险到期时间"
+        @update:model-value="formData.commercialInsuranceExpireTime = $event === '' ? undefined : $event"
+      />
+      <wd-datetime-picker
+        v-model:visible="inspectionVisible"
+        :model-value="formData.inspectionExpireTime ?? ''"
+        type="date"
+        title="年检到期时间"
+        @update:model-value="formData.inspectionExpireTime = $event === '' ? undefined : $event"
+      />
     </view>
 
     <!-- 底部保存按钮 -->
@@ -150,14 +168,14 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Vehicle } from '@/api/oa/vehicle'
+import type { OaVehicleSaveReqVO } from '@/api/oa/vehicle'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createVehicle, getVehicle, updateVehicle } from '@/api/oa/vehicle'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, toTimestamp } from '@/utils/date'
+import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -174,7 +192,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑车辆' : '新增车辆')
 const formLoading = ref(false)
-const formData = ref<Partial<Vehicle>>({
+const formData = ref<Partial<OaVehicleSaveReqVO>>({
   id: undefined,
   no: '',
   name: '',
@@ -189,9 +207,6 @@ const formData = ref<Partial<Vehicle>>({
   status: 0,
   remark: '',
 })
-const compulsoryTime = ref<number | ''>('') // 交强险到期时间选择器值，空字符串承接未选择
-const commercialTime = ref<number | ''>('') // 商业险到期时间选择器值，空字符串承接未选择
-const inspectionTime = ref<number | ''>('') // 年检到期时间选择器值，空字符串承接未选择
 const compulsoryVisible = ref(false) // 交强险到期时间选择器显示状态
 const commercialVisible = ref(false) // 商业险到期时间选择器显示状态
 const inspectionVisible = ref(false) // 年检到期时间选择器显示状态
@@ -218,11 +233,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const data = await getVehicle(props.id as unknown as number)
-  formData.value = data
-  compulsoryTime.value = data.compulsoryInsuranceExpireTime ? toTimestamp(data.compulsoryInsuranceExpireTime) : ''
-  commercialTime.value = data.commercialInsuranceExpireTime ? toTimestamp(data.commercialInsuranceExpireTime) : ''
-  inspectionTime.value = data.inspectionExpireTime ? toTimestamp(data.inspectionExpireTime) : ''
+  formData.value = await getVehicle(props.id as unknown as number)
 }
 
 /** 提交表单 */
@@ -240,10 +251,7 @@ async function handleSubmit() {
       seatCount: formData.value.seatCount !== undefined ? Number(formData.value.seatCount) : undefined,
       barePrice: formData.value.barePrice !== undefined ? Number(formData.value.barePrice) : undefined,
       sort: formData.value.sort !== undefined ? Number(formData.value.sort) : undefined,
-      compulsoryInsuranceExpireTime: compulsoryTime.value === '' ? undefined : compulsoryTime.value,
-      commercialInsuranceExpireTime: commercialTime.value === '' ? undefined : commercialTime.value,
-      inspectionExpireTime: inspectionTime.value === '' ? undefined : inspectionTime.value,
-    } as unknown as Vehicle
+    } as OaVehicleSaveReqVO
     if (props.id) {
       await updateVehicle(data)
       toast.success('修改成功')

@@ -24,7 +24,7 @@ export interface MesProFeedbackSaveReqVO {
   workOrderId: number // 生产工单编号
   taskId: number // 生产任务编号
   itemId: number // 产品物料编号
-  expireDate?: string | number | Date // 过期日期
+  expireDate?: Date // 过期日期
   lotNumber?: string // 生产批号
   scheduledQuantity?: number // 排产数量
   feedbackQuantity: number // 本次报工数量
@@ -35,7 +35,7 @@ export interface MesProFeedbackSaveReqVO {
   materialScrapQuantity?: number // 料废数量
   otherScrapQuantity?: number // 其他废品数量
   feedbackUserId: number // 报工人编号
-  feedbackTime: string | number | Date // 报工时间
+  feedbackTime: number // 报工时间
   approveUserId: number // 审核人编号
   remark?: string // 备注
 }
@@ -46,7 +46,7 @@ export interface MesProFeedbackRespVO {
   code?: string // 报工单编号
   type?: number // 报工类型
   channel?: string // 报工途径
-  feedbackTime?: string | number | Date // 报工时间
+  feedbackTime?: number // 报工时间
   workstationId?: number // 工作站编号
   workstationCode?: string // 工作站编码
   workstationName?: string // 工作站名称

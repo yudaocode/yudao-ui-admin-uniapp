@@ -135,7 +135,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { PerformancePlan } from '@/api/hrm/performance/plan'
+import type { HrmPerformancePlanSaveReqVO } from '@/api/hrm/performance/plan'
 import dayjs from 'dayjs'
 import { computed, ref } from 'vue'
 import {
@@ -150,7 +150,7 @@ withDefaults(defineProps<{
   disabled: false,
 })
 
-const model = defineModel<PerformancePlan>({ required: true })
+const model = defineModel<HrmPerformancePlanSaveReqVO>({ required: true })
 const customDateRange = defineModel<[string | undefined, string | undefined]>('customDateRange', {
   required: true,
 })

@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { NoteCategory } from '@/api/oa/note/category'
+import type { OaNoteCategoryRespVO, OaNoteCategorySaveReqVO } from '@/api/oa/note/category'
 import { onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -99,10 +99,10 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<NoteCategory[]>([]) // 目录列表
+const list = ref<OaNoteCategoryRespVO[]>([]) // 目录列表
 const formVisible = ref(false) // 目录表单弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<NoteCategory>>({ name: '', sort: 0 }) // 目录表单数据
+const formData = ref<Partial<OaNoteCategorySaveReqVO>>({ name: '', sort: 0 }) // 目录表单数据
 
 /** 返回上一页 */
 function handleBack() {
@@ -121,7 +121,7 @@ function handleAdd() {
 }
 
 /** 编辑目录 */
-function handleEdit(item: NoteCategory) {
+function handleEdit(item: OaNoteCategoryRespVO) {
   formData.value = { id: item.id, name: item.name, sort: item.sort }
   formVisible.value = true
 }
@@ -135,7 +135,7 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    const data = { id: formData.value.id, name, sort: formData.value.sort ?? 0 } as NoteCategory
+    const data = { id: formData.value.id, name, sort: formData.value.sort ?? 0 } as OaNoteCategorySaveReqVO
     if (formData.value.id) {
       await updateNoteCategory(data)
       toast.success('修改成功')
@@ -152,7 +152,7 @@ async function handleSubmit() {
 }
 
 /** 删除目录 */
-async function handleDelete(item: NoteCategory) {
+async function handleDelete(item: OaNoteCategoryRespVO) {
   try {
     await dialog.confirm({ title: '提示', msg: `确认删除目录“${item.name}”及目录内的所有笔记吗？` })
   } catch {

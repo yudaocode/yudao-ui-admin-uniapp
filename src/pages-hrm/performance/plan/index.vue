@@ -43,7 +43,7 @@
           <view class="min-w-0" @click="handleDetail(item)">
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <dict-tag
                 v-if="item.status != null"
@@ -52,13 +52,13 @@
               />
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">考核模板：</text>{{ item.assessmentTemplateName || '-' }}
+              <text class="mr-8rpx text-[#999]">考核模板：</text>{{ item.assessmentTemplateName }}
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">结果模板：</text>{{ item.resultTemplateName || '-' }}
+              <text class="mr-8rpx text-[#999]">结果模板：</text>{{ item.resultTemplateName }}
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">考核周期：</text>{{ item.cycle || '-' }}
+              <text class="mr-8rpx text-[#999]">考核周期：</text>{{ item.cycle }}
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">起止：</text>{{ formatHrmDateRange(item.startTime, item.endTime) }}
@@ -69,11 +69,9 @@
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">阶段：</text>
               <dict-tag
-                v-if="item.stageType != null"
                 :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
                 :value="item.stageType"
               />
-              <text v-else>-</text>
             </view>
             <view v-if="getStageCountList(item).length" class="flex flex-wrap gap-8rpx">
               <view
@@ -101,7 +99,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { PerformancePlan } from '@/api/hrm/performance/plan'
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -123,7 +121,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PerformancePlan[]>([]) // 列表数据
+const list = ref<HrmPerformancePlanRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数（不含状态）
 const statusCounts = ref<Record<number, number>>({}) // 各状态数量
@@ -162,7 +160,7 @@ function handleBack() {
 }
 
 /** 获得阶段人数列表 */
-function getStageCountList(plan: PerformancePlan) {
+function getStageCountList(plan: HrmPerformancePlanRespVO) {
   return Object.entries(plan.stageCountMap || {})
     .map(([stageType, count]) => ({ stageType: Number(stageType), count }))
     .filter(item => item.count > 0)
@@ -224,7 +222,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PerformancePlan) {
+function handleDetail(item: HrmPerformancePlanRespVO) {
   if (!item.id) {
     return
   }

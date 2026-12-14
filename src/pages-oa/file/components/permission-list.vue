@@ -54,7 +54,6 @@
     <PermissionForm
       ref="permissionFormRef"
       v-model="formVisible"
-      v-model:expire-time="expireTime"
       v-model:form-data="formData"
       :form-schema="formSchema"
       :loading="formLoading"
@@ -64,7 +63,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { FilePermission } from '@/api/oa/file'
+import type { OaFilePermissionRespVO, OaFilePermissionSaveReqVO } from '@/api/oa/file'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { ref } from 'vue'
@@ -75,9 +74,9 @@ import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { getDictLabel } from '@/hooks/useDict'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import { OA_FILE_PERMISSION_LEVEL, OA_FILE_SUBJECT_TYPE } from '../../utils/constants'
+import { OA_FILE_PERMISSION_LEVEL, OA_FILE_SUBJECT_TYPE } from '../../utils'
 import PermissionForm from './permission-form.vue'
 
 const emit = defineEmits<{
@@ -88,13 +87,12 @@ const toast = useToast()
 const visible = ref(false)
 const loading = ref(false)
 const nodeId = ref(0) // 文件节点编号
-const list = ref<FilePermission[]>([])
+const list = ref<OaFilePermissionRespVO[]>([])
 const userList = ref<UserSimpleRespVO[]>([])
 const deptList = ref<DeptSimpleRespVO[]>([])
 const formVisible = ref(false)
 const formLoading = ref(false)
-const formData = ref<Partial<FilePermission>>({})
-const expireTime = ref<number | ''>('') // 到期时间选择器值，空字符串承接长期有效
+const formData = ref<Partial<OaFilePermissionSaveReqVO & Pick<OaFilePermissionRespVO, 'id'>>>({})
 const formSchema = createFormSchema({
   subjectType: [{ required: true, message: '共享类型不能为空' }],
   subjectId: [{ required: true, message: '共享对象不能为空' }],
@@ -133,14 +131,14 @@ async function getList() {
 }
 
 /** 获得共享对象名称 */
-function getSubjectName(row: FilePermission) {
+function getSubjectName(row: OaFilePermissionRespVO) {
   return row.subjectType === OA_FILE_SUBJECT_TYPE.USER
-    ? userList.value.find(item => item.id === row.subjectId)?.nickname || '-'
-    : deptList.value.find(item => item.id === row.subjectId)?.name || '-'
+    ? userList.value.find(item => item.id === row.subjectId)?.nickname
+    : deptList.value.find(item => item.id === row.subjectId)?.name
 }
 
 /** 打开新增、修改表单，修改时仅调整权限、继承和到期时间 */
-function openForm(type: string, row?: FilePermission) {
+function openForm(type: string, row?: OaFilePermissionRespVO) {
   formData.value = row
     ? { ...row }
     : {
@@ -150,7 +148,6 @@ function openForm(type: string, row?: FilePermission) {
         level: OA_FILE_PERMISSION_LEVEL.READ,
         inherit: true,
       }
-  expireTime.value = row?.expireTime ? toTimestamp(row.expireTime) : ''
   formVisible.value = true
 }
 
@@ -162,12 +159,10 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    // 时间戳由后端 Jackson 反序列化为 LocalDateTime
     await saveFilePermission({
       ...formData.value,
       nodeId: nodeId.value,
-      expireTime: expireTime.value === '' ? undefined : expireTime.value,
-    } as FilePermission)
+    } as OaFilePermissionSaveReqVO)
     toast.success(formData.value.id ? '修改成功' : '新增成功')
     formVisible.value = false
     await getList()

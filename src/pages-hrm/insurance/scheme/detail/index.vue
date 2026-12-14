@@ -10,20 +10,18 @@
     <!-- 详情内容 -->
     <view class="pb-160rpx">
       <wd-cell-group border title="基本信息">
-        <wd-cell title="方案名称" :value="detailData.name || '-'" />
-        <wd-cell title="参保城市" :value="detailData.areaName || '-'" />
+        <wd-cell title="方案名称" :value="detailData.name" />
+        <wd-cell title="参保城市" :value="detailData.areaName" />
         <wd-cell title="可选参保方案" :value="householdTypeLabel" />
         <wd-cell title="方案类型">
           <dict-tag
-            v-if="detailData.type != null"
             :type="DICT_TYPE.HRM_INSURANCE_SCHEME_TYPE"
             :value="detailData.type"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="使用人数" :value="String(detailData.useCount ?? 0)" />
         <wd-cell title="历史月记录" :value="String(detailData.monthRecordCount ?? 0)" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
 
       <!-- 缴费项目 -->
@@ -106,7 +104,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { InsuranceScheme, InsuranceSchemeProject } from '@/api/hrm/insurance/scheme'
+import type { HrmInsuranceSchemeProjectRespVO, HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -120,10 +118,10 @@ import {
   isHrmInsuranceProvidentFundProject,
   isHrmInsuranceSocialProject,
 } from '@/pages-hrm/utils'
-import { formatDisplayPercent, formatYuan } from '@/utils/number'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { formatDisplayPercent, formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any
@@ -139,7 +137,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<InsuranceScheme>({ // 详情数据
+const detailData = ref<Partial<HrmInsuranceSchemeRespVO>>({ // 详情数据
   name: '',
 })
 const deleting = ref(false) // 删除中
@@ -150,7 +148,7 @@ const hasFooter = computed(() => { // 底部操作区
   ])
 })
 const householdTypeLabel = computed(() => { // 可选参保方案展示
-  return detailData.value.householdType || '-'
+  return detailData.value.householdType
 })
 const projectSections = computed(() => { // 社保 / 公积金分区
   const projects = detailData.value.projectList || []
@@ -198,7 +196,7 @@ async function getDetail() {
 }
 
 /** 获得项目金额 */
-function getProjectAmount(project: InsuranceSchemeProject, side: 'corporate' | 'personal') {
+function getProjectAmount(project: HrmInsuranceSchemeProjectRespVO, side: 'corporate' | 'personal') {
   if (detailData.value.type === HrmInsuranceSchemeType.PROPORTION) {
     return calculateHrmInsuranceProjectAmount(project, side)
   }
@@ -207,7 +205,7 @@ function getProjectAmount(project: InsuranceSchemeProject, side: 'corporate' | '
 
 /** 合计项目金额 */
 function sumProjectAmount(
-  projects: InsuranceSchemeProject[],
+  projects: HrmInsuranceSchemeProjectRespVO[],
   side: 'corporate' | 'personal',
 ) {
   return projects.reduce((total, project) => total + Number(getProjectAmount(project, side) || 0), 0)

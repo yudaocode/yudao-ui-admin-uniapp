@@ -81,7 +81,7 @@
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">{{ scene === 'received' ? '创建人：' : '目录：' }}</text>
               <text class="line-clamp-1">
-                {{ scene === 'received' ? (item.creatorUserName || '-') : (item.categoryName || '未分类') }}
+                {{ scene === 'received' ? item.creatorUserName : (item.categoryName || '未分类') }}
               </text>
             </view>
             <view v-if="scene === 'mine' && item.receiverUserNames?.length" class="mb-12rpx flex items-center text-28rpx text-[#666]">
@@ -90,7 +90,7 @@
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">创建时间：</text>
-              <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+              <text>{{ formatDateTime(item.createTime) }}</text>
             </view>
           </view>
         </view>
@@ -110,7 +110,7 @@
 
 <script lang="ts" setup>
 import type { Note } from '@/api/oa/note'
-import type { NoteCategory } from '@/api/oa/note/category'
+import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getMyNotePage, getReceivedNotePage } from '@/api/oa/note'
@@ -138,7 +138,7 @@ const scene = ref('mine') // 当前场景：mine 我的 / received 共享与我
 const list = ref<Note[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
-const categoryList = ref<NoteCategory[]>([]) // 目录选项
+const categoryList = ref<OaNoteCategoryRespVO[]>([]) // 目录选项
 const categoryId = ref<number | undefined>() // 当前选中的目录编号
 
 /** 返回上一页 */

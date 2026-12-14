@@ -1,8 +1,8 @@
 import { http } from '@/http/http'
 import type { PageResult } from '@/http/types'
 
-/** OA 用品领用发放明细 */
-export interface SupplyIssue {
+/** OA 用品领用发放明细 Response VO */
+export interface OaSupplyIssueRespVO {
   id: number // 明细编号
   applyId?: number // 申请编号
   itemId?: number // 用品编号
@@ -16,19 +16,19 @@ export interface SupplyIssue {
   status?: number // 明细状态，字典 oa_supply_item_status
   issueUserId?: number // 发放人编号
   issueUserName?: string // 发放人
-  issueTime?: number // 发放时间
+  issueTime?: Date // 发放时间
   issueRemark?: string // 发放备注
   returnRemark?: string // 归还备注
   no?: string // 申请单号
   creatorName?: string // 申请人
   deptName?: string // 申请部门
   useType?: number // 使用类型，字典 oa_supply_use_type
-  createTime?: number // 申请时间
+  createTime?: Date // 申请时间
 }
 
 /** 获得用品领用发放分页 */
 export function getSupplyIssuePage(params: Record<string, any>) {
-  return http.get<PageResult<SupplyIssue>>('/oa/supply-issue/page', params)
+  return http.get<PageResult<OaSupplyIssueRespVO>>('/oa/supply-issue/page', params)
 }
 
 /** 用品发放 */

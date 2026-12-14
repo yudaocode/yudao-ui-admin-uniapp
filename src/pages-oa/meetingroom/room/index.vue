@@ -51,7 +51,7 @@
                 <text v-if="item.seatCount" class="ml-12rpx">坐席 {{ item.seatCount }}</text>
               </view>
               <view class="line-clamp-1 text-24rpx text-[#999]">
-                {{ item.location || '-' }} · 负责人 {{ item.managerName || '-' }}
+                {{ item.location }} · 负责人 {{ item.managerName }}
               </view>
             </view>
           </view>
@@ -95,7 +95,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MeetingRoom } from '@/api/oa/meetingroom/room'
+import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -116,7 +116,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<MeetingRoom[]>([]) // 列表数据
+const list = ref<OaMeetingRoomRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -163,21 +163,21 @@ function handleAdd() {
 }
 
 /** 修改会议室 */
-function handleEdit(item: MeetingRoom) {
+function handleEdit(item: OaMeetingRoomRespVO) {
   uni.navigateTo({
     url: `/pages-oa/meetingroom/room/form/index?id=${item.id}`,
   })
 }
 
 /** 会议室预定信息 */
-function handleSchedule(item: MeetingRoom) {
+function handleSchedule(item: OaMeetingRoomRespVO) {
   uni.navigateTo({
     url: `/pages-oa/meetingroom/room/schedule/index?roomId=${item.id}&roomName=${encodeURIComponent(item.name)}`,
   })
 }
 
 /** 删除会议室 */
-async function handleDelete(item: MeetingRoom) {
+async function handleDelete(item: OaMeetingRoomRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

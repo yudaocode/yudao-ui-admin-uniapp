@@ -12,9 +12,22 @@ export interface VoteOption {
   voterUserNames?: string[] // 投票人用户昵称列表
 }
 
-/** OA 讨论 */
-export interface Discussion {
+/** OA 讨论新增/修改 Request VO */
+export interface OaDiscussionSaveReqVO {
   id?: number // 讨论编号
+  type: number // 讨论类型
+  title: string // 标题
+  content?: string // 内容
+  fileUrls: string[] // 附件地址列表
+  voteMultiple?: boolean // 投票是否允许多选
+  voteStartTime?: Date // 投票开始时间
+  voteEndTime?: Date // 投票结束时间
+  voteOptions?: VoteOption[] // 投票选项列表
+}
+
+/** OA 讨论 Response VO */
+export interface OaDiscussionRespVO {
+  id: number // 讨论编号
   userId?: number // 发布人用户编号
   userName?: string // 发布人用户昵称
   type: number // 讨论类型
@@ -27,10 +40,10 @@ export interface Discussion {
   liked?: boolean // 当前用户是否已点赞
   likeUserNames?: string[] // 点赞人用户昵称列表
   voteMultiple?: boolean // 投票是否允许多选
-  voteStartTime?: string | number // 投票开始时间
-  voteEndTime?: string | number // 投票结束时间
+  voteStartTime?: Date // 投票开始时间
+  voteEndTime?: Date // 投票结束时间
   voteOptions?: VoteOption[] // 投票选项列表
-  createTime?: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** OA 讨论回复 */
@@ -52,26 +65,26 @@ export interface DiscussionReply {
 
 /** 查询讨论分页 */
 export function getDiscussionPage(params: PageParam) {
-  return http.get<PageResult<Discussion>>('/oa/discussion/page', params)
+  return http.get<PageResult<OaDiscussionRespVO>>('/oa/discussion/page', params)
 }
 
 /** 查询管理范围内的讨论分页 */
 export function getDiscussionManagePage(params: PageParam) {
-  return http.get<PageResult<Discussion>>('/oa/discussion/manage-page', params)
+  return http.get<PageResult<OaDiscussionRespVO>>('/oa/discussion/manage-page', params)
 }
 
 /** 查询讨论详情，visit 为 true 时记录本次访问 */
 export function getDiscussion(id: number, visit = false) {
-  return http.get<Discussion>(`/oa/discussion/get?id=${id}&visit=${visit}`)
+  return http.get<OaDiscussionRespVO>(`/oa/discussion/get?id=${id}&visit=${visit}`)
 }
 
 /** 创建讨论 */
-export function createDiscussion(data: Discussion) {
+export function createDiscussion(data: OaDiscussionSaveReqVO) {
   return http.post<number>('/oa/discussion/create', data)
 }
 
 /** 更新讨论 */
-export function updateDiscussion(data: Discussion) {
+export function updateDiscussion(data: OaDiscussionSaveReqVO) {
   return http.put<boolean>('/oa/discussion/update', data)
 }
 

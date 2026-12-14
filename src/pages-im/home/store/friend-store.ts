@@ -1,7 +1,7 @@
 import { compareId } from '@/utils/id'
 import type { ImFriendRespVO } from '@/api/im/friend'
 import type { ImFriendRequestApplyReqVO, ImFriendRequestRespVO } from '@/api/im/friend/request'
-import type { ImDbClient } from '@/pages-im/utils/db'
+import type { ImDbClient } from '../../utils/db'
 import type { Friend, FriendDO, FriendLite, FriendRequest, FriendRequestDO } from '../types'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
@@ -22,16 +22,12 @@ import {
   getMyFriendRequestList,
   pullMyFriendRequestList,
 } from '@/api/im/friend/request'
-import { FRIEND_REQUEST_PAGE_SIZE } from '@/pages-im/utils/config'
-import { getDb, initDb, StorageKeys } from '@/pages-im/utils/db'
-import { runIncrementalPull } from '@/pages-im/utils/pull'
-import { getFriendDisplayName } from '@/pages-im/utils/user'
+import { CommonStatusEnum, ImConversationType, ImFriendRequestHandleResult } from '../../utils/constants'
+import { FRIEND_REQUEST_PAGE_SIZE } from '../../utils/config'
+import { runIncrementalPull } from '../../utils/pull'
+import { getDb, initDb, StorageKeys } from '../../utils/db'
+import { getFriendDisplayName } from '../../utils/user'
 import { useUserStore } from '@/store/user'
-import {
-  CommonStatusEnum,
-  ImConversationType,
-  ImFriendRequestHandleResult,
-} from '@/pages-im/utils/constants'
 import { useConversationStore } from './conversation-store'
 import {
   enqueueResourceWrite,
@@ -40,7 +36,7 @@ import {
   ResourceRequestMode,
   ResourceWriteKey,
   runResourceRequest,
-} from '@/pages-im/utils/resource-request'
+} from '../../utils/resource-request'
 
 /** 好友关系通知内容；字段对齐后端 BaseFriendNotification 子类 */
 export interface FriendNotificationPayload {
@@ -739,8 +735,8 @@ function convertFriend(friend: ImFriendRespVO): Friend {
     pinned: !!friend.pinned,
     blocked: !!friend.blocked,
     status: friend.status,
-    addTime: friend.addTime ? new Date(friend.addTime).getTime() : undefined,
-    deleteTime: friend.deleteTime ? new Date(friend.deleteTime).getTime() : undefined,
+    addTime: friend.addTime ? Number(friend.addTime) : undefined,
+    deleteTime: friend.deleteTime ? Number(friend.deleteTime) : undefined,
   }
 }
 
@@ -754,8 +750,8 @@ function convertFriendRequest(request: ImFriendRequestRespVO): FriendRequest {
     applyContent: request.applyContent,
     handleContent: request.handleContent,
     addSource: request.addSource,
-    handleTime: request.handleTime ? new Date(request.handleTime).getTime() : undefined,
-    createTime: request.createTime ? new Date(request.createTime).getTime() : 0,
+    handleTime: request.handleTime ? Number(request.handleTime) : undefined,
+    createTime: request.createTime ? Number(request.createTime) : 0,
     fromNickname: request.fromNickname,
     fromAvatar: request.fromAvatar,
     toNickname: request.toNickname,

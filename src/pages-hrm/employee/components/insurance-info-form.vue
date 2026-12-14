@@ -60,7 +60,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { InsuranceEmployeeInfo } from '@/api/hrm/insurance/employee-info'
+import type { HrmInsuranceEmployeeInfoRespVO, HrmInsuranceEmployeeInfoSaveReqVO } from '@/api/hrm/insurance/employee-info'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import { saveInsuranceEmployeeInfo } from '@/api/hrm/insurance/employee-info'
@@ -73,7 +73,7 @@ const toast = useToast()
 const visible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<InsuranceEmployeeInfo>({})
+const formData = ref<HrmInsuranceEmployeeInfoSaveReqVO>({})
 const yesNoColumns = [
   { label: '是', value: true },
   { label: '否', value: false },
@@ -84,7 +84,7 @@ const formSchema = createFormSchema({
 })
 
 /** 打开弹窗 */
-function open(row: InsuranceEmployeeInfo) {
+function open(row: HrmInsuranceEmployeeInfoRespVO) {
   visible.value = true
   formData.value = {
     ...row,

@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
-import type { MesProTaskRespVO } from '@/api/mes/pro/task'
+import type { MesProTaskRespVO, MesProTaskSaveReqVO } from '@/api/mes/pro/task'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
@@ -13,7 +13,7 @@ import { createTask, getTask, updateTask } from '@/api/mes/pro/task'
 import WorkstationPicker from '@/pages-mes/md/workstation/components/workstation-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
@@ -43,7 +43,7 @@ const selectedWorkstation = ref<MesMdWorkstationRespVO>()
 const dateVisible = reactive({ startTime: false })
 const readonly = computed(() => String(props.readonly) === 'true')
 const title = computed(() => readonly.value ? '生产任务详情' : `${props.id ? '编辑' : '新增'}生产任务`)
-const formData = ref<Partial<MesProTaskRespVO>>(getDefaultFormData())
+const formData = ref<Partial<MesProTaskSaveReqVO>>(getDefaultFormData())
 const formSchema = createFormSchema({
   workstationId: [{ required: true, message: '工作站不能为空' }],
   quantity: [{ required: true, message: '排产数量不能为空' }],
@@ -58,17 +58,17 @@ const selectedWorkstationText = computed(() => {
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): Partial<MesProTaskRespVO> {
+function getDefaultFormData(): Partial<MesProTaskSaveReqVO> {
   return {
     quantity: 1,
-    startTime: '',
+    startTime: undefined,
     duration: 1,
     colorCode: '#00AEF3',
   }
 }
 
 /** 创建态路由参数回填 */
-function getCreateFormData(): Partial<MesProTaskRespVO> {
+function getCreateFormData(): Partial<MesProTaskSaveReqVO> {
   return {
     ...getDefaultFormData(),
     workOrderId: props.workOrderId ? parseId(props.workOrderId) : undefined,
@@ -88,12 +88,12 @@ function handleBack() {
 /** 计算结束时间 */
 function calculateEndTime() {
   if (!formData.value.startTime || !formData.value.duration) {
-    formData.value.endTime = ''
+    formData.value.endTime = undefined
     return
   }
-  const start = dayjs(toTimestamp(formData.value.startTime))
+  const start = dayjs(formData.value.startTime)
   if (!start.isValid()) {
-    formData.value.endTime = ''
+    formData.value.endTime = undefined
     return
   }
   formData.value.endTime = start.add(Number(formData.value.duration) * 8, 'hour').valueOf()
@@ -201,18 +201,18 @@ onMounted(async () => {
         <wd-cell-group border>
           <wd-cell v-if="taskDetail?.code" title="任务编码" :value="taskDetail.code" />
           <wd-cell v-if="taskDetail?.name" title="任务名称" :value="taskDetail.name" />
-          <wd-cell v-if="taskDetail?.workOrderCode" title="工单" :value="`${taskDetail.workOrderCode} / ${taskDetail.workOrderName || '-'}`" />
+          <wd-cell v-if="taskDetail?.workOrderCode" title="工单" :value="`${taskDetail.workOrderCode} / ${taskDetail.workOrderName || ''}`" />
           <wd-cell v-if="taskDetail?.processName" title="工序" :value="taskDetail.processName" />
           <wd-form-item title="工作站" title-width="220rpx" prop="workstationId" is-link :value="selectedWorkstationText" placeholder="请选择工作站" @click="openWorkstationPicker" />
           <wd-form-item title="排产数量" title-width="220rpx" prop="quantity" center>
             <wd-input-number v-model="formData.quantity" :min="0.01" :precision="2" :disabled="readonly" />
           </wd-form-item>
           <wd-form-item title="开始时间" title-width="220rpx" prop="startTime" :is-link="!readonly" :value="formatDateTime(formData.startTime) || ''" placeholder="请选择开始时间" @click="openStartTimePicker" />
-          <wd-datetime-picker v-model="formData.startTime" v-model:visible="dateVisible.startTime" title="请选择开始时间" type="datetime" />
+          <wd-datetime-picker v-model:visible="dateVisible.startTime" :model-value="formData.startTime ?? ''" title="请选择开始时间" type="datetime" @update:model-value="formData.startTime = $event === '' ? undefined : $event" />
           <wd-form-item title="生产时长" title-width="220rpx" prop="duration" center>
             <wd-input-number v-model="formData.duration" :min="1" :precision="0" :disabled="readonly" />
           </wd-form-item>
-          <wd-cell title="预计完成" :value="formatDateTime(formData.endTime) || '-'" />
+          <wd-cell title="预计完成" :value="formatDateTime(formData.endTime)" />
           <wd-form-item title="甘特颜色" title-width="220rpx" prop="colorCode">
             <wd-input v-model="formData.colorCode" placeholder="#00AEF3" clearable :disabled="readonly" />
           </wd-form-item>

@@ -14,7 +14,7 @@ export interface PortalEmployee {
   sex?: number // 性别
   email?: string // 邮箱
   nativePlace?: string // 籍贯
-  birthday?: Date // 出生日期
+  birthday?: number // 出生日期
   age?: number // 年龄
   address?: string // 户籍地址
   highestEducation?: number // 最高学历

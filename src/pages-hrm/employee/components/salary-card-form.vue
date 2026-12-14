@@ -51,7 +51,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { EmployeeSalaryCard } from '@/api/hrm/employee/salary-card'
+import type { HrmEmployeeSalaryCardSaveReqVO } from '@/api/hrm/employee/salary-card'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import {
@@ -67,7 +67,7 @@ const visible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const areaTree = ref<any[]>([])
-const formData = ref<EmployeeSalaryCard>({ bankCardNumber: '' })
+const formData = ref<HrmEmployeeSalaryCardSaveReqVO>({ bankCardNumber: '' })
 const formSchema = createFormSchema({
   bankCardNumber: [{ required: true, message: '银行卡号不能为空' }],
 })

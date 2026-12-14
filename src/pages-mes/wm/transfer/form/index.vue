@@ -20,7 +20,7 @@ import {
 import TransferLineList from '@/pages-mes/wm/transfer/components/transfer-line-list.vue'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmTransferStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
@@ -321,7 +321,7 @@ onMounted(async () => {
             prop="transferDate"
             :is-link="!isHeaderReadonly"
             placeholder="请选择转移日期"
-            :value="formatDateTime(formData.transferDate)"
+            :value="formatDate(formData.transferDate)"
             @click="openTransferDatePicker"
           />
           <wd-datetime-picker

@@ -106,7 +106,7 @@ onUnload(() => {
         >
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-              {{ item.no || '-' }}
+              {{ item.no }}
             </view>
             <dict-tag v-if="item.status != null" :type="DICT_TYPE.TRADE_AFTER_SALE_STATUS" :value="item.status" />
           </view>
@@ -117,15 +117,15 @@ onUnload(() => {
 
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">售后方式：</text>
-            <text>{{ item.way != null ? getDictLabel(DICT_TYPE.TRADE_AFTER_SALE_WAY, item.way) : '-' }}</text>
+            <text>{{ getDictLabel(DICT_TYPE.TRADE_AFTER_SALE_WAY, item.way) }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">售后商品：</text>
-            <text class="truncate">{{ item.spuName || item.orderNo || '-' }}</text>
+            <text class="truncate">{{ item.spuName || item.orderNo }}</text>
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">申请时间：</text>
-            <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
         </view>
       </view>

@@ -17,7 +17,7 @@ export interface MesWmItemReceiptSaveReqVO {
   iqcId?: number // 来料检验单编号
   noticeId?: number // 到货通知单编号
   vendorId: number // 供应商编号
-  receiptDate: string | number | Date // 入库日期
+  receiptDate: Date // 入库日期
   purchaseOrderCode?: string // 采购订单号
   remark?: string // 备注
 }
@@ -34,7 +34,7 @@ export interface MesWmItemReceiptRespVO {
   purchaseOrderCode?: string // 采购订单号
   vendorId?: number // 供应商编号
   vendorName?: string // 供应商名称
-  receiptDate?: string | number | Date // 入库日期
+  receiptDate?: Date // 入库日期
   status: number // 状态
   remark?: string // 备注
   createTime: Date // 创建时间

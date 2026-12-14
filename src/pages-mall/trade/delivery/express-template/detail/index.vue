@@ -41,7 +41,7 @@ const regionPopupTitle = computed(() => regionPopupType.value === 'charge' ? '�
 const regionPopupItems = computed(() => {
   const list = (regionPopupType.value === 'charge' ? detailData.value.charges : detailData.value.frees) || []
   return (list as any[]).map((item) => {
-    const areaText = (item.areaIds || []).map((id: number) => areaNameMap.value.get(id) || id).join('、') || '-'
+    const areaText = (item.areaIds || []).map((id: number) => areaNameMap.value.get(id) || id).join('、')
     const ruleText = regionPopupType.value === 'charge'
       ? `首件 ${item.startCount ?? 0} 件 ${formatFenToYuan(item.startPrice)} 元，续件 ${item.extraCount ?? 0} 件 ${formatFenToYuan(item.extraPrice)} 元`
       : `满 ${item.freeCount ?? 0} 件 ${formatFenToYuan(item.freePrice)} 元包邮`
@@ -131,23 +131,23 @@ onUnload(() => {
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="模板名称" :value="detailData.name || '-'" />
-      <wd-cell title="计费方式" :value="detailData.chargeMode != null ? getDictLabel(DICT_TYPE.EXPRESS_CHARGE_MODE, detailData.chargeMode) : '-'" />
-      <wd-cell title="排序" :value="detailData.sort != null ? String(detailData.sort) : '-'" />
+      <wd-cell title="模板名称" :value="detailData.name" />
+      <wd-cell title="计费方式" :value="getDictLabel(DICT_TYPE.EXPRESS_CHARGE_MODE, detailData.chargeMode)" />
+      <wd-cell title="排序" :value="detailData.sort" />
       <!-- 区域计费：展示条数，点击弹出明细 -->
       <wd-cell
         title="计费区域"
-        :value="detailData.charges?.length ? `${detailData.charges.length} 个区域` : '-'"
+        :value="detailData.charges?.length ? `${detailData.charges.length} 个区域` : ''"
         :is-link="!!detailData.charges?.length"
         @click="detailData.charges?.length && openRegionPopup('charge')"
       />
       <wd-cell
         title="包邮区域"
-        :value="detailData.frees?.length ? `${detailData.frees.length} 个区域` : '-'"
+        :value="detailData.frees?.length ? `${detailData.frees.length} 个区域` : ''"
         :is-link="!!detailData.frees?.length"
         @click="detailData.frees?.length && openRegionPopup('free')"
       />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 底部操作 -->

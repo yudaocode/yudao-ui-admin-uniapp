@@ -15,8 +15,8 @@ export interface MesProCardProcessSaveReqVO {
   cardId: number // 流转卡编号
   sort?: number // 序号
   processId?: number // 工序编号
-  inputTime?: string | number | Date // 进入工序时间
-  outputTime?: string | number | Date // 出工序时间
+  inputTime?: Date // 进入工序时间
+  outputTime?: Date // 出工序时间
   inputQuantity?: number // 投入数量
   outputQuantity?: number // 产出数量
   unqualifiedQuantity?: number // 不合格品数量

@@ -10,18 +10,18 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="日程标题" :value="detailData?.title ?? '-'" />
+        <wd-cell title="日程标题" :value="detailData?.title" />
         <wd-cell title="日程类型">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_SCHEDULE_TYPE" :value="detailData.type" />
         </wd-cell>
         <wd-cell title="优先级">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_PRIORITY" :value="detailData.priority" />
         </wd-cell>
-        <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime) || '-'" />
-        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime) || '-'" />
+        <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime)" />
+        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime)" />
         <wd-cell title="日程提醒" :value="detailData?.remind ? '是' : '否'" />
-        <wd-cell title="创建人" :value="detailData?.creatorName ? `${detailData.creatorName}${detailData.creatorDeptName ? `（${detailData.creatorDeptName}）` : ''}` : '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="创建人" :value="detailData?.creatorName ? `${detailData.creatorName}${detailData.creatorDeptName ? `（${detailData.creatorDeptName}）` : ''}` : ''" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 日程描述 -->
@@ -87,7 +87,7 @@
 
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
-import type { Schedule } from '@/api/oa/schedule'
+import type { OaScheduleRespVO } from '@/api/oa/schedule'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -114,7 +114,7 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<Schedule>() // 详情数据
+const detailData = ref<OaScheduleRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const isCreator = computed(() => parseId(detailData.value?.creator) === userStore.userInfo.userId) // 当前用户是否创建人
 

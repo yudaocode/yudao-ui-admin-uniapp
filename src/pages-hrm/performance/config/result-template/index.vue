@@ -38,10 +38,10 @@
             {{ formatHrmPerformanceResultLevels(item.levels) }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">创建人：</text>{{ item.creatorName || '-' }}
+            <text class="mr-8rpx text-[#999]">创建人：</text>{{ item.creatorName }}
           </view>
           <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">最近更新：</text>{{ formatDateTime(item.updateTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">最近更新：</text>{{ formatDateTime(item.updateTime) }}
           </view>
         </view>
       </view>
@@ -59,7 +59,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ResultTemplate } from '@/api/hrm/performance/config/result-template'
+import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getPerformanceResultTemplatePage } from '@/api/hrm/performance/config/result-template'
@@ -77,7 +77,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ResultTemplate[]>([]) // 列表数据
+const list = ref<HrmPerformanceResultTemplateRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -124,7 +124,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: ResultTemplate) {
+function handleDetail(item: HrmPerformanceResultTemplateRespVO) {
   uni.navigateTo({
     url: `/pages-hrm/performance/config/result-template/detail/index?id=${item.id}`,
   })

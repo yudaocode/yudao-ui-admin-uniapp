@@ -17,16 +17,16 @@
     </view>
     <template v-else>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        社保编号：{{ insuranceInfo?.socialSecurityNumber || '-' }}
+        社保编号：{{ insuranceInfo?.socialSecurityNumber }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        公积金编号：{{ insuranceInfo?.accumulationFundNumber || '-' }}
+        公积金编号：{{ insuranceInfo?.accumulationFundNumber }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
         社保起始月：{{ formatHrmMonth(insuranceInfo?.socialSecurityStartMonth) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        参保方案：{{ insuranceInfo?.schemeName || insuranceInfo?.schemeId || '-' }}
+        参保方案：{{ insuranceInfo?.schemeName || insuranceInfo?.schemeId }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
         本地首次缴纳社保：{{ formatHrmYesNo(insuranceInfo?.firstSocialSecurity) }}
@@ -40,7 +40,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { InsuranceEmployeeInfo } from '@/api/hrm/insurance/employee-info'
+import type { HrmInsuranceEmployeeInfoRespVO } from '@/api/hrm/insurance/employee-info'
 import { onMounted, ref, watch } from 'vue'
 import { getInsuranceEmployeeInfo } from '@/api/hrm/insurance/employee-info'
 import { useAccess } from '@/hooks/useAccess'
@@ -54,7 +54,7 @@ const props = defineProps<{
 const { hasAccessByCodes } = useAccess()
 const loading = ref(false)
 const formRef = ref<InstanceType<typeof InsuranceInfoForm>>()
-const insuranceInfo = ref<InsuranceEmployeeInfo>()
+const insuranceInfo = ref<HrmInsuranceEmployeeInfoRespVO>()
 
 /** 加载参保资料 */
 async function getInsuranceInfo() {

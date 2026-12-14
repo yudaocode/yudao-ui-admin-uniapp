@@ -45,7 +45,7 @@ function handleEdit() {
 
 /** 格式化接收人 */
 function formatReceiveUserNames(names?: string[]) {
-  return names?.length ? names.join('、') : '-'
+  return names?.join('、')
 }
 
 /** 删除告警配置 */
@@ -83,8 +83,8 @@ onShow(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="配置编号" :value="String(detailData?.id || '-')" />
-        <wd-cell title="配置名称" :value="detailData?.name || '-'" />
+        <wd-cell title="配置编号" :value="detailData?.id" />
+        <wd-cell title="配置名称" :value="detailData?.name" />
         <wd-cell title="告警级别">
           <dict-tag :type="DICT_TYPE.IOT_ALERT_LEVEL" :value="detailData?.level" />
         </wd-cell>
@@ -101,11 +101,10 @@ onShow(() => {
               :type="DICT_TYPE.IOT_ALERT_RECEIVE_TYPE"
               :value="receiveType"
             />
-            <text v-if="!detailData?.receiveTypes?.length">-</text>
           </view>
         </wd-cell>
-        <wd-cell title="配置描述" :value="detailData?.description || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="配置描述" :value="detailData?.description" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
     </view>
 

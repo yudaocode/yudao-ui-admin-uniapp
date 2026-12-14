@@ -37,26 +37,26 @@
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">用车事由：</text>
-            <text class="line-clamp-1 min-w-0 flex-1">{{ item.reason || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1">{{ item.reason }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">车牌号：</text>
-            <text>{{ item.vehicleNo || '-' }}</text>
+            <text>{{ item.vehicleNo }}</text>
             <text v-if="item.returnStatus != null" class="ml-16rpx">
               <dict-tag :type="DICT_TYPE.OA_VEHICLE_RETURN_STATUS" :value="item.returnStatus" />
             </text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">预计出车：</text>
-            <text>{{ formatDateTime(item.startTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.startTime) }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">预计回车：</text>
-            <text>{{ formatDateTime(item.endTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.endTime) }}</text>
           </view>
           <view class="flex items-center justify-between text-24rpx text-[#999]">
-            <text>申请人：{{ item.userName || '-' }}</text>
-            <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text>申请人：{{ item.userName }}</text>
+            <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
         </view>
       </view>
@@ -74,7 +74,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { VehicleApply } from '@/api/oa/vehicle/apply'
+import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getVehicleApplyPage } from '@/api/oa/vehicle/apply'
@@ -82,7 +82,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { OA_APPLY_STATUS } from '../../utils/constants'
+import { OA_APPLY_STATUS } from '../../utils'
 import SearchForm from './components/search-form.vue'
 
 definePage({
@@ -93,7 +93,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<VehicleApply[]>([]) // 列表数据
+const list = ref<OaVehicleApplyRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -140,7 +140,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: VehicleApply) {
+function handleDetail(item: OaVehicleApplyRespVO) {
   uni.navigateTo({
     url: `/pages-oa/vehicle/apply/detail/index?id=${item.id}`,
   })

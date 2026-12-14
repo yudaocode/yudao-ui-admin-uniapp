@@ -12,7 +12,7 @@ import { useAccess } from '@/hooks/useAccess'
 import TransferLineList from '@/pages-mes/wm/transfer/components/transfer-line-list.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesWmTransferStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDate } from '@/utils/date'
 
 const props = defineProps<{
   id?: number | string
@@ -223,7 +223,7 @@ onShow(() => {
         </wd-cell>
         <wd-cell title="是否配送" :value="detailData?.deliveryFlag ? '是' : '否'" />
         <wd-cell title="是否确认" :value="detailData?.confirmFlag ? '是' : '否'" />
-        <wd-cell title="转移日期" :value="formatDateTime(detailData?.transferDate)" />
+        <wd-cell title="转移日期" :value="formatDate(detailData?.transferDate)" />
         <wd-cell title="单据状态">
           <dict-tag :type="DICT_TYPE.MES_WM_TRANSFER_STATUS" :value="detailData?.status" />
         </wd-cell>

@@ -15,7 +15,7 @@ export interface MesWmProductReceiptSaveReqVO {
   code: string // 收货单编码
   name: string // 收货单名称
   workOrderId?: number // 生产工单编号
-  receiptDate: string | number | Date // 收货日期
+  receiptDate: Date // 收货日期
   remark?: string // 备注
 }
 

@@ -113,7 +113,7 @@
 
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs'
-import type { Schedule } from '@/api/oa/schedule'
+import type { OaScheduleRespVO } from '@/api/oa/schedule'
 import { onUnload } from '@dcloudio/uni-app'
 import dayjs from 'dayjs'
 import { computed, onMounted, reactive, ref } from 'vue'
@@ -146,7 +146,7 @@ const PRIORITY_COLOR_MAP: Record<string, { bg: string, text: string }> = { // �
 }
 const weekDays = ['日', '一', '二', '三', '四', '五', '六'] // 星期表头
 const { hasAccessByCodes } = useAccess()
-const list = ref<Schedule[]>([]) // 当前月份日程
+const list = ref<OaScheduleRespVO[]>([]) // 当前月份日程
 const currentMonth = ref(dayjs().startOf('month')) // 当前展示月份
 const selectedDate = ref(dayjs().format('YYYY-MM-DD')) // 选中日期
 const queryParams = reactive({
@@ -176,7 +176,7 @@ const calendarRange = computed(() => [ // 月历补齐相邻月份的日期，�
 ])
 
 const scheduleMap = computed(() => { // 按日期分组的日程，跨天日程分别归入覆盖的每个自然日
-  const result = new Map<string, Schedule[]>()
+  const result = new Map<string, OaScheduleRespVO[]>()
   list.value.forEach((schedule) => {
     let currentDate = dayjs(schedule.startTime).startOf('day')
     let endDate = dayjs(schedule.endTime).startOf('day')
@@ -227,7 +227,7 @@ function getPriorityStyle(priority: number) {
 
 /** 查询与当前月份范围相交的全部日程 */
 async function getList() {
-  const result: Schedule[] = []
+  const result: OaScheduleRespVO[] = []
   let pageNo = 1
   let total = 0
   do {
@@ -281,7 +281,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Schedule) {
+function handleDetail(item: OaScheduleRespVO) {
   uni.navigateTo({
     url: `/pages-oa/schedule/detail/index?id=${item.id}`,
   })

@@ -124,20 +124,18 @@ onShow(() => {
     <!-- 基本信息 -->
     <scroll-view v-if="tabType === 'basic'" class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="车间编码" :value="detailData?.code || '-'" />
-        <wd-cell title="车间名称" :value="detailData?.name || '-'" />
-        <wd-cell title="面积" :value="detailData?.area != null ? `${detailData.area} ㎡` : '-'" />
-        <wd-cell title="负责人" :value="detailData?.chargeUserName || '-'" />
+        <wd-cell title="车间编码" :value="detailData?.code" />
+        <wd-cell title="车间名称" :value="detailData?.name" />
+        <wd-cell title="面积" :value="detailData?.area != null ? `${detailData.area} ㎡` : ''" />
+        <wd-cell title="负责人" :value="detailData?.chargeUserName" />
         <wd-cell title="状态">
           <dict-tag
-            v-if="detailData?.status != null"
             :type="DICT_TYPE.COMMON_STATUS"
-            :value="detailData.status"
+            :value="detailData?.status"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
       <view class="h-160rpx" />
     </scroll-view>

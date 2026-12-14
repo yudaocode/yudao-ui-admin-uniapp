@@ -1,7 +1,7 @@
 <!-- 支付应用新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PayAppUpdateReqVO } from '@/api/pay/app'
+import type { PayAppSaveReqVO } from '@/api/pay/app'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -25,7 +25,7 @@ definePage({
 
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}支付应用`)
-const formData = ref<PayAppUpdateReqVO>({
+const formData = ref<PayAppSaveReqVO>({
   id: undefined,
   name: '',
   appKey: '',

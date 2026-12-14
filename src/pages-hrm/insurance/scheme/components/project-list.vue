@@ -9,7 +9,7 @@
         <view>
           <text class="text-30rpx text-[#333] font-semibold">{{ section.label }}</text>
           <text class="ml-16rpx text-24rpx text-[#999]">
-            {{ section.projects.length ? `${section.projects.length} 项` : '--' }}
+            {{ section.projects.length }} 项
           </text>
         </view>
         <wd-button
@@ -174,7 +174,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { InsuranceSchemeProject } from '@/api/hrm/insurance/scheme'
+import type { HrmInsuranceSchemeProjectSaveReqVO } from '@/api/hrm/insurance/scheme'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import { getDictLabel } from '@/hooks/useDict'
@@ -187,13 +187,13 @@ import {
   isHrmInsuranceProvidentFundProject,
   isHrmInsuranceSocialProject,
 } from '@/pages-hrm/utils'
-import { formatYuan } from '@/utils/number'
 import { DICT_TYPE } from '@/utils/constants'
+import { formatYuan } from '@/utils/number'
 
 type ProjectSectionKey = 'social' | 'providentFund'
 
 const props = withDefaults(defineProps<{
-  modelValue: InsuranceSchemeProject[]
+  modelValue: HrmInsuranceSchemeProjectSaveReqVO[]
   schemeType?: number
   disabled?: boolean
 }>(), {
@@ -202,7 +202,7 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  'update:modelValue': [value: InsuranceSchemeProject[]]
+  'update:modelValue': [value: HrmInsuranceSchemeProjectSaveReqVO[]]
 }>()
 
 const SOCIAL_PROJECT_TYPES = [ // 社保标准项目
@@ -273,7 +273,7 @@ function getProjectOptions(types: number[]) {
 }
 
 /** 合计金额 */
-function sumAmount(list: InsuranceSchemeProject[], side: 'corporate' | 'personal') {
+function sumAmount(list: HrmInsuranceSchemeProjectSaveReqVO[], side: 'corporate' | 'personal') {
   return list.reduce((total, project) => {
     if (props.schemeType === HrmInsuranceSchemeType.PROPORTION) {
       return total + calculateHrmInsuranceProjectAmount(project, side)
@@ -283,7 +283,7 @@ function sumAmount(list: InsuranceSchemeProject[], side: 'corporate' | 'personal
 }
 
 /** 创建参保项目 */
-function createProject(type: number): InsuranceSchemeProject {
+function createProject(type: number): HrmInsuranceSchemeProjectSaveReqVO {
   return {
     type,
     name: isHrmInsuranceCustomProject(type)
@@ -348,7 +348,7 @@ function addCustomProject() {
 }
 
 /** 删除项目 */
-function removeProject(project: InsuranceSchemeProject) {
+function removeProject(project: HrmInsuranceSchemeProjectSaveReqVO) {
   projects.value = projects.value.filter(item => item !== project)
 }
 

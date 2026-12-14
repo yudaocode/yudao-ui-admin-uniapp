@@ -51,7 +51,7 @@ const enumOrBoolSpecs = computed(() => property.value?.dataSpecsList?.filter(isE
 
 /** 选项 label 反查 */
 function optionLabel(options: { label: string, value: string }[], value?: string) {
-  return options.find(item => item.value === value)?.label || value || '-'
+  return options.find(item => item.value === value)?.label || value
 }
 
 /** 判断是否为枚举/布尔数据规范 */
@@ -81,12 +81,12 @@ function isStructDataSpec(item: ThingModelDataSpecs): item is ThingModelStructDa
 
 /** 参数列表文案 */
 function paramsText(list?: ThingModelParam[]) {
-  return list?.length ? list.map(item => `${item.name || item.identifier}(${formatParamDataType(item)})`).join('、') : '-'
+  return list?.map(item => `${item.name || item.identifier}(${formatParamDataType(item)})`).join('、')
 }
 
 /** 结构体字段文案 */
 function structFieldsText(list?: ThingModelDataSpecs[]) {
-  return list?.length ? list.map(item => `${getSpecName(item)}(${formatStructFieldDataType(item)})`).join('、') : '-'
+  return list?.map(item => `${getSpecName(item)}(${formatStructFieldDataType(item)})`).join('、')
 }
 
 /** 参数类型文案 */
@@ -110,17 +110,17 @@ function getSpecName(item: ThingModelDataSpecs) {
   if ('identifier' in item && item.identifier) {
     return item.identifier
   }
-  return '-'
+  return ''
 }
 
 /** 数据类型文案 */
 function formatDataType(dataType?: string) {
-  return getDataTypeOptionsLabel(dataType) || dataType || '-'
+  return getDataTypeOptionsLabel(dataType) || dataType || ''
 }
 
 /** 数据规范字段展示 */
 function formatSpecValue(value?: string | number) {
-  return value === undefined || value === null || value === '' ? '-' : String(value)
+  return value === undefined || value === null || value === '' ? '' : String(value)
 }
 
 /** 返回上一页 */
@@ -175,15 +175,15 @@ onShow(() => {
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="功能编号" :value="String(detailData?.id || '-')" />
-        <wd-cell title="产品编号" :value="String(detailData?.productId || '-')" />
+        <wd-cell title="功能编号" :value="detailData?.id" />
+        <wd-cell title="产品编号" :value="detailData?.productId" />
         <wd-cell title="功能类型">
           <dict-tag :type="DICT_TYPE.IOT_THING_MODEL_TYPE" :value="detailData?.type" />
         </wd-cell>
-        <wd-cell title="功能名称" :value="detailData?.name || '-'" />
-        <wd-cell title="标识符" :value="detailData?.identifier || '-'" />
-        <wd-cell title="功能描述" :value="detailData?.description || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="功能名称" :value="detailData?.name" />
+        <wd-cell title="标识符" :value="detailData?.identifier" />
+        <wd-cell title="功能描述" :value="detailData?.description" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 功能定义 -->
@@ -191,7 +191,7 @@ onShow(() => {
         <wd-cell-group border>
           <!-- 属性 -->
           <template v-if="isProperty">
-            <wd-cell title="数据类型" :value="getDataTypeOptionsLabel(property?.dataType) || '-'" />
+            <wd-cell title="数据类型" :value="getDataTypeOptionsLabel(property?.dataType)" />
             <wd-cell title="读写类型" :value="optionLabel(accessModeOptions, property?.accessMode)" />
             <template v-if="isNumberType">
               <wd-cell title="取值范围" :value="`${formatSpecValue(numberDataSpecs?.min)} ~ ${formatSpecValue(numberDataSpecs?.max)}`" />
@@ -204,7 +204,7 @@ onShow(() => {
                 v-for="item in enumOrBoolSpecs"
                 :key="String(item.value)"
                 :title="`${isBoolType ? '布尔值' : '枚举值'} ${item.value}`"
-                :value="item.name || '-'"
+                :value="item.name"
               />
             </template>
             <template v-else-if="isArrayType">

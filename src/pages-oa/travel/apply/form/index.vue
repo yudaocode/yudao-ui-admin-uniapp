@@ -22,20 +22,20 @@
           </wd-form-item>
           <wd-form-item title="开始时间" title-width="200rpx" prop="startTime">
             <view class="flex items-center justify-end gap-12rpx" @click="startTimeVisible = true">
-              <text class="text-28rpx" :class="startTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ startTime === '' ? '请选择开始时间' : formatDateTime(startTime) }}
+              <text class="text-28rpx" :class="formData.startTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.startTime == null ? '请选择开始时间' : formatDateTime(formData.startTime) }}
               </text>
-              <text v-if="startTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="startTime = ''">
+              <text v-if="formData.startTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.startTime = undefined">
                 清除
               </text>
             </view>
           </wd-form-item>
           <wd-form-item title="结束时间" title-width="200rpx" prop="endTime">
             <view class="flex items-center justify-end gap-12rpx" @click="endTimeVisible = true">
-              <text class="text-28rpx" :class="endTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ endTime === '' ? '请选择结束时间' : formatDateTime(endTime) }}
+              <text class="text-28rpx" :class="formData.endTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.endTime == null ? '请选择结束时间' : formatDateTime(formData.endTime) }}
               </text>
-              <text v-if="endTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="endTime = ''">
+              <text v-if="formData.endTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.endTime = undefined">
                 清除
               </text>
             </view>
@@ -74,8 +74,20 @@
           </wd-form-item>
         </wd-cell-group>
       </wd-form>
-      <wd-datetime-picker v-model="startTime" v-model:visible="startTimeVisible" type="datetime" title="开始时间" />
-      <wd-datetime-picker v-model="endTime" v-model:visible="endTimeVisible" type="datetime" title="结束时间" />
+      <wd-datetime-picker
+        v-model:visible="startTimeVisible"
+        :model-value="formData.startTime ?? ''"
+        type="datetime"
+        title="开始时间"
+        @update:model-value="formData.startTime = $event === '' ? undefined : $event"
+      />
+      <wd-datetime-picker
+        v-model:visible="endTimeVisible"
+        :model-value="formData.endTime ?? ''"
+        type="datetime"
+        title="结束时间"
+        @update:model-value="formData.endTime = $event === '' ? undefined : $event"
+      />
 
       <!-- 行程明细 -->
       <view class="mt-20rpx rounded-12rpx bg-white p-24rpx">
@@ -113,15 +125,15 @@
           />
           <wd-form-item title="开始日期" title-width="180rpx">
             <view class="flex items-center justify-end gap-12rpx" @click="openItemDatePicker(index, 'startTime')">
-              <text class="text-28rpx" :class="row.startTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ row.startTime === '' ? '请选择开始日期' : formatDate(row.startTime) }}
+              <text class="text-28rpx" :class="row.startTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ row.startTime == null ? '请选择开始日期' : formatDate(row.startTime) }}
               </text>
             </view>
           </wd-form-item>
           <wd-form-item title="结束日期" title-width="180rpx">
             <view class="flex items-center justify-end gap-12rpx" @click="openItemDatePicker(index, 'endTime')">
-              <text class="text-28rpx" :class="row.endTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ row.endTime === '' ? '请选择结束日期' : formatDate(row.endTime) }}
+              <text class="text-28rpx" :class="row.endTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ row.endTime == null ? '请选择结束日期' : formatDate(row.endTime) }}
               </text>
             </view>
           </wd-form-item>
@@ -168,22 +180,22 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { TravelApply } from '@/api/oa/travel/apply'
+import type { OaTravelApplySaveReqVO } from '@/api/oa/travel/apply'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createTravelApply, getTravelApply, updateTravelApply } from '@/api/oa/travel/apply'
 import { getAreaTree } from '@/api/system/area'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDate, formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
 /** 行程明细行：时间字段本地用时间戳承接，提交时直接传给后端 */
 interface TravelItemRow {
   departureAreaId?: number
   arrivalAreaId?: number
-  startTime: number | ''
-  endTime: number | ''
+  startTime?: Date
+  endTime?: Date
   transportType?: number
   remark?: string
 }
@@ -202,7 +214,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑出差申请' : '新增出差申请')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<TravelApply>>({
+const formData = ref<Partial<Omit<OaTravelApplySaveReqVO, 'items'>>>({
   id: undefined,
   reason: '',
   companion: '',
@@ -210,13 +222,11 @@ const formData = ref<Partial<TravelApply>>({
   remark: '',
   fileUrls: [],
 }) // 表单数据
-const startTime = ref<number | ''>('') // 开始时间选择器值，空字符串承接未选择
-const endTime = ref<number | ''>('') // 结束时间选择器值，空字符串承接未选择
 const startTimeVisible = ref(false) // 开始时间选择器显示状态
 const endTimeVisible = ref(false) // 结束时间选择器显示状态
 const dayCount = computed(() => // 出差天数预览，与后端 getDaysBetweenCeiling 一致按毫秒向上取整
-  startTime.value !== '' && endTime.value !== '' && endTime.value > startTime.value
-    ? Math.ceil((endTime.value - startTime.value) / 86400000)
+  formData.value.startTime != null && formData.value.endTime != null && formData.value.endTime > formData.value.startTime
+    ? Math.ceil((Number(formData.value.endTime) - Number(formData.value.startTime)) / 86400000)
     : 0)
 const items = ref<TravelItemRow[]>([]) // 行程明细
 const areaTree = ref<any[]>([]) // 地区树数据
@@ -227,22 +237,22 @@ const formSchema = createFormSchema({
 }) // 表单校验规则
 const formRef = ref<FormInstance>() // 表单组件引用
 const itemDateVisible = ref(false) // 行程日期选择器显示状态
-const editingItemDate = ref({ index: 0, key: 'startTime' as 'startTime' | 'endTime', value: '' as number | '' }) // 当前编辑的行程日期
+const editingItemDate = ref({ index: 0, key: 'startTime' as 'startTime' | 'endTime', value: '' as Date | '' }) // 当前编辑的行程日期
 
 /** 打开行程日期选择器 */
 function openItemDatePicker(index: number, key: 'startTime' | 'endTime') {
-  editingItemDate.value = { index, key, value: items.value[index][key] }
+  editingItemDate.value = { index, key, value: items.value[index][key] ?? '' }
   itemDateVisible.value = true
 }
 
 /** 确认行程日期 */
-function handleItemDateConfirm({ value }: { value: number }) {
+function handleItemDateConfirm({ value }: { value: Date }) {
   items.value[editingItemDate.value.index][editingItemDate.value.key] = value
 }
 
 /** 添加行程 */
 function handleAddItem() {
-  items.value.push({ startTime: '', endTime: '', remark: '' })
+  items.value.push({ remark: '' })
 }
 
 /** 移除行程 */
@@ -262,13 +272,11 @@ async function getDetail() {
   }
   const data = await getTravelApply(props.id as unknown as number)
   formData.value = data
-  startTime.value = data.startTime ? toTimestamp(data.startTime) : ''
-  endTime.value = data.endTime ? toTimestamp(data.endTime) : ''
   items.value = (data.items || []).map(row => ({
     departureAreaId: row.departureAreaId,
     arrivalAreaId: row.arrivalAreaId,
-    startTime: row.startTime ? toTimestamp(row.startTime) : '',
-    endTime: row.endTime ? toTimestamp(row.endTime) : '',
+    startTime: row.startTime,
+    endTime: row.endTime,
     transportType: row.transportType,
     remark: row.remark || '',
   }))
@@ -280,11 +288,11 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
-  if (startTime.value === '' || endTime.value === '') {
+  if (formData.value.startTime == null || formData.value.endTime == null) {
     toast.warning('请选择开始时间和结束时间')
     return
   }
-  if (Number(endTime.value) < Number(startTime.value)) {
+  if (formData.value.endTime < formData.value.startTime) {
     toast.warning('结束时间不能早于开始时间')
     return
   }
@@ -295,20 +303,17 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    // 时间戳由后端 Jackson 反序列化为 LocalDateTime；行程明细仍为自然日期
     const data = {
       ...formData.value,
-      startTime: startTime.value,
-      endTime: endTime.value,
       items: items.value.map(row => ({
         departureAreaId: row.departureAreaId,
         arrivalAreaId: row.arrivalAreaId,
-        startTime: row.startTime === '' ? undefined : row.startTime,
-        endTime: row.endTime === '' ? undefined : row.endTime,
+        startTime: row.startTime,
+        endTime: row.endTime,
         transportType: row.transportType,
         remark: row.remark || undefined,
       })),
-    } as unknown as TravelApply
+    } as OaTravelApplySaveReqVO
     if (props.id) {
       await updateTravelApply(data)
       toast.success('修改成功')

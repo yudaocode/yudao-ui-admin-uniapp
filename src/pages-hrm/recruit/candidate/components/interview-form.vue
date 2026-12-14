@@ -19,9 +19,10 @@
           />
           <wd-form-item title="面试时间" title-width="180rpx" prop="interviewTime">
             <wd-datetime-picker
-              v-model="interviewTimePicker"
+              :model-value="formData.interviewTime ?? ''"
               type="datetime"
               placeholder="请选择面试时间"
+              @update:model-value="formData.interviewTime = $event === '' ? undefined : $event"
             />
           </wd-form-item>
           <EmployeeFormPicker
@@ -67,7 +68,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { RecruitInterview } from '@/api/hrm/recruit/interview'
+import type { HrmRecruitInterviewRespVO, HrmRecruitInterviewSaveReqVO } from '@/api/hrm/recruit/interview'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import {
@@ -95,8 +96,7 @@ const dialogTitle = ref('安排面试') // 弹窗标题
 const formLoading = ref(false) // 表单提交状态
 const formType = ref<FormType>('create') // 表单类型
 const candidateIds = ref<number[]>([]) // 候选人编号数组
-const interviewTimePicker = ref<string | number>('') // 面试时间本地值
-const formData = ref<RecruitInterview>({
+const formData = ref<HrmRecruitInterviewSaveReqVO>({
   id: undefined,
   candidateId: undefined,
   type: HrmRecruitInterviewType.VIDEO,
@@ -111,7 +111,7 @@ const formSchema = createFormSchema({
   interviewEmployeeId: [{ required: true, message: '主面试官不能为空' }],
   interviewTime: [{
     validator: () => {
-      if (!interviewTimePicker.value) {
+      if (formData.value.interviewTime == null) {
         return '面试时间不能为空'
       }
       return true
@@ -124,7 +124,7 @@ const formRef = ref<FormInstance>() // 表单引用
 function open(
   type: FormType,
   candidateIdOrIds: number | number[],
-  interview?: RecruitInterview,
+  interview?: HrmRecruitInterviewRespVO,
   createTitle = '安排面试',
 ) {
   const isBatch = Array.isArray(candidateIdOrIds)
@@ -145,15 +145,11 @@ function open(
     address: '',
     remark: '',
   }
-  interviewTimePicker.value = ''
   if (interview) {
     formData.value = {
       ...interview,
       otherInterviewEmployeeIds: interview.otherInterviewEmployeeIds ?? [],
     }
-    interviewTimePicker.value = interview.interviewTime
-      ? Number(interview.interviewTime)
-      : ''
   }
   visible.value = true
 }
@@ -164,9 +160,6 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
-  formData.value.interviewTime = interviewTimePicker.value
-    ? Number(interviewTimePicker.value)
-    : undefined
   formLoading.value = true
   try {
     if (formType.value === 'update') {

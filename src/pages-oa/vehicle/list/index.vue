@@ -46,7 +46,7 @@
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">所属部门：</text>
-            <text>{{ item.deptName || '-' }}</text>
+            <text>{{ item.deptName }}</text>
           </view>
         </view>
       </view>
@@ -64,7 +64,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Vehicle } from '@/api/oa/vehicle'
+import type { OaVehicleRespVO } from '@/api/oa/vehicle'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getVehiclePage } from '@/api/oa/vehicle'
@@ -81,7 +81,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Vehicle[]>([]) // 列表数据
+const list = ref<OaVehicleRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -128,7 +128,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Vehicle) {
+function handleDetail(item: OaVehicleRespVO) {
   uni.navigateTo({
     url: `/pages-oa/vehicle/list/detail/index?id=${item.id}`,
   })

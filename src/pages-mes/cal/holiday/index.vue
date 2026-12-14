@@ -38,9 +38,9 @@ const formVisible = ref(false) // 设置弹层显示状态
 const formLoading = ref(false)
 const selectedDay = ref('') // 当前设置日期
 const formRef = ref<FormInstance>()
-const formData = reactive<Partial<MesCalHolidayRespVO>>({
+const formData = reactive<Partial<MesCalHolidaySaveReqVO>>({
   id: undefined,
-  day: '',
+  day: undefined,
   type: MesCalHolidayTypeEnum.WORKDAY,
 }) // 设置表单数据
 const formSchema = createFormSchema({

@@ -28,9 +28,9 @@ export interface MesQcIqcSaveReqVO {
   qualifiedQuantity: number // 合格品数量
   unqualifiedQuantity: number // 不合格品数量
   inspectorUserId: number // 检测人员用户 ID
-  inspectDate: string | number | Date // 检测日期
+  inspectDate: Date // 检测日期
   checkResult?: number // 检测结果
-  receiveDate: string | number | Date // 来料日期
+  receiveDate: number // 来料日期
   remark?: string // 备注
 }
 
@@ -63,7 +63,7 @@ export interface MesQcIqcRespVO {
   majorQuantity?: number // 严重缺陷数量
   minorQuantity?: number // 轻微缺陷数量
   checkResult?: number // 检测结果
-  receiveDate?: string | number | Date // 来料日期
+  receiveDate?: number // 来料日期
   inspectDate?: Date // 检测日期
   inspectorUserId?: number // 检测人员用户 ID
   inspectorNickname?: string // 检测人员昵称

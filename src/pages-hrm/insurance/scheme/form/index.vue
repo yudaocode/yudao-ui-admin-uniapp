@@ -74,7 +74,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { InsuranceScheme, InsuranceSchemeProject } from '@/api/hrm/insurance/scheme'
+import type { HrmInsuranceSchemeProjectSaveReqVO, HrmInsuranceSchemeSaveReqVO } from '@/api/hrm/insurance/scheme'
 import type { InsuranceStandardType } from '@/api/hrm/insurance/standard'
 import type { AreaNodeRespVO } from '@/api/system/area'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -121,7 +121,7 @@ const formRef = ref<FormInstance>()
 const projectListRef = ref<InstanceType<typeof ProjectList>>()
 const areaTree = ref<AreaNodeRespVO[]>([])
 const insuranceTypeList = ref<InsuranceStandardType[]>([]) // 标准参保方案
-const formData = ref<InsuranceScheme>(createDefaultFormData())
+const formData = ref<HrmInsuranceSchemeSaveReqVO>(createDefaultFormData())
 const formSchema = createFormSchema({
   name: [{ required: true, message: '方案名称不能为空' }],
   areaId: [{ required: true, message: '参保城市不能为空' }],
@@ -135,7 +135,7 @@ const householdTypeColumns = computed(() => {
 }) // 可选参保方案
 
 /** 创建参保项目 */
-function createProject(type: number): InsuranceSchemeProject {
+function createProject(type: number): HrmInsuranceSchemeProjectSaveReqVO {
   return {
     type,
     name: isHrmInsuranceCustomProject(type)
@@ -150,7 +150,7 @@ function createProject(type: number): InsuranceSchemeProject {
 }
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): InsuranceScheme {
+function createDefaultFormData(): HrmInsuranceSchemeSaveReqVO {
   return {
     id: undefined,
     name: '',

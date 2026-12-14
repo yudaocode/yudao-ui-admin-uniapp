@@ -94,7 +94,7 @@ onUnmounted(() => {
           <text>{{ formatDisplayMoney(item.balance) }}</text>
         </view>
         <view class="text-24rpx text-[#999]">
-          {{ formatDateTime(item.createTime) || '-' }}
+          {{ formatDateTime(item.createTime) }}
         </view>
       </view>
     </view>

@@ -30,7 +30,7 @@ const toast = useToast()
 const detailData = ref<ArticleRespVO>({} as ArticleRespVO)
 const deleting = ref(false)
 const categories = ref<ArticleCategorySimpleRespVO[]>([]) // 文章分类（按 id 解析名称）
-const categoryName = computed(() => categories.value.find(c => c.id === detailData.value.categoryId)?.name || '-')
+const categoryName = computed(() => categories.value.find(c => c.id === detailData.value.categoryId)?.name)
 
 /** 返回上一页 */
 function handleBack() {
@@ -98,25 +98,23 @@ onUnload(() => {
 
     <!-- 详情内容 -->
     <wd-cell-group border>
-      <wd-cell title="编号" :value="detailData.id != null ? String(detailData.id) : '-'" />
-      <wd-cell title="文章标题" :value="detailData.title || '-'" />
+      <wd-cell title="编号" :value="detailData.id" />
+      <wd-cell title="文章标题" :value="detailData.title" />
       <wd-cell title="文章分类" :value="categoryName" />
-      <wd-cell title="文章作者" :value="detailData.author || '-'" />
+      <wd-cell title="文章作者" :value="detailData.author" />
       <wd-cell title="文章封面">
         <wd-img v-if="detailData.picUrl" :src="detailData.picUrl" width="112rpx" height="112rpx" radius="8rpx" mode="aspectFill" enable-preview />
-        <text v-else>-</text>
       </wd-cell>
-      <wd-cell title="文章简介" :value="detailData.introduction || '-'" />
-      <wd-cell title="浏览量" :value="detailData.browseCount != null ? String(detailData.browseCount) : '-'" />
-      <wd-cell title="排序" :value="detailData.sort != null ? String(detailData.sort) : '-'" />
+      <wd-cell title="文章简介" :value="detailData.introduction" />
+      <wd-cell title="浏览量" :value="detailData.browseCount" />
+      <wd-cell title="排序" :value="detailData.sort" />
       <wd-cell title="状态">
-        <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
       </wd-cell>
-      <wd-cell title="是否热门" :value="detailData.recommendHot != null ? (detailData.recommendHot ? '是' : '否') : '-'" />
-      <wd-cell title="是否轮播" :value="detailData.recommendBanner != null ? (detailData.recommendBanner ? '是' : '否') : '-'" />
-      <wd-cell title="文章内容" :value="detailData.content || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+      <wd-cell title="是否热门" :value="detailData.recommendHot != null ? (detailData.recommendHot ? '是' : '否') : ''" />
+      <wd-cell title="是否轮播" :value="detailData.recommendBanner != null ? (detailData.recommendBanner ? '是' : '否') : ''" />
+      <wd-cell title="文章内容" :value="detailData.content" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
     </wd-cell-group>
 
     <!-- 底部操作 -->

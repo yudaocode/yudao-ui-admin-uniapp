@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { formatDisplayMoney } from '@/utils/number'
 import { parseId } from '@/utils/id'
 
 import CouponSendForm from '../components/coupon-send-form.vue'
@@ -29,7 +30,6 @@ import OrderList from './modules/order-list.vue'
 import PointList from './modules/point-list.vue'
 import PointUpdateForm from './modules/point-update-form.vue'
 import SignList from './modules/sign-list.vue'
-import { formatDisplayMoney } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any
@@ -199,14 +199,13 @@ onUnload(() => {
           </view>
           <view class="min-w-0 flex-1">
             <view class="truncate text-36rpx text-[#333] font-semibold">
-              {{ detailData?.nickname || detailData?.name || '-' }}
+              {{ detailData?.nickname || detailData?.name }}
             </view>
             <view class="mt-8rpx text-26rpx text-[#999]">
               {{ detailData?.mobile || '未绑定手机号' }}
             </view>
           </view>
-          <dict-tag v-if="detailData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
-          <text v-else class="text-26rpx text-[#999]">-</text>
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </view>
         <view class="grid grid-cols-3 gap-12rpx rounded-8rpx bg-[#f7f8fa] p-16rpx text-center">
           <view>
@@ -262,21 +261,20 @@ onUnload(() => {
 
       <!-- 基础字段 -->
       <wd-cell-group border>
-        <wd-cell title="真实姓名" :value="detailData?.name || '-'" />
-        <wd-cell title="邮箱" :value="detailData?.email || '-'" />
+        <wd-cell title="真实姓名" :value="detailData?.name" />
+        <wd-cell title="邮箱" :value="detailData?.email" />
         <wd-cell title="性别">
-          <dict-tag v-if="detailData?.sex != null" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="detailData?.sex" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="detailData?.sex" />
         </wd-cell>
-        <wd-cell title="所在地" :value="detailData?.areaName || '-'" />
-        <wd-cell title="会员等级" :value="detailData?.levelName || '-'" />
-        <wd-cell title="用户分组" :value="detailData?.groupName || '-'" />
-        <wd-cell title="注册 IP" :value="detailData?.registerIp || '-'" />
-        <wd-cell title="最后登录 IP" :value="detailData?.loginIp || '-'" />
-        <wd-cell title="生日" :value="formatDate(detailData?.birthday) || '-'" />
-        <wd-cell title="注册时间" :value="formatDateTime(detailData?.createTime) || '-'" />
-        <wd-cell title="最后登录时间" :value="formatDateTime(detailData?.loginDate) || '-'" />
-        <wd-cell title="会员备注" :value="detailData?.mark || '-'" />
+        <wd-cell title="所在地" :value="detailData?.areaName" />
+        <wd-cell title="会员等级" :value="detailData?.levelName" />
+        <wd-cell title="用户分组" :value="detailData?.groupName" />
+        <wd-cell title="注册 IP" :value="detailData?.registerIp" />
+        <wd-cell title="最后登录 IP" :value="detailData?.loginIp" />
+        <wd-cell title="生日" :value="formatDate(detailData?.birthday)" />
+        <wd-cell title="注册时间" :value="formatDateTime(detailData?.createTime)" />
+        <wd-cell title="最后登录时间" :value="formatDateTime(detailData?.loginDate)" />
+        <wd-cell title="会员备注" :value="detailData?.mark" />
       </wd-cell-group>
     </template>
 

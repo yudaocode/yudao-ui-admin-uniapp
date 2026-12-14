@@ -125,7 +125,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { Discussion } from '@/api/oa/discussion'
+import type { OaDiscussionRespVO } from '@/api/oa/discussion'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -137,7 +137,7 @@ import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
 import { isHtmlContent, sanitizeRichText } from '@/utils/format'
-import { OA_DISCUSSION_TYPE } from '../../utils/constants'
+import { OA_DISCUSSION_TYPE } from '../../utils'
 import ReplyList from './components/reply-list.vue'
 import VotePanel from './components/vote-panel.vue'
 
@@ -157,7 +157,7 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore() // 用户信息 Store
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<Discussion>() // 详情数据
+const detailData = ref<OaDiscussionRespVO>() // 详情数据
 const likeLoading = ref(false) // 点赞提交中
 const deleting = ref(false) // 删除状态
 const replyListRef = ref<any>() // 回复楼层引用

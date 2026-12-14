@@ -29,7 +29,7 @@ const sortedConversations = computed(() => [...conversations.value].sort((a, b) 
   if (!!a.adminPinned !== !!b.adminPinned) {
     return a.adminPinned ? -1 : 1
   }
-  return (b.lastMessageTime || '').localeCompare(a.lastMessageTime || '')
+  return Number(b.lastMessageTime ?? 0) - Number(a.lastMessageTime ?? 0)
 })) // 置顶优先 + 最近消息时间倒序
 
 /** 返回上一页 */

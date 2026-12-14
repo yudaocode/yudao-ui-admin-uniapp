@@ -118,15 +118,15 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SupplyApply } from '@/api/oa/supply/apply'
-import type { SupplyItem } from '@/api/oa/supply/item'
+import type { OaSupplyApplySaveReqVO } from '@/api/oa/supply/apply'
+import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createSupplyApply, getSupplyApply, updateSupplyApply } from '@/api/oa/supply/apply'
 import ItemPicker from '@/pages-oa/supply/item/components/item-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, toTimestamp } from '@/utils/date'
+import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
 /** 领用明细行：itemId/applyQuantity 提交给后端，其余字段仅用于展示 */
@@ -153,7 +153,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑领用申请' : '新增领用申请')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<SupplyApply>>({
+const formData = ref<Partial<Omit<OaSupplyApplySaveReqVO, 'items'>>>({
   id: undefined,
   useType: 1,
   pickupMethod: 1,
@@ -179,7 +179,7 @@ function openItemPicker() {
 }
 
 /** 选择用品：已添加过的用品不重复添加 */
-function handleItemSelect(item: SupplyItem) {
+function handleItemSelect(item: OaSupplyItemRespVO) {
   if (items.value.some(row => row.itemId === item.id)) {
     toast.warning('该用品已添加')
     return
@@ -210,8 +210,8 @@ async function getDetail() {
     return
   }
   const data = await getSupplyApply(props.id as unknown as number)
+  applyTime.value = data.applyTime || ''
   formData.value = data
-  applyTime.value = data.applyTime ? toTimestamp(data.applyTime) : ''
   items.value = (data.items || []).map(row => ({
     itemId: row.itemId!,
     applyQuantity: row.applyQuantity ?? 1,
@@ -248,7 +248,7 @@ async function handleSubmit() {
       ...formData.value,
       applyTime: applyTime.value,
       items: items.value.map(row => ({ itemId: row.itemId, applyQuantity: row.applyQuantity })),
-    } as unknown as SupplyApply
+    } as OaSupplyApplySaveReqVO
     if (props.id) {
       await updateSupplyApply(data)
       toast.success('修改成功')

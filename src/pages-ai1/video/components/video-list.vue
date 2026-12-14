@@ -175,7 +175,7 @@ defineExpose({ reload })
           <view class="mt-8rpx flex items-center justify-between gap-16rpx text-22rpx text-[#999]">
             <text class="min-w-0 flex-1 truncate">{{ item.model }}</text>
             <text class="shrink-0">
-              {{ square ? (item.userNickname || '-') : formatDate(item.createTime, 'MM-DD HH:mm') }}<text v-if="item.duration"> · {{ item.duration }} 秒</text>
+              {{ square ? item.userNickname : formatDate(item.createTime, 'MM-DD HH:mm') }}<text v-if="item.duration"> · {{ item.duration }} 秒</text>
             </text>
           </view>
 

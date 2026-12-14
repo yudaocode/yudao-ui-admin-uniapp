@@ -89,7 +89,6 @@ function markHandled(id: number, handleResult: number, handleContent?: string) {
     return
   }
   request.handleResult = handleResult
-  request.handleTime = new Date().toISOString()
   if (handleContent !== undefined) {
     request.handleContent = handleContent
   }

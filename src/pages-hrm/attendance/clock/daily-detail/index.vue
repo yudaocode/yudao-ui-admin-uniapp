@@ -16,20 +16,20 @@
       <!-- 摘要 -->
       <view class="bg-white px-24rpx py-24rpx">
         <view class="mb-12rpx truncate text-36rpx text-[#333] font-semibold">
-          {{ detail.employeeName || '-' }}
+          {{ detail.employeeName }}
         </view>
         <view class="text-26rpx text-[#666]">
-          {{ detail.jobNumber || '-' }} · {{ detail.deptName || '-' }} · {{ detail.postName || '-' }}
+          {{ detail.jobNumber }} · {{ detail.deptName }} · {{ detail.postName }}
         </view>
         <view class="mt-8rpx text-26rpx text-[#666]">
-          {{ formatDate(detail.attendanceTime) || attendanceDate || '-' }}
+          {{ formatDate(detail.attendanceTime) || attendanceDate }}
         </view>
       </view>
 
       <!-- 概况字段 -->
       <wd-cell-group border class="mt-16rpx">
         <wd-cell title="班次" :value="detail.shiftName || '未排班'" />
-        <wd-cell title="考勤结果" :value="detail.attendanceResult || '-'" />
+        <wd-cell title="考勤结果" :value="detail.attendanceResult" />
         <wd-cell title="应打卡次数" :value="`${detail.requiredClockCount ?? 0}`" />
         <wd-cell title="实际打卡次数" :value="`${detail.clockList?.length || 0}`" />
         <wd-cell title="迟到" :value="`${detail.lateCount ?? 0} 次 / ${detail.lateMinutes ?? 0} 分`" />
@@ -58,11 +58,9 @@
         >
           <view class="mb-12rpx flex items-center justify-between gap-12rpx">
             <dict-tag
-              v-if="clock.type != null"
               :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE"
               :value="clock.type"
             />
-            <text v-else class="text-28rpx text-[#333]">-</text>
             <dict-tag
               v-if="clock.status != null"
               :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS"
@@ -70,10 +68,10 @@
             />
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">应打卡：</text>{{ formatDateTime(clock.attendanceTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">应打卡：</text>{{ formatDateTime(clock.attendanceTime) }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">打卡时间：</text>{{ formatDateTime(clock.clockTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">打卡时间：</text>{{ formatDateTime(clock.clockTime) }}
           </view>
           <view v-if="clock.address" class="text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">地点：</text>{{ clock.address }}

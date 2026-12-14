@@ -60,7 +60,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { PerformanceHandlerStage, PerformancePlan } from '@/api/hrm/performance/plan'
+import type { HrmPerformancePlanSaveReqVO, PerformanceHandlerStage } from '@/api/hrm/performance/plan'
 import {
   HrmPerformanceAppealTimeoutAction,
   HrmPerformanceRaterType,
@@ -74,7 +74,7 @@ withDefaults(defineProps<{
   disabled: false,
 })
 
-const model = defineModel<PerformancePlan>({ required: true })
+const model = defineModel<HrmPerformancePlanSaveReqVO>({ required: true })
 
 const appealTimeoutColumns = [
   { label: '自动拒绝', value: HrmPerformanceAppealTimeoutAction.REJECT },

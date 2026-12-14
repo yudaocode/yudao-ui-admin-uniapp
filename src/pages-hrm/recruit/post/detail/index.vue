@@ -11,7 +11,7 @@
     <view v-if="detailData.id" class="bg-white px-24rpx py-24rpx">
       <view class="mb-16rpx flex items-start justify-between gap-16rpx">
         <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
-          {{ detailData.postName || '-' }}
+          {{ detailData.postName }}
         </view>
         <dict-tag
           v-if="detailData.status != null"
@@ -23,10 +23,10 @@
         职位编号：{{ detailData.id }}
       </view>
       <view class="text-26rpx text-[#666]">
-        {{ detailData.deptName || '-' }} · {{ detailData.areaName || '-' }}
+        {{ detailData.deptName }} · {{ detailData.areaName }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
-        负责人：{{ detailData.ownerEmployeeName || '-' }} · 进度：{{ formatRecruitPostProgress(detailData) }}
+        负责人：{{ detailData.ownerEmployeeName }} · 进度：{{ formatRecruitPostProgress(detailData) }}
       </view>
     </view>
 
@@ -40,69 +40,59 @@
     <!-- 详细资料 -->
     <view v-if="activeTab === 'basic'" class="pb-160rpx">
       <wd-cell-group border title="基本信息">
-        <wd-cell title="职位名称" :value="detailData.postName || '-'" />
-        <wd-cell title="用人部门" :value="detailData.deptName || '-'" />
+        <wd-cell title="职位名称" :value="detailData.postName" />
+        <wd-cell title="用人部门" :value="detailData.deptName" />
         <wd-cell title="工作性质">
           <dict-tag
-            v-if="detailData.jobNature != null"
             :type="DICT_TYPE.HRM_RECRUIT_JOB_NATURE"
             :value="detailData.jobNature"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="工作城市" :value="detailData.areaName || '-'" />
-        <wd-cell title="招聘人数" :value="detailData.recruitNum != null ? String(detailData.recruitNum) : '-'" />
+        <wd-cell title="工作城市" :value="detailData.areaName" />
+        <wd-cell title="招聘人数" :value="detailData.recruitNum" />
         <wd-cell title="已入职人数" :value="String(detailData.hasEntryNum ?? 0)" />
         <wd-cell title="招聘进度" :value="formatRecruitPostProgress(detailData)" />
-        <wd-cell title="招聘原因" :value="detailData.reason || '-'" />
+        <wd-cell title="招聘原因" :value="detailData.reason" />
         <wd-cell title="工作经验">
           <dict-tag
-            v-if="detailData.workTime != null"
             :type="DICT_TYPE.HRM_RECRUIT_WORK_TIME"
             :value="detailData.workTime"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="学历要求">
           <dict-tag
-            v-if="detailData.educationRequire != null"
             :type="DICT_TYPE.HRM_RECRUIT_POST_EDUCATION"
             :value="detailData.educationRequire"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="薪资范围" :value="formatRecruitPostSalary(detailData)" />
         <wd-cell title="年龄要求" :value="formatRecruitPostAge(detailData)" />
-        <wd-cell title="最迟到岗时间" :value="formatDateTime(detailData.latestEntryTime) || '-'" />
+        <wd-cell title="最迟到岗时间" :value="formatDateTime(detailData.latestEntryTime)" />
         <wd-cell title="紧急程度">
           <dict-tag
-            v-if="detailData.emergencyLevel != null"
             :type="DICT_TYPE.HRM_RECRUIT_EMERGENCY_LEVEL"
             :value="detailData.emergencyLevel"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="招聘负责人" :value="detailData.ownerEmployeeName || '-'" />
-        <wd-cell title="职位类型" :value="detailData.postTypeName || '-'" />
-        <wd-cell title="面试官" :value="detailData.interviewEmployeeNames?.join('、') || '-'" />
+        <wd-cell title="招聘负责人" :value="detailData.ownerEmployeeName" />
+        <wd-cell title="职位类型" :value="detailData.postTypeName" />
+        <wd-cell title="面试官" :value="detailData.interviewEmployeeNames?.join('、')" />
         <wd-cell title="状态">
           <dict-tag
-            v-if="detailData.status != null"
             :type="DICT_TYPE.HRM_RECRUIT_POST_STATUS"
             :value="detailData.status"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell
           v-if="detailData.status === HrmRecruitPostStatus.STOPPED"
           title="停止原因"
-          :value="detailData.stopReason || '-'"
+          :value="detailData.stopReason"
         />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
       <wd-cell-group border title="职位描述">
         <view class="whitespace-pre-wrap break-words px-24rpx py-24rpx text-28rpx text-[#333]">
-          {{ detailData.description || '-' }}
+          {{ detailData.description }}
         </view>
       </wd-cell-group>
     </view>
@@ -155,7 +145,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { RecruitPost } from '@/api/hrm/recruit/post'
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -192,7 +182,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<RecruitPost>({
+const detailData = ref<HrmRecruitPostRespVO>({
   postName: '',
 }) // 详情数据
 const tabIndex = ref(0) // 当前 tab 下标

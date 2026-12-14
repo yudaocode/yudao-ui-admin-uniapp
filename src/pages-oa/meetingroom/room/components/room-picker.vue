@@ -34,7 +34,7 @@
                 {{ item.name }}
               </view>
               <view class="mt-4rpx text-24rpx text-[#999]">
-                {{ item.location || '-' }}<text v-if="item.seatCount != null"> · {{ item.seatCount }} 座</text>
+                {{ item.location }}<text v-if="item.seatCount != null"> · {{ item.seatCount }} 座</text>
               </view>
             </view>
             <view class="flex shrink-0 items-center gap-16rpx">
@@ -49,14 +49,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { MeetingRoom } from '@/api/oa/meetingroom/room'
+import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
 import { ref, watch } from 'vue'
 import { getBookableMeetingRoomPage } from '@/api/oa/meetingroom/room'
 
 const props = defineProps<{ selectedId?: number }>()
-const emit = defineEmits<{ select: [item: MeetingRoom], schedule: [item: MeetingRoom] }>()
+const emit = defineEmits<{ select: [item: OaMeetingRoomRespVO], schedule: [item: OaMeetingRoomRespVO] }>()
 const visible = defineModel<boolean>({ default: false })
-const list = ref<MeetingRoom[]>([]) // 可预定会议室列表
+const list = ref<OaMeetingRoomRespVO[]>([]) // 可预定会议室列表
 const pagingRef = ref<any>() // 分页组件引用
 const keyword = ref('') // 搜索关键词
 
@@ -81,7 +81,7 @@ function handleSearch() {
 }
 
 /** 选择会议室 */
-function handleSelect(item: MeetingRoom) {
+function handleSelect(item: OaMeetingRoomRespVO) {
   emit('select', item)
   visible.value = false
 }

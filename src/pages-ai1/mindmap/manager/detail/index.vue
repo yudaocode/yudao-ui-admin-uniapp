@@ -78,7 +78,7 @@ async function handleDelete() {
 
 /** 获取用户昵称 */
 function getUserName(userId?: number) {
-  return userList.value.find(user => user.id === userId)?.nickname || String(userId || '-')
+  return userList.value.find(user => user.id === userId)?.nickname || userId
 }
 
 /** 初始化 */
@@ -104,18 +104,17 @@ onMounted(async () => {
       <view class="p-24rpx">
         <view class="overflow-hidden rounded-16rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="编号" :value="detailData?.id || '-'" />
+            <wd-cell title="编号" :value="detailData?.id" />
             <wd-cell title="用户" :value="getUserName(detailData?.userId)" />
-            <wd-cell title="生成主题" :value="detailData?.prompt || '-'" />
+            <wd-cell title="生成主题" :value="detailData?.prompt" />
             <wd-cell title="平台">
               <dict-tag v-if="detailData?.platform" :type="DICT_TYPE.AI_PLATFORM" :value="detailData.platform" />
-              <text v-else>-</text>
             </wd-cell>
-            <wd-cell title="模型" :value="detailData?.model || '-'" />
+            <wd-cell title="模型" :value="detailData?.model" />
             <wd-cell title="输入 Token" :value="formatTokenCount(detailData?.inputTokens)" />
             <wd-cell title="输出 Token" :value="formatTokenCount(detailData?.outputTokens)" />
             <wd-cell title="合计 Token" :value="formatTokenCount(detailData?.totalTokens)" />
-            <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+            <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
           </wd-cell-group>
         </view>
 

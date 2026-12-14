@@ -42,20 +42,20 @@
 </template>
 
 <script lang="ts" setup>
-import type { ResultTemplate } from '@/api/hrm/performance/config/result-template'
-import type { PerformancePlan } from '@/api/hrm/performance/plan'
+import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
+import type { HrmPerformancePlanSaveReqVO } from '@/api/hrm/performance/plan'
 import dayjs from 'dayjs'
 import { computed, ref } from 'vue'
 
 const props = withDefaults(defineProps<{
   disabled?: boolean
-  resultTemplates?: ResultTemplate[]
+  resultTemplates?: HrmPerformanceResultTemplateRespVO[]
 }>(), {
   disabled: false,
   resultTemplates: () => [],
 })
 
-const model = defineModel<PerformancePlan>({ required: true })
+const model = defineModel<HrmPerformancePlanSaveReqVO>({ required: true })
 
 const paidMonthVisible = ref(false)
 const paidMonthPickerValue = ref<number | string>(Date.now())
@@ -66,7 +66,7 @@ const resultTemplateColumns = computed(() =>
 const resultLevelText = computed(() => {
   return model.value.resultConfig?.levels
     ?.map(level => `${level.name}（${level.minScore}-${level.maxScore}）`)
-    .join('；') || '-'
+    .join('；')
 })
 
 /** 切换结果模板 */

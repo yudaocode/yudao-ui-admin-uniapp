@@ -36,7 +36,7 @@
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">印章编码：</text>
-            <text>{{ item.no || '-' }}</text>
+            <text>{{ item.no }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <dict-tag :type="DICT_TYPE.OA_SEAL_TYPE" :value="item.type" />
@@ -44,9 +44,9 @@
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">保管人：</text>
-            <text>{{ item.keeperName || '-' }}</text>
+            <text>{{ item.keeperName }}</text>
             <text class="ml-16rpx mr-8rpx text-[#999]">所属部门：</text>
-            <text class="line-clamp-1 min-w-0 flex-1">{{ item.deptName || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1">{{ item.deptName }}</text>
           </view>
         </view>
       </view>
@@ -64,7 +64,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Seal } from '@/api/oa/seal'
+import type { OaSealRespVO } from '@/api/oa/seal'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSealPage } from '@/api/oa/seal'
@@ -81,7 +81,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Seal[]>([]) // 列表数据
+const list = ref<OaSealRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -128,7 +128,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Seal) {
+function handleDetail(item: OaSealRespVO) {
   uni.navigateTo({
     url: `/pages-oa/seal/info/detail/index?id=${item.id}`,
   })

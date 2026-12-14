@@ -38,7 +38,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ResultTemplate } from '@/api/hrm/performance/config/result-template'
+import type { HrmPerformanceResultTemplateSaveReqVO } from '@/api/hrm/performance/config/result-template'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -67,7 +67,7 @@ const getTitle = computed(() => props.id ? '编辑考核结果设置' : '新增�
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const levelListRef = ref<InstanceType<typeof LevelList>>() // 结果等级列表
-const formData = ref<ResultTemplate>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmPerformanceResultTemplateSaveReqVO>(createDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   name: [{ required: true, message: '结果设置名称不能为空' }],
 })
@@ -112,7 +112,7 @@ async function handleSubmit() {
 }
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): ResultTemplate {
+function createDefaultFormData(): HrmPerformanceResultTemplateSaveReqVO {
   return {
     id: undefined,
     name: '',

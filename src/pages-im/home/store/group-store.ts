@@ -12,20 +12,20 @@ import {
   quitGroup as quitGroupApi,
   updateGroupMember,
 } from '@/api/im/group/member'
-import type { ImDbClient } from '@/pages-im/utils/db'
-import { getClientConversationId, getDb, initDb } from '@/pages-im/utils/db'
-import type { GroupNotificationPayload } from '@/pages-im/utils/message'
+import type { ImDbClient } from '../../utils/db'
+import { getClientConversationId, getDb, initDb } from '../../utils/db'
+import type { GroupNotificationPayload } from '../../utils/message'
 import type { Group, GroupDO, GroupMember, GroupMemberDO, Message } from '../types'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { getGroupDisplayName } from '@/pages-im/utils/user'
+import { getGroupDisplayName } from '../../utils/user'
 import {
   CommonStatusEnum,
   ImConversationType,
   ImGroupMemberRole,
   ImMessageStatus,
   ImMessageType,
-} from '@/pages-im/utils/constants'
+} from '../../utils/constants'
 import { useConversationStore } from './conversation-store'
 import { useGroupRequestStore } from './group-request-store'
 import {
@@ -33,14 +33,14 @@ import {
   ResourceRequestKey,
   ResourceRequestMode,
   runResourceRequest,
-} from '@/pages-im/utils/resource-request'
+} from '../../utils/resource-request'
 import {
   enqueueConversationWrite,
   enqueueConversationWrites,
   isRelationTerminated,
   markRelationTerminated,
   reopenRelation,
-} from '@/pages-im/utils/message-sync'
+} from '../../utils/message-sync'
 
 /** IM 群聊 Store */
 export const useGroupStore = defineStore('imGroupStore', () => {
@@ -1167,7 +1167,7 @@ function convertGroupMessage(message: ImGroupMessageRespVO, currentUserId: numbe
     type: message.type,
     content: message.content,
     status: message.status,
-    sendTime: new Date(message.sendTime).getTime(),
+    sendTime: Number(message.sendTime),
     senderId: message.senderId,
     targetId: message.groupId,
     selfSend: !!currentUserId && message.senderId === currentUserId,

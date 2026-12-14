@@ -80,7 +80,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SalaryTaxRule } from '@/api/hrm/salary/config/tax-rule'
+import type { HrmSalaryTaxRuleSaveReqVO } from '@/api/hrm/salary/config/tax-rule'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -112,7 +112,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑计税规则' : '新增计税规则')
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<SalaryTaxRule>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmSalaryTaxRuleSaveReqVO>(createDefaultFormData()) // 表单数据
 const cycleTypeColumns = HrmSalaryTaxCycleTypeOptions.map(item => ({ // 计税周期选项
   label: item.label,
   value: item.value,
@@ -136,7 +136,7 @@ const formSchema = createFormSchema({
 })
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): SalaryTaxRule {
+function createDefaultFormData(): HrmSalaryTaxRuleSaveReqVO {
   return {
     id: undefined,
     name: '',

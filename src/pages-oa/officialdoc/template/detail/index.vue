@@ -10,10 +10,10 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="模板名称" :value="detailData?.name || '-'" />
-        <wd-cell title="红头名称" :value="detailData?.authorityName || '-'" />
-        <wd-cell title="红头字号" :value="detailData?.fontSize != null ? String(detailData.fontSize) : '-'" />
-        <wd-cell title="发文字号前缀" :value="detailData?.noPrefix || '-'" />
+        <wd-cell title="模板名称" :value="detailData?.name" />
+        <wd-cell title="红头名称" :value="detailData?.authorityName" />
+        <wd-cell title="红头字号" :value="detailData?.fontSize" />
+        <wd-cell title="发文字号前缀" :value="detailData?.noPrefix" />
         <wd-cell title="分隔线类型">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_OFFICIAL_DOC_SEPARATOR_TYPE" :value="detailData.separatorType" />
         </wd-cell>
@@ -22,9 +22,9 @@
             {{ detailData.status === 0 ? '正常' : '停用' }}
           </text>
         </wd-cell>
-        <wd-cell title="显示顺序" :value="detailData?.sort != null ? String(detailData.sort) : '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || '-'" />
+        <wd-cell title="显示顺序" :value="detailData?.sort" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
       <!-- 印章图片 -->
@@ -57,7 +57,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OfficialDocTemplate } from '@/api/oa/officialdoc/template'
+import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -82,7 +82,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<OfficialDocTemplate>() // 详情数据
+const detailData = ref<OaOfficialDocTemplateRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

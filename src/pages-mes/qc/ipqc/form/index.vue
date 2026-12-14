@@ -265,7 +265,7 @@ function applyPendingInspectPreset() {
   formData.value.taskId = parseId(props.taskId)
   formData.value.taskCode = decodeUrlText(props.taskCode)
   formData.value.checkQuantity = toFiniteNumber(props.quantity) ?? 0
-  formData.value.inspectDate = toFiniteNumber(props.recordTime) ?? decodeUrlText(props.recordTime)
+  formData.value.inspectDate = toFiniteNumber(props.recordTime)
 }
 
 /** 提交表单 */

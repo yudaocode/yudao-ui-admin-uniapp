@@ -61,7 +61,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { RecruitInterview } from '@/api/hrm/recruit/interview'
+import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import { updateRecruitInterviewResult } from '@/api/hrm/recruit/interview'
@@ -98,7 +98,7 @@ const resultOptions = computed(() => // 可登记的面试结果
 )
 
 /** 打开弹窗 */
-function open(interview: RecruitInterview, result: number = HrmRecruitInterviewResult.PASS) {
+function open(interview: HrmRecruitInterviewRespVO, result: number = HrmRecruitInterviewResult.PASS) {
   cancelMode.value = result === HrmRecruitInterviewResult.CANCELED
   formData.value = {
     id: interview.id!,

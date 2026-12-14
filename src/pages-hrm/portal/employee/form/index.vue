@@ -166,7 +166,7 @@ async function getDetail() {
     sex: employee.sex,
     email: employee.email,
     nativePlace: employee.nativePlace,
-    birthday: employee.birthday ? Number(employee.birthday) : undefined,
+    birthday: employee.birthday,
     address: employee.address,
     highestEducation: employee.highestEducation,
   }
@@ -174,7 +174,7 @@ async function getDetail() {
     Object.entries(employeeFormData).filter(([name]) => editableFields.value.has(name)),
   )
   birthdayPicker.value = employee.birthday && isEditable('birthday')
-    ? Number(employee.birthday)
+    ? employee.birthday
     : ''
 }
 

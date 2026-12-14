@@ -21,11 +21,11 @@
             @click="dateVisible = true"
           />
           <wd-datetime-picker
-            v-model="datePicker"
             v-model:visible="dateVisible"
+            :model-value="formData.date ?? ''"
             title="请选择日期"
             type="date"
-            @confirm="syncDateModel"
+            @update:model-value="formData.date = $event === '' ? undefined : $event"
           />
           <yd-form-picker
             v-model="formData.type"
@@ -50,7 +50,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AttendanceHoliday } from '@/api/hrm/attendance/holiday'
+import type { HrmAttendanceHolidaySaveReqVO } from '@/api/hrm/attendance/holiday'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -80,8 +80,7 @@ const getTitle = computed(() => props.id ? '编辑节假日' : '新增节假日'
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const dateVisible = ref(false) // 日期选择器显隐
-const datePicker = ref<number | string>('') // 日期本地值
-const formData = ref<AttendanceHoliday>({ // 表单数据
+const formData = ref<HrmAttendanceHolidaySaveReqVO>({ // 表单数据
   id: undefined,
   date: undefined,
   type: HrmAttendanceHolidayType.REST,
@@ -97,18 +96,12 @@ function handleBack() {
   navigateBackPlus('/pages-hrm/attendance/config/holiday/index')
 }
 
-/** 同步日期到表单 */
-function syncDateModel() {
-  formData.value.date = datePicker.value ? Number(datePicker.value) : undefined
-}
-
 /** 加载详情 */
 async function getDetail() {
   if (!props.id) {
     return
   }
   formData.value = await getAttendanceHoliday(props.id)
-  datePicker.value = formData.value.date ? Number(formData.value.date) : ''
 }
 
 /** 提交表单 */
