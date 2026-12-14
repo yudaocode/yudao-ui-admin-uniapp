@@ -1,7 +1,7 @@
 <!-- 产品新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { IotProductRespVO } from '@/api/iot/product/product'
+import type { IotProductSaveReqVO } from '@/api/iot/product/product'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -17,7 +17,7 @@ import {
 import ProductCategoryFormPicker from '@/pages-iot/product/category/components/product-category-form-picker.vue'
 import { getStrDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, ProductStatusEnum } from '@/utils/constants'
+import { DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number | any }>()
@@ -32,7 +32,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}产品`)
 const formLoading = ref(false)
-const formData = ref<IotProductRespVO>({
+const formData = ref<IotProductSaveReqVO>({
   id: undefined,
   name: '',
   productKey: '',
@@ -40,7 +40,6 @@ const formData = ref<IotProductRespVO>({
   icon: '',
   picUrl: '',
   description: '',
-  status: ProductStatusEnum.UNPUBLISHED,
   deviceType: DeviceTypeEnum.DEVICE,
   netType: undefined,
   protocolType: ProtocolTypeEnum.MQTT,
