@@ -6,8 +6,7 @@ import type { PmsKnowledgeRecentListRespVO } from '@/api/pms/kb/interaction/view
 import { computed, onMounted, reactive, ref } from 'vue'
 
 import { getKnowledgeRecentViewRecordList } from '@/api/pms/kb/interaction/view-record'
-import { PmsKnowledgeObjectType } from '@/pages-pms/kb/utils/constants'
-import { getKnowledgeObjectTypeName } from '@/pages-pms/kb/utils/format'
+import { getKnowledgeObjectTypeName, PmsKnowledgeObjectType } from '@/pages-pms/kb/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 

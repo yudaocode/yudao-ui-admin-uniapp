@@ -8,7 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 
 import { createProject, getProject, updateProject } from '@/api/pms/pm/project'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { PmsProjectLevel, PmsProjectType } from '@/pages-pms/pm/utils/constants'
+import { PmsProjectLevel, PmsProjectType } from '@/pages-pms/pm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'

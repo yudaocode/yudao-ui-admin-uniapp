@@ -16,12 +16,12 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import IterationFormPicker from '@/pages-pms/pm/iteration/components/iteration-form-picker.vue'
 import ProjectMemberFormPicker from '@/pages-pms/pm/project/components/project-member-form-picker.vue'
 import {
+  getWorkItemTypeName,
   PmsProjectType,
   PmsWorkItemDefectType,
   PmsWorkItemPriority,
   PmsWorkItemType,
-} from '@/pages-pms/pm/utils/constants'
-import { getWorkItemTypeName } from '@/pages-pms/pm/utils/format'
+} from '@/pages-pms/pm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

@@ -21,16 +21,14 @@ import { getWorkItemStatusList } from '@/api/pms/pm/workitem/status'
 import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions } from '@/hooks/useDict'
 import {
+  getPriorityColor,
+  getPriorityName,
+  getWorkItemTypeName,
   PmsProjectType,
   PmsWorkItemLifecycleStatus,
   PmsWorkItemStatusType,
   PmsWorkItemType,
-} from '@/pages-pms/pm/utils/constants'
-import {
-  getPriorityColor,
-  getPriorityName,
-  getWorkItemTypeName,
-} from '@/pages-pms/pm/utils/format'
+} from '@/pages-pms/pm/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { getColorTagStyle } from '@/utils/format'

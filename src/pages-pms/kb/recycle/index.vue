@@ -21,8 +21,11 @@ import {
   restoreKnowledgeRecycle,
 } from '@/api/pms/kb/recycle'
 import LibrarySearchPicker from '@/pages-pms/kb/library/components/library-search-picker.vue'
-import { PmsKnowledgeObjectType } from '@/pages-pms/kb/utils/constants'
-import { formatKnowledgeFileSize, getKnowledgeObjectTypeName } from '@/pages-pms/kb/utils/format'
+import {
+  formatKnowledgeFileSize,
+  getKnowledgeObjectTypeName,
+  PmsKnowledgeObjectType,
+} from '@/pages-pms/kb/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { openFile } from '@/utils/download'

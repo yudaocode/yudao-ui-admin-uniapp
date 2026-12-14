@@ -4,7 +4,7 @@ import type { PmsProjectGroupRespVO } from '@/api/pms/pm/project/group'
 
 import { computed, reactive, ref, watch } from 'vue'
 
-import { PmsProjectGroupType, PmsProjectSortType } from '@/pages-pms/pm/utils/constants'
+import { PmsProjectGroupType, PmsProjectSortType } from '@/pages-pms/pm/utils'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const props = withDefaults(defineProps<{

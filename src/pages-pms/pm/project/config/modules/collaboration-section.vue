@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import { useAccess } from '@/hooks/useAccess'
-import { PmsWorkItemConfigurationOptions } from '@/pages-pms/pm/utils/constants'
+import { PmsWorkItemConfigurationOptions } from '@/pages-pms/pm/utils'
 
 const props = defineProps<{
   projectId: number

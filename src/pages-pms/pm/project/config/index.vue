@@ -6,7 +6,7 @@ import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 
 import { getProject } from '@/api/pms/pm/project'
-import { PmsProjectStatus } from '@/pages-pms/pm/utils/constants'
+import { PmsProjectStatus } from '@/pages-pms/pm/utils'
 import { navigateBackPlus } from '@/utils'
 
 import AnnouncementSection from './modules/announcement-section.vue'

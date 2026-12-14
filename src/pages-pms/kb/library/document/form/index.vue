@@ -19,7 +19,7 @@ import {
   PmsKnowledgeDocumentType,
   PmsKnowledgeRootId,
   PmsKnowledgeUploadFileSize,
-} from '@/pages-pms/kb/utils/constants'
+} from '@/pages-pms/kb/utils'
 import { navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'

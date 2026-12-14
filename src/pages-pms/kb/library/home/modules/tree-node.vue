@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import type { KnowledgeTreeNode } from '@/pages-pms/kb/utils/tree'
+import type { KnowledgeTreeNode } from '@/pages-pms/kb/utils'
 
 import { computed } from 'vue'
 
-import { PmsKnowledgeDocumentType } from '@/pages-pms/kb/utils/constants'
+import { PmsKnowledgeDocumentType } from '@/pages-pms/kb/utils'
 
 import TreeNode from './tree-node.vue'
 

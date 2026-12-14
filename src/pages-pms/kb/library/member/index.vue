@@ -8,7 +8,7 @@ import { onMounted, ref } from 'vue'
 import { getKnowledgeLibraryMemberList, updateKnowledgeLibraryMemberList } from '@/api/pms/kb/library/member'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { PmsKnowledgeLibraryMemberLevel } from '@/pages-pms/kb/utils/constants'
+import { PmsKnowledgeLibraryMemberLevel } from '@/pages-pms/kb/utils'
 import { navigateBackPlus } from '@/utils'
 
 interface EditableMember extends Partial<PmsKnowledgeLibraryMemberRespVO> {

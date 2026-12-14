@@ -9,7 +9,7 @@ import { onMounted, ref } from 'vue'
 
 import { deleteProjectTemplate, getProjectTemplatePage } from '@/api/pms/pm/project/template'
 import { useAccess } from '@/hooks/useAccess'
-import { formatProjectType, getWorkItemTypeName } from '@/pages-pms/pm/utils/format'
+import { formatProjectType, getWorkItemTypeName } from '@/pages-pms/pm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

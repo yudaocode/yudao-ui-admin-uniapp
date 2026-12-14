@@ -12,8 +12,7 @@ import {
 } from '@/api/pms/pm/iteration'
 import { useAccess } from '@/hooks/useAccess'
 import IterationStartPopup from '@/pages-pms/pm/iteration/components/iteration-start-popup.vue'
-import { PmsIterationStatus } from '@/pages-pms/pm/utils/constants'
-import { getIterationStatusName } from '@/pages-pms/pm/utils/format'
+import { getIterationStatusName, PmsIterationStatus } from '@/pages-pms/pm/utils'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { formatDate } from '@/utils/date'
 

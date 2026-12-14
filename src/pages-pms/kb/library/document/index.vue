@@ -14,12 +14,14 @@ import { createKnowledgeFavorite, deleteKnowledgeFavorite } from '@/api/pms/kb/i
 import { createKnowledgeDocumentLike, deleteKnowledgeDocumentLike } from '@/api/pms/kb/interaction/like'
 import { useAccess } from '@/hooks/useAccess'
 import {
+  canDeleteKnowledgeContent,
+  canEditKnowledgeContent,
+  formatKnowledgeFileSize,
+  getKnowledgeDocumentStatusName,
   PmsKnowledgeContentLevel,
   PmsKnowledgeDocumentStatus,
   PmsKnowledgeDocumentType,
-} from '@/pages-pms/kb/utils/constants'
-import { formatKnowledgeFileSize, getKnowledgeDocumentStatusName } from '@/pages-pms/kb/utils/format'
-import { canDeleteKnowledgeContent, canEditKnowledgeContent } from '@/pages-pms/kb/utils/permission'
+} from '@/pages-pms/kb/utils'
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'

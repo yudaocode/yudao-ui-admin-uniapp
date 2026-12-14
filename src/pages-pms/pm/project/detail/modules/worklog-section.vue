@@ -5,7 +5,7 @@ import dayjs from 'dayjs'
 import { onMounted, reactive, ref } from 'vue'
 
 import { getProjectWorkItemWorkLogReport } from '@/api/pms/pm/workitem/worklog'
-import { formatDateWithWeekday } from '@/pages-pms/pm/utils/format'
+import { formatDateWithWeekday } from '@/pages-pms/pm/utils'
 import { formatDateRange } from '@/utils/date'
 
 const props = defineProps<{

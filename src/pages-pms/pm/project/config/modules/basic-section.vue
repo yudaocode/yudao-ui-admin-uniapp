@@ -6,7 +6,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { archiveProject, recycleProject } from '@/api/pms/pm/project'
 import { useAccess } from '@/hooks/useAccess'
-import { formatProjectOpenStatus, formatProjectType } from '@/pages-pms/pm/utils/format'
+import { formatProjectOpenStatus, formatProjectType } from '@/pages-pms/pm/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 

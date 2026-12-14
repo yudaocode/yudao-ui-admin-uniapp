@@ -7,10 +7,7 @@ import { computed, reactive, ref } from 'vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import IterationSearchPicker from '@/pages-pms/pm/iteration/components/iteration-search-picker.vue'
 import ProjectSearchPicker from '@/pages-pms/pm/project/components/project-search-picker.vue'
-import {
-  getPriorityName,
-  getWorkItemStatusTypeName,
-} from '@/pages-pms/pm/utils/format'
+import { getPriorityName, getWorkItemStatusTypeName } from '@/pages-pms/pm/utils'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'

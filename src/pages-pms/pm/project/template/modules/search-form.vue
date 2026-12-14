@@ -4,8 +4,7 @@ import type { PmsProjectTemplatePageReqVO } from '@/api/pms/pm/project/template'
 import { computed, reactive, ref } from 'vue'
 
 import { getDictLabel } from '@/hooks/useDict'
-import { PmsProjectType } from '@/pages-pms/pm/utils/constants'
-import { formatProjectType } from '@/pages-pms/pm/utils/format'
+import { formatProjectType, PmsProjectType } from '@/pages-pms/pm/utils'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 

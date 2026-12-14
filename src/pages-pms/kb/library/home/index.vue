@@ -3,7 +3,7 @@
 import type { PmsKnowledgeTreeRespVO } from '@/api/pms/kb/content/folder'
 import type { PmsKnowledgeInteractionItemRespVO } from '@/api/pms/kb/interaction/types'
 import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
-import type { KnowledgeTreeNode } from '@/pages-pms/kb/utils/tree'
+import type { KnowledgeTreeNode } from '@/pages-pms/kb/utils'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -16,13 +16,17 @@ import { createKnowledgeFavorite, deleteKnowledgeFavorite, getKnowledgeFavoriteL
 import { getKnowledgeLibrary } from '@/api/pms/kb/library'
 import { exitKnowledgeLibrary } from '@/api/pms/kb/library/member'
 import { useAccess } from '@/hooks/useAccess'
-import { PmsKnowledgeDocumentType, PmsKnowledgeObjectType, PmsKnowledgeRootId } from '@/pages-pms/kb/utils/constants'
 import {
+  buildDocumentNode,
+  buildFolderNode,
   canDeleteKnowledgeContent,
   canEditKnowledgeContent,
   canManageKnowledgeContent,
-} from '@/pages-pms/kb/utils/permission'
-import { buildDocumentNode, buildFolderNode, getKnowledgeTreeNodeTypeName } from '@/pages-pms/kb/utils/tree'
+  getKnowledgeTreeNodeTypeName,
+  PmsKnowledgeDocumentType,
+  PmsKnowledgeObjectType,
+  PmsKnowledgeRootId,
+} from '@/pages-pms/kb/utils'
 import { navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 

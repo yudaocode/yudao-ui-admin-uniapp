@@ -7,8 +7,11 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 
 import { deleteKnowledgeFavorite, getKnowledgeFavoritePage } from '@/api/pms/kb/interaction/favorite'
-import { PmsKnowledgeObjectType } from '@/pages-pms/kb/utils/constants'
-import { formatKnowledgeFileSize, getKnowledgeObjectTypeName } from '@/pages-pms/kb/utils/format'
+import {
+  formatKnowledgeFileSize,
+  getKnowledgeObjectTypeName,
+  PmsKnowledgeObjectType,
+} from '@/pages-pms/kb/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 

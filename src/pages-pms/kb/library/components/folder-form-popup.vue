@@ -5,7 +5,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 
 import { createKnowledgeFolder, getKnowledgeFolder, updateKnowledgeFolder } from '@/api/pms/kb/content/folder'
-import { PmsKnowledgeRootId } from '@/pages-pms/kb/utils/constants'
+import { PmsKnowledgeRootId } from '@/pages-pms/kb/utils'
 
 const emit = defineEmits<{ success: [] }>()
 

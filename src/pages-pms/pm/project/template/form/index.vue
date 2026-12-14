@@ -18,15 +18,13 @@ import {
 } from '@/api/pms/pm/project/template'
 import { getIntDictOptions } from '@/hooks/useDict'
 import {
-  PmsProjectType,
-  PmsWorkItemStatusType,
-  PmsWorkItemType,
-} from '@/pages-pms/pm/utils/constants'
-import {
   getWorkItemStatusTypeName,
   getWorkItemTypeCode,
   getWorkItemTypeName,
-} from '@/pages-pms/pm/utils/format'
+  PmsProjectType,
+  PmsWorkItemStatusType,
+  PmsWorkItemType,
+} from '@/pages-pms/pm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'

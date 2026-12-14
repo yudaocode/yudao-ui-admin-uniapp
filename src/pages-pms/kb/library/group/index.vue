@@ -14,7 +14,7 @@ import {
   updateKnowledgeGroupSort,
 } from '@/api/pms/kb/library/group'
 import { useAccess } from '@/hooks/useAccess'
-import { PmsKnowledgeGroupType } from '@/pages-pms/kb/utils/constants'
+import { PmsKnowledgeGroupType } from '@/pages-pms/kb/utils'
 import { navigateBackPlus } from '@/utils'
 
 /** 分组表单数据（编辑时携带原 sort/type） */

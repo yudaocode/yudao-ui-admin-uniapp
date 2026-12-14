@@ -22,13 +22,13 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import TrendBars from '@/pages-pms/pm/components/trend-bars.vue'
 import IterationStartPopup from '@/pages-pms/pm/iteration/components/iteration-start-popup.vue'
 import {
+  getIterationStatusName,
   PmsIterationStatus,
   PmsProjectStatus,
   PmsProjectType,
   PmsWorkItemStatusType,
   PmsWorkItemType,
-} from '@/pages-pms/pm/utils/constants'
-import { getIterationStatusName } from '@/pages-pms/pm/utils/format'
+} from '@/pages-pms/pm/utils'
 import WorkItemSection from '@/pages-pms/pm/workitem/components/work-item-section.vue'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'

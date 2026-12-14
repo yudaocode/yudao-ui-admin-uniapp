@@ -15,7 +15,7 @@ import {
   updateWorkItemWorkLog,
 } from '@/api/pms/pm/workitem/worklog'
 import { useAccess } from '@/hooks/useAccess'
-import { formatWorkHours } from '@/pages-pms/pm/utils/format'
+import { formatWorkHours } from '@/pages-pms/pm/utils'
 import { formatDateTime } from '@/utils/date'
 
 const props = defineProps<{

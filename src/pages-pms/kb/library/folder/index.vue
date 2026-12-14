@@ -1,7 +1,7 @@
 <!-- 文件夹详情页 -->
 <script lang="ts" setup>
 import type { PmsKnowledgeFolderRespVO } from '@/api/pms/kb/content/folder'
-import type { KnowledgeTreeNode } from '@/pages-pms/kb/utils/tree'
+import type { KnowledgeTreeNode } from '@/pages-pms/kb/utils'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -12,13 +12,17 @@ import { deleteKnowledgeDocument } from '@/api/pms/kb/content/document'
 import { deleteKnowledgeFolder, getKnowledgeFolder, getKnowledgeTree } from '@/api/pms/kb/content/folder'
 import { createKnowledgeFavorite, deleteKnowledgeFavorite } from '@/api/pms/kb/interaction/favorite'
 import { useAccess } from '@/hooks/useAccess'
-import { PmsKnowledgeDocumentType, PmsKnowledgeObjectType } from '@/pages-pms/kb/utils/constants'
 import {
+  buildDocumentNode,
+  buildFolderNode,
   canDeleteKnowledgeContent,
   canEditKnowledgeContent,
   canManageKnowledgeContent,
-} from '@/pages-pms/kb/utils/permission'
-import { buildDocumentNode, buildFolderNode, findTreeNode, getKnowledgeTreeNodeTypeName } from '@/pages-pms/kb/utils/tree'
+  findTreeNode,
+  getKnowledgeTreeNodeTypeName,
+  PmsKnowledgeDocumentType,
+  PmsKnowledgeObjectType,
+} from '@/pages-pms/kb/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'

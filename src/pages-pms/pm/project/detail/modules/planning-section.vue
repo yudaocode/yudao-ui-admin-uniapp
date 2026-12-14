@@ -23,18 +23,16 @@ import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions } from '@/hooks/useDict'
 import IterationStartPopup from '@/pages-pms/pm/iteration/components/iteration-start-popup.vue'
 import {
+  getIterationStatusName,
+  getPriorityColor,
+  getPriorityName,
+  getWorkItemTypeName,
   PmsIterationStatus,
   PmsProjectType,
   PmsWorkItemDefectType,
   PmsWorkItemPriority,
   PmsWorkItemType,
-} from '@/pages-pms/pm/utils/constants'
-import {
-  getIterationStatusName,
-  getPriorityColor,
-  getPriorityName,
-  getWorkItemTypeName,
-} from '@/pages-pms/pm/utils/format'
+} from '@/pages-pms/pm/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'

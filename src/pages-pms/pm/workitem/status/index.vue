@@ -20,13 +20,11 @@ import {
 } from '@/api/pms/pm/workitem/status'
 import { getIntDictOptions } from '@/hooks/useDict'
 import {
-  PmsWorkItemStatusType,
-  PmsWorkItemType,
-} from '@/pages-pms/pm/utils/constants'
-import {
   getWorkItemStatusTypeName,
   getWorkItemTypeName,
-} from '@/pages-pms/pm/utils/format'
+  PmsWorkItemStatusType,
+  PmsWorkItemType,
+} from '@/pages-pms/pm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
