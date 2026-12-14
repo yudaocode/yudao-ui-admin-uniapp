@@ -39,7 +39,7 @@
               title-width="220rpx"
               prop="startYearMonth"
               is-link
-              :value="startYearMonthText"
+              :value="formatDate(formData.startYearMonth, 'YYYY-MM')"
               placeholder="请选择月份"
               @click="monthVisible = true"
             />
@@ -131,8 +131,6 @@ const socialSecurityMonthTypeColumns = HrmSalarySocialSecurityMonthTypeOptions.m
 }))
 
 const cycleEndDay = computed(() => formData.value.cycleStartDay === 1 ? 31 : formData.value.cycleStartDay - 1) // 工资周期结束日
-
-const startYearMonthText = computed(() => formatDate(formData.value.startYearMonth, 'YYYY-MM')) // 薪资启用月份展示文案
 
 const formSchema = createFormSchema({
   cycleStartDay: [{ required: () => !initialized.value, message: '计薪周期开始日不能为空' }],

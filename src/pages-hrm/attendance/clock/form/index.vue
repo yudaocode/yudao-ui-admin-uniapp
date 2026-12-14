@@ -29,7 +29,7 @@
             placeholder="请选择打卡类型"
             @confirm="applyShiftDefaultTime"
           />
-          <wd-form-item title="打卡日期" title-width="180rpx" prop="attendanceDate" is-link :value="attendanceDateText" placeholder="请选择打卡日期" @click="dateVisible = true" />
+          <wd-form-item title="打卡日期" title-width="180rpx" prop="attendanceDate" is-link :value="formatDate(formData.attendanceDate, 'YYYY-MM-DD')" placeholder="请选择打卡日期" @click="dateVisible = true" />
           <wd-datetime-picker
             v-model:visible="dateVisible"
             :model-value="formData.attendanceDate ?? ''"
@@ -136,7 +136,6 @@ const formSchema = createFormSchema({
   clockTime: [{ required: true, message: '打卡时间不能为空' }],
 })
 const formRef = ref<FormInstance>() // 表单组件引用
-const attendanceDateText = computed(() => formatDate(formData.value.attendanceDate, 'YYYY-MM-DD')) // 打卡日期展示文案
 
 /** 班次提示文案 */
 const shiftTimeTip = computed(() => {

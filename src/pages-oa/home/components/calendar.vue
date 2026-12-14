@@ -7,7 +7,7 @@
       <ScheduleCalendar v-model="selectedDate" :schedules="schedules" @month-change="handleMonthChange" />
       <view class="mt-16rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-12rpx flex items-center justify-between">
-          <text class="text-28rpx text-[#333] font-semibold">{{ selectedDateTitle }}</text>
+          <text class="text-28rpx text-[#333] font-semibold">{{ formatDate(selectedDate, 'MM 月 DD 日日程') }}</text>
           <text class="text-26rpx text-[#1677ff]" @click="handleGo('/pages-oa/schedule/calendar/index')">日程管理</text>
         </view>
         <view v-if="!selectedSchedules.length" class="py-16rpx text-center text-24rpx text-[#999]">
@@ -20,7 +20,7 @@
           @click="handleGo(`/pages-oa/schedule/detail/index?id=${item.id}`)"
         >
           <text class="w-88rpx shrink-0 text-24rpx text-[#1677ff]">
-            {{ dayjs(item.startTime).isSame(selectedDate, 'day') ? dayjs(item.startTime).format('HH:mm') : '持续' }}
+            {{ dayjs(item.startTime).isSame(selectedDate, 'day') ? formatDate(item.startTime, 'HH:mm') : '持续' }}
           </text>
           <text class="line-clamp-1 min-w-0 flex-1 text-28rpx text-[#333]">{{ item.title }}</text>
         </view>
@@ -34,6 +34,7 @@ import type { OaScheduleRespVO } from '@/api/oa/schedule'
 import dayjs from 'dayjs'
 import { computed, onMounted, ref } from 'vue'
 import { getMySchedulePage } from '@/api/oa/schedule'
+import { formatDate } from '@/utils/date'
 import ScheduleCalendar from '../../schedule/components/schedule-calendar.vue'
 
 const loadError = ref(false) // 加载失败时显示重试入口
@@ -42,7 +43,6 @@ const currentMonth = ref(dayjs().format('YYYY-MM')) // 当前查看月份
 const schedules = ref<OaScheduleRespVO[]>([]) // 当前月份日程
 const selectedDate = ref(dayjs().format('YYYY-MM-DD')) // 选中日期
 
-const selectedDateTitle = computed(() => dayjs(selectedDate.value).format('MM 月 DD 日日程')) // 选中日期标题
 const selectedSchedules = computed(() => // 选中日期的日程列表，跨天日程归入覆盖的每个自然日
   schedules.value.filter((item) => {
     const selected = dayjs(selectedDate.value)

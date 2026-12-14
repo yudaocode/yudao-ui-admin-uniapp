@@ -16,7 +16,7 @@
           title-width="180rpx"
           prop="yearMonth"
           is-link
-          :value="monthText"
+          :value="formatDate(formData.yearMonth, 'YYYY-MM')"
           placeholder="请选择社保月份"
           @click="monthVisible = true"
         />
@@ -42,7 +42,7 @@
 <script lang="ts" setup>
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { createFirstInsuranceMonthRecord } from '@/api/hrm/insurance/month-record'
 import { createFormSchema } from '@/utils/wot'
 import { formatDate } from '@/utils/date'
@@ -59,8 +59,6 @@ const formRef = ref<any>() // 表单引用
 const formData = ref({
   yearMonth: '' as string | number,
 }) // 表单数据
-
-const monthText = computed(() => formatDate(formData.value.yearMonth, 'YYYY-MM'))
 
 const formSchema = createFormSchema({
   yearMonth: [{ required: true, message: '社保月份不能为空' }],

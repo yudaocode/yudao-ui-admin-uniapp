@@ -19,7 +19,7 @@
             @click="selectedDate = date"
           >
             <view class="text-26rpx">
-              {{ dayjs(date).format('MM-DD') }}
+              {{ formatDate(date, 'MM-DD') }}
             </view>
             <view class="mt-4rpx text-20rpx" :class="selectedDate === date ? 'text-white' : 'text-[#999]'">
               {{ weekDayNames[dayjs(date).day()] }}
@@ -73,7 +73,7 @@
         <!-- 当日预定信息 -->
         <view class="mb-24rpx rounded-12rpx bg-white p-24rpx">
           <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-            {{ dayjs(selectedDate).format('MM 月 DD 日') }}已预约
+            {{ formatDate(selectedDate, 'MM 月 DD 日') }}已预约
           </view>
           <view v-if="!dayBookings.length" class="py-24rpx text-center text-24rpx text-[#999]">
             暂无预约记录
@@ -92,7 +92,7 @@
               />
             </view>
             <view class="mb-4rpx text-24rpx text-[#333]">
-              {{ dayjs(booking.startTime).format('HH:mm') }} - {{ dayjs(booking.endTime).format('HH:mm') }}
+              {{ formatDate(booking.startTime, 'HH:mm') }} - {{ formatDate(booking.endTime, 'HH:mm') }}
             </view>
             <view class="text-22rpx text-[#999]">
               主持人：{{ booking.moderatorName }}<text class="ml-16rpx">申请人：{{ booking.creatorName }}</text>
@@ -112,6 +112,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getMeetingRoomBookingSchedule } from '@/api/oa/meetingroom/booking'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
 
 const props = defineProps<{
   roomId?: string
@@ -159,7 +160,7 @@ const slots = computed(() => {
       item => Number(item.startTime) < endTime && Number(item.endTime) > startTime,
     )
     const expired = endTime <= Date.now()
-    const title = `${dayjs(startTime).format('HH:mm')}-${dayjs(endTime).format('HH:mm')} - ${
+    const title = `${formatDate(startTime, 'HH:mm')}-${formatDate(endTime, 'HH:mm')} - ${
       expired ? '已过期' : booking ? `${booking.title}（${booking.moderatorName}）` : '可预约'}`
     return { startTime, booking, expired, title }
   })

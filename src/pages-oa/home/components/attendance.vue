@@ -20,12 +20,12 @@
 
 <script lang="ts" setup>
 import type { Attendance } from '@/api/oa/attendance'
-import dayjs from 'dayjs'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { clockAttendance, getMyTodayAttendanceList } from '@/api/oa/attendance'
 import { getDictLabel } from '@/hooks/useDict'
 import { DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
 
 const loadError = ref(false) // 加载失败时显示重试入口
 const loading = ref(false) // 防止重复加载
@@ -45,7 +45,7 @@ const attendanceDescription = computed(() => { // 今日最近打卡说明
     return '今天还没有考勤记录'
   }
   const status = getDictLabel(DICT_TYPE.OA_ATTENDANCE_STATUS, attendance.value.status)
-  return `${dayjs(attendance.value.attendanceTime).format('HH:mm:ss')} · ${status}`
+  return `${formatDate(attendance.value.attendanceTime, 'HH:mm:ss')} · ${status}`
 })
 
 /** 页面跳转 */

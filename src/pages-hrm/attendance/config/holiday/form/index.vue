@@ -16,7 +16,7 @@
             title-width="180rpx"
             prop="date"
             is-link
-            :value="dateText"
+            :value="formatDate(formData.date)"
             placeholder="请选择日期"
             @click="dateVisible = true"
           />
@@ -89,7 +89,6 @@ const formSchema = createFormSchema({
   date: [{ required: true, message: '日期不能为空' }],
   type: [{ required: true, message: '日期类型不能为空' }],
 })
-const dateText = computed(() => formatDate(formData.value.date))
 
 /** 返回上一页 */
 function handleBack() {

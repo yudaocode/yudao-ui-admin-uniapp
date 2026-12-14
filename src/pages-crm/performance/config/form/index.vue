@@ -91,7 +91,6 @@ const yearPickerValue = computed({
     formData.value.year = new Date(value).getFullYear()
   },
 })
-const selectedYearText = computed(() => formatDate(yearPickerValue.value, 'YYYY'))
 const yearTargetPrice = computed(() => monthFields.reduce((sum, month) => sum + Number(formData.value[month.prop] || 0), 0))
 const yearTargetText = computed(() => formatYuan(yearTargetPrice.value))
 
@@ -159,7 +158,7 @@ onMounted(() => {
     <scroll-view scroll-y class="min-h-0 flex-1">
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
-          <wd-form-item title="年份" title-width="180rpx" prop="year" is-link :value="selectedYearText" placeholder="请选择年份" @click="yearVisible = true" />
+          <wd-form-item title="年份" title-width="180rpx" prop="year" is-link :value="formatDate(yearPickerValue, 'YYYY')" placeholder="请选择年份" @click="yearVisible = true" />
           <wd-datetime-picker v-model="yearPickerValue" v-model:visible="yearVisible" title="请选择年份" type="year" />
           <yd-form-picker v-model="formData.bizType" label="目标类型" label-width="180rpx" prop="bizType" :columns="bizTypeColumns" placeholder="请选择目标类型" />
           <yd-form-picker v-model="formData.objectType" label="对象类型" label-width="180rpx" prop="objectType" :columns="objectTypeColumns" placeholder="请选择对象类型" @confirm="handleObjectTypeConfirm" />

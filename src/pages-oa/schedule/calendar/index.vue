@@ -26,7 +26,7 @@
           <view class="mb-16rpx flex items-center justify-between px-8rpx">
             <wd-icon name="arrow-left" size="36rpx" color="#666" @click="handleMonthChange(-1)" />
             <view class="flex items-center gap-16rpx">
-              <text class="text-30rpx text-[#333] font-semibold">{{ currentMonth.format('YYYY 年 MM 月') }}</text>
+              <text class="text-30rpx text-[#333] font-semibold">{{ formatDate(currentMonth, 'YYYY 年 MM 月') }}</text>
               <text class="text-24rpx text-[#1677ff]" @click="handleToday">今天</text>
             </view>
             <wd-icon name="arrow-right" size="36rpx" color="#666" @click="handleMonthChange(1)" />
@@ -64,7 +64,7 @@
                 :style="getPriorityStyle(schedule.priority)"
                 @click.stop="handleDetail(schedule)"
               >
-                {{ dayjs(schedule.startTime).isSame(cell.key, 'day') ? dayjs(schedule.startTime).format('HH:mm') : '持续' }} {{ schedule.title }}
+                {{ dayjs(schedule.startTime).isSame(cell.key, 'day') ? formatDate(schedule.startTime, 'HH:mm') : '持续' }} {{ schedule.title }}
               </view>
               <view
                 v-if="getDaySchedules(cell.key).length > 2"
@@ -79,7 +79,7 @@
         <!-- 选中日期日程 -->
         <view class="mb-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx">
           <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
-            {{ dayjs(selectedDate).format('MM 月 DD 日日程') }}
+            {{ formatDate(selectedDate, 'MM 月 DD 日日程') }}
           </view>
           <view v-if="!selectedSchedules.length" class="py-16rpx text-center text-24rpx text-[#999]">
             暂无日程
@@ -91,7 +91,7 @@
             @click="handleDetail(item)"
           >
             <text class="w-88rpx shrink-0 text-24rpx text-[#1677ff]">
-              {{ dayjs(item.startTime).isSame(selectedDate, 'day') ? dayjs(item.startTime).format('HH:mm') : '持续' }}
+              {{ dayjs(item.startTime).isSame(selectedDate, 'day') ? formatDate(item.startTime, 'HH:mm') : '持续' }}
             </text>
             <text class="line-clamp-1 min-w-0 flex-1 text-28rpx text-[#333]">{{ item.title }}</text>
             <dict-tag :type="DICT_TYPE.OA_PRIORITY" :value="item.priority" />
@@ -122,6 +122,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { getDictObj } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
 import SearchForm from '../components/search-form.vue'
 
 interface DayCell {

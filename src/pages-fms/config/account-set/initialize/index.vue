@@ -50,7 +50,6 @@ const levelOptions = Array.from({ length: 8 }, (_, index) => ({
   label: `${index + 1} 级`,
   value: index + 1,
 })) // 科目级次选项（1-8 级）
-const startTimeText = computed(() => formatDate(formData.value.startTime, 'YYYY-MM')) // 启用期间展示文案
 const formSchema = createFormSchema({
   startTime: [{ required: true, message: '启用期间不能为空' }],
   standard: [{ required: true, message: '会计制度不能为空' }],
@@ -118,7 +117,7 @@ onMounted(async () => {
             title-width="200rpx"
             prop="startTime"
             is-link
-            :value="startTimeText"
+            :value="formatDate(formData.startTime, 'YYYY-MM')"
             placeholder="请选择启用期间"
             @click="startTimeVisible = true"
           />

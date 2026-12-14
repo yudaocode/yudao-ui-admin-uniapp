@@ -60,7 +60,6 @@ const systemWidth = ref(getWindowWidth())
 const dayWidthPx = computed(() => DAY_WIDTH * systemWidth.value / 750)
 const rangeStart = computed(() => getRangeStart())
 const rangeEnd = computed(() => getRangeEnd())
-const rangeText = computed(() => `${formatDate(rangeStart.value.toDate(), 'MM/DD')} - ${formatDate(rangeEnd.value.toDate(), 'MM/DD')}`)
 const todayLeft = computed(() => {
   const today = dayjs().startOf('day')
   if (today.isBefore(rangeStart.value) || today.isAfter(rangeEnd.value)) {
@@ -420,7 +419,7 @@ onBeforeUnmount(() => {
           {{ title }}
         </view>
         <view class="mt-4rpx text-22rpx text-[#999]">
-          {{ rangeText }}
+          {{ formatDate(rangeStart.toDate(), 'MM/DD') }} - {{ formatDate(rangeEnd.toDate(), 'MM/DD') }}
         </view>
       </view>
       <slot name="actions" />

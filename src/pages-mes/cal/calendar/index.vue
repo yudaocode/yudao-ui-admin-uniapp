@@ -13,7 +13,7 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesCalHolidayTypeEnum, MesCalShiftTypeEnum } from '@/utils/constants'
-import { formatDateEndTime, formatDateOnly, formatDateStartTime } from '@/utils/date'
+import { formatDate, formatDateEndTime, formatDateOnly, formatDateStartTime } from '@/utils/date'
 
 import TeamFormPicker from '../team/components/team-form-picker.vue'
 
@@ -51,7 +51,6 @@ const selectedUserId = ref<number>()
 const teamPickerRef = ref<InstanceType<typeof TeamFormPicker>>()
 
 const weekLabels = ['一', '二', '三', '四', '五', '六', '日']
-const currentMonthText = computed(() => currentMonth.value.format('YYYY年MM月'))
 const calendarTypeOptions = computed(() => getIntDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE))
 const calendarDays = computed<CalendarDay[]>(() => {
   const startOfMonth = currentMonth.value.startOf('month')
@@ -307,7 +306,7 @@ onMounted(async () => {
           上月
         </wd-button>
         <view class="text-34rpx text-[#333] font-semibold">
-          {{ currentMonthText }}
+          {{ formatDate(currentMonth, 'YYYY年MM月') }}
         </view>
         <wd-button size="small" variant="plain" @click="changeMonth(1)">
           下月

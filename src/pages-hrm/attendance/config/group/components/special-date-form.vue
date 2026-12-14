@@ -26,7 +26,7 @@
             title-width="200rpx"
             prop="date"
             is-link
-            :value="dateText"
+            :value="formatDate(formData.date)"
             placeholder="请选择日期"
             @click="dateVisible = true"
           />
@@ -74,7 +74,6 @@ const formSchema = createFormSchema({
   date: [{ required: true, message: '日期不能为空' }],
 })
 const title = computed(() => editing.value ? '编辑特殊日期' : '新增特殊日期')
-const dateText = computed(() => formatDate(formData.value.date))
 
 /** 打开弹窗 */
 function open(specialDate?: NonNullable<HrmAttendanceGroupSaveReqVO['specialDates']>[number]) {

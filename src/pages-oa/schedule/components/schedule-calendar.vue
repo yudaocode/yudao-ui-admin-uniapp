@@ -4,7 +4,7 @@
     <!-- 月份切换 -->
     <view class="mb-16rpx flex items-center justify-between">
       <wd-icon name="arrow-left" size="36rpx" color="#666" @click="handleMonthChange(-1)" />
-      <text class="text-30rpx text-[#333] font-semibold">{{ currentMonth.format('YYYY 年 MM 月') }}</text>
+      <text class="text-30rpx text-[#333] font-semibold">{{ formatDate(currentMonth, 'YYYY 年 MM 月') }}</text>
       <wd-icon name="arrow-right" size="36rpx" color="#666" @click="handleMonthChange(1)" />
     </view>
     <!-- 星期表头 -->
@@ -45,6 +45,7 @@ import type { OaScheduleRespVO } from '@/api/oa/schedule'
 import type { Dayjs } from 'dayjs'
 import { computed, ref, watch } from 'vue'
 import dayjs from 'dayjs'
+import { formatDate } from '@/utils/date'
 
 interface DayCell {
   key: string // 唯一标识

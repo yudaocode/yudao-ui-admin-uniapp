@@ -12,7 +12,7 @@ import { getHolidayByDay, getHolidayList, saveHoliday } from '@/api/mes/cal/holi
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesCalHolidayTypeEnum } from '@/utils/constants'
-import { formatDateEndTime, formatDateOnly, formatDateStartTime, toTimestamp } from '@/utils/date'
+import { formatDate, formatDateEndTime, formatDateOnly, formatDateStartTime, toTimestamp } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
 interface CalendarDay {
@@ -47,7 +47,6 @@ const formSchema = createFormSchema({
   type: [{ required: true, message: '类型不能为空' }],
 })
 const weekLabels = ['一', '二', '三', '四', '五', '六', '日']
-const currentMonthText = computed(() => currentMonth.value.format('YYYY年MM月'))
 const calendarDays = computed<CalendarDay[]>(() => {
   const startOfMonth = currentMonth.value.startOf('month')
   const endOfMonth = currentMonth.value.endOf('month')
@@ -167,7 +166,7 @@ onUnload(() => {
           上月
         </wd-button>
         <view class="text-34rpx text-[#333] font-semibold">
-          {{ currentMonthText }}
+          {{ formatDate(currentMonth, 'YYYY年MM月') }}
         </view>
         <wd-button size="small" variant="plain" @click="changeMonth(1)">
           下月

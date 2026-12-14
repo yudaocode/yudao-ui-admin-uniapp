@@ -8,7 +8,7 @@
           @click="monthVisible = true"
         >
           <text class="text-30rpx text-[#333] font-semibold">
-            {{ monthText }}
+            {{ formatHrmYearMonth(yearMonth.year, yearMonth.month) }}
           </text>
           <wd-icon name="arrow-down" size="28rpx" color="#666" />
         </view>
@@ -54,7 +54,7 @@
       <!-- 选日详情 -->
       <view class="mx-24rpx mt-20rpx rounded-16rpx bg-white p-24rpx shadow-sm">
         <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
-          {{ selectedDateText }} 打卡详情
+          {{ formatDate(selectedDate, "MM月DD日") }} 打卡详情
         </view>
         <view
           v-if="loading"
@@ -208,9 +208,6 @@ const loading = ref(false) // 统计加载状态
 const monthDetail = ref<PortalAttendanceMonthDetail>() // 月度考勤详情
 
 const yearMonth = computed(() => getAttendanceYearMonth(selectedMonth.value))
-const monthText = computed(() =>
-  formatHrmYearMonth(yearMonth.value.year, yearMonth.value.month),
-)
 const monthStart = computed(() =>
   dayjs(selectedMonth.value).startOf('month').valueOf(),
 )
@@ -218,9 +215,6 @@ const monthEnd = computed(() =>
   dayjs(selectedMonth.value).endOf('month').valueOf(),
 )
 const selectedDateKey = computed(() => formatDate(selectedDate.value))
-const selectedDateText = computed(
-  () => formatDate(selectedDate.value, 'MM月DD日'),
-)
 const dailyDetailMap = computed(
   () =>
     new Map(

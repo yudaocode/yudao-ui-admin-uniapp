@@ -3,6 +3,7 @@ import type { AiSessionRespVO } from '@/api/ai1/session'
 
 import dayjs from 'dayjs'
 import { computed } from 'vue'
+import { formatDate } from '@/utils/date'
 
 /** 会话分组 */
 interface SessionGroup {
@@ -51,7 +52,7 @@ const groups = computed<SessionGroup[]>(() => {
     } else if (diff < 30) {
       monthList.push(item)
     } else {
-      const key = dayjs(item.createTime).format('YYYY 年 M 月')
+      const key = formatDate(item.createTime, 'YYYY 年 M 月')
       monthMap.set(key, [...(monthMap.get(key) || []), item])
     }
   }
