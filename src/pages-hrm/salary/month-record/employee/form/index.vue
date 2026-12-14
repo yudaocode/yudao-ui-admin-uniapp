@@ -31,12 +31,12 @@
             {{ option.name }}
           </view>
           <wd-input-number
-            :model-value="getOptionValue(option.code)"
+            :model-value="getSalaryOptionValue(formData, option.code)"
             allow-null
             :precision="2"
             :min="0"
             :max="100000000"
-            @update:model-value="(value) => updateOptionValue(option.code, value)"
+            @update:model-value="(value) => updateSalaryOptionValue(formData, option.code, value)"
           />
         </view>
         <view v-if="!editableOptions.length" class="rounded-12rpx bg-white p-48rpx text-center text-28rpx text-[#999]">
@@ -66,7 +66,12 @@ import {
   getSalaryMonthEmployeeRecordList,
   updateSalaryMonthEmployeeRecordList,
 } from '@/api/hrm/salary/month-record/employee'
-import { getSalaryLeafOptions, HRM_SALARY_COMPUTED_OPTION_CODES } from '@/pages-hrm/utils'
+import {
+  getSalaryLeafOptions,
+  getSalaryOptionValue,
+  HRM_SALARY_COMPUTED_OPTION_CODES,
+  updateSalaryOptionValue,
+} from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 
 const props = defineProps<{
@@ -93,24 +98,6 @@ const editableOptions = computed(() => { // 可编辑薪资项
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
-}
-
-/** 获得指定薪资项金额 */
-function getOptionValue(optionCode: number) {
-  return formData.value.optionValues?.find(option => option.code === optionCode)?.value
-}
-
-/** 更新指定薪资项金额 */
-function updateOptionValue(optionCode: number, value: number | null | undefined) {
-  const optionValue = formData.value.optionValues?.find(option => option.code === optionCode)
-  if (optionValue) {
-    optionValue.value = Number(value || 0)
-    return
-  }
-  formData.value.optionValues = [
-    ...(formData.value.optionValues || []),
-    { code: optionCode, value: Number(value || 0) },
-  ]
 }
 
 /** 加载详情 */

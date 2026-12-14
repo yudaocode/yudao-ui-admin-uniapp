@@ -1,5 +1,4 @@
 import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
-import type { SalaryOption } from '@/api/hrm/salary/config/option'
 import type { AttendanceShift, HrmAttendanceGroupRespVO } from '@/api/hrm/attendance/group'
 import type { HrmInsuranceSchemeProjectSaveReqVO } from '@/api/hrm/insurance/scheme'
 import type { ResultLevel } from '@/api/hrm/performance/config/result-template'
@@ -169,11 +168,6 @@ export function formatHrmDateRange(
     return ''
   }
   return `${formatHrmDate(startDate)} 至 ${formatHrmDate(endDate)}`
-}
-
-/** 获得工资表表头中的明细项，跳过空分类 */
-export function getSalaryLeafOptions(options?: SalaryOption[]): SalaryOption[] {
-  return (options || []).flatMap(category => category.children || [])
 }
 
 /** 格式化 HRM 年月 */
