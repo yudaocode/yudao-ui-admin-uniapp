@@ -15,8 +15,7 @@ const queryParams = ref<MailLogPageReqVO>({})
 
 /** 拼接收件邮箱 */
 function formatMails(mails?: string[]) {
-  if (!mails || mails.length === 0) return '-'
-  return mails.join('、')
+  return mails?.join('、')
 }
 
 /** 加载分页数据 */

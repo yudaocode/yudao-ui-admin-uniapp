@@ -22,7 +22,7 @@
             {{ formatHrmYearMonth(detailData.year, detailData.month) }} 社保表
           </view>
           <view class="text-26rpx text-[#999]">
-            {{ detailData.schemeName || '-' }}
+            {{ detailData.schemeName }}
             <text v-if="detailData.schemeCity">
               · {{ detailData.schemeCity }}
             </text>
@@ -32,14 +32,12 @@
         <!-- 基本信息 -->
         <view class="mt-24rpx">
           <wd-cell-group border>
-            <wd-cell title="参保方案" :value="detailData.schemeName || '-'" />
+            <wd-cell title="参保方案" :value="detailData.schemeName" />
             <wd-cell title="方案类型">
               <dict-tag
-                v-if="detailData.schemeType != null"
                 :type="DICT_TYPE.HRM_INSURANCE_SCHEME_TYPE"
                 :value="detailData.schemeType"
               />
-              <text v-else>-</text>
             </wd-cell>
             <wd-cell title="个人缴纳" :value="formatHrmMoney(personalTotal)" />
             <wd-cell title="公司缴纳" :value="formatHrmMoney(corporateTotal)" />
@@ -62,7 +60,7 @@
             class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
           >
             <view class="mb-12rpx text-30rpx text-[#333] font-semibold">
-              {{ item.name || '-' }}
+              {{ item.name }}
             </view>
             <view class="mb-8rpx text-26rpx text-[#666]">
               缴纳基数：{{ formatHrmMoney(item.baseAmount) }}

@@ -65,9 +65,9 @@ watch(() => props.modelValue, (value) => {
         </view>
         <!-- 测试明细 -->
         <wd-cell-group border>
-          <wd-cell title="模型供应商" :value="provider?.name || '-'" />
+          <wd-cell title="模型供应商" :value="provider?.name" />
           <wd-cell title="耗时" :value="`${result.elapsedMs} ms`" />
-          <wd-cell title="HTTP 状态码" :value="result.httpCode === 0 ? '0（网络异常，未收到响应）' : `${result.httpCode ?? '-'}`" />
+          <wd-cell title="HTTP 状态码" :value="result.httpCode === 0 ? '0（网络异常，未收到响应）' : result.httpCode" />
           <wd-cell title="是否连通">
             <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="result.connectable" />
           </wd-cell>
@@ -76,7 +76,7 @@ watch(() => props.modelValue, (value) => {
           测试过程
         </view>
         <view class="mt-8rpx max-h-400rpx overflow-auto whitespace-pre-wrap break-all rounded-12rpx bg-[#f7f8fa] p-20rpx text-24rpx text-[#333]">
-          {{ result.message || '-' }}
+          {{ result.message }}
         </view>
       </template>
     </view>

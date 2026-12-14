@@ -73,7 +73,7 @@ export function calculatePercentValue(value: DecimalValue, percent: DecimalValue
 /** 格式化指定精度数字值 */
 export function formatDecimalValue(value: unknown, precision: number, options: FormatDecimalValueOptions = {}) {
   if (isEmptyValue(value)) {
-    return options.fallback ?? '-'
+    return options.fallback ?? ''
   }
   const numberValue = toFiniteNumber(value)
   if (numberValue === undefined) {
@@ -91,24 +91,23 @@ export function sumNumberValue<T>(list: T[], getter: (item: T) => unknown) {
   }, 0)
 }
 
-/** 格式化数字展示：空值显示 0，非数字显示「-」 */
+/** 格式化数字展示：空值显示 0，非数字留白 */
 export function formatNumber(value: unknown): string {
   if (isEmptyValue(value)) {
     return '0'
   }
   const numberValue = Number(value)
-  return Number.isNaN(numberValue) ? '-' : numberValue.toLocaleString()
+  return Number.isNaN(numberValue) ? '' : numberValue.toLocaleString()
 }
 
-/** 格式化普通展示值：空值显示「-」 */
-export function formatDisplayValue(value: unknown, fallback = '-'): string {
+/** 格式化普通展示值：空值返回 fallback（默认留白） */
+export function formatDisplayValue(value: unknown, fallback = ''): string {
   return isEmptyValue(value) ? fallback : String(value)
 }
 
-/** 格式化百分比展示：空值显示「-」，否则追加 % */
-export function formatDisplayPercent(value: unknown, fallback = '-'): string {
-  const text = formatDisplayValue(value, fallback)
-  return text === fallback ? fallback : `${text}%`
+/** 格式化百分比展示：空值返回 fallback（默认留白），否则追加 % */
+export function formatDisplayPercent(value: unknown, fallback = ''): string {
+  return isEmptyValue(value) ? fallback : `${value}%`
 }
 
 /** 格式化 JSON 展示；字符串若不是合法 JSON 则原样返回 */
@@ -134,22 +133,22 @@ export function escapeXml(value: string) {
     .replace(/'/g, '&apos;')
 }
 
-/** 格式化金额：空值（null/undefined/''）显示「-」，否则保留两位小数，非数字也回退「-」 */
+/** 格式化金额：空值（null/undefined/''）留白，否则保留两位小数，非数字也留白 */
 export function formatMoney(value: any): string {
   if (value === null || value === undefined || value === '') {
-    return '-'
+    return ''
   }
   const amount = Number(value)
-  return Number.isNaN(amount) ? '-' : amount.toFixed(2)
+  return Number.isNaN(amount) ? '' : amount.toFixed(2)
 }
 
-/** 格式化百分比：空值显示「-」，否则保留两位小数，非数字也回退「-」 */
+/** 格式化百分比：空值留白，否则保留两位小数，非数字也留白 */
 export function formatPercent(value: unknown): string {
   if (isEmptyValue(value)) {
-    return '-'
+    return ''
   }
   const percent = Number(value)
-  return Number.isNaN(percent) ? '-' : percent.toFixed(2)
+  return Number.isNaN(percent) ? '' : percent.toFixed(2)
 }
 
 /** 分转元（数值；空值/非数字回退 0） */
@@ -170,10 +169,10 @@ export function yuanToFen(value: any) {
   return Number.isNaN(amount) ? 0 : Math.round(amount * 100)
 }
 
-/** 格式化金额展示（分 → ￥x.xx）；空值显示「-」，非数字回退原值 */
+/** 格式化金额展示（分 → ￥x.xx）；空值留白，非数字回退原值 */
 export function formatDisplayMoney(value: any) {
   if (value === undefined || value === null || value === '') {
-    return '-'
+    return ''
   }
   const amount = Number(value)
   if (Number.isNaN(amount)) {

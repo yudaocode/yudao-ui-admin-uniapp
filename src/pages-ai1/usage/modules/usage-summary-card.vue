@@ -54,7 +54,7 @@ const cards = computed(() => {
     },
     {
       label: '成功率',
-      value: s?.requestCount ? formatUsageRate((s.successCount / s.requestCount) * 100) : '-',
+      value: s?.requestCount ? formatUsageRate((s.successCount / s.requestCount) * 100) : '',
       tip: `成功 ${formatUsageCount(s?.successCount)} ÷ 请求 ${formatUsageCount(s?.requestCount)}`,
     },
     {
@@ -64,7 +64,7 @@ const cards = computed(() => {
     },
     {
       label: '用量未知',
-      value: s ? `${formatUsageCount(s.unknownUsageCount)} 条` : '-',
+      value: s?.unknownUsageCount != null ? `${formatUsageCount(s.unknownUsageCount)} 条` : '',
       tip: '输入或输出 Token 缺失',
     },
     // Token
@@ -153,7 +153,7 @@ defineExpose({ loadData, loading })
         {{ card.label }}
       </view>
       <view class="mt-8rpx truncate text-34rpx text-[#333] font-semibold">
-        {{ loading && !summary ? '-' : card.value }}
+        {{ card.value }}
       </view>
       <view class="line-clamp-2 mt-6rpx text-20rpx text-[#999] leading-30rpx">
         {{ card.tip }}

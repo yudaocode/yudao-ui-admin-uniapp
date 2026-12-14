@@ -120,7 +120,7 @@ onUnload(() => {
             领取 {{ item.takeCount || 0 }} / 使用 {{ item.useCount || 0 }}
           </view>
           <view class="flex items-center justify-between text-26rpx text-[#666]">
-            <text>发放：{{ item.totalCount === -1 ? '不限' : (item.totalCount ?? '-') }}</text>
+            <text>发放：{{ item.totalCount === -1 ? '不限' : item.totalCount }}</text>
             <text>门槛：{{ formatDisplayMoney(item.usePrice) }}</text>
           </view>
         </view>

@@ -86,12 +86,12 @@ function formatField(field: SpuSkuViewField, product: Record<string, any>) {
     return formatDisplayMoney(value)
   }
   if (field.type === 'percent') {
-    return value != null ? `${value}%` : '-'
+    return value != null ? `${value}%` : ''
   }
   if (field.type === 'percentScaled') {
-    return value != null ? `${value / 100}%` : '-'
+    return value != null ? `${value / 100}%` : ''
   }
-  return value != null && value !== '' ? String(value) : '-'
+  return value
 }
 
 /** 加载所有涉及的 SPU 详情（仅拉取未缓存的，按 ids 批量一次取） */
@@ -164,7 +164,7 @@ watch(() => props.products, (list) => {
                 {{ row.skuName || `SKU #${row.skuId}` }}
               </view>
               <view class="mt-4rpx text-24rpx text-[#999]">
-                原价 {{ formatDisplayMoney(row.marketPrice ?? row.price) }} / 库存 {{ row.stock ?? '-' }}
+                原价 {{ formatDisplayMoney(row.marketPrice ?? row.price) }} / 库存 {{ row.stock }}
               </view>
             </view>
           </view>

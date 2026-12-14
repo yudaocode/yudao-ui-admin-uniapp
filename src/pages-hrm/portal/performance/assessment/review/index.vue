@@ -20,10 +20,10 @@
           <view class="mb-8rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1">
               <view class="text-34rpx text-[#333] font-semibold">
-                {{ detail.employeeName || '-' }}
+                {{ detail.employeeName }}
               </view>
               <view class="mt-8rpx text-26rpx text-[#999]">
-                {{ detail.name || '-' }}
+                {{ detail.name }}
               </view>
             </view>
             <view class="shrink-0 text-right">
@@ -48,10 +48,10 @@
           >
             <view class="min-w-0 flex-1">
               <view class="text-26rpx text-[#333]">
-                {{ stage.name || '-' }}
+                {{ stage.name }}
               </view>
               <view class="mt-4rpx text-24rpx text-[#999]">
-                {{ stage.handlerName || '-' }} · {{ stage.weight || 0 }}%
+                {{ stage.handlerName }} · {{ stage.weight || 0 }}%
               </view>
             </view>
             <view class="shrink-0 text-right">
@@ -103,7 +103,7 @@
         </view>
 
         <view class="mx-24rpx mt-24rpx rounded-12rpx bg-[#e6f4ff] px-24rpx py-20rpx text-24rpx text-[#1677ff]">
-          单项评分范围为 0～{{ detail.upperLimitScore ?? '-' }} 分，最多保留两位小数；总分按评分、维度权重和指标权重计算。
+          <text v-if="detail.upperLimitScore != null">单项评分范围为 0～{{ detail.upperLimitScore }} 分，</text>最多保留两位小数；总分按评分、维度权重和指标权重计算。
         </view>
 
         <view
@@ -128,16 +128,16 @@
             class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
           >
             <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
-              {{ quota.dimensionName || '-' }} / {{ quota.name || '-' }}
+              {{ quota.dimensionName }} / {{ quota.name }}
             </view>
             <view class="mb-12rpx text-26rpx text-[#666]">
-              目标值：{{ quota.targetValue || '-' }}
+              目标值：{{ quota.targetValue }}
             </view>
             <view
               v-if="isCompletionRateQuota(quota.scoreType) && !actualValueEditable"
               class="mb-12rpx text-26rpx text-[#666]"
             >
-              实际值：{{ quota.actualValue || '-' }}
+              实际值：{{ quota.actualValue }}
             </view>
             <view v-else class="mb-16rpx">
               <view class="mb-8rpx text-24rpx text-[#999]">

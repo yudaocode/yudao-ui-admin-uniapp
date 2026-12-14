@@ -75,7 +75,7 @@ const formSchema = createFormSchema({
 const formRef = ref<FormInstance>() // 表单引用
 const title = computed(() => batchMode.value ? '批量淘汰候选人' : '淘汰候选人')
 const candidateLabel = computed(() =>
-  batchMode.value ? `已选择 ${candidateIds.value.length} 人` : (candidateName.value || '-'),
+  batchMode.value ? `已选择 ${candidateIds.value.length} 人` : candidateName.value,
 )
 
 /** 打开弹窗 */

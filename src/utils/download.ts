@@ -234,8 +234,8 @@ function resolveFileName(url: string): string {
 
 /** 格式化文件大小 */
 export function formatFileSize(size?: number): string {
-  if (!size) {
-    return '-'
+  if (size === undefined || size === null || Number.isNaN(size)) {
+    return ''
   }
   if (size < 1024) {
     return `${size} B`

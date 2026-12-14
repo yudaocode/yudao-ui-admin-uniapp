@@ -180,7 +180,7 @@ defineExpose({ fill })
           custom-class="rounded-12rpx bg-[#f7f8fa]"
         />
         <view class="mt-6rpx text-right text-22rpx" :class="textOverflow ? 'text-[#f5222d]' : 'text-[#999]'">
-          {{ textLength }} / {{ currentModel?.maxTextLength ?? '-' }}
+          {{ textLength }}<text v-if="currentModel?.maxTextLength != null"> / {{ currentModel.maxTextLength }}</text>
           {{ currentModel?.textUnit === SPEECH_TEXT_UNIT_GBK ? 'GBK 字节（估算）' : '字' }}
         </view>
       </view>

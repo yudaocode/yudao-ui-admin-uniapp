@@ -71,7 +71,7 @@ function handleDetail(item: AiMindMapRespVO) {
 
 /** 获取用户昵称 */
 function getUserName(userId?: number) {
-  return userList.value.find(user => user.id === userId)?.nickname || String(userId || '-')
+  return userList.value.find(user => user.id === userId)?.nickname || userId
 }
 
 /** 初始化 */
@@ -128,10 +128,10 @@ onUnload(() => {
             {{ formatDateTime(item.createTime) }}
           </view>
           <view class="line-clamp-4 mt-16rpx text-26rpx text-[#666]">
-            {{ item.generatedContent || item.errorMessage || '-' }}
+            {{ item.generatedContent || item.errorMessage }}
           </view>
           <view class="mt-12rpx text-24rpx text-[#999]">
-            用户：{{ getUserName(item.userId) }} / {{ item.platform || '-' }} / {{ item.model || '-' }}
+            用户：{{ getUserName(item.userId) }} / {{ item.platform }} / {{ item.model }}
           </view>
         </view>
       </view>

@@ -37,7 +37,7 @@ function handleBack() {
 
 /** 复制文本并提示 */
 function handleCopyText(text?: string, title?: string) {
-  if (!text || text === '-') {
+  if (!text) {
     return
   }
   uni.setClipboardData({
@@ -69,19 +69,19 @@ function getRequestInfo() {
   if (detailData.value?.requestMethod && detailData.value?.requestUrl) {
     return `${detailData.value.requestMethod} ${detailData.value.requestUrl}`
   }
-  return '-'
+  return ''
 }
 
 /** 获取异常消息（优先根因消息） */
 function getExceptionMessage() {
-  return detailData.value?.exceptionRootCauseMessage || detailData.value?.exceptionMessage || '-'
+  return detailData.value?.exceptionRootCauseMessage || detailData.value?.exceptionMessage
 }
 
 /** 获取异常位置（类名:文件名:行号 方法名） */
 function getExceptionLocation() {
   const data = detailData.value
   if (!data?.exceptionClassName) {
-    return '-'
+    return ''
   }
   return `${data.exceptionClassName}:${data.exceptionFileName}:${data.exceptionLineNumber}(${data.exceptionMethodName})`
 }

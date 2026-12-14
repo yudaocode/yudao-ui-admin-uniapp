@@ -72,7 +72,7 @@ function handleDetail(item: AiWriteRespVO) {
 
 /** 获取用户昵称 */
 function getUserName(userId?: number) {
-  return userList.value.find(user => user.id === userId)?.nickname || String(userId || '-')
+  return userList.value.find(user => user.id === userId)?.nickname || userId
 }
 
 /** 初始化 */
@@ -134,10 +134,10 @@ onUnload(() => {
             <dict-tag :type="DICT_TYPE.AI_WRITE_TYPE" :value="item.type" />
           </view>
           <view class="line-clamp-4 text-26rpx text-[#666]">
-            {{ item.generatedContent || item.errorMessage || '-' }}
+            {{ item.generatedContent || item.errorMessage }}
           </view>
           <view class="mt-12rpx text-24rpx text-[#999]">
-            用户：{{ getUserName(item.userId) }} / {{ item.platform || '-' }} / {{ item.model || '-' }}
+            用户：{{ getUserName(item.userId) }} / {{ item.platform }} / {{ item.model }}
           </view>
         </view>
       </view>

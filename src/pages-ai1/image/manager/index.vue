@@ -91,7 +91,7 @@ async function handlePublicStatus(item: AiImageRespVO) {
 
 /** 获取用户昵称 */
 function getUserName(userId?: number) {
-  return userList.value.find(user => user.id === userId)?.nickname || String(userId || '-')
+  return userList.value.find(user => user.id === userId)?.nickname || userId
 }
 
 /** 初始化 */
@@ -163,7 +163,7 @@ onUnload(() => {
             <view class="flex flex-wrap items-center gap-8rpx text-24rpx text-[#999]">
               <dict-tag :type="DICT_TYPE.AI_IMAGE_MODE" :value="item.mode" />
               <dict-tag :type="DICT_TYPE.AI_PLATFORM" :value="item.platform" />
-              <text>{{ item.model || '-' }}</text>
+              <text>{{ item.model }}</text>
             </view>
             <view class="mt-8rpx text-24rpx text-[#999]">
               用户：{{ getUserName(item.userId) }} · {{ item.publicStatus ? '已公开' : '未公开' }}<text v-if="item.parentId"> · 来源 #{{ item.parentId }}</text>

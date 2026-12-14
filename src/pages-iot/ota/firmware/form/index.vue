@@ -107,11 +107,11 @@ onMounted(() => {
             <wd-textarea v-model="formData.description" placeholder="请输入固件描述" :maxlength="500" show-word-limit />
           </wd-form-item>
           <ProductFormPicker v-if="!props.id" v-model="formData.productId" label="所属产品" label-width="220rpx" prop="productId" />
-          <wd-cell v-else title="所属产品" :value="formData.productName || String(formData.productId || '-')" />
+          <wd-cell v-else title="所属产品" :value="formData.productName || formData.productId" />
           <wd-form-item v-if="!props.id" title="版本号" title-width="220rpx" prop="version">
             <wd-input v-model="formData.version" placeholder="请输入版本号" clearable />
           </wd-form-item>
-          <wd-cell v-else title="版本号" :value="formData.version || '-'" />
+          <wd-cell v-else title="版本号" :value="formData.version" />
           <wd-form-item v-if="!props.id" title="固件文件" title-width="220rpx" prop="fileUrl">
             <yd-upload-file
               v-model="formData.fileUrl"
@@ -120,7 +120,7 @@ onMounted(() => {
               :accept="['bin', 'zip', 'pdf']"
             />
           </wd-form-item>
-          <wd-cell v-else title="固件文件" :value="formData.fileUrl || '-'" />
+          <wd-cell v-else title="固件文件" :value="formData.fileUrl" />
         </wd-cell-group>
       </wd-form>
     </view>

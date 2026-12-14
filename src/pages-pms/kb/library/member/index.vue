@@ -121,7 +121,7 @@ onMounted(getList)
             <view class="flex items-center gap-16rpx">
               <view class="h-64rpx w-64rpx flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#1677ff] text-28rpx text-white">
                 <wd-img v-if="item.avatar" :src="item.avatar" width="64rpx" height="64rpx" radius="50%" />
-                <text v-else>{{ (item.nickname || '-').slice(0, 1) }}</text>
+                <text v-else>{{ item.nickname?.slice(0, 1) }}</text>
               </view>
               <view class="min-w-0 flex-1">
                 <view class="text-28rpx text-[#333]">

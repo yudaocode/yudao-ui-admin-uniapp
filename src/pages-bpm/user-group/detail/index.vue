@@ -111,7 +111,7 @@ onMounted(() => {
       <wd-cell-group border>
         <wd-cell title="编号" :value="detailData?.id" />
         <wd-cell title="组名" :value="detailData?.name" />
-        <wd-cell title="描述" :value="detailData?.description || '-'" />
+        <wd-cell title="描述" :value="detailData?.description" />
         <wd-cell title="成员">
           <view class="flex flex-wrap justify-end gap-8rpx">
             <wd-tag
@@ -122,7 +122,6 @@ onMounted(() => {
             >
               {{ getUserNickname(userId) }}
             </wd-tag>
-            <text v-if="!detailData?.userIds?.length">-</text>
           </view>
         </wd-cell>
         <wd-cell title="状态">

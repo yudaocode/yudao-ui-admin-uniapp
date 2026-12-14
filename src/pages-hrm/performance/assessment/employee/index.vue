@@ -10,25 +10,23 @@
     <!-- 员工摘要 -->
     <view class="bg-white px-24rpx py-24rpx">
       <view class="mb-12rpx text-36rpx text-[#333] font-semibold">
-        {{ employee.employeeName || '-' }}的绩效档案
+        {{ employee.employeeName }}的绩效档案
       </view>
       <view class="mb-8rpx text-28rpx text-[#666]">
-        <text class="mr-8rpx text-[#999]">部门：</text>{{ employee.deptName || '-' }}
+        <text class="mr-8rpx text-[#999]">部门：</text>{{ employee.deptName }}
       </view>
       <view class="mb-8rpx text-28rpx text-[#666]">
-        <text class="mr-8rpx text-[#999]">职位：</text>{{ employee.postName || '-' }}
+        <text class="mr-8rpx text-[#999]">职位：</text>{{ employee.postName }}
       </view>
       <view class="mb-8rpx text-28rpx text-[#666]">
-        <text class="mr-8rpx text-[#999]">工号：</text>{{ employee.jobNumber || '-' }}
+        <text class="mr-8rpx text-[#999]">工号：</text>{{ employee.jobNumber }}
       </view>
       <view class="flex items-center text-28rpx text-[#666]">
         <text class="mr-8rpx text-[#999]">聘用形式：</text>
         <dict-tag
-          v-if="employee.employeeType != null"
           :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
           :value="employee.employeeType"
         />
-        <text v-else>-</text>
       </view>
     </view>
 
@@ -65,7 +63,7 @@
             <view class="min-w-0 flex-1" @click.stop="handleAssessmentDetail(item)">
               <view class="mb-12rpx flex items-start justify-between gap-16rpx">
                 <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
                 <wd-tag type="primary" plain>
                   已归档
@@ -75,12 +73,12 @@
                 <text class="mr-8rpx text-[#999]">周期类型：</text>{{ formatHrmPerformanceCycleType(item.cycleType) }}
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">考核周期：</text>{{ item.cycle || '-' }}
+                <text class="mr-8rpx text-[#999]">考核周期：</text>{{ item.cycle }}
               </view>
               <view class="text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">评分：</text>{{ item.score ?? '-' }}
+                <text class="mr-8rpx text-[#999]">评分：</text>{{ item.score }}
                 <text class="mx-8rpx text-[#ddd]">|</text>
-                <text class="mr-8rpx text-[#999]">结果：</text>{{ item.resultLevel || '-' }}
+                <text class="mr-8rpx text-[#999]">结果：</text>{{ item.resultLevel }}
               </view>
             </view>
           </view>

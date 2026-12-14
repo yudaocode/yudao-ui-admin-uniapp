@@ -83,7 +83,7 @@ async function handlePublicStatus() {
 
 /** 获取用户昵称 */
 function getUserName(userId?: number) {
-  return userList.value.find(user => user.id === userId)?.nickname || String(userId ?? '-')
+  return userList.value.find(user => user.id === userId)?.nickname ?? userId
 }
 
 /** 初始化 */

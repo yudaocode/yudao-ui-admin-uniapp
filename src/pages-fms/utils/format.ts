@@ -25,11 +25,11 @@ export function formatFmsMoney(value?: number | null): string {
   })
 }
 
-/** 格式化数量（未启用数量核算时展示 -） */
+/** 格式化数量（未启用数量核算时返回空串） */
 export function formatFmsQuantity(value?: number | null, enabled = true): string {
   return enabled
     ? Number(value || 0).toLocaleString('zh-CN', { maximumFractionDigits: 4 })
-    : '-'
+    : ''
 }
 
 /** 格式化汇率 */

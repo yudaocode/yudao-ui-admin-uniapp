@@ -35,9 +35,6 @@ const originType = computed(() => {
 /** 解析引擎名称：内置引擎展示为 Tika */
 function getParseEngineLabel() {
   const engine = summary.value?.parseSnapshot?.engine
-  if (engine == null) {
-    return '-'
-  }
   return engine === KnowledgeParseEngineEnum.BUILTIN ? 'Tika' : getDictLabel(DICT_TYPE.AI_KNOWLEDGE_PARSE_ENGINE, engine)
 }
 
@@ -149,13 +146,13 @@ defineExpose({ open })
           <!-- 解析摘要 -->
           <template v-else>
             <wd-cell-group v-if="summary" border>
-              <wd-cell title="页数" :value="summary.pageCount ?? '-'" />
-              <wd-cell title="结构元素" :value="summary.elementCount ?? '-'" />
-              <wd-cell title="表格" :value="summary.tableCount ?? '-'" />
+              <wd-cell title="页数" :value="summary.pageCount" />
+              <wd-cell title="结构元素" :value="summary.elementCount" />
+              <wd-cell title="表格" :value="summary.tableCount" />
               <wd-cell title="图片" :value="summary.imageCount ?? 0" />
-              <wd-cell title="分段数" :value="summary.chunkCount ?? '-'" />
-              <wd-cell title="字符数" :value="summary.contentLength ?? '-'" />
-              <wd-cell title="Token 数" :value="summary.tokens ?? '-'" />
+              <wd-cell title="分段数" :value="summary.chunkCount" />
+              <wd-cell title="字符数" :value="summary.contentLength" />
+              <wd-cell title="Token 数" :value="summary.tokens" />
               <wd-cell title="解析引擎" :value="getParseEngineLabel()" />
               <wd-cell v-if="summary.splitter" title="实际切分器" :value="summary.splitter" />
               <wd-cell title="解析快照" layout="vertical">

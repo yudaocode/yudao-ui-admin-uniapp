@@ -21,11 +21,9 @@
       <view class="mb-8rpx flex items-center gap-12rpx text-26rpx text-[#666]">
         <text class="text-[#999]">调整原因：</text>
         <dict-tag
-          v-if="item.changeReason != null"
           :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
           :value="item.changeReason"
         />
-        <text v-else>-</text>
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
         生效日期：{{ formatHrmDate(item.effectTime) }}

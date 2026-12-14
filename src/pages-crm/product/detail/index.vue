@@ -118,19 +118,17 @@ onUnload(() => {
 
     <!-- 基本信息 -->
     <wd-cell-group v-if="activeTab === 'basic'" border>
-      <wd-cell title="产品名称" :value="detailData.name || '-'" />
-      <wd-cell title="产品编码" :value="detailData.no || '-'" />
-      <wd-cell title="产品分类" :value="detailData.categoryName || '-'" />
+      <wd-cell title="产品名称" :value="detailData.name" />
+      <wd-cell title="产品编码" :value="detailData.no" />
+      <wd-cell title="产品分类" :value="detailData.categoryName" />
       <wd-cell title="产品单位">
-        <dict-tag v-if="detailData.unit != null && detailData.unit !== ''" :type="DICT_TYPE.CRM_PRODUCT_UNIT" :value="detailData.unit" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.CRM_PRODUCT_UNIT" :value="detailData.unit" />
       </wd-cell>
       <wd-cell title="价格" :value="formatMoney(detailData.price)" />
       <wd-cell title="上架状态">
-        <dict-tag v-if="detailData.status != null && detailData.status !== ''" :type="DICT_TYPE.CRM_PRODUCT_STATUS" :value="detailData.status" />
-        <text v-else>-</text>
+        <dict-tag :type="DICT_TYPE.CRM_PRODUCT_STATUS" :value="detailData.status" />
       </wd-cell>
-      <wd-cell title="产品描述" :value="detailData.description || '-'" />
+      <wd-cell title="产品描述" :value="detailData.description" />
     </wd-cell-group>
 
     <!-- 操作日志 -->

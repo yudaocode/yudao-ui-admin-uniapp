@@ -43,7 +43,7 @@
         >
           <view class="mb-12rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-              {{ item.employeeName || '-' }}
+              {{ item.employeeName }}
             </view>
             <dict-tag
               v-if="item.status != null"
@@ -52,13 +52,13 @@
             />
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber || '-' }}
+            <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName || '-' }}
+            <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName || '-' }}
+            <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">入职：</text>{{ formatHrmDate(item.entryTime) }}
@@ -71,11 +71,9 @@
           <view class="mb-12rpx flex items-center gap-12rpx text-28rpx text-[#666]">
             <text class="text-[#999]">调薪原因：</text>
             <dict-tag
-              v-if="item.changeReason != null"
               :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
               :value="item.changeReason"
             />
-            <text v-else>-</text>
           </view>
           <view class="text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">工资合计：</text>

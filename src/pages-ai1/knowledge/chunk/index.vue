@@ -151,7 +151,7 @@ onUnload(() => {
     <view class="flex items-center gap-12rpx bg-white px-24rpx pt-16rpx text-24rpx text-[#666]">
       <text class="shrink-0">所属文档</text>
       <wd-tag type="default" variant="light" custom-class="min-w-0 truncate">
-        {{ documentName || `文档#${documentId || '-'}` }}
+        {{ documentName || (documentId ? `文档#${documentId}` : '') }}
       </wd-tag>
     </view>
 
@@ -183,7 +183,7 @@ onUnload(() => {
           @click="handleView(item)"
         >
           <view class="mb-12rpx flex items-center gap-12rpx">
-            <text class="text-28rpx text-[#333] font-semibold">{{ item.sort != null ? `#${item.sort}` : '-' }}</text>
+            <text class="text-28rpx text-[#333] font-semibold">{{ item.sort != null ? `#${item.sort}` : '' }}</text>
             <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_CHUNK_SOURCE" :value="item.source" />
             <view class="flex-1" />
             <view class="flex items-center gap-8rpx" @click.stop>
@@ -201,7 +201,7 @@ onUnload(() => {
             {{ item.content }}
           </view>
           <view class="mt-12rpx text-24rpx text-[#999]">
-            Tokens {{ item.tokens ?? '-' }} · 召回次数 {{ item.retrievalCount ?? 0 }} · 编号 {{ item.id }}
+            Tokens {{ item.tokens }} · 召回次数 {{ item.retrievalCount ?? 0 }} · 编号 {{ item.id }}
           </view>
           <!-- 操作 -->
           <view class="mt-20rpx flex justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-20rpx" @click.stop>

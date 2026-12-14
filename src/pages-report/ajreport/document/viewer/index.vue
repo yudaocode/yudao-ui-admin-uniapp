@@ -223,15 +223,13 @@ onMounted(() => {
     <template v-else>
       <!-- 报表信息 -->
       <wd-cell-group border>
-        <wd-cell title="报表名称" :value="report?.name || '-'" />
-        <wd-cell title="报表编码" :value="reportCode || '-'" />
+        <wd-cell title="报表名称" :value="report?.name" />
+        <wd-cell title="报表编码" :value="reportCode" />
         <wd-cell title="报表类型">
           <dict-tag v-if="report?.type" :type="DICT_TYPE.REPORT_AJ_REPORT_TYPE" :value="report.type" />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="状态">
-          <dict-tag v-if="report?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="report.status" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="report?.status" />
         </wd-cell>
       </wd-cell-group>
 

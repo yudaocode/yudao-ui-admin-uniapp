@@ -146,7 +146,7 @@ onMounted(async () => {
             :disabled="!!props.id || !formData.customerId"
             :customer-id="formData.customerId"
           />
-          <wd-form-item v-if="props.id" title="期数" title-width="200rpx" :value="formData.period !== undefined && formData.period !== null ? String(formData.period) : '-'" />
+          <wd-form-item v-if="props.id" title="期数" title-width="200rpx" :value="formData.period" />
           <wd-form-item title="计划回款金额" title-width="200rpx" prop="price">
             <wd-input-number v-model="formData.price" :min="0.01" :precision="2" input-type="number" allow-null placeholder="请输入计划回款金额" />
           </wd-form-item>
