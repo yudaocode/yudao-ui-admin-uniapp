@@ -1,10 +1,8 @@
 <script lang="ts" setup>
-import type { WorkflowGraphNode, WorkflowRefOption } from '../utils/graph'
 import type { AiModelRespVO } from '@/api/ai1/model/model'
+import type { WorkflowGraphNode, WorkflowRefOption } from '@/pages-ai1/workflow/utils'
 
 import { computed, inject, ref, watch } from 'vue'
-
-import { toFiniteNumber } from '@/utils/number'
 
 import {
   getNodeTypeTitle,
@@ -12,7 +10,9 @@ import {
   WORKFLOW_GRAPH_EDITOR_KEY,
   WORKFLOW_HTTP_BODY_TYPES,
   WORKFLOW_HTTP_METHODS,
-} from '../utils/graph'
+} from '@/pages-ai1/workflow/utils'
+import { toFiniteNumber } from '@/utils/number'
+
 import GraphParamList from './graph-param-list.vue'
 
 const props = withDefaults(defineProps<{

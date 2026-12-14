@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import type { WorkflowGraphNode, WorkflowGraphParam, WorkflowRefOption } from '../utils/graph'
+import type { WorkflowGraphNode, WorkflowGraphParam, WorkflowRefOption } from '@/pages-ai1/workflow/utils'
 
 import { computed, inject } from 'vue'
 
-import { flattenGraphParams, WORKFLOW_DATA_TYPES, WORKFLOW_GRAPH_EDITOR_KEY, WORKFLOW_REF_TYPES } from '../utils/graph'
+import { flattenGraphParams, WORKFLOW_DATA_TYPES, WORKFLOW_GRAPH_EDITOR_KEY, WORKFLOW_REF_TYPES } from '@/pages-ai1/workflow/utils'
 
 const props = withDefaults(defineProps<{
   node: WorkflowGraphNode // 当前节点

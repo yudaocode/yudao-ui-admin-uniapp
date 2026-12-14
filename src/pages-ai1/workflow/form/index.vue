@@ -9,13 +9,13 @@ import { computed, onMounted, ref } from 'vue'
 import { createWorkflow, getWorkflow, updateWorkflow } from '@/api/ai1/workflow'
 import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions } from '@/hooks/useDict'
+import { parseWorkflowGraph } from '@/pages-ai1/workflow/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 
 import GraphEditor from '../components/graph-editor.vue'
 import TestForm from '../components/test-form.vue'
-import { parseWorkflowGraph } from '../utils/graph'
 
 const props = defineProps<{
   id?: number | any

@@ -1,15 +1,13 @@
 <script lang="ts" setup>
-import type { WorkflowGraph, WorkflowGraphEdge, WorkflowGraphEditorContext, WorkflowGraphNode } from '../utils/graph'
 import type { TagType } from '@wot-ui/ui/components/wd-tag/types'
 import type { AiModelRespVO } from '@/api/ai1/model/model'
+import type { WorkflowGraph, WorkflowGraphEdge, WorkflowGraphEditorContext, WorkflowGraphNode } from '@/pages-ai1/workflow/utils'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, provide, reactive, ref, watch } from 'vue'
 
 import { getSimpleModelList } from '@/api/ai1/model/model'
-import { AiModelTypeEnum } from '@/utils/constants'
-
 import {
   addGraphEdge,
   addGraphNode,
@@ -29,7 +27,9 @@ import {
   WORKFLOW_GRAPH_EDITOR_KEY,
   WORKFLOW_HTTP_METHODS,
   WORKFLOW_NODE_TYPES,
-} from '../utils/graph'
+} from '@/pages-ai1/workflow/utils'
+import { AiModelTypeEnum } from '@/utils/constants'
+
 import GraphNodePopup from './graph-node-popup.vue'
 
 const props = withDefaults(defineProps<{
