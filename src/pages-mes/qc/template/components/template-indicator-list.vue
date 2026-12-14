@@ -61,7 +61,7 @@ const indicatorDisplay = computed(() => {
   return selectedIndicator.value
     ? `${selectedIndicator.value.name}（${selectedIndicator.value.code}）`
     : formData.value.indicatorName
-      ? `${formData.value.indicatorName}（${formData.value.indicatorCode || '-'}）`
+      ? `${formData.value.indicatorName}（${formData.value.indicatorCode || ''}）`
       : ''
 })
 
@@ -198,6 +198,17 @@ async function handleDelete(item: MesQcTemplateIndicatorRespVO) {
   loadList()
 }
 
+/** 格式化带单位的数值：数值为空时不显示单位 */
+function formatValueWithUnit(value: unknown, unit?: string) {
+  const text = formatDisplayValue(value)
+  return text && unit ? `${text} ${unit}` : text
+}
+
+/** 格式化误差范围：仅上下限都有值时显示 ~ */
+function formatThresholdRange(min: unknown, max: unknown) {
+  return [formatDisplayValue(min), formatDisplayValue(max)].filter(Boolean).join(' ~ ')
+}
+
 /** 初始化 */
 onMounted(() => {
   uni.$on('mes:qc:template:reload', loadList)
@@ -241,25 +252,25 @@ onUnmounted(() => {
         <view class="mb-12rpx flex items-start justify-between gap-16rpx">
           <view class="min-w-0 flex-1">
             <view class="truncate text-28rpx text-[#333] font-semibold">
-              {{ item.indicatorName || '-' }}
+              {{ item.indicatorName }}
             </view>
             <view class="mt-6rpx truncate text-24rpx text-[#999]">
-              {{ item.indicatorCode || '-' }}
+              {{ item.indicatorCode }}
             </view>
           </view>
           <dict-tag v-if="item.indicatorType != null" :type="DICT_TYPE.MES_INDICATOR_TYPE" :value="item.indicatorType" />
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          <text class="text-[#999]">检测工具：</text>{{ item.indicatorTool || '-' }}
+          <text class="text-[#999]">检测工具：</text>{{ item.indicatorTool }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          <text class="text-[#999]">检测方法：</text>{{ item.checkMethod || '-' }}
+          <text class="text-[#999]">检测方法：</text>{{ item.checkMethod }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          <text class="text-[#999]">标准值：</text>{{ formatDisplayValue(item.standardValue) }} {{ item.unitMeasureName || '' }}
+          <text class="text-[#999]">标准值：</text>{{ formatValueWithUnit(item.standardValue, item.unitMeasureName) }}
         </view>
         <view class="mb-16rpx text-26rpx text-[#666]">
-          <text class="text-[#999]">误差范围：</text>{{ formatDisplayValue(item.thresholdMin) }} ~ {{ formatDisplayValue(item.thresholdMax) }}
+          <text class="text-[#999]">误差范围：</text>{{ formatThresholdRange(item.thresholdMin, item.thresholdMax) }}
         </view>
         <view v-if="hasAccessByCodes(['mes:qc-template:update'])" class="flex gap-16rpx">
           <wd-button class="flex-1" size="small" variant="plain" @click="handleEdit(item)">
