@@ -232,10 +232,11 @@ onMounted(async () => {
             @click="openPackageDatePicker"
           />
           <wd-datetime-picker
-            v-model="formData.packageDate"
             v-model:visible="pickerVisible.packageDate"
+            :model-value="formData.packageDate ?? ''"
             title="请选择装箱日期"
             type="date"
+            @update:model-value="formData.packageDate = $event === '' ? undefined : $event"
           />
           <wd-form-item
             v-if="isHeaderReadonly"

@@ -62,7 +62,7 @@ async function handleSubmit() {
   }
   // 迭代周期校验：开始时间必须早于结束时间
   const { startTime, endTime } = formData.value
-  if (startTime != null && endTime != null && Number(startTime) >= Number(endTime)) {
+  if (startTime != null && endTime != null && startTime >= endTime) {
     toast.warning('迭代开始时间必须早于结束时间')
     return
   }

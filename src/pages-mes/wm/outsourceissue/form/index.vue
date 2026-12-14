@@ -311,10 +311,11 @@ onMounted(async () => {
             @click="openIssueDatePicker"
           />
           <wd-datetime-picker
-            v-model="formData.issueDate"
             v-model:visible="pickerVisible.issueDate"
+            :model-value="formData.issueDate ?? ''"
             title="请选择发料日期"
             type="datetime"
+            @update:model-value="formData.issueDate = $event === '' ? undefined : $event"
           />
           <WorkOrderFormPicker
             v-model="formData.workOrderId"

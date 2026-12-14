@@ -141,7 +141,7 @@ onMounted(async () => {
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
           <wd-cell title="出库单号" :value="formData.no || '保存时自动生成'" />
-          <wd-form-item title="出库时间" title-width="220rpx" prop="outTime" is-link :value="formatDate(formData.outTime) || ''" placeholder="请选择出库时间" @click="dateVisible.outTime = true" />
+          <wd-form-item title="出库时间" title-width="220rpx" prop="outTime" is-link :value="formatDate(formData.outTime)" placeholder="请选择出库时间" @click="dateVisible.outTime = true" />
           <wd-datetime-picker v-model="formData.outTime" v-model:visible="dateVisible.outTime" title="请选择出库时间" type="date" />
           <CustomerFormPicker v-model="formData.customerId" />
           <wd-form-item title="备注" title-width="220rpx" prop="remark">

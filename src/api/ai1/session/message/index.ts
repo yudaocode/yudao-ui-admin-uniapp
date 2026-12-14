@@ -62,7 +62,7 @@ export interface AiSessionMessageRespVO {
   }[] // 附件，仅用户消息
   chunks?: SessionMessageChunk[] // 知识库引用
   webSearchPages?: SessionMessageWebPage[] // 联网搜索结果
-  createTime: string // 创建时间
+  createTime: Date | number // 创建时间
 }
 
 /** AI 会话消息分页 Request VO */

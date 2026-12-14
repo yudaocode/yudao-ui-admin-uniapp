@@ -12,7 +12,7 @@ export interface KnowledgeSegment {
   tokens?: number // Token 数
   retrievalCount?: number // 召回次数
   status?: number // 状态，参见 CommonStatusEnum 枚举
-  createTime?: number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 查询知识库分段分页 */

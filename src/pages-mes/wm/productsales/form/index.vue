@@ -435,10 +435,11 @@ onMounted(async () => {
             @click="openSalesDatePicker"
           />
           <wd-datetime-picker
-            v-model="formData.salesDate"
             v-model:visible="pickerVisible.salesDate"
+            :model-value="formData.salesDate ?? ''"
             title="请选择出库日期"
             type="datetime"
+            @update:model-value="formData.salesDate = $event === '' ? undefined : $event"
           />
           <ClientFormPicker
             v-model="formData.clientId"

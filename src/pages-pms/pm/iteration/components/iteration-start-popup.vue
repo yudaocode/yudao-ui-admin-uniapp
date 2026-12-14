@@ -12,8 +12,8 @@ const toast = useToast()
 const visible = ref(false)
 const submitting = ref(false)
 const iterationId = ref(0)
-const startTime = ref<Date | ''>('') // 开始时间选择器值，空字符串承接未选择
-const endTime = ref<Date | ''>('') // 结束时间选择器值，空字符串承接未选择
+const startTime = ref<Date>() // 开始时间
+const endTime = ref<Date>() // 结束时间
 
 /** 打开弹窗（回显迭代已有周期） */
 function open(iteration: PmsIterationRespVO) {
@@ -21,8 +21,8 @@ function open(iteration: PmsIterationRespVO) {
     return
   }
   iterationId.value = iteration.id
-  startTime.value = iteration.startTime || ''
-  endTime.value = iteration.endTime || ''
+  startTime.value = iteration.startTime
+  endTime.value = iteration.endTime
   visible.value = true
 }
 
@@ -59,10 +59,10 @@ defineExpose({ open })
       </view>
       <wd-cell-group border>
         <wd-cell title="开始时间" title-width="200rpx">
-          <wd-datetime-picker v-model="startTime" type="datetime" placeholder="请选择开始时间" />
+          <wd-datetime-picker :model-value="startTime ?? ''" type="datetime" placeholder="请选择开始时间" @update:model-value="startTime = $event === '' ? undefined : $event" />
         </wd-cell>
         <wd-cell title="结束时间" title-width="200rpx">
-          <wd-datetime-picker v-model="endTime" type="datetime" placeholder="请选择结束时间" />
+          <wd-datetime-picker :model-value="endTime ?? ''" type="datetime" placeholder="请选择结束时间" @update:model-value="endTime = $event === '' ? undefined : $event" />
         </wd-cell>
       </wd-cell-group>
       <view class="mt-32rpx flex gap-24rpx">

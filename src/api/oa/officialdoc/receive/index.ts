@@ -9,7 +9,7 @@ export interface OaOfficialDocReceiveSaveReqVO {
   secrecyLevel?: number // 密级，字典 oa_official_doc_secret_level
   urgencyLevel?: number // 紧急程度，字典 oa_official_doc_urgency_level
   receiveType?: number // 收文类型，字典 oa_official_doc_receive_type
-  receiveTime?: number // 收文时间
+  receiveTime?: Date | number // 收文时间
   receiveDeptId?: number // 收文部门编号
   handlerUserId?: number // 主办人用户编号
   instruction?: string // 领导批示
@@ -36,7 +36,7 @@ export interface OaOfficialDocReceiveRespVO {
   secrecyLevel?: number // 密级，字典 oa_official_doc_secret_level
   urgencyLevel?: number // 紧急程度，字典 oa_official_doc_urgency_level
   receiveType?: number // 收文类型，字典 oa_official_doc_receive_type
-  receiveTime?: number // 收文时间
+  receiveTime?: Date | number // 收文时间
   receiveDeptId?: number // 收文部门编号
   receiveDeptName?: string // 收文部门
   handlerUserId?: number // 主办人用户编号

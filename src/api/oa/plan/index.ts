@@ -10,8 +10,8 @@ export interface OaPlanSaveReqVO {
   label?: string // 标签
   content: string // 计划内容
   summary?: string // 计划总结
-  startTime: number // 开始时间
-  endTime: number // 结束时间
+  startTime: Date | number // 开始时间
+  endTime: Date | number // 结束时间
   fileUrls?: string[] // 附件地址列表
 }
 
@@ -29,8 +29,8 @@ export interface OaPlanRespVO {
   content: string // 计划内容
   summary?: string // 计划总结
   comment?: string // 计划点评
-  startTime: number // 开始时间
-  endTime: number // 结束时间
+  startTime: Date | number // 开始时间
+  endTime: Date | number // 结束时间
   fileUrls?: string[] // 附件地址列表
   createTime: Date // 创建时间
 }

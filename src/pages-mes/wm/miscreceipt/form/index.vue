@@ -237,10 +237,11 @@ onMounted(() => {
             @click="openReceiptDatePicker"
           />
           <wd-datetime-picker
-            v-model="formData.receiptDate"
             v-model:visible="pickerVisible.receiptDate"
+            :model-value="formData.receiptDate ?? ''"
             title="请选择入库日期"
             type="date"
+            @update:model-value="formData.receiptDate = $event === '' ? undefined : $event"
           />
           <wd-form-item title="来源单据类型" title-width="200rpx" prop="sourceDocType">
             <wd-input v-model="formData.sourceDocType" clearable :disabled="isHeaderReadonly" placeholder="请输入来源单据类型" />

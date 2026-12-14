@@ -254,9 +254,9 @@ onMounted(async () => {
                 <wd-input v-model="formData.name" clearable placeholder="请输入活动名称" />
               </wd-form-item>
               <wd-form-item title="开始时间" title-width="200rpx" prop="startTime" is-link placeholder="请选择开始时间" :value="formatDateTime(formData.startTime)" @click="pickerVisible.startTime = true" />
-              <wd-datetime-picker v-model="formData.startTime" v-model:visible="pickerVisible.startTime" title="请选择开始时间" type="datetime" />
+              <wd-datetime-picker v-model:visible="pickerVisible.startTime" :model-value="formData.startTime ?? ''" title="请选择开始时间" type="datetime" @update:model-value="formData.startTime = $event === '' ? undefined : $event" />
               <wd-form-item title="结束时间" title-width="200rpx" prop="endTime" is-link placeholder="请选择结束时间" :value="formatDateTime(formData.endTime)" @click="pickerVisible.endTime = true" />
-              <wd-datetime-picker v-model="formData.endTime" v-model:visible="pickerVisible.endTime" title="请选择结束时间" type="datetime" />
+              <wd-datetime-picker v-model:visible="pickerVisible.endTime" :model-value="formData.endTime ?? ''" title="请选择结束时间" type="datetime" @update:model-value="formData.endTime = $event === '' ? undefined : $event" />
               <wd-form-item title="条件类型" title-width="200rpx" prop="conditionType" center>
                 <wd-radio-group v-model="formData.conditionType" type="button">
                   <wd-radio

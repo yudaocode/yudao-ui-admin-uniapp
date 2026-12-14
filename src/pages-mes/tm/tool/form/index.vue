@@ -172,7 +172,7 @@ onMounted(() => {
           </wd-form-item>
           <yd-form-picker v-model="formData.status" label="状态" label-width="220rpx" prop="status" :dict-type="DICT_TYPE.MES_TM_TOOL_STATUS" placeholder="请选择状态" disabled />
           <yd-form-picker v-model="formData.maintenType" label="保养维护类型" label-width="220rpx" prop="maintenType" :dict-type="DICT_TYPE.MES_TM_MAINTEN_TYPE" placeholder="请选择保养维护类型" />
-          <wd-form-item v-if="formData.maintenType === MesMaintenTypeEnum.REGULAR" title="下次保养日期" title-width="220rpx" prop="nextMaintenDate" is-link :value="formatDateTime(formData.nextMaintenDate) || ''" placeholder="请选择下次保养日期" @click="dateVisible.nextMaintenDate = true" />
+          <wd-form-item v-if="formData.maintenType === MesMaintenTypeEnum.REGULAR" title="下次保养日期" title-width="220rpx" prop="nextMaintenDate" is-link :value="formatDateTime(formData.nextMaintenDate)" placeholder="请选择下次保养日期" @click="dateVisible.nextMaintenDate = true" />
           <wd-datetime-picker v-model:visible="dateVisible.nextMaintenDate" :model-value="formData.nextMaintenDate ?? ''" title="请选择下次保养日期" type="datetime" @update:model-value="formData.nextMaintenDate = $event === '' ? undefined : $event" />
           <wd-form-item v-if="formData.maintenType === MesMaintenTypeEnum.USAGE" title="下次保养周期" title-width="220rpx" prop="nextMaintenPeriod" center>
             <wd-input-number v-model="formData.nextMaintenPeriod" allow-null :min="1" :precision="0" />

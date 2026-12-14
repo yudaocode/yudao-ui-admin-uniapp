@@ -17,7 +17,7 @@ export interface ErpStockOutPageReqVO extends PageParam {
 export interface ErpStockOutSaveReqVO {
   id?: number // 出库编号
   customerId?: number // 客户编号
-  outTime: Date | string | number // 出库时间
+  outTime: Date | number // 出库时间
   remark?: string // 备注
   fileUrl?: string // 附件 URL
   items: ErpStockOutItemSaveReqVO[] // 出库项列表
@@ -39,7 +39,7 @@ export interface ErpStockOutRespVO {
   no: string // 出库单号
   customerId?: number // 客户编号
   customerName?: string // 客户名称
-  outTime: Date // 出库时间
+  outTime: Date | number // 出库时间
   totalCount: number // 合计数量
   totalPrice: number // 合计金额，单位：元
   status: number // 状态，参见 ErpAuditStatus 枚举

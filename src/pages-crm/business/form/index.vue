@@ -168,7 +168,7 @@ onMounted(async () => {
             :status-type-id="formData.statusTypeId"
           />
           <wd-form-item title="预计成交日期" title-width="200rpx" prop="dealTime" is-link placeholder="请选择预计成交日期" :value="formatDate(formData.dealTime)" @click="pickerVisible.dealTime = true" />
-          <wd-datetime-picker v-model="formData.dealTime" v-model:visible="pickerVisible.dealTime" title="请选择预计成交日期" type="date" />
+          <wd-datetime-picker v-model:visible="pickerVisible.dealTime" :model-value="formData.dealTime ?? ''" title="请选择预计成交日期" type="date" @update:model-value="formData.dealTime = $event === '' ? undefined : $event" />
           <wd-form-item title="整单折扣(%)" title-width="200rpx" prop="discountPercent">
             <wd-input-number v-model="formData.discountPercent" :min="0" :max="100" :precision="2" input-type="number" placeholder="请输入整单折扣(%)" />
           </wd-form-item>

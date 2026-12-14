@@ -37,7 +37,6 @@ const fmsStore = useFmsStore()
 const accountSet = ref<FmsAccountSetRespVO>()
 const formLoading = ref(false)
 const startTimeVisible = ref(false) // 启用期间选择器显隐
-const startTimePicker = ref<number | string>(dayjs().startOf('month').valueOf()) // 启用期间本地值
 const formData = ref<FmsAccountSetInitializeReqVO>({
   accountSetId: 0,
   currencyCode: FmsCurrencyCode.RMB,
@@ -51,7 +50,7 @@ const levelOptions = Array.from({ length: 8 }, (_, index) => ({
   label: `${index + 1} 级`,
   value: index + 1,
 })) // 科目级次选项（1-8 级）
-const startTimeText = computed(() => formatDate(formData.value.startTime, 'YYYY-MM') || '') // 启用期间展示文案
+const startTimeText = computed(() => formatDate(formData.value.startTime, 'YYYY-MM')) // 启用期间展示文案
 const formSchema = createFormSchema({
   startTime: [{ required: true, message: '启用期间不能为空' }],
   standard: [{ required: true, message: '会计制度不能为空' }],
@@ -67,13 +66,6 @@ const formRef = ref<FormInstance>()
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus('/pages-fms/config/account-set/index')
-}
-
-/** 启用期间选择确认 */
-function handleStartTimeConfirm() {
-  formData.value.startTime = startTimePicker.value
-    ? dayjs(Number(startTimePicker.value)).startOf('month').valueOf()
-    : 0
 }
 
 /** 提交初始化 */
@@ -131,11 +123,10 @@ onMounted(async () => {
             @click="startTimeVisible = true"
           />
           <wd-datetime-picker
-            v-model="startTimePicker"
+            v-model="formData.startTime"
             v-model:visible="startTimeVisible"
             title="请选择启用期间"
             type="year-month"
-            @confirm="handleStartTimeConfirm"
           />
           <yd-form-picker
             v-model="formData.standard"

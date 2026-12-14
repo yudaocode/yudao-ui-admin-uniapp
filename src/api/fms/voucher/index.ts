@@ -8,7 +8,7 @@ export interface FmsVoucherRespVO {
   voucherWordId: number // 凭证字编号
   voucherWordName: string // 凭证字
   voucherNumber: number // 凭证号
-  voucherTime: Date // 凭证日期
+  voucherTime: Date | number // 凭证日期
   attachmentUrls: string[] // 附件地址数组
   attachmentCount: number // 附件数
   debitAmount: number // 借方金额
@@ -63,7 +63,7 @@ export interface FmsVoucherSaveReqVO {
   accountSetId: number // 账套编号
   voucherWordId: number // 凭证字编号
   voucherNumber: number // 凭证号
-  voucherTime: number // 凭证日期
+  voucherTime: Date | number // 凭证日期
   attachmentCount: number // 附单据张数
   entries: FmsVoucherEntrySaveReqVO[] // 凭证分录数组
 }

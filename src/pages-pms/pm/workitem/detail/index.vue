@@ -111,7 +111,7 @@ const inlineVisible = ref(false)
 const inlineSaving = ref(false)
 const inlineField = ref<InlineField>('priority') // 当前编辑的属性
 const editValue = ref<any>() // 当前编辑值（非时间字段）
-const editTime = ref<Date | ''>('') // 当前编辑值（时间字段），空字符串承接未选择
+const editTime = ref<Date>() // 当前编辑值（时间字段）
 const editTimeVisible = ref(false) // 时间选择器显示状态
 
 const inlineFieldTitle = computed(
@@ -136,7 +136,7 @@ function openInlineEditor(field: InlineField) {
   }
   inlineField.value = field
   if (field === 'startTime' || field === 'endTime') {
-    editTime.value = detailData.value[field] || ''
+    editTime.value = detailData.value[field]
   } else {
     editValue.value = detailData.value[field]
   }
@@ -153,7 +153,7 @@ async function saveInlineField() {
     const field = inlineField.value
     const value
       = field === 'startTime' || field === 'endTime'
-        ? editTime.value || undefined
+        ? editTime.value
         : editValue.value
     await updateWorkItem({ ...detailData.value, [field]: value })
     toast.success('工作项已更新')
@@ -548,18 +548,18 @@ onUnload(() => {
             >
               <text
                 class="text-28rpx"
-                :class="editTime === '' ? 'text-[#999]' : 'text-[#333]'"
+                :class="editTime == null ? 'text-[#999]' : 'text-[#333]'"
               >
                 {{
-                  editTime === ""
+                  editTime == null
                     ? `请选择${inlineFieldTitle}`
                     : formatDateTime(editTime)
                 }}
               </text>
               <text
-                v-if="editTime !== ''"
+                v-if="editTime != null"
                 class="shrink-0 text-26rpx text-[#1677ff]"
-                @click.stop="editTime = ''"
+                @click.stop="editTime = undefined"
               >
                 清空
               </text>
@@ -585,10 +585,11 @@ onUnload(() => {
         </view>
       </view>
       <wd-datetime-picker
-        v-model="editTime"
         v-model:visible="editTimeVisible"
+        :model-value="editTime ?? ''"
         type="datetime"
         :title="inlineFieldTitle"
+        @update:model-value="editTime = $event === '' ? undefined : $event"
       />
     </wd-popup>
 

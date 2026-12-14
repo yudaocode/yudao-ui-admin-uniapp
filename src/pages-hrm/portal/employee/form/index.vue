@@ -59,7 +59,7 @@
           >
             <view class="w-full" @click="birthdayVisible = true">
               <wd-input
-                :model-value="formatDateTime(birthdayPicker) || ''"
+                :model-value="formatDateTime(formData.birthday)"
                 readonly
                 align-right
                 placeholder="请选择出生时间"
@@ -67,10 +67,11 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="birthdayPicker"
             v-model:visible="birthdayVisible"
+            :model-value="formData.birthday ?? ''"
             type="datetime"
             title="出生时间"
+            @update:model-value="formData.birthday = $event === '' ? undefined : $event"
           />
           <yd-form-picker
             v-if="isEditable('highestEducation')"
@@ -122,7 +123,6 @@ const toast = useToast()
 const formRef = ref<any>() // 表单引用
 const formLoading = ref(false) // 表单提交状态
 const birthdayVisible = ref(false) // 出生时间选择
-const birthdayPicker = ref<number | string>('') // 出生时间本地值
 const editableFields = ref<Set<string>>(new Set()) // 允许编辑的字段
 const formData = ref<PortalEmployeeUpdateReq>({}) // 表单数据
 
@@ -173,16 +173,10 @@ async function getDetail() {
   formData.value = Object.fromEntries(
     Object.entries(employeeFormData).filter(([name]) => editableFields.value.has(name)),
   )
-  birthdayPicker.value = employee.birthday && isEditable('birthday')
-    ? employee.birthday
-    : ''
 }
 
 /** 提交表单 */
 async function handleSubmit() {
-  if (isEditable('birthday')) {
-    formData.value.birthday = birthdayPicker.value ? Number(birthdayPicker.value) : undefined
-  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return

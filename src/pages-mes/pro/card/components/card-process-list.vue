@@ -244,10 +244,10 @@ onUnmounted(() => {
                 <wd-input-number v-model="formData.sort" :min="0" :precision="0" />
               </wd-form-item>
               <ProcessFormPicker v-model="formData.processId" label="工序" label-width="220rpx" prop="processId" placeholder="请选择工序" />
-              <wd-form-item title="进入时间" title-width="220rpx" prop="inputTime" is-link :value="formatDateTime(formData.inputTime) || ''" placeholder="请选择进入时间" @click="dateVisible.inputTime = true" />
-              <wd-datetime-picker v-model="formData.inputTime" v-model:visible="dateVisible.inputTime" title="请选择进入时间" type="datetime" />
-              <wd-form-item title="出工序时间" title-width="220rpx" prop="outputTime" is-link :value="formatDateTime(formData.outputTime) || ''" placeholder="请选择出工序时间" @click="dateVisible.outputTime = true" />
-              <wd-datetime-picker v-model="formData.outputTime" v-model:visible="dateVisible.outputTime" title="请选择出工序时间" type="datetime" />
+              <wd-form-item title="进入时间" title-width="220rpx" prop="inputTime" is-link :value="formatDateTime(formData.inputTime)" placeholder="请选择进入时间" @click="dateVisible.inputTime = true" />
+              <wd-datetime-picker v-model:visible="dateVisible.inputTime" :model-value="formData.inputTime ?? ''" title="请选择进入时间" type="datetime" @update:model-value="formData.inputTime = $event === '' ? undefined : $event" />
+              <wd-form-item title="出工序时间" title-width="220rpx" prop="outputTime" is-link :value="formatDateTime(formData.outputTime)" placeholder="请选择出工序时间" @click="dateVisible.outputTime = true" />
+              <wd-datetime-picker v-model:visible="dateVisible.outputTime" :model-value="formData.outputTime ?? ''" title="请选择出工序时间" type="datetime" @update:model-value="formData.outputTime = $event === '' ? undefined : $event" />
               <wd-form-item title="投入数量" title-width="220rpx" prop="inputQuantity" center>
                 <wd-input-number
                   :model-value="formData.inputQuantity ?? ''"

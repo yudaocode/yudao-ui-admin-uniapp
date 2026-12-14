@@ -192,7 +192,7 @@ onMounted(async () => {
             <wd-input-number v-model="formData.price" :min="0.01" :precision="2" input-type="number" allow-null placeholder="请输入回款金额" />
           </wd-form-item>
           <wd-form-item title="回款日期" title-width="200rpx" prop="returnTime" is-link placeholder="请选择回款日期" :value="formatDate(formData.returnTime)" @click="pickerVisible.returnTime = true" />
-          <wd-datetime-picker v-model="formData.returnTime" v-model:visible="pickerVisible.returnTime" title="请选择回款日期" type="date" />
+          <wd-datetime-picker v-model:visible="pickerVisible.returnTime" :model-value="formData.returnTime ?? ''" title="请选择回款日期" type="date" @update:model-value="formData.returnTime = $event === '' ? undefined : $event" />
           <UserFormPicker v-model="formData.ownerUserId" label="负责人" prop="ownerUserId" placeholder="请选择负责人" :disabled="!!props.id" />
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
             <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />

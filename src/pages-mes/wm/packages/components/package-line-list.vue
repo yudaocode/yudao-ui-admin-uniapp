@@ -343,10 +343,11 @@ onUnmounted(() => {
   </wd-popup>
 
   <wd-datetime-picker
-    v-model="lineFormData.expireDate"
     v-model:visible="expirePickerVisible"
+    :model-value="lineFormData.expireDate ?? ''"
     title="请选择有效期"
     type="date"
+    @update:model-value="lineFormData.expireDate = $event === '' ? undefined : $event"
   />
   <!-- 工单选择弹窗 -->
   <WorkOrderPicker ref="workOrderPickerRef" @confirm="handleWorkOrderConfirm" />

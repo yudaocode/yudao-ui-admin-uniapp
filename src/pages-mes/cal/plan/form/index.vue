@@ -182,10 +182,10 @@ onMounted(() => {
             <wd-input v-model="formData.name" placeholder="请输入计划名称" clearable />
           </wd-form-item>
           <yd-form-picker v-model="formData.calendarType" label="班组类型" label-width="220rpx" prop="calendarType" :dict-type="DICT_TYPE.MES_CAL_CALENDAR_TYPE" placeholder="请选择班组类型" />
-          <wd-form-item title="开始日期" title-width="220rpx" prop="startDate" is-link :value="formatDateTime(formData.startDate) || ''" placeholder="请选择开始日期" @click="dateVisible.startDate = true" />
-          <wd-datetime-picker v-model="formData.startDate" v-model:visible="dateVisible.startDate" title="请选择开始日期" type="date" />
-          <wd-form-item title="结束日期" title-width="220rpx" prop="endDate" is-link :value="formatDateTime(formData.endDate) || ''" placeholder="请选择结束日期" @click="dateVisible.endDate = true" />
-          <wd-datetime-picker v-model="formData.endDate" v-model:visible="dateVisible.endDate" title="请选择结束日期" type="date" />
+          <wd-form-item title="开始日期" title-width="220rpx" prop="startDate" is-link :value="formatDateTime(formData.startDate)" placeholder="请选择开始日期" @click="dateVisible.startDate = true" />
+          <wd-datetime-picker v-model:visible="dateVisible.startDate" :model-value="formData.startDate ?? ''" title="请选择开始日期" type="date" @update:model-value="formData.startDate = $event === '' ? undefined : $event" />
+          <wd-form-item title="结束日期" title-width="220rpx" prop="endDate" is-link :value="formatDateTime(formData.endDate)" placeholder="请选择结束日期" @click="dateVisible.endDate = true" />
+          <wd-datetime-picker v-model:visible="dateVisible.endDate" :model-value="formData.endDate ?? ''" title="请选择结束日期" type="date" @update:model-value="formData.endDate = $event === '' ? undefined : $event" />
           <yd-form-picker v-model="formData.shiftType" label="轮班方式" label-width="220rpx" prop="shiftType" :dict-type="DICT_TYPE.MES_CAL_SHIFT_TYPE" placeholder="请选择轮班方式" />
           <yd-form-picker v-if="showShiftMethod" v-model="formData.shiftMethod" label="倒班方式" label-width="220rpx" prop="shiftMethod" :dict-type="DICT_TYPE.MES_CAL_SHIFT_METHOD" placeholder="请选择倒班方式" />
           <wd-form-item v-if="formData.shiftMethod === MesCalShiftMethodEnum.DAY" title="倒班天数" title-width="220rpx" prop="shiftCount" center>

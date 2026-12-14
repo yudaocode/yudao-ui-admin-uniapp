@@ -25,9 +25,9 @@ export interface MesProTaskSaveReqVO {
   processId?: number // 工序编号
   itemId?: number // 产品物料编号
   quantity?: number // 排产数量
-  startTime?: number // 开始生产时间
+  startTime?: Date | number // 开始生产时间
   duration?: number // 生产时长（工作日）
-  endTime?: number // 结束生产时间
+  endTime?: Date | number // 结束生产时间
   colorCode?: string // 甘特图显示颜色
   remark?: string // 备注
 }
@@ -45,8 +45,8 @@ export interface GanttDataRespVO {
   quantity?: number // 排产数量
   progress?: number // 完成进度（0~1）
   color?: string // 甘特图颜色
-  startDate?: number // 开始时间
-  endDate?: number // 结束时间
+  startDate?: Date | number // 开始时间
+  endDate?: Date | number // 结束时间
   duration?: number // 生产时长
 }
 
@@ -76,9 +76,9 @@ export interface MesProTaskRespVO {
   changedQuantity?: number // 调整数量
   clientId?: number // 客户编号
   clientName?: string // 客户名称
-  startTime?: number // 开始生产时间
+  startTime?: Date | number // 开始生产时间
   duration?: number // 生产时长（工作日）
-  endTime?: number // 结束生产时间
+  endTime?: Date | number // 结束生产时间
   colorCode?: string // 甘特图显示颜色
   requestDate?: Date // 需求日期
   finishDate?: Date // 完成日期

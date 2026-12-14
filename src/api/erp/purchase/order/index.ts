@@ -21,7 +21,7 @@ export interface ErpPurchaseOrderSaveReqVO {
   id?: number // 编号
   supplierId: number // 供应商编号
   accountId?: number // 结算账户编号
-  orderTime: Date | string | number // 采购时间
+  orderTime: Date | number // 采购时间
   discountPercent?: number // 优惠率，百分比
   depositPrice?: number // 定金金额，单位：元
   fileUrl?: string // 附件地址
@@ -48,7 +48,7 @@ export interface ErpPurchaseOrderRespVO {
   supplierId: number // 供应商编号
   supplierName?: string // 供应商名称
   accountId: number // 结算账户编号
-  orderTime: Date // 采购时间
+  orderTime: Date | number // 采购时间
   totalCount: number // 合计数量
   totalPrice: number // 最终合计价格
   totalProductPrice: number // 合计产品价格，单位：元

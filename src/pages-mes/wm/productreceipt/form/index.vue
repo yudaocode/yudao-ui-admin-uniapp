@@ -295,10 +295,11 @@ onMounted(() => {
             @click="openReceiptDatePicker"
           />
           <wd-datetime-picker
-            v-model="formData.receiptDate"
             v-model:visible="pickerVisible.receiptDate"
+            :model-value="formData.receiptDate ?? ''"
             title="请选择入库日期"
             type="date"
+            @update:model-value="formData.receiptDate = $event === '' ? undefined : $event"
           />
           <WorkOrderFormPicker v-model="formData.workOrderId" label="生产工单" label-width="200rpx" prop="workOrderId" placeholder="请选择生产工单" :disabled="isHeaderReadonly" @change="handleWorkOrderChange" />
           <wd-form-item title="产品物料" title-width="200rpx">

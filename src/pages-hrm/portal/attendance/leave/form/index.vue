@@ -28,7 +28,7 @@
           >
             <view class="w-full" @click="startVisible = true">
               <wd-input
-                :model-value="formatDateTime(formData.startTime) || ''"
+                :model-value="formatDateTime(formData.startTime)"
                 readonly
                 align-right
                 placeholder="请选择开始时间"
@@ -36,10 +36,11 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="formData.startTime"
             v-model:visible="startVisible"
+            :model-value="formData.startTime ?? ''"
             type="datetime"
             title="开始时间"
+            @update:model-value="formData.startTime = $event === '' ? undefined : $event"
           />
           <wd-form-item
             title="结束时间"
@@ -49,7 +50,7 @@
           >
             <view class="w-full" @click="endVisible = true">
               <wd-input
-                :model-value="formatDateTime(formData.endTime) || ''"
+                :model-value="formatDateTime(formData.endTime)"
                 readonly
                 align-right
                 placeholder="请选择结束时间"
@@ -57,10 +58,11 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="formData.endTime"
             v-model:visible="endVisible"
+            :model-value="formData.endTime ?? ''"
             type="datetime"
             title="结束时间"
+            @update:model-value="formData.endTime = $event === '' ? undefined : $event"
           />
           <wd-form-item title="请假天数" title-width="200rpx" prop="day">
             <wd-input-number
@@ -128,10 +130,7 @@ const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单引用
 const startVisible = ref(false) // 开始时间选择器显隐
 const endVisible = ref(false) // 结束时间选择器显隐
-const formData = ref({ // 表单数据
-  type: undefined as string | undefined,
-  startTime: '' as number | string,
-  endTime: '' as number | string,
+const formData = ref<Partial<PortalAttendanceLeaveCreateReq>>({ // 表单数据
   day: 1,
   reason: '',
   remark: '',
@@ -143,12 +142,12 @@ const formSchema = createFormSchema({
     required: true,
     message: '请选择结束时间',
     validator: () => {
-      if (!formData.value.endTime) {
+      if (formData.value.endTime == null) {
         return Promise.reject(new Error('请选择结束时间'))
       }
       if (
-        formData.value.startTime
-        && Number(formData.value.endTime) <= Number(formData.value.startTime)
+        formData.value.startTime != null
+        && formData.value.endTime <= formData.value.startTime
       ) {
         return Promise.reject(new Error('结束时间必须晚于开始时间'))
       }
@@ -167,18 +166,19 @@ function handleBack() {
 /** 提交请假申请 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
+  const { type, startTime, endTime, day, reason, remark } = formData.value
+  if (!valid || type == null || startTime == null || endTime == null || day == null || reason == null) {
     return
   }
   formLoading.value = true
   try {
     const data: PortalAttendanceLeaveCreateReq = {
-      type: formData.value.type!,
-      startTime: Number(formData.value.startTime),
-      endTime: Number(formData.value.endTime),
-      day: Number(formData.value.day),
-      reason: formData.value.reason,
-      remark: formData.value.remark || undefined,
+      type,
+      startTime,
+      endTime,
+      day: Number(day),
+      reason,
+      remark: remark || undefined,
     }
     await createMyAttendanceLeave(data)
     toast.success('请假申请已提交')

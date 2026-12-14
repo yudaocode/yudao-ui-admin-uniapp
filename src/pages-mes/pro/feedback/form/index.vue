@@ -476,7 +476,7 @@ onMounted(() => {
         </view>
         <wd-cell-group border>
           <UserFormPicker v-model="formData.feedbackUserId" label="报工人" label-width="220rpx" prop="feedbackUserId" placeholder="请选择报工人" :disabled="headerReadonly" />
-          <wd-form-item title="报工时间" title-width="220rpx" prop="feedbackTime" :is-link="!headerReadonly" :value="formatDateTime(formData.feedbackTime) || ''" placeholder="请选择报工时间" @click="openFeedbackTimePicker" />
+          <wd-form-item title="报工时间" title-width="220rpx" prop="feedbackTime" :is-link="!headerReadonly" :value="formatDateTime(formData.feedbackTime)" placeholder="请选择报工时间" @click="openFeedbackTimePicker" />
           <wd-datetime-picker v-model="formData.feedbackTime" v-model:visible="dateVisible.feedbackTime" title="请选择报工时间" type="datetime" />
           <UserFormPicker v-model="formData.approveUserId" label="审核人" label-width="220rpx" prop="approveUserId" placeholder="请选择审核人" :disabled="headerReadonly" />
           <wd-form-item title="备注" title-width="220rpx" prop="remark">

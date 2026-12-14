@@ -75,7 +75,7 @@ const formSchema = createFormSchema({
   date: [{ required: true, message: '日期不能为空' }],
 })
 const title = computed(() => editing.value ? '编辑特殊日期' : '新增特殊日期')
-const dateText = computed(() => formatDate(formData.value.date) || '')
+const dateText = computed(() => formatDate(formData.value.date))
 
 /** 打开弹窗 */
 function open(specialDate?: AttendanceSpecialDate) {

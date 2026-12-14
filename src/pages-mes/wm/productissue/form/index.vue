@@ -304,10 +304,11 @@ onMounted(async () => {
             @click="openRequiredTimePicker"
           />
           <wd-datetime-picker
-            v-model="formData.requiredTime"
             v-model:visible="pickerVisible.requiredTime"
+            :model-value="formData.requiredTime ?? ''"
             title="请选择需求时间"
             type="datetime"
+            @update:model-value="formData.requiredTime = $event === '' ? undefined : $event"
           />
           <WorkOrderFormPicker
             v-model="formData.workOrderId"

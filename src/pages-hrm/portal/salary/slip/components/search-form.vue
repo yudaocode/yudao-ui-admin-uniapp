@@ -138,10 +138,10 @@ const placeholder = computed(() => {
 /** 组装搜索参数 */
 function buildSearchData() {
   const startMonth = formData.startMonth
-    ? formatDate(formData.startMonth, 'YYYY-MM') || undefined
+    ? formatDate(formData.startMonth, 'YYYY-MM')
     : undefined
   const endMonth = formData.endMonth
-    ? formatDate(formData.endMonth, 'YYYY-MM') || undefined
+    ? formatDate(formData.endMonth, 'YYYY-MM')
     : undefined
   return {
     startMonth: startMonth && endMonth ? startMonth : undefined,

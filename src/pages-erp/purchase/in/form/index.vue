@@ -176,7 +176,7 @@ onMounted(async () => {
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
           <wd-cell title="入库单号" :value="formData.no || '保存时自动生成'" />
-          <wd-form-item title="入库时间" title-width="220rpx" prop="inTime" is-link :value="formatDate(formData.inTime) || ''" placeholder="请选择入库时间" @click="dateVisible.inTime = true" />
+          <wd-form-item title="入库时间" title-width="220rpx" prop="inTime" is-link :value="formatDate(formData.inTime)" placeholder="请选择入库时间" @click="dateVisible.inTime = true" />
           <wd-datetime-picker v-model="formData.inTime" v-model:visible="dateVisible.inTime" title="请选择入库时间" type="date" />
           <wd-cell title="关联订单" :value="formData.orderNo || '请选择可入库采购订单'" is-link @click="openOrderSelector" />
           <SupplierFormPicker v-model="formData.supplierId" prop="supplierId" placeholder="选择采购订单后回填" disabled />

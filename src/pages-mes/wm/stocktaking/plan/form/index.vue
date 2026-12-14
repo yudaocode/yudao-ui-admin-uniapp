@@ -183,10 +183,11 @@ onMounted(async () => {
             @click="pickerVisible.startTime = true"
           />
           <wd-datetime-picker
-            v-model="formData.startTime"
             v-model:visible="pickerVisible.startTime"
+            :model-value="formData.startTime ?? ''"
             title="请选择开始时间"
             type="datetime"
+            @update:model-value="formData.startTime = $event === '' ? undefined : $event"
           />
           <wd-form-item
             v-if="isDynamicType"
@@ -199,10 +200,11 @@ onMounted(async () => {
             @click="pickerVisible.endTime = true"
           />
           <wd-datetime-picker
-            v-model="formData.endTime"
             v-model:visible="pickerVisible.endTime"
+            :model-value="formData.endTime ?? ''"
             title="请选择结束时间"
             type="datetime"
+            @update:model-value="formData.endTime = $event === '' ? undefined : $event"
           />
           <wd-form-item title="是否盲盘" title-width="220rpx" prop="blindFlag" center>
             <wd-switch v-model="formData.blindFlag" />

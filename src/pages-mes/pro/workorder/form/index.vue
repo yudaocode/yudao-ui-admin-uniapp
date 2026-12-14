@@ -264,7 +264,7 @@ onMounted(async () => {
           <wd-form-item title="批次号" title-width="220rpx" prop="batchCode">
             <wd-input v-model="formData.batchCode" placeholder="请输入批次号" clearable />
           </wd-form-item>
-          <wd-form-item title="需求日期" title-width="220rpx" prop="requestDate" is-link :value="formatDateTime(formData.requestDate) || ''" placeholder="请选择需求日期" @click="dateVisible.requestDate = true" />
+          <wd-form-item title="需求日期" title-width="220rpx" prop="requestDate" is-link :value="formatDateTime(formData.requestDate)" placeholder="请选择需求日期" @click="dateVisible.requestDate = true" />
           <wd-datetime-picker v-model="formData.requestDate" v-model:visible="dateVisible.requestDate" title="请选择需求日期" type="date" />
           <wd-cell v-if="formData.status != null" title="工单状态">
             <dict-tag :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="formData.status" />

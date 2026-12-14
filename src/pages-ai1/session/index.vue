@@ -548,7 +548,7 @@ async function sendMessage(override?: { content: string, attachments?: string[] 
     parts: [{ id: 'p1', type: AiSessionMessagePartTypeEnum.TEXT, text: content }],
     status: AiSessionMessageStatusEnum.SUCCESS,
     attachments: attachments?.map(url => ({ name: getFileNameFromUrl(url), url })),
-    createTime: new Date(now).toISOString(),
+    createTime: now,
   })
   const assistantMessage = reactive<AiSessionMessageItem>({
     id: -now - 1,
@@ -556,7 +556,7 @@ async function sendMessage(override?: { content: string, attachments?: string[] 
     role: AiSessionMessageRoleEnum.ASSISTANT,
     parts: [],
     status: AiSessionMessageStatusEnum.GENERATING,
-    createTime: new Date(now).toISOString(),
+    createTime: now,
   })
   // 按时间正序传入，z-paging 会插入到列表最前（底部）并滚动到底部
   pagingRef.value?.addChatRecordData([userMessage, assistantMessage])

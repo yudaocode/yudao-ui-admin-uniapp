@@ -211,9 +211,9 @@ onMounted(() => {
           </wd-form-item>
           <template v-if="formData.validityType === CouponTemplateValidityTypeEnum.DATE">
             <wd-form-item title="固定开始" title-width="200rpx" prop="validStartTime" is-link placeholder="请选择固定开始时间" :value="formatDateTime(formData.validStartTime)" @click="pickerVisible.validStartTime = true" />
-            <wd-datetime-picker v-model="formData.validStartTime" v-model:visible="pickerVisible.validStartTime" title="请选择固定开始时间" type="datetime" />
+            <wd-datetime-picker v-model:visible="pickerVisible.validStartTime" :model-value="formData.validStartTime ?? ''" title="请选择固定开始时间" type="datetime" @update:model-value="formData.validStartTime = $event === '' ? undefined : $event" />
             <wd-form-item title="固定结束" title-width="200rpx" prop="validEndTime" is-link placeholder="请选择固定结束时间" :value="formatDateTime(formData.validEndTime)" @click="pickerVisible.validEndTime = true" />
-            <wd-datetime-picker v-model="formData.validEndTime" v-model:visible="pickerVisible.validEndTime" title="请选择固定结束时间" type="datetime" />
+            <wd-datetime-picker v-model:visible="pickerVisible.validEndTime" :model-value="formData.validEndTime ?? ''" title="请选择固定结束时间" type="datetime" @update:model-value="formData.validEndTime = $event === '' ? undefined : $event" />
           </template>
           <template v-else-if="formData.validityType === CouponTemplateValidityTypeEnum.TERM">
             <wd-form-item title="领取后生效(天)" title-width="200rpx" prop="fixedStartTerm" center>

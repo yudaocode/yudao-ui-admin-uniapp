@@ -47,8 +47,8 @@ export interface HrmPerformancePlanSaveReqVO {
   cycleType?: number // 考核周期类型
   cycle?: string // 考核周期
   quarter?: number // 季度
-  startTime?: number // 开始时间
-  endTime?: number // 结束时间
+  startTime?: Date | number // 开始时间
+  endTime?: Date | number // 结束时间
   description?: string // 考核说明
   scopes?: PerformanceScope[] // 考评范围列表
   assessmentTemplateId?: number // 考核模板编号
@@ -76,8 +76,8 @@ export interface HrmPerformancePlanRespVO {
   cycleType?: number // 考核周期类型
   cycle?: string // 考核周期
   quarter?: number // 季度
-  startTime?: number // 开始时间
-  endTime?: number // 结束时间
+  startTime?: Date | number // 开始时间
+  endTime?: Date | number // 结束时间
   description?: string // 考核说明
   scopes?: PerformanceScope[] // 考评范围列表
   assessmentTemplateId?: number // 考核模板编号

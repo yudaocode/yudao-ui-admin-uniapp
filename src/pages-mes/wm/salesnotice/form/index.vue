@@ -244,10 +244,11 @@ onMounted(async () => {
             @click="openSalesDatePicker"
           />
           <wd-datetime-picker
-            v-model="formData.salesDate"
             v-model:visible="pickerVisible.salesDate"
+            :model-value="formData.salesDate ?? ''"
             title="请选择发货日期"
             type="datetime"
+            @update:model-value="formData.salesDate = $event === '' ? undefined : $event"
           />
           <wd-form-item v-if="currentId" title="单据状态" title-width="200rpx" prop="status">
             <dict-tag :type="DICT_TYPE.MES_WM_SALES_NOTICE_STATUS" :value="formData.status" />

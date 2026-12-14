@@ -207,7 +207,7 @@ onMounted(async () => {
           <wd-form-item title="排产数量" title-width="220rpx" prop="quantity" center>
             <wd-input-number v-model="formData.quantity" :min="0.01" :precision="2" :disabled="readonly" />
           </wd-form-item>
-          <wd-form-item title="开始时间" title-width="220rpx" prop="startTime" :is-link="!readonly" :value="formatDateTime(formData.startTime) || ''" placeholder="请选择开始时间" @click="openStartTimePicker" />
+          <wd-form-item title="开始时间" title-width="220rpx" prop="startTime" :is-link="!readonly" :value="formatDateTime(formData.startTime)" placeholder="请选择开始时间" @click="openStartTimePicker" />
           <wd-datetime-picker v-model:visible="dateVisible.startTime" :model-value="formData.startTime ?? ''" title="请选择开始时间" type="datetime" @update:model-value="formData.startTime = $event === '' ? undefined : $event" />
           <wd-form-item title="生产时长" title-width="220rpx" prop="duration" center>
             <wd-input-number v-model="formData.duration" :min="1" :precision="0" :disabled="readonly" />

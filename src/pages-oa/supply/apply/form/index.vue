@@ -13,10 +13,10 @@
         <wd-cell-group border>
           <wd-form-item title="领用日期" title-width="200rpx" prop="applyTime">
             <view class="flex items-center justify-end gap-12rpx" @click="applyTimeVisible = true">
-              <text class="text-28rpx" :class="applyTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ applyTime === '' ? '请选择领用日期' : formatDate(applyTime) }}
+              <text class="text-28rpx" :class="formData.applyTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.applyTime == null ? '请选择领用日期' : formatDate(formData.applyTime) }}
               </text>
-              <text v-if="applyTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="applyTime = ''">
+              <text v-if="formData.applyTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.applyTime = undefined">
                 清除
               </text>
             </view>
@@ -60,7 +60,13 @@
           </wd-form-item>
         </wd-cell-group>
       </wd-form>
-      <wd-datetime-picker v-model="applyTime" v-model:visible="applyTimeVisible" type="date" title="领用日期" />
+      <wd-datetime-picker
+        v-model:visible="applyTimeVisible"
+        :model-value="formData.applyTime ?? ''"
+        type="date"
+        title="领用日期"
+        @update:model-value="formData.applyTime = $event === '' ? undefined : $event"
+      />
 
       <!-- 领用明细 -->
       <view class="mt-20rpx rounded-12rpx bg-white p-24rpx">
@@ -155,13 +161,13 @@ const getTitle = computed(() => props.id ? '编辑领用申请' : '新增领用�
 const formLoading = ref(false) // 表单提交状态
 const formData = ref<Partial<Omit<OaSupplyApplySaveReqVO, 'items'>>>({
   id: undefined,
+  applyTime: new Date().setHours(0, 0, 0, 0), // 领用日期，默认当天零点
   useType: 1,
   pickupMethod: 1,
   reason: '',
   remark: '',
   fileUrls: [],
 }) // 表单数据
-const applyTime = ref<number | ''>(new Date().setHours(0, 0, 0, 0)) // 领用日期选择器值，默认当天零点
 const applyTimeVisible = ref(false) // 领用日期选择器显示状态
 const items = ref<ApplyItemRow[]>([]) // 领用明细
 const formSchema = createFormSchema({
@@ -210,7 +216,6 @@ async function getDetail() {
     return
   }
   const data = await getSupplyApply(props.id as unknown as number)
-  applyTime.value = data.applyTime || ''
   formData.value = data
   items.value = (data.items || []).map(row => ({
     itemId: row.itemId!,
@@ -228,7 +233,7 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
-  if (applyTime.value === '') {
+  if (formData.value.applyTime == null) {
     toast.warning('请选择领用日期')
     return
   }
@@ -243,10 +248,8 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    // 领用日期取当天零点时间戳，由后端 Jackson 反序列化为 LocalDateTime
     const data = {
       ...formData.value,
-      applyTime: applyTime.value,
       items: items.value.map(row => ({ itemId: row.itemId, applyQuantity: row.applyQuantity })),
     } as OaSupplyApplySaveReqVO
     if (props.id) {

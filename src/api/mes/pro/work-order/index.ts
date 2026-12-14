@@ -29,7 +29,7 @@ export interface MesProWorkOrderSaveReqVO {
   clientId?: number // 客户编号
   vendorId?: number // 供应商编号
   batchCode?: string // 批次号
-  requestDate: number // 需求日期
+  requestDate: Date | number // 需求日期
   parentId?: number // 父工单编号
   remark?: string // 备注
 }
@@ -58,7 +58,7 @@ export interface MesProWorkOrderRespVO {
   vendorCode?: string // 供应商编码
   vendorName?: string // 供应商名称
   batchCode?: string // 批次号
-  requestDate?: number // 需求日期
+  requestDate?: Date | number // 需求日期
   parentId?: number // 父工单编号
   parentCode?: string // 父工单编码
   finishDate?: Date // 完成时间

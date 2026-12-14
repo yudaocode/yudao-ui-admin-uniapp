@@ -21,7 +21,7 @@ export interface ErpPurchaseReturnPageReqVO extends PageParam {
 export interface ErpPurchaseReturnSaveReqVO {
   id?: number // 编号
   accountId?: number // 结算账户编号
-  returnTime: Date | string | number // 退货时间
+  returnTime: Date | number // 退货时间
   orderId: number // 采购订单编号
   discountPercent?: number // 优惠率，百分比
   otherPrice?: number // 其它金额，单位：元
@@ -51,7 +51,7 @@ export interface ErpPurchaseReturnRespVO {
   supplierId: number // 供应商编号
   supplierName?: string // 供应商名称
   accountId: number // 结算账户编号
-  returnTime: Date // 退货时间
+  returnTime: Date | number // 退货时间
   orderId: number // 采购订单编号
   orderNo: string // 采购订单号
   totalCount: number // 合计数量

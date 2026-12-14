@@ -5,7 +5,7 @@ import type { OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
 /** OA 用品领用申请新增/修改 Request VO */
 export interface OaSupplyApplySaveReqVO {
   id?: number // 申请编号
-  applyTime?: number // 领用日期
+  applyTime?: Date | number // 领用日期
   useType?: number // 使用类型，字典 oa_supply_use_type
   pickupMethod?: number // 领取方式，字典 oa_supply_pickup_method
   reason?: string // 申请事由
@@ -21,7 +21,7 @@ export interface OaSupplyApplySaveReqVO {
 export interface OaSupplyApplyRespVO {
   id: number // 申请编号
   no?: string // 申请单号
-  applyTime?: number // 领用日期
+  applyTime?: Date | number // 领用日期
   useType?: number // 使用类型，字典 oa_supply_use_type
   pickupMethod?: number // 领取方式，字典 oa_supply_pickup_method
   reason?: string // 申请事由

@@ -27,7 +27,7 @@ const formData = ref({
   priority: 0 as number,
   statusId: 0 as number,
   assigneeUserId: undefined as number | undefined,
-  endTime: '' as Date | '',
+  endTime: undefined as Date | undefined,
 }) // 快捷编辑表单
 
 /** 打开弹窗 */
@@ -37,7 +37,7 @@ async function open(item: PmsWorkbenchWorkItemRespVO) {
     priority: item.priority,
     statusId: item.statusId,
     assigneeUserId: item.assigneeUserId,
-    endTime: item.endTime || '',
+    endTime: item.endTime,
   }
   visible.value = true
   const statuses = await getWorkItemStatusList(item.projectId, item.type)
@@ -61,7 +61,7 @@ async function handleSubmit() {
       ...current,
       priority: formData.value.priority,
       assigneeUserId: formData.value.assigneeUserId,
-      endTime: formData.value.endTime || undefined,
+      endTime: formData.value.endTime,
     })
     toast.success('工作项已更新')
     visible.value = false
@@ -112,18 +112,18 @@ defineExpose({ open })
           >
             <text
               class="text-28rpx"
-              :class="formData.endTime === '' ? 'text-[#999]' : 'text-[#333]'"
+              :class="formData.endTime == null ? 'text-[#999]' : 'text-[#333]'"
             >
               {{
-                formData.endTime === ""
+                formData.endTime == null
                   ? "请选择截止时间"
                   : formatDateTime(formData.endTime)
               }}
             </text>
             <text
-              v-if="formData.endTime !== ''"
+              v-if="formData.endTime != null"
               class="shrink-0 text-26rpx text-[#1677ff]"
-              @click.stop="formData.endTime = ''"
+              @click.stop="formData.endTime = undefined"
             >
               清空
             </text>
@@ -145,10 +145,11 @@ defineExpose({ open })
       </view>
     </view>
     <wd-datetime-picker
-      v-model="formData.endTime"
       v-model:visible="endTimeVisible"
+      :model-value="formData.endTime ?? ''"
       type="datetime"
       title="截止时间"
+      @update:model-value="formData.endTime = $event === '' ? undefined : $event"
     />
   </wd-popup>
 </template>

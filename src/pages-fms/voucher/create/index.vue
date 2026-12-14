@@ -43,11 +43,11 @@ interface VoucherEntryFormState {
   auxiliaries: { typeId: number, itemId?: number, name?: string }[] // 辅助核算项目
 }
 
-/** 凭证表单数据：凭证字、凭证号选择前允许为空，凭证日期选择前为空字符串 */
+/** 凭证表单数据：凭证字、凭证号、凭证日期选择前允许为空 */
 interface FmsVoucherFormData extends Omit<FmsVoucherSaveReqVO, 'accountSetId' | 'voucherWordId' | 'voucherNumber' | 'voucherTime' | 'entries'> {
   voucherWordId?: number // 凭证字编号
   voucherNumber?: number // 凭证号
-  voucherTime: number | '' // 凭证日期
+  voucherTime?: Date | number // 凭证日期
   entries: VoucherEntryFormState[] // 凭证分录
 }
 
@@ -69,7 +69,7 @@ const formData = ref<FmsVoucherFormData>({
   id: undefined,
   voucherWordId: undefined,
   voucherNumber: undefined,
-  voucherTime: '',
+  voucherTime: undefined,
   attachmentCount: 0,
   entries: [],
 })
@@ -221,7 +221,8 @@ async function handleSubmit() {
   }
 
   const currentAccountSetId = accountSetId.value
-  if (!currentAccountSetId) {
+  const { voucherTime } = formData.value
+  if (!currentAccountSetId || voucherTime == null) {
     return
   }
   const data: FmsVoucherSaveReqVO = {
@@ -229,7 +230,7 @@ async function handleSubmit() {
     accountSetId: currentAccountSetId,
     voucherWordId: formData.value.voucherWordId!,
     voucherNumber: Number(formData.value.voucherNumber),
-    voucherTime: Number(formData.value.voucherTime),
+    voucherTime,
     attachmentCount: Number(formData.value.attachmentCount || 0),
     entries: filledEntries.value.map(entry => ({
       id: entry.id,
@@ -423,17 +424,18 @@ onMounted(async () => {
               prop="voucherTime"
               :disabled="readOnly"
               is-link
-              :value="formatDate(formData.voucherTime) || ''"
+              :value="formatDate(formData.voucherTime)"
               placeholder="请选择凭证日期"
               @click="dateVisible = true"
             />
             <wd-datetime-picker
-              v-model="formData.voucherTime"
               v-model:visible="dateVisible"
+              :model-value="formData.voucherTime ?? ''"
               title="请选择凭证日期"
               type="date"
               :min-date="minVoucherDate"
               :disabled="readOnly"
+              @update:model-value="formData.voucherTime = $event === '' ? undefined : $event"
               @confirm="refreshVoucherNumber"
             />
             <wd-form-item title="附单据" title-width="220rpx" prop="attachmentCount" center>

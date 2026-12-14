@@ -7,7 +7,7 @@ export interface Tool {
   name?: string // 工具名称
   description?: string // 工具描述
   status?: number // 状态，参见 CommonStatusEnum 枚举
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 查询工具分页 */

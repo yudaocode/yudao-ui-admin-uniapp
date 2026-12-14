@@ -92,7 +92,7 @@
               />
             </view>
             <view class="mb-4rpx text-24rpx text-[#333]">
-              {{ dayjs(Number(booking.startTime)).format('HH:mm') }} - {{ dayjs(Number(booking.endTime)).format('HH:mm') }}
+              {{ dayjs(booking.startTime).format('HH:mm') }} - {{ dayjs(booking.endTime).format('HH:mm') }}
             </view>
             <view class="text-22rpx text-[#999]">
               主持人：{{ booking.moderatorName }}<text class="ml-16rpx">申请人：{{ booking.creatorName }}</text>

@@ -11,7 +11,7 @@
             title-width="180rpx"
             prop="reminderTime"
             is-link
-            :value="formatDateTime(formData.reminderTime) || ''"
+            :value="formatDateTime(formData.reminderTime)"
             placeholder="请选择提醒时间"
             @click="reminderTimeVisible = true"
           />
@@ -108,7 +108,7 @@ async function handleSubmit() {
   try {
     await createEmployeePersonalNote({
       content: formData.value.content,
-      reminderTime: Number(formData.value.reminderTime),
+      reminderTime: formData.value.reminderTime,
     })
     toast.success('新增备忘成功')
     handleClose()

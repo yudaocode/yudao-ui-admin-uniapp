@@ -267,14 +267,15 @@ onMounted(async () => {
             prop="takingDate"
             :is-link="!isHeaderReadonly"
             placeholder="请选择盘点日期"
-            :value="formatDate(formData.takingDate) || ''"
+            :value="formatDate(formData.takingDate)"
             @click="openDatePicker('takingDate')"
           />
           <wd-datetime-picker
-            v-model="formData.takingDate"
             v-model:visible="pickerVisible.takingDate"
+            :model-value="formData.takingDate ?? ''"
             title="请选择盘点日期"
             type="date"
+            @update:model-value="formData.takingDate = $event === '' ? undefined : $event"
           />
           <wd-form-item title="动态开始时间" title-width="220rpx">
             <text>{{ formatDateTime(formData.startTime) }}</text>

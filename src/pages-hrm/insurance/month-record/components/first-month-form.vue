@@ -60,12 +60,7 @@ const formData = ref({
   yearMonth: '' as string | number,
 }) // 表单数据
 
-const monthText = computed(() => {
-  if (!formData.value.yearMonth) {
-    return ''
-  }
-  return formatDate(formData.value.yearMonth, 'YYYY-MM') || ''
-})
+const monthText = computed(() => formatDate(formData.value.yearMonth, 'YYYY-MM'))
 
 const formSchema = createFormSchema({
   yearMonth: [{ required: true, message: '社保月份不能为空' }],

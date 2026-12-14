@@ -303,9 +303,10 @@ onMounted(async () => {
             @click="pickerVisible.startTime = true"
           />
           <wd-datetime-picker
-            v-model="formData.startTime"
             v-model:visible="pickerVisible.startTime"
+            :model-value="formData.startTime ?? ''"
             title="请选择开始时间"
+            @update:model-value="formData.startTime = $event === '' ? undefined : $event"
           />
           <wd-form-item
             title="结束时间"
@@ -317,9 +318,10 @@ onMounted(async () => {
             @click="pickerVisible.endTime = true"
           />
           <wd-datetime-picker
-            v-model="formData.endTime"
             v-model:visible="pickerVisible.endTime"
+            :model-value="formData.endTime ?? ''"
             title="请选择结束时间"
+            @update:model-value="formData.endTime = $event === '' ? undefined : $event"
           />
           <wd-form-item title="请假原因" title-width="200rpx" prop="reason">
             <wd-textarea

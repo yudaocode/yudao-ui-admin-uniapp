@@ -118,7 +118,7 @@ async function handleSubmit() {
   if (
     startTime != null
     && endTime != null
-    && Number(startTime) >= Number(endTime)
+    && startTime >= endTime
   ) {
     toast.warning('开始时间必须早于截止时间')
     return

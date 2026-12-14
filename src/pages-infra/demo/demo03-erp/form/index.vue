@@ -126,15 +126,16 @@ onMounted(getDetail)
             title-width="200rpx"
             prop="birthday"
             is-link
-            :value="formData.birthday ? formatDate(formData.birthday) : ''"
+            :value="formatDate(formData.birthday)"
             placeholder="请选择出生日期"
             @click="pickerVisible.birthday = true"
           />
           <wd-datetime-picker
-            v-model="formData.birthday"
             v-model:visible="pickerVisible.birthday"
+            :model-value="formData.birthday ?? ''"
             title="请选择出生日期"
             type="date"
+            @update:model-value="formData.birthday = $event === '' ? undefined : $event"
           />
           <wd-form-item title="简介" title-width="200rpx" prop="description">
             <wd-textarea v-model="formData.description" clearable placeholder="请输入简介" />

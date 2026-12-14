@@ -113,7 +113,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认删除节假日「${formatDate(detailData.value.date) || ''}」吗？`,
+      msg: `确认删除节假日「${formatDate(detailData.value.date)}」吗？`,
     })
   } catch {
     return

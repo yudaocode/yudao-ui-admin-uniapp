@@ -325,10 +325,11 @@ onMounted(async () => {
             @click="openTransferDatePicker"
           />
           <wd-datetime-picker
-            v-model="formData.transferDate"
             v-model:visible="pickerVisible.transferDate"
+            :model-value="formData.transferDate ?? ''"
             title="请选择转移日期"
             type="date"
+            @update:model-value="formData.transferDate = $event === '' ? undefined : $event"
           />
           <wd-form-item v-if="isOuterType" title="是否配送" title-width="200rpx" prop="deliveryFlag" center>
             <wd-switch v-model="formData.deliveryFlag" :disabled="isHeaderReadonly" />

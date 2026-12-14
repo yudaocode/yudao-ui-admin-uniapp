@@ -23,7 +23,7 @@
           <wd-form-item title="生效日期" title-width="200rpx" prop="effectTime" center>
             <view class="w-full" @click="effectTimeVisible = true">
               <wd-input
-                :model-value="formatDate(formData.effectTime) || ''"
+                :model-value="formatDate(formData.effectTime)"
                 readonly
                 align-right
                 placeholder="请选择"

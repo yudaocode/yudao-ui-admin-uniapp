@@ -153,7 +153,7 @@ onMounted(async () => {
             title-width="220rpx"
             prop="orderTime"
             is-link
-            :value="formatDate(formData.orderTime) || ''"
+            :value="formatDate(formData.orderTime)"
             placeholder="请选择订单时间"
             @click="dateVisible.orderTime = true"
           />

@@ -88,7 +88,7 @@ onMounted(() => {
             title="日期"
             title-width="180rpx"
             prop="day"
-            :value="formatDateTime(formData.day) || ''"
+            :value="formatDateTime(formData.day)"
             placeholder="请选择日期"
           />
           <yd-form-picker v-model="formData.type" label="类型" label-width="180rpx" prop="type" :dict-type="DICT_TYPE.MES_CAL_HOLIDAY_TYPE" placeholder="请选择类型" />

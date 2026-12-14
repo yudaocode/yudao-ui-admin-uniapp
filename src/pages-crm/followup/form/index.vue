@@ -125,8 +125,8 @@ onMounted(async () => {
           <wd-form-item title="跟进内容" title-width="200rpx" prop="content">
             <wd-textarea v-model="formData.content" placeholder="请输入跟进内容" :maxlength="500" show-word-limit clearable />
           </wd-form-item>
-          <wd-form-item title="下次联系" title-width="200rpx" prop="nextTime" is-link :value="formatDate(formData.nextTime) || ''" placeholder="请选择下次联系时间" @click="nextTimeVisible = true" />
-          <wd-datetime-picker v-model="formData.nextTime" v-model:visible="nextTimeVisible" title="请选择下次联系时间" type="date" />
+          <wd-form-item title="下次联系" title-width="200rpx" prop="nextTime" is-link :value="formatDate(formData.nextTime)" placeholder="请选择下次联系时间" @click="nextTimeVisible = true" />
+          <wd-datetime-picker v-model:visible="nextTimeVisible" :model-value="formData.nextTime ?? ''" title="请选择下次联系时间" type="date" @update:model-value="formData.nextTime = $event === '' ? undefined : $event" />
           <wd-form-item title="图片" title-width="200rpx">
             <yd-upload-imgs v-model="formData.picUrls" directory="crm/followup" :max-number="9" />
           </wd-form-item>

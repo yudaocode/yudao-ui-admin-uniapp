@@ -310,10 +310,11 @@ onMounted(async () => {
             @click="openReceiptDatePicker"
           />
           <wd-datetime-picker
-            v-model="formData.receiptDate"
             v-model:visible="pickerVisible.receiptDate"
+            :model-value="formData.receiptDate ?? ''"
             title="请选择入库日期"
             type="date"
+            @update:model-value="formData.receiptDate = $event === '' ? undefined : $event"
           />
           <wd-form-item
             title="到货通知"

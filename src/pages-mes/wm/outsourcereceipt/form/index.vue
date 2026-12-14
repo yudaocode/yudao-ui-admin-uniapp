@@ -322,10 +322,11 @@ onMounted(async () => {
             @click="openReceiptDatePicker"
           />
           <wd-datetime-picker
-            v-model="formData.receiptDate"
             v-model:visible="pickerVisible.receiptDate"
+            :model-value="formData.receiptDate ?? ''"
             title="请选择入库日期"
             type="datetime"
+            @update:model-value="formData.receiptDate = $event === '' ? undefined : $event"
           />
           <wd-form-item v-if="currentId" title="单据状态" title-width="200rpx" prop="status">
             <dict-tag :type="DICT_TYPE.MES_WM_OUTSOURCE_RECEIPT_STATUS" :value="formData.status" />

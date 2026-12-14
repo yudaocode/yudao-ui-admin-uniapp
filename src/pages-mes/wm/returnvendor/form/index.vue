@@ -306,10 +306,11 @@ onMounted(async () => {
             @click="openReturnDatePicker"
           />
           <wd-datetime-picker
-            v-model="formData.returnDate"
             v-model:visible="pickerVisible.returnDate"
+            :model-value="formData.returnDate ?? ''"
             title="请选择退货日期"
             type="datetime"
+            @update:model-value="formData.returnDate = $event === '' ? undefined : $event"
           />
           <wd-form-item v-if="currentId" title="单据状态" title-width="200rpx" prop="status">
             <dict-tag :type="DICT_TYPE.MES_WM_RETURN_VENDOR_STATUS" :value="formData.status" />

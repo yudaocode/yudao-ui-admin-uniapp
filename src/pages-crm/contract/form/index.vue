@@ -195,11 +195,11 @@ onMounted(async () => {
           />
           <UserFormPicker v-model="formData.ownerUserId" label="负责人" prop="ownerUserId" placeholder="请选择负责人" :disabled="!!props.id" />
           <wd-form-item title="下单日期" title-width="200rpx" prop="orderDate" is-link placeholder="请选择下单日期" :value="formatDate(formData.orderDate)" @click="pickerVisible.orderDate = true" />
-          <wd-datetime-picker v-model="formData.orderDate" v-model:visible="pickerVisible.orderDate" title="请选择下单日期" type="date" />
+          <wd-datetime-picker v-model:visible="pickerVisible.orderDate" :model-value="formData.orderDate ?? ''" title="请选择下单日期" type="date" @update:model-value="formData.orderDate = $event === '' ? undefined : $event" />
           <wd-form-item title="开始时间" title-width="200rpx" prop="startTime" is-link placeholder="请选择开始时间" :value="formatDate(formData.startTime)" @click="pickerVisible.startTime = true" />
-          <wd-datetime-picker v-model="formData.startTime" v-model:visible="pickerVisible.startTime" title="请选择开始时间" type="date" />
+          <wd-datetime-picker v-model:visible="pickerVisible.startTime" :model-value="formData.startTime ?? ''" title="请选择开始时间" type="date" @update:model-value="formData.startTime = $event === '' ? undefined : $event" />
           <wd-form-item title="结束时间" title-width="200rpx" prop="endTime" is-link placeholder="请选择结束时间" :value="formatDate(formData.endTime)" @click="pickerVisible.endTime = true" />
-          <wd-datetime-picker v-model="formData.endTime" v-model:visible="pickerVisible.endTime" title="请选择结束时间" type="date" />
+          <wd-datetime-picker v-model:visible="pickerVisible.endTime" :model-value="formData.endTime ?? ''" title="请选择结束时间" type="date" @update:model-value="formData.endTime = $event === '' ? undefined : $event" />
           <UserFormPicker v-model="formData.signUserId" label="公司签约人" prop="signUserId" placeholder="请选择公司签约人" />
           <ContactFormPicker
             v-model="formData.signContactId"

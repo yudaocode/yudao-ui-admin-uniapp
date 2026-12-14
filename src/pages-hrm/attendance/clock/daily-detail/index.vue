@@ -105,10 +105,7 @@ definePage({
 
 const loading = ref(false) // 详情加载中
 const detail = ref<AttendanceDailyDetail>() // 每日考勤详情
-const attendanceDate = computed(() => { // 考勤日期文案
-  const value = props.attendanceDate ? String(props.attendanceDate) : ''
-  return formatDate(value) || value || ''
-})
+const attendanceDate = computed(() => formatDate(props.attendanceDate)) // 考勤日期文案
 const navbarTitle = computed(() => { // 导航栏标题
   if (!detail.value?.employeeName) {
     return '每日考勤详情'

@@ -295,7 +295,7 @@ async function getDetail() {
   }
   const data = await getWorkReport(props.id as unknown as number)
   formData.value = data
-  periodDate.value = data.startTime || ''
+  periodDate.value = Number(data.startTime)
 }
 
 /** 新增已完成工作项 */
@@ -337,7 +337,7 @@ async function handleSubmit() {
     toast.warning('请选择汇报周期')
     return
   }
-  if (Number(startTime) > Number(endTime)) {
+  if (startTime > endTime) {
     toast.warning('开始日期不能晚于结束日期')
     return
   }
@@ -354,8 +354,8 @@ async function handleSubmit() {
     // 统一日期边界，结束时间舍去毫秒避免后端保存进位到次日；时间戳由后端 Jackson 反序列化为 LocalDateTime
     const data = {
       ...formData.value,
-      startTime: dayjs(Number(startTime)).startOf('day').valueOf(),
-      endTime: dayjs(Number(endTime)).endOf('day').millisecond(0).valueOf(),
+      startTime: dayjs(startTime).startOf('day').valueOf(),
+      endTime: dayjs(endTime).endOf('day').millisecond(0).valueOf(),
       workItems,
       planItems,
     } as OaWorkReportSaveReqVO

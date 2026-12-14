@@ -15,7 +15,7 @@ export interface ErpStockCheckPageReqVO extends PageParam {
 /** ERP 库存盘点单新增/修改 Request VO */
 export interface ErpStockCheckSaveReqVO {
   id?: number // 盘点编号
-  checkTime: Date | string | number // 盘点时间
+  checkTime: Date | number // 盘点时间
   remark?: string // 备注
   fileUrl?: string // 附件 URL
   items: ErpStockCheckItemSaveReqVO[] // 盘点项列表
@@ -37,7 +37,7 @@ export interface ErpStockCheckItemSaveReqVO {
 export interface ErpStockCheckRespVO {
   id: number // 盘点编号
   no: string // 盘点单号
-  checkTime: Date // 盘点时间
+  checkTime: Date | number // 盘点时间
   totalCount: number // 合计数量
   totalPrice: number // 合计金额，单位：元
   status: number // 状态，参见 ErpAuditStatus 枚举

@@ -27,7 +27,7 @@ export interface FmsAccountSetSaveReqVO {
 export interface FmsAccountSetInitializeReqVO {
   accountSetId: number // 账套编号
   currencyCode: string // 本位币编码，参见 FmsCurrencyPresetEnum 枚举
-  startTime: number // 启用期间
+  startTime: Date | number // 启用期间
   standard: number // 会计制度，参见 FmsAccountingStandardEnum 枚举
   level: number // 科目层级
   subjectCodeRule: string // 科目编码规则
@@ -56,7 +56,7 @@ export interface FmsAccountSetRespVO {
   otherContact?: string // 其他联系方式
   address?: string // 详细地址
   currencyId?: number // 币种编号
-  startTime?: number // 启用期间
+  startTime?: Date | number // 启用期间
   standard?: number // 会计制度，参见 FmsAccountingStandardEnum 枚举
   initialized: boolean // 是否已初始化
   createTime: Date // 创建时间

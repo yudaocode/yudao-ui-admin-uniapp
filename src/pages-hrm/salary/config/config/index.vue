@@ -132,12 +132,7 @@ const socialSecurityMonthTypeColumns = HrmSalarySocialSecurityMonthTypeOptions.m
 
 const cycleEndDay = computed(() => formData.value.cycleStartDay === 1 ? 31 : formData.value.cycleStartDay - 1) // 工资周期结束日
 
-const startYearMonthText = computed(() => { // 薪资启用月份展示文案
-  if (!formData.value.startYearMonth) {
-    return ''
-  }
-  return formatDate(formData.value.startYearMonth, 'YYYY-MM') || ''
-})
+const startYearMonthText = computed(() => formatDate(formData.value.startYearMonth, 'YYYY-MM')) // 薪资启用月份展示文案
 
 const formSchema = createFormSchema({
   cycleStartDay: [{ required: () => !initialized.value, message: '计薪周期开始日不能为空' }],

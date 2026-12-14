@@ -175,10 +175,11 @@ onMounted(getDetail)
             @click="pickerVisible.expireTime = true"
           />
           <wd-datetime-picker
-            v-model="formData.expireTime"
             v-model:visible="pickerVisible.expireTime"
+            :model-value="formData.expireTime ?? ''"
             title="请选择过期时间"
             type="date"
+            @update:model-value="formData.expireTime = $event === '' ? undefined : $event"
           />
           <wd-form-item title="绑定域名" title-width="200rpx" prop="websites">
             <wd-textarea

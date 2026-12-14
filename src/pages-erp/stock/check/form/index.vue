@@ -139,7 +139,7 @@ onMounted(async () => {
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
           <wd-cell title="盘点单号" :value="formData.no || '保存时自动生成'" />
-          <wd-form-item title="盘点时间" title-width="220rpx" prop="checkTime" is-link :value="formatDate(formData.checkTime) || ''" placeholder="请选择盘点时间" @click="dateVisible.checkTime = true" />
+          <wd-form-item title="盘点时间" title-width="220rpx" prop="checkTime" is-link :value="formatDate(formData.checkTime)" placeholder="请选择盘点时间" @click="dateVisible.checkTime = true" />
           <wd-datetime-picker v-model="formData.checkTime" v-model:visible="dateVisible.checkTime" title="请选择盘点时间" type="date" />
           <wd-form-item title="备注" title-width="220rpx" prop="remark">
             <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="500" show-word-limit clearable />

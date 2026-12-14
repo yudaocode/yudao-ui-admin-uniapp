@@ -161,7 +161,7 @@ onMounted(async () => {
             <wd-input v-model="formData.detailAddress" placeholder="请输入详细地址" clearable />
           </wd-form-item>
           <wd-form-item title="下次联系时间" title-width="200rpx" prop="contactNextTime" is-link placeholder="请选择下次联系时间" :value="formatDateTime(formData.contactNextTime)" @click="pickerVisible.contactNextTime = true" />
-          <wd-datetime-picker v-model="formData.contactNextTime" v-model:visible="pickerVisible.contactNextTime" title="请选择下次联系时间" type="datetime" />
+          <wd-datetime-picker v-model:visible="pickerVisible.contactNextTime" :model-value="formData.contactNextTime ?? ''" title="请选择下次联系时间" type="datetime" @update:model-value="formData.contactNextTime = $event === '' ? undefined : $event" />
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
             <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
           </wd-form-item>

@@ -304,8 +304,8 @@ onMounted(() => {
             处置信息
           </view>
           <wd-cell-group border>
-            <wd-form-item title="处置时间" title-width="220rpx" prop="handleTime" is-link :value="formatDateTime(formData.handleTime) || ''" placeholder="请选择处置时间" @click="dateVisible.handleTime = true" />
-            <wd-datetime-picker v-model="formData.handleTime" v-model:visible="dateVisible.handleTime" title="请选择处置时间" type="datetime" />
+            <wd-form-item title="处置时间" title-width="220rpx" prop="handleTime" is-link :value="formatDateTime(formData.handleTime)" placeholder="请选择处置时间" @click="dateVisible.handleTime = true" />
+            <wd-datetime-picker v-model:visible="dateVisible.handleTime" :model-value="formData.handleTime ?? ''" title="请选择处置时间" type="datetime" @update:model-value="formData.handleTime = $event === '' ? undefined : $event" />
             <UserFormPicker
               v-model="formData.handlerUserId"
               label="处置人"

@@ -189,7 +189,7 @@ function openTimePicker(field: TimeField) {
 
 /** 确认时间 */
 function confirmTimePicker() {
-  formData.value[currentTimeField.value] = String(timePickerValue.value || '')
+  formData.value[currentTimeField.value] = timePickerValue.value
 }
 
 /** 确认 */

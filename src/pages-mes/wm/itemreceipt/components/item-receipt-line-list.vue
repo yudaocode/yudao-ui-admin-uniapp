@@ -547,7 +547,7 @@ onUnmounted(() => {
               :value="formatDate(formData.productionDate)"
               @click="pickerVisible.productionDate = true"
             />
-            <wd-datetime-picker v-model="formData.productionDate" v-model:visible="pickerVisible.productionDate" title="请选择生产日期" type="date" />
+            <wd-datetime-picker v-model:visible="pickerVisible.productionDate" :model-value="formData.productionDate ?? ''" title="请选择生产日期" type="date" @update:model-value="formData.productionDate = $event === '' ? undefined : $event" />
             <wd-form-item
               title="有效期"
               title-width="220rpx"
@@ -557,7 +557,7 @@ onUnmounted(() => {
               :value="formatDate(formData.expireDate)"
               @click="pickerVisible.expireDate = true"
             />
-            <wd-datetime-picker v-model="formData.expireDate" v-model:visible="pickerVisible.expireDate" title="请选择有效期" type="date" />
+            <wd-datetime-picker v-model:visible="pickerVisible.expireDate" :model-value="formData.expireDate ?? ''" title="请选择有效期" type="date" @update:model-value="formData.expireDate = $event === '' ? undefined : $event" />
             <wd-form-item title="生产批号" title-width="220rpx" prop="lotNumber">
               <wd-input v-model="formData.lotNumber" placeholder="请输入生产批号" clearable />
             </wd-form-item>

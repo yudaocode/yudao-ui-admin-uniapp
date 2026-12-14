@@ -139,7 +139,7 @@ onMounted(async () => {
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
           <wd-cell title="调拨单号" :value="formData.no || '保存时自动生成'" />
-          <wd-form-item title="调拨时间" title-width="220rpx" prop="moveTime" is-link :value="formatDate(formData.moveTime) || ''" placeholder="请选择调拨时间" @click="dateVisible.moveTime = true" />
+          <wd-form-item title="调拨时间" title-width="220rpx" prop="moveTime" is-link :value="formatDate(formData.moveTime)" placeholder="请选择调拨时间" @click="dateVisible.moveTime = true" />
           <wd-datetime-picker v-model="formData.moveTime" v-model:visible="dateVisible.moveTime" title="请选择调拨时间" type="date" />
           <wd-form-item title="备注" title-width="220rpx" prop="remark">
             <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="500" show-word-limit clearable />

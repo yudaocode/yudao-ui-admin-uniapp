@@ -22,7 +22,7 @@ export interface ErpSaleReturnSaveReqVO {
   id?: number // 编号
   accountId?: number // 结算账户编号
   saleUserId?: number // 销售员编号
-  returnTime: Date | string | number // 退货时间
+  returnTime: Date | number // 退货时间
   orderId: number // 销售订单编号
   discountPercent?: number // 优惠率，百分比
   otherPrice?: number // 其它金额，单位：元
@@ -53,7 +53,7 @@ export interface ErpSaleReturnRespVO {
   customerName?: string // 客户名称
   accountId: number // 结算账户编号
   saleUserId?: number // 退货员编号
-  returnTime: Date // 退货时间
+  returnTime: Date | number // 退货时间
   orderId: number // 销售订单编号
   orderNo: string // 销售订单号
   totalCount: number // 合计数量
