@@ -86,7 +86,7 @@ import { clockAttendance, getMyAttendancePage, getMyTodayAttendanceList } from '
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { OA_ATTENDANCE_TYPE } from '../../utils/constants'
+import { OA_ATTENDANCE_TYPE } from '../../utils'
 import SearchForm from '../components/search-form.vue'
 
 definePage({
@@ -112,7 +112,7 @@ const clockButtonText = computed(() => { // 打卡按钮文案：首次上班，
 })
 
 /** 取打卡时间的时分秒 */
-function formatTime(time?: string) {
+function formatTime(time?: Date) {
   return formatDateTime(time)?.slice(11) || ''
 }
 

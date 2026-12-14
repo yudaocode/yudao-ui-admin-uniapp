@@ -58,7 +58,7 @@ export interface AiModelRespVO {
   maxOutputTokens?: number // 输出 Token 上限
   inputModalities?: string[] // 输入模态数组，参见 AiModelInputModalityEnum 枚举
   reasoningConfig?: AiModelReasoningConfigSaveReqVO // 思考配置；为空表示未配置
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** AI 模型验证 Response VO */

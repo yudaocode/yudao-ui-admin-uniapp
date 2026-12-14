@@ -28,7 +28,7 @@ export interface MemberUserUpdateReqVO {
   sex?: number // 用户性别，参见 SexEnum 枚举
   areaId?: number // 所在地编号
   areaName?: string // 所在地全称
-  birthday?: string | number | Date // 出生日期
+  birthday?: Date // 出生日期
   mark?: string // 会员备注
   tagIds?: number[] // 会员标签
   levelId?: number // 会员等级编号

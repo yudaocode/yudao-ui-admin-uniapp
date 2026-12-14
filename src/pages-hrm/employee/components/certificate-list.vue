@@ -21,19 +21,19 @@
       class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
     >
       <view class="mb-12rpx text-30rpx text-[#333] font-semibold">
-        {{ item.name || '-' }}
+        {{ item.name }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        级别：{{ item.level || '-' }}
+        级别：{{ item.level }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        编码：{{ item.no || '-' }}
+        编码：{{ item.no }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        有效期：{{ formatDate(item.startTime) || '-' }} ~ {{ formatDate(item.endTime) || '-' }}
+        有效期：{{ formatDate(item.startTime) }} ~ {{ formatDate(item.endTime) }}
       </view>
       <view class="mb-16rpx text-26rpx text-[#666]">
-        发证：{{ item.issuingAuthority || '-' }} {{ formatDate(item.issuingTime) || '' }}
+        发证：{{ item.issuingAuthority }} {{ formatDate(item.issuingTime) }}
       </view>
       <view
         v-if="hasAccessByCodes(['hrm:employee:update']) || hasAccessByCodes(['hrm:employee:delete'])"
@@ -60,7 +60,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { EmployeeCertificate } from '@/api/hrm/employee/certificate'
+import type { HrmEmployeeCertificateRespVO } from '@/api/hrm/employee/certificate'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref, watch } from 'vue'
@@ -76,7 +76,7 @@ const props = defineProps<{ employeeId: number }>()
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<EmployeeCertificate[]>([])
+const list = ref<HrmEmployeeCertificateRespVO[]>([])
 const formRef = ref<InstanceType<typeof CertificateForm>>()
 
 async function getList() {
@@ -87,11 +87,11 @@ async function getList() {
   list.value = await getEmployeeCertificateList(props.employeeId)
 }
 
-function openForm(row?: EmployeeCertificate) {
+function openForm(row?: HrmEmployeeCertificateRespVO) {
   formRef.value?.open(props.employeeId, row)
 }
 
-async function handleDelete(item: EmployeeCertificate) {
+async function handleDelete(item: HrmEmployeeCertificateRespVO) {
   if (!item.id) {
     return
   }

@@ -112,7 +112,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { RecruitCandidate } from '@/api/hrm/recruit/candidate'
+import type { HrmRecruitCandidateSaveReqVO } from '@/api/hrm/recruit/candidate'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -142,7 +142,7 @@ definePage({
 const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑候选人' : '新增候选人')
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<RecruitCandidate>({
+const formData = ref<HrmRecruitCandidateSaveReqVO>({
   id: undefined,
   name: '',
   mobile: '',

@@ -15,10 +15,10 @@ export interface CrmBusinessSaveReqVO {
   id?: number // 主键
   name: string // 商机名称
   customerId: number // 客户编号
-  contactNextTime?: Date | string | number // 下次联系时间
+  contactNextTime?: Date // 下次联系时间
   ownerUserId: number // 负责人用户编号
   statusTypeId: number // 商机状态组编号
-  dealTime?: Date | string | number // 预计成交日期
+  dealTime?: Date // 预计成交日期
   discountPercent: number // 整单折扣
   remark?: string // 备注
   contactId?: number // 联系人编号

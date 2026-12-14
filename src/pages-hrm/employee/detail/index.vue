@@ -11,7 +11,7 @@
     <view v-if="detailData.id" class="bg-white px-24rpx py-24rpx">
       <view class="mb-16rpx flex items-start justify-between gap-16rpx">
         <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
-          {{ detailData.name || '-' }}
+          {{ detailData.name }}
         </view>
         <view class="flex shrink-0 flex-col items-end gap-8rpx">
           <dict-tag
@@ -30,13 +30,13 @@
         员工编号：{{ detailData.id }}
       </view>
       <view class="text-26rpx text-[#666]">
-        {{ detailData.deptName || '-' }} · {{ detailData.postName || '-' }}
+        {{ detailData.deptName }} · {{ detailData.postName }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
-        工号：{{ detailData.jobNumber || '-' }} · 手机：{{ detailData.mobile || '-' }}
+        工号：{{ detailData.jobNumber }} · 手机：{{ detailData.mobile }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
-        直属上级：{{ detailData.leaderEmployeeName || '-' }}
+        直属上级：{{ detailData.leaderEmployeeName }}
       </view>
     </view>
 
@@ -50,45 +50,39 @@
     <!-- 岗位信息 -->
     <view v-if="activeTab === 'post'" class="pb-160rpx">
       <wd-cell-group border title="岗位信息">
-        <wd-cell title="工号" :value="detailData.jobNumber || '-'" />
-        <wd-cell title="所属部门" :value="detailData.deptName || '-'" />
-        <wd-cell title="岗位" :value="detailData.postName || '-'" />
-        <wd-cell title="岗位职级" :value="detailData.postLevel || '-'" />
-        <wd-cell title="直属上级" :value="detailData.leaderEmployeeName || '-'" />
+        <wd-cell title="工号" :value="detailData.jobNumber" />
+        <wd-cell title="所属部门" :value="detailData.deptName" />
+        <wd-cell title="岗位" :value="detailData.postName" />
+        <wd-cell title="岗位职级" :value="detailData.postLevel" />
+        <wd-cell title="直属上级" :value="detailData.leaderEmployeeName" />
         <wd-cell title="入职状态">
           <dict-tag
-            v-if="detailData.entryStatus != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS"
             :value="detailData.entryStatus"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="员工状态">
           <dict-tag
-            v-if="detailData.status != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
             :value="detailData.status"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="聘用形式">
           <dict-tag
-            v-if="detailData.type != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
             :value="detailData.type"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="入职时间" :value="formatDateTime(detailData.entryTime) || '-'" />
-        <wd-cell title="试用期" :value="detailData.probation != null ? `${detailData.probation} 个月` : '-'" />
-        <wd-cell title="转正时间" :value="formatDateTime(detailData.regularTime) || '-'" />
-        <wd-cell title="离职时间" :value="formatDateTime(detailData.leaveTime) || '-'" />
-        <wd-cell title="工作城市" :value="detailData.workCity || '-'" />
-        <wd-cell title="工作地点" :value="detailData.workAddress || '-'" />
-        <wd-cell title="详细地址" :value="detailData.workDetailAddress || '-'" />
-        <wd-cell title="招聘渠道" :value="detailData.channelName || '-'" />
-        <wd-cell title="司龄起算时间" :value="formatDateTime(detailData.companyAgeStartTime) || '-'" />
-        <wd-cell title="司龄" :value="detailData.companyAge != null ? `${detailData.companyAge} 年` : '-'" />
+        <wd-cell title="入职时间" :value="formatDateTime(detailData.entryTime)" />
+        <wd-cell title="试用期" :value="detailData.probation != null ? `${detailData.probation} 个月` : ''" />
+        <wd-cell title="转正时间" :value="formatDateTime(detailData.regularTime)" />
+        <wd-cell title="离职时间" :value="formatDateTime(detailData.leaveTime)" />
+        <wd-cell title="工作城市" :value="detailData.workCity" />
+        <wd-cell title="工作地点" :value="detailData.workAddress" />
+        <wd-cell title="详细地址" :value="detailData.workDetailAddress" />
+        <wd-cell title="招聘渠道" :value="detailData.channelName" />
+        <wd-cell title="司龄起算时间" :value="formatDateTime(detailData.companyAgeStartTime)" />
+        <wd-cell title="司龄" :value="detailData.companyAge != null ? `${detailData.companyAge} 年` : ''" />
       </wd-cell-group>
       <view class="mt-24rpx px-24rpx text-28rpx text-[#333] font-semibold">
         异动记录
@@ -105,36 +99,33 @@
     <!-- 基本信息 -->
     <view v-else-if="activeTab === 'basic'" class="pb-160rpx">
       <wd-cell-group border title="基本信息">
-        <wd-cell title="员工姓名" :value="detailData.name || '-'" />
-        <wd-cell title="手机号" :value="detailData.mobile || '-'" />
+        <wd-cell title="员工姓名" :value="detailData.name" />
+        <wd-cell title="手机号" :value="detailData.mobile" />
         <wd-cell title="性别">
-          <dict-tag v-if="detailData.sex != null" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="detailData.sex" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="detailData.sex" />
         </wd-cell>
-        <wd-cell title="年龄" :value="detailData.age != null ? String(detailData.age) : '-'" />
-        <wd-cell title="国家或地区" :value="detailData.country || '-'" />
-        <wd-cell title="民族" :value="detailData.nation || '-'" />
+        <wd-cell title="年龄" :value="detailData.age" />
+        <wd-cell title="国家或地区" :value="detailData.country" />
+        <wd-cell title="民族" :value="detailData.nation" />
         <wd-cell title="证件类型" :value="formatEmployeeIdType(detailData.idType)" />
-        <wd-cell title="证件号码" :value="detailData.idNumber || '-'" />
-        <wd-cell title="邮箱" :value="detailData.email || '-'" />
-        <wd-cell title="籍贯" :value="detailData.nativePlace || '-'" />
-        <wd-cell title="出生时间" :value="formatDateTime(detailData.birthday) || '-'" />
+        <wd-cell title="证件号码" :value="detailData.idNumber" />
+        <wd-cell title="邮箱" :value="detailData.email" />
+        <wd-cell title="籍贯" :value="detailData.nativePlace" />
+        <wd-cell title="出生时间" :value="formatDateTime(detailData.birthday)" />
         <wd-cell title="最高学历">
           <dict-tag
-            v-if="detailData.highestEducation != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
             :value="detailData.highestEducation"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="户籍地址" :value="detailData.address || '-'" />
+        <wd-cell title="户籍地址" :value="detailData.address" />
       </wd-cell-group>
       <wd-cell-group border title="系统信息">
-        <wd-cell title="后台账号" :value="detailData.userNickname || '-'" />
-        <wd-cell title="账号编号" :value="detailData.userId != null ? String(detailData.userId) : '-'" />
-        <wd-cell title="候选人编号" :value="detailData.candidateId != null ? String(detailData.candidateId) : '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
-        <wd-cell title="备注" :value="detailData.remark || '-'" />
+        <wd-cell title="后台账号" :value="detailData.userNickname" />
+        <wd-cell title="账号编号" :value="detailData.userId" />
+        <wd-cell title="候选人编号" :value="detailData.candidateId" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+        <wd-cell title="备注" :value="detailData.remark" />
       </wd-cell-group>
       <EducationExperienceList :employee-id="parseId(props.id) as number" />
       <WorkExperienceList :employee-id="parseId(props.id) as number" />
@@ -257,7 +248,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { Employee } from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -309,7 +300,7 @@ const tabs = [ // tab 配置
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<Employee>({ name: '' }) // 详情数据
+const detailData = ref<HrmEmployeeRespVO>({ name: '' }) // 详情数据
 const tabIndex = ref(0) // 当前详情分类下标
 const deleting = ref(false) // 删除状态
 const changeActionVisible = ref(false) // 异动菜单

@@ -64,9 +64,9 @@ export interface CrmContractSaveReqVO {
   customerId: number // 客户编号
   businessId?: number // 商机编号
   ownerUserId: number // 负责人的用户编号
-  orderDate: Date | string | number // 下单日期
-  startTime?: Date | string | number // 开始时间
-  endTime?: Date | string | number // 结束时间
+  orderDate: Date // 下单日期
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
   discountPercent: number // 整单折扣
   totalPrice?: number // 合同金额
   signContactId?: number // 客户签约人编号

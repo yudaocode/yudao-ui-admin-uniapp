@@ -21,19 +21,19 @@
       class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
     >
       <view class="mb-12rpx text-30rpx text-[#333] font-semibold">
-        {{ item.course || '-' }}
+        {{ item.course }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        机构：{{ item.organizationName || '-' }}
+        机构：{{ item.organizationName }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        起止：{{ formatDate(item.startTime) || '-' }} ~ {{ formatDate(item.endTime) || '-' }}
+        起止：{{ formatDate(item.startTime) }} ~ {{ formatDate(item.endTime) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        时长/成绩：{{ item.duration || '-' }} / {{ item.result || '-' }}
+        时长/成绩：{{ item.duration }} / {{ item.result }}
       </view>
       <view class="mb-16rpx text-26rpx text-[#666]">
-        证书：{{ item.certificateName || '-' }}
+        证书：{{ item.certificateName }}
       </view>
       <view
         v-if="hasAccessByCodes(['hrm:employee:update']) || hasAccessByCodes(['hrm:employee:delete'])"
@@ -60,7 +60,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { EmployeeTrainingExperience } from '@/api/hrm/employee/training-experience'
+import type { HrmEmployeeTrainingExperienceRespVO } from '@/api/hrm/employee/training-experience'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref, watch } from 'vue'
@@ -76,7 +76,7 @@ const props = defineProps<{ employeeId: number }>()
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<EmployeeTrainingExperience[]>([])
+const list = ref<HrmEmployeeTrainingExperienceRespVO[]>([])
 const formRef = ref<InstanceType<typeof TrainingExperienceForm>>()
 
 async function getList() {
@@ -87,11 +87,11 @@ async function getList() {
   list.value = await getEmployeeTrainingExperienceList(props.employeeId)
 }
 
-function openForm(row?: EmployeeTrainingExperience) {
+function openForm(row?: HrmEmployeeTrainingExperienceRespVO) {
   formRef.value?.open(props.employeeId, row)
 }
 
-async function handleDelete(item: EmployeeTrainingExperience) {
+async function handleDelete(item: HrmEmployeeTrainingExperienceRespVO) {
   if (!item.id) {
     return
   }

@@ -11,8 +11,8 @@ export interface BpmOALeavePageReqVO extends PageParam {
 
 /** 请假申请创建 Request VO */
 export interface BpmOALeaveCreateReqVO {
-  startTime: number // 请假的开始时间
-  endTime: number // 请假的结束时间
+  startTime: Date // 请假的开始时间
+  endTime: Date // 请假的结束时间
   type: number // 请假类型
   reason: string // 原因
   startUserSelectAssignees?: Record<string, number[]> // 发起人自选审批人
@@ -23,8 +23,8 @@ export interface BpmOALeaveUpdateReqVO {
   id: number // 请假表单主键
   type?: number // 请假类型
   reason?: string // 原因
-  startTime?: number // 请假的开始时间
-  endTime?: number // 请假的结束时间
+  startTime?: Date // 请假的开始时间
+  endTime?: Date // 请假的结束时间
 }
 
 /** 请假申请 Response VO */
@@ -33,8 +33,8 @@ export interface BpmOALeaveRespVO {
   type: number // 请假类型
   reason: string // 原因
   createTime: Date // 申请时间
-  startTime: number // 请假的开始时间
-  endTime: number // 请假的结束时间
+  startTime: Date // 请假的开始时间
+  endTime: Date // 请假的结束时间
   processInstanceId: string // 流程编号
   status: number // 审批结果
 }

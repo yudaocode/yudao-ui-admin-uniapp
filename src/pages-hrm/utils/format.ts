@@ -1,6 +1,6 @@
 import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
 import type { SalaryOption } from '@/api/hrm/salary/config/option'
-import type { AttendanceShift, AttendanceSpecialDate } from '@/api/hrm/attendance/group'
+import type { AttendanceShift, HrmAttendanceGroupRespVO } from '@/api/hrm/attendance/group'
 import type { HrmInsuranceSchemeProjectSaveReqVO } from '@/api/hrm/insurance/scheme'
 import type { ResultLevel } from '@/api/hrm/performance/config/result-template'
 import type { HrmPerformancePlanRespVO, PerformanceReviewStage } from '@/api/hrm/performance/plan'
@@ -66,7 +66,7 @@ export function formatHrmAttendanceWeeks(weeks?: number[]): string {
 
 /** 格式化考勤特殊日期上下班文案 */
 export function formatHrmAttendanceSpecialDate(
-  specialDate: AttendanceSpecialDate,
+  specialDate: NonNullable<HrmAttendanceGroupRespVO['specialDates']>[number],
   shifts?: AttendanceShift[],
 ): string {
   if (specialDate.type === HrmAttendanceHolidayType.REST) {

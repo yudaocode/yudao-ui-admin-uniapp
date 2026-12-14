@@ -5,9 +5,9 @@
         {{ title }}
       </view>
       <view class="mb-24rpx rounded-12rpx bg-[#f7f8fa] p-24rpx text-26rpx text-[#666]">
-        <view>员工：{{ employee?.name || '-' }}</view>
+        <view>员工：{{ employee?.name }}</view>
         <view class="mt-8rpx">
-          岗位：{{ employee?.postName || '-' }}
+          岗位：{{ employee?.postName }}
         </view>
       </view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
@@ -15,7 +15,7 @@
           <wd-form-item title="计划离职时间" title-width="220rpx" prop="planQuitTime" center>
             <view class="w-full" @click="planQuitVisible = true">
               <wd-input
-                :model-value="formatDateTime(planQuitPicker) || ''"
+                :model-value="formatDateTime(formData.planQuitTime)"
                 readonly
                 align-right
                 placeholder="请选择"
@@ -23,15 +23,16 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="planQuitPicker"
             v-model:visible="planQuitVisible"
+            :model-value="formData.planQuitTime ?? ''"
             type="datetime"
             title="计划离职时间"
+            @update:model-value="formData.planQuitTime = $event === '' ? undefined : $event"
           />
           <wd-form-item title="申请离职日期" title-width="220rpx" prop="applyQuitTime" center>
             <view class="w-full" @click="applyQuitVisible = true">
               <wd-input
-                :model-value="formatDate(applyQuitPicker) || ''"
+                :model-value="formatDate(formData.applyQuitTime)"
                 readonly
                 align-right
                 placeholder="请选择"
@@ -39,10 +40,11 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="applyQuitPicker"
             v-model:visible="applyQuitVisible"
+            :model-value="formData.applyQuitTime ?? ''"
             type="date"
             title="申请离职日期"
+            @update:model-value="formData.applyQuitTime = $event === '' ? undefined : $event"
           />
           <yd-form-picker
             v-model="formData.type"
@@ -65,7 +67,7 @@
           <wd-form-item title="薪资结算日期" title-width="220rpx" prop="salarySettlementTime" center>
             <view class="w-full" @click="salarySettlementVisible = true">
               <wd-input
-                :model-value="formatDate(salarySettlementPicker) || ''"
+                :model-value="formatDate(formData.salarySettlementTime)"
                 readonly
                 align-right
                 placeholder="请选择"
@@ -73,10 +75,11 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="salarySettlementPicker"
             v-model:visible="salarySettlementVisible"
+            :model-value="formData.salarySettlementTime ?? ''"
             type="date"
             title="薪资结算日期"
+            @update:model-value="formData.salarySettlementTime = $event === '' ? undefined : $event"
           />
           <wd-form-item title="备注" title-width="220rpx" prop="remark" vertical>
             <wd-textarea
@@ -101,13 +104,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { Employee, EmployeeQuitReq } from '@/api/hrm/employee'
+import type { EmployeeQuitReq, HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { computed, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { quitEmployee } from '@/api/hrm/employee'
 import { getEmployeeQuitInfo } from '@/api/hrm/employee/quit-info'
 import { createFormSchema } from '@/utils/wot'
-import { formatDate, formatDateTime, toTimestamp } from '@/utils/date'
+import { formatDate, formatDateTime } from '@/utils/date'
 import {
   HrmEmployeeEntryStatus,
   HrmEmployeeQuitReasonOptions,
@@ -122,13 +125,10 @@ const emit = defineEmits<{
 const toast = useToast()
 const visible = ref(false) // 弹窗显示
 const formLoading = ref(false) // 提交状态
-const employee = ref<Employee>() // 当前员工
+const employee = ref<HrmEmployeeRespVO>() // 当前员工
 const planQuitVisible = ref(false) // 计划离职时间选择
 const applyQuitVisible = ref(false) // 申请离职日期选择
 const salarySettlementVisible = ref(false) // 薪资结算日期选择
-const planQuitPicker = ref<number | string>('') // 计划离职本地值
-const applyQuitPicker = ref<number | string>('') // 申请离职本地值
-const salarySettlementPicker = ref<number | string>('') // 薪资结算本地值
 const formRef = ref<any>() // 表单引用
 const formData = ref<EmployeeQuitReq>({}) // 表单数据
 
@@ -158,7 +158,7 @@ const formSchema = createFormSchema({
 })
 
 /** 打开弹窗 */
-async function open(row: Employee) {
+async function open(row: HrmEmployeeRespVO) {
   visible.value = true
   employee.value = row
   formData.value = {
@@ -170,9 +170,6 @@ async function open(row: Employee) {
     reason: undefined,
     remark: '',
   }
-  planQuitPicker.value = ''
-  applyQuitPicker.value = ''
-  salarySettlementPicker.value = ''
   if (!row.id) {
     return
   }
@@ -180,17 +177,11 @@ async function open(row: Employee) {
   try {
     const quitInfo = await getEmployeeQuitInfo(row.id)
     if (quitInfo?.id) {
-      const planQuitTime = toTimestamp(quitInfo.planQuitTime) || undefined
-      const applyQuitTime = toTimestamp(quitInfo.applyQuitTime) || undefined
-      const salarySettlementTime = toTimestamp(quitInfo.salarySettlementTime) || undefined
-      planQuitPicker.value = planQuitTime || ''
-      applyQuitPicker.value = applyQuitTime || ''
-      salarySettlementPicker.value = salarySettlementTime || ''
       formData.value = {
         employeeId: row.id,
-        planQuitTime,
-        applyQuitTime,
-        salarySettlementTime,
+        planQuitTime: quitInfo.planQuitTime,
+        applyQuitTime: quitInfo.applyQuitTime,
+        salarySettlementTime: quitInfo.salarySettlementTime,
         type: quitInfo.type,
         reason: quitInfo.reason,
         remark: quitInfo.remark || '',
@@ -208,11 +199,6 @@ function handleQuitTypeChange() {
 
 /** 提交表单 */
 async function handleSubmit() {
-  formData.value.planQuitTime = planQuitPicker.value ? toTimestamp(planQuitPicker.value) : undefined
-  formData.value.applyQuitTime = applyQuitPicker.value ? toTimestamp(applyQuitPicker.value) : undefined
-  formData.value.salarySettlementTime = salarySettlementPicker.value
-    ? toTimestamp(salarySettlementPicker.value)
-    : undefined
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return

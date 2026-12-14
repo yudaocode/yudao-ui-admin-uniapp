@@ -23,7 +23,7 @@
           <wd-form-item title="入学日期" title-width="200rpx" prop="admissionTime" center>
             <view class="w-full" @click="admissionVisible = true">
               <wd-input
-                :model-value="formatDate(admissionPicker) || ''"
+                :model-value="formatDate(formData.admissionTime)"
                 readonly
                 align-right
                 placeholder="请选择"
@@ -31,15 +31,16 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="admissionPicker"
             v-model:visible="admissionVisible"
+            :model-value="formData.admissionTime ?? ''"
             type="date"
             title="入学日期"
+            @update:model-value="formData.admissionTime = $event === '' ? undefined : $event"
           />
           <wd-form-item title="毕业日期" title-width="200rpx" prop="graduationTime" center>
             <view class="w-full" @click="graduationVisible = true">
               <wd-input
-                :model-value="formatDate(graduationPicker) || ''"
+                :model-value="formatDate(formData.graduationTime)"
                 readonly
                 align-right
                 placeholder="请选择"
@@ -47,10 +48,11 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="graduationPicker"
             v-model:visible="graduationVisible"
+            :model-value="formData.graduationTime ?? ''"
             type="date"
             title="毕业日期"
+            @update:model-value="formData.graduationTime = $event === '' ? undefined : $event"
           />
           <yd-form-picker
             v-model="formData.teachingMethods"
@@ -79,7 +81,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { EmployeeEducationExperience } from '@/api/hrm/employee/education-experience'
+import type { HrmEmployeeEducationExperienceRespVO, HrmEmployeeEducationExperienceSaveReqVO } from '@/api/hrm/employee/education-experience'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import {
@@ -87,7 +89,7 @@ import {
   updateEmployeeEducationExperience,
 } from '@/api/hrm/employee/education-experience'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, toTimestamp } from '@/utils/date'
+import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import { HrmEmployeeTeachingMethodOptions } from '@/pages-hrm/utils'
 
@@ -100,10 +102,8 @@ const visible = ref(false)
 const formLoading = ref(false)
 const admissionVisible = ref(false)
 const graduationVisible = ref(false)
-const admissionPicker = ref<number | string>('') // 入学日期本地值
-const graduationPicker = ref<number | string>('') // 毕业日期本地值
 const formRef = ref<FormInstance>()
-const formData = ref<EmployeeEducationExperience>({
+const formData = ref<HrmEmployeeEducationExperienceSaveReqVO>({
   sort: 1,
   firstDegree: false,
 })
@@ -117,7 +117,7 @@ const formSchema = createFormSchema({
 const title = computed(() => formData.value.id ? '修改教育经历' : '新增教育经历')
 
 /** 打开弹窗 */
-function open(employeeId: number, row?: EmployeeEducationExperience) {
+function open(employeeId: number, row?: HrmEmployeeEducationExperienceRespVO) {
   visible.value = true
   formData.value = {
     sort: 1,
@@ -125,14 +125,10 @@ function open(employeeId: number, row?: EmployeeEducationExperience) {
     employeeId,
     ...row,
   }
-  admissionPicker.value = toTimestamp(row?.admissionTime) || ''
-  graduationPicker.value = toTimestamp(row?.graduationTime) || ''
 }
 
 /** 提交表单 */
 async function handleSubmit() {
-  formData.value.admissionTime = admissionPicker.value || undefined
-  formData.value.graduationTime = graduationPicker.value || undefined
   const { valid } = await formRef.value!.validate()
   if (!valid) {
     return

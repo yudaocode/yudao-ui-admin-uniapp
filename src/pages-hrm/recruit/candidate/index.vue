@@ -51,7 +51,7 @@
             <view class="min-w-0 flex-1" @click.stop="handleDetail(item)">
               <view class="mb-12rpx flex items-start justify-between gap-16rpx">
                 <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
                 <dict-tag
                   v-if="item.status != null"
@@ -66,19 +66,19 @@
                 面试{{ getDictLabel(DICT_TYPE.HRM_RECRUIT_INTERVIEW_RESULT, item.interviewResult) }}
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">职位：</text>{{ item.postName || '-' }}
+                <text class="mr-8rpx text-[#999]">职位：</text>{{ item.postName }}
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName || '-' }}
+                <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName }}
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">手机：</text>{{ item.mobile || '-' }}
+                <text class="mr-8rpx text-[#999]">手机：</text>{{ item.mobile }}
               </view>
               <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">负责人：</text>{{ item.ownerEmployeeName || '-' }}
+                <text class="mr-8rpx text-[#999]">负责人：</text>{{ item.ownerEmployeeName }}
               </view>
               <view class="text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">渠道：</text>{{ item.channelName || '-' }}
+                <text class="mr-8rpx text-[#999]">渠道：</text>{{ item.channelName }}
               </view>
             </view>
           </view>
@@ -160,7 +160,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { RecruitCandidate } from '@/api/hrm/recruit/candidate'
+import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -204,7 +204,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<RecruitCandidate[]>([]) // 列表数据
+const list = ref<HrmRecruitCandidateRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const tabIndex = ref(0) // 当前 tab 下标
@@ -307,7 +307,7 @@ function isSelected(id?: number) {
 }
 
 /** 切换选中 */
-function toggleSelect(item: RecruitCandidate) {
+function toggleSelect(item: HrmRecruitCandidateRespVO) {
   if (item.id == null || !canSelect.value) {
     return
   }
@@ -375,12 +375,12 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: RecruitCandidate) {
+function handleDetail(item: HrmRecruitCandidateRespVO) {
   uni.navigateTo({ url: `/pages-hrm/recruit/candidate/detail/index?id=${item.id}` })
 }
 
 /** 获得主操作 */
-function getPrimaryAction(candidate: RecruitCandidate) {
+function getPrimaryAction(candidate: HrmRecruitCandidateRespVO) {
   if (
     hasAccessByCodes(['hrm:recruit:interview:update'])
     && candidate.status === HrmRecruitCandidateStatus.INTERVIEW
@@ -424,7 +424,7 @@ function getPrimaryAction(candidate: RecruitCandidate) {
 }
 
 /** 主操作 */
-async function handlePrimaryAction(command: string, candidate: RecruitCandidate) {
+async function handlePrimaryAction(command: string, candidate: HrmRecruitCandidateRespVO) {
   if (command === 'interview-result') {
     await openInterviewResult(candidate)
     return
@@ -451,7 +451,7 @@ async function handlePrimaryAction(command: string, candidate: RecruitCandidate)
 }
 
 /** 登记面试结果 */
-async function openInterviewResult(candidate: RecruitCandidate) {
+async function openInterviewResult(candidate: HrmRecruitCandidateRespVO) {
   if (!candidate.interviewId) {
     toast.warning('请先安排面试')
     return
@@ -461,7 +461,7 @@ async function openInterviewResult(candidate: RecruitCandidate) {
 }
 
 /** 更改面试安排 */
-async function openInterviewChange(candidate: RecruitCandidate) {
+async function openInterviewChange(candidate: HrmRecruitCandidateRespVO) {
   if (!candidate.id || !candidate.interviewId) {
     return
   }

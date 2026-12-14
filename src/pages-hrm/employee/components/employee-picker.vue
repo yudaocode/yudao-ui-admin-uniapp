@@ -64,10 +64,10 @@
           >
             <view class="min-w-0 flex-1">
               <view class="truncate text-30rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-10rpx truncate text-24rpx text-[#999]">
-                {{ item.deptName || '-' }} · {{ item.jobNumber || '-' }} · {{ item.mobile || '-' }}
+                {{ item.deptName }} · {{ item.jobNumber }} · {{ item.mobile }}
               </view>
             </view>
           </view>
@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Employee } from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { computed, ref, watch } from 'vue'
 import { getEmployeeSimpleList, getEmployeeSimplePage } from '@/api/hrm/employee'
 
@@ -98,13 +98,13 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
-  'confirm': [employees: Employee[]]
+  'confirm': [employees: HrmEmployeeRespVO[]]
 }>()
 
 const visible = ref(false) // 弹窗显示状态
-const list = ref<Employee[]>([]) // 员工列表
-const selectedEmployees = ref<Employee[]>([]) // 已确认选中
-const tempSelected = ref<Employee[]>([]) // 临时选中
+const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表
+const selectedEmployees = ref<HrmEmployeeRespVO[]>([]) // 已确认选中
+const tempSelected = ref<HrmEmployeeRespVO[]>([]) // 临时选中
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({
   name: '',
@@ -128,7 +128,7 @@ function isTempSelected(id?: number) {
 }
 
 /** 切换选中 */
-function toggleItem(item: Employee) {
+function toggleItem(item: HrmEmployeeRespVO) {
   if (item.id == null || isDisabled(item.id)) {
     return
   }

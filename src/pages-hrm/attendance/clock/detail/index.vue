@@ -10,40 +10,34 @@
     <!-- 详情内容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="员工" :value="detailData.employeeName || '-'" />
-        <wd-cell title="工号" :value="detailData.jobNumber || '-'" />
-        <wd-cell title="部门" :value="detailData.deptName || '-'" />
-        <wd-cell title="岗位" :value="detailData.postName || '-'" />
+        <wd-cell title="员工" :value="detailData.employeeName" />
+        <wd-cell title="工号" :value="detailData.jobNumber" />
+        <wd-cell title="部门" :value="detailData.deptName" />
+        <wd-cell title="岗位" :value="detailData.postName" />
         <wd-cell title="打卡类型">
           <dict-tag
-            v-if="detailData.type != null"
             :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE"
             :value="detailData.type"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="应打卡时间" :value="formatDateTime(detailData.attendanceTime) || '-'" />
-        <wd-cell title="打卡时间" :value="formatDateTime(detailData.clockTime) || '-'" />
+        <wd-cell title="应打卡时间" :value="formatDateTime(detailData.attendanceTime)" />
+        <wd-cell title="打卡时间" :value="formatDateTime(detailData.clockTime)" />
         <wd-cell title="状态">
           <dict-tag
-            v-if="detailData.status != null"
             :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS"
             :value="detailData.status"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="打卡来源">
           <dict-tag
-            v-if="detailData.sourceType != null"
             :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_SOURCE"
             :value="detailData.sourceType"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="打卡地点" :value="detailData.address || '-'" />
-        <wd-cell title="WiFi 名称" :value="detailData.ssid || '-'" />
-        <wd-cell title="备注" :value="detailData.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="打卡地点" :value="detailData.address" />
+        <wd-cell title="WiFi 名称" :value="detailData.ssid" />
+        <wd-cell title="备注" :value="detailData.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
     </view>
 
@@ -73,7 +67,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AttendanceClock } from '@/api/hrm/attendance/clock'
+import type { HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -99,7 +93,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<AttendanceClock>({ // 详情数据
+const detailData = ref<HrmAttendanceClockRespVO>({ // 详情数据
   type: HrmAttendanceClockType.ON_DUTY,
 })
 const deleting = ref(false) // 删除中

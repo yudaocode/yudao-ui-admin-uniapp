@@ -20,16 +20,16 @@
           />
           <wd-form-item title="开始日期" title-width="200rpx" prop="startTime" center>
             <view class="w-full" @click="startVisible = true">
-              <wd-input :model-value="formatDate(startPicker) || ''" readonly align-right placeholder="请选择" />
+              <wd-input :model-value="formatDate(formData.startTime)" readonly align-right placeholder="请选择" />
             </view>
           </wd-form-item>
-          <wd-datetime-picker v-model="startPicker" v-model:visible="startVisible" type="date" title="开始日期" />
+          <wd-datetime-picker v-model:visible="startVisible" :model-value="formData.startTime ?? ''" type="date" title="开始日期" @update:model-value="formData.startTime = $event === '' ? undefined : $event" />
           <wd-form-item title="结束日期" title-width="200rpx" prop="endTime" center>
             <view class="w-full" @click="endVisible = true">
-              <wd-input :model-value="formatDate(endPicker) || ''" readonly align-right placeholder="请选择" />
+              <wd-input :model-value="formatDate(formData.endTime)" readonly align-right placeholder="请选择" />
             </view>
           </wd-form-item>
-          <wd-datetime-picker v-model="endPicker" v-model:visible="endVisible" type="date" title="结束日期" />
+          <wd-datetime-picker v-model:visible="endVisible" :model-value="formData.endTime ?? ''" type="date" title="结束日期" @update:model-value="formData.endTime = $event === '' ? undefined : $event" />
           <yd-form-picker
             v-if="formData.type !== HrmEmployeeContractType.NON_FIXED_TERM_LABOR_CONTRACT"
             v-model="formData.term"
@@ -52,10 +52,10 @@
           </wd-form-item>
           <wd-form-item title="签订日期" title-width="200rpx" prop="signTime" center>
             <view class="w-full" @click="signVisible = true">
-              <wd-input :model-value="formatDate(signPicker) || ''" readonly align-right placeholder="请选择" />
+              <wd-input :model-value="formatDate(formData.signTime)" readonly align-right placeholder="请选择" />
             </view>
           </wd-form-item>
-          <wd-datetime-picker v-model="signPicker" v-model:visible="signVisible" type="date" title="签订日期" />
+          <wd-datetime-picker v-model:visible="signVisible" :model-value="formData.signTime ?? ''" type="date" title="签订日期" @update:model-value="formData.signTime = $event === '' ? undefined : $event" />
           <wd-form-item title="到期提醒" title-width="200rpx" prop="expireRemind" center>
             <wd-switch v-model="formData.expireRemind" />
           </wd-form-item>
@@ -81,14 +81,14 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { EmployeeContract } from '@/api/hrm/employee/contract'
+import type { HrmEmployeeContractRespVO, HrmEmployeeContractSaveReqVO } from '@/api/hrm/employee/contract'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import {
   createEmployeeContract,
   updateEmployeeContract,
 } from '@/api/hrm/employee/contract'
-import { formatDate, toTimestamp } from '@/utils/date'
+import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import {
   HrmEmployeeContractStatus,
@@ -105,11 +105,8 @@ const formLoading = ref(false)
 const startVisible = ref(false)
 const endVisible = ref(false)
 const signVisible = ref(false)
-const startPicker = ref<number | string>('') // 开始日期本地值
-const endPicker = ref<number | string>('') // 结束日期本地值
-const signPicker = ref<number | string>('') // 签订日期本地值
 const formRef = ref<FormInstance>()
-const formData = ref<EmployeeContract>({
+const formData = ref<HrmEmployeeContractSaveReqVO>({
   sort: 1,
   expireRemind: false,
   status: HrmEmployeeContractStatus.IN_PROGRESS,
@@ -126,7 +123,7 @@ const formSchema = createFormSchema({
 const title = computed(() => formData.value.id ? '修改合同' : '新增合同')
 
 /** 打开弹窗 */
-function open(employeeId: number, row?: EmployeeContract) {
+function open(employeeId: number, row?: HrmEmployeeContractRespVO) {
   visible.value = true
   formData.value = {
     sort: 1,
@@ -136,9 +133,6 @@ function open(employeeId: number, row?: EmployeeContract) {
     ...row,
     fileUrls: row?.fileUrls ? [...row.fileUrls] : [],
   }
-  startPicker.value = toTimestamp(row?.startTime) || ''
-  endPicker.value = toTimestamp(row?.endTime) || ''
-  signPicker.value = toTimestamp(row?.signTime) || ''
 }
 
 /** 无固定期限时清空期限 */
@@ -150,9 +144,6 @@ function handleTypeChange() {
 
 /** 提交表单 */
 async function handleSubmit() {
-  formData.value.startTime = startPicker.value || undefined
-  formData.value.endTime = endPicker.value || undefined
-  formData.value.signTime = signPicker.value || undefined
   const { valid } = await formRef.value!.validate()
   if (!valid) {
     return

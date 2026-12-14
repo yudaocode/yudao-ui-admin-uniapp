@@ -14,16 +14,16 @@
           </wd-form-item>
           <wd-form-item title="开始日期" title-width="200rpx" prop="startTime" center>
             <view class="w-full" @click="startVisible = true">
-              <wd-input :model-value="formatDate(startPicker) || ''" readonly align-right placeholder="请选择" />
+              <wd-input :model-value="formatDate(formData.startTime)" readonly align-right placeholder="请选择" />
             </view>
           </wd-form-item>
-          <wd-datetime-picker v-model="startPicker" v-model:visible="startVisible" type="date" title="开始日期" />
+          <wd-datetime-picker v-model:visible="startVisible" :model-value="formData.startTime ?? ''" type="date" title="开始日期" @update:model-value="formData.startTime = $event === '' ? undefined : $event" />
           <wd-form-item title="结束日期" title-width="200rpx" prop="endTime" center>
             <view class="w-full" @click="endVisible = true">
-              <wd-input :model-value="formatDate(endPicker) || ''" readonly align-right placeholder="请选择" />
+              <wd-input :model-value="formatDate(formData.endTime)" readonly align-right placeholder="请选择" />
             </view>
           </wd-form-item>
-          <wd-datetime-picker v-model="endPicker" v-model:visible="endVisible" type="date" title="结束日期" />
+          <wd-datetime-picker v-model:visible="endVisible" :model-value="formData.endTime ?? ''" type="date" title="结束日期" @update:model-value="formData.endTime = $event === '' ? undefined : $event" />
           <wd-form-item title="培训时长" title-width="200rpx" prop="duration">
             <wd-input v-model="formData.duration" clearable placeholder="请输入培训时长" :maxlength="64" />
           </wd-form-item>
@@ -52,14 +52,14 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { EmployeeTrainingExperience } from '@/api/hrm/employee/training-experience'
+import type { HrmEmployeeTrainingExperienceRespVO, HrmEmployeeTrainingExperienceSaveReqVO } from '@/api/hrm/employee/training-experience'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import {
   createEmployeeTrainingExperience,
   updateEmployeeTrainingExperience,
 } from '@/api/hrm/employee/training-experience'
-import { formatDate, toTimestamp } from '@/utils/date'
+import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
 const emit = defineEmits<{ success: [] }>()
@@ -68,31 +68,25 @@ const visible = ref(false)
 const formLoading = ref(false)
 const startVisible = ref(false)
 const endVisible = ref(false)
-const startPicker = ref<number | string>('') // 开始日期本地值
-const endPicker = ref<number | string>('') // 结束日期本地值
 const formRef = ref<FormInstance>()
-const formData = ref<EmployeeTrainingExperience>({ sort: 1 })
+const formData = ref<HrmEmployeeTrainingExperienceSaveReqVO>({ sort: 1 })
 const formSchema = createFormSchema({
   course: [{ required: true, message: '培训课程不能为空' }],
 })
 const title = computed(() => formData.value.id ? '修改培训经历' : '新增培训经历')
 
 /** 打开弹窗 */
-function open(employeeId: number, row?: EmployeeTrainingExperience) {
+function open(employeeId: number, row?: HrmEmployeeTrainingExperienceRespVO) {
   visible.value = true
   formData.value = {
     sort: 1,
     employeeId,
     ...row,
   }
-  startPicker.value = toTimestamp(row?.startTime) || ''
-  endPicker.value = toTimestamp(row?.endTime) || ''
 }
 
 /** 提交表单 */
 async function handleSubmit() {
-  formData.value.startTime = startPicker.value || undefined
-  formData.value.endTime = endPicker.value || undefined
   const { valid } = await formRef.value!.validate()
   if (!valid) {
     return

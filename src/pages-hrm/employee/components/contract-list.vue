@@ -22,7 +22,7 @@
     >
       <view class="mb-12rpx flex items-center justify-between gap-16rpx">
         <text class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-          {{ item.no || '-' }}
+          {{ item.no }}
         </text>
         <text class="shrink-0 text-26rpx text-[#666]">
           {{ formatEmployeeContractStatus(item.status) }}
@@ -32,16 +32,16 @@
         类型：{{ formatEmployeeContractType(item.type) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        期限：{{ item.term != null ? `${item.term} 年` : '-' }}
+        期限：{{ item.term != null ? `${item.term} 年` : '' }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        起止：{{ formatDate(item.startTime) || '-' }} ~ {{ formatDate(item.endTime) || '-' }}
+        起止：{{ formatDate(item.startTime) }} ~ {{ formatDate(item.endTime) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        签约公司：{{ item.signCompany || '-' }}
+        签约公司：{{ item.signCompany }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        签订日期：{{ formatDate(item.signTime) || '-' }}
+        签订日期：{{ formatDate(item.signTime) }}
       </view>
       <view v-if="item.remark" class="mb-8rpx text-26rpx text-[#666]">
         备注：{{ item.remark }}
@@ -84,7 +84,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { EmployeeContract } from '@/api/hrm/employee/contract'
+import type { HrmEmployeeContractRespVO } from '@/api/hrm/employee/contract'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref, watch } from 'vue'
@@ -108,7 +108,7 @@ const props = defineProps<{
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<EmployeeContract[]>([])
+const list = ref<HrmEmployeeContractRespVO[]>([])
 const formRef = ref<InstanceType<typeof ContractForm>>()
 
 /** 加载合同列表 */
@@ -121,12 +121,12 @@ async function getList() {
 }
 
 /** 打开表单 */
-function openForm(row?: EmployeeContract) {
+function openForm(row?: HrmEmployeeContractRespVO) {
   formRef.value?.open(props.employeeId, row)
 }
 
 /** 删除合同 */
-async function handleDelete(item: EmployeeContract) {
+async function handleDelete(item: HrmEmployeeContractRespVO) {
   if (!item.id) {
     return
   }

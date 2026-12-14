@@ -35,7 +35,7 @@ export interface WmsReceiptOrderSaveReqVO {
   id?: number // 编号
   no: string // 入库单号
   type: number // 入库类型，参见 WmsReceiptOrderTypeEnum 枚举
-  orderTime: string | number | Date // 单据日期
+  orderTime: Date // 单据日期
   bizOrderNo?: string // 业务单号
   merchantId?: number // 供应商编号
   remark?: string // 备注
@@ -48,7 +48,7 @@ export interface WmsReceiptOrderRespVO {
   id: number // 编号
   no: string // 入库单号
   type: number // 入库类型，参见 WmsReceiptOrderTypeEnum 枚举
-  orderTime: string | number | Date // 单据日期
+  orderTime: Date // 单据日期
   status: number // 入库状态，参见 WmsOrderStatusEnum 枚举
   bizOrderNo?: string // 业务单号
   merchantId?: number // 供应商编号

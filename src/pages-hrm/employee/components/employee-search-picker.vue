@@ -32,7 +32,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Employee } from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { computed, ref } from 'vue'
 import EmployeePicker from './employee-picker.vue'
 
@@ -48,7 +48,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Employee | undefined]
+  'change': [item: HrmEmployeeRespVO | undefined]
 }>()
 
 const pickerRef = ref<InstanceType<typeof EmployeePicker>>() // 员工选择器
@@ -68,7 +68,7 @@ function handleUpdate(value: number | number[] | undefined) {
 }
 
 /** 确认员工选择 */
-function handleConfirm(employees: Employee[]) {
+function handleConfirm(employees: HrmEmployeeRespVO[]) {
   selectedName.value = employees[0]?.name || ''
   emit('change', employees[0])
 }

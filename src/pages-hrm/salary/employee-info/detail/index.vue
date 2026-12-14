@@ -11,7 +11,7 @@
     <view v-if="employee.id" class="bg-white px-24rpx py-24rpx">
       <view class="mb-16rpx flex items-start justify-between gap-16rpx">
         <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
-          {{ employee.name || '-' }}
+          {{ employee.name }}
         </view>
         <view class="flex shrink-0 flex-col items-end gap-8rpx">
           <dict-tag
@@ -27,10 +27,10 @@
         </view>
       </view>
       <view class="text-26rpx text-[#666]">
-        {{ employee.deptName || '-' }} · {{ employee.postName || '-' }}
+        {{ employee.deptName }} · {{ employee.postName }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
-        工号：{{ employee.jobNumber || '-' }} · 手机：{{ employee.mobile || '-' }}
+        工号：{{ employee.jobNumber }} · 手机：{{ employee.mobile }}
       </view>
     </view>
 
@@ -50,21 +50,17 @@
           <wd-cell title="生效日期" :value="formatHrmDate(salaryEmployee.effectTime)" />
           <wd-cell title="调整原因">
             <dict-tag
-              v-if="salaryEmployee.changeReason != null"
               :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
               :value="salaryEmployee.changeReason"
             />
-            <text v-else>-</text>
           </wd-cell>
           <wd-cell title="档案状态">
             <dict-tag
-              v-if="salaryEmployee.changeType != null"
               :type="DICT_TYPE.HRM_SALARY_CHANGE_TYPE"
               :value="salaryEmployee.changeType"
             />
-            <text v-else>-</text>
           </wd-cell>
-          <wd-cell title="备注" :value="salaryEmployee.remark || '-'" />
+          <wd-cell title="备注" :value="salaryEmployee.remark" />
         </wd-cell-group>
 
         <view class="mt-24rpx px-24rpx text-28rpx text-[#333] font-semibold">
@@ -78,14 +74,14 @@
           >
             <view class="mb-8rpx flex items-center justify-between gap-16rpx">
               <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </text>
               <text class="shrink-0 text-28rpx text-[#333] font-medium">
                 {{ formatYuan(item.value) }}
               </text>
             </view>
             <view class="text-24rpx text-[#999]">
-              编码：{{ item.code ?? '-' }}
+              编码：{{ item.code }}
             </view>
           </view>
           <view
@@ -107,14 +103,14 @@
           >
             <view class="mb-8rpx flex items-center justify-between gap-16rpx">
               <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </text>
               <text class="shrink-0 text-28rpx text-[#333] font-medium">
                 {{ formatYuan(item.value) }}
               </text>
             </view>
             <view class="text-24rpx text-[#999]">
-              编码：{{ item.code ?? '-' }}
+              编码：{{ item.code }}
             </view>
           </view>
           <view
@@ -156,7 +152,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { Employee } from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import type { SalaryChangeRecord } from '@/api/hrm/salary/change-record'
 import type { SalaryEmployeeInfo } from '@/api/hrm/salary/employee-info'
 import { onShow } from '@dcloudio/uni-app'
@@ -165,10 +161,10 @@ import { getEmployee } from '@/api/hrm/employee'
 import { getSalaryEmployeeInfo } from '@/api/hrm/salary/employee-info'
 import { useAccess } from '@/hooks/useAccess'
 import { formatHrmDate } from '@/pages-hrm/utils'
-import { formatYuan } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import ChangeRecordList from '../components/change-record-list.vue'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any
@@ -182,7 +178,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const employee = ref<Employee>({} as Employee) // 员工档案
+const employee = ref<HrmEmployeeRespVO>({} as HrmEmployeeRespVO) // 员工档案
 const salaryEmployee = ref<SalaryEmployeeInfo>({}) // 薪资档案
 const tabIndex = ref(0) // 当前页签
 const changeRecordListRef = ref<InstanceType<typeof ChangeRecordList>>() // 调薪记录

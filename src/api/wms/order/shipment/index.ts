@@ -35,7 +35,7 @@ export interface WmsShipmentOrderSaveReqVO {
   id?: number // 编号
   no: string // 出库单号
   type: number // 出库类型，参见 WmsShipmentOrderTypeEnum 枚举
-  orderTime: string | number | Date // 单据日期
+  orderTime: Date // 单据日期
   bizOrderNo?: string // 业务单号
   merchantId?: number // 客户编号
   remark?: string // 备注
@@ -48,7 +48,7 @@ export interface WmsShipmentOrderRespVO {
   id: number // 编号
   no: string // 出库单号
   type: number // 出库类型，参见 WmsShipmentOrderTypeEnum 枚举
-  orderTime: string | number | Date // 单据日期
+  orderTime: Date // 单据日期
   status: number // 出库状态，参见 WmsOrderStatusEnum 枚举
   bizOrderNo?: string // 业务单号
   merchantId?: number // 客户编号

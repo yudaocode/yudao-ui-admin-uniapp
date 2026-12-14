@@ -14,7 +14,7 @@ export interface MesDvRepairPageReqVO extends PageParam {
 /** MES 维修工单确认完成 Request VO */
 export interface MesDvRepairConfirmReqVO {
   id: number // 编号
-  finishDate: string | number | Date // 维修完成日期
+  finishDate: Date // 维修完成日期
 }
 
 /** MES 维修工单新增/修改 Request VO */
@@ -23,9 +23,9 @@ export interface MesDvRepairSaveReqVO {
   code: string // 维修工单编码
   name: string // 维修工单名称
   machineryId: number // 设备编号
-  requireDate: string | number | Date // 报修日期
-  finishDate?: string | number | Date // 维修完成日期
-  confirmDate?: string | number | Date // 验收日期
+  requireDate: Date // 报修日期
+  finishDate?: Date // 维修完成日期
+  confirmDate?: Date // 验收日期
   result?: number // 维修结果
   acceptedUserId?: number // 维修人用户编号
   confirmUserId?: number // 验收人用户编号
@@ -45,9 +45,9 @@ export interface MesDvRepairRespVO {
   machineryName?: string // 设备名称
   machineryBrand?: string // 品牌
   machinerySpecification?: string // 规格型号
-  requireDate?: string | number | Date // 报修日期
-  finishDate?: string | number | Date // 维修完成日期
-  confirmDate?: string | number | Date // 验收日期
+  requireDate?: Date // 报修日期
+  finishDate?: Date // 维修完成日期
+  confirmDate?: Date // 验收日期
   result?: number // 维修结果
   acceptedUserId?: number // 维修人用户编号
   acceptedUserNickname?: string // 维修人名称

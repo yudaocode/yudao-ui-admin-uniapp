@@ -1,5 +1,5 @@
 import type { PageParam, PageResult } from '@/http/types'
-import type { Employee } from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { http } from '@/http/http'
 
 /** 员工月度社保项目 */
@@ -104,7 +104,7 @@ export function createInsuranceMonthEmployeeRecordList(data: InsuranceMonthEmplo
 
 /** 查询本月未参保员工 */
 export function getUninsuredEmployeeList(monthRecordId: number) {
-  return http.get<Employee[]>(
+  return http.get<HrmEmployeeRespVO[]>(
     `/hrm/insurance/month-employee-record/uninsured-employee-list?monthRecordId=${monthRecordId}`,
   )
 }

@@ -37,10 +37,10 @@
           >
             <view class="mb-16rpx">
               <view class="truncate text-32rpx text-[#333] font-semibold">
-                {{ item.employeeName || '-' }}
+                {{ item.employeeName }}
               </view>
               <view class="mt-8rpx truncate text-24rpx text-[#999]">
-                {{ item.jobNumber || '-' }} · {{ item.deptName || '-' }} · {{ item.postName || '-' }}
+                {{ item.jobNumber }} · {{ item.deptName }} · {{ item.postName }}
               </view>
             </view>
             <scroll-view scroll-x class="whitespace-nowrap">
@@ -62,10 +62,10 @@
                   >
                     <template v-if="overviewItem.type">
                       <view class="text-[#999]">
-                        {{ overviewItem.type }} {{ overviewItem.time || '-' }}
+                        {{ overviewItem.type }} {{ overviewItem.time }}
                       </view>
                       <view :class="getOverviewTextClass(overviewItem.status)">
-                        {{ overviewItem.status || '-' }}
+                        {{ overviewItem.status }}
                       </view>
                     </template>
                     <view
@@ -73,7 +73,7 @@
                       class="text-center"
                       :class="getOverviewTextClass(overviewItem.text)"
                     >
-                      {{ overviewItem.text || '-' }}
+                      {{ overviewItem.text }}
                     </view>
                   </view>
                 </template>
@@ -112,10 +112,10 @@
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.employeeName || '-' }}
+                  {{ item.employeeName }}
                 </view>
                 <view class="mt-8rpx truncate text-24rpx text-[#999]">
-                  {{ item.jobNumber || '-' }} · {{ item.deptName || '-' }}
+                  {{ item.jobNumber }} · {{ item.deptName }}
                 </view>
               </view>
               <dict-tag
@@ -127,26 +127,22 @@
             <view class="mb-12rpx flex items-center gap-12rpx text-28rpx text-[#666]">
               <text class="text-[#999]">打卡类型：</text>
               <dict-tag
-                v-if="item.type != null"
                 :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE"
                 :value="item.type"
               />
-              <text v-else>-</text>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">应打卡：</text>{{ formatDateTime(item.attendanceTime) || '-' }}
+              <text class="mr-8rpx text-[#999]">应打卡：</text>{{ formatDateTime(item.attendanceTime) }}
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">打卡时间：</text>{{ formatDateTime(item.clockTime) || '-' }}
+              <text class="mr-8rpx text-[#999]">打卡时间：</text>{{ formatDateTime(item.clockTime) }}
             </view>
             <view class="mb-12rpx flex items-center gap-12rpx text-28rpx text-[#666]">
               <text class="text-[#999]">来源：</text>
               <dict-tag
-                v-if="item.sourceType != null"
                 :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_SOURCE"
                 :value="item.sourceType"
               />
-              <text v-else>-</text>
             </view>
             <view v-if="item.address" class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">地点：</text>
@@ -173,7 +169,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AttendanceClock } from '@/api/hrm/attendance/clock'
+import type { HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
 import type {
   AttendanceDailyOverview,
   AttendanceMonthDailyOverview,
@@ -212,7 +208,7 @@ const overviewQueryParams = ref<Record<string, any>>({ // 概况查询参数；�
   ...getAttendanceYearMonth(),
 })
 
-const list = ref<AttendanceClock[]>([]) // 明细列表
+const list = ref<HrmAttendanceClockRespVO[]>([]) // 明细列表
 const pagingRef = ref<any>() // 明细分页引用
 const queryParams = ref<Record<string, any>>({ // 明细查询参数；默认当前月
   attendanceTime: getAttendanceMonthRange(),
@@ -338,7 +334,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: AttendanceClock) {
+function handleDetail(item: HrmAttendanceClockRespVO) {
   uni.navigateTo({
     url: `/pages-hrm/attendance/clock/detail/index?id=${item.id}`,
   })

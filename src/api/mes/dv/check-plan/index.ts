@@ -16,8 +16,8 @@ export interface MesDvCheckPlanSaveReqVO {
   code: string // 方案编码
   name: string // 方案名称
   type: number // 方案类型（1=设备点检，2=设备保养）
-  startDate?: string | number | Date // 开始日期
-  endDate?: string | number | Date // 结束日期
+  startDate?: Date // 开始日期
+  endDate?: Date // 结束日期
   cycleType: number // 周期类型（1=天，2=周，3=月，4=年）
   cycleCount: number // 周期数量
   status?: number // 状态
@@ -30,8 +30,8 @@ export interface MesDvCheckPlanRespVO {
   code: string // 方案编码
   name: string // 方案名称
   type: number // 方案类型
-  startDate?: string | number | Date // 开始日期
-  endDate?: string | number | Date // 结束日期
+  startDate?: Date // 开始日期
+  endDate?: Date // 结束日期
   cycleType: number // 周期类型
   cycleCount: number // 周期数量
   status: number // 状态

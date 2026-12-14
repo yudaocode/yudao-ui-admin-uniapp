@@ -22,7 +22,7 @@
     >
       <view class="mb-12rpx flex items-center justify-between gap-16rpx">
         <text class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-          {{ item.graduateSchool || '-' }}
+          {{ item.graduateSchool }}
         </text>
         <dict-tag
           v-if="item.education != null"
@@ -31,10 +31,10 @@
         />
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        专业：{{ item.major || '-' }}
+        专业：{{ item.major }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        起止：{{ formatDate(item.admissionTime) || '-' }} ~ {{ formatDate(item.graduationTime) || '-' }}
+        起止：{{ formatDate(item.admissionTime) }} ~ {{ formatDate(item.graduationTime) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
         教学方式：{{ formatEmployeeTeachingMethod(item.teachingMethods) }}
@@ -67,7 +67,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { EmployeeEducationExperience } from '@/api/hrm/employee/education-experience'
+import type { HrmEmployeeEducationExperienceRespVO } from '@/api/hrm/employee/education-experience'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref, watch } from 'vue'
@@ -88,7 +88,7 @@ const props = defineProps<{
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<EmployeeEducationExperience[]>([])
+const list = ref<HrmEmployeeEducationExperienceRespVO[]>([])
 const formRef = ref<InstanceType<typeof EducationExperienceForm>>()
 
 /** 加载列表 */
@@ -101,12 +101,12 @@ async function getList() {
 }
 
 /** 打开表单 */
-function openForm(row?: EmployeeEducationExperience) {
+function openForm(row?: HrmEmployeeEducationExperienceRespVO) {
   formRef.value?.open(props.employeeId, row)
 }
 
 /** 删除 */
-async function handleDelete(item: EmployeeEducationExperience) {
+async function handleDelete(item: HrmEmployeeEducationExperienceRespVO) {
   if (!item.id) {
     return
   }

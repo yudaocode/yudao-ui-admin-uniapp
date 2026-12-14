@@ -52,7 +52,7 @@ export interface CrmContactSaveReqVO {
   id?: number // 主键
   name: string // 姓名
   customerId: number // 客户编号
-  contactNextTime?: Date | string | number // 下次联系时间
+  contactNextTime?: Date // 下次联系时间
   ownerUserId: number // 负责人用户编号
   mobile?: string // 手机号
   telephone?: string // 电话

@@ -10,7 +10,7 @@ export interface ImChannelMessagePullRespVO {
   content: string // 消息内容；payload JSON 快照
   status?: number // 消息状态（后端无此字段）
   receiptStatus?: number // 当前用户回执 / 已读态；按会话读位置计算（已读 DONE，未读 PENDING），参见 ImMessageReceiptStatusEnum 枚举
-  sendTime: string // 发送时间
+  sendTime: Date // 发送时间
 }
 
 /** 增量拉取频道消息 */

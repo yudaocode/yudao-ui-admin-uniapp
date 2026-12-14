@@ -52,8 +52,8 @@ export interface CrmClueRespVO {
 export interface CrmClueSaveReqVO {
   id?: number // 编号
   name: string // 线索名称
-  contactLastTime?: Date | string | number // 最后跟进时间
-  contactNextTime?: Date | string | number // 下次联系时间
+  contactLastTime?: Date // 最后跟进时间
+  contactNextTime?: Date // 下次联系时间
   ownerUserId: number // 负责人编号
   mobile?: string // 手机号
   telephone?: string // 电话

@@ -5,9 +5,9 @@
         {{ title }}
       </view>
       <view class="mb-24rpx rounded-12rpx bg-[#f7f8fa] p-24rpx text-26rpx text-[#666]">
-        <view>员工：{{ employee?.name || '-' }}</view>
+        <view>员工：{{ employee?.name }}</view>
         <view class="mt-8rpx">
-          岗位：{{ employee?.postName || '-' }}
+          岗位：{{ employee?.postName }}
         </view>
       </view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
@@ -113,7 +113,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Employee, EmployeeConvertToFullTimeReq, EmployeeTransferReq } from '@/api/hrm/employee'
+import type { EmployeeConvertToFullTimeReq, EmployeeTransferReq, HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { computed, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -143,7 +143,7 @@ const toast = useToast()
 const visible = ref(false) // 弹窗显示
 const formLoading = ref(false) // 提交状态
 const changeType = ref<number>(HrmEmployeeChangeType.TRANSFER) // 异动类型
-const employee = ref<Employee>() // 当前员工
+const employee = ref<HrmEmployeeRespVO>() // 当前员工
 const effectTimeVisible = ref(false) // 生效日期选择
 const formRef = ref<any>() // 表单引用
 const formData = ref<EmployeeTransferReq & { probation?: number }>({}) // 表单数据
@@ -189,7 +189,7 @@ const formSchema = createFormSchema({
 })
 
 /** 打开弹窗 */
-function open(row: Employee, type: number) {
+function open(row: HrmEmployeeRespVO, type: number) {
   visible.value = true
   employee.value = row
   changeType.value = type

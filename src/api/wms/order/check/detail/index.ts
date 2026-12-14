@@ -14,7 +14,7 @@ export interface WmsCheckOrderDetailRespVO {
   warehouseId: number // 仓库编号
   warehouseName?: string // 仓库名称
   inventoryId?: number // 库存编号
-  receiptTime?: string | number | Date // 入库时间
+  receiptTime?: Date // 入库时间
   quantity: number // 账面数量
   checkQuantity: number // 实盘数量
   price?: number // 单价

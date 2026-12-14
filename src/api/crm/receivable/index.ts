@@ -22,7 +22,7 @@ export interface CrmReceivableSaveReqVO {
   planId?: number // 回款计划编号
   returnType?: number // 回款方式，参见 CrmReceivableReturnTypeEnum 枚举
   price: number // 回款金额
-  returnTime: Date | string | number // 回款日期
+  returnTime: Date // 回款日期
   remark?: string // 备注
 }
 

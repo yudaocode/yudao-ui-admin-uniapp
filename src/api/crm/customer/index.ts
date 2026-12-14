@@ -51,7 +51,7 @@ export interface CrmCustomerRespVO {
 export interface CrmCustomerSaveReqVO {
   id?: number // 编号
   name: string // 客户名称
-  contactNextTime?: Date | string | number // 下次联系时间
+  contactNextTime?: Date // 下次联系时间
   ownerUserId: number // 负责人的用户编号
   mobile?: string // 手机
   telephone?: string // 电话

@@ -10,10 +10,10 @@
     <!-- 详情内容 -->
     <view class="pb-160rpx">
       <wd-cell-group border title="基本信息">
-        <wd-cell title="考勤组名称" :value="detailData.name || '-'" />
+        <wd-cell title="考勤组名称" :value="detailData.name" />
         <wd-cell title="默认考勤组" :value="detailData.defaultStatus ? '是' : '否'" />
         <wd-cell title="适用范围" :value="formatAttendanceGroupScope(detailData)" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
 
       <wd-cell-group border title="考勤规则" class="mt-24rpx">
@@ -71,7 +71,7 @@
           class="mx-24rpx mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
         >
           <view class="mb-8rpx text-30rpx text-[#333] font-semibold">
-            {{ formatDate(specialDate.date) || '-' }}
+            {{ formatDate(specialDate.date) }}
           </view>
           <view class="text-26rpx text-[#666]">
             {{ formatHrmAttendanceSpecialDate(specialDate, detailData.shifts) }}
@@ -94,13 +94,13 @@
           class="mx-24rpx mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
         >
           <view class="mb-8rpx text-30rpx text-[#333] font-semibold">
-            {{ point.name || '-' }}
+            {{ point.name }}
           </view>
           <view class="text-26rpx text-[#666]">
-            {{ point.address || '-' }}
+            {{ point.address }}
           </view>
           <view class="mt-8rpx text-26rpx text-[#666]">
-            经纬度 {{ formatPointCoordinate(point) }} · 范围 {{ point.radius ?? '-' }} 米
+            经纬度 {{ formatPointCoordinate(point) }}<text v-if="point.radius != null"> · 范围 {{ point.radius }} 米</text>
           </view>
         </view>
       </view>
@@ -115,10 +115,10 @@
           class="mx-24rpx mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
         >
           <view class="mb-8rpx text-30rpx text-[#333] font-semibold">
-            {{ wifi.ssid || '-' }}
+            {{ wifi.ssid }}
           </view>
           <view class="text-26rpx text-[#666]">
-            MAC {{ wifi.mac || '-' }}
+            MAC {{ wifi.mac }}
           </view>
         </view>
       </view>
@@ -126,11 +126,9 @@
       <wd-cell-group border title="扣款规则" class="mt-24rpx">
         <wd-cell title="迟到规则">
           <dict-tag
-            v-if="detailData.deductRule?.lateMethod != null"
             :type="DICT_TYPE.HRM_ATTENDANCE_LATE_EARLY_DEDUCT_METHOD"
-            :value="detailData.deductRule.lateMethod"
+            :value="detailData.deductRule?.lateMethod"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell
           title="迟到金额"
@@ -138,11 +136,9 @@
         />
         <wd-cell title="早退规则">
           <dict-tag
-            v-if="detailData.deductRule?.earlyMethod != null"
             :type="DICT_TYPE.HRM_ATTENDANCE_LATE_EARLY_DEDUCT_METHOD"
-            :value="detailData.deductRule.earlyMethod"
+            :value="detailData.deductRule?.earlyMethod"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell
           title="早退金额"
@@ -150,11 +146,9 @@
         />
         <wd-cell title="旷工规则">
           <dict-tag
-            v-if="detailData.deductRule?.absenteeismMethod != null"
             :type="DICT_TYPE.HRM_ATTENDANCE_ABSENTEEISM_DEDUCT_METHOD"
-            :value="detailData.deductRule.absenteeismMethod"
+            :value="detailData.deductRule?.absenteeismMethod"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell
           title="旷工金额"
@@ -162,11 +156,9 @@
         />
         <wd-cell title="缺卡规则">
           <dict-tag
-            v-if="detailData.deductRule?.misscardMethod != null"
             :type="DICT_TYPE.HRM_ATTENDANCE_MISSCARD_DEDUCT_METHOD"
-            :value="detailData.deductRule.misscardMethod"
+            :value="detailData.deductRule?.misscardMethod"
           />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell
           title="缺卡金额"
@@ -201,7 +193,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AttendanceGroup, AttendancePoint } from '@/api/hrm/attendance/group'
+import type { AttendancePoint, HrmAttendanceGroupRespVO } from '@/api/hrm/attendance/group'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -214,10 +206,10 @@ import {
   formatHrmAttendanceSpecialDate,
   formatHrmAttendanceWeeks,
 } from '@/pages-hrm/utils'
-import { formatYuan } from '@/utils/number'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any
@@ -233,7 +225,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<AttendanceGroup>({ // 详情数据
+const detailData = ref<HrmAttendanceGroupRespVO>({ // 详情数据
   name: '',
 })
 const deleting = ref(false) // 删除中
@@ -252,7 +244,7 @@ function handleBack() {
 /** 格式化经纬度 */
 function formatPointCoordinate(point: AttendancePoint) {
   if (point.longitude === undefined || point.latitude === undefined) {
-    return '-'
+    return ''
   }
   return `${point.longitude}, ${point.latitude}`
 }

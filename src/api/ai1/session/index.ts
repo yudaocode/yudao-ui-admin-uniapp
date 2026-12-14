@@ -52,7 +52,7 @@ export interface AiSessionRespVO {
   messageCount?: number // 消息数，仅管理端分页返回
   sandboxConfigId?: number // 沙箱配置编号；尚未初始化沙箱时为空
   sandboxInstanceId?: number // 沙箱实例编号；尚未初始化沙箱时为空
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
   updateTime: Date // 更新时间，即最近活跃时间
 }
 

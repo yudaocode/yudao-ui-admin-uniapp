@@ -34,7 +34,7 @@ export interface CrmFollowUpRecordSaveReqVO {
   bizId: number // 数据编号
   type: number // 跟进类型
   content: string // 跟进内容
-  nextTime: number // 下次联系时间
+  nextTime: Date // 下次联系时间
   businessIds?: number[] // 关联的商机编号数组
   contactIds?: number[] // 关联的联系人编号数组
   picUrls?: string[] // 图片

@@ -25,7 +25,7 @@ export interface WmsCheckOrderDetailSaveReqVO {
   id?: number // 编号
   skuId: number // SKU 编号
   inventoryId?: number // 库存编号
-  receiptTime?: number // 入库时间
+  receiptTime?: Date // 入库时间
   quantity: number // 账面数量
   checkQuantity: number // 实盘数量
   price?: number // 单价
@@ -35,7 +35,7 @@ export interface WmsCheckOrderDetailSaveReqVO {
 export interface WmsCheckOrderSaveReqVO {
   id?: number // 编号
   no: string // 盘库单号
-  orderTime: string | number | Date // 单据日期
+  orderTime: Date // 单据日期
   remark?: string // 备注
   warehouseId: number // 仓库编号
   details?: WmsCheckOrderDetailSaveReqVO[] // 盘库明细
@@ -45,7 +45,7 @@ export interface WmsCheckOrderSaveReqVO {
 export interface WmsCheckOrderRespVO {
   id: number // 编号
   no: string // 盘库单号
-  orderTime: string | number | Date // 单据日期
+  orderTime: Date // 单据日期
   status: number // 盘库状态，参见 WmsOrderStatusEnum 枚举
   remark?: string // 备注
   warehouseId: number // 仓库编号

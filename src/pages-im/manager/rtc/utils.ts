@@ -1,9 +1,9 @@
 /** 计算并格式化通话时长（接通到结束） */
-export function formatCallDuration(acceptTime?: string, endTime?: string): string {
+export function formatCallDuration(acceptTime?: Date, endTime?: Date): string {
   if (!acceptTime || !endTime) {
     return ''
   }
-  const seconds = Math.floor((new Date(endTime).getTime() - new Date(acceptTime).getTime()) / 1000)
+  const seconds = Math.floor((Number(endTime) - Number(acceptTime)) / 1000)
   if (Number.isNaN(seconds) || seconds < 0) {
     return ''
   }

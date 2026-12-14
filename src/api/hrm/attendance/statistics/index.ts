@@ -1,5 +1,5 @@
 import type { PageParam, PageResult } from '@/http/types'
-import type { AttendanceClock } from '@/api/hrm/attendance/clock'
+import type { HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
 import type { AttendanceLeave } from '@/api/hrm/attendance/leave'
 import { http } from '@/http/http'
 
@@ -46,7 +46,7 @@ export interface AttendanceDailyOverviewItem {
 
 /** 每日打卡概况 */
 export interface AttendanceDailyOverview {
-  clocks: AttendanceClock[] // 打卡记录
+  clocks: HrmAttendanceClockRespVO[] // 打卡记录
   attendanceResult?: string // 考勤结果
   overviews: AttendanceDailyOverviewItem[] // 打卡概况展示项
 }
@@ -89,7 +89,7 @@ export interface AttendanceDailyDetail {
   lateMinutes?: number // 迟到分钟数
   earlyCount: number // 早退次数
   earlyMinutes?: number // 早退分钟数
-  clockList: AttendanceClock[] // 打卡记录
+  clockList: HrmAttendanceClockRespVO[] // 打卡记录
 }
 
 /** 月度考勤详情 */

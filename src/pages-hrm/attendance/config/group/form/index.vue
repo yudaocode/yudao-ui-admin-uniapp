@@ -109,7 +109,7 @@
           >
             <view class="mb-8rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 text-30rpx text-[#333] font-semibold">
-                {{ formatDate(specialDate.date) || '-' }}
+                {{ formatDate(specialDate.date) }}
               </view>
               <view class="flex shrink-0 gap-8rpx">
                 <wd-button size="small" type="primary" variant="text" @click="openSpecialDateForm(index)">
@@ -156,7 +156,7 @@
           >
             <view class="mb-8rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 text-30rpx text-[#333] font-semibold">
-                {{ point.name || '-' }}
+                {{ point.name }}
               </view>
               <view class="flex shrink-0 gap-8rpx">
                 <wd-button size="small" type="primary" variant="text" @click="openPointForm(index)">
@@ -168,7 +168,7 @@
               </view>
             </view>
             <view class="text-26rpx text-[#666]">
-              {{ point.address || '-' }}
+              {{ point.address }}
             </view>
             <view class="mt-8rpx text-24rpx text-[#999]">
               {{ point.longitude }}, {{ point.latitude }} · {{ point.radius }} 米
@@ -196,7 +196,7 @@
           >
             <view class="mb-8rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 text-30rpx text-[#333] font-semibold">
-                {{ wifi.ssid || '-' }}
+                {{ wifi.ssid }}
               </view>
               <view class="flex shrink-0 gap-8rpx">
                 <wd-button size="small" type="primary" variant="text" @click="openWifiForm(index)">
@@ -208,7 +208,7 @@
               </view>
             </view>
             <view class="text-26rpx text-[#666]">
-              {{ wifi.mac || '-' }}
+              {{ wifi.mac }}
             </view>
           </view>
         </view>
@@ -323,11 +323,10 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type {
   AttendanceDeductRule,
-  AttendanceGroup,
   AttendancePoint,
   AttendanceShift,
-  AttendanceSpecialDate,
   AttendanceWifi,
+  HrmAttendanceGroupSaveReqVO,
 } from '@/api/hrm/attendance/group'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -357,7 +356,7 @@ import ShiftForm from '../components/shift-form.vue'
 import SpecialDateForm from '../components/special-date-form.vue'
 import WifiForm from '../components/wifi-form.vue'
 
-type AttendanceGroupFormData = AttendanceGroup & {
+type AttendanceGroupFormData = HrmAttendanceGroupSaveReqVO & {
   deductRule: AttendanceDeductRule
 }
 
@@ -474,10 +473,10 @@ function openSpecialDateForm(index?: number) {
 }
 
 /** 保存特殊日期 */
-function handleSpecialDateConfirm(specialDate: AttendanceSpecialDate) {
+function handleSpecialDateConfirm(specialDate: NonNullable<HrmAttendanceGroupSaveReqVO['specialDates']>[number]) {
   const duplicatedDate = formData.value.specialDates?.some(
     (item, index) =>
-      index !== currentSpecialDateIndex.value && Number(item.date) === Number(specialDate.date),
+      index !== currentSpecialDateIndex.value && item.date === specialDate.date,
   )
   if (duplicatedDate) {
     toast.warning('特殊日期不能重复')

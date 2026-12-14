@@ -24,24 +24,23 @@
           @click="handleDetail(item)"
         >
           <view class="mb-16rpx truncate text-32rpx text-[#333] font-semibold">
-            {{ item.name || '-' }}
+            {{ item.name }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber || '-' }}
+            <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName || '-' }}
+            <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName || '-' }}
+            <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName }}
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">聘用形式：</text>
-            <dict-tag v-if="item.type != null" :type="DICT_TYPE.HRM_EMPLOYEE_TYPE" :value="item.type" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.HRM_EMPLOYEE_TYPE" :value="item.type" />
           </view>
           <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">入职时间：</text>{{ formatDateTime(item.entryTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">入职时间：</text>{{ formatDateTime(item.entryTime) }}
           </view>
         </view>
       </view>
@@ -50,7 +49,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Employee } from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { ref, watch } from 'vue'
 import { getEmployeePage } from '@/api/hrm/employee'
 import { HrmEmployeeStatusTab } from '@/pages-hrm/utils'
@@ -62,7 +61,7 @@ const props = defineProps<{
   deptId: number
 }>()
 
-const list = ref<Employee[]>([]) // 员工列表
+const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -103,7 +102,7 @@ function handleReset() {
 }
 
 /** 查看员工详情 */
-function handleDetail(item: Employee) {
+function handleDetail(item: HrmEmployeeRespVO) {
   if (!item.id) {
     return
   }

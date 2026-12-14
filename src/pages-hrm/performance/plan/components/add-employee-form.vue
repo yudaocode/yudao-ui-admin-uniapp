@@ -32,10 +32,10 @@
             <wd-checkbox :model-value="isSelected(item.id)" />
             <view class="min-w-0 flex-1">
               <view class="truncate text-30rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-10rpx truncate text-24rpx text-[#999]">
-                {{ item.deptName || '-' }} · {{ item.jobNumber || '-' }} · {{ item.mobile || '-' }}
+                {{ item.deptName }} · {{ item.jobNumber }} · {{ item.mobile }}
               </view>
             </view>
           </view>
@@ -57,7 +57,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Employee } from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import { getEmployeeSimpleList } from '@/api/hrm/employee'
@@ -76,7 +76,7 @@ const formLoading = ref(false) // 表单提交状态
 const loading = ref(false) // 可添加员工加载中
 const planId = ref<number>() // 绩效计划编号
 const keyword = ref('') // 本地搜索关键字
-const employeeList = ref<Employee[]>([]) // 可添加员工
+const employeeList = ref<HrmEmployeeRespVO[]>([]) // 可添加员工
 const selectedIds = ref<number[]>([]) // 已选员工编号
 
 const filteredList = computed(() => { // 本地过滤后的员工
@@ -115,7 +115,7 @@ function isSelected(id?: number) {
 }
 
 /** 切换选中 */
-function toggleItem(item: Employee) {
+function toggleItem(item: HrmEmployeeRespVO) {
   if (!item.id) {
     return
   }

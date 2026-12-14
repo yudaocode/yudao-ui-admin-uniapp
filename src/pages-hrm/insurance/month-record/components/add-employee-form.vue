@@ -41,10 +41,10 @@
             <wd-checkbox :model-value="isSelected(item.id)" />
             <view class="min-w-0 flex-1">
               <view class="truncate text-30rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-10rpx truncate text-24rpx text-[#999]">
-                {{ item.deptName || '-' }} · {{ item.jobNumber || '-' }} · {{ item.mobile || '-' }}
+                {{ item.deptName }} · {{ item.jobNumber }} · {{ item.mobile }}
               </view>
             </view>
           </view>
@@ -66,7 +66,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Employee } from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import {
@@ -85,7 +85,7 @@ const formLoading = ref(false) // 表单提交状态
 const loading = ref(false) // 未参保员工加载中
 const monthRecordId = ref<number>() // 月度社保表编号
 const formRef = ref<any>() // 表单引用
-const employeeList = ref<Employee[]>([]) // 可添加员工
+const employeeList = ref<HrmEmployeeRespVO[]>([]) // 可添加员工
 const formData = ref({
   employeeIds: [] as number[],
 }) // 表单数据
@@ -107,7 +107,7 @@ function isSelected(id?: number) {
 }
 
 /** 切换选中 */
-function toggleItem(item: Employee) {
+function toggleItem(item: HrmEmployeeRespVO) {
   if (item.id == null) {
     return
   }

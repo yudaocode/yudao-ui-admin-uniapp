@@ -50,7 +50,7 @@
         >
           <view class="mb-12rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-              {{ item.name || '-' }}
+              {{ item.name }}
             </view>
             <dict-tag
               v-if="item.entryStatus != null"
@@ -71,19 +71,19 @@
             />
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber || '-' }}
+            <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">手机：</text>{{ item.mobile || '-' }}
+            <text class="mr-8rpx text-[#999]">手机：</text>{{ item.mobile }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName || '-' }}
+            <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName || '-' }}
+            <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName }}
           </view>
           <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">入职时间：</text>{{ formatDateTime(item.entryTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">入职时间：</text>{{ formatDateTime(item.entryTime) }}
           </view>
         </view>
       </view>
@@ -103,7 +103,7 @@
 <script lang="ts" setup>
 import { isPositiveId, parseId } from '@/utils/id'
 
-import type { Employee } from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { getEmployeePage, getEmployeeStatusCount } from '@/api/hrm/employee'
@@ -135,7 +135,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Employee[]>([]) // 员工列表
+const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表
 const pagingRef = ref<any>() // 分页组件引用
 const statusCounts = ref<Record<number, number>>({}) // 状态统计
 const activeStatus = ref(String(HrmEmployeeStatusTab.FULL_TIME)) // 当前状态页签
@@ -250,7 +250,7 @@ function handleTabChange({ name }: { name: number | string }) {
 }
 
 /** 查看员工详情 */
-function handleDetail(item: Employee) {
+function handleDetail(item: HrmEmployeeRespVO) {
   if (!item.id) {
     return
   }

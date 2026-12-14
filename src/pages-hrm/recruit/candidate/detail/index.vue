@@ -11,7 +11,7 @@
     <view v-if="detailData.id" class="bg-white px-24rpx py-24rpx">
       <view class="mb-16rpx flex items-start justify-between gap-16rpx">
         <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
-          {{ detailData.name || '-' }}
+          {{ detailData.name }}
         </view>
         <dict-tag
           v-if="detailData.status != null"
@@ -23,10 +23,10 @@
         编号：{{ detailData.id }}
       </view>
       <view class="text-26rpx text-[#666]">
-        {{ detailData.postName || '-' }} · {{ detailData.deptName || '-' }}
+        {{ detailData.postName }} · {{ detailData.deptName }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
-        负责人：{{ detailData.ownerEmployeeName || '-' }} · 渠道：{{ detailData.channelName || '-' }}
+        负责人：{{ detailData.ownerEmployeeName }} · 渠道：{{ detailData.channelName }}
       </view>
       <view v-if="detailData.interviewTime" class="mt-8rpx text-26rpx text-[#666]">
         面试时间：{{ formatDateTime(detailData.interviewTime) }}
@@ -43,46 +43,41 @@
     <!-- 详细资料 -->
     <view v-if="activeTab === 'basic'" class="pb-160rpx">
       <wd-cell-group border title="候选人信息">
-        <wd-cell title="姓名" :value="detailData.name || '-'" />
-        <wd-cell title="手机号码" :value="detailData.mobile || '-'" />
+        <wd-cell title="姓名" :value="detailData.name" />
+        <wd-cell title="手机号码" :value="detailData.mobile" />
         <wd-cell title="性别">
-          <dict-tag v-if="detailData.sex != null" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="detailData.sex" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="detailData.sex" />
         </wd-cell>
-        <wd-cell title="年龄" :value="detailData.age != null ? String(detailData.age) : '-'" />
-        <wd-cell title="邮箱" :value="detailData.email || '-'" />
-        <wd-cell title="工作年限" :value="detailData.workTime != null ? `${detailData.workTime} 年` : '-'" />
+        <wd-cell title="年龄" :value="detailData.age" />
+        <wd-cell title="邮箱" :value="detailData.email" />
+        <wd-cell title="工作年限" :value="detailData.workTime != null ? `${detailData.workTime} 年` : ''" />
         <wd-cell title="学历">
           <dict-tag
-            v-if="detailData.education != null"
             :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION"
             :value="detailData.education"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="毕业院校" :value="detailData.graduateSchool || '-'" />
-        <wd-cell title="最近工作单位" :value="detailData.latestWorkPlace || '-'" />
-        <wd-cell title="备注" :value="detailData.remark || '-'" />
+        <wd-cell title="毕业院校" :value="detailData.graduateSchool" />
+        <wd-cell title="最近工作单位" :value="detailData.latestWorkPlace" />
+        <wd-cell title="备注" :value="detailData.remark" />
       </wd-cell-group>
       <wd-cell-group border title="招聘信息">
-        <wd-cell title="应聘职位" :value="detailData.postName || '-'" />
-        <wd-cell title="用人部门" :value="detailData.deptName || '-'" />
-        <wd-cell title="招聘负责人" :value="detailData.ownerEmployeeName || '-'" />
-        <wd-cell title="招聘渠道" :value="detailData.channelName || '-'" />
+        <wd-cell title="应聘职位" :value="detailData.postName" />
+        <wd-cell title="用人部门" :value="detailData.deptName" />
+        <wd-cell title="招聘负责人" :value="detailData.ownerEmployeeName" />
+        <wd-cell title="招聘渠道" :value="detailData.channelName" />
         <wd-cell title="候选人状态">
           <dict-tag
-            v-if="detailData.status != null"
             :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS"
             :value="detailData.status"
           />
-          <text v-else>-</text>
         </wd-cell>
-        <wd-cell title="面试轮次" :value="detailData.stageNumber != null ? String(detailData.stageNumber) : '-'" />
-        <wd-cell title="状态更新时间" :value="formatDateTime(detailData.statusUpdateTime) || '-'" />
-        <wd-cell title="入职时间" :value="formatDateTime(detailData.entryTime) || '-'" />
-        <wd-cell title="淘汰原因" :value="detailData.eliminate || '-'" />
-        <wd-cell title="创建人" :value="detailData.creatorName || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime) || '-'" />
+        <wd-cell title="面试轮次" :value="detailData.stageNumber" />
+        <wd-cell title="状态更新时间" :value="formatDateTime(detailData.statusUpdateTime)" />
+        <wd-cell title="入职时间" :value="formatDateTime(detailData.entryTime)" />
+        <wd-cell title="淘汰原因" :value="detailData.eliminate" />
+        <wd-cell title="创建人" :value="detailData.creatorName" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
       </wd-cell-group>
     </view>
 
@@ -118,7 +113,7 @@
       >
         <view class="mb-12rpx flex items-center justify-between gap-16rpx">
           <text class="text-30rpx text-[#333] font-semibold">
-            第 {{ item.stageNumber ?? '-' }} 轮
+            {{ item.stageNumber != null ? `第 ${item.stageNumber} 轮` : '' }}
           </text>
           <dict-tag
             v-if="item.result != null"
@@ -129,23 +124,21 @@
         <view class="mb-8rpx text-26rpx text-[#666]">
           方式：
           <dict-tag
-            v-if="item.type != null"
             :type="DICT_TYPE.HRM_RECRUIT_INTERVIEW_TYPE"
             :value="item.type"
           />
-          <text v-else>-</text>
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          主面试官：{{ item.interviewEmployeeName || '-' }}
+          主面试官：{{ item.interviewEmployeeName }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          其他面试官：{{ item.otherInterviewEmployeeNames?.join('、') || '-' }}
+          其他面试官：{{ item.otherInterviewEmployeeNames?.join('、') }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          时间：{{ formatDateTime(item.interviewTime) || '-' }}
+          时间：{{ formatDateTime(item.interviewTime) }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          地址：{{ item.address || '-' }}
+          地址：{{ item.address }}
         </view>
         <view v-if="item.evaluate" class="mb-8rpx text-26rpx text-[#666]">
           评价：{{ item.evaluate }}
@@ -211,7 +204,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { RecruitCandidate } from '@/api/hrm/recruit/candidate'
+import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
 import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -260,7 +253,7 @@ const tabs = [ // tab 配置
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<RecruitCandidate>({
+const detailData = ref<HrmRecruitCandidateRespVO>({
   name: '',
   mobile: '',
   resumeUrls: [],

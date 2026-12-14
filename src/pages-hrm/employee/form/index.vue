@@ -70,7 +70,7 @@
           >
             <view class="w-full" @click="birthdayVisible = true">
               <wd-input
-                :model-value="formatDateTime(birthdayPicker) || ''"
+                :model-value="formatDateTime(formData.birthday)"
                 readonly
                 align-right
                 placeholder="请选择出生时间"
@@ -78,10 +78,11 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="birthdayPicker"
             v-model:visible="birthdayVisible"
+            :model-value="formData.birthday ?? ''"
             type="datetime"
             title="出生时间"
+            @update:model-value="formData.birthday = $event === '' ? undefined : $event"
           />
           <yd-form-picker
             v-if="isFieldVisible('highestEducation')"
@@ -184,7 +185,7 @@
           >
             <view class="w-full" @click="entryTimeVisible = true">
               <wd-input
-                :model-value="formatDateTime(entryTimePicker) || ''"
+                :model-value="formatDateTime(formData.entryTime)"
                 readonly
                 align-right
                 placeholder="请选择入职时间"
@@ -192,11 +193,12 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="entryTimePicker"
             v-model:visible="entryTimeVisible"
+            :model-value="formData.entryTime ?? ''"
             type="datetime"
             title="入职时间"
             :max-date="entryTimeMaxDate"
+            @update:model-value="formData.entryTime = $event === '' ? undefined : $event"
           />
           <wd-form-item
             v-if="isFieldVisible('probation') && formData.type === HrmEmployeeType.FORMAL"
@@ -258,8 +260,8 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { Employee } from '@/api/hrm/employee'
-import type { RecruitCandidate } from '@/api/hrm/recruit/candidate'
+import type { HrmEmployeeSaveReqVO } from '@/api/hrm/employee'
+import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -313,8 +315,6 @@ const formRef = ref<any>() // 表单引用
 const formLoading = ref(false) // 表单提交状态
 const birthdayVisible = ref(false) // 出生时间选择
 const entryTimeVisible = ref(false) // 入职时间选择
-const birthdayPicker = ref<number | string>('') // 出生时间本地值
-const entryTimePicker = ref<number | string>('') // 入职时间本地值
 const createFieldVisibleMap = ref<Record<number, Set<string>>>({}) // 新建字段可见配置
 
 const formMode = computed(() => { // 表单模式
@@ -337,7 +337,7 @@ const getTitle = computed(() => {
   return props.id ? '编辑员工' : '新增员工'
 })
 
-const formData = ref<Employee & { candidateId?: number }>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmEmployeeSaveReqVO>(createDefaultFormData()) // 表单数据
 
 const idTypeColumns = HrmEmployeeIdTypeOptions.map(item => ({
   label: item.label,
@@ -391,7 +391,7 @@ const formSchema = createFormSchema({
 })
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): Employee & { candidateId?: number } {
+function createDefaultFormData(): HrmEmployeeSaveReqVO {
   return {
     id: undefined,
     name: '',
@@ -486,7 +486,7 @@ function buildSubmitData() {
   if (!visibleFields) {
     return formData.value
   }
-  const submitData: Partial<Employee> = {}
+  const submitData: Partial<HrmEmployeeSaveReqVO> = {}
   Object.entries(formData.value).forEach(([name, value]) => {
     if (visibleFields.has(name)) {
       ;(submitData as any)[name] = value
@@ -498,12 +498,12 @@ function buildSubmitData() {
   if (formMode.value === 'candidate' && formData.value.candidateId) {
     ;(submitData as any).candidateId = formData.value.candidateId
   }
-  return submitData as Employee
+  return submitData as HrmEmployeeSaveReqVO
 }
 
 /** 按候选人预填转员工表单 */
-function fillFromCandidate(candidate: RecruitCandidate) {
-  const entryTime = candidate.entryTime ? Number(candidate.entryTime) : Date.now()
+function fillFromCandidate(candidate: HrmRecruitCandidateRespVO) {
+  const entryTime = candidate.entryTime ?? Date.now()
   formData.value = {
     ...createDefaultFormData(),
     candidateId: candidate.id,
@@ -525,8 +525,6 @@ function fillFromCandidate(candidate: RecruitCandidate) {
     companyAgeStartTime: entryTime,
     probation: 3,
   }
-  entryTimePicker.value = entryTime
-  birthdayPicker.value = ''
 }
 
 /** 加载详情 */
@@ -534,16 +532,12 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  const employee = await getEmployee(props.id)
-  formData.value = employee
-  birthdayPicker.value = employee.birthday ? Number(employee.birthday) : ''
-  entryTimePicker.value = employee.entryTime ? Number(employee.entryTime) : ''
+  formData.value = await getEmployee(props.id)
   if (formMode.value === 'confirm') {
     formData.value.entryStatus = HrmEmployeeEntryStatus.ACTIVE
     if (!formData.value.entryTime || Number(formData.value.entryTime) > Date.now()) {
       const entryTime = Date.now()
       formData.value.entryTime = entryTime
-      entryTimePicker.value = entryTime
       formData.value.regularTime = undefined
       if (
         !formData.value.companyAgeStartTime
@@ -563,15 +557,12 @@ async function getDetail() {
       leaveTime: undefined,
       probation: HRM_EMPLOYEE_NO_PROBATION_MONTHS,
     }
-    entryTimePicker.value = entryTime
     handleTypeChange()
   }
 }
 
 /** 提交表单 */
 async function handleSubmit() {
-  formData.value.birthday = birthdayPicker.value || undefined
-  formData.value.entryTime = entryTimePicker.value || undefined
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return

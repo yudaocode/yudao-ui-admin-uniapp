@@ -65,7 +65,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AttendanceGroup } from '@/api/hrm/attendance/group'
+import type { HrmAttendanceGroupRespVO } from '@/api/hrm/attendance/group'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getAttendanceGroupPage } from '@/api/hrm/attendance/group'
@@ -85,7 +85,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<AttendanceGroup[]>([]) // 列表数据
+const list = ref<HrmAttendanceGroupRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -95,9 +95,9 @@ function handleBack() {
 }
 
 /** 格式化班次摘要 */
-function formatShifts(item: AttendanceGroup) {
+function formatShifts(item: HrmAttendanceGroupRespVO) {
   if (!item.shifts?.length) {
-    return '-'
+    return ''
   }
   return item.shifts
     .map(shift => `${formatHrmAttendanceWeeks(shift.weeks)} ${shift.startTime}-${shift.endTime}`)
@@ -142,7 +142,7 @@ function handleAdd() {
 }
 
 /** 查看详情 */
-function handleDetail(item: AttendanceGroup) {
+function handleDetail(item: HrmAttendanceGroupRespVO) {
   uni.navigateTo({
     url: `/pages-hrm/attendance/config/group/detail/index?id=${item.id}`,
   })
