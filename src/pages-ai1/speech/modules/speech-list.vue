@@ -202,7 +202,7 @@ defineExpose({ reload, stopPlay })
                 {{ getSpeechVoiceLabel(item) }} · {{ getSpeechFormatLabel(item.format) }} · {{ formatSpeechSpeed(item.speed) }}
               </text>
               <wd-tag :type="getSpeechStatusTagType(item.status)" class="shrink-0">
-                {{ AiSpeechStatusLabels[item.status] || '-' }}
+                {{ AiSpeechStatusLabels[item.status] }}
               </wd-tag>
             </view>
             <view class="line-clamp-2 mt-8rpx break-all text-28rpx text-[#333]">

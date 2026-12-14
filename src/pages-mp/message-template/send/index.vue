@@ -120,7 +120,7 @@ onMounted(() => {
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group title="模板信息" value="固定参数" border>
-          <wd-cell title="模板标题" :value="templateTitle || '-'" />
+          <wd-cell title="模板标题" :value="templateTitle" />
           <MpUserFormPicker
             v-model="formData.userId"
             :account-id="accountId"

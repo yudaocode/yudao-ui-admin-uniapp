@@ -91,7 +91,7 @@ onUnload(() => {
 
     <!-- 基本信息 -->
     <wd-cell-group border>
-      <wd-cell title="状态组名" :value="detailData.name || '-'" />
+      <wd-cell title="状态组名" :value="detailData.name" />
       <wd-cell title="应用部门" :value="detailData.deptNames?.length ? detailData.deptNames.join('、') : '全公司'" />
     </wd-cell-group>
 
@@ -105,7 +105,7 @@ onUnload(() => {
         :key="index"
         class="mx-24rpx mb-20rpx flex items-center justify-between rounded-12rpx bg-[#f7f8fa] p-24rpx"
       >
-        <text class="text-28rpx text-[#333]">{{ status.name || '-' }}</text>
+        <text class="text-28rpx text-[#333]">{{ status.name }}</text>
         <text class="text-28rpx text-[#999]">{{ status.percent ?? 0 }}%</text>
       </view>
       <wd-empty v-if="!(detailData.statuses && detailData.statuses.length)" icon="content" tip="暂无阶段" />

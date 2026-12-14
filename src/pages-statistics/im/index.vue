@@ -211,7 +211,7 @@ const overviewCards = computed(() => {
   return [
     {
       label: '总用户',
-      value: o?.totalUser ?? '-',
+      value: o?.totalUser,
       icon: 'user',
       gradient: 'linear-gradient(135deg, #5b9cff, #409eff)',
       metaLabel: '今日新增',
@@ -220,7 +220,7 @@ const overviewCards = computed(() => {
     },
     {
       label: '总群组',
-      value: o?.totalGroup ?? '-',
+      value: o?.totalGroup,
       icon: 'user-group',
       gradient: 'linear-gradient(135deg, #5bd6a0, #52c41a)',
       metaLabel: '今日新增',
@@ -229,7 +229,7 @@ const overviewCards = computed(() => {
     },
     {
       label: '日活用户',
-      value: o?.activeUserDaily ?? '-',
+      value: o?.activeUserDaily,
       icon: 'clock-circle',
       gradient: 'linear-gradient(135deg, #ffc46b, #fa8c16)',
       metaLabel: '周 / 月活',

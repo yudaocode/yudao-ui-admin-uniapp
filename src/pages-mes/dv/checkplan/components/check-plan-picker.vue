@@ -168,10 +168,10 @@ defineExpose({ open })
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.name || item.code || '-' }}
+                  {{ item.name || item.code }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_DV_CHECK_PLAN_STATUS" :value="item.status" />
@@ -179,10 +179,9 @@ defineExpose({ open })
             <view class="text-26rpx text-[#666] space-y-8rpx">
               <view class="flex items-center">
                 <text class="mr-8rpx text-[#999]">方案类型：</text>
-                <dict-tag v-if="item.type != null" :type="DICT_TYPE.MES_DV_SUBJECT_TYPE" :value="item.type" />
-                <text v-else>-</text>
+                <dict-tag :type="DICT_TYPE.MES_DV_SUBJECT_TYPE" :value="item.type" />
               </view>
-              <view>周期：{{ item.cycleCount ?? '-' }} / {{ getDictLabel(DICT_TYPE.MES_DV_CYCLE_TYPE, item.cycleType) || '-' }}</view>
+              <view>周期：{{ item.cycleCount }} / {{ getDictLabel(DICT_TYPE.MES_DV_CYCLE_TYPE, item.cycleType) }}</view>
             </view>
           </view>
         </view>

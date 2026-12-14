@@ -145,14 +145,12 @@ onUnmounted(() => {
               <wd-tag v-if="item.colorType" :type="getTagType(item.colorType)">
                 {{ item.colorType }}
               </wd-tag>
-              <text v-else>-</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">CSS Class：</text>
               <view v-if="item.cssClass" class="rounded-4rpx px-8rpx py-2rpx text-24rpx text-white" :style="{ backgroundColor: item.cssClass }">
                 {{ item.cssClass }}
               </view>
-              <text v-else>-</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">创建时间：</text>

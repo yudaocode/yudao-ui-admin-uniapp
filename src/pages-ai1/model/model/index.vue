@@ -149,7 +149,7 @@ async function handleTest(item: AiModelRespVO) {
 /** 删除模型 */
 async function handleDelete(item: AiModelRespVO) {
   try {
-    await dialog.confirm({ title: '提示', msg: `确定要删除模型【${item.name || '-'}】吗？` })
+    await dialog.confirm({ title: '提示', msg: `确定要删除模型【${item.name}】吗？` })
   } catch {
     return
   }
@@ -270,10 +270,10 @@ onUnload(() => {
             </view>
             <view class="min-w-0 flex-1">
               <view class="truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-8rpx break-all text-24rpx text-[#999]">
-                {{ item.model || '-' }}
+                {{ item.model }}
               </view>
             </view>
             <dict-tag :type="DICT_TYPE.AI_MODEL_TYPE" :value="item.type" />
@@ -285,10 +285,10 @@ onUnload(() => {
             <view>
               状态：<dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
             </view>
-            <text>排序：{{ item.sort ?? '-' }}</text>
-            <text v-if="item.type === AiModelTypeEnum.CHAT">温度：{{ item.temperature ?? '-' }}</text>
-            <text v-if="item.type === AiModelTypeEnum.CHAT">上下文窗口：{{ item.contextTokens ?? '-' }}</text>
-            <text v-if="item.type === AiModelTypeEnum.CHAT">输出 Token 上限：{{ item.maxOutputTokens ?? '-' }}</text>
+            <text>排序：{{ item.sort }}</text>
+            <text v-if="item.type === AiModelTypeEnum.CHAT">温度：{{ item.temperature }}</text>
+            <text v-if="item.type === AiModelTypeEnum.CHAT">上下文窗口：{{ item.contextTokens }}</text>
+            <text v-if="item.type === AiModelTypeEnum.CHAT">输出 Token 上限：{{ item.maxOutputTokens }}</text>
           </view>
           <!-- 操作 -->
           <view class="mt-16rpx flex justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx" @click.stop>

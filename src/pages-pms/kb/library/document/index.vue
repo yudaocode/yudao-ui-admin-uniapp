@@ -295,7 +295,7 @@ onUnload(() => {
           <text v-if="likeSummary" class="text-24rpx text-[#999]">{{ likeSummary }}</text>
           <view v-for="user in document.likeUsers.slice(0, 5)" :key="user.id" class="h-40rpx w-40rpx flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f7f8fa]">
             <wd-img v-if="user.avatar" :src="user.avatar" width="40rpx" height="40rpx" radius="50%" />
-            <text v-else class="text-22rpx text-[#666]">{{ user.nickname?.slice(0, 1) || '-' }}</text>
+            <text v-else class="text-22rpx text-[#666]">{{ user.nickname?.slice(0, 1) }}</text>
           </view>
         </view>
 

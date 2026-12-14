@@ -120,8 +120,8 @@ onUnload(() => {
                 <dict-tag v-if="item.status != null" class="shrink-0" :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
               </view>
               <view class="flex items-center justify-between text-26rpx text-[#666]">
-                <text>积分：{{ item.point ?? '-' }}</text>
-                <text>库存：{{ item.stock ?? '-' }}</text>
+                <text>积分：{{ item.point }}</text>
+                <text>库存：{{ item.stock }}</text>
               </view>
             </view>
           </view>

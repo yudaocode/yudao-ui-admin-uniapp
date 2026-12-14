@@ -81,7 +81,7 @@ const selectedItemText = computed(() => {
   if (!formData.value.itemId) {
     return ''
   }
-  return `${formData.value.itemCode || '-'} / ${formData.value.itemName || '-'}`
+  return `${formData.value.itemCode || ''} / ${formData.value.itemName || ''}`
 })
 const formSchema = createFormSchema({
   code: [{ required: true, message: '检验单编号不能为空' }],
@@ -328,10 +328,9 @@ onMounted(async () => {
 
           <template v-if="isFromPendingTask">
             <wd-cell title="来源单据类型">
-              <dict-tag v-if="formData.sourceDocType != null" :type="DICT_TYPE.MES_QC_SOURCE_DOC_TYPE" :value="formData.sourceDocType" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.MES_QC_SOURCE_DOC_TYPE" :value="formData.sourceDocType" />
             </wd-cell>
-            <wd-cell title="来源单据编号" :value="formData.sourceDocCode || '-'" />
+            <wd-cell title="来源单据编号" :value="formData.sourceDocCode" />
           </template>
 
           <WorkOrderFormPicker
@@ -364,9 +363,9 @@ onMounted(async () => {
             :disabled="isFromPendingTask || !formData.workOrderId"
             @change="handleTaskChange"
           />
-          <wd-cell title="工序" :value="formData.processName || '-'" />
-          <wd-cell title="产品物料" :value="selectedItemText || '-'" />
-          <wd-cell v-if="formData.itemSpecification || formData.unitName" title="规格单位" :value="`${formData.itemSpecification || '-'} / ${formData.unitName || '-'}`" />
+          <wd-cell title="工序" :value="formData.processName" />
+          <wd-cell title="产品物料" :value="selectedItemText" />
+          <wd-cell v-if="formData.itemSpecification || formData.unitName" title="规格单位" :value="`${formData.itemSpecification || ''} / ${formData.unitName || ''}`" />
 
           <wd-form-item title="检测数量" title-width="220rpx" prop="checkQuantity" center>
             <wd-input-number v-model="formData.checkQuantity" :min="0" :precision="2" :disabled="isFromPendingTask" />

@@ -45,7 +45,7 @@ function handleBack() {
 /** 获取科目展示名称（凭证模板分录只返回科目编号，需要科目列表拼接编码和名称） */
 function getSubjectLabel(subjectId: number) {
   const subject = subjects.value.find(item => item.id === subjectId)
-  return subject ? `${subject.code} ${subject.name}` : '-'
+  return subject ? `${subject.code} ${subject.name}` : ''
 }
 
 /** 加载凭证模板详情（凭证模板无 /get 接口，从账套级列表中查找） */
@@ -120,8 +120,8 @@ onMounted(async () => {
     <!-- 详情信息 -->
     <view v-if="detailData.id" class="p-24rpx">
       <wd-cell-group border>
-        <wd-cell title="模板名称" :value="detailData.name || '-'" />
-        <wd-cell title="模板分类" :value="detailData.categoryName || '-'" />
+        <wd-cell title="模板名称" :value="detailData.name" />
+        <wd-cell title="模板分类" :value="detailData.categoryName" />
       </wd-cell-group>
 
       <!-- 模板分录 -->
@@ -139,7 +139,7 @@ onMounted(async () => {
           </view>
           <view class="flex items-center justify-between gap-16rpx py-8rpx text-26rpx">
             <text class="flex-shrink-0 text-[#999]">摘要</text>
-            <text class="min-w-0 flex-1 text-right text-[#333]">{{ entry.digest || '-' }}</text>
+            <text class="min-w-0 flex-1 text-right text-[#333]">{{ entry.digest }}</text>
           </view>
           <view class="flex items-center justify-between gap-16rpx py-8rpx text-26rpx">
             <text class="flex-shrink-0 text-[#999]">会计科目</text>
@@ -154,13 +154,13 @@ onMounted(async () => {
           <view class="flex items-center justify-between gap-16rpx py-8rpx text-26rpx">
             <text class="flex-shrink-0 text-[#999]">借方金额</text>
             <text class="min-w-0 flex-1 text-right text-[#333]">
-              {{ entry.debitAmount != null ? formatFmsAmount(entry.debitAmount) : '-' }}
+              {{ entry.debitAmount != null ? formatFmsAmount(entry.debitAmount) : '' }}
             </text>
           </view>
           <view class="flex items-center justify-between gap-16rpx py-8rpx text-26rpx">
             <text class="flex-shrink-0 text-[#999]">贷方金额</text>
             <text class="min-w-0 flex-1 text-right text-[#333]">
-              {{ entry.creditAmount != null ? formatFmsAmount(entry.creditAmount) : '-' }}
+              {{ entry.creditAmount != null ? formatFmsAmount(entry.creditAmount) : '' }}
             </text>
           </view>
           <view v-if="entry.quantity != null" class="flex items-center justify-between gap-16rpx py-8rpx text-26rpx">

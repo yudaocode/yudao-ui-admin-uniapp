@@ -133,13 +133,13 @@ watch(() => friend.value?.blocked, value => blocked.value = !!value, { immediate
           <dict-tag v-if="user.sex != null" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="user.sex" />
         </view>
         <view class="mt-12rpx text-26rpx text-[#999]">
-          账号：{{ user.id ?? '-' }}
+          账号：{{ user.id }}
         </view>
         <view v-if="friend?.displayName" class="mt-6rpx text-26rpx text-[#999]">
-          昵称：{{ user.nickname || '-' }}
+          昵称：{{ user.nickname }}
         </view>
         <view class="mt-6rpx text-26rpx text-[#999]">
-          部门：{{ user.deptName || '-' }}
+          部门：{{ user.deptName }}
         </view>
       </view>
     </view>

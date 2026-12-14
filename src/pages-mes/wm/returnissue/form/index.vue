@@ -327,8 +327,7 @@ onMounted(async () => {
             type="datetime"
           />
           <wd-form-item v-if="currentId" title="单据状态" title-width="200rpx" prop="status">
-            <dict-tag v-if="formData.status != null" :type="DICT_TYPE.MES_WM_RETURN_ISSUE_STATUS" :value="formData.status" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_WM_RETURN_ISSUE_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
             <wd-textarea

@@ -33,7 +33,7 @@ const pickerRef = ref<InstanceType<typeof WorkstationPicker>>()
 const selectedItem = ref<MesMdWorkstationRespVO>() // 当前工作站
 const displayValue = computed(() => {
   if (selectedItem.value) {
-    return `${selectedItem.value.code || '-'} / ${selectedItem.value.name || '-'}`
+    return `${selectedItem.value.code || ''} / ${selectedItem.value.name || ''}`
   }
   return props.modelValue ? String(props.modelValue) : ''
 })

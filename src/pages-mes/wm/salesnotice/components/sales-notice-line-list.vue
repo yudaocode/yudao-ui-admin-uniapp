@@ -38,7 +38,7 @@ const selectedItemText = computed(() => {
   if (!formData.value.itemId) {
     return ''
   }
-  return `${formData.value.itemCode || '-'} ${formData.value.itemName || ''}`.trim()
+  return `${formData.value.itemCode || ''} ${formData.value.itemName || ''}`.trim()
 })
 const formSchema = createFormSchema({
   itemId: [{ required: true, message: '物料不能为空' }],
@@ -206,30 +206,30 @@ onUnmounted(() => {
                 {{ item.itemCode || `物料 #${item.itemId}` }}
               </view>
               <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                {{ item.itemName || '-' }}
+                {{ item.itemName }}
               </view>
             </view>
             <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="String(Boolean(item.oqcCheckFlag))" />
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.specification }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">单位：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.unitMeasureName || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.unitMeasureName }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">发货数量：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.quantity ?? '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.quantity }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">批次号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.batchCode || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.batchCode }}</text>
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
           </view>
           <view v-if="!readonly" class="mt-16rpx flex justify-end gap-16rpx">
             <wd-button size="small" type="warning" variant="plain" @click="openUpdateForm(item)">

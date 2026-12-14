@@ -115,7 +115,7 @@ onUnmounted(() => {
             </view>
             <view class="bpm-summary-item">
               <text class="text-[#999]">审批意见：</text>
-              <text>{{ item.reason || '-' }}</text>
+              <text>{{ item.reason }}</text>
             </view>
             <view class="bpm-card-info">
               <view class="bpm-user">

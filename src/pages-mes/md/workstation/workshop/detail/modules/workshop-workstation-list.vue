@@ -88,21 +88,21 @@ watch(
           <view class="mb-12rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1">
               <view class="truncate text-28rpx text-[#333] font-medium">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                {{ item.code || '-' }}
+                {{ item.code }}
               </view>
             </view>
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">所属工序：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.processName || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.processName }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">地点：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.address || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.address }}</text>
           </view>
           <view v-if="item.remark" class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>

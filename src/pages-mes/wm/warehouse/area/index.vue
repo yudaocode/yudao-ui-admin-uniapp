@@ -130,7 +130,7 @@ onUnload(() => {
 
     <!-- 当前库区 -->
     <view v-if="currentLocation" class="bg-[#e6f4ff] px-24rpx py-16rpx text-26rpx text-[#0958d9]">
-      当前仓库/库区：{{ currentLocation.warehouseName || '-' }} / {{ currentLocation.name || `#${currentLocation.id}` }}
+      当前仓库/库区：{{ currentLocation.warehouseName }} / {{ currentLocation.name || `#${currentLocation.id}` }}
     </view>
 
     <!-- 搜索 -->
@@ -143,15 +143,15 @@ onUnload(() => {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>编码：{{ item.code || '-' }}</view>
-              <view>仓库：{{ item.warehouseName || '-' }} / 库区：{{ item.locationName || '-' }}</view>
-              <view>面积：{{ item.area ?? '-' }} ㎡ | 载重：{{ item.maxLoad ?? '-' }}kg</view>
-              <view>位置：{{ item.positionX ?? '-' }}, {{ item.positionY ?? '-' }}, {{ item.positionZ ?? '-' }}</view>
+              <view>编码：{{ item.code }}</view>
+              <view>仓库：{{ item.warehouseName }} / 库区：{{ item.locationName }}</view>
+              <view>面积：{{ item.area }} ㎡ | 载重：{{ item.maxLoad }}kg</view>
+              <view>位置：{{ item.positionX }}, {{ item.positionY }}, {{ item.positionZ }}</view>
               <view v-if="item.frozen" class="text-[#f56c6c]">
                 已冻结
               </view>

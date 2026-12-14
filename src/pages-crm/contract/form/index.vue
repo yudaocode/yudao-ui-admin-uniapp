@@ -178,7 +178,7 @@ onMounted(async () => {
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
-          <wd-form-item v-if="props.id" title="合同编号" title-width="200rpx" prop="no" :value="formData.no || '-'" />
+          <wd-form-item v-if="props.id" title="合同编号" title-width="200rpx" prop="no" :value="formData.no" />
           <wd-form-item title="合同名称" title-width="200rpx" prop="name">
             <wd-input v-model="formData.name" placeholder="请输入合同名称" clearable />
           </wd-form-item>

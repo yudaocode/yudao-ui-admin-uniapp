@@ -46,10 +46,10 @@ const existingProductIds = computed(() => list.value
   .map(item => item.itemId))
 const productDisplayValue = computed(() => {
   if (selectedProduct.value) {
-    return `${selectedProduct.value.name || '-'} (${selectedProduct.value.code || '-'})`
+    return `${selectedProduct.value.name || ''} (${selectedProduct.value.code || ''})`
   }
   if (formData.value.itemName || formData.value.itemCode) {
-    return `${formData.value.itemName || '-'} (${formData.value.itemCode || '-'})`
+    return `${formData.value.itemName || ''} (${formData.value.itemCode || ''})`
   }
   return ''
 })
@@ -209,10 +209,10 @@ onUnmounted(() => {
         <view class="mb-12rpx flex items-start justify-between gap-16rpx">
           <view class="min-w-0 flex-1">
             <view class="truncate text-30rpx text-[#333] font-semibold">
-              {{ item.itemName || '-' }}
+              {{ item.itemName }}
             </view>
             <view class="mt-4rpx text-24rpx text-[#999]">
-              {{ item.itemCode || '-' }}
+              {{ item.itemCode }}
             </view>
           </view>
           <view class="flex shrink-0 gap-12rpx">
@@ -225,16 +225,15 @@ onUnmounted(() => {
           </view>
         </view>
         <view class="text-26rpx text-[#666] space-y-8rpx">
-          <view>规格型号：{{ item.specification || '-' }}</view>
-          <view>单位：{{ item.unitName || '-' }}</view>
-          <view>生产数量：{{ item.quantity ?? '-' }}</view>
+          <view>规格型号：{{ item.specification }}</view>
+          <view>单位：{{ item.unitName }}</view>
+          <view>生产数量：{{ item.quantity }}</view>
           <view>
             生产用时：
             <template v-if="item.productionTime != null">
               {{ item.productionTime }}
               <dict-tag v-if="item.timeUnitType" :type="DICT_TYPE.MES_TIME_UNIT_TYPE" :value="item.timeUnitType" />
             </template>
-            <text v-else>-</text>
           </view>
           <view v-if="item.remark">
             备注：{{ item.remark }}

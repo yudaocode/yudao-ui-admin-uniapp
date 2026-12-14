@@ -239,18 +239,18 @@ defineExpose({ open, clear: handleClear, selectedItem })
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ item.workOrderCode || '-' }} / {{ item.workOrderName || '-' }}
+                  {{ item.workOrderCode }} / {{ item.workOrderName }}
                 </view>
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="item.status" />
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>产品：{{ item.itemCode || '-' }} / {{ item.itemName || '-' }}</view>
-              <view>批次：{{ item.batchCode || '-' }}</view>
-              <view>流转数量：{{ item.transferedQuantity ?? '-' }} {{ item.unitMeasureName || '' }}</view>
+              <view>产品：{{ item.itemCode }} / {{ item.itemName }}</view>
+              <view>批次：{{ item.batchCode }}</view>
+              <view>流转数量：{{ item.transferedQuantity }} {{ item.unitMeasureName || '' }}</view>
             </view>
           </view>
         </view>

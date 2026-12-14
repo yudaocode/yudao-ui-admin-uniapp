@@ -95,10 +95,10 @@ function handleRun(item: AiWorkflowRespVO) {
           <view class="flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1">
               <view class="truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-8rpx break-all text-24rpx text-[#999]">
-                {{ item.code || '-' }}
+                {{ item.code }}
               </view>
             </view>
             <wd-button

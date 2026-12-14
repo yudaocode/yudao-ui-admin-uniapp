@@ -285,7 +285,7 @@ onUnload(() => {
     <!-- 技能信息 -->
     <view class="bg-white px-24rpx pt-20rpx">
       <view class="break-all text-28rpx text-[#333] font-semibold">
-        技能：{{ skill?.name || '-' }}
+        技能：{{ skill?.name }}
       </view>
       <view v-if="isReadonly" class="mt-8rpx">
         <wd-tag type="warning" variant="light">

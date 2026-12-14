@@ -108,7 +108,7 @@ onUnload(() => {
             <view class="mb-16rpx flex items-center justify-between">
               <view class="mr-16rpx flex-1">
                 <view class="line-clamp-1 text-32rpx text-[#333] font-semibold">
-                  {{ item.processInstance?.name || '-' }}
+                  {{ item.processInstance?.name }}
                 </view>
                 <view class="mt-8rpx text-24rpx text-[#999]">
                   当前任务：{{ item.name }}
@@ -122,10 +122,10 @@ onUnload(() => {
               </view>
               <view class="flex-1">
                 <view class="text-28rpx text-[#333]">
-                  发起人：{{ item.processInstance?.startUser?.nickname || '-' }}
+                  发起人：{{ item.processInstance?.startUser?.nickname }}
                 </view>
                 <view class="text-24rpx text-[#999]">
-                  审批人：{{ item.assigneeUser?.nickname || '-' }}
+                  审批人：{{ item.assigneeUser?.nickname }}
                 </view>
               </view>
             </view>

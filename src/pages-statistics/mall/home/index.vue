@@ -164,14 +164,14 @@ const comparisonItems = computed<SummaryItem[]>(() => [
 ]) // 核心数据卡片：环比展示由 SummaryCard 自行计算
 
 const operationCards = ref([
-  { key: 'undelivered', label: '待发货订单', value: '-', route: '/pages-mall/trade/order/index' },
-  { key: 'afterSaleApply', label: '退款中订单', value: '-', route: '/pages-mall/trade/after-sale/index' },
-  { key: 'pickUp', label: '待核销订单', value: '-', route: '/pages-mall/trade/delivery/pick-up-order/index' },
-  { key: 'productForSale', label: '上架商品', value: '-', route: '/pages-mall/product/spu/index' },
-  { key: 'productWarehouse', label: '仓库商品', value: '-', route: '/pages-mall/product/spu/index' },
-  { key: 'productAlertStock', label: '库存预警', value: '-', route: '/pages-mall/product/spu/index' },
-  { key: 'withdrawAuditing', label: '提现待审核', value: '-', route: '/pages-mall/trade/brokerage/withdraw/index' },
-  { key: 'rechargePrice', label: '账户充值', value: '-', route: '/pages-mall/trade/order/index' },
+  { key: 'undelivered', label: '待发货订单', value: '', route: '/pages-mall/trade/order/index' },
+  { key: 'afterSaleApply', label: '退款中订单', value: '', route: '/pages-mall/trade/after-sale/index' },
+  { key: 'pickUp', label: '待核销订单', value: '', route: '/pages-mall/trade/delivery/pick-up-order/index' },
+  { key: 'productForSale', label: '上架商品', value: '', route: '/pages-mall/product/spu/index' },
+  { key: 'productWarehouse', label: '仓库商品', value: '', route: '/pages-mall/product/spu/index' },
+  { key: 'productAlertStock', label: '库存预警', value: '', route: '/pages-mall/product/spu/index' },
+  { key: 'withdrawAuditing', label: '提现待审核', value: '', route: '/pages-mall/trade/brokerage/withdraw/index' },
+  { key: 'rechargePrice', label: '账户充值', value: '', route: '/pages-mall/trade/order/index' },
 ]) // 运营数据
 
 const terminalSection: StatisticsSection = {

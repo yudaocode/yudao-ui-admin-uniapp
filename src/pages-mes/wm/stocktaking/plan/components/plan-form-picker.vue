@@ -35,7 +35,7 @@ const pickerRef = ref<InstanceType<typeof PlanPicker>>()
 const selectedPlan = ref<MesWmStockTakingPlanRespVO>() // 当前盘点方案
 const displayValue = computed(() => {
   if (selectedPlan.value) {
-    return selectedPlan.value.name || selectedPlan.value.code || '-'
+    return selectedPlan.value.name || selectedPlan.value.code
   }
   return props.modelValue ? String(props.modelValue) : ''
 })

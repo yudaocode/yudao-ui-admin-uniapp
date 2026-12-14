@@ -119,17 +119,17 @@ onUnload(() => {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
               <view class="text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <dict-tag :type="DICT_TYPE.WMS_MERCHANT_TYPE" :value="item.type" />
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">企业编号：</text>
-              <text>{{ item.code || '-' }}</text>
+              <text>{{ item.code }}</text>
             </view>
             <view v-if="item.contact || item.mobile" class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">联系人：</text>
-              <text>{{ item.contact || '-' }} {{ item.mobile || '' }}</text>
+              <text>{{ item.contact }} {{ item.mobile || '' }}</text>
             </view>
             <view v-if="item.address" class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">地址：</text>

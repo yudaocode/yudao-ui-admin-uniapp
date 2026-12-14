@@ -33,7 +33,7 @@ const pickerRef = ref<InstanceType<typeof ClientPicker>>()
 const selectedClient = ref<MesMdClientRespVO>()
 const displayValue = computed(() => {
   if (selectedClient.value) {
-    return `${selectedClient.value.code || '-'} / ${selectedClient.value.name || '-'}`
+    return `${selectedClient.value.code || ''} / ${selectedClient.value.name || ''}`
   }
   return props.modelValue ? String(props.modelValue) : ''
 })

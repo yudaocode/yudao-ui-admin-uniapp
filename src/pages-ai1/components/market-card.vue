@@ -24,7 +24,7 @@ const emit = defineEmits<{
       </view>
       <view class="min-w-0 flex-1">
         <view class="truncate text-30rpx text-[#333] font-semibold">
-          {{ title || '-' }}
+          {{ title }}
         </view>
         <view class="mt-6rpx flex items-center gap-12rpx overflow-hidden whitespace-nowrap text-22rpx text-[#999]">
           <slot name="meta" />

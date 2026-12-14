@@ -129,7 +129,7 @@ function getEffectiveOverrides(): AiKnowledgeSearchConfig {
 
 /** 格式化分数 */
 function fmt(score?: number) {
-  return score === undefined || score === null ? '-' : score.toFixed(4)
+  return score === undefined || score === null ? '' : score.toFixed(4)
 }
 
 /** 调用召回测试接口 */
@@ -285,16 +285,16 @@ onMounted(async () => {
         <!-- 当前库配置（只读） -->
         <view class="rounded-16rpx bg-white p-24rpx shadow-sm">
           <view class="text-30rpx text-[#333] font-semibold">
-            {{ knowledge?.name || '-' }}
+            {{ knowledge?.name }}
           </view>
           <view class="mt-12rpx rounded-12rpx bg-[#f7f8fa] p-16rpx text-24rpx text-[#666] leading-38rpx">
             <view>
-              当前配置：{{ modeLabel || '-' }} · Top K {{ libConfig.topK ?? '-' }} · 阈值
-              {{ libConfig.similarityThreshold ?? '-' }} · 相邻 {{ libConfig.neighborChunkCount ?? 0 }}
+              当前配置：{{ modeLabel }} · Top K {{ libConfig.topK }} · 阈值
+              {{ libConfig.similarityThreshold }} · 相邻 {{ libConfig.neighborChunkCount ?? 0 }}
             </view>
             <view v-if="knowledge?.retrievalMode === KnowledgeRetrievalModeEnum.HYBRID">
-              融合 {{ getDictLabel(DICT_TYPE.AI_KNOWLEDGE_FUSION_STRATEGY, libConfig.fusionStrategy) || '-' }}
-              · 候选 {{ libConfig.recallCandidateCount ?? '-' }}
+              融合 {{ getDictLabel(DICT_TYPE.AI_KNOWLEDGE_FUSION_STRATEGY, libConfig.fusionStrategy) }}
+              · 候选 {{ libConfig.recallCandidateCount }}
             </view>
           </view>
 

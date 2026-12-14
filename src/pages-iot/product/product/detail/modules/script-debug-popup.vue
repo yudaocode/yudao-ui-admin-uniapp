@@ -36,7 +36,7 @@ watch(direction, () => {
 
 /** 获取错误类型名称 */
 function getErrorTypeLabel(type?: string) {
-  return (type && errorTypeLabels[type]) || type || '-'
+  return (type && errorTypeLabels[type]) || type
 }
 
 /** 构建调试请求；输入不合法时提示并返回 undefined */
@@ -146,7 +146,7 @@ async function handleDebug() {
             <wd-cell v-if="direction === 'encode' && result.success" title="下发方式" :value="result.standard ? '按标准消息下发' : '脚本编码'" />
           </wd-cell-group>
           <view v-if="result.error" class="mt-16rpx break-all rounded-8rpx bg-[#fff1f0] p-16rpx text-24rpx text-[#cf1322]">
-            {{ result.error.message || '-' }}
+            {{ result.error.message }}
           </view>
           <template v-if="direction === 'decode' && result.success">
             <view class="mb-8rpx mt-16rpx text-26rpx text-[#666]">
@@ -161,7 +161,7 @@ async function handleDebug() {
               输出 HEX
             </view>
             <view class="break-all rounded-8rpx bg-[#f7f8fa] p-16rpx text-24rpx text-[#333] font-mono">
-              {{ formatHex(result.outputHex) || '-' }}
+              {{ formatHex(result.outputHex) }}
             </view>
           </template>
         </view>

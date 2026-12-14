@@ -50,7 +50,7 @@ function getPackageName(packageId?: number) {
     return '系统租户'
   }
   const pkg = packageList.value.find(item => item.id === packageId)
-  return pkg?.name || '-'
+  return pkg?.name
 }
 
 /** 加载租户详情 */

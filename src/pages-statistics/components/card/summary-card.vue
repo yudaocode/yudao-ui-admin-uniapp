@@ -45,7 +45,7 @@ const props = withDefaults(defineProps<{
 const formattedValue = computed(() => { // 金额前缀场景保留两位小数
   const value = Number(props.item?.value || 0)
   if (Number.isNaN(value)) {
-    return String(props.item?.value ?? '-')
+    return String(props.item?.value)
   }
   return props.item?.prefix ? value.toFixed(2) : String(value)
 })

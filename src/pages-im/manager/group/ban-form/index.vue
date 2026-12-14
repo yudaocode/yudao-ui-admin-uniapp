@@ -69,7 +69,7 @@ async function handleSubmit() {
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
-          <wd-cell title="群名称" :value="groupName || '-'" />
+          <wd-cell title="群名称" :value="groupName" />
           <wd-form-item title="封禁原因" prop="reason">
             <wd-textarea
               v-model="formData.reason"

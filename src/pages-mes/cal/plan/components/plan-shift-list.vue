@@ -174,7 +174,7 @@ onUnmounted(() => {
             </view>
           </view>
           <view class="text-26rpx text-[#666]">
-            备注：{{ item.remark || '-' }}
+            备注：{{ item.remark }}
           </view>
         </view>
       </template>

@@ -38,7 +38,7 @@ const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const formTitle = computed(() => formData.value.id ? '编辑入库物料' : '添加入库物料')
 const selectedItemText = computed(() => {
   if (formData.value.itemCode || formData.value.itemName) {
-    return `${formData.value.itemCode || '-'} ${formData.value.itemName || ''}`.trim()
+    return `${formData.value.itemCode || ''} ${formData.value.itemName || ''}`.trim()
   }
   return formData.value.itemId ? `物料 #${formData.value.itemId}` : ''
 })
@@ -231,34 +231,34 @@ onUnmounted(() => {
                 {{ item.itemCode || `物料 #${item.itemId}` }}
               </view>
               <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                {{ item.itemName || '-' }}
+                {{ item.itemName }}
               </view>
             </view>
             <view class="shrink-0 text-24rpx text-[#999]">
-              {{ item.unitMeasureName || '-' }}
+              {{ item.unitMeasureName }}
             </view>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.specification }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">入库数量：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.quantity ?? '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.quantity }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">批次号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.batchCode || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.batchCode }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">仓储位置：</text>
             <text class="min-w-0 flex-1 truncate">
-              {{ item.warehouseName || '-' }} / {{ item.locationName || '-' }} / {{ item.areaName || '-' }}
+              {{ item.warehouseName }} / {{ item.locationName }} / {{ item.areaName }}
             </text>
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
           </view>
           <view v-if="!readonly" class="mt-16rpx flex justify-end gap-16rpx">
             <wd-button size="small" type="warning" variant="plain" @click.stop="openUpdateForm(item)">
@@ -314,16 +314,16 @@ onUnmounted(() => {
             <WarehouseLocationFormPicker v-model="formData.locationId" label="库区" label-width="220rpx" prop="locationId" :disabled="props.readonly" :warehouse-id="formData.warehouseId" @change="handleLocationChange" />
             <WarehouseAreaFormPicker v-model="formData.areaId" label="库位" label-width="220rpx" prop="areaId" :disabled="props.readonly" :location-id="formData.locationId" />
             <wd-form-item title="物料编码" title-width="220rpx">
-              <text>{{ formData.itemCode || '-' }}</text>
+              <text>{{ formData.itemCode }}</text>
             </wd-form-item>
             <wd-form-item title="物料名称" title-width="220rpx">
-              <text>{{ formData.itemName || '-' }}</text>
+              <text>{{ formData.itemName }}</text>
             </wd-form-item>
             <wd-form-item title="规格型号" title-width="220rpx">
-              <text>{{ formData.specification || '-' }}</text>
+              <text>{{ formData.specification }}</text>
             </wd-form-item>
             <wd-form-item title="单位" title-width="220rpx">
-              <text>{{ formData.unitMeasureName || '-' }}</text>
+              <text>{{ formData.unitMeasureName }}</text>
             </wd-form-item>
             <wd-form-item title="备注" title-width="220rpx" prop="remark">
               <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />

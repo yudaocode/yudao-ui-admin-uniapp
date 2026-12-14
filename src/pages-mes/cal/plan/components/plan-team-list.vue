@@ -196,7 +196,7 @@ onUnmounted(() => {
                 {{ item.teamName || `班组 #${item.teamId}` }}
               </view>
               <view class="mt-4rpx text-24rpx text-[#999]">
-                {{ item.teamCode || '-' }}
+                {{ item.teamCode }}
               </view>
             </view>
             <wd-button v-if="editable && item.id" size="small" type="danger" variant="plain" @click="handleDelete(item)">
@@ -204,7 +204,7 @@ onUnmounted(() => {
             </wd-button>
           </view>
           <view class="text-26rpx text-[#666]">
-            备注：{{ item.remark || '-' }}
+            备注：{{ item.remark }}
           </view>
         </view>
       </template>
@@ -224,7 +224,7 @@ onUnmounted(() => {
           {{ member.nickname || `用户 #${member.userId}` }}
         </view>
         <view class="mt-4rpx">
-          手机号：{{ member.telephone || '-' }}
+          手机号：{{ member.telephone }}
         </view>
       </view>
     </view>

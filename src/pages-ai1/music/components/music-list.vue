@@ -87,7 +87,7 @@ function getDescription(item: AiMusicRespVO) {
   } else if (item.generateMode === AiMusicGenerateModeEnum.CONCAT && item.refMusicId) {
     text = `合并：#${item.refMusicId} 与原曲`
   } else {
-    text = item.tags || item.prompt || '-'
+    text = item.tags || item.prompt || ''
   }
   if (props.square && item.userNickname) {
     text += ` · by ${item.userNickname}`

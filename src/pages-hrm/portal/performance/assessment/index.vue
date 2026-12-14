@@ -64,7 +64,7 @@
           >
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <dict-tag
                 v-if="item.stageType != null && !isSelfTaskTab"
@@ -75,7 +75,7 @@
 
             <view v-if="!isSelfTaskTab" class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">被考核人：</text>
-              {{ item.employeeName || '-' }}
+              {{ item.employeeName }}
               <text v-if="item.jobNumber" class="ml-8rpx text-24rpx text-[#999]">
                 {{ item.jobNumber }}
               </text>
@@ -104,10 +104,10 @@
             <view v-else class="text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">绩效得分：</text>{{ formatHrmScore(item.score) }}
               <text class="mx-8rpx text-[#ddd]">|</text>
-              <text class="mr-8rpx text-[#999]">等级：</text>{{ item.resultLevel || '-' }}
+              <text class="mr-8rpx text-[#999]">等级：</text>{{ item.resultLevel }}
               <text v-if="isSelfTaskTab" class="mx-8rpx text-[#ddd]">|</text>
               <text v-if="isSelfTaskTab" class="mr-8rpx text-[#999]">系数：</text>
-              <text v-if="isSelfTaskTab">{{ item.coefficient ?? '-' }}</text>
+              <text v-if="isSelfTaskTab">{{ item.coefficient }}</text>
             </view>
           </view>
         </view>
@@ -263,9 +263,9 @@ function currentStageName(item: PortalPerformanceAssessment) {
     || activeTab.value === HrmPerformanceStageType.RESULT_AUDIT
     || activeTab.value === HrmPerformanceStageType.APPEAL_CONFIRM
   ) {
-    return item.currentStage?.name || '-'
+    return item.currentStage?.name
   }
-  return item.currentStage?.name || '-'
+  return item.currentStage?.name
 }
 
 /** 获取任务分页 */

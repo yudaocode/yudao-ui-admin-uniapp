@@ -55,12 +55,12 @@ function handleBack() {
 
 /** 获取科目类别名称（字典值为 科目类型-类别） */
 function getCategoryLabel(item: FmsSubjectRespVO): string {
-  return getDictLabel(DICT_TYPE.FMS_SUBJECT_CATEGORY, `${item.type}-${item.category}`) || '-'
+  return getDictLabel(DICT_TYPE.FMS_SUBJECT_CATEGORY, `${item.type}-${item.category}`)
 }
 
 /** 获取余额方向名称 */
 function getDirectionLabel(item: FmsSubjectRespVO): string {
-  return getDictLabel(DICT_TYPE.FMS_DEBIT_CREDIT_DIRECTION, item.balanceDirection) || '-'
+  return getDictLabel(DICT_TYPE.FMS_DEBIT_CREDIT_DIRECTION, item.balanceDirection)
 }
 
 /** 进入子科目层级 */

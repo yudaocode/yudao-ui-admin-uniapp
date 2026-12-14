@@ -108,8 +108,8 @@ defineExpose({ open })
                 <wd-img :src="current.url" width="100%" height="420rpx" mode="aspectFit" enable-preview />
               </view>
               <wd-cell-group border custom-class="mt-16rpx">
-                <wd-cell title="来源页" :value="current.pageNo ?? '-'" />
-                <wd-cell title="页内顺序" :value="current.sort ?? '-'" />
+                <wd-cell title="来源页" :value="current.pageNo" />
+                <wd-cell title="页内顺序" :value="current.sort" />
                 <wd-cell v-if="current.sectionTitle" title="章节" :value="current.sectionTitle" />
                 <wd-cell v-if="current.chunkId" title="关联分段" :value="`#${current.chunkId}`" is-link @click="handleChunk" />
                 <wd-cell v-if="current.caption" title="图注" :value="current.caption" />

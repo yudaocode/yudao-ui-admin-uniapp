@@ -282,7 +282,7 @@ function formatDisplayValue(value: any) {
     return value.join('，')
   }
   if (value === undefined || value === null || value === '') {
-    return '-'
+    return ''
   }
   return String(value)
 }

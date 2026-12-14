@@ -91,7 +91,7 @@ defineExpose({ open })
           <view class="min-w-0 flex-1 text-26rpx leading-40rpx">
             <view class="text-[#333] font-semibold">
               <text v-if="slide.theme" class="text-[#999]">{{ slide.theme }} · </text>
-              <text>{{ slide.title || '-' }}</text>
+              <text>{{ slide.title }}</text>
             </view>
             <view v-for="(point, index) in slide.points || []" :key="index" class="mt-4rpx text-[#666]">
               · {{ point }}

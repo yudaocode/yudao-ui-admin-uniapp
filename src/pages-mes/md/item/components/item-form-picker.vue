@@ -35,7 +35,7 @@ const pickerRef = ref<InstanceType<typeof ItemPicker>>()
 const selectedItem = ref<MesMdItemRespVO>() // 当前物料
 const displayValue = computed(() => {
   if (selectedItem.value) {
-    return `${selectedItem.value.code || '-'} / ${selectedItem.value.name || '-'}`
+    return `${selectedItem.value.code || ''} / ${selectedItem.value.name || ''}`
   }
   return props.modelValue ? String(props.modelValue) : ''
 })

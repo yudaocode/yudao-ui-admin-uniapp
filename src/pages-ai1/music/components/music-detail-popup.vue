@@ -24,7 +24,7 @@ const sourceText = computed(() => {
   if (!item) {
     return ''
   }
-  const mode = getDictLabel(DICT_TYPE.AI_GENERATE_MODE, item.generateMode) || '-'
+  const mode = getDictLabel(DICT_TYPE.AI_GENERATE_MODE, item.generateMode)
   if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
     return `${mode} · 续写自 #${item.refMusicId}，从 ${formatMusicDuration(item.extendSeconds)} 起`
   }

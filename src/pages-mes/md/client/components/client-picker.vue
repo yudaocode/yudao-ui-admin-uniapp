@@ -178,18 +178,18 @@ defineExpose({ open })
           >
             <view class="mb-12rpx flex items-center justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">编码：</text>{{ item.code || '-' }}
+              <text class="text-[#999]">编码：</text>{{ item.code }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">简称：</text>{{ item.nickname || '-' }}
+              <text class="text-[#999]">简称：</text>{{ item.nickname }}
             </view>
             <view class="text-26rpx text-[#666]">
-              <text class="text-[#999]">电话：</text>{{ item.telephone || '-' }}
+              <text class="text-[#999]">电话：</text>{{ item.telephone }}
             </view>
           </view>
         </view>

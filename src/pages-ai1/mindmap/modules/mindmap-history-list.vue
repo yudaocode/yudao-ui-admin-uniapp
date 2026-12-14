@@ -70,7 +70,7 @@ onUnmounted(() => uni.$off('ai1:mind-map:reload', handleReload))
           <text class="text-22rpx text-[#999]">{{ formatDateTime(item.createTime) }}</text>
         </view>
         <view class="line-clamp-4 text-26rpx text-[#666]">
-          {{ item.generatedContent || item.errorMessage || '-' }}
+          {{ item.generatedContent || item.errorMessage }}
         </view>
       </view>
     </view>

@@ -47,7 +47,7 @@
               />
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">参保方案：</text>{{ item.schemeName || '-' }}
+              <text class="mr-8rpx text-[#999]">参保方案：</text>{{ item.schemeName }}
             </view>
             <view v-if="item.schemeCity" class="mb-12rpx text-26rpx text-[#999]">
               {{ item.schemeCity }}

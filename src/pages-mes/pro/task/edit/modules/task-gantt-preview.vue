@@ -203,7 +203,7 @@ function createRow(item: GanttDataRespVO, level: number, children: GanttDataResp
   return {
     id: String(item.id),
     item,
-    title: item.text || '-',
+    title: item.text || '',
     subtitle: isProject ? '生产工单' : item.workstation || item.process || item.product,
     level,
     start,
@@ -449,7 +449,7 @@ onBeforeUnmount(() => {
                 {{ row.title }}
               </view>
               <view class="mt-4rpx truncate text-20rpx text-[#999]">
-                {{ row.subtitle || '-' }}
+                {{ row.subtitle }}
               </view>
             </view>
           </view>

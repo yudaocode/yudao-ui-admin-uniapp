@@ -122,14 +122,14 @@ onUnload(() => {
             </view>
             <view class="mb-12rpx flex text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">微信号：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.account || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.account }}</text>
             </view>
             <view class="mb-12rpx flex text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">AppID：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.appId || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.appId }}</text>
             </view>
             <view class="break-all text-24rpx text-[#999]">
-              服务器地址：http://服务端地址/admin-api/mp/open/{{ item.appId || '-' }}
+              服务器地址：http://服务端地址/admin-api/mp/open/{{ item.appId }}
             </view>
           </view>
         </view>

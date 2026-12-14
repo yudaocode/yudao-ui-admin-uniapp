@@ -10,7 +10,7 @@
     <!-- 账号信息 -->
     <wd-cell-group v-if="detailData" border>
       <wd-cell title="邮箱地址" :value="detailData.mail" />
-      <wd-cell title="邮箱服务" :value="providerName || '-'" />
+      <wd-cell title="邮箱服务" :value="providerName" />
       <wd-cell title="登录名" :value="detailData.username" />
       <wd-cell title="默认发件账号" :value="detailData.defaultStatus ? '是' : '否'" />
       <wd-cell title="状态">

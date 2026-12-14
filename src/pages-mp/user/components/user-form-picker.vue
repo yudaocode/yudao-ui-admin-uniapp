@@ -32,7 +32,7 @@ const pickerRef = ref<InstanceType<typeof UserPicker>>()
 const selectedUser = ref<MpUserRespVO>()
 const displayValue = computed(() => {
   if (selectedUser.value) {
-    return selectedUser.value.nickname || selectedUser.value.openid || '-'
+    return selectedUser.value.nickname || selectedUser.value.openid
   }
   return props.modelValue ? String(props.modelValue) : ''
 })

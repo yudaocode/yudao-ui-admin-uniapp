@@ -377,13 +377,13 @@ onUnmounted(() => {
             </view>
           </view>
           <view class="mb-10rpx text-26rpx text-[#666]">
-            <text class="text-[#999]">条件值编码：</text>{{ item.valueCode || '-' }}
+            <text class="text-[#999]">条件值编码：</text>{{ item.valueCode }}
           </view>
           <view class="mb-10rpx text-26rpx text-[#666]">
-            <text class="text-[#999]">条件值名称：</text>{{ item.valueName || '-' }}
+            <text class="text-[#999]">条件值名称：</text>{{ item.valueName }}
           </view>
           <view class="text-26rpx text-[#666]">
-            <text class="text-[#999]">备注：</text>{{ item.remark || '-' }}
+            <text class="text-[#999]">备注：</text>{{ item.remark }}
           </view>
           <view v-if="!readonly" class="mt-16rpx flex justify-end gap-16rpx">
             <wd-button size="small" type="warning" variant="plain" @click.stop="openUpdateForm(item)">

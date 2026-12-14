@@ -131,10 +131,10 @@ onMounted(() => {
           </view>
         </view>
         <view class="mb-12rpx text-28rpx text-[#666]">
-          <text class="mr-8rpx text-[#999]">部门：</text>{{ member.deptName || '-' }}
+          <text class="mr-8rpx text-[#999]">部门：</text>{{ member.deptName }}
         </view>
         <view class="mb-16rpx text-28rpx text-[#666]">
-          <text class="mr-8rpx text-[#999]">手机号码：</text>{{ member.mobile || '-' }}
+          <text class="mr-8rpx text-[#999]">手机号码：</text>{{ member.mobile }}
         </view>
         <view class="flex items-center justify-between gap-16rpx">
           <wd-radio-group

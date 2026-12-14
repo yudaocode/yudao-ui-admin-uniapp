@@ -119,7 +119,7 @@ onMounted(async () => {
     <view class="pb-160rpx">
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
-          <wd-cell title="公司名称" :value="accountSet?.companyName || '-'" title-width="200rpx" />
+          <wd-cell title="公司名称" :value="accountSet?.companyName" title-width="200rpx" />
           <wd-cell title="本位币" value="人民币（RMB）" title-width="200rpx" />
           <wd-form-item
             title="启用期间"

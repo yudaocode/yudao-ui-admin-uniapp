@@ -247,8 +247,7 @@ onMounted(() => {
             />
           </wd-form-item>
           <wd-form-item v-if="props.id" title="单据状态" title-width="200rpx" prop="status">
-            <dict-tag v-if="formData.status != null" :type="DICT_TYPE.MES_WM_ARRIVAL_NOTICE_STATUS" :value="formData.status" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_WM_ARRIVAL_NOTICE_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
             <wd-textarea

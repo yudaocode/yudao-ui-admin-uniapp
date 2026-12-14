@@ -56,7 +56,7 @@ const selectedSubjectText = computed(() => {
   if (!selectedSubject.value) {
     return ''
   }
-  return `${selectedSubject.value.code || '-'} ${selectedSubject.value.name || ''}`.trim()
+  return `${selectedSubject.value.code || ''} ${selectedSubject.value.name || ''}`.trim()
 })
 
 /** 查询项目清单 */
@@ -186,28 +186,27 @@ onUnmounted(() => {
       >
         <view class="mb-12rpx flex items-center justify-between gap-16rpx">
           <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-medium">
-            {{ item.subjectName || item.subjectCode || '-' }}
+            {{ item.subjectName || item.subjectCode }}
           </view>
           <view class="shrink-0 text-24rpx text-[#999]">
-            {{ item.subjectCode || '-' }}
+            {{ item.subjectCode }}
           </view>
         </view>
         <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">项目类型：</text>
-          <dict-tag v-if="item.subjectType != null" :type="DICT_TYPE.MES_DV_SUBJECT_TYPE" :value="item.subjectType" />
-          <text v-else>-</text>
+          <dict-tag :type="DICT_TYPE.MES_DV_SUBJECT_TYPE" :value="item.subjectType" />
         </view>
         <view class="mb-8rpx flex text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">项目内容：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.subjectContent || '-' }}</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.subjectContent }}</text>
         </view>
         <view class="mb-8rpx flex text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">标准：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard || '-' }}</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard }}</text>
         </view>
         <view class="flex text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
         </view>
         <view v-if="!readonly" class="mt-16rpx flex justify-end">
           <wd-button size="small" type="danger" variant="plain" @click.stop="handleDelete(item)">

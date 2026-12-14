@@ -114,7 +114,6 @@ onUnload(() => {
         <wd-cell title="应用名" :value="detailData?.name" />
         <wd-cell title="应用图标" center>
           <wd-img v-if="detailData?.logo" :src="detailData.logo" :width="48" :height="48" mode="aspectFill" />
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="应用描述" :value="detailData?.description" />
         <wd-cell title="状态">

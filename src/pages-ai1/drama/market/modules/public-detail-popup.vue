@@ -66,16 +66,15 @@ defineExpose({ open })
 
           <!-- 基本信息 -->
           <wd-cell-group border>
-            <wd-cell title="作者" :value="detail.userNickname || '-'" />
+            <wd-cell title="作者" :value="detail.userNickname" />
             <wd-cell title="时长" :value="formatDramaDuration(detail.composeDuration)" />
             <wd-cell title="画风">
               <dict-tag v-if="detail.style" :type="DICT_TYPE.AI_DRAMA_STYLE" :value="detail.style" />
-              <text v-else>-</text>
             </wd-cell>
-            <wd-cell title="画幅" :value="detail.aspectRatio || '-'" />
-            <wd-cell title="镜头数" :value="detail.storyboardCount ? `${detail.storyboardCount} 个` : '-'" />
+            <wd-cell title="画幅" :value="detail.aspectRatio" />
+            <wd-cell title="镜头数" :value="detail.storyboardCount ? `${detail.storyboardCount} 个` : ''" />
             <wd-cell title="剧情大纲" layout="vertical" value-align="left">
-              <text class="whitespace-pre-wrap break-all">{{ detail.outline || '-' }}</text>
+              <text class="whitespace-pre-wrap break-all">{{ detail.outline }}</text>
             </wd-cell>
           </wd-cell-group>
 

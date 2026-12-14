@@ -146,18 +146,18 @@ defineExpose({ open })
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ item.itemCode || '-' }} / {{ item.itemName || '-' }}
+                  {{ item.itemCode }} / {{ item.itemName }}
                 </view>
               </view>
               <dict-tag v-if="item.qualityStatus != null" :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="item.qualityStatus" />
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>生产批号：{{ item.lotNumber || '-' }}</view>
-              <view>供应商：{{ item.vendorName || '-' }}</view>
-              <view>客户：{{ item.clientName || '-' }}</view>
+              <view>生产批号：{{ item.lotNumber }}</view>
+              <view>供应商：{{ item.vendorName }}</view>
+              <view>客户：{{ item.clientName }}</view>
             </view>
           </view>
         </view>

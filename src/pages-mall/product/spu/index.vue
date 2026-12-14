@@ -169,7 +169,7 @@ onUnload(() => {
             <view class="min-w-0 flex-1">
               <view class="mb-12rpx flex items-start justify-between gap-16rpx">
                 <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
                 <dict-tag v-if="item.status != null" :type="DICT_TYPE.PRODUCT_SPU_STATUS" :value="item.status" />
               </view>
@@ -177,8 +177,8 @@ onUnload(() => {
                 {{ formatDisplayMoney(item.price) }}
               </view>
               <view class="flex items-center gap-24rpx text-26rpx text-[#666]">
-                <text>库存：{{ item.stock ?? '-' }}</text>
-                <text>销量：{{ item.salesCount ?? '-' }}</text>
+                <text>库存：{{ item.stock }}</text>
+                <text>销量：{{ item.salesCount }}</text>
               </view>
             </view>
           </view>

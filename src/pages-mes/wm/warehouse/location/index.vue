@@ -144,16 +144,16 @@ onUnload(() => {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view v-if="item.frozen" class="text-24rpx text-[#f56c6c]">
                 已冻结
               </view>
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>编码：{{ item.code || '-' }}</view>
-              <view>所属仓库：{{ item.warehouseName || '-' }}</view>
-              <view>面积：{{ item.area ?? '-' }} ㎡</view>
+              <view>编码：{{ item.code }}</view>
+              <view>所属仓库：{{ item.warehouseName }}</view>
+              <view>面积：{{ item.area }} ㎡</view>
               <view v-if="item.remark">
                 备注：{{ item.remark }}
               </view>

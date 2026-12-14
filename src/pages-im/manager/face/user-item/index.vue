@@ -140,7 +140,7 @@ onUnload(() => {
                 {{ item.userNickname || `用户 ${item.userId}` }}
               </view>
               <view class="mt-6rpx flex items-center justify-between text-24rpx text-[#999]">
-                <text>{{ item.width && item.height ? `${item.width} × ${item.height}` : '-' }}</text>
+                <text>{{ item.width && item.height ? `${item.width} × ${item.height}` : '' }}</text>
                 <text>{{ formatDateTime(item.createTime) }}</text>
               </view>
             </view>

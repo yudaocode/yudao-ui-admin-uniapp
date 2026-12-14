@@ -132,7 +132,7 @@ defineExpose({ reload })
             {{ item.name }}
           </view>
           <view class="mt-8rpx flex items-center justify-between gap-16rpx text-24rpx text-[#999]">
-            <text class="min-w-0 flex-1 truncate">{{ item.userNickname || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.userNickname }}</text>
             <text v-if="item.aspectRatio" class="shrink-0">{{ item.aspectRatio }}</text>
           </view>
         </view>

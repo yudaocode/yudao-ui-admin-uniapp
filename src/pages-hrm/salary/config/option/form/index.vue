@@ -11,7 +11,7 @@
     <view class="pb-160rpx">
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
-          <wd-cell title="工资项分类" :value="categoryName || '-'" />
+          <wd-cell title="工资项分类" :value="categoryName" />
           <wd-form-item title="工资项名称" title-width="180rpx" prop="name">
             <wd-input
               v-model="formData.name"

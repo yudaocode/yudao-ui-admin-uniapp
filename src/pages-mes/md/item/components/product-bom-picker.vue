@@ -101,18 +101,18 @@ defineExpose({ open })
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-28rpx text-[#333] font-semibold">
-                  {{ bom.bomItemName || '-' }}
+                  {{ bom.bomItemName }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ bom.bomItemCode || '-' }}
+                  {{ bom.bomItemCode }}
                 </view>
               </view>
               <dict-tag v-if="bom.itemOrProduct" :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT" :value="bom.itemOrProduct" />
             </view>
             <view class="text-24rpx text-[#666] space-y-6rpx">
-              <view>规格型号：{{ bom.bomItemSpecification || '-' }}</view>
-              <view>单位：{{ bom.unitMeasureName || '-' }}</view>
-              <view>默认用量：{{ bom.quantity ?? '-' }}</view>
+              <view>规格型号：{{ bom.bomItemSpecification }}</view>
+              <view>单位：{{ bom.unitMeasureName }}</view>
+              <view>默认用量：{{ bom.quantity }}</view>
             </view>
           </view>
         </view>

@@ -61,7 +61,7 @@ const formTitle = computed(() => formData.value.id ? '编辑退料物料' : '添
 const detailFormTitle = computed(() => detailFormData.value.id ? '编辑上架明细' : '添加上架明细')
 const selectedLineItemText = computed(() => {
   if (selectedLineStock.value) {
-    return `${selectedLineStock.value.itemCode || '-'} ${selectedLineStock.value.itemName || ''}`.trim()
+    return `${selectedLineStock.value.itemCode || ''} ${selectedLineStock.value.itemName || ''}`.trim()
   }
   if (formData.value.itemId) {
     return `${formData.value.itemCode || `物料 #${formData.value.itemId}`} ${formData.value.itemName || ''}`.trim()
@@ -70,25 +70,25 @@ const selectedLineItemText = computed(() => {
 })
 const lineStockText = computed(() => {
   if (selectedLineStock.value) {
-    return `${selectedLineStock.value.batchCode || `库存 #${selectedLineStock.value.id}`} / ${selectedLineStock.value.warehouseName || '-'}`
+    return `${selectedLineStock.value.batchCode || `库存 #${selectedLineStock.value.id}`} / ${selectedLineStock.value.warehouseName || ''}`
   }
   return formData.value.materialStockId ? `${formData.value.batchCode || `库存 #${formData.value.materialStockId}`}` : ''
 })
 const detailSelectedItemText = computed(() => {
   if (currentDetailLine.value) {
-    return `${currentDetailLine.value.itemCode || '-'} ${currentDetailLine.value.itemName || ''}`.trim()
+    return `${currentDetailLine.value.itemCode || ''} ${currentDetailLine.value.itemName || ''}`.trim()
   }
   if (detailFormData.value.itemCode || detailFormData.value.itemName) {
-    return `${detailFormData.value.itemCode || '-'} ${detailFormData.value.itemName || ''}`.trim()
+    return `${detailFormData.value.itemCode || ''} ${detailFormData.value.itemName || ''}`.trim()
   }
   return detailFormData.value.itemId ? `物料 #${detailFormData.value.itemId}` : ''
 })
 const detailStockText = computed(() => {
   if (selectedDetailStock.value) {
-    return `${selectedDetailStock.value.batchCode || `库存 #${selectedDetailStock.value.id}`} / ${selectedDetailStock.value.warehouseName || '-'}`
+    return `${selectedDetailStock.value.batchCode || `库存 #${selectedDetailStock.value.id}`} / ${selectedDetailStock.value.warehouseName || ''}`
   }
   return detailFormData.value.materialStockId
-    ? `${detailFormData.value.batchCode || `库存 #${detailFormData.value.materialStockId}`} / ${detailFormData.value.warehouseName || '-'}`
+    ? `${detailFormData.value.batchCode || `库存 #${detailFormData.value.materialStockId}`} / ${detailFormData.value.warehouseName || ''}`
     : ''
 })
 const formSchema = createFormSchema({
@@ -462,24 +462,24 @@ onUnmounted(() => {
                 {{ item.itemCode || `物料 #${item.itemId}` }}
               </view>
               <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                {{ item.itemName || '-' }}
+                {{ item.itemName }}
               </view>
             </view>
             <view class="shrink-0 text-24rpx text-[#999]">
-              {{ item.unitMeasureName || '-' }}
+              {{ item.unitMeasureName }}
             </view>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.specification }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">批次号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.batchCode || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.batchCode }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">退料数量：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.quantity ?? '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.quantity }}</text>
           </view>
           <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">需要质检：</text>
@@ -487,12 +487,11 @@ onUnmounted(() => {
           </view>
           <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">质量状态：</text>
-            <dict-tag v-if="item.qualityStatus != null" :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="item.qualityStatus" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="item.qualityStatus" />
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
           </view>
           <view v-if="item.itemId || !readonly" class="mt-16rpx flex justify-end gap-16rpx">
             <wd-button v-if="item.itemId" size="small" type="primary" variant="plain" @click.stop="handleBarcode(item)">
@@ -527,13 +526,13 @@ onUnmounted(() => {
               class="mb-12rpx rounded-8rpx bg-white p-16rpx last:mb-0"
             >
               <view class="mb-8rpx text-26rpx text-[#333]">
-                {{ detail.warehouseName || '-' }} / {{ detail.locationName || '-' }} / {{ detail.areaName || '-' }}
+                {{ detail.warehouseName }} / {{ detail.locationName }} / {{ detail.areaName }}
               </view>
               <view class="mb-8rpx text-24rpx text-[#666]">
-                批次号：{{ detail.batchCode || '-' }}
+                批次号：{{ detail.batchCode }}
               </view>
               <view class="mb-8rpx text-24rpx text-[#666]">
-                上架数量：{{ detail.quantity ?? '-' }}
+                上架数量：{{ detail.quantity }}
               </view>
               <view v-if="detail.remark" class="text-24rpx text-[#666]">
                 备注：{{ detail.remark }}
@@ -585,13 +584,13 @@ onUnmounted(() => {
               @click="openLineStockPicker"
             />
             <wd-form-item title="物料" title-width="220rpx" prop="itemId">
-              <text>{{ selectedLineItemText || '-' }}</text>
+              <text>{{ selectedLineItemText }}</text>
             </wd-form-item>
             <wd-form-item title="退料数量" title-width="220rpx" prop="quantity" center>
               <wd-input-number v-model="formData.quantity" allow-null :min="0.01" :max="lineQuantityMax" :precision="2" />
             </wd-form-item>
             <wd-form-item title="批次号" title-width="220rpx" prop="batchCode">
-              <text>{{ formData.batchCode || '-' }}</text>
+              <text>{{ formData.batchCode }}</text>
             </wd-form-item>
             <wd-form-item title="需要质检" title-width="220rpx" prop="rqcCheckFlag">
               <wd-switch v-model="formData.rqcCheckFlag" />
@@ -628,7 +627,7 @@ onUnmounted(() => {
         <wd-form ref="detailFormRef" :model="detailFormData" :schema="detailFormSchema">
           <wd-cell-group border>
             <wd-form-item title="物料" title-width="220rpx" prop="itemId">
-              <text>{{ detailSelectedItemText || '-' }}</text>
+              <text>{{ detailSelectedItemText }}</text>
             </wd-form-item>
             <wd-form-item
               title="库存记录"
@@ -643,16 +642,16 @@ onUnmounted(() => {
               <wd-input-number v-model="detailFormData.quantity" allow-null :min="0.01" :max="detailQuantityMax" :precision="2" />
             </wd-form-item>
             <wd-form-item title="仓库" title-width="220rpx" prop="warehouseId">
-              <text>{{ selectedDetailStock?.warehouseName || detailFormData.warehouseName || '-' }}</text>
+              <text>{{ selectedDetailStock?.warehouseName || detailFormData.warehouseName }}</text>
             </wd-form-item>
             <wd-form-item title="库区" title-width="220rpx" prop="locationId">
-              <text>{{ selectedDetailStock?.locationName || detailFormData.locationName || '-' }}</text>
+              <text>{{ selectedDetailStock?.locationName || detailFormData.locationName }}</text>
             </wd-form-item>
             <wd-form-item title="库位" title-width="220rpx" prop="areaId">
-              <text>{{ selectedDetailStock?.areaName || detailFormData.areaName || '-' }}</text>
+              <text>{{ selectedDetailStock?.areaName || detailFormData.areaName }}</text>
             </wd-form-item>
             <wd-form-item title="批次号" title-width="220rpx" prop="batchCode">
-              <text>{{ detailFormData.batchCode || '-' }}</text>
+              <text>{{ detailFormData.batchCode }}</text>
             </wd-form-item>
             <wd-form-item title="备注" title-width="220rpx" prop="remark">
               <wd-textarea v-model="detailFormData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />

@@ -63,13 +63,13 @@ onMounted(() => {
         </view>
       </view>
       <wd-cell-group border>
-        <wd-cell title="产品名称" :value="detailData?.productName || '-'" />
-        <wd-cell title="产品分类" :value="detailData?.categoryName || '-'" />
-        <wd-cell title="产品单位" :value="detailData?.unitName || '-'" />
-        <wd-cell title="仓库" :value="detailData?.warehouseName || '-'" />
+        <wd-cell title="产品名称" :value="detailData?.productName" />
+        <wd-cell title="产品分类" :value="detailData?.categoryName" />
+        <wd-cell title="产品单位" :value="detailData?.unitName" />
+        <wd-cell title="仓库" :value="detailData?.warehouseName" />
         <wd-cell title="库存数量" :value="formatCount(detailData?.count)" />
-        <wd-cell title="产品编号" :value="detailData?.productId ?? '-'" />
-        <wd-cell title="仓库编号" :value="detailData?.warehouseId ?? '-'" />
+        <wd-cell title="产品编号" :value="detailData?.productId" />
+        <wd-cell title="仓库编号" :value="detailData?.warehouseId" />
       </wd-cell-group>
     </scroll-view>
   </view>

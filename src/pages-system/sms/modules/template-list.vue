@@ -116,7 +116,7 @@ onUnmounted(() => {
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">API 模板编号：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.apiTemplateId || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.apiTemplateId }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">创建时间：</text>

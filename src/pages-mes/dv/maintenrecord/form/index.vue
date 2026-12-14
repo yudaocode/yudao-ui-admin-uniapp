@@ -55,12 +55,12 @@ const canSubmit = computed(() => (
 ))
 const selectedMachineryText = computed(() => {
   return formData.value.machineryId
-    ? `${formData.value.machineryCode || '-'} ${formData.value.machineryName || ''}`.trim()
+    ? `${formData.value.machineryCode || ''} ${formData.value.machineryName || ''}`.trim()
     : ''
 })
 const selectedPlanText = computed(() => {
   return formData.value.planId
-    ? `${formData.value.planCode || '-'} ${formData.value.planName || ''}`.trim()
+    ? `${formData.value.planCode || ''} ${formData.value.planName || ''}`.trim()
     : ''
 })
 
@@ -252,8 +252,7 @@ onMounted(() => {
             type="datetime"
           />
           <wd-form-item v-if="props.id" title="状态" title-width="200rpx" prop="status">
-            <dict-tag v-if="formData.status != null" :type="DICT_TYPE.MES_MAINTEN_RECORD_STATUS" :value="formData.status" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_MAINTEN_RECORD_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
             <wd-textarea

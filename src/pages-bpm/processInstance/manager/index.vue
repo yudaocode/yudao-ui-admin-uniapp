@@ -143,7 +143,7 @@ onUnload(() => {
                   {{ item.name }}
                 </view>
                 <view class="mt-8rpx text-24rpx text-[#999]">
-                  {{ item.categoryName || '-' }}
+                  {{ item.categoryName }}
                 </view>
               </view>
               <dict-tag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="item.status" />
@@ -154,10 +154,10 @@ onUnload(() => {
               </view>
               <view class="flex-1">
                 <view class="text-28rpx text-[#333]">
-                  {{ item.startUser?.nickname || '-' }}
+                  {{ item.startUser?.nickname }}
                 </view>
                 <view class="text-24rpx text-[#999]">
-                  {{ item.startUser?.deptName || '-' }}
+                  {{ item.startUser?.deptName }}
                 </view>
               </view>
             </view>

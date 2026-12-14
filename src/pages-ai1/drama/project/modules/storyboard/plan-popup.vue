@@ -198,7 +198,7 @@ watch(visible, (value) => {
                 </wd-button>
               </view>
               <view class="mt-8rpx whitespace-pre-wrap break-all text-24rpx text-[#666]">
-                {{ item.sceneText || '-' }}
+                {{ item.sceneText }}
               </view>
               <view v-for="(dialogue, index) in item.dialogues || []" :key="index" class="mt-6rpx break-all text-22rpx text-[#999]">
                 {{ getCharacterName(dialogue.characterId) }}：{{ dialogue.line }}

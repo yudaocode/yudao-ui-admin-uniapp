@@ -308,10 +308,10 @@ onMounted(getDetail)
           <view class="flex items-center justify-between border-b border-b-[#f5f5f5] px-24rpx py-20rpx">
             <view>
               <view class="text-28rpx text-[#333] font-semibold">
-                {{ detail.itemName || '-' }}
+                {{ detail.itemName }}
               </view>
               <view class="mt-4rpx text-24rpx text-[#999]">
-                {{ detail.skuName || '-' }}
+                {{ detail.skuName }}
               </view>
             </view>
             <wd-button size="small" type="danger" @click="handleDetailRemove(index)">
@@ -319,7 +319,7 @@ onMounted(getDetail)
             </wd-button>
           </view>
           <wd-cell-group border>
-            <wd-cell title="可用库存" :value="formatQuantity(detail.availableQuantity) || '-'" />
+            <wd-cell title="可用库存" :value="formatQuantity(detail.availableQuantity)" />
             <wd-form-item title="数量" title-width="160rpx">
               <wd-input-number v-model="detail.quantity" :min="0" :precision="QUANTITY_PRECISION" allow-null @change="handleDetailQuantityChange(detail)" />
             </wd-form-item>
@@ -329,7 +329,7 @@ onMounted(getDetail)
             <wd-form-item title="金额" title-width="160rpx">
               <wd-input-number v-model="detail.totalPrice" :min="0" :precision="PRICE_PRECISION" allow-null @change="handleDetailTotalPriceChange(detail)" />
             </wd-form-item>
-            <wd-cell title="单位" :value="detail.unit || '-'" />
+            <wd-cell title="单位" :value="detail.unit" />
           </wd-cell-group>
         </view>
         <view v-if="!formData.details?.length" class="mx-24rpx rounded-12rpx bg-white py-48rpx text-center text-26rpx text-[#999]">

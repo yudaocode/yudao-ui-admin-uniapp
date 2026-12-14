@@ -242,10 +242,9 @@ onMounted(async () => {
 
           <template v-if="isFromPendingTask">
             <wd-cell title="来源单据类型">
-              <dict-tag v-if="formData.sourceDocType != null" :type="DICT_TYPE.MES_QC_SOURCE_DOC_TYPE" :value="formData.sourceDocType" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.MES_QC_SOURCE_DOC_TYPE" :value="formData.sourceDocType" />
             </wd-cell>
-            <wd-cell title="来源单据编号" :value="formData.sourceDocCode || '-'" />
+            <wd-cell title="来源单据编号" :value="formData.sourceDocCode" />
           </template>
 
           <ClientFormPicker
@@ -267,7 +266,7 @@ onMounted(async () => {
             :disabled="isFromPendingTask || !!props.id"
             @change="handleItemChange"
           />
-          <wd-cell v-if="formData.itemSpecification || formData.unitName" title="规格单位" :value="`${formData.itemSpecification || '-'} / ${formData.unitName || '-'}`" />
+          <wd-cell v-if="formData.itemSpecification || formData.unitName" title="规格单位" :value="`${formData.itemSpecification || ''} / ${formData.unitName || ''}`" />
           <wd-form-item title="批次号" title-width="220rpx" prop="batchCode">
             <wd-input v-model="formData.batchCode" placeholder="请输入批次号" clearable />
           </wd-form-item>

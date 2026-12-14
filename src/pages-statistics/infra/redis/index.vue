@@ -143,28 +143,28 @@ const commandStats = computed(() => monitor.value?.commandStats ?? [])
 const overviewCards = computed(() => [
   {
     label: '客户端数',
-    value: info.value.connected_clients ?? '-',
+    value: info.value.connected_clients,
     icon: 'user',
     color: '#1677ff',
     bg: '#eaf2ff',
   },
   {
     label: 'Key 数量',
-    value: monitor.value?.dbSize ?? '-',
+    value: monitor.value?.dbSize,
     icon: 'folder',
     color: '#52c41a',
     bg: '#e8f8ee',
   },
   {
     label: '每秒指令',
-    value: info.value.instantaneous_ops_per_sec ?? '-',
+    value: info.value.instantaneous_ops_per_sec,
     icon: 'settings',
     color: '#fa8c16',
     bg: '#fff3e6',
   },
   {
     label: '运行天数',
-    value: info.value.uptime_in_days ?? '-',
+    value: info.value.uptime_in_days,
     icon: 'clock-circle',
     color: '#722ed1',
     bg: '#f3ecfd',
@@ -174,8 +174,8 @@ const overviewCards = computed(() => [
 const memoryStats = computed(() => {
   const i = info.value
   return [
-    { label: '已用', value: i.used_memory_human ?? '-' },
-    { label: '峰值', value: i.used_memory_peak_human ?? '-' },
+    { label: '已用', value: i.used_memory_human },
+    { label: '峰值', value: i.used_memory_peak_human },
     { label: '上限', value: !i.maxmemory || i.maxmemory === '0' ? '不限制' : i.maxmemory_human },
   ]
 }) // 内存三项明细
@@ -183,13 +183,13 @@ const memoryStats = computed(() => {
 const infoItems = computed(() => {
   const i = info.value
   return [
-    { label: 'Redis 版本', value: i.redis_version ?? '-' },
-    { label: '运行模式', value: i.redis_mode === 'standalone' ? '单机' : (i.redis_mode ? '集群' : '-') },
-    { label: '端口', value: i.tcp_port ?? '-' },
-    { label: '使用 CPU', value: i.used_cpu_user_children ? Number.parseFloat(i.used_cpu_user_children).toFixed(2) : '-' },
-    { label: 'AOF 是否开启', value: i.aof_enabled === '0' ? '否' : (i.aof_enabled ? '是' : '-') },
-    { label: 'RDB 是否成功', value: i.rdb_last_bgsave_status ?? '-' },
-    { label: '网络入口/出口', value: i.instantaneous_input_kbps != null ? `${i.instantaneous_input_kbps}kps / ${i.instantaneous_output_kbps}kps` : '-' },
+    { label: 'Redis 版本', value: i.redis_version },
+    { label: '运行模式', value: i.redis_mode === 'standalone' ? '单机' : (i.redis_mode ? '集群' : '') },
+    { label: '端口', value: i.tcp_port },
+    { label: '使用 CPU', value: i.used_cpu_user_children ? Number.parseFloat(i.used_cpu_user_children).toFixed(2) : '' },
+    { label: 'AOF 是否开启', value: i.aof_enabled === '0' ? '否' : (i.aof_enabled ? '是' : '') },
+    { label: 'RDB 是否成功', value: i.rdb_last_bgsave_status },
+    { label: '网络入口/出口', value: i.instantaneous_input_kbps != null ? `${i.instantaneous_input_kbps}kps / ${i.instantaneous_output_kbps}kps` : '' },
   ]
 })
 

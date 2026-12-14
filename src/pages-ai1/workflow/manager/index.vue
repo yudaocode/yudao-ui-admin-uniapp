@@ -125,16 +125,16 @@ onUnload(() => {
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1">
               <view class="truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-8rpx text-24rpx text-[#999]">
-                {{ item.code || '-' }}
+                {{ item.code }}
               </view>
             </view>
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
           </view>
           <view class="line-clamp-3 text-26rpx text-[#666]">
-            {{ item.remark || '-' }}
+            {{ item.remark }}
           </view>
           <view class="mt-12rpx text-22rpx text-[#999]">
             {{ formatDateTime(item.createTime) }}

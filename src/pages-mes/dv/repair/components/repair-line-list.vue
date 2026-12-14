@@ -235,15 +235,15 @@ onUnmounted(() => {
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">项目内容：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectContent || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectContent }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">标准：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">故障描述：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.malfunction || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.malfunction }}</text>
           </view>
           <view v-if="item.malfunctionUrl" class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">故障图片：</text>
@@ -258,11 +258,11 @@ onUnmounted(() => {
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">维修描述：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.description || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.description }}</text>
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
           </view>
           <view v-if="!readonly" class="mt-16rpx flex gap-16rpx">
             <wd-button class="flex-1" size="small" type="warning" variant="plain" @click="openUpdateForm(item)">

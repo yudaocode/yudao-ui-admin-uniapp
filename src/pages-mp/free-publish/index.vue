@@ -119,7 +119,7 @@ async function handleDelete(item: MpFreePublishItem) {
           <NewsCard :articles="getArticles(item)" @article-click="article => openUrl(article.url)" />
           <view class="p-24rpx">
             <view class="mb-20rpx break-all text-24rpx text-[#999]">
-              Article ID：{{ item.articleId || '-' }}
+              Article ID：{{ item.articleId }}
             </view>
             <wd-button
               v-if="hasAccessByCodes(['mp:free-publish:delete'])"

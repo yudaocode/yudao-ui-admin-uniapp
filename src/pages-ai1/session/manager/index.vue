@@ -117,7 +117,7 @@ function handleDetail(item: AiSessionRespVO) {
         >
           <view class="flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 break-all text-30rpx text-[#333] font-semibold">
-              {{ item.title || '-' }}
+              {{ item.title }}
             </view>
             <text class="shrink-0 text-24rpx text-[#999]">#{{ item.id }}</text>
           </view>
@@ -125,7 +125,7 @@ function handleDetail(item: AiSessionRespVO) {
             Agent：{{ item.agentName || item.agentId }}
           </view>
           <view class="mt-8rpx text-24rpx text-[#999]">
-            会话模型：{{ item.modelName || 'Agent 默认模型' }} / 消息数：{{ item.messageCount ?? '-' }}
+            会话模型：{{ item.modelName || 'Agent 默认模型' }} / 消息数：{{ item.messageCount }}
           </view>
           <view class="mt-8rpx text-24rpx text-[#999]">
             用户：{{ item.userNickname || item.userId }}

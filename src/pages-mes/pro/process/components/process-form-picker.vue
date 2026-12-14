@@ -33,7 +33,7 @@ const pickerRef = ref<InstanceType<typeof ProcessPicker>>()
 const selectedItem = ref<MesProProcessRespVO>() // 当前工序
 const displayValue = computed(() => {
   if (selectedItem.value) {
-    return `${selectedItem.value.code || '-'} / ${selectedItem.value.name || '-'}`
+    return `${selectedItem.value.code || ''} / ${selectedItem.value.name || ''}`
   }
   return props.modelValue ? String(props.modelValue) : ''
 })

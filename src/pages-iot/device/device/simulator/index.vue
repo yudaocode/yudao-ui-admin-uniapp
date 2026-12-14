@@ -377,11 +377,11 @@ onMounted(() => {
                 {{ item.name || item.identifier }}
               </view>
               <view class="shrink-0 rounded-6rpx bg-[#f0f5ff] px-12rpx py-4rpx text-24rpx text-[#2f54eb]">
-                {{ getThingModelDataType(item) || '-' }}
+                {{ getThingModelDataType(item) }}
               </view>
             </view>
             <view class="mb-16rpx text-24rpx text-[#999]">
-              标识符：{{ item.identifier || '-' }}
+              标识符：{{ item.identifier }}
             </view>
             <wd-input
               :model-value="getFormValue(item.identifier)"
@@ -404,7 +404,7 @@ onMounted(() => {
               {{ item.name || item.identifier }}
             </view>
             <view class="mb-16rpx text-24rpx text-[#999]">
-              标识符：{{ item.identifier || '-' }}
+              标识符：{{ item.identifier }}
             </view>
             <wd-textarea
               :model-value="getFormValue(item.identifier)"
@@ -448,7 +448,7 @@ onMounted(() => {
               {{ item.name || item.identifier }}
             </view>
             <view class="mb-16rpx text-24rpx text-[#999]">
-              标识符：{{ item.identifier || '-' }}
+              标识符：{{ item.identifier }}
             </view>
             <wd-textarea
               :model-value="getFormValue(item.identifier)"

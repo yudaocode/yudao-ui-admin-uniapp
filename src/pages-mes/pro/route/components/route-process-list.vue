@@ -186,10 +186,10 @@ onUnmounted(() => {
         <view class="mb-12rpx flex items-start justify-between gap-16rpx">
           <view class="min-w-0 flex-1">
             <view class="truncate text-30rpx text-[#333] font-semibold">
-              {{ item.sort }}. {{ item.processName || '-' }}
+              {{ item.sort }}. {{ item.processName }}
             </view>
             <view class="mt-4rpx text-24rpx text-[#999]">
-              {{ item.processCode || '-' }}
+              {{ item.processCode }}
             </view>
           </view>
           <view class="flex shrink-0 gap-12rpx">
@@ -202,11 +202,10 @@ onUnmounted(() => {
           </view>
         </view>
         <view class="text-26rpx text-[#666] space-y-8rpx">
-          <view>下一道工序：{{ item.nextProcessName || '-' }}</view>
+          <view>下一道工序：{{ item.nextProcessName }}</view>
           <view>
             与下道关系：
-            <dict-tag v-if="item.linkType != null" :type="DICT_TYPE.MES_PRO_LINK_TYPE" :value="item.linkType" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_PRO_LINK_TYPE" :value="item.linkType" />
           </view>
           <view class="flex gap-24rpx">
             <view>
@@ -220,7 +219,7 @@ onUnmounted(() => {
           <view class="flex items-center gap-8rpx">
             <text>甘特图颜色：</text>
             <view v-if="item.colorCode" class="h-24rpx w-40rpx rounded-4rpx" :style="{ backgroundColor: item.colorCode }" />
-            <text>{{ item.colorCode || '-' }}</text>
+            <text>{{ item.colorCode }}</text>
           </view>
           <view v-if="item.remark">
             备注：{{ item.remark }}

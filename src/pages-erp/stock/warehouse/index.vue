@@ -97,7 +97,7 @@ onUnload(() => {
             <view class="p-24rpx">
               <view class="mb-16rpx flex items-start justify-between gap-16rpx">
                 <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
                 <view class="flex items-center gap-8rpx">
                   <wd-tag v-if="item.defaultStatus" type="primary" plain>

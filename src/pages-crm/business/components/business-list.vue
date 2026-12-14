@@ -77,7 +77,7 @@ defineExpose({ reload, getList: reload, openAdd })
         <view v-for="item in list" :key="item.id" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm" @click="handleDetail(item)">
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-              {{ item.name || '-' }}
+              {{ item.name }}
             </view>
             <wd-tag v-if="item.statusName" type="primary" variant="plain">
               {{ item.statusName }}

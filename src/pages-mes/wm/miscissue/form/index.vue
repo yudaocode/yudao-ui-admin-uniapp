@@ -251,8 +251,7 @@ onMounted(() => {
             <wd-input v-model="formData.sourceDocCode" clearable :disabled="isHeaderReadonly" placeholder="请输入来源单据编号" />
           </wd-form-item>
           <wd-form-item v-if="formData.id" title="单据状态" title-width="200rpx">
-            <dict-tag v-if="formData.status != null" :type="DICT_TYPE.MES_WM_MISC_ISSUE_STATUS" :value="formData.status" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_WM_MISC_ISSUE_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
             <wd-textarea

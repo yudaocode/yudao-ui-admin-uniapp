@@ -393,11 +393,11 @@ onMounted(() => {
           {{ testResult.connectable ? '连接成功' : '连接失败' }}
         </view>
         <view class="mt-8rpx text-24rpx text-[#666] leading-38rpx">
-          <view>服务名称：{{ testResult.serverName || '-' }}</view>
-          <view>服务版本：{{ testResult.serverVersion || '-' }}</view>
+          <view>服务名称：{{ testResult.serverName }}</view>
+          <view>服务版本：{{ testResult.serverVersion }}</view>
           <view>耗时：{{ testResult.elapsedMs }} ms · 发现工具：{{ testResult.toolCount }} 个</view>
           <view class="whitespace-pre-wrap break-all">
-            测试过程：{{ testResult.message || '-' }}
+            测试过程：{{ testResult.message }}
           </view>
         </view>
       </view>
@@ -437,7 +437,7 @@ onMounted(() => {
             <text class="break-all text-26rpx text-[#333]">{{ index + 1 }}. {{ tool.name }}</text>
           </wd-checkbox>
           <view class="mt-6rpx break-all pl-56rpx text-22rpx text-[#999] leading-34rpx">
-            {{ tool.description || '-' }}
+            {{ tool.description }}
           </view>
         </view>
       </wd-checkbox-group>

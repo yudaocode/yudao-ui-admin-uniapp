@@ -103,7 +103,7 @@ const showTraceLists = computed(() =>
   && formData.value.status !== MesProFeedbackStatusEnum.APPROVING,
 )
 const taskPlaceholder = computed(() => formData.value.workOrderId ? '请选择生产任务' : '请先选择生产工单')
-const productSpecText = computed(() => `${formData.value.itemSpecification || '-'} / ${formData.value.unitMeasureName || '-'}`)
+const productSpecText = computed(() => `${formData.value.itemSpecification || ''} / ${formData.value.unitMeasureName || ''}`)
 
 /** 返回上一页 */
 function handleBack() {
@@ -429,8 +429,8 @@ onMounted(() => {
             :disabled="headerReadonly || !formData.workOrderId"
             @change="handleTaskChange"
           />
-          <wd-cell title="产品编码" :value="formData.itemCode || '-'" />
-          <wd-cell title="产品名称" :value="formData.itemName || '-'" />
+          <wd-cell title="产品编码" :value="formData.itemCode" />
+          <wd-cell title="产品名称" :value="formData.itemName" />
           <wd-cell title="规格/单位" :value="productSpecText" />
           <wd-cell v-if="formData.status != null" title="单据状态">
             <dict-tag :type="DICT_TYPE.MES_PRO_FEEDBACK_STATUS" :value="formData.status" />

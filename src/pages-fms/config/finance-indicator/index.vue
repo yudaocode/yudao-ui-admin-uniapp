@@ -114,7 +114,7 @@ onUnload(() => {
               <text class="mr-8rpx text-[#999]">指标编码：</text>{{ item.code }}
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">取数报表：</text>{{ getDictLabel(DICT_TYPE.FMS_FINANCE_INDICATOR_TYPE, item.type) || '-' }}
+              <text class="mr-8rpx text-[#999]">取数报表：</text>{{ getDictLabel(DICT_TYPE.FMS_FINANCE_INDICATOR_TYPE, item.type) }}
             </view>
             <view class="mb-12rpx truncate text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">指标公式：</text>{{ item.formula }}

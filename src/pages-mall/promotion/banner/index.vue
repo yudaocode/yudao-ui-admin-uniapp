@@ -115,7 +115,7 @@ onUnload(() => {
             <view class="min-w-0 flex-1">
               <view class="mb-8rpx flex items-start justify-between gap-16rpx">
                 <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.title || '-' }}
+                  {{ item.title }}
                 </view>
                 <dict-tag v-if="item.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
               </view>
@@ -127,12 +127,11 @@ onUnload(() => {
 
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">位置：</text>
-            <dict-tag v-if="item.position != null" :type="DICT_TYPE.PROMOTION_BANNER_POSITION" :value="item.position" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.PROMOTION_BANNER_POSITION" :value="item.position" />
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">排序：</text>
-            <text>{{ item.sort ?? '-' }}</text>
+            <text>{{ item.sort }}</text>
           </view>
         </view>
       </view>

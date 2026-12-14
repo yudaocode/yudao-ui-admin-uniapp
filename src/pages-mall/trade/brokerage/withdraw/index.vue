@@ -114,8 +114,7 @@ onUnload(() => {
           </view>
           <view class="mb-12rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">提现类型：</text>
-            <dict-tag v-if="item.type != null" :type="DICT_TYPE.BROKERAGE_WITHDRAW_TYPE" :value="item.type" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.BROKERAGE_WITHDRAW_TYPE" :value="item.type" />
           </view>
           <view class="flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">手续费：</text>

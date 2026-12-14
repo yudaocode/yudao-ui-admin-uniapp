@@ -118,8 +118,8 @@ onUnload(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="仓库名称" :value="detailData?.name || '-'" />
-        <wd-cell title="仓库地址" :value="detailData?.address || '-'" />
+        <wd-cell title="仓库名称" :value="detailData?.name" />
+        <wd-cell title="仓库地址" :value="detailData?.address" />
         <wd-cell title="仓库状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
@@ -128,9 +128,9 @@ onUnload(() => {
         </wd-cell>
         <wd-cell title="仓储费" :value="formatMoney(detailData?.warehousePrice)" />
         <wd-cell title="搬运费" :value="formatMoney(detailData?.truckagePrice)" />
-        <wd-cell title="负责人" :value="detailData?.principal || '-'" />
-        <wd-cell title="排序" :value="detailData?.sort ?? '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="负责人" :value="detailData?.principal" />
+        <wd-cell title="排序" :value="detailData?.sort" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
 
       <!-- 底部安全区域 -->

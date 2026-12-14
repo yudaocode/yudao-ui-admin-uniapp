@@ -162,7 +162,7 @@ onUnload(() => {
             </wd-tag>
           </view>
           <view class="mt-12rpx text-24rpx text-[#999]">
-            模板分类：{{ item.categoryName || '-' }}
+            模板分类：{{ item.categoryName }}
           </view>
         </view>
 

@@ -60,16 +60,14 @@ onShow(() => {
       <view class="p-24rpx">
         <view class="overflow-hidden rounded-16rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="所属文档" :value="detailData.documentName || (detailData.documentId ? `文档#${detailData.documentId}` : '-')" />
+            <wd-cell title="所属文档" :value="detailData.documentName || (detailData.documentId ? `文档#${detailData.documentId}` : '')" />
             <wd-cell title="来源">
-              <dict-tag v-if="detailData.source != null" :type="DICT_TYPE.AI_KNOWLEDGE_CHUNK_SOURCE" :value="detailData.source" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_CHUNK_SOURCE" :value="detailData.source" />
             </wd-cell>
-            <wd-cell title="Token 数" :value="detailData.tokens ?? '-'" />
+            <wd-cell title="Token 数" :value="detailData.tokens" />
             <wd-cell title="召回次数" :value="detailData.retrievalCount ?? 0" />
             <wd-cell title="状态">
-              <dict-tag v-if="detailData.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
             </wd-cell>
           </wd-cell-group>
         </view>
@@ -80,7 +78,7 @@ onShow(() => {
             分段内容
           </view>
           <text user-select class="whitespace-pre-wrap break-all text-26rpx text-[#333] leading-40rpx">
-            {{ detailData.content || '-' }}
+            {{ detailData.content }}
           </text>
         </view>
       </view>

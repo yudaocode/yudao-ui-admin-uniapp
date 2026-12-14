@@ -110,16 +110,16 @@ onUnload(() => {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view v-if="item.frozen" class="text-24rpx text-[#f56c6c]">
                 已冻结
               </view>
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>编码：{{ item.code || '-' }}</view>
-              <view>面积：{{ item.area ?? '-' }} ㎡</view>
-              <view>负责人：{{ item.chargeUserName || '-' }}</view>
+              <view>编码：{{ item.code }}</view>
+              <view>面积：{{ item.area }} ㎡</view>
+              <view>负责人：{{ item.chargeUserName }}</view>
               <view class="flex items-center">
                 <text class="mr-8rpx">是否冻结：</text>
                 <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="String(item.frozen)" />

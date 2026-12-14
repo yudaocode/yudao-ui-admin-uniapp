@@ -40,7 +40,7 @@ const pickerRef = ref<InstanceType<typeof TaskPicker>>()
 const selectedItem = ref<MesProTaskRespVO>() // 当前任务
 const displayValue = computed(() => {
   if (selectedItem.value) {
-    return `${selectedItem.value.code || '-'} / ${selectedItem.value.processName || '-'}`
+    return `${selectedItem.value.code || ''} / ${selectedItem.value.processName || ''}`
   }
   return props.modelValue ? String(props.modelValue) : ''
 })

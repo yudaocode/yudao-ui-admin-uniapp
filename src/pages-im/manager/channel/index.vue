@@ -130,11 +130,11 @@ onUnload(() => {
             </view>
             <view class="min-w-0 flex-1">
               <view class="flex items-center justify-between">
-                <text class="line-clamp-1 flex-1 text-32rpx text-[#333] font-semibold">{{ item.name || '-' }}</text>
+                <text class="line-clamp-1 flex-1 text-32rpx text-[#333] font-semibold">{{ item.name }}</text>
                 <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
               </view>
               <view class="mt-10rpx text-26rpx text-[#999]">
-                编码：{{ item.code || '-' }} · 排序 {{ item.sort ?? 0 }}
+                编码：{{ item.code }} · 排序 {{ item.sort ?? 0 }}
               </view>
             </view>
           </view>

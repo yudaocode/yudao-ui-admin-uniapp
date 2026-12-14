@@ -167,10 +167,10 @@ onUnmounted(() => {
           </view>
         </view>
         <view class="text-26rpx text-[#666] space-y-8rpx">
-          <view>步骤说明：{{ item.content || '-' }}</view>
-          <view>辅助设备：{{ item.device || '-' }}</view>
-          <view>辅助材料：{{ item.material || '-' }}</view>
-          <view>材料文档：{{ item.docUrl || '-' }}</view>
+          <view>步骤说明：{{ item.content }}</view>
+          <view>辅助设备：{{ item.device }}</view>
+          <view>辅助材料：{{ item.material }}</view>
+          <view>材料文档：{{ item.docUrl }}</view>
           <view v-if="item.remark">
             备注：{{ item.remark }}
           </view>

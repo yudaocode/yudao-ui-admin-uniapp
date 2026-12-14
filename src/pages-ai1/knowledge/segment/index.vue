@@ -162,10 +162,10 @@ onUnload(() => {
           </view>
           <view class="text-26rpx text-[#666]">
             <view class="line-clamp-4">
-              {{ item.content || '-' }}
+              {{ item.content }}
             </view>
             <view class="mt-12rpx text-24rpx text-[#999]">
-              文档：{{ documentName || props.documentId || '-' }} / Token {{ item.tokens ?? 0 }}
+              文档：{{ documentName || props.documentId }} / Token {{ item.tokens ?? 0 }}
             </view>
           </view>
           <view class="mt-20rpx text-24rpx text-[#999]">

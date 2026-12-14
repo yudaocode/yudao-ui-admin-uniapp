@@ -242,7 +242,7 @@ onMounted(async () => {
             title="检查员"
             title-width="220rpx"
             prop="inspectorUserId"
-            :value="formData.inspectorName || '-'"
+            :value="formData.inspectorName"
           />
           <UserFormPicker
             v-else
@@ -336,8 +336,7 @@ onMounted(async () => {
             />
           </wd-form-item>
           <wd-form-item v-if="currentId" title="单据状态" title-width="220rpx">
-            <dict-tag v-if="formData.status != null" :type="DICT_TYPE.MES_WM_PACKAGE_STATUS" :value="formData.status" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_WM_PACKAGE_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="220rpx" prop="remark">
             <wd-textarea

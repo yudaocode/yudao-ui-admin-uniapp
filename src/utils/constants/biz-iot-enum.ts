@@ -287,7 +287,7 @@ export const ModbusFunctionCodeOptions = [
 /** 获取 Modbus 功能码名称 */
 export function getModbusFunctionCodeLabel(code?: number) {
   if (code === undefined || code === null) {
-    return '-'
+    return ''
   }
   return ModbusFunctionCodeOptions.find(item => item.value === code)?.label || String(code)
 }

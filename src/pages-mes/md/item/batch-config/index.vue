@@ -176,11 +176,10 @@ onMounted(() => {
         <!-- 物料信息 -->
         <view class="px-24rpx pb-24rpx">
           <wd-cell-group border>
-            <wd-cell title="物料编码" :value="item.code || '-'" />
-            <wd-cell title="物料名称" :value="item.name || '-'" />
+            <wd-cell title="物料编码" :value="item.code" />
+            <wd-cell title="物料名称" :value="item.name" />
             <wd-cell title="物料/产品标识">
               <dict-tag v-if="item.itemOrProduct" :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT" :value="item.itemOrProduct" />
-              <text v-else>-</text>
             </wd-cell>
           </wd-cell-group>
         </view>

@@ -507,7 +507,7 @@ onUnmounted(() => uni.$off('im:event', handleImEvent))
       <!-- 群信息 -->
       <view class="mt-20rpx">
         <wd-cell-group border>
-          <wd-cell title="群聊名称" :value="formData?.name || '-'" :is-link="isOwner" center @click="editGroupInfo" />
+          <wd-cell title="群聊名称" :value="formData?.name" :is-link="isOwner" center @click="editGroupInfo" />
           <wd-cell title="群公告" :value="formData?.notice || '未设置'" :is-link="isOwner" center @click="editGroupInfo" />
           <wd-cell
             title="我在本群的昵称"

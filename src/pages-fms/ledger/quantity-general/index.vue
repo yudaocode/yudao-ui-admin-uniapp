@@ -164,7 +164,7 @@ onMounted(async () => {
                 <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
                   <text class="flex-shrink-0 text-[#999]">期初余额</text>
                   <text class="text-[#333]">
-                    {{ item.node.openingBalanceDirection || '-' }}
+                    {{ item.node.openingBalanceDirection }}
                     数量 {{ formatFmsQuantity(item.node.openingQuantity, item.node.quantityAccounting) }}
                     单价 {{ formatFmsMoney(item.node.openingUnitPrice) }}
                     金额 {{ formatFmsMoney(getOpeningAmount(item.node)) }}
@@ -201,7 +201,7 @@ onMounted(async () => {
                 <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
                   <text class="flex-shrink-0 text-[#999]">期末余额</text>
                   <text class="text-[#333]">
-                    {{ item.node.endingBalanceDirection || '-' }}
+                    {{ item.node.endingBalanceDirection }}
                     数量 {{ formatFmsQuantity(item.node.endingQuantity, item.node.quantityAccounting) }}
                     单价 {{ formatFmsMoney(item.node.endingUnitPrice) }}
                     金额 {{ formatFmsMoney(getEndingAmount(item.node)) }}

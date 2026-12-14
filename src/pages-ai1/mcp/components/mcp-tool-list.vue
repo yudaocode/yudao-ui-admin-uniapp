@@ -31,7 +31,7 @@ withDefaults(defineProps<{
         </wd-tag>
       </view>
       <view class="mt-8rpx break-all text-24rpx text-[#666] leading-36rpx">
-        {{ tool.description || '-' }}
+        {{ tool.description }}
       </view>
     </view>
   </view>

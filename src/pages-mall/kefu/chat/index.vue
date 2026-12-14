@@ -304,7 +304,7 @@ onUnload(cleanup)
               class="max-w-460rpx rounded-12rpx bg-white p-20rpx shadow-sm"
             >
               <view class="text-26rpx text-[#333]">
-                订单号：{{ item.orderNo || '-' }}
+                订单号：{{ item.orderNo }}
               </view>
               <view class="mt-8rpx text-22rpx text-[#999]">
                 共 {{ item.productCount || 0 }} 件，总金额：<text class="text-[#ff3000]">￥{{ item.payPrice }}</text>

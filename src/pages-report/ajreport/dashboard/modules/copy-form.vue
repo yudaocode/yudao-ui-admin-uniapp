@@ -78,7 +78,7 @@ async function handleConfirm() {
         <wd-icon name="close" size="20px" @click="handleClose" />
       </view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell title="源编码" title-width="160rpx" :value="source?.code || '-'" />
+        <wd-cell title="源编码" title-width="160rpx" :value="source?.code" />
         <wd-form-item title="新名称" title-width="160rpx" prop="name">
           <wd-input v-model="formData.name" clearable placeholder="请输入名称" />
         </wd-form-item>

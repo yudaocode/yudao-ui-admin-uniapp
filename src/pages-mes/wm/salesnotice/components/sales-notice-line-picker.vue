@@ -120,25 +120,25 @@ defineExpose({ open })
                   {{ item.itemCode || `物料 #${item.itemId}` }}
                 </view>
                 <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                  {{ item.itemName || '-' }}
+                  {{ item.itemName }}
                 </view>
               </view>
               <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="String(Boolean(item.oqcCheckFlag))" />
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">规格：</text>{{ item.specification || '-' }}
+              <text class="text-[#999]">规格：</text>{{ item.specification }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">单位：</text>{{ item.unitMeasureName || '-' }}
+              <text class="text-[#999]">单位：</text>{{ item.unitMeasureName }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">发货数量：</text>{{ item.quantity ?? '-' }}
+              <text class="text-[#999]">发货数量：</text>{{ item.quantity }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">批次号：</text>{{ item.batchCode || '-' }}
+              <text class="text-[#999]">批次号：</text>{{ item.batchCode }}
             </view>
             <view class="text-26rpx text-[#666]">
-              <text class="text-[#999]">备注：</text>{{ item.remark || '-' }}
+              <text class="text-[#999]">备注：</text>{{ item.remark }}
             </view>
           </view>
         </view>

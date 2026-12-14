@@ -148,21 +148,21 @@ onUnload(() => {
         >
           <view class="flex items-start justify-between gap-16rpx">
             <view class="line-clamp-2 min-w-0 flex-1 break-all text-28rpx text-[#333] font-semibold">
-              {{ item.inputText || '-' }}
+              {{ item.inputText }}
             </view>
             <wd-tag :type="getSpeechStatusTagType(item.status)" class="shrink-0">
-              {{ AiSpeechStatusLabels[item.status] || '-' }}
+              {{ AiSpeechStatusLabels[item.status] }}
             </wd-tag>
           </view>
           <view class="mt-12rpx flex items-center gap-12rpx text-24rpx text-[#999]">
-            <text>用户：{{ item.userNickname || '-' }}</text>
+            <text>用户：{{ item.userNickname }}</text>
             <dict-tag :type="DICT_TYPE.AI_PLATFORM" :value="item.platform" />
           </view>
           <view class="mt-8rpx truncate text-24rpx text-[#999]">
             {{ item.model }} · {{ getSpeechVoiceLabel(item) }} · {{ getSpeechFormatLabel(item.format) }} · {{ formatSpeechSpeed(item.speed) }} · {{ formatSpeechSize(item.audioSize) }}
           </view>
           <view v-if="item.status === AiSpeechStatusEnum.FAIL" class="line-clamp-2 mt-8rpx break-all text-24rpx text-[#f5222d]">
-            {{ item.errorMessage || '-' }}
+            {{ item.errorMessage }}
           </view>
           <view class="mt-12rpx flex items-center justify-between">
             <text class="text-22rpx text-[#999]">{{ formatDateTime(item.createTime) }}</text>

@@ -235,7 +235,7 @@ defineExpose({ open })
           >
             <view class="mb-12rpx flex items-center justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-                {{ item.code || '-' }}
+                {{ item.code }}
               </view>
               <dict-tag v-if="item.itemOrProduct" :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT" :value="item.itemOrProduct" />
               <text v-if="isDisabled(item)" class="text-22rpx text-[#999]">
@@ -243,16 +243,16 @@ defineExpose({ open })
               </text>
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">名称：</text>{{ item.name || '-' }}
+              <text class="text-[#999]">名称：</text>{{ item.name }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">规格：</text>{{ item.specification || '-' }}
+              <text class="text-[#999]">规格：</text>{{ item.specification }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">单位：</text>{{ item.unitMeasureName || '-' }}
+              <text class="text-[#999]">单位：</text>{{ item.unitMeasureName }}
             </view>
             <view class="text-26rpx text-[#666]">
-              <text class="text-[#999]">分类：</text>{{ item.itemTypeName || '-' }}
+              <text class="text-[#999]">分类：</text>{{ item.itemTypeName }}
             </view>
           </view>
           <view v-if="canLoadNextPage" class="py-32rpx text-center">

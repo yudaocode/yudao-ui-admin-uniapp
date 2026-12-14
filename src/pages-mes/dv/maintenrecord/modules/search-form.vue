@@ -32,12 +32,12 @@ const formData = reactive<MesDvMaintenRecordPageReqVO>({
 })
 const selectedPlanText = computed(() => {
   return selectedPlan.value
-    ? `${selectedPlan.value.code || '-'} / ${selectedPlan.value.name || '-'}`
+    ? `${selectedPlan.value.code || ''} / ${selectedPlan.value.name || ''}`
     : ''
 })
 const selectedMachineryText = computed(() => {
   return selectedMachinery.value
-    ? `${selectedMachinery.value.code || '-'} / ${selectedMachinery.value.name || '-'}`
+    ? `${selectedMachinery.value.code || ''} / ${selectedMachinery.value.name || ''}`
     : ''
 })
 

@@ -73,18 +73,18 @@ onMounted(() => {
         <view class="mb-12rpx flex items-start justify-between gap-16rpx">
           <view class="min-w-0 flex-1">
             <view class="truncate text-28rpx text-[#333] font-semibold">
-              {{ item.itemName || '-' }}
+              {{ item.itemName }}
             </view>
             <view class="mt-4rpx text-24rpx text-[#999]">
-              {{ item.itemCode || '-' }}
+              {{ item.itemCode }}
             </view>
           </view>
           <dict-tag v-if="item.itemOrProduct" :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT" :value="item.itemOrProduct" />
         </view>
         <view class="text-24rpx text-[#666] space-y-6rpx">
-          <view>规格型号：{{ item.itemSpecification || '-' }}</view>
-          <view>单位：{{ item.unitMeasureName || '-' }}</view>
-          <view>需求数量：{{ item.quantity ?? '-' }}</view>
+          <view>规格型号：{{ item.itemSpecification }}</view>
+          <view>单位：{{ item.unitMeasureName }}</view>
+          <view>需求数量：{{ item.quantity }}</view>
         </view>
       </view>
     </view>

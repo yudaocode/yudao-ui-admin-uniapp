@@ -44,7 +44,7 @@ const selectedMachineryText = computed(() => {
   if (!selectedMachinery.value) {
     return ''
   }
-  return `${selectedMachinery.value.code || '-'} ${selectedMachinery.value.name || ''}`.trim()
+  return `${selectedMachinery.value.code || ''} ${selectedMachinery.value.name || ''}`.trim()
 })
 
 /** 查询设备清单 */
@@ -174,23 +174,23 @@ onUnmounted(() => {
       >
         <view class="mb-12rpx flex items-center justify-between gap-16rpx">
           <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-medium">
-            {{ item.machineryName || item.machineryCode || '-' }}
+            {{ item.machineryName || item.machineryCode }}
           </view>
           <view class="shrink-0 text-24rpx text-[#999]">
-            {{ item.machineryCode || '-' }}
+            {{ item.machineryCode }}
           </view>
         </view>
         <view class="mb-8rpx flex text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">品牌：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.machineryBrand || '-' }}</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.machineryBrand }}</text>
         </view>
         <view class="mb-8rpx flex text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.machinerySpecification || '-' }}</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.machinerySpecification }}</text>
         </view>
         <view class="flex text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
         </view>
         <view v-if="!readonly" class="mt-16rpx flex justify-end">
           <wd-button size="small" type="danger" variant="plain" @click.stop="handleDelete(item)">

@@ -156,8 +156,8 @@ onUnmounted(() => {
             </wd-button>
           </view>
           <view class="text-26rpx text-[#666] space-y-8rpx">
-            <view>手机号：{{ item.telephone || '-' }}</view>
-            <view>备注：{{ item.remark || '-' }}</view>
+            <view>手机号：{{ item.telephone }}</view>
+            <view>备注：{{ item.remark }}</view>
           </view>
         </view>
       </template>

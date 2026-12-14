@@ -193,7 +193,7 @@ watch(() => props.parentWorkItem.id, getList, { immediate: true })
         </text>
       </view>
       <view class="flex items-center justify-between pl-56rpx text-26rpx text-[#666]">
-        <text>状态：{{ item.statusName || '-' }} · 负责人：{{ item.assigneeUserName || '未分配' }}</text>
+        <text>状态：{{ item.statusName }} · 负责人：{{ item.assigneeUserName || '未分配' }}</text>
         <view v-if="editable" class="flex shrink-0 gap-16rpx">
           <text class="text-[#1677ff]" @click="startRename(item)">改名</text>
           <text class="text-[#f5222d]" @click="handleRecycle(item)">删除</text>

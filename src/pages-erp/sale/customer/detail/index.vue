@@ -101,22 +101,22 @@ onUnload(() => {
     <!-- 详情内容 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-cell-group border>
-        <wd-cell title="名称" :value="detailData?.name || '-'" />
-        <wd-cell title="联系人" :value="detailData?.contact || '-'" />
-        <wd-cell title="手机号码" :value="detailData?.mobile || '-'" />
-        <wd-cell title="联系电话" :value="detailData?.telephone || '-'" />
-        <wd-cell title="电子邮箱" :value="detailData?.email || '-'" />
-        <wd-cell title="传真" :value="detailData?.fax || '-'" />
+        <wd-cell title="名称" :value="detailData?.name" />
+        <wd-cell title="联系人" :value="detailData?.contact" />
+        <wd-cell title="手机号码" :value="detailData?.mobile" />
+        <wd-cell title="联系电话" :value="detailData?.telephone" />
+        <wd-cell title="电子邮箱" :value="detailData?.email" />
+        <wd-cell title="传真" :value="detailData?.fax" />
         <wd-cell title="开启状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
-        <wd-cell title="排序" :value="detailData?.sort ?? '-'" />
-        <wd-cell title="纳税人识别号" :value="detailData?.taxNo || '-'" />
+        <wd-cell title="排序" :value="detailData?.sort" />
+        <wd-cell title="纳税人识别号" :value="detailData?.taxNo" />
         <wd-cell title="税率(%)" :value="formatPercent(detailData?.taxPercent)" />
-        <wd-cell title="开户行" :value="detailData?.bankName || '-'" />
-        <wd-cell title="开户账号" :value="detailData?.bankAccount || '-'" />
-        <wd-cell title="开户地址" :value="detailData?.bankAddress || '-'" />
-        <wd-cell title="备注" :value="detailData?.remark || '-'" />
+        <wd-cell title="开户行" :value="detailData?.bankName" />
+        <wd-cell title="开户账号" :value="detailData?.bankAccount" />
+        <wd-cell title="开户地址" :value="detailData?.bankAddress" />
+        <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
 
       <!-- 底部安全区域 -->

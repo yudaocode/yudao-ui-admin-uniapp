@@ -20,10 +20,10 @@
           <view class="mb-8rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1">
               <view class="text-34rpx text-[#333] font-semibold">
-                {{ detail.employeeName || '-' }}
+                {{ detail.employeeName }}
               </view>
               <view class="mt-8rpx text-26rpx text-[#999]">
-                {{ detail.name || '-' }}
+                {{ detail.name }}
               </view>
             </view>
             <wd-tag type="warning" plain>
@@ -33,8 +33,8 @@
         </view>
 
         <wd-cell-group border>
-          <wd-cell title="工号" :value="detail.jobNumber || '-'" />
-          <wd-cell title="确认人" :value="detail.targetConfirmationEmployeeName || '-'" />
+          <wd-cell title="工号" :value="detail.jobNumber" />
+          <wd-cell title="确认人" :value="detail.targetConfirmationEmployeeName" />
           <wd-cell title="指标数" :value="String(detail.quotas?.length || 0)" />
         </wd-cell-group>
 
@@ -48,19 +48,19 @@
             class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
           >
             <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
-              {{ quota.dimensionName || '-' }} / {{ quota.name || '-' }}
+              {{ quota.dimensionName }} / {{ quota.name }}
             </view>
             <view class="mb-8rpx text-26rpx text-[#666]">
-              说明：{{ quota.description || '-' }}
+              说明：{{ quota.description }}
             </view>
             <view class="mb-8rpx text-26rpx text-[#666]">
-              标准：{{ quota.standard || '-' }}
+              标准：{{ quota.standard }}
             </view>
             <view class="mb-8rpx text-26rpx text-[#666]">
               权重：{{ quota.dimensionWeight || 0 }}% / {{ quota.weight || 0 }}%
             </view>
             <view class="text-26rpx text-[#666]">
-              评分方式：{{ isCompletionRateQuota(quota.scoreType) ? '完成率' : '直接输入' }} · 目标值：{{ quota.targetValue || '-' }}
+              评分方式：{{ isCompletionRateQuota(quota.scoreType) ? '完成率' : '直接输入' }} · 目标值：{{ quota.targetValue }}
             </view>
           </view>
         </view>

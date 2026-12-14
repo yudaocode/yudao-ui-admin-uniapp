@@ -97,24 +97,24 @@ watch(
               </view>
             </view>
             <view class="shrink-0 text-24rpx text-[#999]">
-              {{ item.unitMeasureName || '-' }}
+              {{ item.unitMeasureName }}
             </view>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">物料编码：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.itemCode || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.itemCode }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">物料名称：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.itemName || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.itemName }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.specification }}</text>
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">入库数量：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.receivedQuantity ?? '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.receivedQuantity }}</text>
           </view>
         </view>
       </view>

@@ -117,7 +117,7 @@ onUnmounted(() => {
     >
       <view class="min-w-0 flex-1">
         <view class="line-clamp-1 text-28rpx text-[#333] font-semibold">
-          {{ business.name || '-' }}
+          {{ business.name }}
         </view>
         <view class="mt-6rpx text-24rpx text-[#999]">
           金额：{{ formatMoney(business.totalPrice) }}

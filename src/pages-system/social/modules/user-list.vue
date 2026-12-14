@@ -75,7 +75,7 @@ function handleDetail(id: number) {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
               <view class="text-32rpx text-[#333] font-semibold">
-                {{ item.nickname || '-' }}
+                {{ item.nickname }}
               </view>
               <dict-tag :type="DICT_TYPE.SYSTEM_SOCIAL_TYPE" :value="item.type" />
             </view>

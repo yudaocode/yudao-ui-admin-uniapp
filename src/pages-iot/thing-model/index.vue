@@ -78,7 +78,7 @@ function handleDetail(id?: number) {
 
 /** 获取数据类型展示 */
 function getThingModelDataTypeLabel(item: IotThingModelRespVO) {
-  return getDataTypeOptionsLabel(item.property?.dataType) || '-'
+  return getDataTypeOptionsLabel(item.property?.dataType)
 }
 
 /** 查看物模型 TSL */
@@ -142,7 +142,7 @@ onUnload(() => {
             </view>
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.identifier || '-' }}
+            <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.identifier }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">数据类型：</text>{{ getThingModelDataTypeLabel(item) }}

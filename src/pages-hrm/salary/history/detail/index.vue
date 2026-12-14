@@ -80,20 +80,20 @@
         >
           <view class="mb-12rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-              {{ item.employeeName || '-' }}
+              {{ item.employeeName }}
             </view>
             <view class="shrink-0 text-28rpx text-[#1677ff] font-semibold">
               {{ formatHrmMoney(item.realPaySalary) }}
             </view>
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber || '-' }}
+            <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName || '-' }}
+            <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName || '-' }}
+            <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName }}
           </view>
           <view class="text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">应发：</text>{{ formatHrmMoney(item.expectedPaySalary) }}

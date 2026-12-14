@@ -135,7 +135,7 @@ onUnload(() => {
           </view>
           <view class="flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">用户编号：</text>
-            <text>{{ item.userId ?? '-' }}</text>
+            <text>{{ item.userId }}</text>
           </view>
         </view>
       </view>

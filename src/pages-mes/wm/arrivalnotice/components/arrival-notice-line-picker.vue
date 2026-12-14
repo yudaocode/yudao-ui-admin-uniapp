@@ -120,25 +120,25 @@ defineExpose({ open })
                   {{ item.itemCode || `物料 #${item.itemId}` }}
                 </view>
                 <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                  {{ item.itemName || '-' }}
+                  {{ item.itemName }}
                 </view>
               </view>
               <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="String(item.iqcCheckFlag)" />
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">规格：</text>{{ item.specification || '-' }}
+              <text class="text-[#999]">规格：</text>{{ item.specification }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">单位：</text>{{ item.unitMeasureName || '-' }}
+              <text class="text-[#999]">单位：</text>{{ item.unitMeasureName }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">到货数量：</text>{{ item.arrivalQuantity ?? '-' }}
+              <text class="text-[#999]">到货数量：</text>{{ item.arrivalQuantity }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">合格数量：</text>{{ item.qualifiedQuantity ?? '-' }}
+              <text class="text-[#999]">合格数量：</text>{{ item.qualifiedQuantity }}
             </view>
             <view class="text-26rpx text-[#666]">
-              <text class="text-[#999]">检验单号：</text>{{ item.iqcCode || '-' }}
+              <text class="text-[#999]">检验单号：</text>{{ item.iqcCode }}
             </view>
           </view>
         </view>

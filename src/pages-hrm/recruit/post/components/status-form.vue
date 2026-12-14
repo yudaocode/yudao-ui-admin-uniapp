@@ -13,7 +13,7 @@
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
           <wd-form-item title="职位名称" title-width="180rpx">
-            <text>{{ postName || '-' }}</text>
+            <text>{{ postName }}</text>
           </wd-form-item>
           <wd-form-item title="停止原因" title-width="180rpx" prop="stopReason" vertical>
             <wd-textarea

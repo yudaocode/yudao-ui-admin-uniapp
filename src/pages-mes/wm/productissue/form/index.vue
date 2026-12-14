@@ -328,17 +328,16 @@ onMounted(async () => {
             @change="handleWorkstationChange"
           />
           <wd-form-item v-if="currentId" title="单据状态" title-width="200rpx" prop="status">
-            <dict-tag v-if="formData.status != null" :type="DICT_TYPE.MES_WM_PRODUCT_ISSUE_STATUS" :value="formData.status" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_WM_PRODUCT_ISSUE_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="客户编号" title-width="200rpx">
             <view class="text-28rpx text-[#333]">
-              {{ formData.clientCode || '-' }}
+              {{ formData.clientCode }}
             </view>
           </wd-form-item>
           <wd-form-item title="客户名称" title-width="200rpx">
             <view class="text-28rpx text-[#333]">
-              {{ formData.clientName || '-' }}
+              {{ formData.clientName }}
             </view>
           </wd-form-item>
           <wd-form-item title="备注" title-width="200rpx" prop="remark">

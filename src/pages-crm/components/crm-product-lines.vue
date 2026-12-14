@@ -144,8 +144,8 @@ defineExpose({ validate })
         :prop="`products.${index}.productId`"
         @change="product => handleProductChange(row, product)"
       />
-      <wd-cell title="产品编码" title-width="220rpx" :value="row.productNo || '-'" />
-      <wd-cell title="产品单位" title-width="220rpx" :value="getDictLabel(DICT_TYPE.CRM_PRODUCT_UNIT, row.productUnit) || '-'" />
+      <wd-cell title="产品编码" title-width="220rpx" :value="row.productNo" />
+      <wd-cell title="产品单位" title-width="220rpx" :value="getDictLabel(DICT_TYPE.CRM_PRODUCT_UNIT, row.productUnit)" />
       <wd-cell title="产品单价" title-width="220rpx" :value="formatMoney(row.productPrice)" />
       <wd-form-item :title="priceLabel" title-width="220rpx">
         <wd-input-number

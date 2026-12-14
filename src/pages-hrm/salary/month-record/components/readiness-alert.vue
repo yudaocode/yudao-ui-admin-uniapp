@@ -34,16 +34,16 @@
           class="mb-16rpx rounded-12rpx bg-[#f7f8fa] p-20rpx"
         >
           <view class="mb-8rpx text-30rpx text-[#333] font-semibold">
-            {{ item.employeeName || '-' }}
+            {{ item.employeeName }}
           </view>
           <view class="mb-4rpx text-26rpx text-[#666]">
-            工号：{{ item.jobNumber || '-' }}
+            工号：{{ item.jobNumber }}
           </view>
           <view class="mb-4rpx text-26rpx text-[#666]">
-            部门：{{ item.deptName || '-' }}
+            部门：{{ item.deptName }}
           </view>
           <view class="mb-4rpx text-26rpx text-[#666]">
-            岗位：{{ item.postName || '-' }}
+            岗位：{{ item.postName }}
           </view>
           <view class="text-26rpx text-[#666]">
             入职：{{ formatHrmDate(item.entryTime) }}

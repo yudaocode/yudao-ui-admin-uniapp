@@ -195,13 +195,13 @@ defineExpose({ open, clear: handleClear, selectedItem })
           >
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-                {{ item.reason || '-' }}
+                {{ item.reason }}
               </view>
               <dict-tag v-if="item.level != null" :type="DICT_TYPE.MES_PRO_ANDON_LEVEL" :value="item.level" />
             </view>
             <view class="text-26rpx text-[#666] space-y-6rpx">
-              <view>处置角色：{{ item.handlerRoleName || '-' }}</view>
-              <view>处置人：{{ item.handlerUserNickname || '-' }}</view>
+              <view>处置角色：{{ item.handlerRoleName }}</view>
+              <view>处置人：{{ item.handlerUserNickname }}</view>
               <view v-if="item.remark">
                 备注：{{ item.remark }}
               </view>

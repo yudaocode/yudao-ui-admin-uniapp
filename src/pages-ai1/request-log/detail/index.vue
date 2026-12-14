@@ -88,8 +88,8 @@ onMounted(() => {
               <dict-tag v-if="detailData?.bizType != null" :type="DICT_TYPE.AI_REQUEST_LOG_BIZ_TYPE" :value="detailData.bizType" />
             </wd-cell>
             <wd-cell title="业务编号" :value="detailData?.bizId ?? ''" />
-            <wd-cell title="Agent 编号" :value="detailData?.agentId ?? '-'" />
-            <wd-cell title="会话编号" :value="detailData?.sessionId ?? '-'" />
+            <wd-cell title="Agent 编号" :value="detailData?.agentId" />
+            <wd-cell title="会话编号" :value="detailData?.sessionId" />
             <wd-cell title="用户编号" :value="detailData?.userId ?? ''" />
             <wd-cell v-if="detailData?.userNickname" title="用户昵称" :value="detailData.userNickname" />
             <wd-cell title="模型平台">

@@ -478,7 +478,7 @@ onMounted(async () => {
             <wd-cell-group border>
               <wd-cell title="借方合计" :value="formatFmsAmount(debitTotal)" />
               <wd-cell title="贷方合计" :value="formatFmsAmount(creditTotal)" />
-              <wd-cell title="合计大写" :value="balanced ? formatFmsUppercaseMoney(debitTotal) : '-'" />
+              <wd-cell title="合计大写" :value="balanced ? formatFmsUppercaseMoney(debitTotal) : ''" />
               <wd-cell v-if="!balanced" title="平衡状态">
                 <text class="text-28rpx text-[#ee0a24]">借贷不平衡</text>
               </wd-cell>

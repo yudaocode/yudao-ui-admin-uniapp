@@ -34,17 +34,17 @@
         >
           <view class="mb-12rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-              {{ item.employeeName || '-' }}
+              {{ item.employeeName }}
             </view>
             <text class="shrink-0 text-28rpx text-[#1677ff]">
               编辑
             </text>
           </view>
           <view class="mb-8rpx text-28rpx text-[#666]">
-            工号：{{ item.jobNumber || '-' }}
+            工号：{{ item.jobNumber }}
           </view>
           <view class="mb-8rpx text-28rpx text-[#666]">
-            部门：{{ item.deptName || '-' }}
+            部门：{{ item.deptName }}
           </view>
           <view class="text-28rpx text-[#666]">
             实发：{{ formatHrmMoney(item.realPaySalary) }}

@@ -33,7 +33,7 @@ const pickerRef = ref<InstanceType<typeof VendorPicker>>()
 const selectedVendor = ref<MesMdVendorRespVO>()
 const displayValue = computed(() => {
   if (selectedVendor.value) {
-    return `${selectedVendor.value.code || '-'} / ${selectedVendor.value.name || '-'}`
+    return `${selectedVendor.value.code || ''} / ${selectedVendor.value.name || ''}`
   }
   return props.modelValue ? String(props.modelValue) : ''
 })

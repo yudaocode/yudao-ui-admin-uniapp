@@ -89,10 +89,10 @@
           class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
         >
           <view class="mb-8rpx text-28rpx text-[#333] font-medium">
-            {{ item.name || '-' }}
+            {{ item.name }}
           </view>
           <view class="mb-16rpx text-24rpx text-[#999]">
-            编码：{{ item.code ?? '-' }}
+            编码：{{ item.code }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
             {{ formData.type === HrmSalaryBatchAdjustType.PERCENT ? '调薪比例（%）' : '调薪金额（元）' }}

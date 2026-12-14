@@ -39,10 +39,10 @@ const quantityInputMax = computed(() => quantityMax.value ?? 999999999)
 const formTitle = computed(() => formData.value.id ? '编辑出库物料' : '添加出库物料')
 const selectedStockText = computed(() => {
   if (selectedStock.value) {
-    return `${selectedStock.value.batchCode || `库存 #${selectedStock.value.id}`} / ${selectedStock.value.itemCode || '-'}`
+    return `${selectedStock.value.batchCode || `库存 #${selectedStock.value.id}`} / ${selectedStock.value.itemCode || ''}`
   }
   if (formData.value.materialStockId) {
-    return `${formData.value.batchCode || `库存 #${formData.value.materialStockId}`} / ${formData.value.itemCode || '-'}`
+    return `${formData.value.batchCode || `库存 #${formData.value.materialStockId}`} / ${formData.value.itemCode || ''}`
   }
   return ''
 })
@@ -248,34 +248,34 @@ onUnmounted(() => {
                 {{ item.itemCode || `物料 #${item.itemId}` }}
               </view>
               <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                {{ item.itemName || '-' }}
+                {{ item.itemName }}
               </view>
             </view>
             <view class="shrink-0 text-24rpx text-[#999]">
-              {{ item.unitMeasureName || '-' }}
+              {{ item.unitMeasureName }}
             </view>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.specification }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">出库数量：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.quantity ?? '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.quantity }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">批次号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.batchCode || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.batchCode }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">仓储位置：</text>
             <text class="min-w-0 flex-1 truncate">
-              {{ item.warehouseName || '-' }} / {{ item.locationName || '-' }} / {{ item.areaName || '-' }}
+              {{ item.warehouseName }} / {{ item.locationName }} / {{ item.areaName }}
             </text>
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
           </view>
           <view v-if="!readonly" class="mt-16rpx flex justify-end gap-16rpx">
             <wd-button size="small" type="warning" variant="plain" @click.stop="openUpdateForm(item)">
@@ -325,25 +325,25 @@ onUnmounted(() => {
               <wd-input-number v-model="formData.quantity" allow-null :min="0.01" :max="quantityInputMax" :precision="2" />
             </wd-form-item>
             <wd-form-item title="物料编码" title-width="220rpx" prop="itemId">
-              <text>{{ formData.itemCode || '-' }}</text>
+              <text>{{ formData.itemCode }}</text>
             </wd-form-item>
             <wd-form-item title="物料名称" title-width="220rpx">
-              <text>{{ formData.itemName || '-' }}</text>
+              <text>{{ formData.itemName }}</text>
             </wd-form-item>
             <wd-form-item title="批次号" title-width="220rpx">
-              <text>{{ formData.batchCode || '-' }}</text>
+              <text>{{ formData.batchCode }}</text>
             </wd-form-item>
             <wd-form-item title="仓库" title-width="220rpx" prop="warehouseId">
-              <text>{{ formData.warehouseName || '-' }}</text>
+              <text>{{ formData.warehouseName }}</text>
             </wd-form-item>
             <wd-form-item title="库区" title-width="220rpx" prop="locationId">
-              <text>{{ formData.locationName || '-' }}</text>
+              <text>{{ formData.locationName }}</text>
             </wd-form-item>
             <wd-form-item title="库位" title-width="220rpx" prop="areaId">
-              <text>{{ formData.areaName || '-' }}</text>
+              <text>{{ formData.areaName }}</text>
             </wd-form-item>
             <wd-form-item title="可用库存" title-width="220rpx">
-              <text>{{ quantityMax ?? '-' }}</text>
+              <text>{{ quantityMax }}</text>
             </wd-form-item>
             <wd-form-item title="备注" title-width="220rpx" prop="remark">
               <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />

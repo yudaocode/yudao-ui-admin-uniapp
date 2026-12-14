@@ -279,7 +279,7 @@ function fillParamsExample() {
             <text v-if="param.required" class="ml-8rpx text-[#fa4350]">必填</text>
           </view>
           <view class="mt-4rpx text-24rpx text-[#999]">
-            {{ param.identifier }} / {{ param.dataType || '-' }}
+            {{ param.identifier }} / {{ param.dataType }}
           </view>
         </view>
         <view class="rounded-8rpx bg-[#f7f8fa] px-16rpx py-12rpx text-24rpx text-[#666]">

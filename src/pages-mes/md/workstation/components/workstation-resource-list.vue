@@ -108,7 +108,7 @@ const selectedMachineryText = computed(() => {
   if (!formData.value.machineryId) {
     return ''
   }
-  return `${formData.value.machineryCode || '-'} / ${formData.value.machineryName || ''}`.trim()
+  return `${formData.value.machineryCode || ''} / ${formData.value.machineryName || ''}`.trim()
 })
 const formTitle = computed(() => {
   const actionText = resourceAction.value === 'update' ? '编辑' : '添加'
@@ -427,11 +427,11 @@ onUnmounted(() => {
         <template v-else>
           <view v-for="item in machineList" :key="item.id" class="border-b border-[#f7f7f7] px-24rpx py-20rpx last:border-b-0">
             <view class="mb-8rpx text-28rpx text-[#333] font-medium">
-              {{ item.machineryName || '-' }}
+              {{ item.machineryName }}
             </view>
             <view class="text-26rpx text-[#666] space-y-6rpx">
-              <view>设备编码：{{ item.machineryCode || '-' }}</view>
-              <view>数量：{{ item.quantity ?? '-' }}</view>
+              <view>设备编码：{{ item.machineryCode }}</view>
+              <view>数量：{{ item.quantity }}</view>
               <view v-if="item.remark">
                 备注：{{ item.remark }}
               </view>
@@ -469,11 +469,11 @@ onUnmounted(() => {
         <template v-else>
           <view v-for="item in toolList" :key="item.id" class="border-b border-[#f7f7f7] px-24rpx py-20rpx last:border-b-0">
             <view class="mb-8rpx text-28rpx text-[#333] font-medium">
-              {{ item.toolTypeName || '-' }}
+              {{ item.toolTypeName }}
             </view>
             <view class="text-26rpx text-[#666] space-y-6rpx">
-              <view>工具类型编号：{{ item.toolTypeId || '-' }}</view>
-              <view>数量：{{ item.quantity ?? '-' }}</view>
+              <view>工具类型编号：{{ item.toolTypeId }}</view>
+              <view>数量：{{ item.quantity }}</view>
               <view v-if="item.remark">
                 备注：{{ item.remark }}
               </view>
@@ -514,11 +514,11 @@ onUnmounted(() => {
         <template v-else>
           <view v-for="item in workerList" :key="item.id" class="border-b border-[#f7f7f7] px-24rpx py-20rpx last:border-b-0">
             <view class="mb-8rpx text-28rpx text-[#333] font-medium">
-              {{ item.postName || '-' }}
+              {{ item.postName }}
             </view>
             <view class="text-26rpx text-[#666] space-y-6rpx">
-              <view>岗位编号：{{ item.postId || '-' }}</view>
-              <view>数量：{{ item.quantity ?? '-' }}</view>
+              <view>岗位编号：{{ item.postId }}</view>
+              <view>数量：{{ item.quantity }}</view>
               <view v-if="item.remark">
                 备注：{{ item.remark }}
               </view>

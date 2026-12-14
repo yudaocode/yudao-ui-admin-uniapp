@@ -21,7 +21,7 @@ const emit = defineEmits<{
         {{ friend.displayName || friend.nickname }}
       </view>
       <view class="line-clamp-1 mt-4rpx text-24rpx text-[#999]">
-        昵称：{{ friend.nickname || '-' }}
+        昵称：{{ friend.nickname }}
       </view>
     </view>
   </view>

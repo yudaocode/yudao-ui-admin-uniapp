@@ -130,11 +130,11 @@ onUnload(() => {
             </view>
             <view class="min-w-0 flex-1">
               <view class="flex items-center justify-between">
-                <text class="line-clamp-1 flex-1 text-30rpx text-[#333] font-semibold">{{ item.title || '-' }}</text>
+                <text class="line-clamp-1 flex-1 text-30rpx text-[#333] font-semibold">{{ item.title }}</text>
                 <dict-tag :type="DICT_TYPE.IM_CHANNEL_MATERIAL_TYPE" :value="item.type" />
               </view>
               <view class="mt-10rpx text-26rpx text-[#999]">
-                频道：{{ item.channelName || '-' }}
+                频道：{{ item.channelName }}
               </view>
               <view v-if="item.summary" class="line-clamp-2 mt-6rpx text-26rpx text-[#999]">
                 {{ item.summary }}

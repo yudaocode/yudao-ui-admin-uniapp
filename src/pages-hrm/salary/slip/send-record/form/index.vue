@@ -48,17 +48,17 @@
           <view class="min-w-0 flex-1">
             <view class="mb-8rpx flex items-center justify-between gap-16rpx">
               <text class="text-30rpx text-[#333] font-semibold">
-                {{ item.employeeName || '-' }}
+                {{ item.employeeName }}
               </text>
               <text class="text-24rpx" :class="item.sent ? 'text-[#52c41a]' : 'text-[#999]'">
                 {{ item.sent ? '已发送' : '未发送' }}
               </text>
             </view>
             <view class="text-26rpx text-[#666]">
-              {{ item.jobNumber || '-' }} · {{ item.deptName || '-' }}
+              {{ item.jobNumber }} · {{ item.deptName }}
             </view>
             <view class="mt-8rpx text-26rpx text-[#666]">
-              应发 {{ item.expectedPaySalary ?? '-' }} / 实发 {{ item.realPaySalary ?? '-' }}
+              应发 {{ item.expectedPaySalary }} / 实发 {{ item.realPaySalary }}
             </view>
           </view>
         </view>

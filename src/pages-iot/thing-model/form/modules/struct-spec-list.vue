@@ -107,10 +107,10 @@ async function handleConfirm() {
     >
       <view class="min-w-0 flex-1">
         <view class="truncate text-28rpx text-[#333]">
-          {{ item.name || item.identifier || '-' }}
+          {{ item.name || item.identifier }}
         </view>
         <view class="mt-4rpx text-24rpx text-[#999]">
-          {{ item.identifier || '-' }} / {{ item.childDataType || '-' }}
+          {{ item.identifier }} / {{ item.childDataType }}
         </view>
       </view>
       <view class="ml-16rpx flex shrink-0 gap-20rpx">

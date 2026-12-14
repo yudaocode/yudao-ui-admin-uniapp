@@ -134,12 +134,12 @@ onUnload(() => {
                     <wd-icon name="folder" size="20px" color="#fff" />
                   </view>
                   <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                    {{ item.name || '-' }}
+                    {{ item.name }}
                   </view>
                 </view>
                 <view class="text-26rpx text-[#666] space-y-8rpx">
-                  <view>分类编码：{{ item.code || '-' }}</view>
-                  <view>排序：{{ item.sort ?? '-' }}</view>
+                  <view>分类编码：{{ item.code }}</view>
+                  <view>排序：{{ item.sort }}</view>
                   <view class="flex items-center">
                     <text class="mr-8rpx">状态：</text>
                     <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />

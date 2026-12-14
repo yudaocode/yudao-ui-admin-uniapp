@@ -162,7 +162,7 @@ defineExpose({ open })
             <view class="min-w-0 flex-1">
               <view class="mb-10rpx flex items-center justify-between gap-16rpx">
                 <text class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </text>
                 <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
               </view>

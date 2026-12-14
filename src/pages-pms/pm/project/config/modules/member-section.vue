@@ -153,7 +153,7 @@ onMounted(() => {
               height="64rpx"
               radius="50%"
             />
-            <text v-else>{{ item.nickname?.slice(0, 1) || "-" }}</text>
+            <text v-else>{{ item.nickname?.slice(0, 1) }}</text>
           </view>
           <view class="min-w-0">
             <view class="flex items-center gap-12rpx text-28rpx text-[#333]">

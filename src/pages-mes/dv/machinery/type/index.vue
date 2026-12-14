@@ -46,7 +46,7 @@ function handleBack() {
 
 /** 进入子类型 */
 function handleEnterChildren(item: MesDvMachineryTypeRespVO) {
-  breadcrumbRef.value?.enter({ id: item.id!, name: item.name || '-' })
+  breadcrumbRef.value?.enter({ id: item.id!, name: item.name })
 }
 
 /** 查询设备类型列表 */
@@ -124,12 +124,12 @@ onUnload(() => {
                     <wd-icon name="folder" size="20px" color="#fff" />
                   </view>
                   <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                    {{ item.name || '-' }}
+                    {{ item.name }}
                   </view>
                 </view>
                 <view class="text-26rpx text-[#666] space-y-8rpx">
-                  <view>编码：{{ item.code || '-' }}</view>
-                  <view>排序：{{ item.sort ?? '-' }}</view>
+                  <view>编码：{{ item.code }}</view>
+                  <view>排序：{{ item.sort }}</view>
                   <view class="flex items-center">
                     <text class="mr-8rpx">状态：</text>
                     <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />

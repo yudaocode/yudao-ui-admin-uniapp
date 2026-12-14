@@ -168,15 +168,15 @@ defineExpose({ open })
           >
             <view class="mb-12rpx flex items-center justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <wd-tag v-if="selected?.id === item.id" type="primary" variant="plain">
                 已选
               </wd-tag>
             </view>
             <view class="text-26rpx text-[#666] space-y-6rpx">
-              <view>版本号：{{ item.version || '-' }}</view>
-              <view>所属产品：{{ item.productName || item.productId || '-' }}</view>
+              <view>版本号：{{ item.version }}</view>
+              <view>所属产品：{{ item.productName || item.productId }}</view>
             </view>
           </view>
         </view>

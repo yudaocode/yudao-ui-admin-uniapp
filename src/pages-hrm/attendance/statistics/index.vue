@@ -33,10 +33,10 @@
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1">
               <view class="truncate text-32rpx text-[#333] font-semibold">
-                {{ item.employeeName || '-' }}
+                {{ item.employeeName }}
               </view>
               <view class="mt-8rpx truncate text-24rpx text-[#999]">
-                {{ item.jobNumber || '-' }} · {{ item.deptName || '-' }}
+                {{ item.jobNumber }} · {{ item.deptName }}
               </view>
             </view>
             <view
@@ -47,7 +47,7 @@
             </view>
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName || '-' }}
+            <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">应出勤：</text>{{ item.attendDays ?? 0 }} 天

@@ -59,15 +59,15 @@ const isUpdateMode = computed(() => routeMode.value === 'update' && !!props.id)
 const title = computed(() => isCreateMode.value ? '新增安灯呼叫' : '处置安灯呼叫')
 const selectedWorkstationText = computed(() => {
   if (selectedWorkstation.value) {
-    return `${selectedWorkstation.value.code || '-'} / ${selectedWorkstation.value.name || '-'}`
+    return `${selectedWorkstation.value.code || ''} / ${selectedWorkstation.value.name || ''}`
   }
   return formData.value.workstationId
-    ? `${formData.value.workstationCode || '-'} / ${formData.value.workstationName || '-'}`
+    ? `${formData.value.workstationCode || ''} / ${formData.value.workstationName || ''}`
     : ''
 })
 const selectedProcessText = computed(() => {
   if (selectedProcess.value) {
-    return `${selectedProcess.value.code || '-'} / ${selectedProcess.value.name || '-'}`
+    return `${selectedProcess.value.code || ''} / ${selectedProcess.value.name || ''}`
   }
   return formData.value.processName || ''
 })
@@ -260,7 +260,7 @@ onMounted(() => {
             prop="userId"
             placeholder="请选择发起人"
           />
-          <wd-cell v-else title="发起人" :value="formData.userNickname || '-'" />
+          <wd-cell v-else title="发起人" :value="formData.userNickname" />
           <WorkOrderFormPicker
             v-model="formData.workOrderId"
             label="生产工单"
@@ -289,7 +289,7 @@ onMounted(() => {
             placeholder="请选择呼叫原因"
             @click="openConfigPicker"
           />
-          <wd-cell v-else title="呼叫原因" :value="formData.reason || '-'" />
+          <wd-cell v-else title="呼叫原因" :value="formData.reason" />
           <wd-cell title="级别">
             <dict-tag v-if="formData.level != null" :type="DICT_TYPE.MES_PRO_ANDON_LEVEL" :value="formData.level" />
             <text v-else>由呼叫原因自动带出</text>

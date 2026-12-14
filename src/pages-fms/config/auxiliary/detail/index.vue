@@ -44,7 +44,7 @@ const canDelete = computed(() =>
 
 /** 辅助核算类型展示文案 */
 function getTypeLabel(type?: number) {
-  return FmsAuxiliaryTypeOptions.find(option => option.value === type)?.label || '-'
+  return FmsAuxiliaryTypeOptions.find(option => option.value === type)?.label
 }
 
 /** 返回上一页 */
@@ -126,7 +126,7 @@ onUnload(() => {
     <!-- 详情信息 -->
     <view v-if="detailData.id" class="p-24rpx">
       <wd-cell-group border>
-        <wd-cell title="类别名称" :value="detailData.name || '-'" />
+        <wd-cell title="类别名称" :value="detailData.name" />
         <wd-cell title="辅助核算类型" :value="getTypeLabel(detailData.type)" />
         <wd-cell title="系统预置" :value="detailData.systemPreset ? '是' : '否'" />
       </wd-cell-group>

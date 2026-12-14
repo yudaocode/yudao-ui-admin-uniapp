@@ -78,7 +78,7 @@ const canSubmit = computed(() => (
 ))
 const selectedProductText = computed(() => {
   if (formData.value.itemCode || formData.value.itemName) {
-    return `${formData.value.itemCode || '-'} / ${formData.value.itemName || '-'}`.trim()
+    return `${formData.value.itemCode || ''} / ${formData.value.itemName || ''}`.trim()
   }
   return formData.value.itemId ? `物料 #${formData.value.itemId}` : ''
 })
@@ -303,22 +303,21 @@ onMounted(() => {
           <WorkOrderFormPicker v-model="formData.workOrderId" label="生产工单" label-width="200rpx" prop="workOrderId" placeholder="请选择生产工单" :disabled="isHeaderReadonly" @change="handleWorkOrderChange" />
           <wd-form-item title="产品物料" title-width="200rpx">
             <view class="text-28rpx text-[#333]">
-              {{ selectedProductText || '-' }}
+              {{ selectedProductText }}
             </view>
           </wd-form-item>
           <wd-form-item title="规格型号" title-width="200rpx">
             <view class="text-28rpx text-[#333]">
-              {{ formData.specification || '-' }}
+              {{ formData.specification }}
             </view>
           </wd-form-item>
           <wd-form-item title="计量单位" title-width="200rpx">
             <view class="text-28rpx text-[#333]">
-              {{ formData.unitMeasureName || '-' }}
+              {{ formData.unitMeasureName }}
             </view>
           </wd-form-item>
           <wd-form-item v-if="formData.id" title="单据状态" title-width="200rpx" prop="status">
-            <dict-tag v-if="formData.status != null" :type="DICT_TYPE.MES_WM_PRODUCT_RECPT_STATUS" :value="formData.status" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_WM_PRODUCT_RECPT_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
             <wd-textarea

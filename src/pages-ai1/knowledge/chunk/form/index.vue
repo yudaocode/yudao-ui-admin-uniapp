@@ -109,13 +109,12 @@ onMounted(() => {
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
-          <wd-cell title="所属文档" :value="formData.documentName || (formData.documentId ? `文档#${formData.documentId}` : '-')" />
+          <wd-cell title="所属文档" :value="formData.documentName || (formData.documentId ? `文档#${formData.documentId}` : '')" />
           <template v-if="props.id">
             <wd-cell title="来源">
-              <dict-tag v-if="formData.source != null" :type="DICT_TYPE.AI_KNOWLEDGE_CHUNK_SOURCE" :value="formData.source" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_CHUNK_SOURCE" :value="formData.source" />
             </wd-cell>
-            <wd-cell title="Token 数" :value="formData.tokens ?? '-'" />
+            <wd-cell title="Token 数" :value="formData.tokens" />
           </template>
           <wd-form-item title="分段内容" title-width="200rpx" prop="content">
             <wd-textarea

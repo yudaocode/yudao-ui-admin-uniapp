@@ -98,7 +98,7 @@ function getShiftSummary(day: string) {
   if (!first) {
     return ''
   }
-  const label = `${first.shiftName || '-'} · ${first.teamName || '-'}`
+  const label = `${first.shiftName || ''} · ${first.teamName || ''}`
   return shifts.length > 1 ? `${label} +${shifts.length - 1}` : label
 }
 

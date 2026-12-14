@@ -185,10 +185,10 @@ onMounted(() => {
       <view v-else>
         <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
           <view class="mb-12rpx text-30rpx text-[#333] font-semibold">
-            {{ deviceData?.deviceName || '-' }}
+            {{ deviceData?.deviceName }}
           </view>
           <view class="text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">设备编号：</text>{{ deviceData?.id || '-' }}
+            <text class="mr-8rpx text-[#999]">设备编号：</text>{{ deviceData?.id }}
           </view>
         </view>
 

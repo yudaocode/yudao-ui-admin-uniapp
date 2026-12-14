@@ -221,7 +221,6 @@ onMounted(async () => {
           />
           <wd-cell title="物料/产品标识">
             <dict-tag v-if="formData.itemOrProduct" :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT" :value="formData.itemOrProduct" />
-            <text v-else>-</text>
           </wd-cell>
           <wd-cell title="状态">
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData.status" />

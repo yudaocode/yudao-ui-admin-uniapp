@@ -29,7 +29,7 @@ function getPackageName(packageId?: number) {
     return '系统租户'
   }
   const pkg = packageList.value.find(item => item.id === packageId)
-  return pkg?.name || '-'
+  return pkg?.name
 }
 
 /** 加载分页数据 */
@@ -118,7 +118,7 @@ onUnmounted(() => {
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">联系人：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.contactName || '-' }}</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.contactName }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">租户套餐：</text>
@@ -126,7 +126,7 @@ onUnmounted(() => {
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">联系手机：</text>
-              <text>{{ item.contactMobile || '-' }}</text>
+              <text>{{ item.contactMobile }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">账号额度：</text>

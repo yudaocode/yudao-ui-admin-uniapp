@@ -123,17 +123,17 @@ onUnload(() => {
             <view class="min-w-0 flex-1">
               <view class="flex items-start justify-between gap-16rpx">
                 <view class="line-clamp-2 text-28rpx text-[#333] font-semibold">
-                  {{ item.title || '-' }}
+                  {{ item.title }}
                 </view>
                 <dict-tag :type="DICT_TYPE.AI_PPT_STATUS" :value="item.status" />
               </view>
               <view class="mt-8rpx text-24rpx text-[#999]">
-                用户：{{ item.userNickname || '-' }} · {{ item.finishCount }} / {{ item.slideCount }} 页
+                用户：{{ item.userNickname }} · {{ item.finishCount }} / {{ item.slideCount }} 页
               </view>
             </view>
           </view>
           <view v-if="item.status === AiPptStatusEnum.FAIL" class="line-clamp-2 mt-12rpx text-24rpx text-[#f5222d]">
-            {{ item.errorMessage || '-' }}
+            {{ item.errorMessage }}
           </view>
           <view class="mt-12rpx text-22rpx text-[#999]">
             {{ formatDateTime(item.createTime) }}

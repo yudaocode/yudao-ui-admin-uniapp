@@ -50,7 +50,7 @@ function formatDiscount(item: CouponTemplateRespVO) {
   if (item.discountType === 2) {
     return `${item.discountPercent || 0}%`
   }
-  return '-'
+  return ''
 }
 
 /** 剩余数量展示 */

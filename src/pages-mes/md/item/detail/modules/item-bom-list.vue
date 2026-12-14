@@ -209,7 +209,7 @@ onUnmounted(() => {
         <view v-for="item in list" :key="item.id" class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm">
           <view class="mb-12rpx flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-              {{ item.bomItemCode || '-' }}
+              {{ item.bomItemCode }}
             </view>
             <dict-tag
               v-if="item.itemOrProduct"
@@ -218,9 +218,9 @@ onUnmounted(() => {
             />
           </view>
           <view class="text-26rpx text-[#666] space-y-8rpx">
-            <view>名称：{{ item.bomItemName || '-' }}</view>
-            <view>规格：{{ item.bomItemSpecification || '-' }}</view>
-            <view>单位：{{ item.unitMeasureName || '-' }}</view>
+            <view>名称：{{ item.bomItemName }}</view>
+            <view>规格：{{ item.bomItemSpecification }}</view>
+            <view>单位：{{ item.unitMeasureName }}</view>
             <view>用量比例：{{ formatDecimalValue(item.quantity, 4, { trimTrailingZeros: true }) }}</view>
             <view v-if="item.remark">
               备注：{{ item.remark }}
@@ -267,10 +267,10 @@ onUnmounted(() => {
           编辑 BOM
         </view>
         <wd-cell-group border>
-          <wd-cell title="BOM 物料编码" :value="editForm.bomItemCode || '-'" />
-          <wd-cell title="BOM 物料名称" :value="editForm.bomItemName || '-'" />
-          <wd-cell title="规格型号" :value="editForm.bomItemSpecification || '-'" />
-          <wd-cell title="单位" :value="editForm.unitMeasureName || '-'" />
+          <wd-cell title="BOM 物料编码" :value="editForm.bomItemCode" />
+          <wd-cell title="BOM 物料名称" :value="editForm.bomItemName" />
+          <wd-cell title="规格型号" :value="editForm.bomItemSpecification" />
+          <wd-cell title="单位" :value="editForm.unitMeasureName" />
         </wd-cell-group>
         <view class="mt-24rpx">
           <view class="mb-16rpx text-28rpx text-[#333]">

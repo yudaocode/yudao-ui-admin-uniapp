@@ -32,7 +32,7 @@ function handleBack() {
 
 /** 格式化换算比例 */
 function formatChangeRate(value?: number) {
-  return value === undefined || value === null ? '-' : String(value)
+  return value === undefined || value === null ? '' : String(value)
 }
 
 /** 加载分页数据 */
@@ -122,10 +122,10 @@ onUnload(() => {
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1">
               <view class="truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-8rpx truncate text-24rpx text-[#999]">
-                {{ item.code || '-' }}
+                {{ item.code }}
               </view>
             </view>
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />

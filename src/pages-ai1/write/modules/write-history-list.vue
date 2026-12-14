@@ -69,10 +69,10 @@ onUnmounted(() => uni.$off('ai1:write:reload', handleReload))
           <text class="text-22rpx text-[#999]">{{ formatDateTime(item.createTime) }}</text>
         </view>
         <view class="line-clamp-2 text-28rpx text-[#333]">
-          {{ item.prompt || '-' }}
+          {{ item.prompt }}
         </view>
         <view class="line-clamp-3 mt-12rpx text-26rpx text-[#666]">
-          {{ item.generatedContent || item.errorMessage || '-' }}
+          {{ item.generatedContent || item.errorMessage }}
         </view>
       </view>
     </view>

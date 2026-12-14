@@ -45,7 +45,7 @@ const selectedSubjectText = computed(() => {
   if (!formData.value.subjectId) {
     return ''
   }
-  return `${formData.value.subjectCode || '-'} ${formData.value.subjectName || ''}`.trim()
+  return `${formData.value.subjectCode || ''} ${formData.value.subjectName || ''}`.trim()
 })
 const formSchema = createFormSchema({
   subjectId: [{ required: true, message: '保养项目不能为空' }],
@@ -235,21 +235,21 @@ onUnmounted(() => {
         >
           <view class="mb-12rpx flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-medium">
-              {{ item.subjectName || item.subjectCode || '-' }}
+              {{ item.subjectName || item.subjectCode }}
             </view>
             <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_MAINTEN_STATUS" :value="item.status" />
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">项目编码：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectCode || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectCode }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">项目内容：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectContent || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectContent }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">标准：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard }}</text>
           </view>
           <view v-if="item.result" class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">异常描述：</text>
@@ -257,7 +257,7 @@ onUnmounted(() => {
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
           </view>
           <view v-if="!readonly" class="mt-16rpx flex gap-16rpx">
             <wd-button class="flex-1" size="small" type="warning" variant="plain" @click="openUpdateForm(item)">

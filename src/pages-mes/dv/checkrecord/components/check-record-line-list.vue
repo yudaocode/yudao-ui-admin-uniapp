@@ -41,7 +41,7 @@ const selectedSubjectText = computed(() => {
   if (!formData.value.subjectId) {
     return ''
   }
-  return `${formData.value.subjectCode || '-'} ${formData.value.subjectName || ''}`.trim()
+  return `${formData.value.subjectCode || ''} ${formData.value.subjectName || ''}`.trim()
 })
 const formSchema = createFormSchema({
   subjectId: [{ required: true, message: '点检项目不能为空' }],
@@ -234,7 +234,7 @@ onUnmounted(() => {
         >
           <view class="mb-12rpx flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-medium">
-              {{ item.subjectName || item.subjectCode || '-' }}
+              {{ item.subjectName || item.subjectCode }}
             </view>
             <view class="flex shrink-0 items-center gap-16rpx">
               <dict-tag v-if="item.checkStatus != null" :type="DICT_TYPE.MES_DV_CHECK_RESULT" :value="item.checkStatus" />
@@ -250,15 +250,15 @@ onUnmounted(() => {
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">项目编码：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectCode || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectCode }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">检查内容：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectContent || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectContent }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">检查标准：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard }}</text>
           </view>
           <view v-if="item.checkResult" class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">异常描述：</text>
@@ -266,7 +266,7 @@ onUnmounted(() => {
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
           </view>
         </view>
       </view>

@@ -53,7 +53,7 @@ const isEditable = computed(() => !formData.value.id || formData.value.status ==
 const canSubmit = computed(() => formData.value.id && formData.value.status === MesProCardStatusEnum.PREPARE)
 const headerReadonly = computed(() => !isEditable.value)
 const productReadonly = computed(() => headerReadonly.value || !!formData.value.workOrderId)
-const productSpecText = computed(() => `${formData.value.specification || '-'} / ${formData.value.unitMeasureName || '-'}`)
+const productSpecText = computed(() => `${formData.value.specification || ''} / ${formData.value.unitMeasureName || ''}`)
 
 /** 返回上一页 */
 function handleBack() {

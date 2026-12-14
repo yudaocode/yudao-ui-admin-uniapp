@@ -61,7 +61,7 @@
           />
           <wd-form-item title="默认目标值" prop="targetValue" title-width="180rpx">
             <text v-if="props.targetValueReadonly" class="text-28rpx text-[#333]">
-              {{ formData.targetValue || '-' }}
+              {{ formData.targetValue }}
             </text>
             <wd-input
               v-else

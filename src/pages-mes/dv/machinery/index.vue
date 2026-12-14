@@ -100,15 +100,15 @@ onUnload(() => {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <dict-tag :type="DICT_TYPE.MES_DV_MACHINERY_STATUS" :value="item.status" />
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>编码：{{ item.code || '-' }}</view>
-              <view>品牌：{{ item.brand || '-' }} / 规格：{{ item.specification || '-' }}</view>
-              <view>设备类型：{{ item.machineryTypeName || '-' }}</view>
-              <view>所属车间：{{ item.workshopName || '-' }}</view>
+              <view>编码：{{ item.code }}</view>
+              <view>品牌：{{ item.brand }} / 规格：{{ item.specification }}</view>
+              <view>设备类型：{{ item.machineryTypeName }}</view>
+              <view>所属车间：{{ item.workshopName }}</view>
               <view v-if="item.remark">
                 备注：{{ item.remark }}
               </view>

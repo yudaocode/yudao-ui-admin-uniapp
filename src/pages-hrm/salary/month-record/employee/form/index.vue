@@ -11,10 +11,10 @@
     <view class="pb-160rpx">
       <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
         <view class="mb-8rpx truncate text-32rpx text-[#333] font-semibold">
-          {{ formData.employeeName || '-' }}
+          {{ formData.employeeName }}
         </view>
         <view class="text-26rpx text-[#999]">
-          {{ formData.jobNumber || '-' }} · {{ formData.deptName || '-' }}
+          {{ formData.jobNumber }} · {{ formData.deptName }}
         </view>
       </view>
 

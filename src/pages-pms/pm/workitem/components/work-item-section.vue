@@ -571,7 +571,7 @@ defineExpose({ reload })
           <view
             class="mb-12rpx flex flex-wrap items-center gap-16rpx text-28rpx text-[#666]"
           >
-            <text>状态：{{ item.statusName || "-" }}</text>
+            <text>状态：{{ item.statusName }}</text>
             <text :style="{ color: getPriorityColor(item.priority) }">
               优先级：{{ getPriorityName(item.priority) }}
             </text>

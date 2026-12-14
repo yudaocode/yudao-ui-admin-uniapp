@@ -83,13 +83,13 @@ onUnmounted(() => {
       <view class="space-y-16rpx">
         <view v-for="item in list" :key="item.id" class="rounded-12rpx bg-white p-24rpx shadow-sm">
           <view class="mb-12rpx text-30rpx text-[#333] font-semibold">
-            {{ item.itemCode || '-' }}
+            {{ item.itemCode }}
           </view>
           <view class="text-26rpx text-[#666] space-y-8rpx">
-            <view>物资名称：{{ item.itemName || '-' }}</view>
-            <view>规格型号：{{ item.specification || '-' }}</view>
-            <view>消耗数量：{{ item.quantity ?? '-' }} {{ item.unitName || '' }}</view>
-            <view>批次号：{{ item.batchCode || '-' }}</view>
+            <view>物资名称：{{ item.itemName }}</view>
+            <view>规格型号：{{ item.specification }}</view>
+            <view>消耗数量：{{ item.quantity }} {{ item.unitName || '' }}</view>
+            <view>批次号：{{ item.batchCode }}</view>
           </view>
         </view>
       </view>

@@ -59,22 +59,22 @@ onMounted(() => {
         <view class="mb-10rpx flex items-start justify-between gap-16rpx">
           <view class="min-w-0 flex-1">
             <view class="truncate text-28rpx text-[#333] font-semibold">
-              {{ item.code || '-' }}
+              {{ item.code }}
             </view>
             <view class="mt-6rpx truncate text-24rpx text-[#999]">
-              生产工单：{{ item.workOrderCode || '-' }}
+              生产工单：{{ item.workOrderCode }}
             </view>
           </view>
           <dict-tag v-if="item.qualityStatus != null" :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="item.qualityStatus" />
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          <text class="text-[#999]">物料：</text>{{ item.itemCode || '-' }} / {{ item.itemName || '-' }}
+          <text class="text-[#999]">物料：</text>{{ item.itemCode }} / {{ item.itemName }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          <text class="text-[#999]">规格单位：</text>{{ item.itemSpecification || '-' }} / {{ item.unitName || '-' }}
+          <text class="text-[#999]">规格单位：</text>{{ item.itemSpecification }} / {{ item.unitName }}
         </view>
         <view class="text-24rpx text-[#999]">
-          生产批号：{{ item.lotNumber || '-' }}
+          生产批号：{{ item.lotNumber }}
         </view>
       </view>
     </view>

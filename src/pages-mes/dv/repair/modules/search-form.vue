@@ -27,7 +27,7 @@ const formData = reactive<MesDvRepairPageReqVO>({
 })
 const selectedMachineryText = computed(() => {
   return selectedMachinery.value
-    ? `${selectedMachinery.value.code || '-'} / ${selectedMachinery.value.name || '-'}`
+    ? `${selectedMachinery.value.code || ''} / ${selectedMachinery.value.name || ''}`
     : ''
 })
 

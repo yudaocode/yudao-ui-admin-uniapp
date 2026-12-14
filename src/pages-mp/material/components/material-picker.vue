@@ -141,7 +141,7 @@ function handleSelect(item: any) {
                 {{ item.introduction }}
               </view>
               <view class="break-all text-24rpx text-[#999]">
-                {{ item.url || '-' }}
+                {{ item.url }}
               </view>
             </template>
             <wd-button class="mt-20rpx" type="success" size="small" block @click="handleSelect(item)">

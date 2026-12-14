@@ -60,16 +60,16 @@ const lineFormTitle = computed(() => lineFormData.value.id ? '编辑调拨物料
 const detailFormTitle = computed(() => detailFormData.value.id ? '编辑上架明细' : '添加上架明细')
 const selectedStockText = computed(() => {
   if (selectedStock.value) {
-    return `${selectedStock.value.batchCode || `库存 #${selectedStock.value.id}`} / ${selectedStock.value.itemCode || '-'}`
+    return `${selectedStock.value.batchCode || `库存 #${selectedStock.value.id}`} / ${selectedStock.value.itemCode || ''}`
   }
   if (lineFormData.value.materialStockId) {
-    return `${lineFormData.value.batchCode || `库存 #${lineFormData.value.materialStockId}`} / ${lineFormData.value.itemCode || '-'}`
+    return `${lineFormData.value.batchCode || `库存 #${lineFormData.value.materialStockId}`} / ${lineFormData.value.itemCode || ''}`
   }
   return ''
 })
 const detailItemText = computed(() => {
   if (currentLine.value) {
-    return `${currentLine.value.itemCode || '-'} ${currentLine.value.itemName || ''}`.trim()
+    return `${currentLine.value.itemCode || ''} ${currentLine.value.itemName || ''}`.trim()
   }
   return detailFormData.value.itemId ? `物料 #${detailFormData.value.itemId}` : ''
 })
@@ -404,34 +404,34 @@ onUnmounted(() => {
               {{ item.itemCode || `物料 #${item.itemId}` }}
             </view>
             <view class="mt-4rpx truncate text-26rpx text-[#666]">
-              {{ item.itemName || '-' }}
+              {{ item.itemName }}
             </view>
           </view>
           <view class="shrink-0 text-24rpx text-[#999]">
-            {{ item.unitMeasureName || '-' }}
+            {{ item.unitMeasureName }}
           </view>
         </view>
         <view class="mb-8rpx flex text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.specification }}</text>
         </view>
         <view class="mb-8rpx flex text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">转移数量：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.quantity ?? '-' }}</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.quantity }}</text>
         </view>
         <view class="mb-8rpx flex text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">批次号：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.batchCode || '-' }}</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.batchCode }}</text>
         </view>
         <view class="mb-8rpx flex text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">移出位置：</text>
           <text class="min-w-0 flex-1 truncate">
-            {{ item.fromWarehouseName || '-' }} / {{ item.fromLocationName || '-' }} / {{ item.fromAreaName || '-' }}
+            {{ item.fromWarehouseName }} / {{ item.fromLocationName }} / {{ item.fromAreaName }}
           </text>
         </view>
         <view class="mb-16rpx flex text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
         </view>
         <view v-if="!readonly && !stockMode" class="mb-16rpx flex justify-end gap-16rpx">
           <wd-button size="small" type="warning" variant="plain" @click.stop="openUpdateLineForm(item)">
@@ -449,7 +449,7 @@ onUnmounted(() => {
             </view>
             <view class="flex items-center gap-12rpx">
               <view class="text-24rpx text-[#999]">
-                合计 {{ getDetailQuantityTotal(item.id) }} / {{ item.quantity ?? '-' }}
+                合计 {{ getDetailQuantityTotal(item.id) }} / {{ item.quantity }}
               </view>
               <wd-button v-if="stockMode" size="small" type="primary" @click.stop="openCreateDetailForm(item)">
                 添加上架
@@ -466,13 +466,13 @@ onUnmounted(() => {
           >
             <view class="mb-8rpx text-26rpx text-[#666]">
               <text class="text-[#999]">移入位置：</text>
-              {{ detail.toWarehouseName || '-' }} / {{ detail.toLocationName || '-' }} / {{ detail.toAreaName || '-' }}
+              {{ detail.toWarehouseName }} / {{ detail.toLocationName }} / {{ detail.toAreaName }}
             </view>
             <view class="mb-8rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">上架数量：</text>{{ detail.quantity ?? '-' }}
+              <text class="text-[#999]">上架数量：</text>{{ detail.quantity }}
             </view>
             <view class="text-26rpx text-[#666]">
-              <text class="text-[#999]">备注：</text>{{ detail.remark || '-' }}
+              <text class="text-[#999]">备注：</text>{{ detail.remark }}
             </view>
             <view v-if="stockMode" class="mt-12rpx flex justify-end gap-16rpx">
               <wd-button size="small" type="warning" variant="plain" @click.stop="openUpdateDetailForm(item, detail)">
@@ -523,25 +523,25 @@ onUnmounted(() => {
               <wd-input-number v-model="lineFormData.quantity" allow-null :min="0.01" :max="lineQuantityInputMax" :precision="2" />
             </wd-form-item>
             <wd-form-item title="物料编码" title-width="220rpx" prop="itemId">
-              <text>{{ lineFormData.itemCode || '-' }}</text>
+              <text>{{ lineFormData.itemCode }}</text>
             </wd-form-item>
             <wd-form-item title="物料名称" title-width="220rpx">
-              <text>{{ lineFormData.itemName || '-' }}</text>
+              <text>{{ lineFormData.itemName }}</text>
             </wd-form-item>
             <wd-form-item title="批次号" title-width="220rpx">
-              <text>{{ lineFormData.batchCode || '-' }}</text>
+              <text>{{ lineFormData.batchCode }}</text>
             </wd-form-item>
             <wd-form-item title="移出仓库" title-width="220rpx" prop="fromWarehouseId">
-              <text>{{ lineFormData.fromWarehouseName || '-' }}</text>
+              <text>{{ lineFormData.fromWarehouseName }}</text>
             </wd-form-item>
             <wd-form-item title="移出库区" title-width="220rpx" prop="fromLocationId">
-              <text>{{ lineFormData.fromLocationName || '-' }}</text>
+              <text>{{ lineFormData.fromLocationName }}</text>
             </wd-form-item>
             <wd-form-item title="移出库位" title-width="220rpx" prop="fromAreaId">
-              <text>{{ lineFormData.fromAreaName || '-' }}</text>
+              <text>{{ lineFormData.fromAreaName }}</text>
             </wd-form-item>
             <wd-form-item title="可用库存" title-width="220rpx">
-              <text>{{ lineQuantityMax ?? '-' }}</text>
+              <text>{{ lineQuantityMax }}</text>
             </wd-form-item>
             <wd-form-item title="备注" title-width="220rpx" prop="remark">
               <wd-textarea v-model="lineFormData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
@@ -578,13 +578,13 @@ onUnmounted(() => {
         <wd-form ref="detailFormRef" :model="detailFormData" :schema="detailFormSchema">
           <wd-cell-group border>
             <wd-form-item title="物料" title-width="220rpx" prop="itemId">
-              <text>{{ detailItemText || '-' }}</text>
+              <text>{{ detailItemText }}</text>
             </wd-form-item>
             <wd-form-item title="上架数量" title-width="220rpx" prop="quantity" center>
               <wd-input-number v-model="detailFormData.quantity" allow-null :min="0.01" :max="detailQuantityInputMax" :precision="2" />
             </wd-form-item>
             <wd-form-item title="剩余可上架" title-width="220rpx">
-              <text>{{ detailQuantityMax ?? '-' }}</text>
+              <text>{{ detailQuantityMax }}</text>
             </wd-form-item>
             <WarehouseFormPicker v-model="detailFormData.toWarehouseId" label="移入仓库" prop="toWarehouseId" :disabled="!props.stockMode" @change="handleWarehouseChange" />
             <WarehouseLocationFormPicker v-model="detailFormData.toLocationId" label="移入库区" prop="toLocationId" :warehouse-id="detailFormData.toWarehouseId" :disabled="!props.stockMode" @change="handleLocationChange" />

@@ -797,7 +797,7 @@ onUnmounted(() => {
                 <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">
                   {{ status.name || "未命名" }}
                   <text class="text-24rpx text-[#999]">
-                    （{{ status.code || "-" }}）
+                    （{{ status.code }}）
                   </text>
                 </text>
                 <wd-tag v-if="status.defaultStatus" type="primary" plain>
@@ -881,12 +881,12 @@ onUnmounted(() => {
             <view class="mb-8rpx text-28rpx text-[#333]">
               {{ board.name || "未命名" }}
               <text class="text-24rpx text-[#999]">
-                （{{ board.code || "-" }} ·
+                （{{ board.code }} ·
                 {{ getWorkItemTypeName(board.workItemType) }}）
               </text>
             </view>
             <view class="mb-12rpx text-24rpx text-[#999]">
-              关联状态：{{ getBoardStatusNames(board) || "-" }}
+              关联状态：{{ getBoardStatusNames(board) }}
             </view>
             <view class="flex justify-end gap-12rpx">
               <wd-button

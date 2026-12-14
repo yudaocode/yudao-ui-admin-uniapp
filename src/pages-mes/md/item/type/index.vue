@@ -46,7 +46,7 @@ function handleBack() {
 
 /** 进入子分类层级 */
 function handleEnterChildren(item: MesMdItemTypeRespVO) {
-  breadcrumbRef.value?.enter({ id: item.id!, name: item.name || '-' })
+  breadcrumbRef.value?.enter({ id: item.id!, name: item.name })
 }
 
 /** 刷新列表 */
@@ -132,11 +132,11 @@ onUnload(() => {
                   <wd-icon name="folder" size="20px" color="#fff" />
                 </view>
                 <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
               </view>
               <view class="text-26rpx text-[#666] space-y-8rpx">
-                <view>分类编码：{{ item.code || '-' }}</view>
+                <view>分类编码：{{ item.code }}</view>
                 <view class="flex items-center">
                   <text class="mr-8rpx">物料/产品：</text>
                   <dict-tag
@@ -144,9 +144,8 @@ onUnload(() => {
                     :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT"
                     :value="item.itemOrProduct"
                   />
-                  <text v-else>-</text>
                 </view>
-                <view>排序：{{ item.sort ?? '-' }}</view>
+                <view>排序：{{ item.sort }}</view>
                 <view class="flex items-center">
                   <text class="mr-8rpx">状态：</text>
                   <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />

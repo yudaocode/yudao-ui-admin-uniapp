@@ -67,34 +67,34 @@ onUnmounted(() => {
         <view class="mb-12rpx flex items-start justify-between gap-16rpx">
           <view class="min-w-0 flex-1">
             <view class="truncate text-28rpx text-[#333] font-medium">
-              {{ item.itemCode || '-' }}
+              {{ item.itemCode }}
             </view>
             <view class="mt-4rpx truncate text-26rpx text-[#666]">
-              {{ item.itemName || '-' }}
+              {{ item.itemName }}
             </view>
           </view>
           <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_WM_STOCK_TAKING_LINE_STATUS" :value="item.status" />
         </view>
         <view class="mb-8rpx flex text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.specification }}</text>
         </view>
         <view class="mb-8rpx flex text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">单位：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.unitMeasureName || '-' }}</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.unitMeasureName }}</text>
         </view>
         <view class="mb-8rpx flex text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">批次：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.batchCode || '-' }}</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.batchCode }}</text>
         </view>
         <view class="mb-8rpx flex text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">在库数量：</text>
-          <text class="min-w-0 flex-1 truncate">{{ item.quantity ?? '-' }}</text>
+          <text class="min-w-0 flex-1 truncate">{{ item.quantity }}</text>
         </view>
         <view class="flex text-26rpx text-[#666]">
           <text class="mr-8rpx shrink-0 text-[#999]">库存位置：</text>
           <text class="min-w-0 flex-1 truncate">
-            {{ item.warehouseName || '-' }} / {{ item.locationName || '-' }} / {{ item.areaName || '-' }}
+            {{ item.warehouseName }} / {{ item.locationName }} / {{ item.areaName }}
           </text>
         </view>
       </view>

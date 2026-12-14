@@ -180,10 +180,10 @@ defineExpose({ open })
             </view>
             <view class="min-w-0 flex-1">
               <view class="truncate text-30rpx text-[#333] font-semibold">
-                {{ item.nickname || item.openid || '-' }}
+                {{ item.nickname || item.openid }}
               </view>
               <view class="mt-10rpx truncate text-24rpx text-[#999]">
-                {{ item.openid || '-' }}
+                {{ item.openid }}
               </view>
             </view>
           </view>

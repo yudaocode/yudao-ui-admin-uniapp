@@ -169,18 +169,18 @@ defineExpose({ open })
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.name || item.code || '-' }}
+                  {{ item.name || item.code }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_DV_MACHINERY_STATUS" :value="item.status" />
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>品牌：{{ item.brand || '-' }}</view>
-              <view>规格型号：{{ item.specification || '-' }}</view>
-              <view>车间：{{ item.workshopName || '-' }}</view>
+              <view>品牌：{{ item.brand }}</view>
+              <view>规格型号：{{ item.specification }}</view>
+              <view>车间：{{ item.workshopName }}</view>
             </view>
             <view v-if="isDisabled(item.id)" class="mt-12rpx text-24rpx text-[#999]">
               已关联

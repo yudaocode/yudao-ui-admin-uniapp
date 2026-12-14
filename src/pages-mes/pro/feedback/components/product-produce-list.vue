@@ -85,15 +85,15 @@ onUnmounted(() => {
         <view v-for="item in list" :key="item.id" class="rounded-12rpx bg-white p-24rpx shadow-sm">
           <view class="mb-12rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-              {{ item.itemCode || '-' }}
+              {{ item.itemCode }}
             </view>
             <dict-tag v-if="item.qualityStatus != null" :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="item.qualityStatus" />
           </view>
           <view class="text-26rpx text-[#666] space-y-8rpx">
-            <view>物资名称：{{ item.itemName || '-' }}</view>
-            <view>规格型号：{{ item.specification || '-' }}</view>
-            <view>产出数量：{{ item.quantity ?? '-' }} {{ item.unitMeasureName || '' }}</view>
-            <view>批次号：{{ item.batchCode || '-' }}</view>
+            <view>物资名称：{{ item.itemName }}</view>
+            <view>规格型号：{{ item.specification }}</view>
+            <view>产出数量：{{ item.quantity }} {{ item.unitMeasureName || '' }}</view>
+            <view>批次号：{{ item.batchCode }}</view>
           </view>
         </view>
       </view>

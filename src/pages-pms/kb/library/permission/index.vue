@@ -191,7 +191,7 @@ onMounted(getDetail)
         >
           <template v-if="item.ownerStatus">
             <view class="flex items-center justify-between">
-              <text class="text-28rpx text-[#333]">{{ item.userName || '-' }}</text>
+              <text class="text-28rpx text-[#333]">{{ item.userName }}</text>
               <wd-tag type="success" plain>
                 拥有者
               </wd-tag>

@@ -42,14 +42,14 @@ const productBomPickerRef = ref<InstanceType<typeof ProductBomPicker>>()
 const formTitle = computed(() => formType.value === 'create' ? '添加 BOM 物料' : '编辑 BOM 物料')
 const activeProcessName = computed(() => {
   const process = processList.value.find(item => item.processId === activeProcessId.value)
-  return process?.processName || process?.processCode || '-'
+  return process?.processName || process?.processCode
 })
 const existingBomItemIds = computed(() => {
   return bomList.value.map(item => item.itemId).filter((id): id is number => id != null)
 })
 const bomDisplayValue = computed(() => {
   if (formData.value.itemName || formData.value.itemCode) {
-    return `${formData.value.itemName || '-'} (${formData.value.itemCode || '-'})`
+    return `${formData.value.itemName || ''} (${formData.value.itemCode || ''})`
   }
   return formData.value.itemId ? String(formData.value.itemId) : ''
 })
@@ -228,10 +228,10 @@ onMounted(async () => {
         <view class="mb-8rpx flex items-start justify-between gap-16rpx">
           <view class="min-w-0 flex-1">
             <view class="truncate text-28rpx text-[#333] font-semibold">
-              {{ bom.itemName || '-' }}
+              {{ bom.itemName }}
             </view>
             <view class="mt-4rpx text-24rpx text-[#999]">
-              {{ bom.itemCode || '-' }}
+              {{ bom.itemCode }}
             </view>
           </view>
           <view class="flex shrink-0 gap-12rpx">
@@ -244,8 +244,8 @@ onMounted(async () => {
           </view>
         </view>
         <view class="text-24rpx text-[#666] space-y-6rpx">
-          <view>规格型号：{{ bom.specification || '-' }}</view>
-          <view>单位：{{ bom.unitName || '-' }}</view>
+          <view>规格型号：{{ bom.specification }}</view>
+          <view>单位：{{ bom.unitName }}</view>
           <view>用料比例：{{ formatDecimalValue(bom.quantity, 4, { trimTrailingZeros: true }) }}</view>
           <view v-if="bom.remark">
             备注：{{ bom.remark }}

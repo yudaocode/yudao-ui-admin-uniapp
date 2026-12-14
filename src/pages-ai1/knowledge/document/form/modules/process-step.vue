@@ -115,9 +115,9 @@ onBeforeUnmount(() => {
         {{ doc.processErrorMessage }}
       </view>
       <view class="text-24rpx text-[#666]">
-        分段 {{ doc.chunkCount ?? '-' }} · 图片 {{ doc.imageCount ?? 0 }} ·
+        分段 {{ doc.chunkCount }} · 图片 {{ doc.imageCount ?? 0 }} ·
         {{ getDictLabel(DICT_TYPE.AI_KNOWLEDGE_CHUNK_STRATEGY, doc.chunkStrategy) }} · Token 上限
-        {{ doc.chunkMaxTokens ?? '-' }}
+        {{ doc.chunkMaxTokens }}
       </view>
     </view>
 

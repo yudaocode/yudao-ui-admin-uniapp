@@ -147,9 +147,9 @@ watch(() => props.documentId, getList, { immediate: true })
     >
       <view class="mb-8rpx flex items-center gap-12rpx">
         <view class="h-48rpx w-48rpx flex shrink-0 items-center justify-center rounded-full bg-[#1677ff] text-24rpx text-white">
-          {{ comment.userName?.slice(0, 1) || '-' }}
+          {{ comment.userName?.slice(0, 1) }}
         </view>
-        <text class="text-28rpx text-[#333] font-semibold">{{ comment.userName || '-' }}</text>
+        <text class="text-28rpx text-[#333] font-semibold">{{ comment.userName }}</text>
         <text class="text-24rpx text-[#999]">{{ formatDateTime(comment.createTime) }}</text>
       </view>
       <view class="whitespace-pre-wrap break-all text-28rpx text-[#333]">
@@ -169,7 +169,7 @@ watch(() => props.documentId, getList, { immediate: true })
         class="mt-16rpx rounded-8rpx bg-[#f7f8fa] p-20rpx"
       >
         <view class="mb-4rpx flex items-center gap-12rpx">
-          <text class="text-26rpx text-[#333] font-semibold">{{ reply.userName || '-' }}</text>
+          <text class="text-26rpx text-[#333] font-semibold">{{ reply.userName }}</text>
           <text class="text-24rpx text-[#999]">{{ formatDateTime(reply.createTime) }}</text>
         </view>
         <view v-if="reply.replyUserName" class="mb-4rpx text-24rpx text-[#999]">

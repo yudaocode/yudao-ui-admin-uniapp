@@ -133,22 +133,21 @@ defineExpose({ open })
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
               </view>
               <dict-tag v-if="item.type != null" :type="DICT_TYPE.MES_INDICATOR_TYPE" :value="item.type" />
             </view>
             <view class="text-26rpx text-[#666] space-y-6rpx">
-              <view>检测工具：{{ item.tool || '-' }}</view>
+              <view>检测工具：{{ item.tool }}</view>
               <view>
                 结果值类型：
-                <dict-tag v-if="item.resultType != null" :type="DICT_TYPE.MES_QC_RESULT_TYPE" :value="item.resultType" />
-                <text v-else>-</text>
+                <dict-tag :type="DICT_TYPE.MES_QC_RESULT_TYPE" :value="item.resultType" />
               </view>
-              <view>结果值属性：{{ item.resultSpecification || '-' }}</view>
+              <view>结果值属性：{{ item.resultSpecification }}</view>
             </view>
           </view>
         </view>

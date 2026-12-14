@@ -93,21 +93,21 @@ function handleReset() {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
               <view class="text-32rpx text-[#333] font-semibold">
-                {{ item.itemName || '-' }}
+                {{ item.itemName }}
               </view>
               <text class="text-32rpx text-[#1890ff] font-semibold">{{ formatQuantity(item.quantity) || '0.00' }}</text>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">规格：</text>
-              <text>{{ item.skuName || '-' }}</text>
+              <text>{{ item.skuName }}</text>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">仓库：</text>
-              <text>{{ item.warehouseName || '-' }}</text>
+              <text>{{ item.warehouseName }}</text>
             </view>
             <view class="text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">编号：</text>
-              <text>{{ item.itemCode || '-' }} / {{ item.skuCode || '-' }}</text>
+              <text>{{ item.itemCode }} / {{ item.skuCode }}</text>
             </view>
           </view>
         </view>

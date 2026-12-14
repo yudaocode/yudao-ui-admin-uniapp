@@ -450,8 +450,7 @@ onMounted(async () => {
             @change="handleClientChange"
           />
           <wd-form-item v-if="currentId" title="单据状态" title-width="200rpx" prop="status">
-            <dict-tag v-if="formData.status != null" :type="DICT_TYPE.MES_WM_PRODUCT_SALES_STATUS" :value="formData.status" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_WM_PRODUCT_SALES_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="收货人" title-width="200rpx" prop="contactName">
             <wd-input v-model="formData.contactName" clearable :disabled="isHeaderReadonly" placeholder="请输入收货人" />

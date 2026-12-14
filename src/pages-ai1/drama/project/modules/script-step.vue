@@ -315,19 +315,19 @@ onMounted(async () => {
         </view>
         <scroll-view v-if="version" scroll-y class="min-h-0 flex-1">
           <wd-cell-group border>
-            <wd-cell title="剧名" :value="version.title || '-'" />
-            <wd-cell title="叙事基调" :value="version.tone || '-'" />
+            <wd-cell title="剧名" :value="version.title" />
+            <wd-cell title="叙事基调" :value="version.tone" />
             <wd-cell title="修订要求" layout="vertical" value-align="left">
-              <text class="whitespace-pre-wrap break-all">{{ version.revisionNote || '-' }}</text>
+              <text class="whitespace-pre-wrap break-all">{{ version.revisionNote }}</text>
             </wd-cell>
             <wd-cell title="剧情大纲" layout="vertical" value-align="left">
-              <text class="whitespace-pre-wrap break-all">{{ version.outline || '-' }}</text>
+              <text class="whitespace-pre-wrap break-all">{{ version.outline }}</text>
             </wd-cell>
             <wd-cell title="世界观" layout="vertical" value-align="left">
-              <text class="whitespace-pre-wrap break-all">{{ version.worldbuilding || '-' }}</text>
+              <text class="whitespace-pre-wrap break-all">{{ version.worldbuilding }}</text>
             </wd-cell>
             <wd-cell title="剧本正文" layout="vertical" value-align="left">
-              <text class="whitespace-pre-wrap break-all">{{ version.content || '-' }}</text>
+              <text class="whitespace-pre-wrap break-all">{{ version.content }}</text>
             </wd-cell>
           </wd-cell-group>
 
@@ -343,7 +343,7 @@ onMounted(async () => {
               {{ item.sceneNo }}. {{ item.title || '未命名镜头' }}
             </view>
             <view class="mt-8rpx whitespace-pre-wrap break-all text-24rpx text-[#666] leading-38rpx">
-              {{ item.sceneText || '-' }}
+              {{ item.sceneText }}
             </view>
           </view>
           <view v-if="!versionStoryboardLoading && !versionStoryboards.length" class="py-24rpx text-center text-24rpx text-[#999]">

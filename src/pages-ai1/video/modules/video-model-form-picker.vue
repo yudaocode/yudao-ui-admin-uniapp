@@ -29,7 +29,7 @@ const platformActions = computed(() => Array.from(new Set(props.models.map(item 
 
 /** 服务商的展示名 */
 function getPlatformLabel(value?: string) {
-  return getDictLabel(DICT_TYPE.AI_PLATFORM, value) || value || '-'
+  return getDictLabel(DICT_TYPE.AI_PLATFORM, value) || value || ''
 }
 
 /** 打开服务商选择 */

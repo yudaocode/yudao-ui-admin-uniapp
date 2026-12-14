@@ -73,18 +73,18 @@ function handleDetail(id: number) {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.productName || '-' }}
+                {{ item.productName }}
               </view>
               <view class="rounded-full bg-[#f1f5f9] px-16rpx py-6rpx text-24rpx text-[#475569]">
-                {{ item.unitName || '-' }}
+                {{ item.unitName }}
               </view>
             </view>
             <view class="grid grid-cols-2 mb-12rpx gap-12rpx text-28rpx text-[#666]">
               <view>
-                <text class="text-[#999]">分类：</text>{{ item.categoryName || '-' }}
+                <text class="text-[#999]">分类：</text>{{ item.categoryName }}
               </view>
               <view>
-                <text class="text-[#999]">仓库：</text>{{ item.warehouseName || '-' }}
+                <text class="text-[#999]">仓库：</text>{{ item.warehouseName }}
               </view>
             </view>
             <view class="rounded-12rpx bg-[#f8fafc] p-20rpx text-center">

@@ -150,7 +150,7 @@ defineExpose({ setFromDetail, fenToYuan })
               {{ row.skuName || `SKU #${row.skuId}` }}
             </view>
             <view class="mt-4rpx text-24rpx text-[#999]">
-              原价 {{ formatDisplayMoney(row.marketPrice ?? row.price) }} / 库存 {{ row.stock ?? '-' }}
+              原价 {{ formatDisplayMoney(row.marketPrice ?? row.price) }} / 库存 {{ row.stock }}
             </view>
           </view>
         </view>

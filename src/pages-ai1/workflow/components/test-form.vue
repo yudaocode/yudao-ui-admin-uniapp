@@ -112,8 +112,8 @@ watch(() => props.modelValue, (value) => {
       </view>
       <view class="p-24rpx">
         <wd-cell-group border>
-          <wd-cell title="流程" :value="name || '-'" />
-          <wd-cell title="标识" :value="code || '-'" />
+          <wd-cell title="流程" :value="name" />
+          <wd-cell title="标识" :value="code" />
           <wd-cell title="输入参数">
             <wd-textarea
               v-model="input"

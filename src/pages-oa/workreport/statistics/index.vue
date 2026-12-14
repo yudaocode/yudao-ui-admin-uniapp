@@ -53,7 +53,7 @@
     <view class="flex gap-16rpx p-24rpx">
       <view class="flex-1 rounded-12rpx bg-white p-20rpx text-center">
         <view class="text-36rpx text-[#333] font-semibold">
-          {{ statistics?.userCount ?? '-' }}
+          {{ statistics?.userCount }}
         </view>
         <view class="mt-8rpx text-24rpx text-[#999]">
           成员数
@@ -61,7 +61,7 @@
       </view>
       <view class="flex-1 rounded-12rpx bg-white p-20rpx text-center">
         <view class="text-36rpx text-[#333] font-semibold">
-          {{ statistics?.expectedCount ?? '-' }}
+          {{ statistics?.expectedCount }}
         </view>
         <view class="mt-8rpx text-24rpx text-[#999]">
           应填
@@ -69,7 +69,7 @@
       </view>
       <view class="flex-1 rounded-12rpx bg-white p-20rpx text-center">
         <view class="text-36rpx text-[#52c41a] font-semibold">
-          {{ statistics?.submittedCount ?? '-' }}
+          {{ statistics?.submittedCount }}
         </view>
         <view class="mt-8rpx text-24rpx text-[#999]">
           已填
@@ -77,7 +77,7 @@
       </view>
       <view class="flex-1 rounded-12rpx bg-white p-20rpx text-center">
         <view class="text-36rpx text-[#f5222d] font-semibold">
-          {{ statistics?.missingCount ?? '-' }}
+          {{ statistics?.missingCount }}
         </view>
         <view class="mt-8rpx text-24rpx text-[#999]">
           未填

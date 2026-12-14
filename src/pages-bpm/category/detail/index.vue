@@ -95,7 +95,7 @@ onMounted(getDetail)
         <wd-cell title="分类编号" :value="detailData?.id" />
         <wd-cell title="分类名" :value="detailData?.name" />
         <wd-cell title="分类标志" :value="detailData?.code" />
-        <wd-cell title="分类描述" :value="detailData?.description || '-'" />
+        <wd-cell title="分类描述" :value="detailData?.description" />
         <wd-cell title="分类状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>

@@ -214,10 +214,10 @@ defineExpose({ open })
               <view class="mb-12rpx flex items-start justify-between gap-16rpx">
                 <view class="min-w-0 flex-1">
                   <view class="truncate text-28rpx text-[#333] font-medium">
-                    {{ item.itemName || '-' }}
+                    {{ item.itemName }}
                   </view>
                   <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                    {{ item.skuName || '-' }}
+                    {{ item.skuName }}
                   </view>
                 </view>
                 <view
@@ -229,15 +229,15 @@ defineExpose({ open })
               </view>
               <view class="mb-8rpx flex text-26rpx text-[#666]">
                 <text class="mr-8rpx shrink-0 text-[#999]">商品编号：</text>
-                <text class="min-w-0 flex-1 truncate">{{ item.itemCode || '-' }}</text>
+                <text class="min-w-0 flex-1 truncate">{{ item.itemCode }}</text>
               </view>
               <view class="mb-8rpx flex text-26rpx text-[#666]">
                 <text class="mr-8rpx shrink-0 text-[#999]">规格编号：</text>
-                <text class="min-w-0 flex-1 truncate">{{ item.skuCode || '-' }}</text>
+                <text class="min-w-0 flex-1 truncate">{{ item.skuCode }}</text>
               </view>
               <view class="mb-8rpx flex text-26rpx text-[#666]">
                 <text class="mr-8rpx shrink-0 text-[#999]">仓库：</text>
-                <text class="min-w-0 flex-1 truncate">{{ item.warehouseName || '-' }}</text>
+                <text class="min-w-0 flex-1 truncate">{{ item.warehouseName }}</text>
               </view>
               <view class="flex text-26rpx text-[#666]">
                 <text class="mr-8rpx shrink-0 text-[#999]">可用库存：</text>

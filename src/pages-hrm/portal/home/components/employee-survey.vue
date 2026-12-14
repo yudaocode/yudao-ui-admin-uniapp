@@ -24,7 +24,7 @@
 
       <view class="min-w-0 flex-1">
         <view class="text-34rpx text-[#333] font-semibold">
-          Hi，{{ employee.name || '-' }}
+          Hi，{{ employee.name }}
         </view>
         <view class="mt-12rpx text-26rpx text-[#666] leading-40rpx">
           这是你在{{ employee.deptName || '部门' }}的第

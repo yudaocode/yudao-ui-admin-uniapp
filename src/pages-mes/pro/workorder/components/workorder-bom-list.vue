@@ -241,18 +241,18 @@ onUnmounted(() => {
         <view class="mb-12rpx flex items-start justify-between gap-16rpx">
           <view class="min-w-0 flex-1">
             <view class="truncate text-28rpx text-[#333] font-semibold">
-              {{ item.itemName || '-' }}
+              {{ item.itemName }}
             </view>
             <view class="mt-4rpx text-24rpx text-[#999]">
-              {{ item.itemCode || '-' }}
+              {{ item.itemCode }}
             </view>
           </view>
           <dict-tag v-if="item.itemOrProduct" :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT" :value="item.itemOrProduct" />
         </view>
         <view class="text-24rpx text-[#666] space-y-6rpx">
-          <view>规格型号：{{ item.itemSpecification || '-' }}</view>
-          <view>单位：{{ item.unitMeasureName || '-' }}</view>
-          <view>预计使用量：{{ item.quantity ?? '-' }}</view>
+          <view>规格型号：{{ item.itemSpecification }}</view>
+          <view>单位：{{ item.unitMeasureName }}</view>
+          <view>预计使用量：{{ item.quantity }}</view>
           <view v-if="item.remark">
             备注：{{ item.remark }}
           </view>
@@ -322,10 +322,10 @@ onUnmounted(() => {
         <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
           <wd-form ref="formRef" :model="formData" :schema="formSchema">
             <wd-cell-group border>
-              <wd-cell title="BOM 物料编码" :value="formData.itemCode || '-'" />
-              <wd-cell title="BOM 物料名称" :value="formData.itemName || '-'" />
-              <wd-cell title="规格型号" :value="formData.itemSpecification || '-'" />
-              <wd-cell title="单位" :value="formData.unitMeasureName || '-'" />
+              <wd-cell title="BOM 物料编码" :value="formData.itemCode" />
+              <wd-cell title="BOM 物料名称" :value="formData.itemName" />
+              <wd-cell title="规格型号" :value="formData.itemSpecification" />
+              <wd-cell title="单位" :value="formData.unitMeasureName" />
               <wd-form-item title="预计使用量" title-width="220rpx" prop="quantity" center>
                 <wd-input-number v-model="formData.quantity" :min="0" :precision="2" />
               </wd-form-item>

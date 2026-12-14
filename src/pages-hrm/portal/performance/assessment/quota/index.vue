@@ -18,10 +18,10 @@
       <view v-else class="pb-160rpx">
         <view class="bg-white px-24rpx py-24rpx">
           <view class="mb-8rpx text-34rpx text-[#333] font-semibold">
-            {{ detail.employeeName || '-' }}
+            {{ detail.employeeName }}
           </view>
           <view class="mb-12rpx text-26rpx text-[#999]">
-            {{ detail.name || '-' }}
+            {{ detail.name }}
           </view>
           <dict-tag
             v-if="detail.stageType != null"
@@ -106,7 +106,7 @@
               />
             </view>
             <view v-else class="mb-12rpx text-26rpx text-[#666]">
-              指标名称：{{ quota.name || '-' }}
+              指标名称：{{ quota.name }}
             </view>
             <view v-if="!quota.preset" class="mb-16rpx">
               <view class="mb-8rpx text-24rpx text-[#999]">
@@ -120,7 +120,7 @@
               />
             </view>
             <view v-else class="mb-12rpx text-26rpx text-[#666]">
-              指标说明：{{ quota.description || '-' }}
+              指标说明：{{ quota.description }}
             </view>
             <view v-if="!quota.preset" class="mb-16rpx">
               <view class="mb-8rpx text-24rpx text-[#999]">
@@ -134,7 +134,7 @@
               />
             </view>
             <view v-else class="mb-12rpx text-26rpx text-[#666]">
-              考核标准：{{ quota.standard || '-' }}
+              考核标准：{{ quota.standard }}
             </view>
             <view v-if="!quota.preset">
               <view class="mb-8rpx text-24rpx text-[#999]">
@@ -180,7 +180,7 @@
               />
             </view>
             <view v-else class="text-26rpx text-[#666]">
-              目标值：{{ quota.targetValue || '-' }}
+              目标值：{{ quota.targetValue }}
             </view>
           </view>
         </view>
@@ -349,7 +349,7 @@ function validateQuota() {
       quota => isCompletionRateQuota(quota.scoreType) && !isValidTargetValue(quota.targetValue),
     )
     if (invalidQuota) {
-      toast.error(`完成率指标【${invalidQuota.name || '-'}】的目标值必须是大于 0 的数字`)
+      toast.error(`完成率指标【${invalidQuota.name || ''}】的目标值必须是大于 0 的数字`)
       return false
     }
   }

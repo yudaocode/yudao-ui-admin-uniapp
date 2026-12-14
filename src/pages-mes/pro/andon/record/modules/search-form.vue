@@ -30,7 +30,7 @@ const formData = reactive<MesProAndonRecordPageReqVO>({
 })
 const selectedWorkstationText = computed(() => {
   return selectedWorkstation.value
-    ? `${selectedWorkstation.value.code || '-'} / ${selectedWorkstation.value.name || '-'}`
+    ? `${selectedWorkstation.value.code || ''} / ${selectedWorkstation.value.name || ''}`
     : ''
 })
 

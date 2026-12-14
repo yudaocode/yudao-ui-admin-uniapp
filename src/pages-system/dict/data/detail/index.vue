@@ -139,13 +139,11 @@ onUnload(() => {
           <wd-tag v-if="detailData?.colorType" :type="getTagType(detailData.colorType)">
             {{ detailData.colorType }}
           </wd-tag>
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="CSS Class">
           <view v-if="detailData?.cssClass" class="rounded-4rpx px-8rpx py-2rpx text-24rpx text-white" :style="{ backgroundColor: detailData.cssClass }">
             {{ detailData.cssClass }}
           </view>
-          <text v-else>-</text>
         </wd-cell>
         <wd-cell title="备注" :value="detailData?.remark" />
         <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />

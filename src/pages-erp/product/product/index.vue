@@ -116,7 +116,7 @@ onUnload(() => {
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
             </view>
@@ -128,10 +128,10 @@ onUnload(() => {
             </view>
             <view class="grid grid-cols-2 mb-12rpx gap-12rpx text-28rpx text-[#666]">
               <view>
-                <text class="text-[#999]">分类：</text>{{ item.categoryName || '-' }}
+                <text class="text-[#999]">分类：</text>{{ item.categoryName }}
               </view>
               <view>
-                <text class="text-[#999]">单位：</text>{{ item.unitName || '-' }}
+                <text class="text-[#999]">单位：</text>{{ item.unitName }}
               </view>
             </view>
             <view class="grid grid-cols-3 gap-12rpx rounded-12rpx bg-[#f8fafc] p-16rpx text-center">

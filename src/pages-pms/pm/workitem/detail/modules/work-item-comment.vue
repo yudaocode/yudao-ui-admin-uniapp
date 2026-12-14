@@ -64,7 +64,7 @@ async function submitRootComment() {
 function startReply(mainComment: PmsWorkItemCommentRespVO, targetComment: PmsWorkItemCommentRespVO) {
   replyMainId.value = mainComment.id
   replyUserId.value = targetComment.userId
-  replyUserName.value = targetComment.userName || '-'
+  replyUserName.value = targetComment.userName || ''
   replyContent.value = ''
 }
 
@@ -156,7 +156,7 @@ watch(() => props.workItemId, getList, { immediate: true })
       >
         <view class="h-48rpx w-48rpx flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#1677ff] text-24rpx text-white">
           <wd-img v-if="loginAvatar" :src="loginAvatar" width="48rpx" height="48rpx" radius="50%" />
-          <text v-else>{{ loginNickname.slice(0, 1) || '-' }}</text>
+          <text v-else>{{ loginNickname.slice(0, 1) }}</text>
         </view>
         <text class="text-26rpx text-[#999]">写下你的评论…</text>
       </view>
@@ -164,7 +164,7 @@ watch(() => props.workItemId, getList, { immediate: true })
         <view class="mb-12rpx flex items-center gap-12rpx">
           <view class="h-48rpx w-48rpx flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#1677ff] text-24rpx text-white">
             <wd-img v-if="loginAvatar" :src="loginAvatar" width="48rpx" height="48rpx" radius="50%" />
-            <text v-else>{{ loginNickname.slice(0, 1) || '-' }}</text>
+            <text v-else>{{ loginNickname.slice(0, 1) }}</text>
           </view>
           <text class="text-26rpx text-[#666]">{{ loginNickname }}</text>
         </view>
@@ -197,9 +197,9 @@ watch(() => props.workItemId, getList, { immediate: true })
     >
       <view class="mb-8rpx flex items-center gap-12rpx">
         <view class="h-48rpx w-48rpx flex shrink-0 items-center justify-center rounded-full bg-[#1677ff] text-24rpx text-white">
-          {{ comment.userName?.slice(0, 1) || '-' }}
+          {{ comment.userName?.slice(0, 1) }}
         </view>
-        <text class="text-28rpx text-[#333] font-semibold">{{ comment.userName || '-' }}</text>
+        <text class="text-28rpx text-[#333] font-semibold">{{ comment.userName }}</text>
         <text class="text-24rpx text-[#999]">{{ formatDateTime(comment.createTime) }}</text>
       </view>
       <view v-if="editingId === comment.id" class="mb-8rpx">
@@ -231,7 +231,7 @@ watch(() => props.workItemId, getList, { immediate: true })
         class="mt-16rpx rounded-8rpx bg-[#f7f8fa] p-20rpx"
       >
         <view class="mb-4rpx flex items-center gap-12rpx">
-          <text class="text-26rpx text-[#333] font-semibold">{{ reply.userName || '-' }}</text>
+          <text class="text-26rpx text-[#333] font-semibold">{{ reply.userName }}</text>
           <text class="text-24rpx text-[#999]">{{ formatDateTime(reply.createTime) }}</text>
         </view>
         <view v-if="reply.replyUserName" class="mb-4rpx text-24rpx text-[#999]">

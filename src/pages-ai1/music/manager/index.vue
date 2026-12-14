@@ -152,11 +152,11 @@ onUnload(() => {
               </view>
               <view class="mt-8rpx flex flex-wrap items-center gap-8rpx text-24rpx text-[#999]">
                 <dict-tag :type="DICT_TYPE.AI_GENERATE_MODE" :value="item.generateMode" />
-                <text>{{ item.model || '-' }}</text>
+                <text>{{ item.model }}</text>
                 <text>· {{ formatMusicDuration(item.duration) }}</text>
               </view>
               <view class="mt-8rpx text-24rpx text-[#999]">
-                用户：{{ item.userNickname || '-' }} · 播放 {{ item.playCount ?? 0 }} · {{ item.publicStatus ? '已公开' : '未公开' }}
+                用户：{{ item.userNickname }} · 播放 {{ item.playCount ?? 0 }} · {{ item.publicStatus ? '已公开' : '未公开' }}
               </view>
             </view>
           </view>
@@ -164,7 +164,7 @@ onUnload(() => {
             <wd-progress :percentage="item.progress || 0" />
           </view>
           <view v-if="item.status === AiMusicStatusEnum.FAIL" class="line-clamp-2 mt-12rpx text-24rpx text-[#f5222d]">
-            {{ item.errorMessage || '-' }}
+            {{ item.errorMessage }}
           </view>
           <view class="mt-12rpx text-22rpx text-[#999]">
             {{ formatDateTime(item.createTime) }}

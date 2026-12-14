@@ -12,15 +12,15 @@
       <wd-cell title="头像" is-link center @click="handleEditAvatar">
         <wd-img :src="userProfile?.avatar" width="50rpx" height="50rpx" mode="aspectFill" round />
       </wd-cell>
-      <wd-cell title="昵称" :value="userProfile?.nickname || '-'" is-link @click="handleEdit('nickname')" />
-      <wd-cell title="性别" :value="getDictLabel(DICT_TYPE.SYSTEM_USER_SEX, userProfile?.sex) || '-'" is-link @click="handleEdit('sex')" />
-      <wd-cell title="手机" :value="userProfile?.mobile || '-'" is-link @click="handleEdit('mobile')" />
-      <wd-cell title="邮箱" :value="userProfile?.email || '-'" is-link @click="handleEdit('email')" />
+      <wd-cell title="昵称" :value="userProfile?.nickname" is-link @click="handleEdit('nickname')" />
+      <wd-cell title="性别" :value="getDictLabel(DICT_TYPE.SYSTEM_USER_SEX, userProfile?.sex)" is-link @click="handleEdit('sex')" />
+      <wd-cell title="手机" :value="userProfile?.mobile" is-link @click="handleEdit('mobile')" />
+      <wd-cell title="邮箱" :value="userProfile?.email" is-link @click="handleEdit('email')" />
     </wd-cell-group>
     <wd-cell-group custom-class="cell-group mt-24rpx" border>
-      <wd-cell title="部门" :value="userProfile?.dept?.name || '-'" />
-      <wd-cell title="岗位" :value="userProfile?.posts?.map(p => p.name).join('、') || '-'" />
-      <wd-cell title="角色" :value="userProfile?.roles?.map(r => r.name).join('、') || '-'" />
+      <wd-cell title="部门" :value="userProfile?.dept?.name" />
+      <wd-cell title="岗位" :value="userProfile?.posts?.map(p => p.name).join('、')" />
+      <wd-cell title="角色" :value="userProfile?.roles?.map(r => r.name).join('、')" />
     </wd-cell-group>
 
     <!-- 头像裁剪 -->

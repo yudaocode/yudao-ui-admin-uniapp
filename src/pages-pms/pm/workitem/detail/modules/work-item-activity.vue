@@ -41,11 +41,11 @@ defineExpose({ reload: getList })
           height="48rpx"
           radius="50%"
         />
-        <text v-else>{{ activity.operatorUserName?.slice(0, 1) || '-' }}</text>
+        <text v-else>{{ activity.operatorUserName?.slice(0, 1) }}</text>
       </view>
       <view class="min-w-0 flex-1">
         <view class="mb-4rpx flex items-center gap-12rpx">
-          <text class="text-28rpx text-[#333] font-semibold">{{ activity.operatorUserName || '-' }}</text>
+          <text class="text-28rpx text-[#333] font-semibold">{{ activity.operatorUserName }}</text>
           <text class="text-24rpx text-[#999]">{{ formatDateTime(activity.createTime) }}</text>
         </view>
         <view class="text-28rpx text-[#666]">

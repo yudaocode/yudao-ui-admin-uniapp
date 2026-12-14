@@ -30,7 +30,7 @@ function getBizTypeName(value?: number) {
   if (value === ErpBizType.PURCHASE_RETURN) {
     return '采购退货'
   }
-  return '-'
+  return ''
 }
 
 /** 打开采购入库选择器 */
@@ -131,7 +131,7 @@ defineExpose({ openPurchaseInPicker, openPurchaseReturnPicker, validate })
         <view class="min-w-0 flex-1">
           <text class="text-28rpx text-[#333] font-semibold">付款明细 {{ index + 1 }}</text>
           <text class="mt-8rpx block break-all text-24rpx text-[#666]">
-            {{ item.bizNo || '-' }}
+            {{ item.bizNo }}
           </text>
         </view>
         <wd-button v-if="!disabled" size="small" type="danger" variant="plain" @click="handleRemove(index)">

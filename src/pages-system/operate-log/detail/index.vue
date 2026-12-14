@@ -79,7 +79,6 @@ onMounted(getDetail)
             <text v-if="detailData?.requestMethod && detailData?.requestUrl">
               {{ detailData.requestMethod }} {{ detailData.requestUrl }}
             </text>
-            <text v-else>-</text>
           </template>
         </wd-cell>
         <wd-cell title="操作时间" :value="formatDateTime(detailData?.createTime)" />

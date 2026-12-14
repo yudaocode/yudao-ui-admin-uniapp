@@ -32,7 +32,7 @@
         >
           <view class="mb-16rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-              {{ item.title || '-' }}
+              {{ item.title }}
             </view>
             <dict-tag
               v-if="item.status != null"
