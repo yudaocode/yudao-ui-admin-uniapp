@@ -174,10 +174,9 @@ import { getRecruitInterview } from '@/api/hrm/recruit/interview'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmRecruitCandidateStatus } from '@/utils/constants'
 import {
   executeBatch,
-  HrmRecruitCandidateStatus,
   HrmRecruitInterviewResult,
 } from '@/pages-hrm/utils'
 import type { HrmRecruitCandidateStatusValue } from '@/pages-hrm/utils'

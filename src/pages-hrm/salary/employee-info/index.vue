@@ -112,10 +112,9 @@ import { useAccess } from '@/hooks/useAccess'
 import {
   formatHrmDate,
   HrmEmployeeStatus,
-  HrmEmployeeStatusTab,
 } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmEmployeeStatusTab } from '@/utils/constants'
 import SearchForm from './components/search-form.vue'
 import { formatYuan } from '@/utils/number'
 

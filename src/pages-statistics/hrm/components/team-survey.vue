@@ -23,10 +23,11 @@ import type { TeamHomeAnalysisItem, TeamHomeSurvey } from '@/api/hrm/home'
 import { computed } from 'vue'
 import YdChart from '../../components/yd-chart/yd-chart.vue'
 import {
+  formatHrmAnalysisDictType,
+  formatHrmAnalysisRangeType,
   HrmTeamHomeAgeRangeType,
   HrmTeamHomeCompanyAgeRangeType,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmAnalysisDictType, formatHrmAnalysisRangeType } from '@/pages-hrm/utils/format'
+} from '@/pages-statistics/hrm/utils'
 import { DICT_TYPE } from '@/utils/constants'
 
 const props = defineProps<{

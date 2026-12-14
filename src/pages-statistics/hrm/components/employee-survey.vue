@@ -24,11 +24,11 @@
 
 <script lang="ts" setup>
 import type { HrHomeEmployeeSurvey } from '@/api/hrm/home'
-import type { HrmEmployeeSurveyTypeValue } from '@/pages-hrm/utils/constants'
+import type { HrmEmployeeSurveyTypeValue } from '@/utils/constants'
 import dayjs from 'dayjs'
 import { computed } from 'vue'
 import { useAccess } from '@/hooks/useAccess'
-import { HrmEmployeeStatusTab, HrmEmployeeSurveyType } from '@/pages-hrm/utils/constants'
+import { HrmEmployeeStatusTab, HrmEmployeeSurveyType } from '@/utils/constants'
 
 const props = defineProps<{
   survey?: HrHomeEmployeeSurvey

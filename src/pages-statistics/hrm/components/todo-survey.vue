@@ -26,7 +26,7 @@
 import type { HrHomeTodoSurvey } from '@/api/hrm/home'
 import { computed } from 'vue'
 import { useAccess } from '@/hooks/useAccess'
-import { HrmEmployeeStatusTab, HrmEmployeeTodoType } from '@/pages-hrm/utils/constants'
+import { HrmEmployeeStatusTab, HrmEmployeeTodoType } from '@/utils/constants'
 
 type TodoAction = 'salary' | 'leave' | 'contract' | 'regular' | 'entry' | 'birthday'
 

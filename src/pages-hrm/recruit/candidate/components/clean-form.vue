@@ -47,9 +47,9 @@ import {
   getCleanRecruitCandidateIdList,
 } from '@/api/hrm/recruit/candidate'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmRecruitCandidateStatus } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import { executeBatch, HrmRecruitCandidateStatus } from '@/pages-hrm/utils'
+import { executeBatch } from '@/pages-hrm/utils'
 
 const emit = defineEmits<{
   success: []

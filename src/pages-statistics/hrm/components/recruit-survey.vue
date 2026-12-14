@@ -27,7 +27,7 @@ import type { HrHomeRecruitSurvey } from '@/api/hrm/home'
 import dayjs from 'dayjs'
 import { computed } from 'vue'
 import { useAccess } from '@/hooks/useAccess'
-import { HrmRecruitCandidateStatus } from '@/pages-hrm/utils/constants'
+import { HrmRecruitCandidateStatus } from '@/utils/constants'
 
 type RecruitAction = 'post' | 'pending-entry' | 'joined'
 

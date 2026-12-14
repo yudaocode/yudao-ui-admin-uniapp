@@ -21,7 +21,7 @@
           上月
         </wd-button>
         <view class="text-34rpx text-[#333] font-semibold">
-          {{ currentMonthText }}
+          {{ formatDate(currentMonth, 'YYYY年MM月') }}
         </view>
         <wd-button size="small" variant="plain" @click="changeMonth(1)">
           下月
@@ -81,11 +81,11 @@
       <!-- 选中日期摘要 -->
       <view class="mt-24rpx flex items-center rounded-12rpx bg-[#e8f3ff] px-24rpx py-20rpx">
         <view class="mr-20rpx text-48rpx text-[#333] font-semibold leading-none">
-          {{ selectedDayText }}
+          {{ formatDate(selectedDate, 'DD') }}
         </view>
         <view>
           <view class="text-28rpx text-[#333]">
-            {{ selectedWeekdayText }}
+            {{ weekdayLabels[dayjs(selectedDate).day()] }}
           </view>
           <view class="mt-4rpx text-24rpx text-[#999]">
             {{ selectedDate }}
@@ -161,7 +161,7 @@ import dayjs from 'dayjs'
 import { computed, onMounted, ref, watch } from 'vue'
 import { deleteEmployeePersonalNote } from '@/api/hrm/employee/personal-note'
 import { useAccess } from '@/hooks/useAccess'
-import { HrmHomeCalendarItemType } from '@/pages-hrm/utils/constants'
+import { HrmHomeCalendarItemType } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import PersonalNoteForm from './personal-note-form.vue'
 
@@ -199,9 +199,6 @@ const calendarItems = ref<HomeCalendarItem[]>([]) // 日历事项列表
 const showAllEvents = ref(false) // 是否展示全部事项
 const personalNoteVisible = ref(false) // 备忘弹窗
 
-const currentMonthText = computed(() => currentMonth.value.format('YYYY年MM月'))
-const selectedDayText = computed(() => dayjs(selectedDate.value).format('DD'))
-const selectedWeekdayText = computed(() => weekdayLabels[dayjs(selectedDate.value).day()])
 const calendarDateSet = computed(() => new Set(calendarItems.value.map(item => item.date)))
 const dayItems = computed(() => calendarItems.value.filter(item => item.date === selectedDate.value))
 const visibleDayItems = computed(() => showAllEvents.value ? dayItems.value : dayItems.value.slice(0, 4))
