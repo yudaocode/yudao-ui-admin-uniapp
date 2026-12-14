@@ -64,7 +64,7 @@ import { checkCaptcha, getCode } from '@/api/login'
  * VerifySlide
  * @description 滑块
  */
-import { aesEncrypt } from './../utils/ase'
+import { aesEncrypt } from '../utils/aes'
 
 const props = defineProps({
   captchaType: {

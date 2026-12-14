@@ -58,7 +58,7 @@ import { checkCaptcha, getCode } from '@/api/login'
  * VerifyPoints
  * @description 点选
  */
-import { aesEncrypt } from './../utils/ase'
+import { aesEncrypt } from '../utils/aes'
 
 const props = defineProps({
   // 弹出式pop，固定fixed
