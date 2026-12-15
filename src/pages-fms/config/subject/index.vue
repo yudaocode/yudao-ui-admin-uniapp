@@ -58,11 +58,6 @@ function getCategoryLabel(item: FmsSubjectRespVO): string {
   return getDictLabel(DICT_TYPE.FMS_SUBJECT_CATEGORY, `${item.type}-${item.category}`)
 }
 
-/** 获取余额方向名称 */
-function getDirectionLabel(item: FmsSubjectRespVO): string {
-  return getDictLabel(DICT_TYPE.FMS_DEBIT_CREDIT_DIRECTION, item.balanceDirection)
-}
-
 /** 进入子科目层级 */
 function handleEnterChildren(item: FmsSubjectRespVO) {
   breadcrumbRef.value?.enter({ id: item.id!, name: `${item.code} ${item.name}` })
@@ -178,7 +173,7 @@ onUnload(() => {
             </view>
             <!-- 第二行：类别、余额方向 -->
             <view class="mt-12rpx text-24rpx text-[#999]">
-              类别：{{ getCategoryLabel(item) }} · 余额方向：{{ getDirectionLabel(item) }}
+              类别：{{ getCategoryLabel(item) }} · 余额方向：{{ getDictLabel(DICT_TYPE.FMS_DEBIT_CREDIT_DIRECTION, item.balanceDirection) }}
             </view>
             <!-- 第三行：辅助核算、子科目入口 -->
             <view class="mt-12rpx flex items-center justify-between">
