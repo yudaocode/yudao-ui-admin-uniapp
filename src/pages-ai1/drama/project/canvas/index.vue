@@ -248,7 +248,7 @@ async function handleBackToSteps() {
   const previous = pages[pages.length - 2] as any
   const previousRoute = String(previous?.route || previous?.$page?.route || '').replace(/^\//, '')
   const previousId = (previous?.options || previous?.$page?.options)?.id
-  if (previousRoute === 'pages-ai1/drama/project/index' && Number(previousId) === projectId) {
+  if (previousRoute === 'pages-ai1/drama/project/index' && parseId(previousId) === projectId) {
     uni.navigateBack()
   } else {
     uni.redirectTo({ url: `/pages-ai1/drama/project/index?id=${projectId}` })

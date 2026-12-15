@@ -36,7 +36,7 @@ const STEPS = [
 const POLL_INTERVAL = 5000 // 生成中的轮询间隔（毫秒）
 
 const dialog = useDialog()
-const isCreate = computed(() => !props.id)
+const isCreate = computed(() => props.id == null)
 const title = computed(() => isCreate.value ? '新建短剧' : detail.value?.project.name || '加载中') // 标题：新建，或项目名称
 const detail = ref<AiDramaProjectDetailRespVO>()
 const stepIndex = ref(0)
@@ -105,7 +105,9 @@ function handleCreated(id: number) {
 
 /** 打开画布：与分步读写同一项目，返回时刷新详情 */
 function handleOpenCanvas() {
-  uni.navigateTo({ url: `/pages-ai1/drama/project/canvas/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) return
+  uni.navigateTo({ url: `/pages-ai1/drama/project/canvas/index?id=${id}` })
 }
 
 /** 从空白画布开始：只填写名称，创建草稿项目（不调用模型），进入该项目的画布；取消时不创建 */
@@ -165,9 +167,9 @@ watch(running, (value) => {
 
 /** 初始化 */
 onMounted(() => {
-  if (!isCreate.value) {
-    loadDetail()
-  }
+  if (isCreate.value) return
+  if (!parseId(props.id)) return handleBack()
+  loadDetail()
 })
 
 let shown = false

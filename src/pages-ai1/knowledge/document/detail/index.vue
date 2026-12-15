@@ -86,7 +86,9 @@ function handleChunk() {
 
 /** 编辑分段规则 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-ai1/knowledge/document/form/index?id=${props.id}&knowledgeId=${detailData.value?.knowledgeId}` })
+  const id = parseId(props.id)
+  if (!id) return
+  uni.navigateTo({ url: `/pages-ai1/knowledge/document/form/index?id=${id}&knowledgeId=${detailData.value?.knowledgeId}` })
 }
 
 /** 更多操作 */

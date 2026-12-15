@@ -47,11 +47,8 @@ async function loadTree() {
 
 /** 判断物料是否禁用 */
 function isDisabled(item: MesMdItemRespVO): boolean {
-  if (props.itemId && item.id === props.itemId)
-    return true
-  if (props.existingIds.includes(item.id))
-    return true
-  return false
+  if (props.itemId && item.id === props.itemId) return true
+  return props.existingIds.includes(item.id)
 }
 
 /** 判断是否临时选中 */

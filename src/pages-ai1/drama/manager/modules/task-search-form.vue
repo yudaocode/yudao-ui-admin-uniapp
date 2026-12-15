@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { AiModelRespVO } from '@/api/ai1/model/model'
 
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref } from 'vue'
 
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
@@ -8,6 +9,7 @@ import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   models: AiModelRespVO[] // 模型选项
@@ -18,6 +20,7 @@ const emit = defineEmits<{
   reset: []
 }>()
 
+const toast = useToast()
 const visible = ref(false)
 const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
 const formData = reactive({
@@ -53,12 +56,17 @@ const placeholder = computed(() => {
 
 /** 搜索按钮操作 */
 function handleSearch() {
+  const projectId = formData.projectId ? parseId(formData.projectId) : undefined
+  if (formData.projectId && !projectId) {
+    toast.warning('请输入正确的项目编号')
+    return
+  }
   visible.value = false
   emit('search', {
     type: formData.type,
     status: formData.status,
     userId: formData.userId,
-    projectId: formData.projectId ? Number(formData.projectId) : undefined,
+    projectId,
     modelId: formData.modelId,
     updateTime: formatDateRange(formData.updateTime),
   })

@@ -46,7 +46,7 @@ function handleBack() {
 /** 加载详情 */
 async function getDetail() {
   // 新增时，预填来自 query 的文档编号，并加载文档名称展示
-  if (!props.id) {
+  if (props.id == null) {
     const documentId = props.documentId ? parseId(props.documentId) : undefined
     formData.value.documentId = documentId
     if (documentId) {

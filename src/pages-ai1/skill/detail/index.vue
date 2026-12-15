@@ -53,7 +53,9 @@ function handleFile() {
 
 /** 编辑技能 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-ai1/skill/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) return
+  uni.navigateTo({ url: `/pages-ai1/skill/form/index?id=${id}` })
 }
 
 /** 删除技能 */

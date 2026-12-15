@@ -39,7 +39,8 @@ definePage({
 const POLL_INTERVAL = 5000 // 生成中的轮询间隔（毫秒）
 const toast = useToast()
 const dialog = useDialog()
-const { videoModels, imageModelId, videoModelId, resolution, summary, loadModels } = useDramaModels(Number(props.projectId))
+const projectId = parseId(props.projectId) ?? 0 // 项目编号
+const { videoModels, imageModelId, videoModelId, resolution, summary, loadModels } = useDramaModels(projectId)
 const detail = ref<AiDramaProjectDetailRespVO>()
 const shotId = ref(parseId(props.id) ?? 0) // 当前镜头编号；新增时为 0
 const formData = ref<ShotForm>(createShotForm())
@@ -53,7 +54,7 @@ const deleting = ref(false)
 const generating = ref(false) // 生成视频提交状态
 let pollTimer: ReturnType<typeof setTimeout> | undefined
 
-const isCreate = !props.id // 新增镜头：没有镜头编号
+const isCreate = props.id == null // 新增镜头
 const shotIndex = computed(() => detail.value?.storyboards.findIndex(item => item.id === shotId.value) ?? -1)
 const storyboard = computed(() => detail.value?.storyboards[shotIndex.value]) // 当前镜头
 const ready = computed(() => !!detail.value && (isCreate || !!storyboard.value)) // 可以展示：详情已加载，镜头存在或为新增
@@ -85,7 +86,7 @@ const modelText = computed(() => {
 
 /** 返回上一页 */
 function handleBack() {
-  navigateBackPlus(`/pages-ai1/drama/project/index?id=${props.projectId}`)
+  navigateBackPlus(`/pages-ai1/drama/project/index?id=${projectId}`)
 }
 
 /** 加载镜头到表单：复制字段，修改不影响详情；为空时为新增 */
@@ -110,7 +111,7 @@ function syncForm() {
 
 /** 加载项目详情 */
 async function loadDetail() {
-  detail.value = await getDramaProjectDetailMy(Number(props.projectId))
+  detail.value = await getDramaProjectDetailMy(projectId)
   syncForm()
 }
 
@@ -169,16 +170,16 @@ async function handleSwitch(offset: number) {
 
 /** 新增镜头：进入新增页，默认排在最后 */
 function handleCreateShot() {
-  uni.navigateTo({ url: `/pages-ai1/drama/project/shot/index?projectId=${props.projectId}` })
+  uni.navigateTo({ url: `/pages-ai1/drama/project/shot/index?projectId=${projectId}` })
 }
 
 /** 创建镜头：保存后进入该镜头 */
 async function handleCreate() {
   saving.value = true
   try {
-    const id = await createDramaStoryboard(buildShotSaveReq(formData.value, Number(props.projectId)))
+    const id = await createDramaStoryboard(buildShotSaveReq(formData.value, projectId))
     toast.success('保存成功')
-    uni.redirectTo({ url: `/pages-ai1/drama/project/shot/index?id=${id}&projectId=${props.projectId}` })
+    uni.redirectTo({ url: `/pages-ai1/drama/project/shot/index?id=${id}&projectId=${projectId}` })
   } finally {
     saving.value = false
   }
@@ -220,7 +221,7 @@ async function save() {
   const id = shotId.value
   const form = formData.value // 发起的表单：加载镜头时会整体替换
   const snapshot = JSON.stringify(form)
-  await updateDramaStoryboard(buildShotSaveReq(JSON.parse(snapshot), Number(props.projectId), storyboard.value!))
+  await updateDramaStoryboard(buildShotSaveReq(JSON.parse(snapshot), projectId, storyboard.value!))
   if (shotId.value === id && loadedShotId.value === id && (formData.value === form || dirty.value)) {
     loadedSnapshot.value = snapshot
   }
@@ -322,6 +323,7 @@ async function handleUsePreviousLastFrame() {
 
 /** 初始化：显示、从提交记录等返回时刷新详情，并加载默认模型 */
 onShow(async () => {
+  if (!projectId || (!isCreate && !shotId.value)) return handleBack()
   if (!detail.value) {
     toast.loading('加载中...')
     try {

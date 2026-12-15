@@ -107,12 +107,12 @@ function handleDraftSuccess(draft: AiAgentDraftRespVO) {
 
 /** 加载 MCP 选项和 Agent 详情 */
 async function getDetail() {
+  const id = parseId(props.id)
+  if (props.id != null && !id) return handleBack()
   formLoading.value = true
   try {
     mcpList.value = await getSimpleMcpList()
-    if (props.id) {
-      const id = parseId(props.id)
-      if (!id) return handleBack()
+    if (id) {
       const data = await getAgentMy(id)
       // 预设问题可能为空，列表编辑需要数组
       formData.value = { ...data, presetQuestions: data.presetQuestions ?? [] }

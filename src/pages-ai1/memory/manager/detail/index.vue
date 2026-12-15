@@ -43,7 +43,9 @@ async function getDetail() {
 
 /** 编辑记忆 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-ai1/memory/manager/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) return
+  uni.navigateTo({ url: `/pages-ai1/memory/manager/form/index?id=${id}` })
 }
 
 /** 删除记忆 */

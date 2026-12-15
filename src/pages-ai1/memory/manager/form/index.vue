@@ -40,7 +40,6 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) return
   const id = parseId(props.id)
   if (!id) return handleBack()
   formLoading.value = true

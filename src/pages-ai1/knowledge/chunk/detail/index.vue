@@ -37,7 +37,9 @@ async function getDetail() {
 
 /** 编辑分段 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-ai1/knowledge/chunk/form/index?id=${props.id}&documentId=${detailData.value.documentId}` })
+  const id = parseId(props.id)
+  if (!id) return
+  uni.navigateTo({ url: `/pages-ai1/knowledge/chunk/form/index?id=${id}&documentId=${detailData.value.documentId}` })
 }
 
 /** 初始化：编辑返回后刷新 */

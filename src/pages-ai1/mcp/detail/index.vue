@@ -55,7 +55,9 @@ async function getDetail() {
 
 /** 编辑 MCP */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-ai1/mcp/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) return
+  uni.navigateTo({ url: `/pages-ai1/mcp/form/index?id=${id}` })
 }
 
 /** 删除 MCP */

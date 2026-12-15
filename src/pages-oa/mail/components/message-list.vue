@@ -30,8 +30,9 @@ const emit = defineEmits<{ open: [item: OaMailMessageRespVO] }>()
 
 /** 获取列表中显示的联系人 */
 function getCorrespondent(item: OaMailMessageRespVO) {
-  if (props.folderKey === OA_MAIL_FOLDER_KEY.SENT || props.folderKey === OA_MAIL_FOLDER_KEY.DRAFTS)
+  if (props.folderKey === OA_MAIL_FOLDER_KEY.SENT || props.folderKey === OA_MAIL_FOLDER_KEY.DRAFTS) {
     return item.recipients?.join('、') || '（无收件人）'
+  }
   const sender = item.sender || ''
   return sender.replace(/<[^>]*>/g, '').replace(/^"|"$/g, '').trim() || sender
 }

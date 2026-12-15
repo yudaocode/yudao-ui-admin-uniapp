@@ -23,7 +23,7 @@ const props = defineProps<{
   type?: string
 }>()
 
-const isUpdate = computed(() => props.type === 'update' && !!props.id)
+const isUpdate = computed(() => props.type === 'update')
 
 definePage({
   style: {
@@ -87,7 +87,7 @@ async function handleUpdate() {
   try {
     await updateLeave(data)
     toast.success('保存成功')
-    uni.redirectTo({ url: `/pages-bpm/oa/leave/detail/index?id=${props.id}` })
+    uni.redirectTo({ url: `/pages-bpm/oa/leave/detail/index?id=${id}` })
   } finally {
     formLoading.value = false
   }
@@ -241,10 +241,9 @@ watch(
   { deep: true },
 )
 
-/** 重新发起时回填请假信息 */
-async function getDetail() {
-  if (!props.id) return
-  const data = await getLeave(props.id as number)
+/** 编辑或重新发起时回填请假信息 */
+async function getDetail(id: number) {
+  const data = await getLeave(id)
   formData.value.type = data.type
   formData.value.reason = data.reason
   formData.value.startTime = data.startTime
@@ -259,8 +258,12 @@ async function getDetail() {
 
 /** 初始化 */
 onMounted(async () => {
+  if (isUpdate.value || props.id != null) {
+    const id = parseId(props.id)
+    if (!id) return navigateBackPlus('/pages-bpm/oa/leave/index')
+    await getDetail(id)
+  }
   // 编辑模式只加载业务数据，不需要流程预览
-  await getDetail()
   if (isUpdate.value) return
 
   // 获取流程定义详情

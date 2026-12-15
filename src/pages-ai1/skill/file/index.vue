@@ -19,6 +19,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AiSkillFileTypeEnum } from '@/utils/constants'
 import { formatFileSize } from '@/utils/download'
+import { parseId } from '@/utils/id'
 
 import DirectoryPicker from './modules/directory-picker.vue'
 
@@ -123,14 +124,18 @@ function handleBack() {
 
 /** 加载技能信息 */
 async function getSkillInfo() {
-  skill.value = await getSkill(Number(props.skillId))
+  const skillId = parseId(props.skillId)
+  if (!skillId) return
+  skill.value = await getSkill(skillId)
 }
 
 /** 查询文件列表 */
 async function getList() {
+  const skillId = parseId(props.skillId)
+  if (!skillId) return
   loading.value = true
   try {
-    list.value = await getSkillFileList(Number(props.skillId))
+    list.value = await getSkillFileList(skillId)
   } finally {
     loading.value = false
   }
@@ -181,6 +186,8 @@ function handleAction({ item }: { item: { value: string } }) {
 
 /** 新建文件或目录：创建在当前目录 */
 async function handleCreate(directory: boolean) {
+  const skillId = parseId(props.skillId)
+  if (!skillId) return
   let value: string | number | undefined
   try {
     const result = await dialog.prompt({
@@ -195,7 +202,7 @@ async function handleCreate(directory: boolean) {
     return
   }
   await createSkillFile({
-    skillId: Number(props.skillId),
+    skillId,
     parentId: currentParentId.value,
     name: String(value || '').trim(),
     type: directory ? AiSkillFileTypeEnum.DIRECTORY : AiSkillFileTypeEnum.FILE,
@@ -259,9 +266,7 @@ async function handleDelete(node: AiSkillFileRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  if (!props.skillId) {
-    return
-  }
+  if (!parseId(props.skillId)) return
   getSkillInfo()
   getList()
   uni.$on('ai1:skill-file:reload', getList)

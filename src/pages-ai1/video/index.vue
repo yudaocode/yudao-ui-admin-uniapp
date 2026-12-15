@@ -101,8 +101,9 @@ onMounted(() => {
   if (id) {
     detailRef.value?.open(id)
   }
-  if (props.sameId) {
-    applyMarketSame(Number(props.sameId))
+  const sameId = parseId(props.sameId)
+  if (sameId) {
+    applyMarketSame(sameId)
   }
 })
 

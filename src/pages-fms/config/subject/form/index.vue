@@ -27,7 +27,7 @@ import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
-  id?: string
+  id?: number | string
   parentId?: string
   type?: string
 }>()
@@ -222,10 +222,7 @@ async function handleParentChange(value: number | string | (number | string)[] |
 }
 
 /** 加载科目详情 */
-async function getDetail() {
-  if (props.id === undefined) return
-  const id = parseId(props.id)
-  if (!id) return handleBack()
+async function getDetail(id: number) {
   const accountSetId = fmsStore.accountSet?.id
   if (!accountSetId) {
     return
@@ -295,9 +292,11 @@ async function handleSubmit() {
 onMounted(async () => {
   await fmsStore.loadAccountSetList()
   formData.value.accountSetId = fmsStore.accountSet?.id || 0
-  if (props.id) {
+  if (props.id != null) {
+    const id = parseId(props.id)
+    if (!id) return handleBack()
     // 先加载详情确定科目类型，再按类型加载上级选项
-    await getDetail()
+    await getDetail(id)
     await loadOptions()
   } else {
     await loadOptions()

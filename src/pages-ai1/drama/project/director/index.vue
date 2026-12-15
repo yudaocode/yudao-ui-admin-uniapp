@@ -21,6 +21,7 @@ import { computed, onMounted, ref } from 'vue'
 
 import { getDramaDirector, saveDramaDirector } from '@/api/ai1/drama/canvas'
 import { decodeUrlText, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 
 import { newUuid } from '../canvas/canvas'
 import { useDramaAutoSave } from '../canvas/use-auto-save'
@@ -65,7 +66,7 @@ const MAX_IMPORT_SIZE = 1024 * 1024 // 导入的工程上限
 
 const toast = useToast()
 const dialog = useDialog()
-const projectId = Number(props.projectId)
+const projectId = parseId(props.projectId) ?? 0 // 项目编号
 const nodeId = decodeUrlText(props.nodeId) // 预演节点编号
 const sourceId = decodeUrlText(props.sourceId) // 复制来源节点编号
 const nodeTitle = decodeUrlText(props.title) // 预演节点名称

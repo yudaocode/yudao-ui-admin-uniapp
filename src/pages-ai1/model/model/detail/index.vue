@@ -76,8 +76,10 @@ async function handleTest() {
 
 /** 编辑模型 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-ai1/model/model/form/index?id=${props.id}`,
+    url: `/pages-ai1/model/model/form/index?id=${id}`,
   })
 }
 

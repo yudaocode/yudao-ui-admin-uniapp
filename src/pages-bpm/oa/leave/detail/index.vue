@@ -10,6 +10,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | string
@@ -29,8 +30,10 @@ const detailData = ref<Partial<BpmOALeaveRespVO>>({})
 
 /** 编辑业务表单，保存后返回当前详情 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-bpm/oa/leave/create/index?id=${props.id}&type=update`,
+    url: `/pages-bpm/oa/leave/create/index?id=${id}&type=update`,
   })
 }
 
@@ -41,13 +44,14 @@ function handleBack() {
 
 /** 加载请假详情 */
 async function getDetail() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     toast.show('参数错误')
     return
   }
   try {
     toast.loading('加载中...')
-    detailData.value = await getLeave(props.id as number)
+    detailData.value = await getLeave(id)
   } finally {
     toast.close()
   }

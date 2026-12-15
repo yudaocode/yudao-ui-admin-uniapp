@@ -16,6 +16,7 @@ import { getDefaultSearchConfig } from '@/pages-ai1/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, DICT_TYPE, KnowledgeRetrievalModeEnum } from '@/utils/constants'
 import { formatMsDuration } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { toFiniteNumber } from '@/utils/number'
 
 type SearchItem = AiKnowledgeChunkSearchRespVO['list'][number] // 召回命中结果
@@ -134,6 +135,8 @@ function fmt(score?: number) {
 
 /** 调用召回测试接口 */
 async function getRetrievalResult() {
+  const knowledgeId = parseId(props.knowledgeId)
+  if (!knowledgeId) return
   if (!queryContent.value) {
     toast.warning('请输入测试问题')
     return
@@ -142,7 +145,7 @@ async function getRetrievalResult() {
   resp.value = undefined
   try {
     resp.value = await searchKnowledgeChunk({
-      knowledgeId: Number(props.knowledgeId),
+      knowledgeId,
       content: queryContent.value,
       searchConfig: getEffectiveOverrides(),
       rerankModelId: rerankModelId.value,
@@ -187,6 +190,8 @@ function getCompareState(column: CompareColumn): { text: string, type: 'default'
 
 /** 同一问题、同一组参数并行检索两次，只有检索方式不同；检索方式只随本次请求发送 */
 async function handleCompare() {
+  const knowledgeId = parseId(props.knowledgeId)
+  if (!knowledgeId) return
   if (!queryContent.value) {
     toast.warning('请输入测试问题')
     return
@@ -195,7 +200,7 @@ async function handleCompare() {
   comparing.value = true
   compareQuery.value = queryContent.value
   const req: AiKnowledgeChunkSearchReqVO = {
-    knowledgeId: Number(props.knowledgeId),
+    knowledgeId,
     content: queryContent.value,
     searchConfig: getEffectiveOverrides(),
     rerankModelId: rerankModelId.value,
@@ -227,6 +232,8 @@ async function handleCompare() {
 
 /** 保存为库配置：searchConfig 由后端与库配置逐字段合并；不改重排模型时沿用库的重排模型 */
 async function handleSaveConfig() {
+  const knowledgeId = parseId(props.knowledgeId)
+  if (!knowledgeId) return
   try {
     await dialog.confirm({ title: '提示', msg: '确认把本次测试参数保存为知识库配置吗？' })
   } catch {
@@ -235,7 +242,7 @@ async function handleSaveConfig() {
   saving.value = true
   try {
     await updateKnowledgeSearchConfig({
-      id: Number(props.knowledgeId),
+      id: knowledgeId,
       searchConfig: getEffectiveOverrides(),
       rerankModelId: rerankModelId.value ?? knowledge.value?.rerankModelId ?? null,
     })
@@ -255,13 +262,15 @@ function goChunk(item: SearchItem) {
 
 /** 加载知识库 */
 async function loadKnowledge() {
-  knowledge.value = await getKnowledge(Number(props.knowledgeId))
+  const knowledgeId = parseId(props.knowledgeId)
+  if (!knowledgeId) return
+  knowledge.value = await getKnowledge(knowledgeId)
 }
 
 /** 初始化 */
 onMounted(async () => {
   // 参数校验
-  if (!props.knowledgeId) {
+  if (!parseId(props.knowledgeId)) {
     toast.error('知识库 ID 不存在，无法进行召回测试')
     delay(handleBack)
     return

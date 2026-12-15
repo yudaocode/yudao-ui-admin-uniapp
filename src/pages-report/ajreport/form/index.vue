@@ -83,7 +83,7 @@ function handleBack() {
 
 /** 加载详情：带回版本号、可见范围 */
 async function getDetail() {
-  if (!props.id || !domain.value) return
+  if (props.id == null || !domain.value) return
   const id = parseId(props.id)
   if (!id) return handleBack()
   detailLoading.value = true

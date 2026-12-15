@@ -71,7 +71,7 @@ function handleBack() {
 
 /** 加载详情：带回版本号 */
 async function getDetail() {
-  if (!props.id) return
+  if (props.id == null) return
   const id = parseId(props.id)
   if (!id) return handleBack()
   detailLoading.value = true

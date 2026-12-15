@@ -40,7 +40,7 @@ const toast = useToast()
 const title = computed(() => props.id ? '编辑模型' : '新增模型')
 const formLoading = ref(false)
 const formData = ref<Partial<AiModelSaveReqVO>>({
-  providerId: props.providerId ? Number(props.providerId) : undefined,
+  providerId: parseId(props.providerId),
   name: '',
   description: '',
   iconUrl: '',
@@ -154,7 +154,7 @@ function getReasoningFormValue(): AiReasoningFormValue {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (props.id == null) return
   const id = parseId(props.id)
   if (!id) return handleBack()
   const data = await getModel(id)
