@@ -34,7 +34,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { EmployeeQuitInfo } from '@/api/hrm/employee/quit-info'
+import type { HrmEmployeeQuitInfoRespVO } from '@/api/hrm/employee/quit-info'
 import { onMounted, ref, watch } from 'vue'
 import { getEmployeeQuitInfo } from '@/api/hrm/employee/quit-info'
 import { useAccess } from '@/hooks/useAccess'
@@ -54,7 +54,7 @@ const emit = defineEmits<{
 }>()
 
 const { hasAccessByCodes } = useAccess()
-const quitInfo = ref<EmployeeQuitInfo>() // 离职信息
+const quitInfo = ref<HrmEmployeeQuitInfoRespVO>() // 离职信息
 
 /** 加载离职信息 */
 async function getQuitInfo() {

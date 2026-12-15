@@ -75,7 +75,8 @@ import {
   getPortalPerformanceAssessment,
   submitPortalPerformanceAssessmentAppeal,
 } from '@/api/hrm/portal/performance/assessment'
-import { checkHrmPortalAccess, HrmPerformanceAssessmentStageStatus } from '@/pages-hrm/utils'
+import { HrmPerformanceAssessmentStageStatus } from '@/utils/constants'
+import { checkHrmPortalAccess } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 

@@ -52,18 +52,26 @@ export interface OaContactRespVO {
   createTime: Date // 创建时间
 }
 
+/** OA 外部联系人分页 Request VO */
+export interface OaContactPageReqVO extends PageParam {
+  keyword?: string // 姓名、拼音、手机或公司名称关键字
+  categoryId?: number // 分类编号
+  handleStatus?: boolean // 是否已处理
+  alphabet?: string // 姓名拼音首字母，空字符串表示全部
+}
+
 /** 查询我的联系人分页 */
-export function getMyContactPage(params: PageParam) {
+export function getMyContactPage(params: OaContactPageReqVO) {
   return http.get<PageResult<OaContactRespVO>>('/oa/contact/my-page', params)
 }
 
 /** 查询共享给我的联系人分页 */
-export function getReceivedContactPage(params: PageParam) {
+export function getReceivedContactPage(params: OaContactPageReqVO) {
   return http.get<PageResult<OaContactRespVO>>('/oa/contact/received-page', params)
 }
 
 /** 查询我共享的联系人分页 */
-export function getSharedContactPage(params: PageParam) {
+export function getSharedContactPage(params: OaContactPageReqVO) {
   return http.get<PageResult<OaContactRespVO>>('/oa/contact/shared-page', params)
 }
 

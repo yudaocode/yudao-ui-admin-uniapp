@@ -66,14 +66,26 @@ export interface RecruitPostStatusCount {
 }
 
 /** 招聘职位状态修改请求 */
-export interface RecruitPostStatusReq {
+export interface HrmRecruitPostStatusReqVO {
   id: number // 招聘职位编号
   status: number // 职位状态
   stopReason?: string // 停止原因
 }
 
+/** HRM 招聘职位分页 Request VO */
+export interface HrmRecruitPostPageReqVO extends PageParam {
+  postName?: string // 职位名称，模糊匹配
+  jobNature?: number // 工作性质
+  areaId?: number // 工作城市地区编号
+  deptId?: number // 部门编号
+  ownerEmployeeId?: number // 招聘负责人员工编号
+  postTypeId?: number // 职位类型编号
+  status?: number // 职位状态
+  createTime?: string[] // 创建时间
+}
+
 /** 查询招聘职位分页 */
-export function getRecruitPostPage(params: PageParam) {
+export function getRecruitPostPage(params: HrmRecruitPostPageReqVO) {
   return http.get<PageResult<HrmRecruitPostRespVO>>('/hrm/recruit/post/page', params)
 }
 
@@ -103,6 +115,6 @@ export function updateRecruitPost(data: HrmRecruitPostSaveReqVO) {
 }
 
 /** 修改招聘职位状态 */
-export function updateRecruitPostStatus(data: RecruitPostStatusReq) {
+export function updateRecruitPostStatus(data: HrmRecruitPostStatusReqVO) {
   return http.put<boolean>('/hrm/recruit/post/update-status', data)
 }

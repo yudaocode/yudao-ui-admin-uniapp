@@ -281,11 +281,8 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import { createFormSchema } from '@/utils/wot'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import ChannelFormPicker from '@/pages-hrm/recruit/channel/components/channel-form-picker.vue'
-import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
 import {
+  DICT_TYPE,
   HRM_EMPLOYEE_CREATE_ENTRY_STATUSES,
   HRM_EMPLOYEE_NO_PROBATION_MONTHS,
   HRM_EMPLOYEE_NON_FORMAL_STATUSES,
@@ -295,7 +292,10 @@ import {
   HrmEmployeeIdTypeOptions,
   HrmEmployeeStatus,
   HrmEmployeeType,
-} from '@/pages-hrm/utils'
+} from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import ChannelFormPicker from '@/pages-hrm/recruit/channel/components/channel-form-picker.vue'
+import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
 
 const props = defineProps<{
   id?: number | any

@@ -1,12 +1,5 @@
 import { http } from '@/http/http'
 
-/** FMS 账套成员权限级别 */
-export const AccountUserLevel = {
-  OWNER: 1, // 主管
-  READ: 2, // 查看者
-  WRITE: 3, // 会计
-} as const
-
 /** FMS 账套用户更新 Request VO */
 export interface FmsAccountUserUpdateReqVO {
   accountSetId: number // 账套编号

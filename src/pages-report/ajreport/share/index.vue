@@ -7,10 +7,10 @@ import { computed, ref } from 'vue'
 import { delayShare, deleteShare, getSharePage } from '@/api/report/ajreport/share'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { AJ_PERMISSION, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import ReportCard from '../components/report-card.vue'
-import { AJ_SHARE_PERMISSIONS, buildShareLinkUrl, useAdminWeb } from '@/pages-report/ajreport/utils'
+import { buildShareLinkUrl, useAdminWeb } from '@/pages-report/ajreport/utils'
 import SearchForm from './modules/search-form.vue'
 
 definePage({
@@ -32,10 +32,10 @@ const actionItem = ref<AjShareRespVO>()
 let acting = false
 const manageActions = computed(() => {
   const actions: { name: string, value: string }[] = []
-  if (hasAccessByCodes([AJ_SHARE_PERMISSIONS.DELAY])) {
+  if (hasAccessByCodes([AJ_PERMISSION.SHARE.delay])) {
     actions.push({ name: '延期 1 天', value: '1' }, { name: '延期 1 周', value: '7' }, { name: '延期 1 月', value: '30' })
   }
-  if (hasAccessByCodes([AJ_SHARE_PERMISSIONS.DELETE])) {
+  if (hasAccessByCodes([AJ_PERMISSION.SHARE.delete])) {
     actions.push({ name: '删除', value: 'delete' })
   }
   return actions
@@ -142,7 +142,7 @@ async function handleAction({ item }: { item: { value: string } }) {
 
     <!-- 无权限 -->
     <view
-      v-if="!hasAccessByCodes([AJ_SHARE_PERMISSIONS.QUERY])"
+      v-if="!hasAccessByCodes([AJ_PERMISSION.SHARE.query])"
       class="flex flex-1 flex-col items-center px-48rpx pt-200rpx text-center"
     >
       <wd-icon name="lock" size="96rpx" color="#faad14" />

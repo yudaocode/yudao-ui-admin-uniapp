@@ -5,7 +5,7 @@ import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
 import { onUnload } from '@dcloudio/uni-app'
 
 import { getAccountSet } from '@/api/fms/config/account-set'
-import { AccountUserLevel } from '@/api/fms/config/account-user'
+import { FmsAccountUserLevelEnum } from '@/utils/constants'
 import { useAccess } from '@/hooks/useAccess'
 import { formatFmsStartTime } from '@/pages-fms/utils'
 import { navigateBackPlus } from '@/utils'
@@ -26,17 +26,17 @@ const { hasAccessByCodes } = useAccess()
 const detailData = ref<FmsAccountSetRespVO>({} as FmsAccountSetRespVO)
 
 const canEdit = computed(() =>
-  detailData.value.level === AccountUserLevel.OWNER
+  detailData.value.level === FmsAccountUserLevelEnum.OWNER
   && hasAccessByCodes(['fms:config:account-set:update']),
 ) // 主管才可编辑账套
 const canAuthorize = computed(() =>
-  detailData.value.level === AccountUserLevel.OWNER
+  detailData.value.level === FmsAccountUserLevelEnum.OWNER
   && hasAccessByCodes(['fms:config:account-set:authorize']),
 ) // 主管才可授权成员
 const canInitialize = computed(() =>
   !!detailData.value.id
   && !detailData.value.initialized
-  && detailData.value.level !== AccountUserLevel.READ
+  && detailData.value.level !== FmsAccountUserLevelEnum.READ
   && hasAccessByCodes(['fms:config:account-set:initialize']),
 ) // 未初始化且非查看者才可开始记账
 

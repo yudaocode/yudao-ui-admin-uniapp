@@ -37,7 +37,7 @@ function getPlanTimeText(item: MesWmStockTakingPlanRespVO) {
   if (!start && !end) {
     return ''
   }
-  return `${start} ~ ${end}`
+  return `${start} 至 ${end}`
 }
 
 /** 加载分页数据 */

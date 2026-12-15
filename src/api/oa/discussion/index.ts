@@ -47,7 +47,7 @@ export interface OaDiscussionRespVO {
 }
 
 /** OA 讨论回复 */
-export interface DiscussionReply {
+export interface OaDiscussionReplyRespVO {
   id?: number // 回复编号
   discussionId: number // 讨论编号
   userId?: number // 回复人用户编号
@@ -60,16 +60,30 @@ export interface DiscussionReply {
   liked?: boolean // 当前用户是否已点赞
   likeUserNames?: string[] // 点赞人用户昵称列表
   createTime?: Date // 创建时间
-  children?: DiscussionReply[] // 楼层内的子回复
+  children?: OaDiscussionReplyRespVO[] // 楼层内的子回复
+}
+
+/** OA 讨论分页 Request VO */
+export interface OaDiscussionPageReqVO extends PageParam {
+  title?: string // 标题
+  type?: number // 讨论类型
+  userId?: number // 发布人用户编号
+  createTime?: string[] // 创建时间范围
+}
+
+/** OA 讨论回复分页 Request VO */
+export interface OaDiscussionReplyPageReqVO extends PageParam {
+  discussionId: number // 讨论编号
+  userId?: number // 回复人用户编号
 }
 
 /** 查询讨论分页 */
-export function getDiscussionPage(params: PageParam) {
+export function getDiscussionPage(params: OaDiscussionPageReqVO) {
   return http.get<PageResult<OaDiscussionRespVO>>('/oa/discussion/page', params)
 }
 
 /** 查询管理范围内的讨论分页 */
-export function getDiscussionManagePage(params: PageParam) {
+export function getDiscussionManagePage(params: OaDiscussionPageReqVO) {
   return http.get<PageResult<OaDiscussionRespVO>>('/oa/discussion/manage-page', params)
 }
 
@@ -94,8 +108,8 @@ export function deleteDiscussion(id: number) {
 }
 
 /** 查询讨论回复分页，sortOrder 控制楼层时间排序 */
-export function getDiscussionReplyPage(params: PageParam & { discussionId: number, userId?: number }, sortOrder: 'asc' | 'desc' = 'asc') {
-  return http.get<PageResult<DiscussionReply>>('/oa/discussion-reply/page', {
+export function getDiscussionReplyPage(params: OaDiscussionReplyPageReqVO, sortOrder: 'asc' | 'desc' = 'asc') {
+  return http.get<PageResult<OaDiscussionReplyRespVO>>('/oa/discussion-reply/page', {
     ...params,
     // SortablePageParam 的列表参数按 Spring 下标风格传递
     'sortingFields[0].field': 'createTime',

@@ -112,12 +112,12 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import {
   DICT_TYPE,
+  HrmEmployeeStatus,
   HrmEmployeeStatusTab,
   HrmEmployeeSurveyType,
   HrmEmployeeTodoType,
 } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { HrmEmployeeStatus } from '@/pages-hrm/utils'
 import SearchForm from './components/search-form.vue'
 
 defineOptions({

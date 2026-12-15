@@ -9,9 +9,8 @@ import { onMounted, ref } from 'vue'
 
 import { deleteSpeech, getSpeechPage } from '@/api/ai1/speech'
 import { useAccess } from '@/hooks/useAccess'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 import {
-  formatSpeechSize,
+  AI_LIST_LOADING_MORE,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechStatusTagType,
@@ -20,6 +19,7 @@ import {
 import { navigateBackPlus } from '@/utils'
 import { AiSpeechStatusEnum, AiSpeechStatusLabels, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { formatFileSize } from '@/utils/download'
 
 import SearchForm from './modules/search-form.vue'
 
@@ -155,7 +155,7 @@ onUnload(() => {
             <dict-tag :type="DICT_TYPE.AI_PLATFORM" :value="item.platform" />
           </view>
           <view class="mt-8rpx truncate text-24rpx text-[#999]">
-            {{ item.model }} · {{ getSpeechVoiceLabel(item) }} · {{ getSpeechFormatLabel(item.format) }} · {{ formatSpeechSpeed(item.speed) }} · {{ formatSpeechSize(item.audioSize) }}
+            {{ item.model }} · {{ getSpeechVoiceLabel(item) }} · {{ getSpeechFormatLabel(item.format) }} · {{ formatSpeechSpeed(item.speed) }} · {{ formatFileSize(item.audioSize) }}
           </view>
           <view v-if="item.status === AiSpeechStatusEnum.FAIL" class="line-clamp-2 mt-8rpx break-all text-24rpx text-[#f5222d]">
             {{ item.errorMessage }}

@@ -41,7 +41,7 @@ export interface HrmAttendanceClockRespVO {
 }
 
 /** 员工实际班次与允许打卡时间 */
-export interface AttendanceClockShift {
+export interface HrmAttendanceClockShiftRespVO {
   startTime: Date // 上班时间
   endTime: Date // 下班时间
   clockInStartTime: Date // 上班打卡开始时间
@@ -50,8 +50,21 @@ export interface AttendanceClockShift {
   clockOutEndTime: Date // 下班打卡结束时间
 }
 
+/** HRM 打卡记录分页 Request VO */
+export interface HrmAttendanceClockPageReqVO extends PageParam {
+  search?: string // 员工姓名或工号，模糊匹配
+  employeeId?: number // 员工编号
+  deptIds?: number[] // 部门编号数组
+  type?: number // 考勤打卡类型
+  status?: number // 考勤打卡状态
+  sourceTypes?: number[] // 来源类型数组
+  address?: string // 打卡地点，模糊匹配
+  attendanceTime?: string[] // 上班日期范围
+  clockTime?: string[] // 实际打卡时间范围
+}
+
 /** 查询考勤打卡分页 */
-export function getAttendanceClockPage(params: PageParam) {
+export function getAttendanceClockPage(params: HrmAttendanceClockPageReqVO) {
   return http.get<PageResult<HrmAttendanceClockRespVO>>('/hrm/attendance/clock/page', params)
 }
 
@@ -65,7 +78,7 @@ export function getAttendanceClockShift(params: {
   employeeId: number
   attendanceTime: string
 }) {
-  return http.get<AttendanceClockShift | undefined>('/hrm/attendance/clock/get-shift', params)
+  return http.get<HrmAttendanceClockShiftRespVO | undefined>('/hrm/attendance/clock/get-shift', params)
 }
 
 /** 新增考勤打卡 */

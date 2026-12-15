@@ -19,13 +19,23 @@ export interface Note {
   createTime?: Date // 创建时间
 }
 
+/** OA 笔记分页 Request VO */
+export interface OaNotePageReqVO extends PageParam {
+  title?: string // 标题
+  categoryId?: number // 目录编号
+  type?: number // 笔记类型
+  priority?: number // 优先级
+  favorite?: boolean // 是否收藏
+  createTime?: string[] // 创建时间范围
+}
+
 /** 查询我的笔记分页 */
-export function getMyNotePage(params: PageParam) {
+export function getMyNotePage(params: OaNotePageReqVO) {
   return http.get<PageResult<Note>>('/oa/note/my-page', params)
 }
 
 /** 查询共享给我的笔记分页 */
-export function getReceivedNotePage(params: PageParam) {
+export function getReceivedNotePage(params: OaNotePageReqVO) {
   return http.get<PageResult<Note>>('/oa/note/received-page', params)
 }
 

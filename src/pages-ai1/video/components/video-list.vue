@@ -7,7 +7,7 @@ import { getVideoDetail, getVideoMarketPage, getVideoMyPage } from '@/api/ai1/vi
 import { getIntDictOptions } from '@/hooks/useDict'
 import { AiVideoStatusEnum, DICT_TYPE, isAiVideoRunning } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 
 const props = withDefaults(defineProps<{
   square?: boolean // 是否公开作品（视频市场）：不展示删除，展示作者

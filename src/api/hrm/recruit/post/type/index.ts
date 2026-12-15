@@ -1,7 +1,7 @@
 import { http } from '@/http/http'
 
 /** 招聘职位类型 */
-export interface RecruitPostType {
+export interface HrmRecruitPostTypeRespVO {
   id: number // 职位类型编号
   name: string // 类型名称
   parentId: number // 父类型编号
@@ -12,5 +12,5 @@ export interface RecruitPostType {
 
 /** 查询招聘职位类型列表 */
 export function getRecruitPostTypeList(params?: { status?: number }) {
-  return http.get<RecruitPostType[]>('/hrm/recruit/post-type/list', params)
+  return http.get<HrmRecruitPostTypeRespVO[]>('/hrm/recruit/post-type/list', params)
 }

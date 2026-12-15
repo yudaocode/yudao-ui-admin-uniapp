@@ -51,8 +51,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { EmployeeQuitInfo } from '@/api/hrm/employee/quit-info'
-import type { PortalEmployee } from '@/api/hrm/portal/employee'
+import type { HrmEmployeeQuitInfoRespVO } from '@/api/hrm/employee/quit-info'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
 import { onMounted, ref } from 'vue'
 import { getPortalEmployeeQuitInfo } from '@/api/hrm/portal/employee/quit-info'
 import { DICT_TYPE } from '@/utils/constants'
@@ -64,10 +64,10 @@ import {
 } from '@/pages-hrm/utils'
 
 defineProps<{
-  employee: PortalEmployee
+  employee: HrmPortalEmployeeRespVO
 }>()
 
-const quitInfo = ref<EmployeeQuitInfo>() // 离职信息
+const quitInfo = ref<HrmEmployeeQuitInfoRespVO>() // 离职信息
 
 /** 获得当前员工离职信息 */
 async function getQuitInfo() {

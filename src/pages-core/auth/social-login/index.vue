@@ -21,9 +21,7 @@
 </template>
 
 <script lang="ts" setup>
-import { isPositiveId, parseId } from '@/utils/id'
-
-import type { SocialLoginPurpose } from '@/utils/social-login'
+import type { SocialLoginPurpose } from '@/utils/social'
 import { computed, ref } from 'vue'
 import { AUTH_THIRD_LOGIN_NOT_BIND_CODE } from '@/api/login'
 import { bindSocialUser } from '@/api/system/social/user'
@@ -31,10 +29,11 @@ import { LOGIN_PAGE, SOCIAL_LOGIN_PAGE } from '@/router/config'
 import { useTokenStore } from '@/store/token'
 import { useUserStore } from '@/store/user'
 import { redirectAfterLogin } from '@/utils'
+import { isPositiveId, parseId } from '@/utils/id'
 import {
   saveSocialLoginContext,
   takeSocialLoginContext,
-} from '@/utils/social-login'
+} from '@/utils/social'
 import Header from '../components/header.vue'
 
 defineOptions({

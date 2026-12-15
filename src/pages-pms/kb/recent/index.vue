@@ -7,8 +7,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 
 import { getKnowledgeRecentViewRecordList } from '@/api/pms/kb/interaction/view-record'
 import { getDictLabel } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-import { PmsKnowledgeObjectType } from '@/pages-pms/kb/utils'
+import { DICT_TYPE, PmsKnowledgeObjectType } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 

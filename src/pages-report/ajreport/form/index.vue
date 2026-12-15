@@ -12,9 +12,9 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { AJ_DOCUMENT_TYPES, AJ_REPORT_TYPE, AJ_VIEW_SCOPE, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import { AJ_DOCUMENT_TYPES, AJ_DOMAIN_CONFIG, AJ_REPORT_TYPE, AJ_VIEW_SCOPE, parseDomain } from '@/pages-report/ajreport/utils'
+import { AJ_DOMAIN_CONFIG, parseDomain } from '@/pages-report/ajreport/utils'
 
 const props = defineProps<{
   domain?: string // 管理域：document 数据报表、dashboard 大屏

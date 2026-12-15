@@ -1,5 +1,4 @@
 /** AI 知识库相关的预设与工具；选项文案走字典 ai1_knowledge_ */
-// TODO @AI：是不是要想办法，怎么放到 utils 里；
 
 import {
   KnowledgeDedupActionEnum,
@@ -49,31 +48,6 @@ export const KnowledgeSupportedFileTypes = ['TXT', 'MARKDOWN', 'MDX', 'PDF', 'HT
 
 /** 文档单文件大小上限（MB） */
 export const KnowledgeMaxFileSize = 15
-
-/** 格式化文件大小 */
-export function formatKnowledgeFileSize(size?: number) {
-  if (size === undefined || size === null) {
-    return ''
-  }
-  if (size < 1024) {
-    return `${size} B`
-  }
-  if (size < 1024 * 1024) {
-    return `${(size / 1024).toFixed(1)} KB`
-  }
-  return `${(size / 1024 / 1024).toFixed(1)} MB`
-}
-
-/** 格式化耗时 */
-export function formatKnowledgeDuration(ms?: number) {
-  if (ms === undefined || ms === null) {
-    return ''
-  }
-  if (ms < 1000) {
-    return `${ms} ms`
-  }
-  return `${(ms / 1000).toFixed(1)} s`
-}
 
 /** 默认的检索配置（后端缺省值） */
 export function getDefaultSearchConfig() {

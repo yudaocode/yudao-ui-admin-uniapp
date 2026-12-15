@@ -235,9 +235,9 @@
 
 <script lang="ts" setup>
 import type {
+  HrmPortalPerformanceScorePreviewRespVO,
   PerformanceAssessmentQuota,
   PortalPerformanceAssessment,
-  PortalPerformanceScorePreview,
 } from '@/api/hrm/portal/performance/assessment'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -248,15 +248,13 @@ import {
   rejectPortalPerformanceAssessmentReviewStage,
   scorePortalPerformanceAssessment,
 } from '@/api/hrm/portal/performance/assessment'
+import { checkHrmPortalAccess, isCompletionRateQuota, isValidActualValue } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
 import {
-  checkHrmPortalAccess,
+  DICT_TYPE,
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceRaterType,
-  isCompletionRateQuota,
-  isValidActualValue,
-} from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+} from '@/utils/constants'
 import { formatDecimal } from '@/utils/number'
 
 const props = defineProps<{
@@ -278,7 +276,7 @@ const loading = ref(false) // 加载中
 const submitting = ref(false) // 提交中
 const detail = ref<PortalPerformanceAssessment>({}) // 详情数据
 const stageComment = ref('') // 阶段评语
-const scorePreview = ref<PortalPerformanceScorePreview>() // 分数预览
+const scorePreview = ref<HrmPortalPerformanceScorePreviewRespVO>() // 分数预览
 let previewTimer: ReturnType<typeof setTimeout> | undefined
 let cancelPreview: (() => void) | undefined // 取消进行中的试算回调
 

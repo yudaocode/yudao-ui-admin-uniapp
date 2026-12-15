@@ -6,9 +6,8 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { getKnowledgeDocument, getKnowledgeDocumentProcessList } from '@/api/ai1/knowledge/document'
 import { getDictLabel } from '@/hooks/useDict'
+import { KnowledgeImportResultOptions } from '@/pages-ai1/utils'
 import { DICT_TYPE, KnowledgeDocumentProcessStatusEnum, KnowledgeImportResultEnum } from '@/utils/constants'
-
-import { KnowledgeImportResultOptions } from '../../../constants'
 
 const props = defineProps<{
   modelValue: DocumentImportForm // 导入表单，只读

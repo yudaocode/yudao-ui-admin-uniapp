@@ -302,7 +302,7 @@ export function useMessageSender(options: {
     let message: SendMessageResponse
     try {
       message = await requestSendMessage(context, clientMessageId, type, content, sendOptions)
-    } catch {
+    } catch (error) {
       if (options.isLocalMessageDeleted(clientMessageId)) {
         await cleanupDeletedMessage(context, localMessage)
         return false
@@ -313,7 +313,8 @@ export function useMessageSender(options: {
         await cleanupDeletedMessage(context, appliedMessage)
         return false
       }
-      if (appliedMessage.status === ImMessageStatus.FAILED) {
+      // 只提示本地错误（如会话不支持发送），接口错误不重复提示
+      if (appliedMessage.status === ImMessageStatus.FAILED && error instanceof Error) {
         toast.error('发送失败，点击状态可重试')
       }
       return appliedMessage.status === ImMessageStatus.NORMAL && !!appliedMessage.id
@@ -408,7 +409,7 @@ export function useMessageSender(options: {
         content,
         state.options,
       )
-    } catch {
+    } catch (error) {
       if (options.isLocalMessageDeleted(data.clientMessageId)) {
         await cleanupDeletedUploadMessage(state)
         return false
@@ -420,7 +421,8 @@ export function useMessageSender(options: {
         return false
       }
       uploadMessages.delete(data.clientMessageId)
-      if (appliedMessage.status === ImMessageStatus.FAILED) {
+      // 只提示本地错误（如会话不支持发送），接口错误不重复提示
+      if (appliedMessage.status === ImMessageStatus.FAILED && error instanceof Error) {
         toast.error('发送失败，点击状态可重试')
       }
       return appliedMessage.status === ImMessageStatus.NORMAL && !!appliedMessage.id
@@ -509,7 +511,7 @@ export function useMessageSender(options: {
         receipt: item.receiptStatus === ImMessageReceiptStatus.PENDING,
       }
       message = await requestSendMessage(context, item.clientMessageId, item.type, item.content, sendOptions)
-    } catch {
+    } catch (error) {
       if (options.isLocalMessageDeleted(item.clientMessageId)) {
         await cleanupDeletedMessage(context, item)
         return
@@ -519,7 +521,8 @@ export function useMessageSender(options: {
         await cleanupDeletedMessage(context, appliedMessage)
         return
       }
-      if (appliedMessage.status === ImMessageStatus.FAILED) {
+      // 只提示本地错误（如会话不支持发送），接口错误不重复提示
+      if (appliedMessage.status === ImMessageStatus.FAILED && error instanceof Error) {
         toast.error('重试失败')
       }
       return

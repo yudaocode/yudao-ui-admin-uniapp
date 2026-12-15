@@ -14,10 +14,9 @@ import {
 } from '@/api/fms/config/auxiliary/item'
 import { getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
 import { useAccess } from '@/hooks/useAccess'
-import { FmsAuxiliaryType } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { CommonStatusEnum, DICT_TYPE, FMS_AUXILIARY_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 
@@ -42,7 +41,7 @@ const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>()
 const deleting = ref(false)
 const statusUpdating = ref(false)
 
-const isInventory = computed(() => auxiliaryType.value?.type === FmsAuxiliaryType.INVENTORY)
+const isInventory = computed(() => auxiliaryType.value?.type === FMS_AUXILIARY_TYPE.INVENTORY)
 const canUpdate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:auxiliary:update'])) // 仅账套可写且有更新权限时可编辑、修改状态
 const canDelete = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:auxiliary:delete'])) // 仅账套可写且有删除权限时可删除
 

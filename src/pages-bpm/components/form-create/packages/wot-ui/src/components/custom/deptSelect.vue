@@ -299,7 +299,6 @@ async function doLoadOptions() {
     deptOptions.value = []
     flatDeptOptions.value = []
     loadError.value = '部门选项加载失败，请稍后重试'
-    showLoadError(loadError.value)
   } finally {
     loading.value = false
   }
@@ -426,13 +425,6 @@ function findDeptOption(value: CustomSelectValue) {
     || (item.id !== undefined && isSameValue(item.id, value))
     || isSameValue(item.name, value),
   )
-}
-
-function showLoadError(message: string) {
-  uni.showToast({
-    icon: 'none',
-    title: message,
-  })
 }
 </script>
 

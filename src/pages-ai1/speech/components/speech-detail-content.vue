@@ -6,7 +6,6 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
   canPlaySpeech,
   downloadSpeech,
-  formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechStatusTagType,
@@ -15,6 +14,7 @@ import {
 } from '@/pages-ai1/utils'
 import { AiSpeechStatusEnum, AiSpeechStatusLabels, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { formatFileSize } from '@/utils/download'
 
 import AsrAudioPlayer from '../../asr/components/asr-audio-player.vue'
 
@@ -82,7 +82,7 @@ function copy(text?: string) {
         <wd-cell title="音色" :value="getSpeechVoiceLabel(detail)" />
         <wd-cell title="音频格式" :value="getSpeechFormatLabel(detail.format)" />
         <wd-cell title="语速" :value="formatSpeechSpeed(detail.speed)" />
-        <wd-cell title="音频大小" :value="formatSpeechSize(detail.audioSize)" />
+        <wd-cell title="音频大小" :value="formatFileSize(detail.audioSize)" />
         <wd-cell title="创建时间" :value="formatDateTime(detail.createTime)" />
         <wd-cell title="完成时间" :value="formatDateTime(detail.finishTime)" />
       </wd-cell-group>

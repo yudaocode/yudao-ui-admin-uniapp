@@ -7,10 +7,9 @@ import { onMounted, onUnmounted, ref } from 'vue'
 
 import { getDramaProjectPage, updateDramaProjectPublicStatus } from '@/api/ai1/drama/project'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDramaDuration } from '@/pages-ai1/utils'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 import { AiDramaStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { formatDateTime, formatSeconds } from '@/utils/date'
 
 import ProjectSearchForm from './project-search-form.vue'
 
@@ -123,7 +122,7 @@ onUnmounted(() => {
           <text>· 成片：</text>
           <dict-tag v-if="item.composeStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="item.composeStatus" />
           <text v-else>未合成</text>
-          <text v-if="item.composeStatus === AiDramaStatusEnum.SUCCESS">· {{ formatDramaDuration(item.composeDuration) }}</text>
+          <text v-if="item.composeStatus === AiDramaStatusEnum.SUCCESS && item.composeDuration != null">· {{ formatSeconds(item.composeDuration) }}</text>
         </view>
         <view class="mt-12rpx text-22rpx text-[#999]">
           #{{ item.id }} · 更新于 {{ formatDateTime(item.updateTime) }}

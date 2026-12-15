@@ -20,7 +20,7 @@
 <script lang="ts" setup>
 import { isPositiveId, parseId } from '@/utils/id'
 
-import type { TenantVO } from '@/api/login'
+import type { TenantRespVO } from '@/api/system/tenant'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -41,7 +41,7 @@ const userStore = useUserStore()
 const tenantEnabled = computed(
   () => import.meta.env.VITE_APP_TENANT_ENABLE === 'true',
 ) // 租户开关：通过环境变量控制
-const tenantList = ref<TenantVO[]>([]) // 租户列表数据
+const tenantList = ref<TenantRespVO[]>([]) // 租户列表数据
 const pickerVisible = ref<Record<string, boolean>>({})
 const tenantLoading = ref(false) // 租户信息初始化状态
 
@@ -104,7 +104,7 @@ function handleOpen() {
 }
 
 /** 根据域名或 appId 获取租户 */
-async function fetchTenantByWebsite(): Promise<TenantVO | null> {
+async function fetchTenantByWebsite(): Promise<TenantRespVO | null> {
   try {
     let website: string | null = null
 

@@ -46,7 +46,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HomeCalendarItem, TeamHomeStatistics } from '@/api/hrm/home'
+import type { HrmHomeCalendarItemRespVO, HrmTeamHomeStatisticsRespVO } from '@/api/hrm/home'
 import { onMounted, ref } from 'vue'
 import { getTeamHomeCalendar, getTeamHomeStatisticsSummary } from '@/api/hrm/home'
 import { navigateBackPlus } from '@/utils'
@@ -63,7 +63,7 @@ definePage({
 })
 
 const loading = ref(false) // 加载中
-const summary = ref<TeamHomeStatistics>() // 工作台汇总数据
+const summary = ref<HrmTeamHomeStatisticsRespVO>() // 工作台汇总数据
 
 /** 返回上一页 */
 function handleBack() {
@@ -81,12 +81,12 @@ async function getSummary() {
 }
 
 /** 团队日历中的员工事项支持跳转详情 */
-function isCalendarItemClickable(item: HomeCalendarItem) {
+function isCalendarItemClickable(item: HrmHomeCalendarItemRespVO) {
   return item.type !== HrmHomeCalendarItemType.NOTE && !!item.typeId
 }
 
 /** 打开下属员工档案 */
-function openCalendarItem(item: HomeCalendarItem) {
+function openCalendarItem(item: HrmHomeCalendarItemRespVO) {
   if (item.typeId) {
     uni.navigateTo({
       url: `/pages-hrm/employee/detail/index?id=${item.typeId}`,

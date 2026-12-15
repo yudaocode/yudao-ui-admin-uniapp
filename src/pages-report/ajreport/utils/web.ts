@@ -1,8 +1,8 @@
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { isApp, isH5 } from '@uni-helper/uni-env'
+import { AJ_DOCUMENT_TYPES } from '@/utils/constants'
 import { isPositiveId } from '@/utils/id'
 import { openUrl } from '@/utils/url'
-import { AJ_DOCUMENT_TYPES } from './constants'
 
 /**
  * 管理后台（PC）的 AJ 查看页、设计器入口

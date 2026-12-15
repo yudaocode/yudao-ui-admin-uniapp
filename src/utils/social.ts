@@ -1,6 +1,6 @@
-import { isPositiveId } from '@/utils/id'
 import { getSocialAuthRedirect } from '@/api/login'
 import { SOCIAL_LOGIN_PAGE } from '@/router/config'
+import { isPositiveId } from '@/utils/id'
 
 export type SocialLoginPurpose = 'login' | 'bind'
 

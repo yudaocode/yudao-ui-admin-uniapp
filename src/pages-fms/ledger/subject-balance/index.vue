@@ -6,7 +6,8 @@ import { getLedgerSubjectBalanceList } from '@/api/fms/ledger'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { FMS_SUBJECT_LEVEL_MAX, FmsSubjectBalanceNodeType, formatFmsAmount } from '@/pages-fms/utils'
+import { formatFmsAmount } from '@/pages-fms/utils'
+import { FMS_SUBJECT_BALANCE_NODE_TYPE, FMS_SUBJECT_LEVEL_MAX } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 
@@ -54,7 +55,7 @@ function handleBack() {
 
 /** 科目节点是否可下钻明细账 */
 function canOpenDetail(node: FmsLedgerSubjectBalanceRespVO) {
-  return node.nodeType === FmsSubjectBalanceNodeType.SUBJECT && hasAccessByCodes(['fms:ledger:detail:query'])
+  return node.nodeType === FMS_SUBJECT_BALANCE_NODE_TYPE.SUBJECT && hasAccessByCodes(['fms:ledger:detail:query'])
 }
 
 /** 节点标题点击：科目节点下钻明细账 */

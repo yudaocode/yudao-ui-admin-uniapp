@@ -79,14 +79,14 @@ import type { HrmPerformancePlanSaveReqVO } from '@/api/hrm/performance/plan'
 import { computed } from 'vue'
 import { getPerformanceAssessmentTemplate } from '@/api/hrm/performance/config/assessment-template'
 import {
-  formatHrmPerformanceRaterLevel,
   HRM_PERFORMANCE_RATER_MAX_LEVEL,
   HrmPerformanceHandlerTypeOptions,
   HrmPerformanceQuotaSettingType,
   HrmPerformanceRaterType,
   HrmPerformanceScoreCalculation,
   HrmPerformanceUpperLimitType,
-} from '@/pages-hrm/utils'
+} from '@/utils/constants'
+import { formatHrmPerformanceRaterLevel } from '@/pages-hrm/utils'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
 import AssessmentConfigEditor from '@/pages-hrm/performance/config/assessment-template/components/assessment-config-editor.vue'
 

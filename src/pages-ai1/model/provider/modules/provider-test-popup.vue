@@ -5,6 +5,7 @@ import { ref, watch } from 'vue'
 
 import { testModelProvider } from '@/api/ai1/model/provider'
 import { DICT_TYPE } from '@/utils/constants'
+import { formatMsDuration } from '@/utils/date'
 
 const props = defineProps<{
   modelValue: boolean
@@ -66,7 +67,7 @@ watch(() => props.modelValue, (value) => {
         <!-- 测试明细 -->
         <wd-cell-group border>
           <wd-cell title="模型供应商" :value="provider?.name" />
-          <wd-cell title="耗时" :value="`${result.elapsedMs} ms`" />
+          <wd-cell title="耗时" :value="formatMsDuration(result.elapsedMs)" />
           <wd-cell title="HTTP 状态码" :value="result.httpCode === 0 ? '0（网络异常，未收到响应）' : result.httpCode" />
           <wd-cell title="是否连通">
             <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="result.connectable" />

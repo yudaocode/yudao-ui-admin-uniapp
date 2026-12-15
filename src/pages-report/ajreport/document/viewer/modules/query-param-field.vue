@@ -2,7 +2,7 @@
 import type { AjExcelParamConfig } from '@/pages-report/ajreport/utils'
 import dayjs from 'dayjs'
 import { computed, ref } from 'vue'
-import { AJ_EXCEL_PARAM_TYPE } from '@/pages-report/ajreport/utils'
+import { AJ_EXCEL_PARAM_TYPE } from '@/utils/constants'
 
 const props = defineProps<{
   label: string

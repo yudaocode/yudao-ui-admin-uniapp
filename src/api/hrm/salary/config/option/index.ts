@@ -19,7 +19,7 @@ export interface SalaryOption {
 }
 
 /** 工资表薪资项新增 */
-export interface SalaryOptionReq {
+export interface HrmSalaryOptionSaveReqVO {
   parentCode?: number // 父薪资项编码
   name: string // 薪资项名称
   remark?: string // 备注
@@ -33,7 +33,7 @@ export interface SalaryOptionValue {
 }
 
 /** 新增工资表薪资项 */
-export function createSalaryOption(data: SalaryOptionReq) {
+export function createSalaryOption(data: HrmSalaryOptionSaveReqVO) {
   return http.post<number>('/hrm/salary/option/create', data)
 }
 

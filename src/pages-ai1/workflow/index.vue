@@ -8,7 +8,7 @@ import { getWorkflowPage } from '@/api/ai1/workflow'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 
 import TestForm from './components/test-form.vue'
 

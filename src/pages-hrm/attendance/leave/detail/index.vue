@@ -50,7 +50,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AttendanceLeave } from '@/api/hrm/attendance/leave'
+import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getAttendanceLeave } from '@/api/hrm/attendance/leave'
@@ -70,7 +70,7 @@ definePage({
 })
 
 const toast = useToast()
-const detailData = ref<AttendanceLeave>({ // 详情数据
+const detailData = ref<HrmAttendanceLeaveRespVO>({ // 详情数据
   type: '',
   day: 0,
 })

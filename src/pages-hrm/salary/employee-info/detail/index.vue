@@ -153,8 +153,8 @@
 import { parseId } from '@/utils/id'
 
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
-import type { SalaryChangeRecord } from '@/api/hrm/salary/change-record'
-import type { SalaryEmployeeInfo } from '@/api/hrm/salary/employee-info'
+import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
+import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { getEmployee } from '@/api/hrm/employee'
@@ -179,7 +179,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const employee = ref<HrmEmployeeRespVO>({} as HrmEmployeeRespVO) // 员工档案
-const salaryEmployee = ref<SalaryEmployeeInfo>({}) // 薪资档案
+const salaryEmployee = ref<HrmSalaryEmployeeInfoRespVO>({}) // 薪资档案
 const tabIndex = ref(0) // 当前页签
 const changeRecordListRef = ref<InstanceType<typeof ChangeRecordList>>() // 调薪记录
 const tabs = [ // tab 配置
@@ -208,7 +208,7 @@ async function getDetail() {
 }
 
 /** 打开定薪/调薪表单 */
-function openSetSalary(record?: SalaryChangeRecord) {
+function openSetSalary(record?: HrmSalaryChangeRecordRespVO) {
   if (!props.id) {
     return
   }

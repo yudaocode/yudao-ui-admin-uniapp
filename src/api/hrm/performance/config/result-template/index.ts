@@ -28,6 +28,11 @@ export interface HrmPerformanceResultTemplateRespVO {
   updateTime?: Date // 更新时间
 }
 
+/** HRM 绩效结果模板分页 Request VO */
+export interface HrmPerformanceResultTemplatePageReqVO extends PageParam {
+  name?: string // 结果模板名称，模糊匹配
+}
+
 /** 创建绩效结果模板 */
 export function createPerformanceResultTemplate(data: HrmPerformanceResultTemplateSaveReqVO) {
   return http.post<number>('/hrm/performance/result-template/create', data)
@@ -56,7 +61,7 @@ export function getPerformanceResultTemplate(id: number) {
 }
 
 /** 获得绩效结果模板分页 */
-export function getPerformanceResultTemplatePage(params: PageParam) {
+export function getPerformanceResultTemplatePage(params: HrmPerformanceResultTemplatePageReqVO) {
   return http.get<PageResult<HrmPerformanceResultTemplateRespVO>>('/hrm/performance/result-template/page', params)
 }
 

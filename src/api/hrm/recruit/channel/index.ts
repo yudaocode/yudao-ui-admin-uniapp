@@ -21,19 +21,25 @@ export interface HrmRecruitChannelRespVO {
 }
 
 /** 招聘渠道状态修改 */
-export interface RecruitChannelStatusReq {
+export interface HrmRecruitChannelStatusReqVO {
   id: number // 招聘渠道编号
   status: number // 状态
 }
 
 /** 招聘渠道删除 */
-export interface RecruitChannelDeleteReq {
+export interface HrmRecruitChannelDeleteReqVO {
   id: number // 待删除招聘渠道编号
   transferChannelId: number // 承接招聘渠道编号
 }
 
+/** HRM 招聘渠道分页 Request VO */
+export interface HrmRecruitChannelPageReqVO extends PageParam {
+  name?: string // 渠道名称，模糊匹配
+  status?: number // 状态
+}
+
 /** 查询招聘渠道分页 */
-export function getRecruitChannelPage(params: PageParam) {
+export function getRecruitChannelPage(params: HrmRecruitChannelPageReqVO) {
   return http.get<PageResult<HrmRecruitChannelRespVO>>('/hrm/recruit/channel/page', params)
 }
 
@@ -58,11 +64,11 @@ export function updateRecruitChannel(data: HrmRecruitChannelSaveReqVO) {
 }
 
 /** 修改招聘渠道状态 */
-export function updateRecruitChannelStatus(data: RecruitChannelStatusReq) {
+export function updateRecruitChannelStatus(data: HrmRecruitChannelStatusReqVO) {
   return http.put<boolean>('/hrm/recruit/channel/update-status', data)
 }
 
 /** 删除招聘渠道 */
-export function deleteRecruitChannel(data: RecruitChannelDeleteReq) {
+export function deleteRecruitChannel(data: HrmRecruitChannelDeleteReqVO) {
   return http.delete<boolean>('/hrm/recruit/channel/delete', data)
 }

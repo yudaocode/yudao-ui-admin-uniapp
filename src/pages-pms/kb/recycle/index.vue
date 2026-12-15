@@ -21,12 +21,11 @@ import {
   restoreKnowledgeRecycle,
 } from '@/api/pms/kb/recycle'
 import { getDictLabel } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, PmsKnowledgeObjectType } from '@/utils/constants'
 import LibrarySearchPicker from '@/pages-pms/kb/library/components/library-search-picker.vue'
-import { formatKnowledgeFileSize, PmsKnowledgeObjectType } from '@/pages-pms/kb/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import { openFile } from '@/utils/download'
+import { formatFileSize, openFile } from '@/utils/download'
 import { isHtmlContent, sanitizeRichText } from '@/utils/format'
 import { parseId } from '@/utils/id'
 
@@ -220,7 +219,7 @@ onMounted(async () => {
           </view>
           <view class="mb-12rpx text-24rpx text-[#999]">
             {{ item.deleteUserName }} 删除于 {{ formatDateTime(item.deleteTime) }}
-            <text v-if="item.fileSize != null"> · {{ formatKnowledgeFileSize(item.fileSize) }}</text>
+            <text v-if="item.fileSize != null"> · {{ formatFileSize(item.fileSize) }}</text>
           </view>
           <view class="flex justify-end gap-16rpx">
             <wd-button size="small" variant="plain" @click="handleRestore(item)">

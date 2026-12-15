@@ -12,11 +12,11 @@ import { searchKnowledgeChunk, searchKnowledgeChunkForCompare } from '@/api/ai1/
 import { getKnowledge, updateKnowledgeSearchConfig } from '@/api/ai1/knowledge/knowledge'
 import { getSimpleModelList } from '@/api/ai1/model/model'
 import { getDictLabel } from '@/hooks/useDict'
+import { getDefaultSearchConfig } from '@/pages-ai1/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, DICT_TYPE, KnowledgeRetrievalModeEnum } from '@/utils/constants'
+import { formatMsDuration } from '@/utils/date'
 import { toFiniteNumber } from '@/utils/number'
-
-import { getDefaultSearchConfig } from '../constants'
 
 type SearchItem = AiKnowledgeChunkSearchRespVO['list'][number] // 召回命中结果
 
@@ -398,7 +398,7 @@ onMounted(async () => {
                 {{ column.state.text }}
               </wd-tag>
               <text v-if="compare[column.mode].resp?.diagnostics?.costMs?.total != null" class="ml-auto text-22rpx text-[#999]">
-                {{ compare[column.mode].resp!.diagnostics!.costMs!.total }} ms
+                {{ formatMsDuration(compare[column.mode].resp!.diagnostics!.costMs!.total) }}
               </text>
             </view>
             <view v-if="compare[column.mode].status === 'error'" class="rounded-8rpx bg-[#fff1f0] p-16rpx text-24rpx text-[#f5222d]">
@@ -444,7 +444,7 @@ onMounted(async () => {
           <wd-tag>融合 {{ resp.diagnostics.fusedCount ?? 0 }} 条</wd-tag>
           <wd-tag>重排 {{ resp.diagnostics.rerankCount ?? 0 }} 条</wd-tag>
           <wd-tag v-for="(cost, name) in stageCosts" :key="name" type="success">
-            {{ name }} {{ cost }} ms
+            {{ name }} {{ formatMsDuration(cost) }}
           </wd-tag>
         </view>
         <view v-if="resp?.degraded" class="mt-16rpx rounded-12rpx bg-[#fffbe6] p-20rpx text-24rpx text-[#d48806]">

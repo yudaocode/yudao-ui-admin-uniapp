@@ -40,7 +40,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { UserProfileVO } from '@/api/system/user/profile'
+import type { UserProfileRespVO } from '@/api/system/user/profile'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getUserProfile, updateUserProfile } from '@/api/system/user/profile'
@@ -61,7 +61,7 @@ definePage({
 const toast = useToast()
 const userStore = useUserStore()
 const loading = ref(true) // 用户信息加载状态
-const userProfile = ref<UserProfileVO | null>(null)
+const userProfile = ref<UserProfileRespVO | null>(null)
 
 // 头像裁剪相关
 const showCropper = ref(false)

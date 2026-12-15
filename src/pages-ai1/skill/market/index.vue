@@ -7,7 +7,7 @@ import { ref } from 'vue'
 import { getSkillMarketPage } from '@/api/ai1/skill'
 import MarketCard from '@/pages-ai1/components/market-card.vue'
 import { navigateBackPlus } from '@/utils'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 
 definePage({
   style: {

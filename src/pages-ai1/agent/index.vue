@@ -8,7 +8,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 
 import { deleteAgentMy, getAgentMyPage } from '@/api/ai1/agent'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

@@ -16,16 +16,14 @@ import {
 } from '@/api/ai1/knowledge/document'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, KnowledgeChunkStrategyEnum, KnowledgeDocumentProcessStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { openAttachment } from '@/utils/download'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-
+import { formatDateTime, formatMsDuration } from '@/utils/date'
+import { formatFileSize, openAttachment } from '@/utils/download'
 import {
-  formatKnowledgeDuration,
-  formatKnowledgeFileSize,
+  AI_LIST_LOADING_MORE,
   isKnowledgeDocumentProcessing,
   isKnowledgeDocumentUnfinished,
-} from '../constants'
+} from '@/pages-ai1/utils'
+
 import DocumentImagesPopup from './components/document-images-popup.vue'
 import DocumentPreviewPopup from './components/document-preview-popup.vue'
 import SearchForm from './modules/search-form.vue'
@@ -316,14 +314,14 @@ onUnload(() => {
               <view class="mt-8rpx flex flex-wrap items-center gap-12rpx text-24rpx text-[#999]">
                 <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_DOCUMENT_SOURCE" :value="item.source" />
                 <text>{{ item.fileType }}</text>
-                <text>{{ formatKnowledgeFileSize(item.fileSize) }}</text>
+                <text>{{ formatFileSize(item.fileSize) }}</text>
                 <text v-if="item.pageCount != null">{{ item.pageCount }} 页</text>
               </view>
             </view>
             <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_PROCESS_STATUS" :value="item.processStatus" />
           </view>
           <view class="text-24rpx text-[#666]">
-            分段 {{ item.chunkCount }} · 图片 {{ item.imageCount ?? 0 }} · 耗时 {{ formatKnowledgeDuration(item.processDuration) }}
+            分段 {{ item.chunkCount }} · 图片 {{ item.imageCount ?? 0 }} · 耗时 {{ formatMsDuration(item.processDuration) }}
           </view>
           <view
             v-if="item.processStatus === KnowledgeDocumentProcessStatusEnum.FAIL"

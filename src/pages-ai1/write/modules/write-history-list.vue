@@ -6,7 +6,7 @@ import { onMounted, onUnmounted, ref } from 'vue'
 import { getWritePage } from '@/api/ai1/write'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 
 const list = ref<AiWriteRespVO[]>([])
 const pagingRef = ref<any>()

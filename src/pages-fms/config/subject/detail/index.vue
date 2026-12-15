@@ -15,10 +15,9 @@ import {
   updateSubjectStatus,
 } from '@/api/fms/config/subject'
 import { useAccess } from '@/hooks/useAccess'
-import { FMS_SUBJECT_PARENT_ID_ROOT, FmsSubjectStatus } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, FMS_SUBJECT_PARENT_ID_ROOT, FMS_SUBJECT_STATUS } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 const props = defineProps<{
@@ -104,13 +103,13 @@ async function handleStatusChange() {
   if (!accountSetId) {
     return
   }
-  const status = detailData.value.status === FmsSubjectStatus.ENABLED
-    ? FmsSubjectStatus.DISABLED
-    : FmsSubjectStatus.ENABLED
+  const status = detailData.value.status === FMS_SUBJECT_STATUS.ENABLED
+    ? FMS_SUBJECT_STATUS.DISABLED
+    : FMS_SUBJECT_STATUS.ENABLED
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认${status === FmsSubjectStatus.ENABLED ? '启用' : '停用'}科目“${detailData.value.code} ${detailData.value.name}”吗？`,
+      msg: `确认${status === FMS_SUBJECT_STATUS.ENABLED ? '启用' : '停用'}科目“${detailData.value.code} ${detailData.value.name}”吗？`,
     })
   } catch {
     return
@@ -118,7 +117,7 @@ async function handleStatusChange() {
   statusUpdating.value = true
   try {
     await updateSubjectStatus(accountSetId, [props.id], status)
-    toast.success(status === FmsSubjectStatus.ENABLED ? '启用成功' : '停用成功')
+    toast.success(status === FMS_SUBJECT_STATUS.ENABLED ? '启用成功' : '停用成功')
     uni.$emit('fms:config:subject:reload')
     await getDetail()
   } finally {
@@ -210,8 +209,8 @@ onUnload(() => {
         <wd-cell title="数量核算" :value="detailData.quantityAccounting ? (detailData.quantityUnit ? `启用（${detailData.quantityUnit}）` : '启用') : '不启用'" />
         <wd-cell title="现金项" :value="detailData.cash ? '是' : '否'" />
         <wd-cell title="状态">
-          <wd-tag :type="detailData.status === FmsSubjectStatus.ENABLED ? 'success' : 'danger'" plain>
-            {{ detailData.status === FmsSubjectStatus.ENABLED ? '启用' : '停用' }}
+          <wd-tag :type="detailData.status === FMS_SUBJECT_STATUS.ENABLED ? 'success' : 'danger'" plain>
+            {{ detailData.status === FMS_SUBJECT_STATUS.ENABLED ? '启用' : '停用' }}
           </wd-tag>
         </wd-cell>
         <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
@@ -231,7 +230,7 @@ onUnload(() => {
           :loading="statusUpdating"
           @click="handleStatusChange"
         >
-          {{ detailData.status === FmsSubjectStatus.ENABLED ? '停用' : '启用' }}
+          {{ detailData.status === FMS_SUBJECT_STATUS.ENABLED ? '停用' : '启用' }}
         </wd-button>
         <wd-button
           v-if="fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:subject:create'])"

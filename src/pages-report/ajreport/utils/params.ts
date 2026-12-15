@@ -1,4 +1,4 @@
-import { AJ_EXCEL_PARAM_TYPE } from './constants'
+import { AJ_EXCEL_PARAM_TYPE } from '@/utils/constants'
 
 /** Excel 查询参数的控件设置：同源 viewConfig.ts 的 AjExcelParamConfig；没有设置的参数按文本框显示，标签为参数名 */
 export interface AjExcelParamConfig {

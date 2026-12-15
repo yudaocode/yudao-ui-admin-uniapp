@@ -34,7 +34,7 @@ export interface MailProvider {
 }
 
 /** OA 邮箱文件夹 */
-export interface MailFolder {
+export interface OaMailFolderRespVO {
   key: string // 目录查询标识，自定义目录为编号字符串
   name: string // 显示名称
   unreadCount?: number // 未读数量
@@ -77,6 +77,15 @@ export interface OaMailMessageRespVO {
   size?: number // 邮件大小，单位字节
   content?: string // 安全 HTML 正文
   attachments?: MailAttachment[] // 附件
+}
+
+/** 邮件分页 Request VO */
+export interface OaMailMessagePageReqVO extends PageParam {
+  accountId: number // 邮箱账号编号
+  folderKey: string // 文件夹类型
+  keyword?: string // 主题或发件人
+  readStatus?: boolean // 是否已读
+  hasAttach?: boolean // 是否有附件
 }
 
 /** 查询本人邮箱账号列表 */
@@ -151,17 +160,11 @@ export function deleteMailProvider(id: number) {
 
 /** 查询邮箱文件夹列表 */
 export function getMailFolderList(accountId: number) {
-  return http.get<MailFolder[]>(`/oa/mail-folder/list?accountId=${accountId}`)
+  return http.get<OaMailFolderRespVO[]>(`/oa/mail-folder/list?accountId=${accountId}`)
 }
 
 /** 查询邮件分页 */
-export function getMailMessagePage(params: PageParam & {
-  accountId: number
-  folderKey: string
-  keyword?: string
-  readStatus?: boolean
-  hasAttach?: boolean
-}) {
+export function getMailMessagePage(params: OaMailMessagePageReqVO) {
   return http.get<PageResult<OaMailMessageRespVO>>('/oa/mail-message/page', params)
 }
 

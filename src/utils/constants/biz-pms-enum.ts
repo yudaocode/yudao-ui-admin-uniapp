@@ -1,3 +1,5 @@
+// ========== PMS 知识库 ==========
+
 /** PMS 知识库文档类型 */
 export const PmsKnowledgeDocumentType = {
   RICH_TEXT: 3,

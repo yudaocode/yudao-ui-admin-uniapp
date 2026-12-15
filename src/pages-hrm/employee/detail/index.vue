@@ -256,15 +256,15 @@ import { computed, ref } from 'vue'
 import { cancelEmployeeQuit, deleteEmployee, getEmployee } from '@/api/hrm/employee'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
 import {
-  formatEmployeeIdType,
+  DICT_TYPE,
   HrmBizType,
   HrmEmployeeChangeType,
   HrmEmployeeEntryStatus,
   HrmEmployeeStatus,
-} from '@/pages-hrm/utils'
+} from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { formatEmployeeIdType } from '@/pages-hrm/utils'
 import CertificateList from '../components/certificate-list.vue'
 import ChangeForm from '../components/change-form.vue'
 import ChangeRecordList from '../components/change-record-list.vue'

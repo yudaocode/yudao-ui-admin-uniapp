@@ -1,5 +1,5 @@
 import type { SalaryOption } from '@/api/hrm/salary/config/option'
-import type { SalaryMonthEmployeeRecord } from '@/api/hrm/salary/month-record/employee'
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 
 /** 获得工资表表头中的明细项，跳过空分类 */
 export function getSalaryLeafOptions(options?: SalaryOption[]): SalaryOption[] {
@@ -7,13 +7,13 @@ export function getSalaryLeafOptions(options?: SalaryOption[]): SalaryOption[] {
 }
 
 /** 获得员工指定薪资项金额 */
-export function getSalaryOptionValue(employeeRecord: SalaryMonthEmployeeRecord, optionCode: number) {
+export function getSalaryOptionValue(employeeRecord: HrmSalaryMonthEmployeeRecordRespVO, optionCode: number) {
   return employeeRecord.optionValues?.find(option => option.code === optionCode)?.value
 }
 
 /** 更新员工指定薪资项金额 */
 export function updateSalaryOptionValue(
-  employeeRecord: SalaryMonthEmployeeRecord,
+  employeeRecord: HrmSalaryMonthEmployeeRecordRespVO,
   optionCode: number,
   value: number | null | undefined,
 ) {

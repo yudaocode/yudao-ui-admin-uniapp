@@ -5,7 +5,8 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onUnmounted, ref, watch } from 'vue'
 
 import { playMusic } from '@/api/ai1/music'
-import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils'
+import { getMusicTitle } from '@/pages-ai1/utils'
+import { formatSeconds } from '@/utils/date'
 
 const emit = defineEmits<{
   change: [state: { id?: number, playing: boolean }] // 当前歌曲、播放状态变化
@@ -178,7 +179,7 @@ defineExpose({ play, close })
 
     <!-- 进度 -->
     <view class="mt-8rpx flex items-center gap-16rpx">
-      <text class="w-72rpx text-right text-22rpx text-[#999]">{{ formatMusicDuration(currentTime) }}</text>
+      <text class="w-72rpx text-right text-22rpx text-[#999]">{{ formatSeconds(currentTime) }}</text>
       <view class="min-w-0 flex-1">
         <wd-slider
           v-model="sliderValue"
@@ -189,7 +190,7 @@ defineExpose({ play, close })
           @change="handleSeek"
         />
       </view>
-      <text class="w-72rpx text-22rpx text-[#999]">{{ formatMusicDuration(duration || current.duration) }}</text>
+      <text class="w-72rpx text-22rpx text-[#999]">{{ formatSeconds(duration || current.duration) }}</text>
     </view>
   </view>
 </template>

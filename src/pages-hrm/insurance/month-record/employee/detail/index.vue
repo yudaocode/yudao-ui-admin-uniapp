@@ -118,14 +118,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { InsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
+import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { getInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
 import { useAccess } from '@/hooks/useAccess'
-import { formatHrmDate, formatHrmInsuranceProjectName, HrmInsuranceSchemeType } from '@/pages-hrm/utils'
+import { formatHrmDate, formatHrmInsuranceProjectName } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import { formatDisplayPercent, formatYuan } from '@/utils/number'
 
 const props = defineProps<{
@@ -141,7 +141,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const detailData = ref<InsuranceMonthEmployeeRecord>({ // 详情数据
+const detailData = ref<HrmInsuranceMonthEmployeeRecordRespVO>({ // 详情数据
   socialSecurityProjectList: [],
   providentFundProjectList: [],
 })

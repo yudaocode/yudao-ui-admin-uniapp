@@ -9,9 +9,9 @@ import { exportDocument, previewDocument, printDocument } from '@/api/report/ajr
 import { getReportByCode } from '@/api/report/ajreport/report'
 import { useAccess } from '@/hooks/useAccess'
 import { decodeUrlText, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { AJ_DOCUMENT_TYPES, AJ_EXCEL_EXPORT_TYPE, AJ_PERMISSION, AJ_REPORT_TYPE, DICT_TYPE } from '@/utils/constants'
 import { formatFileSize } from '@/utils/download'
-import { AJ_DOCUMENT_TYPES, AJ_EXCEL_EXPORT_TYPE, AJ_REPORT_TYPE, AJ_VIEW_PERMISSIONS, buildParamGroups, buildSetParamText, cleanExpiredReportFiles, openReportFile, parseExcelParamConfigs, parseSetParam } from '@/pages-report/ajreport/utils'
+import { buildParamGroups, buildSetParamText, cleanExpiredReportFiles, openReportFile, parseExcelParamConfigs, parseSetParam } from '@/pages-report/ajreport/utils'
 import QueryParamField from './modules/query-param-field.vue'
 
 const props = defineProps<{
@@ -188,7 +188,7 @@ async function handleExport() {
 
 /** 初始化 */
 onMounted(() => {
-  if (hasAccessByCodes(AJ_VIEW_PERMISSIONS.DOCUMENT)) {
+  if (hasAccessByCodes([AJ_PERMISSION.DOCUMENT.query, AJ_PERMISSION.DOCUMENT.design])) {
     cleanExpiredReportFiles()
     loadPreview()
   }
@@ -206,7 +206,7 @@ onMounted(() => {
 
     <!-- 无权限 -->
     <view
-      v-if="!hasAccessByCodes(AJ_VIEW_PERMISSIONS.DOCUMENT)"
+      v-if="!hasAccessByCodes([AJ_PERMISSION.DOCUMENT.query, AJ_PERMISSION.DOCUMENT.design])"
       class="flex flex-col items-center px-48rpx pt-200rpx text-center"
     >
       <wd-icon name="lock" size="96rpx" color="#faad14" />

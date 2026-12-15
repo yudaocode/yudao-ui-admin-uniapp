@@ -13,7 +13,7 @@ import { getSimpleModelProviderList } from '@/api/ai1/model/provider'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDateTime, formatMsDuration } from '@/utils/date'
 
 const props = defineProps<{ id?: number | any }>()
 
@@ -61,7 +61,7 @@ async function handleTest() {
   testing.value = true
   try {
     const result = await testModel(Number(props.id))
-    const detail = `${result.message}${result.elapsedMs !== undefined ? `（${result.elapsedMs}ms）` : ''}`
+    const detail = `${result.message}${result.elapsedMs != null ? `（${formatMsDuration(result.elapsedMs)}）` : ''}`
     if (result.success) {
       toast.success(detail)
     } else {

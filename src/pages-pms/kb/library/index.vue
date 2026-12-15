@@ -13,7 +13,7 @@ import { deleteKnowledgeLibrary, getKnowledgeLibraryPage } from '@/api/pms/kb/li
 import { getKnowledgeGroupList, moveKnowledgeLibraryToGroup } from '@/api/pms/kb/library/group'
 import { exitKnowledgeLibrary } from '@/api/pms/kb/library/member'
 import { useAccess } from '@/hooks/useAccess'
-import { PmsKnowledgeGroupType, PmsKnowledgeObjectType } from '@/pages-pms/kb/utils'
+import { PmsKnowledgeGroupType, PmsKnowledgeObjectType } from '@/utils/constants'
 import { useUserStore } from '@/store/user'
 import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'

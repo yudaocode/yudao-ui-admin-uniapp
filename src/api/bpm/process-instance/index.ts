@@ -8,7 +8,7 @@ import type {
 import { http } from '@/http/http'
 
 /** 用户精简信息 VO */
-export interface UserSimpleBaseVO {
+export interface UserSimpleRespVO {
   id: number // 用户编号
   nickname: string // 用户昵称
   avatar?: string // 用户头像
@@ -44,7 +44,7 @@ export interface BpmProcessInstanceRespVO {
   createTime?: Date // 创建时间（任务列表的 processInstance 返回）
   startTime?: Date // 发起时间
   endTime?: Date // 结束时间
-  startUser?: UserSimpleBaseVO // 发起的用户
+  startUser?: UserSimpleRespVO // 发起的用户
   businessKey?: string // 业务的唯一标识
   formVariables?: Record<string, any> // 提交的表单值
   processDefinition?: BpmProcessDefinitionRespVO // 流程定义
@@ -79,7 +79,7 @@ export interface BpmApprovalDetailRespVO {
 /** 审批详情的活动节点 */
 export interface BpmApprovalDetailActivityNode {
   candidateStrategy?: BpmCandidateStrategyEnum // 候选人策略
-  candidateUsers?: UserSimpleBaseVO[] // 候选人用户列表
+  candidateUsers?: UserSimpleRespVO[] // 候选人用户列表
   endTime?: Date // 节点结束时间
   id: string // 节点编号
   name: string // 节点名称
@@ -93,15 +93,15 @@ export interface BpmApprovalDetailActivityNode {
 /** 审批详情的活动节点任务 */
 export interface BpmApprovalDetailActivityNodeTask {
   id: string // 任务编号
-  assigneeUser: UserSimpleBaseVO // 任务处理人
-  ownerUser: UserSimpleBaseVO // 任务所属人
+  assigneeUser: UserSimpleRespVO // 任务处理人
+  ownerUser: UserSimpleRespVO // 任务所属人
   reason: string // 审批意见
   attachments?: string[] // 附件
   signPicUrl: string // 签名照片
   status: number // 任务状态
   revisionTargetNode?: string // 退回修改的目标节点
   revisionTargetNodeName?: string // 退回修改的目标节点名称
-  revisionAssigneeUser?: UserSimpleBaseVO // 退回修改的处理人
+  revisionAssigneeUser?: UserSimpleRespVO // 退回修改的处理人
 }
 
 /** 抄送流程分页 Request VO */
@@ -115,7 +115,7 @@ export interface BpmProcessInstanceCopyRespVO {
   id: number // 抄送主键
   processInstanceId: string // 流程实例编号
   processInstanceName: string // 流程实例的名称
-  startUser: UserSimpleBaseVO // 发起人
+  startUser: UserSimpleRespVO // 发起人
   createTime: Date // 抄送时间
   summary?: {
     key: string

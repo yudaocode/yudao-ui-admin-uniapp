@@ -107,7 +107,10 @@ async function open() {
     await loadOptions()
   }
   if (loadError.value && !loading.value) {
-    showLoadError(loadError.value)
+    // 字典缓存整体为空说明字典接口失败，不用本地原因覆盖接口返回的失败原因
+    if (!props.rule.props?.dictType || Object.keys(dictStore.dictCache).length > 0) {
+      showLoadError(loadError.value)
+    }
     if (options.value.length === 0) {
       return
     }
@@ -143,7 +146,6 @@ async function loadOptions() {
     console.error('加载字典选项失败:', error)
     options.value = []
     loadError.value = '字典选项加载失败，请稍后重试'
-    showLoadError(loadError.value)
   } finally {
     loading.value = false
   }

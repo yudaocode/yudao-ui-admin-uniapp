@@ -39,8 +39,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { FileStorage } from '@/api/oa/file'
+import type { OaFileStorageRespVO } from '@/api/oa/file'
 import { formatFileSize } from '@/utils/download'
 
-defineProps<{ storage?: FileStorage }>()
+defineProps<{ storage?: OaFileStorageRespVO }>()
 </script>

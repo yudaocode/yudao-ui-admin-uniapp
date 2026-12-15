@@ -58,7 +58,7 @@
 
 <script lang="ts" setup>
 import type { SalaryOption } from '@/api/hrm/salary/config/option'
-import type { SalaryMonthEmployeeRecord } from '@/api/hrm/salary/month-record/employee'
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { getSalaryMonthRecord } from '@/api/hrm/salary/month-record'
@@ -66,10 +66,10 @@ import {
   getSalaryMonthEmployeeRecordList,
   updateSalaryMonthEmployeeRecordList,
 } from '@/api/hrm/salary/month-record/employee'
+import { HRM_SALARY_COMPUTED_OPTION_CODES } from '@/utils/constants'
 import {
   getSalaryLeafOptions,
   getSalaryOptionValue,
-  HRM_SALARY_COMPUTED_OPTION_CODES,
   updateSalaryOptionValue,
 } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
@@ -88,7 +88,7 @@ definePage({
 
 const toast = useToast()
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<SalaryMonthEmployeeRecord>({}) // 员工工资
+const formData = ref<HrmSalaryMonthEmployeeRecordRespVO>({}) // 员工工资
 const leafOptions = ref<SalaryOption[]>([]) // 叶子薪资项
 
 const editableOptions = computed(() => { // 可编辑薪资项

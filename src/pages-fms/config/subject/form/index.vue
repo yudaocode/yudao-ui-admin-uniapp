@@ -19,14 +19,9 @@ import {
   updateSubject,
 } from '@/api/fms/config/subject'
 import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
-import {
-  FMS_SUBJECT_PARENT_ID_ROOT,
-  FmsDebitCreditDirection,
-  FmsSubjectType,
-} from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, FMS_DEBIT_CREDIT_DIRECTION, FMS_SUBJECT_PARENT_ID_ROOT, FMS_SUBJECT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
@@ -55,9 +50,9 @@ const formData = ref<FmsSubjectSaveReqVO>({
   code: '',
   name: '',
   parentId: parseId(props.parentId) || FMS_SUBJECT_PARENT_ID_ROOT,
-  type: Number(props.type) || FmsSubjectType.ASSET,
+  type: Number(props.type) || FMS_SUBJECT_TYPE.ASSET,
   category: undefined as unknown as number,
-  balanceDirection: FmsDebitCreditDirection.DEBIT,
+  balanceDirection: FMS_DEBIT_CREDIT_DIRECTION.DEBIT,
   auxiliaryTypeIds: [],
   currencyIds: [],
   quantityAccounting: false,

@@ -8,7 +8,7 @@ import { ref } from 'vue'
 import { deleteDramaProjectMy, getDramaProjectMyPage } from '@/api/ai1/drama/project'
 import { DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 
 const toast = useToast()
 const dialog = useDialog()

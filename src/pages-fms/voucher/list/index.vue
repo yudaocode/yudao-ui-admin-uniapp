@@ -8,7 +8,8 @@ import dayjs from 'dayjs'
 import { getVoucherPage } from '@/api/fms/voucher'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
-import { FmsVoucherStatus, formatFmsAmount } from '@/pages-fms/utils'
+import { formatFmsAmount } from '@/pages-fms/utils'
+import { FMS_VOUCHER_STATUS } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
@@ -183,7 +184,7 @@ onUnload(() => {
               <wd-tag v-if="item.closingGenerated" type="info" plain>
                 结账生成
               </wd-tag>
-              <wd-tag v-else-if="item.status === FmsVoucherStatus.APPROVED" type="success" plain>
+              <wd-tag v-else-if="item.status === FMS_VOUCHER_STATUS.APPROVED" type="success" plain>
                 已审核
               </wd-tag>
               <wd-tag v-else type="warning" plain>

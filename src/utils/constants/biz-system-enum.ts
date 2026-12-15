@@ -67,3 +67,12 @@ export const SystemUserSocialTypeEnum = {
     source: 'wechat_mini_program',
   },
 }
+
+/**
+ * 用户性别枚举
+ */
+export const SystemUserSexEnum = {
+  UNKNOWN: 0, // 未知
+  MALE: 1, // 男
+  FEMALE: 2, // 女
+}

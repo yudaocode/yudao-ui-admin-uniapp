@@ -5,7 +5,8 @@ import type { FmsClosingSchemeRespVO } from '@/api/fms/closing/scheme'
 import { getClosingSchemeList } from '@/api/fms/closing/scheme'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
-import { FmsClosingType, formatFmsAmount } from '@/pages-fms/utils'
+import { formatFmsAmount } from '@/pages-fms/utils'
+import { FMS_CLOSING_TYPE } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 
@@ -115,7 +116,7 @@ onMounted(async () => {
                 <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
                   {{ item.name }}
                 </view>
-                <wd-tag v-if="item.type === FmsClosingType.PROFIT_LOSS" type="primary" plain>
+                <wd-tag v-if="item.type === FMS_CLOSING_TYPE.PROFIT_LOSS" type="primary" plain>
                   结转损益
                 </wd-tag>
                 <wd-tag v-else-if="item.periodEnd" type="warning" plain>

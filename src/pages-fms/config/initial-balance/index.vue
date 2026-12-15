@@ -14,14 +14,8 @@ import { getAccountSet } from '@/api/fms/config/account-set'
 import { getInitialBalanceList, saveInitialBalance } from '@/api/fms/config/initial-balance'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
-import {
-  FmsDebitCreditDirection,
-  FmsSubjectType,
-  FmsSubjectTypeOptions,
-  formatFmsAmount,
-  formatFmsQuantity,
-  formatFmsStartTime,
-} from '@/pages-fms/utils'
+import { formatFmsAmount, formatFmsQuantity, formatFmsStartTime } from '@/pages-fms/utils'
+import { FMS_DEBIT_CREDIT_DIRECTION, FMS_SUBJECT_TYPE, FMS_SUBJECT_TYPE_OPTIONS } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 
@@ -79,7 +73,7 @@ const fmsStore = useFmsStore()
 const loading = ref(false)
 const saving = ref(false)
 const edited = ref(false)
-const subjectType = ref<number>(FmsSubjectType.ASSET)
+const subjectType = ref<number>(FMS_SUBJECT_TYPE.ASSET)
 const loadedSubjectType = ref<number>(subjectType.value) // 当前列表对应的科目类别
 const tableData = ref<ViewRow[]>([]) // 平铺行数据
 const accountStartMonth = ref('') // 账套启用期间，格式为 YYYY-MM
@@ -93,7 +87,7 @@ const editable = computed(() =>
   && !!fmsStore.currentMonth
   && fmsStore.currentMonth === accountStartMonth.value,
 ) // 是否可编辑：结账后初始余额不可修改
-const showProfitLoss = computed(() => !isJanuary.value && subjectType.value === FmsSubjectType.PROFIT_LOSS)
+const showProfitLoss = computed(() => !isJanuary.value && subjectType.value === FMS_SUBJECT_TYPE.PROFIT_LOSS)
 
 const canSave = computed(() => editable.value && fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:initial-balance:update'])) // 启用期间可编辑、账套可写且有修改权限时才允许保存
 
@@ -151,7 +145,7 @@ async function handleTypeChange() {
       return
     }
   }
-  if (isJanuary.value && subjectType.value === FmsSubjectType.PROFIT_LOSS) {
+  if (isJanuary.value && subjectType.value === FMS_SUBJECT_TYPE.PROFIT_LOSS) {
     toast.warning('年初启用的账套不需要录入损益初始余额')
     subjectType.value = loadedSubjectType.value
     return
@@ -268,7 +262,7 @@ function handleAssistRemove(row: ViewRow) {
 /** 金额变化时按余额方向重算年初余额，并汇总父级 */
 function handleAmountChange(row: ViewRow) {
   if (!isJanuary.value) {
-    if (row.balanceDirection === FmsDebitCreditDirection.DEBIT) {
+    if (row.balanceDirection === FMS_DEBIT_CREDIT_DIRECTION.DEBIT) {
       row.yearOpeningAmount = row.openingAmount - row.yearDebitAmount + row.yearCreditAmount
       row.yearOpeningQuantity = row.openingQuantity - row.yearDebitQuantity + row.yearCreditQuantity
     } else {
@@ -349,7 +343,7 @@ async function handleSave() {
     return
   }
   if (
-    subjectType.value === FmsSubjectType.PROFIT_LOSS
+    subjectType.value === FMS_SUBJECT_TYPE.PROFIT_LOSS
     && balances.some(item => Math.abs(item.yearOpeningAmount) >= 0.005)
   ) {
     toast.warning('损益类科目的年初余额必须为 0')
@@ -429,7 +423,7 @@ onUnload(() => {
         <scroll-view scroll-x class="whitespace-nowrap">
           <wd-radio-group v-model="subjectType" type="button" class="px-24rpx py-16rpx" @change="handleTypeChange">
             <wd-radio
-              v-for="option in FmsSubjectTypeOptions"
+              v-for="option in FMS_SUBJECT_TYPE_OPTIONS"
               :key="option.value"
               :value="option.value"
             >
@@ -488,8 +482,8 @@ onUnload(() => {
                 {{ row.isAssist ? getRowName(row) : `${row.subjectCode} ${row.subjectName}` }}
               </text>
             </view>
-            <wd-tag :type="row.balanceDirection === FmsDebitCreditDirection.DEBIT ? 'primary' : 'warning'" plain>
-              {{ row.balanceDirection === FmsDebitCreditDirection.DEBIT ? '借' : '贷' }}
+            <wd-tag :type="row.balanceDirection === FMS_DEBIT_CREDIT_DIRECTION.DEBIT ? 'primary' : 'warning'" plain>
+              {{ row.balanceDirection === FMS_DEBIT_CREDIT_DIRECTION.DEBIT ? '借' : '贷' }}
             </wd-tag>
           </view>
 

@@ -35,7 +35,7 @@ const props = defineProps<{
 }>()
 
 const { hasAccessByCodes } = useAccess()
-const currentMonthRange = `${dayjs().startOf('month').format('YYYY.MM.DD')}-${dayjs().endOf('month').format('YYYY.MM.DD')}`
+const currentMonthRange = `${dayjs().startOf('month').format('YYYY.MM.DD')} 至 ${dayjs().endOf('month').format('YYYY.MM.DD')}`
 
 const surveyItems = computed(() => [
   { label: '在职', value: props.survey?.activeCount || 0, surveyType: undefined },

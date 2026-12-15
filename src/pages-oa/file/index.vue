@@ -120,7 +120,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { FileStorage, OaFileNodeRespVO } from '@/api/oa/file'
+import type { OaFileNodeRespVO, OaFileStorageRespVO } from '@/api/oa/file'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -171,7 +171,7 @@ const scopeTabs = [ // 文件范围页签
 ]
 const tabIndex = ref(0) // 当前页签下标
 const scope = ref<string>(OA_FILE_SCOPE.MY) // 当前文件范围
-const storage = ref<FileStorage>() // 云盘概览
+const storage = ref<OaFileStorageRespVO>() // 云盘概览
 const list = ref<OaFileNodeRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数

@@ -340,11 +340,7 @@ function handleBack() {
 /** 初始化 */
 onMounted(async () => {
   // 获取用户列表
-  try {
-    userList.value = await getSimpleUserList()
-  } catch {
-    toast.error('获取用户列表失败')
-  }
+  userList.value = await getSimpleUserList()
 })
 
 /** 页面卸载 */

@@ -100,7 +100,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalarySlip, SalarySlipOption } from '@/api/hrm/portal/salary/slip'
+import type { HrmPortalSalarySlipRespVO, SalarySlipOption } from '@/api/hrm/portal/salary/slip'
 import { onMounted, ref } from 'vue'
 import { getSalarySlip, markSalarySlipRead } from '@/api/hrm/portal/salary/slip'
 import { checkHrmPortalAccess, formatHrmYearMonth } from '@/pages-hrm/utils'
@@ -121,7 +121,7 @@ definePage({
 })
 
 const accessible = ref(false) // 是否可访问
-const detailData = ref<Partial<SalarySlip>>({}) // 工资条详情
+const detailData = ref<Partial<HrmPortalSalarySlipRespVO>>({}) // 工资条详情
 const displayOptions = ref<SalarySlipOption[]>([]) // 展示用工资条项
 
 /** 返回上一页 */

@@ -39,7 +39,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { EmployeeChangeRecord } from '@/api/hrm/employee/change-record'
+import type { HrmEmployeeChangeRecordRespVO } from '@/api/hrm/employee/change-record'
 import { onMounted, ref, watch } from 'vue'
 import { getEmployeeChangeRecordList } from '@/api/hrm/employee/change-record'
 import { formatDateTime } from '@/utils/date'
@@ -52,7 +52,7 @@ const props = defineProps<{
   employeeId: number
 }>()
 
-const list = ref<EmployeeChangeRecord[]>([]) // 异动记录
+const list = ref<HrmEmployeeChangeRecordRespVO[]>([]) // 异动记录
 
 /** 加载异动记录 */
 async function getList() {

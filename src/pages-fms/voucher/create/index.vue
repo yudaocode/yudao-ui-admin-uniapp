@@ -23,7 +23,8 @@ import {
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import VoucherWordFormPicker from '@/pages-fms/config/voucher-word/components/voucher-word-form-picker.vue'
-import { FmsVoucherStatus, formatFmsAmount, formatFmsUppercaseMoney } from '@/pages-fms/utils'
+import { formatFmsAmount, formatFmsUppercaseMoney } from '@/pages-fms/utils'
+import { FMS_VOUCHER_STATUS } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate, formatDateTime } from '@/utils/date'
@@ -98,7 +99,7 @@ const formSchema = createFormSchema({
 const accountSetId = computed(() => fmsStore.accountSet?.id)
 const savePermission = computed(() => props.id ? 'fms:voucher:update' : 'fms:voucher:create')
 const readOnly = computed(() =>
-  detail.value?.status === FmsVoucherStatus.APPROVED
+  detail.value?.status === FMS_VOUCHER_STATUS.APPROVED
   || Boolean(detail.value?.closingGenerated)
   || !fmsStore.isAccountSetWritable
   || !hasAccessByCodes([savePermission.value]),
@@ -405,8 +406,8 @@ onMounted(async () => {
         <wd-form ref="formRef" :model="formData" :schema="formSchema">
           <wd-cell-group border>
             <wd-cell v-if="detail" title="审核状态">
-              <wd-tag :type="detail.status === FmsVoucherStatus.APPROVED ? 'success' : 'warning'" plain>
-                {{ detail.status === FmsVoucherStatus.APPROVED ? '已审核' : '待审核' }}
+              <wd-tag :type="detail.status === FMS_VOUCHER_STATUS.APPROVED ? 'success' : 'warning'" plain>
+                {{ detail.status === FMS_VOUCHER_STATUS.APPROVED ? '已审核' : '待审核' }}
               </wd-tag>
             </wd-cell>
             <VoucherWordFormPicker

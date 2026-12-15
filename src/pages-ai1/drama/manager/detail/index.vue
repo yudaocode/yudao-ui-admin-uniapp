@@ -8,10 +8,10 @@ import { computed, onMounted, ref } from 'vue'
 
 import { getDramaProjectDetail, updateDramaProjectPublicStatus } from '@/api/ai1/drama/project'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDramaDuration, getSelectedImageUrl } from '@/pages-ai1/utils'
+import { getSelectedImageUrl } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { AiDramaStatusEnum, AiDramaVisualAssetKindEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDateTime, formatSeconds } from '@/utils/date'
 
 const props = defineProps<{
   id?: number | any
@@ -124,7 +124,7 @@ onMounted(() => {
           <dict-tag v-if="detailData.project.composeStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="detailData.project.composeStatus" />
           <text v-else>未合成</text>
         </wd-cell>
-        <wd-cell title="成片时长" :value="formatDramaDuration(detailData.project.composeDuration)" />
+        <wd-cell title="成片时长" :value="formatSeconds(detailData.project.composeDuration)" />
         <wd-cell title="成片镜头数" :value="detailData.project.composeStoryboardCount ? `${detailData.project.composeStoryboardCount} 个` : ''" />
         <wd-cell
           v-if="detailData.project.composeStatus === AiDramaStatusEnum.FAIL && detailData.project.composeErrorMessage"

@@ -86,7 +86,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { EmployeeDeptStatistics } from '@/api/hrm/employee'
+import type { HrmEmployeeDeptStatisticsRespVO } from '@/api/hrm/employee'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
@@ -174,7 +174,7 @@ function handleEnterChildren(item: DeptTreeNode) {
 /** 构建包含直属与下级人数统计的组织树 */
 function buildDeptTree(
   deptList: DeptSimpleRespVO[],
-  statisticsList: EmployeeDeptStatistics[],
+  statisticsList: HrmEmployeeDeptStatisticsRespVO[],
 ): DeptTreeNode[] {
   function buildNode(dept: DeptSimpleTreeNode): DeptTreeNode {
     const children = (dept.children || []).map(buildNode)

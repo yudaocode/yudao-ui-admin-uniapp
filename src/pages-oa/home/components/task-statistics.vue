@@ -59,7 +59,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { TaskRanking } from '@/api/oa/task'
+import type { OaTaskRankingRespVO } from '@/api/oa/task'
 import { computed, onMounted, ref } from 'vue'
 import { getCompletedTaskRanking, getTaskStatusCount } from '@/api/oa/task'
 import { DICT_TYPE } from '@/utils/constants'
@@ -70,7 +70,7 @@ const loadError = ref(false) // 加载失败时显示重试入口
 const loading = ref(false) // 防止重复加载
 
 const statusCountMap = ref<Record<number, number>>({}) // 状态与任务数量
-const rankings = ref<TaskRanking[]>([]) // 任务完成排行
+const rankings = ref<OaTaskRankingRespVO[]>([]) // 任务完成排行
 const taskStatuses = computed(() => // 补齐没有任务的状态
   Object.values(OA_TASK_STATUS).map(status => ({
     status,

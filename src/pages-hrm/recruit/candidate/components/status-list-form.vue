@@ -40,7 +40,7 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import { DICT_TYPE, HrmRecruitCandidateStatus } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 import { executeBatch } from '@/pages-hrm/utils'
-import type { HrmRecruitCandidateStatusValue } from '@/pages-hrm/utils'
+import type { HrmRecruitCandidateStatusValue } from '@/utils/constants'
 
 const emit = defineEmits<{
   success: []

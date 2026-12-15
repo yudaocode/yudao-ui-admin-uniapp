@@ -8,12 +8,12 @@ import { nextTick, onUnmounted, ref } from 'vue'
 
 import { writeStream } from '@/api/ai1/write'
 import { createSseController } from '@/http/sse'
+import { WRITE_EXAMPLE } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 
 import WriteHistoryList from './modules/write-history-list.vue'
 import WriteInputPanel from './modules/write-input-panel.vue'
 import WriteResult from './modules/write-result.vue'
-import { WRITE_EXAMPLE } from './constants'
 
 definePage({
   style: {

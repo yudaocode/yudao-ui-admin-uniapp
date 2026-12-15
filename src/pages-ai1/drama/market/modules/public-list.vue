@@ -4,9 +4,9 @@ import type { AiDramaPublicRespVO } from '@/api/ai1/drama/project'
 import { ref } from 'vue'
 
 import { getDramaProjectMarketPage } from '@/api/ai1/drama/project'
-import { formatDramaDuration } from '@/pages-ai1/utils'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 import { AI_DRAMA_ASPECT_RATIOS, AI_DRAMA_DURATION_TYPE_OPTIONS } from '@/utils/constants'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { formatSeconds } from '@/utils/date'
 
 const emit = defineEmits<{
   detail: [item: AiDramaPublicRespVO]
@@ -124,7 +124,7 @@ defineExpose({ reload })
         <view class="relative h-240rpx flex items-center justify-center bg-[#1f1f1f]">
           <wd-icon name="play-circle-fill" size="88rpx" color="#fff" />
           <text class="absolute bottom-12rpx right-12rpx rounded-8rpx bg-black/60 px-12rpx text-22rpx text-white">
-            {{ formatDramaDuration(item.composeDuration) }}
+            {{ formatSeconds(item.composeDuration) }}
           </text>
         </view>
         <view class="p-24rpx">

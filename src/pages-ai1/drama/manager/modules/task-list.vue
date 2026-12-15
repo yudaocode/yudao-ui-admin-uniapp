@@ -12,7 +12,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { AiDramaStatusEnum, AiDramaTaskTypeEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 
 import TaskSearchForm from './task-search-form.vue'
 

@@ -26,7 +26,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SocialLoginBindingContext } from '@/utils/social-login'
+import type { SocialLoginBindingContext } from '@/utils/social'
 import { isH5, isMpWeixin } from '@uni-helper/uni-env'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
@@ -39,7 +39,7 @@ import {
   clearSocialLoginContext,
   startH5SocialAuth,
   takeSocialLoginContext,
-} from '@/utils/social-login'
+} from '@/utils/social'
 
 type SocialLoginMode = 'h5' | 'miniProgram'
 

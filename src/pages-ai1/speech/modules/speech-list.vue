@@ -6,8 +6,8 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { deleteSpeechMy, getSpeechMy, getSpeechMyPage } from '@/api/ai1/speech'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 import {
+  AI_LIST_LOADING_MORE,
   canPlaySpeech,
   formatSpeechSpeed,
   getSpeechFormatLabel,

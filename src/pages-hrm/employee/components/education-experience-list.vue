@@ -34,7 +34,7 @@
         专业：{{ item.major }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        起止：{{ formatDate(item.admissionTime) }} ~ {{ formatDate(item.graduationTime) }}
+        起止：{{ formatHrmDateRange(item.admissionTime, item.graduationTime) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
         教学方式：{{ formatEmployeeTeachingMethod(item.teachingMethods) }}
@@ -77,8 +77,7 @@ import {
 } from '@/api/hrm/employee/education-experience'
 import { useAccess } from '@/hooks/useAccess'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import { formatEmployeeTeachingMethod } from '@/pages-hrm/utils'
+import { formatEmployeeTeachingMethod, formatHrmDateRange } from '@/pages-hrm/utils'
 import EducationExperienceForm from './education-experience-form.vue'
 
 const props = defineProps<{

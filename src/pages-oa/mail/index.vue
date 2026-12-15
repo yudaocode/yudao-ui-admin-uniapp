@@ -95,7 +95,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MailAccount, MailFolder, OaMailMessageRespVO } from '@/api/oa/mail'
+import type { MailAccount, OaMailFolderRespVO, OaMailMessageRespVO } from '@/api/oa/mail'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -124,7 +124,7 @@ const accounts = ref<MailAccount[]>([]) // 本人启用的邮箱账号
 const accountLoaded = ref(false) // 账号列表是否已加载
 const accountVisible = ref(false) // 账号切换弹窗显示状态
 const currentAccount = ref<MailAccount>() // 当前邮箱账号
-const folders = ref<MailFolder[]>([]) // 已同步的文件夹
+const folders = ref<OaMailFolderRespVO[]>([]) // 已同步的文件夹
 const folderKey = ref<string>(OA_MAIL_FOLDER_KEY.INBOX) // 当前文件夹标识
 const list = ref<OaMailMessageRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用

@@ -10,8 +10,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { MailFolder } from '@/api/oa/mail'
+import type { OaMailFolderRespVO } from '@/api/oa/mail'
 
-defineProps<{ folders: MailFolder[], activeKey: string }>()
+defineProps<{ folders: OaMailFolderRespVO[], activeKey: string }>()
 const emit = defineEmits<{ select: [key: string] }>()
 </script>

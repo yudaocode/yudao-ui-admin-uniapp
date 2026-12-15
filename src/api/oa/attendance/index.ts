@@ -28,7 +28,7 @@ export interface AttendanceDaily {
 }
 
 /** OA 考勤周报行 */
-export interface AttendanceWeekReport {
+export interface OaAttendanceWeekReportRespVO {
   userId: number // 用户编号
   userName?: string // 用户昵称
   deptId?: number // 部门编号
@@ -37,7 +37,7 @@ export interface AttendanceWeekReport {
 }
 
 /** OA 考勤月报行 */
-export interface AttendanceMonthReport {
+export interface OaAttendanceMonthReportRespVO {
   userId: number // 用户编号
   userName?: string // 用户昵称
   deptId?: number // 部门编号
@@ -52,13 +52,21 @@ export interface AttendanceMonthReport {
   absentDays: number // 旷工天数
 }
 
+/** OA 考勤分页 Request VO */
+export interface OaAttendancePageReqVO extends PageParam {
+  userId?: number // 用户编号
+  type?: number // 考勤类型
+  status?: number // 考勤状态
+  attendanceTime?: string[] // 考勤时间范围
+}
+
 /** 执行当前用户打卡：首次为上班打卡，其后为下班打卡 */
 export function clockAttendance() {
   return http.post<number>('/oa/attendance/clock')
 }
 
 /** 查询我的考勤分页 */
-export function getMyAttendancePage(params: PageParam) {
+export function getMyAttendancePage(params: OaAttendancePageReqVO) {
   return http.get<PageResult<Attendance>>('/oa/attendance/my-page', params)
 }
 
@@ -68,7 +76,7 @@ export function getMyTodayAttendanceList() {
 }
 
 /** 查询考勤分页，限管理范围内成员 */
-export function getAttendancePage(params: PageParam) {
+export function getAttendancePage(params: OaAttendancePageReqVO) {
   return http.get<PageResult<Attendance>>('/oa/attendance/page', params)
 }
 
@@ -89,10 +97,10 @@ export function deleteAttendance(id: number) {
 
 /** 查询考勤周报：startDate 为周内任意一天 */
 export function getAttendanceWeekReport(params: { startDate: string, userId?: number }) {
-  return http.get<AttendanceWeekReport[]>('/oa/attendance/week-report', params)
+  return http.get<OaAttendanceWeekReportRespVO[]>('/oa/attendance/week-report', params)
 }
 
 /** 查询考勤月报 */
 export function getAttendanceMonthReport(params: { year: number, month: number, userId?: number }) {
-  return http.get<AttendanceMonthReport[]>('/oa/attendance/month-report', params)
+  return http.get<OaAttendanceMonthReportRespVO[]>('/oa/attendance/month-report', params)
 }

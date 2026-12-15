@@ -6,10 +6,9 @@ import { onMounted, ref } from 'vue'
 import { getDataSetPage } from '@/api/report/ajreport/data-set'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { AJ_DATA_SET_PERMISSION, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import ReportCard from '../components/report-card.vue'
-import { AJ_DATA_PERMISSIONS } from '@/pages-report/ajreport/utils'
 import SearchForm from './modules/search-form.vue'
 
 definePage({
@@ -77,7 +76,7 @@ onUnload(() => {
 
     <!-- 无权限 -->
     <view
-      v-if="!hasAccessByCodes([AJ_DATA_PERMISSIONS.SET_QUERY])"
+      v-if="!hasAccessByCodes([AJ_DATA_SET_PERMISSION.QUERY])"
       class="flex flex-1 flex-col items-center px-48rpx pt-200rpx text-center"
     >
       <wd-icon name="lock" size="96rpx" color="#faad14" />

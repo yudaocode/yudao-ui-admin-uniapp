@@ -20,9 +20,8 @@ import {
   canManageKnowledgeContent,
   findTreeNode,
   getKnowledgeTreeNodeTypeName,
-  PmsKnowledgeDocumentType,
-  PmsKnowledgeObjectType,
 } from '@/pages-pms/kb/utils'
+import { PmsKnowledgeDocumentType, PmsKnowledgeObjectType } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'

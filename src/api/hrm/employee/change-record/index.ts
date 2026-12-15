@@ -1,7 +1,7 @@
 import { http } from '@/http/http'
 
 /** 员工异动记录 */
-export interface EmployeeChangeRecord {
+export interface HrmEmployeeChangeRecordRespVO {
   id?: number // 异动记录编号
   employeeId?: number // 员工编号
   type?: number // 异动类型
@@ -28,5 +28,5 @@ export interface EmployeeChangeRecord {
 
 /** 查询员工异动记录列表 */
 export function getEmployeeChangeRecordList(employeeId: number) {
-  return http.get<EmployeeChangeRecord[]>('/hrm/employee/change-record/list', { employeeId })
+  return http.get<HrmEmployeeChangeRecordRespVO[]>('/hrm/employee/change-record/list', { employeeId })
 }

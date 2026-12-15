@@ -8,10 +8,9 @@ import { onMounted, ref } from 'vue'
 
 import { deleteAsr, getAsr } from '@/api/ai1/asr'
 import { useAccess } from '@/hooks/useAccess'
-import { formatAsrDuration } from '@/pages-ai1/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiAsrStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDateTime, formatMsDuration } from '@/utils/date'
 
 import AsrAudioPlayer from '../../components/asr-audio-player.vue'
 
@@ -113,7 +112,7 @@ onMounted(() => {
               <dict-tag v-if="detailData.platform" :type="DICT_TYPE.AI_PLATFORM" :value="detailData.platform" />
             </wd-cell>
             <wd-cell title="模型" :value="detailData.modelName || detailData.model" />
-            <wd-cell title="耗时" :value="formatAsrDuration(detailData.duration)" />
+            <wd-cell title="耗时" :value="formatMsDuration(detailData.duration)" />
             <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
             <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime)" />
             <wd-cell title="文件名" :value="detailData.fileName" />

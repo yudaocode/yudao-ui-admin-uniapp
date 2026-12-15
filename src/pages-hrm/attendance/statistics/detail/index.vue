@@ -183,8 +183,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { AttendanceDailyDetail, AttendanceMonthDetail, AttendanceMonthRecord } from '@/api/hrm/attendance/statistics'
-import type { AttendanceLeave } from '@/api/hrm/attendance/leave'
+import type { AttendanceMonthDetail, HrmAttendanceDailyDetailRespVO, HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
+import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
 import { computed, onMounted, ref } from 'vue'
 import { getAttendanceMonthDetail } from '@/api/hrm/attendance/statistics'
 import { getStrDictOptions } from '@/hooks/useDict'
@@ -233,7 +233,7 @@ const leaveTypeOptions = computed(() => [ // 请假类型筛选
 ])
 
 const activeTab = computed(() => tabs[tabIndex.value]?.key || 'summary')
-const summary = computed<Partial<AttendanceMonthRecord>>(() => detail.value?.summary || {})
+const summary = computed<Partial<HrmAttendanceMonthRecordRespVO>>(() => detail.value?.summary || {})
 const yearMonthText = computed(() => {
   const year = Number(props.year)
   const month = Number(props.month)
@@ -247,7 +247,7 @@ const filteredDailyDetails = computed(() =>
 )
 const filteredLeaveList = computed(() =>
   (detail.value?.leaves || []).filter(
-    (item: AttendanceLeave) => leaveTypeFilter.value === 'all' || item.type === leaveTypeFilter.value,
+    (item: HrmAttendanceLeaveRespVO) => leaveTypeFilter.value === 'all' || item.type === leaveTypeFilter.value,
   ),
 )
 
@@ -257,7 +257,7 @@ function handleBack() {
 }
 
 /** 判断每日考勤明细是否符合筛选条件 */
-function isDailyDetailVisible(item: AttendanceDailyDetail) {
+function isDailyDetailVisible(item: HrmAttendanceDailyDetailRespVO) {
   switch (dailyStatusFilter.value) {
     case 'attendance':
       return (item.clockList?.length || 0) > 0

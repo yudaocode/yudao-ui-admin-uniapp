@@ -11,7 +11,7 @@ import { deleteMemory, deleteMemoryList, getMemoryPage } from '@/api/ai1/memory'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 
 import SearchForm from './modules/search-form.vue'
 

@@ -1,7 +1,7 @@
 import { http } from '@/http/http'
 
 /** 员工字段配置 */
-export interface EmployeeFieldConfig {
+export interface HrmEmployeeFieldConfigRespVO {
   name: string // 字段名称
   title: string // 字段标题
   groupName: string // 字段分组名称
@@ -26,7 +26,7 @@ export interface EmployeeArchiveFieldSave {
 
 /** 查询新建员工字段配置 */
 export function getEmployeeCreateFieldConfigList(entryStatus: number) {
-  return http.get<EmployeeFieldConfig[]>('/hrm/employee/config/create-field/list', { entryStatus })
+  return http.get<HrmEmployeeFieldConfigRespVO[]>('/hrm/employee/config/create-field/list', { entryStatus })
 }
 
 /** 保存新建员工字段配置 */
@@ -39,7 +39,7 @@ export function saveEmployeeCreateFieldConfig(entryStatus: number, fields: Emplo
 
 /** 查询员工档案字段配置 */
 export function getEmployeeArchiveFieldConfigList() {
-  return http.get<EmployeeFieldConfig[]>('/hrm/employee/config/archive-field/list')
+  return http.get<HrmEmployeeFieldConfigRespVO[]>('/hrm/employee/config/archive-field/list')
 }
 
 /** 保存员工档案字段配置 */

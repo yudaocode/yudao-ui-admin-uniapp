@@ -14,13 +14,13 @@ import {
 } from '@/api/fms/voucher'
 import { useAccess } from '@/hooks/useAccess'
 import {
-  FmsVoucherStatus,
   formatFmsAmount,
   formatFmsEntryAmount,
   formatFmsQuantity,
   formatFmsSubjectDisplay,
   formatFmsUnitPrice,
 } from '@/pages-fms/utils'
+import { FMS_VOUCHER_STATUS } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate, formatDateTime } from '@/utils/date'
@@ -51,25 +51,25 @@ const fileAttachments = computed(() => (detailData.value.attachmentUrls || []).f
 const canEdit = computed(() =>
   fmsStore.isAccountSetWritable
   && !detailData.value.closingGenerated
-  && detailData.value.status !== FmsVoucherStatus.APPROVED
+  && detailData.value.status !== FMS_VOUCHER_STATUS.APPROVED
   && hasAccessByCodes(['fms:voucher:update']),
 ) // 已审核和结账生成凭证不允许编辑
 const canReview = computed(() =>
   fmsStore.isAccountSetWritable
   && !detailData.value.closingGenerated
-  && detailData.value.status === FmsVoucherStatus.PENDING_REVIEW
+  && detailData.value.status === FMS_VOUCHER_STATUS.PENDING_REVIEW
   && hasAccessByCodes(['fms:voucher:review']),
 ) // 仅待审核凭证可审核
 const canCancelReview = computed(() =>
   fmsStore.isAccountSetWritable
   && !detailData.value.closingGenerated
-  && detailData.value.status === FmsVoucherStatus.APPROVED
+  && detailData.value.status === FMS_VOUCHER_STATUS.APPROVED
   && hasAccessByCodes(['fms:voucher:review']),
 ) // 仅已审核凭证可反审核
 const canDelete = computed(() =>
   fmsStore.isAccountSetWritable
   && !detailData.value.closingGenerated
-  && detailData.value.status !== FmsVoucherStatus.APPROVED
+  && detailData.value.status !== FMS_VOUCHER_STATUS.APPROVED
   && hasAccessByCodes(['fms:voucher:delete']),
 ) // 已审核和结账生成凭证不允许删除
 
@@ -175,7 +175,7 @@ onShow(() => {
           <wd-tag v-if="detailData.closingGenerated" type="info" plain>
             结账生成
           </wd-tag>
-          <wd-tag v-else-if="detailData.status === FmsVoucherStatus.APPROVED" type="success" plain>
+          <wd-tag v-else-if="detailData.status === FMS_VOUCHER_STATUS.APPROVED" type="success" plain>
             已审核
           </wd-tag>
           <wd-tag v-else type="warning" plain>
@@ -204,7 +204,7 @@ onShow(() => {
             <wd-tag v-if="detailData.closingGenerated" type="info" plain>
               结账生成
             </wd-tag>
-            <wd-tag v-else-if="detailData.status === FmsVoucherStatus.APPROVED" type="success" plain>
+            <wd-tag v-else-if="detailData.status === FMS_VOUCHER_STATUS.APPROVED" type="success" plain>
               已审核
             </wd-tag>
             <wd-tag v-else type="warning" plain>

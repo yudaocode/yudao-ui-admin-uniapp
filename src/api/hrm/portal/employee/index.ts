@@ -1,7 +1,7 @@
 import { http } from '@/http/http'
 
 /** 员工端员工档案 */
-export interface PortalEmployee {
+export interface HrmPortalEmployeeRespVO {
   id: number // 员工档案编号
   name?: string // 员工姓名
   avatar?: string // 员工头像
@@ -40,7 +40,7 @@ export interface PortalEmployee {
 }
 
 /** 员工端员工档案更新 Request */
-export interface PortalEmployeeUpdateReq {
+export interface HrmPortalEmployeeUpdateReqVO {
   name?: string // 员工姓名
   mobile?: string // 手机号
   country?: string // 国家或地区
@@ -62,10 +62,10 @@ export function getEmployeeBindStatus() {
 
 /** 获得当前员工档案 */
 export function getPortalEmployee() {
-  return http.get<PortalEmployee>('/hrm/portal/employee/get')
+  return http.get<HrmPortalEmployeeRespVO>('/hrm/portal/employee/get')
 }
 
 /** 修改当前员工档案 */
-export function updatePortalEmployee(data: PortalEmployeeUpdateReq) {
+export function updatePortalEmployee(data: HrmPortalEmployeeUpdateReqVO) {
   return http.put<boolean>('/hrm/portal/employee/update', data)
 }

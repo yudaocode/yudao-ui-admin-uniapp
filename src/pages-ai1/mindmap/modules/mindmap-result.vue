@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { AiMindMapGenerateRespVO } from '@/api/ai1/mindmap'
-import type { MindMapStatus } from '../constants'
+import type { MindMapStatus } from '@/pages-ai1/utils'
 
 import { computed } from 'vue'
 

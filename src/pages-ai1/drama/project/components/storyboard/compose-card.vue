@@ -5,9 +5,8 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref } from 'vue'
 
 import { composeDramaProject } from '@/api/ai1/drama/project'
-import { formatDramaDuration } from '@/pages-ai1/utils'
 import { AI_DRAMA_ASPECT_RATIOS, AiDramaAudioTypeEnum, AiDramaStatusEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDateTime, formatSeconds } from '@/utils/date'
 import { openFile } from '@/utils/download'
 
 import AudioPlayButton from './audio-play-button.vue'
@@ -62,7 +61,7 @@ const summary = computed(() => {
     return `视频已完成 ${successCount.value} / ${props.detail.storyboards.length} 镜`
   }
   return [
-    project.value.composeDuration ? formatDramaDuration(project.value.composeDuration) : '',
+    formatSeconds(project.value.composeDuration),
     project.value.composeAspectRatio,
     project.value.composeStoryboardCount ? `${project.value.composeStoryboardCount} 镜` : '',
     project.value.composeFinishTime ? formatDateTime(project.value.composeFinishTime) : '',

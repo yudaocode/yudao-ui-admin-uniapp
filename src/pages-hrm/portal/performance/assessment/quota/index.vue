@@ -218,16 +218,14 @@ import {
   fillPortalPerformanceAssessmentQuota,
   getPortalPerformanceAssessment,
 } from '@/api/hrm/portal/performance/assessment'
+import { checkHrmPortalAccess, isCompletionRateQuota, isValidTargetValue } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
 import {
-  checkHrmPortalAccess,
+  DICT_TYPE,
   HrmPerformanceConfirmationResult,
   HrmPerformanceQuotaScoreType,
   HrmPerformanceStageType,
-  isCompletionRateQuota,
-  isValidTargetValue,
-} from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+} from '@/utils/constants'
 
 interface DimensionGroup {
   key: string

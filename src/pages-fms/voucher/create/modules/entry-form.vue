@@ -6,7 +6,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleDigestList } from '@/api/fms/config/digest'
 import SubjectFormPicker from '@/pages-fms/config/subject/components/subject-form-picker.vue'
-import { FmsSubjectStatus } from '@/pages-fms/utils'
+import { FMS_SUBJECT_STATUS } from '@/utils/constants'
 
 import AuxiliaryPicker from '../../../config/auxiliary/components/auxiliary-picker.vue'
 
@@ -179,7 +179,7 @@ function validate() {
       toast.warning('请选择每条分录的会计科目')
       return false
     }
-    if (parentIdSet.value.has(subject.id!) || subject.status !== FmsSubjectStatus.ENABLED) {
+    if (parentIdSet.value.has(subject.id!) || subject.status !== FMS_SUBJECT_STATUS.ENABLED) {
       toast.warning(`会计科目“${subject.name}”已停用或不是末级科目，请重新选择`)
       return false
     }

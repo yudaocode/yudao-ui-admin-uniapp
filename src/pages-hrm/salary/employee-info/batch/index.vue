@@ -127,7 +127,7 @@ import { isIdType, parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
-import type { SalaryEmployeeInfoUpdateListReq } from '@/api/hrm/salary/employee-info'
+import type { HrmSalaryEmployeeInfoUpdateListReqVO } from '@/api/hrm/salary/employee-info'
 import dayjs from 'dayjs'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -138,14 +138,14 @@ import {
   updateSalaryEmployeeInfoList,
 } from '@/api/hrm/salary/employee-info'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
+import { navigateBackPlus } from '@/utils'
+import { handleTree } from '@/utils/tree'
 import {
+  DICT_TYPE,
   HrmSalaryBatchAdjustType,
   HrmSalaryChangeReason,
   HrmSalaryOptionCategoryCode,
-} from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import { handleTree } from '@/utils/tree'
-import { DICT_TYPE } from '@/utils/constants'
+} from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
@@ -162,7 +162,7 @@ const formLoading = ref(false)
 const minEffectDate = ref<string>() // 最早调薪生效日期
 const deptList = ref<DeptSimpleRespVO[]>([])
 const effectTimeVisible = ref(false)
-const formData = ref<SalaryEmployeeInfoUpdateListReq>(createDefaultFormData())
+const formData = ref<HrmSalaryEmployeeInfoUpdateListReqVO>(createDefaultFormData())
 const treeProps = {
   children: 'children',
   label: 'name',
@@ -185,7 +185,7 @@ const isPendingChange = computed(() =>
 )
 
 /** 创建表单默认值 */
-function createDefaultFormData(): SalaryEmployeeInfoUpdateListReq {
+function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateListReqVO {
   return {
     employeeIds: [],
     deptIds: [],

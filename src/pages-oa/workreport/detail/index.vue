@@ -18,7 +18,7 @@
         <wd-cell title="汇报状态">
           <dict-tag v-if="detailData" :type="DICT_TYPE.OA_WORK_REPORT_STATUS" :value="detailData.status" />
         </wd-cell>
-        <wd-cell title="汇报周期" :value="`${formatDate(detailData?.startTime)} ~ ${formatDate(detailData?.endTime)}`" />
+        <wd-cell title="汇报周期" :value="`${formatDate(detailData?.startTime)} 至 ${formatDate(detailData?.endTime)}`" />
         <wd-cell
           v-if="detailData?.periodKey && detailData.type !== OA_WORK_REPORT_TYPE.DAILY"
           :title="detailData.type === OA_WORK_REPORT_TYPE.WEEKLY ? '周次' : '月份'"

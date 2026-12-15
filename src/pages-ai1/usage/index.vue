@@ -5,17 +5,16 @@ import type { AiUsageDetailRespVO, AiUsageReqVO } from '@/api/ai1/usage'
 import { computed, nextTick, onMounted, ref } from 'vue'
 
 import { getUsagePage } from '@/api/ai1/usage'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 import {
+  AI_LIST_LOADING_MORE,
   formatUsageCacheCoverage,
   formatUsageCount,
-  formatUsageDuration,
   formatUsageRate,
   formatUsageTokens,
 } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { AiUsageDimensionEnum } from '@/utils/constants'
-import { formatDateRange, formatDateTime } from '@/utils/date'
+import { formatDateRange, formatDateTime, formatMsDuration } from '@/utils/date'
 import { parseId } from '@/utils/id'
 
 import SearchForm from './modules/search-form.vue'
@@ -315,7 +314,7 @@ onMounted(() => {
 
           <view class="mt-10rpx flex flex-wrap gap-x-24rpx gap-y-8rpx text-24rpx text-[#666]">
             <text>缓存命中率：{{ formatUsageRate(item.cacheHitRate) }}</text>
-            <text>成功平均响应：{{ formatUsageDuration(item.avgDuration) }}</text>
+            <text>成功平均响应：{{ formatMsDuration(item.avgDuration) }}</text>
           </view>
 
           <view v-if="formatUsageCacheCoverage(item)" class="mt-8rpx text-22rpx text-[#999]">

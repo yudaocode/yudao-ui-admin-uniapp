@@ -2,7 +2,7 @@ import type { SalaryOptionValue } from '@/api/hrm/salary/config/option'
 import { http } from '@/http/http'
 
 /** 员工调薪记录 */
-export interface SalaryChangeRecord {
+export interface HrmSalaryChangeRecordRespVO {
   id?: number // 调薪记录编号
   employeeId?: number // 员工编号
   recordType?: number // 记录类型
@@ -21,12 +21,12 @@ export interface SalaryChangeRecord {
 
 /** 获得员工调薪记录 */
 export function getSalaryChangeRecord(id: number) {
-  return http.get<SalaryChangeRecord>('/hrm/salary/change-record/get', { id })
+  return http.get<HrmSalaryChangeRecordRespVO>('/hrm/salary/change-record/get', { id })
 }
 
 /** 获得员工调薪记录列表 */
 export function getSalaryChangeRecordList(employeeId: number) {
-  return http.get<SalaryChangeRecord[]>('/hrm/salary/change-record/list', { employeeId })
+  return http.get<HrmSalaryChangeRecordRespVO[]>('/hrm/salary/change-record/list', { employeeId })
 }
 
 /** 取消员工调薪记录 */

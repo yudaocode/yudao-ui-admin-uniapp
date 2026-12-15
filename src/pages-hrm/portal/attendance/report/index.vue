@@ -247,8 +247,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { AttendanceDailyDetail, AttendanceMonthRecord } from '@/api/hrm/attendance/statistics'
-import type { AttendanceLeave } from '@/api/hrm/attendance/leave'
+import type { HrmAttendanceDailyDetailRespVO, HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
+import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
 import type { PortalAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
 import dayjs from 'dayjs'
 import { onShow } from '@dcloudio/uni-app'
@@ -290,7 +290,7 @@ const leaveLoading = ref(false) // 请假列表加载中
 const selectedMonth = ref(Date.now()) // 选中月份
 const monthVisible = ref(false) // 月份选择器显隐
 const monthDetail = ref<PortalAttendanceMonthDetail>() // 月度考勤详情
-const leaveList = ref<AttendanceLeave[]>([]) // 请假申请列表
+const leaveList = ref<HrmAttendanceLeaveRespVO[]>([]) // 请假申请列表
 const tabIndex = ref(0) // 当前 tab
 const dailyStatusFilter = ref('all') // 每日考勤状态筛选
 const maxMonth = dayjs().endOf('month').valueOf() // 禁止选择未来月
@@ -313,9 +313,9 @@ const yearMonth = computed(() => getAttendanceYearMonth(selectedMonth.value))
 const monthText = computed(() => formatHrmYearMonth(yearMonth.value.year, yearMonth.value.month))
 const attendanceCycle = computed(() => {
   const month = dayjs(selectedMonth.value)
-  return `${month.format('MM')}月01日~${month.format('MM')}月${month.endOf('month').format('DD')}日`
+  return `${month.format('MM')}月01日 至 ${month.format('MM')}月${month.endOf('month').format('DD')}日`
 })
-const summary = computed<Partial<AttendanceMonthRecord>>(() => monthDetail.value?.summary || {})
+const summary = computed<Partial<HrmAttendanceMonthRecordRespVO>>(() => monthDetail.value?.summary || {})
 const summaryItems = computed(() => [
   { label: '应出勤', value: summary.value.attendDays ?? 0, unit: '天' },
   { label: '实出勤', value: formatHrmDays(summary.value.actualDays), unit: '天' },
@@ -334,7 +334,7 @@ function handleBack() {
 }
 
 /** 判断每日考勤明细是否符合筛选条件 */
-function isDailyDetailVisible(item: AttendanceDailyDetail) {
+function isDailyDetailVisible(item: HrmAttendanceDailyDetailRespVO) {
   switch (dailyStatusFilter.value) {
     case 'attendance':
       return (item.clockList?.length || 0) > 0
@@ -352,7 +352,7 @@ function isDailyDetailVisible(item: AttendanceDailyDetail) {
 }
 
 /** 获得每日明细边框样式 */
-function getDailyBorderClass(detail?: AttendanceDailyDetail) {
+function getDailyBorderClass(detail?: HrmAttendanceDailyDetailRespVO) {
   const state = getHrmAttendanceDayState(detail)
   if (state === 'normal') {
     return 'border-l-6rpx border-l-[#52c41a]'

@@ -6,9 +6,8 @@ import { ref } from 'vue'
 
 import { getMcpMarketPage } from '@/api/ai1/mcp'
 import MarketCard from '@/pages-ai1/components/market-card.vue'
-import { getMcpTransportLabel } from '@/pages-ai1/utils'
+import { AI_LIST_LOADING_MORE, getMcpTransportLabel } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 import McpToolList from '../components/mcp-tool-list.vue'
 

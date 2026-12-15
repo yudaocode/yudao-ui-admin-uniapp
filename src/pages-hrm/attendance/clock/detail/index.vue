@@ -74,9 +74,8 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import { deleteAttendanceClock, getAttendanceClock } from '@/api/hrm/attendance/clock'
 import { useAccess } from '@/hooks/useAccess'
-import { HrmAttendanceClockSource, HrmAttendanceClockType } from '@/pages-hrm/utils'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmAttendanceClockSource, HrmAttendanceClockType } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 const props = defineProps<{

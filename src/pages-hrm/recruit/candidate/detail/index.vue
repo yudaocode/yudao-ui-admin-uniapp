@@ -221,13 +221,14 @@ import {
 } from '@/api/hrm/recruit/interview'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, HrmRecruitCandidateStatus } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  HrmBizType,
+  HrmRecruitCandidateStatus,
+  HrmRecruitInterviewResult,
+} from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import {
-  HrmBizType,
-  HrmRecruitInterviewResult,
-} from '@/pages-hrm/utils'
 import EliminateForm from '../components/eliminate-form.vue'
 import InterviewForm from '../components/interview-form.vue'
 import InterviewResultForm from '../components/interview-result-form.vue'

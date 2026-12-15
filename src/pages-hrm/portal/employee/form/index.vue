@@ -101,16 +101,16 @@
 </template>
 
 <script lang="ts" setup>
-import type { PortalEmployeeUpdateReq } from '@/api/hrm/portal/employee'
+import type { HrmPortalEmployeeUpdateReqVO } from '@/api/hrm/portal/employee'
 import { onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getPortalEmployee, updatePortalEmployee } from '@/api/hrm/portal/employee'
 import { getPortalEmployeeFieldConfigList } from '@/api/hrm/portal/employee/field-config'
 import { createFormSchema } from '@/utils/wot'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmEmployeeIdTypeOptions } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { checkHrmPortalAccess, HrmEmployeeIdTypeOptions } from '@/pages-hrm/utils'
+import { checkHrmPortalAccess } from '@/pages-hrm/utils'
 
 definePage({
   style: {
@@ -124,7 +124,7 @@ const formRef = ref<any>() // 表单引用
 const formLoading = ref(false) // 表单提交状态
 const birthdayVisible = ref(false) // 出生时间选择
 const editableFields = ref<Set<string>>(new Set()) // 允许编辑的字段
-const formData = ref<PortalEmployeeUpdateReq>({}) // 表单数据
+const formData = ref<HrmPortalEmployeeUpdateReqVO>({}) // 表单数据
 
 const idTypeColumns = HrmEmployeeIdTypeOptions.map(item => ({
   label: item.label,
@@ -156,7 +156,7 @@ async function getDetail() {
   editableFields.value = new Set(
     fields.filter(field => field.editable).map(field => field.name),
   )
-  const employeeFormData: PortalEmployeeUpdateReq = {
+  const employeeFormData: HrmPortalEmployeeUpdateReqVO = {
     name: employee.name || '',
     mobile: employee.mobile,
     country: employee.country,

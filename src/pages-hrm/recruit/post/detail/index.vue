@@ -156,14 +156,12 @@ import {
 } from '@/api/hrm/recruit/post'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmBizType, HrmRecruitPostStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import {
   formatRecruitPostAge,
   formatRecruitPostProgress,
   formatRecruitPostSalary,
-  HrmBizType,
-  HrmRecruitPostStatus,
 } from '@/pages-hrm/utils'
 import OperateLogList from '../components/operate-log-list.vue'
 import StatusForm from '../components/status-form.vue'

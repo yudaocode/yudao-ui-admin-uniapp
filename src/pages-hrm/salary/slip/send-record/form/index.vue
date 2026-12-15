@@ -83,8 +83,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalarySlipSendEmployee } from '@/api/hrm/salary/slip/send-record'
-import type { SalarySlipTemplate } from '@/api/hrm/salary/slip/template'
+import type { HrmSalarySlipSendEmployeeRespVO } from '@/api/hrm/salary/slip/send-record'
+import type { HrmSalarySlipTemplateRespVO } from '@/api/hrm/salary/slip/template'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -93,6 +93,7 @@ import {
 } from '@/api/hrm/salary/slip/send-record'
 import { getSalarySlipTemplateList } from '@/api/hrm/salary/slip/template'
 import { navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   monthRecordId?: number | string
@@ -106,10 +107,10 @@ definePage({
 })
 
 const toast = useToast()
-const list = ref<SalarySlipSendEmployee[]>([]) // 待发员工
+const list = ref<HrmSalarySlipSendEmployeeRespVO[]>([]) // 待发员工
 const pagingRef = ref<any>() // 分页组件引用
 const formLoading = ref(false) // 提交中
-const templates = ref<SalarySlipTemplate[]>([]) // 模板列表
+const templates = ref<HrmSalarySlipTemplateRespVO[]>([]) // 模板列表
 const templateId = ref<number>() // 选中模板
 const hideEmpty = ref(true) // 隐藏空工资项
 const selectedIds = ref<number[]>([]) // 已选员工
@@ -131,7 +132,8 @@ function handleBack() {
 
 /** 查询待发员工 */
 async function queryList(pageNo: number, pageSize: number) {
-  if (!props.monthRecordId) {
+  const monthRecordId = parseId(props.monthRecordId)
+  if (!monthRecordId) {
     pagingRef.value?.completeByTotal([], 0)
     return
   }
@@ -139,7 +141,7 @@ async function queryList(pageNo: number, pageSize: number) {
     const data = await getSalarySlipSendEmployeePage({
       pageNo,
       pageSize,
-      monthRecordId: props.monthRecordId,
+      monthRecordId,
       sent: queryParams.value.sent,
     })
     pagingRef.value?.completeByTotal(data.list, data.total)
@@ -149,7 +151,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 切换员工选中 */
-function toggleEmployee(item: SalarySlipSendEmployee) {
+function toggleEmployee(item: HrmSalarySlipSendEmployeeRespVO) {
   const index = selectedIds.value.indexOf(item.employeeId)
   if (index >= 0) {
     selectedIds.value.splice(index, 1)

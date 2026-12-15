@@ -6,11 +6,10 @@ import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 
 import { getAsrPage } from '@/api/ai1/asr'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
-import { formatAsrDuration } from '@/pages-ai1/utils'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { AiAsrStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDateTime, formatMsDuration } from '@/utils/date'
 
 import SearchForm from './modules/search-form.vue'
 
@@ -128,7 +127,7 @@ onUnload(() => {
                 <dict-tag :type="DICT_TYPE.AI_PLATFORM" :value="item.platform" />
               </view>
               <view class="mt-8rpx truncate text-24rpx text-[#999]">
-                模型：{{ item.modelName || item.model }} · 耗时：{{ formatAsrDuration(item.duration) }}
+                模型：{{ item.modelName || item.model }} · 耗时：{{ formatMsDuration(item.duration) }}
               </view>
             </view>
           </view>

@@ -42,7 +42,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HrmOperateLog } from '@/api/hrm/operate-log'
+import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
 import { ref, watch } from 'vue'
 import { getHrmOperateLogPage } from '@/api/hrm/operate-log'
 import { DICT_TYPE } from '@/utils/constants'
@@ -53,7 +53,7 @@ const props = defineProps<{
   bizType: number
 }>()
 
-const list = ref<HrmOperateLog[]>([]) // 操作日志
+const list = ref<HrmOperateLogRespVO[]>([]) // 操作日志
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 查询操作日志 */

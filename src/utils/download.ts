@@ -18,12 +18,15 @@ export async function downloadApiFile(url: string, params?: Record<string, any>,
       throw new Error('下载失败')
     }
     const blob = await response.blob()
-    const objectUrl = URL.createObjectURL(blob)
-    try {
-      await downloadFileH5(objectUrl, resolveDownloadFileName(response.headers.get('content-disposition'), fileName || 'download.xlsx'))
-    } finally {
-      URL.revokeObjectURL(objectUrl)
+    // 业务错误以 HTTP 200 加 JSON 返回（认证过滤器还带 charset），不能当作文件保存
+    if (!/^\s*attachment/i.test(response.headers.get('content-disposition') ?? '')
+      && response.headers.get('content-type')?.toLowerCase().includes('application/json')) {
+      const result = parseDownloadErrorResult(await blob.text())
+      if (result) {
+        throw new Error(result.msg || '下载失败')
+      }
     }
+    await downloadBlobH5(blob, resolveDownloadFileName(response.headers.get('content-disposition'), fileName || 'download.xlsx'))
     return
   }
 
@@ -33,7 +36,6 @@ export async function downloadApiFile(url: string, params?: Record<string, any>,
       header,
       success: (res) => {
         if (res.statusCode !== 200) {
-          uni.showToast({ icon: 'none', title: '下载失败' })
           reject(new Error('下载失败'))
           return
         }
@@ -146,7 +148,8 @@ export async function downloadBlobH5(blob: Blob, fileName: string): Promise<void
   try {
     await downloadFileH5(objectUrl, fileName)
   } finally {
-    URL.revokeObjectURL(objectUrl)
+    // 触发下载后延迟释放，避免浏览器还没读取就被回收
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 100)
   }
 }
 
@@ -221,6 +224,19 @@ function resolveDownloadFileName(contentDisposition: string | null, fallback: st
   return filenameMatch?.[1] ? decodeUrlText(filenameMatch[1]) : fallback
 }
 
+/** 解析下载接口返回的 CommonResult 失败响应：code 为非成功整数，msg 为字符串，只含 code、msg、空 data；其它内容返回 undefined */
+function parseDownloadErrorResult(text: string): { code: number, msg: string } | undefined {
+  try {
+    const result = JSON.parse(text)
+    if (Number.isInteger(result?.code) && result.code !== 0 && result.code !== 200
+      && typeof result.msg === 'string' && result.data == null
+      && Object.keys(result).every(key => ['code', 'msg', 'data'].includes(key))) {
+      return result
+    }
+  } catch {}
+  return undefined
+}
+
 /** 从 URL 中解析文件名 */
 function resolveFileName(url: string): string {
   const defaultName = 'downloaded_file'
@@ -232,13 +248,13 @@ function resolveFileName(url: string): string {
   }
 }
 
-/** 格式化文件大小 */
-export function formatFileSize(size?: number): string {
-  if (size === undefined || size === null || Number.isNaN(size)) {
+/** 格式化文件大小：不足 1 KB 显示整数字节，KB 及以上保留 2 位小数，如 512 B、1.00 KB；空值、负数和非有限值返回空串，0 显示 0 B */
+export function formatFileSize(size?: number | null): string {
+  if (size === undefined || size === null || !Number.isFinite(size) || size < 0) {
     return ''
   }
   if (size < 1024) {
-    return `${size} B`
+    return `${Math.round(size)} B`
   }
   if (size < 1024 * 1024) {
     return `${(size / 1024).toFixed(2)} KB`

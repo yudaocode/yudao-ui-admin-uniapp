@@ -249,7 +249,7 @@
 import { parseId } from '@/utils/id'
 
 import type {
-  PerformanceProcessRecord,
+  HrmPerformanceProcessRecordRespVO,
   PortalPerformanceAssessment,
 } from '@/api/hrm/portal/performance/assessment'
 import { onShow } from '@dcloudio/uni-app'
@@ -262,16 +262,14 @@ import {
   getPortalPerformanceAssessmentProcessRecordList,
 } from '@/api/hrm/portal/performance/assessment'
 import { useAccess } from '@/hooks/useAccess'
+import { checkHrmPortalAccess, formatHrmDate, isCompletionRateQuota } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
 import {
-  checkHrmPortalAccess,
-  formatHrmDate,
+  DICT_TYPE,
   HrmPerformanceAppealStatus,
   HrmPerformanceConfirmationResult,
   HrmPerformanceStageType,
-  isCompletionRateQuota,
-} from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+} from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
 import { formatDecimal } from '@/utils/number'
@@ -296,7 +294,7 @@ const accessible = ref(false) // 是否可访问
 const loading = ref(false) // 加载中
 const tabIndex = ref(0) // 当前页签
 const detail = ref<PortalPerformanceAssessment>({}) // 考核详情
-const recordList = ref<PerformanceProcessRecord[]>([]) // 流程记录
+const recordList = ref<HrmPerformanceProcessRecordRespVO[]>([]) // 流程记录
 const canAction = computed(() => { // 可处理绩效任务（待处理入口）
   const actionable = props.actionable === true || props.actionable === '1' || props.actionable === 'true'
   return actionable && hasAccessByCodes(['hrm:portal:performance:action'])

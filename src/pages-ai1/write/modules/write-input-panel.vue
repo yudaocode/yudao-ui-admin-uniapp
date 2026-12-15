@@ -7,6 +7,7 @@ import { computed, onMounted, ref } from 'vue'
 import { getSimpleModelList } from '@/api/ai1/model/model'
 import { getIntDictOptions } from '@/hooks/useDict'
 import ModelFormPicker from '@/pages-ai1/model/model/components/model-form-picker.vue'
+import { WRITE_EXAMPLE } from '@/pages-ai1/utils'
 import {
   AI_WRITE_ORIGINAL_LABELS,
   AI_WRITE_PROMPT_LABELS,
@@ -19,7 +20,6 @@ import {
   DICT_TYPE,
 } from '@/utils/constants'
 
-import { WRITE_EXAMPLE } from '../constants'
 import WriteTag from './write-tag.vue'
 
 defineProps<{

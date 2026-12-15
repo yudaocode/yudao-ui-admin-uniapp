@@ -75,7 +75,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmInsuranceSchemeProjectSaveReqVO, HrmInsuranceSchemeSaveReqVO } from '@/api/hrm/insurance/scheme'
-import type { InsuranceStandardType } from '@/api/hrm/insurance/standard'
+import type { HrmInsuranceStandardTypeRespVO } from '@/api/hrm/insurance/standard'
 import type { AreaNodeRespVO } from '@/api/system/area'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -91,13 +91,9 @@ import {
 } from '@/api/hrm/insurance/standard'
 import { getAreaTree } from '@/api/system/area'
 import { getDictLabel } from '@/hooks/useDict'
-import {
-  HrmInsuranceProjectType,
-  HrmInsuranceSchemeType,
-  isHrmInsuranceCustomProject,
-} from '@/pages-hrm/utils'
+import { isHrmInsuranceCustomProject } from '@/pages-hrm/utils'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmInsuranceProjectType, HrmInsuranceSchemeType } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 import ProjectList from '../components/project-list.vue'
 
@@ -120,7 +116,7 @@ const standardLoading = ref(false) // 标准参保加载中
 const formRef = ref<FormInstance>()
 const projectListRef = ref<InstanceType<typeof ProjectList>>()
 const areaTree = ref<AreaNodeRespVO[]>([])
-const insuranceTypeList = ref<InsuranceStandardType[]>([]) // 标准参保方案
+const insuranceTypeList = ref<HrmInsuranceStandardTypeRespVO[]>([]) // 标准参保方案
 const formData = ref<HrmInsuranceSchemeSaveReqVO>(createDefaultFormData())
 const formSchema = createFormSchema({
   name: [{ required: true, message: '方案名称不能为空' }],

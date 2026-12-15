@@ -804,9 +804,9 @@ async function submitStop(seq: number) {
   try {
     await stopSessionMessageMy(assistantMessage.sessionId)
   } catch {
+    // 复位停止状态，本次生成继续
     if (seq === streamSeq && stopRequested.value) {
       resetStop()
-      toast.error('停止失败，本次生成仍在继续，请重试')
     }
     return
   }

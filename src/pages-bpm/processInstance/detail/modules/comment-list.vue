@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { BpmCommentRespVO } from '@/api/bpm/comment'
-import type { UserSimpleBaseVO } from '@/api/bpm/process-instance'
+import type { UserSimpleRespVO } from '@/api/bpm/process-instance'
 
 import { getCommentListByProcessInstanceId } from '@/api/bpm/comment'
 import { getDictObj } from '@/hooks/useDict'
@@ -49,7 +49,7 @@ function getCommentColor(type: string) {
 }
 
 /** 获得评论人首字 */
-function getUserInitial(user?: UserSimpleBaseVO) {
+function getUserInitial(user?: UserSimpleRespVO) {
   return (user?.nickname || '系').slice(0, 1)
 }
 

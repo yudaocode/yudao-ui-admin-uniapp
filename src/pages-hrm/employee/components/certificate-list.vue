@@ -30,7 +30,7 @@
         编码：{{ item.no }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        有效期：{{ formatDate(item.startTime) }} ~ {{ formatDate(item.endTime) }}
+        有效期：{{ formatHrmDateRange(item.startTime, item.endTime) }}
       </view>
       <view class="mb-16rpx text-26rpx text-[#666]">
         发证：{{ item.issuingAuthority }} {{ formatDate(item.issuingTime) }}
@@ -70,6 +70,7 @@ import {
 } from '@/api/hrm/employee/certificate'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDate } from '@/utils/date'
+import { formatHrmDateRange } from '@/pages-hrm/utils'
 import CertificateForm from './certificate-form.vue'
 
 const props = defineProps<{ employeeId: number }>()

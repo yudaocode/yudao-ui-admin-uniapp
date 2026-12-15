@@ -12,7 +12,7 @@ import { getKnowledgeDocument } from '@/api/ai1/knowledge/document'
 import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, KnowledgeChunkSourceEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 
 import SearchForm from './modules/search-form.vue'
 

@@ -3,7 +3,7 @@ import type {
   AuthLoginReqVO,
   AuthRegisterReqVO,
   AuthSmsLoginReqVO,
-  AuthSocialLoginReq,
+  AuthSocialLoginReqVO,
   ILoginForm,
 } from '@/api/login'
 import type { IAuthLoginRes } from '@/api/types/login'
@@ -172,7 +172,7 @@ export const useTokenStore = defineStore(
     }
 
     /** 社交快捷登录 */
-    const socialLogin = async (data: AuthSocialLoginReq) => {
+    const socialLogin = async (data: AuthSocialLoginReqVO) => {
       const res = await _socialLogin(data)
       await _postLogin(res)
       toast.success('登录成功')

@@ -9,10 +9,9 @@ import { computed, onMounted, ref } from 'vue'
 
 import { getMusic, updateMusic } from '@/api/ai1/music'
 import { useAccess } from '@/hooks/useAccess'
-import { formatMusicDuration } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { AiMusicStatusEnum, DICT_TYPE, isAiMusicRunning } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDateTime, formatSeconds } from '@/utils/date'
 
 const props = defineProps<{
   id?: number | any
@@ -76,7 +75,7 @@ function getRefMusicText() {
     return ''
   }
   if (item.extendSeconds !== undefined && item.extendSeconds !== null) {
-    return `${item.refMusicId}（从 ${formatMusicDuration(item.extendSeconds)} 续写）`
+    return `${item.refMusicId}（从 ${formatSeconds(item.extendSeconds)} 续写）`
   }
   return String(item.refMusicId)
 }
@@ -169,7 +168,7 @@ onUnload(() => {
         <wd-cell title="模型供应商" :value="detailData?.providerName" />
         <wd-cell title="任务编号" :value="detailData?.taskId" />
         <wd-cell title="歌曲编号(clip)" :value="detailData?.clipId" />
-        <wd-cell title="时长" :value="formatMusicDuration(detailData?.duration)" />
+        <wd-cell title="时长" :value="formatSeconds(detailData?.duration)" />
         <wd-cell title="播放次数" :value="detailData?.playCount ?? 0" />
         <wd-cell title="是否公开" :value="detailData?.publicStatus ? '是' : '否'" />
         <wd-cell title="来源作品" :value="getRefMusicText()" />

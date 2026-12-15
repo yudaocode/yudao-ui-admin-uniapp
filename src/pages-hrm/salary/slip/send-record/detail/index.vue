@@ -151,8 +151,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalarySlip } from '@/api/hrm/salary/slip'
-import type { SalarySlipSendRecord } from '@/api/hrm/salary/slip/send-record'
+import type { HrmSalarySlipRespVO } from '@/api/hrm/salary/slip'
+import type { HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -183,8 +183,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const record = ref<SalarySlipSendRecord>({}) // 发放记录
-const list = ref<SalarySlip[]>([]) // 工资条列表
+const record = ref<HrmSalarySlipSendRecordRespVO>({}) // 发放记录
+const list = ref<HrmSalarySlipRespVO[]>([]) // 工资条列表
 const pagingRef = ref<any>() // 分页组件引用
 const selectedIds = ref<number[]>([]) // 已选工资条编号
 const batchActionVisible = ref(false) // 批量操作菜单
@@ -222,7 +222,7 @@ function isSelected(id?: number) {
 }
 
 /** 切换选中 */
-function toggleSelect(item: SalarySlip) {
+function toggleSelect(item: HrmSalarySlipRespVO) {
   if (!item.id || !showBatchBar.value) {
     return
   }
@@ -307,7 +307,7 @@ function reload() {
 }
 
 /** 查看工资条明细 */
-function handleSlipDetail(item: SalarySlip) {
+function handleSlipDetail(item: HrmSalarySlipRespVO) {
   if (!item.id) {
     return
   }

@@ -5,10 +5,10 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
 import { createShare } from '@/api/report/ajreport/share'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
+import { AJ_REPORT_TYPE, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import { AJ_REPORT_TYPE, buildShareLinkUrl, getAdminWebBaseUrl, useAdminWeb } from '@/pages-report/ajreport/utils'
+import { buildShareLinkUrl, getAdminWebBaseUrl, useAdminWeb } from '@/pages-report/ajreport/utils'
 
 const props = defineProps<{
   modelValue: boolean

@@ -14,7 +14,8 @@ import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { formatMsDuration } from '@/utils/date'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 
 import SearchForm from './modules/search-form.vue'
 
@@ -135,7 +136,7 @@ async function handleTest(item: AiModelRespVO) {
   testingId.value = item.id
   try {
     const result = await testModel(item.id!)
-    const detail = `${result.message}${result.elapsedMs !== undefined ? `（${result.elapsedMs}ms）` : ''}`
+    const detail = `${result.message}${result.elapsedMs != null ? `（${formatMsDuration(result.elapsedMs)}）` : ''}`
     if (result.success) {
       toast.success(detail)
     } else {

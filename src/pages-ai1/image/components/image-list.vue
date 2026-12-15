@@ -11,7 +11,7 @@ import { deleteImageMy, getImageListMyByIds, getImageMarketPage, getImagePageMy,
 import { AiImageModeEnum, AiImageStatusEnum, AiPlatformEnum, DICT_TYPE, isMjGridButton, isMjHiddenButton, isMjInpaintButton } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { saveImageToAlbum } from '@/utils/download'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 
 const props = defineProps<{
   scope: string // 列表来源：mine - 我的作品；public - 图片市场

@@ -113,7 +113,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AttendanceMonthReport } from '@/api/oa/attendance'
+import type { OaAttendanceMonthReportRespVO } from '@/api/oa/attendance'
 import dayjs from 'dayjs'
 import { onMounted, ref } from 'vue'
 import { getAttendanceMonthReport } from '@/api/oa/attendance'
@@ -123,7 +123,7 @@ import { formatDate } from '@/utils/date'
 const periodDate = ref<number>(Date.now()) // 统计周期内任意日期
 const periodPickerVisible = ref(false) // 周期选择器显示状态
 const queryUserId = ref<number>() // 成员筛选，空为管理范围
-const list = ref<AttendanceMonthReport[]>([]) // 月报数据
+const list = ref<OaAttendanceMonthReportRespVO[]>([]) // 月报数据
 
 /** 查询考勤月报 */
 async function getList() {

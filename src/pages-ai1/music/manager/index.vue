@@ -9,11 +9,10 @@ import { onMounted, ref } from 'vue'
 
 import { getMusicPage, updateMusic } from '@/api/ai1/music'
 import { useAccess } from '@/hooks/useAccess'
-import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils'
+import { AI_LIST_LOADING_MORE, getMusicTitle } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { AiMusicStatusEnum, DICT_TYPE, isAiMusicRunning } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { formatDateTime, formatSeconds } from '@/utils/date'
 
 import SearchForm from './modules/search-form.vue'
 
@@ -153,7 +152,7 @@ onUnload(() => {
               <view class="mt-8rpx flex flex-wrap items-center gap-8rpx text-24rpx text-[#999]">
                 <dict-tag :type="DICT_TYPE.AI_GENERATE_MODE" :value="item.generateMode" />
                 <text>{{ item.model }}</text>
-                <text>· {{ formatMusicDuration(item.duration) }}</text>
+                <text>· {{ formatSeconds(item.duration) }}</text>
               </view>
               <view class="mt-8rpx text-24rpx text-[#999]">
                 用户：{{ item.userNickname }} · 播放 {{ item.playCount ?? 0 }} · {{ item.publicStatus ? '已公开' : '未公开' }}

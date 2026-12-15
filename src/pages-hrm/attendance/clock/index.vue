@@ -172,7 +172,8 @@
 import type { HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
 import type {
   AttendanceDailyOverview,
-  AttendanceMonthDailyOverview,
+  HrmAttendanceMonthDailyOverviewRespVO,
+  HrmAttendanceMonthRecordPageReqVO,
 } from '@/api/hrm/attendance/statistics'
 import { onUnload } from '@dcloudio/uni-app'
 import dayjs from 'dayjs'
@@ -202,9 +203,9 @@ const tabs = [ // 页签：打卡概况 / 打卡明细
 const tabIndex = ref(0) // 当前页签
 const activeTab = computed(() => tabs[tabIndex.value]?.key || 'overview')
 
-const overviewList = ref<AttendanceMonthDailyOverview[]>([]) // 概况列表
+const overviewList = ref<HrmAttendanceMonthDailyOverviewRespVO[]>([]) // 概况列表
 const overviewPagingRef = ref<any>() // 概况分页引用
-const overviewQueryParams = ref<Record<string, any>>({ // 概况查询参数；默认当前月
+const overviewQueryParams = ref<HrmAttendanceMonthRecordPageReqVO>({ // 概况查询参数；默认当前月
   ...getAttendanceYearMonth(),
 })
 
@@ -248,7 +249,7 @@ function handleOverviewReset() {
 }
 
 /** 生成员工当月日列 */
-function getOverviewDays(item: AttendanceMonthDailyOverview) {
+function getOverviewDays(item: HrmAttendanceMonthDailyOverviewRespVO) {
   const month = dayjs(`${item.year}-${String(item.month).padStart(2, '0')}-01`)
   return Array.from({ length: month.daysInMonth() }, (_, index) => {
     const date = month.date(index + 1)
@@ -281,7 +282,7 @@ function getOverviewTextClass(value?: string) {
 
 /** 打开每日考勤详情 */
 function handleDailyDetail(
-  item: AttendanceMonthDailyOverview,
+  item: HrmAttendanceMonthDailyOverviewRespVO,
   attendanceDate: string,
   overview?: AttendanceDailyOverview,
 ) {

@@ -89,14 +89,14 @@ import type { DeptSimpleRespVO } from '@/api/system/dept'
 import { computed, onMounted, ref } from 'vue'
 import { getSimpleDeptList } from '@/api/system/dept'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
+import { handleTree } from '@/utils/tree'
 import {
+  DICT_TYPE,
   HRM_EMPLOYEE_NON_FORMAL_STATUSES,
   HrmEmployeeStatus,
   HrmEmployeeType,
   HrmPerformancePlanScopeType,
-} from '@/pages-hrm/utils'
-import { handleTree } from '@/utils/tree'
-import { DICT_TYPE } from '@/utils/constants'
+} from '@/utils/constants'
 
 const props = withDefaults(defineProps<{
   modelValue?: PerformanceScope[]

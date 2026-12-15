@@ -100,7 +100,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalaryEmployeeInfo } from '@/api/hrm/salary/employee-info'
+import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import {
@@ -109,12 +109,9 @@ import {
 } from '@/api/hrm/salary/employee-info'
 import { getDictLabel } from '@/hooks/useDict'
 import { useAccess } from '@/hooks/useAccess'
-import {
-  formatHrmDate,
-  HrmEmployeeStatus,
-} from '@/pages-hrm/utils'
+import { formatHrmDate } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE, HrmEmployeeStatusTab } from '@/utils/constants'
+import { DICT_TYPE, HrmEmployeeStatus, HrmEmployeeStatusTab } from '@/utils/constants'
 import SearchForm from './components/search-form.vue'
 import { formatYuan } from '@/utils/number'
 
@@ -126,7 +123,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<SalaryEmployeeInfo[]>([]) // 薪资档案列表
+const list = ref<HrmSalaryEmployeeInfoRespVO[]>([]) // 薪资档案列表
 const pagingRef = ref<any>() // 分页组件引用
 const statusCounts = ref<Record<number, number>>({}) // 状态统计
 const tabIndex = ref(0) // 默认在职页签
@@ -159,7 +156,7 @@ function handleBack() {
 }
 
 /** 获得员工当前工资合计 */
-function getSalaryTotal(salaryEmployee: SalaryEmployeeInfo) {
+function getSalaryTotal(salaryEmployee: HrmSalaryEmployeeInfoRespVO) {
   return salaryEmployee.status === HrmEmployeeStatus.PROBATION
     ? salaryEmployee.probationSalary
     : salaryEmployee.regularSalary
@@ -223,7 +220,7 @@ function handleTabChange({ index }: { index: number }) {
 }
 
 /** 查看薪资档案详情 */
-function handleDetail(item: SalaryEmployeeInfo) {
+function handleDetail(item: HrmSalaryEmployeeInfoRespVO) {
   if (!item.employeeId) {
     return
   }

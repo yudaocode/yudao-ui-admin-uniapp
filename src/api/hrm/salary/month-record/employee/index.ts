@@ -3,7 +3,7 @@ import type { SalaryOptionValue } from '@/api/hrm/salary/config/option'
 import { http } from '@/http/http'
 
 /** 员工月度工资 */
-export interface SalaryMonthEmployeeRecord {
+export interface HrmSalaryMonthEmployeeRecordRespVO {
   id?: number // 员工月度工资记录编号
   monthRecordId?: number // 月度工资表编号
   employeeId?: number // 员工编号
@@ -25,27 +25,44 @@ export interface SalaryMonthEmployeeRecord {
 }
 
 /** 批量修改员工月度工资请求 */
-export interface SalaryMonthEmployeeRecordUpdateReq {
+export interface HrmSalaryMonthEmployeeRecordUpdateReqVO {
   id: number // 员工月度工资记录编号
   optionValues: SalaryOptionValue[] // 工资项值
 }
 
+/** HRM 员工工资表分页 Request VO */
+export interface HrmSalaryMonthEmployeeRecordPageReqVO extends PageParam {
+  monthRecordId: number // 工资表编号
+  employeeId?: number // 员工编号
+  employeeName?: string // 员工姓名
+  jobNumber?: string // 工号
+  deptId?: number // 部门编号
+  employeeChangeType?: number // 员工异动类型
+  employeeIds?: number[] // 员工编号列表
+}
+
+/** HRM 员工月度工资分页 Request VO */
+export interface HrmSalaryEmployeeMonthRecordPageReqVO extends PageParam {
+  employeeId: number // 员工编号
+  monthRecordStatus?: number // 月度工资表状态
+}
+
 /** 批量修改员工月度工资 */
-export function updateSalaryMonthEmployeeRecordList(data: SalaryMonthEmployeeRecordUpdateReq[]) {
+export function updateSalaryMonthEmployeeRecordList(data: HrmSalaryMonthEmployeeRecordUpdateReqVO[]) {
   return http.put<boolean>('/hrm/salary/month-employee-record/update-list', data)
 }
 
 /** 获得员工月度工资分页 */
-export function getSalaryMonthEmployeeRecordPage(params: PageParam) {
-  return http.get<PageResult<SalaryMonthEmployeeRecord>>(
+export function getSalaryMonthEmployeeRecordPage(params: HrmSalaryMonthEmployeeRecordPageReqVO) {
+  return http.get<PageResult<HrmSalaryMonthEmployeeRecordRespVO>>(
     '/hrm/salary/month-employee-record/page',
     params,
   )
 }
 
 /** 获得指定员工的月度工资分页 */
-export function getSalaryEmployeeMonthRecordPage(params: PageParam) {
-  return http.get<PageResult<SalaryMonthEmployeeRecord>>(
+export function getSalaryEmployeeMonthRecordPage(params: HrmSalaryEmployeeMonthRecordPageReqVO) {
+  return http.get<PageResult<HrmSalaryMonthEmployeeRecordRespVO>>(
     '/hrm/salary/month-employee-record/employee-page',
     params,
   )
@@ -62,7 +79,7 @@ export function getSalaryMonthEmployeeRecordList(params: {
   employeeChangeType?: number
   salarySlipSent?: boolean
 }) {
-  return http.get<SalaryMonthEmployeeRecord[]>('/hrm/salary/month-employee-record/list', params)
+  return http.get<HrmSalaryMonthEmployeeRecordRespVO[]>('/hrm/salary/month-employee-record/list', params)
 }
 
 /** 获得月度工资员工变动数量 */

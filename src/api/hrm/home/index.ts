@@ -46,7 +46,7 @@ export interface HrHomeTodoSurvey {
 }
 
 /** HR 工作台统计汇总 */
-export interface HrHomeStatistics {
+export interface HrmHrHomeStatisticsRespVO {
   employeeSurvey: HrHomeEmployeeSurvey // 员工概览
   recruitSurvey: HrHomeRecruitSurvey // 招聘概览
   salarySurvey: HrHomeSalarySurvey // 薪资概览
@@ -76,14 +76,14 @@ export interface TeamHomeSurvey {
 }
 
 /** 团队工作台统计汇总 */
-export interface TeamHomeStatistics {
+export interface HrmTeamHomeStatisticsRespVO {
   leaderEmployeeId?: number // 当前登录员工编号
   teamOverview: TeamHomeOverview // 我的团队
   teamSurvey: TeamHomeSurvey // 团队概况
 }
 
 /** 工作台日历事项 */
-export interface HomeCalendarItem {
+export interface HrmHomeCalendarItemRespVO {
   personalNoteId?: number // 员工个人备忘编号
   type: number // 事项类型
   typeName: string // 事项类型名称
@@ -95,20 +95,20 @@ export interface HomeCalendarItem {
 
 /** 获得 HR 工作台统计汇总 */
 export function getHrHomeStatisticsSummary() {
-  return http.get<HrHomeStatistics>('/hrm/home/hr-statistics-summary')
+  return http.get<HrmHrHomeStatisticsRespVO>('/hrm/home/hr-statistics-summary')
 }
 
 /** 获得 HR 工作台日历 */
 export function getHrHomeCalendar(params: { startDate: string, endDate: string }) {
-  return http.get<HomeCalendarItem[]>('/hrm/home/hr-calendar', params)
+  return http.get<HrmHomeCalendarItemRespVO[]>('/hrm/home/hr-calendar', params)
 }
 
 /** 获得团队工作台统计汇总 */
 export function getTeamHomeStatisticsSummary() {
-  return http.get<TeamHomeStatistics>('/hrm/home/team-statistics-summary')
+  return http.get<HrmTeamHomeStatisticsRespVO>('/hrm/home/team-statistics-summary')
 }
 
 /** 获得团队工作台日历 */
 export function getTeamHomeCalendar(params: { startDate: string, endDate: string }) {
-  return http.get<HomeCalendarItem[]>('/hrm/home/team-calendar', params)
+  return http.get<HrmHomeCalendarItemRespVO[]>('/hrm/home/team-calendar', params)
 }

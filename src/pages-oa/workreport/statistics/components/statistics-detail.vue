@@ -16,7 +16,7 @@
 
       <!-- 统计条件 -->
       <view class="px-24rpx pb-16rpx text-24rpx text-[#999]">
-        {{ user?.deptName }} · 统计周期 {{ formatDate(params?.startTime) }} ~ {{ formatDate(params?.endTime) }}
+        {{ user?.deptName }} · 统计周期 {{ formatDate(params?.startTime) }} 至 {{ formatDate(params?.endTime) }}
       </view>
 
       <!-- 明细页签 -->

@@ -8,7 +8,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deleteAuxiliaryType, getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
 import { useAccess } from '@/hooks/useAccess'
-import { FmsAuxiliaryTypeOptions } from '@/pages-fms/utils'
+import { FMS_AUXILIARY_TYPE_OPTIONS } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
@@ -44,7 +44,7 @@ const canDelete = computed(() =>
 
 /** 辅助核算类型展示文案 */
 function getTypeLabel(type?: number) {
-  return FmsAuxiliaryTypeOptions.find(option => option.value === type)?.label
+  return FMS_AUXILIARY_TYPE_OPTIONS.find(option => option.value === type)?.label
 }
 
 /** 返回上一页 */

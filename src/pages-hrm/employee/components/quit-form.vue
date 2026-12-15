@@ -104,7 +104,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { EmployeeQuitReq, HrmEmployeeRespVO } from '@/api/hrm/employee'
+import type { HrmEmployeeQuitReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { computed, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { quitEmployee } from '@/api/hrm/employee'
@@ -116,7 +116,7 @@ import {
   HrmEmployeeQuitReasonOptions,
   HrmEmployeeQuitType,
   HrmEmployeeQuitTypeOptions,
-} from '@/pages-hrm/utils'
+} from '@/utils/constants'
 
 const emit = defineEmits<{
   success: []
@@ -130,7 +130,7 @@ const planQuitVisible = ref(false) // 计划离职时间选择
 const applyQuitVisible = ref(false) // 申请离职日期选择
 const salarySettlementVisible = ref(false) // 薪资结算日期选择
 const formRef = ref<any>() // 表单引用
-const formData = ref<EmployeeQuitReq>({}) // 表单数据
+const formData = ref<HrmEmployeeQuitReqVO>({}) // 表单数据
 
 const title = computed(() => // 弹窗标题
   employee.value?.entryStatus === HrmEmployeeEntryStatus.LEFT ? '修改离职信息' : '办理离职')

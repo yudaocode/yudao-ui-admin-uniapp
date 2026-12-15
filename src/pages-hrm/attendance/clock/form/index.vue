@@ -80,7 +80,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AttendanceClockShift, HrmAttendanceClockSaveReqVO } from '@/api/hrm/attendance/clock'
+import type { HrmAttendanceClockSaveReqVO, HrmAttendanceClockShiftRespVO } from '@/api/hrm/attendance/clock'
 import dayjs from 'dayjs'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, ref } from 'vue'
@@ -90,13 +90,9 @@ import {
   getAttendanceClockShift,
   updateAttendanceClock,
 } from '@/api/hrm/attendance/clock'
-import {
-  HrmAttendanceClockType,
-  HrmEmployeeEntryStatus,
-} from '@/pages-hrm/utils'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmAttendanceClockType, HrmEmployeeEntryStatus } from '@/utils/constants'
 import { formatDate, padTimeSeconds } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
@@ -115,7 +111,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑打卡记录' : '手工录入打卡')
 const formLoading = ref(false) // 表单提交状态
 const shiftLoading = ref(false) // 班次加载状态
-const shiftInfo = ref<AttendanceClockShift>() // 员工当天实际班次
+const shiftInfo = ref<HrmAttendanceClockShiftRespVO>() // 员工当天实际班次
 const dateVisible = ref(false) // 打卡日期选择器显隐
 const timeVisible = ref(false) // 打卡时间选择器显隐
 const formData = ref<Omit<HrmAttendanceClockSaveReqVO, 'clockTime'> & {

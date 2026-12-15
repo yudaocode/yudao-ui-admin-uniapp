@@ -7,14 +7,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
 
 import { getAccountSet, initializeAccountSet } from '@/api/fms/config/account-set'
-import {
-  FMS_DEFAULT_SUBJECT_CODE_RULE,
-  FMS_DEFAULT_SUBJECT_LEVEL,
-  FmsAccountingStandardOptions,
-  FmsCurrencyCode,
-  FmsLedgerBalanceMode,
-  FmsLedgerBalanceModeOptions,
-} from '@/pages-fms/utils'
+import { FMS_ACCOUNTING_STANDARD_OPTIONS, FMS_CURRENCY_CODE, FMS_DEFAULT_SUBJECT_CODE_RULE, FMS_DEFAULT_SUBJECT_LEVEL, FMS_LEDGER_BALANCE_MODE, FMS_LEDGER_BALANCE_MODE_OPTIONS } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
@@ -39,12 +32,12 @@ const formLoading = ref(false)
 const startTimeVisible = ref(false) // 启用期间选择器显隐
 const formData = ref<FmsAccountSetInitializeReqVO>({
   accountSetId: 0,
-  currencyCode: FmsCurrencyCode.RMB,
+  currencyCode: FMS_CURRENCY_CODE.RMB,
   startTime: dayjs().startOf('month').valueOf(),
-  standard: FmsAccountingStandardOptions[0].value,
+  standard: FMS_ACCOUNTING_STANDARD_OPTIONS[0].value,
   level: FMS_DEFAULT_SUBJECT_LEVEL,
   subjectCodeRule: FMS_DEFAULT_SUBJECT_CODE_RULE,
-  ledgerBalanceMode: FmsLedgerBalanceMode.SAME_AS_SUBJECT,
+  ledgerBalanceMode: FMS_LEDGER_BALANCE_MODE.SAME_AS_SUBJECT,
 })
 const levelOptions = Array.from({ length: 8 }, (_, index) => ({
   label: `${index + 1} 级`,
@@ -132,7 +125,7 @@ onMounted(async () => {
             label="会计制度"
             label-width="200rpx"
             prop="standard"
-            :columns="[...FmsAccountingStandardOptions]"
+            :columns="[...FMS_ACCOUNTING_STANDARD_OPTIONS]"
             placeholder="请选择会计制度"
           />
           <yd-form-picker
@@ -155,7 +148,7 @@ onMounted(async () => {
             label="余额方向"
             label-width="200rpx"
             prop="ledgerBalanceMode"
-            :columns="[...FmsLedgerBalanceModeOptions]"
+            :columns="[...FMS_LEDGER_BALANCE_MODE_OPTIONS]"
             placeholder="请选择账簿余额方向"
           />
         </wd-cell-group>

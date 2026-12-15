@@ -136,10 +136,10 @@ import {
   handlePortalPerformanceAssessmentResultAudit,
 } from '@/api/hrm/portal/performance/assessment'
 import {
-  checkHrmPortalAccess,
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceConfirmationResult,
-} from '@/pages-hrm/utils'
+} from '@/utils/constants'
+import { checkHrmPortalAccess } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'

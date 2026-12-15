@@ -8,14 +8,9 @@ import { getSubjectList } from '@/api/fms/config/subject'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
-import {
-  FMS_SUBJECT_PARENT_ID_ROOT,
-  FmsSubjectStatus,
-  FmsSubjectType,
-} from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, FMS_SUBJECT_PARENT_ID_ROOT, FMS_SUBJECT_STATUS, FMS_SUBJECT_TYPE } from '@/utils/constants'
 import { findChildren, handleTree } from '@/utils/tree'
 
 import Breadcrumb from './modules/breadcrumb.vue'
@@ -33,7 +28,7 @@ const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const loading = ref(false)
 const list = ref<FmsSubjectRespVO[]>([]) // 完整科目列表（树形结构）
-const type = ref<number>(FmsSubjectType.ASSET) // 当前科目类型
+const type = ref<number>(FMS_SUBJECT_TYPE.ASSET) // 当前科目类型
 
 const currentParentId = ref(FMS_SUBJECT_PARENT_ID_ROOT)
 const currentList = computed(() => {
@@ -167,8 +162,8 @@ onUnload(() => {
               <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
                 {{ item.code }} {{ item.name }}
               </view>
-              <wd-tag :type="item.status === FmsSubjectStatus.ENABLED ? 'success' : 'danger'" plain>
-                {{ item.status === FmsSubjectStatus.ENABLED ? '启用' : '停用' }}
+              <wd-tag :type="item.status === FMS_SUBJECT_STATUS.ENABLED ? 'success' : 'danger'" plain>
+                {{ item.status === FMS_SUBJECT_STATUS.ENABLED ? '启用' : '停用' }}
               </wd-tag>
             </view>
             <!-- 第二行：类别、余额方向 -->

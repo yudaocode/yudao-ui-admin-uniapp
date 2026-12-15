@@ -223,7 +223,7 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AreaNodeRespVO } from '@/api/system/area'
 import type { HrmRecruitPostSaveReqVO } from '@/api/hrm/recruit/post'
-import type { RecruitPostType } from '@/api/hrm/recruit/post/type'
+import type { HrmRecruitPostTypeRespVO } from '@/api/hrm/recruit/post/type'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -235,14 +235,10 @@ import { getRecruitPostTypeList } from '@/api/hrm/recruit/post/type'
 import { getAreaTree } from '@/api/system/area'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { handleTree } from '@/utils/tree'
-import { createFormSchema } from '@/utils/wot'
-import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
-import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
 import {
   AGE_UNLIMITED_VALUE,
+  CommonStatusEnum,
+  DICT_TYPE,
   HrmEmployeeEntryStatus,
   HrmRecruitEmergencyLevel,
   HrmRecruitJobNature,
@@ -251,7 +247,12 @@ import {
   HrmRecruitWorkTime,
   SALARY_NEGOTIABLE_UNIT_VALUE,
   SALARY_NEGOTIABLE_VALUE,
-} from '@/pages-hrm/utils'
+} from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { handleTree } from '@/utils/tree'
+import { createFormSchema } from '@/utils/wot'
+import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
+import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -268,7 +269,7 @@ const toast = useToast()
 const getTitle = computed(() => props.id ? '编辑招聘职位' : '新增招聘职位')
 const formLoading = ref(false)
 const areaTree = ref<AreaNodeRespVO[]>([])
-const postTypeTree = ref<RecruitPostType[]>([])
+const postTypeTree = ref<HrmRecruitPostTypeRespVO[]>([])
 const salaryNegotiable = ref(false)
 const ageUnlimited = ref(false)
 const latestEntryTimeVisible = ref(false) // 最迟到岗时间选择器

@@ -7,14 +7,8 @@ import { getClosingTemplateList } from '@/api/fms/closing/template'
 import { getSubjectList } from '@/api/fms/config/subject'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
-import {
-  FmsBalanceFormulaRuleOptions,
-  FmsClosingTemplateCategory,
-  FmsClosingTemplateCategoryOptions,
-  FmsClosingTimeTypeOptions,
-  FmsDebitCreditDirection,
-  formatFmsSubjectDisplay,
-} from '@/pages-fms/utils'
+import { formatFmsSubjectDisplay } from '@/pages-fms/utils'
+import { FMS_BALANCE_FORMULA_RULE_OPTIONS, FMS_CLOSING_TEMPLATE_CATEGORY, FMS_CLOSING_TEMPLATE_CATEGORY_OPTIONS, FMS_CLOSING_TIME_TYPE_OPTIONS, FMS_DEBIT_CREDIT_DIRECTION } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 
@@ -29,7 +23,7 @@ const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const list = ref<FmsClosingTemplateRespVO[]>([])
 const subjects = ref<FmsSubjectRespVO[]>([]) // 科目列表，用于分录规则展示科目名称
-const category = ref<number>(FmsClosingTemplateCategory.DAILY_EXPENSE)
+const category = ref<number>(FMS_CLOSING_TEMPLATE_CATEGORY.DAILY_EXPENSE)
 
 const filteredList = computed(() =>
   list.value.filter(item => item.category === category.value),
@@ -42,12 +36,12 @@ function handleBack() {
 
 /** 格式化取数规则 */
 function formatFormulaRule(value?: number): string {
-  return FmsBalanceFormulaRuleOptions.find(item => item.value === value)?.label ?? ''
+  return FMS_BALANCE_FORMULA_RULE_OPTIONS.find(item => item.value === value)?.label ?? ''
 }
 
 /** 格式化取数时间类型 */
 function formatTimeType(value?: number): string {
-  return FmsClosingTimeTypeOptions.find(item => item.value === value)?.label ?? ''
+  return FMS_CLOSING_TIME_TYPE_OPTIONS.find(item => item.value === value)?.label ?? ''
 }
 
 /** 格式化科目展示（编码 + 名称，未匹配时回退编码快照） */
@@ -100,7 +94,7 @@ onMounted(async () => {
         <view class="mb-24rpx bg-white">
           <wd-tabs v-model="category">
             <wd-tab
-              v-for="item in FmsClosingTemplateCategoryOptions"
+              v-for="item in FMS_CLOSING_TEMPLATE_CATEGORY_OPTIONS"
               :key="item.value"
               :title="item.label"
               :name="item.value"
@@ -143,7 +137,7 @@ onMounted(async () => {
                   {{ rule.digest }}（{{ formatSubject(rule.subjectId, rule.subjectCode) }}）
                 </view>
                 <view class="flex-shrink-0 text-[#999]">
-                  {{ rule.direction === FmsDebitCreditDirection.DEBIT ? '借' : '贷' }} {{ rule.amountRatio }}%
+                  {{ rule.direction === FMS_DEBIT_CREDIT_DIRECTION.DEBIT ? '借' : '贷' }} {{ rule.amountRatio }}%
                 </view>
               </view>
             </view>

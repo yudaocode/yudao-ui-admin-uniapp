@@ -84,8 +84,14 @@ export interface HrmAttendanceGroupRespVO {
   createTime?: Date // 创建时间
 }
 
+/** HRM 考勤组分页 Request VO */
+export interface HrmAttendanceGroupPageReqVO extends PageParam {
+  name?: string // 考勤组名称
+  defaultStatus?: boolean // 是否默认考勤组
+}
+
 /** 获得考勤组分页 */
-export function getAttendanceGroupPage(params: PageParam) {
+export function getAttendanceGroupPage(params: HrmAttendanceGroupPageReqVO) {
   return http.get<PageResult<HrmAttendanceGroupRespVO>>('/hrm/attendance/group/page', params)
 }
 

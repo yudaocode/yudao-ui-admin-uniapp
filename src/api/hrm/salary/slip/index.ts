@@ -13,7 +13,7 @@ export interface SalarySlipOption {
 }
 
 /** 工资条 */
-export interface SalarySlip {
+export interface HrmSalarySlipRespVO {
   id?: number // 工资条编号
   sendRecordId?: number // 工资条发放记录编号
   monthEmployeeRecordId?: number // 员工月度工资记录编号
@@ -34,22 +34,33 @@ export interface SalarySlip {
 }
 
 /** 工资条备注修改请求 */
-export interface SalarySlipRemarkReq {
+export interface HrmSalarySlipRemarkReqVO {
   id: number // 工资条编号
   remark?: string // 备注
 }
 
+/** HRM 工资条分页 Request VO */
+export interface HrmSalarySlipPageReqVO extends PageParam {
+  sendRecordId?: number // 工资条记录编号
+  employeeId?: number // 员工编号
+  employeeIds?: number[] // 员工编号列表
+  search?: string // 搜索关键字
+  deptId?: number // 部门编号
+  readStatus?: number // 已读状态
+  remark?: string // 备注
+}
+
 /** 获得工资条分页 */
-export function getSalarySlipPage(params: PageParam) {
-  return http.get<PageResult<SalarySlip>>('/hrm/salary/slip/page', params)
+export function getSalarySlipPage(params: HrmSalarySlipPageReqVO) {
+  return http.get<PageResult<HrmSalarySlipRespVO>>('/hrm/salary/slip/page', params)
 }
 
 /** 获得工资条详情 */
 export function getSalarySlip(id: number) {
-  return http.get<SalarySlip>(`/hrm/salary/slip/get?id=${id}`)
+  return http.get<HrmSalarySlipRespVO>(`/hrm/salary/slip/get?id=${id}`)
 }
 
 /** 修改工资条备注 */
-export function updateSalarySlipRemark(data: SalarySlipRemarkReq) {
+export function updateSalarySlipRemark(data: HrmSalarySlipRemarkReqVO) {
   return http.put<boolean>('/hrm/salary/slip/remark', data)
 }

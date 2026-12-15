@@ -341,13 +341,15 @@ import {
   formatHrmAttendanceDeductUnit,
   formatHrmAttendanceSpecialDate,
   formatHrmAttendanceWeeks,
+} from '@/pages-hrm/utils'
+import { delay, navigateBackPlus } from '@/utils'
+import {
+  DICT_TYPE,
   HRM_ATTENDANCE_POINT_RADIUS_OPTIONS,
   HrmAttendanceAbsenteeismDeductMethod,
   HrmAttendanceLateEarlyDeductMethod,
   HrmAttendanceMisscardDeductMethod,
-} from '@/pages-hrm/utils'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+} from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'

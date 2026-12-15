@@ -285,7 +285,7 @@ import {
 import { getDictLabel } from '@/hooks/useDict'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmBizType, HrmPerformancePlanStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import {
   formatHrmDate,
@@ -294,8 +294,6 @@ import {
   formatHrmPerformancePlanCycle,
   formatHrmPerformanceQuotaSettingType,
   formatHrmPerformanceRaterType,
-  HrmBizType,
-  HrmPerformancePlanStatus,
 } from '@/pages-hrm/utils'
 import AddEmployeeForm from '../components/add-employee-form.vue'
 import OperateLogList from '../components/operate-log-list.vue'
@@ -413,14 +411,15 @@ async function loadEmployeeStatistics() {
 
 /** 查询参评员工 */
 async function queryEmployeeList(pageNo: number, pageSize: number) {
-  if (!props.id) {
+  const planId = parseId(props.id)
+  if (!planId) {
     employeePagingRef.value?.complete([])
     return
   }
   try {
     const data = await getPerformanceAssessmentPage({
       ...employeeQuery.value,
-      planId: props.id,
+      planId,
       pageNo,
       pageSize,
     })

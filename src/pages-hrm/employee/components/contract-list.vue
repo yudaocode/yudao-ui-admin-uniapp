@@ -35,7 +35,7 @@
         期限：{{ item.term != null ? `${item.term} 年` : '' }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        起止：{{ formatDate(item.startTime) }} ~ {{ formatDate(item.endTime) }}
+        起止：{{ formatHrmDateRange(item.startTime, item.endTime) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
         签约公司：{{ item.signCompany }}
@@ -98,6 +98,7 @@ import { formatDate } from '@/utils/date'
 import {
   formatEmployeeContractStatus,
   formatEmployeeContractType,
+  formatHrmDateRange,
 } from '@/pages-hrm/utils'
 import ContractForm from './contract-form.vue'
 

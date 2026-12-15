@@ -15,7 +15,6 @@ const emit = defineEmits<{
 const visible = ref(false)
 const formData = reactive<Record<string, any>>({
   name: undefined,
-  no: undefined,
   status: undefined as number | undefined,
 })
 
@@ -23,9 +22,6 @@ const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.name) {
     conditions.push(`名称:${formData.name}`)
-  }
-  if (formData.no) {
-    conditions.push(`编码:${formData.no}`)
   }
   if (formData.status !== undefined) {
     conditions.push(`状态:${getDictLabel(DICT_TYPE.CRM_PRODUCT_STATUS, formData.status)}`)
@@ -38,7 +34,6 @@ function handleSearch() {
   visible.value = false
   emit('search', {
     name: formData.name,
-    no: formData.no,
     status: formData.status,
   })
 }
@@ -46,7 +41,6 @@ function handleSearch() {
 /** 重置搜索条件 */
 function handleReset() {
   formData.name = undefined
-  formData.no = undefined
   formData.status = undefined
   visible.value = false
   emit('reset')
@@ -67,12 +61,6 @@ function handleReset() {
           产品名称
         </view>
         <wd-input v-model="formData.name" placeholder="请输入产品名称" clearable />
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          产品编码
-        </view>
-        <wd-input v-model="formData.no" placeholder="请输入产品编码" clearable />
       </view>
       <yd-search-picker v-model="formData.status" label="上架状态" :dict-type="DICT_TYPE.CRM_PRODUCT_STATUS" all-option />
       <view class="yd-search-form-actions">

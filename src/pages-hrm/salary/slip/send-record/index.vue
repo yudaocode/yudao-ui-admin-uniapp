@@ -57,7 +57,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalarySlipSendRecord } from '@/api/hrm/salary/slip/send-record'
+import type { HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'
 import { ref } from 'vue'
 import { getSalarySlipSendRecordPage } from '@/api/hrm/salary/slip/send-record'
 import { formatHrmYearMonth, getAttendanceYearMonth } from '@/pages-hrm/utils'
@@ -72,7 +72,7 @@ definePage({
   },
 })
 
-const list = ref<SalarySlipSendRecord[]>([]) // 发放记录列表
+const list = ref<HrmSalarySlipSendRecordRespVO[]>([]) // 发放记录列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({
   ...getAttendanceYearMonth(),
@@ -117,7 +117,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: SalarySlipSendRecord) {
+function handleDetail(item: HrmSalarySlipSendRecordRespVO) {
   if (!item.id) {
     return
   }

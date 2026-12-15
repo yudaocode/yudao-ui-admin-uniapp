@@ -43,7 +43,7 @@
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">汇报周期：</text>
-              <text>{{ formatDate(item.startTime) }} ~ {{ formatDate(item.endTime) }}</text>
+              <text>{{ formatDate(item.startTime) }} 至 {{ formatDate(item.endTime) }}</text>
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">创建时间：</text>

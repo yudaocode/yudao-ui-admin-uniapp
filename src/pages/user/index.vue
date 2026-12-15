@@ -81,8 +81,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { TenantVO } from '@/api/login'
-import type { UserProfileVO } from '@/api/system/user/profile'
+import type { TenantRespVO } from '@/api/system/tenant'
+import type { UserProfileRespVO } from '@/api/system/user/profile'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { storeToRefs } from 'pinia'
@@ -108,7 +108,7 @@ const toast = useToast()
 const dialog = useDialog()
 const { hasAccessByCodes } = useAccess()
 const { userInfo } = storeToRefs(userStore)
-const userProfile = ref<UserProfileVO | null>(null) // 用户详细信息
+const userProfile = ref<UserProfileRespVO | null>(null) // 用户详细信息
 const tenantEnabled = computed(() => import.meta.env.VITE_APP_TENANT_ENABLE === 'true') // 租户开关
 
 /** 页面加载时获取用户信息 */
@@ -148,7 +148,7 @@ function handleGoSettings() {
 }
 
 /** 切换当前访问的租户 */
-async function handleTenantConfirm(tenant: TenantVO) {
+async function handleTenantConfirm(tenant: TenantRespVO) {
   const currentTenantId = userStore.visitTenantId || userStore.tenantId
   if (tenant.id === currentTenantId) {
     return

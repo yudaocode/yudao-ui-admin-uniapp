@@ -107,13 +107,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalaryMonthRecord } from '@/api/hrm/salary/month-record'
-import type { SalaryMonthEmployeeRecord } from '@/api/hrm/salary/month-record/employee'
+import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getSalaryMonthRecord } from '@/api/hrm/salary/month-record'
 import { getSalaryMonthEmployeeRecordPage } from '@/api/hrm/salary/month-record/employee'
-import { formatHrmYearMonth, HrmSalaryMonthStatus } from '@/pages-hrm/utils'
+import { HrmSalaryMonthStatus } from '@/utils/constants'
+import { formatHrmYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import SearchForm from '../../month-record/components/search-form.vue'
 import { formatYuan } from '@/utils/number'
@@ -130,8 +131,8 @@ definePage({
 })
 
 const toast = useToast()
-const record = ref<SalaryMonthRecord>({}) // 历史工资表
-const list = ref<SalaryMonthEmployeeRecord[]>([]) // 员工列表
+const record = ref<HrmSalaryMonthRecordRespVO>({}) // 历史工资表
+const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]) // 员工列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({
   employeeName: undefined,
@@ -201,7 +202,7 @@ function reload() {
 }
 
 /** 查看员工工资明细 */
-function handleEmployeeDetail(item: SalaryMonthEmployeeRecord) {
+function handleEmployeeDetail(item: HrmSalaryMonthEmployeeRecordRespVO) {
   if (!item.monthRecordId || !item.employeeId) {
     return
   }

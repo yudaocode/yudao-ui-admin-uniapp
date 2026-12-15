@@ -1,4 +1,4 @@
-import type { UserSimpleBaseVO } from '@/api/bpm/process-instance'
+import type { UserSimpleRespVO } from '@/api/bpm/process-instance'
 import { http } from '@/http/http'
 
 /** 流程评论关联的任务 */
@@ -17,7 +17,7 @@ export interface BpmCommentRespVO {
   type: string // 评论类型，参见 BpmCommentTypeEnum 枚举
   message: string // 评论内容
   createTime: Date // 评论时间
-  user?: UserSimpleBaseVO // 评论用户
+  user?: UserSimpleRespVO // 评论用户
 }
 
 /** 流程评论创建 Request VO */

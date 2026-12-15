@@ -7,15 +7,8 @@ import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 import { getClosingSchemeList } from '@/api/fms/closing/scheme'
 import { getSubjectList } from '@/api/fms/config/subject'
 import { getSimpleVoucherWordList } from '@/api/fms/config/voucher-word'
-import {
-  FmsBalanceFormulaRuleOptions,
-  FmsClosingTimeTypeOptions,
-  FmsClosingType,
-  FmsClosingVoucherTypeOptions,
-  FmsDebitCreditDirection,
-  formatFmsAmount,
-  formatFmsSubjectDisplay,
-} from '@/pages-fms/utils'
+import { formatFmsAmount, formatFmsSubjectDisplay } from '@/pages-fms/utils'
+import { FMS_BALANCE_FORMULA_RULE_OPTIONS, FMS_CLOSING_TIME_TYPE_OPTIONS, FMS_CLOSING_TYPE, FMS_CLOSING_VOUCHER_TYPE_OPTIONS, FMS_DEBIT_CREDIT_DIRECTION } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
@@ -38,7 +31,7 @@ const subjects = ref<FmsSubjectRespVO[]>([]) // 科目列表，用于分录规�
 const voucherWords = ref<FmsVoucherWordRespVO[]>([])
 
 const isSpecialClosing = computed(() =>
-  ([FmsClosingType.UNPAID_VAT, FmsClosingType.LOCAL_TAX, FmsClosingType.INCOME_TAX] as number[]).includes(detailData.value.type),
+  ([FMS_CLOSING_TYPE.UNPAID_VAT, FMS_CLOSING_TYPE.LOCAL_TAX, FMS_CLOSING_TYPE.INCOME_TAX] as number[]).includes(detailData.value.type),
 ) // 是否专用结转方案（未交增值税 / 地方税金 / 所得税）
 
 /** 返回上一页 */
@@ -49,28 +42,28 @@ function handleBack() {
 /** 格式化方案类型 */
 function formatClosingType(value?: number): string {
   const labels: Record<number, string> = { // 方案类型文案，常量文件暂无类型选项
-    [FmsClosingType.REGULAR]: '常规结账',
-    [FmsClosingType.PROFIT_LOSS]: '结转损益',
-    [FmsClosingType.UNPAID_VAT]: '结转未交增值税',
-    [FmsClosingType.LOCAL_TAX]: '计提地方税金',
-    [FmsClosingType.INCOME_TAX]: '计提所得税',
+    [FMS_CLOSING_TYPE.REGULAR]: '常规结账',
+    [FMS_CLOSING_TYPE.PROFIT_LOSS]: '结转损益',
+    [FMS_CLOSING_TYPE.UNPAID_VAT]: '结转未交增值税',
+    [FMS_CLOSING_TYPE.LOCAL_TAX]: '计提地方税金',
+    [FMS_CLOSING_TYPE.INCOME_TAX]: '计提所得税',
   }
   return (value && labels[value]) || ''
 }
 
 /** 格式化取数规则 */
 function formatFormulaRule(value?: number): string {
-  return FmsBalanceFormulaRuleOptions.find(item => item.value === value)?.label ?? ''
+  return FMS_BALANCE_FORMULA_RULE_OPTIONS.find(item => item.value === value)?.label ?? ''
 }
 
 /** 格式化取数时间类型 */
 function formatTimeType(value?: number): string {
-  return FmsClosingTimeTypeOptions.find(item => item.value === value)?.label ?? ''
+  return FMS_CLOSING_TIME_TYPE_OPTIONS.find(item => item.value === value)?.label ?? ''
 }
 
 /** 格式化结转凭证类型 */
 function formatVoucherType(value?: number): string {
-  return FmsClosingVoucherTypeOptions.find(item => item.value === value)?.label ?? ''
+  return FMS_CLOSING_VOUCHER_TYPE_OPTIONS.find(item => item.value === value)?.label ?? ''
 }
 
 /** 格式化科目展示（编码 + 名称，未匹配时回退编码快照） */
@@ -133,7 +126,7 @@ onMounted(async () => {
       </wd-cell-group>
 
       <!-- 取数设置（常规结账方案） -->
-      <wd-cell-group v-if="detailData.type === FmsClosingType.REGULAR" title="取数设置" border>
+      <wd-cell-group v-if="detailData.type === FMS_CLOSING_TYPE.REGULAR" title="取数设置" border>
         <wd-cell title="来源科目" :value="formatSubject(detailData.subjectId)" />
         <wd-cell title="取数规则" :value="formatFormulaRule(detailData.formulaRule)" />
         <wd-cell title="时间类型" :value="formatTimeType(detailData.timeType)" />
@@ -141,7 +134,7 @@ onMounted(async () => {
       </wd-cell-group>
 
       <!-- 结转损益设置 -->
-      <wd-cell-group v-if="detailData.type === FmsClosingType.PROFIT_LOSS" title="结转损益设置" border>
+      <wd-cell-group v-if="detailData.type === FMS_CLOSING_TYPE.PROFIT_LOSS" title="结转损益设置" border>
         <wd-cell title="凭证摘要" :value="detailData.digest" />
         <wd-cell title="凭证分类" :value="formatVoucherType(detailData.voucherType)" />
         <wd-cell title="凭证字" :value="formatVoucherWord(detailData.voucherWordId)" />
@@ -171,8 +164,8 @@ onMounted(async () => {
             <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-semibold">
               {{ rule.digest }}
             </view>
-            <wd-tag :type="rule.direction === FmsDebitCreditDirection.DEBIT ? 'primary' : 'warning'" plain>
-              {{ rule.direction === FmsDebitCreditDirection.DEBIT ? '借' : '贷' }}
+            <wd-tag :type="rule.direction === FMS_DEBIT_CREDIT_DIRECTION.DEBIT ? 'primary' : 'warning'" plain>
+              {{ rule.direction === FMS_DEBIT_CREDIT_DIRECTION.DEBIT ? '借' : '贷' }}
             </wd-tag>
           </view>
           <view class="mb-12rpx text-26rpx text-[#666]">

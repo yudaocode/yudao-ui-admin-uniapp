@@ -1,4 +1,4 @@
-import type { BpmProcessInstanceRespVO, UserSimpleBaseVO } from '@/api/bpm/process-instance'
+import type { BpmProcessInstanceRespVO, UserSimpleRespVO } from '@/api/bpm/process-instance'
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
@@ -26,8 +26,8 @@ export interface BpmTaskRespVO {
   endTime?: Date // 结束时间
   durationInMillis?: number // 持续时间
   reason?: string // 审批理由
-  assigneeUser?: UserSimpleBaseVO // 负责人的用户信息
-  ownerUser?: UserSimpleBaseVO // 审核的用户信息
+  assigneeUser?: UserSimpleRespVO // 负责人的用户信息
+  ownerUser?: UserSimpleRespVO // 审核的用户信息
   taskDefinitionKey?: string // 任务定义的标识
   processInstanceId?: string // 流程实例 ID
   processInstance: BpmProcessInstanceRespVO // 所属流程实例

@@ -6,7 +6,6 @@ import type { UserSimpleRespVO } from '@/api/system/user'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import {
-  AccountUserLevel,
   getAccountUserList,
   updateAccountUserList,
 } from '@/api/fms/config/account-user'
@@ -14,7 +13,7 @@ import UserPicker from '@/components/system-select/user-picker.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, FmsAccountUserLevelEnum } from '@/utils/constants'
 
 const props = defineProps<{
   id?: number | any
@@ -57,7 +56,7 @@ function handleAddConfirm(users: UserSimpleRespVO[]) {
       deptName: user.deptName,
       defaultStatus: false,
       founder: false,
-      level: AccountUserLevel.READ,
+      level: FmsAccountUserLevelEnum.READ,
     })
   }
   addUserIds.value = []

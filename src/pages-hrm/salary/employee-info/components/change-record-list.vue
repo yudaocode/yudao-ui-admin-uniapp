@@ -71,7 +71,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalaryChangeRecord } from '@/api/hrm/salary/change-record'
+import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref, watch } from 'vue'
@@ -81,12 +81,8 @@ import {
   getSalaryChangeRecordList,
 } from '@/api/hrm/salary/change-record'
 import { useAccess } from '@/hooks/useAccess'
-import {
-  formatHrmDate,
-  HrmSalaryChangeRecordStatus,
-  HrmSalaryRecordType,
-} from '@/pages-hrm/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { formatHrmDate } from '@/pages-hrm/utils'
+import { DICT_TYPE, HrmSalaryChangeRecordStatus, HrmSalaryRecordType } from '@/utils/constants'
 import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
@@ -94,14 +90,14 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  edit: [record: SalaryChangeRecord]
+  edit: [record: HrmSalaryChangeRecordRespVO]
   change: []
 }>()
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const list = ref<SalaryChangeRecord[]>([]) // 定薪/调薪记录
+const list = ref<HrmSalaryChangeRecordRespVO[]>([]) // 定薪/调薪记录
 
 /** 加载调薪记录 */
 async function getList() {
@@ -113,7 +109,7 @@ async function getList() {
 }
 
 /** 判断定薪/调薪记录是否允许编辑 */
-function canEditRecord(record: SalaryChangeRecord) {
+function canEditRecord(record: HrmSalaryChangeRecordRespVO) {
   if (record.recordType !== HrmSalaryRecordType.FIXED) {
     return record.status !== HrmSalaryChangeRecordStatus.EFFECTIVE
   }

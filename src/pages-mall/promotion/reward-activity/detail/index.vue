@@ -1,7 +1,7 @@
 <!-- 满减送活动详情页 -->
 <script lang="ts" setup>
 import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
-import type { RewardActivityRespVO, RewardActivityRuleVO } from '@/api/mall/promotion/reward'
+import type { RewardActivityRespVO } from '@/api/mall/promotion/reward'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -50,7 +50,7 @@ function formatLimit(limit?: number) {
 }
 
 /** 规则赠送的优惠券（模板编号 + 数量）数组 */
-function couponCounts(rule: RewardActivityRuleVO) {
+function couponCounts(rule: NonNullable<RewardActivityRespVO['rules']>[number]) {
   return Object.entries(rule.giveCouponTemplateCounts || {}).map(([templateId, count]) => ({
     templateId: parseId(templateId) as number,
     count: Number(count) || 0,

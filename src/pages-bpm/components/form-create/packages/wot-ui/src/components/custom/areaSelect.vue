@@ -95,10 +95,6 @@ async function open() {
     await loadAreaList()
   }
   if (areaList.value.length === 0) {
-    uni.showToast({
-      icon: 'none',
-      title: '地区数据加载失败，请稍后重试',
-    })
     return
   }
   visible.value = true

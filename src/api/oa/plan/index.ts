@@ -36,7 +36,7 @@ export interface OaPlanRespVO {
 }
 
 /** OA 工作计划报表行，成员无计划时仅有用户信息 */
-export interface PlanReport {
+export interface OaPlanReportRespVO {
   userId: number // 用户编号
   userName: string // 用户昵称
   deptId?: number // 部门编号
@@ -52,14 +52,30 @@ export interface PlanReport {
   createTime?: Date // 创建时间
 }
 
+/** OA 工作计划分页 Request VO */
+export interface OaPlanPageReqVO extends PageParam {
+  title?: string // 标题
+  label?: string // 标签
+  type?: number // 计划类型
+  status?: number // 计划状态
+  createTime?: string[] // 创建时间范围
+}
+
+/** OA 工作计划报表分页 Request VO */
+export interface OaPlanReportPageReqVO extends PageParam {
+  userName?: string // 成员昵称
+  type: number // 计划类型
+  createTime: string[] // 创建时间范围
+}
+
 /** 查询工作计划分页 */
-export function getPlanPage(params: PageParam) {
+export function getPlanPage(params: OaPlanPageReqVO) {
   return http.get<PageResult<OaPlanRespVO>>('/oa/plan/page', params)
 }
 
 /** 查询工作计划报表分页 */
-export function getPlanReportPage(params: PageParam) {
-  return http.get<PageResult<PlanReport>>('/oa/plan/report-page', params)
+export function getPlanReportPage(params: OaPlanReportPageReqVO) {
+  return http.get<PageResult<OaPlanReportRespVO>>('/oa/plan/report-page', params)
 }
 
 /** 查询工作计划详情，仅计划归属人可访问 */

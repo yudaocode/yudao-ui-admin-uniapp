@@ -6,8 +6,8 @@ import { computed, ref } from 'vue'
 
 import { getSessionMessagePage } from '@/api/ai1/session/message'
 import { useAccess } from '@/hooks/useAccess'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 import {
+  AI_LIST_LOADING_MORE,
   formatSessionMessageExtraText,
   formatSessionMessageTokens,
   getCurrentManagerSession,

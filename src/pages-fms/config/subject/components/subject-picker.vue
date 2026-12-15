@@ -4,12 +4,7 @@ import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleSubjectList } from '@/api/fms/config/subject'
-import {
-  FMS_SUBJECT_PARENT_ID_ROOT,
-  FmsSubjectStatus,
-  FmsSubjectType,
-  FmsSubjectTypeOptions,
-} from '@/pages-fms/utils'
+import { FMS_SUBJECT_PARENT_ID_ROOT, FMS_SUBJECT_STATUS, FMS_SUBJECT_TYPE, FMS_SUBJECT_TYPE_OPTIONS } from '@/utils/constants'
 import { findChildren, handleTree } from '@/utils/tree'
 
 const props = defineProps<{
@@ -25,7 +20,7 @@ const toast = useToast()
 const visible = ref(false)
 const loading = ref(false)
 const keyword = ref('')
-const type = ref<number>(FmsSubjectType.ASSET) // 当前科目类型
+const type = ref<number>(FMS_SUBJECT_TYPE.ASSET) // 当前科目类型
 const currentParentId = ref(FMS_SUBJECT_PARENT_ID_ROOT)
 const parentStack = ref<{ id: number, name: string }[]>([]) // 下钻层级栈
 const typeTreeCache = reactive(new Map<number, FmsSubjectRespVO[]>()) // 各类型科目树缓存（未传入 subjects 时使用）
@@ -127,7 +122,7 @@ function handleSelect(item: FmsSubjectRespVO) {
     handleEnterChildren(item)
     return
   }
-  if (item.status !== FmsSubjectStatus.ENABLED) {
+  if (item.status !== FMS_SUBJECT_STATUS.ENABLED) {
     toast.warning('该科目已停用，不能选择')
     return
   }
@@ -167,7 +162,7 @@ defineExpose({ open })
         <scroll-view scroll-x class="whitespace-nowrap">
           <wd-radio-group v-model="type" type="button" class="px-24rpx py-16rpx" @change="handleTypeChange">
             <wd-radio
-              v-for="option in FmsSubjectTypeOptions"
+              v-for="option in FMS_SUBJECT_TYPE_OPTIONS"
               :key="option.value"
               :value="option.value"
             >
@@ -205,7 +200,7 @@ defineExpose({ open })
                   辅助核算：{{ item.auxiliaryTypeNames.join('、') }}
                 </view>
               </view>
-              <wd-tag v-if="isLeaf(item) && item.status !== FmsSubjectStatus.ENABLED" type="danger" plain>
+              <wd-tag v-if="isLeaf(item) && item.status !== FMS_SUBJECT_STATUS.ENABLED" type="danger" plain>
                 停用
               </wd-tag>
               <wd-tag v-else-if="!isLeaf(item) && isSearching" type="warning" plain>

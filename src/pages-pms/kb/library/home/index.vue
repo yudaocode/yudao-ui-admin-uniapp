@@ -23,10 +23,12 @@ import {
   canEditKnowledgeContent,
   canManageKnowledgeContent,
   getKnowledgeTreeNodeTypeName,
+} from '@/pages-pms/kb/utils'
+import {
   PmsKnowledgeDocumentType,
   PmsKnowledgeObjectType,
   PmsKnowledgeRootId,
-} from '@/pages-pms/kb/utils'
+} from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 

@@ -218,7 +218,7 @@ defineExpose({ reload: () => pagingRef.value?.reload() })
           <view class="flex items-center justify-between text-28rpx text-[#666]">
             <text class="min-w-0 flex-1 truncate">负责人：{{ item.ownerUserName || '未设置' }}</text>
             <text class="shrink-0 text-[#999]">
-              {{ formatDate(item.startTime) || '?' }} ~ {{ formatDate(item.endTime) || '?' }}
+              {{ formatDate(item.startTime) || '?' }} 至 {{ formatDate(item.endTime) || '?' }}
             </text>
           </view>
         </view>

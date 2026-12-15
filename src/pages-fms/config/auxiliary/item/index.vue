@@ -8,10 +8,9 @@ import { onUnload } from '@dcloudio/uni-app'
 import { getAuxiliaryItemPage } from '@/api/fms/config/auxiliary/item'
 import { getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
 import { useAccess } from '@/hooks/useAccess'
-import { FmsAuxiliaryType } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, FMS_AUXILIARY_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 
@@ -35,7 +34,7 @@ const queryParams = ref<Pick<FmsAuxiliaryItemPageReqVO, 'search'>>({})
 const pagingRef = ref<any>()
 const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>()
 
-const isInventory = computed(() => auxiliaryType.value?.type === FmsAuxiliaryType.INVENTORY)
+const isInventory = computed(() => auxiliaryType.value?.type === FMS_AUXILIARY_TYPE.INVENTORY)
 const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:auxiliary:create'])) // 当前账套可写且有新增权限时才允许新增
 
 /** 返回上一页 */

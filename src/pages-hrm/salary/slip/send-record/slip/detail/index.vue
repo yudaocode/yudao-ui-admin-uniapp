@@ -93,7 +93,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalarySlip, SalarySlipOption } from '@/api/hrm/salary/slip'
+import type { HrmSalarySlipRespVO, SalarySlipOption } from '@/api/hrm/salary/slip'
 import { onMounted, ref } from 'vue'
 import { getSalarySlip } from '@/api/hrm/salary/slip'
 import { formatHrmYearMonth } from '@/pages-hrm/utils'
@@ -113,7 +113,7 @@ definePage({
   },
 })
 
-const detailData = ref<SalarySlip>({}) // 工资条明细
+const detailData = ref<HrmSalarySlipRespVO>({}) // 工资条明细
 const displayOptions = ref<SalarySlipOption[]>([]) // 展示用工资条项
 
 /** 返回上一页 */

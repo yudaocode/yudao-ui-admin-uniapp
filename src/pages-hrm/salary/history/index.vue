@@ -57,10 +57,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalaryMonthRecord } from '@/api/hrm/salary/month-record'
+import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
 import { ref } from 'vue'
 import { getSalaryMonthRecordPage } from '@/api/hrm/salary/month-record'
-import { formatHrmYearMonth, HrmSalaryMonthStatus } from '@/pages-hrm/utils'
+import { HrmSalaryMonthStatus } from '@/utils/constants'
+import { formatHrmYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import SearchForm from './components/search-form.vue'
 import { formatYuan } from '@/utils/number'
@@ -72,7 +73,7 @@ definePage({
   },
 })
 
-const list = ref<SalaryMonthRecord[]>([]) // 历史工资表列表
+const list = ref<HrmSalaryMonthRecordRespVO[]>([]) // 历史工资表列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({
   year: new Date().getFullYear(),
@@ -117,7 +118,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: SalaryMonthRecord) {
+function handleDetail(item: HrmSalaryMonthRecordRespVO) {
   if (!item.id) {
     return
   }

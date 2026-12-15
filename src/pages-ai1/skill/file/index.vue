@@ -84,7 +84,7 @@ function getNodeMeta(item: AiSkillFileRespVO) {
     const count = list.value.filter(child => child.parentId === item.id).length
     return `${count} 项`
   }
-  return [item.fileType, item.fileSize ? formatFileSize(item.fileSize) : '0 B'].filter(Boolean).join(' · ')
+  return [item.fileType, formatFileSize(item.fileSize)].filter(Boolean).join(' · ')
 }
 
 /** 节点的操作项：固定节点、只读时只能打开 */

@@ -9,6 +9,7 @@ import { computed, onMounted, ref } from 'vue'
 import { createKnowledgeMy, getKnowledge, updateKnowledgeMy } from '@/api/ai1/knowledge/knowledge'
 import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
 import ModelFormPicker from '@/pages-ai1/model/model/components/model-form-picker.vue'
+import { getDefaultDedupConfig, getDefaultParseConfig, getDefaultSearchConfig } from '@/pages-ai1/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import {
   AiModelTypeEnum,
@@ -20,8 +21,6 @@ import {
   KnowledgeRetrievalModeEnum,
 } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-
-import { getDefaultDedupConfig, getDefaultParseConfig, getDefaultSearchConfig } from '../constants'
 
 const props = defineProps<{
   id?: number | any

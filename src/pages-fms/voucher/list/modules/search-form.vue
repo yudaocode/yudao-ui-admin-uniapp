@@ -7,7 +7,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
 import SubjectSearchPicker from '@/pages-fms/config/subject/components/subject-search-picker.vue'
 import VoucherWordSearchPicker from '@/pages-fms/config/voucher-word/components/voucher-word-search-picker.vue'
-import { FmsVoucherStatusOptions } from '@/pages-fms/utils'
+import { FMS_VOUCHER_STATUS_OPTIONS } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -58,7 +58,7 @@ const placeholder = computed(() => {
     conditions.push(`制单人:${creatorUserName.value || formData.creatorUserId}`)
   }
   if (formData.status !== undefined) {
-    conditions.push(`状态:${FmsVoucherStatusOptions.find(item => item.value === formData.status)?.label || ''}`)
+    conditions.push(`状态:${FMS_VOUCHER_STATUS_OPTIONS.find(item => item.value === formData.status)?.label || ''}`)
   }
   return conditions.length > 0 ? conditions.join(' | ') : '搜索凭证'
 })
@@ -193,7 +193,7 @@ watch(() => fmsStore.accountSet?.id, async () => {
       <yd-search-picker
         v-model="formData.status"
         label="审核状态"
-        :columns="[...FmsVoucherStatusOptions]"
+        :columns="[...FMS_VOUCHER_STATUS_OPTIONS]"
         all-option
       />
       <view class="yd-search-form-actions">

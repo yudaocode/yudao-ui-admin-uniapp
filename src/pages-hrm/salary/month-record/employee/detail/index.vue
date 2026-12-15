@@ -68,13 +68,14 @@
 
 <script lang="ts" setup>
 import type { SalaryOptionValue } from '@/api/hrm/salary/config/option'
-import type { SalaryMonthEmployeeRecord } from '@/api/hrm/salary/month-record/employee'
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { getSalaryMonthRecord } from '@/api/hrm/salary/month-record'
 import { getSalaryMonthEmployeeRecordList } from '@/api/hrm/salary/month-record/employee'
 import { useAccess } from '@/hooks/useAccess'
-import { formatHrmDays, getSalaryLeafOptions, HrmSalaryMonthStatus } from '@/pages-hrm/utils'
+import { HrmSalaryMonthStatus } from '@/utils/constants'
+import { formatHrmDays, getSalaryLeafOptions } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatYuan } from '@/utils/number'
 
@@ -92,7 +93,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const detailData = ref<SalaryMonthEmployeeRecord>({}) // 员工工资
+const detailData = ref<HrmSalaryMonthEmployeeRecordRespVO>({}) // 员工工资
 const optionNameMap = ref<Record<number, string>>({}) // 薪资项名称
 const monthWritable = ref(false) // 月表是否可写
 

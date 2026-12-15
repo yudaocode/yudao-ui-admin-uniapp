@@ -3,8 +3,7 @@ import type { AjReportPageReqVO } from '@/api/report/ajreport/report'
 import { computed, reactive, ref } from 'vue'
 import { getStrDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { AJ_DOCUMENT_TYPES } from '@/pages-report/ajreport/utils'
+import { AJ_DOCUMENT_TYPES, DICT_TYPE } from '@/utils/constants'
 
 const emit = defineEmits<{
   search: [data: AjReportPageReqVO]

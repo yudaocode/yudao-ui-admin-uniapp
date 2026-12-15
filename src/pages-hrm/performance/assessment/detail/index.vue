@@ -180,10 +180,10 @@
 
 <script lang="ts" setup>
 import type {
+  HrmPerformanceProcessRecordRespVO,
   PerformanceAssessment,
   PerformanceAssessmentQuota,
   PerformanceAssessmentStage,
-  PerformanceProcessRecord,
 } from '@/api/hrm/performance/assessment'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -197,14 +197,13 @@ import {
 } from '@/api/hrm/performance/assessment'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
 import {
-  formatHrmDateRange,
-  formatHrmPerformanceCycleType,
+  DICT_TYPE,
   HrmPerformanceAssessmentStageStatus,
   HrmPerformancePlanStatus,
-} from '@/pages-hrm/utils'
+} from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { formatHrmDateRange, formatHrmPerformanceCycleType } from '@/pages-hrm/utils'
 
 interface PerformanceScoreRow {
   key: string
@@ -238,7 +237,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const detail = ref<PerformanceAssessment>({}) // 考核详情
-const processRecordList = ref<PerformanceProcessRecord[]>([]) // 流程记录
+const processRecordList = ref<HrmPerformanceProcessRecordRespVO[]>([]) // 流程记录
 const tabIndex = ref(0) // 当前 tab
 const deleting = ref(false) // 删除中
 

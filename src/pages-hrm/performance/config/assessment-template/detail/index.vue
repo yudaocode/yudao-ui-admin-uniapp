@@ -134,14 +134,14 @@ import {
   getPerformanceAssessmentTemplate,
 } from '@/api/hrm/performance/config/assessment-template'
 import { useAccess } from '@/hooks/useAccess'
+import { formatHrmPerformanceQuotaType } from '@/pages-hrm/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import {
-  formatHrmPerformanceQuotaType,
+  DICT_TYPE,
   HrmPerformanceQuotaScoreType,
   HrmPerformanceScoreCalculation,
   HrmPerformanceUpperLimitType,
-} from '@/pages-hrm/utils'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+} from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 const props = defineProps<{

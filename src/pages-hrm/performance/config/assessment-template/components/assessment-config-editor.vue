@@ -185,12 +185,14 @@ import {
   formatHrmPerformanceQuotaType,
   getDimensionWeightTotal,
   getQuotaWeightTotal,
-  HrmPerformanceQuotaScoreType,
-  HrmPerformanceUpperLimitType,
   isHundred,
   validateAssessmentConfig,
 } from '@/pages-hrm/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  HrmPerformanceQuotaScoreType,
+  HrmPerformanceUpperLimitType,
+} from '@/utils/constants'
 import DimensionForm from './dimension-form.vue'
 import QuotaForm from './quota-form.vue'
 

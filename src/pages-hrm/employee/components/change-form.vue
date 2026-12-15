@@ -113,7 +113,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { EmployeeConvertToFullTimeReq, EmployeeTransferReq, HrmEmployeeRespVO } from '@/api/hrm/employee'
+import type { EmployeeTransferReq, HrmEmployeeConvertToFullTimeReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { computed, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -132,7 +132,7 @@ import {
   HrmEmployeeChangeReasonOptions,
   HrmEmployeeChangeType,
   HrmEmployeeEntryStatus,
-} from '@/pages-hrm/utils'
+} from '@/utils/constants'
 import EmployeeFormPicker from './employee-form-picker.vue'
 
 const emit = defineEmits<{
@@ -225,7 +225,7 @@ async function handleSubmit() {
     } else if (changeType.value === HrmEmployeeChangeType.DEMOTION) {
       await demoteEmployee(payload)
     } else if (changeType.value === HrmEmployeeChangeType.FULL_TIME) {
-      await convertEmployeeToFullTime(payload as EmployeeConvertToFullTimeReq)
+      await convertEmployeeToFullTime(payload as HrmEmployeeConvertToFullTimeReqVO)
     }
     toast.success('保存成功')
     visible.value = false

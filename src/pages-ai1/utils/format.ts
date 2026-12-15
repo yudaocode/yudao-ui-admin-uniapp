@@ -2,6 +2,7 @@ import type { AiMcpRespVO } from '@/api/ai1/mcp'
 import type { AiSessionMessageRespVO, SessionMessageChunk } from '@/api/ai1/session/message'
 import type { AiSpeechRespVO } from '@/api/ai1/speech'
 import type { AiVideoRespVO } from '@/api/ai1/video'
+import type { AiWriteSceneParams } from '@/api/ai1/write'
 import dayjs from 'dayjs'
 import { getDictLabel } from '@/hooks/useDict'
 import {
@@ -114,11 +115,6 @@ export function formatUsageTokens(value?: number | null) {
   return abbreviateTokens(value, String)
 }
 
-/** 格式化用量耗时（毫秒）：缺失时为空，否则按秒保留 2 位小数 */
-export function formatUsageDuration(value?: number | null) {
-  return value === undefined || value === null ? '' : `${(value / 1000).toFixed(2)}s`
-}
-
 /**
  * 格式化用量百分比（0~100）：最多 1 位小数，如 37.5%、40%；缺失或非有限值为空，显式 0 显示 0%；
  * 非零但不足 0.1% 显示 <0.1%，接近但不足 100% 显示 >99.9%，避免四舍五入成 0% / 100%
@@ -200,17 +196,6 @@ export function getSessionKnowledgeLabel(chunks?: SessionMessageChunk[]) {
 
 // ========== 【音乐】相关 ==========
 
-/** 格式化音乐时长（秒）为 mm:ss；为空时返回空串 */
-export function formatMusicDuration(seconds?: number | null) {
-  if (seconds === undefined || seconds === null || Number.isNaN(seconds)) {
-    return ''
-  }
-  const total = Math.max(0, Math.floor(seconds))
-  const minute = Math.floor(total / 60)
-  const second = total % 60
-  return `${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`
-}
-
 /** 音乐名称为空时的展示文案 */
 export function getMusicTitle(title?: string | null) {
   return title || '未命名歌曲'
@@ -241,17 +226,6 @@ export function getReasoningLevelLabel(level?: string) {
     : level
 }
 
-// ========== 【短剧】相关 ==========
-
-/** 格式化短剧时长：秒 → m:ss */
-export function formatDramaDuration(seconds?: number) {
-  if (seconds === undefined || seconds === null) {
-    return ''
-  }
-  const total = Math.round(seconds)
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
-}
-
 // ========== 【视频】相关 ==========
 
 /** 格式化视频生成参数：分辨率、比例、时长与其它参数一起展示，只展示有值的 */
@@ -278,20 +252,6 @@ export function getSpeechFormatLabel(format?: string) {
   return format === 'ogg_opus' ? 'OGG Opus' : (format || '').toUpperCase()
 }
 
-/** 音频大小 */
-export function formatSpeechSize(size?: number) {
-  if (!size && size !== 0) {
-    return ''
-  }
-  if (size < 1024) {
-    return `${size} B`
-  }
-  if (size < 1024 * 1024) {
-    return `${(size / 1024).toFixed(1)} KB`
-  }
-  return `${(size / 1024 / 1024).toFixed(2)} MB`
-}
-
 /** 语速：保留 2 位小数，去掉末尾的 0 */
 export function formatSpeechSpeed(speed?: number) {
   return `${Number((speed ?? 1).toFixed(2))}x`
@@ -304,12 +264,26 @@ export function getSpeechVoiceLabel(speech: Partial<AiSpeechRespVO>) {
   return voice ? `${voice.name}（${voice.value}）` : (speech.voice ?? '')
 }
 
-// ========== 【语音识别】相关 ==========
+// ========== 【写作】相关 ==========
 
-/** 识别耗时：毫秒转秒 */
-export function formatAsrDuration(duration?: number | null) {
-  if (duration === undefined || duration === null) {
+/** 场景参数的展示，如“自动 → 英文 · 技术”；旧记录为空，后端未设置的键返回 null */
+export function formatWriteSceneParams(params?: AiWriteSceneParams | null) {
+  if (!params) {
     return ''
   }
-  return `${(duration / 1000).toFixed(1)} 秒`
+  const language = (value?: number) => getDictLabel(DICT_TYPE.AI_WRITE_LANGUAGE, value)
+  return [
+    params.targetLanguage
+      ? `${language(params.sourceLanguage)} → ${language(params.targetLanguage)}`
+      : '',
+    params.domain,
+    params.preserveFormat != null ? (params.preserveFormat ? '保留格式' : '不保留格式') : '',
+    params.mode,
+    params.style,
+    params.audience,
+    params.emoji != null ? (params.emoji ? '使用 emoji' : '不用 emoji') : '',
+    params.tagCount != null ? `${params.tagCount} 个标签` : '',
+    params.period,
+    params.role,
+  ].filter(Boolean).join(' · ')
 }

@@ -29,7 +29,7 @@ export interface OaFileNodeRespVO {
 }
 
 /** OA 云盘空间概览 */
-export interface FileStorage {
+export interface OaFileStorageRespVO {
   usedSize: number // 已用容量，单位字节
   totalSize: number // 总容量，单位字节
   fileCount: number // 本人文件数量，不含目录和回收站
@@ -58,13 +58,22 @@ export interface OaFilePermissionRespVO {
   expireTime?: Date // 到期时间
 }
 
+/** 云盘文件分页 Request VO */
+export interface OaFileNodePageReqVO extends PageParam {
+  scope: string // 列表范围：my、shared、favorite、recycle
+  parentId?: number // 父目录编号，不传时查询范围内全部文件
+  name?: string // 名称
+  category?: number // 文件分类
+  createTime?: string[] // 创建时间范围
+}
+
 /** 查询本人云盘概览 */
 export function getFileStorage() {
-  return http.get<FileStorage>('/oa/file-node/get-storage')
+  return http.get<OaFileStorageRespVO>('/oa/file-node/get-storage')
 }
 
 /** 查询云盘文件分页，scope 为 my、shared、favorite、recycle */
-export function getFileNodePage(params: PageParam & { scope: string, parentId?: number }) {
+export function getFileNodePage(params: OaFileNodePageReqVO) {
   return http.get<PageResult<OaFileNodeRespVO>>('/oa/file-node/page', params)
 }
 
@@ -90,7 +99,7 @@ export function updateFileNodeParent(id: number, parentId: number) {
 
 /** 复制云盘文件或目录 */
 export function copyFileNode(id: number, parentId: number) {
-  return http.post<boolean>('/oa/file-node/copy', { id, parentId })
+  return http.post<number>('/oa/file-node/copy', { id, parentId })
 }
 
 /** 移入回收站 */
@@ -130,7 +139,7 @@ export function getFilePermissionList(nodeId: number) {
 
 /** 保存文件共享权限 */
 export function saveFilePermission(data: OaFilePermissionSaveReqVO) {
-  return http.post<boolean>('/oa/file-permission/save', data)
+  return http.post<number>('/oa/file-permission/save', data)
 }
 
 /** 取消文件共享权限 */

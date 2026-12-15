@@ -11,10 +11,9 @@ import {
   updateFinanceIndicator,
 } from '@/api/fms/config/finance-indicator'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { FmsFinanceIndicatorType } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { CommonStatusEnum, DICT_TYPE, FMS_FINANCE_INDICATOR_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -37,7 +36,7 @@ const formData = ref<FmsFinanceIndicatorSaveReqVO>({
   accountSetId: 0,
   name: '',
   code: '',
-  type: FmsFinanceIndicatorType.INCOME_STATEMENT,
+  type: FMS_FINANCE_INDICATOR_TYPE.INCOME_STATEMENT,
   formula: 'L1',
   sort: 10,
   status: CommonStatusEnum.ENABLE,

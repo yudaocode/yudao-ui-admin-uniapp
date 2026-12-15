@@ -7,10 +7,10 @@ import { getUsageSummary } from '@/api/ai1/usage'
 import {
   formatUsageCacheCoverage,
   formatUsageCount,
-  formatUsageDuration,
   formatUsageRate,
   formatUsageTokens,
 } from '@/pages-ai1/utils'
+import { formatMsDuration } from '@/utils/date'
 
 const props = defineProps<{
   disabled?: boolean // 外层查询期间禁用独立重试
@@ -59,7 +59,7 @@ const cards = computed(() => {
     },
     {
       label: '成功平均响应',
-      value: formatUsageDuration(s?.avgDuration),
+      value: formatMsDuration(s?.avgDuration),
       tip: '仅统计成功请求耗时',
     },
     {

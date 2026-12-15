@@ -181,13 +181,11 @@ import { getDictLabel } from '@/hooks/useDict'
 import {
   calculateHrmInsuranceProjectAmount,
   formatHrmInsuranceProjectName,
-  HrmInsuranceProjectType,
-  HrmInsuranceSchemeType,
   isHrmInsuranceCustomProject,
   isHrmInsuranceProvidentFundProject,
   isHrmInsuranceSocialProject,
 } from '@/pages-hrm/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmInsuranceProjectType, HrmInsuranceSchemeType } from '@/utils/constants'
 import { formatYuan } from '@/utils/number'
 
 type ProjectSectionKey = 'social' | 'providentFund'

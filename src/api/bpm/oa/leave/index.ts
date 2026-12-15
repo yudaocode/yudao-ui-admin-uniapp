@@ -46,7 +46,7 @@ export function createLeave(data: BpmOALeaveCreateReqVO) {
 
 /** 更新请假申请 */
 export function updateLeave(data: BpmOALeaveUpdateReqVO) {
-  return http.put('/bpm/oa/leave/update', data)
+  return http.put<boolean>('/bpm/oa/leave/update', data)
 }
 
 /** 查询请假申请 */

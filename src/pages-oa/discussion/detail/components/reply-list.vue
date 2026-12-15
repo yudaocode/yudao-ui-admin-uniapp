@@ -208,7 +208,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DiscussionReply, OaDiscussionRespVO } from '@/api/oa/discussion'
+import type { OaDiscussionReplyRespVO, OaDiscussionRespVO } from '@/api/oa/discussion'
 import { computed, nextTick, reactive, ref, toRef } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -230,13 +230,13 @@ const detail = toRef(props, 'detail') // 讨论详情
 const userStore = useUserStore()
 const currentUserId = computed(() => userStore.userInfo?.userId) // 当前用户编号
 const isSuperAdmin = computed(() => userStore.roles.includes('super_admin')) // 是否为超级管理员
-const list = ref<DiscussionReply[]>([]) // 回复列表
+const list = ref<OaDiscussionReplyRespVO[]>([]) // 回复列表
 const pagingRef = ref<any>() // 分页组件引用
 const composing = ref(false) // 是否展开主回复输入区
 const replyContent = ref('') // 主回复内容
 const inlineContent = ref('') // 楼层内回复内容
 const submitLoading = ref(false) // 回复提交状态
-const replyTarget = ref<DiscussionReply>() // 被回复对象
+const replyTarget = ref<OaDiscussionReplyRespVO>() // 被回复对象
 const replyRootId = ref<number>() // 被回复对象所属楼层
 const expandedMap = reactive<Record<number, boolean>>({}) // 楼层评论展开状态，默认收起
 const replyScope = ref('all') // 回复查看范围
@@ -321,19 +321,19 @@ function toggleExpand(id: number) {
 }
 
 /** 获得楼层内的回复，保持父子关系顺序 */
-function getChildReplies(reply: DiscussionReply): DiscussionReply[] {
+function getChildReplies(reply: OaDiscussionReplyRespVO): OaDiscussionReplyRespVO[] {
   return (reply.children || []).flatMap(child => [child, ...getChildReplies(child)])
 }
 
 /** 设置回复对象 */
-function handleReply(reply: DiscussionReply) {
+function handleReply(reply: OaDiscussionReplyRespVO) {
   replyRootId.value = findRootId(reply)
   inlineContent.value = ''
   replyTarget.value = reply
 }
 
 /** 定位被回复对象所属楼层 */
-function findRootId(reply: DiscussionReply) {
+function findRootId(reply: OaDiscussionReplyRespVO) {
   if (list.value.some(item => item.id === reply.id)) {
     return reply.id!
   }
@@ -349,7 +349,7 @@ function handleCancelReply() {
 }
 
 /** 点赞或取消点赞主回复 */
-async function handleReplyLike(reply: DiscussionReply) {
+async function handleReplyLike(reply: OaDiscussionReplyRespVO) {
   if (reply.liked) {
     await deleteDiscussionLike(undefined, reply.id)
   } else {
@@ -359,13 +359,13 @@ async function handleReplyLike(reply: DiscussionReply) {
 }
 
 /** 查看点赞人名单 */
-function handleShowLikers(reply: DiscussionReply) {
+function handleShowLikers(reply: OaDiscussionReplyRespVO) {
   currentLikers.value = reply.likeUserNames || []
   likePopupVisible.value = true
 }
 
 /** 发表主回复或楼层内回复 */
-async function submitReply(target?: DiscussionReply) {
+async function submitReply(target?: OaDiscussionReplyRespVO) {
   if (submitLoading.value) {
     return
   }

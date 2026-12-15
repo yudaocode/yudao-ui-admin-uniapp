@@ -134,7 +134,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { EmployeeFieldConfig } from '@/api/hrm/employee/config'
+import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -144,7 +144,7 @@ import {
   saveEmployeeCreateFieldConfig,
 } from '@/api/hrm/employee/config'
 import { useAccess } from '@/hooks/useAccess'
-import { HrmEmployeeEntryStatus } from '@/pages-hrm/utils'
+import { HrmEmployeeEntryStatus } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
 
 definePage({
@@ -155,7 +155,7 @@ definePage({
 })
 
 /** 新建员工字段配置行 */
-interface EmployeeCreateFieldConfig extends EmployeeFieldConfig {
+interface EmployeeCreateFieldConfig extends HrmEmployeeFieldConfigRespVO {
   activeVisible: boolean
   activeVisibleLocked: boolean
   pendingEntryVisible: boolean
@@ -168,7 +168,7 @@ const loading = ref(true) // 列表加载中
 const saving = ref(false) // 保存中
 const tabIndex = ref(0) // 当前页签
 const createList = ref<EmployeeCreateFieldConfig[]>([]) // 新建员工字段
-const archiveList = ref<EmployeeFieldConfig[]>([]) // 员工档案字段
+const archiveList = ref<HrmEmployeeFieldConfigRespVO[]>([]) // 员工档案字段
 const tabs = [ // 页签配置：新建字段 / 档案设置
   { key: 'create', title: '新建员工字段' },
   { key: 'archive', title: '员工档案设置' },
@@ -230,7 +230,7 @@ async function getArchiveList() {
 }
 
 /** 切换档案字段可见 */
-function handleVisibleChange(field: EmployeeFieldConfig, visible: boolean) {
+function handleVisibleChange(field: HrmEmployeeFieldConfigRespVO, visible: boolean) {
   field.visible = visible
   if (!visible) {
     field.editable = false
@@ -238,7 +238,7 @@ function handleVisibleChange(field: EmployeeFieldConfig, visible: boolean) {
 }
 
 /** 切换档案字段可编辑 */
-function handleEditableChange(field: EmployeeFieldConfig, editable: boolean) {
+function handleEditableChange(field: HrmEmployeeFieldConfigRespVO, editable: boolean) {
   field.editable = editable
   if (editable) {
     field.visible = true

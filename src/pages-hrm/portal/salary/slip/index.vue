@@ -59,15 +59,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalarySlip, SalarySlipListReq } from '@/api/hrm/portal/salary/slip'
+import type { HrmPortalSalarySlipListReqVO, HrmPortalSalarySlipRespVO } from '@/api/hrm/portal/salary/slip'
 import { onMounted, ref } from 'vue'
 import { getSalarySlipList, markSalarySlipRead } from '@/api/hrm/portal/salary/slip'
-import {
-  checkHrmPortalAccess,
-  formatHrmYearMonth,
-  HRM_SALARY_SLIP_SORT_OPTIONS,
-  HrmSalarySlipSort,
-} from '@/pages-hrm/utils'
+import { HRM_SALARY_SLIP_SORT_OPTIONS, HrmSalarySlipSort } from '@/utils/constants'
+import { checkHrmPortalAccess, formatHrmYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import SearchForm from './components/search-form.vue'
 import { formatYuan } from '@/utils/number'
@@ -80,7 +76,7 @@ definePage({
 })
 
 const accessible = ref(false) // 是否可访问
-const list = ref<SalarySlip[]>([]) // 工资条列表
+const list = ref<HrmPortalSalarySlipRespVO[]>([]) // 工资条列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({
   sort: HrmSalarySlipSort.RECENT_SEND,
@@ -92,8 +88,8 @@ function handleBack() {
 }
 
 /** 组装列表请求参数 */
-function buildListParams(): SalarySlipListReq {
-  const params: SalarySlipListReq = {}
+function buildListParams(): HrmPortalSalarySlipListReqVO {
+  const params: HrmPortalSalarySlipListReqVO = {}
   if (queryParams.value.startMonth && queryParams.value.endMonth) {
     params.startMonth = queryParams.value.startMonth
     params.endMonth = queryParams.value.endMonth
@@ -139,7 +135,7 @@ function handleReset() {
 }
 
 /** 查看详情 */
-function handleDetail(item: SalarySlip) {
+function handleDetail(item: HrmPortalSalarySlipRespVO) {
   uni.navigateTo({ url: `/pages-hrm/portal/salary/slip/detail/index?id=${item.id}` })
 }
 

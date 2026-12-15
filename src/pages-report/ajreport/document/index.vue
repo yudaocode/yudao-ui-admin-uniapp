@@ -7,10 +7,10 @@ import { computed, onMounted, ref } from 'vue'
 import { getDocumentPage } from '@/api/report/ajreport/document'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { AJ_PERMISSION, AJ_REPORT_TYPE, DICT_TYPE } from '@/utils/constants'
 import ReportCard from '../components/report-card.vue'
 import ShareForm from '../share/components/share-form.vue'
-import { AJ_DESIGN_PERMISSIONS, AJ_DESIGNER_REASON, AJ_REPORT_TYPE, AJ_VIEW_PERMISSIONS, buildDocumentDesignerUrl, useAdminWeb, useReportManage } from '@/pages-report/ajreport/utils'
+import { AJ_DESIGNER_REASON, buildDocumentDesignerUrl, useAdminWeb, useReportManage } from '@/pages-report/ajreport/utils'
 import CopyForm from './modules/copy-form.vue'
 import SearchForm from './modules/search-form.vue'
 
@@ -114,7 +114,7 @@ onUnload(() => {
 
     <!-- 无权限 -->
     <view
-      v-if="!hasAccessByCodes(AJ_VIEW_PERMISSIONS.DOCUMENT)"
+      v-if="!hasAccessByCodes([AJ_PERMISSION.DOCUMENT.query, AJ_PERMISSION.DOCUMENT.design])"
       class="flex flex-1 flex-col items-center px-48rpx pt-200rpx text-center"
     >
       <wd-icon name="lock" size="96rpx" color="#faad14" />
@@ -166,7 +166,7 @@ onUnload(() => {
                 更多
               </wd-button>
               <wd-button
-                v-if="hasAccessByCodes(AJ_DESIGN_PERMISSIONS.DOCUMENT)"
+                v-if="hasAccessByCodes([AJ_PERMISSION.DOCUMENT.design])"
                 size="small"
                 variant="plain"
                 @click="handleDesign(item)"

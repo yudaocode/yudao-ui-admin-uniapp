@@ -2,7 +2,7 @@ import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
 /** 考勤请假记录 */
-export interface AttendanceLeave {
+export interface HrmAttendanceLeaveRespVO {
   id?: number // 请假记录编号
   employeeId?: number // 员工编号
   employeeName?: string // 员工姓名
@@ -23,12 +23,22 @@ export interface AttendanceLeave {
   createTime?: Date // 创建时间
 }
 
+/** HRM 请假记录分页 Request VO */
+export interface HrmAttendanceLeavePageReqVO extends PageParam {
+  employeeId?: number // 员工编号
+  deptIds?: number[] // 部门编号数组
+  employeeKeyword?: string // 员工姓名或工号
+  types?: string[] // 请假类型数组
+  startTime?: string[] // 开始时间
+  approvalStatus?: number // 审批状态
+}
+
 /** 查询请假记录分页 */
-export function getAttendanceLeavePage(params: PageParam) {
-  return http.get<PageResult<AttendanceLeave>>('/hrm/attendance/leave/page', params)
+export function getAttendanceLeavePage(params: HrmAttendanceLeavePageReqVO) {
+  return http.get<PageResult<HrmAttendanceLeaveRespVO>>('/hrm/attendance/leave/page', params)
 }
 
 /** 查询请假记录详情 */
 export function getAttendanceLeave(id: number) {
-  return http.get<AttendanceLeave>(`/hrm/attendance/leave/get?id=${id}`)
+  return http.get<HrmAttendanceLeaveRespVO>(`/hrm/attendance/leave/get?id=${id}`)
 }

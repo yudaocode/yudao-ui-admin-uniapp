@@ -4,10 +4,9 @@ import type { AiMusicRespVO } from '@/api/ai1/music'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 import { getMusicDetail, getMusicMarketPage, getMusicMyPage } from '@/api/ai1/music'
-import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils'
+import { AI_LIST_LOADING_MORE, getMusicTitle } from '@/pages-ai1/utils'
 import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE, isAiMusicRunning } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { formatDateTime, formatSeconds } from '@/utils/date'
 
 const props = withDefaults(defineProps<{
   square?: boolean // 是否音乐市场：只读，显示作者
@@ -83,7 +82,7 @@ function getModeTag(item: AiMusicRespVO): { label: string, type: 'primary' | 'su
 function getDescription(item: AiMusicRespVO) {
   let text: string
   if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
-    text = `续写自 #${item.refMusicId}，${formatMusicDuration(item.extendSeconds)} 起`
+    text = `续写自 #${item.refMusicId}，${formatSeconds(item.extendSeconds)} 起`
   } else if (item.generateMode === AiMusicGenerateModeEnum.CONCAT && item.refMusicId) {
     text = `合并：#${item.refMusicId} 与原曲`
   } else {
@@ -214,7 +213,7 @@ defineExpose({ reload })
             {{ item.errorMessage || '生成失败' }}
           </view>
           <view v-else class="flex items-center gap-20rpx text-[#999]">
-            <text>{{ formatMusicDuration(item.duration) }}</text>
+            <text>{{ formatSeconds(item.duration) }}</text>
             <view class="flex items-center gap-4rpx">
               <wd-icon name="headset" size="24rpx" color="#999" />
               <text>{{ item.playCount || 0 }}</text>

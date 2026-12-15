@@ -6,7 +6,7 @@ import { ref } from 'vue'
 import { getOcrMyPage } from '@/api/ai1/ocr'
 import { AiOcrStatusEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 
 defineProps<{
   currentId?: number // 识别页当前打开的记录编号

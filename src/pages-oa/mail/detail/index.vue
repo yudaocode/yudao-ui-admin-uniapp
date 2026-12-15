@@ -142,7 +142,6 @@ async function getDetail() {
       emitRefreshFolders()
     } catch {
       // 正文已加载，已读状态更新失败由用户重试
-      toast.warning('已读状态更新失败')
     }
   }
 }

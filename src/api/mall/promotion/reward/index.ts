@@ -16,19 +16,16 @@ export interface RewardActivityRespVO {
   conditionType: number // 条件类型
   productScope: number // 商品范围
   productScopeValues?: number[] // 商品范围编号的数组
-  rules?: RewardActivityRuleVO[]
+  rules?: {
+    limit: number // 优惠门槛
+    discountPrice: number // 优惠价格
+    freeDelivery: boolean // 是否包邮
+    point: number // 赠送的积分
+    giveCouponTemplateCounts?: Record<number, number> // 赠送的优惠券编号的数组
+  }[] // 优惠规则的数组
   id: number // 活动编号
   status: number // 活动状态
   createTime: Date // 创建时间
-}
-
-/** 优惠规则 */
-export interface RewardActivityRuleVO {
-  limit: number // 优惠门槛
-  discountPrice: number // 优惠价格
-  freeDelivery: boolean // 是否包邮
-  point: number // 赠送的积分
-  giveCouponTemplateCounts?: Record<number, number> // 赠送的优惠券编号的数组
 }
 
 /** 满减送活动新增/修改 Request VO */
@@ -41,7 +38,13 @@ export interface RewardActivitySaveReqVO {
   conditionType: number // 条件类型
   productScope: number // 商品范围
   productScopeValues?: number[] // 商品范围编号的数组
-  rules?: RewardActivityRuleVO[]
+  rules?: {
+    limit: number // 优惠门槛
+    discountPrice: number // 优惠价格
+    freeDelivery: boolean // 是否包邮
+    point: number // 赠送的积分
+    giveCouponTemplateCounts?: Record<number, number> // 赠送的优惠券编号的数组
+  }[] // 优惠规则的数组
 }
 
 /** 查询满减送活动分页 */

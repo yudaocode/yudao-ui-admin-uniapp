@@ -15,9 +15,8 @@ import { getKnowledgeLibraryMemberList } from '@/api/pms/kb/library/member'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { PmsKnowledgeContentLevel } from '@/pages-pms/kb/utils'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, PmsKnowledgeContentLevel } from '@/utils/constants'
 
 interface EditableMember extends Partial<PmsKnowledgeContentPermissionMemberRespVO> {
   identityType: 'user' | 'dept' // 协作者身份类型

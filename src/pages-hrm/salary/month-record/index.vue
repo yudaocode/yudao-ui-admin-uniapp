@@ -186,8 +186,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalaryMonthRecord } from '@/api/hrm/salary/month-record'
-import type { SalaryMonthEmployeeRecord } from '@/api/hrm/salary/month-record/employee'
+import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 import { onShow, onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -203,14 +203,9 @@ import {
   getSalaryMonthEmployeeRecordPage,
 } from '@/api/hrm/salary/month-record/employee'
 import { useAccess } from '@/hooks/useAccess'
-import {
-  formatHrmDateRange,
-  formatHrmDays,
-  HrmSalaryEmployeeChangeType,
-  HrmSalaryMonthStatus,
-} from '@/pages-hrm/utils'
+import { formatHrmDateRange, formatHrmDays } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmSalaryEmployeeChangeType, HrmSalaryMonthStatus } from '@/utils/constants'
 import ReadinessAlert from './components/readiness-alert.vue'
 import SearchForm from './components/search-form.vue'
 import { formatYuan } from '@/utils/number'
@@ -227,8 +222,8 @@ const dialog = useDialog()
 const toast = useToast()
 const pageLoading = ref(true) // 页面加载中
 const createLoading = ref(false) // 创建中
-const record = ref<SalaryMonthRecord>({}) // 当前工资表
-const list = ref<SalaryMonthEmployeeRecord[]>([]) // 员工列表
+const record = ref<HrmSalaryMonthRecordRespVO>({}) // 当前工资表
+const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]) // 员工列表
 const pagingRef = ref<any>() // 分页组件引用
 const readinessAlertRef = ref<InstanceType<typeof ReadinessAlert>>() // 核算准备
 const actionVisible = ref(false) // 操作菜单
@@ -359,7 +354,7 @@ function handleTabChange({ index }: { index: number }) {
 }
 
 /** 查看员工工资明细 */
-function handleEmployeeDetail(item: SalaryMonthEmployeeRecord) {
+function handleEmployeeDetail(item: HrmSalaryMonthEmployeeRecordRespVO) {
   if (!item.monthRecordId || !item.employeeId) {
     return
   }

@@ -12,17 +12,8 @@ import { getSimpleCurrencyList } from '@/api/fms/config/currency'
 import { getFinanceParameter, updateFinanceParameter } from '@/api/fms/config/finance-parameter'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
-import {
-  FMS_DEFAULT_SUBJECT_CODE_RULE,
-  FMS_DEFAULT_SUBJECT_LEVEL,
-  FMS_SUBJECT_CODE_LENGTH_MAX,
-  FMS_SUBJECT_CODE_LENGTH_MIN,
-  FMS_SUBJECT_LEVEL_MAX,
-  FmsAccountingStandardOptions,
-  FmsLedgerBalanceMode,
-  FmsLedgerBalanceModeOptions,
-  formatFmsStartTime,
-} from '@/pages-fms/utils'
+import { formatFmsStartTime } from '@/pages-fms/utils'
+import { FMS_ACCOUNTING_STANDARD_OPTIONS, FMS_DEFAULT_SUBJECT_CODE_RULE, FMS_DEFAULT_SUBJECT_LEVEL, FMS_LEDGER_BALANCE_MODE, FMS_LEDGER_BALANCE_MODE_OPTIONS, FMS_SUBJECT_CODE_LENGTH_MAX, FMS_SUBJECT_CODE_LENGTH_MIN, FMS_SUBJECT_LEVEL_MAX } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
@@ -75,10 +66,10 @@ const formSchema = createFormSchema({
 /** 创建默认表单数据 */
 function createDefaultFormData(): FinanceParameterFormData {
   return {
-    standard: FmsAccountingStandardOptions[0].value,
+    standard: FMS_ACCOUNTING_STANDARD_OPTIONS[0].value,
     level: FMS_DEFAULT_SUBJECT_LEVEL,
     subjectCodeRules: parseSubjectCodeRules(FMS_DEFAULT_SUBJECT_CODE_RULE),
-    ledgerBalanceMode: FmsLedgerBalanceMode.SAME_AS_SUBJECT,
+    ledgerBalanceMode: FMS_LEDGER_BALANCE_MODE.SAME_AS_SUBJECT,
     voucherReviewRequired: true,
   }
 }
@@ -140,7 +131,7 @@ async function loadParameter() {
     originalLevel.value = parameterData.level
     originalRules.value = parseSubjectCodeRules(parameterData.subjectCodeRule)
     formData.value = {
-      standard: accountSetData.standard ?? FmsAccountingStandardOptions[0].value,
+      standard: accountSetData.standard ?? FMS_ACCOUNTING_STANDARD_OPTIONS[0].value,
       level: parameterData.level,
       subjectCodeRules: [...originalRules.value],
       ledgerBalanceMode: parameterData.ledgerBalanceMode,
@@ -243,7 +234,7 @@ onMounted(async () => {
                   :disabled="!canUpdate"
                 >
                   <wd-radio
-                    v-for="item in FmsAccountingStandardOptions"
+                    v-for="item in FMS_ACCOUNTING_STANDARD_OPTIONS"
                     :key="item.value"
                     :value="item.value"
                   >
@@ -298,7 +289,7 @@ onMounted(async () => {
                     :disabled="!canUpdate"
                   >
                     <wd-radio
-                      v-for="item in FmsLedgerBalanceModeOptions"
+                      v-for="item in FMS_LEDGER_BALANCE_MODE_OPTIONS"
                       :key="item.value"
                       :value="item.value"
                     >

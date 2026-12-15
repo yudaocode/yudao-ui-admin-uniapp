@@ -195,9 +195,8 @@ import {
   formatHrmYearMonth,
   getAttendanceYearMonth,
   getHrmAttendanceDayState,
-  HrmAttendanceClockType,
 } from '@/pages-hrm/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmAttendanceClockType } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 
 const selectedMonth = ref(Date.now()) // 统计月份

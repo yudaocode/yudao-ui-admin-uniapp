@@ -38,8 +38,19 @@ export interface OaScheduleRespVO {
   }[] // 参与人阅读信息，仅详情返回
 }
 
+/** OA 日程分页 Request VO */
+export interface OaSchedulePageReqVO extends PageParam {
+  includeMine?: boolean // 是否包含我的日程
+  includeReceived?: boolean // 是否包含共享给我的日程
+  title?: string // 标题
+  type?: number // 日程类型
+  priority?: number // 优先级
+  startTime?: string[] // 开始时间范围
+  overlapTime?: string[] // 日历显示时间范围，查询与该范围相交的日程
+}
+
 /** 查询所选范围内的日程分页 */
-export function getSchedulePage(params: PageParam) {
+export function getSchedulePage(params: OaSchedulePageReqVO) {
   return http.get<PageResult<OaScheduleRespVO>>('/oa/schedule/page', params)
 }
 
@@ -69,6 +80,6 @@ export function deleteSchedule(id: number) {
 }
 
 /** 查询本人参与的日程分页，startTime 为起止区间 */
-export function getMySchedulePage(params: PageParam) {
+export function getMySchedulePage(params: OaSchedulePageReqVO) {
   return http.get<PageResult<OaScheduleRespVO>>('/oa/schedule/my-page', params)
 }

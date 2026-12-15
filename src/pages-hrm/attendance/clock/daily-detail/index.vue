@@ -83,7 +83,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AttendanceDailyDetail } from '@/api/hrm/attendance/statistics'
+import type { HrmAttendanceDailyDetailRespVO } from '@/api/hrm/attendance/statistics'
 import { computed, onMounted, ref } from 'vue'
 import { getAttendanceDailyDetail } from '@/api/hrm/attendance/statistics'
 import { formatHrmDays } from '@/pages-hrm/utils'
@@ -104,7 +104,7 @@ definePage({
 })
 
 const loading = ref(false) // 详情加载中
-const detail = ref<AttendanceDailyDetail>() // 每日考勤详情
+const detail = ref<HrmAttendanceDailyDetailRespVO>() // 每日考勤详情
 const attendanceDate = computed(() => formatDate(props.attendanceDate)) // 考勤日期文案
 const navbarTitle = computed(() => { // 导航栏标题
   if (!detail.value?.employeeName) {

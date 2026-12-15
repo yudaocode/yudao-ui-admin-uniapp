@@ -105,12 +105,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { PortalInsuranceRecord } from '@/api/hrm/portal/insurance/record'
+import type { HrmPortalInsuranceRecordRespVO } from '@/api/hrm/portal/insurance/record'
 import { computed, onMounted, ref } from 'vue'
 import { getPortalInsuranceRecord } from '@/api/hrm/portal/insurance/record'
-import { checkHrmPortalAccess, formatHrmYearMonth, HrmInsuranceSchemeType } from '@/pages-hrm/utils'
+import { checkHrmPortalAccess, formatHrmYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import { formatDisplayPercent, formatYuan } from '@/utils/number'
 
 const props = defineProps<{
@@ -126,7 +126,7 @@ definePage({
 
 const accessible = ref(false) // 是否可访问
 const loading = ref(false) // 加载中
-const detailData = ref<PortalInsuranceRecord>({ // 详情数据
+const detailData = ref<HrmPortalInsuranceRecordRespVO>({ // 详情数据
   id: 0,
   employeeId: 0,
   year: 0,

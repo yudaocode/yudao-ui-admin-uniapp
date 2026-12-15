@@ -21,6 +21,11 @@ export interface HrmPerformanceAssessmentTemplateRespVO extends AssessmentConfig
   updateTime?: Date // 更新时间
 }
 
+/** HRM 绩效考核模板分页 Request VO */
+export interface HrmPerformanceAssessmentTemplatePageReqVO extends PageParam {
+  name?: string // 模板名称，模糊匹配
+}
+
 /** 创建绩效考核模板 */
 export function createPerformanceAssessmentTemplate(data: HrmPerformanceAssessmentTemplateSaveReqVO) {
   return http.post<number>('/hrm/performance/assessment-template/create', data)
@@ -49,7 +54,7 @@ export function getPerformanceAssessmentTemplate(id: number) {
 }
 
 /** 获得绩效考核模板分页 */
-export function getPerformanceAssessmentTemplatePage(params: PageParam) {
+export function getPerformanceAssessmentTemplatePage(params: HrmPerformanceAssessmentTemplatePageReqVO) {
   return http.get<PageResult<HrmPerformanceAssessmentTemplateRespVO>>('/hrm/performance/assessment-template/page', params)
 }
 

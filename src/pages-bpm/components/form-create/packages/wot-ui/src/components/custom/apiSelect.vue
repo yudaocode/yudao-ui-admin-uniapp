@@ -91,7 +91,10 @@ async function open() {
     await loadOptions()
   }
   if (loadError.value && !loading.value) {
-    showLoadError(loadError.value)
+    // 只提示未配置接口地址；接口失败沿用接口返回的原因
+    if (!props.rule.props?.url) {
+      showLoadError(loadError.value)
+    }
     return
   }
   if (options.value.length === 0) {
@@ -137,7 +140,6 @@ async function loadOptions() {
     options.value = []
     emptyMessage.value = ''
     loadError.value = '接口选项加载失败，请稍后重试'
-    showLoadError(loadError.value)
   } finally {
     loading.value = false
   }

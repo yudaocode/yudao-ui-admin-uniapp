@@ -4,6 +4,7 @@ import type {
   ICaptcha,
   IDoubleTokenRes,
 } from './types/login'
+import type { TenantRespVO } from '@/api/system/tenant'
 import { http } from '@/http/http'
 
 export const AUTH_THIRD_LOGIN_NOT_BIND_CODE = 1002000005 // 三方账号尚未绑定
@@ -25,7 +26,7 @@ export interface ILoginForm {
 }
 
 /** 社交登录请求 */
-export interface AuthSocialLoginReq {
+export interface AuthSocialLoginReqVO {
   type: number
   code: string
   state: string
@@ -59,12 +60,6 @@ export interface AuthSmsLoginReqVO {
 export interface AuthSmsSendReqVO {
   mobile: string
   scene: number
-}
-
-/** 租户信息 */
-export interface TenantVO {
-  id: number
-  name: string
 }
 
 /** 重置密码 Request VO */
@@ -106,12 +101,12 @@ export function sendSmsCode(data: AuthSmsSendReqVO) {
 
 /** 获取租户简单列表 */
 export function getTenantSimpleList() {
-  return http.get<TenantVO[]>('/system/tenant/simple-list')
+  return http.get<TenantRespVO[]>('/system/tenant/simple-list')
 }
 
 /** 根据租户域名获取租户信息 */
 export function getTenantByWebsite(website: string) {
-  return http.get<TenantVO>(`/system/tenant/get-by-website?website=${website}`)
+  return http.get<TenantRespVO | null>(`/system/tenant/get-by-website?website=${website}`)
 }
 
 /** 通过短信重置密码 */
@@ -131,7 +126,7 @@ export function getAuthPermissionInfo() {
 
 /** 退出登录 */
 export function logout() {
-  return http.post<void>('/system/auth/logout')
+  return http.post<boolean>('/system/auth/logout')
 }
 
 /** 获取社交授权地址 */
@@ -140,7 +135,7 @@ export function getSocialAuthRedirect(type: number, redirectUri: string) {
 }
 
 /** 社交快捷登录 */
-export function socialLogin(data: AuthSocialLoginReq) {
+export function socialLogin(data: AuthSocialLoginReqVO) {
   return http.post<IAuthLoginRes>('/system/auth/social-login', data, undefined, undefined, {
     hideErrorToast: true,
   })

@@ -7,10 +7,10 @@ import { computed, reactive, ref } from 'vue'
 import { getKnowledgeDocumentSearchPage } from '@/api/pms/kb/content/document'
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
 import LibrarySearchPicker from '@/pages-pms/kb/library/components/library-search-picker.vue'
-import { formatKnowledgeFileSize } from '@/pages-pms/kb/utils'
 import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange, formatDateTime } from '@/utils/date'
+import { formatFileSize } from '@/utils/download'
 import { sanitizeRichText, stripHtmlTags } from '@/utils/format'
 import { parseId } from '@/utils/id'
 
@@ -151,7 +151,7 @@ function handleDetail(item: PmsKnowledgeDocumentRespVO) {
             <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
               {{ item.title }}
               <text v-if="item.fileSize != null" class="text-24rpx text-[#999]">
-                （{{ formatKnowledgeFileSize(item.fileSize) }}）
+                （{{ formatFileSize(item.fileSize) }}）
               </text>
             </view>
             <dict-tag :type="DICT_TYPE.PMS_KNOWLEDGE_DOCUMENT_TYPE" :value="item.type" />

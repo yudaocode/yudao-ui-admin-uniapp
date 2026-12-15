@@ -17,16 +17,13 @@ export interface DiscountActivityRespVO {
   id: number // 活动编号
   status: number // 活动状态
   createTime: Date // 创建时间
-  products: DiscountActivityProductVO[] // 限时折扣商品
-}
-
-/** 商品 */
-export interface DiscountActivityProductVO {
-  spuId: number // 商品 SPU 编号
-  skuId: number // 商品 SKU 编号
-  discountType: number // 优惠类型
-  discountPercent?: number // 折扣百分比
-  discountPrice?: number // 优惠金额
+  products: {
+    spuId: number // 商品 SPU 编号
+    skuId: number // 商品 SKU 编号
+    discountType: number // 优惠类型
+    discountPercent?: number // 折扣百分比
+    discountPrice?: number // 优惠金额
+  }[] // 限时折扣商品
 }
 
 /** 限时折扣活动新增/修改 Request VO */
@@ -36,7 +33,13 @@ export interface DiscountActivitySaveReqVO {
   startTime: Date // 开始时间
   endTime: Date // 结束时间
   remark?: string // 备注
-  products: DiscountActivityProductVO[]
+  products: {
+    spuId: number // 商品 SPU 编号
+    skuId: number // 商品 SKU 编号
+    discountType: number // 优惠类型
+    discountPercent?: number // 折扣百分比
+    discountPrice?: number // 优惠金额
+  }[] // 商品列表
 }
 
 /** 查询限时折扣活动分页 */

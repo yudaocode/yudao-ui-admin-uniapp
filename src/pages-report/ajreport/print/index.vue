@@ -7,10 +7,11 @@ import { computed, onMounted, ref } from 'vue'
 import { getPrintPage } from '@/api/report/ajreport/print'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
+import { AJ_PERMISSION } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import ReportCard from '../components/report-card.vue'
 import ShareForm from '../share/components/share-form.vue'
-import { AJ_DESIGN_PERMISSIONS, AJ_DESIGNER_REASON, AJ_VIEW_PERMISSIONS, buildPrintUrl, useAdminWeb, useReportManage } from '@/pages-report/ajreport/utils'
+import { AJ_DESIGNER_REASON, buildPrintUrl, useAdminWeb, useReportManage } from '@/pages-report/ajreport/utils'
 import CopyForm from './modules/copy-form.vue'
 import SearchForm from './modules/search-form.vue'
 
@@ -121,7 +122,7 @@ onUnload(() => {
 
     <!-- 无权限 -->
     <view
-      v-if="!hasAccessByCodes(AJ_VIEW_PERMISSIONS.PRINT)"
+      v-if="!hasAccessByCodes([AJ_PERMISSION.PRINT.query, AJ_PERMISSION.PRINT.design])"
       class="flex flex-1 flex-col items-center px-48rpx pt-200rpx text-center"
     >
       <wd-icon name="lock" size="96rpx" color="#faad14" />
@@ -167,7 +168,7 @@ onUnload(() => {
                 更多
               </wd-button>
               <wd-button
-                v-if="hasAccessByCodes(AJ_DESIGN_PERMISSIONS.PRINT)"
+                v-if="hasAccessByCodes([AJ_PERMISSION.PRINT.design])"
                 size="small"
                 variant="plain"
                 @click="handleDesign(item)"

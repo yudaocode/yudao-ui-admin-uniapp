@@ -4,9 +4,8 @@ import type { DocumentImportForm } from './types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { reactive, ref, watch } from 'vue'
 
+import { KnowledgeMaxFileSize, KnowledgeSupportedFileTypes } from '@/pages-ai1/utils'
 import { KnowledgeDocumentSourceEnum } from '@/utils/constants'
-
-import { KnowledgeMaxFileSize, KnowledgeSupportedFileTypes } from '../../../constants'
 
 const emit = defineEmits<{
   next: []

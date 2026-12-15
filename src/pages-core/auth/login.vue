@@ -77,7 +77,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SocialLoginBindingContext } from '@/utils/social-login'
+import type { SocialLoginBindingContext } from '@/utils/social'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref } from 'vue'
 import {

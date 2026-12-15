@@ -11,6 +11,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { AI_MCP_TRANSPORT_OPTIONS, AiMcpTransportEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { formatMsDuration } from '@/utils/date'
 import { toFiniteNumber } from '@/utils/number'
 import { isRecord } from '@/utils/is'
 import { createFormSchema } from '@/utils/wot'
@@ -395,7 +396,7 @@ onMounted(() => {
         <view class="mt-8rpx text-24rpx text-[#666] leading-38rpx">
           <view>服务名称：{{ testResult.serverName }}</view>
           <view>服务版本：{{ testResult.serverVersion }}</view>
-          <view>耗时：{{ testResult.elapsedMs }} ms · 发现工具：{{ testResult.toolCount }} 个</view>
+          <view>耗时：{{ formatMsDuration(testResult.elapsedMs) }} · 发现工具：{{ testResult.toolCount }} 个</view>
           <view class="whitespace-pre-wrap break-all">
             测试过程：{{ testResult.message }}
           </view>

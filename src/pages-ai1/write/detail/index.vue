@@ -7,11 +7,10 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deleteWrite, getWrite } from '@/api/ai1/write'
 import TokenUsage from '@/pages-ai1/components/token-usage.vue'
+import { formatWriteSceneParams } from '@/pages-ai1/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-
-import { formatWriteSceneParams } from '../constants'
 
 const props = defineProps<{
   id?: number | any

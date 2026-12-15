@@ -114,7 +114,7 @@
 import { parseId } from '@/utils/id'
 
 import type {
-  PerformanceArchiveEmployee,
+  HrmPerformanceArchiveEmployeeRespVO,
   PerformanceAssessment,
 } from '@/api/hrm/performance/assessment'
 import { onUnload } from '@dcloudio/uni-app'
@@ -150,7 +150,7 @@ const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 const selectedIds = ref<number[]>([]) // 选中的考核编号
 const canSelect = computed(() => hasAccessByCodes(['hrm:performance:archive:delete'])) // 可批量删除
-const employee = ref<PerformanceArchiveEmployee>({
+const employee = ref<HrmPerformanceArchiveEmployeeRespVO>({
   employeeId: parseId(props.employeeId) || 0,
   employeeName: '',
   assessmentCount: 0,
@@ -201,14 +201,15 @@ function syncEmployee(rows: PerformanceAssessment[], count: number) {
 
 /** 查询员工归档考核 */
 async function queryList(pageNo: number, pageSize: number) {
-  if (!props.employeeId) {
+  const employeeId = parseId(props.employeeId)
+  if (!employeeId) {
     pagingRef.value?.completeByTotal([], 0)
     return
   }
   try {
     const data = await getPerformanceAssessmentArchivePage({
       ...queryParams.value,
-      employeeId: props.employeeId,
+      employeeId,
       pageNo,
       pageSize,
     })
@@ -267,7 +268,7 @@ async function handleDelete(ids: number[]) {
   try {
     const data = await getPerformanceAssessmentArchivePage({
       ...queryParams.value,
-      employeeId: props.employeeId,
+      employeeId: parseId(props.employeeId),
       pageNo: 1,
       pageSize: 1,
     })

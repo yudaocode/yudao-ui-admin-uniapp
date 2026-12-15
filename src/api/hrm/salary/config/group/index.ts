@@ -25,6 +25,12 @@ export interface HrmSalaryGroupRespVO {
   createTime?: Date // 创建时间
 }
 
+/** HRM 薪资组分页 Request VO */
+export interface HrmSalaryGroupPageReqVO extends PageParam {
+  name?: string // 薪资组名称
+  taxRuleId?: number // 计税规则编号
+}
+
 /** 创建薪资组 */
 export function createSalaryGroup(data: HrmSalaryGroupSaveReqVO) {
   return http.post<number>('/hrm/salary/group/create', data)
@@ -46,7 +52,7 @@ export function getSalaryGroup(id: number) {
 }
 
 /** 获得薪资组分页 */
-export function getSalaryGroupPage(params: PageParam) {
+export function getSalaryGroupPage(params: HrmSalaryGroupPageReqVO) {
   return http.get<PageResult<HrmSalaryGroupRespVO>>('/hrm/salary/group/page', params)
 }
 

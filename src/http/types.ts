@@ -11,6 +11,8 @@ export type CustomRequestOptions = UniApp.RequestOptions & {
   returnRawResponse?: boolean
   /** 是否 API 加密 add by panda 25.12.24 */
   isEncrypt?: boolean
+  /** 是否外部地址：外部地址不加令牌和租户标识；不传时，后端接口完整前缀之外的绝对地址按外部处理 */
+  isExternal?: boolean
   /** 内部标记：刷新 token 后重试过，避免 401 无限刷新 */
   __isRefreshTokenRetry?: boolean
 } & IUniUploadFileOptions // 添加uni.uploadFile参数类型
@@ -32,7 +34,6 @@ export type IResponse<T = any> = {
 export interface PageParam {
   pageNo?: number
   pageSize?: number
-  [key: string]: any // 允许额外属性
 }
 
 /** 分页结果 */

@@ -138,10 +138,7 @@
 import type { HrmPerformancePlanSaveReqVO } from '@/api/hrm/performance/plan'
 import dayjs from 'dayjs'
 import { computed, ref } from 'vue'
-import {
-  HrmPerformanceCycleType,
-  HrmPerformanceCycleTypeOptions,
-} from '@/pages-hrm/utils'
+import { HrmPerformanceCycleType, HrmPerformanceCycleTypeOptions } from '@/utils/constants'
 import PlanScopeList from './plan-scope-list.vue'
 
 withDefaults(defineProps<{

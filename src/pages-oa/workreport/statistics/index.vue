@@ -127,7 +127,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { WorkReportStatistics, WorkReportUserStatistics } from '@/api/oa/workreport'
+import type { OaWorkReportStatisticsRespVO, WorkReportUserStatistics } from '@/api/oa/workreport'
 import dayjs from 'dayjs'
 import { computed, onMounted, ref } from 'vue'
 import { getWorkReportStatistics } from '@/api/oa/workreport'
@@ -154,7 +154,7 @@ const rangeStart = ref<number>(dayjs().startOf('month').valueOf()) // 统计开�
 const rangeEnd = ref<number>(Date.now()) // 统计结束日期
 const startDateVisible = ref(false)
 const endDateVisible = ref(false)
-const statistics = ref<WorkReportStatistics>()
+const statistics = ref<OaWorkReportStatisticsRespVO>()
 const queryDeptId = ref<number>() // 部门筛选，空为默认管理范围
 const loading = ref(false)
 const detailRef = ref<InstanceType<typeof StatisticsDetail>>() // 成员汇报明细弹窗引用

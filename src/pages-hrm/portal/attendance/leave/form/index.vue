@@ -108,7 +108,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PortalAttendanceLeaveCreateReq } from '@/api/hrm/portal/attendance/leave'
+import type { HrmAttendanceLeaveCreateReqVO } from '@/api/hrm/portal/attendance/leave'
 import { onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createMyAttendanceLeave } from '@/api/hrm/portal/attendance/leave'
@@ -130,7 +130,7 @@ const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单引用
 const startVisible = ref(false) // 开始时间选择器显隐
 const endVisible = ref(false) // 结束时间选择器显隐
-const formData = ref<Partial<PortalAttendanceLeaveCreateReq>>({ // 表单数据
+const formData = ref<Partial<HrmAttendanceLeaveCreateReqVO>>({ // 表单数据
   day: 1,
   reason: '',
   remark: '',
@@ -172,7 +172,7 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    const data: PortalAttendanceLeaveCreateReq = {
+    const data: HrmAttendanceLeaveCreateReqVO = {
       type,
       startTime,
       endTime,

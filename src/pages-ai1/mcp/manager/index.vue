@@ -9,11 +9,10 @@ import { onMounted, ref } from 'vue'
 
 import { getMcpPage, updateMcpPublicStatus } from '@/api/ai1/mcp'
 import { useAccess } from '@/hooks/useAccess'
-import { formatMcpDisplayUrl, getMcpTransportLabel } from '@/pages-ai1/utils'
+import { AI_LIST_LOADING_MORE, formatMcpDisplayUrl, getMcpTransportLabel } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 import SearchForm from './modules/search-form.vue'
 

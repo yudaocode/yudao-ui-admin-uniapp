@@ -8,10 +8,10 @@ import { computed, onMounted, ref } from 'vue'
 import { copyDataSet, deleteDataSet, getDataSet, testDataSet } from '@/api/report/ajreport/data-set'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { AJ_DATA_SET_PERMISSION, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import { AJ_CODE_PATTERN, AJ_DATA_PERMISSIONS } from '@/pages-report/ajreport/utils'
+import { AJ_CODE_PATTERN } from '@/pages-report/ajreport/utils'
 
 const props = defineProps<{
   id?: number | any
@@ -45,9 +45,9 @@ const copySchema = createFormSchema({
   ],
 })
 const copyFormRef = ref<FormInstance>()
-const canTest = computed(() => hasAccessByCodes([AJ_DATA_PERMISSIONS.SET_CREATE, AJ_DATA_PERMISSIONS.SET_UPDATE]))
-const canCopy = computed(() => hasAccessByCodes([AJ_DATA_PERMISSIONS.SET_COPY]))
-const canDelete = computed(() => hasAccessByCodes([AJ_DATA_PERMISSIONS.SET_DELETE]))
+const canTest = computed(() => hasAccessByCodes([AJ_DATA_SET_PERMISSION.CREATE, AJ_DATA_SET_PERMISSION.UPDATE]))
+const canCopy = computed(() => hasAccessByCodes([AJ_DATA_SET_PERMISSION.COPY]))
+const canDelete = computed(() => hasAccessByCodes([AJ_DATA_SET_PERMISSION.DELETE]))
 const queryText = computed(() => formatJsonText(detailData.value?.query))
 const previewRows = computed(() => (testResult.value?.list ?? []).slice(0, PREVIEW_ROWS)) // 测试结果的展示行
 /** 测试预览标题：移动端测试不传分页，后端 total 只在分页时有值，行数按实际返回的 list 计 */
@@ -163,7 +163,7 @@ async function handleDelete() {
 
 /** 初始化 */
 onMounted(() => {
-  if (hasAccessByCodes([AJ_DATA_PERMISSIONS.SET_QUERY])) {
+  if (hasAccessByCodes([AJ_DATA_SET_PERMISSION.QUERY])) {
     getDetail()
   }
 })

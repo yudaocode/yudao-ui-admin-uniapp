@@ -243,7 +243,7 @@ onUnload(() => {
             </view>
             <view class="text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">周期：</text>
-              {{ formatDate(item.startTime) || '?' }} ~ {{ formatDate(item.endTime) || '?' }}
+              {{ formatDate(item.startTime) || '?' }} 至 {{ formatDate(item.endTime) || '?' }}
             </view>
           </view>
         </template>

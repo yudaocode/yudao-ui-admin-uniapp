@@ -16,8 +16,14 @@ export interface HrmAttendanceHolidayRespVO {
   createTime?: Date // 创建时间
 }
 
+/** HRM 考勤节假日分页 Request VO */
+export interface HrmAttendanceHolidayPageReqVO extends PageParam {
+  date?: string[] // 日期范围
+  type?: number // 节假日类型
+}
+
 /** 获得考勤节假日分页 */
-export function getAttendanceHolidayPage(params: PageParam) {
+export function getAttendanceHolidayPage(params: HrmAttendanceHolidayPageReqVO) {
   return http.get<PageResult<HrmAttendanceHolidayRespVO>>('/hrm/attendance/holiday/page', params)
 }
 

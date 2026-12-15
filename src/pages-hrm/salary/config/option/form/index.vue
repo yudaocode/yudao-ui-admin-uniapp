@@ -44,14 +44,14 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SalaryOptionReq } from '@/api/hrm/salary/config/option'
+import type { HrmSalaryOptionSaveReqVO } from '@/api/hrm/salary/config/option'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
   createSalaryOption,
   getSalaryOptionList,
 } from '@/api/hrm/salary/config/option'
-import { HrmSalaryOptionCategoryCode } from '@/pages-hrm/utils'
+import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 
@@ -70,7 +70,7 @@ const toast = useToast()
 const formLoading = ref(false) // 表单提交状态
 const categoryName = ref('') // 分类名称
 const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<SalaryOptionReq>({ // 表单数据
+const formData = ref<HrmSalaryOptionSaveReqVO>({ // 表单数据
   parentCode: undefined,
   name: '',
   remark: '',

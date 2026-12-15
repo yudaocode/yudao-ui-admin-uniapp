@@ -114,12 +114,11 @@ import { useAccess } from '@/hooks/useAccess'
 import {
   calculateHrmInsuranceProjectAmount,
   formatHrmInsuranceProjectName,
-  HrmInsuranceSchemeType,
   isHrmInsuranceProvidentFundProject,
   isHrmInsuranceSocialProject,
 } from '@/pages-hrm/utils'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { formatDisplayPercent, formatYuan } from '@/utils/number'
 

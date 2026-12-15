@@ -88,13 +88,13 @@ import {
   getSalaryTaxRule,
   updateSalaryTaxRule,
 } from '@/api/hrm/salary/config/tax-rule'
+import { delay, navigateBackPlus } from '@/utils'
 import {
+  DICT_TYPE,
   HrmSalaryTaxCycleType,
   HrmSalaryTaxCycleTypeOptions,
   HrmSalaryTaxType,
-} from '@/pages-hrm/utils'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+} from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{

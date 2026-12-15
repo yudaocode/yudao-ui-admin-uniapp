@@ -13,16 +13,12 @@ import {
   rechunkKnowledgeDocument,
   reprocessKnowledgeDocumentList,
 } from '@/api/ai1/knowledge/document'
+import { isKnowledgeDocumentProcessing } from '@/pages-ai1/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, KnowledgeChunkStrategyEnum, KnowledgeDocumentProcessStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { openAttachment } from '@/utils/download'
+import { formatDateTime, formatMsDuration } from '@/utils/date'
+import { formatFileSize, openAttachment } from '@/utils/download'
 
-import {
-  formatKnowledgeDuration,
-  formatKnowledgeFileSize,
-  isKnowledgeDocumentProcessing,
-} from '../../constants'
 import DocumentImagesPopup from '../components/document-images-popup.vue'
 import DocumentPreviewPopup from '../components/document-preview-popup.vue'
 
@@ -172,7 +168,7 @@ onShow(() => {
           <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_DOCUMENT_SOURCE" :value="detailData?.source" />
         </wd-cell>
         <wd-cell title="类型" :value="detailData?.fileType" />
-        <wd-cell title="大小" :value="formatKnowledgeFileSize(detailData?.fileSize)" />
+        <wd-cell title="大小" :value="formatFileSize(detailData?.fileSize)" />
         <wd-cell title="页数" :value="detailData?.pageCount" />
         <wd-cell title="结构元素 / 表格" :value="`${detailData?.elementCount ?? ''} / ${detailData?.tableCount ?? ''}`" />
         <wd-cell title="字符数 / Token" :value="`${detailData?.contentLength ?? ''} / ${detailData?.tokens ?? ''}`" />
@@ -184,7 +180,7 @@ onShow(() => {
         <wd-cell title="处理状态">
           <dict-tag :type="DICT_TYPE.AI_KNOWLEDGE_PROCESS_STATUS" :value="detailData?.processStatus" />
         </wd-cell>
-        <wd-cell title="耗时" :value="formatKnowledgeDuration(detailData?.processDuration)" />
+        <wd-cell title="耗时" :value="formatMsDuration(detailData?.processDuration)" />
         <wd-cell
           v-if="detailData?.processStatus === KnowledgeDocumentProcessStatusEnum.FAIL"
           title="失败原因"

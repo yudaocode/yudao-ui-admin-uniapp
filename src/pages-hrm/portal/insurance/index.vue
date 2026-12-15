@@ -75,7 +75,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { PortalInsuranceRecord } from '@/api/hrm/portal/insurance/record'
+import type { HrmPortalInsuranceRecordRespVO } from '@/api/hrm/portal/insurance/record'
 import { onMounted, ref } from 'vue'
 import { getPortalInsuranceRecordList } from '@/api/hrm/portal/insurance/record'
 import { checkHrmPortalAccess, formatHrmYearMonth } from '@/pages-hrm/utils'
@@ -92,8 +92,8 @@ definePage({
 })
 
 const accessible = ref(false) // 是否可访问
-const list = ref<PortalInsuranceRecord[]>([]) // 当前年份列表
-const allRecords = ref<PortalInsuranceRecord[]>([]) // 全部参保记录
+const list = ref<HrmPortalInsuranceRecordRespVO[]>([]) // 当前年份列表
+const allRecords = ref<HrmPortalInsuranceRecordRespVO[]>([]) // 全部参保记录
 const pagingRef = ref<any>() // 分页组件引用
 const queryYear = ref(new Date().getFullYear()) // 查询年份
 const firstYear = ref<number>() // 首个参保年份
@@ -105,17 +105,17 @@ function handleBack() {
 }
 
 /** 计算个人缴纳合计 */
-function personalTotal(record: PortalInsuranceRecord) {
+function personalTotal(record: HrmPortalInsuranceRecordRespVO) {
   return (record.personalInsuranceAmount || 0) + (record.personalProvidentFundAmount || 0)
 }
 
 /** 计算公司缴纳合计 */
-function corporateTotal(record: PortalInsuranceRecord) {
+function corporateTotal(record: HrmPortalInsuranceRecordRespVO) {
   return (record.corporateInsuranceAmount || 0) + (record.corporateProvidentFundAmount || 0)
 }
 
 /** 计算参保记录合计 */
-function recordTotal(record: PortalInsuranceRecord) {
+function recordTotal(record: HrmPortalInsuranceRecordRespVO) {
   return personalTotal(record) + corporateTotal(record)
 }
 
@@ -163,7 +163,7 @@ function handleReset() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PortalInsuranceRecord) {
+function handleDetail(item: HrmPortalInsuranceRecordRespVO) {
   uni.navigateTo({ url: `/pages-hrm/portal/insurance/detail/index?id=${item.id}` })
 }
 

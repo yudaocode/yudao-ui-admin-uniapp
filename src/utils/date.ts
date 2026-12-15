@@ -177,3 +177,23 @@ export function formatPast(time?: FormatDate): string {
   }
   return '刚刚'
 }
+
+/** 格式化毫秒耗时：不足 1 秒显示整数毫秒（如 120 ms），否则按秒保留 2 位小数（如 1.00 s）；空值和非有限值返回空串，0 显示 0 ms */
+export function formatMsDuration(ms?: number | null): string {
+  if (ms === undefined || ms === null || !Number.isFinite(ms)) {
+    return ''
+  }
+  const rounded = Math.round(ms)
+  return rounded < 1000 ? `${rounded} ms` : `${(ms / 1000).toFixed(2)} s`
+}
+
+/** 格式化秒数为 mm:ss，分钟累计不进位到小时，适用于音视频播放时长；空值返回空串，0 显示 00:00 */
+export function formatSeconds(seconds?: number | null): string {
+  if (seconds === undefined || seconds === null || Number.isNaN(seconds)) {
+    return ''
+  }
+  const total = Math.max(0, Math.floor(seconds))
+  const minute = String(Math.floor(total / 60)).padStart(2, '0')
+  const second = String(total % 60).padStart(2, '0')
+  return `${minute}:${second}`
+}

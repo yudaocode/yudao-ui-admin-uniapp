@@ -47,8 +47,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { PortalAttendanceClockDetail } from '@/api/hrm/portal/attendance/clock'
-import type { PortalEmployee } from '@/api/hrm/portal/employee'
+import type { HrmPortalAttendanceClockDetailRespVO } from '@/api/hrm/portal/attendance/clock'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import { getMyAttendanceClockDetail } from '@/api/hrm/portal/attendance/clock'
@@ -70,8 +70,8 @@ definePage({
 const accessible = ref(false) // 是否可访问
 const pageVisible = ref(false) // 页面是否显示
 const activeTab = ref<AttendancePortalTab>('clock') // 当前底部导航
-const employee = ref<PortalEmployee>() // 个人信息
-const detail = ref<PortalAttendanceClockDetail>() // 打卡详情
+const employee = ref<HrmPortalEmployeeRespVO>() // 个人信息
+const detail = ref<HrmPortalAttendanceClockDetailRespVO>() // 打卡详情
 const statisticsPanelRef = ref<InstanceType<typeof StatisticsPanel>>() // 统计面板引用
 
 /** 返回上一页 */

@@ -110,7 +110,7 @@ function handleDetail(id: number) {
           </view>
           <view class="mt-12rpx flex items-center justify-between text-24rpx text-[#999]">
             <text>{{ formatDateTime(item.startTime) }}</text>
-            <text>时长 {{ resolveCallDuration(item.acceptTime, item.endTime) }}</text>
+            <text v-if="item.acceptTime && item.endTime">时长 {{ resolveCallDuration(item.acceptTime, item.endTime) }}</text>
           </view>
         </view>
       </view>

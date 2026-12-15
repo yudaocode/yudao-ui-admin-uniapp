@@ -1,7 +1,7 @@
 import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
 import { defineStore } from 'pinia'
 import { getAccountSetList } from '@/api/fms/config/account-set'
-import { AccountUserLevel } from '@/api/fms/config/account-user'
+import { FmsAccountUserLevelEnum } from '@/utils/constants'
 import { getCurrentMonth } from '@/api/fms/closing/period'
 
 const FMS_ACCOUNT_SET_CACHE_KEY = 'fmsAccountSet' // 当前账套缓存 Key，仅在 FMS 模块内部使用
@@ -29,8 +29,8 @@ export const useFmsStore = defineStore('fms', () => {
   /** 当前账套是否可写（成员为主管或会计） */
   const isAccountSetWritable = computed(() =>
     accountSetListLoaded.value
-    && (accountSet.value?.level === AccountUserLevel.OWNER
-      || accountSet.value?.level === AccountUserLevel.WRITE),
+    && (accountSet.value?.level === FmsAccountUserLevelEnum.OWNER
+      || accountSet.value?.level === FmsAccountUserLevelEnum.WRITE),
   )
 
   /**

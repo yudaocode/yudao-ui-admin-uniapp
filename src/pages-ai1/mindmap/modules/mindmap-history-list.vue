@@ -5,7 +5,7 @@ import { onMounted, onUnmounted, ref } from 'vue'
 
 import { getMindMapPage } from '@/api/ai1/mindmap'
 import { formatDateTime } from '@/utils/date'
-import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
+import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 
 const list = ref<AiMindMapRespVO[]>([])
 const pagingRef = ref<any>()

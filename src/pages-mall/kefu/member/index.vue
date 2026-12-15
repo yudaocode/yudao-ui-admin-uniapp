@@ -1,6 +1,5 @@
 <!-- 会员资料页 -->
 <script lang="ts" setup>
-import type { PageParam } from '@/http/types'
 import type { MemberUserRespVO } from '@/api/member/user'
 import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
 import type { TradeOrderDetailRespVO } from '@/api/mall/trade/order'
@@ -95,8 +94,7 @@ async function queryOrder(pageNo: number, pageSize: number) {
     return
   }
   try {
-    const query: Record<string, any> = { userId: userId.value }
-    const data = await getOrderPage({ ...query, pageNo, pageSize } as PageParam)
+    const data = await getOrderPage({ userId: userId.value, pageNo, pageSize })
     orderPaging.value?.completeByTotal(data.list, data.total)
   } catch {
     orderPaging.value?.complete(false)

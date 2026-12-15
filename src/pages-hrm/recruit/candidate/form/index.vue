@@ -122,9 +122,8 @@ import {
 } from '@/api/hrm/recruit/candidate'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, SystemUserSexEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import { SYSTEM_USER_SEX_MALE, SYSTEM_USER_SEX_UNKNOWN } from '@/pages-hrm/utils'
 import ChannelFormPicker from '@/pages-hrm/recruit/channel/components/channel-form-picker.vue'
 import PostFormPicker from '@/pages-hrm/recruit/post/components/post-form-picker.vue'
 
@@ -146,7 +145,7 @@ const formData = ref<HrmRecruitCandidateSaveReqVO>({
   id: undefined,
   name: '',
   mobile: '',
-  sex: SYSTEM_USER_SEX_MALE,
+  sex: SystemUserSexEnum.MALE,
   age: undefined,
   email: '',
   postId: undefined,
@@ -159,7 +158,7 @@ const formData = ref<HrmRecruitCandidateSaveReqVO>({
   resumeUrls: [],
 }) // 表单数据
 const sexOptions = computed(() => // 性别选项，过滤未知
-  getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX).filter(item => item.value !== SYSTEM_USER_SEX_UNKNOWN),
+  getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX).filter(item => item.value !== SystemUserSexEnum.UNKNOWN),
 )
 const formSchema = createFormSchema({
   name: [{ required: true, message: '候选人姓名不能为空' }],

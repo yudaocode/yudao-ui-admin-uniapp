@@ -101,15 +101,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { PortalEmployee } from '@/api/hrm/portal/employee'
-import type { SalarySlipUnreadSummary } from '@/api/hrm/portal/salary/slip'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
+import type { HrmPortalSalarySlipUnreadSummaryRespVO } from '@/api/hrm/portal/salary/slip'
 import dayjs from 'dayjs'
 import { computed } from 'vue'
 import { formatHrmDate } from '@/pages-hrm/utils'
 
 const props = defineProps<{
-  employee?: PortalEmployee
-  salarySlipSummary?: SalarySlipUnreadSummary
+  employee?: HrmPortalEmployeeRespVO
+  salarySlipSummary?: HrmPortalSalarySlipUnreadSummaryRespVO
 }>()
 
 const showRegularDate = computed(() => { // 未到转正日才展示预计转正

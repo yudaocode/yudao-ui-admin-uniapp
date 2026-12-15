@@ -75,13 +75,9 @@ import {
   createRecruitInterview,
   updateRecruitInterview,
 } from '@/api/hrm/recruit/interview'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmEmployeeEntryStatus, HrmRecruitInterviewType } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import {
-  executeBatch,
-  HrmEmployeeEntryStatus,
-  HrmRecruitInterviewType,
-} from '@/pages-hrm/utils'
+import { executeBatch } from '@/pages-hrm/utils'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
 
 type FormType = 'create' | 'update' | 'batch'

@@ -96,7 +96,7 @@ import {
   HrmEmployeeContractTermOptions,
   HrmEmployeeContractType,
   HrmEmployeeContractTypeOptions,
-} from '@/pages-hrm/utils'
+} from '@/utils/constants'
 
 const emit = defineEmits<{ success: [] }>()
 const toast = useToast()

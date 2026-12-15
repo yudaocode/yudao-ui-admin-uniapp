@@ -26,7 +26,7 @@ export function sendSseDemo(data: SseDemoSendReqVO) {
   return http.post<string>('/infra/sse/send-demo', data)
 }
 
-/** 关闭 SSE 连接：SSE 接口与 WebSocket 一样不带 /admin-api 前缀，所以使用根路径的完整地址 */
+/** 关闭 SSE 连接：SSE 接口不带 /admin-api 前缀，用根路径完整地址，仍携带令牌和租户 */
 export function closeSseConnection(connectionId: string, ssePath = '/infra/sse') {
-  return http.post<boolean>(`${getEnvBaseUrlRoot()}${ssePath}/close`, undefined, { connectionId })
+  return http.post<boolean>(`${getEnvBaseUrlRoot()}${ssePath}/close`, undefined, { connectionId }, undefined, { isExternal: false })
 }

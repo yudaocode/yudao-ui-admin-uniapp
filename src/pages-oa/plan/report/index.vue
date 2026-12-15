@@ -216,7 +216,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { PlanReport } from '@/api/oa/plan'
+import type { OaPlanReportRespVO } from '@/api/oa/plan'
 import dayjs from 'dayjs'
 import { computed, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -248,10 +248,10 @@ const periodPickerVisible = ref(false) // 周期日期选择器显示状态
 const searchVisible = ref(false) // 成员搜索弹窗显示状态
 const searchNameInput = ref('') // 成员姓名输入
 const searchName = ref('') // 成员姓名搜索条件
-const list = ref<PlanReport[]>([]) // 列表数据
+const list = ref<OaPlanReportRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const detailVisible = ref(false) // 计划详情弹窗显示状态
-const currentReport = ref<PlanReport>() // 当前查看的报表行
+const currentReport = ref<OaPlanReportRespVO>() // 当前查看的报表行
 const commentVisible = ref(false) // 点评弹窗显示状态
 const commentContent = ref('') // 点评内容
 const commenting = ref(false) // 点评提交状态
@@ -275,7 +275,7 @@ const periodRange = computed(() => {
 /** 周期展示文本 */
 const periodText = computed(() => {
   const [begin, end] = periodRange.value
-  return `${formatDate(begin.toDate())} ~ ${formatDate(end.toDate())}`
+  return `${formatDate(begin.toDate())} 至 ${formatDate(end.toDate())}`
 })
 
 /** 返回上一页 */
@@ -341,7 +341,7 @@ function handleNameReset() {
 }
 
 /** 查看计划详情：仅已提交计划的行可查看 */
-function handleView(item: PlanReport) {
+function handleView(item: OaPlanReportRespVO) {
   if (!item.planId) {
     return
   }

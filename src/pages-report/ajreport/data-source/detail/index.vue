@@ -7,9 +7,8 @@ import { computed, onMounted, ref } from 'vue'
 import { deleteDataSource, getDataSource, getDataSourceTypeList } from '@/api/report/ajreport/data-source'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { AJ_DATA_SOURCE_INPUT_TYPE, AJ_DATA_SOURCE_PERMISSION, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { AJ_DATA_PERMISSIONS, AJ_DATA_SOURCE_INPUT_TYPE } from '@/pages-report/ajreport/utils'
 
 const props = defineProps<{
   id?: number | any
@@ -109,7 +108,7 @@ async function handleDelete() {
 
 /** 初始化 */
 onMounted(() => {
-  if (hasAccessByCodes([AJ_DATA_PERMISSIONS.SOURCE_QUERY])) {
+  if (hasAccessByCodes([AJ_DATA_SOURCE_PERMISSION.QUERY])) {
     getDetail()
   }
 })
@@ -155,7 +154,7 @@ onMounted(() => {
     </view>
 
     <!-- 底部操作按钮：详情需查询权限才能加载，加载成功后才给删除 -->
-    <view v-if="detailData && hasAccessByCodes([AJ_DATA_PERMISSIONS.SOURCE_DELETE])" class="yd-detail-footer">
+    <view v-if="detailData && hasAccessByCodes([AJ_DATA_SOURCE_PERMISSION.DELETE])" class="yd-detail-footer">
       <wd-button type="danger" block :loading="deleting" :disabled="!detailData" @click="handleDelete">
         删除
       </wd-button>

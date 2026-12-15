@@ -45,7 +45,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HomeCalendarItem, HrHomeStatistics } from '@/api/hrm/home'
+import type { HrmHomeCalendarItemRespVO, HrmHrHomeStatisticsRespVO } from '@/api/hrm/home'
 import { onMounted, ref } from 'vue'
 import { getHrHomeCalendar, getHrHomeStatisticsSummary } from '@/api/hrm/home'
 import { navigateBackPlus } from '@/utils'
@@ -64,7 +64,7 @@ definePage({
 })
 
 const loading = ref(false) // 加载中
-const summary = ref<HrHomeStatistics>() // 工作台汇总数据
+const summary = ref<HrmHrHomeStatisticsRespVO>() // 工作台汇总数据
 
 /** 返回上一页 */
 function handleBack() {
@@ -82,12 +82,12 @@ async function getSummary() {
 }
 
 /** 日历事项是否支持跳转详情 */
-function isCalendarItemClickable(item: HomeCalendarItem) {
+function isCalendarItemClickable(item: HrmHomeCalendarItemRespVO) {
   return item.type !== HrmHomeCalendarItemType.NOTE && !!item.typeId
 }
 
 /** 打开日历事项详情 */
-function openCalendarItem(item: HomeCalendarItem) {
+function openCalendarItem(item: HrmHomeCalendarItemRespVO) {
   if (!item.typeId) {
     return
   }

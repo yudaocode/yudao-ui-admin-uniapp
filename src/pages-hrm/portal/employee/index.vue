@@ -79,8 +79,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { EmployeeFieldConfig } from '@/api/hrm/employee/config'
-import type { PortalEmployee } from '@/api/hrm/portal/employee'
+import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, nextTick, ref } from 'vue'
 import { getPortalEmployee } from '@/api/hrm/portal/employee'
@@ -108,8 +108,8 @@ const { hasAccessByCodes } = useAccess()
 const accessible = ref(false) // 是否允许访问员工端
 const loading = ref(false) // 页面加载中
 const tabIndex = ref(0) // 当前详情分类下标
-const employee = ref<PortalEmployee>({} as PortalEmployee) // 当前员工档案
-const fieldConfigList = ref<EmployeeFieldConfig[]>([]) // 员工档案字段配置
+const employee = ref<HrmPortalEmployeeRespVO>({} as HrmPortalEmployeeRespVO) // 当前员工档案
+const fieldConfigList = ref<HrmEmployeeFieldConfigRespVO[]>([]) // 员工档案字段配置
 const baseInfoRef = ref<InstanceType<typeof BaseInfo>>() // 基本信息 Ref
 const postInfoRef = ref<InstanceType<typeof PostInfo>>() // 岗位信息 Ref
 

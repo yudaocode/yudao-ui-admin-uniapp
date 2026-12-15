@@ -8,7 +8,9 @@
  * 通过环境变量 VITE_UPLOAD_TYPE 配置
  */
 
-import * as FileApi from '@/api/infra/file'
+import type { FileCreateReqVO, FilePresignedUrlRespVO } from '@/api/infra/file'
+import type { CustomRequestOptions } from '@/http/types'
+import { createFile, getFilePresignedUrl, uploadFile } from '@/api/infra/file'
 
 /** 上传类型 */
 export enum UploadType {
@@ -40,8 +42,8 @@ async function readFile(filePath: string): Promise<{ buffer: ArrayBuffer, mime?:
  * @param presignedInfo 预签名信息
  * @param file 文件信息
  */
-function createFileRecord(presignedInfo: FileApi.FilePresignedUrlRespVO, file: { name: string, type?: string, size?: number }) {
-  const fileVo: FileApi.FileCreateReqVO = {
+function createFileRecord(presignedInfo: FilePresignedUrlRespVO, file: { name: string, type?: string, size?: number }) {
+  const fileVo: FileCreateReqVO = {
     configId: presignedInfo.configId,
     url: presignedInfo.url,
     path: presignedInfo.path,
@@ -49,7 +51,7 @@ function createFileRecord(presignedInfo: FileApi.FilePresignedUrlRespVO, file: {
     type: file.type,
     size: file.size,
   }
-  FileApi.createFile(fileVo).catch((err) => {
+  createFile(fileVo).catch((err) => {
     console.error('创建文件记录失败:', err, fileVo)
   })
 }
@@ -77,7 +79,7 @@ export async function uploadFileFromPath(
   // 情况一：前端直连上传（仅 S3）
   if (uploadType === UploadType.CLIENT) {
     // 1.1 获取文件预签名地址
-    const presignedInfo = await FileApi.getFilePresignedUrl(name, directory)
+    const presignedInfo = await getFilePresignedUrl(name, directory)
 
     // 1.2 读取二进制内容（H5 可顺带拿到真实 MIME）
     const { buffer, mime } = await readFile(filePath)
@@ -87,13 +89,14 @@ export async function uploadFileFromPath(
     // 返回上传的 Promise
     return new Promise((resolve, reject) => {
       // 1.3 上传到 S3
-      uni.request({
+      const options: CustomRequestOptions = {
         url: presignedInfo.uploadUrl,
         method: 'PUT',
         header: {
           'Content-Type': contentType,
         },
         data: buffer,
+        isExternal: true,
         success: (res) => {
           // uni.request 对 HTTP 4xx/5xx 也会进 success，需显式判断状态码，否则会误判上传成功
           if (res.statusCode >= 200 && res.statusCode < 300) {
@@ -110,11 +113,12 @@ export async function uploadFileFromPath(
           console.error('上传到S3失败:', err, presignedInfo)
           reject(err)
         },
-      })
+      }
+      uni.request(options)
     })
   } else {
     // 情况二：后端上传
-    return FileApi.uploadFile(filePath, directory, onProgress)
+    return uploadFile(filePath, directory, onProgress)
   }
 }
 

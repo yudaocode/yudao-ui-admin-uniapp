@@ -27,7 +27,7 @@
         机构：{{ item.organizationName }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        起止：{{ formatDate(item.startTime) }} ~ {{ formatDate(item.endTime) }}
+        起止：{{ formatHrmDateRange(item.startTime, item.endTime) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
         时长/成绩：{{ item.duration }} / {{ item.result }}
@@ -69,7 +69,7 @@ import {
   getEmployeeTrainingExperienceList,
 } from '@/api/hrm/employee/training-experience'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDate } from '@/utils/date'
+import { formatHrmDateRange } from '@/pages-hrm/utils'
 import TrainingExperienceForm from './training-experience-form.vue'
 
 const props = defineProps<{ employeeId: number }>()

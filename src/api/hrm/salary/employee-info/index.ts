@@ -3,7 +3,7 @@ import type { SalaryOptionValue } from '@/api/hrm/salary/config/option'
 import { http } from '@/http/http'
 
 /** 员工薪资档案 */
-export interface SalaryEmployeeInfo {
+export interface HrmSalaryEmployeeInfoRespVO {
   id?: number // 员工薪资信息编号
   employeeId?: number // 员工编号
   employeeName?: string // 员工姓名
@@ -28,7 +28,7 @@ export interface SalaryEmployeeInfo {
 }
 
 /** 员工薪资档案更新请求 */
-export interface SalaryEmployeeInfoUpdateReq {
+export interface HrmSalaryEmployeeInfoUpdateReqVO {
   id?: number // 调薪记录编号
   employeeId?: number // 员工编号
   recordType?: number // 记录类型
@@ -40,7 +40,7 @@ export interface SalaryEmployeeInfoUpdateReq {
 }
 
 /** 员工薪资档案批量更新请求 */
-export interface SalaryEmployeeInfoUpdateListReq {
+export interface HrmSalaryEmployeeInfoUpdateListReqVO {
   employeeIds: number[] // 员工编号数组
   deptIds: number[] // 部门编号数组
   type: number // 调整方式
@@ -51,7 +51,7 @@ export interface SalaryEmployeeInfoUpdateListReq {
 }
 
 /** 员工薪资档案批量更新响应 */
-export interface SalaryEmployeeInfoUpdateListResp {
+export interface HrmSalaryEmployeeInfoUpdateListRespVO {
   successEmployeeIds: number[] // 成功员工编号数组
   failureEmployeeReasons: Record<number, string> // 失败员工及原因
 }
@@ -62,9 +62,22 @@ export interface SalaryEmployeeStatusCount {
   count: number // 数量
 }
 
+/** HRM 员工薪资信息分页 Request VO */
+export interface HrmSalaryEmployeeInfoPageReqVO extends PageParam {
+  employeeId?: number // 员工编号
+  employeeIds?: number[] // 员工编号列表
+  changeType?: number // 调整类型
+  search?: string // 员工姓名或工号
+  deptId?: number // 部门编号
+  postName?: string // 岗位名称
+  status?: number // 员工状态
+  entryStatus?: number // 入职状态
+  statusCategory?: number // 员工状态页签
+}
+
 /** 获得员工薪资档案分页 */
-export function getSalaryEmployeeInfoPage(params: PageParam) {
-  return http.get<PageResult<SalaryEmployeeInfo>>('/hrm/salary/employee-info/page', params)
+export function getSalaryEmployeeInfoPage(params: HrmSalaryEmployeeInfoPageReqVO) {
+  return http.get<PageResult<HrmSalaryEmployeeInfoRespVO>>('/hrm/salary/employee-info/page', params)
 }
 
 /** 获得员工薪资档案状态数量 */
@@ -74,7 +87,7 @@ export function getSalaryEmployeeInfoStatusCount(params: Record<string, any>) {
 
 /** 获得员工薪资档案 */
 export function getSalaryEmployeeInfo(employeeId: number) {
-  return http.get<SalaryEmployeeInfo>('/hrm/salary/employee-info/get', { employeeId })
+  return http.get<HrmSalaryEmployeeInfoRespVO>('/hrm/salary/employee-info/get', { employeeId })
 }
 
 /** 获得最早调薪生效日期 */
@@ -83,11 +96,11 @@ export function getSalaryAdjustmentMinEffectDate() {
 }
 
 /** 修改员工薪资档案 */
-export function updateSalaryEmployeeInfo(data: SalaryEmployeeInfoUpdateReq) {
+export function updateSalaryEmployeeInfo(data: HrmSalaryEmployeeInfoUpdateReqVO) {
   return http.put<number>('/hrm/salary/employee-info/update', data)
 }
 
 /** 批量更新员工薪资档案 */
-export function updateSalaryEmployeeInfoList(data: SalaryEmployeeInfoUpdateListReq) {
-  return http.put<SalaryEmployeeInfoUpdateListResp>('/hrm/salary/employee-info/update-list', data)
+export function updateSalaryEmployeeInfoList(data: HrmSalaryEmployeeInfoUpdateListReqVO) {
+  return http.put<HrmSalaryEmployeeInfoUpdateListRespVO>('/hrm/salary/employee-info/update-list', data)
 }

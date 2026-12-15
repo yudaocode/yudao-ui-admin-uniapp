@@ -53,10 +53,7 @@ import {
   getPerformanceAssessmentTemplate,
   updatePerformanceAssessmentTemplate,
 } from '@/api/hrm/performance/config/assessment-template'
-import {
-  HrmPerformanceScoreCalculation,
-  HrmPerformanceUpperLimitType,
-} from '@/pages-hrm/utils'
+import { HrmPerformanceScoreCalculation, HrmPerformanceUpperLimitType } from '@/utils/constants'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 import AssessmentConfigEditor from '../components/assessment-config-editor.vue'

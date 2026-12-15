@@ -8,10 +8,10 @@ import { ref } from 'vue'
 
 import { deleteKnowledgeFavorite, getKnowledgeFavoritePage } from '@/api/pms/kb/interaction/favorite'
 import { getDictLabel } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatKnowledgeFileSize, PmsKnowledgeObjectType } from '@/pages-pms/kb/utils'
+import { DICT_TYPE, PmsKnowledgeObjectType } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
+import { formatFileSize } from '@/utils/download'
 
 definePage({
   style: {
@@ -133,7 +133,7 @@ async function handleCancelFavorite(item: PmsKnowledgeInteractionItemRespVO) {
           <view v-if="item.fileType || item.fileSize != null" class="mb-8rpx text-24rpx text-[#999]">
             <text v-if="item.fileType">{{ item.fileType.toUpperCase() }}</text>
             <text v-if="item.fileType && item.fileSize != null"> · </text>
-            <text v-if="item.fileSize != null">{{ formatKnowledgeFileSize(item.fileSize) }}</text>
+            <text v-if="item.fileSize != null">{{ formatFileSize(item.fileSize) }}</text>
           </view>
           <view class="flex items-center justify-between text-26rpx text-[#666]">
             <text class="min-w-0 flex-1 truncate">{{ item.libraryName }}</text>

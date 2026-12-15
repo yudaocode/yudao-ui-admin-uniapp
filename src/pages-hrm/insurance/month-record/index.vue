@@ -75,7 +75,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { InsuranceMonthRecord } from '@/api/hrm/insurance/month-record'
+import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -102,12 +102,12 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<InsuranceMonthRecord[]>([]) // 列表数据
+const list = ref<HrmInsuranceMonthRecordRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const createLoading = ref(false) // 新建次月加载中
 const queryYear = ref(new Date().getFullYear()) // 查询年份
 const yearInited = ref(false) // 是否已按最近月表初始化年份
-const latestRecord = ref<InsuranceMonthRecord>() // 最近月度社保表
+const latestRecord = ref<HrmInsuranceMonthRecordRespVO>() // 最近月度社保表
 const firstMonthFormRef = ref<InstanceType<typeof FirstMonthForm>>() // 首月社保表单
 
 /** 返回上一页 */
@@ -148,7 +148,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: InsuranceMonthRecord) {
+function handleDetail(item: HrmInsuranceMonthRecordRespVO) {
   if (!item.id) {
     return
   }

@@ -64,5 +64,5 @@ export function deleteWorkflow(id: number) {
 
 /** 测试工作流 */
 export function testWorkflow(data: WorkflowTestReq) {
-  return http.post<any>('/ai1/workflow/test', data)
+  return http.post<unknown>('/ai1/workflow/test', data)
 }

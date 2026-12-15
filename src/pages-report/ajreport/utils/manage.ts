@@ -6,7 +6,7 @@ import { deleteDashboard } from '@/api/report/ajreport/dashboard'
 import { deleteDocument } from '@/api/report/ajreport/document'
 import { deletePrint } from '@/api/report/ajreport/print'
 import { useAccess } from '@/hooks/useAccess'
-import { AJ_MANAGE_PERMISSIONS } from './constants'
+import { AJ_PERMISSION } from '@/utils/constants'
 
 /** 管理域：数据报表、大屏、打印模板，各有一组权限和接口 */
 export type AjDomain = 'document' | 'dashboard' | 'print'
@@ -22,7 +22,7 @@ export const AJ_DOMAIN_CONFIG: Record<AjDomain, {
 }> = {
   document: {
     name: '报表',
-    permissions: AJ_MANAGE_PERMISSIONS.DOCUMENT,
+    permissions: AJ_PERMISSION.DOCUMENT,
     formUrl: '/pages-report/ajreport/form/index?domain=document',
     reloadEvent: 'report:aj:document:reload',
     remove: deleteDocument,
@@ -30,7 +30,7 @@ export const AJ_DOMAIN_CONFIG: Record<AjDomain, {
   },
   dashboard: {
     name: '大屏',
-    permissions: AJ_MANAGE_PERMISSIONS.DASHBOARD,
+    permissions: AJ_PERMISSION.DASHBOARD,
     formUrl: '/pages-report/ajreport/form/index?domain=dashboard',
     reloadEvent: 'report:aj:dashboard:reload',
     remove: deleteDashboard,
@@ -38,7 +38,7 @@ export const AJ_DOMAIN_CONFIG: Record<AjDomain, {
   },
   print: {
     name: '打印模板',
-    permissions: AJ_MANAGE_PERMISSIONS.PRINT,
+    permissions: AJ_PERMISSION.PRINT,
     formUrl: '/pages-report/ajreport/print/form/index',
     reloadEvent: 'report:aj:print:reload',
     remove: deletePrint,

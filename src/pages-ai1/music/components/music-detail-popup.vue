@@ -6,9 +6,9 @@ import { computed, ref } from 'vue'
 
 import { getMusicDetail } from '@/api/ai1/music'
 import { getDictLabel } from '@/hooks/useDict'
-import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils'
+import { getMusicTitle } from '@/pages-ai1/utils'
 import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDateTime, formatSeconds } from '@/utils/date'
 
 const emit = defineEmits<{
   play: [item: AiMusicRespVO]
@@ -26,7 +26,7 @@ const sourceText = computed(() => {
   }
   const mode = getDictLabel(DICT_TYPE.AI_GENERATE_MODE, item.generateMode)
   if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
-    return `${mode} · 续写自 #${item.refMusicId}，从 ${formatMusicDuration(item.extendSeconds)} 起`
+    return `${mode} · 续写自 #${item.refMusicId}，从 ${formatSeconds(item.extendSeconds)} 起`
   }
   if (item.generateMode === AiMusicGenerateModeEnum.CONCAT && item.refMusicId) {
     return `${mode} · 由续写作品 #${item.refMusicId} 与原曲合并`
@@ -96,7 +96,7 @@ defineExpose({ open })
               {{ detail.userNickname || '' }}
             </view>
             <view class="mt-8rpx text-22rpx text-[#999]">
-              {{ formatDateTime(detail.createTime) }} · {{ detail.model }} · {{ formatMusicDuration(detail.duration) }}
+              {{ formatDateTime(detail.createTime) }} · {{ detail.model }} · {{ formatSeconds(detail.duration) }}
             </view>
           </view>
         </view>

@@ -21,13 +21,22 @@ export interface Announcement {
   createTime?: Date // 创建时间
 }
 
+/** OA 公告分页 Request VO */
+export interface OaAnnouncementPageReqVO extends PageParam {
+  title?: string // 公告标题，模糊匹配
+  type?: number // 公告类型
+  priority?: number // 优先级
+  readStatus?: boolean // 是否已读
+  createTime?: string[] // 发布时间范围
+}
+
 /** 查询我发布的公告分页 */
-export function getPublishedAnnouncementPage(params: PageParam) {
+export function getPublishedAnnouncementPage(params: OaAnnouncementPageReqVO) {
   return http.get<PageResult<Announcement>>('/oa/announcement/published-page', params)
 }
 
 /** 查询我收到的公告分页 */
-export function getReceivedAnnouncementPage(params: PageParam) {
+export function getReceivedAnnouncementPage(params: OaAnnouncementPageReqVO) {
   return http.get<PageResult<Announcement>>('/oa/announcement/received-page', params)
 }
 

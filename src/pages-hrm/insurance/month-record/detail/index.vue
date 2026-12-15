@@ -185,8 +185,8 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { InsuranceMonthRecord } from '@/api/hrm/insurance/month-record'
-import type { InsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
+import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'
+import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -201,13 +201,9 @@ import {
   stopInsuranceMonthEmployeeRecordList,
 } from '@/api/hrm/insurance/month-record/employee'
 import { useAccess } from '@/hooks/useAccess'
-import {
-  formatHrmDate,
-  HrmInsuranceEmployeeStatus,
-  HrmInsuranceMonthStatus,
-} from '@/pages-hrm/utils'
+import { formatHrmDate } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmInsuranceEmployeeStatus, HrmInsuranceMonthStatus } from '@/utils/constants'
 import AddEmployeeForm from '../components/add-employee-form.vue'
 import BatchEmployeeForm from '../components/batch-employee-form.vue'
 import SearchEmployeeForm from '../components/search-employee-form.vue'
@@ -227,9 +223,9 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const monthRecord = ref<InsuranceMonthRecord>({}) // 月度社保表
+const monthRecord = ref<HrmInsuranceMonthRecordRespVO>({}) // 月度社保表
 const latestRecordId = ref<number>() // 最近月度社保表编号
-const list = ref<InsuranceMonthEmployeeRecord[]>([]) // 员工列表
+const list = ref<HrmInsuranceMonthEmployeeRecordRespVO[]>([]) // 员工列表
 const pagingRef = ref<any>() // 分页组件引用
 const tabIndex = ref(0) // 当前 tab
 const selectedIds = ref<number[]>([]) // 选中的员工月度社保编号
@@ -284,7 +280,7 @@ function isSelected(id?: number) {
 }
 
 /** 切换选中 */
-function toggleSelect(item: InsuranceMonthEmployeeRecord) {
+function toggleSelect(item: HrmInsuranceMonthEmployeeRecordRespVO) {
   if (item.id == null || !showBatchBar.value) {
     return
   }
@@ -395,7 +391,7 @@ async function refreshData() {
 }
 
 /** 查看员工参保详情 */
-function handleEmployeeDetail(item: InsuranceMonthEmployeeRecord) {
+function handleEmployeeDetail(item: HrmInsuranceMonthEmployeeRecordRespVO) {
   if (!item.id) {
     return
   }

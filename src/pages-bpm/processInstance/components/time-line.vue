@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { BpmApprovalDetailActivityNode, BpmApprovalDetailActivityNodeTask, UserSimpleBaseVO } from '@/api/bpm/process-instance'
+import type { BpmApprovalDetailActivityNode, BpmApprovalDetailActivityNodeTask, UserSimpleRespVO } from '@/api/bpm/process-instance'
 import type { UserSimpleRespVO as SystemUser } from '@/api/system/user'
 
 import { nextTick, ref } from 'vue'
@@ -113,17 +113,17 @@ function getTaskUser(task: BpmApprovalDetailActivityNodeTask) {
 }
 
 /** 获取用户头像兜底文字 */
-function getUserInitial(user?: Partial<UserSimpleBaseVO>) {
+function getUserInitial(user?: Partial<UserSimpleRespVO>) {
   return user?.nickname?.[0] || '?'
 }
 
 /** 是否显示用户头像 */
-function shouldShowAvatar(user?: Partial<UserSimpleBaseVO>) {
+function shouldShowAvatar(user?: Partial<UserSimpleRespVO>) {
   return !!user?.avatar && !failedAvatarKeys.value.has(getUserAvatarKey(user))
 }
 
 /** 标记头像加载失败 */
-function handleAvatarError(user?: Partial<UserSimpleBaseVO>) {
+function handleAvatarError(user?: Partial<UserSimpleRespVO>) {
   if (!user?.avatar) {
     return
   }
@@ -133,7 +133,7 @@ function handleAvatarError(user?: Partial<UserSimpleBaseVO>) {
 }
 
 /** 获取用户头像缓存键 */
-function getUserAvatarKey(user?: Partial<UserSimpleBaseVO>) {
+function getUserAvatarKey(user?: Partial<UserSimpleRespVO>) {
   return `${user?.id || ''}:${user?.avatar || ''}`
 }
 

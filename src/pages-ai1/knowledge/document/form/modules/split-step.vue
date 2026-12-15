@@ -17,6 +17,12 @@ import {
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import ModelFormPicker from '@/pages-ai1/model/model/components/model-form-picker.vue'
 import {
+  getDefaultParseConfig,
+  KnowledgeDelimiterPresets,
+  KnowledgeImportResultOptions,
+  KnowledgeRegexPresets,
+} from '@/pages-ai1/utils'
+import {
   AiModelTypeEnum,
   DICT_TYPE,
   KnowledgeChunkStrategyEnum,
@@ -25,13 +31,6 @@ import {
 } from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
-
-import {
-  getDefaultParseConfig,
-  KnowledgeDelimiterPresets,
-  KnowledgeImportResultOptions,
-  KnowledgeRegexPresets,
-} from '../../../constants'
 
 const props = defineProps<{
   knowledge?: AiKnowledgeRespVO // 知识库，用于只读展示解析设置

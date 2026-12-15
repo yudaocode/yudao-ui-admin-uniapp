@@ -12,7 +12,7 @@ import {
   updateAuxiliaryItem,
 } from '@/api/fms/config/auxiliary/item'
 import { getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
-import { FmsAuxiliaryType } from '@/pages-fms/utils'
+import { FMS_AUXILIARY_TYPE } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
@@ -33,7 +33,7 @@ definePage({
 const toast = useToast()
 const fmsStore = useFmsStore()
 const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>()
-const isInventory = computed(() => auxiliaryType.value?.type === FmsAuxiliaryType.INVENTORY)
+const isInventory = computed(() => auxiliaryType.value?.type === FMS_AUXILIARY_TYPE.INVENTORY)
 const title = computed(() => props.id ? '编辑项目' : `新增${auxiliaryType.value?.name || '项目'}`)
 const formLoading = ref(false)
 const formData = ref<FmsAuxiliaryItemSaveReqVO>({

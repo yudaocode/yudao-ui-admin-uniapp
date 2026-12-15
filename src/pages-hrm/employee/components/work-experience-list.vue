@@ -27,7 +27,7 @@
         职务：{{ item.postName }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        起止：{{ formatDate(item.startTime) }} ~ {{ formatDate(item.endTime) }}
+        起止：{{ formatHrmDateRange(item.startTime, item.endTime) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
         离职原因：{{ item.reason }}
@@ -69,7 +69,7 @@ import {
   getEmployeeWorkExperienceList,
 } from '@/api/hrm/employee/work-experience'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDate } from '@/utils/date'
+import { formatHrmDateRange } from '@/pages-hrm/utils'
 import WorkExperienceForm from './work-experience-form.vue'
 
 const props = defineProps<{ employeeId: number }>()

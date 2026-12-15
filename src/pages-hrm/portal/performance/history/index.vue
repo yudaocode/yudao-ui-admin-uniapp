@@ -59,7 +59,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { PortalPerformanceAssessmentSummary } from '@/api/hrm/portal/performance/assessment'
+import type { HrmPortalPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
 import { onMounted, ref } from 'vue'
 import { getPortalPerformanceAssessmentPage } from '@/api/hrm/portal/performance/assessment'
 import { checkHrmPortalAccess, formatHrmDateRange } from '@/pages-hrm/utils'
@@ -76,7 +76,7 @@ definePage({
 })
 
 const accessible = ref(false) // 是否可访问
-const list = ref<PortalPerformanceAssessmentSummary[]>([]) // 绩效档案列表
+const list = ref<HrmPortalPerformanceAssessmentRespVO[]>([]) // 绩效档案列表
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({}) // 查询参数
 
@@ -112,7 +112,7 @@ function handleReset() {
 }
 
 /** 查看详情 */
-function handleDetail(item: PortalPerformanceAssessmentSummary) {
+function handleDetail(item: HrmPortalPerformanceAssessmentRespVO) {
   uni.navigateTo({
     url: `/pages-hrm/portal/performance/assessment/detail/index?id=${item.id}`,
   })

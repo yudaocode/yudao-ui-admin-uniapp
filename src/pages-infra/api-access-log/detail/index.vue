@@ -70,7 +70,7 @@ function getRequestInfo() {
 /** 获取请求时间范围 */
 function getRequestTimeRange() {
   if (detailData.value?.beginTime && detailData.value?.endTime) {
-    return `${formatDateTime(detailData.value.beginTime)} ~ ${formatDateTime(detailData.value.endTime)}`
+    return `${formatDateTime(detailData.value.beginTime)} 至 ${formatDateTime(detailData.value.endTime)}`
   }
   return ''
 }

@@ -9,7 +9,7 @@ import { getRequestLog } from '@/api/ai1/request-log'
 import { formatTokenCount } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDateTime, formatMsDuration } from '@/utils/date'
 import { formatJson } from '@/utils/format'
 
 const props = defineProps<{
@@ -97,8 +97,8 @@ onMounted(() => {
             </wd-cell>
             <wd-cell title="模型编号" :value="detailData?.modelId ?? ''" />
             <wd-cell title="模型标识" :value="detailData?.model || ''" />
-            <wd-cell title="请求时间" :value="detailData ? `${formatDateTime(detailData.beginTime) || ''} ~ ${formatDateTime(detailData.endTime) || ''}` : ''" />
-            <wd-cell title="请求耗时" :value="detailData ? `${detailData.duration ?? ''} ms` : ''" />
+            <wd-cell title="请求时间" :value="detailData ? `${formatDateTime(detailData.beginTime) || ''} 至 ${formatDateTime(detailData.endTime) || ''}` : ''" />
+            <wd-cell title="请求耗时" :value="formatMsDuration(detailData?.duration)" />
             <wd-cell v-if="detailData?.errorMessage" title="错误信息">
               <text class="whitespace-pre-wrap break-all text-[#f5222d]">{{ detailData.errorMessage }}</text>
             </wd-cell>

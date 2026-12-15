@@ -13,7 +13,8 @@ import { computed, onMounted, reactive, ref } from 'vue'
 
 import { getKnowledgeDocument, moveKnowledgeDocument } from '@/api/pms/kb/content/document'
 import { getKnowledgeFolder, getKnowledgeTree, moveKnowledgeFolder } from '@/api/pms/kb/content/folder'
-import { canManageKnowledgeContent, PmsKnowledgeRootId } from '@/pages-pms/kb/utils'
+import { canManageKnowledgeContent } from '@/pages-pms/kb/utils'
+import { PmsKnowledgeRootId } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 

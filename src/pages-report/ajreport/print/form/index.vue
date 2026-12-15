@@ -7,8 +7,9 @@ import { computed, onMounted, ref } from 'vue'
 import { createPrint, getPrint, updatePrint } from '@/api/report/ajreport/print'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
+import { AJ_PERMISSION } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import { AJ_DOMAIN_CONFIG, AJ_MANAGE_PERMISSIONS, AJ_PRINT_CODE_PATTERN } from '@/pages-report/ajreport/utils'
+import { AJ_DOMAIN_CONFIG, AJ_PRINT_CODE_PATTERN } from '@/pages-report/ajreport/utils'
 
 const props = defineProps<{
   id?: number | any
@@ -46,7 +47,7 @@ function createBlankContent() {
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const permission = computed(() => props.id ? AJ_MANAGE_PERMISSIONS.PRINT.update : AJ_MANAGE_PERMISSIONS.PRINT.create)
+const permission = computed(() => props.id ? AJ_PERMISSION.PRINT.update : AJ_PERMISSION.PRINT.create)
 const title = computed(() => `${props.id ? '编辑' : '新增'}打印模板`)
 const formLoading = ref(false)
 const detailLoading = ref(false) // 详情加载中：加载完成前不提交，避免缺版本号

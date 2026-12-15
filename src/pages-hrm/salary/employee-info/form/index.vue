@@ -137,7 +137,7 @@ import { parseId } from '@/utils/id'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { SalaryOption, SalaryOptionValue } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
-import type { SalaryEmployeeInfoUpdateReq } from '@/api/hrm/salary/employee-info'
+import type { HrmSalaryEmployeeInfoUpdateReqVO } from '@/api/hrm/salary/employee-info'
 import dayjs from 'dayjs'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -150,13 +150,13 @@ import {
   updateSalaryEmployeeInfo,
 } from '@/api/hrm/salary/employee-info'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
+import { navigateBackPlus } from '@/utils'
 import {
+  DICT_TYPE,
   HrmSalaryChangeReason,
   HrmSalaryOptionCategoryCode,
   HrmSalaryRecordType,
-} from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+} from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import { formatYuan } from '@/utils/number'
@@ -186,7 +186,7 @@ const effectTimeVisible = ref(false) // 生效日期选择器显隐
 let salaryDraftMap = new Map<number, SalaryOptionValue>() // 正式工资草稿
 let probationDraftMap = new Map<number, SalaryOptionValue>() // 试用期工资草稿
 
-const formData = ref<SalaryEmployeeInfoUpdateReq>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmSalaryEmployeeInfoUpdateReqVO>(createDefaultFormData()) // 表单数据
 const formSchema = createFormSchema({
   employeeId: [{ required: true, message: '员工不能为空' }],
   changeReason: [{
@@ -237,7 +237,7 @@ const isPendingChange = computed(() => { // 是否为待生效调薪
 })
 
 /** 创建表单默认值 */
-function createDefaultFormData(): SalaryEmployeeInfoUpdateReq {
+function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateReqVO {
   return {
     employeeId: undefined,
     recordType: HrmSalaryRecordType.FIXED,

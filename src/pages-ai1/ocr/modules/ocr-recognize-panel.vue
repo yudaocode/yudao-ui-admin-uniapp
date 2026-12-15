@@ -8,6 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 import { getOcrModelList, recognizeOcr } from '@/api/ai1/ocr'
 import { getDictLabel } from '@/hooks/useDict'
 import { AiOcrStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { formatMsDuration } from '@/utils/date'
 import { downloadTextFileH5 } from '@/utils/download'
 import { uploadFileFromPath } from '@/utils/uploadFile'
 
@@ -82,7 +83,7 @@ const resultMeta = computed(() => {
   if (!current) {
     return ''
   }
-  const duration = current.duration ? ` · ${(current.duration / 1000).toFixed(1)} 秒` : ''
+  const duration = current.duration != null ? ` · ${formatMsDuration(current.duration)}` : ''
   return `${current.modelName || ''}${duration}`
 }) // 结果说明：识别服务、耗时
 const currentId = computed(() => record.value?.id)

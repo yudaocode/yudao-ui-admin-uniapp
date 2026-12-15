@@ -1,4 +1,5 @@
 import { parseId } from '@/utils/id'
+import type { CustomRequestOptions } from '@/http/types'
 import type { InjectionKey, Ref } from 'vue'
 import type { RtcConnectFailedReason, RtcMediaState, RtcParticipantTracks } from './use-livekit-room'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -86,14 +87,16 @@ function parseConflictCode(data: unknown): keyof typeof CREATE_CONFLICT_MESSAGES
 /** 调用小程序通话网关；只携带房间 Token 或网关会话凭证，不使用登录态请求封装 */
 function requestGateway(method: 'POST' | 'GET' | 'DELETE', path: string, bearer: string): Promise<MpGatewayResponse> {
   return new Promise((resolve, reject) => {
-    uni.request({
+    const options: CustomRequestOptions = {
       url: `${RTC_MP_GATEWAY_URL}${path}`,
       method,
       header: { Authorization: `Bearer ${bearer}` },
       timeout: RTC_MP_REQUEST_TIMEOUT_MS,
+      isExternal: true, // 网关与后端同域时也不能被登录令牌覆盖
       success: res => resolve({ statusCode: res.statusCode, data: res.data }),
       fail: reject,
-    })
+    }
+    uni.request(options)
   })
 }
 

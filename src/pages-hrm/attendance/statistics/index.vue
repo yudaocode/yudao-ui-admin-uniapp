@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AttendanceMonthRecord } from '@/api/hrm/attendance/statistics'
+import type { HrmAttendanceMonthRecordPageReqVO, HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
 import { ref } from 'vue'
 import { getAttendanceMonthRecordPage } from '@/api/hrm/attendance/statistics'
 import { formatHrmDays, getAttendanceYearMonth } from '@/pages-hrm/utils'
@@ -93,9 +93,9 @@ definePage({
   },
 })
 
-const list = ref<AttendanceMonthRecord[]>([]) // 列表数据
+const list = ref<HrmAttendanceMonthRecordRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数；默认当前月
+const queryParams = ref<HrmAttendanceMonthRecordPageReqVO>({ // 查询参数；默认当前月
   ...getAttendanceYearMonth(),
 })
 
@@ -138,7 +138,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: AttendanceMonthRecord) {
+function handleDetail(item: HrmAttendanceMonthRecordRespVO) {
   uni.navigateTo({
     url: `/pages-hrm/attendance/statistics/detail/index?employeeId=${item.employeeId}&year=${item.year}&month=${item.month}`,
   })

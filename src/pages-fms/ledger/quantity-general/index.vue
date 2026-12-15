@@ -7,13 +7,12 @@ import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vu
 import { useAccess } from '@/hooks/useAccess'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
 import {
-  FMS_SUBJECT_LEVEL_MAX,
-  FMS_SUBJECT_LEVEL_MIN,
   formatFmsAmount,
   formatFmsEntryAmount,
   formatFmsQuantity,
   formatFmsUnitPrice,
 } from '@/pages-fms/utils'
+import { FMS_SUBJECT_LEVEL_MAX, FMS_SUBJECT_LEVEL_MIN } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 

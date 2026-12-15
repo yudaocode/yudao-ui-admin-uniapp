@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AttendanceWeekReport } from '@/api/oa/attendance'
+import type { OaAttendanceWeekReportRespVO } from '@/api/oa/attendance'
 import dayjs from 'dayjs'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { getAttendanceWeekReport } from '@/api/oa/attendance'
@@ -91,12 +91,12 @@ const { hasAccessByCodes } = useAccess()
 const periodDate = ref<number>(Date.now()) // 统计周期内任意日期
 const periodPickerVisible = ref(false) // 周期选择器显示状态
 const queryUserId = ref<number>() // 成员筛选，空为管理范围
-const list = ref<AttendanceWeekReport[]>([]) // 周报数据
+const list = ref<OaAttendanceWeekReportRespVO[]>([]) // 周报数据
 const WEEK_DAY_TEXTS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'] // 星期文案，下标对齐 dayjs day()
 
 const periodText = computed(() => { // 周报显示周一起止日期
   const begin = getWeekBegin(dayjs(periodDate.value))
-  return `${formatDate(begin.toDate())} ~ ${formatDate(begin.add(6, 'day').toDate())}`
+  return `${formatDate(begin.toDate())} 至 ${formatDate(begin.add(6, 'day').toDate())}`
 })
 
 /** 周报固定从周一开始，周日归入当前周 */

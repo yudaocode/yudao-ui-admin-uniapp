@@ -58,7 +58,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalaryPayrollReadiness, SalaryPayrollReadinessEmployee } from '@/api/hrm/salary/month-record'
+import type { HrmSalaryPayrollReadinessRespVO, SalaryPayrollReadinessEmployee } from '@/api/hrm/salary/month-record'
 import { computed, ref, watch } from 'vue'
 import { getSalaryPayrollReadiness } from '@/api/hrm/salary/month-record'
 import { formatHrmDate } from '@/pages-hrm/utils'
@@ -67,7 +67,7 @@ const props = defineProps<{
   monthRecordId?: number
 }>()
 
-const readiness = ref<SalaryPayrollReadiness>() // 核算准备
+const readiness = ref<HrmSalaryPayrollReadinessRespVO>() // 核算准备
 const listVisible = ref(false) // 员工列表弹窗
 const listType = ref<'noSalaryGroup' | 'noSalary'>('noSalaryGroup') // 当前查看类型
 

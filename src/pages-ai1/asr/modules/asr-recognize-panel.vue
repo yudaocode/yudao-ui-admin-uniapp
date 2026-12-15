@@ -10,7 +10,7 @@ import { getSimpleModelList } from '@/api/ai1/model/model'
 import { getDictLabel } from '@/hooks/useDict'
 import { ASR_SAMPLE_RATE, convertToWav, getAsrMaxSeconds, startWavRecorder } from '@/pages-ai1/utils'
 import { AiAsrStatusEnum, AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
+import { formatDate, formatMsDuration } from '@/utils/date'
 import { downloadTextFileH5 } from '@/utils/download'
 import { uploadFileFromPath } from '@/utils/uploadFile'
 // #ifdef H5
@@ -96,7 +96,7 @@ const resultMeta = computed(() => {
   if (!current) {
     return ''
   }
-  const duration = current.duration ? ` · ${(current.duration / 1000).toFixed(1)} 秒` : ''
+  const duration = current.duration != null ? ` · ${formatMsDuration(current.duration)}` : ''
   return `${current.modelName || ''}${duration}`
 }) // 结果说明：识别模型、耗时
 

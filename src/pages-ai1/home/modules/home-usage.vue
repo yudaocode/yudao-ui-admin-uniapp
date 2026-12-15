@@ -198,7 +198,7 @@ defineExpose({ getUsage })
     </view>
     <view class="flex items-center gap-12rpx">
       <text v-if="usage" class="text-22rpx text-[#999]">
-        {{ formatDateOnly(usage.beginTime) }} ~ {{ formatDateOnly(usage.endTime) }}
+        {{ formatDateOnly(usage.beginTime) }} 至 {{ formatDateOnly(usage.endTime) }}
       </text>
       <view class="h-48rpx w-48rpx flex items-center justify-center rounded-full bg-white" @click="getUsage">
         <wd-loading v-if="usageLoading" size="26rpx" />

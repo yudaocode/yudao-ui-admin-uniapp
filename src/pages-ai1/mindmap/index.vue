@@ -1,7 +1,7 @@
 <!-- 思维导图生成页 -->
 <script lang="ts" setup>
 import type { AiMindMapGenerateReqVO, AiMindMapGenerateRespVO } from '@/api/ai1/mindmap'
-import type { MindMapStatus } from './constants'
+import type { MindMapStatus } from '@/pages-ai1/utils'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnmounted, ref } from 'vue'

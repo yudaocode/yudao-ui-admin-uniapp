@@ -88,10 +88,9 @@ import {
   createEmployeeEducationExperience,
   updateEmployeeEducationExperience,
 } from '@/api/hrm/employee/education-experience'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmEmployeeTeachingMethodOptions } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import { HrmEmployeeTeachingMethodOptions } from '@/pages-hrm/utils'
 
 const emit = defineEmits<{
   success: []

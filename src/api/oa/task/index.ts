@@ -59,13 +59,23 @@ export interface OaTaskRespVO {
   updateTime?: Date // 修改时间
 }
 
+/** OA 任务分页 Request VO */
+export interface OaTaskPageReqVO extends PageParam {
+  title?: string // 标题
+  type?: number // 任务类型
+  status?: number // 任务状态
+  canceled?: boolean // 是否取消
+  publisherUserId?: number // 发布人用户编号
+  publishTime?: string[] // 发布时间范围
+}
+
 /** 查询我发布的任务分页 */
-export function getPublishedTaskPage(params: PageParam) {
+export function getPublishedTaskPage(params: OaTaskPageReqVO) {
   return http.get<PageResult<OaTaskRespVO>>('/oa/task/published-page', params)
 }
 
 /** 查询我的任务分页 */
-export function getReceivedTaskPage(params: PageParam) {
+export function getReceivedTaskPage(params: OaTaskPageReqVO) {
   return http.get<PageResult<OaTaskRespVO>>('/oa/task/received-page', params)
 }
 
@@ -100,7 +110,7 @@ export function feedbackTask(data: { taskId: number, publisher: boolean, status:
 }
 
 /** OA 任务完成排行 */
-export interface TaskRanking {
+export interface OaTaskRankingRespVO {
   userId: number // 用户编号
   userName?: string // 用户昵称
   completedCount: number // 已完成任务数
@@ -113,5 +123,5 @@ export function getTaskStatusCount() {
 
 /** 查询按发布人的已完成任务排行 */
 export function getCompletedTaskRanking() {
-  return http.get<TaskRanking[]>('/oa/task/get-completed-ranking')
+  return http.get<OaTaskRankingRespVO[]>('/oa/task/get-completed-ranking')
 }

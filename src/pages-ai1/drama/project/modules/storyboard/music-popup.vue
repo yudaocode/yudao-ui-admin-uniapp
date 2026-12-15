@@ -9,8 +9,9 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { createDramaMusicAudio } from '@/api/ai1/drama/asset'
 import { generateMusic, getMusicMyPage } from '@/api/ai1/music'
 import MusicModelFormPicker from '@/pages-ai1/music/components/music-model-form-picker.vue'
-import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils'
+import { getMusicTitle } from '@/pages-ai1/utils'
 import { AiMusicGenerateModeEnum, AiMusicStatusEnum, DICT_TYPE, isAiMusicRunning } from '@/utils/constants'
+import { formatSeconds } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
 import AudioPlayButton from '../../components/storyboard/audio-play-button.vue'
@@ -207,7 +208,7 @@ async function handleUse(item: AiMusicRespVO) {
             <view class="mt-12rpx flex items-center justify-between gap-12rpx">
               <view class="flex items-center gap-16rpx">
                 <AudioPlayButton v-if="item.audioUrl" :url="item.audioUrl" />
-                <text v-if="item.duration" class="text-22rpx text-[#999]">{{ formatMusicDuration(item.duration) }}</text>
+                <text v-if="item.duration != null" class="text-22rpx text-[#999]">{{ formatSeconds(item.duration) }}</text>
               </view>
               <wd-button
                 size="small"

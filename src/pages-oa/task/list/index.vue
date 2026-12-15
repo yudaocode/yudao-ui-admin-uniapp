@@ -44,7 +44,7 @@
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">任务周期：</text>
-              <text>{{ formatDate(item.startTime) }} ~ {{ formatDate(item.endTime) }}</text>
+              <text>{{ formatDate(item.startTime) }} 至 {{ formatDate(item.endTime) }}</text>
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">任务进度：</text>

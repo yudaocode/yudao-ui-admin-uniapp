@@ -107,7 +107,7 @@ const todayPosition = computed(() =>
 const scrollLeft = computed(() => 0) // 横向滚动位置（保留初始定位）
 const dateRangeText = computed(() =>
   dateRange.value[0] && dateRange.value[1]
-    ? `${formatDate(dateRange.value[0])} ~ ${formatDate(dateRange.value[1])}`
+    ? `${formatDate(dateRange.value[0])} 至 ${formatDate(dateRange.value[1])}`
     : '',
 )
 const viewModeLabel = computed(() => viewModeOptions.find(item => item.value === viewMode.value)?.label)

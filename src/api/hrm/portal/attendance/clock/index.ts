@@ -35,7 +35,7 @@ export interface PortalAttendanceClockTimelineItem {
 }
 
 /** 员工端打卡详情 */
-export interface PortalAttendanceClockDetail {
+export interface HrmPortalAttendanceClockDetailRespVO {
   groupName?: string // 考勤组名称
   openPointCard?: boolean // 是否启用定位打卡
   openWifiCard?: boolean // 是否启用 WiFi 打卡
@@ -51,7 +51,7 @@ export interface PortalAttendanceClockDetail {
 }
 
 /** 员工端手机打卡请求 */
-export interface PortalAttendanceClockCreateReq {
+export interface HrmPortalAttendanceClockCreateReqVO {
   address?: string // 打卡地址
   longitude?: number // 经度（百度 BD09）
   latitude?: number // 纬度（百度 BD09）
@@ -61,11 +61,11 @@ export interface PortalAttendanceClockCreateReq {
 
 /** 获得我的打卡详情 */
 export function getMyAttendanceClockDetail() {
-  return http.get<PortalAttendanceClockDetail>('/hrm/portal/attendance/clock/get-detail')
+  return http.get<HrmPortalAttendanceClockDetailRespVO>('/hrm/portal/attendance/clock/get-detail')
 }
 
 /** 手机端打卡 */
-export function createMyAttendanceClock(data: PortalAttendanceClockCreateReq) {
+export function createMyAttendanceClock(data: HrmPortalAttendanceClockCreateReqVO) {
   return http.post<number>('/hrm/portal/attendance/clock/create', data)
 }
 

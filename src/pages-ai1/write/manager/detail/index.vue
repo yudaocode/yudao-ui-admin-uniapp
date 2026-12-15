@@ -10,12 +10,10 @@ import { onMounted, ref } from 'vue'
 import { deleteWrite, getWrite } from '@/api/ai1/write'
 import { getSimpleUserList } from '@/api/system/user'
 import { useAccess } from '@/hooks/useAccess'
-import { formatTokenCount } from '@/pages-ai1/utils'
+import { formatTokenCount, formatWriteSceneParams } from '@/pages-ai1/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-
-import { formatWriteSceneParams } from '../../constants'
 
 const props = defineProps<{
   id?: number | any

@@ -45,7 +45,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { EmployeePersonalNote } from '@/api/hrm/employee/personal-note'
+import type { HrmEmployeePersonalNoteCreateReqVO } from '@/api/hrm/employee/personal-note'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
 import { ref, watch } from 'vue'
@@ -67,7 +67,7 @@ const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
 const reminderTimeVisible = ref(false) // 时间选择弹窗
-const formData = ref<EmployeePersonalNote>({
+const formData = ref<HrmEmployeePersonalNoteCreateReqVO>({
   content: '',
   reminderTime: Date.now(),
 }) // 备忘表单

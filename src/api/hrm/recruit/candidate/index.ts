@@ -71,32 +71,53 @@ export interface RecruitCandidateStatusCount {
 }
 
 /** 招聘候选人状态修改 */
-export interface RecruitCandidateUpdateStatusReq {
+export interface HrmRecruitCandidateUpdateStatusReqVO {
   id: number // 候选人编号
   status: number // 候选人状态
 }
 
 /** 招聘候选人职位修改 */
-export interface RecruitCandidateUpdatePostReq {
+export interface HrmRecruitCandidateUpdatePostReqVO {
   id: number // 候选人编号
   postId: number // 应聘职位编号
 }
 
 /** 招聘候选人渠道修改 */
-export interface RecruitCandidateUpdateChannelReq {
+export interface HrmRecruitCandidateUpdateChannelReqVO {
   id: number // 候选人编号
   channelId: number // 招聘渠道编号
 }
 
 /** 招聘候选人淘汰 */
-export interface RecruitCandidateUpdateEliminateReq {
+export interface HrmRecruitCandidateUpdateEliminateReqVO {
   id: number // 候选人编号
   eliminate: string // 淘汰原因
   remark?: string // 备注
 }
 
+/** HRM 招聘候选人分页 Request VO */
+export interface HrmRecruitCandidatePageReqVO extends PageParam {
+  search?: string // 姓名、手机号码或邮箱，模糊匹配
+  postId?: number // 职位编号
+  ownerEmployeeId?: number // 招聘负责人员工编号
+  sex?: number // 性别
+  minAge?: number // 最小年龄
+  maxAge?: number // 最大年龄
+  minWorkTime?: number // 最小工作年限
+  maxWorkTime?: number // 最大工作年限
+  education?: number // 学历
+  graduateSchool?: string // 毕业院校，模糊匹配
+  latestWorkPlace?: string // 最近工作单位，模糊匹配
+  channelId?: number // 渠道编号
+  interviewEmployeeId?: number // 面试官员工编号
+  interviewTime?: string[] // 面试时间
+  creator?: number // 创建人用户编号
+  status?: number // 候选人状态
+  createTime?: string[] // 创建时间
+}
+
 /** 查询招聘候选人分页 */
-export function getRecruitCandidatePage(params: PageParam) {
+export function getRecruitCandidatePage(params: HrmRecruitCandidatePageReqVO) {
   return http.get<PageResult<HrmRecruitCandidateRespVO>>('/hrm/recruit/candidate/page', params)
 }
 
@@ -126,32 +147,32 @@ export function updateRecruitCandidate(data: HrmRecruitCandidateSaveReqVO) {
 }
 
 /** 修改招聘候选人状态 */
-export function updateRecruitCandidateStatus(data: RecruitCandidateUpdateStatusReq) {
+export function updateRecruitCandidateStatus(data: HrmRecruitCandidateUpdateStatusReqVO) {
   return http.put<boolean>('/hrm/recruit/candidate/update-status', data)
 }
 
 /** 修改招聘候选人应聘职位 */
-export function updateRecruitCandidatePost(data: RecruitCandidateUpdatePostReq) {
+export function updateRecruitCandidatePost(data: HrmRecruitCandidateUpdatePostReqVO) {
   return http.put<boolean>('/hrm/recruit/candidate/update-post', data)
 }
 
 /** 修改招聘候选人招聘渠道 */
-export function updateRecruitCandidateChannel(data: RecruitCandidateUpdateChannelReq) {
+export function updateRecruitCandidateChannel(data: HrmRecruitCandidateUpdateChannelReqVO) {
   return http.put<boolean>('/hrm/recruit/candidate/update-channel', data)
 }
 
 /** 淘汰招聘候选人 */
-export function eliminateRecruitCandidate(data: RecruitCandidateUpdateEliminateReq) {
+export function eliminateRecruitCandidate(data: HrmRecruitCandidateUpdateEliminateReqVO) {
   return http.put<boolean>('/hrm/recruit/candidate/eliminate', data)
 }
 
 /** 候选人转员工请求 */
-export interface RecruitCandidateEntryReq extends HrmEmployeeSaveReqVO {
+export interface HrmRecruitCandidateEntryReqVO extends HrmEmployeeSaveReqVO {
   candidateId: number // 候选人编号
 }
 
 /** 候选人转为员工 */
-export function convertRecruitCandidateToEmployee(data: RecruitCandidateEntryReq) {
+export function convertRecruitCandidateToEmployee(data: HrmRecruitCandidateEntryReqVO) {
   return http.post<number>('/hrm/recruit/candidate/convert-employee', data)
 }
 

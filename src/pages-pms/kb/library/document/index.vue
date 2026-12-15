@@ -14,19 +14,17 @@ import { createKnowledgeFavorite, deleteKnowledgeFavorite } from '@/api/pms/kb/i
 import { createKnowledgeDocumentLike, deleteKnowledgeDocumentLike } from '@/api/pms/kb/interaction/like'
 import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel } from '@/hooks/useDict'
+import { canDeleteKnowledgeContent, canEditKnowledgeContent } from '@/pages-pms/kb/utils'
+import { useUserStore } from '@/store/user'
+import { navigateBackPlus } from '@/utils'
 import {
-  canDeleteKnowledgeContent,
-  canEditKnowledgeContent,
-  formatKnowledgeFileSize,
+  DICT_TYPE,
   PmsKnowledgeContentLevel,
   PmsKnowledgeDocumentStatus,
   PmsKnowledgeDocumentType,
-} from '@/pages-pms/kb/utils'
-import { useUserStore } from '@/store/user'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+} from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import { openAttachment, openFile } from '@/utils/download'
+import { formatFileSize, openAttachment, openFile } from '@/utils/download'
 import { isHtmlContent, sanitizeRichText } from '@/utils/format'
 
 import DocumentComment from './modules/comment.vue'
@@ -260,7 +258,7 @@ onUnload(() => {
                   {{ document.fileType || '文件' }}
                 </wd-tag>
                 <text v-if="document.fileSize !== undefined" class="text-24rpx text-[#999]">
-                  {{ formatKnowledgeFileSize(document.fileSize) }}
+                  {{ formatFileSize(document.fileSize) }}
                 </text>
               </view>
               <wd-button block variant="plain" @click="handlePreview">

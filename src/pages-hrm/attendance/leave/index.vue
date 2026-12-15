@@ -77,7 +77,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AttendanceLeave } from '@/api/hrm/attendance/leave'
+import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
 import { ref } from 'vue'
 import { getAttendanceLeavePage } from '@/api/hrm/attendance/leave'
 import { getAttendanceMonthRange } from '@/pages-hrm/utils'
@@ -93,7 +93,7 @@ definePage({
   },
 })
 
-const list = ref<AttendanceLeave[]>([]) // 列表数据
+const list = ref<HrmAttendanceLeaveRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<Record<string, any>>({ // 查询参数；默认当前月
   startTime: getAttendanceMonthRange(),
@@ -138,7 +138,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: AttendanceLeave) {
+function handleDetail(item: HrmAttendanceLeaveRespVO) {
   uni.navigateTo({
     url: `/pages-hrm/attendance/leave/detail/index?id=${item.id}`,
   })

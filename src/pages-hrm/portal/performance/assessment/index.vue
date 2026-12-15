@@ -118,10 +118,10 @@
 
 <script lang="ts" setup>
 import type {
+  HrmPortalPerformanceTaskCountRespVO,
+  HrmPortalPerformanceTaskPageReqVO,
   PortalPerformanceAssessment,
-  PortalPerformanceTaskCount,
 } from '@/api/hrm/portal/performance/assessment'
-import type { PageParam } from '@/http/types'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import {
@@ -133,14 +133,13 @@ import {
   getPortalPerformanceAssessmentTargetConfirmationTaskPage,
   getPortalPerformanceAssessmentTaskCount,
 } from '@/api/hrm/portal/performance/assessment'
+import { checkHrmPortalAccess, formatHrmDateRange } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
 import {
-  checkHrmPortalAccess,
-  formatHrmDateRange,
+  DICT_TYPE,
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceStageType,
-} from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+} from '@/utils/constants'
 import SearchForm from './components/search-form.vue'
 import { formatDecimal } from '@/utils/number'
 
@@ -157,7 +156,7 @@ const pagingRef = ref<any>() // 分页组件引用
 const mainTabIndex = ref(0) // 主阶段页签下标
 const activeStatus = ref<number>(HrmPerformanceAssessmentStageStatus.PENDING) // 当前状态
 const queryParams = ref<Record<string, any>>({}) // 查询参数
-const taskCount = ref<PortalPerformanceTaskCount>({
+const taskCount = ref<HrmPortalPerformanceTaskCountRespVO>({
   fillPendingCount: 0,
   fillCompletedCount: 0,
   targetPendingCount: 0,
@@ -270,7 +269,7 @@ function currentStageName(item: PortalPerformanceAssessment) {
 }
 
 /** 获取任务分页 */
-async function getTaskPage(params: PageParam & { search?: string, stageStatus?: number }) {
+async function getTaskPage(params: HrmPortalPerformanceTaskPageReqVO) {
   if (activeTab.value === HrmPerformanceStageType.FILL_QUOTA) {
     return await getPortalPerformanceAssessmentFillQuotaTaskPage(params)
   }

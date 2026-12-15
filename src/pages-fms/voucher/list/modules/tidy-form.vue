@@ -5,12 +5,18 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { tidyVoucher } from '@/api/fms/voucher'
 import VoucherWordRadioGroup from '@/pages-fms/config/voucher-word/components/voucher-word-radio-group.vue'
-import { FmsVoucherTidyType, FmsVoucherTidyTypeOptions, formatFmsMonth, parseFmsMonth } from '@/pages-fms/utils'
+import { formatFmsMonth, parseFmsMonth } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
+import { FMS_VOUCHER_TIDY_TYPE } from '@/utils/constants'
 
 const emit = defineEmits<{
   success: []
 }>()
+
+const tidyTypeOptions = [
+  { label: '按凭证号顺次前移补齐断号', value: FMS_VOUCHER_TIDY_TYPE.FILL_GAPS },
+  { label: '按凭证日期重新顺次编号', value: FMS_VOUCHER_TIDY_TYPE.REORDER_BY_TIME },
+] // 整理方式选项
 
 const toast = useToast()
 const fmsStore = useFmsStore()
@@ -23,7 +29,7 @@ const formData = ref<FmsVoucherTidyReqVO>({
   month: '',
   voucherWordId: undefined,
   startNumber: 1,
-  type: FmsVoucherTidyType.FILL_GAPS,
+  type: FMS_VOUCHER_TIDY_TYPE.FILL_GAPS,
 })
 
 /** 打开整理凭证弹窗 */
@@ -39,7 +45,7 @@ async function open() {
     month,
     voucherWordId: undefined,
     startNumber: 1,
-    type: FmsVoucherTidyType.FILL_GAPS,
+    type: FMS_VOUCHER_TIDY_TYPE.FILL_GAPS,
   }
   visible.value = true
 }
@@ -113,7 +119,7 @@ defineExpose({ open })
           整理方式
         </view>
         <wd-radio-group v-model="formData.type">
-          <view v-for="option in FmsVoucherTidyTypeOptions" :key="option.value" class="mb-12rpx">
+          <view v-for="option in tidyTypeOptions" :key="option.value" class="mb-12rpx">
             <wd-radio :value="option.value">
               {{ option.label }}
             </wd-radio>

@@ -10,9 +10,7 @@ import { deleteOcr, getOcr } from '@/api/ai1/ocr'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiOcrStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-import { formatOcrDuration } from '../../constants'
+import { formatDateTime, formatMsDuration } from '@/utils/date'
 
 const props = defineProps<{
   id?: number | any
@@ -112,7 +110,7 @@ onMounted(() => {
               <dict-tag v-if="detailData.platform" :type="DICT_TYPE.AI_PLATFORM" :value="detailData.platform" />
             </wd-cell>
             <wd-cell title="模型" :value="detailData.modelName || detailData.model" />
-            <wd-cell title="耗时" :value="formatOcrDuration(detailData.duration)" />
+            <wd-cell title="耗时" :value="formatMsDuration(detailData.duration)" />
             <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
             <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime)" />
             <wd-cell title="文件名" :value="detailData.fileName" />

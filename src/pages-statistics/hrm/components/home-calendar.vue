@@ -154,7 +154,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HomeCalendarItem } from '@/api/hrm/home'
+import type { HrmHomeCalendarItemRespVO } from '@/api/hrm/home'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
@@ -177,14 +177,14 @@ const props = defineProps<{
   getCalendarItems: (params: {
     startDate: string
     endDate: string
-  }) => Promise<HomeCalendarItem[]>
-  itemFilter?: (item: HomeCalendarItem) => boolean
-  isItemClickable?: (item: HomeCalendarItem) => boolean
-  showItemTime?: (item: HomeCalendarItem) => boolean
+  }) => Promise<HrmHomeCalendarItemRespVO[]>
+  itemFilter?: (item: HrmHomeCalendarItemRespVO) => boolean
+  isItemClickable?: (item: HrmHomeCalendarItemRespVO) => boolean
+  showItemTime?: (item: HrmHomeCalendarItemRespVO) => boolean
 }>()
 
 const emit = defineEmits<{
-  'item-click': [item: HomeCalendarItem]
+  'item-click': [item: HrmHomeCalendarItemRespVO]
 }>()
 
 const { hasAccessByCodes } = useAccess()
@@ -195,7 +195,7 @@ const weekdayLabels = ['星期日', '星期一', '星期二', '星期三', '星�
 const loading = ref(false) // 加载中
 const currentMonth = ref(dayjs().startOf('month')) // 当前查看月份
 const selectedDate = ref(dayjs().format('YYYY-MM-DD')) // 选中日期
-const calendarItems = ref<HomeCalendarItem[]>([]) // 日历事项列表
+const calendarItems = ref<HrmHomeCalendarItemRespVO[]>([]) // 日历事项列表
 const showAllEvents = ref(false) // 是否展示全部事项
 const personalNoteVisible = ref(false) // 备忘弹窗
 
@@ -261,17 +261,17 @@ function selectDate(date: string) {
 }
 
 /** 是否可打开日历事项 */
-function canOpenItem(item: HomeCalendarItem) {
+function canOpenItem(item: HrmHomeCalendarItemRespVO) {
   return props.isItemClickable?.(item) === true
 }
 
 /** 是否展示事项时间 */
-function shouldShowItemTime(item: HomeCalendarItem) {
+function shouldShowItemTime(item: HrmHomeCalendarItemRespVO) {
   return !!item.eventTime && (props.showItemTime ? props.showItemTime(item) : true)
 }
 
 /** 日历事项点击操作 */
-function handleItemClick(item: HomeCalendarItem) {
+function handleItemClick(item: HrmHomeCalendarItemRespVO) {
   if (canOpenItem(item)) {
     emit('item-click', item)
   }

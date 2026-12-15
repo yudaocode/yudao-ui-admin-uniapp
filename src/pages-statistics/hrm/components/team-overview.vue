@@ -39,7 +39,7 @@ const { hasAccessByCodes } = useAccess()
 const canOpenEmployeeList = computed(
   () => !!props.leaderEmployeeId && hasAccessByCodes(['hrm:employee:query']),
 )
-const currentMonthRange = `${dayjs().startOf('month').format('YYYY.MM.DD')}-${dayjs().endOf('month').format('YYYY.MM.DD')}`
+const currentMonthRange = `${dayjs().startOf('month').format('YYYY.MM.DD')} 至 ${dayjs().endOf('month').format('YYYY.MM.DD')}`
 
 const overviewItems = computed(() => [
   { label: '团队人数', value: props.overview?.employeeCount || 0, surveyType: undefined },

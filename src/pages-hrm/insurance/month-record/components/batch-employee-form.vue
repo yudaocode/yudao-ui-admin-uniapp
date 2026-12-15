@@ -108,8 +108,8 @@ import {
 } from '@/api/hrm/insurance/month-record/employee'
 import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
 import { createFormSchema } from '@/utils/wot'
-import { executeBatch, HrmInsuranceSchemeType } from '@/pages-hrm/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { executeBatch } from '@/pages-hrm/utils'
+import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import SchemeFormPicker from './scheme-form-picker.vue'
 import { formatDisplayPercent } from '@/utils/number'
 

@@ -33,7 +33,7 @@ export interface HrmRecruitInterviewRespVO {
 }
 
 /** 招聘面试结果修改 */
-export interface RecruitInterviewResultReq {
+export interface HrmRecruitInterviewResultReqVO {
   id: number // 面试编号
   result: number // 面试结果
   evaluate?: string // 面试评价
@@ -63,7 +63,7 @@ export function updateRecruitInterview(data: HrmRecruitInterviewSaveReqVO) {
 }
 
 /** 修改招聘面试结果 */
-export function updateRecruitInterviewResult(data: RecruitInterviewResultReq) {
+export function updateRecruitInterviewResult(data: HrmRecruitInterviewResultReqVO) {
   return http.put<boolean>('/hrm/recruit/interview/update-result', data)
 }
 

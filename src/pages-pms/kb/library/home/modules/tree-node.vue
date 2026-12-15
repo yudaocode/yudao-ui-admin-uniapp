@@ -3,7 +3,7 @@ import type { KnowledgeTreeNode } from '@/pages-pms/kb/utils'
 
 import { computed } from 'vue'
 
-import { PmsKnowledgeDocumentType } from '@/pages-pms/kb/utils'
+import { PmsKnowledgeDocumentType } from '@/utils/constants'
 
 import TreeNode from './tree-node.vue'
 

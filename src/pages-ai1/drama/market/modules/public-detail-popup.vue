@@ -4,8 +4,8 @@ import type { AiDramaPublicRespVO } from '@/api/ai1/drama/project'
 import { ref } from 'vue'
 
 import { getDramaProjectMarketDetail } from '@/api/ai1/drama/project'
-import { formatDramaDuration } from '@/pages-ai1/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { formatSeconds } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
 
 const visible = ref(false)
@@ -67,7 +67,7 @@ defineExpose({ open })
           <!-- 基本信息 -->
           <wd-cell-group border>
             <wd-cell title="作者" :value="detail.userNickname" />
-            <wd-cell title="时长" :value="formatDramaDuration(detail.composeDuration)" />
+            <wd-cell title="时长" :value="formatSeconds(detail.composeDuration)" />
             <wd-cell title="画风">
               <dict-tag v-if="detail.style" :type="DICT_TYPE.AI_DRAMA_STYLE" :value="detail.style" />
             </wd-cell>

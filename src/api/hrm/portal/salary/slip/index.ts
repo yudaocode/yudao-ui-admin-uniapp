@@ -12,7 +12,7 @@ export interface SalarySlipOption {
 }
 
 /** 员工端工资条 */
-export interface SalarySlip {
+export interface HrmPortalSalarySlipRespVO {
   id: number // 工资条编号
   sendRecordId?: number // 工资条批次编号
   monthEmployeeRecordId?: number // 员工月度工资记录编号
@@ -27,7 +27,7 @@ export interface SalarySlip {
 }
 
 /** 员工端工资条列表查询 */
-export interface SalarySlipListReq {
+export interface HrmPortalSalarySlipListReqVO {
   startMonth?: string // 开始月份 YYYY-MM
   endMonth?: string // 结束月份 YYYY-MM
   orderType?: number // 排序字段类型
@@ -35,24 +35,24 @@ export interface SalarySlipListReq {
 }
 
 /** 员工端未读工资条概况 */
-export interface SalarySlipUnreadSummary {
+export interface HrmPortalSalarySlipUnreadSummaryRespVO {
   unreadCount: number // 未读工资条数量
   reminder?: string // 最新未读工资条提醒
 }
 
 /** 获得我的工资条列表 */
-export function getSalarySlipList(params?: SalarySlipListReq) {
-  return http.get<SalarySlip[]>('/hrm/portal/salary/slip/list', params)
+export function getSalarySlipList(params?: HrmPortalSalarySlipListReqVO) {
+  return http.get<HrmPortalSalarySlipRespVO[]>('/hrm/portal/salary/slip/list', params)
 }
 
 /** 获得我的工资条详情 */
 export function getSalarySlip(id: number) {
-  return http.get<SalarySlip>(`/hrm/portal/salary/slip/get?id=${id}`)
+  return http.get<HrmPortalSalarySlipRespVO>(`/hrm/portal/salary/slip/get?id=${id}`)
 }
 
 /** 获得我的未读工资条概况 */
 export function getUnreadSalarySlipSummary() {
-  return http.get<SalarySlipUnreadSummary>('/hrm/portal/salary/slip/unread-summary')
+  return http.get<HrmPortalSalarySlipUnreadSummaryRespVO>('/hrm/portal/salary/slip/unread-summary')
 }
 
 /** 标记我的工资条为已读 */

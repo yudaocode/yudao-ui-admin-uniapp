@@ -6,10 +6,9 @@ import type { HrmPerformancePlanRespVO, PerformanceReviewStage } from '@/api/hrm
 import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import dayjs from 'dayjs'
 import { getDictLabel } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateTime } from '@/utils/date'
 import {
   AGE_UNLIMITED_VALUE,
+  DICT_TYPE,
   HRM_WEEK_OPTIONS,
   HrmAttendanceHolidayType,
   HrmAttendanceLateEarlyDeductMethod,
@@ -29,10 +28,11 @@ import {
   HrmPerformanceQuotaType,
   HrmPerformanceRaterType,
   HrmSalaryOptionType,
-  HrmSalaryOptionTypeOptions,
   HrmSalaryTaxCycleTypeOptions,
   SALARY_NEGOTIABLE_VALUE,
-} from './constants'
+} from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+import { HrmSalaryOptionTypeOptions } from './constants'
 
 /** 格式化薪资组适用范围 */
 export function formatSalaryGroupScope(salaryGroup: Pick<HrmSalaryGroupRespVO, 'deptNames' | 'employeeNames'>): string {

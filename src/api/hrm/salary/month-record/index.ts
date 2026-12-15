@@ -3,7 +3,7 @@ import type { SalaryOption, SalaryOptionValue } from '@/api/hrm/salary/config/op
 import { http } from '@/http/http'
 
 /** 月度工资表 */
-export interface SalaryMonthRecord {
+export interface HrmSalaryMonthRecordRespVO {
   id?: number // 月度工资表编号
   title?: string // 标题
   year?: number // 年份
@@ -37,7 +37,7 @@ export interface SalaryPayrollReadinessEmployee {
 }
 
 /** 薪资核算就绪状态 */
-export interface SalaryPayrollReadiness {
+export interface HrmSalaryPayrollReadinessRespVO {
   monthRecordId?: number // 月度工资表编号
   title?: string // 工资表标题
   year?: number // 年份
@@ -55,6 +55,13 @@ export interface SalaryPayrollReadiness {
   noSalaryGroupEmployees?: SalaryPayrollReadinessEmployee[] // 未分配薪资组员工
 }
 
+/** HRM 月度工资表分页 Request VO */
+export interface HrmSalaryMonthRecordPageReqVO extends PageParam {
+  year?: number // 年份
+  month?: number // 月份
+  status?: number // 核算状态
+}
+
 /** 创建下月工资表 */
 export function createNextSalaryMonthRecord() {
   return http.post<number>('/hrm/salary/month-record/create-next')
@@ -66,23 +73,23 @@ export function deleteSalaryMonthRecord(id: number) {
 }
 
 /** 获得月度工资表分页 */
-export function getSalaryMonthRecordPage(params: PageParam) {
-  return http.get<PageResult<SalaryMonthRecord>>('/hrm/salary/month-record/page', params)
+export function getSalaryMonthRecordPage(params: HrmSalaryMonthRecordPageReqVO) {
+  return http.get<PageResult<HrmSalaryMonthRecordRespVO>>('/hrm/salary/month-record/page', params)
 }
 
 /** 获得月度工资表详情 */
 export function getSalaryMonthRecord(id: number) {
-  return http.get<SalaryMonthRecord>(`/hrm/salary/month-record/get?id=${id}`)
+  return http.get<HrmSalaryMonthRecordRespVO>(`/hrm/salary/month-record/get?id=${id}`)
 }
 
 /** 获得最近月度工资表 */
 export function getLastSalaryMonthRecord() {
-  return http.get<SalaryMonthRecord>('/hrm/salary/month-record/last')
+  return http.get<HrmSalaryMonthRecordRespVO>('/hrm/salary/month-record/last')
 }
 
 /** 获得薪资核算就绪状态 */
 export function getSalaryPayrollReadiness(monthRecordId?: number) {
-  return http.get<SalaryPayrollReadiness>('/hrm/salary/month-record/payroll-readiness', {
+  return http.get<HrmSalaryPayrollReadinessRespVO>('/hrm/salary/month-record/payroll-readiness', {
     monthRecordId,
   })
 }

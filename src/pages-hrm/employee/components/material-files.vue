@@ -66,13 +66,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { EmployeeFile } from '@/api/hrm/employee/file'
+import type { HrmEmployeeFileRespVO } from '@/api/hrm/employee/file'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
 import { getEmployeeFileList, saveEmployeeFiles } from '@/api/hrm/employee/file'
 import { useAccess } from '@/hooks/useAccess'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { HrmEmployeeFileGroups } from '@/pages-hrm/utils'
+import { HrmEmployeeFileGroups } from '@/utils/constants'
 
 const props = defineProps<{
   employeeId: number
@@ -84,7 +84,7 @@ const emit = defineEmits<{
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const list = ref<EmployeeFile[]>([])
+const list = ref<HrmEmployeeFileRespVO[]>([])
 const fileGroups = HrmEmployeeFileGroups
 const canUpdate = computed(() => hasAccessByCodes(['hrm:employee:update']))
 const dialogVisible = ref(false)

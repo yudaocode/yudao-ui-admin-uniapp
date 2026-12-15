@@ -1,7 +1,6 @@
-import type { AiWriteGenerateReqVO, AiWriteSceneParams } from '@/api/ai1/write'
+import type { AiWriteGenerateReqVO } from '@/api/ai1/write'
 
-import { getDictLabel } from '@/hooks/useDict'
-import { AiWriteOptionEnum, AiWriteTypeEnum, DICT_TYPE } from '@/utils/constants'
+import { AiWriteOptionEnum, AiWriteTypeEnum } from '@/utils/constants'
 
 /** 写作示例：撰写 / 回复带预览正文，新场景只填表单 */
 export interface AiWriteExample extends Partial<Omit<AiWriteGenerateReqVO, 'type'>> {
@@ -43,26 +42,4 @@ export const WRITE_EXAMPLE: Record<AiWriteTypeEnum, AiWriteExample> = { // 写�
       preserveFormat: true,
     },
   },
-}
-
-/** 场景参数的展示，如“自动 → 英文 · 技术”；旧记录为空，后端未设置的键返回 null */
-export function formatWriteSceneParams(params?: AiWriteSceneParams | null) {
-  if (!params) {
-    return ''
-  }
-  const language = (value?: number) => getDictLabel(DICT_TYPE.AI_WRITE_LANGUAGE, value)
-  return [
-    params.targetLanguage
-      ? `${language(params.sourceLanguage)} → ${language(params.targetLanguage)}`
-      : '',
-    params.domain,
-    params.preserveFormat != null ? (params.preserveFormat ? '保留格式' : '不保留格式') : '',
-    params.mode,
-    params.style,
-    params.audience,
-    params.emoji != null ? (params.emoji ? '使用 emoji' : '不用 emoji') : '',
-    params.tagCount != null ? `${params.tagCount} 个标签` : '',
-    params.period,
-    params.role,
-  ].filter(Boolean).join(' · ')
 }

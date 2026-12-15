@@ -2,7 +2,7 @@ import type {
   AttendancePoint,
   AttendanceWifi,
 } from '@/api/hrm/attendance/group'
-import type { AttendanceDailyDetail } from '@/api/hrm/attendance/statistics'
+import type { HrmAttendanceDailyDetailRespVO } from '@/api/hrm/attendance/statistics'
 import { computed, ref } from 'vue'
 import { gcj02ToBd09, wgs84ToGcj02 } from '@/utils/coordinate'
 import { isRecord } from '@/utils/is'
@@ -22,7 +22,7 @@ type AttendanceClockLocation = Pick<AttendancePoint, 'address'>
 /** 获得每日考勤状态 */
 export function getHrmAttendanceDayState(
   detail?: Pick<
-    AttendanceDailyDetail,
+    HrmAttendanceDailyDetailRespVO,
     | 'scheduled'
     | 'lateCount'
     | 'earlyCount'

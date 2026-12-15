@@ -253,26 +253,26 @@
 
 <script lang="ts" setup>
 import type {
-  PortalAttendanceClockCreateReq,
-  PortalAttendanceClockDetail,
+  HrmPortalAttendanceClockCreateReqVO,
+  HrmPortalAttendanceClockDetailRespVO,
 } from '@/api/hrm/portal/attendance/clock'
-import type { PortalEmployee } from '@/api/hrm/portal/employee'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createMyAttendanceClock } from '@/api/hrm/portal/attendance/clock'
 import { getDictLabel } from '@/hooks/useDict'
+import { useAttendanceClockDevice } from '@/pages-hrm/utils'
 import {
+  DICT_TYPE,
   HrmAttendanceClockButtonStatus,
   HrmAttendanceClockType,
-  useAttendanceClockDevice,
-} from '@/pages-hrm/utils'
-import { DICT_TYPE } from '@/utils/constants'
+} from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 
 const props = defineProps<{
   active: boolean
-  employee?: PortalEmployee
-  detail?: PortalAttendanceClockDetail
+  employee?: HrmPortalEmployeeRespVO
+  detail?: HrmPortalAttendanceClockDetailRespVO
 }>()
 
 const emit = defineEmits<{
@@ -501,7 +501,7 @@ async function handleClock() {
 
   clockLoading.value = true
   try {
-    const payload: PortalAttendanceClockCreateReq = {
+    const payload: HrmPortalAttendanceClockCreateReqVO = {
       address: location.value?.address,
       latitude: location.value?.latitude,
       longitude: location.value?.longitude,

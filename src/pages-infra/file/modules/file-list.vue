@@ -103,7 +103,7 @@ async function handleDelete(item: FileRespVO) {
     // 刷新列表
     handleRefresh()
   } catch {
-    toast.show('删除失败')
+    toast.close()
   }
 }
 

@@ -71,7 +71,7 @@
           专业：{{ item.major }}
         </view>
         <view class="text-26rpx text-[#666]">
-          {{ formatHrmDate(item.admissionTime) }} 至 {{ formatHrmDate(item.graduationTime) }}
+          {{ formatHrmDateRange(item.admissionTime, item.graduationTime) }}
         </view>
       </view>
     </view>
@@ -95,7 +95,7 @@
           职务：{{ item.postName }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          {{ formatHrmDate(item.startTime) }} 至 {{ formatHrmDate(item.endTime) }}
+          {{ formatHrmDateRange(item.startTime, item.endTime) }}
         </view>
         <view class="text-26rpx text-[#666]">
           离职原因：{{ item.reason }}
@@ -152,7 +152,7 @@
           培训机构：{{ item.organizationName }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          {{ formatHrmDate(item.startTime) }} 至 {{ formatHrmDate(item.endTime) }}
+          {{ formatHrmDateRange(item.startTime, item.endTime) }}
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
           培训成绩：{{ item.result }}
@@ -196,11 +196,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { EmployeeFieldConfig } from '@/api/hrm/employee/config'
+import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
 import type { HrmEmployeeContactRespVO } from '@/api/hrm/employee/contact'
 import type { EmployeeCertificate } from '@/api/hrm/portal/employee/certificate'
 import type { EmployeeEducationExperience } from '@/api/hrm/portal/employee/education-experience'
-import type { PortalEmployee } from '@/api/hrm/portal/employee'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
 import type { EmployeeTrainingExperience } from '@/api/hrm/portal/employee/training-experience'
 import type { EmployeeWorkExperience } from '@/api/hrm/portal/employee/work-experience'
 import { computed, onMounted, ref } from 'vue'
@@ -211,11 +211,11 @@ import { getPortalEmployeeTrainingExperienceList } from '@/api/hrm/portal/employ
 import { getPortalEmployeeWorkExperienceList } from '@/api/hrm/portal/employee/work-experience'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatEmployeeIdType, formatHrmDate } from '@/pages-hrm/utils'
+import { formatEmployeeIdType, formatHrmDate, formatHrmDateRange } from '@/pages-hrm/utils'
 
 const props = defineProps<{
-  employee: PortalEmployee
-  fieldConfigList: EmployeeFieldConfig[]
+  employee: HrmPortalEmployeeRespVO
+  fieldConfigList: HrmEmployeeFieldConfigRespVO[]
 }>()
 
 const educationExperienceList = ref<EmployeeEducationExperience[]>([]) // 教育经历列表

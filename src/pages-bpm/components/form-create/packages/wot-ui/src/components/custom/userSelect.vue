@@ -114,17 +114,9 @@ async function loadOptions() {
     console.error('加载用户选项失败:', error)
     options.value = []
     loadError.value = '用户选项加载失败，请稍后重试'
-    showLoadError(loadError.value)
   } finally {
     loading.value = false
   }
-}
-
-function showLoadError(message: string) {
-  uni.showToast({
-    icon: 'none',
-    title: message,
-  })
 }
 </script>
 

@@ -56,11 +56,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalaryMonthEmployeeRecord } from '@/api/hrm/salary/month-record/employee'
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 import { onShow } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import { getSalaryMonthEmployeeRecordList } from '@/api/hrm/salary/month-record/employee'
-import { HrmSalaryEmployeeChangeType } from '@/pages-hrm/utils'
+import { HrmSalaryEmployeeChangeType } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
 import { formatYuan } from '@/utils/number'
 
@@ -79,7 +79,7 @@ definePage({
   },
 })
 
-const list = ref<SalaryMonthEmployeeRecord[]>([]) // 员工列表
+const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]) // 员工列表
 const pagingRef = ref<any>() // 分页组件引用
 
 /** 返回上一页 */
@@ -111,7 +111,7 @@ async function queryList() {
 }
 
 /** 编辑员工工资 */
-function handleEdit(item: SalaryMonthEmployeeRecord) {
+function handleEdit(item: HrmSalaryMonthEmployeeRecordRespVO) {
   if (!item.monthRecordId || !item.employeeId) {
     return
   }

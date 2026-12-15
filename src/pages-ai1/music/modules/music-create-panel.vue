@@ -6,8 +6,9 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 
 import { extendMusic, generateLyric, generateMusic, uploadMusic } from '@/api/ai1/music'
-import { formatMusicDuration, getMusicTitle } from '@/pages-ai1/utils'
+import { getMusicTitle } from '@/pages-ai1/utils'
 import { AI_MUSIC_PRESET_TAGS, AiMusicGenerateModeEnum } from '@/utils/constants'
+import { formatSeconds } from '@/utils/date'
 import { uploadFileFromPath } from '@/utils/uploadFile'
 import { createFormSchema } from '@/utils/wot'
 
@@ -259,7 +260,7 @@ defineExpose({ setExtendSource })
             {{ getMusicTitle(extendSource.title) }}
           </view>
           <view class="mt-6rpx text-24rpx text-[#999]">
-            {{ extendSource.model }} · 时长 {{ formatMusicDuration(extendSource.duration) }}
+            {{ extendSource.model }} · 时长 {{ formatSeconds(extendSource.duration) }}
           </view>
         </view>
       </view>

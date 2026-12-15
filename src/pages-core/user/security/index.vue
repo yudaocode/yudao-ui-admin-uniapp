@@ -53,7 +53,7 @@ import {
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { SystemUserSocialTypeEnum } from '@/utils/constants/biz-system-enum'
-import { startH5SocialAuth } from '@/utils/social-login'
+import { startH5SocialAuth } from '@/utils/social'
 import PasswordForm from './components/password-form.vue'
 
 /** 已绑定的社交用户，接口只返回精简字段 */

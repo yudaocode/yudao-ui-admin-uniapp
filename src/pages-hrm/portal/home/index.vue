@@ -48,9 +48,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { HomeCalendarItem } from '@/api/hrm/home'
-import type { PortalEmployee } from '@/api/hrm/portal/employee'
-import type { SalarySlipUnreadSummary } from '@/api/hrm/portal/salary/slip'
+import type { HrmHomeCalendarItemRespVO } from '@/api/hrm/home'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
+import type { HrmPortalSalarySlipUnreadSummaryRespVO } from '@/api/hrm/portal/salary/slip'
 import { onMounted, ref } from 'vue'
 import { getPortalEmployee } from '@/api/hrm/portal/employee'
 import { getEmployeeHomeCalendar } from '@/api/hrm/portal/home/calendar'
@@ -70,8 +70,8 @@ definePage({
 
 const accessible = ref(false) // 是否可访问
 const loading = ref(false) // 加载中
-const employee = ref<PortalEmployee>() // 员工信息
-const salarySlipSummary = ref<SalarySlipUnreadSummary>() // 工资条汇总
+const employee = ref<HrmPortalEmployeeRespVO>() // 员工信息
+const salarySlipSummary = ref<HrmPortalSalarySlipUnreadSummaryRespVO>() // 工资条汇总
 const calendarRef = ref<{ refresh: () => Promise<void> }>() // 日历组件引用
 
 /** 返回上一页 */
@@ -80,7 +80,7 @@ function handleBack() {
 }
 
 /** 员工端仅为个人备忘展示具体时间 */
-function isCalendarItemTimeVisible(item: HomeCalendarItem) {
+function isCalendarItemTimeVisible(item: HrmHomeCalendarItemRespVO) {
   return item.type === HrmHomeCalendarItemType.NOTE
 }
 

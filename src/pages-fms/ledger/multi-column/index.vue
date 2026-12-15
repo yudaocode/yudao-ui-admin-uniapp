@@ -8,12 +8,8 @@ import { FmsLedgerRowType, getLedgerMultiColumn } from '@/api/fms/ledger'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import {
-  buildFmsSubjectOptions,
-  FmsDebitCreditDirection,
-  formatFmsEntryAmount,
-  formatFmsSubjectBalance,
-} from '@/pages-fms/utils'
+import { buildFmsSubjectOptions, formatFmsEntryAmount, formatFmsSubjectBalance } from '@/pages-fms/utils'
+import { FMS_DEBIT_CREDIT_DIRECTION } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 
@@ -204,7 +200,7 @@ onMounted(async () => {
                       class="flex items-center justify-between py-4rpx text-24rpx text-[#666]"
                     >
                       <text class="min-w-0 flex-1 truncate">
-                        {{ pair.column.subjectCode }} {{ pair.column.subjectName }}（{{ pair.column.balanceDirection === FmsDebitCreditDirection.DEBIT ? '借' : '贷' }}）
+                        {{ pair.column.subjectCode }} {{ pair.column.subjectName }}（{{ pair.column.balanceDirection === FMS_DEBIT_CREDIT_DIRECTION.DEBIT ? '借' : '贷' }}）
                       </text>
                       <text class="flex-shrink-0">{{ formatFmsEntryAmount(pair.amount) }}</text>
                     </view>
@@ -229,7 +225,7 @@ onMounted(async () => {
                       class="flex items-center justify-between py-4rpx text-24rpx text-[#666]"
                     >
                       <text class="min-w-0 flex-1 truncate">
-                        {{ pair.column.subjectCode }} {{ pair.column.subjectName }}（{{ pair.column.balanceDirection === FmsDebitCreditDirection.DEBIT ? '借' : '贷' }}）
+                        {{ pair.column.subjectCode }} {{ pair.column.subjectName }}（{{ pair.column.balanceDirection === FMS_DEBIT_CREDIT_DIRECTION.DEBIT ? '借' : '贷' }}）
                       </text>
                       <text class="flex-shrink-0">{{ formatFmsEntryAmount(pair.amount) }}</text>
                     </view>
