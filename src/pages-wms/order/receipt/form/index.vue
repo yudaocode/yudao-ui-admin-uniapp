@@ -19,11 +19,11 @@ import {
   multiplyPrice,
   PRICE_PRECISION,
   QUANTITY_PRECISION,
-  toOptionalNumber,
 } from '@/pages-wms/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, WmsOrderStatusEnum, WmsOrderUpdateStatusList } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+import { toOptionalNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 type DetailNumberKey = 'quantity' | 'price' | 'totalPrice'

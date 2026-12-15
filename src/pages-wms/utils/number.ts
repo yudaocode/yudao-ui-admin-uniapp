@@ -1,6 +1,6 @@
-import { formatCount, formatDecimal, formatYuan } from '@/utils/number'
+import type { DecimalValue } from '@/utils/number'
+import { formatCount, formatDecimal, formatYuan, sumNumberValue, toFiniteNumber } from '@/utils/number'
 
-export type DecimalValue = number | string | null | undefined
 export type InputNumberValue = number | string | undefined
 
 /** 数量小数位 */
@@ -16,32 +16,6 @@ function isNullOrUnDef(value: unknown) {
   return value === null || value === undefined
 }
 
-function toFiniteDecimal(value: DecimalValue) {
-  if (isNullOrUnDef(value)) {
-    return undefined
-  }
-  if (typeof value === 'string' && value.trim() === '') {
-    return undefined
-  }
-  const decimalValue = typeof value === 'string' ? Number(value) : value
-  if (!Number.isFinite(decimalValue)) {
-    return undefined
-  }
-  return decimalValue
-}
-
-/** 转换为接口可选数字 */
-export function toOptionalNumber(value?: DecimalValue) {
-  return toFiniteDecimal(value)
-}
-
-function sumDecimal<T>(list: T[], getter: (item: T) => DecimalValue) {
-  return list.reduce((sum, item) => {
-    const decimalValue = toFiniteDecimal(getter(item))
-    return decimalValue === undefined ? sum : sum + decimalValue
-  }, 0)
-}
-
 /** 格式化数量（WMS 保留两位） */
 export function formatQuantity(value?: number | string | null) {
   return formatCount(value, QUANTITY_PRECISION)
@@ -54,14 +28,14 @@ export function roundPrice(value: number) {
 
 /** 亏损数字样式 */
 export function getLossClass(value?: number | string | null) {
-  const decimalValue = toFiniteDecimal(value)
+  const decimalValue = toFiniteNumber(value)
   return decimalValue !== undefined && decimalValue < 0 ? 'text-red-500' : ''
 }
 
 /** 数量 * 单价，计算金额 */
 export function multiplyPrice(quantity?: DecimalValue, price?: DecimalValue) {
-  const quantityValue = toFiniteDecimal(quantity)
-  const priceValue = toFiniteDecimal(price)
+  const quantityValue = toFiniteNumber(quantity)
+  const priceValue = toFiniteNumber(price)
   if (quantityValue === undefined || priceValue === undefined) {
     return undefined
   }
@@ -70,8 +44,8 @@ export function multiplyPrice(quantity?: DecimalValue, price?: DecimalValue) {
 
 /** 金额 / 数量，反算单价 */
 export function dividePrice(totalPrice?: DecimalValue, quantity?: DecimalValue) {
-  const totalPriceValue = toFiniteDecimal(totalPrice)
-  const quantityValue = toFiniteDecimal(quantity)
+  const totalPriceValue = toFiniteNumber(totalPrice)
+  const quantityValue = toFiniteNumber(quantity)
   if (totalPriceValue === undefined || !quantityValue) {
     return undefined
   }
@@ -80,12 +54,12 @@ export function dividePrice(totalPrice?: DecimalValue, quantity?: DecimalValue) 
 
 /** 汇总数量 */
 export function sumQuantity<T>(list: T[], getter: (item: T) => DecimalValue) {
-  return sumDecimal(list, getter)
+  return sumNumberValue(list, getter)
 }
 
 /** 汇总金额 */
 export function sumPrice<T>(list: T[], getter: (item: T) => DecimalValue) {
-  return sumDecimal(list, getter)
+  return sumNumberValue(list, getter)
 }
 
 /** 格式化汇总数量 */

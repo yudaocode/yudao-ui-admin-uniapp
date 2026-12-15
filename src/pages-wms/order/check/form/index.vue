@@ -26,13 +26,12 @@ import {
   QUANTITY_PRECISION,
   roundPrice,
   sumPrice,
-  toOptionalNumber,
 } from '@/pages-wms/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { WmsOrderStatusEnum, WmsOrderUpdateStatusList } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import { formatYuan } from '@/utils/number'
+import { formatYuan, toOptionalNumber } from '@/utils/number'
 
 type DetailNumberKey = 'checkQuantity' | 'price'
 type CheckOrderFormDetail = Omit<Partial<WmsCheckOrderDetailSaveReqVO & Pick<WmsCheckOrderDetailRespVO, 'itemId' | 'itemCode' | 'itemName' | 'unit' | 'skuCode' | 'skuName' | 'warehouseId' | 'warehouseName'>>, DetailNumberKey | 'receiptTime'> & Pick<Partial<WmsCheckOrderDetailRespVO>, 'receiptTime'> & Record<DetailNumberKey, InputNumberValue> & {

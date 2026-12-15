@@ -15,10 +15,10 @@ import {
   DIMENSION_PRECISION,
   generateWmsCode,
   PRICE_PRECISION,
-  toOptionalNumber,
   WEIGHT_PRECISION,
 } from '@/pages-wms/utils'
 import { delay, navigateBackPlus } from '@/utils'
+import { toOptionalNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 type SkuNumberKey = 'length' | 'width' | 'height' | 'grossWeight' | 'netWeight' | 'costPrice' | 'sellingPrice'
