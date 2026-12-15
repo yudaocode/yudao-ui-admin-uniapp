@@ -20,7 +20,7 @@ import {
   MODBUS_WRITE_FUNCTION_CODES,
   parseHex,
   RAW_PAYLOAD_MAX_BYTES,
-} from '@/pages-iot/utils/raw'
+} from '@/pages-iot/utils'
 import { DeviceStateEnum, IotDeviceMessageMethodEnum, IoTThingModelTypeEnum } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
 

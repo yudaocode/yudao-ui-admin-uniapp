@@ -5,7 +5,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
 
 import { debugProductScript } from '@/api/iot/product/product'
-import { formatHex, parseHex } from '@/pages-iot/utils/raw'
+import { formatHex, parseHex } from '@/pages-iot/utils'
 
 const props = defineProps<{ productId?: number, content: string }>()
 const visible = defineModel<boolean>({ default: false })

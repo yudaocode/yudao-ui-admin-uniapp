@@ -7,7 +7,7 @@ import { computed, ref, watch } from 'vue'
 
 import { updateProductScript } from '@/api/iot/product/product'
 import { useAccess } from '@/hooks/useAccess'
-import { getScriptShortHash } from '@/pages-iot/utils/raw'
+import { getScriptShortHash } from '@/pages-iot/utils'
 
 import ScriptDebugPopup from './script-debug-popup.vue'
 

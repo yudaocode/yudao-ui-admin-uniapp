@@ -6,7 +6,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 
 import { getDeviceMessagePage } from '@/api/iot/device/device'
-import { base64ToHex, getRawMethodLabel, IotRawMessageMethodEnum } from '@/pages-iot/utils/raw'
+import { base64ToHex, getRawMethodLabel, IotRawMessageMethodEnum } from '@/pages-iot/utils'
 import { getDeviceMessageMethodLabel, getDeviceMessageMethodOptions } from '@/utils/constants'
 import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
 import { formatDateRange, formatDateTime } from '@/utils/date'
