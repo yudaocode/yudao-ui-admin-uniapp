@@ -24,7 +24,7 @@ definePage({
 })
 
 const toast = useToast()
-const detailData = ref<PayWalletRespVO>({} as PayWalletRespVO)
+const detailData = ref<Partial<PayWalletRespVO>>({})
 
 /** 返回上一页 */
 function handleBack() {

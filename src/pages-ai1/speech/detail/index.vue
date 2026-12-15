@@ -8,6 +8,7 @@ import { onMounted, ref } from 'vue'
 import { getSpeechMy } from '@/api/ai1/speech'
 import { isSpeechRunning } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 
 import SpeechDetailContent from '../components/speech-detail-content.vue'
 
@@ -34,10 +35,9 @@ function handleBack() {
 
 /** 加载详情：生成中时后端会同步一次结果，继续轮询直到完成 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  detailData.value = await getSpeechMy(Number(props.id))
+  const id = parseId(props.id)
+  if (!id) return
+  detailData.value = await getSpeechMy(id)
   if (isSpeechRunning(detailData.value)) {
     pollTimer = setTimeout(getDetail, POLL_INTERVAL)
   }

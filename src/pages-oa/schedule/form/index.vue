@@ -117,6 +117,7 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import { OA_PRIORITY, OA_SCHEDULE_TYPE } from '@/pages-oa/utils'
 
@@ -159,10 +160,10 @@ function handleBack() {
 
 /** 加载日程详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getSchedule(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value = await getSchedule(id)
 }
 
 /** 提交表单 */

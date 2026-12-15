@@ -7,6 +7,7 @@ import { onMounted, ref } from 'vue'
 
 import { getMemory, updateMemory } from '@/api/ai1/memory'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number | any }>()
@@ -39,12 +40,12 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
   formLoading.value = true
   try {
-    const data = await getMemory(Number(props.id))
+    const data = await getMemory(id)
     // 打开前已被删除
     if (!data) {
       toast.warning('该记忆不存在或已被删除')

@@ -185,6 +185,7 @@ import { createTravelReimbursement, getTravelReimbursement, updateTravelReimburs
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import { formatFenToYuan, yuanToFen } from '@/utils/number'
 
@@ -283,10 +284,10 @@ function handleBack() {
 
 /** 加载差旅报销详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getTravelReimbursement(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  const data = await getTravelReimbursement(id)
   selectedApplyNo.value = data.travelApplyNo || ''
   formData.value = data
   items.value = (data.items || []).map(row => ({

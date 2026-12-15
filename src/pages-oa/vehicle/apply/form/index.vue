@@ -128,6 +128,7 @@ import { createVehicleApply, getVehicleApply, updateVehicleApply } from '@/api/o
 import { delay, navigateBackPlus } from '@/utils'
 import VehiclePicker from '@/pages-oa/vehicle/list/components/vehicle-picker.vue'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -187,10 +188,10 @@ function handleBack() {
 
 /** 加载用车申请详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getVehicleApply(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  const data = await getVehicleApply(id)
   selectedVehicleNo.value = data.vehicleNo || ''
   formData.value = data
 }

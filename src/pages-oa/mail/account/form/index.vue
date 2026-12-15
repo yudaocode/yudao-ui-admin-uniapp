@@ -94,6 +94,7 @@ import {
 import { getIntDictOptions } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -142,10 +143,10 @@ function handleMailBlur() {
 
 /** 加载账号详情，密码不回显 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getMailAccount(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  const data = await getMailAccount(id)
   formData.value = { ...data, password: '' }
 }
 

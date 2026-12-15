@@ -18,6 +18,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, KnowledgeChunkStrategyEnum, KnowledgeDocumentProcessStatusEnum } from '@/utils/constants'
 import { formatDateTime, formatMsDuration } from '@/utils/date'
 import { formatFileSize, openAttachment } from '@/utils/download'
+import { parseId } from '@/utils/id'
 
 import DocumentImagesPopup from '../components/document-images-popup.vue'
 import DocumentPreviewPopup from '../components/document-preview-popup.vue'
@@ -66,7 +67,9 @@ async function getDetail() {
 
 /** 预览 */
 function handlePreview() {
-  previewRef.value?.open(Number(props.id))
+  const id = parseId(props.id)
+  if (!id) return
+  previewRef.value?.open(id)
 }
 
 /** 查看图片 */

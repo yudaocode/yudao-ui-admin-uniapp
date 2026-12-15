@@ -24,7 +24,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<SeckillConfigRespVO>({} as SeckillConfigRespVO)
+const detailData = ref<Partial<SeckillConfigRespVO>>({})
 const deleting = ref(false)
 const submitting = ref(false)
 

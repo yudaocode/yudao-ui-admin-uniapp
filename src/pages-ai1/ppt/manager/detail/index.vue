@@ -12,6 +12,7 @@ import { formatPptLanguage } from '@/pages-ai1/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { AI_PPT_EXPORT_ACTIONS, AiPptModeEnum, AiPptSourceEnum, AiPptStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 import PptOutlinePopup from '../../components/ppt-outline-popup.vue'
 import PptPreviewPopup from '../../components/ppt-preview-popup.vue'
@@ -43,12 +44,11 @@ function handleBack() {
 
 /** 加载 PPT 详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getPpt(Number(props.id))
+    detailData.value = await getPpt(id)
   } finally {
     toast.close()
   }
@@ -71,9 +71,8 @@ async function handleExport({ item }: { item: { value: string } }) {
 
 /** 删除 PPT 记录 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -84,7 +83,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePpt(Number(props.id))
+    await deletePpt(id)
     toast.success('删除成功')
     uni.$emit('ai1:ppt:reload')
     delay(handleBack)

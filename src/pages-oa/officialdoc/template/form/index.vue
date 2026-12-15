@@ -107,6 +107,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createOfficialDocTemplate, getOfficialDocTemplate, updateOfficialDocTemplate } from '@/api/oa/officialdoc/template'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -154,10 +155,10 @@ function handleBack() {
 
 /** 加载模板详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getOfficialDocTemplate(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value = await getOfficialDocTemplate(id)
 }
 
 /** 提交表单 */

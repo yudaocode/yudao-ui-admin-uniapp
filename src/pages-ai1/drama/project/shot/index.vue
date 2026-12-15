@@ -15,6 +15,7 @@ import { createDramaStoryboard, deleteDramaStoryboard, generateDramaStoryboardFr
 import { navigateBackPlus } from '@/utils'
 import { AiDramaProjectStatusEnum, AiDramaStatusEnum, AiDramaVisualAssetKindEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
 import { openFile } from '@/utils/download'
+import { parseId } from '@/utils/id'
 
 import VideoSubmissionPopup from './modules/video-submission-popup.vue'
 import { useDramaModels } from '../components/storyboard/use-drama-models'
@@ -40,7 +41,7 @@ const toast = useToast()
 const dialog = useDialog()
 const { videoModels, imageModelId, videoModelId, resolution, summary, loadModels } = useDramaModels(Number(props.projectId))
 const detail = ref<AiDramaProjectDetailRespVO>()
-const shotId = ref(Number(props.id))
+const shotId = ref(parseId(props.id) ?? 0) // 当前镜头编号；新增时为 0
 const formData = ref<ShotForm>(createShotForm())
 const loadedSnapshot = ref('') // 加载时的表单快照：用于判断是否有未保存的修改
 const loadedShotId = ref<number>() // 表单对应的镜头编号

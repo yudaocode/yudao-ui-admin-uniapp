@@ -27,7 +27,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 // 详情 VO 不含 createTime，沿用原页面展示（后端未返回时显示 -）
-const detailData = ref<SeckillActivityDetailRespVO & { createTime?: string }>({} as SeckillActivityDetailRespVO)
+const detailData = ref<Partial<SeckillActivityDetailRespVO> & { createTime?: string }>({})
 const deleting = ref(false)
 const closing = ref(false)
 

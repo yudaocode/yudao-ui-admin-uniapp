@@ -207,12 +207,11 @@ function handleBack() {
 
 /** 加载任务详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getTask(props.id as unknown as number)
+    detailData.value = await getTask(id)
   } finally {
     toast.close()
   }
@@ -220,16 +219,17 @@ async function getDetail() {
 
 /** 编辑任务 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/task/form/index?id=${props.id}`,
+    url: `/pages-oa/task/form/index?id=${id}`,
   })
 }
 
 /** 删除任务：发布人删除任务，接收人仅删除自己的接收关系 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -241,9 +241,9 @@ async function handleDelete() {
   deleting.value = true
   try {
     if (isPublisher.value) {
-      await deleteTask(props.id as unknown as number)
+      await deleteTask(id)
     } else {
-      await deleteReceivedTask(props.id as unknown as number)
+      await deleteReceivedTask(id)
     }
     toast.success('删除成功')
     uni.$emit('oa:task:reload')

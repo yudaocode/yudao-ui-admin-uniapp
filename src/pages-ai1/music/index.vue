@@ -9,6 +9,7 @@ import { onMounted, ref } from 'vue'
 import { concatMusic, deleteMusicMy } from '@/api/ai1/music'
 import { getMusicTitle } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 
 import MusicCreatePanel from './modules/music-create-panel.vue'
 import MusicDetailPopup from './components/music-detail-popup.vue'
@@ -118,8 +119,9 @@ async function handleDelete(item: AiMusicRespVO) {
 
 /** 初始化：?id= 深链打开详情 */
 onMounted(() => {
-  if (props.id) {
-    detailRef.value?.open(Number(props.id))
+  const id = parseId(props.id)
+  if (id) {
+    detailRef.value?.open(id)
   }
 })
 </script>

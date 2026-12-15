@@ -14,6 +14,7 @@ import ModelProviderFormPicker from '@/pages-ai1/model/provider/components/model
 import SkillFormPicker from '@/pages-ai1/skill/components/skill-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
@@ -110,7 +111,9 @@ async function getDetail() {
   try {
     mcpList.value = await getSimpleMcpList()
     if (props.id) {
-      const data = await getAgentMy(Number(props.id))
+      const id = parseId(props.id)
+      if (!id) return handleBack()
+      const data = await getAgentMy(id)
       // 预设问题可能为空，列表编辑需要数组
       formData.value = { ...data, presetQuestions: data.presetQuestions ?? [] }
     }

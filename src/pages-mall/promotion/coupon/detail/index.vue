@@ -25,7 +25,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<CouponRespVO>({} as CouponRespVO)
+const detailData = ref<Partial<CouponRespVO>>({})
 const deleting = ref(false)
 
 /** 返回上一页 */

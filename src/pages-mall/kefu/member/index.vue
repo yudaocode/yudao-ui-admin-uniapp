@@ -29,8 +29,8 @@ definePage({
 const userId = computed(() => props.userId != null && props.userId !== '' ? parseId(props.userId) : undefined) // 会员编号
 const activeTab = ref(0)
 
-const member = ref<MemberUserRespVO>({} as MemberUserRespVO)
-const wallet = ref<PayWalletRespVO>({} as PayWalletRespVO)
+const member = ref<Partial<MemberUserRespVO>>({})
+const wallet = ref<Partial<PayWalletRespVO>>({})
 
 interface BrowseRow { id?: number, spuId?: number, spuName?: string, picUrl?: string, price: string, createTime?: string }
 const browseList = ref<BrowseRow[]>([]) // 最近浏览
@@ -51,10 +51,10 @@ async function loadMember() {
     getWallet({ userId: userId.value }),
   ])
   if (memberRes.status === 'fulfilled') {
-    member.value = memberRes.value || ({} as MemberUserRespVO)
+    member.value = memberRes.value || {}
   }
   if (walletRes.status === 'fulfilled') {
-    wallet.value = walletRes.value || ({} as PayWalletRespVO)
+    wallet.value = walletRes.value || {}
   }
 }
 

@@ -239,10 +239,10 @@ async function handleTemplateChange() {
 
 /** 加载发文详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getOfficialDocSend(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value = await getOfficialDocSend(id)
 }
 
 /** 提交表单：保存为草稿，提交审批在详情页操作 */

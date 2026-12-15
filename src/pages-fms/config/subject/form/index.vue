@@ -27,9 +27,9 @@ import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
-  id?: number | any
-  parentId?: number | any
-  type?: number | any
+  id?: string
+  parentId?: string
+  type?: string
 }>()
 
 definePage({
@@ -44,14 +44,14 @@ const dialog = useDialog()
 const fmsStore = useFmsStore()
 const title = computed(() => props.id ? '编辑科目' : (parseId(props.parentId) ? '新增下级科目' : '新增科目'))
 const formLoading = ref(false)
-const formData = ref<FmsSubjectSaveReqVO>({
+const formData = ref<Partial<FmsSubjectSaveReqVO>>({
   id: undefined,
   accountSetId: 0,
   code: '',
   name: '',
   parentId: parseId(props.parentId) || FMS_SUBJECT_PARENT_ID_ROOT,
   type: Number(props.type) || FMS_SUBJECT_TYPE.ASSET,
-  category: undefined as unknown as number,
+  category: undefined,
   balanceDirection: FMS_DEBIT_CREDIT_DIRECTION.DEBIT,
   auxiliaryTypeIds: [],
   currencyIds: [],
@@ -223,16 +223,16 @@ async function handleParentChange(value: number | string | (number | string)[] |
 
 /** 加载科目详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
   const accountSetId = fmsStore.accountSet?.id
   if (!accountSetId) {
     return
   }
   const [subject, usage] = await Promise.all([
-    getSubject(accountSetId, props.id),
-    getSubjectUsage(accountSetId, props.id),
+    getSubject(accountSetId, id),
+    getSubjectUsage(accountSetId, id),
   ])
   formData.value = subject
   subjectUsage.value = usage
@@ -252,12 +252,12 @@ async function handleSubmit() {
       formData.value.quantityUnit = undefined
     }
     if (props.id) {
-      await updateSubject(formData.value)
+      await updateSubject(formData.value as FmsSubjectSaveReqVO)
       toast.success('修改成功')
     } else {
       // 同级科目重名提示
       const duplicate = subjectList.value.find(
-        item => item.parentId === formData.value.parentId && item.name === formData.value.name.trim(),
+        item => item.parentId === formData.value.parentId && item.name === formData.value.name?.trim(),
       )
       if (duplicate) {
         try {
@@ -281,7 +281,7 @@ async function handleSubmit() {
         }
         formData.value.migrateParentData = true
       }
-      await createSubject(formData.value)
+      await createSubject(formData.value as FmsSubjectSaveReqVO)
       toast.success('新增成功')
     }
     uni.$emit('fms:config:subject:reload')

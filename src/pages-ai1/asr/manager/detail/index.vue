@@ -11,6 +11,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiAsrStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime, formatMsDuration } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 import AsrAudioPlayer from '../../components/asr-audio-player.vue'
 
@@ -38,13 +39,12 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
   let data: AiAsrRespVO | null
   try {
     toast.loading('加载中...')
-    data = await getAsr(Number(props.id))
+    data = await getAsr(id)
   } finally {
     toast.close()
   }
@@ -59,9 +59,8 @@ async function getDetail() {
 
 /** 删除识别记录：音频文件不随记录删除 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -72,7 +71,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteAsr(Number(props.id))
+    await deleteAsr(id)
     toast.success('删除成功')
     uni.$emit('ai1:asr:reload')
     delay(handleBack)

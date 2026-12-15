@@ -139,6 +139,7 @@ import { createSupplyItem, getSupplyItem, updateSupplyItem } from '@/api/oa/supp
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -193,10 +194,10 @@ function handleBack() {
 
 /** 加载用品详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getSupplyItem(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value = await getSupplyItem(id)
 }
 
 /** 提交表单 */

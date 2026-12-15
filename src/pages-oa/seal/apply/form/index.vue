@@ -190,6 +190,7 @@ import SealPicker from '@/pages-oa/seal/info/components/seal-picker.vue'
 import { DICT_TYPE } from '@/utils/constants'
 import { OA_SEAL_APPLY_TYPE, OA_SEAL_USE_MODE } from '@/pages-oa/utils'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -258,10 +259,10 @@ function handleBack() {
 
 /** 加载用印申请详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getSealApply(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  const data = await getSealApply(id)
   selectedSealName.value = data.sealName || ''
   formData.value = data
 }

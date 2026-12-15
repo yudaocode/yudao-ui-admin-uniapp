@@ -166,6 +166,7 @@ import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import { OA_OFFICIAL_DOC_RECEIVE_TYPE } from '@/pages-oa/utils'
 
@@ -221,10 +222,10 @@ function handleBack() {
 
 /** 加载收文详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getOfficialDocReceive(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value = await getOfficialDocReceive(id)
 }
 
 /** 提交表单：保存为草稿，提交审批在详情页操作 */

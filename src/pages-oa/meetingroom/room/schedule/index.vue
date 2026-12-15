@@ -113,6 +113,7 @@ import { getMeetingRoomBookingSchedule } from '@/api/oa/meetingroom/booking'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   roomId?: string
@@ -178,11 +179,10 @@ function handleSlotClick(slot: { title: string }) {
 
 /** 查询五天内的有效预定 */
 async function getList() {
-  if (!props.roomId) {
-    return
-  }
+  const roomId = parseId(props.roomId)
+  if (!roomId) return
   list.value = await getMeetingRoomBookingSchedule(
-    (props.roomId as unknown as number),
+    roomId,
     dayjs(dates[0]).format('YYYY-MM-DD HH:mm:ss'),
     dayjs(dates[4]).endOf('day').format('YYYY-MM-DD HH:mm:ss'),
   )

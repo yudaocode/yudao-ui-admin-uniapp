@@ -41,7 +41,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const detailData = ref<FmsVoucherRespVO>({} as FmsVoucherRespVO)
+const detailData = ref<Partial<FmsVoucherRespVO>>({})
 const reviewing = ref(false)
 const deleting = ref(false)
 

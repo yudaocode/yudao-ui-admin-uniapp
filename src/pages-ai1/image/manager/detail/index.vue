@@ -12,6 +12,7 @@ import { getSimpleUserList } from '@/api/system/user'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AiImageStatusEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 
 import ImageDetail from '../../components/image-detail.vue'
 
@@ -40,12 +41,11 @@ function handleBack() {
 
 /** 加载绘图详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getImage(Number(props.id))
+    detailData.value = await getImage(id)
   } finally {
     toast.close()
   }

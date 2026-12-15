@@ -27,7 +27,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<ArticleRespVO>({} as ArticleRespVO)
+const detailData = ref<Partial<ArticleRespVO>>({})
 const deleting = ref(false)
 const categories = ref<ArticleCategorySimpleRespVO[]>([]) // 文章分类（按 id 解析名称）
 const categoryName = computed(() => categories.value.find(c => c.id === detailData.value.categoryId)?.name)

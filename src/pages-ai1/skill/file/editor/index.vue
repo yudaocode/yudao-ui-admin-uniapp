@@ -10,6 +10,7 @@ import { getSkillFile, updateSkillFileContent } from '@/api/ai1/skill'
 import { useAccess } from '@/hooks/useAccess'
 import YdMarkdown from '@/pages-ai1/components/yd-markdown/yd-markdown.vue'
 import { navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 
 import SkillDraftPopup from './modules/skill-draft-popup.vue'
 
@@ -73,12 +74,11 @@ async function handleBack() {
 
 /** 加载文件 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     toast.loading('加载中...')
-    file.value = await getSkillFile(Number(props.id))
+    file.value = await getSkillFile(id)
     original.value = file.value.content ?? ''
     content.value = original.value
     // 控制台进入时，Markdown 默认预览

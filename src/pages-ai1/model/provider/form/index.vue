@@ -10,6 +10,7 @@ import { createModelProvider, getModelProvider, updateModelProvider } from '@/ap
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -51,10 +52,10 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getModelProvider(Number(props.id))
+  if (!props.id) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  const data = await getModelProvider(id)
   // 仅完整的 ${ENV} 占位符回填，脱敏值和带默认值的占位符均不回填
   const apiKey = /^\$\{[a-z_][\w.-]*\}$/i.test(data.apiKey || '') ? data.apiKey : ''
   formData.value = { ...data, apiKey }

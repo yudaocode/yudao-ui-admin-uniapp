@@ -9,6 +9,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { AJ_DATA_SOURCE_INPUT_TYPE, AJ_DATA_SOURCE_PERMISSION, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -70,12 +71,11 @@ function handleBack() {
 
 /** 加载数据源详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     toast.loading('加载中...')
-    const [detail, typeList] = await Promise.all([getDataSource(Number(props.id)), getDataSourceTypeList()])
+    const [detail, typeList] = await Promise.all([getDataSource(id), getDataSourceTypeList()])
     types.value = typeList || []
     if (!detail) {
       toast.show('数据源不存在')
@@ -90,6 +90,8 @@ async function getDetail() {
 
 /** 删除数据源 */
 async function handleDelete() {
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({ title: '提示', msg: `是否确认删除数据源「${detailData.value!.name}」？` })
   } catch {
@@ -97,7 +99,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteDataSource(Number(props.id))
+    await deleteDataSource(id)
     toast.success('删除成功')
     uni.$emit('report:aj:data-source:reload')
     delay(handleBack)

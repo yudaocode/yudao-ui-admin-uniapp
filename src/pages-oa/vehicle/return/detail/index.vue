@@ -101,6 +101,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: string
@@ -128,12 +129,11 @@ function handleBack() {
 
 /** 加载还车申请详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getVehicleReturn(props.id as unknown as number)
+    detailData.value = await getVehicleReturn(id)
   } finally {
     toast.close()
   }
@@ -141,16 +141,17 @@ async function getDetail() {
 
 /** 编辑还车申请 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/vehicle/return/form/index?id=${props.id}`,
+    url: `/pages-oa/vehicle/return/form/index?id=${id}`,
   })
 }
 
 /** 删除还车申请草稿 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -161,7 +162,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteVehicleReturn(props.id as unknown as number)
+    await deleteVehicleReturn(id)
     toast.success('删除成功')
     uni.$emit('oa:vehicle-return:reload')
     delay(handleBack)
@@ -172,9 +173,8 @@ async function handleDelete() {
 
 /** 提交审批 */
 async function handleSubmitApply() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -185,7 +185,7 @@ async function handleSubmitApply() {
   }
   submitting.value = true
   try {
-    await submitVehicleReturn(props.id as unknown as number)
+    await submitVehicleReturn(id)
     toast.success('提交成功')
     uni.$emit('oa:vehicle-return:reload')
     delay(handleBack)
@@ -196,9 +196,8 @@ async function handleSubmitApply() {
 
 /** 取消申请 */
 async function handleCancel() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -209,7 +208,7 @@ async function handleCancel() {
   }
   cancelling.value = true
   try {
-    await cancelVehicleReturn(props.id as unknown as number)
+    await cancelVehicleReturn(id)
     toast.success('取消成功')
     uni.$emit('oa:vehicle-return:reload')
     getDetail()

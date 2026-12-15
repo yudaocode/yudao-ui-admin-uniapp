@@ -10,6 +10,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { AJ_PERMISSION } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 import { AJ_DOMAIN_CONFIG, AJ_PRINT_CODE_PATTERN } from '@/pages-report/ajreport/utils'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -70,12 +71,12 @@ function handleBack() {
 
 /** 加载详情：带回版本号 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
   detailLoading.value = true
   try {
-    const detail = await getPrint(Number(props.id))
+    const detail = await getPrint(id)
     if (!detail) {
       toast.show('打印模板不存在')
       delay(handleBack)

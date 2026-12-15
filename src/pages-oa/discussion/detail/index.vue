@@ -181,10 +181,9 @@ function handleShowLikers() {
 
 /** 加载讨论详情，visit 为 true 时记录本次访问 */
 async function getDetail(visit = false) {
-  if (!props.id || deleting.value) {
-    return
-  }
-  detailData.value = await getDiscussion(props.id as unknown as number, visit)
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
+  detailData.value = await getDiscussion(id, visit)
 }
 
 /** 点赞或取消点赞 */
@@ -207,16 +206,17 @@ async function handleDiscussionLike() {
 
 /** 修改讨论 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/discussion/form/index?id=${props.id}`,
+    url: `/pages-oa/discussion/form/index?id=${id}`,
   })
 }
 
 /** 删除讨论 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -227,7 +227,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteDiscussion(props.id as unknown as number)
+    await deleteDiscussion(id)
     toast.success('删除成功')
     uni.$emit('oa:discussion:reload')
     handleBack()

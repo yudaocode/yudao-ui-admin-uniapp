@@ -12,6 +12,7 @@ import { getSelectedImageUrl } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { AiDramaStatusEnum, AiDramaVisualAssetKindEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
 import { formatDateTime, formatSeconds } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -41,12 +42,11 @@ function handleBack() {
 
 /** 加载项目详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getDramaProjectDetail(Number(props.id))
+    detailData.value = await getDramaProjectDetail(id)
   } finally {
     toast.close()
   }

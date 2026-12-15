@@ -197,6 +197,7 @@ import { createWorkReport, getWorkReport, updateWorkReport } from '@/api/oa/work
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import { OA_WORK_REPORT_TYPE } from '@/pages-oa/utils'
 
@@ -288,12 +289,14 @@ function handleTypeChange() {
 
 /** 加载汇报详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id === undefined) {
     // 新增默认覆盖当天
     applyPeriod(Date.now())
     return
   }
-  const data = await getWorkReport(props.id as unknown as number)
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  const data = await getWorkReport(id)
   formData.value = data
   periodDate.value = Number(data.startTime)
 }

@@ -9,6 +9,7 @@ import { onMounted, ref } from 'vue'
 import { deleteSpeech, getSpeech } from '@/api/ai1/speech'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 
 import SpeechDetailContent from '../../components/speech-detail-content.vue'
 
@@ -36,10 +37,9 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
-  const data = await getSpeech(Number(props.id))
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
+  const data = await getSpeech(id)
   // 打开期间被删除时，后端返回空
   if (!data) {
     toast.warning('语音不存在或已删除')
@@ -51,9 +51,8 @@ async function getDetail() {
 
 /** 删除语音 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -64,7 +63,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteSpeech(Number(props.id))
+    await deleteSpeech(id)
     toast.success('删除成功')
     uni.$emit('ai1:speech-manager:reload')
     delay(handleBack)

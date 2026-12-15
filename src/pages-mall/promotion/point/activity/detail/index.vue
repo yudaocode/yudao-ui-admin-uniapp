@@ -26,7 +26,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<PointActivityRespVO>({} as PointActivityRespVO)
+const detailData = ref<Partial<PointActivityRespVO>>({})
 const deleting = ref(false)
 const closing = ref(false)
 

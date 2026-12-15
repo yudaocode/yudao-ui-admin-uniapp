@@ -9,6 +9,7 @@ import { onMounted, ref } from 'vue'
 
 import { deleteVideoMy, getVideoDetail } from '@/api/ai1/video'
 import { navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 
 import VideoCreatePanel from './modules/video-create-panel.vue'
 import VideoDetailPopup from './components/video-detail-popup.vue'
@@ -96,8 +97,9 @@ async function handleDelete(item: AiVideoRespVO) {
 /** 初始化：?id= 深链打开详情；?sameId= 由视频市场带入同款 */
 onMounted(() => {
   uni.$on('ai1:video:same', applyMarketSame)
-  if (props.id) {
-    detailRef.value?.open(Number(props.id))
+  const id = parseId(props.id)
+  if (id) {
+    detailRef.value?.open(id)
   }
   if (props.sameId) {
     applyMarketSame(Number(props.sameId))

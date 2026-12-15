@@ -12,6 +12,7 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { AI_MCP_TRANSPORT_OPTIONS, AiMcpTransportEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatMsDuration } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { toFiniteNumber } from '@/utils/number'
 import { isRecord } from '@/utils/is'
 import { createFormSchema } from '@/utils/wot'
@@ -169,10 +170,10 @@ function handleBack() {
 
 /** 加载详情：回显连接配置、已保存的工具快照与允许的工具 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getMcpMy(Number(props.id))
+  if (!props.id) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  const data = await getMcpMy(id)
   const config = parseJsonObject(data.config) ?? {}
   const headers = isEmptyObject(config.headers) ? data.headers : config.headers
   formData.value = {

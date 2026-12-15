@@ -120,12 +120,11 @@ function handleBack() {
 
 /** 加载用品详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getSupplyItem(props.id as unknown as number)
+    detailData.value = await getSupplyItem(id)
   } finally {
     toast.close()
   }
@@ -133,8 +132,10 @@ async function getDetail() {
 
 /** 编辑用品 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/supply/item/form/index?id=${props.id}`,
+    url: `/pages-oa/supply/item/form/index?id=${id}`,
   })
 }
 
@@ -152,9 +153,8 @@ function handleStockInSuccess() {
 
 /** 删除用品 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -165,7 +165,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteSupplyItem(props.id as unknown as number)
+    await deleteSupplyItem(id)
     toast.success('删除成功')
     uni.$emit('oa:supply-item:reload')
     delay(handleBack)

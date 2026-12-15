@@ -29,7 +29,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const detailData = ref<FmsVoucherTemplateRespVO>({} as FmsVoucherTemplateRespVO)
+const detailData = ref<Partial<FmsVoucherTemplateRespVO>>({})
 const subjects = ref<FmsSubjectRespVO[]>([]) // 平铺科目列表，用于拼接分录科目名称
 const deleting = ref(false)
 

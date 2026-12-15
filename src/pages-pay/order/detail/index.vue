@@ -23,7 +23,7 @@ definePage({
 })
 
 const toast = useToast()
-const detailData = ref<PayOrderDetailsRespVO>({} as PayOrderDetailsRespVO)
+const detailData = ref<Partial<PayOrderDetailsRespVO>>({})
 
 /** 返回上一页 */
 function handleBack() {

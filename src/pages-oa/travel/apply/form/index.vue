@@ -188,6 +188,7 @@ import { getAreaTree } from '@/api/system/area'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 /** 行程明细行：时间字段本地用时间戳承接，提交时直接传给后端 */
@@ -267,10 +268,10 @@ function handleBack() {
 
 /** 加载出差申请详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getTravelApply(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  const data = await getTravelApply(id)
   formData.value = data
   items.value = (data.items || []).map(row => ({
     departureAreaId: row.departureAreaId,

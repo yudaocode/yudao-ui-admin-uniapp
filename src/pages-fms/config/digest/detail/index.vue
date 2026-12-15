@@ -28,7 +28,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const detailData = ref<FmsDigestRespVO>({} as FmsDigestRespVO)
+const detailData = ref<Partial<FmsDigestRespVO>>({})
 const deleting = ref(false)
 
 const canEdit = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:digest:update'])) // 仅账套可写且有权限时可编辑

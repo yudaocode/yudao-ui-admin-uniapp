@@ -15,6 +15,7 @@ import { getSimpleModelList } from '@/api/ai1/model/model'
 import { getSelectedImageUrl } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, AiPlatformEnum, AiVideoTypeEnum, DICT_TYPE, isAiDramaRunning, isVideoModelOfType } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 
 import ComposeCard from '../components/storyboard/compose-card.vue'
 import {
@@ -50,7 +51,7 @@ const POLL_INTERVAL = 5000 // 生成中的轮询间隔（毫秒）
 
 const toast = useToast()
 const dialog = useDialog()
-const projectId = Number(props.id)
+const projectId = parseId(props.id) ?? 0 // 项目编号：无效时为 0，挂载时直接返回
 const detail = ref<AiDramaProjectDetailRespVO>()
 const doc = ref<DramaCanvasDocument>(emptyDramaCanvas()) // 画布文档
 const revision = ref(0) // 修订号：0 表示还没有保存过
@@ -554,6 +555,7 @@ onShow(() => {
 })
 
 onMounted(async () => {
+  if (!projectId) return navigateBackPlus('/pages-ai1/drama/index')
   uni.$on('ai1:drama:director-saved', handleDirectorSaved)
   await Promise.all([refreshDetail(), loadCanvas()])
   loadModels()

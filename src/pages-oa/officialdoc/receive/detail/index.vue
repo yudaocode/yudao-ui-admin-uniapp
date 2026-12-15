@@ -176,6 +176,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { parseId } from '@/utils/id'
 import { OA_OFFICIAL_DOC_RECEIVE_TYPE } from '@/pages-oa/utils'
 
 const props = defineProps<{
@@ -228,12 +229,11 @@ function handleBack() {
 
 /** 加载收文详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getOfficialDocReceive(props.id as unknown as number)
+    detailData.value = await getOfficialDocReceive(id)
   } finally {
     toast.close()
   }
@@ -241,16 +241,17 @@ async function getDetail() {
 
 /** 编辑收文 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/officialdoc/receive/form/index?id=${props.id}`,
+    url: `/pages-oa/officialdoc/receive/form/index?id=${id}`,
   })
 }
 
 /** 删除收文草稿 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -261,7 +262,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteOfficialDocReceive(props.id as unknown as number)
+    await deleteOfficialDocReceive(id)
     toast.success('删除成功')
     uni.$emit('oa:officialdoc-receive:reload')
     delay(handleBack)
@@ -272,9 +273,8 @@ async function handleDelete() {
 
 /** 提交审批 */
 async function handleSubmitApply() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -285,7 +285,7 @@ async function handleSubmitApply() {
   }
   submitting.value = true
   try {
-    await submitOfficialDocReceive(props.id as unknown as number)
+    await submitOfficialDocReceive(id)
     toast.success('提交成功')
     uni.$emit('oa:officialdoc-receive:reload')
     delay(handleBack)
@@ -296,9 +296,8 @@ async function handleSubmitApply() {
 
 /** 撤销收文 */
 async function handleCancel() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -309,7 +308,7 @@ async function handleCancel() {
   }
   cancelling.value = true
   try {
-    await cancelOfficialDocReceive(props.id as unknown as number)
+    await cancelOfficialDocReceive(id)
     toast.success('撤销成功')
     uni.$emit('oa:officialdoc-receive:reload')
     getDetail()
@@ -320,9 +319,8 @@ async function handleCancel() {
 
 /** 签收公文 */
 async function handleClaim() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -333,7 +331,7 @@ async function handleClaim() {
   }
   claiming.value = true
   try {
-    await claimOfficialDocReceive(props.id as unknown as number)
+    await claimOfficialDocReceive(id)
     toast.success('签收成功')
     uni.$emit('oa:officialdoc-receive:reload')
     getDetail()

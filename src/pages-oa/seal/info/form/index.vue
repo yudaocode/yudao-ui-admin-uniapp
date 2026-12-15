@@ -145,6 +145,7 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -196,10 +197,10 @@ function handleBack() {
 
 /** 加载印章详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getSeal(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value = await getSeal(id)
 }
 
 /** 提交表单 */

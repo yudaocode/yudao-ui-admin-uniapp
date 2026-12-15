@@ -5,6 +5,7 @@ import type { AiMusicRespVO } from '@/api/ai1/music'
 import { onMounted, ref } from 'vue'
 
 import { navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 
 import MusicDetailPopup from '../components/music-detail-popup.vue'
 import MusicList from '../components/music-list.vue'
@@ -47,8 +48,9 @@ function handleDetail(item: AiMusicRespVO) {
 
 /** 初始化：?id= 打开对应作品详情（私有或不存在时由后端提示，不打开） */
 onMounted(() => {
-  if (props.id) {
-    detailRef.value?.open(Number(props.id))
+  const id = parseId(props.id)
+  if (id) {
+    detailRef.value?.open(id)
   }
 })
 </script>

@@ -72,6 +72,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: string
@@ -97,12 +98,11 @@ function handleBack() {
 
 /** 加载印章详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getSeal(props.id as unknown as number)
+    detailData.value = await getSeal(id)
   } finally {
     toast.close()
   }
@@ -110,16 +110,17 @@ async function getDetail() {
 
 /** 编辑印章 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/seal/info/form/index?id=${props.id}`,
+    url: `/pages-oa/seal/info/form/index?id=${id}`,
   })
 }
 
 /** 删除印章 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -130,7 +131,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteSeal(props.id as unknown as number)
+    await deleteSeal(id)
     toast.success('删除成功')
     uni.$emit('oa:seal:reload')
     delay(handleBack)

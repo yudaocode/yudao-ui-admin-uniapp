@@ -26,7 +26,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<ProductCommentRespVO>({} as ProductCommentRespVO)
+const detailData = ref<Partial<ProductCommentRespVO>>({})
 const picUrls = computed(() => detailData.value.picUrls || [])
 const toggling = ref(false) // 显示/隐藏切换状态
 const replying = ref(false)

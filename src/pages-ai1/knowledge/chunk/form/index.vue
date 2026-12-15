@@ -55,7 +55,9 @@ async function getDetail() {
     }
     return
   }
-  formData.value = await getKnowledgeChunk(Number(props.id))
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value = await getKnowledgeChunk(id)
 }
 
 /** 提交表单 */

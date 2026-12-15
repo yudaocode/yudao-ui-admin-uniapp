@@ -59,6 +59,7 @@ import { deleteMailProvider, getMailProvider } from '@/api/oa/mail'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: string
@@ -84,22 +85,22 @@ function handleBack() {
 
 /** 加载服务配置详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
-  detailData.value = await getMailProvider(props.id as unknown as number)
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
+  detailData.value = await getMailProvider(id)
 }
 
 /** 编辑服务配置 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-oa/mail/provider/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) return
+  uni.navigateTo({ url: `/pages-oa/mail/provider/form/index?id=${id}` })
 }
 
 /** 删除服务配置 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -110,7 +111,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteMailProvider(props.id as unknown as number)
+    await deleteMailProvider(id)
     toast.success('删除成功')
     handleBack()
   } finally {

@@ -318,8 +318,10 @@ async function handleDelete() {
 /** 初始化 */
 onMounted(async () => {
   // 回复、转发或草稿：获取写信预填数据
-  if (props.id && props.mode && props.mode !== OA_MAIL_COMPOSE_MODE.NEW) {
-    const data = await getMailMessageCompose(props.id as unknown as number, props.mode)
+  if (props.id !== undefined && props.mode && props.mode !== OA_MAIL_COMPOSE_MODE.NEW) {
+    const id = parseId(props.id)
+    if (!id) return handleBack()
+    const data = await getMailMessageCompose(id, props.mode)
     if (props.mode === OA_MAIL_COMPOSE_MODE.DRAFT) {
       // 草稿：原正文回填为可编辑纯文本，不作为只读引用
       contentText.value = htmlToEditableText(data.content || '')

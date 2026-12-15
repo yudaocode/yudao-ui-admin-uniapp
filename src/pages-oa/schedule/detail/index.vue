@@ -125,18 +125,17 @@ function handleBack() {
 
 /** 加载日程详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
   try {
     toast.loading('加载中...')
-    const data = await getSchedule(props.id as unknown as number)
+    const data = await getSchedule(id)
     detailData.value = data
     // 本人是参与人且未读时，同步阅读状态并重拉详情，拿到阅读时间等最新数据
     const mine = data.participants?.find(item => item.userId === userStore.userInfo.userId)
     if (mine && !mine.readStatus) {
-      await updateScheduleReadStatus(props.id as unknown as number)
-      detailData.value = await getSchedule(props.id as unknown as number)
+      await updateScheduleReadStatus(id)
+      detailData.value = await getSchedule(id)
     }
   } finally {
     toast.close()
@@ -145,16 +144,17 @@ async function getDetail() {
 
 /** 编辑日程 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/schedule/form/index?id=${props.id}`,
+    url: `/pages-oa/schedule/form/index?id=${id}`,
   })
 }
 
 /** 删除日程 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -165,7 +165,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteSchedule(props.id as unknown as number)
+    await deleteSchedule(id)
     toast.success('删除成功')
     uni.$emit('oa:schedule:reload')
     delay(handleBack)

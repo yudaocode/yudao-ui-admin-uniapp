@@ -26,7 +26,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<CombinationActivityRespVO>({} as CombinationActivityRespVO)
+const detailData = ref<Partial<CombinationActivityRespVO>>({})
 const deleting = ref(false)
 const closing = ref(false)
 

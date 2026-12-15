@@ -24,7 +24,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<ProductPropertyValueRespVO>({} as ProductPropertyValueRespVO)
+const detailData = ref<Partial<ProductPropertyValueRespVO>>({})
 const deleting = ref(false)
 const propertyNameMap = ref<Record<number, string>>({}) // 属性编号到名称映射，用于回显所属属性名
 

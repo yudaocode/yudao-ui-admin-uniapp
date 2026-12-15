@@ -45,10 +45,10 @@ const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const formMode = ref<'create' | 'update'>('create')
-const formData = ref<CrmPermissionSaveReqVO & Partial<Pick<CrmPermissionUpdateReqVO, 'ids'>>>({
+const formData = ref<Partial<CrmPermissionSaveReqVO & CrmPermissionUpdateReqVO>>({
   bizId: props.bizId,
   bizType: props.bizType,
-  userId: undefined as unknown as number,
+  userId: undefined,
   level: PermissionLevelEnum.READ,
   toBizTypes: [],
 })
@@ -99,7 +99,7 @@ function handleAdd() {
   formData.value = {
     bizId: props.bizId,
     bizType: props.bizType,
-    userId: undefined as unknown as number,
+    userId: undefined,
     level: PermissionLevelEnum.READ,
     toBizTypes: [],
   }
@@ -169,18 +169,29 @@ async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) return
+  const { ids, userId, level, toBizTypes } = formData.value
+  if (level == null) return
   formLoading.value = true
   try {
     // 提交请求
     if (formMode.value === 'create') {
-      await createPermission({ ...formData.value })
-      toast.success('新增成功')
-    } else {
-      await updatePermission({
-        ids: formData.value.ids,
+      if (userId == null) return
+      // TODO @AI：...formData.value 不可以么？
+      await createPermission({
+        userId,
         bizId: props.bizId,
         bizType: props.bizType,
-        level: formData.value.level,
+        level,
+        toBizTypes,
+      })
+      toast.success('新增成功')
+    } else {
+      if (!ids?.length) return
+      await updatePermission({
+        ids,
+        bizId: props.bizId,
+        bizType: props.bizType,
+        level,
       })
       toast.success('修改成功')
     }

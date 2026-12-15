@@ -23,7 +23,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const detailData = ref<FmsAccountSetRespVO>({} as FmsAccountSetRespVO)
+const detailData = ref<Partial<FmsAccountSetRespVO>>({})
 
 const canEdit = computed(() =>
   detailData.value.level === FmsAccountUserLevelEnum.OWNER

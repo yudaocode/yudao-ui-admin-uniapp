@@ -103,6 +103,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { isHtmlContent, sanitizeRichText } from '@/utils/format'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: string
@@ -131,16 +132,15 @@ function handleBack() {
 
 /** 加载公告详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
   try {
     toast.loading('加载中...')
-    const data = await getAnnouncement(props.id as unknown as number)
+    const data = await getAnnouncement(id)
     detailData.value = data
     // 接收人阅读未读公告时，同步阅读状态
     if (isReceived.value && !data.readStatus) {
-      await updateAnnouncementReadStatus(props.id as unknown as number)
+      await updateAnnouncementReadStatus(id)
       data.readStatus = true
       uni.$emit('oa:announcement:reload')
     }
@@ -151,16 +151,17 @@ async function getDetail() {
 
 /** 编辑公告 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/announcement/form/index?id=${props.id}`,
+    url: `/pages-oa/announcement/form/index?id=${id}`,
   })
 }
 
 /** 删除公告 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -173,9 +174,9 @@ async function handleDelete() {
   try {
     // 接收视角仅移除自己的接收关系，不影响公告和其他接收人
     if (isReceived.value) {
-      await deleteReceivedAnnouncement(props.id as unknown as number)
+      await deleteReceivedAnnouncement(id)
     } else {
-      await deleteAnnouncement(props.id as unknown as number)
+      await deleteAnnouncement(id)
     }
     toast.success('删除成功')
     uni.$emit('oa:announcement:reload')
@@ -187,9 +188,8 @@ async function handleDelete() {
 
 /** 转发公告给直属下属 */
 async function handleForward() {
-  if (!props.id || detailData.value?.forwarded) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || detailData.value?.forwarded) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -200,7 +200,7 @@ async function handleForward() {
   }
   forwarding.value = true
   try {
-    const count = await forwardAnnouncement(props.id as unknown as number)
+    const count = await forwardAnnouncement(id)
     if (count > 0) {
       toast.success(`已转发给 ${count} 位下属`)
       if (detailData.value) {

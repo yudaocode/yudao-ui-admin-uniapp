@@ -8,6 +8,7 @@ import { ref } from 'vue'
 import { getKnowledgeChunk } from '@/api/ai1/knowledge/chunk'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -29,10 +30,9 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  detailData.value = await getKnowledgeChunk(Number(props.id))
+  const id = parseId(props.id)
+  if (!id) return
+  detailData.value = await getKnowledgeChunk(id)
 }
 
 /** 编辑分段 */

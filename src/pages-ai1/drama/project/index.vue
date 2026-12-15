@@ -9,6 +9,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { createDramaProject, getDramaProjectDetailMy } from '@/api/ai1/drama/project'
 import { navigateBackPlus } from '@/utils'
 import { AiDramaProjectStatusEnum, AiDramaStepEnum, isAiDramaRunning } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 
 import AssetStep from './modules/asset-step.vue'
 import IdeaStep from './modules/idea-step.vue'
@@ -77,7 +78,9 @@ function hasDramaRunning(data?: AiDramaProjectDetailRespVO) {
 
 /** 加载项目详情：首次加载时按项目进度推断步骤 */
 async function loadDetail() {
-  const data = await getDramaProjectDetailMy(Number(props.id))
+  const id = parseId(props.id)
+  if (!id) return
+  const data = await getDramaProjectDetailMy(id)
   if (!detail.value) {
     stepIndex.value = STEPS.findIndex(item => item.value === getDramaStep(data))
   }
@@ -125,12 +128,11 @@ async function handleCreateCanvas() {
 
 /** 静默刷新详情：不提示加载中 */
 async function pollDetail() {
-  if (polling || !props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (polling || !id) return
   polling = true
   try {
-    detail.value = await getDramaProjectDetailMy(Number(props.id))
+    detail.value = await getDramaProjectDetailMy(id)
   } catch {
     // 静默轮询失败时等待下一轮，不打断当前操作
   } finally {

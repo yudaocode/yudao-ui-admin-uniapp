@@ -29,7 +29,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const detailData = ref<FmsCurrencyRespVO>({} as FmsCurrencyRespVO)
+const detailData = ref<Partial<FmsCurrencyRespVO>>({})
 const deleting = ref(false)
 
 const canEdit = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:currency:update'])) // 仅账套可写且有权限时可编辑

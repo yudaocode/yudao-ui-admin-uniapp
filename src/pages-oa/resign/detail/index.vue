@@ -88,6 +88,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: string
@@ -118,12 +119,11 @@ function handleBack() {
 
 /** 加载离职申请详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getResignApply(props.id as unknown as number)
+    detailData.value = await getResignApply(id)
   } finally {
     toast.close()
   }
@@ -131,16 +131,17 @@ async function getDetail() {
 
 /** 编辑离职申请 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/resign/form/index?id=${props.id}`,
+    url: `/pages-oa/resign/form/index?id=${id}`,
   })
 }
 
 /** 提交审批 */
 async function handleSubmitApply() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -151,7 +152,7 @@ async function handleSubmitApply() {
   }
   submitting.value = true
   try {
-    await submitResignApply(props.id as unknown as number)
+    await submitResignApply(id)
     toast.success('提交成功')
     uni.$emit('oa:resign:reload')
     delay(handleBack)

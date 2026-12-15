@@ -28,7 +28,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<WalletRechargePackageRespVO>({} as WalletRechargePackageRespVO)
+const detailData = ref<Partial<WalletRechargePackageRespVO>>({})
 const deleting = ref(false)
 
 /** 返回上一页 */

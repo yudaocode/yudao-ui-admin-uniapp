@@ -110,6 +110,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: string
@@ -135,12 +136,11 @@ function handleBack() {
 
 /** 加载计划详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getPlan(props.id as unknown as number)
+    detailData.value = await getPlan(id)
   } finally {
     toast.close()
   }
@@ -148,16 +148,17 @@ async function getDetail() {
 
 /** 编辑计划 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/plan/form/index?id=${props.id}`,
+    url: `/pages-oa/plan/form/index?id=${id}`,
   })
 }
 
 /** 删除计划 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -168,7 +169,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deletePlan(props.id as unknown as number)
+    await deletePlan(id)
     toast.success('删除成功')
     uni.$emit('oa:plan:reload')
     delay(handleBack)

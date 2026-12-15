@@ -130,6 +130,7 @@ import { getDictLabel } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import { OA_TASK_STATUS, OA_TASK_TYPE } from '@/pages-oa/utils'
 
@@ -181,10 +182,10 @@ function handleBack() {
 
 /** 加载任务详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getTask(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  const data = await getTask(id)
   formData.value = {
     ...data,
     receiverUserIds: data.receivers?.map(item => item.userId) ?? [],

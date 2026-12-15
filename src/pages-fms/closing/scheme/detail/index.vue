@@ -26,7 +26,7 @@ definePage({
 })
 
 const fmsStore = useFmsStore()
-const detailData = ref<FmsClosingSchemeRespVO>({} as FmsClosingSchemeRespVO)
+const detailData = ref<Partial<FmsClosingSchemeRespVO>>({})
 const subjects = ref<FmsSubjectRespVO[]>([]) // 科目列表，用于分录规则展示科目名称
 const voucherWords = ref<FmsVoucherWordRespVO[]>([])
 

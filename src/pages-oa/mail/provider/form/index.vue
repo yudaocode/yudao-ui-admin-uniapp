@@ -98,6 +98,7 @@ import {
 import { getIntDictOptions } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { isServerHost } from '@/utils/validator'
 import { createFormSchema } from '@/utils/wot'
 
@@ -145,10 +146,10 @@ function handleBack() {
 
 /** 加载服务配置详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getMailProvider(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value = await getMailProvider(id)
 }
 
 /** 提交表单 */

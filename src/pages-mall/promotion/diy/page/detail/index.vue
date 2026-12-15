@@ -25,7 +25,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<DiyPageRespVO & Pick<DiyPagePropertyRespVO, 'property'>>({} as DiyPageRespVO) // 详情数据（含装修属性）
+const detailData = ref<Partial<DiyPageRespVO & Pick<DiyPagePropertyRespVO, 'property'>>>({}) // 详情数据（含装修属性）
 const deleting = ref(false)
 
 /** 返回上一页 */

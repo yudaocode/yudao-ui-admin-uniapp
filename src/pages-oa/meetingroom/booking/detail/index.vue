@@ -136,6 +136,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { parseId } from '@/utils/id'
 import { OA_MEETING_ROOM_USE_STATUS } from '@/pages-oa/utils'
 
 const props = defineProps<{
@@ -176,12 +177,11 @@ function handleBack() {
 
 /** 加载会议室预定详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getMeetingRoomBooking(props.id as unknown as number)
+    detailData.value = await getMeetingRoomBooking(id)
   } finally {
     toast.close()
   }
@@ -189,8 +189,10 @@ async function getDetail() {
 
 /** 编辑会议室预定 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/meetingroom/booking/form/index?id=${props.id}`,
+    url: `/pages-oa/meetingroom/booking/form/index?id=${id}`,
   })
 }
 
@@ -213,48 +215,43 @@ async function confirmThen(msg: string, action: () => Promise<any>, successText:
 
 /** 删除预定草稿 */
 function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   confirmThen('确定要删除该会议室预定吗？', async () => {
-    await deleteMeetingRoomBooking(props.id as unknown as number)
+    await deleteMeetingRoomBooking(id)
     delay(handleBack)
   }, '删除成功')
 }
 
 /** 提交审批 */
 function handleSubmitApply() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   confirmThen('确定要提交审批吗？', async () => {
-    await submitMeetingRoomBooking(props.id as unknown as number)
+    await submitMeetingRoomBooking(id)
     delay(handleBack)
   }, '提交成功')
 }
 
 /** 取消预定 */
 function handleCancel() {
-  if (!props.id) {
-    return
-  }
-  confirmThen('确定要取消该会议室预定吗？', () => cancelMeetingRoomBooking(props.id as unknown as number), '取消成功')
+  const id = parseId(props.id)
+  if (!id) return
+  confirmThen('确定要取消该会议室预定吗？', () => cancelMeetingRoomBooking(id), '取消成功')
 }
 
 /** 开始使用 */
 function handleStart() {
-  if (!props.id) {
-    return
-  }
-  confirmThen('确定要开始使用该会议室吗？', () => startMeetingRoomBooking(props.id as unknown as number), '已开始使用')
+  const id = parseId(props.id)
+  if (!id) return
+  confirmThen('确定要开始使用该会议室吗？', () => startMeetingRoomBooking(id), '已开始使用')
 }
 
 /** 完成使用 */
 function handleFinish() {
-  if (!props.id) {
-    return
-  }
-  confirmThen('确定要完成使用该会议室吗？', () => finishMeetingRoomBooking(props.id as unknown as number), '已完成使用')
+  const id = parseId(props.id)
+  if (!id) return
+  confirmThen('确定要完成使用该会议室吗？', () => finishMeetingRoomBooking(id), '已完成使用')
 }
 
 /** 查看审批进度 */

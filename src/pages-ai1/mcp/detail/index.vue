@@ -13,6 +13,7 @@ import { formatMcpDisplayUrl, getMcpTransportLabel } from '@/pages-ai1/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 import McpToolList from '../components/mcp-tool-list.vue'
 
@@ -42,12 +43,11 @@ function handleBack() {
 
 /** 加载详情：按场景使用各自权限的接口 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
   try {
     toast.loading('加载中...')
-    detailData.value = isManager.value ? await getMcp(Number(props.id)) : await getMcpMy(Number(props.id))
+    detailData.value = isManager.value ? await getMcp(id) : await getMcpMy(id)
   } finally {
     toast.close()
   }
@@ -60,9 +60,8 @@ function handleEdit() {
 
 /** 删除 MCP */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   const agentNames = detailData.value?.agentNames
   const agentTip = agentNames?.length ? `被 Agent【${agentNames.join('、')}】引用，` : ''
   try {
@@ -72,7 +71,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteMcpMy(Number(props.id))
+    await deleteMcpMy(id)
     toast.success('删除成功')
     uni.$emit('ai1:mcp:reload')
     delay(handleBack)
@@ -83,6 +82,8 @@ async function handleDelete() {
 
 /** 公开 / 不公开 */
 async function handlePublicStatus() {
+  const id = parseId(props.id)
+  if (!id) return
   if (!detailData.value) {
     return
   }
@@ -95,7 +96,7 @@ async function handlePublicStatus() {
   } catch {
     return
   }
-  await updateMcpPublicStatus(Number(props.id), publicStatus)
+  await updateMcpPublicStatus(id, publicStatus)
   toast.success('操作成功')
   uni.$emit('ai1:mcp:reload') // 刷新本页与列表
 }

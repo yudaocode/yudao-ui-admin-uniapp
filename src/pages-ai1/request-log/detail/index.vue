@@ -11,6 +11,7 @@ import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime, formatMsDuration } from '@/utils/date'
 import { formatJson } from '@/utils/format'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -35,12 +36,11 @@ function handleBack() {
 
 /** 加载请求日志详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getRequestLog(Number(props.id))
+    detailData.value = await getRequestLog(id)
   } finally {
     toast.close()
   }

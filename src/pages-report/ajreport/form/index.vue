@@ -15,6 +15,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { AJ_DOCUMENT_TYPES, AJ_REPORT_TYPE, AJ_VIEW_SCOPE, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 import { AJ_DOMAIN_CONFIG, parseDomain } from '@/pages-report/ajreport/utils'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   domain?: string // 管理域：document 数据报表、dashboard 大屏
@@ -82,12 +83,12 @@ function handleBack() {
 
 /** 加载详情：带回版本号、可见范围 */
 async function getDetail() {
-  if (!props.id || !domain.value) {
-    return
-  }
+  if (!props.id || !domain.value) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
   detailLoading.value = true
   try {
-    const detail = await API[domain.value].get(Number(props.id))
+    const detail = await API[domain.value].get(id)
     if (!detail) {
       toast.show(`${config.value!.name}不存在`)
       delay(handleBack)

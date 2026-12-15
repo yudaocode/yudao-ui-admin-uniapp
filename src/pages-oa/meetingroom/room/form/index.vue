@@ -145,6 +145,7 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import { OA_MEETING_ROOM_BOOKING_SCOPE, OA_MEETING_ROOM_STATUS } from '@/pages-oa/utils'
 
@@ -201,10 +202,10 @@ function handleManagerChange() {
 
 /** 加载会议室详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getMeetingRoom(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value = await getMeetingRoom(id)
 }
 
 /** 提交表单 */

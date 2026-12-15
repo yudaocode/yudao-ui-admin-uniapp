@@ -136,7 +136,7 @@ const tabs = [
 ]
 
 const { hasAccessByCodes } = useAccess()
-const detailData = ref<DeptRespVO>({} as DeptRespVO)
+const detailData = ref<Partial<DeptRespVO>>({})
 const parentDeptName = ref<string>()
 const leaderUserName = ref<string>()
 const statistics = ref({

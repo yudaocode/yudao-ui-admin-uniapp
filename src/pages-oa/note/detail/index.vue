@@ -135,6 +135,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
 import { isHtmlContent, sanitizeRichText } from '@/utils/format'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: string
@@ -163,12 +164,11 @@ function handleBack() {
 
 /** 加载笔记详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
   try {
     toast.loading('加载中...')
-    const data = await getNote(props.id as unknown as number)
+    const data = await getNote(id)
     detailData.value = data
     shareUserIds.value = data.receiverUserIds || []
   } finally {
@@ -178,11 +178,10 @@ async function getDetail() {
 
 /** 收藏 / 取消收藏 */
 async function handleFavorite() {
-  if (!props.id || !detailData.value) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || !detailData.value) return
   const favorite = !detailData.value.favorite
-  await updateNoteFavorite(props.id as unknown as number, favorite)
+  await updateNoteFavorite(id, favorite)
   detailData.value.favorite = favorite
   toast.success(favorite ? '收藏成功' : '已取消收藏')
   uni.$emit('oa:note:reload')
@@ -190,17 +189,18 @@ async function handleFavorite() {
 
 /** 编辑笔记 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/note/form/index?id=${props.id}`,
+    url: `/pages-oa/note/form/index?id=${id}`,
   })
 }
 
 /** 保存共享接收人 */
 async function handleShareConfirm() {
-  if (!props.id) {
-    return
-  }
-  await updateNoteShare(props.id as unknown as number, shareUserIds.value)
+  const id = parseId(props.id)
+  if (!id) return
+  await updateNoteShare(id, shareUserIds.value)
   toast.success('共享设置已保存')
   uni.$emit('oa:note:reload')
   getDetail()
@@ -208,9 +208,8 @@ async function handleShareConfirm() {
 
 /** 删除笔记 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   // 已共享的笔记删除后接收人也无法查看，确认时补充连带提示
   const receiverCount = detailData.value?.receiverUserNames?.length ?? 0
   const msg = scene.value === 'received'
@@ -230,9 +229,9 @@ async function handleDelete() {
   try {
     // 接收视角仅移除本人的接收关系，不影响笔记和其他接收人
     if (scene.value === 'received') {
-      await deleteReceivedNote(props.id as unknown as number)
+      await deleteReceivedNote(id)
     } else {
-      await deleteNote(props.id as unknown as number)
+      await deleteNote(id)
     }
     toast.success('删除成功')
     uni.$emit('oa:note:reload')

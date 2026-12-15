@@ -93,6 +93,7 @@ import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { formatFileSize } from '@/utils/download'
 import { sanitizeRichText } from '@/utils/format'
+import { parseId } from '@/utils/id'
 import { OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '@/pages-oa/utils'
 
 const props = defineProps<{
@@ -130,10 +131,9 @@ function emitRefreshFolders() {
 
 /** 加载详情，读取成功后同步已读状态 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  detailData.value = await getMailMessage(props.id as unknown as number)
+  const id = parseId(props.id)
+  if (!id) return
+  detailData.value = await getMailMessage(id)
   if (!detailData.value.readStatus) {
     try {
       await updateMailMessageRead(detailData.value.id!, true)

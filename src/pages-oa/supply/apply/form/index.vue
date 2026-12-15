@@ -133,6 +133,7 @@ import ItemPicker from '@/pages-oa/supply/item/components/item-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 /** 领用明细行：itemId/applyQuantity 提交给后端，其余字段仅用于展示 */
@@ -212,10 +213,10 @@ function handleBack() {
 
 /** 加载领用申请详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getSupplyApply(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  const data = await getSupplyApply(id)
   formData.value = data
   items.value = (data.items || []).map(row => ({
     itemId: row.itemId!,

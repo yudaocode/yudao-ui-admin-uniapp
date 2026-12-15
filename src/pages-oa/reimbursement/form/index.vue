@@ -161,6 +161,7 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import { formatFenToYuan, yuanToFen } from '@/utils/number'
 
@@ -239,10 +240,10 @@ function handleBack() {
 
 /** 加载报销详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getReimbursement(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  const data = await getReimbursement(id)
   formData.value = data
   items.value = (data.items || []).map(row => ({
     expenseTime: row.expenseTime,

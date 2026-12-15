@@ -57,6 +57,7 @@ import { deleteMailAccount, getMailAccount, getSimpleMailProviderList, testMailA
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: string
@@ -95,32 +96,32 @@ function handleBack() {
 
 /** 加载账号详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
-  detailData.value = await getMailAccount(props.id as unknown as number)
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
+  detailData.value = await getMailAccount(id)
   const providers = await getSimpleMailProviderList()
   providerName.value = providers.find(item => item.id === detailData.value?.providerId)?.name || ''
 }
 
 /** 编辑账号 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-oa/mail/account/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) return
+  uni.navigateTo({ url: `/pages-oa/mail/account/form/index?id=${id}` })
 }
 
 /** 执行账号操作，测试连接不发送邮件 */
 async function handleMoreAction({ item }: { item: { value: string } }) {
-  if (!props.id || operating.value) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || operating.value) return
   operating.value = true
   try {
     if (item.value === 'default') {
-      await updateMailAccountDefault(props.id as unknown as number)
+      await updateMailAccountDefault(id)
       toast.success('设置成功')
       await getDetail()
     } else if (item.value === 'test') {
-      const result = await testMailAccountConnection(props.id as unknown as number)
+      const result = await testMailAccountConnection(id)
       if (result.imap && result.smtp) {
         toast.success('连接成功')
       } else if (result.imap || result.smtp) {
@@ -136,9 +137,8 @@ async function handleMoreAction({ item }: { item: { value: string } }) {
 
 /** 移除账号绑定 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -149,7 +149,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteMailAccount(props.id as unknown as number)
+    await deleteMailAccount(id)
     toast.success('移除成功')
     handleBack()
   } finally {

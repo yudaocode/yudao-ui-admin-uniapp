@@ -135,10 +135,10 @@ function handleBack() {
 
 /** 加载笔记详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getNote(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value = await getNote(id)
 }
 
 /** 提交表单 */

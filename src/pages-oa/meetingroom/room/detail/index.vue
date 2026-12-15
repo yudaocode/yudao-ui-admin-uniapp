@@ -93,6 +93,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: string
@@ -120,12 +121,11 @@ function handleBack() {
 
 /** 加载会议室详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getMeetingRoom(props.id as unknown as number)
+    detailData.value = await getMeetingRoom(id)
   } finally {
     toast.close()
   }
@@ -133,23 +133,26 @@ async function getDetail() {
 
 /** 编辑会议室 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/meetingroom/room/form/index?id=${props.id}`,
+    url: `/pages-oa/meetingroom/room/form/index?id=${id}`,
   })
 }
 
 /** 查看会议室预定排期 */
 function handleSchedule() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/meetingroom/room/schedule/index?roomId=${props.id}&roomName=${encodeURIComponent(detailData.value?.name || '')}`,
+    url: `/pages-oa/meetingroom/room/schedule/index?roomId=${id}&roomName=${encodeURIComponent(detailData.value?.name || '')}`,
   })
 }
 
 /** 删除会议室 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -160,7 +163,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteMeetingRoom(props.id as unknown as number)
+    await deleteMeetingRoom(id)
     toast.success('删除成功')
     uni.$emit('oa:meeting-room:reload')
     delay(handleBack)

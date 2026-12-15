@@ -27,7 +27,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<DeliveryPickUpStoreRespVO>({} as DeliveryPickUpStoreRespVO)
+const detailData = ref<Partial<DeliveryPickUpStoreRespVO>>({})
 const deleting = ref(false)
 const bindStaffIds = ref<number[]>([]) // 绑定的核销员用户编号（与已绑定保持同步，打开选择器即回显）
 const binding = ref(false)

@@ -28,7 +28,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const detailData = ref<FmsVoucherWordRespVO>({} as FmsVoucherWordRespVO)
+const detailData = ref<Partial<FmsVoucherWordRespVO>>({})
 const deleting = ref(false)
 
 const canEdit = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:voucher-word:update'])) // 仅账套可写且有权限时可编辑

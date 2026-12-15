@@ -130,6 +130,7 @@ import { createVehicleReturn, getVehicleReturn, updateVehicleReturn } from '@/ap
 import { delay, navigateBackPlus } from '@/utils'
 import ApplyPicker from '@/pages-oa/vehicle/apply/components/apply-picker.vue'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -194,20 +195,19 @@ function handleBack() {
 
 /** 加载还车申请详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getVehicleReturn(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  const data = await getVehicleReturn(id)
   selectedApplyLabel.value = `${data.applyNo || `用车申请 #${data.applyId}`}${data.vehicleNo ? `（${data.vehicleNo}）` : ''}`
   formData.value = data
 }
 
 /** 从用车申请详情跳入时，带出并回显用车申请 */
 async function initFromApply() {
-  if (props.id || !props.applyId) {
-    return
-  }
-  const apply = await getVehicleApply(props.applyId as unknown as number)
+  const applyId = parseId(props.applyId)
+  if (props.id || !applyId) return
+  const apply = await getVehicleApply(applyId)
   formData.value.applyId = apply.id
   selectedApplyLabel.value = `${apply.no || `用车申请 #${apply.id}`}${apply.vehicleNo ? `（${apply.vehicleNo}）` : ''}`
   formData.value.actualStartTime = apply.startTime

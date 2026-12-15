@@ -87,7 +87,7 @@ async function handleBusinessChange(business?: CrmBusinessRespVO) {
   const detail = await getBusiness(business.id)
   formData.value.businessName = detail.name
   const products = Array.isArray(detail.products) ? detail.products : []
-  formData.value.products = products.map((item: Record<string, any>) => ({ ...item, id: undefined, contractPrice: item.businessPrice })) as unknown as CrmContractSaveReqVO['products']
+  formData.value.products = products.map(item => ({ ...item, id: undefined, contractPrice: item.businessPrice }))
 }
 
 /** 产品清单金额变化 */

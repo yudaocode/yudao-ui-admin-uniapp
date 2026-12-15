@@ -28,7 +28,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const detailData = ref<FmsAuxiliaryTypeRespVO>({} as FmsAuxiliaryTypeRespVO)
+const detailData = ref<Partial<FmsAuxiliaryTypeRespVO>>({})
 const deleting = ref(false)
 
 const canEdit = computed(() =>

@@ -29,7 +29,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<RewardActivityRespVO>({} as RewardActivityRespVO)
+const detailData = ref<Partial<RewardActivityRespVO>>({})
 const couponTemplates = ref<CouponTemplateRespVO[]>([]) // 优惠券模板列表（用于赠券名称回显）
 const deleting = ref(false)
 const closing = ref(false)

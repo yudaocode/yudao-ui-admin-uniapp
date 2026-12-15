@@ -25,7 +25,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<ProductCategoryRespVO>({} as ProductCategoryRespVO)
+const detailData = ref<Partial<ProductCategoryRespVO>>({})
 const deleting = ref(false)
 const categoryNameMap = ref<Record<number, string>>({}) // 分类编号到名称映射，用于回显上级分类名
 

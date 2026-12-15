@@ -68,6 +68,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: string
@@ -93,12 +94,11 @@ function handleBack() {
 
 /** 加载车辆详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getVehicle(props.id as unknown as number)
+    detailData.value = await getVehicle(id)
   } finally {
     toast.close()
   }
@@ -106,16 +106,17 @@ async function getDetail() {
 
 /** 编辑车辆 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/vehicle/list/form/index?id=${props.id}`,
+    url: `/pages-oa/vehicle/list/form/index?id=${id}`,
   })
 }
 
 /** 删除车辆 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -126,7 +127,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteVehicle(props.id as unknown as number)
+    await deleteVehicle(id)
     toast.success('删除成功')
     uni.$emit('oa:vehicle:reload')
     delay(handleBack)

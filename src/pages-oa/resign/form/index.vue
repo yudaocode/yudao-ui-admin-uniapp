@@ -81,6 +81,7 @@ import { createResignApply, getResignApply, updateResignApply } from '@/api/oa/r
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -122,10 +123,10 @@ function handleBack() {
 
 /** 加载离职申请详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getResignApply(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value = await getResignApply(id)
 }
 
 /** 提交表单：保存为草稿，提交审批在详情页操作 */

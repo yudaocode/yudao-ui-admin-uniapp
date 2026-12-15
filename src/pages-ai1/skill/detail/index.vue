@@ -12,6 +12,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | any }>()
 
@@ -35,12 +36,11 @@ function handleBack() {
 
 /** 加载技能详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getSkill(Number(props.id))
+    detailData.value = await getSkill(id)
   } finally {
     toast.close()
   }
@@ -58,9 +58,8 @@ function handleEdit() {
 
 /** 删除技能 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   // 被 Agent 引用时，提示受影响的 Agent
   const agentNames = detailData.value?.agentNames
   const agentTip = agentNames?.length ? `被 Agent【${agentNames.join('、')}】引用，` : ''
@@ -74,7 +73,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteSkillMy(Number(props.id))
+    await deleteSkillMy(id)
     toast.success('删除成功')
     uni.$emit('ai1:skill:reload')
     delay(handleBack)

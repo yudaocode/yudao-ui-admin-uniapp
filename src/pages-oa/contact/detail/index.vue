@@ -153,6 +153,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: string
@@ -192,12 +193,11 @@ function handleBack() {
 
 /** 加载联系人详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getContact(props.id as unknown as number)
+    detailData.value = await getContact(id)
     // 共享选择器回显已有接收人，后端会过滤重复共享
     shareUserIds.value = (detailData.value.shares || []).map(share => share.userId)
   } finally {
@@ -207,16 +207,17 @@ async function getDetail() {
 
 /** 编辑联系人 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/contact/form/index?id=${props.id}`,
+    url: `/pages-oa/contact/form/index?id=${id}`,
   })
 }
 
 /** 删除联系人 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -229,9 +230,9 @@ async function handleDelete() {
   try {
     // 非本人持有的联系人仅移除自己的持有关系，不影响联系人和其他持有人
     if (scene.value === 'mine' && isOwner.value) {
-      await deleteContact(props.id as unknown as number)
+      await deleteContact(id)
     } else {
-      await deleteReceivedContact(props.id as unknown as number)
+      await deleteReceivedContact(id)
     }
     toast.success('删除成功')
     uni.$emit('oa:contact:reload')
@@ -246,7 +247,8 @@ async function handleShareConfirm() {
   if (sharing.value) {
     return
   }
-  if (!props.id || shareUserIds.value.length === 0) {
+  const id = parseId(props.id)
+  if (!id || shareUserIds.value.length === 0) {
     if (shareUserIds.value.length === 0) {
       toast.warning('请选择要共享的用户')
     }
@@ -254,7 +256,7 @@ async function handleShareConfirm() {
   }
   sharing.value = true
   try {
-    await shareContact(props.id as unknown as number, shareUserIds.value)
+    await shareContact(id, shareUserIds.value)
     toast.success('共享成功')
     shareVisible.value = false
     uni.$emit('oa:contact:reload')
@@ -274,12 +276,11 @@ async function handleOpenCategoryPopup() {
 
 /** 处理共享 */
 async function handleShareHandle() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   handling.value = true
   try {
-    await handleContactShare(props.id as unknown as number, handleCategoryId.value || undefined)
+    await handleContactShare(id, handleCategoryId.value || undefined)
     toast.success(scene.value === 'received' ? '处理成功' : '移动成功')
     handlePopupVisible.value = false
     uni.$emit('oa:contact:reload')

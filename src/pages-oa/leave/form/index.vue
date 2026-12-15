@@ -111,6 +111,7 @@ import { createLeaveApply, getLeaveApply, updateLeaveApply } from '@/api/oa/leav
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -156,10 +157,10 @@ function handleBack() {
 
 /** 加载请假申请详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getLeaveApply(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value = await getLeaveApply(id)
 }
 
 /** 提交表单：保存为草稿，提交审批在详情页操作 */

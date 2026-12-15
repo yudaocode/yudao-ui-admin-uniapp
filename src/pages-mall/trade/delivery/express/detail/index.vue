@@ -25,7 +25,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<DeliveryExpressRespVO>({} as DeliveryExpressRespVO)
+const detailData = ref<Partial<DeliveryExpressRespVO>>({})
 const deleting = ref(false)
 
 /** 返回上一页 */

@@ -12,6 +12,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AiMusicStatusEnum, DICT_TYPE, isAiMusicRunning } from '@/utils/constants'
 import { formatDateTime, formatSeconds } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -57,12 +58,11 @@ function handleBack() {
 
 /** 加载音乐详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getMusic(Number(props.id))
+    detailData.value = await getMusic(id)
   } finally {
     toast.close()
   }

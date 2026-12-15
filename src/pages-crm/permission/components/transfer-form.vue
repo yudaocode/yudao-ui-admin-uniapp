@@ -28,9 +28,9 @@ const visible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const oldOwnerJoinTeam = ref(false)
-const formData = ref<CrmCustomerTransferReqVO>({
+const formData = ref<Partial<CrmCustomerTransferReqVO>>({
   id: 0,
-  newOwnerUserId: undefined as unknown as number,
+  newOwnerUserId: undefined,
   toBizTypes: [],
 })
 const title = computed(() => {
@@ -55,7 +55,7 @@ const formSchema = createFormSchema({
 function open(id: number) {
   formData.value = {
     id,
-    newOwnerUserId: undefined as unknown as number,
+    newOwnerUserId: undefined,
     oldOwnerPermissionLevel: undefined,
     toBizTypes: [],
   }
@@ -78,7 +78,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    await transfer({ ...formData.value })
+    await transfer({ ...formData.value } as CrmCustomerTransferReqVO)
     toast.success(`${title.value}成功`)
     visible.value = false
     // 发送操作成功的事件

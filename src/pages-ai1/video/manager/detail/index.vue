@@ -10,6 +10,7 @@ import { getVideo, updateVideo } from '@/api/ai1/video'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AiVideoStatusEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 
 import VideoDetail from '../../components/video-detail.vue'
 
@@ -37,12 +38,11 @@ function handleBack() {
 
 /** 加载视频详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getVideo(Number(props.id))
+    detailData.value = await getVideo(id)
   } finally {
     toast.close()
   }

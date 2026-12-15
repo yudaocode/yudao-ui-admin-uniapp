@@ -25,7 +25,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<BrokerageUserRespVO>({} as BrokerageUserRespVO)
+const detailData = ref<Partial<BrokerageUserRespVO>>({})
 const submitting = ref(false)
 const bindUser = ref<BrokerageUserRespVO>() // 已查询确认的推广员
 const bindSearching = ref(false) // 推广员查询状态

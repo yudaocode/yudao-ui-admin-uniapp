@@ -25,7 +25,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<ArticleCategoryRespVO>({} as ArticleCategoryRespVO)
+const detailData = ref<Partial<ArticleCategoryRespVO>>({})
 const deleting = ref(false)
 
 /** 返回上一页 */

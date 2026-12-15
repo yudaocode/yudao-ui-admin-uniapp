@@ -12,6 +12,7 @@ import { AJ_DATA_SET_PERMISSION, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import { AJ_CODE_PATTERN } from '@/pages-report/ajreport/utils'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -81,12 +82,11 @@ function handleBack() {
 
 /** 加载数据集详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     toast.loading('加载中...')
-    const detail = await getDataSet(Number(props.id))
+    const detail = await getDataSet(id)
     if (!detail) {
       toast.show('数据集不存在')
       delay(handleBack)
@@ -128,13 +128,15 @@ function openCopy() {
 
 /** 提交复制 */
 async function handleCopy() {
+  const id = parseId(props.id)
+  if (!id) return
   const { valid } = await copyFormRef.value.validate()
   if (!valid) {
     return
   }
   copying.value = true
   try {
-    await copyDataSet({ id: Number(props.id), ...copyData.value })
+    await copyDataSet({ id, ...copyData.value })
     toast.success('复制成功')
     copyVisible.value = false
     uni.$emit('report:aj:data-set:reload')
@@ -145,6 +147,8 @@ async function handleCopy() {
 
 /** 删除数据集 */
 async function handleDelete() {
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({ title: '提示', msg: `是否确认删除数据集「${detailData.value!.name}」？` })
   } catch {
@@ -152,7 +156,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteDataSet(Number(props.id))
+    await deleteDataSet(id)
     toast.success('删除成功')
     uni.$emit('report:aj:data-set:reload')
     delay(handleBack)

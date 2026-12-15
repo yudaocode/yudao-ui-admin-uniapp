@@ -15,6 +15,7 @@ import ProcessInstanceTimeline from '@/pages-bpm/processInstance/components/time
 import { delay, navigateBackPlus } from '@/utils'
 import { BpmCandidateStrategyEnum, BpmNodeIdEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -71,8 +72,10 @@ const leaveDays = computed(() => {
 
 /** 编辑模式只提交业务编号和发生变化的业务字段 */
 async function handleUpdate() {
+  const id = parseId(props.id)
+  if (!id) return
   const data: BpmOALeaveUpdateReqVO = {
-    id: Number(props.id),
+    id,
   }
   // 仅提交发生变化的业务字段，避免覆盖未编辑的数据
   for (const field of ['type', 'reason', 'startTime', 'endTime'] as const) {

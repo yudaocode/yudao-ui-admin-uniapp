@@ -30,7 +30,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 // 详情 VO 不含 createTime，沿用原页面展示（后端未返回时显示 -）
-const detailData = ref<DeliveryExpressTemplateDetailRespVO & { createTime?: string }>({} as DeliveryExpressTemplateDetailRespVO)
+const detailData = ref<Partial<DeliveryExpressTemplateDetailRespVO> & { createTime?: string }>({})
 const deleting = ref(false)
 
 const regionPopupVisible = ref(false) // 区域明细弹窗

@@ -25,7 +25,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<BrokerageWithdrawRespVO>({} as BrokerageWithdrawRespVO)
+const detailData = ref<Partial<BrokerageWithdrawRespVO>>({})
 const submitting = ref(false)
 const rejectVisible = ref(false) // 驳回弹窗
 const auditReason = ref('') // 驳回原因

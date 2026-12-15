@@ -120,6 +120,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createContact, getContact, updateContact } from '@/api/oa/contact'
 import { getSimpleContactCategoryList } from '@/api/oa/contact/category'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -169,10 +170,10 @@ function handleBack() {
 
 /** 加载联系人详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getContact(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value = await getContact(id)
 }
 
 /** 提交表单 */

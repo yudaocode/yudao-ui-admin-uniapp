@@ -13,6 +13,7 @@ import { buildReasoningSaveData, validateReasoningFormValue } from '@/pages-ai1/
 import { delay, navigateBackPlus } from '@/utils'
 import { toFiniteNumber } from '@/utils/number'
 import { AI_MODEL_INPUT_MODALITY_OPTIONS, AI_REASONING_PRESETS, AiModelInputModalityEnum, AiModelTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 import ModelProviderFormPicker from '../../provider/components/model-provider-form-picker.vue'
@@ -153,10 +154,10 @@ function getReasoningFormValue(): AiReasoningFormValue {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getModel(Number(props.id))
+  if (!props.id) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  const data = await getModel(id)
   // 保留已配置的 image、video，并补上必选的 text
   const inputModalities = data.inputModalities || []
   data.inputModalities = inputModalities.includes(AiModelInputModalityEnum.TEXT)

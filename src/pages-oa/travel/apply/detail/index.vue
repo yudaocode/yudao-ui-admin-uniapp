@@ -139,6 +139,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: string
@@ -191,12 +192,11 @@ function getAreaName(areaId?: number) {
 
 /** 加载出差申请详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getTravelApply(props.id as unknown as number)
+    detailData.value = await getTravelApply(id)
   } finally {
     toast.close()
   }
@@ -204,16 +204,17 @@ async function getDetail() {
 
 /** 编辑出差申请 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
   uni.navigateTo({
-    url: `/pages-oa/travel/apply/form/index?id=${props.id}`,
+    url: `/pages-oa/travel/apply/form/index?id=${id}`,
   })
 }
 
 /** 删除出差申请草稿 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -224,7 +225,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteTravelApply(props.id as unknown as number)
+    await deleteTravelApply(id)
     toast.success('删除成功')
     uni.$emit('oa:travel-apply:reload')
     delay(handleBack)
@@ -235,9 +236,8 @@ async function handleDelete() {
 
 /** 提交审批 */
 async function handleSubmitApply() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -248,7 +248,7 @@ async function handleSubmitApply() {
   }
   submitting.value = true
   try {
-    await submitTravelApply(props.id as unknown as number)
+    await submitTravelApply(id)
     toast.success('提交成功')
     uni.$emit('oa:travel-apply:reload')
     delay(handleBack)
@@ -259,9 +259,8 @@ async function handleSubmitApply() {
 
 /** 撤回申请 */
 async function handleCancel() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -272,7 +271,7 @@ async function handleCancel() {
   }
   cancelling.value = true
   try {
-    await cancelTravelApply(props.id as unknown as number)
+    await cancelTravelApply(id)
     toast.success('撤回成功')
     uni.$emit('oa:travel-apply:reload')
     getDetail()

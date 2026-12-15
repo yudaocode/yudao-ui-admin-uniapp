@@ -26,7 +26,7 @@ definePage({
 })
 
 const toast = useToast()
-const payOrder = ref<PayOrderRespVO>({} as PayOrderRespVO)
+const payOrder = ref<Partial<PayOrderRespVO>>({})
 const submitLoading = ref(false)
 const currentChannelCode = ref('') // 当前提交渠道
 const interval = ref<any>() // 支付结果轮询

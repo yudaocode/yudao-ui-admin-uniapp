@@ -153,6 +153,7 @@ import { createDiscussion, getDiscussion, updateDiscussion } from '@/api/oa/disc
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import { OA_DISCUSSION_TYPE } from '@/pages-oa/utils'
 
@@ -203,10 +204,10 @@ function createDefaultFormData(): Partial<OaDiscussionSaveReqVO> {
 
 /** 加载讨论详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getDiscussion(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value = await getDiscussion(id)
 }
 
 /** 新增投票选项 */

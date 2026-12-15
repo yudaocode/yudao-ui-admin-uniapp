@@ -14,6 +14,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime, formatMsDuration } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | any }>()
 
@@ -40,12 +41,11 @@ function handleBack() {
 
 /** 加载模型详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getModel(Number(props.id))
+    detailData.value = await getModel(id)
   } finally {
     toast.close()
   }
@@ -58,9 +58,11 @@ function formatReasoningLevels(data?: AiModelRespVO) {
 
 /** 验证模型：按类型实际调用一次，展示根因 */
 async function handleTest() {
+  const id = parseId(props.id)
+  if (!id) return
   testing.value = true
   try {
-    const result = await testModel(Number(props.id))
+    const result = await testModel(id)
     const detail = `${result.message}${result.elapsedMs != null ? `（${formatMsDuration(result.elapsedMs)}）` : ''}`
     if (result.success) {
       toast.success(detail)
@@ -81,9 +83,8 @@ function handleEdit() {
 
 /** 删除模型 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -94,7 +95,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteModel(Number(props.id))
+    await deleteModel(id)
     toast.success('删除成功')
     uni.$emit('ai1:model:reload')
     delay(handleBack)

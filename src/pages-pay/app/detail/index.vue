@@ -27,7 +27,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<PayAppRespVO>({} as PayAppRespVO)
+const detailData = ref<Partial<PayAppRespVO>>({})
 const deleting = ref(false)
 const statusChanging = ref(false)
 const canConfigChannel = computed(() => !!props.id && hasAccessByCodes(['pay:channel:query']))

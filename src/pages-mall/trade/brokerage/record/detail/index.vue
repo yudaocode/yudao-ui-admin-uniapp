@@ -21,7 +21,7 @@ definePage({
 })
 
 const toast = useToast()
-const detailData = ref<BrokerageRecordRespVO>({} as BrokerageRecordRespVO)
+const detailData = ref<Partial<BrokerageRecordRespVO>>({})
 
 /** 返回上一页 */
 function handleBack() {

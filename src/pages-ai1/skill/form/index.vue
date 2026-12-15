@@ -10,6 +10,7 @@ import { createSkillMy, getSkill, updateSkillMy } from '@/api/ai1/skill'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -51,10 +52,10 @@ function handleBack() {
 
 /** 加载详情：只回填表单字段 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getSkill(Number(props.id))
+  if (!props.id) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  const data = await getSkill(id)
   formData.value = {
     id: data.id,
     name: data.name,

@@ -86,6 +86,7 @@ import { getDictLabel } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { OA_ATTENDANCE_STATUS, OA_ATTENDANCE_TYPE } from '@/pages-oa/utils'
 
 const props = defineProps<{
@@ -125,12 +126,11 @@ function handleBack() {
 
 /** 加载考勤详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
   try {
     toast.loading('加载中...')
-    detailData.value = await getAttendance(props.id as unknown as number)
+    detailData.value = await getAttendance(id)
   } finally {
     toast.close()
   }
@@ -145,9 +145,8 @@ function handleOpenEdit() {
 
 /** 提交修改 */
 async function handleSubmitEdit() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   if (editStatus.value === undefined) {
     toast.warning('请选择考勤状态')
     return
@@ -155,7 +154,7 @@ async function handleSubmitEdit() {
   updating.value = true
   try {
     await updateAttendance({
-      id: props.id as unknown as number,
+      id,
       status: editStatus.value,
       remark: editRemark.value.trim() || undefined,
     })
@@ -169,9 +168,8 @@ async function handleSubmitEdit() {
 
 /** 删除考勤记录 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  const id = parseId(props.id)
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -182,7 +180,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteAttendance(props.id as unknown as number)
+    await deleteAttendance(id)
     toast.success('删除成功')
     uni.$emit('oa:attendance:reload')
     delay(handleBack)

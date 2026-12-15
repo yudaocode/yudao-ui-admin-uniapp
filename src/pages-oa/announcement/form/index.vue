@@ -79,6 +79,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createAnnouncement, getAnnouncement, updateAnnouncement } from '@/api/oa/announcement'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import { OA_ANNOUNCEMENT_TYPE, OA_PRIORITY } from '@/pages-oa/utils'
 
@@ -119,10 +120,10 @@ function handleBack() {
 
 /** 加载公告详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getAnnouncement(props.id as unknown as number)
+  if (props.id === undefined) return
+  const id = parseId(props.id)
+  if (!id) return handleBack()
+  formData.value = await getAnnouncement(id)
 }
 
 /** 提交表单 */
