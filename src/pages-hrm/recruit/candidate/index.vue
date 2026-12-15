@@ -87,9 +87,7 @@
             class="mt-16rpx border-t border-[#f0f0f0] pt-16rpx"
             @click.stop="handlePrimaryAction(getPrimaryAction(item)!.command, item)"
           >
-            <text class="text-28rpx text-[#1677ff]">
-              {{ getPrimaryAction(item)!.label }}
-            </text>
+            <text class="text-28rpx text-[#1677ff]">{{ getPrimaryAction(item)!.label }}</text>
           </view>
         </view>
       </view>

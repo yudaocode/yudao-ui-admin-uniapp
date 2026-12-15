@@ -189,15 +189,11 @@ defineExpose({ handleAdd, validate })
         </view>
         <view class="rounded-8rpx bg-[#f8f8f8] p-16rpx">
           <text class="block text-24rpx text-[#999]">单位</text>
-          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
-            {{ item.productUnitName }}
-          </text>
+          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">{{ item.productUnitName }}</text>
         </view>
         <view class="col-span-2 rounded-8rpx bg-[#f8f8f8] p-16rpx">
           <text class="block text-24rpx text-[#999]">条码</text>
-          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
-            {{ item.productBarCode }}
-          </text>
+          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">{{ item.productBarCode }}</text>
         </view>
       </view>
 
@@ -206,9 +202,7 @@ defineExpose({ handleAdd, validate })
       </wd-form-item>
       <view class="mb-20rpx rounded-8rpx bg-[#f8f8f8] p-16rpx">
         <text class="block text-24rpx text-[#999]">盈亏数量</text>
-        <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
-          {{ formatCount(item.count) }}
-        </text>
+        <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">{{ formatCount(item.count) }}</text>
       </view>
       <wd-form-item title="产品单价" title-width="180rpx" center>
         <wd-input-number v-model="item.productPrice" :min="0.01" :precision="2" :disabled="disabled" />

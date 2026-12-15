@@ -4,9 +4,7 @@
       {{ label }}
     </view>
     <view class="flex items-center justify-between">
-      <text :class="displayValue ? 'text-[#333]' : 'text-[#bfbfbf]'">
-        {{ displayValue || placeholder }}
-      </text>
+      <text :class="displayValue ? 'text-[#333]' : 'text-[#bfbfbf]'">{{ displayValue || placeholder }}</text>
       <view class="flex items-center gap-8rpx">
         <wd-icon
           v-if="displayValue"

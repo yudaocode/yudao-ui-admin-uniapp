@@ -21,9 +21,7 @@
           class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx"
           @click="startMonthVisible = true"
         >
-          <text class="min-w-0 flex-1 truncate text-[#333]">
-            {{ startMonthText }}
-          </text>
+          <text class="min-w-0 flex-1 truncate text-[#333]">{{ startMonthText }}</text>
           <wd-icon
             v-if="formData.startMonth"
             name="close-circle-filled"
@@ -48,9 +46,7 @@
           class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx"
           @click="endMonthVisible = true"
         >
-          <text class="min-w-0 flex-1 truncate text-[#333]">
-            {{ endMonthText }}
-          </text>
+          <text class="min-w-0 flex-1 truncate text-[#333]">{{ endMonthText }}</text>
           <wd-icon
             v-if="formData.endMonth"
             name="close-circle-filled"

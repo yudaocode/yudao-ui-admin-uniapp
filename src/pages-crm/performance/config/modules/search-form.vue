@@ -88,9 +88,7 @@ function getObjectTypeLabel(value?: number) {
           年份
         </view>
         <view class="flex items-center justify-between rounded-12rpx bg-[#f7f8fa] p-24rpx" @click="yearVisible = true">
-          <text class="text-28rpx text-[#333]">
-            {{ selectedYearText }}
-          </text>
+          <text class="text-28rpx text-[#333]">{{ selectedYearText }}</text>
           <wd-icon name="arrow-right" size="32rpx" color="#666" />
         </view>
         <wd-datetime-picker v-model="formData.yearTime" v-model:visible="yearVisible" title="请选择年份" type="year" />

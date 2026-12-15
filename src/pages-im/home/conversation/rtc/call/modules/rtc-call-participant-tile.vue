@@ -104,9 +104,7 @@ onBeforeUnmount(() => {
     <view v-if="!videoTrack && !videoVisible" class="flex flex-1 flex-col items-center justify-center">
       <ImAvatar :src="member.avatar" :name="member.nickname" size="128rpx" />
       <!-- 小程序网关的远端媒体状态；绿色圆点只表示已加入通话，不代表音视频已转发成功 -->
-      <text v-if="mediaHint" class="mt-16rpx px-20rpx text-center text-22rpx text-white/75">
-        {{ mediaHint }}
-      </text>
+      <text v-if="mediaHint" class="mt-16rpx px-20rpx text-center text-22rpx text-white/75">{{ mediaHint }}</text>
     </view>
 
     <view class="absolute bottom-20rpx left-20rpx max-w-[calc(100%-40rpx)] flex items-center gap-10rpx rounded-full bg-black/45 px-14rpx py-8rpx">

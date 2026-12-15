@@ -367,9 +367,7 @@ onMounted(async () => {
           <view class="min-w-0 flex-1">
             <view class="flex items-center justify-between gap-16rpx">
               <text class="truncate text-27rpx text-[#333]">{{ getSenderName(item) }}</text>
-              <text class="shrink-0 text-22rpx text-[#aaa]">
-                {{ formatHistoryTime(item.sendTime) }}
-              </text>
+              <text class="shrink-0 text-22rpx text-[#aaa]">{{ formatHistoryTime(item.sendTime) }}</text>
             </view>
             <view class="line-clamp-2 mt-8rpx text-26rpx text-[#777] leading-38rpx">
               {{ getHistorySummary(item) || '[消息]' }}

@@ -85,9 +85,7 @@ onUnmounted(() => {
         class="inline-flex items-center rounded-full bg-[#f5f5f5] px-24rpx py-12rpx active:opacity-70"
         @click="handleVoiceTap"
       >
-        <text class="text-26rpx" :class="playable ? 'text-[#576b95]' : 'text-[#999]'">
-          {{ voiceLabel }}
-        </text>
+        <text class="text-26rpx" :class="playable ? 'text-[#576b95]' : 'text-[#999]'">{{ voiceLabel }}</text>
       </view>
       <text v-else class="text-26rpx text-[#999]">暂无语音</text>
     </template>

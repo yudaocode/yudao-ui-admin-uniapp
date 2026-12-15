@@ -168,9 +168,7 @@ function handleOpenLocation() {
       <wd-tag :type="eventTagType">
         {{ eventLabel }}
       </wd-tag>
-      <text v-if="eventKey" class="text-24rpx text-[#999]">
-        {{ eventKey }}
-      </text>
+      <text v-if="eventKey" class="text-24rpx text-[#999]">{{ eventKey }}</text>
     </view>
 
     <text v-else>{{ type }}</text>

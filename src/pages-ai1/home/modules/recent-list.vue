@@ -60,9 +60,7 @@ const emit = defineEmits<{
           </view>
           <view class="min-w-0 flex-1">
             <view class="flex items-center gap-12rpx">
-              <text class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-medium">
-                {{ session.title }}
-              </text>
+              <text class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-medium">{{ session.title }}</text>
               <view v-if="session.pinned" class="shrink-0">
                 <wd-tag type="warning" variant="light">
                   置顶
@@ -76,9 +74,7 @@ const emit = defineEmits<{
         </view>
         <!-- 第二行：时间、上次标记与继续按钮 -->
         <view class="mt-14rpx flex items-center gap-12rpx" @click.stop>
-          <text class="text-22rpx text-[#999]">
-            {{ formatHomeRecentTime(session.updateTime) }}
-          </text>
+          <text class="text-22rpx text-[#999]">{{ formatHomeRecentTime(session.updateTime) }}</text>
           <wd-tag v-if="index === 0" type="primary" variant="plain">
             上次
           </wd-tag>

@@ -11,12 +11,8 @@
         @click="openFileDialog(option)"
       >
         <view class="mb-12rpx flex items-center justify-between gap-16rpx">
-          <text class="min-w-0 flex-1 text-28rpx text-[#666]">
-            {{ option.label }}
-          </text>
-          <text class="shrink-0 text-26rpx text-[#999]">
-            {{ getUrls(option.value).length }}
-          </text>
+          <text class="min-w-0 flex-1 text-28rpx text-[#666]">{{ option.label }}</text>
+          <text class="shrink-0 text-26rpx text-[#999]">{{ getUrls(option.value).length }}</text>
         </view>
         <view v-if="!getUrls(option.value).length" class="text-26rpx text-[#999]">
           {{ canUpdate ? '点击管理附件' : '暂无附件' }}

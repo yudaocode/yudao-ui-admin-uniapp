@@ -132,9 +132,7 @@ onUnload(() => {
           </view>
           <view class="flex items-center justify-between">
             <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="item.processStatus" />
-            <text class="text-24rpx text-[#999]">
-              {{ formatDateTime(item.createTime) }}
-            </text>
+            <text class="text-24rpx text-[#999]">{{ formatDateTime(item.createTime) }}</text>
           </view>
         </view>
       </view>

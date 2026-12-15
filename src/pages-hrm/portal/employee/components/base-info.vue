@@ -58,9 +58,7 @@
         class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
       >
         <view class="mb-12rpx flex items-center justify-between gap-16rpx">
-          <text class="text-30rpx text-[#333] font-semibold">
-            {{ item.graduateSchool }}
-          </text>
+          <text class="text-30rpx text-[#333] font-semibold">{{ item.graduateSchool }}</text>
           <dict-tag
             v-if="item.education != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"

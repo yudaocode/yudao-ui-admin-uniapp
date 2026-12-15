@@ -93,9 +93,7 @@ watch(() => messages.value.length, (length) => {
       <text class="max-w-180rpx shrink-0 truncate text-26rpx text-[#666]">
         {{ getSenderName(latestMessage) }}：
       </text>
-      <text class="line-clamp-1 min-w-0 flex-1 text-26rpx text-[#333]">
-        {{ getPreview(latestMessage) }}
-      </text>
+      <text class="line-clamp-1 min-w-0 flex-1 text-26rpx text-[#333]">{{ getPreview(latestMessage) }}</text>
       <text
         v-if="canManage && messages.length === 1"
         class="shrink-0 text-25rpx text-[#576b95]"
@@ -125,9 +123,7 @@ watch(() => messages.value.length, (length) => {
           <text class="max-w-180rpx shrink-0 truncate text-26rpx text-[#666]">
             {{ getSenderName(message) }}：
           </text>
-          <text class="line-clamp-1 min-w-0 flex-1 text-26rpx text-[#333]">
-            {{ getPreview(message) }}
-          </text>
+          <text class="line-clamp-1 min-w-0 flex-1 text-26rpx text-[#333]">{{ getPreview(message) }}</text>
           <text
             v-if="canManage"
             class="shrink-0 text-25rpx text-[#576b95]"

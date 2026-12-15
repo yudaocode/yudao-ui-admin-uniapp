@@ -465,9 +465,7 @@ defineExpose({
                   />
                   <view v-else class="max-w-520rpx flex items-center rounded-8rpx bg-white px-12rpx py-8rpx">
                     <wd-icon name="file" size="28rpx" color="#666" />
-                    <text class="ml-8rpx truncate text-24rpx text-[#666]">
-                      {{ getFileNameFromUrl(attachment) }}
-                    </text>
+                    <text class="ml-8rpx truncate text-24rpx text-[#666]">{{ getFileNameFromUrl(attachment) }}</text>
                   </view>
                 </view>
               </view>
@@ -523,9 +521,7 @@ defineExpose({
 
             <view class="flex-1">
               <text class="text-26rpx text-[#333]">{{ user.nickname }}</text>
-              <text v-if="user.deptName" class="ml-8rpx text-22rpx text-[#999]">
-                {{ user.deptName }}
-              </text>
+              <text v-if="user.deptName" class="ml-8rpx text-22rpx text-[#999]">{{ user.deptName }}</text>
             </view>
           </view>
         </view>

@@ -9,12 +9,8 @@
       class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
     >
       <view class="mb-12rpx flex items-center justify-between gap-16rpx">
-        <text class="text-30rpx text-[#333] font-semibold">
-          {{ formatEmployeeChangeType(item.type) }}
-        </text>
-        <text class="text-26rpx text-[#999]">
-          {{ formatDateTime(item.effectTime) }}
-        </text>
+        <text class="text-30rpx text-[#333] font-semibold">{{ formatEmployeeChangeType(item.type) }}</text>
+        <text class="text-26rpx text-[#999]">{{ formatDateTime(item.effectTime) }}</text>
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
         原因：{{ formatEmployeeChangeReason(item.reason) }}

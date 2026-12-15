@@ -25,9 +25,7 @@
               class="h-24rpx w-8rpx flex-shrink-0 rounded-4rpx"
               :style="{ backgroundColor: FMS_HOME_METRIC_COLORS[index % FMS_HOME_METRIC_COLORS.length] }"
             />
-            <text class="min-w-0 truncate text-26rpx text-[#666]">
-              {{ metric.name }}
-            </text>
+            <text class="min-w-0 truncate text-26rpx text-[#666]">{{ metric.name }}</text>
           </view>
           <view class="mt-12rpx truncate text-36rpx text-[#333] font-semibold">
             {{ formatFmsAmount(metric.amount) }}

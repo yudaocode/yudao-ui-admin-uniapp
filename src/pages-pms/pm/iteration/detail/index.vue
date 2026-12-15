@@ -423,11 +423,7 @@ onUnload(() => {
               :key="item.name"
               class="mb-16rpx flex items-center gap-16rpx"
             >
-              <text class="w-96rpx shrink-0 text-26rpx text-[#666]">
-                {{
-                  item.name
-                }}
-              </text>
+              <text class="w-96rpx shrink-0 text-26rpx text-[#666]">{{ item.name }}</text>
               <wd-progress
                 class="flex-1"
                 :percentage="getTypePercentage(item.count)"
@@ -555,11 +551,7 @@ onUnload(() => {
               class="border-t border-[#f0f0f0] py-16rpx first:border-t-0"
             >
               <view class="text-28rpx text-[#333]">
-                <text class="font-semibold">
-                  {{
-                    activity.operatorUserName || "系统"
-                  }}
-                </text>
+                <text class="font-semibold">{{ activity.operatorUserName || "系统" }}</text>
                 {{ activity.content }}
               </view>
               <view class="mt-4rpx text-24rpx text-[#999]">

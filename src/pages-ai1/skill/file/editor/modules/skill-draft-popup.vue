@@ -62,9 +62,7 @@ defineExpose({ open })
   >
     <view class="h-[86vh] flex flex-col overflow-hidden px-24rpx pb-24rpx pt-24rpx">
       <view class="mb-20rpx flex shrink-0 items-center justify-between gap-16rpx">
-        <text class="min-w-0 flex-1 truncate text-32rpx text-[#222] font-semibold">
-          {{ title }}
-        </text>
+        <text class="min-w-0 flex-1 truncate text-32rpx text-[#222] font-semibold">{{ title }}</text>
         <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
       </view>
 

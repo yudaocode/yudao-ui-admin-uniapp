@@ -165,9 +165,7 @@ onUnload(cleanup)
                   {{ item.userNickname || `用户 ${item.userId}` }}
                 </text>
               </view>
-              <text class="shrink-0 text-22rpx text-[#999]">
-                {{ formatChatTime(item.lastMessageTime) }}
-              </text>
+              <text class="shrink-0 text-22rpx text-[#999]">{{ formatChatTime(item.lastMessageTime) }}</text>
             </view>
             <text class="line-clamp-1 mt-8rpx text-26rpx text-[#999]">
               {{ kefuLastMessagePreview(item.lastMessageContent, item.lastMessageContentType) }}

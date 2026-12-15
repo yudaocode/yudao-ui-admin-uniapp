@@ -215,11 +215,7 @@ onMounted(() => {
                 class="text-28rpx"
                 :class="formData.startTime == null ? 'text-[#999]' : 'text-[#333]'"
               >
-                {{
-                  formData.startTime == null
-                    ? "请选择开始时间"
-                    : formatDateTime(formData.startTime)
-                }}
+                {{ formData.startTime == null ? "请选择开始时间" : formatDateTime(formData.startTime) }}
               </text>
               <text
                 v-if="formData.startTime != null"
@@ -239,11 +235,7 @@ onMounted(() => {
                 class="text-28rpx"
                 :class="formData.endTime == null ? 'text-[#999]' : 'text-[#333]'"
               >
-                {{
-                  formData.endTime == null
-                    ? "请选择截止时间"
-                    : formatDateTime(formData.endTime)
-                }}
+                {{ formData.endTime == null ? "请选择截止时间" : formatDateTime(formData.endTime) }}
               </text>
               <text
                 v-if="formData.endTime != null"

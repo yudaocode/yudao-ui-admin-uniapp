@@ -46,9 +46,7 @@ defineProps<{
       >
         {{ row.name }}
       </text>
-      <text class="w-64rpx shrink-0 text-center text-24rpx text-[#999]">
-        {{ row.rowNo || '' }}
-      </text>
+      <text class="w-64rpx shrink-0 text-center text-24rpx text-[#999]">{{ row.rowNo || '' }}</text>
       <text
         class="w-180rpx shrink-0 text-right text-24rpx"
         :class="row.bold ? 'text-[#333] font-semibold' : 'text-[#666]'"

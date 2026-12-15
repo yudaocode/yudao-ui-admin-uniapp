@@ -225,9 +225,7 @@ loadMember()
           class="mb-20rpx overflow-hidden rounded-12rpx bg-white p-24rpx shadow-sm"
         >
           <view class="mb-12rpx flex items-center justify-between gap-16rpx">
-            <text class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-semibold">
-              {{ order.no }}
-            </text>
+            <text class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-semibold">{{ order.no }}</text>
             <dict-tag v-if="order.status != null" :type="DICT_TYPE.TRADE_ORDER_STATUS" :value="order.status" />
           </view>
           <view

@@ -100,9 +100,7 @@ defineExpose({ validate })
       <view class="grid grid-cols-2 mb-20rpx gap-16rpx">
         <view class="col-span-2 rounded-8rpx bg-[#f8f8f8] p-16rpx">
           <text class="block text-24rpx text-[#999]">产品</text>
-          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
-            {{ item.productName }}
-          </text>
+          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">{{ item.productName }}</text>
         </view>
         <view class="rounded-8rpx bg-[#f8f8f8] p-16rpx">
           <text class="block text-24rpx text-[#999]">库存</text>
@@ -112,15 +110,11 @@ defineExpose({ validate })
         </view>
         <view class="rounded-8rpx bg-[#f8f8f8] p-16rpx">
           <text class="block text-24rpx text-[#999]">单位</text>
-          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
-            {{ item.productUnitName }}
-          </text>
+          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">{{ item.productUnitName }}</text>
         </view>
         <view class="col-span-2 rounded-8rpx bg-[#f8f8f8] p-16rpx">
           <text class="block text-24rpx text-[#999]">条码</text>
-          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
-            {{ item.productBarCode }}
-          </text>
+          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">{{ item.productBarCode }}</text>
         </view>
         <view v-if="item.totalCount != null" class="rounded-8rpx bg-[#f8f8f8] p-16rpx">
           <text class="block text-24rpx text-[#999]">原数量</text>

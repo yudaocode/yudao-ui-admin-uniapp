@@ -626,11 +626,7 @@ defineExpose({ reload })
             <!-- 看板列头 -->
             <view class="mb-12rpx flex items-center justify-between">
               <view class="min-w-0 flex-1">
-                <text class="text-28rpx text-[#333] font-semibold">
-                  {{
-                    column.name
-                  }}
-                </text>
+                <text class="text-28rpx text-[#333] font-semibold">{{ column.name }}</text>
                 <view
                   v-if="column.statuses.length > 1"
                   class="text-20rpx text-[#999]"
@@ -691,11 +687,7 @@ defineExpose({ reload })
                       >
                         {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, card.priority) }}
                       </text>
-                      <text class="text-22rpx text-[#999]">
-                        {{
-                          card.assigneeUserName || "未分配"
-                        }}
-                      </text>
+                      <text class="text-22rpx text-[#999]">{{ card.assigneeUserName || "未分配" }}</text>
                     </view>
                   </view>
                 </view>

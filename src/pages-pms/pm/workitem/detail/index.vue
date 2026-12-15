@@ -306,9 +306,7 @@ onUnload(() => {
             class="flex items-center justify-end gap-8rpx"
             @click="handleOpenStatusSheet"
           >
-            <text :class="canUpdate ? 'text-[#1677ff]' : ''">
-              {{ detailData.statusName }}
-            </text>
+            <text :class="canUpdate ? 'text-[#1677ff]' : ''">{{ detailData.statusName }}</text>
             <wd-icon
               v-if="canUpdate"
               name="arrow-right"
@@ -545,11 +543,7 @@ onUnload(() => {
                 class="text-28rpx"
                 :class="editTime == null ? 'text-[#999]' : 'text-[#333]'"
               >
-                {{
-                  editTime == null
-                    ? `请选择${inlineFieldTitle}`
-                    : formatDateTime(editTime)
-                }}
+                {{ editTime == null ? `请选择${inlineFieldTitle}` : formatDateTime(editTime) }}
               </text>
               <text
                 v-if="editTime != null"

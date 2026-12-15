@@ -70,10 +70,7 @@
         </view>
         <template v-else>
           <view class="mb-16rpx text-26rpx text-[#666]">
-            {{
-              selectedDayDetail.shiftName
-                || (selectedDayDetail.scheduled === false ? "休息" : "")
-            }}
+            {{ selectedDayDetail.shiftName || (selectedDayDetail.scheduled === false ? "休息" : "") }}
             · {{ selectedDayDetail.attendanceResult }}
           </view>
           <view
@@ -89,11 +86,7 @@
           >
             <view class="min-w-0 flex-1">
               <view class="text-28rpx text-[#333]">
-                {{
-                  clock.type === HrmAttendanceClockType.OFF_DUTY
-                    ? "下班"
-                    : "上班"
-                }}
+                {{ clock.type === HrmAttendanceClockType.OFF_DUTY ? "下班" : "上班" }}
                 {{ formatDate(clock.clockTime, "HH:mm:ss") || "--:--" }}
               </view>
               <view class="mt-6rpx text-24rpx text-[#999]">

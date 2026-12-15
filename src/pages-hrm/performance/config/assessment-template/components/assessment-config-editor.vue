@@ -128,9 +128,7 @@
             class="mb-16rpx rounded-8rpx bg-[#f8f8f8] p-20rpx"
           >
             <view class="mb-8rpx flex items-start justify-between gap-12rpx">
-              <text class="min-w-0 flex-1 text-28rpx text-[#333] font-medium">
-                {{ quota.name || '未命名指标' }}
-              </text>
+              <text class="min-w-0 flex-1 text-28rpx text-[#333] font-medium">{{ quota.name || '未命名指标' }}</text>
               <view v-if="!disabled" class="flex shrink-0 gap-8rpx">
                 <wd-button
                   size="small"

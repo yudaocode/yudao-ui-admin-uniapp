@@ -503,16 +503,12 @@ onUnmounted(() => {
                     class="mr-12rpx h-16rpx w-16rpx rounded-full"
                     :style="{ backgroundColor: getMessageBadgeColor(msg.type) }"
                   />
-                  <text class="text-26rpx text-[#666] font-medium">
-                    {{ getMessageTypeText(msg.type) }}
-                  </text>
+                  <text class="text-26rpx text-[#666] font-medium">{{ getMessageTypeText(msg.type) }}</text>
                   <text v-if="msg.userId" class="ml-16rpx text-24rpx text-[#999]">
                     用户 ID: {{ msg.userId }}
                   </text>
                 </view>
-                <text class="text-22rpx text-[#c8c9cc]">
-                  {{ formatDateTime(msg.time) }}
-                </text>
+                <text class="text-22rpx text-[#c8c9cc]">{{ formatDateTime(msg.time) }}</text>
               </view>
               <view class="break-words text-28rpx text-[#333]">
                 {{ msg.text }}

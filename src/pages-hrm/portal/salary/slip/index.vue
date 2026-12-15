@@ -44,9 +44,7 @@
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">实发工资：</text>
-              <text class="text-[#1677ff] font-semibold">
-                {{ formatYuan(item.realPaySalary) }}
-              </text>
+              <text class="text-[#1677ff] font-semibold">{{ formatYuan(item.realPaySalary) }}</text>
             </view>
             <view v-if="item.remark" class="text-26rpx text-[#999]">
               备注：{{ item.remark }}

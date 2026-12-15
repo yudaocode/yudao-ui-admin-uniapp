@@ -35,9 +35,7 @@
             @click="handleStatusChange(item.name)"
           >
             {{ item.label }}
-            <text v-if="item.count > 0" class="ml-6rpx">
-              {{ item.count }}
-            </text>
+            <text v-if="item.count > 0" class="ml-6rpx">{{ item.count }}</text>
           </view>
         </scroll-view>
       </view>
@@ -76,9 +74,7 @@
             <view v-if="!isSelfTaskTab" class="mb-12rpx text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">被考核人：</text>
               {{ item.employeeName }}
-              <text v-if="item.jobNumber" class="ml-8rpx text-24rpx text-[#999]">
-                {{ item.jobNumber }}
-              </text>
+              <text v-if="item.jobNumber" class="ml-8rpx text-24rpx text-[#999]">{{ item.jobNumber }}</text>
             </view>
 
             <view v-if="isSelfTaskTab" class="mb-12rpx text-28rpx text-[#666]">

@@ -7,9 +7,7 @@
           <view class="iconfont icon-refresh" />
         </view>
         <transition name="tips">
-          <text v-if="tipWords" :class="passFlag ? 'suc-bg' : 'err-bg'" class="verify-tips">
-            {{ tipWords }}
-          </text>
+          <text v-if="tipWords" :class="passFlag ? 'suc-bg' : 'err-bg'" class="verify-tips">{{ tipWords }}</text>
         </transition>
       </view>
     </view>

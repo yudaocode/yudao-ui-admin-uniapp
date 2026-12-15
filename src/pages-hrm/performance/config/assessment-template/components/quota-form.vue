@@ -60,9 +60,7 @@
             placeholder="请选择评分方式"
           />
           <wd-form-item title="默认目标值" prop="targetValue" title-width="180rpx">
-            <text v-if="props.targetValueReadonly" class="text-28rpx text-[#333]">
-              {{ formData.targetValue }}
-            </text>
+            <text v-if="props.targetValueReadonly" class="text-28rpx text-[#333]">{{ formData.targetValue }}</text>
             <wd-input
               v-else
               v-model="formData.targetValue"

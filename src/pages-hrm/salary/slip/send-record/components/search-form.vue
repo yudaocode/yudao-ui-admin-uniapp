@@ -21,9 +21,7 @@
           class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx"
           @click="monthVisible = true"
         >
-          <text class="min-w-0 flex-1 truncate text-[#333]">
-            {{ monthText }}
-          </text>
+          <text class="min-w-0 flex-1 truncate text-[#333]">{{ monthText }}</text>
           <wd-icon
             v-if="formData.month"
             name="close-circle-filled"

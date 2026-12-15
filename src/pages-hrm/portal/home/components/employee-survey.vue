@@ -28,36 +28,24 @@
         </view>
         <view class="mt-12rpx text-26rpx text-[#666] leading-40rpx">
           这是你在{{ employee.deptName || '部门' }}的第
-          <text class="text-[#333] font-semibold">
-            {{ employee.entryDay || 0 }}
-          </text>
+          <text class="text-[#333] font-semibold">{{ employee.entryDay || 0 }}</text>
           天
         </view>
         <view class="mt-16rpx text-26rpx text-[#666] leading-40rpx">
           部门
-          <text class="text-[#333] font-semibold">
-            {{ employee.deptName || '未设置' }}
-          </text>
+          <text class="text-[#333] font-semibold">{{ employee.deptName || '未设置' }}</text>
           ，岗位
-          <text class="text-[#333] font-semibold">
-            {{ employee.postName || '未设置' }}
-          </text>
+          <text class="text-[#333] font-semibold">{{ employee.postName || '未设置' }}</text>
           ，工号
-          <text class="text-[#333] font-semibold">
-            {{ employee.jobNumber || '未设置' }}
-          </text>
+          <text class="text-[#333] font-semibold">{{ employee.jobNumber || '未设置' }}</text>
           <text v-if="employee.entryTime">
             ，
-            <text class="text-[#333] font-semibold">
-              {{ formatHrmDate(employee.entryTime) }}
-            </text>
+            <text class="text-[#333] font-semibold">{{ formatHrmDate(employee.entryTime) }}</text>
             入职
           </text>
           <text v-if="showRegularDate">
             ，将于
-            <text class="text-[#333] font-semibold">
-              {{ formatHrmDate(employee.regularTime) }}
-            </text>
+            <text class="text-[#333] font-semibold">{{ formatHrmDate(employee.regularTime) }}</text>
             转正
           </text>
         </view>

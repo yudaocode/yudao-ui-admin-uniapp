@@ -21,12 +21,8 @@
       class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
     >
       <view class="mb-12rpx flex items-center justify-between gap-16rpx">
-        <text class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-          {{ item.no }}
-        </text>
-        <text class="shrink-0 text-26rpx text-[#666]">
-          {{ formatEmployeeContractStatus(item.status) }}
-        </text>
+        <text class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">{{ item.no }}</text>
+        <text class="shrink-0 text-26rpx text-[#666]">{{ formatEmployeeContractStatus(item.status) }}</text>
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
         类型：{{ formatEmployeeContractType(item.type) }}

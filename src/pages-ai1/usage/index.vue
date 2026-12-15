@@ -266,9 +266,7 @@ onMounted(() => {
             <text class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
               {{ getDimensionTitle(item) }}
             </text>
-            <text class="shrink-0 text-22rpx text-[#999]">
-              {{ getDimensionBadge() }}
-            </text>
+            <text class="shrink-0 text-22rpx text-[#999]">{{ getDimensionBadge() }}</text>
           </view>
 
           <view class="grid grid-cols-4 mt-16rpx gap-12rpx rounded-10rpx bg-[#f7f8fa] px-16rpx py-14rpx text-center">

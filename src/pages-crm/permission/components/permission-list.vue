@@ -248,9 +248,7 @@ onMounted(() => {
         class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
       >
         <view class="mb-12rpx flex items-center justify-between gap-16rpx">
-          <text class="min-w-0 flex-1 text-28rpx text-[#333] font-semibold">
-            {{ item.nickname }}
-          </text>
+          <text class="min-w-0 flex-1 text-28rpx text-[#333] font-semibold">{{ item.nickname }}</text>
           <dict-tag :type="DICT_TYPE.CRM_PERMISSION_LEVEL" :value="item.level" />
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">

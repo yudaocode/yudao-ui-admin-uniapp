@@ -152,15 +152,11 @@ onMounted(async () => {
           </view>
           <view class="flex items-center justify-between gap-16rpx py-8rpx text-26rpx">
             <text class="flex-shrink-0 text-[#999]">借方金额</text>
-            <text class="min-w-0 flex-1 text-right text-[#333]">
-              {{ formatFmsAmount(entry.debitAmount) }}
-            </text>
+            <text class="min-w-0 flex-1 text-right text-[#333]">{{ formatFmsAmount(entry.debitAmount) }}</text>
           </view>
           <view class="flex items-center justify-between gap-16rpx py-8rpx text-26rpx">
             <text class="flex-shrink-0 text-[#999]">贷方金额</text>
-            <text class="min-w-0 flex-1 text-right text-[#333]">
-              {{ formatFmsAmount(entry.creditAmount) }}
-            </text>
+            <text class="min-w-0 flex-1 text-right text-[#333]">{{ formatFmsAmount(entry.creditAmount) }}</text>
           </view>
           <view v-if="entry.quantity != null" class="flex items-center justify-between gap-16rpx py-8rpx text-26rpx">
             <text class="flex-shrink-0 text-[#999]">数量</text>

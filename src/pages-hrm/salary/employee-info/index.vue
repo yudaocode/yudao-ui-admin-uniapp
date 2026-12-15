@@ -77,9 +77,7 @@
           </view>
           <view class="text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">工资合计：</text>
-            <text class="text-[#333] font-medium">
-              {{ formatYuan(getSalaryTotal(item)) }}
-            </text>
+            <text class="text-[#333] font-medium">{{ formatYuan(getSalaryTotal(item)) }}</text>
           </view>
         </view>
       </view>

@@ -45,9 +45,7 @@
           <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">
             {{ option.name || `编码 ${option.code}` }}
           </text>
-          <text class="ml-16rpx shrink-0 text-28rpx text-[#333] font-semibold">
-            {{ formatYuan(option.value) }}
-          </text>
+          <text class="ml-16rpx shrink-0 text-28rpx text-[#333] font-semibold">{{ formatYuan(option.value) }}</text>
         </view>
         <view v-if="!displayOptions.length" class="rounded-12rpx bg-white p-48rpx text-center text-28rpx text-[#999]">
           暂无工资项

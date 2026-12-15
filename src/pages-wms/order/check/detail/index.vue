@@ -204,9 +204,7 @@ onMounted(getDetail)
         <wd-cell title="仓库" :value="detailData?.warehouseName" />
         <wd-cell title="单据日期" :value="formatDate(detailData?.orderTime)" />
         <wd-cell title="盈亏数量">
-          <text :class="getLossClass(detailData?.totalQuantity)">
-            {{ formatQuantity(detailData?.totalQuantity) }}
-          </text>
+          <text :class="getLossClass(detailData?.totalQuantity)">{{ formatQuantity(detailData?.totalQuantity) }}</text>
         </wd-cell>
         <wd-cell title="总金额" :value="formatYuan(detailData?.totalPrice)" />
         <wd-cell title="实际金额" :value="formatYuan(detailData?.actualPrice)" />
@@ -250,9 +248,7 @@ onMounted(getDetail)
             </text>
           </wd-cell>
           <wd-cell title="盈亏金额">
-            <text :class="getLossClass(getDifferencePrice(detail))">
-              {{ formatYuan(getDifferencePrice(detail)) }}
-            </text>
+            <text :class="getLossClass(getDifferencePrice(detail))">{{ formatYuan(getDifferencePrice(detail)) }}</text>
           </wd-cell>
         </wd-cell-group>
       </view>

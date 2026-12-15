@@ -42,9 +42,7 @@
             <wd-cell title="个人缴纳" :value="formatYuan(personalTotal)" />
             <wd-cell title="公司缴纳" :value="formatYuan(corporateTotal)" />
             <wd-cell title="本月合计">
-              <text class="text-[#1677ff] font-semibold">
-                {{ formatYuan(personalTotal + corporateTotal) }}
-              </text>
+              <text class="text-[#1677ff] font-semibold">{{ formatYuan(personalTotal + corporateTotal) }}</text>
             </wd-cell>
           </wd-cell-group>
         </view>

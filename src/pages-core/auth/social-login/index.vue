@@ -10,9 +10,7 @@
       <text class="mt-32rpx text-32rpx text-[#333] font-medium">
         {{ status === 'loading' ? `正在完成三方${actionLabel}` : `三方${actionLabel}失败` }}
       </text>
-      <text class="mt-16rpx text-center text-26rpx text-[#999]">
-        {{ message }}
-      </text>
+      <text class="mt-16rpx text-center text-26rpx text-[#999]">{{ message }}</text>
       <wd-button v-if="status === 'failed'" class="mt-48rpx" type="primary" @click="handleBack">
         {{ purpose === 'bind' ? '返回账号安全' : '返回登录' }}
       </wd-button>

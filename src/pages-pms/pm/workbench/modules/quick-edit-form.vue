@@ -114,11 +114,7 @@ defineExpose({ open })
               class="text-28rpx"
               :class="formData.endTime == null ? 'text-[#999]' : 'text-[#333]'"
             >
-              {{
-                formData.endTime == null
-                  ? "请选择截止时间"
-                  : formatDateTime(formData.endTime)
-              }}
+              {{ formData.endTime == null ? "请选择截止时间" : formatDateTime(formData.endTime) }}
             </text>
             <text
               v-if="formData.endTime != null"

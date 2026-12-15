@@ -147,9 +147,7 @@ async function loadReadUsers() {
             class="flex items-center gap-20rpx px-24rpx py-16rpx"
           >
             <ImAvatar :src="member.avatar" :name="member.nickname" :round="false" size="76rpx" />
-            <text class="min-w-0 flex-1 truncate text-30rpx text-[#333]">
-              {{ getMemberDisplayName(member) }}
-            </text>
+            <text class="min-w-0 flex-1 truncate text-30rpx text-[#333]">{{ getMemberDisplayName(member) }}</text>
           </view>
         </template>
         <template #empty>

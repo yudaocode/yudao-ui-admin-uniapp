@@ -40,9 +40,7 @@
                     <text class="text-42rpx font-semibold leading-none" :style="{ color: item.color }">
                       {{ item.value }}
                     </text>
-                    <text class="text-24rpx text-[#8c8c8c]">
-                      {{ item.unit }}
-                    </text>
+                    <text class="text-24rpx text-[#8c8c8c]">{{ item.unit }}</text>
                   </view>
                   <view class="mt-12rpx flex flex-wrap gap-x-18rpx gap-y-6rpx text-22rpx">
                     <text v-for="subItem in item.subItems" :key="subItem.label" :style="{ color: subItem.color || '#9ca3af' }">
@@ -155,9 +153,7 @@
                   >
                     <wd-icon :name="item.icon" size="44rpx" color="#fff" />
                   </view>
-                  <text class="line-clamp-2 mt-16rpx text-center text-25rpx text-[#606266]">
-                    {{ item.title }}
-                  </text>
+                  <text class="line-clamp-2 mt-16rpx text-center text-25rpx text-[#606266]">{{ item.title }}</text>
                 </view>
               </view>
               <view v-else class="px-24rpx py-48rpx text-center text-26rpx text-[#999]">

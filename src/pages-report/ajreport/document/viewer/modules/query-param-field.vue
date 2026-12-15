@@ -42,9 +42,7 @@ function handleDateConfirm({ value }: { value: number }) {
         {{ label }}
       </view>
       <view class="flex items-center justify-between rounded-12rpx bg-[#f7f8fa] p-24rpx" @click="dateVisible = true">
-        <text class="text-28rpx" :class="modelValue ? 'text-[#333]' : 'text-[#999]'">
-          {{ modelValue || '请选择' }}
-        </text>
+        <text class="text-28rpx" :class="modelValue ? 'text-[#333]' : 'text-[#999]'">{{ modelValue || '请选择' }}</text>
         <wd-icon v-if="modelValue" name="close-circle" size="32rpx" color="#999" @click.stop="emit('update:modelValue', null)" />
         <wd-icon v-else name="arrow-right" size="32rpx" color="#666" />
       </view>

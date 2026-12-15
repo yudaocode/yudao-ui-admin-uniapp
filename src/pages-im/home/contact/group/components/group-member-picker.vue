@@ -203,9 +203,7 @@ defineExpose({ open, close })
           <ImAvatar :src="item.avatar" :name="item.nickname" size="76rpx" />
           <view class="min-w-0 flex-1">
             <view class="flex items-center gap-12rpx">
-              <text class="min-w-0 truncate text-28rpx text-[#333]">
-                {{ getMemberDisplayName(item) }}
-              </text>
+              <text class="min-w-0 truncate text-28rpx text-[#333]">{{ getMemberDisplayName(item) }}</text>
               <text
                 v-if="getGroupMemberRoleLabel(item.role)"
                 class="shrink-0 rounded-6rpx bg-[#edf5ff] px-10rpx py-2rpx text-20rpx text-[#4d80f0]"

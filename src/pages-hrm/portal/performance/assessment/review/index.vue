@@ -167,9 +167,7 @@
               <text class="text-[#999]">
                 评分（完成率计算）
               </text>
-              <text class="text-[#333] font-semibold">
-                {{ formatDecimal(quotaPreviewScoreMap.get(quota.id)) }}
-              </text>
+              <text class="text-[#333] font-semibold">{{ formatDecimal(quotaPreviewScoreMap.get(quota.id)) }}</text>
             </view>
             <view v-else class="mb-16rpx">
               <view class="mb-8rpx text-24rpx text-[#999]">

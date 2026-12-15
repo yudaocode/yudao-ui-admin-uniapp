@@ -555,9 +555,7 @@ defineExpose({ reload: getPlanningData })
             </view>
             <view class="flex items-center gap-16rpx text-24rpx text-[#999]">
               <text :style="{ color: getPriorityColor(item.priority) }">
-                {{
-                  getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, item.priority)
-                }}
+                {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, item.priority) }}
               </text>
               <text>{{ item.statusName }}</text>
               <text>{{ item.assigneeUserName || "未分配" }}</text>
@@ -700,9 +698,7 @@ defineExpose({ reload: getPlanningData })
               </view>
               <view class="flex items-center gap-16rpx text-24rpx text-[#999]">
                 <text :style="{ color: getPriorityColor(item.priority) }">
-                  {{
-                    getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, item.priority)
-                  }}
+                  {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, item.priority) }}
                 </text>
                 <text>{{ item.statusName }}</text>
                 <text>{{ item.assigneeUserName || "未分配" }}</text>

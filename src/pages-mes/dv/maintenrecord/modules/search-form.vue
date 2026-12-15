@@ -137,9 +137,7 @@ function handleReset() {
           保养计划
         </view>
         <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx" @click="openPlanPicker">
-          <text v-if="selectedPlanText" class="min-w-0 flex-1 truncate text-[#333]">
-            {{ selectedPlanText }}
-          </text>
+          <text v-if="selectedPlanText" class="min-w-0 flex-1 truncate text-[#333]">{{ selectedPlanText }}</text>
           <text v-else class="min-w-0 flex-1 truncate text-[#999]">
             请选择保养计划
           </text>

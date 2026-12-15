@@ -148,15 +148,11 @@ defineExpose({ handleAdd, validate })
         </view>
         <view class="rounded-8rpx bg-[#f8f8f8] p-16rpx">
           <text class="block text-24rpx text-[#999]">单位</text>
-          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
-            {{ item.productUnitName }}
-          </text>
+          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">{{ item.productUnitName }}</text>
         </view>
         <view class="col-span-2 rounded-8rpx bg-[#f8f8f8] p-16rpx">
           <text class="block text-24rpx text-[#999]">条码</text>
-          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">
-            {{ item.productBarCode }}
-          </text>
+          <text class="mt-8rpx block break-all text-28rpx text-[#333] font-semibold">{{ item.productBarCode }}</text>
         </view>
       </view>
 

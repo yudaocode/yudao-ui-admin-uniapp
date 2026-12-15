@@ -10,9 +10,7 @@
         <text class="max-w-320rpx overflow-hidden text-ellipsis whitespace-nowrap text-28rpx text-[#333]">
           {{ fmsStore.accountSet?.companyName || '请选择账套' }}
         </text>
-        <text v-if="currentMonthText" class="flex-shrink-0 text-24rpx text-[#999]">
-          {{ currentMonthText }}
-        </text>
+        <text v-if="currentMonthText" class="flex-shrink-0 text-24rpx text-[#999]">{{ currentMonthText }}</text>
       </view>
       <view class="flex flex-shrink-0 items-center gap-8rpx text-26rpx text-[#1677ff]">
         <text>切换</text>

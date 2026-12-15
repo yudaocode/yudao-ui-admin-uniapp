@@ -26,9 +26,7 @@
             :color="FMS_HOME_METRIC_COLORS[index % FMS_HOME_METRIC_COLORS.length]"
           />
         </view>
-        <text class="text-24rpx text-[#333]">
-          {{ shortcut.name }}
-        </text>
+        <text class="text-24rpx text-[#333]">{{ shortcut.name }}</text>
       </view>
     </view>
   </view>

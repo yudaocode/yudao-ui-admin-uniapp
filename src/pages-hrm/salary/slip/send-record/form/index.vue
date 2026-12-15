@@ -47,9 +47,7 @@
           />
           <view class="min-w-0 flex-1">
             <view class="mb-8rpx flex items-center justify-between gap-16rpx">
-              <text class="text-30rpx text-[#333] font-semibold">
-                {{ item.employeeName }}
-              </text>
+              <text class="text-30rpx text-[#333] font-semibold">{{ item.employeeName }}</text>
               <text class="text-24rpx" :class="item.sent ? 'text-[#52c41a]' : 'text-[#999]'">
                 {{ item.sent ? '已发送' : '未发送' }}
               </text>

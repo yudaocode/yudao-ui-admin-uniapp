@@ -66,9 +66,7 @@ defineExpose({ open })
       <!-- 群资料摘要 -->
       <view class="flex flex-col items-center bg-white px-32rpx pb-38rpx pt-24rpx">
         <ImAvatar :src="card.avatar" :name="card.name" :round="false" size="128rpx" />
-        <text class="mt-20rpx max-w-full truncate text-36rpx text-[#222] font-medium">
-          {{ card.name || '群聊' }}
-        </text>
+        <text class="mt-20rpx max-w-full truncate text-36rpx text-[#222] font-medium">{{ card.name || '群聊' }}</text>
         <text class="mt-10rpx text-25rpx text-[#999]">
           {{ card.memberCount ? `${card.memberCount} 位成员` : '群聊' }}
         </text>

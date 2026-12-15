@@ -545,9 +545,7 @@ onMounted(() => {
             <view
               class="min-h-72rpx flex items-center rounded-8rpx bg-[#f7f8fa] px-20rpx text-28rpx text-[#333]"
             >
-              <text class="min-w-0 flex-1 truncate">
-                {{ selectedBizText }}
-              </text>
+              <text class="min-w-0 flex-1 truncate">{{ selectedBizText }}</text>
             </view>
           </wd-form-item>
           <template v-else-if="isWarehouseBizType">

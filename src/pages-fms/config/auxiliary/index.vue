@@ -108,9 +108,7 @@ onUnload(() => {
             @click="handleItems(item)"
           >
             <view class="min-w-0 flex flex-1 items-center gap-12rpx">
-              <text class="truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name }}
-              </text>
+              <text class="truncate text-32rpx text-[#333] font-semibold">{{ item.name }}</text>
               <wd-tag v-if="!item.systemPreset" type="warning" plain>
                 自定义
               </wd-tag>

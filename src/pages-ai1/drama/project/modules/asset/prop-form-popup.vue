@@ -78,9 +78,7 @@ async function handleSubmit() {
     <view class="h-full flex flex-col">
       <!-- 标题 -->
       <view class="flex items-center justify-between px-24rpx py-24rpx">
-        <text class="text-32rpx text-[#222] font-semibold">
-          {{ formData.id ? '编辑道具' : '新增道具' }}
-        </text>
+        <text class="text-32rpx text-[#222] font-semibold">{{ formData.id ? '编辑道具' : '新增道具' }}</text>
         <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
       </view>
 

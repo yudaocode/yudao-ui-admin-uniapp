@@ -43,9 +43,7 @@
         <view class="flex items-center justify-between gap-16rpx border-b border-[#f0f0f0] px-24rpx py-24rpx">
           <view class="min-w-0 flex-1">
             <view class="flex items-center gap-12rpx">
-              <text class="truncate text-30rpx text-[#333] font-semibold">
-                {{ category.name }}
-              </text>
+              <text class="truncate text-30rpx text-[#333] font-semibold">{{ category.name }}</text>
               <view class="shrink-0 rounded-6rpx bg-[#f5f5f5] px-12rpx py-4rpx text-22rpx text-[#999]">
                 分类
               </view>
@@ -97,9 +95,7 @@
           <view class="mb-12rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1">
               <view class="flex flex-wrap items-center gap-12rpx">
-                <text class="text-28rpx text-[#333] font-medium">
-                  {{ item.name }}
-                </text>
+                <text class="text-28rpx text-[#333] font-medium">{{ item.name }}</text>
                 <view
                   class="rounded-6rpx px-12rpx py-4rpx text-22rpx"
                   :class="item.templateId ? 'bg-[#fff7e6] text-[#fa8c16]' : 'bg-[#e6f4ff] text-[#1677ff]'"

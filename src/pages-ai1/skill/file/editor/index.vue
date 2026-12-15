@@ -136,9 +136,7 @@ onMounted(() => {
     <!-- 文件信息 -->
     <view class="shrink-0 bg-white px-24rpx py-20rpx">
       <view class="flex items-center gap-12rpx">
-        <text class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-          {{ file?.name }}
-        </text>
+        <text class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">{{ file?.name }}</text>
         <wd-tag v-if="file?.fileType" type="primary" variant="light">
           {{ file.fileType }}
         </wd-tag>

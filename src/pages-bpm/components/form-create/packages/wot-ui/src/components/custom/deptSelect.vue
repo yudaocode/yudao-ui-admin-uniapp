@@ -79,9 +79,7 @@
                 </view>
                 <view class="fc-dept-select__text">
                   <text class="fc-dept-select__name">{{ option.name }}</text>
-                  <text v-if="keyword.trim() && option.path" class="fc-dept-select__path">
-                    {{ option.path }}
-                  </text>
+                  <text v-if="keyword.trim() && option.path" class="fc-dept-select__path">{{ option.path }}</text>
                 </view>
               </view>
               <view

@@ -188,9 +188,7 @@ watch(() => props.parentWorkItem.id, getList, { immediate: true })
           <text class="shrink-0 text-26rpx text-[#1677ff]" @click="handleRename(item)">保存</text>
           <text class="shrink-0 text-26rpx text-[#999]" @click="editingId = undefined">取消</text>
         </view>
-        <text v-else class="min-w-0 flex-1 truncate text-28rpx text-[#333]">
-          {{ item.name }}
-        </text>
+        <text v-else class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ item.name }}</text>
       </view>
       <view class="flex items-center justify-between pl-56rpx text-26rpx text-[#666]">
         <text>状态：{{ item.statusName }} · 负责人：{{ item.assigneeUserName || '未分配' }}</text>

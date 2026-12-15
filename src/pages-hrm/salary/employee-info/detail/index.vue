@@ -73,12 +73,8 @@
             class="mb-16rpx rounded-12rpx bg-white p-24rpx shadow-sm"
           >
             <view class="mb-8rpx flex items-center justify-between gap-16rpx">
-              <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">
-                {{ item.name }}
-              </text>
-              <text class="shrink-0 text-28rpx text-[#333] font-medium">
-                {{ formatYuan(item.value) }}
-              </text>
+              <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ item.name }}</text>
+              <text class="shrink-0 text-28rpx text-[#333] font-medium">{{ formatYuan(item.value) }}</text>
             </view>
             <view class="text-24rpx text-[#999]">
               编码：{{ item.code }}
@@ -102,12 +98,8 @@
             class="mb-16rpx rounded-12rpx bg-white p-24rpx shadow-sm"
           >
             <view class="mb-8rpx flex items-center justify-between gap-16rpx">
-              <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">
-                {{ item.name }}
-              </text>
-              <text class="shrink-0 text-28rpx text-[#333] font-medium">
-                {{ formatYuan(item.value) }}
-              </text>
+              <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ item.name }}</text>
+              <text class="shrink-0 text-28rpx text-[#333] font-medium">{{ formatYuan(item.value) }}</text>
             </view>
             <view class="text-24rpx text-[#999]">
               编码：{{ item.code }}

@@ -122,9 +122,7 @@ defineExpose({ openSaleOutPicker, openSaleReturnPicker, validate })
       <view class="mb-20rpx flex items-start justify-between gap-16rpx">
         <view class="min-w-0 flex-1">
           <text class="text-28rpx text-[#333] font-semibold">收款明细 {{ index + 1 }}</text>
-          <text class="mt-8rpx block break-all text-24rpx text-[#666]">
-            {{ item.bizNo }}
-          </text>
+          <text class="mt-8rpx block break-all text-24rpx text-[#666]">{{ item.bizNo }}</text>
         </view>
         <wd-button v-if="!disabled" size="small" type="danger" variant="plain" @click="handleRemove(index)">
           删除

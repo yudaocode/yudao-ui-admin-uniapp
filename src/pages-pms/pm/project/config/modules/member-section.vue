@@ -156,11 +156,7 @@ onMounted(() => {
           </view>
           <view class="min-w-0">
             <view class="flex items-center gap-12rpx text-28rpx text-[#333]">
-              <text class="truncate">
-                {{
-                  item.nickname || `用户 #${item.userId}`
-                }}
-              </text>
+              <text class="truncate">{{ item.nickname || `用户 #${item.userId}` }}</text>
               <wd-tag v-if="item.creatorStatus" type="success" plain>
                 创建人
               </wd-tag>

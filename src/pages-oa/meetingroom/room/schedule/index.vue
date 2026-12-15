@@ -54,9 +54,7 @@
               {{ period === 0 ? '上午' : '下午' }}
             </view>
             <view class="grid grid-cols-12 mb-4rpx text-center text-18rpx text-[#999]">
-              <text v-for="hour in 12" :key="hour">
-                {{ String(period * 12 + hour - 1).padStart(2, '0') }}
-              </text>
+              <text v-for="hour in 12" :key="hour">{{ String(period * 12 + hour - 1).padStart(2, '0') }}</text>
             </view>
             <view class="grid grid-cols-[repeat(24,minmax(0,1fr))] gap-2rpx">
               <view

@@ -15,9 +15,7 @@
             class="min-h-72rpx min-w-0 flex flex-1 items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx"
             @click="monthVisible = true"
           >
-            <text class="min-w-0 flex-1 truncate text-[#333]">
-              {{ monthText }}
-            </text>
+            <text class="min-w-0 flex-1 truncate text-[#333]">{{ monthText }}</text>
             <wd-icon name="arrow-right" size="32rpx" color="#666" />
           </view>
           <wd-datetime-picker
@@ -59,12 +57,8 @@
             {{ item.label }}
           </view>
           <view class="flex items-baseline gap-4rpx">
-            <text class="text-32rpx text-[#333] font-semibold">
-              {{ item.value }}
-            </text>
-            <text class="text-22rpx text-[#999]">
-              {{ item.unit }}
-            </text>
+            <text class="text-32rpx text-[#333] font-semibold">{{ item.value }}</text>
+            <text class="text-22rpx text-[#999]">{{ item.unit }}</text>
           </view>
         </view>
       </view>
@@ -156,9 +150,7 @@
                 :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE"
                 :value="clock.type"
               />
-              <text class="flex-1 text-right">
-                {{ formatDate(clock.clockTime, 'HH:mm') || '--:--' }}
-              </text>
+              <text class="flex-1 text-right">{{ formatDate(clock.clockTime, 'HH:mm') || '--:--' }}</text>
               <dict-tag
                 v-if="clock.status != null"
                 :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS"

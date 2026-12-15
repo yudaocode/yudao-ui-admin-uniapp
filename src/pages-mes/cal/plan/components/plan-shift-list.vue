@@ -184,9 +184,7 @@ onUnmounted(() => {
     <wd-popup v-model="formVisible" position="bottom" :safe-area-inset-bottom="true">
       <view class="max-h-[86vh] flex flex-col bg-white">
         <view class="flex items-center justify-between border-b border-[#f0f0f0] px-24rpx py-20rpx">
-          <text class="text-32rpx text-[#333] font-semibold">
-            {{ formData.id ? '编辑班次' : '添加班次' }}
-          </text>
+          <text class="text-32rpx text-[#333] font-semibold">{{ formData.id ? '编辑班次' : '添加班次' }}</text>
           <wd-icon name="close" size="36rpx" @click="formVisible = false" />
         </view>
         <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
