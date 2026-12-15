@@ -112,6 +112,7 @@ function getWeekDayText(date: string) {
 
 /** 取打卡时间的时分 */
 function formatClockTime(time?: Date) {
+  // TODO @AI：这个是不是抽个方法噢？date ts 里？
   return time ? formatDateTime(time)?.slice(11, 16) : '未打卡'
 }
 

@@ -112,6 +112,7 @@ const clockButtonText = computed(() => { // 打卡按钮文案：首次上班，
 })
 
 /** 取打卡时间的时分秒 */
+// TODO @AI：看看是不是抽到 date ts 里；
 function formatTime(time?: Date) {
   return formatDateTime(time)?.slice(11) || ''
 }
