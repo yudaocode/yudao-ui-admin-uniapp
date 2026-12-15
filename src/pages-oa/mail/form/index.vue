@@ -138,7 +138,7 @@ import {
 import { navigateBackPlus } from '@/utils'
 import AddressInput from '../account/components/address-input.vue'
 import { sanitizeRichText } from '@/utils/format'
-import { OA_MAIL_COMPOSE_MODE } from '../../utils'
+import { OA_MAIL_COMPOSE_MODE } from '@/pages-oa/utils'
 
 const props = defineProps<{
   accountId?: string // 邮箱账号编号

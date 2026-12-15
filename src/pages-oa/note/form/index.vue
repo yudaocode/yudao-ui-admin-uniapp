@@ -86,7 +86,7 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import { OA_NOTE_TYPE, OA_PRIORITY } from '../../utils'
+import { OA_NOTE_TYPE, OA_PRIORITY } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

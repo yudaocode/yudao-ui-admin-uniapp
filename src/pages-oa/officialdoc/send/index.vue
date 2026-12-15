@@ -72,7 +72,7 @@ import { getOfficialDocSendPage } from '@/api/oa/officialdoc/send'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { OA_APPLY_STATUS } from '../../utils'
+import { OA_APPLY_STATUS } from '@/pages-oa/utils'
 import SearchForm from './components/search-form.vue'
 
 definePage({

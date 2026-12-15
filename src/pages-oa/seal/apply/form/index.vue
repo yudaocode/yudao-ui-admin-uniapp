@@ -188,7 +188,7 @@ import { createSealApply, getSealApply, updateSealApply } from '@/api/oa/seal/ap
 import { delay, navigateBackPlus } from '@/utils'
 import SealPicker from '@/pages-oa/seal/info/components/seal-picker.vue'
 import { DICT_TYPE } from '@/utils/constants'
-import { OA_SEAL_APPLY_TYPE, OA_SEAL_USE_MODE } from '../../../utils'
+import { OA_SEAL_APPLY_TYPE, OA_SEAL_USE_MODE } from '@/pages-oa/utils'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 

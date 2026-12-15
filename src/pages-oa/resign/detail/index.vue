@@ -88,7 +88,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { OA_APPLY_STATUS } from '../../utils'
+import { OA_APPLY_STATUS } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

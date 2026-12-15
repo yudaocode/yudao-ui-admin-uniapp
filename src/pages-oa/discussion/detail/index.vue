@@ -47,7 +47,7 @@
             @click="openAttachment(url)"
           >
             <wd-icon name="attach" size="26rpx" />
-            <text class="line-clamp-1">附件 {{ index + 1 }}：{{ getFileName(url) }}</text>
+            <text class="line-clamp-1">附件 {{ index + 1 }}：{{ getFileNameFromUrl(url) || '附件' }}</text>
           </view>
         </view>
         <!-- 点赞统计 -->
@@ -135,9 +135,9 @@ import { useAccess } from '@/hooks/useAccess'
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import { openAttachment } from '@/utils/download'
+import { getFileNameFromUrl, openAttachment } from '@/utils/download'
 import { isHtmlContent, sanitizeRichText } from '@/utils/format'
-import { OA_DISCUSSION_TYPE } from '../../utils'
+import { OA_DISCUSSION_TYPE } from '@/pages-oa/utils'
 import ReplyList from './components/reply-list.vue'
 import VotePanel from './components/vote-panel.vue'
 
@@ -203,11 +203,6 @@ async function handleDiscussionLike() {
   } finally {
     likeLoading.value = false
   }
-}
-
-/** 附件名称：取地址最后一段 */
-function getFileName(url: string) {
-  return decodeURIComponent(url.split('/').pop() || '附件')
 }
 
 /** 修改讨论 */

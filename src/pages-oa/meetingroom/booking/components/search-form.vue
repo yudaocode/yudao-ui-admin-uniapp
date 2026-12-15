@@ -111,7 +111,7 @@ import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { OA_APPLY_STATUS } from '../../../utils'
+import { OA_APPLY_STATUS } from '@/pages-oa/utils'
 import { formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{

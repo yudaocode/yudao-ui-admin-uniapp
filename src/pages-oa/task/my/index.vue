@@ -72,7 +72,7 @@ import { getReceivedTaskPage } from '@/api/oa/task'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { getTaskStatusProgress } from '../../utils'
+import { getTaskStatusProgress } from '@/pages-oa/utils'
 import SearchForm from '../components/search-form.vue'
 
 definePage({

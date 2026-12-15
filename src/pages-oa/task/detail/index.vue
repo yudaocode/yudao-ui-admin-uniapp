@@ -157,7 +157,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import FeedbackForm from '../components/feedback-form.vue'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { getTaskStatusProgress, OA_TASK_STATUS } from '../../utils'
+import { getTaskStatusProgress, OA_TASK_STATUS } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

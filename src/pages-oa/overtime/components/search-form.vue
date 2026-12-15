@@ -52,7 +52,7 @@ import { reactive, ref } from 'vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { OA_APPLY_STATUS } from '../../utils'
+import { OA_APPLY_STATUS } from '@/pages-oa/utils'
 
 const emit = defineEmits<{
   search: [data: Record<string, any>]

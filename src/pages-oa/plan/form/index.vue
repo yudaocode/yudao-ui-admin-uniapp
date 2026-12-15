@@ -131,7 +131,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import { OA_PLAN_STATUS, OA_PLAN_TYPE } from '../../utils'
+import { OA_PLAN_STATUS, OA_PLAN_TYPE } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

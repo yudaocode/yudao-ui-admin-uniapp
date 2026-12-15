@@ -46,7 +46,7 @@ import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { OA_FILE_SUBJECT_TYPE } from '../../utils'
+import { OA_FILE_SUBJECT_TYPE } from '@/pages-oa/utils'
 
 defineProps<{ formSchema: Record<string, any>, loading: boolean }>()
 const emit = defineEmits<{ submit: [] }>()

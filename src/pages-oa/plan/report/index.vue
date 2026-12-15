@@ -168,7 +168,7 @@
             @click="openAttachment(url)"
           >
             <wd-icon name="link" size="26rpx" />
-            <text class="line-clamp-1">{{ getFileName(url) }}</text>
+            <text class="line-clamp-1">{{ getFileNameFromUrl(url) || '附件' }}</text>
           </view>
         </template>
         <wd-button
@@ -225,8 +225,8 @@ import { useAccess } from '@/hooks/useAccess'
 import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateEndTime, formatDateStartTime } from '@/utils/date'
-import { openAttachment } from '@/utils/download'
-import { OA_PLAN_TYPE } from '../../utils'
+import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { OA_PLAN_TYPE } from '@/pages-oa/utils'
 
 definePage({
   style: {
@@ -347,11 +347,6 @@ function handleView(item: PlanReport) {
   }
   currentReport.value = item
   detailVisible.value = true
-}
-
-/** 附件名称：取地址最后一段 */
-function getFileName(url: string) {
-  return decodeURIComponent(url.split('/').pop() || '附件')
 }
 
 /** 打开点评弹窗 */

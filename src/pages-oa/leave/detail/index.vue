@@ -53,7 +53,7 @@
           @click="openAttachment(url)"
         >
           <wd-icon name="link" size="26rpx" />
-          <text class="line-clamp-1">{{ getFileName(url) }}</text>
+          <text class="line-clamp-1">{{ getFileNameFromUrl(url) || '附件' }}</text>
         </view>
       </view>
     </view>
@@ -97,8 +97,8 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { openAttachment } from '@/utils/download'
-import { OA_APPLY_STATUS } from '../../utils'
+import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { OA_APPLY_STATUS } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string
@@ -133,11 +133,6 @@ async function getDetail() {
   } finally {
     toast.close()
   }
-}
-
-/** 附件名称：取地址最后一段 */
-function getFileName(url: string) {
-  return decodeURIComponent(url.split('/').pop() || '附件')
 }
 
 /** 编辑请假申请 */
