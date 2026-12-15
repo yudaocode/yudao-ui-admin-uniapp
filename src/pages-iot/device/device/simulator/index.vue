@@ -9,12 +9,14 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 
 import { getDevice, sendDeviceMessage } from '@/api/iot/device/device'
-import { getProduct, ProtocolTypeEnum } from '@/api/iot/product/product'
+import { getProduct } from '@/api/iot/product/product'
 import { getThingModelList } from '@/api/iot/thing-model'
 import { useAccess } from '@/hooks/useAccess'
 import {
   hexToBase64,
   IotRawMessageMethodEnum,
+  isModbusProtocol,
+  isRawPushSupported,
   MODBUS_PDU_MAX_BYTES,
   MODBUS_PDU_MIN_BYTES,
   MODBUS_WRITE_FUNCTION_CODES,
@@ -45,11 +47,11 @@ const loading = ref(false)
 const sending = ref(false) // 批量发送状态
 const sendingKey = ref<string>() // 单项发送标识符
 const deviceData = ref<IotDeviceRespVO>()
-const productData = ref<IotProductRespVO>() // 产品详情，raw 下发按协议校验
-const rawHex = ref('') // raw 下发载荷 HEX
+const productData = ref<IotProductRespVO>() // 产品详情，透传下发按协议校验
+const rawHex = ref('') // 透传下发载荷 HEX
 const canRawSend = computed(() => {
   return hasAccessByCodes(['iot:device:message-send']) && hasAccessByCodes(['iot:device:message-raw-send'])
-}) // 是否有 raw 下发权限：需要同时拥有消息发送、透传下发权限（hasAccessByCodes 为任一匹配，需分别判断）
+}) // 是否有透传下发权限：需要同时拥有消息发送、透传下发权限（hasAccessByCodes 为任一匹配，需分别判断）
 const thingModelList = ref<IotThingModelRespVO[]>([])
 const formData = ref<Record<string, string>>({})
 const propertyList = computed(() => getFilteredThingModelList(IoTThingModelTypeEnum.PROPERTY))
@@ -60,12 +62,11 @@ const showPropertyPanel = computed(() => {
     || (tabType.value === 'downstream' && downstreamMethod.value === IotDeviceMessageMethodEnum.PROPERTY_SET.method)
 })
 const propertySendText = computed(() => tabType.value === 'upstream' ? '发送属性上报' : '发送属性设置') // 属性调试主操作
-const isModbusProduct = computed(() => {
-  return [ProtocolTypeEnum.MODBUS_TCP_CLIENT, ProtocolTypeEnum.MODBUS_TCP_SERVER].includes(productData.value?.protocolType as ProtocolTypeEnum)
-})
-const rawSupported = computed(() => {
-  return ![ProtocolTypeEnum.HTTP, ProtocolTypeEnum.COAP].includes(productData.value?.protocolType as ProtocolTypeEnum)
-}) // 是否支持 raw 下发，HTTP / CoAP 不支持
+const isModbusProduct = computed(() => isModbusProtocol(productData.value?.protocolType))
+const rawSupported = computed(() => isRawPushSupported(productData.value?.protocolType)) // 是否支持透传下发，产品协议未获取到时也禁发
+const rawUnsupportedText = computed(() => {
+  return productData.value?.protocolType ? 'HTTP / CoAP / OPC UA 产品不支持透传下发' : '未获取到产品协议，暂不能透传下发'
+}) // 不支持透传下发的提示
 const rawPayloadHint = computed(() => {
   if (isModbusProduct.value) {
     return `Modbus 产品填写 PDU（功能码 + 数据，不含从站地址和 CRC），${MODBUS_PDU_MIN_BYTES}~${MODBUS_PDU_MAX_BYTES} 字节；写功能码 05/06/0F/10 需要二次确认`
@@ -218,7 +219,7 @@ async function handleServiceInvoke(item: IotThingModelRespVO) {
   }
 }
 
-/** raw 下发：确认后发送；Modbus 写操作需要二次确认 */
+/** 透传下发：确认后发送；Modbus 写操作需要二次确认 */
 async function handleRawPush() {
   if (!canRawSend.value || !rawSupported.value || sending.value) {
     return
@@ -272,7 +273,7 @@ async function getDetail() {
     deviceData.value = await getDevice(props.deviceId as number)
     if (deviceData.value.productId) {
       thingModelList.value = await getThingModelList({ productId: deviceData.value.productId })
-      // raw 下发需要按产品协议校验载荷
+      // 透传下发需要按产品协议校验载荷
       if (canRawSend.value) {
         productData.value = await getProduct(deviceData.value.productId)
       }
@@ -305,7 +306,7 @@ onMounted(() => {
       <wd-tabs v-model="tabIndex" shrink @change="handleTabChange">
         <wd-tab title="上行指令" />
         <wd-tab title="下行指令" />
-        <wd-tab v-if="canRawSend" title="raw 下发" />
+        <wd-tab v-if="canRawSend" title="透传下发" />
       </wd-tabs>
     </view>
 
@@ -337,13 +338,13 @@ onMounted(() => {
       <wd-loading v-if="loading" />
 
       <view v-else-if="tabType === 'raw'">
-        <!-- raw 下发 -->
+        <!-- 透传下发 -->
         <view class="rounded-12rpx bg-white p-24rpx shadow-sm">
           <view class="mb-12rpx text-30rpx text-[#333] font-semibold">
             透传下发
           </view>
           <view v-if="!rawSupported" class="mb-16rpx">
-            <wd-notice-bar type="warning" wrapable :scrollable="false" text="HTTP / CoAP 产品不支持 raw 下发" />
+            <wd-notice-bar type="warning" wrapable :scrollable="false" :text="rawUnsupportedText" />
           </view>
           <view class="mb-16rpx text-24rpx text-[#999]">
             {{ rawPayloadHint }}
@@ -357,7 +358,7 @@ onMounted(() => {
             />
           </view>
           <view class="mt-16rpx text-24rpx text-[#999]">
-            将真实发送给设备。不提供 raw 上报的模拟，验证脚本请用产品「数据解析 → 调试」。
+            将真实发送给设备。不提供透传上报的模拟，验证脚本请用产品「数据解析 → 调试」。
           </view>
           <wd-button class="mt-24rpx" block type="primary" :loading="sending" :disabled="!rawSupported" @click="handleRawPush">
             发送
