@@ -39,7 +39,7 @@
 </template>
 
 <script lang="ts" setup>
-import { formatFmsAmount } from '../../utils'
+import { formatFmsAmount } from '@/pages-statistics/fms/utils'
 import { FMS_HOME_METRIC_COLORS } from '../constants'
 import type { FmsHomeMetricRespVO, FmsHomeRespVO } from '@/api/fms/home'
 
